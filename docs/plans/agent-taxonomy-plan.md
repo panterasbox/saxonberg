@@ -47,6 +47,78 @@ for any placeholder venue**:
 
 That decides RC1 and RC2 below.
 
+### ⭐ The one designed venue change: Dave and the owner seat (owner, 2026-11-28)
+
+**The bug.** The owner seat held Dave for one game hour a day (20–21). The
+house says `offShift: out`, and the bartenders cover all 24 hours, so cover
+never fires. That moved Dave out of the story for the other 23 hours, about
+five real minutes in the world every two hours. Keeping order (`enforces`
+only fires while he's in the room) and hiring (his "looking for work?"
+branch) were both unreachable most of the time. The house row's comment
+said the intent was "out back the rest of the time", but the change that
+made `offShift: out` mean null turned "out back" into nowhere.
+
+**The design (owner):** *"if dave's in the office then he's on shift. that's
+his job is to sit in the office and make sure everything is in order…
+Dave's a workaholic and he micromanages the staff sometimes but he's also
+aging so decreasingly present."* Interviewing staff happens when Dave is on
+shift and can't happen otherwise.
+
+The owner seat in `saxonberg-lounge/content/world/lounge/idea/business.yaml`
+becomes:
+
+- **station:** `/world/lounge/place/office`. Being in the office *is* being
+  on shift. The on-shift status line reads as him in the office (e.g. "in the
+  office, going over the books"), not "keeping an eye on the room".
+- **schedule** (weekdays 0–4 and weekend 5–6, as the bar's other slots use
+  them; "Monday–Saturday" is days 0–5 and "Sunday" is day 6):
+  - `{ days: [0, 2, 4, 5], hours: [10, 24] }`: the long days;
+  - `{ days: [1, 3], hours: [10, 22] }`: **two weeknights he calls it early**
+    (aging, shown now). The nights are fixed, not drawn: randomness never
+    decides how an act turns out;
+  - `{ days: [1, 3, 5, 6], hours: [0, 1] }`: the past-midnight tail of each
+    long day (the midnight wrap, as Sloane's slot does it);
+  - `{ days: [6], hours: [14, 20] }`: Sunday, short.
+- **duties:** `enforces`, with `while: shift`. This is the one real shift
+  gate in this pass, not `while: held`. Its config (lines, eject direction,
+  office round trip, the taser, the 86 records) moves from Dave's row to the
+  seat unchanged. ⚠ **Engineering question for W4:** today `enforces` sees a
+  fight only in the room its host stands in, and on shift Dave stands in the
+  office, north of the bar. The seat's `enforces` must watch the house's
+  operating location (the bar) while its holder is on the premises, and come
+  out to it. Prefer reading the fight through what an occupant of the office
+  can perceive of the room next door (the Audible push, perception.md) over a
+  special case. If no honest perception path exists, record it and fall back
+  to "watches the house's operating locations".
+- **Interviews:** his dialogue's hiring branch is answered only while he is on
+  shift. Off shift there is nobody in the office to ask.
+
+**On Dave's own row** (it's his personality, not the job's): the
+**micromanaging floor check**. While on shift, about every couple of game
+hours, he leaves the office for the bar, looks over the shelves and whoever
+is tending, says something to them, and goes back. Use an existing brain
+(`patrols` between office and bar, or a `remarks`/`idles` pool aimed at the
+on-shift bartender). Don't write a new one, unless none can say a line to a
+named staff member, and then say so in the MR.
+
+**Off shift** Dave is out of the story (the rest of his life is imagined, not
+built), like the crew's off-shift time outside their `frequents` visits.
+
+**The decline over time** (*decreasingly present*) is a **story arc, not a
+mechanism**: his hours shrinking over the months is a narrative beat, the
+kind build-1's narrative building blocks will carry. Record it in
+lounge-slate (W7's docs step): *Dave's hours are authored, with two early
+nights; the shrinking is a narrative beat, not a schedule rule.*
+
+**What this changes at the bar, all of it visible:** Dave is in the office
+most of the day. A newcomer can find him there and ask for work. A fight is
+broken up while he's on. Overnight from 01:00 (22:00 on his early nights)
+to 10:00, and most of Sunday, nobody keeps order, which is the bar's honest
+night (*even the bar isn't safe*). The drive adds three steps to W7:
+- Dave is in the office at 11:00 and answers the hiring branch;
+- a staged fight in the bar at 21:00 brings him out, and at 03:00 it doesn't;
+- on an early night he leaves at 22:00.
+
 ## Requirements conflicts
 
 Planning found six places where the requirements and the code disagree. None
