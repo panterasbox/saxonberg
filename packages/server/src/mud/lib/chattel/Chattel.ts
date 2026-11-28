@@ -213,7 +213,8 @@ export function ChattelMixin<TBase extends MixinConstructor<Stuff>>(
     @Unshadowable
     public async handedOver(from: Stuff, to: Stuff, opts?: { lend?: boolean }): Promise<boolean> {
       AccessApi.requireActor(from);
-      if (opts?.lend === true || this.isTitleBound()) return false;
+      // An unstamped good has no title to pass; a lent or bound one keeps it.
+      if (!this.isStamped() || opts?.lend === true || this.isTitleBound()) return false;
       const owner = this.stampedOwner();
       if (owner === null || owner.kind === "group" || owner.templatePath !== from.getIdentityPath()) {
         return false;

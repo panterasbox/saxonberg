@@ -200,6 +200,7 @@ const NON_SUBJECT_TYPES = new Set<string>([
   "WeatherType",
   "Light",
   "Vantage", // an eye on the chart (geography) — a value, like Light
+  "BeatOccurrence", // a beat as it happened (tropes) — frozen data a ledger row describes itself as
   "CommandDefinition",
   "Script",
   "CombatSession", // a lib value class, not Stuff — session lifecycle is mandate (b)

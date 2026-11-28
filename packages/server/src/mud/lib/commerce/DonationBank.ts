@@ -399,7 +399,7 @@ export function DonationBankMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this as unknown as Stuff;
       const path = self.getIdentityPath() ?? self.getTemplatePath();
       const business = path ? EmploymentApi.businessAt(path) : null;
-      const receiver = business?.getTemplatePath() ?? path ?? "";
+      const receiver = business?.getIdentityPath() ?? path ?? "";
       if (!receiver) return;
       const act = ExecutionContextApi.getCurrentAct();
       NarrativeApi.occurred(
