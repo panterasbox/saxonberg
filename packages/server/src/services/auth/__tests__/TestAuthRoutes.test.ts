@@ -14,6 +14,7 @@ import request from 'supertest';
 import type { Application } from '../../../backend/Application';
 import { AuthRoutes } from '../AuthRoutes';
 import { TestAuthRoutes } from '../TestAuthRoutes';
+import { FrontRoutes } from '../../../backend/FrontRoutes';
 
 /** Minimal app mirroring Server's auth middleware; the Application is never touched. */
 function makeApp(
@@ -231,5 +232,28 @@ describe('TestAuthRoutes', () => {
       expect(refused.status).toBe(500);
       expect(refused.body.error).toMatch(/is not a ship/);
     });
+  });
+});
+
+describe('GET /auth/test-front (front-page-sources D30)', () => {
+  it('answers the front page\'s own body at the staged instant, unmemoized', async () => {
+    const answer = vi
+      .spyOn(FrontRoutes, 'answer')
+      .mockResolvedValue({ events: [{ headline: 'Town meeting', date: '2026-12-04' }] });
+    const res = await request(makeApp()).get('/auth/test-front?now=1764900000000&watch=cafe-hour&carrier=twitch');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ events: [{ headline: 'Town meeting', date: '2026-12-04' }] });
+    expect(answer).toHaveBeenCalledWith(
+      { watch: 'cafe-hour', carrier: 'twitch' },
+      { nowMs: 1764900000000, memo: false }
+    );
+    answer.mockRestore();
+  });
+
+  it('refuses a missing or bad instant, and the real route\'s unknown keys', async () => {
+    const app = makeApp();
+    expect((await request(app).get('/auth/test-front')).status).toBe(400);
+    expect((await request(app).get('/auth/test-front?now=soon')).status).toBe(400);
+    expect((await request(app).get('/auth/test-front?now=1&channel=x')).status).toBe(400);
   });
 });

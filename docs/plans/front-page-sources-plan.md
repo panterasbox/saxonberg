@@ -745,6 +745,32 @@ over budget is absent; the key set of every row type is asserted frozen; the bod
 founder env value; links appear only for `https:` values; unknown key still 400; no cookie.
 **Commit:** `feat(front): /api/front answers the host line, the calendar, the demand and the links`
 
+✅ **W5 done.** `/api/front` fans out five reads — the show (`StreamLogic.frontListing` now
+answers `FrontShow` with its `host`, from `Program.hostPlayerId()` → `CompactApi.publicFaceOf`),
+`PressApi.upcomingEvents(now, 4)`, `EmploymentApi.topNeeds()`, `ContractApi.topOpenGig()` and the
+three `front.*` links — each under its own 1500 ms budget, absent alone and logged; non-show reads
+memoized 15 s (success only); `GET /auth/test-front?now=` answers the same body unmemoized.
+`FrontHost` · `FrontShow` · `FrontLinks` and the sliced `FrontResponse` in `packages/types`; the
+three settings (tier B) in `content/settings/front.yaml`, shipped empty. Decided: D11a, D28a, D29a.
+Surprise: nothing in the route needed a rule — every ordering was already in the Apis.
+
+- **D11a — (build) whose show it is is the program's own read; the tile drops the owner caption.**
+  `Program.hostPlayerId()` = the player whose home owns it (`/home/<playerId>`, exactly — a path
+  below a home is not one), else the runner, else null. The show tile's byline prints `host.name`
+  and the seat, never `ownerName`: an owner caption is the writer's name at write time, not the
+  Compact's face, and an institution's caption is a path leaf. *Chosen by:* D11 + P13.
+- **D28a — (build) the route projects every row onto its frozen shape and drops an empty slice.**
+  `FrontRoutes` copies the named fields of each row (show, host, event, need) rather than passing
+  the Api's object through — the `PublicReleaseRow` argument: a field an Api adds later cannot reach
+  the open internet. An empty `events` or `needs` is not sent, so the client renders a block only
+  from rows. *Needs* is two reads joined (the houses' rows, then the gig), each failing alone. The
+  staged route shares `FrontRoutes.parseQuery` / `FrontRoutes.answer` (public statics on the
+  backend class — no new module, no exported function). *Chosen by:* the requirements (real or
+  absent) + the shipped `PublicReleaseRow` precedent.
+- **D29a — (build) a link is sent as the parsed URL's `href`**, so what the page links is what was
+  validated (`URL.canParse` + `protocol === 'https:'`); a set value that fails is logged once per
+  read and absent.
+
 ### W6 — the page
 **Implements** D14 (client), D20, D31, D32 and the requirements' layout. **Files:**
 `components/StartScreen.tsx`, `front/ShowTile.tsx`, `front/Latest.tsx`, `front/Bands.tsx`, new

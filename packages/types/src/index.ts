@@ -3435,12 +3435,53 @@ export interface ProgramListing {
 }
 
 /**
- * The anonymous front-page read, `GET /api/front` (stream arrival D14).
- * `show` is absent when nothing is featured and the link named nothing
- * valid — the page then has no show band.
+ * ⭐ The show's host line (front-page-sources D11) — the account behind the
+ * program, as the Compact knows it: its Compact character's NAME, and the
+ * first Compact seat that character holds. `acting` while the seat rests
+ * on the founder default. A standalone frozen row: it has no field for an
+ * email, a handle or a playerId, so no credential can reach a visitor.
+ */
+export interface FrontHost {
+  name: string;
+  /** The seat's display name (the Prime Minister's first), when it holds one. */
+  seat?: string;
+  /** True while that seat rests on the founder default (no hand-off). */
+  acting?: boolean;
+}
+
+/** The front page's show: a program's public listing plus its host line. */
+export interface FrontShow extends ProgramListing {
+  /** Absent when the program's account has no character to name. */
+  host?: FrontHost;
+}
+
+/**
+ * The footer's operator-set links (front-page-sources D29) — each present
+ * only when its `front.*` setting holds an `https:` URL.
+ */
+export interface FrontLinks {
+  discord?: string;
+  publicRecord?: string;
+  privacy?: string;
+}
+
+/**
+ * The anonymous front-page read, `GET /api/front` (stream arrival D14,
+ * front-page-sources D28). ⭐ **Every slice is independently absent**: a
+ * read that throws or overruns its budget drops its own slice and the
+ * rest still answer, and an empty slice is simply not sent — the page
+ * renders a block only from rows it was given.
+ *
+ * - `show` — the featured (or linked) program, with its host line.
+ * - `events` — dated `event` releases still ahead, soonest first, ≤ 4.
+ * - `needs` — at most one Hiring, one Buying and one Gig row.
+ * - `links` — the footer's set links.
  */
 export interface FrontResponse {
-  show?: ProgramListing;
+  show?: FrontShow;
+  events?: FrontEvent[];
+  needs?: FrontNeedRow[];
+  links?: FrontLinks;
 }
 
 /** The running build's identity — null when the deploy did not stamp one. */

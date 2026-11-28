@@ -1,49 +1,78 @@
 /**
- * FrontRoutes — the front page's anonymous read (stream arrival D14), by
- * supertest against a bare Express app with `FrontRoutes.setup`.
+ * FrontRoutes — the front page's anonymous read (stream arrival D14,
+ * front-page-sources D28–D30), by supertest against a bare Express app with
+ * `FrontRoutes.setup`.
  *
  * Proves the transport contract: anonymous 200 with no `set-cookie`; the
  * query forwarded as a name (by pattern) and a carrier (by list); any
  * other key or carrier a 400; a malformed name is a link naming nothing;
- * a world that cannot answer is `{}`. The named-else-featured rule itself
- * is `StreamLogic.program.test.ts`'s (frontListing).
+ * ⭐ every slice absent ALONE — a read that throws or overruns its budget
+ * drops only its own slice; every row projected onto its frozen key set;
+ * footer links only for `https:` values. The named-else-featured rule and
+ * the host line themselves are `StreamLogic.program.test.ts`'s.
  */
 
 import "../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import express, { type Express } from "express";
 import request from "supertest";
-import type { ProgramListing } from "@saxonberg/types";
+import type { FrontEvent, FrontNeedRow, FrontShow } from "@saxonberg/types";
 import { FrontRoutes } from "../FrontRoutes";
 import { StreamApi } from "../../mud/api/stream";
+import { PressApi } from "../../mud/api/press";
+import { EmploymentApi } from "../../mud/api/employment";
+import { ContractApi } from "../../mud/api/contract";
+import { AppApi } from "../../mud/api/app";
 
-const SHOW: ProgramListing = {
+const SHOW: FrontShow = {
   name: "cafe-hour",
   title: "The Cafe Hour",
   live: true,
   feeds: { twitch: "adaplays" },
+  nextShowAt: Date.UTC(2026, 11, 5, 18, 0),
+  host: { name: "Ada Lovelace", seat: "Prime Minister", acting: true },
 };
+const EVENT: FrontEvent = { headline: "Town meeting", date: "2026-12-04", atMs: Date.UTC(2026, 11, 4, 19, 0) };
+const HIRING: FrontNeedRow = { kind: "hiring", what: "a barkeep", where: "The Hall" };
+const BUYING: FrontNeedRow = { kind: "buying", what: "rope", where: "The Shopfront" };
+const GIG: FrontNeedRow = { kind: "gig", what: "deliver a crate to the plaza", where: "Testbed" };
 
 let app: Express;
 let calls: Array<[string | undefined, string | undefined]>;
+let settings: Record<string, string>;
+/** Each case runs on its own minute so the 15 s memo never carries over. */
+let clock = Date.UTC(2026, 11, 1);
 
 beforeEach(() => {
   calls = [];
+  settings = {};
+  clock += 60_000;
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(clock);
   vi.spyOn(StreamApi, "frontListing").mockImplementation(async (w, c) => {
     calls.push([w, c]);
     return SHOW;
   });
+  vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([EVENT]);
+  vi.spyOn(EmploymentApi, "topNeeds").mockResolvedValue([HIRING, BUYING]);
+  vi.spyOn(ContractApi, "topOpenGig").mockResolvedValue(GIG);
+  vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => settings[k] ?? "") as never);
   app = express();
   FrontRoutes.setup(app);
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
-describe("GET /api/front", () => {
+const quiet = () => vi.spyOn(console, "warn").mockImplementation(() => {});
+
+describe("GET /api/front — the query", () => {
   it("answers anonymously, sets no cookie", async () => {
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ show: SHOW });
+    expect(res.body).toEqual({ show: SHOW, events: [EVENT], needs: [HIRING, BUYING, GIG] });
     expect(res.headers["set-cookie"]).toBeUndefined();
     expect(calls).toEqual([[undefined, undefined]]);
   });
@@ -61,20 +90,146 @@ describe("GET /api/front", () => {
   it("refuses an unknown key or carrier", async () => {
     expect((await request(app).get("/api/front?channel=someone")).status).toBe(400);
     expect((await request(app).get("/api/front?watch=x1&carrier=vimeo")).status).toBe(400);
+    expect((await request(app).get("/api/front?now=1")).status).toBe(400);
     expect(calls).toEqual([]);
   });
+});
 
-  it("no featured program → no show band", async () => {
+describe("GET /api/front — every slice absent alone (D28)", () => {
+  it("no featured program → no show band; the rest still answer", async () => {
     vi.spyOn(StreamApi, "frontListing").mockResolvedValue(null);
-    expect((await request(app).get("/api/front")).body).toEqual({});
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.show).toBeUndefined();
+    expect(body.events).toEqual([EVENT]);
   });
 
-  it("a world that cannot answer is {} and a logged reason", async () => {
-    vi.spyOn(StreamApi, "frontListing").mockRejectedValue(new Error("world down"));
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  it.each([
+    ["show", () => vi.spyOn(StreamApi, "frontListing").mockRejectedValue(new Error("down"))],
+    ["events", () => vi.spyOn(PressApi, "upcomingEvents").mockRejectedValue(new Error("down"))],
+  ] as const)("the %s read throws → only that slice is absent, and it is logged", async (slice, breakIt) => {
+    breakIt();
+    const warn = quiet();
+    const res = await request(app).get("/api/front");
+    expect(res.status).toBe(200);
+    expect(res.body[slice]).toBeUndefined();
+    expect(res.body.needs).toEqual([HIRING, BUYING, GIG]);
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it("the houses' read throws → the gig still answers; both throw → no needs slice", async () => {
+    const warn = quiet();
+    vi.spyOn(EmploymentApi, "topNeeds").mockRejectedValue(new Error("down"));
+    expect((await request(app).get("/api/front")).body.needs).toEqual([GIG]);
+    vi.setSystemTime((clock += 60_000));
+    vi.spyOn(ContractApi, "topOpenGig").mockRejectedValue(new Error("down"));
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.needs).toBeUndefined();
+    expect(body.show).toEqual(SHOW);
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it("every read throws → {} with a 200, never a 500", async () => {
+    quiet();
+    for (const api of [
+      [StreamApi, "frontListing"],
+      [PressApi, "upcomingEvents"],
+      [EmploymentApi, "topNeeds"],
+      [ContractApi, "topOpenGig"],
+    ] as const) {
+      vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
+    }
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({});
+  });
+
+  it("an empty slice is not sent", async () => {
+    vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([]);
+    vi.spyOn(EmploymentApi, "topNeeds").mockResolvedValue([]);
+    vi.spyOn(ContractApi, "topOpenGig").mockResolvedValue(null);
+    expect((await request(app).get("/api/front")).body).toEqual({ show: SHOW });
+  });
+
+  it("a read over its budget is absent; the others answer", async () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    vi.setSystemTime((clock += 60_000));
+    const warn = quiet();
+    vi.spyOn(PressApi, "upcomingEvents").mockImplementation(() => new Promise(() => {}));
+    const pending = FrontRoutes.answer({}, { nowMs: clock, memo: false });
+    await vi.advanceTimersByTimeAsync(1600);
+    const body = await pending;
+    expect(body.events).toBeUndefined();
+    expect(body.show).toEqual(SHOW);
     expect(warn).toHaveBeenCalled();
+  });
+
+  it("the non-show reads are reused for a few seconds; the show is read every time", async () => {
+    const events = vi.spyOn(PressApi, "upcomingEvents");
+    await request(app).get("/api/front");
+    vi.setSystemTime(clock + 5_000);
+    await request(app).get("/api/front");
+    expect(events).toHaveBeenCalledTimes(1);
+    expect(calls).toHaveLength(2);
+    vi.setSystemTime(clock + 20_000);
+    await request(app).get("/api/front");
+    expect(events).toHaveBeenCalledTimes(2);
+  });
+
+  it("the staged read is never memoized and passes its own instant", async () => {
+    const events = vi.spyOn(PressApi, "upcomingEvents");
+    await FrontRoutes.answer({}, { nowMs: 111, memo: false });
+    await FrontRoutes.answer({}, { nowMs: 222, memo: false });
+    expect(events.mock.calls.map((c) => c[0])).toEqual([111, 222]);
+  });
+});
+
+describe("GET /api/front — frozen rows, no credential (D11, D27, D29)", () => {
+  it("every row carries exactly its frozen key set, whatever an Api adds", async () => {
+    vi.spyOn(StreamApi, "frontListing").mockResolvedValue({
+      ...SHOW,
+      host: { ...SHOW.host!, email: "founder@e2e.local" } as never,
+      runner: "p-123",
+    } as never);
+    vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([{ ...EVENT, author: "x" } as never]);
+    vi.spyOn(EmploymentApi, "topNeeds").mockResolvedValue([{ ...HIRING, poster: "p-1", wage: 5 } as never]);
+    vi.spyOn(ContractApi, "topOpenGig").mockResolvedValue({ ...GIG, rewardMinor: 900 } as never);
+    const body = (await request(app).get("/api/front")).body;
+    expect(Object.keys(body.show).sort()).toEqual(["feeds", "host", "live", "name", "nextShowAt", "title"]);
+    expect(Object.keys(body.show.host).sort()).toEqual(["acting", "name", "seat"]);
+    expect(Object.keys(body.events[0]).sort()).toEqual(["atMs", "date", "headline"]);
+    for (const row of body.needs) expect(Object.keys(row).sort()).toEqual(["kind", "what", "where"]);
+    expect(JSON.stringify(body)).not.toContain("founder@e2e.local");
+  });
+
+  it("the body never carries the founder's configured credential", async () => {
+    const was = process.env.FOUNDER_GOOGLE_EMAIL;
+    process.env.FOUNDER_GOOGLE_EMAIL = "founder@e2e.local";
+    try {
+      const text = (await request(app).get("/api/front")).text;
+      expect(text).not.toContain("founder@e2e.local");
+    } finally {
+      if (was === undefined) delete process.env.FOUNDER_GOOGLE_EMAIL;
+      else process.env.FOUNDER_GOOGLE_EMAIL = was;
+    }
+  });
+
+  it("footer links: only set keys, only https:", async () => {
+    expect((await request(app).get("/api/front")).body.links).toBeUndefined();
+    vi.setSystemTime((clock += 60_000));
+    const warn = quiet();
+    settings = {
+      "front.discordUrl": "https://discord.gg/abc",
+      "front.publicRecordUrl": "http://record.example",
+      "front.privacyUrl": "not a url",
+    };
+    expect((await request(app).get("/api/front")).body.links).toEqual({ discord: "https://discord.gg/abc" });
+    expect(warn).toHaveBeenCalledTimes(2);
+    vi.setSystemTime((clock += 60_000));
+    settings["front.privacyUrl"] = "https://example.org/privacy";
+    expect((await request(app).get("/api/front")).body.links).toEqual({
+      discord: "https://discord.gg/abc",
+      privacy: "https://example.org/privacy",
+    });
   });
 });

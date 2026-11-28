@@ -25,7 +25,7 @@ import type { StreamerTarget, ParsedTarget } from '../lib/streaming/StreamerTarg
 import type { RelayChannelRef } from '../platform/idea/StreamRelay';
 import { SecurityApi } from './security';
 import type { StandbyReason, StandbyReading } from '../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow } from '@saxonberg/types';
 import type {
   BroadcastChannels,
   BroadcastHost,
@@ -244,13 +244,15 @@ export class StreamApi {
    * exists and has a feed on `carrier` — else the featured one
    * (`stream.featuredProgram`), else null. So a link only ever selects
    * among programs' proven feeds, and the answer names the program the
-   * client must use from then on.
+   * client must use from then on. It carries the show's `host` line
+   * (front-page-sources D11, `CompactApi.publicFaceOf`) — a name and a
+   * seat, never a credential.
    */
   static frontListing(
     watch?: string,
     carrier?: BroadcastService,
     nowMs: number = Date.now(),
-  ): Promise<ProgramListing | null> {
+  ): Promise<FrontShow | null> {
     return logic().frontListing(watch, carrier, nowMs);
   }
 

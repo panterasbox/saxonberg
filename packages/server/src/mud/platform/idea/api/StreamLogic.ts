@@ -32,10 +32,11 @@ import { TWITCH_SCOPE_WRITE_CHAT } from '@saxonberg/types';
 import { TwitchRelayReader } from '../../../../backend/TwitchRelayReader';
 import { createHash, randomBytes } from 'node:crypto';
 import { DocumentApi } from '../../../api/document';
+import { CompactApi } from '../../../api/compact';
 import { StandbyReason } from '../../../lib/livestream/StandbyReason';
 import { LowerThirdPanel } from '../../../lib/livestream/LowerThirdPanel';
 import type { StandbyReading } from '../../../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow } from '@saxonberg/types';
 import { BROADCAST_TOKEN_SCOPES, BROADCAST_SERVICES } from '../../../lib/livestream/Broadcast';
 import type {
   BroadcastChannels,
@@ -612,14 +613,29 @@ export class StreamLogic extends ApiLogic {
     watch?: string,
     carrier?: BroadcastService,
     nowMs: number = Date.now(),
-  ): Promise<ProgramListing | null> {
+  ): Promise<FrontShow | null> {
+    let program: Program | null = null;
     if (watch && carrier && PROGRAM_NAME_RE.test(watch)) {
-      const named = await namedListing(watch, carrier, nowMs);
-      if (named) return named;
+      const named = await readProgram(watch);
+      if (named?.feedOn(carrier)) program = named;
     }
-    const featured = AppApi.setting(AppSettingKeys.streamFeaturedProgram).trim().toLowerCase();
-    if (!featured) return null;
-    return namedListing(featured, undefined, nowMs);
+    if (!program) {
+      const featured = AppApi.setting(AppSettingKeys.streamFeaturedProgram).trim().toLowerCase();
+      if (!featured) return null;
+      program = await readProgram(featured);
+      if (!program) return null;
+    }
+    const show: FrontShow = listingOf(program, nowMs);
+    // ⭐ D11 — the host line: the account behind the show, as the Compact
+    // names it. The in-game listing never computes it.
+    const hostId = program.hostPlayerId();
+    const face = hostId ? await CompactApi.publicFaceOf(hostId) : null;
+    if (face) {
+      show.host = { name: face.name };
+      if (face.seat) show.host.seat = face.seat;
+      if (face.acting) show.host.acting = true;
+    }
+    return show;
   }
 
   /** See {@link StreamApi.runProgram}. */

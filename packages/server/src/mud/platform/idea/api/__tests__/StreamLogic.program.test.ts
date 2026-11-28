@@ -28,6 +28,7 @@ import { GoogleProfile } from '../../../../lib/identity/GoogleProfile';
 import { StuffApi } from '../../../../api/stuff';
 import { MixinApi } from '../../../../api/mixin';
 import { AppApi } from '../../../../api/app';
+import { CompactApi } from '../../../../api/compact';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -119,6 +120,9 @@ beforeEach(() => {
   vi.spyOn(ExecutionContextApi, 'getActor').mockImplementation(() =>
     acting ? (avatarOf(acting) as never) : null,
   );
+  // The host line's own read is CompactLogic's (CompactLogic tests); here
+  // an account with no Compact face, unless a case says otherwise.
+  vi.spyOn(CompactApi, 'publicFaceOf').mockResolvedValue(null);
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) =>
     !!s && typeof (s as { _key?: unknown })._key === 'string') as never);
   vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) =>
@@ -518,8 +522,14 @@ describe('program schedule — the weekly slot is judged by WeeklySlot (front-pa
 
 describe('the front page\'s program — frontListing (D14)', () => {
   let featured: string;
+  let faces: string[];
   beforeEach(async () => {
     featured = '';
+    faces = [];
+    vi.spyOn(CompactApi, 'publicFaceOf').mockImplementation(async (id: string) => {
+      faces.push(id);
+      return id === 'ada' ? { name: 'Ada', seat: 'Prime Minister', acting: true } : id === 'bo' ? { name: 'Bo' } : null;
+    });
     vi.spyOn(AppApi, 'setting').mockImplementation(((k: string) =>
       k === 'stream.featuredProgram' ? featured : '') as never);
     linkTwitch(ada, 'adaplays');
@@ -562,6 +572,24 @@ describe('the front page\'s program — frontListing (D14)', () => {
     for (const [w, c] of [['other-show', 'twitch'], ['no-feed', 'kick'], ['nope', 'kick'], ['Bad Name', 'kick']] as const) {
       expect((await StreamApi.frontListing(w, c))?.name).toBe('cafe-hour');
     }
+  });
+
+  it('⭐ the host line is the Compact face of the account whose home owns it (D11)', async () => {
+    featured = 'cafe-hour';
+    const show = await StreamApi.frontListing();
+    expect(faces).toEqual(['ada']);
+    expect(show?.host).toEqual({ name: 'Ada', seat: 'Prime Minister', acting: true });
+    featured = 'other-show';
+    expect((await StreamApi.frontListing())?.host).toEqual({ name: 'Bo' });
+  });
+
+  it('an account with no character to name → no host line; the in-game listing never has one', async () => {
+    featured = 'cafe-hour';
+    vi.spyOn(CompactApi, 'publicFaceOf').mockResolvedValue(null);
+    const show = await StreamApi.frontListing();
+    expect(show?.name).toBe('cafe-hour');
+    expect(show && 'host' in show).toBe(false);
+    expect(await StreamApi.programListing('cafe-hour')).not.toHaveProperty('host');
   });
 
   it('changing the setting changes the answer', async () => {

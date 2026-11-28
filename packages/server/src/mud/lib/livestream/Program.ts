@@ -128,6 +128,17 @@ export class Program {
     return this.data.runner;
   }
 
+  /**
+   * ⭐ Whose show it is (front-page-sources D11): the player whose home
+   * owns the program (`/home/<playerId>`), else the player in the chair,
+   * else nobody. An institution's program has a host only while somebody
+   * runs it.
+   */
+  hostPlayerId(): string | null {
+    const home = /^\/home\/([^/]+)$/.exec(this.data.owner);
+    return home?.[1] ?? this.data.runner;
+  }
+
   /** The record as stored. */
   toData(): ProgramData {
     return {
