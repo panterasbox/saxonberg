@@ -43,6 +43,11 @@ platform first.
 
 ---
 
+> ⭐ **2026-11-28 → [afterlife-slate](../world/afterlife-slate.md):** the kernel keeps dying, the bodiless
+> state, the aether while dead, `reembody` and the `passage` floor; afterlives are packs answering a death
+> hook by where you died; `passage` stays available inside any underworld; the shade looks like the person
+> it was. Thesis 5's Hades and Thesis 7's ladder are a pack's to fill.
+
 ## Thesis 1 — The three-layer self — shipped
 
 **Shipped as designed** — the Participant/Vessel/ShadeAvatar split is exactly what mortality.md's shade is. See mortality.md § The shade and connection.md / state-model.md for the `Login`↔`Interactive`↔`Avatar` handoff it names.

@@ -199,6 +199,64 @@ it is worth a week later.**
 
 ---
 
+## ⭐⭐⭐ Foraging, tied to biomes, magic and the hunt **[DECIDED — the owner, 2026-11-28]**
+
+Designed in the same sitting as the [biome design](../tech-debt/biome-normalization-slate.md)
+§ *The design*, the field's worldcrafting ([mana pack](./mana-economy-design-pack.md) § 13i), the
+beasts' arcs ([bestiary-slate](../world/bestiary-slate.md) § 18) and the hunt's economy
+([hunting-slate](../trades/hunting-slate.md) § *The economy of a hunt*). ⚠ Taken on its own terms,
+not as pharma's source step — pharma is its own conversation.
+
+### F1 · A forager's map is a map of habitats, not rooms
+
+Foraging reads the same layers as hunting: **the biome's names and the anthrome's** (field weeds and
+hedgerow plants from farmland; pavement weeds and the churchyard's wild garlic from settlement), and
+**habitats within a biome** — cave fungi in the dark and damp, seaweed, mussels and samphire on the
+tide line, watercress and reeds along a river within the land, and **alpine herbs only above the
+derived treeline** (biome D5 — warm the climate and they move up the slope). What a forager knows is a
+fact about habitat and season (*chanterelles under oak on wet ground after the first autumn rain*),
+which is why the map transfers to a wood they have never seen.
+
+### F2 · The field grows things
+
+- **Charged ground grows charged plants** — charge is an ordinary material property (the mana pack's
+  never-author-charge rule is struck); some plants and fungi **need** the field and grow only where it
+  runs high.
+- ⭐ **The indicator species are forageable** (biome D11): the glowing fungi at a node's rim are the
+  sign and a harvest. **Foragers are the first readers of the field**, long before anyone sends for a
+  dowser.
+- **Worldcrafting causes grow their own flora** — the flower that grows only where the star fell, the
+  battlefield's poppies charged by the dead (history), the herbs of the uncut wood (setting). The
+  cause is the story; the plant is the proof.
+
+### F3 · Foraging is a link in the arcs
+
+Beasts interact only through what they share (bestiary § 18d), and plants are part of what they share:
+
+- **stripping a grove thins its life** → weakens a biotic node → weakens the relict the place pays
+  for: overforage the old wood and the leshy weakens, or turns on the village — the cause a herb market
+  three towns off;
+- **taking the berries starves the bear**, and the bear raids the village — a cascade;
+- **the rare herb grows at a ring's core**, where the field is strongest and the wyrm sleeps — the
+  forager needs a hunter, stealth or a lure, and foraging and hunting meet in one quest.
+
+⭐ **The requirement on the population model grows**: plants and beasts must share supplies, so taking
+one changes the other.
+
+### F4 · The same four money flows, in foraging's versions
+
+- **Goods** — plants, fungi, resins, dyes; charged plants to potion-makers. An ordinary goods market,
+  as hunting's parts are.
+- **Services** — guiding, teaching the map (a real apprenticeship), selling patch knowledge (the
+  almanac, above).
+- ⭐ **Rights are foraging's central stories** — common land and customary rights (gleaning, picking on
+  the common) · **enclosure** (a landowner fences the common — the real historical fight) · the sacred
+  grove where picking is forbidden · a corpo prospecting a wood for something it can own.
+- **Commissions** take the bounty's place — somebody pays for one rare thing, and getting it means
+  working the arc around it.
+- **Who pays is a story**, as with the hunt: the town defending its common, the landowner enclosing
+  it, the corpo prospecting, the black market buying the poison plant.
+
 # Part 2 — the consumable table
 
 ## ⭐⭐⭐⭐ The function IS the design
@@ -384,6 +442,9 @@ is trying to answer another's question, so they compose cleanly.
 > an anthrome beside it) NAMES species; how names become what you find — counts, stock and recovery,
 > the area a population covers, the owning pack, making an individual on encounter — is left open for
 > this design, with no lean. ⛔ The shipped fishing trade is not a precedent; it is rebuilt to match.
+> ⭐ **And one requirement** ([bestiary-slate](../world/bestiary-slate.md) § 18d): whatever population
+> model is chosen must let a shortage move a beast, a removed predator change its prey, and two beasts
+> compete for one supply — the quest arc is made of those links.
 
 Per-room tables mean ten thousand hand-tagged rooms. **The answer already
 ships twice** — `Biome`'s **outward-walking chain resolution** and Zone's
