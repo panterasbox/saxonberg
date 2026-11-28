@@ -9,11 +9,16 @@
 verbs: [brush]
 category: inventory
 controller: /platform/idea/cmd/inventory/BrushController
-description: "Brush the loose dirt out of something"
+description: "Brush the loose dirt out of something, or the rust off it"
 help: |
   `brush coat`, `brush rug with beater` — what is loose comes out: crumbs,
   grit, ash, flour, dried mud. Grease and sweat stay for the wash, and a
   set stain for a bleach. A beater or a stiff brush does more than a broom.
+
+  Rust, verdigris and tarnish come off under a wire brush and nothing
+  softer — name it: `brush bar with wire brush`. It takes the scale off
+  for good. Mold comes off under any brush. Pitting stays, and so does
+  the weight the rust has eaten.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
@@ -23,12 +28,16 @@ args:
     type: object
     required: true
     scope: "~reachable"
-    requires: SoilableMixin
+    # ⭐ The protocol (decomposition D9): the dirt and the decay together —
+    # a tool or a weapon is not Soilable, and it can rust.
+    requires: BrushableMixin
   - name: tool
     prepositionRequired: true
     type: objects
     required: false
     prepositions: [with, using]
+    # ⚠ The soft brushes only. A wire brush (`capability.scouring`) strips
+    # what it touches for good, so it is used only when named (D9, P15).
     default: "~person:[capability.brushing or capability.sweeping],~reachable:[capability.brushing or capability.sweeping]"
     scope: ["~reachable"]
     requires: [ToolMixin]

@@ -33,7 +33,8 @@ import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
 import { GrammarApi } from '../../api/grammar';
-import { DecayLadder, DecayMark, type DecayMarkRecord } from './DecayMark';
+import { BrushableMixin } from '../cleanliness/Brushable';
+import { DecayLadder, DecayMark, type BrushOffer, type DecayMarkRecord } from './DecayMark';
 import type { DecayStay } from './Degradation';
 import { MaterialApi } from '../../api/material';
 
@@ -99,7 +100,38 @@ export interface Durable {
    * on a dyed thing by the sun law, and the last stay's wet.
    */
   seedHistory(value: unknown): Promise<void>;
+  /**
+   * ⭐ Brush the decay off it (decomposition D9): a wire brush (`scouring`)
+   * clears a bloom or flaking scale and leaves pitting `scoured`; any brush
+   * takes mold off. The lost metal stays, and so do the pits. Refuses
+   * `needs-wire-brush` when scale stands and nothing scours, and
+   * `nothing-to-brush` when nothing would come off. `commit: false` says
+   * what WOULD happen and changes nothing.
+   */
+  scourDecay(tool: BrushOffer, opts?: { commit?: boolean }): ScourAnswer;
 }
+
+/** One mark a brushing changed, by part (`null` = the whole). */
+export interface ScourChange {
+  part: string | null;
+  mechanism: string;
+  band: string;
+  /** The material's word for its corrosion (rust · verdigris · tarnish). */
+  product: string;
+}
+
+/** What `scourDecay` did, or why it would do nothing. */
+export type ScourAnswer =
+  | {
+      ok: true;
+      /** Marks that came off. */
+      cleared: ScourChange[];
+      /** Pitting brushed out, its pits left. */
+      scoured: ScourChange[];
+      /** Scale still stands that only a wire brush would take. */
+      wantsWireBrush: boolean;
+    }
+  | { ok: false; reason: 'needs-wire-brush' | 'nothing-to-brush'; facts: Record<string, unknown> };
 
 /** A game year, in days (the calendar's 360). */
 const DAYS_PER_YEAR = 360;
@@ -216,7 +248,9 @@ function wholeDecay(host: Stuff & Durable): { mark: DecayMark; product: string }
 }
 
 export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class DurableMixin extends Base implements Durable {
+  // ⭐ A brush goes over it (`BrushableMixin`, decomposition D9): rust,
+  // verdigris, tarnish and mold come off a thing that wears.
+  return class DurableMixin extends BrushableMixin(Base) implements Durable {
     static _mixinName = 'DurableMixin';
 
     static markupAugmenters: MarkupAugmenter[] = [durableAugmenter];
@@ -415,6 +449,60 @@ export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!material || !MixinApi.hasDegradation(material)) return;
       const marks = material.decayOver(stays);
       if (marks.length > 0) this.markWhole(marks);
+    }
+
+    scourDecay(tool: BrushOffer, opts: { commit?: boolean } = {}): ScourAnswer {
+      const commit = opts.commit !== false;
+      const out = { cleared: [] as ScourChange[], scoured: [] as ScourChange[], wantsWireBrush: false };
+      const kept = this.scourMarks(null, this.decayMarks, this.wholeProduct(), tool, out);
+      if (commit) this.decayMarks = kept;
+      return DurableMixin.answerScour(out);
+    }
+
+    /**
+     * ⭐ One mark list under a brush: what comes off, what is scoured, and
+     * whether scale a wire brush would take still stands. Shared by the
+     * whole and (in `Assembled`) every line.
+     */
+    protected scourMarks(
+      part: string | null,
+      marks: readonly DecayMarkRecord[],
+      product: string,
+      tool: BrushOffer,
+      out: { cleared: ScourChange[]; scoured: ScourChange[]; wantsWireBrush: boolean },
+    ): DecayMarkRecord[] {
+      const kept: DecayMarkRecord[] = [];
+      for (const r of marks) {
+        const mark = new DecayMark(r);
+        const change = { part, mechanism: r.mechanism, band: r.band, product };
+        const outcome = mark.under(tool);
+        if (outcome === 'cleared') {
+          out.cleared.push(change);
+          continue;
+        }
+        if (outcome === 'scoured') {
+          out.scoured.push(change);
+          kept.push(mark.scouredRecord());
+          continue;
+        }
+        if (mark.wantsScouring()) out.wantsWireBrush = true;
+        kept.push(r);
+      }
+      return kept;
+    }
+
+    /** The whole's material word for its corrosion. */
+    protected wholeProduct(): string {
+      const host = this as unknown as Stuff;
+      const material = MixinApi.isTangible(host) ? host.getMaterial() : null;
+      return material && MixinApi.hasDegradation(material) ? (material.productOf('corrosion') ?? '') : '';
+    }
+
+    /** The answer for what a brushing did (the model's refusal, never the verb's). */
+    protected static answerScour(out: { cleared: ScourChange[]; scoured: ScourChange[]; wantsWireBrush: boolean }): ScourAnswer {
+      if (out.cleared.length > 0 || out.scoured.length > 0) return { ok: true, ...out };
+      if (out.wantsWireBrush) return { ok: false, reason: 'needs-wire-brush', facts: {} };
+      return { ok: false, reason: 'nothing-to-brush', facts: {} };
     }
 
     /** The authored stays, each environment loaded by its path; a typed throw names the row. */

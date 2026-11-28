@@ -471,3 +471,66 @@ describe('W2 — decay on look (D13)', () => {
     expect(p.getMarkupLong(viewer())).not.toMatch(/rust|soft|mold|rotted/);
   });
 });
+
+describe('W4 — brushing the decay off (D9)', () => {
+  const WIRE = { brushing: false, scouring: true };
+  const SOFT = { brushing: true, scouring: false };
+  const HAND = { brushing: false, scouring: false };
+
+  async function bar(band: string, path: string): Promise<Assembly> {
+    const b = makeStuffAtPath(() => new Assembly(), path);
+    b.setMass(Quantity.of(10, 'kg'));
+    b.setMaterial(StuffApi.findByTemplatePath(IRON) as never);
+    await applier().apply(b, { decay: { whole: { corrosion: band } } }, { mode: 'mint' });
+    return b;
+  }
+
+  it('⭐ a wire brush clears a bloom and flaking scale', async () => {
+    for (const band of ['bloom', 'flaking']) {
+      const b = await bar(band, `/x/thing/dc-scour-${band}`);
+      const out = b.scourDecay(WIRE);
+      expect(out).toMatchObject({ ok: true, cleared: [{ part: null, mechanism: 'corrosion', band, product: 'rust' }] });
+      expect(b.getDecayMarks()).toEqual([]);
+      // The ceiling lifts: a mend can now go past it (D10).
+      expect(b.decayCeiling()).toEqual({ ceiling: 1, cure: null });
+    }
+  });
+
+  it('⭐ pitting is scoured, not cleared: the pits and the lost metal stay', async () => {
+    const b = await bar('pitted', '/x/thing/dc-scour-pit');
+    const kg = b.getMass().rawValue();
+    const out = b.scourDecay(WIRE);
+    expect(out).toMatchObject({ ok: true, scoured: [{ band: 'pitted' }], cleared: [] });
+    expect(b.getDecayMarks()).toEqual([{ mechanism: 'corrosion', band: 'pitted', scoured: true }]);
+    expect(b.getMass().rawValue()).toBe(kg);
+    expect(b.decayCeiling().ceiling).toBeCloseTo(0.35, 9);
+    // A second pass has nothing to take.
+    expect(b.scourDecay(WIRE)).toMatchObject({ ok: false, reason: 'nothing-to-brush' });
+  });
+
+  it('a soft brush or a bare hand on rust refuses, naming the wire brush', async () => {
+    const b = await bar('flaking', '/x/thing/dc-soft');
+    expect(b.scourDecay(SOFT)).toMatchObject({ ok: false, reason: 'needs-wire-brush' });
+    expect(b.scourDecay(HAND)).toMatchObject({ ok: false, reason: 'needs-wire-brush' });
+    expect(b.getDecayMarks()).toEqual([{ mechanism: 'corrosion', band: 'flaking' }]);
+  });
+
+  it('mold comes off under any brush; rust beside it wants a wire brush, and says so', async () => {
+    const p = await mintPick({ haft: { mold: 'furred' }, head: { corrosion: 'bloom' } });
+    const out = p.scourDecay(SOFT);
+    expect(out).toMatchObject({ ok: true, cleared: [{ part: 'haft', mechanism: 'mold' }], wantsWireBrush: true });
+    expect(p.getDecayMarks('haft')).toEqual([]);
+    expect(p.getDecayMarks('head')).toEqual([{ mechanism: 'corrosion', band: 'bloom' }]);
+  });
+
+  it('rot does not brush off', async () => {
+    const p = await mintPick({ haft: { rot: 'soft' } });
+    expect(p.scourDecay(WIRE)).toMatchObject({ ok: false, reason: 'nothing-to-brush' });
+  });
+
+  it('`commit: false` says what would happen and changes nothing', async () => {
+    const b = await bar('bloom', '/x/thing/dc-preview');
+    expect(b.scourDecay(WIRE, { commit: false })).toMatchObject({ ok: true });
+    expect(b.getDecayMarks()).toEqual([{ mechanism: 'corrosion', band: 'bloom' }]);
+  });
+});

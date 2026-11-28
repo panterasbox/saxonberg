@@ -318,6 +318,7 @@ import type { Anchoring } from '../lib/expanse/Anchoring';
 import type { Launchable } from '../lib/place/Launchable';
 import type { Heated } from '../lib/fire/Heated';
 import type { Washable } from '../lib/cleanliness/Washable';
+import type { Brushable } from '../lib/cleanliness/Brushable';
 import type { Sweepable } from '../lib/cleanliness/Sweepable';
 import type { LiftSource } from '../lib/pump/LiftSource';
 import type { PumpSource } from '../lib/pump/PumpSource';
@@ -2655,6 +2656,11 @@ export class MixinApi {
   /** ⭐ Taken to the fire and held there — `heat` (`HeatedMixin`, a protocol; W7c). */
   public static isHeated(obj: Stuff): obj is Stuff & Heated {
     return this.hasMixin(obj, Mixins.Heated);
+  }
+
+  /** ⭐ A thing a brush goes over — its dirt and its decay — `brush` (`BrushableMixin`, a protocol; decomposition D9). */
+  public static isBrushable(obj: Stuff): obj is Stuff & Brushable {
+    return this.hasMixin(obj, Mixins.Brushable);
   }
 
   /** ⭐ A thing (or a body's hands) washed at water — `wash` (`WashableMixin`, a protocol; W7c). */

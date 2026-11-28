@@ -312,6 +312,17 @@ export class DecayLadder {
   }
 }
 
+/** What a brush in hand offers (decomposition D9). */
+export interface BrushOffer {
+  /** A soft brush, a broom, a beater — anything that brushes. */
+  brushing: boolean;
+  /** A wire brush — the one thing that takes scale off metal. */
+  scouring: boolean;
+}
+
+/** What a brushing does to one mark. */
+export type BrushOutcome = "cleared" | "scoured" | "stays";
+
 /** What a mark is read from: a stored record, or an authored fade. */
 export interface DecayMarkInput {
   mechanism: DecayMechanism;
@@ -364,6 +375,30 @@ export class DecayMark {
       );
     }
     return { ...this.rec, mechanism: this.rec.mechanism };
+  }
+
+  /**
+   * ⭐ What a brushing does to this mark (D9) — the model's decision, not
+   * the verb's: a wire brush clears a bloom or flaking scale, and takes the
+   * scale out of pitting but leaves the pits (`scoured`); any brush takes
+   * mold off; nothing else comes off under a brush.
+   */
+  public under(tool: BrushOffer): BrushOutcome {
+    const cure = this.spec.clearedBy;
+    if (cure === "scouring") return tool.scouring ? "cleared" : "stays";
+    if (cure === "brushing") return tool.brushing || tool.scouring ? "cleared" : "stays";
+    if (this.isScourable()) return tool.scouring ? "scoured" : "stays";
+    return "stays";
+  }
+
+  /** Scale a wire brush would still take out (unscoured corrosion short of failure). */
+  public wantsScouring(): boolean {
+    return this.spec.clearedBy === "scouring" || this.isScourable();
+  }
+
+  /** The record once a wire brush has been through it. */
+  public scouredRecord(): DecayMarkRecord {
+    return { ...this.record(), scoured: true };
   }
 
   /** Fade only: the bleach dose this band stands for; `null` on any other. */

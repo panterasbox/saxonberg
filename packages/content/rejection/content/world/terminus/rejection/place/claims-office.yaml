@@ -78,6 +78,9 @@ data:
     # wood only) — a stranded recipe (scripting-decouple census). The rack
     # is the shipped answer to the till.
     - /trade/tanning/thing/packing
+    # ⭐ A wire brush (decomposition D9), for what the rack's own tools
+    # are going rusty with — and the one brush that takes scale off.
+    - /stuff/thing/gear/wire-brush
     # A light, because the sites are outdoor rooms and the sun sets.
     - /world/terminus/rejection/thing/glowcap-jar
   cast:

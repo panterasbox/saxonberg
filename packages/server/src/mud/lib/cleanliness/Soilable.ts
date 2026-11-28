@@ -46,6 +46,7 @@ import { WorldClockApi } from '../../api/worldclock';
 import { AppSettingKeys } from '../config/AppSettings';
 import { TemplatePaths } from '../paths';
 import { Contamination } from '../material/Contaminable';
+import { BrushableMixin } from './Brushable';
 import { WashableMixin } from './Washable';
 import { DirtKinds, type DirtKindDescriptor } from './DirtKind';
 import type { CleanserAction, CleanserDescriptor } from './Cleanser';
@@ -332,7 +333,8 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
 ) {
   // ⭐ A soilable thing is washed (`WashableMixin`, controller-liquidity W7c):
   // `wash` asks it the plan, and the default washes the load by `washSite`.
-  return class SoilableMixin extends WashableMixin(Base) implements Soilable {
+  // …and brushed (`BrushableMixin`, decomposition D9): the loose dirt out.
+  return class SoilableMixin extends BrushableMixin(WashableMixin(Base)) implements Soilable {
     static _mixinName: string = 'SoilableMixin';
 
     static fieldMeta: FieldMeta = {

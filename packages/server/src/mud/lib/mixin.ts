@@ -786,6 +786,9 @@ export const Mixins = {
   // retired in W18 — one host, so a method on the build).
   Heated: 'HeatedMixin',
   Washable: 'WashableMixin',
+  // ⭐ A brush goes over it: the dirt and the decay together — `brush`
+  // (decomposition W4, D9).
+  Brushable: 'BrushableMixin',
   Sweepable: 'SweepableMixin',
   // ⭐ A piece can be taken from it — `sample` (controller-liquidity W7c).
   Sampleable: 'SampleableMixin',
@@ -1203,6 +1206,7 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   LaunchableMixin: "{} isn't water you could put a boat into",
   HeatedMixin: "{} isn't something you take to the fire — to warm it, set it on one (`put … on hearth`)",
   WashableMixin: "{} can't be washed",
+  BrushableMixin: "{} isn't something a brush would do anything for",
   SweepableMixin: "{} isn't something you could sweep",
   SampleableMixin: "{} is not matter you could take a piece of",
   PourTargetMixin: "you can't pour anything into {}",
