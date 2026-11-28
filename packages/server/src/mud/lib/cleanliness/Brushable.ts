@@ -56,6 +56,8 @@ export interface Brushable {
    * starts — or `null` when it may go ahead. A thing with loose dirt to
    * give up is never refused here: what a brush lifts is only known by
    * brushing it.
+   *
+   * @nothing `null` is no refusal at all: nothing stands in the way.
    */
   brushRefusal(offer: BrushOffer): BrushRefusal | null;
   /** Brush it by `offer` at `effort`: what came off, and what stays. */
@@ -67,6 +69,7 @@ export function BrushableMixin<TBase extends MixinConstructor>(Base: TBase) {
     static _mixinName = 'BrushableMixin';
     static _mixinKind = 'protocol';
 
+    /** @nothing `null` is no refusal at all: nothing stands in the way. */
     public brushRefusal(offer: BrushOffer): BrushRefusal | null {
       const self = this as unknown as Stuff;
       if (MixinApi.isFloor(self)) return { ok: false, reason: 'sweep-it', facts: {} };

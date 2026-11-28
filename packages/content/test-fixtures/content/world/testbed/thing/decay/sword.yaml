@@ -12,6 +12,7 @@ data:
   longDescription: A plain sword for the testbed.
   _materialPath: /stuff/idea/material/alloy/steel
   mass: 1.3
+  constructionForm: bladed
   bill:
     parts:
       - { part: blade, template: /trade/smithing/thing/sword-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }

@@ -1369,6 +1369,28 @@ Implements D12.
   converted row and reads its marks.
 - Commit: `build(decomposition W5): the anchor, the ring, the hire tools and a bog sword`
 
+**W5 ✅ done (548b5ea98).**
+- ⚠ **The anchor is ONE piece** (`whole: pitted`), not shank + stock +
+  ring. No recipe makes an anchor's parts, and `lint:bills`'
+  `UNMADE_PARTS` may only shrink. It still reads rusted on `look`, still
+  weighs less than its 300 kg (≈ 255), and the per-part reading is the
+  hire pick's. The anchor-smith's recipe is the seam that would give it
+  a bill.
+- The hire tools have their own short names (*rusty pinch bar*, *old
+  miner's pick*), and the rack's prose now names what is on it.
+- The bog sword restates the shipped sword's whole bill with a leather
+  grip. `world-seed` gained a `generic-objects` dependency
+  (`lint:pack-extends`, `pnpm install`).
+- The testbed twins carry `unreachable: exemplar` (`lint:reachability`
+  arm R) and are named in the scaffold as `DECAY`. The sword twin uses
+  the shipped part templates, so `lint:bills` stays satisfied.
+- `lint:census` clause (g) now reads a history stay's `in` as a
+  decay-environment document.
+- The converted-rows test lives at `world/__tests__/decay-world-rows.test.ts`
+  (`lint:test-content`: a test of real content lives with the content).
+  It mints every converted row from the shipped files, folding
+  `extends:` with the lint family's `effectiveRow`.
+
 ### W6 — the drive, the walk, the pages
 
 Implements D17, D18.

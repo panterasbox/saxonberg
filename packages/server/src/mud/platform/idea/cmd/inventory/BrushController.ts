@@ -95,7 +95,12 @@ export default class BrushController extends ManualBuildController<BrushModel> {
     if (!did && !result.wantsWireBrush) {
       sentences.push(Mml.compose`You brush ${Mml.thing(target)}, and nothing much comes out of it — what is left wants washing.`);
     }
-    if (did) void PersistableApi.captureHostOf(target);
+    if (did) {
+      // The act changed the thing's runtime state: its host keeps it.
+      PersistableApi.captureHostOf(target).catch((err: unknown) => {
+        console.error(`BrushController: capturing the host of ${target.stuffId} failed:`, err);
+      });
+    }
     let body = Mml.compose``;
     for (const [i, line] of sentences.entries()) body = i === 0 ? line : Mml.compose`${body} ${line}`;
     MessageApi.scene(giver)
