@@ -160,6 +160,10 @@ wagon, the coach, a barge, a mount.
 7. **Governance:** a cut-off (signs and knowledge; tomorrow; the house's policy) lifts on its own; a
    bar ban needs an appeal; liability and drunk-in-charge are tier C.
 
+> ⭐ **2026-11-28 → [daves-bar-slate](../world/daves-bar-slate.md) B1:** spirits come out clean of mana
+> (the still keeps it) while beer and wine keep their charge; the bar's decision matrix reads this
+> slate's trade-offs.
+
 ## 9. Open
 
 1. **Consent while drunk.** Signing a contract, agreeing to lethal fight terms. Real law treats
