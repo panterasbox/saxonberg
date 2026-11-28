@@ -427,7 +427,7 @@ dose-response window, a half-life (metabolism's clearance ships), a route, inter
 tolerance (exertion's alcohol-tolerance stock ships and generalizes). Efficacy is invisible except
 through outcomes.
 
-## ⭐⭐⭐ How medicine works — what we mirror (owner, 2026-11-28) **[DECIDED]**
+## ⭐⭐⭐ How medicine works — what we mirror (owner, 2026-11-28) **[DECIDED — P1–P7]**
 
 The owner: *"if we're gonna talk pharma we should actually talk about how medicine works and if there's
 any sort of classification system or taxonomy we want to mirror … pill vs injection vs inhaled … how
@@ -474,6 +474,88 @@ substance: identity, purity, strength).
   contact toxins land.
 - ⭐ **Routes arrive by epoch** (lens 5): the hypodermic syringe is the 1850s, inhaled anesthesia the
   1840s — before the syringe, injection exists only through an open cut.
+
+### P4 · ⭐⭐⭐ Chemistry: a compound is a few properties, and everything derives from them
+
+The owner: *"there's a whole chemistry to all this and manufacturing and the economics of it all like
+where's any of that?"* Medicinal compounds fall into a handful of chemical families, and a family's
+properties decide how it is got out, kept and ruined:
+
+| family | examples | what decides its handling |
+|---|---|---|
+| alkaloids (nitrogen bases) | morphine, quinine, atropine, caffeine, nicotine | ⭐ **acid and base** — as a salt it dissolves in water, as a free base in oil, alcohol or ether; shuttled between them to purify |
+| glycosides (sugar-bound) | salicin (willow), digitalis (foxglove) | water or alcohol; heat or acid splits the sugar off |
+| essential oils, terpenes | menthol, camphor, thyme oil | **volatile** — steam-distilled |
+| resins and gums | myrrh, benzoin | alcohol, not water |
+| proteins | insulin, antitoxins, enzymes | **heat destroys them** — never boiled |
+| ferment products | penicillin | grown by a mold in culture, then extracted |
+| minerals and salts | Epsom salt, zinc oxide, iodine, mercury, arsenic | mined and refined; dissolve in water or not at all |
+
+- **A compound needs only a few chemical properties** — what it dissolves in (water · alcohol · oil ·
+  ether), acid or base, whether steam carries it, what heat, light and air do to it.
+- ⭐ **Extraction and purification DERIVE from those, never from a recipe table.** A tea, a tincture
+  and an oil infusion of one herb pull different compounds (mechanic 2 above, now with its reason).
+  Getting an alkaloid out is an acid wash, a base, a solvent — every one a shipped trade's: alcohol
+  (distilling), lye and potash (the ashery), vinegar (fermentation), sulfuric acid (the rubber pack's
+  caprock sulfur), ether (alcohol and sulfuric acid).
+- **Crystallization purifies by the partition rule** the mana pack gives crystals (§ 13d):
+  recrystallizing again is purer; **purity is a grade**.
+- **Degradation is a temperature-dependent rate**, the way spoilage models microbial growth — that is
+  shelf life.
+- ⭐ **Light ruins some compounds, so they want amber glass** — and glass color is already a grade set
+  by the iron in the sand ([glass.md](../../subsystems/glass.md)): the brown bottle is a real product.
+
+### P5 · Manufacturing: three scales, and sterility as hidden state
+
+| scale | what it does | tools and trades |
+|---|---|---|
+| the apothecary's back room | compounds one prescription at a time | mortar and pestle, percolator, the still, scales, the `assay` reading |
+| the manufactory | batches, a lot record, a quality check | evaporating pans, crystallizing vessels, pill rollers, the 1840s tablet press; sugar and gelatin coatings |
+| the factory | continuous, standardized, at scale | presses, capsule fillers, sterilizers, the ampoule line |
+
+- **Formulation draws on the whole economy** — starch and gum to bind; sugar and milk sugar (dairying)
+  to fill; lard, beeswax and ⭐ lanolin from wool as salve bases; alcohol for tinctures; gelatin for
+  capsules; shellac and sugar for coatings. Supply-chain depth is where personalization comes from.
+- ⭐⭐ **An injection must be sterile, and sterility is real hidden state** — spoilage's silent second
+  population (contamination no sense reports, killed by heat held long enough;
+  [spoilage.md](../../subsystems/spoilage.md)). A contaminated vial cannot be told from a clean one
+  until somebody is injected: a credence problem inside a credence good, and why injectables cost more
+  and want more oversight.
+- **The assay already has a verb** — instrumentation's `assay` is a reading any pack adds a channel to
+  ([instrumentation.md](../../subsystems/instrumentation.md)); the assayer's instrument is a reading
+  row, and calibration is its ceiling. (Answers open question 4's lean: an instrument.)
+- **Waste** — spent solvents and effluent into the water (watershed's contamination by kind).
+
+### P6 · The epoch ladder runs through other trades
+
+Herbal (whole plants, teas, tinctures — any epoch) → **isolated compounds** (morphine from opium 1804,
+quinine from cinchona 1820 — needs solvents and crystallization, so distilling and the ashery first) →
+⭐ **synthetic** (coal-tar chemistry: **the dye industry became the drug industry** — the aniline-dye
+firms found the sulfa drugs, and aspirin came from the same chemistry; ties pharma to
+[dyeing](../../subsystems/textiles.md)) → **fermentation** (antibiotics) → vaccines at scale, biologics.
+Trades ship medieval and advance by Discipline: a region's pharmacy reaches as far as its chemistry.
+
+### P7 · Economics
+
+- **Where the value is** — raw material is cheap; the value is **standardization** (a credence good)
+  and **knowing what works**. The latitude above stands (no imported R&D apparatus): in-world,
+  discovering what a plant does is information gathered from outcomes. Who owns it: **patents** (a
+  right the polity grants — tier C) · **trade secrets** (a private formula — the recipes design) · the
+  **pharmacopoeia** (public domain) · **generics** once a patent lapses or a secret gets out.
+- **Its market failures are its stories** — adulteration (chalk in pills, diluted quinine; the assay
+  catches it) · price gouging in an epidemic (the polity's) · a monopoly on a cure · a counterfeit brand.
+- **Demand, from the sitting's designs** — inelastic (the sick pay) · ⭐ **seasonal by biome** (fever in
+  the wet season, colds in winter) · **spiking with an epidemic arc** · steady from chronic illness,
+  whose repeat buyers carry a business through quiet months.
+- **Supply** — the wild commons → the physic garden → the plantation; ⭐ a corpo moving a medicinal
+  plant to plantations it owns (cinchona was smuggled out of the Andes); stockpiles capped by shelf
+  life.
+- **Who pays is a story** — patients · the town (quinine for the district, a vaccination campaign) ·
+  friendly societies (members' dues for medicine — the mutual fund again) · charities and hospitals ·
+  armies (bulk, in wartime) · a pharma corpo, one of the handful of megacorps, whose mark is the only
+  thing a buyer can judge.
+- **Labor** — the vocations above, plus the **chemist** and the **pill maker** once there is a
+  manufactory.
 
 ### Threads raised, for the next sittings (not ruled)
 
