@@ -203,50 +203,103 @@ built. Out of the story is honest for those hours until it is.
 
 ---
 
-## What the portrait answers — derived proposals (owner to correct)
+## What the portrait answers — the owner's rulings (2026-11-28) and what follows
 
-1. **Who does inventory, and who covers it.** *Proposed:* inventory is a
-   **seat duty**: today the keeper seat, and later the scoped `head-bartender`
-   seat (daves-bar-slate: "the weekly inventory duty attached to the seat, not
-   the person"). Mara holds it. When she's absent, **Dave covers it** (owner,
-   2026-11-28). In the agents pass, `restocks` moves to the **keeper** seat,
-   not the bartender's.
-2. **A uniform.** *Proposed:* **none.** The bar's ethos is a family's warmth,
-   not a chain's. Sloane's blazer is Sloane's own. No kit on the bartender
-   seat.
-3. **Keeping order, by person.** The owner: the bartender is the first
-   negotiator and anyone behind the bar can 86, while Dave is the baseline and
-   the escalation. *Proposed* readings from their traits:
-   - **Dave (baseline):** bold, low humility. The shout, his hands, the 86,
-     the taser only under real threat. The same every time.
-   - **Mara:** composed, patient, temperate, unsociable. Few words, early and
-     final: cuts someone off before it turns, and the 86 is quiet and
-     non-negotiable.
-   - **Remy:** bold, sociable, dishonest. Talks it down: a joke, a bluff, a
-     free round, a rumor to change the subject. Slow to 86, and the most likely
-     to need Dave.
-   - **Sloane:** composed, compassionate, secretive, and reads the air. Sees it
-     coming. Takes the one about to start it aside at the dark end of the bar.
-     Rarely shouts.
-   - **Augie:** generous, patient, a storyteller. Buys the round and tells the
-     story that cools the room. Calls Dave out of the office as a friend, not
-     a boss.
-4. **What the bartender opening says.** ⚠ **A gap:** Dave's hiring branch
-   offers only the **keeper** seat (unpaid). The paid **bartender** seat (the
-   backstop job: *money comes from a shift tending bar*) has no hiring path
-   through Dave. Getting it goes through the audition or the university exam
-   (bar-audition-slate, assessment-slate § 8). *Proposed:* the opening names
-   the duties (tend the rail, keep the peace as the first word, the 86) and
-   says how you get the seat: perform for Dave while he's on shift, or bring
-   the university's word.
-5. **Staff meals and water.** ⚠ **A gap:** the lounge's free pizza is designed
-   (lounge-slate § The pizza) but not built as a row here, and the cistern is
-   the bar's water. *Proposed:* the staff drink from the bar's own water and
-   eat what the house feeds its own (a staff meal). Cast-in-winter's `fends`
-   reads it from the bar's amenities.
-6. **Off-shift: a table, not a stool.** The owner: *"Off-shift staff take a
-   table, not a stool"* (bar-audition-slate). ⚠ Every `frequents` row says
-   `sit: stool`. *Proposed:* change it to a table.
+### 1. One person does inventory: the head bartender, or Dave
+> *"we only want one person doing inventory, the head bartender, or dave if
+> they're not around. we dont need multiple fallbacks."*
+
+Today there's a separate unpaid **keeper** seat: the house's buyer, whoever
+reads the par sheet and orders what's short. Mara holds it beside her
+bartending seat, and Dave's hiring branch offers it to players. ⇒ **The
+keeper seat goes.** A **head bartender** seat replaces it (the seat
+daves-bar-slate scoped): one holder, Mara, with inventory (`restocks`, the par
+sheet, the orders, the receiving bench) as its duty. When she isn't there,
+**Dave covers it**, and nobody else does. The clipboard lineage is this seat.
+
+### 2. Shift clothes and off-shift clothes, not a uniform
+> *"no uniform but they all have clothes they wear on their shift vs when
+> they're not working. without being sleazy about it, the women staff
+> especially because obviously the male gaze affects income."*
+
+Each of the staff owns two sets: **what they wear to work** and **what they
+wear off shift**. They change at the shift boundary, so a regular can tell at
+a glance whether Mara is working or visiting. What someone wears to work is a
+professional choice made knowing that tips depend on how the room sees you,
+and that weighs more on the women who work the rail. Written plainly and
+respectfully, never as display. ⇒ These are each person's **own** clothes, not
+the seat's kit (the seat carries no kit). Cast-in-winter's `dress()` (dressing
+from your own clothes) is the mechanism; the bar's sets are content for it.
+
+### 3. Professional, each in their own way, and the right way is morality
+> *"these people all have different personalities but they're all
+> professional and there are right and wrong ways to deal with these
+> things. this is where things start again intersecting the morality stuff
+> that build-1 is working on."*
+
+⇒ Personality shapes the **style** of keeping order (the readings below stand
+as style). **Whether a way of handling it is right or wrong is not this
+slate's, and not the engine's.** It's the prescriptive layer: tropes, and the
+morality read over the Standard Model (build-1; standard-model.md § the
+measurement contract). The bar supplies the acts honestly; the morality is
+written over them. Style, by person:
+
+- **Dave:** the same every time. The shout, his hands, the 86, the taser only
+  under real threat.
+- **Mara:** few words, early and final.
+- **Remy:** talks it down: a joke, a bluff, a round.
+- **Sloane:** sees it coming and takes the person aside at the dark end.
+- **Augie:** the round and the story that cools the room.
+
+### 4. No player staff for now
+> *"just get rid of hiring right now if it's getting in the way of things. I
+> dont care about player staff at all until we figure out how to make NPCs
+> work."*
+
+⇒ Dave's "Looking for work?" branch is removed, and the bar has no hiring path
+for players. The newcomer's bartending income is deferred with it (it was the
+backstop's "a shift tending bar"). It comes back when the NPCs work.
+
+### 5. Staff food and drink
+> *"staff get a free shift drink (but they dont drink on shift) and yeah they
+> eat pizza for free but sometimes order in or go out for food or eat at home
+> like anyone else."*
+
+⇒ The bar's amenities for its staff:
+- the **shift drink**, free, taken **after** the shift, never during it;
+- **pizza**, free (the lounge's, still to be built as a row);
+- water from the bar's own supply.
+
+Their other meals (ordering in, going out, eating at home) are their
+off-shift life, imagined and not built.
+
+### 6. The bar and the tables mean different things
+> *"everyone at the bar is there to be close to the bartender, off shift
+> staff just as much as anyone else. there's also people who have their
+> regular seat. sitting at a table gives you privacy or quiet or anything
+> else you might want being away from the bar. the bar's the centerpiece of
+> the room, the tables the outskirts."*
+
+⇒ **A stool means "I'm here for the bartender."** **A table means "I'm here
+for my own company, or for quiet."** Some people have **their seat**. So where
+an off-shift visitor sits is decided by **who is behind the bar** and **what
+they want tonight**:
+
+| visit | who's tending | where, and why |
+|---|---|---|
+| Mara, weekdays 0 and 3, 19–22 | Remy | **a table**: reserved and unsociable, and Remy's stage isn't her company |
+| Mara, day 5, 20–22 | Augie | **a stool**: her predecessor with the clipboard; she's there for him |
+| Remy, day 5, 19–22 | Augie | **a stool**, center of the rail: he's there for everyone |
+| Sloane, day 2 and day 4 evenings | Remy | **a stool at the dark end**: close to Remy, whom they adore, and to their own corner |
+| Sloane, day 6, 19–22 | Augie | **a table**: their quiet night off |
+| Augie, days 1 and 4, 19–22 | Remy | **his regular stool**: the old guard's seat |
+
+- **Regular seats:** Augie's stool, and Sloane's dark end of the bar (it's
+  already in their row's prose). Mara and Remy have none: Mara drifts, and
+  Remy sits wherever the talk is.
+- ⚠ **A gap in the room:** the bar has **six stools and no tables**. The
+  outskirts don't exist yet. Tables are content the bar needs before any of
+  this can be acted.
 
 ## Contradictions and stale claims (the rows win)
 
@@ -264,7 +317,7 @@ built. Out of the story is honest for those hours until it is.
 | Sloane "she" | species-slate 268, 274; a wire test | row: they |
 | Offstage as the shifts' parking lot; `place/offstage` | office.yaml 2; specimens/places-ideas 134 | Offstage was axed (11-23) |
 | `converses` used by nobody | content-craft 1290 | Mara, Remy and Sloane use it |
-| Off-shift staff at a table | bar-audition-slate | rows sit them on a stool |
+| Off-shift staff at a table | bar-audition-slate | rows sit them on a stool; ruled 2026-11-28: stool or table by who's tending and what they want (§ 6), and the room has no tables yet |
 | "Stirred, since you didn't say." from Dave at 21:15 | client-surface mocks | outside his old hour; inside his new one |
 
 ## Cross-references
