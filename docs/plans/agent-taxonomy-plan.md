@@ -1190,6 +1190,13 @@ each: `pnpm test:near`, the touched packs' own vitest, and
 *Acceptance:* `rows:diff baseline <fresh dump>` reports no differences.
 *Commit:* `tools(rows): the resolved-row diff and the agents-pass baseline`.
 
+✅ **Done (7d835c075).** 248 rows in the baseline (`--agents-and-houses`, a
+flag the build added so the baseline needs no hand-kept prefix list: any
+`/agent/` path, any chain through `/stuff/agent/`, any row with a chart).
+Lists compare as multisets of canonical entries rather than by key, which
+is stricter (it keeps the brewing hand's two `cellars` as two). The script
+exports its functions for its own test, like every other `scripts/` file.
+
 ### W1 — The merge: behaviors by entry, and removal (D1, D2)
 
 *Files:* `lib/mixin.ts` (`FieldMetaEntry.entryKey`), `lib/stuff/Template.ts`
@@ -1217,6 +1224,24 @@ apart.
 *Acceptance:* `rows:diff` clean (the brewing hand's `as` is stripped by the
 composed view). `lint:family` green.
 *Commit:* `feat(templates): behaviors merge by entry; an inherited entry can be removed`.
+
+✅ **Done (da3e12338).** Decisions the build made:
+- **Invariant numbers.** The duplicate-key check is **invariant 16**; a
+  removal that would not materialize fails **invariant 11** (the row
+  clones into nothing). W2's two abstract invariants are therefore **17**
+  (nothing names an abstract row to mint) and **18** (the naming rule).
+- **A root row's marker is caught by the lint, not at materialize**:
+  `Template` only folds a chain when there is one, and a marker with no
+  parent is exactly the "no ancestor states the field" case the lint
+  reports. The runtime throws for every marker on a row that has a parent.
+- `pack-roots`' twin of the merge REPORTS marker problems instead of
+  throwing, so a gate lists every finding; the parity test asserts both
+  refuse the same dangling marker.
+- `'remove' in entry` counted as a duck probe (`lint:duck-typing` ceiling
+  461 → 462), so the marker test reads `Object.keys(entry)`. ⚠ The gate
+  cannot tell a YAML shape from a Stuff probe; noted, not fixed.
+- `Intention` gained `key` (the winning entry's `as`, else brain);
+  `brain` stays for readers.
 
 ### W2 — Abstract rows (D3, D15)
 
