@@ -34,6 +34,8 @@ import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
 import { GrammarApi } from '../../api/grammar';
 import { DecayLadder, DecayMark, type DecayMarkRecord } from './DecayMark';
+import type { DecayStay } from './Degradation';
+import { MaterialApi } from '../../api/material';
 
 export interface Durable {
   /**
@@ -90,7 +92,19 @@ export interface Durable {
    * names the row, the part and what is wrong.
    */
   seedDecay(value: unknown): Promise<void>;
+  /**
+   * Seed field (`history:` on a row, mint only — D3, D7): ordered stays,
+   * `[{ in: /platform/decay-environments/peat-bog, years: 50 }]`, folded
+   * ONCE into marks on each part the row's `decay:` does not name, a fade
+   * on a dyed thing by the sun law, and the last stay's wet.
+   */
+  seedHistory(value: unknown): Promise<void>;
 }
+
+/** A game year, in days (the calendar's 360). */
+const DAYS_PER_YEAR = 360;
+/** A last stay at least this wet leaves the thing wet (D15). */
+const WET_FROM_HISTORY = 0.2;
 
 /** What caps a mend, and what would lift it (decomposition D10). */
 export interface DecayCeiling {
@@ -219,6 +233,7 @@ export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⭐ The authored state (D3) — a seed: written once at mint, never
       // persistent (the row's value is never state; the marks are).
       decay: { authorable: true, seed: true },
+      history: { authorable: true, seed: true },
     };
 
     /**
@@ -351,12 +366,80 @@ export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
       } catch (err) {
         throw new RangeError(`${row}: decay.whole — ${material.getName() || 'its material'}: ${(err as Error).message}`);
       }
+      this.markWhole(marks);
+    }
+
+    /**
+     * ⭐ Lay `marks` on the whole (D2, D4): they REPLACE what it had — an
+     * explicit `decay:` beats what a history derived, in either seed order
+     * — cap its condition, and cost a corroded whole its share of metal.
+     */
+    protected markWhole(marks: DecayMarkRecord[]): void {
+      const host = this as unknown as Stuff;
+      const replacing = this.decayMarks.length > 0;
       const rawKg = MixinApi.isTangible(host) ? host.getDryMass().rawValue() + this.getLostMass() : 0;
       this.decayMarks = marks;
       const read = marks.map((r) => new DecayMark(r));
       this.lostKg = rawKg * read.reduce((sum, m) => sum + m.lostShare(), 0);
       const ceiling = read.length === 0 ? 1 : Math.min(...read.map((m) => m.ceiling()));
-      this.condition = Math.min(this._condition, ceiling);
+      // At mint: a replaced set's cap goes with it.
+      this.condition = Math.min(replacing ? 1 : this._condition, ceiling);
+    }
+
+    async seedHistory(value: unknown): Promise<void> {
+      const host = this as unknown as Stuff;
+      const row = host.getTemplatePath() ?? host.constructor.name;
+      const stays = await this.staysFrom(value, row);
+      if (stays.length === 0) return;
+      await this.decayFromHistory(stays, row);
+      // ⭐ A dyed thing fades by the ONE sun law (D8) — the daylight its
+      // stays saw, at twelve hours a day.
+      if (MixinApi.isDyed(host)) {
+        const hours = stays.reduce((h, st) => h + st.environment.getSky() * st.years * DAYS_PER_YEAR * 12, 0);
+        if (hours > 0) host.bleach(host.sunBleachDose(hours));
+      }
+      // ⭐ Wet from where it last lay (D15): it dries by the shipped physics.
+      const last = stays[stays.length - 1]!.environment.getWetness();
+      if (last >= WET_FROM_HISTORY && MixinApi.isWet(host)) host.wet(last);
+    }
+
+    /**
+     * @hook What a history does to the marks: on one piece, the whole's —
+     * unless an explicit `decay:` already marked it. An assembly overrides
+     * it to fold each part by its own material.
+     */
+    protected async decayFromHistory(stays: readonly DecayStay[], _row: string): Promise<void> {
+      if (this.decayMarks.length > 0) return;
+      const host = this as unknown as Stuff;
+      const material = MixinApi.isTangible(host) ? host.getMaterial() : null;
+      if (!material || !MixinApi.hasDegradation(material)) return;
+      const marks = material.decayOver(stays);
+      if (marks.length > 0) this.markWhole(marks);
+    }
+
+    /** The authored stays, each environment loaded by its path; a typed throw names the row. */
+    private async staysFrom(value: unknown, row: string): Promise<DecayStay[]> {
+      if (!Array.isArray(value)) {
+        throw new TypeError(`${row}: history must be a list of stays ({ in: <environment>, years: <n> })`);
+      }
+      const out: DecayStay[] = [];
+      for (const [i, raw] of value.entries()) {
+        const stay = (raw ?? {}) as { in?: unknown; years?: unknown };
+        if (typeof stay.in !== 'string' || stay.in === '') {
+          throw new TypeError(`${row}: history[${i}] names no environment (in: /platform/decay-environments/<key>)`);
+        }
+        if (typeof stay.years !== 'number' || !Number.isFinite(stay.years) || stay.years <= 0) {
+          throw new RangeError(`${row}: history[${i}].years must be a number above 0`);
+        }
+        let environment;
+        try {
+          environment = await MaterialApi.decayEnvironments().ensure(stay.in);
+        } catch (err) {
+          throw new RangeError(`${row}: history[${i}] — no decay environment '${stay.in}' (${(err as Error).message})`);
+        }
+        out.push({ environment, years: stay.years });
+      }
+      return out;
     }
 
     wear(amount: number = WEAR_PER_USE, _channel?: Channel): void {

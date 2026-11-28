@@ -21,11 +21,19 @@
 import type { FieldMeta, MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import {
+  DECAY_MECHANISMS,
   DecayLadder,
   type DecayMarkRecord,
   type DecayMechanism,
   type MarkMechanism,
 } from "./DecayMark";
+import type { DecayEnvironment } from "./DecayEnvironment";
+
+/** One stay of a thing's history: where it was, and for how long. */
+export interface DecayStay {
+  environment: DecayEnvironment;
+  years: number;
+}
 
 /** How one mechanism attacks this material. */
 export interface DegradationSpec {
@@ -46,6 +54,7 @@ export interface Degradation {
   productOf(mechanism: DecayMechanism): string | null;
   ratePerYear(mechanism: DecayMechanism): number | null;
   marksFrom(entry: unknown): DecayMarkRecord[];
+  decayOver(stays: readonly DecayStay[]): DecayMarkRecord[];
 }
 
 export function DegradationMixin<TBase extends MixinConstructor<Stuff>>(
@@ -182,6 +191,31 @@ export function DegradationMixin<TBase extends MixinConstructor<Stuff>>(
           );
         }
         out.push(ladder.mark(String(band)).record());
+      }
+      return out;
+    }
+
+    /**
+     * ⭐⭐ The one-time fold (decomposition D7): what an ordered history of
+     * stays has done to this material, as marks. For each mechanism with a
+     * rate, `progress = Σ perYear × driver × years`, and the band is the
+     * last one the progress reaches. A closed form over authored data — no
+     * clock, no state, nothing named `reconcile*`; it is called at mint and
+     * never again.
+     */
+    public decayOver(stays: readonly DecayStay[]): DecayMarkRecord[] {
+      const out: DecayMarkRecord[] = [];
+      for (const mechanism of DECAY_MECHANISMS) {
+        if (mechanism === "fade") continue;
+        const rate = this.ratePerYear(mechanism);
+        if (rate === null || rate <= 0) continue;
+        let progress = 0;
+        for (const stay of stays) {
+          progress += rate * stay.environment.driverFor(mechanism) * stay.years;
+        }
+        const ladder = new DecayLadder(mechanism);
+        const band = ladder.bandAt(progress);
+        if (band !== null) out.push(ladder.mark(band).record());
       }
       return out;
     }

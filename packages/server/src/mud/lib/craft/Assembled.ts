@@ -62,6 +62,7 @@ import type { Tangible } from '../material/Tangible';
 import type { VetoResult } from '../errors';
 import type { Durable, DecayCeiling, MendRecord } from '../material/Durable';
 import { DecayMark, type DecayMarkRecord } from '../material/DecayMark';
+import type { DecayStay } from '../material/Degradation';
 import type Material from '../material/Material';
 import { Construction } from '../material/Construction';
 import type { Channel } from '../material/Channel';
@@ -1471,21 +1472,58 @@ export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
           } catch (err) {
             throw new RangeError(`${row}: decay.${key} — ${material.getName() || 'its material'}: ${(err as Error).message}`);
           }
-          const read = records.map((r) => new DecayMark(r));
-          if (records.length > 0) line.decay = records;
-          else delete line.decay;
-          if (read.some((m) => m.isFailure())) {
-            line.failed = line.count;
-            line.condition = 0;
-          } else {
-            line.condition = Math.min(line.condition, lineCeiling(line));
-          }
-          const lost = (masses.get(key) ?? 0) * read.reduce((sum, m) => sum + m.lostShare(), 0);
-          setOrDelete(line, 'lostKg', lost > 0 ? lost : undefined);
+          this.markLine(line, records, masses.get(key) ?? 0);
         }
       }
       if (table.whole !== undefined) {
         await (Base.prototype as unknown as Durable).seedDecay.call(this, { whole: table.whole });
+      }
+    }
+
+    /**
+     * ⭐ Lay `records` on a line (D2, D4): they REPLACE what it had — an
+     * explicit `decay:` beats what a history derived, in either seed order
+     * — cap its condition (a failing band fails it), and cost a corroded
+     * line its share of `lineKg`.
+     */
+    private markLine(line: PartLine, records: DecayMarkRecord[], lineKg: number): void {
+      if (line.decay && line.decay.length > 0) {
+        // At mint: the replaced set's cap and failure go with it.
+        line.failed = 0;
+        line.condition = 1;
+      }
+      const read = records.map((r) => new DecayMark(r));
+      if (records.length > 0) line.decay = records;
+      else delete line.decay;
+      if (read.some((m) => m.isFailure())) {
+        line.failed = line.count;
+        line.condition = 0;
+      } else {
+        line.condition = Math.min(line.condition, lineCeiling(line));
+      }
+      const lost = lineKg * read.reduce((sum, m) => sum + m.lostShare(), 0);
+      setOrDelete(line, 'lostKg', lost > 0 ? lost : undefined);
+    }
+
+    /**
+     * ⭐ A history, part by part (D7): each line its own material's fold,
+     * skipping a line an explicit `decay:` already marked. One piece folds
+     * the whole, as `Durable` does.
+     */
+    protected async decayFromHistory(stays: readonly DecayStay[], row: string): Promise<void> {
+      if (this.isOnePiece()) {
+        await (Base.prototype as unknown as { decayFromHistory(s: readonly DecayStay[], r: string): Promise<void> })
+          .decayFromHistory.call(this, stays, row);
+        return;
+      }
+      this.ensureParts();
+      const masses = await this.partMasses();
+      for (const line of this.parts) {
+        if (line.empty || !line.material || (line.decay && line.decay.length > 0)) continue;
+        const material = await MaterialApi.materials().ensure(line.material);
+        if (!MixinApi.hasDegradation(material)) continue;
+        const records = material.decayOver(stays);
+        if (records.length > 0) this.markLine(line, records, masses.get(line.part) ?? 0);
       }
     }
 
