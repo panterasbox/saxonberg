@@ -1119,6 +1119,14 @@ player sees the gap; W3's blood test asserts the occurrence is handed over, W4's
    asserted choices, a donation window if the testbed bank has none, a kept animal, a Cast NPC
    with an identity).
 
+✅ **W4 done.** Notes: 20 trope rows, not 18 — *The Courtesy* is three rows by degree (a trope
+writes one size; `slight` +1, `plain` +2, `great` +10; the officer's +3 became `plain`).
+*Sparing the Yielded* shipped as **Sparing the Fallen**, one step on `spare`: the engine takes a
+yield at once (R4), so mercy is chosen only at the finishing stroke (a lapsed or abandoned
+coup). Petting is `Bonded.pettedBy(person)` (requires the actor; handles, releases a stay,
+hands over `provide` comfort); a hand-fed meal hands over `provide` food with `sickened`. The
+scaffold additions (step 4) are made with the drive, which is what reads them.
+
 **Acceptance:** per replaced writer, a regression test asserting the same people move the same
 direction at the starting size (blood +2 / +2 / applause; −20 / +2; −15; +6; −25; +1; the
 dialogue values), and the new halves exist (the killer's compassion; the promiser's constancy).
@@ -1130,6 +1138,13 @@ dialogue values), and the new halves exist (the killer's compassion; the promise
 
 1. The three scripts + `package.json` `lint:*` entries; ceilings set from the tree as it stands.
 2. `docs/lint-family.md`: three entries (what each protects, why, how a ceiling moves).
+
+✅ **W5 done.** Landing counts: characterization 0 · 0 · 2 · 16; discipline-by-name 91 legacy
+calls (falls with build 2's sweep), 0 constructed, 0 literal, 13 `Exercise.from` files; tropes:
+20 tropes and 3 beats. The literal check names a Discipline in code (a literal source, or a
+literal `discipline:`), not any literal — a document path and a default difficulty are not
+Discipline names. `lint:tropes` also refuses a plot step on a beat that is neither detected nor
+shipped (found by its own fail-once probe).
 
 **Acceptance:** each gate is made to fail once on purpose (add an `adjustRegard` in a
 controller; a `creditDeed` with a literal; a trope naming an unknown beat) and then passes
