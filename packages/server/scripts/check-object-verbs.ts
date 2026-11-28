@@ -216,6 +216,8 @@ const NON_SUBJECT_TYPES = new Set<string>([
   "Post",
   "RenownEvent",
   "StoredDocument",
+  "Document", // the persistence row base itself
+  "BeatSource", // a ledger row that describes itself as beats (tropes)
 ]);
 
 /**

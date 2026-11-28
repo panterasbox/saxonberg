@@ -14,6 +14,7 @@ import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { ChattelOwner } from "./ChattelRecord";
 import type { FieldMeta } from "../mixin";
+import { NarrativeApi } from "../../api/narrative";
 import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 export type ChattelEventKind = "mint" | "transfer" | "released";
@@ -71,6 +72,11 @@ export class ChattelEvent extends Document implements BeatSource {
   static async findByChattelId(chattelId: string): Promise<ChattelEvent[]> {
     const rows = await ChattelEvent.find<ChattelEvent>({ chattelId });
     return rows.sort((a, b) => a.at - b.at);
+  }
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
   }
 
   /**

@@ -17,7 +17,6 @@
  * deliberate divergence from parcel `retire`, which is a silent delete).
  */
 
-import { NarrativeApi } from "../../api/narrative";
 import { Idea } from "../../lib/stuff/Idea";
 import { CallSecurity } from "../../lib/security/decorators";
 import { SecurityPolicies } from "../../lib/security/SecurityPolicies";
@@ -183,11 +182,6 @@ export default class ChattelRegistry extends ChattelRegistryBase {
       if (basis.kind === "sale") event.txId = basis.txId;
     }
     await event.save();
-    // ⭐ The row describes itself as beats; the matcher reads them (tropes D15).
-    const beats = event.occurrences();
-    if (beats.length > 0) {
-      NarrativeApi.occurred(...beats).catch((err: unknown) => console.error("narrative: a row's beats were not read", err));
-    }
   }
 
   /**

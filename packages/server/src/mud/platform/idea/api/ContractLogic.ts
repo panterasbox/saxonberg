@@ -13,7 +13,6 @@
  * sits in a real account `reconcile` counts while nobody looks).
  */
 
-import { NarrativeApi } from "../../../api/narrative";
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -163,11 +162,6 @@ async function appendEvent(
   row.at = WorldClockApi.getNow().rawValue();
   row.realAt = Date.now();
   await row.save();
-  // ⭐ The row describes itself as beats; the matcher reads them (tropes D15).
-  const beats = row.occurrences();
-  if (beats.length > 0) {
-      NarrativeApi.occurred(...beats).catch((err: unknown) => console.error("narrative: a row's beats were not read", err));
-    }
 }
 
 /** Stamp the record's audit clock and save. */

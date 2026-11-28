@@ -66,6 +66,7 @@ import type { Stuff } from '../stuff/Stuff';
 import { Collections } from '../persistence/Collections';
 import type { Lethality, StopCondition } from '../combat/CombatTerms';
 import type { FieldMeta } from '../mixin';
+import { NarrativeApi } from '../../api/narrative';
 import type { BeatOccurrence, BeatSource } from '../narrative/Beat';
 
 /**
@@ -415,6 +416,11 @@ export default class AccountabilityEvent extends Document implements BeatSource 
       killerFor: crime ? (first.killerFor ?? '') : '',
       victimFor: first.victimFor ?? '',
     };
+  }
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
   }
 
   /**

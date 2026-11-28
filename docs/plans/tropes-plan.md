@@ -645,6 +645,18 @@ kernel site and exists for that act only. A trope may **close** on one (every bu
 install. Their durable home is build 2's incident memory in the listener's belief store (slate
 § 3.6) — Deferred seams.
 
+> ⭐ **D15 revised in review (the owner, 2026-11-28: the caller allowlist "seems unmaintainable
+> long term").** A durable beat now enters ONLY as its saved row: `Document.save` calls a
+> `protected afterSave()` seam, the five `BeatSource` rows override it to hand themselves to
+> `NarrativeApi.recorded(row)`, and the matcher re-reads the STORED copy by id before reading
+> its beats — so there is no caller list, a forged beat means writing a real ledger row
+> (guarded by each ledger's own chokepoint), and a new ledger joins by implementing
+> `BeatSource`. The writers call nothing. `NarrativeApi.occurred` survives only for the three
+> NON-durable seats (`BondedMixin`, `BeliefStoreMixin`, `DonationBankMixin` — the blood gift
+> stays non-durable because the shortage is a fact only the bank holds; no ledger keeps it),
+> counted by `lint:characterization` (ceiling 3) until build 2's incident memory gives them a
+> ledger. The text below is the original decision.
+
 **D15 — The matcher runs when a row is written, called by the row's writer.** After its row
 saves, each of the five writers calls `NarrativeApi.occurred(...row.occurrences())`; the three
 non-durable sites call `NarrativeApi.occurred(occurrence)`. `occurred` is gated

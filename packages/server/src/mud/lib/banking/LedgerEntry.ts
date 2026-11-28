@@ -24,6 +24,7 @@
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
+import { NarrativeApi } from "../../api/narrative";
 import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 /**
@@ -318,6 +319,11 @@ export default class LedgerEntry extends Document implements BeatSource {
    * `0` for a sentinel-paid leg.
    */
   heldBefore = 0;
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
+  }
 
   /**
    * ⭐ What this leg was, as a beat (tropes D13): a `transfer` between two

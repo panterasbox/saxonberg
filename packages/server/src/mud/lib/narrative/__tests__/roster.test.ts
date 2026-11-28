@@ -51,6 +51,7 @@ beforeEach(() => {
   vi.spyOn(pm, 'find').mockImplementation(async (col: string, q: Record<string, unknown>) =>
     [...store.values()].filter((d) => d.__col === col && Object.entries(q).every(([k, v]) => d[k] === v)) as never,
   );
+  vi.spyOn(pm, 'findById').mockImplementation(async (_col: string, id: string) => (store.get(id) ?? null) as never);
   spySaveMany(pm);
   const tropes = read('tropes');
   vi.spyOn(DocumentApi, 'listOfKind').mockImplementation((async (kind: string) =>
@@ -65,7 +66,7 @@ afterEach(() => {
 });
 
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
+  for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
 };
 async function asAct(id: string, who: unknown, fn: () => Promise<void>): Promise<void> {
   await ExecutionContextApi.runRoot(null, 'r', () =>

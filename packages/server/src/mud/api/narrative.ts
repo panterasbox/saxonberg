@@ -20,7 +20,8 @@ import { HotReloadApi } from './hot-reload';
 import type { NarrativeLogic } from '../platform/idea/api/NarrativeLogic';
 import TropeCatalogue from '../platform/idea/TropeCatalogue';
 import BeatCatalogue from '../platform/idea/BeatCatalogue';
-import type { BeatOccurrence } from '../lib/narrative/Beat';
+import type { BeatOccurrence, BeatSource } from '../lib/narrative/Beat';
+import type { Document } from '../lib/persistence/Document';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { fileURLToPath } from 'url';
@@ -50,17 +51,15 @@ async function logic(): Promise<NarrativeLogic> {
 }
 
 /**
- * The writers a beat may enter from (D15): the four ledger-writing logic
- * singletons, and the mixins whose own methods hold a beat's facts — the
- * transcript (advancement), a kept animal (provide), a listener's memory
- * (tell, an asserted beat), the blood bank (a gift's shortage).
+ * ⚠ The NON-DURABLE beat seats (D14) — the only beats that do not arrive as a
+ * saved ledger row, because no ledger keeps them yet: a kept animal's care
+ * (`provide`), a listener's memory (`tell`, an asserted beat), the blood
+ * bank's gift (the shortage is a fact only the bank holds at that moment).
+ * A residual list, counted by `lint:characterization`, that tropes build 2
+ * retires: its incident memory gives each a ledger, and then they arrive by
+ * {@link NarrativeApi.recorded} like every other beat.
  */
-const BEAT_WRITERS = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromModule('/platform/idea/api/BankingLogic#BankingLogic'),
-  SecurityPolicies.FromModule('/platform/idea/ChattelRegistry'),
-  SecurityPolicies.FromModule('/platform/idea/api/ContractLogic#ContractLogic'),
-  SecurityPolicies.FromModule('/platform/idea/api/AccountabilityLogic#AccountabilityLogic'),
-  SecurityPolicies.FromMixin('AdvancementMixin'),
+const NON_DURABLE_SEATS = SecurityPolicies.AnyOf(
   SecurityPolicies.FromMixin('BondedMixin'),
   SecurityPolicies.FromMixin('BeliefStoreMixin'),
   SecurityPolicies.FromMixin('DonationBankMixin'),
@@ -73,12 +72,23 @@ export class NarrativeApi {
   static readonly needs: readonly ApiNeed[] = [];
 
   /**
-   * ⭐ Beats happened. Each closing trope is matched, looks back at the
-   * ledgers, and writes through the trait, regard and renown doors, citing
-   * trope and act. Writers fire it after their row saves and do not await
-   * it for their own result; a failure inside is recorded, never thrown.
+   * ⭐⭐ A ledger row was saved — the door every DURABLE beat enters by. The
+   * row's own `afterSave` hands itself here; nobody else needs to. No
+   * caller list: the matcher reads the STORED copy of the row (by its id)
+   * and its beats, so a beat is only ever what a ledger actually holds —
+   * forging one means writing a ledger row, which each ledger's own
+   * chokepoint already guards. A row that is no beat costs nothing.
    */
-  @CallSecurity(BEAT_WRITERS)
+  public static async recorded(row: BeatSource & Document): Promise<void> {
+    return (await logic()).recorded(row);
+  }
+
+  /**
+   * ⚠ A NON-DURABLE beat happened (D14) — `provide`, `tell`, an asserted
+   * beat, the blood gift: admitted only from their seats (see
+   * `NON_DURABLE_SEATS`). A trope may only close on one.
+   */
+  @CallSecurity(NON_DURABLE_SEATS)
   public static async occurred(...occurrences: BeatOccurrence[]): Promise<void> {
     return (await logic()).occurred(occurrences);
   }

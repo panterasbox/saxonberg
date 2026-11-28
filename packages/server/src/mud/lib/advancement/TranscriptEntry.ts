@@ -35,6 +35,7 @@ import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { Difficulty, Outcome } from "./ActSignature";
 import type { FieldMeta } from "../mixin";
+import { NarrativeApi } from "../../api/narrative";
 import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 /**
@@ -132,6 +133,11 @@ export default class TranscriptEntry extends Document implements BeatSource {
   ending: TranscriptEnding = "";
   /** The beat the row is (`attempt` / `aid`), from the definition (D11). */
   beat: TranscriptBeat = "";
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
+  }
 
   /**
    * ⭐ What this row was, as a beat (tropes D13): work named by its

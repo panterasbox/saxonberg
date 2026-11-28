@@ -13,6 +13,10 @@
  *     `TestHarnessLogic` — ceiling 0;
  *   - `.adjustRegard(` / `.setRegard(` outside `NarrativeLogic` and the
  *     belief store itself — ceiling 2, the two NAMED residuals (D27);
+ *   - files calling `NarrativeApi.occurred(` — the NON-durable beat seats
+ *     (a kept animal, a listener's memory, the blood bank) — ceiling 3;
+ *     every durable beat arrives as its own saved row (`recorded`), and
+ *     build 2's incident memory retires these;
  *   - and, as data, `verb: regard` dialogue effects in content rows —
  *     ceiling 16 (the lounge's 15 and Katie's 1, untouched until the cast's
  *     motives, tropes build 2).
@@ -40,6 +44,8 @@ export const RENOWN_WRITE_CEILING = 0;
  */
 export const REGARD_WRITE_CEILING = 2;
 export const REGARD_EFFECT_ROW_CEILING = 16;
+/** The non-durable beat seats: Bonded, BeliefStore, DonationBank → tropes build 2. */
+export const NON_DURABLE_SEAT_CEILING = 3;
 
 const MATCHER = 'packages/server/src/mud/platform/idea/api/NarrativeLogic.ts';
 const RENOWN_OWNERS = new Set([
@@ -54,6 +60,8 @@ interface Site {
   line: number;
   what: string;
 }
+
+const seatFiles = new Set<string>();
 
 function census(): { traits: Site[]; renown: Site[]; regard: Site[] } {
   const traits: Site[] = [];
@@ -74,6 +82,13 @@ function census(): { traits: Site[]; renown: Site[]; regard: Site[] } {
           !RENOWN_OWNERS.has(rel)
         ) {
           renown.push({ rel, line, what: 'RenownApi.append' });
+        }
+        if (
+          name === 'occurred' &&
+          ts.isIdentifier(node.expression.expression) &&
+          node.expression.expression.text === 'NarrativeApi'
+        ) {
+          seatFiles.add(rel);
         }
         if ((name === 'adjustRegard' || name === 'setRegard') && !REGARD_OWNERS.has(rel)) {
           regard.push({ rel, line, what: name });
@@ -109,6 +124,8 @@ const ok = [
   ratchet('check-characterization', 'trait writes outside the matcher', traits.length, TRAIT_WRITE_CEILING, traits.map(fmt), ADVICE),
   ratchet('check-characterization', 'renown writes outside the matcher and renown', renown.length, RENOWN_WRITE_CEILING, renown.map(fmt), ADVICE),
   ratchet('check-characterization', 'regard writes outside the matcher (the named residuals)', regard.length, REGARD_WRITE_CEILING, regard.map(fmt), ADVICE),
+  ratchet('check-characterization', 'non-durable beat seats (files calling NarrativeApi.occurred)', seatFiles.size, NON_DURABLE_SEAT_CEILING, [...seatFiles].sort(),
+    '⭐ A durable beat arrives as its saved row (`BeatSource` + `afterSave` → `NarrativeApi.recorded`); give a new beat a ledger.'),
   ratchet('check-characterization', '`verb: regard` dialogue effects in content', rows.length, REGARD_EFFECT_ROW_CEILING, rows.map(fmt),
     "⭐ A dialogue choice ASSERTS a beat (`{ verb: assert, beat: honor, degree: plain }`); the roster's tropes read it."),
 ].every(Boolean);

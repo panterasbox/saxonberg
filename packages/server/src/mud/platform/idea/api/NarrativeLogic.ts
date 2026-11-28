@@ -38,7 +38,8 @@ import AccountabilityEvent from '../../../lib/accountability/AccountabilityEvent
 import DispositionEntry from '../../../lib/trait/DispositionEntry';
 import { TraitBand } from '../../../lib/trait/TraitBand';
 import { DIFFICULTIES, OUTCOMES } from '../../../lib/advancement/ActSignature';
-import type { BeatOccurrence, BeatParam } from '../../../lib/narrative/Beat';
+import type { BeatOccurrence, BeatParam, BeatSource } from '../../../lib/narrative/Beat';
+import type { Document } from '../../../lib/persistence/Document';
 import { WITNESSES_ROLE, type Trope, type TropeStep, type TropeWrite } from '../../../lib/narrative/Trope';
 import TropeCatalogue from '../TropeCatalogue';
 
@@ -292,11 +293,37 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
 
 @Unshadowable
 export class NarrativeLogic extends ApiLogic {
+  /** See {@link NarrativeApi.recorded}. */
+  @CallSecurity(NarrativeApiCallers)
+  public async recorded(row: BeatSource & Document): Promise<void> {
+    // Most rows are no beat (a wage leg, an escrow hold): nothing to read.
+    if (row.occurrences().length === 0 || !row._id) return;
+    if (!PersistApi.isConnected() && tropes().resident().length === 0) return;
+    // ⭐ The STORED row is the truth — never the object we were handed.
+    const cls = row.constructor as unknown as { findById(id: string): Promise<(BeatSource & Document) | null> };
+    const stored = await cls.findById(row._id);
+    if (!stored) {
+      void DiagnosticApi.record({
+        path: null,
+        channel: 'narrative',
+        severity: 'error',
+        message: `a ${row.constructor.name} handed to the matcher is not in its ledger (${row._id})`,
+      }).catch(() => undefined);
+      return;
+    }
+    await this.match(stored.occurrences());
+  }
+
   /** See {@link NarrativeApi.occurred}. */
   @CallSecurity(NarrativeApiCallers)
   public async occurred(occurrences: readonly BeatOccurrence[]): Promise<void> {
     // No store, no installed rows — no roster (a bare test world).
     if (!PersistApi.isConnected() && tropes().resident().length === 0) return;
+    await this.match(occurrences);
+  }
+
+  /** Match each occurrence against the tropes that close on its beat. */
+  private async match(occurrences: readonly BeatOccurrence[]): Promise<void> {
     for (const occ of occurrences) {
       let closing: readonly Trope[];
       try {

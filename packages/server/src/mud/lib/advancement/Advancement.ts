@@ -20,7 +20,6 @@
  *      their `commandSource` to "the catalog / your competence."
  */
 
-import { NarrativeApi } from "../../api/narrative";
 import type { Stuff } from "../stuff/Stuff";
 import type { MixinConstructor } from "../mixin";
 import type { CommandGiver } from "../command/CommandGiver";
@@ -119,11 +118,6 @@ async function buildAndSave(
   entry.ending = fields.ending ?? "";
   entry.beat = fields.beat ?? "";
   await entry.save();
-  // ⭐ The row describes itself as beats; the matcher reads them (tropes D15).
-  const beats = entry.occurrences();
-  if (beats.length > 0) {
-      NarrativeApi.occurred(...beats).catch((err: unknown) => console.error("narrative: a row's beats were not read", err));
-    }
   // The fold first, so the two derived caches below read it fresh — but
   // not from a circle, whose row the field's fold must not see (H3).
   if (ExecutionContextApi.getCircleScope() === null) await foldCache.refresh(entry.owner);

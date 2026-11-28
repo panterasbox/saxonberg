@@ -47,6 +47,7 @@ beforeEach(() => {
       (d) => d.__col === col && Object.entries(query).every(([k, v]) => d[k] === v),
     ) as never,
   );
+  vi.spyOn(pm, 'findById').mockImplementation(async (_col: string, id: string) => (store.get(id) ?? null) as never);
   spySaveMany(pm);
   vi.spyOn(DocumentApi, 'listOfKind').mockImplementation((async (kind: string) =>
     kind !== 'trope'
@@ -63,7 +64,7 @@ afterEach(() => {
 
 const P = '/platform/agent/Avatar/wren';
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
+  for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
 };
 
 function trope(key: string, data: Record<string, unknown>): void {
@@ -197,6 +198,33 @@ describe('the trope matcher (tropes D13–D19)', () => {
         '/morality/tropes/x',
       ),
     ).toThrow(/not durable/);
+  });
+
+  it('⭐ a row that is not in its ledger characterizes nobody — the stored copy is the truth', async () => {
+    trope('walking-off-the-job', {
+      cast: { worker: {} },
+      plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { ending: 'abandoned' } }],
+      writes: [{ to: 'worker', trait: 'patience', valence: -1 }],
+    });
+    const wren = makeStuffAtPath(() => new Person(), P, P);
+    const { default: TranscriptEntry } = await import('../../advancement/TranscriptEntry');
+    const forged = new TranscriptEntry();
+    Object.assign(forged, { _id: 'never-saved', owner: P, kind: 'deed', beat: 'attempt', ending: 'abandoned', definition: '/x' });
+    void wren;
+    await NarrativeApi.recorded(forged);
+    await settle();
+    expect(rows('disposition_events')).toHaveLength(0);
+  });
+
+  it('a non-durable beat is refused from anywhere but its seats', async () => {
+    await expect(
+      Promise.resolve().then(() =>
+        NarrativeApi.occurred({
+          beat: 'tell', roles: { teller: 'a', told: 'b' }, params: {}, witnesses: [],
+          actId: '', causeId: null, at: 0, where: null, durable: false,
+        }),
+      ),
+    ).rejects.toThrow(/denied/);
   });
 
   it('the trait door admits only the matcher', async () => {

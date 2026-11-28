@@ -15,6 +15,7 @@
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
+import { NarrativeApi } from "../../api/narrative";
 import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 export const CONTRACT_EVENT_KINDS = [
@@ -90,6 +91,11 @@ export class ContractEvent extends Document implements BeatSource {
   static async findByContractId(contractId: string): Promise<ContractEvent[]> {
     const rows = await ContractEvent.find<ContractEvent>({ contractId });
     return rows.sort((a, b) => a.at - b.at || a.realAt - b.realAt);
+  }
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
   }
 
   /**

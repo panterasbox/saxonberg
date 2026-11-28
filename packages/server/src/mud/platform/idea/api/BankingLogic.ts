@@ -1,7 +1,6 @@
 // BankingLogic — the hot-reloadable logic singleton behind BankingApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
-import { NarrativeApi } from "../../../api/narrative";
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -2357,12 +2356,6 @@ async function postTransaction(
     row.toParty = partyOf(leg.to);
     row.heldBefore = heldBefore.get(leg.from) ?? 0;
     await row.save();
-    // ⭐ The leg describes itself as beats; the matcher reads them, off the
-    // posting path (tropes D15, R8).
-    const beats = row.occurrences();
-    if (beats.length > 0) {
-      NarrativeApi.occurred(...beats).catch((err: unknown) => console.error("narrative: a row's beats were not read", err));
-    }
 
     if (circleScope !== null) {
       if (!Account.isSentinel(leg.from)) {
