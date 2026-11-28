@@ -2291,3 +2291,45 @@ with skill and money in them (darts) stay at Dave's, in the game proper.
 **Open:** which partner catalogs can narrate; the coin-op price at the bar; how a machine's board
 handles the reset of a nightly world until the world persists.
 
+
+## ⭐⭐ Keeping order at Dave's Bar, and Dave's hours **[owner direction, 2026-11-28]**
+
+From the agent-taxonomy planning conversation. The agents pass ships only the
+first item below; the rest is the bar's own next design.
+
+- **Dave's job is the office (shipped by the agents pass).** *"if dave's in the
+  office then he's on shift. that's his job is to sit in the office and make sure
+  everything is in order."* The owner seat's station is the office:
+  Monday–Saturday 10:00–01:00, two weeknights he leaves at 22:00, Sunday
+  14:00–20:00. Keeping order (`enforces`) is the seat's duty, gated on shift,
+  and interviewing staff happens only while he's on shift. *"Dave's a workaholic
+  and he micromanages the staff sometimes but he's also aging so decreasingly
+  present."* The micromanaging is a floor check on his own row. ⭐ **The decline
+  over time is a narrative beat, not a schedule rule** (the narrative building
+  blocks, build-1).
+- **The bartender is the first negotiator.** *"eventually I want the bartender
+  to be the first negotiator and act independently from dave. dave can 86 people
+  still but so can whoevers working the bar which is more commonplace."* The
+  warning, the talk-down and the 86 belong to whoever is behind the bar.
+- **Behind the bar alerts Dave in the office** when it's beyond them; Dave is the
+  escalation, and the taser stays his. *"we need dave as a baseline because he's
+  always there where as the different staff might handle the situation
+  differently depending on their traits."* ⇒ How a bartender handles trouble
+  reads from their own dispositions; Dave's handling is the baseline the others
+  differ from.
+- **Dave does inventory when the head bartender is absent.** *"dave also needs to
+  know how to do inventory if the head bartender is absent."* ⚠ Today Mara holds
+  both a bartending seat and the **keeper** seat, and proprietor cover only fills
+  `fulfills` seats. Covering the keeper seat is the gap.
+- **A bouncer, maybe, with a story.** *"maybe eventually we'll staff a bouncer
+  but I'd hope that's not necessary and people just dont be dicks… why a bouncer
+  works certain hours that have nothing to do with the day night cycle and
+  everything to do with peak hours when peak assholes play the game."* A seat
+  whose hours follow the players' peak, not the clock. A later story; not
+  designed.
+- ⭐ **The portrait comes first.** *"most of these requirements you can reason
+  through yourself probably once we have a good portrait of who these people
+  are but I suspect that's scattered in a lot of different places right now."*
+  Assemble the bar cast's portrait (Dave, Mara, Remy, Sloane, Augie) from their
+  rows, this slate, live-instance-testing-slate's agent cast, tropes, and the
+  house row, and derive the bar's remaining staff questions from it.
