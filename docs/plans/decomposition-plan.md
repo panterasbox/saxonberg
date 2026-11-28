@@ -1147,6 +1147,20 @@ names.
   trade-sericulture and trade-textiles vitests; `lint:family`.
 - Commit: `build(decomposition W0b): fade is the dye's; DecayLadder`
 
+**W0b ✅ done (ede663d80).** The narrowing is a type: `MarkMechanism =
+Exclude<DecayMechanism, 'fade'>` is what `DecayMarkRecord` and
+`DegradationTable` hold, and `DecayMark.record()` throws on a fade, so no
+seed path can store one. The fade bands lost their `from` (no progress
+reaches them) and gained `dose`, read by `DecayMark.bleachDose()`.
+⚠ **The vitrified check came out "leave them":** `lint:material-kinds`
+arm (c) counts `degradation: {}` as a sentinel (*a capability a material
+lacks is ABSENT*), and dropping the key adds four data gaps above the
+6170 ceiling. So porcelain, stoneware (+ reduced) and clinker still
+author `frost: {}`, which says they spall. No world row is frost-decayed,
+and only the testbed brick reads the ladder; the honest fix is that
+arm (d) should not count a capability a material physically lacks,
+which belongs to the gate's owner, not this build.
+
 ### W1 — a part can be decayed, and it behaves
 
 Implements D1, D2, D3 (`decay:` only), D4, D10, D11's lint arm.
@@ -1197,6 +1211,27 @@ the mend tests). Bring it onto the branch after W0b and change:
   go-live on the row changes nothing.
 - Acceptance: the Law 2 tests untouched and green.
 - Commit: `build(decomposition W1): authored per-part decay that caps, fails and weighs`
+
+**W1 ✅ done (8a1a52072).** Built on the paused work. Decisions:
+- A decayed PART at its ceiling reports cure `fit`, not `none`, even for
+  pitting. A new head is new metal, so fitting one is the cure; `none`
+  is a one-piece thing's pitting only. The paused mend test expected
+  `none` and was corrected.
+- `marksFrom` throws on `fade` (*fade is the dye's*), so the host takes
+  fade out of `whole:` before the material reads the rest. The
+  Assembled-side fade check went dead and was removed.
+- `marksFrom`'s refusals do not name the material. The mixin's `this`
+  does not type as a named Stuff, so the host prefixes the name to the
+  message: *`<row>: decay.head — iron: does not suffer rot`*.
+- B2 was done: swapping the `fieldMeta` order turns *"a whole whose mark
+  was cleared is not re-capped"* red.
+- The paused work had one `'x' in` probe (`'whole' in table`), which
+  `lint:duck-typing` caught. It is now `!== undefined`.
+- Spoiler snapshot gained the three Durable fields at reveal level 0
+  (rust is visible).
+- ⚠ The phase hook refuses `lint:family` outside `suite`, so each wave
+  runs the gates it touches by name. The whole family runs at
+  code-complete.
 
 ### W2 — it reads
 
