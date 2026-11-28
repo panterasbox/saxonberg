@@ -517,6 +517,8 @@ paying the beast). Variety comes from family × cause × place × who is affecte
 - ⭐ **A requirement on hunting and foraging**, not a decision about how they count: whatever
   population model they choose must let a shortage move a beast, a removed predator change its prey,
   and two beasts compete for one supply — or the arc cannot exist.
+  ⭐ **And plants share those supplies too** ([discovery-slate](../engine/discovery-slate.md) F3):
+  stripping a grove weakens the relict it pays for; taking the berries starves the bear.
 - A bigger bestiary adds **kinds of links** more than kinds of fights.
 
 ## 16. The lens pass
