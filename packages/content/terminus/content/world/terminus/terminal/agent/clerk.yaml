@@ -84,13 +84,14 @@ data:
             choices:
               - { line: "Lost my card. Can you sort me out?", to: card }
               - { line: "Which gates actually run?", to: gates }
-              - { line: "Just saying hello, Tootie.", to: done, effects: [ { verb: regard, delta: 2 } ] }
+              - { line: "Just saying hello, Tootie.", to: done, effects: [ { verb: assert, beat: honor, degree: plain } ] }
           neutral:
             beat: "Ticket window. If it's a lost card, say so; if it's directions, say that; if it's philosophy, the bar's a free ride down at Gate A. Which is it?"
             choices:
               - { line: "I've lost my travel card.", to: card }
               - { line: "How do I get anywhere from here?", to: gates }
               - { line: "How's the day treating you?", to: chat }
+              - { line: "Just stamp whatever it is and spare me the patter.", to: brushed, effects: [ { verb: assert, beat: slight } ] }
               - { line: "Nothing, thanks.", to: done }
           card:
             beat: >-
@@ -100,7 +101,8 @@ data:
               passport: it lets you use the network, it doesn't remember where
               you've been. That's you.
             choices:
-              - { line: "Understood. Thanks, Tootie.", to: done, effects: [ { verb: regard, delta: 2 } ] }
+              - { line: "Understood. Thanks, Tootie.", to: done, effects: [ { verb: assert, beat: honor, degree: plain } ] }
+              - { line: "I didn't lose it, if I'm honest. I traded it for a hot meal.", to: owned, effects: [ { verb: assert, beat: confess } ] }
               - { line: "Wait — where can I go?", to: gates }
           gates:
             beat: >-
@@ -119,10 +121,21 @@ data:
               same as they take off everyone. Pay at the gate. Cash or card,
               she doesn't mind which.
             choices:
-              - { line: "Fair enough.", to: done, effects: [ { verb: regard, delta: 1 } ] }
+              - { line: "Fair enough.", to: done, effects: [ { verb: assert, beat: honor, degree: slight } ] }
           chat:
             beat: "Same as it treats everyone — one form at a time. Can't complain. Well. I can, but I've a card to stamp."
             choices:
-              - { line: "Don't let me keep you.", to: done, effects: [ { verb: regard, delta: 1 } ] }
+              - { line: "Don't let me keep you.", to: done, effects: [ { verb: assert, beat: honor, degree: slight } ] }
+          brushed:
+            beat: "Patter's free, same as the card. Window's to your left. Don't trip on your way past the rest of us."
+            choices:
+              - { line: "Right.", to: done }
+          owned:
+            beat: >-
+              Hah. Honest, at least — most of them swear it fell down a gate.
+              Still free. I'm not running a court, I'm running a window. Next
+              time trade the hat.
+            choices:
+              - { line: "Fair. Thanks, Tootie.", to: done, effects: [ { verb: assert, beat: honor, degree: plain } ] }
           done:
             beat: "Mind the gap, and mind yourself."

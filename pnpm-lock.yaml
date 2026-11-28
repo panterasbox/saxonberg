@@ -821,6 +821,18 @@ importers:
         specifier: ^2.8.2
         version: 2.9.0
 
+  packages/content/morality-commons:
+    dependencies:
+      '@saxonberg/content-platform':
+        specifier: workspace:*
+        version: link:../platform
+      '@saxonberg/server':
+        specifier: workspace:*
+        version: link:../../server
+      '@saxonberg/types':
+        specifier: workspace:*
+        version: link:../../types
+
   packages/content/newbie-wilds:
     dependencies:
       '@saxonberg/content-generic-objects':

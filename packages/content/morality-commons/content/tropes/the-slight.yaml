@@ -1,0 +1,12 @@
+key: the-slight
+title: The Slight
+reference: ours
+# Treating someone as beneath you.
+cast:
+  speaker: {}
+  listener: {}
+plot:
+  - beat: slight
+    roles: { speaker: speaker, listener: listener }
+writes:
+  - { to: listener, regard: -3, of: speaker }

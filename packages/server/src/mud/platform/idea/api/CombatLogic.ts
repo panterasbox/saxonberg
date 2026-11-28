@@ -5544,9 +5544,9 @@ function partingShot(
 
 /**
  * The existing-substrate consumers a resolved fight feeds: a chronicle
- * deed for the victor (deed vs crime), and a regard nudge from every
- * witness (a clean duel win earns a little; an unlawful kill makes the
- * room recoil). Defensive throughout — a consumer failure never breaks a
+ * deed for the victor (deed vs crime). What onlookers think of it is a
+ * trope's reading of the harm ledger's rows and their witnesses (tropes
+ * W4 — *Murder in Plain Sight*, *The Fair Fight*). Defensive throughout — a consumer failure never breaks a
  * resolution. The global "X killed Y" presence relay is deferred (the
  * room-scoped death narration already announces it).
  */
@@ -5573,30 +5573,8 @@ function runResolutionConsumers(
   } catch {
     /* chronicle is best-effort */
   }
-  const delta = crime
-    ? dial(AppSettingKeys.combatRegardUnlawfulKill, -20)
-    : dial(AppSettingKeys.combatRegardDuelWin, 2);
-  for (const w of roomBelievers(victor, [victor, vanquished])) {
-    try {
-      if (MixinApi.isBeliefStore(w)) w.adjustRegard(victor, delta);
-    } catch {
-      /* skip a witness that can't hold regard */
-    }
-  }
 }
 
-/** The room's belief-capable witnesses, minus the named exclusions. */
-function roomBelievers(anchor: Stuff, exclude: Stuff[]): (Stuff & Sensor)[] {
-  if (!MixinApi.isContainable(anchor)) return [];
-  const room = anchor.getContainer();
-  if (!room || !MixinApi.isContainer(room)) return [];
-  const out: (Stuff & Sensor)[] = [];
-  for (const occ of room.getContents()) {
-    if (exclude.includes(occ)) continue;
-    if (MixinApi.isSensor(occ)) out.push(occ as Stuff & Sensor);
-  }
-  return out;
-}
 
 /** A readable label for a combatant (its presentation), or a fallback.
  * `getPresentation` is on the `Stuff` base, so every combatant has it. */

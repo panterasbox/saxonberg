@@ -476,19 +476,8 @@ async function breachClaim(
     memo: reason,
     ...(claimedAct ? { actId: claimedAct.actId, causeId: claimedAct.causeId } : {}),
   });
-  // Breach must be felt, cheaply: the issuer's regard for the breaching
-  // claimant drops (per-viewer, no global reputation write). Best-effort —
-  // either side not live → graceful no-op.
-  const issuerPerson = issuerPersonOf(record);
-  const contractor = claimant ? StuffApi.findByTemplatePath(claimant) : null;
-  if (issuerPerson && contractor) {
-    if (MixinApi.isBeliefStore(issuerPerson)) {
-      issuerPerson.adjustRegard(
-        contractor,
-        -dial(AppSettingKeys.contractBreachRegardPenalty, 15),
-      );
-    }
-  }
+  // What the issuer thinks of it is a trope's reading of the `breached`
+  // row (tropes W4 — *The Broken Promise*).
   record.claimant = "";
   record.claimedAt = 0;
   record.claimExpiresAt = 0;

@@ -37,6 +37,9 @@
  * bearing line a viewer reads on `look`.
  */
 
+import { WorldClockApi } from '../../api/worldclock';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { NarrativeApi } from '../../api/narrative';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { NameTakingMixin } from '../description/NameTaking';
 import type { Stuff } from '../stuff/Stuff';
@@ -68,16 +71,8 @@ export const TOUCH_BAND = 'wary';
 export const FOLLOW_BOND = 0.5;
 /** Bond at or above which an animal may be named — it has chosen you. */
 export const NAME_BOND = 0.6;
-/** Regard credited for a welcome hand. */
-export const PET_REGARD = 6;
 /** Regard credited for food taken from the hand — the strongest ordinary act. */
 export const HAND_FEED_REGARD = 10;
-/**
- * ⚠ Regard charged when food from your hand made it ill. Nearly three
- * times what feeding earns: trust is cheaper to lose than to build, and
- * an animal has no way to know you did not mean it.
- */
-export const ILL_FROM_HAND_REGARD = -25;
 /**
  * ⭐ Food from a bowl credits NOBODY. Filling a dish is care and it keeps
  * the animal alive and it moves where home is — but it is not a
@@ -241,6 +236,13 @@ function bondAugmenter(text: string, host: Stuff, viewer: Stuff): string {
 }
 
 export interface Bonded {
+  /**
+   * ⭐ `person` pets it (tropes D21/W4): it is handled, it is off duty if it
+   * was told to stay, and the matcher hears comfort given. What petting
+   * means to the animal is a trope's reading (*Pet the Dog*). Gated on the
+   * bond by the caller; `person` must be the one acting.
+   */
+  pettedBy(person: Stuff): void;
   /** `[0,1]` — regard × handling. See the class doc. */
   bondWith(person: Stuff): number;
   /** Would it do what `person` asks? Deterministic; never a roll. */
@@ -576,6 +578,40 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
     public isWaiting(): boolean {
       return this.waiting;
     }
+    /** See {@link Bonded.pettedBy}. */
+    public pettedBy(person: Stuff): void {
+      AccessApi.requireActor(person);
+      const self = this as unknown as Stuff;
+      if (MixinApi.isHandling(self)) self.handle(0.5);
+      // Being greeted releases a stay: you came back, so it is off duty.
+      this.setWaiting(false);
+      this.provided(person, 'comfort', false, this.needDeficit());
+    }
+
+    /**
+     * ⭐ Hand the matcher the care it was given (tropes D13: `provide`) —
+     * not durable in build 1; a trope may only close on it.
+     */
+    private provided(provider: Stuff, kind: 'food' | 'comfort', sickened: boolean, need: number): void {
+      const providerId = provider.getIdentityPath();
+      const selfId = (this as unknown as Stuff).getIdentityPath();
+      if (!providerId || !selfId) return;
+      const act = ExecutionContextApi.getCurrentAct();
+      NarrativeApi.occurred(
+        Object.freeze({
+          beat: 'provide',
+          roles: Object.freeze({ provider: providerId, provided: selfId }),
+          params: Object.freeze({ kind, sickened, need }),
+          witnesses: [],
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: null,
+          durable: false,
+        }),
+      ).catch((err: unknown) => console.error('narrative: a provide was not read', err));
+    }
+
     public setWaiting(value: boolean): void {
       this.waiting = value;
     }
@@ -845,10 +881,11 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
         const harmful =
           MixinApi.isContaminable(food) &&
           Object.values(food.getPathogenLoads()).some((v) => (v ?? 0) > 0);
-        self.adjustRegard(
-          offerer,
-          harmful ? ILL_FROM_HAND_REGARD : Math.round(HAND_FEED_REGARD * deficit),
-        );
+        // ⭐ The bond is the meal's MECHANICS (tropes D27): a hungry animal
+        // fed from your hand is closer to you, by need. Being made ill by it
+        // is a reading (*The Bad Meal*), so that half is the matcher's.
+        if (!harmful) self.adjustRegard(offerer, Math.round(HAND_FEED_REGARD * deficit));
+        this.provided(offerer, 'food', harmful, deficit);
         if (MixinApi.isHandling(self)) self.handle(0.5);
       } else if (MixinApi.isHandling(self)) {
         // ⭐ A meal nobody handed over: it gets a little less afraid of

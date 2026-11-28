@@ -36,13 +36,6 @@ import { Mml } from '../../../../api/mml';
 /** Diegetic world-action topic — modality-neutral, not a speech channel. */
 const TOPIC = 'act.deed';
 
-/**
- * Demo regard mutator: being introduced to someone warms each recipient
- * to them slightly. **Illustrative and replaceable** — proves the regard
- * seam end-to-end (adjust → overwrite → write-through → reverse query),
- * not the real trigger model (that lands with reputation / npc-behavior).
- */
-const REGARD_INTRODUCE_BUMP = 1;
 
 interface IntroduceModel extends CommandModel {
   /** Positional: who to introduce. Omit ⇒ self. */
@@ -133,9 +126,10 @@ export default class IntroduceController extends CommandController<IntroduceMode
       for (const listener of MessageApi.getSensors(env)) {
         if (listener.stuffId === introducee.stuffId) continue;
         if (MixinApi.isBeliefStore(listener)) {
+          // ⭐ The listener learns who this is; being told is a `tell` beat
+          // their own memory hands the matcher (tropes W4 — *Making an
+          // Acquaintance*). The controller fires nothing.
           listener.learnIdentityOf(introducee, name);
-          // Demo regard seam: warm each recipient to the introducee.
-          listener.adjustRegard(introducee, REGARD_INTRODUCE_BUMP);
         }
       }
     }

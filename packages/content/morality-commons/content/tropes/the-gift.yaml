@@ -1,0 +1,18 @@
+key: the-gift
+title: The Gift
+reference: ours
+# A person gives another person something of theirs — a good, or money —
+# and gets nothing back.
+cast:
+  giver: { is: person }
+  receiver: { is: person }
+plot:
+  - beat: give
+    roles: { giver: giver, receiver: receiver }
+    where: { what: goods|money }
+writes:
+  - { to: giver, trait: generosity, valence: 1 }
+  - { to: receiver, regard: 2, of: giver }
+telling:
+  text: "{{ giver }} gave {{ receiver }} something, and asked nothing back."
+repeat: { window: 2592000, falloff: 0.5, per: receiver }

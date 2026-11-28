@@ -1,0 +1,13 @@
+key: the-great-courtesy
+title: The Great Courtesy
+reference: ours
+# Deference, real respect. (Was the officer's +10.)
+cast:
+  speaker: {}
+  listener: {}
+plot:
+  - beat: honor
+    roles: { speaker: speaker, listener: listener }
+    where: { degree: great }
+writes:
+  - { to: listener, regard: 10, of: speaker }
