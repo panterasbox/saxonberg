@@ -826,7 +826,7 @@ export default class Stock extends StockBase {
     const parts: string[] = [];
     for (const line of this.stockLines) {
       if (line.buys !== true) continue;
-      const name = line.itemTemplatePath.split("/").pop() ?? line.itemTemplatePath;
+      const name = this.lineName(line);
       const src = this.sourceOf(line);
       const store = src.kind === "store" ? this.storeAt(src.store) : null;
       if (store !== null) {
@@ -845,6 +845,29 @@ export default class Stock extends StockBase {
       if (bid !== null) parts.push(`The house buys ${name} at ${Money.of(bid, BankingApi.compactCurrency()).render()}.`);
     }
     return parts.join(" ");
+  }
+
+  /**
+   * ⭐ The lines this counter BUYS that are short, and how short — per
+   * mille of the one {@link Stock.scarcityOf} read the bid is priced from
+   * (front-page-sources D23). A line at or over par, or a shelf line with
+   * no par to be short against, is not a need. Named the way the counter's
+   * own `look` names it. `[]` for a counter that buys nothing.
+   */
+  public buyingNeeds(): Array<{ what: string; shortPerMille: number }> {
+    const out: Array<{ what: string; shortPerMille: number }> = [];
+    for (const line of this.stockLines) {
+      if (line.buys !== true) continue;
+      if (this.sourceOf(line).kind !== "store" && line.par <= 0) continue;
+      const shortPerMille = Math.round(Math.min(1, this.scarcityOf(line)) * 1000);
+      if (shortPerMille > 0) out.push({ what: this.lineName(line), shortPerMille });
+    }
+    return out;
+  }
+
+  /** A line's good in words — its template's leaf, as `look` says it. */
+  private lineName(line: StockLine): string {
+    return line.itemTemplatePath.split("/").pop() ?? line.itemTemplatePath;
   }
 
   /** Transient: the last sale to the house failed on its money (cleared by a good one). */

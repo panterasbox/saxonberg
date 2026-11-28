@@ -17,7 +17,10 @@ data:
   businessPath: /world/testbed/idea/venue
   stockLines:
     - { itemTemplatePath: /platform/thing/book, par: 3 }
-    - { itemTemplatePath: /platform/thing/rope, par: 2 }
+    # ⭐ The house also BUYS rope (front-page-sources W4): a counter below
+    # par on a line it buys is the front page's *Buying* line, so a drive
+    # buys one and the venue's needs report names it.
+    - { itemTemplatePath: /platform/thing/rope, par: 2, buys: true }
   prices:
     /platform/thing/book: 2
     /platform/thing/rope: 3

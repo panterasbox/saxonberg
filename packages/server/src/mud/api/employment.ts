@@ -30,6 +30,7 @@ import type { Stuff } from '../lib/stuff/Stuff';
 import type { Business } from '../platform/idea/Business';
 import type { Organization } from '../lib/employment/Organization';
 import type { Opening } from '../lib/employment/Opening';
+import type { FrontNeedRow } from '@saxonberg/types';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { EmploymentLogic } from '../platform/idea/api/EmploymentLogic';
@@ -248,6 +249,28 @@ export class EmploymentApi {
    */
   public static tickRoster(): void {
     return logic().tickRoster();
+  }
+
+  /**
+   * ⭐ Run the house-needs pass now (front-page-sources D24–D25): every
+   * live house files its report at `<house>/needs` when it differs from
+   * the last, then a few houses that have never filed are stood up to
+   * file their first. Normally the hourly roster tick runs it; exposed for
+   * tests / manual fire, like {@link EmploymentApi.tickRoster}.
+   */
+  public static fileNeeds(): Promise<void> {
+    return logic().fileNeeds();
+  }
+
+  /**
+   * ⭐ What the world needs, from the houses' own filed reports — at most
+   * one Hiring and one Buying line: of the eight largest by each card key,
+   * the largest, ties to the newer (front-page-sources D27). Two index
+   * reads; no house is loaded. A report whose house has no name a stranger
+   * could read is skipped and logged.
+   */
+  public static topNeeds(): Promise<FrontNeedRow[]> {
+    return logic().topNeeds();
   }
 
   /**

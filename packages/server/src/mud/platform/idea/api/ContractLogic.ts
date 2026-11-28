@@ -54,6 +54,9 @@ import { CategoryMeasure } from '../../../lib/employment/CategoryMeasure';
 import { ContainmentApi } from "../../../api/containment";
 import { DocumentApi } from "../../../api/document";
 import { GrammarApi } from "../../../api/grammar";
+import { NavigationApi } from "../../../api/navigation";
+import { AddressApi } from "../../../api/address";
+import type { FrontNeedRow } from "@saxonberg/types";
 import type { Bank } from "../../../lib/banking/Bank";
 import type { Container } from "../../../lib/spatial/Container";
 import type { Containable } from "../../../lib/spatial/Containable";
@@ -953,6 +956,36 @@ async function openGigsFromImpl(
 ): Promise<ContractRecord[]> {
   if (!active() || originPath.length === 0) return [];
   return liveAfterExpiry(await ContractRecord.findLiveByOrigin(originPath));
+}
+
+/**
+ * ⭐ The one open gig the front page names (front-page-sources D26): every
+ * open gig whose posting has not lapsed (checked, never written — a
+ * stranger's read moves no escrow), the highest reward first, then the
+ * newest. Its *where* is the name of the Locality covering the place the
+ * work starts; a gig whose place resolves to none is skipped and logged —
+ * never shown with a path. No poster, no reward in the row.
+ */
+async function topOpenGigImpl(): Promise<FrontNeedRow | null> {
+  if (!active()) return null;
+  const now = worldSeconds();
+  const open = (await ContractRecord.findByKind("gig", "open"))
+    .filter((r) => r.postingExpiresAt <= 0 || r.postingExpiresAt > now)
+    .sort((a, b) => b.rewardMinor - a.rewardMinor || b.postedAt - a.postedAt);
+  for (const record of open) {
+    const node = record.origin ? await NavigationApi.node(record.origin) : null;
+    const address = node?.toGraphNode().address ?? null;
+    const locality = address ? AddressApi.coveringLocalityOf(address) : null;
+    const where = locality?.getName().trim() ?? "";
+    if (where === "") {
+      console.warn(
+        `ContractLogic: gig ${record.contractId} starts at '${record.origin}', which no Locality covers — not shown`,
+      );
+      continue;
+    }
+    return { kind: "gig", what: record.actPhrase(), where };
+  }
+  return null;
 }
 
 /** Lazy expiry over a candidate set — the one place the sweep-free rule lives. */
@@ -1972,6 +2005,12 @@ export class ContractLogic extends ApiLogic {
   @CallSecurity(ContractApiCallers)
   public async settledGigsBy(identityPath: string): Promise<number> {
     return (await ContractRecord.findSettledBy(identityPath)).length;
+  }
+
+  /** See {@link ContractApi.topOpenGig}. */
+  @CallSecurity(ContractApiCallers)
+  public async topOpenGig(): Promise<FrontNeedRow | null> {
+    return topOpenGigImpl();
   }
 
   /** See {@link ContractApi.openGigsOn}. */

@@ -51,6 +51,10 @@ import type { PrincipalRef } from '../../../lib/employment/Authority';
 import type { Employed, ClockResult } from '../../../lib/employment/Employed';
 import { ParLine } from '../../../lib/employment/ParLine';
 import type Stock from '../../../lib/retail/Stock';
+import { DocumentApi } from '../../../api/document';
+import { DiagnosticApi } from '../../../api/diagnostics';
+import { HouseNeeds, HOUSE_NEEDS_KIND, HOUSE_NEEDS_LEAF } from '../../../lib/employment/HouseNeeds';
+import type { FrontNeedRow } from '@saxonberg/types';
 import {
   Employment,
   EXITED_STATUSES,
@@ -61,6 +65,17 @@ import { UNCAPPED } from '../../../lib/credential/Credential';
 
 /** One game-hour in game-seconds — the roster tick cadence. */
 const ONE_GAME_HOUR_S = 3_600;
+
+/**
+ * At most this many never-reported houses are stood up per roster tick to
+ * file their first needs report (front-page-sources D25) — a stand-up runs
+ * the house's roster pass, so the cost is spread, and paid once per house
+ * per database.
+ */
+const HOUSE_FIRST_REPORTS_PER_TICK = 4;
+
+/** How many of the largest reports of each kind the world's demand read ranks (D27). */
+const TOP_NEEDS_READ = 8;
 
 /** Statuses the roster no longer governs (explicit exit — not resurrected). */
 const TERMINAL: readonly EmploymentStatus[] = EXITED_STATUSES;
@@ -1922,6 +1937,13 @@ export class EmploymentLogic extends ApiLogic {
         } catch (err) {
           console.error('EmploymentLogic: roster tick failed', err);
         }
+        // ⭐ Then every live house files what it needs, and a few houses
+        // nobody has stood up file their first report (front-page-sources
+        // D24–D25). Off the boot pass on purpose: the boot tick stands
+        // nothing up.
+        void this.needsPass().catch((err) =>
+          console.error('EmploymentLogic: the house-needs pass failed', err),
+        );
       },
       // The pass is a function of the hour it runs in; a backlog of
       // missed hours is one pass at the latest. It relocates staff: the
@@ -2324,6 +2346,106 @@ export class EmploymentLogic extends ApiLogic {
     );
   }
 
+  /**
+   * ⭐⭐ **The house-needs pass** (front-page-sources D21–D25): every live
+   * house files its own report, written only when it differs from the
+   * last one filed; then at most {@link HOUSE_FIRST_REPORTS_PER_TICK}
+   * houses the location graph attaches somewhere and that have never
+   * filed are stood up — by their own authored `operatingLocations`, the
+   * `housesAttachedTo` act — and file their first. Runs in the roster
+   * tick's system frame, so a report has no person as its author.
+   *
+   * ⚠ A derived projection (the `location_graph` contract): nothing reads
+   * a report to decide anything, and a deleted one is filed again here.
+   */
+  private async needsPass(): Promise<void> {
+    const live = new Set<string>();
+    for (const house of this.allBusinesses()) {
+      live.add(house.getTemplatePath() ?? '');
+      await this.fileNeedsOf(house);
+    }
+    const attached = await NavigationApi.attachedWithin('', 'house');
+    if (attached.length === 0) return;
+    const reported = new Set(
+      (await DocumentApi.listOfKind(HOUSE_NEEDS_KIND)).map((d) => d.getPath()),
+    );
+    let stood = 0;
+    for (const path of attached) {
+      if (stood >= HOUSE_FIRST_REPORTS_PER_TICK) break;
+      if (reported.has(`${path}/${HOUSE_NEEDS_LEAF}`) || this.filingRefused.has(path)) continue;
+      if (live.has(path)) continue; // live: filed above, or refused there
+      stood++;
+      try {
+        const house = await StuffApi.singleton(path);
+        if (!MixinApi.isBusiness(house)) {
+          this.refuseFiling(path, 'is attached as a house but is not a Business');
+          continue;
+        }
+        await this.bringHouseCurrent(house as BusinessStuff, true);
+        if (await this.fileNeedsOf(house as BusinessStuff)) {
+          console.info(`EmploymentLogic: stood up '${path}' to file its first needs report`);
+        }
+      } catch (err) {
+        // @quiet not silent: refuseFiling says it once, as a content-error diagnostic.
+        this.refuseFiling(path, `did not stand up for its first needs report: ${String(err)}`);
+      }
+    }
+  }
+
+  /**
+   * One house files its report at `<house>/needs` when it differs from
+   * the last one it filed (held here, re-read from the document after a
+   * reload). True when the house's report now stands; a refused filing
+   * (a house whose path is not its own branch, Risk 8) is logged and
+   * answers false — it never throws out of the tick.
+   */
+  private async fileNeedsOf(house: BusinessStuff): Promise<boolean> {
+    const own = house.getIdentityPath() ?? house.getTemplatePath() ?? '';
+    if (!own) return false;
+    const path = `${own}/${HOUSE_NEEDS_LEAF}`;
+    try {
+      let previous = this.filedNeeds.get(path) ?? null;
+      if (previous === null) {
+        const stored = await DocumentApi.read(path);
+        previous = stored ? new HouseNeeds(stored.getData()) : null;
+      }
+      const next = house.needs(previous, WorldClockApi.getNow().rawValue());
+      if (!next.sameAs(previous)) {
+        await DocumentApi.saveAsBusiness(house, path, HOUSE_NEEDS_KIND, { ...next.serialize() });
+      }
+      this.filedNeeds.set(path, next);
+      return true;
+    } catch (err) {
+      // @quiet not silent: refuseFiling says it once, as a content-error diagnostic.
+      this.refuseFiling(own, `could not file its needs report: ${String(err)}`);
+      return false;
+    }
+  }
+
+  /**
+   * A house that cannot file is a content defect (D25a): said ONCE, as a
+   * `content-error` diagnostic to whoever holds title over the row, and
+   * the house is not stood up for a first report again until a reload —
+   * so one bad row cannot spend the four-a-tick budget forever.
+   */
+  private refuseFiling(path: string, why: string): void {
+    if (this.filingRefused.has(path)) return;
+    this.filingRefused.add(path);
+    console.warn(`EmploymentLogic: house '${path}' ${why}`);
+    void DiagnosticApi.record({
+      path,
+      severity: 'warning',
+      channel: 'content-error',
+      message: `This house ${why} — the front page will not name its needs.`,
+    }).catch((err) => console.error('EmploymentLogic: the filing diagnostic failed', err));
+  }
+
+  /** `<house>/needs` → the report last filed there (runtime; re-read after a reload). */
+  private filedNeeds = new Map<string, HouseNeeds>();
+
+  /** Houses that could not file — said once, never stood up again until a reload. */
+  private filingRefused = new Set<string>();
+
   /** organizationPath → the game hour its last one-house pass ran in. */
   private passedAt = new Map<string, number>();
 
@@ -2378,6 +2500,46 @@ export class EmploymentLogic extends ApiLogic {
   @CallSecurity(EmploymentApiCallers)
   public tickRoster(): void {
     this.runTick();
+  }
+
+  /** See {@link EmploymentApi.fileNeeds}. */
+  @CallSecurity(EmploymentApiCallers)
+  public fileNeeds(): Promise<void> {
+    return this.needsPass();
+  }
+
+  /** See {@link EmploymentApi.topNeeds}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async topNeeds(): Promise<FrontNeedRow[]> {
+    const out: FrontNeedRow[] = [];
+    for (const [kind, key, what, since] of [
+      ['hiring', 'hiringOpen', 'hiringWhat', 'hiringSinceS'],
+      ['buying', 'buyingShort', 'buyingWhat', 'buyingSinceS'],
+    ] as const) {
+      const docs = await DocumentApi.findByKey(HOUSE_NEEDS_KIND, key, {
+        min: 1,
+        order: 'desc',
+        limit: TOP_NEEDS_READ,
+      });
+      let best: HouseNeeds | null = null;
+      for (const doc of docs) {
+        const report = new HouseNeeds(doc.getData());
+        if (report[key] <= 0 || report[what] === '') continue;
+        if (report.label === '' || report.label.startsWith('/')) {
+          console.warn(`EmploymentLogic: '${doc.getPath()}' names no place a stranger could read — skipped`);
+          continue;
+        }
+        if (
+          best === null ||
+          report[key] > best[key] ||
+          (report[key] === best[key] && report[since] > best[since])
+        ) {
+          best = report;
+        }
+      }
+      if (best) out.push({ kind, what: best[what], where: best.label });
+    }
+    return out;
   }
 
   /** See {@link EmploymentApi.shiftStateOf}. */

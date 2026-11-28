@@ -50,6 +50,11 @@ export interface ContractParty {
   templatePath: string;
 }
 
+/** A path's last segment, or *somewhere* — how a gig's line names a place. */
+function leafOf(path: string): string {
+  return path.split("/").filter(Boolean).pop() ?? "somewhere";
+}
+
 /**
  * @internal every caller of this class sits in the `contract` subsystem
  * — it is that subsystem's private collaborator, not author surface.
@@ -185,6 +190,34 @@ export class ContractRecord extends Document {
   closedAt = 0;
   /** Real-time epoch MILLISECONDS of the last write (auditing). */
   realAt = 0;
+
+  /**
+   * ⭐ The gig's act in words — *deliver rope to plaza*, *watch gate*,
+   * *clean hall* — from its one clause, with no reward, no claimant and no
+   * poster (front-page-sources S12). The board's line and the front page's
+   * *Gig* row both say it; moved here from `JobBrowseController` so the
+   * record owns its own clause's sentence.
+   */
+  actPhrase(): string {
+    const condition = this.clause?.condition;
+    const where = leafOf(condition?.destinationPath ?? "");
+    if (condition?.template === "watch") return `watch ${where}`;
+    const what =
+      condition?.item.kind === "chattel"
+        ? `a marked item (${condition.item.chattelId.slice(0, 6)}…)`
+        : condition?.item.kind === "identity"
+          ? leafOf(condition.item.identityPath)
+          : leafOf(condition?.item.kind === "template" ? condition.item.path : "");
+    if (condition?.template === "clean") {
+      const subject =
+        condition.item.kind === "template" &&
+        condition.item.path === condition.destinationPath
+          ? where
+          : `${what} at ${where}`;
+      return `clean ${subject}`;
+    }
+    return `deliver ${what} to ${where}`;
+  }
 
   /** The current-state row for `contractId`, or null. */
   static async findByContractId(

@@ -194,3 +194,25 @@ describe("⭐⭐ watch accrual — presence, not a verb", () => {
   });
 });
 
+
+describe("ContractRecord.actPhrase — the gig's act, the board's and the front page's words (front-page-sources S12)", () => {
+  const condition = (c: Record<string, unknown>) =>
+    makeRecord({ clause: { shape: "achieve", condition: c } } as unknown as Partial<ContractRecord>);
+
+  it("⭐ the phrases `job` has always printed, with no reward and no poster", () => {
+    expect(makeRecord().actPhrase()).toBe("deliver crate to bar");
+    expect(
+      condition({ template: "delivery", item: { kind: "chattel", chattelId: "abcdef123456" }, destinationPath: "/world/test/bar" }).actPhrase(),
+    ).toBe("deliver a marked item (abcdef…) to bar");
+    expect(
+      condition({ template: "watch", item: { kind: "template", path: "/world/test/gate" }, destinationPath: "/world/test/gate", gameHours: 4 }).actPhrase(),
+    ).toBe("watch gate");
+    expect(
+      condition({ template: "clean", item: { kind: "template", path: "/world/test/hall" }, destinationPath: "/world/test/hall" }).actPhrase(),
+    ).toBe("clean hall");
+    expect(
+      condition({ template: "clean", item: { kind: "template", path: "/obj/test/pot" }, destinationPath: "/world/test/hall" }).actPhrase(),
+    ).toBe("clean pot at hall");
+    expect(makeRecord({ clause: null }).actPhrase()).toBe("deliver somewhere to somewhere");
+  });
+});

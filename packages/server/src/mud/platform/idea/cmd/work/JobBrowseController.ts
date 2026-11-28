@@ -58,14 +58,6 @@ export default class JobBrowseController extends JobControllerBase {
 
   private describeGig(gig: ContractRecord, giverKey: string): string {
     const short = gig.contractId.slice(0, SHORT_ID_LEN);
-    const condition = gig.clause?.condition;
-    const what =
-      condition?.item.kind === "chattel"
-        ? `a marked item (${condition.item.chattelId.slice(0, 6)}…)`
-        : condition?.item.kind === "identity"
-          ? this.leafOf(condition.item.identityPath)
-          : this.leafOf(condition?.item.kind === "template" ? condition.item.path : "");
-    const where = this.leafOf(condition?.destinationPath ?? "");
     const mode =
       gig.claimMode === "open-bounty"
         ? "open bounty — reward held in escrow"
@@ -76,25 +68,17 @@ export default class JobBrowseController extends JobControllerBase {
           : "exclusive, unclaimed";
     const expiry =
       gig.postingExpiresAt > 0 ? `, lapses at ${gig.postingExpiresAt}` : "";
-    if (condition?.template === "watch") {
+    if (gig.clause?.condition?.template === "watch") {
       // ⭐⭐ The watch read-out, and it is what REPLACED the `watch` verb.
       // Standing a post has no command — the engine looks — so the hours
       // have to be legible somewhere or a guard cannot tell whether they
       // are earning. This line is that somewhere.
       return (
-        `  [${short}] watch ${where} — ${this.watchProgress(gig)} ` +
+        `  [${short}] ${gig.actPhrase()} — ${this.watchProgress(gig)} ` +
         `— ${gig.rewardMinor} credits (${mode}${expiry})`
       );
     }
-    if (condition?.template === "clean") {
-      const subject =
-        condition.item.kind === "template" &&
-        condition.item.path === condition.destinationPath
-          ? where
-          : `${what} at ${where}`;
-      return `  [${short}] clean ${subject} — ${gig.rewardMinor} credits (${mode}${expiry})`;
-    }
-    return `  [${short}] deliver ${what} to ${where} — ${gig.rewardMinor} credits (${mode}${expiry})`;
+    return `  [${short}] ${gig.actPhrase()} — ${gig.rewardMinor} credits (${mode}${expiry})`;
   }
 
   /** `3 of 8 hours stood` — game-hours served against the term. */

@@ -692,6 +692,48 @@ posting and prefers reward then recency; the stand-up files for an unreported ho
 four; `attachedWithin('', 'house')` returns every attached house; `job` browse output is unchanged.
 **Commit:** `feat(economy): houses file their needs; the world's demand is three index reads`
 
+✅ **W4 done.** `house-needs` (kind, `filed: business`, card keys `hiringOpen`/`buyingShort`) over
+`HouseNeeds` (`lib/employment/`); `Business.needs(previous, nowS)` (largest opening — none while
+closed — and the deepest-short line its LIVE counters buy, carried when none is live);
+`Stock.buyingNeeds()` sharing `lineName` with `buyingWords`; the needs pass in `EmploymentLogic`
+(file-on-difference + the four-a-tick first-report stand-up) and `EmploymentApi.topNeeds()`;
+`ContractRecord.actPhrase()` (the board's line now calls it) and `ContractApi.topOpenGig()`;
+`FrontNeedRow` in `packages/types`; the testbed counter buys rope. **Verify-first:** both hold —
+`attachedWithin('', 'house')` returns every attached house (the empty extent's `/` prefix test,
+unit-pinned beside the other attachment tests), and a card key stays a JS number through
+`DocumentKind.cardOf`, so `findByKey` orders it numerically (pinned through the real transport:
+12 above 9). Decided: D24a, D25a, D22a, D23a, D26a. Surprise: an arrival-triggered filing would
+have named the visitor the report's author.
+
+- **D24a — (build) the filing rides the hourly roster tick only, in its system frame; the boot
+  pass files nothing.** The save funnel records the acting author against the path
+  (`ProvenanceApi.recordAuthoring`), so a filing run from `bringHouseCurrent` on somebody's `look`
+  would credit the visitor with the house's report — authorship is the labor plane, never a
+  bystander. The tick (`system: 'roster'`) has no author. Freshness holds: the tick passes every
+  live house each game hour, and a house can only evict after 30 real minutes idle (≈ six game
+  hours), so no change made while it is live is missed. The pass is a second callback beside
+  `runTick` on the schedule, so `tickRoster()` (the boot pass and its test callers) is unchanged and nothing is
+  stood up at boot. `EmploymentApi.fileNeeds()` runs it now (the `tickRoster` precedent: tests,
+  manual fire) — one static more than S11 listed. *Chosen by:* the authorship rule + P7.
+- **D25a — (build) a refused first report is not retried until a reload.** A house whose stand-up
+  or filing fails (not a Business, a path outside its own branch — Risk 8) is said ONCE, as a
+  `content-error` diagnostic to whoever holds title over the row (`refuseFiling`), remembered
+  transiently and skipped, so one bad row cannot spend the four-a-tick budget forever. A live
+  house is never stood up by this loop (the first loop filed it; liveness is read off the live
+  roster, not a pre-check in front of `singleton` — `lint:get-or-create`).
+- **D22a — (build) a house row's *where* is the house's own name; a path is never shown.**
+  `organizationLabel` falls back to a template path for a publisher with no name; `topNeeds`
+  skips such a report and logs it (D26's rule for gigs), and ranks the next of the eight.
+  A seat is named by its `noun`, else its `label`; a good by its template leaf, as the counter's
+  own `look` names it.
+- **D23a — (build) a live counter is one an operating location names, or one standing in a live
+  room the house operates** (the testbed venue names both). Narrowed with `instanceof Stock`; the
+  `Business → Stock` import is not a cycle (nothing imports `Business` at runtime).
+- **D26a — (build) the gig read writes nothing.** Lapsed postings are filtered by
+  `postingExpiresAt`, never expired — the lazy expiry moves escrow, and a stranger's read must
+  not. *Where* is `NavigationApi.node(origin).toGraphNode().address` →
+  `AddressApi.coveringLocalityOf` → its name; none → skipped and logged.
+
 ### W5 — the front read
 **Implements** D11 (wiring), D20, D28–D30. **Files:** `packages/types` (`FrontResponse`,
 `FrontShow`, `FrontHost`, `FrontEvent`, `FrontNeedRow`, `FrontLinks`); `backend/FrontRoutes.ts`;

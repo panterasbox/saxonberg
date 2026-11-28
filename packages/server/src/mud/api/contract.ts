@@ -39,6 +39,7 @@ import type {
 } from "../lib/employment/ContractRecord";
 import type { ContractEvent } from "../lib/employment/ContractEvent";
 import { fileURLToPath } from "url";
+import type { FrontNeedRow } from "@saxonberg/types";
 import { SecurityApi } from "./security";
 
 export type {
@@ -179,6 +180,16 @@ export class ContractApi {
    */
   public static async activeClaims(): Promise<ContractRecord[]> {
     return logic().activeClaims();
+  }
+
+  /**
+   * ⭐ The one open gig the front page's *The world needs* names
+   * (front-page-sources D26): unlapsed, highest reward then newest, *where*
+   * the Locality its work starts in. `null` when no open gig resolves to a
+   * named place. A read — nothing is expired or written.
+   */
+  public static async topOpenGig(): Promise<FrontNeedRow | null> {
+    return logic().topOpenGig();
   }
 
   /** The board browse: live gigs on `boardPath` (lazy expiry applied). */
