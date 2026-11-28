@@ -1246,6 +1246,16 @@ Implements D13, D16.
   part with no rot-prone material.
 - Commit: `build(decomposition W2): decay on look, condition and the soundness probe`
 
+**W2 ✅ done (cac8183ec).**
+- `DecayMark.cause()` is the phrase without its verb, used after a
+  condition word: *It is badly worn: pitted with rust.*
+- A mark that leaves the thing *sound* (a bloom) prints its own sentence:
+  *It has a bloom of rust.*
+- `durableAugmenter` now asks `MixinApi.isDurable` instead of three
+  `typeof` probes, so `lint:duck-typing` went 461 → 458 (re-pinned).
+- `SoundnessReading.truth()` returns the worst rot rung (0–3).
+- Its refusal reasons are `no-blade` and `nothing-to-press`.
+
 ### W3 — history derives state, once
 
 Implements D3 (`history:`), D5, D7, D8, D15.
@@ -1270,6 +1280,34 @@ Implements D3 (`history:`), D5, D7, D8, D15.
   tests, which stay as they are).
 - Commit: `build(decomposition W3): environments and the one-time derivation`
 
+**W3 ✅ done (c86b10e28).**
+- ⭐ **The D5 revision's choice is made:** the warmth term is a closed
+  form on `DecayEnvironment.warmthFor` (Q10 = 2 about 10 °C; rot and mold
+  are 0 at ≤ 0 °C), not `MaturationClock`. It is simpler, needs no clock
+  profile and integrates nothing.
+- Row temperatures: peat bog 8, salt water 10, silt 6, damp ground 10,
+  open air 10, dry shelter 12. ⚠ Salt water sits at 10 so the pin holds:
+  iron is pitted at 10 years and eaten through at 100. At 12 °C, ten
+  years already eats it through.
+- The sun law is two methods on `Dyed`:
+  - `sunDose(hours)` is one airing's dose. `Garment` calls it, and keeps
+    its own `× 0.5` share, so its results are unchanged.
+  - `sunBleachDose(hours)` is the dye's dose over any span, compounding
+    past one saturated airing. It equals `0.5 × sunDose` below
+    saturation, and that equality is pinned.
+- `seedDecay` replacing a history's marks lifts the history's cap and
+  failure first, so explicit state wins in either seed order (pinned).
+  `markWhole` / `markLine` are the one place marks are laid.
+- The catalogue has no row of its own: `DirtCatalogue` and
+  `PumpMechanismCatalogue` have none either, and `singletonSync`
+  constructs it.
+- `lint:boundary-roles` commons ceiling went 41 → 42 for the catalogue,
+  with the caller audit in the constant.
+- Not written: a separate history capture → restore test. The history
+  seed uses the same overlay as the decay seed, which W1's restore test
+  proves. The drive's restart step (a damp sword re-fitted) carries the
+  history case end to end.
+
 ### W4 — the wire brush
 
 Implements D9.
@@ -1285,6 +1323,26 @@ Implements D9.
   a wire brush in the hand is NOT bound by default; named with `with`,
   it is.
 - Commit: `build(decomposition W4): brush with a wire brush takes rust off`
+
+**W4 ✅ done (167d2d05d).** ⚠ **Re-planned in the wave: `brush` got its
+protocol.**
+- The plan's first shape (the controller calls Soilable's act and
+  Durable's act by target kind; § C2, C6-3, owner item 4) was built and
+  refused by `lint:multi-act` (7 > 6). That refusal is the evidence C6-3
+  asked for.
+- The fix is the remedy ladder's rung 1: NEW **`BrushableMixin`**
+  (`lib/cleanliness/Brushable.ts`, `_mixinKind: 'protocol'`, the
+  `WashableMixin` precedent), composed by BOTH `SoilableMixin` and
+  `DurableMixin` with one shared default (`brushRefusal`, `brushDown`).
+  That answers the plan's objection: a class with both composes it twice
+  and answers the same.
+- The view now `requires: BrushableMixin`. The controller asks one
+  protocol, and the gate holds at 6.
+- The scour decision is `DecayMark.under(offer)`.
+- The wire brush joined the claims rack in this wave, because an
+  unplaced row fails `lint:reachability` arm R.
+- Reason rows: `needs-wire-brush`, `nothing-to-brush`, `sweep-it` (the
+  floor refusal moved onto the protocol).
 
 ### W5 — the world is decayed in fact
 
