@@ -90,8 +90,8 @@ becomes:
   can perceive of the room next door (the Audible push, perception.md) over a
   special case. If no honest perception path exists, record it and fall back
   to "watches the house's operating locations".
-- **Interviews:** his dialogue's hiring branch is answered only while he is on
-  shift. Off shift there is nobody in the office to ask.
+- **No hiring** (owner, 2026-11-28, below): his "Looking for work?" branch is
+  removed.
 
 **On Dave's own row** (it's his personality, not the job's): the
 **micromanaging floor check**. While on shift, about every couple of game
@@ -111,13 +111,56 @@ lounge-slate (W7's docs step): *Dave's hours are authored, with two early
 nights; the shrinking is a narrative beat, not a schedule rule.*
 
 **What this changes at the bar, all of it visible:** Dave is in the office
-most of the day. A newcomer can find him there and ask for work. A fight is
+most of the day, and a newcomer can find him there. A fight is
 broken up while he's on. Overnight from 01:00 (22:00 on his early nights)
 to 10:00, and most of Sunday, nobody keeps order, which is the bar's honest
 night (*even the bar isn't safe*). The drive adds three steps to W7:
-- Dave is in the office at 11:00 and answers the hiring branch;
+- Dave is in the office at 11:00;
 - a staged fight in the bar at 21:00 brings him out, and at 03:00 it doesn't;
 - on an early night he leaves at 22:00.
+
+### ⭐ The bar's seats and hiring (owner, 2026-11-28; bar-cast-slate § What the portrait answers)
+
+> *"we only want one person doing inventory, the head bartender, or dave if
+> they're not around. we dont need multiple fallbacks."* · *"just get rid of
+> hiring right now if it's getting in the way of things. I dont care about
+> player staff at all until we figure out how to make NPCs work."*
+
+The bar's second designed change, in `saxonberg-lounge/content/world/lounge/`:
+
+- **The keeper seat is replaced by a head-bartender seat** (key
+  `head-bartender`, noun "head bartender", headcount 1, `purchases: true`,
+  wage 0, since she's already paid as a bartender). Its holder is Mara, on
+  her weekday shift. Its **duty is inventory**: `restocks`, with its config
+  unchanged (the par sheet, the works-board orders, the receiving bench,
+  the glasses). It is gated `while: shift`, the bar's second real shift
+  gate. Mara keeps her bartender seat too, so RC5's two-seats case still
+  stands.
+- **Dave covers the head-bartender seat when nobody holds it on shift, and
+  nobody else does.** No other fallback. ⚠ **Engineering, W4:**
+  `reconcileCover` today covers only `fulfills` seats. Generalize the cover
+  to a seat that declares duties (the head-bartender seat), by the same
+  "proprietor stands in, unpaid, for the length of the gap" rule. Don't add
+  a second cover mechanism (C2). The cover only runs while Dave is himself
+  on shift: when he's off, inventory waits.
+- **Dave's hiring branch is removed** from `agent/dave.yaml` (the `work` and
+  `hired` nodes and both "Looking for work?" choices). The bar has no
+  player-hiring path. The `house appoint` dispatch is the branch's only
+  player route, so it goes with the branch.
+- **W6 (openings that name their duties) is cut from this pass.** With no
+  player staff wanted yet, an opening's duty line has no reader. RC4, D10,
+  N14 and `job apply --terms` go with it. `lint:openings` keeps only its
+  refusal of `duties`/`kit` on a plain Organization's positions. The
+  requirements' opening goal, drive step 5 and acceptance line are removed to
+  match.
+- Two drive steps are added to W7:
+  - with Mara on shift, the shelves are restocked by her;
+  - with Mara off and Dave on, Dave restocks, and with both off nothing does.
+- **Out of this pass** (bar-cast-slate holds them): the staff's two sets of
+  clothes (cast-in-winter's `dress()`), the shift drink and staff pizza
+  (cast-in-winter's amenities), stool-or-table visits and the room's missing
+  tables (a bar content tail), and keeping order by style (build-1's morality
+  layer).
 
 ## Requirements conflicts
 
@@ -1298,7 +1341,7 @@ its roster, and record the list in the commit message (a covering proprietor
 will put that kit on).
 *Commit titles:* `refactor(<pack>): job work and kit move to the seats`.
 
-### W6 — Openings name the duties (D10)
+### W6 — ~~Openings name the duties (D10)~~ **CUT (owner, 2026-11-28: no player staff yet; § The bar's seats and hiring)**
 
 *Files:* `lib/employment/Opening.ts` (the `duties` constructor field,
 `describe()`, `terms()`), `platform/idea/api/EmploymentLogic.ts`

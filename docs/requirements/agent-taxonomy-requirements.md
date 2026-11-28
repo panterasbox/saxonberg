@@ -96,8 +96,6 @@ consumer; on `reqs/cast-in-winter`).
   and a child can drop one inherited behavior by saying so on its own row,
   where a reader can see it.
 - An abstract row can't be cloned. Trying says so.
-- A player reading an opening (help wanted, `job` listings) sees the seat's
-  standing duties.
 - Nothing a player can see changes for any NPC, except where a garment or
   duty moved to a seat and so now follows whoever holds it.
 
@@ -173,7 +171,7 @@ A seat in a house declares its **standing work** (the behaviors whoever holds
 it performs on shift) and its **kit** (the clothes and tools the job wears).
 A hand is a person holding a seat: has-a, not is-a. So a new hire does the
 job with nothing on their row, a vacancy takes its duties with it, and a
-player reading the opening sees what the job involves. Personality (idling,
+the job's work reads off the seat. Personality (idling,
 greeting, introductions, chatter, conversation, where they like to sit) stays
 on the person.
 
@@ -202,8 +200,8 @@ and a student never.
 
 ## Lens pass
 
-1. **Pedagogy.** A job you can read before you take it: an opening lists its
-   duties, which is the start of a labor market you can learn from.
+1. **Pedagogy.** A job's work lives with the job, so what a job *is* can be
+   read off the house rather than scattered across the people who hold it.
 2. **Creative expression.** The ordinary case is a person row with no
    behaviors for the job, because the seat supplies them. The bespoke case
    (a person who does their job their own way) overrides on the row, or
@@ -239,9 +237,8 @@ is made (`player` · `staged`).
    the seat's kit.
 4. **A vacancy takes its duties** `short` · `staged`. With the seat empty,
    nobody tends the forge, and the opening is posted.
-5. **The opening says what the job is** `instant` · `player`. Read the
-   help-wanted sign and `job` listing for that seat: its standing duties are
-   named.
+5. ~~**The opening says what the job is**~~ cut (owner, 2026-11-28: no player
+   staff yet).
 6. **Off shift, no duties** `short` · `player`. At shift end the smith stops
    tending, and the cellars' night round still runs as its seat says.
 7. **A parent's behavior survives a child's** `instant` · `staged`. A test
@@ -271,8 +268,7 @@ is made (`player` · `staged`).
 - Every NPC looks and behaves as before, except the moves the plan's table
   names.
 - A fresh hire in any seat does that seat's job and wears its kit with
-  nothing on their row. A vacant seat's duties go undone, and the opening
-  lists them.
+  nothing on their row. A vacant seat's duties go undone.
 - A behavior on a parent row survives in a child that lists its own. A child
   can remove one inherited behavior, and the removal is readable on the row.
 - Cloning an abstract row is refused with a line saying why.
