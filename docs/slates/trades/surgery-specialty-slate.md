@@ -149,6 +149,31 @@ on flesh: the catalogue is any act performed on a body — living, animal, dead 
 subject is a shade, performed by a practitioner (magic competence, in a temple or a clinic), resolving
 to the return; its stake is the quality of that return. The passage floor stays for anyone.
 
+### S7 · Lens 2 — the famous surgeons, and whether we can tell them **[recorded — the owner pinned it, 2026-11-28]**
+
+| story | verdict |
+|---|---|
+| **Robert Liston** — a leg off in under three minutes before anesthesia; the legendary *300% mortality* (patient, assistant, a spectator dead of fright) | tellable: speed as the pre-anesthesia skill, complications from haste, the paying audience; ⚠ the fright needs the mind slate |
+| **Ignaz Semmelweis** — doctors from the autopsy room to the maternity ward; childbed fever; two clinics compared; ridiculed | tellable: contamination carried on hands (spoilage's hidden population; the dirty-hands seed), comparison as outcome statistics, resistance as tropes and regard; ⛔ **childbirth is a gap** (pregnancy for persons, again) |
+| **Joseph Lister** — carbolic acid, already used on sewage, sprayed in surgery | tellable: coal-tar chemistry (pharma P6), the contamination kill, the epoch shift |
+| **Ambroise Paré** — out of boiling oil for gunshot wounds, a salve of egg yolk, rose oil and turpentine did better; ligature over cautery; barber-surgeon to royal surgeon | tellable: boiling oil a caused complication (a burn), the accidental trial as statistics, S3's rise |
+| **Burke and Hare** — sixteen murdered and sold to Dr. Knox's anatomy school; his students knew some faces | tellable: the cadaver economy (S5), murder found by forensics, the Anatomy Act — ⭐ **regulation born from scandal**, pharma's pattern again |
+| **Frankenstein** — a body built from robbed graves and animated | tellable as making something **new** (S1's assembly, the cadaver supply, animation a binding — the bestiary's *made*); ⭐ **a body built from corpse parts is a new creature, never the people its parts came from** — the corpse rule's point, and Shelley's ([afterlife-slate](../world/afterlife-slate.md) § 2) |
+| **the ripperdoc** (Cyberpunk 2077, Shadowrun's street docs) — black-market implants in a back alley | tellable: S4's implant surgery, corpo hardware, pharma's corrected illicit rule (no institution to check, so the surgeon decides the quality) — a genre remix that just works |
+| **Fullmetal Alchemist's automail** — prosthetics an engineer fits, maintains and repairs | tellable: S4's prosthetic as an add, plus assembly's wear and repair ladder — the engineer a vocation |
+| **Phineas Gage** — an iron bar through the skull; survived, *no longer Gage* | ⚠ **open — the Gage question**: traits change only through tropes (characterization, an optional pack), but brain damage changing who someone is is physiology. Lean: the injury changes **the mind's state** (the mind slate, fed by the brain module's damage), never traits directly — unruled |
+| **Walter Freeman's road-trip lobotomies** | partly: surgery on the brain module (S1); what it does waits on the mind slate; consent is lens 4 — the story's point |
+| **the first heart transplant** (Barnard, 1967) — 18 days, then rejection and infection | partly: a donor's module added; blood typing ships, the transfusion reaction is the precedent; ⛔ **gap: tissue rejection beyond blood type** |
+| **Sweeney Todd** — the barber's razor, Mrs. Lovett's pies | tellable **if butchery takes a person's corpse** — no rule found either way; ⚠ to confirm in code. A realm's culture decides whether it is allowed |
+| **M\*A\*S\*H** — triage under fire, meatball surgery, the toll | tellable with field medicine's designed pieces; the toll waits on the mind slate |
+| **resurrection at a price** (the cleric's diamond) | tellable: S6, the price content's |
+
+**Findings:** a body from corpse parts is a new creature · the illicit rule holds for surgery ·
+prosthetics are assemblies with upkeep · regulation from scandal · the accidental trial as proof.
+**Gaps:** childbirth and pregnancy for persons (twice now) · the mind (fright, lobotomy, war's toll) ·
+tissue rejection beyond blood type · whether butchery takes a person's corpse. **Open:** the Gage
+question.
+
 ### Raised in the sitting, not ruled
 
 - **The three killers as the spine** — pain and shock (anesthesia: ether 1846, chloroform; before it,
