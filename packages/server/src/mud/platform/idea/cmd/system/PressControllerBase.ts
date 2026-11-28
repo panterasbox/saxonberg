@@ -51,6 +51,12 @@ export interface ReleaseModel extends CommandModel {
   pin?: boolean;
   /** `--expires` — the view's `type: duration`, bound in milliseconds. */
   expires?: number;
+  /** `--on <YYYY-MM-DD>` — the event's date (wall time; judged in the logic). */
+  on?: string;
+  /** `--at <HH:MM>` — the event's time of day. */
+  at?: string;
+  /** `--zone <IANA zone>` — the zone `--at` is told in. */
+  zone?: string;
 }
 
 /** Fallback length caps when the AppSetting is unread / unparseable (mirrors the seed). */

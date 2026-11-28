@@ -136,7 +136,24 @@ export type ProgramReason =
   | 'not-your-channel'
   | 'program-in-use'
   | 'program-on-air'
-  | 'no-program';
+  | 'no-program'
+  | 'program-slot-incomplete'
+  | 'bad-weekday'
+  | 'bad-time'
+  | 'bad-time-zone'
+  | 'bad-date';
+
+/**
+ * A change to a program (D11, front-page-sources D19): its title, and/or
+ * its weekly slot as words — `null` clears the slot and the break. The
+ * slot's words are judged by `WeeklySlot` in the logic; `returnsOn` rides
+ * with a slot.
+ */
+export interface ProgramPatch {
+  title?: string;
+  slot?: { day: string; time: string; zone: string } | null;
+  returnsOn?: string;
+}
 
 /** What `rodney`'s gate finds (stream arrival D12): the pen, or why not. */
 export type ProgramGate = 'ok' | 'no-program' | 'not-your-program';
@@ -169,11 +186,13 @@ export class StreamApi {
     return logic().createProgram(name, opts);
   }
 
-  /** Change a program's title or schedule — the owner's pen (D11). */
-  static amendProgram(
-    name: string,
-    patch: { title?: string; schedule?: string },
-  ): Promise<ProgramAnswer> {
+  /**
+   * Change a program's title or weekly slot — the owner's pen (D11). A
+   * slot whose words are not one is refused by its reason row
+   * (`program-slot-incomplete`, `bad-weekday`, `bad-time`, `bad-time-zone`,
+   * `bad-date` for the break).
+   */
+  static amendProgram(name: string, patch: ProgramPatch): Promise<ProgramAnswer> {
     return logic().amendProgram(name, patch);
   }
 
@@ -230,8 +249,9 @@ export class StreamApi {
   static frontListing(
     watch?: string,
     carrier?: BroadcastService,
+    nowMs: number = Date.now(),
   ): Promise<ProgramListing | null> {
-    return logic().frontListing(watch, carrier);
+    return logic().frontListing(watch, carrier, nowMs);
   }
 
   /** Remove the program's feed on `carrier` — the pen only (D13). */

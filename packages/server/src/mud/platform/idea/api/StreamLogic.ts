@@ -53,11 +53,14 @@ import {
   type ProgramData,
   type ProgramFeeds,
 } from '../../../lib/livestream/Program';
+import { WeeklySlot } from '../../../lib/livestream/WeeklySlot';
+import { WallTime } from '../../../lib/time/WallTime';
 import { YoutubeRelayReader } from '../../../../backend/YoutubeRelayReader';
 import { KickRelayReader } from '../../../../backend/KickRelayReader';
 import type {
   ProgramAnswer,
   ProgramGate,
+  ProgramPatch,
   ProgramReason,
   PostResult,
   ResolveResult,
@@ -510,7 +513,8 @@ export class StreamLogic extends ApiLogic {
       title: (opts.title ?? '').trim(),
       owner,
       ownerName: captionFor(actor, owner),
-      schedule: '',
+      slot: null,
+      returnsOn: '',
       feeds: {},
       runner: null,
     });
@@ -523,14 +527,30 @@ export class StreamLogic extends ApiLogic {
   @CallSecurity(StreamApiCallers)
   public async amendProgram(
     name: string,
-    patch: { title?: string; schedule?: string },
+    patch: ProgramPatch,
   ): Promise<ProgramAnswer> {
     const held = await this.heldProgram(name);
     if (!held.ok) return held;
     const { actor, program } = held;
     const next: Partial<ProgramData> = { ownerName: captionFor(actor, program.getOwner()) };
     if (patch.title !== undefined) next.title = patch.title.trim();
-    if (patch.schedule !== undefined) next.schedule = patch.schedule.trim();
+    // ⭐ The slot is judged here, by its value object (D19, P5): the
+    // controller binds words and passes them on unread.
+    if (patch.slot === null) {
+      next.slot = null;
+      next.returnsOn = '';
+    } else if (patch.slot !== undefined) {
+      const slot = new WeeklySlot(patch.slot.day, patch.slot.time, patch.slot.zone);
+      const problem = slot.problem();
+      if (problem) return refused(problem.reason, { ...problem.facts });
+      next.slot = slot.toData();
+      const back = (patch.returnsOn ?? '').trim();
+      if (back.length > 0) {
+        // A date alone can only be refused as a date.
+        if (new WallTime(back).problem()) return refused('bad-date', { value: back });
+      }
+      next.returnsOn = back;
+    }
     return this.rewrite(program.with(next));
   }
 
@@ -591,14 +611,15 @@ export class StreamLogic extends ApiLogic {
   public async frontListing(
     watch?: string,
     carrier?: BroadcastService,
+    nowMs: number = Date.now(),
   ): Promise<ProgramListing | null> {
     if (watch && carrier && PROGRAM_NAME_RE.test(watch)) {
-      const named = await namedListing(watch, carrier);
+      const named = await namedListing(watch, carrier, nowMs);
       if (named) return named;
     }
     const featured = AppApi.setting(AppSettingKeys.streamFeaturedProgram).trim().toLowerCase();
     if (!featured) return null;
-    return namedListing(featured);
+    return namedListing(featured, undefined, nowMs);
   }
 
   /** See {@link StreamApi.runProgram}. */
@@ -996,15 +1017,23 @@ function programIsOnAir(program: Program): boolean {
 }
 
 /** The named program's listing — with `carrier`, only one fed there. */
-async function namedListing(name: string, carrier?: BroadcastService): Promise<ProgramListing | null> {
+async function namedListing(
+  name: string,
+  carrier?: BroadcastService,
+  nowMs: number = Date.now(),
+): Promise<ProgramListing | null> {
   const program = await readProgram(name);
   if (!program) return null;
   if (carrier && !program.feedOn(carrier)) return null;
-  return listingOf(program);
+  return listingOf(program, nowMs);
 }
 
-/** A program's public facts — the wire listing (D14). */
-function listingOf(program: Program): ProgramListing {
+/**
+ * A program's public facts — the wire listing (D14). `nowMs` places the
+ * next show (front-page-sources D19, D30): the schedule's words and the
+ * one derived instant the page and the tile both read.
+ */
+function listingOf(program: Program, nowMs: number = Date.now()): ProgramListing {
   const feeds: ProgramListing['feeds'] = {};
   for (const carrier of program.feedCarriers()) {
     const feed = program.feedOn(carrier);
@@ -1017,7 +1046,10 @@ function listingOf(program: Program): ProgramListing {
     feeds,
   };
   if (program.getOwnerName()) out.ownerName = program.getOwnerName();
-  if (program.getSchedule()) out.nextShow = program.getSchedule();
+  const schedule = program.scheduleInWords();
+  if (schedule) out.schedule = schedule;
+  const next = program.nextShowAt(nowMs);
+  if (next !== null) out.nextShowAt = next;
   return out;
 }
 

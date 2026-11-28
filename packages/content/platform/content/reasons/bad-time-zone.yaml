@@ -1,0 +1,5 @@
+# A time zone the server's clock does not know (front-page-sources D17, D19).
+facts:
+  value: text
+says: "'{{ value }}' is not a time zone this server knows — name it the IANA way: America/Los_Angeles, Europe/London, UTC."
+topic: shell.error

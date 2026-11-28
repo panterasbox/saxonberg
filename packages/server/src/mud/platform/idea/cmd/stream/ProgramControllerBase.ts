@@ -19,8 +19,13 @@ export interface ProgramModel extends CommandModel {
   rest?: string;
   name?: string;
   title?: string;
-  line?: string;
   owner?: string;
+  /** `program schedule`'s slot: a day name, `HH:MM`, an IANA zone. */
+  day?: string;
+  time?: string;
+  zone?: string;
+  /** `--returns <YYYY-MM-DD>` — no show before that date. */
+  returns?: string;
   carrier?: string;
   channel?: string;
   clear?: boolean;
@@ -51,13 +56,35 @@ export abstract class ProgramControllerBase extends CommandController<ProgramMod
   protected describe(listing: ProgramListing): string {
     const lines = [`${listing.title} (${listing.name})`];
     if (listing.ownerName) lines.push(`  owner: ${listing.ownerName}`);
-    lines.push(`  next show: ${listing.nextShow ?? '(not said)'}`);
+    lines.push(`  airs: ${listing.schedule ?? '(no weekly slot)'}`);
+    if (listing.nextShowAt !== undefined) {
+      lines.push(`  next show: ${this.instantInWords(listing.nextShowAt)}`);
+    }
     const carriers = (['twitch', 'youtube', 'kick'] as const)
       .filter((c) => listing.feeds[c])
       .map((c) => `${CARRIER_LABELS[c]} ${listing.feeds[c]}`);
     lines.push(`  carried on: ${carriers.length > 0 ? carriers.join(', ') : 'no channel yet'}`);
     lines.push(`  ${listing.live ? 'ON THE AIR now' : 'off the air'}`);
     return lines.join('\n');
+  }
+
+  /**
+   * An instant in words, in UTC and labelled so (`Sat, Dec 5, 2026, 18:00
+   * UTC`): a text line has no visitor's zone to read, and the slot's own
+   * zone is on the line above it.
+   */
+  protected instantInWords(ms: number): string {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC',
+      weekday: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'short',
+    }).format(new Date(ms));
   }
 
   protected carrierLabel(carrier: string): string {

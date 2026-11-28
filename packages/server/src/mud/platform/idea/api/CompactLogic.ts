@@ -132,6 +132,9 @@ function identityPathOf(playerId: string): string {
  * hand-off row; the founder default follows the designation, so it is not
  * a lock) — or holding a conviction position, which is an open vote.
  * The future character-deletion act asks the same question (D2).
+ *
+ * @nothing no seat and no open vote holds the designation: there is no
+ * lock to name, and the caller goes on to designate.
  */
 async function compactLockOf(playerId: string): Promise<Refusal | null> {
   const name = await characterName(playerId);
@@ -156,14 +159,15 @@ async function compactLockOf(playerId: string): Promise<Refusal | null> {
  * ⭐ The account's character the player's words name, by the one naming
  * rule (`GrammarApi.nameAmong`): its name, or its id. Only the account's
  * own characters are entries — an offline character is not runtime stuff,
- * so this is never MQL (D3). `null` for a session with no account.
+ * so this is never MQL (D3). A session with no account is refused
+ * `compact-no-account` (a reason, never a bare null).
  */
 async function ownCharacterNamedImpl(
   subject: Stuff,
   words: string
-): Promise<NameAnswer<string> | null> {
+): Promise<NameAnswer<string> | Refusal> {
   const user = await accountOf(subject);
-  if (!user || user.playerIds.length === 0) return null;
+  if (!user || user.playerIds.length === 0) return new Refusal("compact-no-account", {});
   const entries = [];
   for (const id of user.playerIds) {
     const name = await characterName(id);
@@ -535,7 +539,7 @@ export class CompactLogic extends ApiLogic {
   public async ownCharacterNamed(
     subject: Stuff,
     words: string
-  ): Promise<NameAnswer<string> | null> {
+  ): Promise<NameAnswer<string> | Refusal> {
     return ownCharacterNamedImpl(subject, words);
   }
 

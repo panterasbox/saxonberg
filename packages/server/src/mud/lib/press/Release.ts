@@ -36,6 +36,13 @@
  *   - `pinned` — sticks to the top of the window (pin cap applied on read).
  *   - `retracted` — **soft delete**: the document stays (archive
  *     truthfulness) but drops out of the live window.
+ *   - `eventOn` / `eventAt` / `eventZone` — **when the thing it announces
+ *     happens**, in WALL time (front-page-sources D16–D17): a civil date,
+ *     optionally a time and its IANA zone, read as a {@link WallTime}.
+ *     Empty strings on a release that dates nothing — any kind may carry
+ *     one; only `event` releases reach the front page's calendar. The
+ *     card key `eventAt` (epoch ms) is derived from them by the write
+ *     transport, never stored as a field of its own.
  *
  * The document's `owner` is the **publisher organization**, not the acting
  * author — see the write transport.
@@ -46,6 +53,7 @@ import { StuffApi } from '../../api/stuff';
 import { DefaultCalendar } from '../time/DefaultCalendar';
 import { Quantity } from '../quantity';
 import { MixinApi } from '../../api/mixin';
+import { WallTime } from '../time/WallTime';
 import type { Publisher, ReleaseVisibility } from './Publisher';
 import { RELEASE_VISIBILITIES } from './Publisher';
 import { RELEASE_REALMS, type ReleaseRealm } from './Publisher';
@@ -111,6 +119,12 @@ export interface ReleaseData {
   visibility: ReleaseVisibility | null;
   /** Where a `repost`'s substance came from. Empty on an original. */
   source: string;
+  /** The event's civil date, `YYYY-MM-DD`; empty when it dates nothing. */
+  eventOn: string;
+  /** The event's time of day, `HH:MM`; empty for a date-only event. */
+  eventAt: string;
+  /** The IANA zone `eventAt` is told in; empty with no time. */
+  eventZone: string;
 }
 
 /** Coerce a hydrated value into the kind vocabulary (default `notice`). */
@@ -156,6 +170,9 @@ export class Release {
       retracted: raw.retracted === true,
       visibility: coerceVisibility(raw.visibility),
       source: String(raw.source ?? ''),
+      eventOn: String(raw.eventOn ?? ''),
+      eventAt: String(raw.eventAt ?? ''),
+      eventZone: String(raw.eventZone ?? ''),
     });
   }
 
@@ -223,6 +240,17 @@ export class Release {
   }
   getKind(): ReleaseKind {
     return this.data.kind;
+  }
+  /**
+   * When the thing it announces happens (wall time), or `null` when it
+   * dates nothing. ⚠ The write transport refused a bad one, so a stored
+   * date is a moment; a hand-written document that is not one answers
+   * `null` rather than a guess.
+   */
+  getEventTime(): WallTime | null {
+    if (this.data.eventOn.length === 0) return null;
+    const moment = new WallTime(this.data.eventOn, this.data.eventAt, this.data.eventZone);
+    return moment.problem() ? null : moment;
   }
   getHeadline(): string {
     return this.data.headline;

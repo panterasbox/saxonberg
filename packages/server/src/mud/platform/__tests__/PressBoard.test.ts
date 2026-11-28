@@ -57,6 +57,9 @@ function payload(fields: Partial<ReleaseData>): ReleaseData {
     retracted: false,
     visibility: null,
     source: '',
+    eventOn: '',
+    eventAt: '',
+    eventZone: '',
     ...fields,
   };
 }

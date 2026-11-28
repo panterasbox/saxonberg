@@ -27,7 +27,7 @@ export default class CompactCharacterController extends CommandController<Compac
   async execute(model: CompactCharacterModel, context: CommandContext): Promise<void> {
     const words = model.character ?? '';
     const named = await CompactApi.ownCharacterNamed(context.commandGiver, words);
-    if (named === null) return this.refuse(context, new Refusal('compact-no-account', {}));
+    if (named instanceof Refusal) return this.refuse(context, named);
     const playerId = await this.named(context, named, 'character of yours', words);
     if (playerId === null) return;
     const answer = await CompactApi.designateCompactCharacter(context.commandGiver, playerId);

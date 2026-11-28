@@ -284,3 +284,32 @@ describe("GET /api/press/releases — the anonymous press room", () => {
     expect(res.body).toEqual([]);
   });
 });
+
+describe("GET /api/press/public — the anonymous archive (front-page-sources D15)", () => {
+  it("⭐ answers with NO session cookie, the frozen row, and never a members-only release", async () => {
+    publisher(PRESS, PRESS_FEED, "ooc", "public", "the Office");
+    await publish(PRESS, "Open to all");
+    await publish(PRESS, "Members only", { visibility: "members" });
+
+    const res = await request(makeApp()).get("/api/press/public");
+    expect(res.status).toBe(200);
+    expect(res.headers["set-cookie"]).toBeUndefined();
+    expect(res.body.map((r: { headline: string }) => r.headline)).toEqual(["Open to all"]);
+    expect(Object.keys(res.body[0]).sort()).toEqual(FROZEN_KEYS);
+  });
+
+  it("forwards before and limit as numbers", async () => {
+    const spy = vi.spyOn(PressApi, "publicArchive").mockResolvedValue([]);
+    await request(makeApp()).get("/api/press/public?before=120&limit=5").expect(200);
+    expect(spy).toHaveBeenCalledWith({ before: 120, limit: 5 });
+  });
+
+  it("⚠ 400s an unknown key or a non-number, rather than ignoring it", async () => {
+    const spy = vi.spyOn(PressApi, "publicArchive").mockResolvedValue([]);
+    for (const q of ["kind=event", "realm=ooc", "publisher=/compact/press", "before=soon"]) {
+      const res = await request(makeApp()).get(`/api/press/public?${q}`);
+      expect(res.status).toBe(400);
+    }
+    expect(spy).not.toHaveBeenCalled();
+  });
+});

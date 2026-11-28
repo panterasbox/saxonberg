@@ -22,6 +22,7 @@ import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 import { WorldClockApi } from '../../../../../api/worldclock';
+import { Refusal } from '../../../../../lib/errors';
 
 const PUBLISHER = '/compact/press';
 
@@ -35,6 +36,9 @@ interface ReleaseModel extends CommandModel {
   kind?: string;
   pin?: boolean;
   expires?: number;
+  on?: string;
+  at?: string;
+  zone?: string;
 }
 
 /** A minimal Release stand-in (only `getReleaseId` is read by the controller). */
@@ -254,6 +258,24 @@ describe('the press controllers', () => {
     expect(note).not.toHaveBeenCalledWith(
       expect.objectContaining({ reason: 'headline-required' }),
     );
+  });
+
+  it('passes --on/--at/--zone through unread, and words a refusal by its row', async () => {
+    const refuse = vi.fn();
+    (ctx as unknown as { refuse: unknown }).refuse = refuse;
+    await run({ as: PUBLISHER, headline: 'Town hall', kind: 'event', on: '2026-12-08', at: '18:00', zone: 'UTC' });
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({ eventOn: '2026-12-08', eventAt: '18:00', eventZone: 'UTC' }),
+    );
+    publish.mockRejectedValueOnce(new Refusal('event-time-needs-zone') as never);
+    await run({ as: PUBLISHER, headline: 'Town hall', kind: 'event', on: '2026-12-08', at: '18:00' });
+    expect(refuse).toHaveBeenCalledWith(expect.objectContaining({ reason: 'event-time-needs-zone' }));
+    expect(note).not.toHaveBeenCalledWith(expect.objectContaining({ reason: 'publish-failed' }));
+  });
+
+  it('edit passes only the event parts given', async () => {
+    await run({ subcommand: 'edit', id: 'b-1', at: '19:00' } as ReleaseModel);
+    expect(edit).toHaveBeenCalledWith('b-1', { eventAt: '19:00' });
   });
 
   it('edit maps id + patch onto PressApi.edit', async () => {

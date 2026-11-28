@@ -338,13 +338,13 @@ export class CompactApi {
   /**
    * Which of `subject`'s account's own characters the player's words name
    * — by name or by id, through the one naming rule — for the
-   * `compact character` verb to bind. `null` for a session with no
-   * account behind it.
+   * `compact character` verb to bind. A session with no account behind
+   * it is refused `compact-no-account`.
    */
   public static async ownCharacterNamed(
     subject: Stuff,
     words: string
-  ): Promise<NameAnswer<string> | null> {
+  ): Promise<NameAnswer<string> | Refusal> {
     return logic().ownCharacterNamed(subject, words);
   }
 

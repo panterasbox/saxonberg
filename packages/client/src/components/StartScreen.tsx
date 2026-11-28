@@ -91,6 +91,7 @@ import { Latest } from "./front/Latest";
 import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
+import { formatShowTime } from "../lib/stream/showTime";
 
 const Glyph = styled.svg`
   flex: none;
@@ -509,7 +510,7 @@ export const StartScreen: React.FC = () => {
           <NewsMain>
             <Latest />
           </NewsMain>
-          {show?.nextShow ? (
+          {show?.nextShowAt !== undefined ? (
             <NewsSide>
               <section aria-labelledby="fp-cal" data-testid="coming-up">
                 <FrontHeading id="fp-cal">Coming up</FrontHeading>
@@ -519,7 +520,7 @@ export const StartScreen: React.FC = () => {
                     <div style={{ minWidth: 0 }}>
                       <CalendarTitle>{show.title}</CalendarTitle>
                       <CalendarNote>
-                        {show.nextShow}
+                        {formatShowTime(show.nextShowAt)}
                         {feeds.length > 0
                           ? ` · ${feeds.map((c) => CARRIER_LABEL[c]).join(", ")}`
                           : ""}

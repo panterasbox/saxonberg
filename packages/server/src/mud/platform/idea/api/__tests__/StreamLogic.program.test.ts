@@ -173,7 +173,8 @@ describe('program create', () => {
       title: 'The Cafe Hour',
       owner: '/home/ada',
       ownerName: 'Ada',
-      schedule: '',
+      slot: null,
+      returnsOn: '',
       feeds: {},
       runner: null,
     });
@@ -227,12 +228,13 @@ describe('program retitle / schedule — the owner\'s pen', () => {
 
   it('the owner changes both; a stranger is refused on each', async () => {
     expect((await as(ada, () => StreamApi.amendProgram('cafe-hour', { title: 'The Cafe Hour' }))).ok).toBe(true);
-    expect((await as(ada, () => StreamApi.amendProgram('cafe-hour', { schedule: 'Saturdays 10am ET' }))).ok).toBe(true);
+    expect((await as(ada, () => StreamApi.amendProgram('cafe-hour', { slot: { day: 'saturday', time: '10:00', zone: 'America/New_York' } }))).ok).toBe(true);
     expect(store.get('/platform/programs/cafe-hour')?.data).toMatchObject({
       title: 'The Cafe Hour',
-      schedule: 'Saturdays 10am ET',
+      slot: { day: 6, time: '10:00', zone: 'America/New_York' },
+      returnsOn: '',
     });
-    for (const patch of [{ title: 'Mine now' }, { schedule: 'never' }]) {
+    for (const patch of [{ title: 'Mine now' }, { slot: { day: 'saturday', time: '10:00', zone: 'America/New_York' } }]) {
       expect(await as(bo, () => StreamApi.amendProgram('cafe-hour', patch))).toMatchObject({
         ok: false,
         reason: 'not-your-program',
@@ -362,7 +364,7 @@ describe('DocumentApi.saveProgram — the transport\'s rails', () => {
       (async () =>
         DocumentApi.saveProgram(
           'x1',
-          { title: '', owner: '/home/ada', ownerName: '', schedule: '', feeds: {}, runner: null },
+          { title: '', owner: '/home/ada', ownerName: '', slot: null, returnsOn: '', feeds: {}, runner: null },
           'create',
         ))(),
     ).rejects.toThrow(/denied/);
@@ -474,6 +476,46 @@ describe('no source reads a retired stream env name (D15)', () => {
   });
 });
 
+describe('program schedule — the weekly slot is judged by WeeklySlot (front-page-sources D19)', () => {
+  beforeEach(async () => {
+    await as(ada, () => StreamApi.createProgram('cafe-hour'));
+  });
+
+  it('each bad part is refused by its own row, and nothing is written', async () => {
+    const cases: Array<[Parameters<typeof StreamApi.amendProgram>[1], string]> = [
+      [{ slot: { day: 'saturday', time: '10:00', zone: '' } }, 'program-slot-incomplete'],
+      [{ slot: { day: 'caturday', time: '10:00', zone: 'UTC' } }, 'bad-weekday'],
+      [{ slot: { day: 'saturday', time: '25:00', zone: 'UTC' } }, 'bad-time'],
+      [{ slot: { day: 'saturday', time: '10:00', zone: 'Mars/Olympus' } }, 'bad-time-zone'],
+      [{ slot: { day: 'saturday', time: '10:00', zone: 'UTC' }, returnsOn: '2026-02-30' }, 'bad-date'],
+    ];
+    for (const [patch, reason] of cases) {
+      expect(await as(ada, () => StreamApi.amendProgram('cafe-hour', patch))).toMatchObject({ ok: false, reason });
+    }
+    expect(store.get('/platform/programs/cafe-hour')?.data).toMatchObject({ slot: null, returnsOn: '' });
+  });
+
+  it('a break holds the next show back; --clear removes the slot and the break', async () => {
+    await as(ada, () =>
+      StreamApi.amendProgram('cafe-hour', {
+        slot: { day: 'saturday', time: '10:00', zone: 'UTC' },
+        returnsOn: '2026-12-19',
+      }),
+    );
+    const now = Date.UTC(2026, 11, 3, 12, 0);
+    const listing = await StreamApi.programListing('cafe-hour');
+    expect(listing?.schedule).toBe('Saturdays at 10:00 UTC, back on 2026-12-19');
+    vi.spyOn(AppApi, 'setting').mockImplementation(((k: string) =>
+      k === 'stream.featuredProgram' ? 'cafe-hour' : '') as never);
+    expect((await StreamApi.frontListing(undefined, undefined, now))?.nextShowAt).toBe(Date.UTC(2026, 11, 19, 10, 0));
+    await as(ada, () => StreamApi.amendProgram('cafe-hour', { slot: null }));
+    const cleared = await StreamApi.frontListing(undefined, undefined, now);
+    expect(cleared?.schedule).toBeUndefined();
+    expect(cleared?.nextShowAt).toBeUndefined();
+    expect(store.get('/platform/programs/cafe-hour')?.data).toMatchObject({ slot: null, returnsOn: '' });
+  });
+});
+
 describe('the front page\'s program — frontListing (D14)', () => {
   let featured: string;
   beforeEach(async () => {
@@ -482,7 +524,7 @@ describe('the front page\'s program — frontListing (D14)', () => {
       k === 'stream.featuredProgram' ? featured : '') as never);
     linkTwitch(ada, 'adaplays');
     await as(ada, () => StreamApi.createProgram('cafe-hour', { title: 'The Cafe Hour' }));
-    await as(ada, () => StreamApi.amendProgram('cafe-hour', { schedule: 'Saturdays 10am ET' }));
+    await as(ada, () => StreamApi.amendProgram('cafe-hour', { slot: { day: 'saturday', time: '10:00', zone: 'America/New_York' } }));
     await as(ada, () => StreamApi.attachFeed('cafe-hour', 'twitch'));
     linkKick(bo, 'bokick');
     await as(bo, () => StreamApi.createProgram('other-show'));
@@ -496,10 +538,13 @@ describe('the front page\'s program — frontListing (D14)', () => {
 
   it('featured, off air → live false with its next show; on air → live true', async () => {
     featured = 'cafe-hour';
-    expect(await StreamApi.frontListing()).toMatchObject({
+    // Thursday 2026-12-03 12:00 UTC → the next Saturday 10:00 New York (EST, UTC−5).
+    const now = Date.UTC(2026, 11, 3, 12, 0);
+    expect(await StreamApi.frontListing(undefined, undefined, now)).toMatchObject({
       name: 'cafe-hour',
       live: false,
-      nextShow: 'Saturdays 10am ET',
+      schedule: 'Saturdays at 10:00 America/New_York',
+      nextShowAt: Date.UTC(2026, 11, 5, 15, 0),
       feeds: { twitch: 'adaplays' },
     });
     await as(ada, () => StreamApi.runProgram('cafe-hour'));

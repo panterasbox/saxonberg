@@ -12,6 +12,7 @@ import {
   RELEASE_VISIBILITIES,
   type ReleaseVisibility,
 } from '../../../../lib/press/Publisher';
+import { Refusal } from '../../../../lib/errors';
 import { PressControllerBase, type ReleaseModel } from './PressControllerBase';
 
 export default class PressPostController extends PressControllerBase {
@@ -103,6 +104,10 @@ export default class PressPostController extends PressControllerBase {
       ...(body ? { body } : {}),
       ...(visibility ? { visibility } : {}),
       ...(model.source ? { source: model.source.trim() } : {}),
+      // The event date's words, unread: `PressApi.publish` judges them.
+      ...(model.on !== undefined ? { eventOn: model.on } : {}),
+      ...(model.at !== undefined ? { eventAt: model.at } : {}),
+      ...(model.zone !== undefined ? { eventZone: model.zone } : {}),
     };
     try {
       const release = await PressApi.publish(req);
@@ -111,6 +116,7 @@ export default class PressPostController extends PressControllerBase {
         `\nPublished release '${release.getReleaseId()}'.\n`,
       );
     } catch (err) {
+      if (err instanceof Refusal) return this.refuse(context, err);
       return this.fail(context, (err as Error).message, 'publish-failed');
     }
   }

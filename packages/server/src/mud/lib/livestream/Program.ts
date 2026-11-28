@@ -7,7 +7,9 @@
  * ⭐ **Nobody is *the* streamer; the unit is the program.** A program has
  * an owner — a titled path whose pen edits it (a player's own home, or an
  * institution's branch: `/compact/…`, `/corpo/<key>`, `/studio/<group>`) —
- * a title, a one-line schedule, and the video feeds that carry it. A feed
+ * a title, a weekly slot (`WeeklySlot`, wall time — front-page-sources
+ * D19) with an optional *returns on* date for a break, and the video feeds
+ * that carry it. The next show is derived from the slot, never stored. A feed
  * is the attacher's OWN channel, read from their linked account when it is
  * attached (D13) — `provenBy` names who proved it. A program with no feed
  * is still a program.
@@ -22,6 +24,7 @@
  */
 
 import type { BroadcastService } from './Broadcast';
+import { WeeklySlot, type WeeklySlotData } from './WeeklySlot';
 
 /** A program's short name: what a link names and the path's leaf. */
 export const PROGRAM_NAME_RE = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])$/;
@@ -47,7 +50,10 @@ export interface ProgramData {
   title: string;
   owner: string;
   ownerName: string;
-  schedule: string;
+  /** When it airs each week, or `null` when unsaid (D19). */
+  slot: WeeklySlotData | null;
+  /** `YYYY-MM-DD` — no show before this date (a break); empty for none. */
+  returnsOn: string;
   feeds: ProgramFeeds;
   runner: string | null;
 }
@@ -83,9 +89,28 @@ export class Program {
     return this.data.ownerName;
   }
 
-  /** The one free line: the next show, with its time zone. Empty when unsaid. */
-  getSchedule(): string {
-    return this.data.schedule;
+  /** When it airs each week, or `null` when unsaid. */
+  getSlot(): WeeklySlot | null {
+    const slot = this.data.slot;
+    return slot ? new WeeklySlot(slot.day, slot.time, slot.zone) : null;
+  }
+
+  /** No show before this date (`YYYY-MM-DD`); empty for no break. */
+  getReturnsOn(): string {
+    return this.data.returnsOn;
+  }
+
+  /** ⭐ The next show (epoch ms), derived from the slot and the break; `null` with no slot. */
+  nextShowAt(nowMs: number): number | null {
+    return this.getSlot()?.nextAfter(nowMs, this.data.returnsOn) ?? null;
+  }
+
+  /** The schedule in words, in the host's zone; empty with no slot. */
+  scheduleInWords(): string {
+    const slot = this.getSlot();
+    if (!slot) return '';
+    const back = this.data.returnsOn;
+    return back.length > 0 ? `${slot.inWords()}, back on ${back}` : slot.inWords();
   }
 
   /** The proven feed on `carrier`, or null. */
@@ -109,7 +134,8 @@ export class Program {
       title: this.data.title,
       owner: this.data.owner,
       ownerName: this.data.ownerName,
-      schedule: this.data.schedule,
+      slot: this.data.slot ? { ...this.data.slot } : null,
+      returnsOn: this.data.returnsOn,
       feeds: { ...this.data.feeds },
       runner: this.data.runner,
     };

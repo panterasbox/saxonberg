@@ -35,6 +35,9 @@ import {
   makeStuffAtPath,
 } from '../../../../lib/security/__tests__/test-setup';
 import { findDocuments } from '../../../../lib/document/__tests__/document-query';
+import { AppApi } from '../../../../api/app';
+import { AppSettingKeys } from '../../../../lib/config/AppSettings';
+import { Refusal } from '../../../../lib/errors';
 
 class TestAuthor extends Idea {
   static _mixinName = 'TestAuthor';
@@ -81,6 +84,9 @@ function seed(
     retracted: false,
     visibility: null,
     source: '',
+    eventOn: '',
+    eventAt: '',
+    eventZone: '',
     ...fields,
   };
   const [owner, feed] =
@@ -279,5 +285,176 @@ describe('PressApi.archive (filter + page)', () => {
   it('pages by limit', async () => {
     const rows = await PressApi.archive({ limit: 2 });
     expect(rows.map((r) => r.getReleaseId())).toEqual(['d', 'c']);
+  });
+});
+
+/** The stored document of the release `id`. */
+function docOf(id: string): Record<string, unknown> | undefined {
+  return [...store.values()].find(
+    (d) => (d.data as Record<string, unknown> | undefined)?.releaseId === id,
+  );
+}
+
+/** The release card the store derives for `doc` (its `keys`). */
+function cardOf(doc: Record<string, unknown> | undefined): Record<string, unknown> {
+  return (
+    DocumentApi.kinds()
+      .byName(RELEASE_DOCUMENT_KIND)
+      ?.cardOf(doc?.path as string, (doc?.data ?? {}) as Record<string, unknown>) ?? {}
+  );
+}
+
+describe('a release\'s event date — wall time (front-page-sources D17)', () => {
+  const author = () => makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p1');
+
+  it('round-trips its three fields, and the transport derives the `eventAt` key', async () => {
+    const who = author();
+    const timed = await publishAs(who, () =>
+      PressApi.publish({
+        publisher: PUBLISHER,
+        headline: 'Town hall',
+        kind: 'event',
+        eventOn: '2026-12-08',
+        eventAt: '18:00',
+        eventZone: 'America/Los_Angeles',
+      }),
+    );
+    const doc = docOf(timed.getReleaseId());
+    expect(doc?.data).toMatchObject({
+      eventOn: '2026-12-08',
+      eventAt: '18:00',
+      eventZone: 'America/Los_Angeles',
+      eventAtMs: Date.UTC(2026, 11, 9, 2, 0),
+    });
+    expect(cardOf(doc).eventAt).toBe(Date.UTC(2026, 11, 9, 2, 0));
+    const back = Release.fromDocument(
+      (await DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'releaseId', { eq: timed.getReleaseId() }))[0]!,
+    );
+    expect(back.getEventTime()?.startMs()).toBe(Date.UTC(2026, 11, 9, 2, 0));
+
+    const dateOnly = await publishAs(who, () =>
+      PressApi.publish({ publisher: PUBLISHER, headline: 'Founding day', kind: 'event', eventOn: '2026-12-12' }),
+    );
+    expect(cardOf(docOf(dateOnly.getReleaseId())).eventAt).toBe(Date.UTC(2026, 11, 12));
+
+    const undated = await publishAs(who, () => PressApi.publish({ publisher: PUBLISHER, headline: 'Plain' }));
+    expect(cardOf(docOf(undated.getReleaseId())).eventAt).toBeUndefined();
+    expect(undated.getEventTime()).toBeNull();
+  });
+
+  it('each bad part is refused by its row, and nothing is written', async () => {
+    const who = author();
+    const cases: Array<[Record<string, string>, string]> = [
+      [{ eventOn: '2026-13-01' }, 'bad-date'],
+      [{ eventOn: '2026-12-08', eventAt: '6pm', eventZone: 'UTC' }, 'bad-time'],
+      [{ eventOn: '2026-12-08', eventAt: '18:00', eventZone: 'Pacific' }, 'bad-time-zone'],
+      [{ eventAt: '18:00', eventZone: 'UTC' }, 'event-time-needs-date'],
+      [{ eventOn: '2026-12-08', eventAt: '18:00' }, 'event-time-needs-zone'],
+    ];
+    for (const [parts, reason] of cases) {
+      const err = await publishAs(who, () =>
+        PressApi.publish({ publisher: PUBLISHER, headline: 'x', kind: 'event', ...parts }),
+      ).catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(Refusal);
+      expect((err as Refusal).reason).toBe(reason);
+    }
+    expect(store.size).toBe(0);
+  });
+
+  it('edit judges the parts merged with the ones already stored', async () => {
+    const who = author();
+    const r = await publishAs(who, () =>
+      PressApi.publish({ publisher: PUBLISHER, headline: 'Vote', kind: 'event', eventOn: '2026-12-08' }),
+    );
+    const err = await publishAs(who, () => PressApi.edit(r.getReleaseId(), { eventAt: '18:00' })).catch(
+      (e: unknown) => e,
+    );
+    expect((err as Refusal).reason).toBe('event-time-needs-zone');
+    const edited = await publishAs(who, () =>
+      PressApi.edit(r.getReleaseId(), { eventAt: '18:00', eventZone: 'UTC' }),
+    );
+    expect(edited?.getEventTime()?.startMs()).toBe(Date.UTC(2026, 11, 8, 18, 0));
+    expect(cardOf(docOf(r.getReleaseId())).eventAt).toBe(Date.UTC(2026, 11, 8, 18, 0));
+  });
+});
+
+describe('PressApi.upcomingEvents — Coming up\'s dated events (D17–D18)', () => {
+  let frontPage: string;
+  const now = Date.UTC(2026, 11, 3, 12, 0);
+
+  beforeEach(async () => {
+    frontPage = PUBLISHER;
+    vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) =>
+      key === AppSettingKeys.pressFrontPage ? frontPage : '') as never);
+    const who = makeStuffAtPath(() => new TestAuthor(), '/platform/agent/Avatar/p1');
+    const post = (headline: string, extra: Record<string, unknown>) =>
+      publishAs(who, () => PressApi.publish({ publisher: PUBLISHER, headline, kind: 'event', ...extra }));
+    await post('Later timed', { eventOn: '2026-12-10', eventAt: '10:00', eventZone: 'UTC' });
+    await post('Sooner date-only', { eventOn: '2026-12-05' });
+    await post('Today, date-only', { eventOn: '2026-12-03' });
+    await post('Already over', { eventOn: '2026-12-03', eventAt: '11:00', eventZone: 'UTC' });
+    await post('Members only', { eventOn: '2026-12-06', visibility: 'members' });
+    await post('A repost', { eventOn: '2026-12-07', source: 'the Terminus Gazette' });
+    await post('Not an event', { kind: 'notice', eventOn: '2026-12-04' });
+    await post('Undated event', {});
+  });
+
+  it('⭐ future public `event` releases of the stocked publisher only, soonest first', async () => {
+    const rows = await PressApi.upcomingEvents(now);
+    expect(rows.map((r) => r.headline)).toEqual([
+      'Today, date-only',
+      'Sooner date-only',
+      'A repost',
+      'Later timed',
+    ]);
+    expect(rows[1]).toEqual({ headline: 'Sooner date-only', date: '2026-12-05' });
+    expect(rows[2]).toEqual({ headline: 'A repost', date: '2026-12-07', source: 'the Terminus Gazette' });
+    expect(rows[3]).toEqual({ headline: 'Later timed', date: '2026-12-10', atMs: Date.UTC(2026, 11, 10, 10, 0) });
+  });
+
+  it('caps at four by default; a date-only event lasts until its date has ended everywhere', async () => {
+    expect(await PressApi.upcomingEvents(now, 2)).toHaveLength(2);
+    const lastHour = Date.UTC(2026, 11, 4, 11, 59);
+    expect((await PressApi.upcomingEvents(lastHour)).map((r) => r.headline)).toContain('Today, date-only');
+    const over = Date.UTC(2026, 11, 4, 12, 0);
+    expect((await PressApi.upcomingEvents(over)).map((r) => r.headline)).not.toContain('Today, date-only');
+  });
+
+  it('placement: a publisher off the front page shows nothing', async () => {
+    frontPage = WORLD_PUBLISHER;
+    expect(await PressApi.upcomingEvents(now)).toEqual([]);
+  });
+});
+
+describe('PressApi.publicArchive — the anonymous archive (D15)', () => {
+  let frontPage: string;
+  beforeEach(() => {
+    frontPage = `${PUBLISHER},${WORLD_PUBLISHER}`;
+    vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) =>
+      key === AppSettingKeys.pressFrontPage ? frontPage : '') as never);
+    seed({ releaseId: 'a', publishedAtS: 10 }, 'ooc');
+    seed({ releaseId: 'b', publishedAtS: 20 }, 'ooc');
+    seed({ releaseId: 'narrowed', publishedAtS: 25, visibility: 'members' }, 'ooc');
+    seed({ releaseId: 'c', publishedAtS: 30 }, 'ooc');
+    seed({ releaseId: 'members-publisher', publishedAtS: 35 }, 'world');
+    seed({ releaseId: 'gone', publishedAtS: 40, retracted: true }, 'ooc');
+  });
+
+  it('⭐ newest first, never a members-only or retracted release, frozen rows', async () => {
+    const rows = await PressApi.publicArchive({});
+    expect(rows.map((r) => r.releaseId)).toEqual(['c', 'b', 'a']);
+    expect(Object.keys(rows[0]!).sort()).toEqual(
+      ['body', 'headline', 'kind', 'pinned', 'publishedAt', 'publishedOn', 'publisher', 'publisherLabel', 'realm', 'releaseId'].sort(),
+    );
+  });
+
+  it('pages by before and limit', async () => {
+    expect((await PressApi.publicArchive({ limit: 2 })).map((r) => r.releaseId)).toEqual(['c', 'b']);
+    expect((await PressApi.publicArchive({ before: 20 })).map((r) => r.releaseId)).toEqual(['a']);
+  });
+
+  it('placement: nothing when no front-page publisher stands', async () => {
+    frontPage = '';
+    expect(await PressApi.publicArchive({})).toEqual([]);
   });
 });

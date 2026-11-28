@@ -23,6 +23,7 @@ import { useStore } from "../../store";
 import { arrival } from "../../services/arrival";
 import { PlayerDock } from "../embed/PlayerDock";
 import { tokens } from "../ui";
+import { formatShowTime } from "../../lib/stream/showTime";
 
 const Section = styled.section`
   width: 100%;
@@ -142,7 +143,11 @@ export function ShowTile(): JSX.Element | null {
   ) : (
     <Thumb data-testid="show-offline">
       <PixelAt size={72} glow />
-      <span>{show.nextShow ? `Offline · next show ${show.nextShow}` : "Offline"}</span>
+      <span>
+        {show.nextShowAt !== undefined
+          ? `Offline · next show ${formatShowTime(show.nextShowAt)}`
+          : "Offline"}
+      </span>
     </Thumb>
   );
   return (

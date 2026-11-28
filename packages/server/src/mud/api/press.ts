@@ -30,7 +30,7 @@ import type {
   ReleaseVisibility,
 } from '../lib/press/Publisher';
 import type { Stuff } from '../lib/stuff/Stuff';
-import type { ReleaseRow, PublicReleaseRow } from '@saxonberg/types';
+import type { ReleaseRow, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
@@ -67,6 +67,16 @@ export interface PublishRequest {
   visibility?: ReleaseVisibility;
   /** Where a `repost`'s substance came from. */
   source?: string;
+  /**
+   * When the thing it announces happens — wall time (front-page-sources
+   * D17): a `YYYY-MM-DD` date, optionally an `HH:MM` time, which then needs
+   * its IANA zone. Judged by `WallTime` in the logic: a bad one throws a
+   * `Refusal` (`bad-date`, `bad-time`, `bad-time-zone`,
+   * `event-time-needs-date`, `event-time-needs-zone`) and nothing is written.
+   */
+  eventOn?: string;
+  eventAt?: string;
+  eventZone?: string;
 }
 
 // ⚠ `realm` is deliberately NOT a publish field. It derives from the
@@ -83,6 +93,24 @@ export interface ReleasePatch {
   /** `null` clears the narrowing (back to inheriting the publisher's). */
   visibility?: ReleaseVisibility | null;
   source?: string;
+  /**
+   * The event date's parts, each changed only when passed and judged
+   * merged with the ones already stored (see {@link PublishRequest}).
+   */
+  eventOn?: string;
+  eventAt?: string;
+  eventZone?: string;
+}
+
+/**
+ * The anonymous archive's query (front-page-sources D15): paging only —
+ * the placement and permission filters are not the caller's to choose.
+ */
+export interface PublicArchiveQuery {
+  /** Only rows published strictly before this cursor (game seconds — a row's `publishedAt`). */
+  before?: number;
+  /** Page size (clamped by the logic). */
+  limit?: number;
 }
 
 /** The archive query — realm/kind filters + `before`/`limit` paging. */
@@ -185,6 +213,29 @@ export class PressApi {
   /** The paged archive over the tree (realm/kind filtered, recency-desc). */
   public static archive(query: ArchiveQuery): Promise<Release[]> {
     return logic().archive(query);
+  }
+
+  /**
+   * ⭐ The **anonymous** archive (front-page-sources D15): every release
+   * of the front page's publishers that the public may read, newest first,
+   * paged by `before` — the press room's two filters (placement on
+   * `press.frontPage`, then `public` visibility) over the archive's ordered
+   * read. Retracted releases are not in it. A members-only release never
+   * is, whatever the query says: the query has no filter to widen.
+   */
+  public static publicArchive(query: PublicArchiveQuery = {}): Promise<PublicReleaseRow[]> {
+    return logic().publicArchive(query);
+  }
+
+  /**
+   * ⭐ What is coming (front-page-sources D17–D18, D20): the front page's
+   * publishers' public `event` releases whose event date has not passed at
+   * `nowMs`, soonest first, at most `limit` (default 4). A timed event has
+   * passed once its instant is behind; a date-only one once its date has
+   * ended everywhere. Wall time: `nowMs` is epoch ms.
+   */
+  public static upcomingEvents(nowMs: number = Date.now(), limit?: number): Promise<FrontEvent[]> {
+    return logic().upcomingEvents(nowMs, limit);
   }
 
   /**

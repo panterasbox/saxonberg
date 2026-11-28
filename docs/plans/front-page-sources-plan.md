@@ -641,6 +641,42 @@ publisher, soonest first; `publicArchive` pages and never returns a members-only
 only `nextShowAt`.
 **Commit:** `feat(press,stream): event dates, a real weekly slot, and the anonymous archive`
 
+✅ **W3 done.** `WallTime` (`lib/time/`) and `WeeklySlot` (`lib/livestream/`) — constructors never
+throw, `problem()` names the reason row, the instant reads throw on a refused value; DST resolved by
+two candidate offsets (a gap lands after it, the doubled hour is its first). `ProgramData.slot` +
+`returnsOn` replace `schedule`; `ProgramListing.schedule` (words) + `nextShowAt` replace `nextShow`
+(`grep nextShow\b` empty). `ReleaseData.eventOn/eventAt/eventZone`, the `eventAt` card key
+(`eventAtMs`, written in `writeReleaseImpl`), `PressApi.upcomingEvents(nowMs, limit)` and
+`publicArchive({before, limit})` over the press room's two filters, `GET /api/press/public`;
+`press.frontPage` → `/compact/executive`, the Office `visibility: public`. Decided: D17a, D19a, D20a.
+Surprise: none of the press room's filters needed a second home — one `publicRowOf` serves the room
+and the archive.
+
+- **D17a — (build) a bad event date is a thrown `Refusal`, judged merged.** `PressApi.publish`
+  returns a `Release` and already throws on a refusal, so the event-date rules throw `Refusal(reason,
+  facts)` from `PressLogic` before anything is minted; the post/edit controllers catch it and
+  `this.refuse`. `edit` judges the stored parts with the passed ones laid over them (a new `--at` on
+  a dated release needs only `--zone`). `upcomingEvents` also drops a retracted or world-clock-expired
+  release, and reads the `eventAt` key from two days before now so a date-only event (keyed 00:00
+  UTC, alive 36 h) is seen. *Chosen by:* P5 (the logic decides) + the file's shipped throw shape.
+- **D19a — (build) the day is an enum; a partial slot has its own row; the instant itself is still
+  the show.** `program schedule`'s `day` is `type: enum` (sunday…saturday) — the binder names it, so
+  no hand matcher (`lint:hand-matchers`); `day`/`time`/`zone` are `required: false` (a required arg
+  with no default fails closed and silent) and a missing part is the new row
+  `program-slot-incomplete`. `nextAfter` counts an occurrence `>= now` — at the slot instant it is
+  still that show, one second later it rolls a week (drive step 9 reads `+1 s`). In-game `program
+  about` prints the slot in the host's zone and the next show in UTC, labelled (a text line has no
+  visitor's zone). *Chosen by:* lens 2 (one rule a player predicts) + `lint:hand-matchers`.
+- **D20a — (build) two W5/W6 pieces landed early.** `FrontEvent` is in `packages/types` now
+  (`upcomingEvents` returns it), and the client's one formatter — `lib/stream/showTime.ts`
+  (`formatShowTime(ms)` → *Sat, Dec 5 · 10 a.m. PST*, `formatCivilDate`) — replaced the free
+  `nextShow` line on the tile and *Coming up*; W6's calendar calls the same function.
+  `StreamApi.frontListing(watch, carrier, nowMs)` takes D30's clock already.
+- *(W3, a W0 repair)* `lint:act-nulls` stood at 171/169 from W0: `CompactApi.ownCharacterNamed` now
+  answers a session with no account `Refusal('compact-no-account')` instead of `null` (the controller
+  passes it on), and the lock's `null` ("nothing holds it") carries `@nothing`. `lint:reason-rows`
+  (968) and `lint:silent-catch` (1009) had fallen and were re-pinned.
+
 ### W4 — what the world needs
 **Implements** D21–D27. **Files:** `lib/employment/HouseNeeds.ts`; `content/kinds/house-needs.yaml`
 (`title`, `traits: { filed: business }`, `fields:` with `hiringOpen: { type: number, index:

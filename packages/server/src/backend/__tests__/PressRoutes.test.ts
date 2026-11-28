@@ -53,6 +53,9 @@ function makeRelease(
     retracted: false,
     visibility: null,
     source: '',
+    eventOn: '',
+    eventAt: '',
+    eventZone: '',
   });
 }
 

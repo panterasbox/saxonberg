@@ -1,0 +1,6 @@
+# A release given an event time with no time zone (front-page-sources D17):
+# a time with no zone is a different hour to every reader, so it is refused,
+# never assumed.
+facts: {}
+says: "An event's time needs its time zone — add --zone, the IANA way: --zone America/Los_Angeles."
+topic: shell.error

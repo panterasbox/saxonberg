@@ -320,6 +320,23 @@ export interface PublicReleaseRow {
 }
 
 /**
+ * ⭐ One dated event on the front page's *Coming up* (front-page-sources
+ * D17, D20) — an `event` release of the stocked publisher whose date is
+ * still ahead. A standalone frozen row (the {@link PublicReleaseRow}
+ * precedent): no author, no publisher path, nothing a visitor should not
+ * read.
+ */
+export interface FrontEvent {
+  headline: string;
+  /** The civil date, `YYYY-MM-DD` — printed unshifted when there is no time. */
+  date: string;
+  /** The instant, epoch ms, when the event has a time of day. */
+  atMs?: number;
+  /** A repost's original publisher line. */
+  source?: string;
+}
+
+/**
  * One heading in an article, as the wiki card's outline shows it.
  * `anchor` is the **sticky** anchor — the durable citation target, not
  * a slug re-derived from the title, so a reworded heading keeps it.
@@ -3389,8 +3406,18 @@ export interface ProgramListing {
   ownerName?: string;
   live: boolean;
   feeds: Partial<Record<ProgramCarrier, string>>;
-  /** The schedule line, when the owner wrote one. */
-  nextShow?: string;
+  /**
+   * The weekly slot in words, in the host's zone (`Saturdays at 10:00
+   * America/Los_Angeles`, with `, back on <date>` during a break) — for
+   * `program about`. Absent when no slot is set.
+   */
+  schedule?: string;
+  /**
+   * ⭐ The next show, epoch ms — DERIVED from the slot (front-page-sources
+   * D19). The calendar and the offline tile both format this one value, in
+   * the visitor's own zone, so they cannot disagree. Absent with no slot.
+   */
+  nextShowAt?: number;
 }
 
 /**

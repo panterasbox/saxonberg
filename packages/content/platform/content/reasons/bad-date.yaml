@@ -1,0 +1,6 @@
+# A wall-clock date that is not one (front-page-sources D17, D19): an event
+# date on a release, or the date a program's break ends.
+facts:
+  value: text
+says: "'{{ value }}' is not a date — write it year, month, day: 2026-12-05."
+topic: shell.error

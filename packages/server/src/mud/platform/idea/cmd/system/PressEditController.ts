@@ -7,6 +7,7 @@ import type { CommandContext } from '../../../../api/command';
 import { PressApi, type ReleasePatch } from '../../../../api/press';
 import { RELEASE_KINDS } from '../../../../lib/press/Release';
 import { RELEASE_VISIBILITIES } from '../../../../lib/press/Publisher';
+import { Refusal } from '../../../../lib/errors';
 import { PressControllerBase, type ReleaseModel } from './PressControllerBase';
 
 export default class PressEditController extends PressControllerBase {
@@ -81,6 +82,10 @@ export default class PressEditController extends PressControllerBase {
       patch.expiresAt = expiresAt;
     }
 
+    if (model.on !== undefined) patch.eventOn = model.on;
+    if (model.at !== undefined) patch.eventAt = model.at;
+    if (model.zone !== undefined) patch.eventZone = model.zone;
+
     try {
       const updated = await PressApi.edit(id, patch);
       if (!updated) {
@@ -88,6 +93,7 @@ export default class PressEditController extends PressControllerBase {
       }
       this.tell(context, `\nEdited release '${id}'.\n`);
     } catch (err) {
+      if (err instanceof Refusal) return this.refuse(context, err);
       return this.fail(context, (err as Error).message, 'edit-failed');
     }
   }

@@ -632,7 +632,7 @@ const PROGRAM_KIND = 'program';
  * ⚠⚠ **The program transport** (stream arrival D10) — the program
  * register, written by `StreamLogic` and nothing else.
  *
- * The owner holds the pen on a program's title and schedule, but a feed
+ * The owner holds the pen on a program's title and slot, but a feed
  * may be written only by proof and the runner only by taking the chair, so
  * the title gate cannot express the write (*you file; you do not hold the
  * pen*). Rails, all structural: the Api face is gated to `StreamLogic`,
@@ -661,7 +661,8 @@ async function saveProgramImpl(
         title: data.title,
         owner: data.owner,
         ownerName: data.ownerName,
-        schedule: data.schedule,
+        slot: data.slot ? { ...data.slot } : null,
+        returnsOn: data.returnsOn,
         feeds: { ...data.feeds },
         runner: data.runner,
       },
