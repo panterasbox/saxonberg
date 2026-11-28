@@ -1062,6 +1062,31 @@ build ended by another character's act writes none; a sutured patient is the row
    until W4, so introductions behave as today through W3).
 6. Help: a `beats` concept topic and a `tropes` one (the vocabulary is public; lens 1).
 
+✅ **W3 done (`0fb46197e`; `b85623664` carries W3's message but only the retired graft
+test's deletion — a `git add` died on that pathspec, and a force-push was refused).** Notes:
+- `occurred` is gated by `FromModule` on the four ledger logics and `FromMixin` on
+  `AdvancementMixin`, `BondedMixin`, `BeliefStoreMixin`, `DonationBankMixin` — the caller of a
+  mixin-hosted writer is the HOST, not the module. ⚠ A pack NPC class composing one of those
+  mixins could therefore call it; recorded for review.
+- ⭐ The asserted beat and `tell` both enter through the LISTENER's memory
+  (`BeliefStore.heardAssertion`, `learnIdentityOf`) — `DialogueConversation` is not a Stuff and
+  cannot be named by a gate, and the listener hearing is the honest seat anyway.
+- `NarrativeApi` imports `NarrativeLogic` lazily: `BeliefStore` → `NarrativeApi` →
+  `NarrativeLogic` → … → `Character` → `BeliefStoreMixin` was a load cycle.
+- The module id of a named export is `<path>#<Export>` (`/platform/idea/api/NarrativeLogic#NarrativeLogic`)
+  — the first gate refused the matcher itself.
+- `same:` / `within:` link two steps **from either side** — the plan's rows put them on the
+  closing step.
+- Look-back beats: `attempt`, `aid`, `promise`, `harm`, `yield` (each has a ledger query); the
+  catalogue refuses any other earlier step. A chattel beat's `at` is `0` (that ledger keeps
+  real time only) and it is only ever a closing step.
+- Contract `claimed`/`fulfilled` rows now name the promisee (`counterparty`); before, only a
+  breach did.
+- `AssertedBeat` (`lib/narrative/AssertedBeat.ts`) is the asserted-beat value type — one
+  file the D20 table did not list.
+- An NPC donor's gift is a beat too (D25) — the donate test's "an NPC earns nothing" became
+  "an NPC is characterized like anyone".
+
 **Acceptance (all with fixture trope documents `remember`ed in unit tests — no pack yet):** a
 one-step trope fires and writes a trait row tagged with trope and act; a two-step trope completes
 from rows written before a simulated restart (catalogue and matcher stood up fresh); a `never`
