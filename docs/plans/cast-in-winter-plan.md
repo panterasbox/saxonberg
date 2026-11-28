@@ -1239,6 +1239,24 @@ Commit: `build(cast-in-winter W7): an unwatched hand is settled honestly`.
 
 ### W8 — Content
 
+⛔ **Framing (owner, 2026-11-28): the bar is the reference venue.**
+Everything outside the lounge and Dave's Bar is placeholder, kept for test
+coverage, so W8 designs no placeholder venue. Placeholder posts get the
+cheapest **honest** supply, built from one generic kind and the town's
+amenities, each line marked `# placeholder`:
+
+- **One generic warming-hut kind** (an enclosed hut with a brazier, fuel,
+  coat pegs and a light) is placed beside an outdoor post wherever no
+  existing warm room is within reach. It replaces the per-venue "new" places
+  in the table below.
+- An **existing** warm room is used wherever there is one.
+- Detail goes only where the owner is designing: the lounge and the bar (they
+  are indoors, and their cast are `as: live`), and the newcomer's walk from
+  the lounge to the dorm (step 12, the onboarding trajectory).
+- The table below stays as the census of which posts need warmth. Read its
+  "**new**: a roadmender's hut…" entries as "the generic hut, placed here".
+
+
 Every row below, then `lint:amenities` at zero.
 
 - **The commons.** `Locality` rows for Terminus's districts get `amenities:` —

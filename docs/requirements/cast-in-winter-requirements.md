@@ -155,7 +155,9 @@ first winter). The reuse ledger is at the end of that slate.
 - **Every outdoor post** (quays, towpaths, the cane-piece, the Hollow Mere
   shore at −12 K, the brickfield, the necropolis, the market square) needs a
   warming place within reach. Some exist (the cookhouse, the bathhouse, the
-  infirmary brazier), and the rest are authored in this build.
+  infirmary brazier). The rest get one generic warming-hut kind, placed
+  beside the post: everything outside the lounge and bar is placeholder, so
+  no placeholder venue is designed here (owner framing, 2026-11-28).
 - **The market square.** The standpipe and bread counter become the commons
   for water and food, so the cast and players meet there. Bread costs money,
   and Cast are paid wages.
