@@ -206,10 +206,16 @@ than authored**:
 > **The black market cannot use the institutions that substitute for
 > judgement.**
 
-No brand, no assay, no recall, no traceable batch. So **illicit product is
-more dangerous BY CONSTRUCTION** — and *prohibition degrades quality* is a
-**genuine empirical finding players discover rather than get lectured
-about.** One more legislature object from the same source as the others.
+No brand, no assay, no recall, no traceable batch.
+
+> ⛔ **Corrected 2026-11-28 (the owner, from the Walter White story — § P8):** the black market does
+> NOT degrade itself by construction. What is structural is that it **lacks the institutions that let
+> a buyer check** — so its quality depends on the **maker**. A skilled chemist outside the law can be
+> better than the legal market, and buyers learn it only by reputation (*"the blue"* became a brand).
+> *Prohibition degrades quality* is what usually happens, because most makers are not that chemist —
+> a finding players discover, never a rule the engine imposes.
+
+One more legislature object from the same source as the others.
 
 ## Disposal closes the loop
 
@@ -426,6 +432,185 @@ material decomposition's capability shape), with a target (an organ, a condition
 dose-response window, a half-life (metabolism's clearance ships), a route, interactions (BAC ships) and
 tolerance (exertion's alcohol-tolerance stock ships and generalizes). Efficacy is invisible except
 through outcomes.
+
+## ⭐⭐⭐ How medicine works — what we mirror (owner, 2026-11-28) **[DECIDED — P1–P8]**
+
+The owner: *"if we're gonna talk pharma we should actually talk about how medicine works and if there's
+any sort of classification system or taxonomy we want to mirror … pill vs injection vs inhaled … how
+this will go into surgery with anesthesia or our mental health slate."* Held in the same sitting as the
+biome, mana, bestiary, hunting and foraging designs, and taken on its own terms (operations and
+surgery are the next conversation).
+
+### P1 · Potions: any spell effect carried in a liquid, under the same route rules
+
+A potion is not a drug's rival except where an effect happens to treat a condition. It enters a body
+by the same routes (P3), so **a thrown potion works only as far as skin lets its effect through** — no
+throwing rule; ranged effects are the wand's ([spellbook-slate](../engine/spellbook-slate.md) § 5c).
+
+### P2 · Classification: the organ system first, mapped onto our anatomy
+
+Medicine classifies at once **by the body system acted on** (the WHO's **ATC** — Anatomical
+Therapeutic Chemical: digestive · blood · heart · skin · hormones · anti-infectives · muscle and bone ·
+nervous system · lungs · sense organs; then therapeutic use, mechanism, compound), **by mechanism**
+(triggering or blocking a receptor, inhibiting an enzyme, blocking an ion channel), **by legal
+schedule** (abuse potential against medical use) and **by pharmacopoeia** (an official entry per
+substance: identity, purity, strength).
+
+- ⭐ **ATC's first level maps onto our anatomy** — [organism-biology](../engine/organism-biology-slate.md)
+  builds bodies from organ systems, and the disease design lands routes on organs. A drug's first fact
+  is **which organ system it acts on**; mechanism sits beneath.
+- **Schedules are the polity's** (tier C).
+- ⭐ **The pharmacopoeia is an institution** — whoever writes the standard turns a credence good into
+  something checkable.
+
+### P3 · Routes of administration are the spine
+
+| route | form | onset · how much gets in · first organ |
+|---|---|---|
+| swallowed | pill, capsule, syrup, tea | slow; the liver breaks part down first (the **first-pass effect**) |
+| under the tongue | lozenge, tablet | fast; skips the liver |
+| inhaled | vapor, smoke, gas | very fast, by the lungs (ether anesthesia) |
+| on the skin | salve, plaster, patch | slow; only some substances pass — where a thrown potion lands |
+| rectal | suppository | historically common; partly skips the liver |
+| injected | ampoule and syringe — vein, muscle, under the skin | a vein immediate and complete; muscle and skin slower |
+| spinal | injection by the cord | regional anesthesia |
+
+- **The form decides the route.** What ships: swallowing is metabolism's ingest; inhaling is
+  respiration's; **into a vein already exists** as the blood build's transfusion; the skin is where
+  contact toxins land.
+- ⭐ **Routes arrive by epoch** (lens 5): the hypodermic syringe is the 1850s, inhaled anesthesia the
+  1840s — before the syringe, injection exists only through an open cut.
+
+### P4 · ⭐⭐⭐ Chemistry: a compound is a few properties, and everything derives from them
+
+The owner: *"there's a whole chemistry to all this and manufacturing and the economics of it all like
+where's any of that?"* Medicinal compounds fall into a handful of chemical families, and a family's
+properties decide how it is got out, kept and ruined:
+
+| family | examples | what decides its handling |
+|---|---|---|
+| alkaloids (nitrogen bases) | morphine, quinine, atropine, caffeine, nicotine | ⭐ **acid and base** — as a salt it dissolves in water, as a free base in oil, alcohol or ether; shuttled between them to purify |
+| glycosides (sugar-bound) | salicin (willow), digitalis (foxglove) | water or alcohol; heat or acid splits the sugar off |
+| essential oils, terpenes | menthol, camphor, thyme oil | **volatile** — steam-distilled |
+| resins and gums | myrrh, benzoin | alcohol, not water |
+| proteins | insulin, antitoxins, enzymes | **heat destroys them** — never boiled |
+| ferment products | penicillin | grown by a mold in culture, then extracted |
+| minerals and salts | Epsom salt, zinc oxide, iodine, mercury, arsenic | mined and refined; dissolve in water or not at all |
+
+- **A compound needs only a few chemical properties** — what it dissolves in (water · alcohol · oil ·
+  ether), acid or base, whether steam carries it, what heat, light and air do to it.
+- ⭐ **Extraction and purification DERIVE from those, never from a recipe table.** A tea, a tincture
+  and an oil infusion of one herb pull different compounds (mechanic 2 above, now with its reason).
+  Getting an alkaloid out is an acid wash, a base, a solvent — every one a shipped trade's: alcohol
+  (distilling), lye and potash (the ashery), vinegar (fermentation), sulfuric acid (the rubber pack's
+  caprock sulfur), ether (alcohol and sulfuric acid).
+- **Crystallization purifies by the partition rule** the mana pack gives crystals (§ 13d):
+  recrystallizing again is purer; **purity is a grade**.
+- **Degradation is a temperature-dependent rate**, the way spoilage models microbial growth — that is
+  shelf life.
+- ⭐ **Light ruins some compounds, so they want amber glass** — and glass color is already a grade set
+  by the iron in the sand ([glass.md](../../subsystems/glass.md)): the brown bottle is a real product.
+
+### P5 · Manufacturing: three scales, and sterility as hidden state
+
+| scale | what it does | tools and trades |
+|---|---|---|
+| the apothecary's back room | compounds one prescription at a time | mortar and pestle, percolator, the still, scales, the `assay` reading |
+| the manufactory | batches, a lot record, a quality check | evaporating pans, crystallizing vessels, pill rollers, the 1840s tablet press; sugar and gelatin coatings |
+| the factory | continuous, standardized, at scale | presses, capsule fillers, sterilizers, the ampoule line |
+
+- **Formulation draws on the whole economy** — starch and gum to bind; sugar and milk sugar (dairying)
+  to fill; lard, beeswax and ⭐ lanolin from wool as salve bases; alcohol for tinctures; gelatin for
+  capsules; shellac and sugar for coatings. Supply-chain depth is where personalization comes from.
+- ⭐⭐ **An injection must be sterile, and sterility is real hidden state** — spoilage's silent second
+  population (contamination no sense reports, killed by heat held long enough;
+  [spoilage.md](../../subsystems/spoilage.md)). A contaminated vial cannot be told from a clean one
+  until somebody is injected: a credence problem inside a credence good, and why injectables cost more
+  and want more oversight.
+- **The assay already has a verb** — instrumentation's `assay` is a reading any pack adds a channel to
+  ([instrumentation.md](../../subsystems/instrumentation.md)); the assayer's instrument is a reading
+  row, and calibration is its ceiling. (Answers open question 4's lean: an instrument.)
+- **Waste** — spent solvents and effluent into the water (watershed's contamination by kind).
+
+### P6 · The epoch ladder runs through other trades
+
+Herbal (whole plants, teas, tinctures — any epoch) → **isolated compounds** (morphine from opium 1804,
+quinine from cinchona 1820 — needs solvents and crystallization, so distilling and the ashery first) →
+⭐ **synthetic** (coal-tar chemistry: **the dye industry became the drug industry** — the aniline-dye
+firms found the sulfa drugs, and aspirin came from the same chemistry; ties pharma to
+[dyeing](../../subsystems/textiles.md)) → **fermentation** (antibiotics) → vaccines at scale, biologics.
+Trades ship medieval and advance by Discipline: a region's pharmacy reaches as far as its chemistry.
+
+### P7 · Economics
+
+- **Where the value is** — raw material is cheap; the value is **standardization** (a credence good)
+  and **knowing what works**. The latitude above stands (no imported R&D apparatus): in-world,
+  discovering what a plant does is information gathered from outcomes. Who owns it: **patents** (a
+  right the polity grants — tier C) · **trade secrets** (a private formula — the recipes design) · the
+  **pharmacopoeia** (public domain) · **generics** once a patent lapses or a secret gets out.
+- **Its market failures are its stories** — adulteration (chalk in pills, diluted quinine; the assay
+  catches it) · price gouging in an epidemic (the polity's) · a monopoly on a cure · a counterfeit brand.
+- **Demand, from the sitting's designs** — inelastic (the sick pay) · ⭐ **seasonal by biome** (fever in
+  the wet season, colds in winter) · **spiking with an epidemic arc** · steady from chronic illness,
+  whose repeat buyers carry a business through quiet months.
+- **Supply** — the wild commons → the physic garden → the plantation; ⭐ a corpo moving a medicinal
+  plant to plantations it owns (cinchona was smuggled out of the Andes); stockpiles capped by shelf
+  life.
+- **Who pays is a story** — patients · the town (quinine for the district, a vaccination campaign) ·
+  friendly societies (members' dues for medicine — the mutual fund again) · charities and hospitals ·
+  armies (bulk, in wartime) · a pharma corpo, one of the handful of megacorps, whose mark is the only
+  thing a buyer can judge.
+- **Labor** — the vocations above, plus the **chemist** and the **pill maker** once there is a
+  manufactory.
+
+### P8 · ⭐⭐ Lens 2 — the famous pharmacists, and whether we can tell them **[DECIDED — the owner, 2026-11-28]**
+
+The owner: *"let's talk about actual lens 2 shit like let's talk some famous pharmacists … find us some
+good stories and find out if we can tell them or not."*
+
+| story | what it needs | verdict |
+|---|---|---|
+| **Mr. Gower** (*It's a Wonderful Life*) — grieving, drunk, fills a prescription from the poison bottle; the delivery boy notices | the prescription (ships — prescription-only remedies refuse without one), labeled bottles, blood alcohol, the boy as an employee, toxins | ⭐ tellable once the mind slate's grief exists (drink alone works today). **A dispensing error is CAUSED — impairment plus lookalike containers** — never rolled (the uncertainty rule), which is how the film plays it |
+| **Walter White** (*Breaking Bad*) — the purest product on the market, purity as a brand, controlled precursors, a car wash for the money | synthesis (P4, P6), schedules (the polity), the illicit branch; ⭐ **laundering** — the ledger hides nothing, so money must be made to *look* earned through a real business's books (banking and employment's P&L ship); an investigator reads them | tellable with designed pieces — and **it corrected the illicit rule above** |
+| **Snake oil and the patent-medicine era** — Clark Stanley's oil tested in 1917 (mineral oil, beef fat, red pepper, turpentine); *The Great American Fraud* (1905); the 1906 Act | the assay exposes, the press publishes, the polity legislates | tellable — the credence-good thesis exactly |
+| **Elixir Sulfanilamide** (1937) — a real drug dissolved in diethylene glycol; over a hundred dead; safety testing becomes law | P4 (the solvent decides), batches, recalls, statistics | tellable. ⭐ **Regulation is born from disaster** — a pattern of arcs for the polity |
+| **Dr. Jekyll** — the draught worked until new batches failed; the original salt was impure, and the impurity was the effect | a potion (a transform effect in a liquid) meeting P4's purity grade | tellable. ⭐ **Standardization's dark twin**: the effect lived in an impurity nobody measured, so a purer batch fails — generated by the purity model, written by nobody |
+| **Romeo and Juliet's apothecary** — sells poison out of poverty (*"my poverty, but not my will, consents"*); the Friar's draught makes Juliet appear dead | the economy and the schedule; a body that *reads* dead while alive | partly — the sale is tellable; ⚠ **gap: apparent death** (mortality makes death an honest state, so vital signs must be *perceived*, and mistakable) |
+| **Coca-Cola** — Pemberton's coca wine becomes a syrup when Atlanta goes dry, then a soft drink; the formula sold, a secret recipe, an empire | bottling (ships), a brand as a corpo mark, a local prohibition | tellable — **a trade secret worth an empire** (P7) |
+| **Banting and Best** — insulin's patent sold for a dollar each (*"it belongs to the world"*), against its price today | P7's patents and the polity | partly — ⚠ **gap: a chronic illness a drug holds off** (a body that fails slowly without it; disease slate and metabolism) |
+| **Penicillin's scale-up** — Fleming's mold, Florey and Chain, wartime mass production from a moldy Peoria cantaloupe | fermentation (P6), war demand (P7), finding a strain as foraging's knowledge | tellable with designed pieces |
+| **Thalidomide** — a sedative for morning sickness causes birth defects; Frances Kelsey refuses it | pregnancy and development in a person | ⛔ **cannot be told** — characters arrive grown, and pregnancy is designed for animals only (organism biology). The biggest gap medicine has |
+| **Mad as a hatter** — felt-makers poisoned by mercury | a toxin by skin and lungs, building up from work (P3's routes) | tellable — occupational disease generated by the route model |
+| **Snape's annotated textbook** (*Half-Blood Prince*) — improved recipes in an old book's margins | knowledge on paper as a trade secret to lose, find or steal (paper and recipes ship) | tellable |
+
+**What the stories found:** the illicit rule corrected (above) · ⭐ **errors have causes** (impairment
+plus lookalike containers) · **laundering** is a natural story because the ledger hides nothing ·
+**regulation is born from disaster** · **standardization's dark twin** (an effect living in an
+impurity). **Gaps, recorded with the stories that need them:** apparent death (Juliet) · a chronic
+illness a drug holds off (insulin) · ⭐ pregnancy and development for persons (thalidomide).
+
+### Threads raised, for the next sittings (not ruled)
+
+- **Inside the body** — absorbed, distributed, broken down (mostly the liver), excreted (mostly the
+  kidneys) → the half-life (metabolism's clearance ships); the therapeutic window; **tolerance**
+  (exertion's alcohol-tolerance stock generalizes); **dependence and withdrawal** as conditions;
+  **interactions** (alcohol with a sedative; blood alcohol ships).
+- **Anesthesia → surgery** — general (inhaled ether, chloroform; later into a vein), local (cocaine,
+  then safer successors), pain relief (opium, morphine), muscle relaxants (⭐ **curare**, a hunting arrow
+  poison before it was medicine); the anesthetist's danger is depth, breathing and dose against mass.
+- **The mind** — psychoactives act on [mind-slate](../engine/mind-slate.md)'s equilibrium (unbuilt):
+  sedatives, stimulants, antidepressants (weeks to act), hallucinogens; therapeutic and recreational are
+  often one compound at another dose and setting (a values call; the schedule is the polity's).
+- **Prevention** — vaccination (begun with milkmaids immune from cowpox — dairying is in the story),
+  antiseptics (carbolic acid) as distinct from antibiotics, nutrition (limes and scurvy; exertion's
+  vitamin C ships).
+- **From earlier in the sitting, raised and not ruled:** disease and cure geographies both come from
+  biomes, anthromes and drainage basins (malaria in the wetland, cinchona on far slopes) so pharma is a
+  trade between biomes · potency derives from where and how a plant grew, which is what
+  standardization fights · epidemics as arcs on the same causal channel, with the outbreak map as the
+  statistics lesson · invented-biology beasts as drug sources (venom → antivenom) and bound beasts as
+  potion sources · ⭐ one compound, two lives: the hunter's arrow poison, the forager's deadly plant and
+  the apothecary's medicine (curare, foxglove, belladonna).
 
 ## Open questions (for requirements)
 

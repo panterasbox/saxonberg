@@ -255,7 +255,10 @@ object, a device, an organ — or by a kind of creature born attuned"*):
   an implant?"* The circle's owner equips it; the circle's rule that nothing made inside can leave
   stops leaks.
 - **`help ask` waits for customer service** — *"we'll handle customer service later."*
-- **Getting an implant** waits for *"a cool process"* and the surgery slate.
+- **Getting an implant** waits for *"a cool process"* and the surgery slate. ⭐ **Decided 2026-11-28 →
+  [surgery-specialty-slate](../trades/surgery-specialty-slate.md) § S4:** new characters arrive with a
+  phone; an implant surgeon fits the implant (an add operation); the hardware is corpo-made; guests keep
+  a forced implant.
 - **The starter phone is a value leak** like today's starter clothes →
   [money-integrity-slate](../tech-debt/money-integrity-slate.md).
 - ⚠ **Superseded by § 12.1** — software is on your line and runs at the Exchange. ⭐ **Apps run on the device, from day one** (the owner, reversing § 1's *apps are not installed on

@@ -439,6 +439,10 @@ Out of the biome design ([biome-normalization-slate](../tech-debt/biome-normaliz
 § *The design*) and the field's worldcrafting ([mana pack](../engine/mana-economy-design-pack.md)
 § 13i). § 13's three questions each become a part of the story.
 
+> **The dead, separately** → [afterlife-slate](./afterlife-slate.md) § 2: the **haunting** (this table's
+> specter, nobody inside) against the **unquiet dead** (a player bound); the undying hold the body before
+> death; a construct is never the people its parts came from.
+
 ### 18a. What pays for it decides where it lives
 
 | family | paid by | so it lives | the ground's story |
@@ -517,6 +521,8 @@ paying the beast). Variety comes from family × cause × place × who is affecte
 - ⭐ **A requirement on hunting and foraging**, not a decision about how they count: whatever
   population model they choose must let a shortage move a beast, a removed predator change its prey,
   and two beasts compete for one supply — or the arc cannot exist.
+  ⭐ **And plants share those supplies too** ([discovery-slate](../engine/discovery-slate.md) F3):
+  stripping a grove weakens the relict it pays for; taking the berries starves the bear.
 - A bigger bestiary adds **kinds of links** more than kinds of fights.
 
 ## 16. The lens pass
