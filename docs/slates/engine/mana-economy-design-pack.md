@@ -1454,7 +1454,12 @@ equilibrium charge                   = level × capacity
 
 - **The authoring story, all of it:** *paint* grades on a few zones (which regions run high), *drop*
   deposits for the peaks, and everything else derives (water, ore, crops, beasts, a caster's recovery).
-  An author never writes charge onto an item. *(The owner: "some areas just want the background field
+  ⛔ ~~An author never writes charge onto an item.~~ **Struck (the owner, 2026-11-28):** *"why should
+  mana be any different than beef or iron? that just forces content authors to jump through hoops to
+  tell the story they want to tell. zorkmids are conserved because money has to be — it's fungible
+  and transferable. that is its story."* Charge is a material property an author may write on any
+  item, as freely as an ingot's grade; the world's processes still move it honestly from there.
+  *(The owner: "some areas just want the background field
   without having to author a big massive underground lump" — answered by the zone grade.)*
 - **A mana spring is ordinary water.** *(The owner: "is it the water or what?")* The water is the
   **carrier, never the source**. A spring is water whose path underground passes through a charged
