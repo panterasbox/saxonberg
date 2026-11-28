@@ -57,8 +57,12 @@ the owner when W6 starts.
    (`reconcileCover`), and a post with no cover says why it is empty.
 2. **An NPC engaged with a player** (dialogue, combat, a service queue).
    `fends` never preempts an engagement below *critical*.
-3. **The lounge cast** (`as: live`): the bar is their amenity, so they never
-   leave the lounge to meet a need. ⚠
+3. **The bar crew keep the rota their rows give them, not `as: live`**
+   (owner, 2026-11-28; bar-cast-slate). On shift they're watched like any
+   Cast. Off shift they're out of the story except for their `frequents`
+   visits as regulars: *"their life may revolve around the bar but it doesn't
+   revolve around work."* The bar's amenities (below) meet their needs, so
+   they don't leave the lounge to meet one on shift.
 4. **The Mercenary** has no house. ⚠ The open question is whether the hiring
    party's leader supplies it, or it fends from the nearest amenity and can
    die in the wilds.
@@ -357,7 +361,7 @@ code reads by field, so neither is a Document and neither is an Idea.
 
 | field | host | empty on what share of hosts |
 |---|---|---|
-| `presence` | NPC rows | authored on about 10 of 117 (the lounge cast, night hands, any with a home); the rest take the rung default, which is a real answer, not an empty one |
+| `presence` | NPC rows | authored on a handful of 117 (night hands, any with a home; not the bar crew, who take the default); the rest take the rung default, which is a real answer, not an empty one |
 | `borrowed` | NPC (runtime) | empty off shift and for every indoor hand; it is state, not a declaration |
 | `amenities` | `Business` rows | W8 authors it on about 45 of 75 (every house with an outdoor slot or a fire); the rest fall to the town's |
 | `amenities` | `Locality` rows | authored on each town, about 8; none on a wilderness locality |
@@ -830,8 +834,19 @@ seating call and one decision.
   `Avatar` only and is untouched. An NPC decides from the weather and has no
   names to save (C5).
 
+- **Work clothes and off-shift clothes** (owner, 2026-11-28; bar-cast-slate
+  § 2). A person's own clothes may be marked **for work** or **for off
+  shift**. At the shift boundary `dress()` changes between the two sets: on
+  at shift start, off at shift end. That happens before the weather decision,
+  which then layers on top from whatever set is current. So a regular can
+  tell whether a bartender is working or visiting. Same one decision and
+  same `putOn`; the set is just part of what `dress()` chooses from. ⚠ The
+  bar's two sets per person are **content the bar's own design writes**.
+  This build ships the mechanism and a fixture, and authors no bar clothes
+  (don't invent them).
+
 Each on and off is an `act.deed` line to the room. `dress()` runs at shift
-start and inside `seeTo('cold' | 'heat')`.
+start, at shift end, and inside `seeTo('cold' | 'heat')`.
 
 **D15 — An unwatched NPC is settled by events.** `NPC.settleUnwatched()` runs
 at the head of the NPC's `reconcileMetabolism` and
@@ -932,8 +947,10 @@ sentence from the house row to the hands' rows so there is one place to look.
 
 `placeOffShift` reads the hand, in this order: `as: live` → nobody moves;
 `offShift: here` → nobody moves; a `calledToAt` window open → there; a place
-→ home; else `hangUp()`, the departure line, null. The lounge cast are
-authored `presence: live` in W8.
+→ home; else `hangUp()`, the departure line, null. The bar crew take the
+Cast default (watched on shift, out off shift except their `frequents`
+visits), which is what their rows and the bar's `offShift: out` already say.
+No lounge row is authored `live`.
 
 `calledToAt` (the `frequents` brain's visit hours) survives beside this on
 purpose (C5): it is a *timed* call a brain declares with its own hours, not a
@@ -1251,8 +1268,9 @@ amenities, each line marked `# placeholder`:
   in the table below.
 - An **existing** warm room is used wherever there is one.
 - Detail goes only where the owner is designing: the lounge and the bar (they
-  are indoors, and their cast are `as: live`), and the newcomer's walk from
-  the lounge to the dorm (step 12, the onboarding trajectory).
+  are indoors, and their crew keep the rota their rows give them), and the
+  newcomer's walk from the lounge to the dorm (step 12, the onboarding
+  trajectory).
 - The table below stays as the census of which posts need warmth. Read its
   "**new**: a roadmender's hut…" entries as "the generic hut, placed here".
 
@@ -1277,8 +1295,26 @@ Every row below, then `lint:amenities` at zero.
   the census shows none (chandlery, colorman, lower-towpath stove,
   goods-yards brazier). Where a fuel supplier ships, the house also gets a
   fuel `parLines` entry so the fire's fuel is restocked by the shipped route.
-- **Lounge cast** `presence: live`. Hands that serve at night:
+- **The bar crew take the Cast default.** No `presence: live`. Their rows'
+  rota and visits stand. Hands elsewhere that serve at night:
   `presence: { offShift: here }`.
+- **The bar's amenities for its staff** (owner, 2026-11-28; bar-cast-slate
+  § 5), on Dave's Bar's house row:
+  - `water`: the bar's own supply (the cistern);
+  - `food`: the staff pizza, free. ⚠ The pizza has no row yet
+    (lounge-slate § The pizza). Until it's built, `food` names the
+    lounge's commons food if one exists. Otherwise the line is left out
+    with a `# placeholder` naming the pizza, and the crew's hunger falls to
+    the town's amenities like any house that declares none. Don't invent a
+    stand-in food row.
+  - **the shift drink**: free, taken **after** the shift and **never during
+    it**. It's one drink, served to the hand at shift end before they leave
+    or settle into a visit. It's a `useAmenity` at the shift boundary, not a
+    `fends` act: a bartender never drinks on shift. W6 adds it as a house
+    amenity kind (`shiftDrink`) read at the shift-end hook, and the settle
+    path debits it the same way.
+  - Their other meals (ordering in, going out, eating at home) are their
+    off-shift lives, imagined and not built, so nothing is authored for them.
 - **Warming places for the 36 outdoor slots.** Existing where the census
   found one; authored where it did not. Each new place is an enclosed `Hall`
   with a Hearth or Brazier, fuel, coat pegs, a light source, and an exit to

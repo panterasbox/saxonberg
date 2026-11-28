@@ -145,10 +145,16 @@ first winter). The reuse ledger is at the end of that slate.
 
 ## Collisions
 
-- **The lounge and Dave's Bar.** The backstop for players stays as it is. Dave
-  "never goes home": the lounge cast are authored live and always present, and
-  their author's choice stands. The bar's free water also counts as a commons
-  supply for anyone there.
+- **The lounge and Dave's Bar.** The backstop for players stays as it is. The
+  bar crew keep the rota their rows give them: on shift at the bar, and off
+  shift out of the story except their visits as regulars (owner, 2026-11-28;
+  bar-cast-slate). They are not "always present", and "never goes home" was
+  the lounge's pie waiter, never Dave. The bar feeds its own staff:
+  - water from its own supply;
+  - free pizza;
+  - a free shift drink, taken after the shift and never during it.
+
+  The staff change between work and off-shift clothes at the shift boundary.
 - **The Hearts Delight dairy.** The byre warms with its cattle, Hesper Vane and
   the dairy lad dress from the dairy's pegs, and the creamery hearth is their
   fire.
