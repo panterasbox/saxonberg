@@ -450,6 +450,7 @@ export class CmsLogic extends ApiLogic {
           class: tpl.class,
           ...(tpl.extends !== undefined ? { extends: tpl.extends } : {}),
           ...(tpl.chain.length > 0 ? { chain: [...tpl.chain] } : {}),
+          ...(tpl.isAbstract() ? { abstract: true as const } : {}),
           // ⭐ A removal is part of what this row says about itself; the
           // body (raw) carries the marker, this carries what it resolved to.
           ...(Object.keys(tpl.removed).length > 0
@@ -647,6 +648,7 @@ export class CmsLogic extends ApiLogic {
     await TemplateApi.saveTemplate(path, {
       class: existing.own.class,
       extends: existing.extends,
+      abstract: existing.isAbstract(),
       data,
     });
 

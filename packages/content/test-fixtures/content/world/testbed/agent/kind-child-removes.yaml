@@ -1,0 +1,13 @@
+# A child of the kind fixture that REMOVES the behavior it would inherit
+# (agent-taxonomy D2; drive step 8): `cat` on this row prints what went,
+# from where, and why. Placed nowhere; a drive clones it. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/kind-fixture
+data:
+  keywords: [kind-child-removes, extra, person]
+  shortDescription: quiet regular
+  register: indefinite
+  longDescription: |
+    Somebody who keeps their tunes to themselves.
+  behaviors:
+    - remove: /lib/behavior/idles
+      why: keeps their tunes to themselves

@@ -95,6 +95,7 @@ import { DEFAULT_BAND_THRESHOLDS } from '../src/mud/lib/standing/Band';
 import { composesMixin, packSources,
   effectiveDoc,
   inheritanceIndex,
+  isAbstractRow,
   type InheritanceIndex,
 } from './pack-roots';
 
@@ -167,6 +168,11 @@ function contentRows(): Row[] {
           continue;
         }
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          continue;
+        }
+        // ⭐ A KIND (`abstract: true`) is nobody: it answers to no one and
+        // carries no dossier — the rows that extend it do (D3).
+        if (isAbstractRow('/' + relative(root, abs).replace(/\.yaml$/, ''), inheritIdx().rows)) {
           continue;
         }
         const raw = effectiveDoc(abs, parsed as Record<string, unknown>, inheritIdx());

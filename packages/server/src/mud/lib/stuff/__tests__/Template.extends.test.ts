@@ -323,3 +323,43 @@ describe('Template.setOwn', () => {
     expect(t.data).toEqual({ a: 1 });
   });
 });
+
+describe('abstract rows (agent-taxonomy D3)', () => {
+  it('⭐ an abstract row is read as a kind, and its child is not one', async () => {
+    install([
+      { path: '/k', class: '/platform/thing/Thing', abstract: true, data: {} },
+      { path: '/c', extends: '/k', class: null, data: {} },
+    ]);
+    expect((await Template.findByPath('/k'))!.isAbstract()).toBe(true);
+    expect((await Template.findByPath('/c'))!.isAbstract()).toBe(false);
+  });
+
+  it('⭐⭐ cloning an abstract row is refused with `abstract-row`, naming the row', async () => {
+    install([{ path: '/k', class: '/platform/thing/Thing', abstract: true, data: {} }]);
+    const { Refusal } = await import('../../errors');
+    const err = await StuffApi.clone('/k').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Refusal);
+    expect((err as InstanceType<typeof Refusal>).reason).toBe('abstract-row');
+    expect((err as InstanceType<typeof Refusal>).facts).toEqual({ row: '/k' });
+  });
+
+  it('the flag round-trips through a save, and a plain row writes null', async () => {
+    const { save } = install([
+      { path: '/k', class: '/platform/thing/Thing', abstract: true, data: {} },
+      { path: '/p', class: '/platform/thing/Thing', data: {} },
+    ]);
+    await (await Template.findByPath('/k'))!.save();
+    await (await Template.findByPath('/p'))!.save();
+    const docs = save.mock.calls.map((c) => c[1] as Record<string, unknown>);
+    expect(docs.find((d) => d.path === '/k')!.abstract).toBe(true);
+    expect(docs.find((d) => d.path === '/p')!.abstract).toBeNull();
+  });
+
+  it('setOwn carries it (the copy verbs and the CMS save)', () => {
+    const t = new LeafTemplate();
+    t.setOwn({ class: '/platform/thing/Thing', abstract: true, data: {} });
+    expect(t.isAbstract()).toBe(true);
+    t.setOwn({ class: '/platform/thing/Thing', data: {} });
+    expect(t.isAbstract()).toBe(false);
+  });
+});

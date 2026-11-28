@@ -904,6 +904,17 @@ export function mergeEntryLists(
   return { list: out, removed, problems };
 }
 
+/**
+ * ⭐ Is the row at `path` ABSTRACT — a kind, inherited and never cloned
+ * (`abstract: true` at the top level, agent-taxonomy D3)? Never inherited:
+ * only the row's own statement counts. The gates that walk every agent
+ * row (identity, dossiers, census, kept animals) skip a kind through this
+ * one reader rather than four copies of the test.
+ */
+export function isAbstractRow(path: string, rows: ReadonlyMap<string, TemplateRow>): boolean {
+  return rows.get(path)?.raw.abstract === true;
+}
+
 export function walkYamlFiles(dir: string, out: string[] = []): string[] {
   let entries: string[];
   try {

@@ -139,6 +139,8 @@ export default class CatController extends CommandController<CatModel> {
     if (tpl.extends !== undefined) {
       lines.push(`extends:       ${tpl.extends}`);
     }
+    // ⭐ A kind says so first: it is inherited, never cloned.
+    if (tpl.isAbstract()) lines.push(`abstract:      true`);
     lines.push(
       tpl.own.class !== undefined
         ? `class:         ${tpl.class}`

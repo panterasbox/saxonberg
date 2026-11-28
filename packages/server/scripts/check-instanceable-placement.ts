@@ -91,6 +91,13 @@
  *      brain path — so a child row can say which entry it replaces or
  *      removes (agent-taxonomy D1). Removal markers that would not
  *      materialize (no `why`, nothing to remove) fail invariant 11.
+ *  17. ⭐ Nothing NAMES an abstract row to mint — no designation entry,
+ *      seat kit, stock line or roster assignee resolves to a row marked
+ *      `abstract: true` (a kind: inherited, never cloned; D3).
+ *  18. ⭐ The naming rule, for rows: an abstract row's leaf name appears
+ *      as a word in its file's leading comment — a kind is named for what
+ *      its own header says it is (`costume/student` said *outfit* nine
+ *      times and *student* never).
  */
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
@@ -107,6 +114,7 @@ import {
   declaredFields,
   composesMixin,
   extendsAny,
+  isAbstractRow,
   type PackSource,
 } from './pack-roots';
 
@@ -343,6 +351,59 @@ export function packBrainShapeOk(source: string): boolean {
 const ORPHAN_DATA_KEY_CEILING = 72; // documents path identity: the Topic facet keys (and the other families' data) left the template tree as documents. Was 306.
 
 
+/** Every path a row's EFFECTIVE data names for minting, with where. */
+function mintedPaths(data: Record<string, unknown>): Array<{ path: string; where: string }> {
+  const out: Array<{ path: string; where: string }> = [];
+  const pathOf = (e: unknown): string | null =>
+    typeof e === 'string'
+      ? e
+      : e && typeof e === 'object' && typeof (e as { template?: unknown }).template === 'string'
+        ? ((e as { template: string }).template)
+        : null;
+  for (const field of ['props', 'cast', 'costume', 'adornments']) {
+    const list = data[field];
+    if (!Array.isArray(list)) continue;
+    for (const e of list) {
+      const p = pathOf(e);
+      if (p) out.push({ path: p, where: field });
+    }
+  }
+  if (Array.isArray(data.positions)) {
+    for (const pos of data.positions as Array<Record<string, unknown>>) {
+      if (!pos || !Array.isArray(pos.kit)) continue;
+      for (const e of pos.kit) {
+        const p = pathOf(e);
+        if (p) out.push({ path: p, where: `positions[${String(pos.key)}].kit` });
+      }
+    }
+  }
+  if (Array.isArray(data.stockLines)) {
+    for (const l of data.stockLines as Array<Record<string, unknown>>) {
+      if (l && typeof l.itemTemplatePath === 'string') {
+        out.push({ path: l.itemTemplatePath, where: 'stockLines' });
+      }
+    }
+  }
+  if (Array.isArray(data.rosterSlots)) {
+    for (const r of data.rosterSlots as Array<Record<string, unknown>>) {
+      if (r && typeof r.assignee === 'string') out.push({ path: r.assignee, where: 'rosterSlots' });
+    }
+  }
+  return out;
+}
+
+/** A YAML file's leading `#` comment block, as text. */
+function leadingComment(text: string): string {
+  const lines: string[] = [];
+  for (const line of text.split('\n')) {
+    const t = line.trim();
+    if (t.startsWith('#')) lines.push(t.replace(/^#+/, ''));
+    else if (t.length === 0 && lines.length === 0) continue;
+    else break;
+  }
+  return lines.join(' ');
+}
+
 function main(): void {
   const findings: Finding[] = [];
   const templates = templateFiles();
@@ -418,6 +479,39 @@ function main(): void {
           });
         }
         seen.add(key);
+      }
+    }
+
+    // 17 — nothing NAMES an abstract row to mint (agent-taxonomy D3): a
+    // designation entry, a seat's kit, a producer's stock line, a roster
+    // assignee. `StuffApi.clone` refuses at runtime; this is the build-time
+    // refusal, so a kind named by content never reaches the world.
+    for (const named of mintedPaths(eff.data)) {
+      if (isAbstractRow(named.path, rows)) {
+        findings.push({
+          invariant: 17,
+          file,
+          detail: `${named.where} names ${named.path}, which is abstract (a kind, never cloned) — name a row that extends it`,
+        });
+      }
+    }
+
+    // 18 — ⭐ the naming rule, for rows: a KIND is named for what its own
+    // header calls it. The leaf must appear as a word in the row file's
+    // leading comment. It is the check that would have caught
+    // `costume/student`, whose comment said *outfit* nine times and
+    // *student* never. Limited to abstract rows, so it is decidable.
+    if (t.abstract === true) {
+      const leaf = path.split('/').pop() ?? '';
+      const header = leadingComment(readFileSync(file, 'utf8'));
+      const words = leaf.split('-').filter(Boolean);
+      const ok = words.every((w) => new RegExp(`\\b${w}s?\\b`, 'i').test(header));
+      if (!ok) {
+        findings.push({
+          invariant: 18,
+          file,
+          detail: `abstract row '${leaf}' — its leading comment never says '${leaf}'. Name the kind for what the header says it is, or say it in the header`,
+        });
       }
     }
 
@@ -653,6 +747,8 @@ function main(): void {
     14: 'retired `container:` key (runtime-only since 2026-10-15) — a place, a seat or a stock line names where a thing goes',
     15: 'a class that keeps a record but is neither a container nor a body (persistence-model: only containers and bodies keep)',
     16: 'a behaviors list names one entry key twice (the key is `as`, else the brain)',
+    17: 'content names an ABSTRACT row to mint (a designation entry, a seat kit, a stock line, a roster assignee)',
+    18: 'an abstract row is not named for what its own header calls it (the naming rule)',
   };
   console.warn(
     `\n[check-instanceable-placement — ${EXIT_ON_FINDINGS ? 'ERROR' : 'WARN'}] ` +

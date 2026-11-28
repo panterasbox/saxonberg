@@ -39,7 +39,7 @@ import { ShadowApi } from './shadow';
 import { EventApi } from './event';
 import { Events } from '../lib/events';
 import { HotReloadApi } from './hot-reload';
-import { DestructError, type VetoResult } from '../lib/errors';
+import { DestructError, Refusal, type VetoResult } from '../lib/errors';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 // `DestructController` is reached lazily via a string module id to
@@ -552,6 +552,15 @@ export class StuffApi {
     const template = await Template.findByPath(templatePath);
     if (!template) {
       throw new Error(`Template not found: ${templatePath}`);
+    }
+    // ⭐⭐ The ONE refusal of an abstract row (agent-taxonomy D3). Every
+    // mint comes through here — the `clone` verb, `singleton`, `props:` /
+    // `cast:` staging, `wearGarments`, the ship seeds, every hard-coded
+    // mint — so a kind cannot be cloned by any door. `lint:instanceable`
+    // invariant 17 refuses a row that names one statically; this is the
+    // backstop for a row saved live.
+    if (template.isAbstract()) {
+      throw new Refusal('abstract-row', { row: templatePath });
     }
 
     // 2. Validate and resolve class path

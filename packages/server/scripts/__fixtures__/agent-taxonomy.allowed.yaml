@@ -1,1 +1,8 @@
-[]
+# The agents pass's INTENDED differences from the baseline — the machine
+# form of the plan's migration table. `rows:diff` fails on any difference
+# not listed here AND on any entry here that does not occur.
+
+# W2 — the kind fixture and its two children (test-fixtures, D14).
+- { row: /world/testbed/agent/kind-fixture, field: (row), change: added }
+- { row: /world/testbed/agent/kind-child-own, field: (row), change: added }
+- { row: /world/testbed/agent/kind-child-removes, field: (row), change: added }

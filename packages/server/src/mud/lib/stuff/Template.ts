@@ -73,6 +73,8 @@ export interface TemplateOwn {
 export interface TemplateSpec {
   class?: string;
   extends?: string;
+  /** ⭐ A KIND: inherited, never cloned (agent-taxonomy D3). */
+  abstract?: boolean;
   data: Record<string, unknown>;
 }
 
@@ -291,6 +293,14 @@ export abstract class Template extends Document {
   extends?: string;
 
   /**
+   * ⭐⭐ **An ABSTRACT row is a kind, not a thing** — rows extend it, and
+   * nothing clones it (`StuffApi.clone` refuses with `abstract-row`).
+   * Top-level beside `class`/`extends`, and NEVER inherited: a child of a
+   * kind is not a kind unless it says so itself. Raw, like `extends`.
+   */
+  abstract: boolean = false;
+
+  /**
    * Runtime backing class path (e.g. `/platform/agent/Avatar`) —
    * **EFFECTIVE**: the nearest stated value along the parent chain.
    * `readonly` because writing it would flatten the chain; author-side
@@ -334,6 +344,7 @@ export abstract class Template extends Document {
       data: spec.data,
     };
     this.extends = spec.extends;
+    this.abstract = spec.abstract === true;
     const w = this as unknown as {
       class: string;
       data: Record<string, unknown>;
@@ -341,6 +352,11 @@ export abstract class Template extends Document {
     w.class = spec.class ?? '';
     w.data = spec.data;
     this.chain = [];
+  }
+
+  /** Is this row a kind — inherited, never cloned? */
+  public isAbstract(): boolean {
+    return this.abstract;
   }
 
   /**
@@ -358,6 +374,7 @@ export abstract class Template extends Document {
       data: rawData,
     };
     this.extends = typeof doc.extends === 'string' ? doc.extends : undefined;
+    this.abstract = doc.abstract === true;
     const w = this as unknown as {
       class: string;
       data: Record<string, unknown>;
@@ -381,6 +398,7 @@ export abstract class Template extends Document {
   protected override toDocument(): Record<string, unknown> {
     const doc = super.toDocument();
     doc.extends = this.extends ?? null;
+    doc.abstract = this.abstract ? true : null;
     doc.class = this.own.class ?? null;
     doc.data = this.own.data;
     return doc;

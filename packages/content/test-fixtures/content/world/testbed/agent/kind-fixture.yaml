@@ -1,0 +1,17 @@
+# The kind fixture — an ABSTRACT row (agent-taxonomy D3, D14): a kind that
+# two test rows extend and nothing clones. It carries one behavior, so its
+# children prove the by-entry merge: `kind-child-own` keeps it beside its
+# own, and `kind-child-removes` drops it with a stated reason.
+# ⚠ TEST-ONLY. `clone /world/testbed/agent/kind-fixture` is refused.
+abstract: true
+class: /platform/agent/Extra
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  lifecycleState: alive
+  institution: /world/testbed/idea/venue
+  behaviors:
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "hums a few bars of something." }
