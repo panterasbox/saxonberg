@@ -62,7 +62,7 @@ test.describe('stream arrival, in a browser', () => {
       for (const line of [
         'apps install broadcast',
         `program create ${PROGRAM} --title "The Walk Hour"`,
-        `program schedule ${PROGRAM} Saturdays 10am Eastern`,
+        `program schedule ${PROGRAM} saturday 10:00 America/New_York`,
         `program channel ${PROGRAM} twitch`,
         `program run ${PROGRAM}`,
         'rodney start',
@@ -157,7 +157,7 @@ test.describe('stream arrival, in a browser', () => {
       await stubCarriers(offCtx);
       const o = await offCtx.newPage();
       await o.goto(`${CLIENT_URL}/?from=twitch`);
-      await expect(o.getByTestId('show-offline')).toContainText('Saturdays', { timeout: 60_000 });
+      await expect(o.getByTestId('show-offline')).toContainText('next show Sat,', { timeout: 60_000 });
       expect(await playerSrc(o)).toBeNull();
       await offCtx.close();
 

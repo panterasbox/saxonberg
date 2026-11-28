@@ -516,8 +516,13 @@ export const ChamberMark = styled.div`
   }
 `;
 
-export const ChamberText = styled.p`
+/** A chamber's words and, for Play, its block — the row's flexible column. */
+export const ChamberBody = styled.div`
   flex: 1 1 280px;
+  min-width: 0;
+`;
+
+export const ChamberText = styled.p`
   min-width: 0;
   margin: 0 0 6px;
   color: ${tokens.color.fgDim};

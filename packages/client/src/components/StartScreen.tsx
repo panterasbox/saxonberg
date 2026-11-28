@@ -20,9 +20,14 @@
  *     on to reason *from* it. A claim about whether the player's own
  *     work survives the night is the most expensive kind to get wrong.
  *
- * ⚠ The `PressRoom` is **never awaited**: the sign-in and guest controls
- * paint whether it loads, is empty, or is gone, and it renders `null`
- * rather than an error in the last case.
+ * ⚠ Nothing on it is **awaited**: the sign-in and guest controls paint
+ * whether `/api/front` and the press reads load, are empty, or are gone.
+ * ⭐ Every block reads its own slice and renders `null` without it
+ * (front-page-sources D28): the show tile and its host line (`show`),
+ * *Coming up* (`events` + the show's next instant), the Play chamber's
+ * *The world needs* (`needs`), the footer's operator links (`links`), and
+ * *From the Office of the Prime Minister*, which fetches its own press
+ * read. `?archive` shows every notice in place of the bands (D31).
  *
  * The composition is **full-bleed horizontal bands** — hero (seal,
  * wordmark, headline and the sign-in column together), then chambers,
@@ -70,6 +75,7 @@ import {
   ChamberList,
   ChamberRow,
   ChamberMark,
+  ChamberBody,
   ChamberText,
   FRONT_CHAMBERS,
   SignInPanel,
@@ -80,18 +86,15 @@ import {
   NewsBand,
   NewsMain,
   NewsSide,
-  RuledList,
-  CalendarRow,
-  CalendarBox,
-  CalendarTitle,
-  CalendarNote,
   FrontFooter,
 } from "./front/Bands";
 import { Latest } from "./front/Latest";
+import { ComingUp } from "./front/ComingUp";
+import { WorldNeeds } from "./front/WorldNeeds";
+import { Archive } from "./front/Archive";
 import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
-import { formatShowTime } from "../lib/stream/showTime";
 
 const Glyph = styled.svg`
   flex: none;
@@ -352,6 +355,10 @@ export const StartScreen: React.FC = () => {
   const [guestBusy, setGuestBusy] = useState(false);
   useFrontAnswer();
   const show = useStore((s) => s.front?.show ?? null);
+  const links = useStore((s) => s.front?.links);
+  // ⭐ `?archive` shows every notice in place of the bands (D31) — read
+  // once, at mount: the archive and its back link are full navigations.
+  const [archive] = useState(() => new URLSearchParams(window.location.search).has("archive"));
   const cameFrom = cameFromLine();
   const order = providerOrder(arrival().carrier, lastProvider());
   const guestWatches = arrivalWatching(show, useStore((s) => s.playerClosed)) !== null;
@@ -421,118 +428,118 @@ export const StartScreen: React.FC = () => {
         </FrontInner>
       </IdentityBand>
 
-      {/* 3 · above the fold: the chambers; sign-in, then the show */}
-      <FoldBand>
-        <FrontInner>
-          <FoldLeft>
-            <section aria-labelledby="fp-asks">
-              <FrontHeading id="fp-asks">What you&apos;re signing up for</FrontHeading>
-              {/* ⚠ The sentences only: each chamber's WANTED · FUNDING NOW ·
-                  NEEDS block has no source yet, so it is absent, never a
-                  sample (requirements § The front page). */}
-              <ChamberList data-testid="chambers">
-                {FRONT_CHAMBERS.map((c) => (
-                  <ChamberRow key={c.n}>
-                    <ChamberMark>
-                      <div>{c.n}</div>
-                      <div>{c.name}</div>
-                    </ChamberMark>
-                    <ChamberText>
-                      <strong>{c.lead}</strong>
-                      {c.rest}
-                    </ChamberText>
-                  </ChamberRow>
-                ))}
-              </ChamberList>
-            </section>
-          </FoldLeft>
+      {archive ? (
+        <NewsBand id="fp-archive-band">
+          <FrontInner>
+            <NewsMain>
+              <Archive />
+            </NewsMain>
+          </FrontInner>
+        </NewsBand>
+      ) : (
+        <>
+          {/* 3 · above the fold: the chambers; sign-in, then the show */}
+          <FoldBand>
+            <FrontInner>
+              <FoldLeft>
+                <section aria-labelledby="fp-asks">
+                  <FrontHeading id="fp-asks">What you&apos;re signing up for</FrontHeading>
+                  {/* ⚠ Make's and Fund's blocks have no source yet, so they
+                      are absent, never a sample; Play's is the world's needs
+                      (requirements § The front page). */}
+                  <ChamberList data-testid="chambers">
+                    {FRONT_CHAMBERS.map((c) => (
+                      <ChamberRow key={c.n}>
+                        <ChamberMark>
+                          <div>{c.n}</div>
+                          <div>{c.name}</div>
+                        </ChamberMark>
+                        <ChamberBody>
+                          <ChamberText>
+                            <strong>{c.lead}</strong>
+                            {c.rest}
+                          </ChamberText>
+                          {/* ⭐ Play's block is the world's unmet demand
+                              (front-page-sources D27); Make's and Fund's
+                              have no source yet and stay absent. */}
+                          {c.name === "Play" ? <WorldNeeds /> : null}
+                        </ChamberBody>
+                      </ChamberRow>
+                    ))}
+                  </ChamberList>
+                </section>
+              </FoldLeft>
 
-          <FoldRight>
-            <SignInPanel aria-labelledby="fp-signin">
-              <h2 id="fp-signin">Sign in</h2>
-              {cameFrom ? <SmallNote data-testid="came-from">{cameFrom}</SmallNote> : null}
-              {[...PROVIDERS]
-                .sort((a, b) => order.indexOf(a.key as never) - order.indexOf(b.key as never))
-                .map((p) =>
-                  p.enabled && p.href && serverEnabled(p.key) ? (
-                    <Action key={p.key} as="a" href={`${SERVER_URL}${p.href}`} data-testid={`provider-${p.key}`}>
-                      <ProviderMark provider={p.key} />
-                      {p.label}
-                    </Action>
-                  ) : (
-                    <Tip key={p.key} tip={hoverDoc(p.enabled ? "Not configured on this server" : "Coming soon")}>
-                      <Action disabled data-testid={`provider-${p.key}`}>
-                        <ProviderMark provider={p.key} />
-                        {p.label}
-                      </Action>
-                    </Tip>
-                  ),
-                )}
-              {/* ⭐ The guest is supported, never promoted: a plain row
-                  under the providers, never in the show tile. */}
-              <GuestRow type="button" onClick={playAsGuest} disabled={guestBusy} data-testid="guest-button">
-                {guestBusy ? "Connecting…" : "Look around as a guest"}
-              </GuestRow>
-              <MuteNote data-testid="guest-warning">
-                A guest keeps nothing, and nobody can find them.
-                {guestWatches ? " You will arrive watching the show." : ""}
-              </MuteNote>
-              {facts.online !== undefined ? (
-                <PresenceRule>
-                  <PresenceLine online={facts.online} />
-                </PresenceRule>
-              ) : null}
-              {/*
-                ⚠ Rendered ONLY when the server states a policy. There is
-                no fallback string here and there must never be one — see
-                the file header.
-              */}
-              {facts.resetPolicy ? (
-                <PresenceRule data-testid="reset-notice">
-                  {facts.resetPolicy}. Published news survives; everything
-                  else — characters, standing, what you built — starts over.
-                  It means you can try anything.
-                </PresenceRule>
-              ) : null}
-              {import.meta.env.DEV && <DevLogin />}
-            </SignInPanel>
+              <FoldRight>
+                <SignInPanel aria-labelledby="fp-signin">
+                  <h2 id="fp-signin">Sign in</h2>
+                  {cameFrom ? <SmallNote data-testid="came-from">{cameFrom}</SmallNote> : null}
+                  {[...PROVIDERS]
+                    .sort((a, b) => order.indexOf(a.key as never) - order.indexOf(b.key as never))
+                    .map((p) =>
+                      p.enabled && p.href && serverEnabled(p.key) ? (
+                        <Action key={p.key} as="a" href={`${SERVER_URL}${p.href}`} data-testid={`provider-${p.key}`}>
+                          <ProviderMark provider={p.key} />
+                          {p.label}
+                        </Action>
+                      ) : (
+                        <Tip key={p.key} tip={hoverDoc(p.enabled ? "Not configured on this server" : "Coming soon")}>
+                          <Action disabled data-testid={`provider-${p.key}`}>
+                            <ProviderMark provider={p.key} />
+                            {p.label}
+                          </Action>
+                        </Tip>
+                      ),
+                    )}
+                  {/* ⭐ The guest is supported, never promoted: a plain row
+                      under the providers, never in the show tile. */}
+                  <GuestRow type="button" onClick={playAsGuest} disabled={guestBusy} data-testid="guest-button">
+                    {guestBusy ? "Connecting…" : "Look around as a guest"}
+                  </GuestRow>
+                  <MuteNote data-testid="guest-warning">
+                    A guest keeps nothing, and nobody can find them.
+                    {guestWatches ? " You will arrive watching the show." : ""}
+                  </MuteNote>
+                  {facts.online !== undefined ? (
+                    <PresenceRule>
+                      <PresenceLine online={facts.online} />
+                    </PresenceRule>
+                  ) : null}
+                  {/*
+                    ⚠ Rendered ONLY when the server states a policy. There is
+                    no fallback string here and there must never be one — see
+                    the file header.
+                  */}
+                  {facts.resetPolicy ? (
+                    <PresenceRule data-testid="reset-notice">
+                      {facts.resetPolicy}. Published news survives; everything
+                      else — characters, standing, what you built — starts over.
+                      It means you can try anything.
+                    </PresenceRule>
+                  ) : null}
+                  {import.meta.env.DEV && <DevLogin />}
+                </SignInPanel>
 
-            {/* The show: a small thumbnail, present, not the headliner —
-                and the DOCK, the video's one place before the world. */}
-            {show ? <ShowTile /> : null}
-          </FoldRight>
-        </FrontInner>
-      </FoldBand>
+                {/* The show: a small thumbnail, present, not the headliner —
+                    and the DOCK, the video's one place before the world. */}
+                {show ? <ShowTile /> : null}
+              </FoldRight>
+            </FrontInner>
+          </FoldBand>
 
-      {/* 4 · Latest and the calendar */}
-      <NewsBand id="fp-news">
-        <FrontInner>
-          <NewsMain>
-            <Latest />
-          </NewsMain>
-          {show?.nextShowAt !== undefined ? (
-            <NewsSide>
-              <section aria-labelledby="fp-cal" data-testid="coming-up">
-                <FrontHeading id="fp-cal">Coming up</FrontHeading>
-                <RuledList>
-                  <CalendarRow>
-                    <CalendarBox>Next</CalendarBox>
-                    <div style={{ minWidth: 0 }}>
-                      <CalendarTitle>{show.title}</CalendarTitle>
-                      <CalendarNote>
-                        {formatShowTime(show.nextShowAt)}
-                        {feeds.length > 0
-                          ? ` · ${feeds.map((c) => CARRIER_LABEL[c]).join(", ")}`
-                          : ""}
-                      </CalendarNote>
-                    </div>
-                  </CalendarRow>
-                </RuledList>
-              </section>
-            </NewsSide>
-          ) : null}
-        </FrontInner>
-      </NewsBand>
+          {/* 4 · Latest and the calendar */}
+          <NewsBand id="fp-news">
+            <FrontInner>
+              <NewsMain>
+                <Latest />
+              </NewsMain>
+              <NewsSide>
+                <ComingUp />
+              </NewsSide>
+            </FrontInner>
+          </NewsBand>
+        </>
+      )}
 
       {/* 5 · the footer: links with real destinations only. */}
       <FrontFooter data-testid="front-footer">
@@ -548,6 +555,23 @@ export const StartScreen: React.FC = () => {
           <a href="https://gitlab.com/panterasbox/saxonberg" target="_blank" rel="noreferrer">
             Source (AGPL)
           </a>
+          {/* ⭐ Operator-set (front-page-sources D29): each only when its
+              front.* setting holds an https: URL — never a placeholder. */}
+          {links?.discord ? (
+            <a href={links.discord} target="_blank" rel="noreferrer" data-testid="footer-discord">
+              Discord
+            </a>
+          ) : null}
+          {links?.publicRecord ? (
+            <a href={links.publicRecord} target="_blank" rel="noreferrer" data-testid="footer-public-record">
+              The public record
+            </a>
+          ) : null}
+          {links?.privacy ? (
+            <a href={links.privacy} target="_blank" rel="noreferrer" data-testid="footer-privacy">
+              Privacy
+            </a>
+          ) : null}
         </FrontInner>
       </FrontFooter>
     </FrontPage>

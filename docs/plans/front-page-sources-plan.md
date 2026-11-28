@@ -788,6 +788,29 @@ null); the tile and the calendar format one `nextShowAt` identically; sign-in re
 `front` unset.
 **Commit:** `feat(client): the front page's host line, notices, calendar, demand and footer`
 
+✅ **W6 done.** The page reads its slices: the show tile's byline is the host line (`host.name`,
+then `Acting <seat>` / `<seat>`; the `@` ring red while live); the Play chamber carries *The world
+needs* (`front/WorldNeeds.tsx`, ≤ 3 rows, kind · what · where); *From the Office of the Prime
+Minister* is date + headline, *— from <source>* on a repost, the archive link, and renders nothing
+when empty; *Coming up* (`front/ComingUp.tsx`) merges `events` with `show.nextShowAt`, soonest
+first, four, in the visitor's zone via the tile's own `formatShowTime`; the footer's Discord /
+public record / Privacy only when sent; `?archive` (`front/Archive.tsx`) pages `/api/press/public`.
+Rendered locally (vite on a free port, no server, slices injected through the dev store) at phone
+width: sign-in, the show, the chambers with the Play block, then the calendar; nothing wider than
+the viewport. Decided: D14a, D31a, D32a. Surprise: W3's slot syntax had left the shipped
+`stream-arrival-walk` spec typing the old free line — fixed here (it asserts the tile's words).
+
+- **D14a — (build) a notice's date is its `publishedOn` (the world's calendar), and its body is the
+  archive's.** A release has no wall-clock publish date and the page must not invent one; the
+  front-page list is date + headline as designed, with the pinned word kept (a pinned row sorts
+  above newer ones). The archive shows the body. *Chosen by:* real-or-absent + the design.
+- **D31a — (build) the `?archive` switch is in `StartScreen`, not `App.tsx`.** The archive is a
+  signed-out view of the front page, and `StartScreen` is the unauthenticated screen that already
+  owns the bands; the link and the back link are full navigations, read once at mount. No router,
+  and `App.tsx` is untouched. *Chosen by:* the nearest pattern (the page reads its own URL).
+- **D32a — (build) the glyph matched.** `PixelAt` and `docs/design/brand/bobalu/at-avatar.svg` are
+  the same fifteen rects; nothing was copied.
+
 ### W7 — the drive, the walk, the docs, the MR
 **Files:** `packages/server/src/backend/TestHooks.ts` + `packages/wire/src/harness/session.ts`
 (`characters: 2` provisions a second character; `character: 1` plays it; the purge clears a stored
