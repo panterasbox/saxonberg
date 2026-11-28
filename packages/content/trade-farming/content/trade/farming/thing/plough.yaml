@@ -7,6 +7,11 @@
 # is punishing — which is what makes an ox a genuine capital investment
 # and the first rung of a mechanisation ladder nobody authors ahead of
 # demand.
+#
+# ⚠ Never authored decayed (decomposition D11): this is a recipe's OUTPUT
+# row, and a `decay:` here would deliver every new plough rusty. A worn
+# old plough in a place is a row that `extends:` this one (Hearts
+# Delight's `old-plough`).
 class: /platform/thing/Tool
 data:
   keywords: [plough, plow, ard, wooden]
@@ -14,9 +19,8 @@ data:
   register: indefinite
   longDescription: >-
     An ash beam with an iron share and a mouldboard worn bright as a
-    mirror on one face and rusted on the other. There are two handles
-    polished by hands and a hitch at the front for something stronger
-    than you.
+    mirror on one face. There are two handles polished by hands and a
+    hitch at the front for something stronger than you.
   mass: 42
   capabilities: ["ploughing"]
   # ⚠ ASH, because the prose says an ash beam and the beam is most of it.

@@ -67,3 +67,22 @@ describe('arcana — Potion, the preset Receptacle', () => {
     expect(p.getPrimaryKeyword()).toBe('phial');
   });
 });
+
+describe('arcana — the ring tarnishes (decomposition D12)', () => {
+  it('⭐ a ring is Durable: it takes an authored bloom of tarnish, and a wire brush takes it off; the wand does not', async () => {
+    const { default: Metal } = await import('@saxonberg/server/mud/platform/idea/material/Metal');
+    const { default: TemplateApplier } = await import('@saxonberg/server/mud/platform/idea/TemplateApplier');
+    const silver = makeStuff(() => new Metal());
+    stampTemplatePathForTest(silver, `/stuff/idea/material/_test/silver-${seq++}`);
+    silver.setName('silver');
+    silver.setDegradation({ corrosion: { perYear: 0.01, product: 'tarnish' } });
+    const ring = makeStuff(() => new Ring());
+    stampTemplatePathForTest(ring, `/obj/test/tarnished-${seq++}`);
+    ring.setMaterial(silver as never);
+    await makeStuff(() => new TemplateApplier()).apply(ring, { decay: { whole: { corrosion: 'bloom' } } }, { mode: 'mint' });
+    expect(MixinApi.isDurable(ring)).toBe(true);
+    expect(ring.getDecayMarks()).toEqual([{ mechanism: 'corrosion', band: 'bloom' }]);
+    expect(ring.scourDecay({ brushing: false, scouring: true })).toMatchObject({ ok: true, cleared: [{ product: 'tarnish' }] });
+    expect(MixinApi.isDurable(makeStuff(() => new Wand()))).toBe(false);
+  });
+});

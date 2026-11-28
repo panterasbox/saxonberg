@@ -1,0 +1,35 @@
+# The bog sword (decomposition D12) — an arming sword fifty years down in
+# the turf bank's peat, cut out of the face. ⭐ Its state is DERIVED, once,
+# when it is minted, from where it has been: a peat bog is waterlogged,
+# acid and nearly airless, so nothing rusted or rotted, and it comes out
+# soaked. The same sword's row with fifty years in damp ground instead
+# would come out pitted, its grip rotted through (the testbed twins).
+#
+# ⚠ The prose says only what anybody would see (the lens pass, 3a): the
+# peat's colour on it, and the wet. It claims no chemistry the model does
+# not hold — the stain is description, not a state.
+#
+# ⚠ Floor stock on a staged place: it is back after every restart, and the
+# one a player took is theirs. A find that exists once per world is the
+# finds slate's rule, not this build's.
+extends: /stuff/thing/arms/sword
+data:
+  shortDescription: peat-dark sword
+  keywords: [sword, arming, peat, bog, dark]
+  longDescription: >
+    An arming sword cut out of the peat, whole: a straight double edge and
+    a plain crossguard, dark from point to pommel with the colour of the
+    bog, the leather of the grip as dark as the blade. Water still beads
+    on it.
+  # A found sword's parts are what it is made of: a leather grip, which is
+  # what fifty years would have taken anywhere but here.
+  bill:
+    parts:
+      - { part: blade, template: /trade/smithing/thing/sword-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel, form: bladed }
+      - { part: guard, template: /trade/smithing/thing/crossguard, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
+      - { part: grip, template: /trade/carpentry/thing/handle, count: 1, role: structural, material: /stuff/idea/material/organic/leather }
+      - { part: pommel, template: /trade/smithing/thing/pommel, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
+    joints:
+      - { key: hilting, method: /platform/joints/peened, members: [blade, guard, grip], fastener: pommel }
+  history:
+    - { in: /platform/decay-environments/peat-bog, years: 50 }

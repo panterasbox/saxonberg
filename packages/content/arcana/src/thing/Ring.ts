@@ -31,16 +31,20 @@ import { LabelledMixin } from '@saxonberg/server/mud/lib/description/Labelled';
 import { BlessableMixin } from '@saxonberg/server/mud/lib/magic/Blessable';
 import { WearableMixin } from '@saxonberg/server/mud/lib/slot/Wearable';
 import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
+import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
 
 // The Wand composition, one mixin swapped: Wearable for Wieldable. See
-// Wand.ts for why each of the others is here.
+// Wand.ts for why each of the others is here. ⭐ And Durable (decomposition
+// D1, D12): a ring is a worn metal article with a condition — silver
+// tarnishes, and a ring row can be authored so. (The wand is untouched:
+// what decay means for a stored charge is magic-items-slate's question.)
 const RingBase = CirculatingMixin(
   WearableMixin(
     SlottableMixin(
       BlessableMixin(
         IdentifiableMixin(
           LabelledMixin(
-            ChargedMixin(ReservedMixin(ArcaneMixin(Good))),
+            ChargedMixin(ReservedMixin(ArcaneMixin(DurableMixin(Good)))),
           ),
         ),
       ),

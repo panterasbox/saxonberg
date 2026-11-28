@@ -23,7 +23,7 @@ data:
 
     The register itself is a ledger the size of a paving slab, and it is chained to the counter.
 
-    Against the end wall there is a rack of hire tools going rusty at the tips — a bailer, lengths of tube, a brass gauge, somebody's dial in a leather case — and a jar of glowcap on the shelf above it. Nobody has written anything down about any of it.
+    Against the end wall there is a rack of hire tools — an old pick, a pinch bar, a wire brush, a bailer, lengths of tube, a brass gauge, somebody's dial in a leather case — and a jar of glowcap on the shelf above it. Nobody has written anything down about any of it.
   coords: { x: 0, y: 1, z: 0 }
   exits:
     south:
@@ -78,8 +78,11 @@ data:
     # wood only) — a stranded recipe (scripting-decouple census). The rack
     # is the shipped answer to the till.
     - /trade/tanning/thing/packing
-    # ⭐ A wire brush (decomposition D9), for what the rack's own tools
-    # are going rusty with — and the one brush that takes scale off.
+    # ⭐ The hire tools that have been on the rack too long (decomposition
+    # D12): a pinch bar pitted with rust and a pick whose haft has gone
+    # punky — and a wire brush, the one brush that takes the scale off.
+    - /world/terminus/rejection/thing/hire-pinch-bar
+    - /world/terminus/rejection/thing/hire-pick
     - /stuff/thing/gear/wire-brush
     # A light, because the sites are outdoor rooms and the sun sets.
     - /world/terminus/rejection/thing/glowcap-jar

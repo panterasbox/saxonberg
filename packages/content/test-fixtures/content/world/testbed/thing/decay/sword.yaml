@@ -1,0 +1,21 @@
+# The decomposition drive's sword (decomposition D17) — a plain sword on a
+# kernel class, the parent of three twins that differ ONLY in where they
+# have been. A steel blade, a leather grip, an iron pommel: the three
+# materials the D7 outcome table is read by.
+# The decomposition drive clones it with the wizard `clone` (D17).
+unreachable: exemplar
+class: /platform/thing/equipment/Weapon
+data:
+  shortDescription: test sword
+  keywords: [sword, "test sword"]
+  register: indefinite
+  longDescription: A plain sword for the testbed.
+  _materialPath: /stuff/idea/material/alloy/steel
+  mass: 1.3
+  bill:
+    parts:
+      - { part: blade, template: /trade/smithing/thing/sword-blade, count: 1, role: structural, material: /stuff/idea/material/alloy/steel }
+      - { part: grip, template: /trade/carpentry/thing/handle, count: 1, role: structural, material: /stuff/idea/material/organic/leather }
+      - { part: pommel, template: /trade/smithing/thing/pommel, count: 1, role: fastener, material: /stuff/idea/material/element/iron }
+    joints:
+      - { key: hilting, method: /platform/joints/peened, members: [blade, grip], fastener: pommel }

@@ -1,0 +1,9 @@
+# The farmstead's old plough — the trade's plough, left at the headland of
+# the upper bench through more winters than anybody meant (decomposition
+# D11, D12). ⭐ It extends the kind and states only what the weather did:
+# a bloom of rust on the share. The kind row stays new (a recipe makes
+# it), so only THIS plough is rusty.
+extends: /trade/farming/thing/plough
+data:
+  decay:
+    share: { corrosion: bloom }
