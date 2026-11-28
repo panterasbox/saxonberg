@@ -427,6 +427,77 @@ dose-response window, a half-life (metabolism's clearance ships), a route, inter
 tolerance (exertion's alcohol-tolerance stock ships and generalizes). Efficacy is invisible except
 through outcomes.
 
+## ⭐⭐⭐ How medicine works — what we mirror (owner, 2026-11-28) **[DECIDED]**
+
+The owner: *"if we're gonna talk pharma we should actually talk about how medicine works and if there's
+any sort of classification system or taxonomy we want to mirror … pill vs injection vs inhaled … how
+this will go into surgery with anesthesia or our mental health slate."* Held in the same sitting as the
+biome, mana, bestiary, hunting and foraging designs, and taken on its own terms (operations and
+surgery are the next conversation).
+
+### P1 · Potions: any spell effect carried in a liquid, under the same route rules
+
+A potion is not a drug's rival except where an effect happens to treat a condition. It enters a body
+by the same routes (P3), so **a thrown potion works only as far as skin lets its effect through** — no
+throwing rule; ranged effects are the wand's ([spellbook-slate](../engine/spellbook-slate.md) § 5c).
+
+### P2 · Classification: the organ system first, mapped onto our anatomy
+
+Medicine classifies at once **by the body system acted on** (the WHO's **ATC** — Anatomical
+Therapeutic Chemical: digestive · blood · heart · skin · hormones · anti-infectives · muscle and bone ·
+nervous system · lungs · sense organs; then therapeutic use, mechanism, compound), **by mechanism**
+(triggering or blocking a receptor, inhibiting an enzyme, blocking an ion channel), **by legal
+schedule** (abuse potential against medical use) and **by pharmacopoeia** (an official entry per
+substance: identity, purity, strength).
+
+- ⭐ **ATC's first level maps onto our anatomy** — [organism-biology](../engine/organism-biology-slate.md)
+  builds bodies from organ systems, and the disease design lands routes on organs. A drug's first fact
+  is **which organ system it acts on**; mechanism sits beneath.
+- **Schedules are the polity's** (tier C).
+- ⭐ **The pharmacopoeia is an institution** — whoever writes the standard turns a credence good into
+  something checkable.
+
+### P3 · Routes of administration are the spine
+
+| route | form | onset · how much gets in · first organ |
+|---|---|---|
+| swallowed | pill, capsule, syrup, tea | slow; the liver breaks part down first (the **first-pass effect**) |
+| under the tongue | lozenge, tablet | fast; skips the liver |
+| inhaled | vapor, smoke, gas | very fast, by the lungs (ether anesthesia) |
+| on the skin | salve, plaster, patch | slow; only some substances pass — where a thrown potion lands |
+| rectal | suppository | historically common; partly skips the liver |
+| injected | ampoule and syringe — vein, muscle, under the skin | a vein immediate and complete; muscle and skin slower |
+| spinal | injection by the cord | regional anesthesia |
+
+- **The form decides the route.** What ships: swallowing is metabolism's ingest; inhaling is
+  respiration's; **into a vein already exists** as the blood build's transfusion; the skin is where
+  contact toxins land.
+- ⭐ **Routes arrive by epoch** (lens 5): the hypodermic syringe is the 1850s, inhaled anesthesia the
+  1840s — before the syringe, injection exists only through an open cut.
+
+### Threads raised, for the next sittings (not ruled)
+
+- **Inside the body** — absorbed, distributed, broken down (mostly the liver), excreted (mostly the
+  kidneys) → the half-life (metabolism's clearance ships); the therapeutic window; **tolerance**
+  (exertion's alcohol-tolerance stock generalizes); **dependence and withdrawal** as conditions;
+  **interactions** (alcohol with a sedative; blood alcohol ships).
+- **Anesthesia → surgery** — general (inhaled ether, chloroform; later into a vein), local (cocaine,
+  then safer successors), pain relief (opium, morphine), muscle relaxants (⭐ **curare**, a hunting arrow
+  poison before it was medicine); the anesthetist's danger is depth, breathing and dose against mass.
+- **The mind** — psychoactives act on [mind-slate](../engine/mind-slate.md)'s equilibrium (unbuilt):
+  sedatives, stimulants, antidepressants (weeks to act), hallucinogens; therapeutic and recreational are
+  often one compound at another dose and setting (a values call; the schedule is the polity's).
+- **Prevention** — vaccination (begun with milkmaids immune from cowpox — dairying is in the story),
+  antiseptics (carbolic acid) as distinct from antibiotics, nutrition (limes and scurvy; exertion's
+  vitamin C ships).
+- **From earlier in the sitting, raised and not ruled:** disease and cure geographies both come from
+  biomes, anthromes and drainage basins (malaria in the wetland, cinchona on far slopes) so pharma is a
+  trade between biomes · potency derives from where and how a plant grew, which is what
+  standardization fights · epidemics as arcs on the same causal channel, with the outbreak map as the
+  statistics lesson · invented-biology beasts as drug sources (venom → antivenom) and bound beasts as
+  potion sources · ⭐ one compound, two lives: the hunter's arrow poison, the forager's deadly plant and
+  the apothecary's medicine (curare, foxglove, belladonna).
+
 ## Open questions (for requirements)
 
 1. **How many actives, and how distinct?** *Leans: few, strongly
