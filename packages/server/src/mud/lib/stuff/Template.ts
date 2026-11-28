@@ -83,15 +83,72 @@ export interface TemplateSpec {
  */
 type ListEntry = string | { template?: unknown; as?: unknown };
 
-/** The identity of a designation-list entry, for `by-entry` merging. */
-function entryKey(entry: unknown): string {
+/**
+ * The identity of a designation-list entry, for `by-entry` merging:
+ * `as` when stated, else the entry's `keyProp` (the field's declared
+ * `entryKey` — `template` for the four designation lists, `brain` for
+ * `behaviors`), else the bare string.
+ */
+function entryKey(entry: unknown, keyProp: string = 'template'): string {
   if (typeof entry === 'string') return entry;
   if (entry && typeof entry === 'object') {
-    const e = entry as ListEntry as { template?: unknown; as?: unknown };
+    const e = entry as ListEntry as Record<string, unknown>;
     if (typeof e.as === 'string') return e.as;
-    if (typeof e.template === 'string') return e.template;
+    if (typeof e[keyProp] === 'string') return e[keyProp] as string;
   }
   return JSON.stringify(entry);
+}
+
+/**
+ * ⭐ **The removal marker**: an entry whose keys are exactly `remove`
+ * and `why`. In a child's `by-entry` list it drops the inherited entry
+ * with that key and contributes nothing. `why` is required — the reason
+ * is on the row, where a reader tool can show it, not in a YAML comment.
+ */
+interface RemovalMarker {
+  remove: string;
+  why: string;
+}
+
+function isRemovalMarker(entry: unknown): entry is RemovalMarker {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
+  // A YAML entry's shape, read by its keys (not a probe on a Stuff).
+  return Object.keys(entry).includes('remove');
+}
+
+/** What one row removed from its ancestors, in one field. */
+export interface RemovalRecord {
+  /** The removed entry's key. */
+  key: string;
+  /** The nearest ancestor whose own row states the entry. */
+  from: string;
+  /** The row's stated reason. */
+  why: string;
+}
+
+/**
+ * Refuse a malformed marker — no `why`, a stray key — with the row and
+ * the field named. Shared by the merge and the parentless check.
+ */
+function checkMarker(entry: RemovalMarker, row: string, field: string): void {
+  const keys = Object.keys(entry);
+  const stray = keys.filter((k) => k !== 'remove' && k !== 'why');
+  if (typeof entry.remove !== 'string' || entry.remove.length === 0) {
+    throw new Error(`Template '${row}': a removal in \`${field}\` names no entry (\`remove:\` is empty).`);
+  }
+  if (typeof entry.why !== 'string' || entry.why.trim().length === 0) {
+    throw new Error(
+      `Template '${row}': the removal of '${entry.remove}' from \`${field}\` ` +
+        `gives no reason. A removal states \`why:\` on the row.`,
+    );
+  }
+  if (stray.length > 0) {
+    throw new Error(
+      `Template '${row}': the removal of '${entry.remove}' from \`${field}\` ` +
+        `carries ${stray.map((k) => `\`${k}\``).join(', ')}. A removal is ` +
+        `exactly \`remove:\` and \`why:\`.`,
+    );
+  }
 }
 
 /** The entry's own keys. Anything else in a `props:` object is a member. */
@@ -99,6 +156,9 @@ const RESERVED_PROP_KEYS: ReadonlySet<string> = new Set([
   'template',
   'as',
   'count',
+  // The removal marker's two keys (never a placement member).
+  'remove',
+  'why',
 ]);
 
 /**
@@ -158,28 +218,53 @@ function placementKeyOf(
  * same-path stool lines stay six until somebody writes `count`. Silently
  * collapsing them would undress a room.
  */
-function mergeEntryLists(parent: unknown[], child: unknown[]): unknown[] {
+function mergeEntryLists(
+  parent: unknown[],
+  child: unknown[],
+  keyProp: string = 'template',
+  where: { row: string; field: string } = { row: '?', field: '?' },
+): { list: unknown[]; removed: Array<{ key: string; why: string }> } {
+  const removed: Array<{ key: string; why: string }> = [];
+  const removing = new Map<string, string>();
+  const entries: unknown[] = [];
+  for (const c of child) {
+    if (isRemovalMarker(c)) {
+      checkMarker(c, where.row, where.field);
+      if (!parent.some((p) => entryKey(p, keyProp) === c.remove)) {
+        throw new Error(
+          `Template '${where.row}': removes '${c.remove}' from \`${where.field}\`, ` +
+            `but no ancestor states an entry with that key.`,
+        );
+      }
+      removing.set(c.remove, c.why);
+      removed.push({ key: c.remove, why: c.why });
+      continue;
+    }
+    entries.push(c);
+  }
   const used = new Set<number>();
   const substituted = new Set<string>();
   const out: unknown[] = [];
   for (const p of parent) {
-    const key = entryKey(p);
+    const key = entryKey(p, keyProp);
+    // ⭐ A removed key drops EVERY parent entry with that key.
+    if (removing.has(key)) continue;
     // A key the child has already substituted: this is a further parent
     // duplicate of it, and the child's single line spoke for all of them.
     if (substituted.has(key)) continue;
-    const idx = child.findIndex((c, i) => !used.has(i) && entryKey(c) === key);
+    const idx = entries.findIndex((c, i) => !used.has(i) && entryKey(c, keyProp) === key);
     if (idx < 0) {
       out.push(p);
       continue;
     }
     used.add(idx);
     substituted.add(key);
-    out.push(child[idx]);
+    out.push(entries[idx]);
   }
-  child.forEach((c, i) => {
+  entries.forEach((c, i) => {
     if (!used.has(i)) out.push(c);
   });
-  return out;
+  return { list: out, removed };
 }
 
 export abstract class Template extends Document {
@@ -230,6 +315,13 @@ export abstract class Template extends Document {
 
   /** The parent paths, nearest first. Empty for a parentless row. */
   chain: readonly string[] = [];
+
+  /**
+   * ⭐ What THIS row removed from its ancestors, by field — each a
+   * `{ key, from, why }`. Derived at materialize from the row's removal
+   * markers, never stored; `cat`, the CMS read and `rows:dump` show it.
+   */
+  removed: Readonly<Record<string, readonly RemovalRecord[]>> = {};
 
   /**
    * Declare what this row itself states. The author-side writer —
@@ -332,16 +424,40 @@ export abstract class Template extends Document {
       }
     }
 
+    const ownOf = (d: DomainDoc): Record<string, unknown> =>
+      d.data && typeof d.data === 'object' && !Array.isArray(d.data)
+        ? (d.data as Record<string, unknown>)
+        : {};
     let merged: Record<string, unknown> = {};
+    const removed: Record<string, RemovalRecord[]> = {};
     for (let i = chainDocs.length - 1; i >= 0; i--) {
       const d = chainDocs[i]!;
-      const own =
-        d.data && typeof d.data === 'object' && !Array.isArray(d.data)
-          ? (d.data as Record<string, unknown>)
-          : {};
-      merged = Template.#mergeData(merged, own, meta);
+      const row = typeof d.path === 'string' ? d.path : '?';
+      const step = Template.#mergeData(merged, ownOf(d), meta, row);
+      merged = step.data;
+      // Only THIS row's removals are its own record; an ancestor's are
+      // that ancestor's (and already folded into what it hands down).
+      if (i !== 0) continue;
+      for (const [field, list] of Object.entries(step.removed)) {
+        const field_ = meta[field];
+        const keyProp = field_?.entryKey ?? 'template';
+        removed[field] = list.map(({ key, why }) => {
+          const from =
+            chainDocs
+              .slice(1)
+              .find((a) => {
+                const v = ownOf(a)[field];
+                return (
+                  Array.isArray(v) &&
+                  v.some((e) => !isRemovalMarker(e) && entryKey(e, keyProp) === key)
+                );
+              })?.path ?? '?';
+          return { key, from: String(from), why };
+        });
+      }
     }
     w.data = merged;
+    this.removed = removed;
   }
 
   /** One ancestor→child step of the data merge. */
@@ -349,13 +465,33 @@ export abstract class Template extends Document {
     parent: Record<string, unknown>,
     child: Record<string, unknown>,
     meta: Record<string, FieldMetaEntry>,
-  ): Record<string, unknown> {
+    row: string,
+  ): {
+    data: Record<string, unknown>;
+    removed: Record<string, Array<{ key: string; why: string }>>;
+  } {
     const out: Record<string, unknown> = {};
+    const removed: Record<string, Array<{ key: string; why: string }>> = {};
     const keys = new Set([...Object.keys(parent), ...Object.keys(child)]);
     for (const key of keys) {
       const rule = meta[key]?.inherit ?? 'replace';
       const inChild = key in child;
       const inParent = key in parent;
+      // ⚠ A removal with nothing to remove from is an authoring error,
+      // never a silent no-op: the row says something false about itself.
+      if (
+        rule === 'by-entry' &&
+        inChild &&
+        !inParent &&
+        Array.isArray(child[key]) &&
+        (child[key] as unknown[]).some(isRemovalMarker)
+      ) {
+        const m = (child[key] as unknown[]).find(isRemovalMarker)!;
+        throw new Error(
+          `Template '${row}': removes '${m.remove}' from \`${key}\`, but no ` +
+            `ancestor states \`${key}\`.`,
+        );
+      }
       if (rule === 'never') {
         if (inChild) out[key] = child[key];
         continue;
@@ -379,12 +515,17 @@ export abstract class Template extends Document {
         continue;
       }
       if (rule === 'by-entry' && Array.isArray(pv) && Array.isArray(cv)) {
-        out[key] = mergeEntryLists(pv, cv);
+        const merged = mergeEntryLists(pv, cv, meta[key]?.entryKey ?? 'template', {
+          row,
+          field: key,
+        });
+        out[key] = merged.list;
+        if (merged.removed.length > 0) removed[key] = merged.removed;
         continue;
       }
       out[key] = cv;
     }
-    return out;
+    return { data: out, removed };
   }
 
   /**

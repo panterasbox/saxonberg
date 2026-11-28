@@ -176,7 +176,7 @@ export function dumpRows(idx: InheritanceIndex, opts: DumpOptions = {}): RowDump
     const eff = effectiveRow(path, idx.rows, idx.rules);
     const out: ResolvedRow = { class: eff.class, data: eff.data, chain: eff.chain };
     if (row.raw.abstract === true) out.abstract = true;
-    const removed = (eff as { removed?: Record<string, unknown> }).removed;
+    const removed = eff.removed;
     if (removed && Object.keys(removed).length > 0) out.removed = removed;
     if (eff.error) out.error = eff.error;
     all.set(path, out);

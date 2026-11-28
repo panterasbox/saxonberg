@@ -154,6 +154,13 @@ export default class CatController extends CommandController<CatModel> {
     if (inherited.length > 0) {
       lines.push(`inherited:     ${inherited.join(', ')}`);
     }
+    // ⭐ A removal is visible where the row is read: what went, from
+    // which ancestor, and the row's own reason (agent-taxonomy D2).
+    for (const [field, list] of Object.entries(tpl.removed)) {
+      for (const r of list) {
+        lines.push(`removed from ${r.from}: ${field} ${r.key} — ${r.why}`);
+      }
+    }
 
     // ⭐⭐ **What will fill an instance of this row in** — the question
     // `cat` could not answer before. The author could see the keys they

@@ -91,6 +91,8 @@ const BEAT_MS = 2500;
 export interface Intention {
   /** The winning brain's path. */
   readonly brain: string;
+  /** The winning wiring's entry key (`as`, else the brain path). */
+  readonly key: string;
   readonly band: string;
   /** The sentence a watcher read when this became the intention. */
   readonly because: string;
@@ -198,7 +200,15 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** The declarative spec list — pure data, persisted as-is. */
     static fieldMeta: FieldMeta = {
-      behaviors: { persistent: true, authorable: true },
+      // ⭐ Inherited ENTRY BY ENTRY (agent-taxonomy D1): a child keeps its
+      // parent's behaviors, replaces one by naming the same key — `as`,
+      // else the brain path — and drops one with `{ remove, why }`.
+      behaviors: {
+        persistent: true,
+        authorable: true,
+        inherit: 'by-entry',
+        entryKey: 'brain',
+      },
       // ⭐ `seed: true` adds the applier's phase 3; `persistent` keeps
       // the authored value on the instance, which is what the row
       // round-trips. The two are not alternatives.
@@ -274,9 +284,11 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
      * beat is done, so a caller can wait on it.
      */
     public fireBeat(brainPath: string): Promise<boolean> {
-      const wiring = this._wiring.find(
-        (w) => w.live && w.spec.brain === brainPath
-      );
+      // ⭐ By entry key first (`as`, else the brain), then by brain path,
+      // so a caller can name either and the first match runs.
+      const wiring =
+        this._wiring.find((w) => w.live && specKeyOf(w.spec) === brainPath) ??
+        this._wiring.find((w) => w.live && w.spec.brain === brainPath);
       if (!wiring) return Promise.resolve(false);
       // ⭐ A candidate brain has no beat of its own — firing it means
       // running the agent's DELIBERATION, which is the honest seam: a
@@ -523,7 +535,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
             DEFAULT_BEAT_NIGHTLY_MS
           );
       const current = this._intention
-        ? this._wiring.find((w) => w.spec.brain === this._intention?.brain)
+        ? this._wiring.find((w) => specKeyOf(w.spec) === this._intention?.key)
         : undefined;
       return this._effectiveCadence(base, current?.ambient ?? false);
     }
@@ -662,11 +674,11 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       const winner = asked.reduce((best, c) => {
         if (c.urgency.outranks(best.urgency, c.kind, best.kind)) return c;
         if (best.urgency.outranks(c.urgency, best.kind, c.kind)) return best;
-        if (current?.brain === c.wiring.spec.brain) return c;
+        if (current?.key === specKeyOf(c.wiring.spec)) return c;
         return best;
       });
 
-      const changed = current?.brain !== winner.wiring.spec.brain;
+      const changed = current?.key !== specKeyOf(winner.wiring.spec);
       if (changed) {
         // `critical` preempts; a merely higher band waits for the slot to
         // free on its own (the beat is 2.5 s, so it will).
@@ -685,6 +697,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         }
         this._intention = {
           brain: winner.wiring.spec.brain,
+          key: specKeyOf(winner.wiring.spec),
           band: winner.urgency.band,
           because: winner.urgency.because,
           since: Date.now(),
@@ -1035,4 +1048,13 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
 
 function asMsg(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
+}
+
+/**
+ * A behavior entry's identity — `as`, else the brain path. The same rule
+ * the template merge keys `behaviors` by (`entryKey: 'brain'`), so two
+ * entries of one brain stay two wirings with two intentions.
+ */
+function specKeyOf(spec: BehaviorSpec): string {
+  return typeof spec.as === 'string' && spec.as.length > 0 ? spec.as : spec.brain;
 }

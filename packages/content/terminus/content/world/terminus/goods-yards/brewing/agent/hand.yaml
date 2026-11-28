@@ -47,6 +47,7 @@ data:
     # switchover retired the keg faucet: every keg on the counter is
     # now a batch these beats brewed.
     - brain: /lib/behavior/cellars
+      as: brewhouse
       trigger: candidate
       config:
         home: /world/terminus/goods-yards/brewing/place/floor
@@ -65,7 +66,10 @@ data:
         asks:
           ale: 12
           "cask ale": 14
+    # `as:` — two entries of one brain each need a name of their own, or
+    # a child row (and the beat's intention) cannot tell them apart.
     - brain: /lib/behavior/cellars
+      as: cold-store
       trigger: candidate
       config:
         home: /world/terminus/goods-yards/brewing/place/cold-store

@@ -87,6 +87,10 @@
  * reason documented on `check-gate-strings`: the repo is on ESLint 8
  * legacy config, where a local rule needs `--rulesdir` and every editor
  * or ad-hoc `eslint` invocation without it errors.
+ *  16. A `behaviors` list names each entry key once — `as`, else the
+ *      brain path — so a child row can say which entry it replaces or
+ *      removes (agent-taxonomy D1). Removal markers that would not
+ *      materialize (no `why`, nothing to remove) fail invariant 11.
  */
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
@@ -390,6 +394,33 @@ function main(): void {
       continue;
     }
 
+    // 11 — a removal marker the runtime would refuse at materialize (no
+    // reason, a stray key, nothing to remove, no ancestor stating the
+    // field): the row clones into nothing, loudly, at the worst moment.
+    for (const p of eff.removalProblems ?? []) {
+      findings.push({ invariant: 11, file, detail: p });
+    }
+
+    // 16 — one `behaviors` list names one key twice (agent-taxonomy D1).
+    // The key is `as`, else the brain: two entries of one brain need an
+    // `as` each, or a child cannot say which one it replaces.
+    const ownData = (t.data ?? {}) as Record<string, unknown>;
+    if (Array.isArray(ownData.behaviors)) {
+      const seen = new Set<string>();
+      for (const b of ownData.behaviors as Array<Record<string, unknown>>) {
+        if (!b || typeof b !== 'object' || 'remove' in b) continue;
+        const key = typeof b.as === 'string' ? b.as : String(b.brain);
+        if (seen.has(key)) {
+          findings.push({
+            invariant: 16,
+            file,
+            detail: `behaviors lists '${key}' twice — give each entry its own \`as:\``,
+          });
+        }
+        seen.add(key);
+      }
+    }
+
     // ⚠ EFFECTIVE from here down. Read raw and a child row is skipped
     // silently by 5, 6, 7 and 12 alike.
     const cls = eff.class;
@@ -621,6 +652,7 @@ function main(): void {
     13: 'retired `hydratorClass:` key (the applier runs on data alone since 2026-10-01)',
     14: 'retired `container:` key (runtime-only since 2026-10-15) — a place, a seat or a stock line names where a thing goes',
     15: 'a class that keeps a record but is neither a container nor a body (persistence-model: only containers and bodies keep)',
+    16: 'a behaviors list names one entry key twice (the key is `as`, else the brain)',
   };
   console.warn(
     `\n[check-instanceable-placement — ${EXIT_ON_FINDINGS ? 'ERROR' : 'WARN'}] ` +

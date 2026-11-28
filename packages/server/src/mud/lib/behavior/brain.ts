@@ -85,6 +85,12 @@ export interface BehaviorSpec {
   trigger: string;
   /** Brain-specific configuration. Interpreted by the brain. */
   config?: Record<string, unknown>;
+  /**
+   * The entry's own name, when one host lists the same brain twice (the
+   * brewing hand's `cellars` for the brewhouse and the cold store). Its
+   * identity for inheritance and for the beat is `as`, else `brain`.
+   */
+  as?: string;
 }
 
 /**

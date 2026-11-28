@@ -156,6 +156,17 @@ export interface FieldMetaEntry {
   inherit?: 'replace' | 'by-key' | 'by-entry' | 'never';
 
   /**
+   * For a `by-entry` list of OBJECTS: the property that names an entry's
+   * identity when it states no `as`. Default `template`, which is the
+   * four designation lists' key; `behaviors` declares `brain`. Declared
+   * by the field's owner, like `inherit` itself.
+   *
+   * ⭐ A child's entry `{ remove: <key>, why: <text> }` drops the
+   * inherited entry with that key (templates.md § Inheritance).
+   */
+  entryKey?: string;
+
+  /**
    * **Axis 1** — what this field points at when it points at other
    * Stuff.
    *

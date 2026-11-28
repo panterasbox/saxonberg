@@ -27,6 +27,8 @@ const META = {
   details: { persistent: true, instruction: true, inherit: 'by-key' },
   props: { persistent: true, instruction: true, inherit: 'by-entry' },
   exits: { persistent: true, instruction: true, inherit: 'never' },
+  costume: { persistent: true, instruction: true, inherit: 'by-entry' },
+  behaviors: { persistent: true, inherit: 'by-entry', entryKey: 'brain' },
 } as const;
 
 function install(docs: Doc[]): { store: Doc[]; save: ReturnType<typeof vi.fn> } {
@@ -152,6 +154,88 @@ describe('Template.extends — the merge algebra', () => {
       { props: [{ template: '/stool', count: 6 }] },
     );
     expect(d.props).toEqual([{ template: '/stool', count: 6 }]);
+  });
+});
+
+describe('Template.extends — behaviors by entry, and removal (agent-taxonomy D1, D2)', () => {
+  const stokes = { brain: '/lib/behavior/stokes', trigger: 'candidate' };
+  const idles = { brain: '/lib/behavior/idles', trigger: 'candidate' };
+
+  async function child(
+    parentData: Record<string, unknown>,
+    childData: Record<string, unknown>,
+  ): Promise<Template> {
+    install([
+      { path: '/p', class: '/platform/thing/Thing', data: parentData },
+      { path: '/c', extends: '/p', class: null, data: childData },
+    ]);
+    return (await Template.findByPath('/c'))!;
+  }
+
+  it('⭐ a parent’s behavior survives the child’s own', async () => {
+    const t = await child({ behaviors: [stokes] }, { behaviors: [idles] });
+    expect(t.data.behaviors).toEqual([stokes, idles]);
+  });
+
+  it('a child entry of the same brain replaces in place', async () => {
+    const mine = { ...stokes, config: { fuel: 'coal' } };
+    const t = await child({ behaviors: [stokes, idles] }, { behaviors: [mine] });
+    expect(t.data.behaviors).toEqual([mine, idles]);
+  });
+
+  it('`as` tells two entries of one brain apart', async () => {
+    const a = { ...stokes, as: 'forge' };
+    const b = { ...stokes, as: 'kiln' };
+    const b2 = { ...b, config: { hot: true } };
+    const t = await child({ behaviors: [a, b] }, { behaviors: [b2] });
+    expect(t.data.behaviors).toEqual([a, b2]);
+  });
+
+  it('⭐ a marker removes the inherited entry, and the row records it', async () => {
+    const t = await child(
+      { behaviors: [stokes, idles] },
+      { behaviors: [{ remove: '/lib/behavior/stokes', why: 'tends no fire' }] },
+    );
+    expect(t.data.behaviors).toEqual([idles]);
+    expect(t.removed).toEqual({
+      behaviors: [{ key: '/lib/behavior/stokes', from: '/p', why: 'tends no fire' }],
+    });
+  });
+
+  it('a costume marker removes one garment by its `as`', async () => {
+    const t = await child(
+      {
+        costume: [
+          { template: '/shirt', as: 'shirt' },
+          { template: '/shoes', as: 'shoes' },
+        ],
+      },
+      { costume: [{ remove: 'shoes', why: 'goes barefoot' }] },
+    );
+    expect(t.data.costume).toEqual([{ template: '/shirt', as: 'shirt' }]);
+  });
+
+  it('a row with no removal records none', async () => {
+    const t = await child({ behaviors: [stokes] }, { behaviors: [idles] });
+    expect(t.removed).toEqual({});
+  });
+
+  it('⚠ a marker that matches nothing throws, naming row, field and key', async () => {
+    await expect(
+      child({ behaviors: [idles] }, { behaviors: [{ remove: 'nope', why: 'x' }] }),
+    ).rejects.toThrow(/'\/c'.*removes 'nope' from `behaviors`/);
+  });
+
+  it('⚠ a marker with no reason throws', async () => {
+    await expect(
+      child({ behaviors: [stokes] }, { behaviors: [{ remove: '/lib/behavior/stokes' }] }),
+    ).rejects.toThrow(/gives no reason/);
+  });
+
+  it('⚠ a marker when no ancestor states the field throws', async () => {
+    await expect(
+      child({}, { behaviors: [{ remove: '/lib/behavior/stokes', why: 'x' }] }),
+    ).rejects.toThrow(/no ancestor states `behaviors`/);
   });
 });
 

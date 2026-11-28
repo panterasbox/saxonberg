@@ -419,3 +419,36 @@ describe('fireBeat — the drive seam', () => {
     expect(d().ran).toEqual(['cand-work']);
   });
 });
+
+describe('entry keys (agent-taxonomy D1)', () => {
+  it('⭐ two entries of one brain are two wirings, and the intention names the entry', async () => {
+    vi.useFakeTimers();
+    const { npc } = setup([]);
+    npc.behaviors = [
+      { brain: FILLER, as: 'brewhouse', trigger: 'candidate' },
+      { brain: FILLER, as: 'cold-store', trigger: 'candidate' },
+    ];
+    await npc.onCreate();
+    d().bands = { 'cand-filler': 'wanted' };
+    await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
+    const intention = (npc as unknown as { getIntention(): { key: string; brain: string } | null })
+      .getIntention();
+    expect(intention?.brain).toBe(FILLER);
+    expect(intention?.key).toBe('brewhouse');
+  });
+
+  it('fireBeat accepts an entry key as well as a brain path', async () => {
+    vi.useFakeTimers();
+    const { npc } = setup([]);
+    npc.behaviors = [{ brain: FILLER, as: 'cold-store', trigger: 'candidate' }];
+    await npc.onCreate();
+    const fire = (npc as unknown as { fireBeat(k: string): Promise<boolean> }).fireBeat;
+    const byKey = fire.call(npc, 'cold-store');
+    const byBrain = fire.call(npc, FILLER);
+    const none = fire.call(npc, 'nope');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(await byKey).toBe(true);
+    expect(await byBrain).toBe(true);
+    expect(await none).toBe(false);
+  });
+});

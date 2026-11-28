@@ -450,6 +450,15 @@ export class CmsLogic extends ApiLogic {
           class: tpl.class,
           ...(tpl.extends !== undefined ? { extends: tpl.extends } : {}),
           ...(tpl.chain.length > 0 ? { chain: [...tpl.chain] } : {}),
+          // ⭐ A removal is part of what this row says about itself; the
+          // body (raw) carries the marker, this carries what it resolved to.
+          ...(Object.keys(tpl.removed).length > 0
+            ? {
+                removed: Object.fromEntries(
+                  Object.entries(tpl.removed).map(([f, list]) => [f, list.map((r) => ({ ...r }))]),
+                ),
+              }
+            : {}),
           // ⭐ In place of the dropped `hydratorClass`: what will actually
           // fill an instance of this row in. The old field looked like it
           // answered this and did not — it named a strategy, with one
