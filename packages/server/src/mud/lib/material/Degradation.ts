@@ -20,7 +20,12 @@
 
 import type { FieldMeta, MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
-import { DecayLadder, type MarkMechanism } from "./DecayMark";
+import {
+  DecayLadder,
+  type DecayMarkRecord,
+  type DecayMechanism,
+  type MarkMechanism,
+} from "./DecayMark";
 
 /** How one mechanism attacks this material. */
 export interface DegradationSpec {
@@ -36,9 +41,11 @@ export type DegradationTable = Partial<Record<MarkMechanism, DegradationSpec>>;
 export interface Degradation {
   getDegradation(): Readonly<DegradationTable>;
   setDegradation(value: DegradationTable | null): void;
-  suffers(mechanism: MarkMechanism): boolean;
-  productOf(mechanism: MarkMechanism): string | null;
-  ratePerYear(mechanism: MarkMechanism): number | null;
+  /** ⚠ Fade answers no: a material has no fade (decomposition D8). */
+  suffers(mechanism: DecayMechanism): boolean;
+  productOf(mechanism: DecayMechanism): string | null;
+  ratePerYear(mechanism: DecayMechanism): number | null;
+  marksFrom(entry: unknown): DecayMarkRecord[];
 }
 
 export function DegradationMixin<TBase extends MixinConstructor<Stuff>>(
@@ -125,18 +132,58 @@ export function DegradationMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /** Whether this material suffers `mechanism` at all. */
-    public suffers(mechanism: MarkMechanism): boolean {
-      return this.degradation[mechanism] !== undefined;
+    public suffers(mechanism: DecayMechanism): boolean {
+      return mechanism !== "fade" && this.degradation[mechanism] !== undefined;
     }
 
     /** The material's word for what `mechanism` leaves on it (`rust`); `null` if none. */
-    public productOf(mechanism: MarkMechanism): string | null {
+    public productOf(mechanism: DecayMechanism): string | null {
+      if (mechanism === "fade") return null;
       return this.degradation[mechanism]?.product ?? null;
     }
 
     /** Progress per game year at a driver of 1; `null` = not derivable on this material. */
-    public ratePerYear(mechanism: MarkMechanism): number | null {
+    public ratePerYear(mechanism: DecayMechanism): number | null {
+      if (mechanism === "fade") return null;
       return this.degradation[mechanism]?.perYear ?? null;
+    }
+
+    /**
+     * ⭐ An authored decay state for a part of this material —
+     * `{ corrosion: pitted, mold: spotted }` — as marks, or a throw naming
+     * what is wrong: not a map, an unknown mechanism or band, or a
+     * mechanism this material does not suffer (*iron does not rot*). The
+     * legality is the MATERIAL's (decomposition D3, D6); the host decides
+     * where the marks go, and names the row, the part and the material
+     * when it reports a refusal.
+     */
+    public marksFrom(entry: unknown): DecayMarkRecord[] {
+      if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+        throw new TypeError(
+          "a decay state is a map of mechanism → band ({ corrosion: pitted })",
+        );
+      }
+      const out: DecayMarkRecord[] = [];
+      for (const [mechanism, band] of Object.entries(entry)) {
+        const ladder = new DecayLadder(mechanism);
+        if (ladder.mechanism === "fade") {
+          // ⚠ Fade is the HOST's dye, never the material's (D8): the host
+          // takes it under `whole:` before a part's marks are read here.
+          throw new RangeError(
+            `fade is the dye's: author it under whole: on a dyed thing, never as a material's decay`,
+          );
+        }
+        if (!this.suffers(ladder.mechanism)) {
+          throw new RangeError(`does not suffer ${mechanism}`);
+        }
+        if (!ladder.hasBand(String(band))) {
+          throw new RangeError(
+            `'${String(band)}' is not a band of ${mechanism} (one of: ${ladder.bands().join(", ")})`,
+          );
+        }
+        out.push(ladder.mark(String(band)).record());
+      }
+      return out;
     }
   };
 }
