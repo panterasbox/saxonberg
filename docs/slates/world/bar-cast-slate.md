@@ -3,9 +3,9 @@
 > **Status: PARTIAL** — a portrait assembled 2026-11-28 from the cast's own rows
 > (the truth for what ships), [daves-bar-slate](./daves-bar-slate.md) (the
 > original design), the lounge, bar-audition, cast-archetype, content-craft and
-> a dozen other docs. **Left:** the owner's corrections to this portrait, the
-> derived proposals in § What the portrait answers (each marked *proposed*), and
-> the fixes in § Contradictions.
+> a dozen other docs. **Left:** the fixes in § Contradictions, the staff's two
+> sets of clothes, and the head-bartender seat. § What the portrait answers holds
+> the owner's rulings of 2026-11-28.
 > **Size:** a design conversation, then content tails
 
 The owner (2026-11-28): *"most of these requirements you can reason through
@@ -297,9 +297,13 @@ they want tonight**:
 - **Regular seats:** Augie's stool, and Sloane's dark end of the bar (it's
   already in their row's prose). Mara and Remy have none: Mara drifts, and
   Remy sits wherever the talk is.
-- ⚠ **A gap in the room:** the bar has **six stools and no tables**. The
-  outskirts don't exist yet. Tables are content the bar needs before any of
-  this can be acted.
+- **The tables are implied, not modeled** (owner, 2026-11-28: *"the tables
+  are implied we dont model them. if we need to then we'll want to do it in an
+  auxillery room but the room is cluttered enough as it is"*). A visitor "at a
+  table" sits in the room, not on a stool, and their presence line says where
+  ("at a table by the wall"). The stools are the only modeled seats. If tables
+  ever need to be things, they go in an **auxiliary room** off the bar, never
+  in the bar itself.
 
 ## Contradictions and stale claims (the rows win)
 
@@ -317,7 +321,7 @@ they want tonight**:
 | Sloane "she" | species-slate 268, 274; a wire test | row: they |
 | Offstage as the shifts' parking lot; `place/offstage` | office.yaml 2; specimens/places-ideas 134 | Offstage was axed (11-23) |
 | `converses` used by nobody | content-craft 1290 | Mara, Remy and Sloane use it |
-| Off-shift staff at a table | bar-audition-slate | rows sit them on a stool; ruled 2026-11-28: stool or table by who's tending and what they want (§ 6), and the room has no tables yet |
+| Off-shift staff at a table | bar-audition-slate | rows sit them on a stool; ruled 2026-11-28: stool or table by who's tending and what they want (§ 6); tables are implied, never modeled in the bar |
 | "Stirred, since you didn't say." from Dave at 21:15 | client-surface mocks | outside his old hour; inside his new one |
 
 ## Cross-references
