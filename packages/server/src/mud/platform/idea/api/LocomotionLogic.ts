@@ -2,6 +2,9 @@
 // LocomotionApi. (Doc comment lives on the class declaration below so
 // @internal lands on the reflection TypeDoc emits, not on the module.)
 
+import { SchedulerApi } from '../../../api/scheduler';
+import { Exercise } from '../../../lib/advancement/Exercise';
+import type { ExerciseActivity } from '../../../lib/activity/Engaged';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -644,6 +647,16 @@ export class LocomotionLogic extends ApiLogic {
       // a no-op for an unwounded / non-Vitals actor.
       if (MixinApi.isVitals(actor)) {
         actor.drainForLimp();
+      }
+      // ⭐ Work is done where it was begun (tropes D10): a worker who walks
+      // off leaves it — the work's preconditions changed by their own act,
+      // so the scheduler records it as walked away from.
+      if (MixinApi.isEngaged(actor)) {
+        SchedulerApi.cancelByPredicate(
+          actor,
+          (e) => (e as Partial<ExerciseActivity>).exercise instanceof Exercise,
+          'preconditions-changed',
+        );
       }
       return result;
     } finally {

@@ -52,7 +52,19 @@ export interface TranscriptEntryFields {
   tags?: string[];
   /** The minting archetype (claims only) — see the field doc. */
   archetype?: string;
+  /** ⭐ The act and its people (tropes D9–D11) — see the fields. */
+  actId?: string;
+  causeId?: string | null;
+  definition?: string;
+  counterparty?: string;
+  ending?: TranscriptEnding;
+  beat?: TranscriptBeat;
 }
+
+/** How the work ended, when it did not end in its outcome: `abandoned` (D10). */
+export type TranscriptEnding = "" | "abandoned";
+/** The beat a row is (tropes D11); `''` for a row from an un-moved site. */
+export type TranscriptBeat = "" | "attempt" | "aid";
 
 export default class TranscriptEntry extends Document {
   static collectionName = Collections.Transcripts;
@@ -65,6 +77,12 @@ export default class TranscriptEntry extends Document {
     outcome: { persistent: true },
     tags: { persistent: true },
     archetype: { persistent: true },
+    actId: { persistent: true },
+    causeId: { persistent: true },
+    definition: { persistent: true },
+    counterparty: { persistent: true },
+    ending: { persistent: true },
+    beat: { persistent: true },
   };
 
   /** Durable owner key (the character's `templatePath`) — indexed. */
@@ -97,4 +115,20 @@ export default class TranscriptEntry extends Document {
    * seams is not possible afterwards at any price.
    */
   archetype = "";
+  /** ⭐ The act this row is evidence of (tropes D1); `''` for system work. */
+  actId = "";
+  /** The act {@link actId} follows from — for an `abandoned` row, the act that ended it. */
+  causeId: string | null = null;
+  /**
+   * ⭐ The definition the act used (tropes D9) — the recipe, joint, operation
+   * or host kind whose row named the Discipline. `''` from a site the sweep
+   * has not moved yet (a falling count, `lint:discipline-by-name`).
+   */
+  definition = "";
+  /** ⭐ Whom the work was on or for (tropes D11) — a patient; `''` for solitary work. */
+  counterparty = "";
+  /** ⭐ `abandoned` when the actor's own act ended the work (D10) — recorded, never credited. */
+  ending: TranscriptEnding = "";
+  /** The beat the row is (`attempt` / `aid`), from the definition (D11). */
+  beat: TranscriptBeat = "";
 }

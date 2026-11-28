@@ -4,7 +4,10 @@ key: reef-knot
 label: tied in a reef knot
 portability: hand
 instrument: ''
-competence: null
+# ⭐ Tying it is ropework (tropes D9): the knot's own row names what it
+# exercises. Untrained is the gate's floor — nothing is newly refused.
+competence: { discipline: ropework, band: untrained }
+difficulty: easy
 reversible: freely
 strength: 0.45
 structuralRecovery: 1.0

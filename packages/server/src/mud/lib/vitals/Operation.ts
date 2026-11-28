@@ -12,6 +12,7 @@
  */
 
 import type { CompetenceBandName } from "../advancement/CompetenceBand";
+import type { ExerciseSource } from "../advancement/Exercise";
 
 /** Whether an operation needs the patient under. */
 export type AnaesthesiaNeed = "required" | "advised" | "none";
@@ -69,4 +70,16 @@ export interface OperationDescriptor {
   posture: OperationPosture;
   /** A `Difficulty` token graded at completion (e.g. `formidable`). */
   difficulty: string;
+  /**
+   * ⭐ The act this row is performed by (tropes D9) — `operate` (the
+   * default), or an act of its own (`suture`, `set`, `bleed`, …) whose
+   * controller loads its row by path. `operate` lists only its own rows.
+   */
+  act: string;
+  /**
+   * What performing it exercises, as AUTHORED — the row's own
+   * `competence.discipline`, `difficulty` and `beat` (`aid` for care),
+   * with no default discipline (`DisciplineCatalogue.exerciseFrom`).
+   */
+  exercises: ExerciseSource;
 }

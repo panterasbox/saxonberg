@@ -14,6 +14,8 @@
  * the effect lands at completion. The not-engaged path runs it at once.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
+import { ConditionApi } from '@saxonberg/server/mud/api/condition';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import { CompetenceBand } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
@@ -43,6 +45,9 @@ interface TransfuseModel extends CommandModel {
   syringe?: MqlOneResult;
 }
 
+
+/** The transfusion's own row (tropes D9). */
+const TRANSFUSE_ROW = '/trade/medicine/operations/transfuse';
 export default class TransfuseController extends CommandController<TransfuseModel> {
   async execute(model: TransfuseModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
@@ -74,10 +79,10 @@ export default class TransfuseController extends CommandController<TransfuseMode
 
     // Saline — the untyped volume floor. The effect is deferred to the step.
     if (materialPath === SALINE_MATERIAL) {
-      return this.runOrEngage(context, giver, () => {
+      return this.runOrEngage(context, giver, patient, () => {
         patient.receiveBlood({ litres, blood: null, expander: true });
         slot.setAmount(Quantity.of(slot.getAmount().rawValue() - litres, 'L'));
-        void words.credit(giver);
+        void words.credit(giver, patient);
         words.narrate(giver, self, patient, 0, true);
       });
     }
@@ -124,7 +129,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
     }
 
     // Gates passed. The give lands at completion; a barge-in gives nothing.
-    return this.runOrEngage(context, giver, () => {
+    return this.runOrEngage(context, giver, patient, () => {
       // ⭐ The body records what the act means (controller-liquidity W13):
       // a reacting unit forced into somebody else is harm on the ledger; a
       // dying body brought back remembers whose blood did it.
@@ -139,7 +144,7 @@ export default class TransfuseController extends CommandController<TransfuseMode
         by: giver as unknown as Stuff,
       });
       slot.setAmount(Quantity.of(slot.getAmount().rawValue() - litres, 'L'));
-      void words.credit(giver);
+      void words.credit(giver, patient);
       words.narrate(giver, self, patient, result.reaction, false);
     });
   }
@@ -149,11 +154,12 @@ export default class TransfuseController extends CommandController<TransfuseMode
    * interruptible `hands` step that applies it at completion and narrates
    * the "you begin" beat.
    */
-  private runOrEngage(
+  private async runOrEngage(
     context: CommandContext,
     giver: Stuff,
+    patient: Stuff,
     effect: () => void,
-  ): void {
+  ): Promise<void> {
     if (!MixinApi.isEngaged(giver)) {
       effect();
       return;
@@ -164,6 +170,9 @@ export default class TransfuseController extends CommandController<TransfuseMode
       durationMs: BLOOD_DEFAULTS.TRANSFUSE_DURATION_S * 1000,
       onComplete: effect,
       onAbort: () => {},
+      // ⭐ The transfusion is care: walked away from, it is on the record (D10).
+      exercise: Exercise.from(TRANSFUSE_ROW, (await ConditionApi.operations().ensure(TRANSFUSE_ROW)).exercises),
+      exercisedOn: patient,
     });
     const result = SchedulerApi.start(step);
     if (result.ok && (result.status === 'started' || result.status === 'replaced')) {
@@ -184,13 +193,11 @@ export default class TransfuseController extends CommandController<TransfuseMode
   }
 
   /** `static`: it runs at completion, on a controller already destructed. */
-  protected static async credit(giver: Stuff): Promise<void> {
+  protected static async credit(giver: Stuff, patient: Stuff): Promise<void> {
     if (MixinApi.isAdvancing(giver)) {
-      await giver.creditDeed({
-        discipline: 'nursing',
-        difficulty: 'standard',
-        outcome: 'success',
-      });
+      // ⭐ The act's own row names what it exercises (tropes D9).
+      const exercise = Exercise.from(TRANSFUSE_ROW, (await ConditionApi.operations().ensure(TRANSFUSE_ROW)).exercises);
+      if (exercise) await giver.recordExercise(exercise, { outcome: 'success', counterparty: patient });
     }
   }
 

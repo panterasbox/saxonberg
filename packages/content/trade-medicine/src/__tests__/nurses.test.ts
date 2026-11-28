@@ -10,6 +10,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rememberOperationRows } from './operation-rows';
 import { brain as NursesBrain } from '../behavior/nurses';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import { EngagedMixin } from '@saxonberg/server/mud/lib/activity/Engaged';
@@ -60,6 +61,7 @@ function woundOn(c: Creature, type: Trauma['type'], severity: number): Trauma {
 }
 
 beforeEach(() => {
+  rememberOperationRows();
   installV1QuantityMarshallers();
   WorldClockApi._setNowProviderForTesting(() => 1_000_000);
   // Every Nurse reads as employed (the roster is a wire concern).

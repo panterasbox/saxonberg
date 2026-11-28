@@ -4,6 +4,8 @@
  * self (the autarkist). Credits `nursing easy`.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
+import { ConditionApi } from '@saxonberg/server/mud/api/condition';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -35,11 +37,9 @@ export default class TestController extends CommandController<TestModel> {
     target.markBloodTyped();
 
     if (MixinApi.isAdvancing(giver)) {
-      await giver.creditDeed({
-        discipline: 'nursing',
-        difficulty: 'easy',
-        outcome: 'success',
-      });
+      // ⭐ The act's own row names what it exercises (tropes D9).
+      const exercise = Exercise.from('/trade/medicine/operations/test', (await ConditionApi.operations().ensure('/trade/medicine/operations/test')).exercises);
+      if (exercise) await giver.recordExercise(exercise, { outcome: 'success', counterparty: target });
     }
 
     const whose = self ? 'Your' : `${target.getPresentation()}'s`;

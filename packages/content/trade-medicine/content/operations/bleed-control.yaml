@@ -16,3 +16,5 @@ baseDurationS: 90
 anaesthesia: advised
 resolution: surgery
 difficulty: formidable
+# ⭐ An operation relieves another's harm: care, `aid` (tropes D11).
+beat: aid

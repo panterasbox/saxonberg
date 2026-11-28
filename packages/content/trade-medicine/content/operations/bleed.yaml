@@ -1,0 +1,11 @@
+# Drawing a unit of blood from a donor — the act `bleed` performs. Not care: the donor is not being treated.
+# ⭐ A row for an ACT, not a choice `operate` offers (tropes D9): `act: bleed`
+# keeps it out of `operate`'s list. What it names is what the act exercises.
+key: bleed
+label: bleed
+act: bleed
+competence:
+  discipline: nursing
+  band: untrained
+difficulty: standard
+beat: attempt

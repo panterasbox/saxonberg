@@ -14,6 +14,8 @@
  * `careQuality` carries into the heal rate.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
+import { ConditionApi } from '@saxonberg/server/mud/api/condition';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import { CompetenceBand } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
@@ -96,10 +98,11 @@ export default class SetController extends CommandController<SetModel> {
     });
 
     if (MixinApi.isAdvancing(giver)) {
-      const difficulty: Difficulty = 'hard';
       const outcome: Outcome =
         CompetenceBand.rank(band) >= 2 ? 'success' : 'partial';
-      await giver.creditDeed({ discipline: NURSING, difficulty, outcome });
+      // ⭐ The act's own row names what it exercises (tropes D9).
+      const exercise = Exercise.from('/trade/medicine/operations/set', (await ConditionApi.operations().ensure('/trade/medicine/operations/set')).exercises);
+      if (exercise) await giver.recordExercise(exercise, { outcome: outcome, counterparty: target });
     }
 
     MessageApi.scene(giver)

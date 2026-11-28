@@ -44,6 +44,8 @@ import { SecurityError } from '../../security/errors';
 import { ExecutionContextApi, FrameKind } from '../../../api/execution-context';
 import { ScheduleApi } from '../../../api/schedule';
 import { Quantity } from '../../quantity';
+import { AdvancementMixin } from '../../advancement/Advancement';
+import { Exercise } from '../../advancement/Exercise';
 
 /* ─────────────────────────── Fixtures ─────────────────────────── */
 
@@ -1018,5 +1020,62 @@ describe('⭐ a continuation is the end of the act begun at the choice (tropes D
     expect(act).not.toBeNull();
     expect(act!.actId).not.toBe('cmd-talk');
     expect(act!.causeId).toBe('cmd-talk');
+  });
+});
+
+/* ───────────── ⭐ work walked away from (tropes D10) ───────────── */
+
+class TestWorker extends AdvancementMixin(SensorMixin(EngagedMixin(Idea))) {
+  protected override handleEnvelope(_env: EnvelopeTemplate): void {}
+}
+
+describe('⭐ work its own actor walks away from is on the record (tropes D10)', () => {
+  beforeEach(() => {
+    WorldClockApi._resetForTesting();
+    WorldClockApi.setScale(1);
+    SchedulerApi._clearAllForTesting();
+  });
+  afterEach(() => {
+    SchedulerApi._clearAllForTesting();
+    WorldClockApi._resetForTesting();
+    vi.restoreAllMocks();
+  });
+
+  const exercise = new Exercise('/trade/medicine/operations/bleed', [{ discipline: 'nursing', difficulty: 'standard' }], 'attempt');
+
+  function work(actor: TestWorker): Engagement {
+    return Object.assign(makeDurative(actor as unknown as TestActor, { duration: 5000 }), { exercise });
+  }
+
+  function asCommand(id: string, giver: unknown, fn: () => void): void {
+    ExecutionContextApi.runRoot(null, 'r', () => {
+      ExecutionContextApi.run(null, giver, 'executeCommand', {
+        kind: FrameKind.Command,
+        metadata: { causingCommandId: id, commandContext: { commandGiver: giver } },
+      }, fn);
+    }, { acting: { boundary: 'test' } });
+  }
+
+  it('the worker cancelling their own work records it abandoned, in the act it began as', () => {
+    const wren = makeStuff(() => new TestWorker());
+    const spy = vi.spyOn(wren, 'recordExercise').mockResolvedValue(undefined);
+    const e = work(wren);
+    asCommand('cmd-draw', wren, () => SchedulerApi.start(e));
+    asCommand('cmd-stop', wren, () => SchedulerApi.cancel(e, 'cancelled'));
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]![1]).toMatchObject({
+      ending: 'abandoned',
+      act: { actId: 'cmd-draw', causeId: 'cmd-stop' },
+    });
+  });
+
+  it('someone else ending it — or the host going — is fortune, not abandonment', () => {
+    const wren = makeStuff(() => new TestWorker());
+    const other = makeStuff(() => new TestWorker());
+    const spy = vi.spyOn(wren, 'recordExercise').mockResolvedValue(undefined);
+    const e = work(wren);
+    asCommand('cmd-draw', wren, () => SchedulerApi.start(e));
+    asCommand('cmd-barge', other, () => SchedulerApi.cancel(e, 'cancelled'));
+    expect(spy).not.toHaveBeenCalled();
   });
 });

@@ -31,8 +31,9 @@ import { StuffApi } from "../../api/stuff";
 import { DocumentNotResidentError } from "../errors";
 import { TemplatePaths } from "../paths";
 import TranscriptEntry from "./TranscriptEntry";
-import type { TranscriptEntryFields } from "./TranscriptEntry";
-import type { ActSignature, Subcheck } from "./ActSignature";
+import type { TranscriptEntryFields, TranscriptEnding } from "./TranscriptEntry";
+import type { ActSignature, Difficulty, Outcome, Subcheck } from "./ActSignature";
+import type { Exercise } from "./Exercise";
 import { Competence } from "./Competence";
 import {
   CompetenceBand,
@@ -55,6 +56,18 @@ export interface RecordOptions {
   tags?: string[];
   /** The minting archetype (claims only) — see `TranscriptEntry.archetype`. */
   archetype?: string;
+}
+
+/** What an act made of its exercise (tropes D9–D12) — see `recordExercise`. */
+export interface ExerciseResult {
+  outcome: Outcome;
+  /** A difficulty the act MEASURED (a wound's severity) over the row's default. */
+  difficulty?: Difficulty;
+  /** Whom the work was on or for — a patient; `null` for solitary work. */
+  counterparty?: Stuff | null;
+  ending?: TranscriptEnding;
+  /** The act the row belongs to, when it is not the running one (an abandonment). */
+  act?: { actId: string; causeId: string | null };
 }
 
 /** A Discipline the owner has evidence in, with its current band. */
@@ -96,6 +109,14 @@ async function buildAndSave(
   entry.outcome = fields.outcome;
   entry.tags = fields.tags ?? [];
   entry.archetype = fields.archetype ?? "";
+  // ⭐ The act and its definition (tropes D1/D9–D11), stamped on every row.
+  const act = ExecutionContextApi.getCurrentAct();
+  entry.actId = fields.actId ?? act?.actId ?? "";
+  entry.causeId = fields.actId !== undefined ? (fields.causeId ?? null) : (act?.causeId ?? null);
+  entry.definition = fields.definition ?? "";
+  entry.counterparty = fields.counterparty ?? "";
+  entry.ending = fields.ending ?? "";
+  entry.beat = fields.beat ?? "";
   await entry.save();
   // The fold first, so the two derived caches below read it fresh — but
   // not from a circle, whose row the field's fold must not see (H3).
@@ -123,7 +144,8 @@ async function buildAndSave(
 async function creditSignatureImpl(
   owner: Stuff,
   signature: ActSignature,
-  opts: RecordOptions
+  opts: RecordOptions,
+  row: RowFields = {}
 ): Promise<void> {
   if (!transcriptActive()) return;
   const ownerId = ownerKeyOf(owner);
@@ -139,9 +161,16 @@ async function creditSignatureImpl(
       when,
       tags: opts.tags,
       archetype: opts.archetype,
+      ...row,
     });
   }
 }
+
+/** The act-level fields an exercise adds to each of its rows (tropes D9–D11). */
+type RowFields = Pick<
+  TranscriptEntryFields,
+  "actId" | "causeId" | "definition" | "counterparty" | "ending" | "beat"
+>;
 
 /** The discipline dictionary's conferral face (duck-typed — lib does not
  * import the platform class). Resident by construction (documents D11):
@@ -321,6 +350,14 @@ export interface Advancing {
     opts?: RecordOptions
   ): Promise<void>;
   creditDeed(subcheck: Subcheck, opts?: RecordOptions): Promise<void>;
+  /**
+   * ⭐⭐ Record that an act exercised what its DEFINITION names (tropes D9):
+   * the definition's lines, at its authored difficulty unless the act
+   * measured one, with the act's outcome — a failure is credited too —
+   * and whom the work was on or for. `ending: 'abandoned'` records work
+   * the actor walked away from: written, never credited.
+   */
+  recordExercise(exercise: Exercise, result: ExerciseResult): Promise<void>;
   transcriptEntries(discipline?: string): Promise<TranscriptEntry[]>;
   competenceBandFor(discipline: string): Promise<CompetenceBandName>;
   /**
@@ -539,6 +576,27 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
         });
       }
       await this.refreshConferrals();
+    }
+
+    /** See {@link Advancing.recordExercise}. */
+    @Final
+    @Unshadowable
+    public async recordExercise(exercise: Exercise, result: ExerciseResult): Promise<void> {
+      const signature: ActSignature = {
+        discipline: exercise.lines.map((line) => ({
+          discipline: line.discipline,
+          difficulty: result.difficulty ?? line.difficulty,
+          outcome: result.outcome,
+        })),
+      };
+      await creditSignatureImpl(this as unknown as Stuff, signature, { kind: "deed" }, {
+        definition: exercise.definition,
+        beat: exercise.beat,
+        counterparty: result.counterparty?.getIdentityPath() ?? "",
+        ending: result.ending ?? "",
+        ...(result.act ? { actId: result.act.actId, causeId: result.act.causeId } : {}),
+      });
+      if (result.ending !== "abandoned") await this.refreshConferrals();
     }
 
     /**

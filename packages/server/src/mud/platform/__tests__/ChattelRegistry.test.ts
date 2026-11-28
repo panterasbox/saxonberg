@@ -235,11 +235,11 @@ describe("chattel possession core", () => {
     const loan = makeStuffAtPath(() => new Torch(), "/test/loan");
     await loan.stampChattel(alice);
     expect(await TestHarnessApi.actAs(alice, () => loan.handedOver(alice, bob, { lend: true }))).toBe(false);
-    expect((await loan.chattelOwner())?.templatePath).toBe("/platform/agent/Avatar/alice");
+    expect(await loan.chattelOwner()).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/alice" });
 
     // Bob carries Alice's torch: handing it on only changes hands.
     expect(await TestHarnessApi.actAs(bob, () => loan.handedOver(bob, makeOwner("cy")))).toBe(false);
-    expect((await loan.chattelOwner())?.templatePath).toBe("/platform/agent/Avatar/alice");
+    expect(await loan.chattelOwner()).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/alice" });
   });
 
   it("⭐ a transfer states its basis — a sale carries its money leg, a gift says so (tropes D7)", async () => {

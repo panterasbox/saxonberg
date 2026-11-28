@@ -40,6 +40,9 @@ import type { EvictionContext } from '../../lib/stuff/Stuff';
 import { CallSecurity } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import { SecurityError } from '../../lib/security/errors';
+import { Exercise } from '../../lib/advancement/Exercise';
+import type { ExerciseActivity } from '../../lib/activity/Engaged';
+import { ProxyApi } from '../../api/proxy';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import {
   type Engaged,
@@ -85,6 +88,18 @@ const DURATION_FLOOR_MS = 100;
 function isDurativeActivity(e: Engagement): e is DurativeActivity {
   return typeof (e as DurativeActivity).duration === 'number';
 }
+
+/** ⭐ Is this engagement WORK that names its exercise (tropes D10)? */
+function isExerciseActivity(e: Engagement): e is Engagement & ExerciseActivity & { exercise: Exercise } {
+  return (e as Partial<ExerciseActivity>).exercise instanceof Exercise;
+}
+
+/** Reasons a worker can end their own work with (D10); the rest are fortune. */
+const OWN_ENDINGS: ReadonlySet<AbortReason> = new Set<AbortReason>([
+  'cancelled',
+  'replaced',
+  'preconditions-changed',
+]);
 
 function buildEngagementStartedNote(e: Engagement): EngagementStartedNote {
   const note: EngagementStartedNote = {
@@ -571,6 +586,8 @@ export default class SchedulerRegistry extends Idea {
 
   private terminate(e: Engagement, reason: AbortReason): void {
     if (!this.engagementsById.has(e.engagementId)) return;
+    const continuation = this.continuations.get(e.engagementId) ?? null;
+    this.recordAbandonment(e, reason, continuation);
     this.clearTimersAndSubs(e.engagementId);
     this.deregister(e);
     e.endedBy = reason;
@@ -591,6 +608,36 @@ export default class SchedulerRegistry extends Idea {
       );
     }
     this.sendCancelledEnvelope(e, reason);
+  }
+
+  /**
+   * ⭐ Work its own actor walked away from (tropes D10) — one `abandoned`
+   * transcript row, recorded (never credited), carrying the act the work
+   * began as and, as its cause, the act that ended it. Only when the one
+   * acting as it ends IS the engagement's actor (their cancel, a replacing
+   * act, walking off); someone else ending it, or a system, is fortune.
+   */
+  private recordAbandonment(
+    e: Engagement,
+    reason: AbortReason,
+    continuation: ContinuationClaim | null,
+  ): void {
+    if (!OWN_ENDINGS.has(reason) || !isExerciseActivity(e)) return;
+    const acting = ExecutionContextApi.getActor();
+    if (acting == null || ProxyApi.identityOf(acting) !== ProxyApi.identityOf(e.actor)) return;
+    const worker = e.actor as unknown as Stuff;
+    if (!MixinApi.isAdvancing(worker)) return;
+    const ender = ExecutionContextApi.getCurrentAct();
+    void worker
+      .recordExercise(e.exercise, {
+        outcome: 'failure',
+        ending: 'abandoned',
+        counterparty: e.exercisedOn ?? null,
+        act: { actId: continuation?.actId ?? ender?.actId ?? '', causeId: ender?.actId ?? null },
+      })
+      .catch(() => {
+        /* the record is best-effort; it never blocks the stop */
+      });
   }
 
   private safeInvokeComplete(e: DurativeActivity): void {
