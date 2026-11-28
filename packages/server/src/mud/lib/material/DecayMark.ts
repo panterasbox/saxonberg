@@ -408,4 +408,13 @@ export class DecayMark {
         : this.spec.phrase;
     return words.replace("{product}", product);
   }
+
+  /**
+   * The same words as a CAUSE after a condition word, with no verb of its
+   * own — *badly worn: pitted with rust*, *worn: a bloom of rust*, *badly
+   * worn: gone soft* (decomposition D13).
+   */
+  public cause(product: string): string {
+    return this.phrase(product).replace(/^(is|has) /, "");
+  }
 }

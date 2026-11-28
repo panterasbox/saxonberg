@@ -418,3 +418,56 @@ describe('once — never re-decayed', () => {
     });
   });
 });
+
+describe('W2 — decay on look (D13)', () => {
+  const viewer = (): Tool => makeStuff(() => new Tool());
+
+  it('⭐ a decayed part that holds gets one sentence, in its material’s word', async () => {
+    const a = await mintAnchor({ stock: { corrosion: 'pitted' } });
+    const text = a.getMarkupLong(viewer());
+    expect(text).toMatch(/The stock is pitted with rust\./);
+    expect(text).not.toMatch(/The shank is/);
+  });
+
+  it('two marks on one part read as one sentence', async () => {
+    const p = await mintPick({ haft: { rot: 'soft', mold: 'spotted' } });
+    expect(p.getMarkupLong(viewer())).toMatch(/The haft has gone soft and is spotted with mold\./);
+  });
+
+  it('⭐ the eye cannot tell punky from soft', async () => {
+    const soft = await mintPick({ haft: { rot: 'soft' } }, '/x/thing/dc-soft');
+    const punky = await mintPick({ haft: { rot: 'punky' } }, '/x/thing/dc-punky');
+    const line = (t: Tool): string => t.getMarkupLong(viewer()).match(/The haft[^.]*\./)?.[0] ?? '';
+    expect(line(soft)).toBe('The haft has gone soft.');
+    expect(line(punky)).toBe(line(soft));
+  });
+
+  it('a part failed by its decay is worded by the mark, once', async () => {
+    const p = await mintPick({ haft: { rot: 'rotted through' } });
+    const text = p.getMarkupLong(viewer());
+    expect(text).toMatch(/The haft is rotted through\./);
+    expect(text.match(/haft/g)!.length).toBeLessThanOrEqual(2);
+  });
+
+  it('⭐ the whole’s marks are the condition word’s cause', async () => {
+    const bar = makeStuffAtPath(() => new Assembly(), '/x/thing/dc-bar-look');
+    bar.setMass(Quantity.of(10, 'kg'));
+    bar.setMaterial(StuffApi.findByTemplatePath(IRON) as never);
+    await applier().apply(bar, { decay: { whole: { corrosion: 'pitted' } } }, { mode: 'mint' });
+    expect(bar.getMarkupLong(viewer())).toMatch(/It is badly worn: pitted with rust\./);
+  });
+
+  it('a mark that leaves it sound still says itself', async () => {
+    const bar = makeStuffAtPath(() => new Assembly(), '/x/thing/dc-bar-bloom');
+    bar.setMass(Quantity.of(10, 'kg'));
+    bar.setMaterial(StuffApi.findByTemplatePath(IRON) as never);
+    await applier().apply(bar, { decay: { whole: { corrosion: 'bloom' } } }, { mode: 'mint' });
+    expect(bar.getConditionWord()).toBe('sound');
+    expect(bar.getMarkupLong(viewer())).toMatch(/It has a bloom of rust\./);
+  });
+
+  it('an undecayed thing says nothing new', async () => {
+    const p = await mintPick(undefined, '/x/thing/dc-clean');
+    expect(p.getMarkupLong(viewer())).not.toMatch(/rust|soft|mold|rotted/);
+  });
+});

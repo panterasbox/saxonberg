@@ -32,6 +32,7 @@ import type { Stuff } from '../stuff/Stuff';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
+import { GrammarApi } from '../../api/grammar';
 import { DecayLadder, DecayMark, type DecayMarkRecord } from './DecayMark';
 
 export interface Durable {
@@ -168,12 +169,20 @@ function conditionWord(condition: number, broken: boolean): ConditionWord {
  * appraiser's: `analyze condition`.
  */
 function durableAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
-  const d = host as unknown as Partial<Durable>;
-  if (typeof d.getCondition !== 'function' || typeof d.getMends !== 'function') return text;
+  if (!MixinApi.isDurable(host)) return text;
   const sentences: string[] = [];
-  const word = conditionWord(d.getCondition!(), d.isBroken?.() ?? false);
-  if (word !== 'sound') sentences.push(`It is ${word}.`);
-  const mends = d.getMends!();
+  const word = conditionWord(host.getCondition(), host.isBroken());
+  // ⭐ The whole's decay is the condition word's CAUSE (decomposition D13):
+  // *It is badly worn: pitted with rust.* — or, when it is still sound
+  // (a bloom of tarnish caps nothing a look can tell), its own sentence.
+  const marks = wholeDecay(host);
+  if (word !== 'sound') {
+    const causes = marks.map((m) => m.mark.cause(m.product));
+    sentences.push(causes.length > 0 ? `It is ${word}: ${GrammarApi.joinList(causes)}.` : `It is ${word}.`);
+  } else if (marks.length > 0) {
+    sentences.push(`It ${GrammarApi.joinList(marks.map((m) => m.mark.phrase(m.product)))}.`);
+  }
+  const mends = host.getMends();
   const last = mends[mends.length - 1];
   if (last) {
     sentences.push(last.byName ? `It has been mended by ${last.byName}.` : 'It has been mended.');
@@ -181,6 +190,15 @@ function durableAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   if (sentences.length === 0) return text;
   const line = sentences.join(' ');
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
+/** The whole's marks, each with the material's own word for its corrosion (rust · verdigris · tarnish). */
+function wholeDecay(host: Stuff & Durable): { mark: DecayMark; product: string }[] {
+  const marks = host.getDecayMarks('whole');
+  if (marks.length === 0) return [];
+  const material = MixinApi.isTangible(host) ? host.getMaterial() : null;
+  const product = material && MixinApi.hasDegradation(material) ? (material.productOf('corrosion') ?? '') : '';
+  return marks.map((r) => ({ mark: new DecayMark(r), product }));
 }
 
 export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {

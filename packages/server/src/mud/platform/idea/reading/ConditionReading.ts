@@ -40,6 +40,8 @@ import { MixinApi } from '../../../api/mixin';
 import { GrammarApi } from '../../../api/grammar';
 import { Mml } from '../../../api/mml';
 import StructureBase from '../../../lib/structure/Structure';
+import { DecayMark } from '../../../lib/material/DecayMark';
+import { MaterialApi } from '../../../api/material';
 
 /** A hand's band, as an appraiser would say it of the work. */
 const HAND_WORDS: Record<string, string> = {
@@ -88,7 +90,10 @@ export default class ConditionReading extends Reading {
     // untrained — the word (on a building, and why), and whether it has
     // been mended.
     const outside = thing instanceof StructureBase ? await thing.readOutside() : null;
-    const cause = outside?.cause ? ` — ${outside.cause}` : '';
+    // ⭐ …or its decay (decomposition D16): *it is badly worn — pitted with rust*.
+    const decay = this.wholeCauses(thing);
+    const why = outside?.cause ?? (decay.length > 0 ? GrammarApi.joinList(decay) : '');
+    const cause = why ? ` — ${why}` : '';
     lines.push(Mml.compose`${GrammarApi.cap(`it is ${thing.getConditionWord()}${cause}.`)}`);
     if (mends.length === 0) {
       lines.push(Mml.compose`It has never been mended.`);
@@ -116,7 +121,10 @@ export default class ConditionReading extends Reading {
         const n = line.mends?.length ?? 0;
         const state = line.failed > 0 ? 'has failed' : line.condition >= 0.8 ? 'is sound' : line.condition >= 0.4 ? 'is worn' : 'is badly worn';
         const mended = n === 0 ? '' : `, mended ${times(n)}`;
-        lines.push(Mml.compose`  The ${line.part} ${state}${mended} — ${line.grade} work.`);
+        // ⭐ The mechanism, in its material's word (D16): *badly worn with rot*.
+        const words = await this.mechanismWords(line.material, line.decay ?? []);
+        const by = words.length > 0 ? ` with ${GrammarApi.joinList(words)}` : '';
+        lines.push(Mml.compose`  The ${line.part} ${state}${by}${mended} — ${line.grade} work.`);
       }
     }
 
@@ -131,5 +139,22 @@ export default class ConditionReading extends Reading {
     let body = Mml.compose``;
     for (const line of lines) body = Mml.compose`${body}${line}\n`;
     this.report(context, body);
+  }
+
+  /** The whole's decay marks as causes (*pitted with rust*). */
+  private wholeCauses(thing: Stuff & Durable): string[] {
+    const marks = thing.getDecayMarks('whole');
+    if (marks.length === 0) return [];
+    const material = MixinApi.isTangible(thing) ? thing.getMaterial() : null;
+    const product = material && MixinApi.hasDegradation(material) ? (material.productOf('corrosion') ?? '') : '';
+    return marks.map((r) => new DecayMark(r).cause(product));
+  }
+
+  /** A line's mechanisms as words: corrosion by its product, the rest by name. */
+  private async mechanismWords(materialPath: string, marks: readonly { mechanism: string }[]): Promise<string[]> {
+    if (marks.length === 0) return [];
+    const material = materialPath ? await MaterialApi.materials().ensure(materialPath) : null;
+    const product = material && MixinApi.hasDegradation(material) ? material.productOf('corrosion') : null;
+    return [...new Set(marks.map((m) => (m.mechanism === 'corrosion' ? (product ?? 'corrosion') : m.mechanism)))];
   }
 }

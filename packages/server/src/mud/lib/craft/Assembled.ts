@@ -554,6 +554,18 @@ function assemblyAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
           ),
     );
   }
+  // ⭐ A decayed part that still holds, in one sentence each (decomposition
+  // D13): *The stock is pitted with rust.* A line failed whole is said above.
+  for (const l of lines) {
+    if (l.empty || l.failed >= l.count) continue;
+    const marks = lineMarks(l);
+    if (marks.length === 0) continue;
+    const mat = materialAt(l.material);
+    const product = mat && MixinApi.hasDegradation(mat) ? (mat.productOf('corrosion') ?? '') : '';
+    sentences.push(
+      GrammarApi.cap(`The ${l.part} ${GrammarApi.joinList(marks.map((m) => m.phrase(product)))}.`),
+    );
+  }
   for (const j of host.slackJoints()) {
     // ⭐ Say WHY when the cause is a cupped member under a flat joint —
     // the lesson is the quartered board, and the look is where it is read.
