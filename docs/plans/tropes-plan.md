@@ -1007,6 +1007,33 @@ ledger`.
    transfuse, prescribe, test); `credit` on `…/trade/glass/thing/gather.yaml`; `discipline` on
    `…/thing/blowpipe.yaml`. The form rows and `FormCatalogue` are untouched.
 
+✅ **W2 done (`0cd309df5`).** Build notes:
+- ⭐ **D9/D30 changed in the build: `Exercise.from(definition, source)`, a value-class factory
+  (the `Quantity.of` shape), replaces `DisciplineCatalogue.exerciseFrom` behind
+  `CraftingApi.disciplines()`.** The dictionary is lazy (documents D11) and `StuffApi.singleton`
+  stands it with an async template read; an instance door made every storeless test that
+  reaches a credit fail (127 of them, measured). `from` validates against the dictionary when
+  it is resident and has rows (`DisciplineCatalogue.isWarm()`), which a world always is.
+  `lint:lib-statics` 333 → 334 — at its ceiling, not over it. `CraftingApi.disciplines()` was not
+  added (no caller left: P1).
+- Medicine: eight act rows (`suture`, `set`, `dress`, `transfuse`, `prescribe`, `bleed`, `test`,
+  `postmortem`) with `act:` and `beat:`; the six operate rows gain `beat: aid` (castration
+  `attempt` — husbandry, not care). `operate` reads `forAct('operate')`; a typed name that picks
+  an act row finds no match among the operate rows and the body refuses it. ⚠ `castration`'s
+  `difficulty: moderate` is not a Difficulty; it credits `standard` now (it credited the bad
+  token before).
+- Gate reads with a literal name stay (`SetController`'s `max(nursing, medicine)`, patient and
+  postmortem band reads, `OperateController`'s `medicine` band) — they are gates, not credits;
+  the rope's and the jack's band reads now come from their rows.
+- D10: **walking off did NOT end work before** (traversal never touched engagements). The fix is
+  on the engagement side: after a successful self-powered crossing, `LocomotionLogic.engageAround`
+  cancels the mover's `ExerciseActivity` engagements with `preconditions-changed`, inside the
+  walker's own act, so the scheduler records them abandoned. Implementers in build 1:
+  `ManualBuildStep` (bleed, transfuse; `ActPlan.exercise` carries one for any planner). Recipe
+  builds through other planners do not opt in yet — drive step 9 uses `bleed`.
+- `ExerciseActivity` is `{ exercise: Exercise | null; exercisedOn? }` — a field narrowed by
+  `instanceof Exercise`, not a method probe (`lint:duck-typing`).
+
 **Acceptance:** `competence` after tying a knot reads as before (drive 10); a gather that
 chills while still a `gather` writes a `failure` row whose `definition` is the gather row, at
 `hard`, and a later cracked-off piece writes a `success` row with the same `definition`;
