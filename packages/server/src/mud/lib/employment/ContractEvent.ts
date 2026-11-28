@@ -15,6 +15,7 @@
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
+import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 export const CONTRACT_EVENT_KINDS = [
   "posted",
@@ -47,7 +48,7 @@ export type ContractEventKind = (typeof CONTRACT_EVENT_KINDS)[number];
  * @internal every caller of this class sits in the `contract` subsystem
  * — it is that subsystem's private collaborator, not author surface.
  */
-export class ContractEvent extends Document {
+export class ContractEvent extends Document implements BeatSource {
   static collectionName = Collections.ContractEvents;
   static fieldMeta: FieldMeta = {
     contractId: { persistent: true },
@@ -89,5 +90,29 @@ export class ContractEvent extends Document {
   static async findByContractId(contractId: string): Promise<ContractEvent[]> {
     const rows = await ContractEvent.find<ContractEvent>({ contractId });
     return rows.sort((a, b) => a.at - b.at || a.realAt - b.realAt);
+  }
+
+  /**
+   * ⭐ What this event was, as a beat (tropes D13): a claim is a `promise`
+   * to the issuer; `fulfilled` keeps it, `breached` breaks it.
+   */
+  occurrences(): BeatOccurrence[] {
+    const beat =
+      this.event === "claimed" ? "promise"
+      : this.event === "fulfilled" ? "keep"
+      : this.event === "breached" ? "break"
+      : null;
+    if (beat === null || !this.actor || !this.counterparty) return [];
+    return [Object.freeze({
+      beat,
+      roles: Object.freeze({ promiser: this.actor, promisee: this.counterparty }),
+      params: Object.freeze({ contractId: this.contractId }),
+      witnesses: [],
+      actId: this.actId,
+      causeId: this.causeId,
+      at: this.at,
+      where: null,
+      durable: true,
+    })];
   }
 }

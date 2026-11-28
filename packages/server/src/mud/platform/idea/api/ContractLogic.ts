@@ -13,6 +13,7 @@
  * sits in a real account `reconcile` counts while nobody looks).
  */
 
+import { NarrativeApi } from "../../../api/narrative";
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -162,6 +163,11 @@ async function appendEvent(
   row.at = WorldClockApi.getNow().rawValue();
   row.realAt = Date.now();
   await row.save();
+  // ⭐ The row describes itself as beats; the matcher reads them (tropes D15).
+  const beats = row.occurrences();
+  if (beats.length > 0) {
+      NarrativeApi.occurred(...beats).catch((err: unknown) => console.error("narrative: a row's beats were not read", err));
+    }
 }
 
 /** Stamp the record's audit clock and save. */
@@ -761,7 +767,8 @@ async function claimImpl(contractId: string): Promise<ClaimResult> {
     now + dial(AppSettingKeys.contractClaimExpiryGameHours, 48) * ONE_GAME_HOUR_S;
   record.state = "claimed";
   await saveRecord(record);
-  await appendEvent(contractId, "claimed", { actor: key, txId: held.txId });
+  // ⭐ The promisee is on the row (tropes D13): a claim is a promise to the issuer.
+  await appendEvent(contractId, "claimed", { actor: key, counterparty: record.issuer.templatePath, txId: held.txId });
   return { ok: true };
 }
 
@@ -832,7 +839,7 @@ async function fulfillImpl(contractId: string): Promise<FulfillResult> {
     return { ok: false, reason: "the delivery isn't done" };
   }
   // The engine-sealed proof-of-delivery: no money, no state transition.
-  await appendEvent(contractId, "fulfilled", { actor: key });
+  await appendEvent(contractId, "fulfilled", { actor: key, counterparty: record.issuer.templatePath });
   return { ok: true };
 }
 

@@ -66,6 +66,7 @@ import type { Stuff } from '../stuff/Stuff';
 import { Collections } from '../persistence/Collections';
 import type { Lethality, StopCondition } from '../combat/CombatTerms';
 import type { FieldMeta } from '../mixin';
+import type { BeatOccurrence, BeatSource } from '../narrative/Beat';
 
 /**
  * The kind of attribution row. Closed vocabulary (five writers).
@@ -199,7 +200,7 @@ export interface AccountabilityFields {
   realAt?: number;
 }
 
-export default class AccountabilityEvent extends Document {
+export default class AccountabilityEvent extends Document implements BeatSource {
   static collectionName = Collections.AccountabilityEvents;
 
   /**
@@ -414,5 +415,55 @@ export default class AccountabilityEvent extends Document {
       killerFor: crime ? (first.killerFor ?? '') : '',
       victimFor: first.victimFor ?? '',
     };
+  }
+
+  /**
+   * ⭐ What this row was, as a beat (tropes D13): a fight `opened` and a
+   * `harm` are `harm`; a `death` with a killer is a `kill`; `yielded`,
+   * `spared` and `abandonment` are `yield`, `spare` and `abandon`. A
+   * `violated` row is no beat. The row's `witnesses` ride along (D8).
+   */
+  occurrences(): BeatOccurrence[] {
+    const make = (beat: string, roles: Record<string, string>): BeatOccurrence =>
+      Object.freeze({
+        beat,
+        roles: Object.freeze(roles),
+        params: Object.freeze({
+          sessionId: this.sessionId,
+          consented: this.consented,
+          lethality: this.lethality,
+          sentient: this.sentient,
+        }),
+        witnesses: Object.freeze([...this.witnesses]),
+        actId: this.actId,
+        causeId: this.causeId,
+        at: this.at,
+        where: this.locality,
+        durable: true,
+      });
+    switch (this.kind) {
+      case 'opened':
+        return this.initiator && this.opponent
+          ? [make('harm', { harmer: this.initiator, harmed: this.opponent })]
+          : [];
+      case 'harm':
+        return this.killer && this.victim ? [make('harm', { harmer: this.killer, harmed: this.victim })] : [];
+      case 'death':
+        return this.killer && this.victim ? [make('kill', { killer: this.killer, killed: this.victim })] : [];
+      case 'yielded':
+        return this.initiator && this.opponent
+          ? [make('yield', { yielder: this.initiator, victor: this.opponent })]
+          : [];
+      case 'spared':
+        return this.initiator && this.opponent
+          ? [make('spare', { sparer: this.initiator, spared: this.opponent })]
+          : [];
+      case 'abandonment':
+        return this.initiator && this.opponent
+          ? [make('abandon', { abandoner: this.initiator, charge: this.opponent })]
+          : [];
+      default:
+        return [];
+    }
   }
 }

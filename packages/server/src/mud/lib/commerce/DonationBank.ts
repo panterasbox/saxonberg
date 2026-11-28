@@ -21,12 +21,13 @@
  * own fridge, so the bank reads the vault's own contents directly.
  */
 
+import { NarrativeApi } from "../../api/narrative";
+import { ExecutionContextApi } from "../../api/execution-context";
+import { WorldClockApi } from "../../api/worldclock";
 import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import type { BloodUnit } from "../vitals/Blood";
-import { BLOOD_DEFAULTS, BLOOD_GIFT_SIGNATURE, BLOOD_GIFT_RENOWN } from "../vitals/Blood";
-import { RenownApi } from "../../api/renown";
-import { ScheduleApi } from "../../api/schedule";
+import { BLOOD_DEFAULTS } from "../vitals/Blood";
 import { BloodType } from "../vitals/BloodType";
 import { Freshness } from "../material/Freshness";
 import { Quantity } from "../quantity";
@@ -139,7 +140,6 @@ export interface GiftAnswer {
 }
 
 /** How long after a gift the renown fold runs (the seedTo shape, D10). */
-const GIFT_FOLD_DELAY_MS = 1500;
 
 export function DonationBankMixin<TBase extends MixinConstructor>(Base: TBase) {
   class DonationBankMixin extends Base implements DonationBank {
@@ -378,49 +378,43 @@ export function DonationBankMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       await this.recordCustody("gift", lotKey, donor ?? null, null);
 
-      // ⭐ The standing credit (D8): only a PLAYER giving their OWN blood.
-      // An NPC giving is plumbing; somebody else's unit earns nothing (its
-      // donor already earned it).
+      // ⭐ The gift is a beat (tropes D26): a donor giving their OWN blood
+      // gives it to the bank's business — whether the lot was short is a
+      // fact only the bank holds now. Who is characterized is the roster's
+      // reading (NPCs too, D25); somebody else's unit gives nothing (its
+      // donor already gave it).
       const donorPath = donor?.getIdentityPath() ?? null;
       const ownBlood = !!unit && !!donorPath && unit.donorIdentityPath === donorPath;
-      const credited = ownBlood && !!donor && MixinApi.isHasInteractive(donor);
-      if (credited && donor) await this.creditGift(donor, wasShort);
+      const credited = ownBlood && !!donor;
+      if (credited && donorPath) this.gaveBlood(donorPath, wasShort);
       return { ownBlood, credited, wasShort };
     }
 
     /**
-     * The three ledgers of a credited gift (D8/D10): the disposition
-     * signature (generosity always; compassion when the lot was SHORT), and
-     * a public renown reaction folded by a scheduled recompute. (The custody
-     * deed is {@link recordCustody}'s.)
+     * ⭐ Hand the matcher the gift (tropes D26): one `give` occurrence —
+     * the donor to the bank's business, what `blood`, and whether the lot
+     * was short. What it SAYS about the donor is a roster's reading.
      */
-    private async creditGift(donor: Stuff, wasShort: boolean): Promise<void> {
-      const valence = wasShort
-        ? BLOOD_GIFT_SIGNATURE.named
-        : BLOOD_GIFT_SIGNATURE.routine;
-      if (MixinApi.isAdvancing(donor)) {
-        // creditSignature's D9 graft fans the valence into the trait ledger.
-        await donor.creditSignature(
-          { discipline: [], dispositionValence: [...valence] },
-          { kind: "deed", tags: ["blood", "gift"] },
-        );
-      }
-      const donorId = donor.getIdentityPath();
-      if (!donorId) return;
+    private gaveBlood(donorPath: string, wasShort: boolean): void {
       const self = this as unknown as Stuff;
       const path = self.getIdentityPath() ?? self.getTemplatePath();
       const business = path ? EmploymentApi.businessAt(path) : null;
-      await RenownApi.append({
-        subject: donorId,
-        source: business?.getTemplatePath() ?? donorId,
-        kind: "reaction",
-        signal: { emote: BLOOD_GIFT_RENOWN.emote, tags: ["blood", "gift"] },
-        locality: null,
-      });
-      // Append alone moves nothing — fold it (the seedTo shape, D10).
-      ScheduleApi.schedule(GIFT_FOLD_DELAY_MS, () => {
-        void RenownApi.recompute();
-      });
+      const receiver = business?.getTemplatePath() ?? path ?? "";
+      if (!receiver) return;
+      const act = ExecutionContextApi.getCurrentAct();
+      NarrativeApi.occurred(
+        Object.freeze({
+          beat: "give",
+          roles: Object.freeze({ giver: donorPath, receiver }),
+          params: Object.freeze({ what: "blood", receiverNeed: wasShort ? "short" : "none" }),
+          witnesses: [],
+          actId: act?.actId ?? "",
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: null,
+          durable: false,
+        }),
+      ).catch((err: unknown) => console.error("narrative: a beat was not read", err));
     }
 
     /**

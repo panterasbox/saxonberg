@@ -2,6 +2,7 @@
 // AccountabilityApi. (Doc comment on the class below so @internal lands on
 // the reflection.)
 
+import { NarrativeApi } from '../../../api/narrative';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -120,6 +121,11 @@ async function appendRow(
   ev.at = fields.at ?? gameNow();
   ev.realAt = fields.realAt ?? Date.now();
   await ev.save();
+  // ⭐ The row describes itself as beats; the matcher reads them (tropes D15).
+  const beats = ev.occurrences();
+  if (beats.length > 0) {
+      NarrativeApi.occurred(...beats).catch((err: unknown) => console.error("narrative: a row's beats were not read", err));
+    }
 }
 
 /**

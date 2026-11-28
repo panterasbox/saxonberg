@@ -24,6 +24,7 @@
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
+import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 /**
  * The transaction kind — the closed ledger vocabulary, runtime-validated
@@ -238,7 +239,7 @@ export interface LedgerEntryFields {
   realAt?: number;
 }
 
-export default class LedgerEntry extends Document {
+export default class LedgerEntry extends Document implements BeatSource {
   static collectionName = Collections.BankLedger;
   static fieldMeta: FieldMeta = {
     kind: { persistent: true },
@@ -317,4 +318,43 @@ export default class LedgerEntry extends Document {
    * `0` for a sentinel-paid leg.
    */
   heldBefore = 0;
+
+  /**
+   * ⭐ What this leg was, as a beat (tropes D13): a `transfer` between two
+   * different people is a `give` (money — what they held before makes the
+   * share); a `sales` leg is an `exchange`. Every other leg — a wage, an
+   * escrow hold, a mint — is no beat.
+   */
+  occurrences(): BeatOccurrence[] {
+    if (!this.fromParty || !this.toParty || this.fromParty === this.toParty) return [];
+    const common = {
+      witnesses: [],
+      actId: this.actId,
+      causeId: this.causeId,
+      at: this.at,
+      where: this.locality,
+      durable: true,
+    };
+    if (this.category === "transfer") {
+      return [Object.freeze({
+        ...common,
+        beat: "give",
+        roles: Object.freeze({ giver: this.fromParty, receiver: this.toParty }),
+        params: Object.freeze({
+          what: "money",
+          amount: this.amount,
+          share: this.heldBefore > 0 ? this.amount / this.heldBefore : 0,
+        }),
+      })];
+    }
+    if (this.category === "sales") {
+      return [Object.freeze({
+        ...common,
+        beat: "exchange",
+        roles: Object.freeze({ seller: this.toParty, buyer: this.fromParty }),
+        params: Object.freeze({ what: "money", amount: this.amount }),
+      })];
+    }
+    return [];
+  }
 }

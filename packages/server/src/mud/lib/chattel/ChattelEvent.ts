@@ -14,6 +14,7 @@ import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { ChattelOwner } from "./ChattelRecord";
 import type { FieldMeta } from "../mixin";
+import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 export type ChattelEventKind = "mint" | "transfer" | "released";
 
@@ -34,7 +35,7 @@ export type ChattelBasis =
 /** The stored form of {@link ChattelBasis}; `''` on a mint, a release or a restamp. */
 export type ChattelBasisKind = ChattelBasis["kind"] | "";
 
-export class ChattelEvent extends Document {
+export class ChattelEvent extends Document implements BeatSource {
   static collectionName = Collections.ChattelEvents;
   static fieldMeta: FieldMeta = {
     chattelId: { persistent: true },
@@ -70,5 +71,44 @@ export class ChattelEvent extends Document {
   static async findByChattelId(chattelId: string): Promise<ChattelEvent[]> {
     const rows = await ChattelEvent.find<ChattelEvent>({ chattelId });
     return rows.sort((a, b) => a.at - b.at);
+  }
+
+  /**
+   * ⭐ What this title move was, as a beat (tropes D13): an `unrequited`
+   * transfer the from-party chose is a `give` (goods); a `sale` is an
+   * `exchange`. A mint, a release, a restamp or terms are no beat. `at` is
+   * `0`: this ledger keeps real time only, and a chattel beat is only ever
+   * a trope's closing step (it is never looked back at).
+   */
+  occurrences(): BeatOccurrence[] {
+    if (this.event !== "transfer") return [];
+    const from = this.from && this.from.kind !== "group" ? this.from.templatePath : "";
+    const to = this.to && this.to.kind !== "group" ? this.to.templatePath : "";
+    if (!from || !to || from === to) return [];
+    const common = {
+      witnesses: [],
+      actId: this.actId,
+      causeId: this.causeId,
+      at: 0,
+      where: null,
+      durable: true,
+    };
+    if (this.basis === "unrequited" && this.actor === from) {
+      return [Object.freeze({
+        ...common,
+        beat: "give",
+        roles: Object.freeze({ giver: from, receiver: to }),
+        params: Object.freeze({ what: "goods", chattelId: this.chattelId }),
+      })];
+    }
+    if (this.basis === "sale") {
+      return [Object.freeze({
+        ...common,
+        beat: "exchange",
+        roles: Object.freeze({ seller: from, buyer: to }),
+        params: Object.freeze({ what: "goods", chattelId: this.chattelId, txId: this.txId }),
+      })];
+    }
+    return [];
   }
 }

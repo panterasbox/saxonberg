@@ -305,7 +305,7 @@ export default class RopeJack extends TurnableMixin(Tool) {
         if (mark) strand.addMark(mark);
         strand.setLayEvenness(even);
         strand.setGrade(Grade.of(grade.getBand()));
-        void this.credit(actor);
+        this.credit(actor).catch((err: unknown) => console.error('rope jack: the exercise was not recorded', err));
         this.deliver(actor, strand);
         return { ok: true, facts: { kind: 'strand', lengthM: round(length), mark } };
       },
@@ -347,7 +347,7 @@ export default class RopeJack extends TurnableMixin(Tool) {
         rope.setLayEvenness(layEven);
         rope.setGrade(Grade.of(grade.getBand()));
         for (const s of strands) StuffApi.destruct(s as unknown as Stuff);
-        void this.credit(actor);
+        this.credit(actor).catch((err: unknown) => console.error('rope jack: the exercise was not recorded', err));
         this.deliver(actor, rope);
         return { ok: true, facts: { kind: 'rope', lengthM: round(length) } };
       },
