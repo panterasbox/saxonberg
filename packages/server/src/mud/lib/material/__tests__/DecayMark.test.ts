@@ -5,24 +5,24 @@
  * failure, what clears it, and `look`'s words.
  */
 import { describe, it, expect } from 'vitest';
-import { DECAY_MECHANISMS, DecayMark, DecayScale } from '../DecayMark';
+import { DECAY_MECHANISMS, DecayMark, DecayLadder } from '../DecayMark';
 
-describe('DecayScale — a mechanism’s ladder', () => {
+describe('DecayLadder — a mechanism’s ladder', () => {
   it('the five mechanisms, each an ordered ladder', () => {
     expect([...DECAY_MECHANISMS]).toEqual(['corrosion', 'rot', 'mold', 'frost', 'fade']);
-    expect(new DecayScale('corrosion').bands()).toEqual(['bloom', 'flaking', 'pitted', 'eaten through']);
-    expect(new DecayScale('rot').bands()).toEqual(['soft', 'punky', 'rotted through']);
-    expect(new DecayScale('mold').bands()).toEqual(['spotted', 'furred']);
-    expect(new DecayScale('frost').bands()).toEqual(['crazed', 'spalled', 'crumbled']);
-    expect(new DecayScale('fade').bands()).toEqual(['faded', 'bleached']);
+    expect(new DecayLadder('corrosion').bands()).toEqual(['bloom', 'flaking', 'pitted', 'eaten through']);
+    expect(new DecayLadder('rot').bands()).toEqual(['soft', 'punky', 'rotted through']);
+    expect(new DecayLadder('mold').bands()).toEqual(['spotted', 'furred']);
+    expect(new DecayLadder('frost').bands()).toEqual(['crazed', 'spalled', 'crumbled']);
+    expect(new DecayLadder('fade').bands()).toEqual(['faded', 'bleached']);
   });
 
   it('refuses a word that is not a mechanism, naming the real ones', () => {
-    expect(() => new DecayScale('woodworm')).toThrow(/'woodworm' is not a decay mechanism.*corrosion/);
+    expect(() => new DecayLadder('woodworm')).toThrow(/'woodworm' is not a decay mechanism.*corrosion/);
   });
 
   it('bandAt: the last band whose threshold the progress reaches', () => {
-    const c = new DecayScale('corrosion');
+    const c = new DecayLadder('corrosion');
     expect(c.bandAt(0)).toBeNull();
     expect(c.bandAt(0.09)).toBeNull();
     expect(c.bandAt(0.1)).toBe('bloom');
@@ -32,11 +32,14 @@ describe('DecayScale — a mechanism’s ladder', () => {
     expect(c.bandAt(Number.NaN)).toBeNull();
   });
 
-  it('frost is authored only — a history reaches none of its bands', () => {
-    const f = new DecayScale('frost');
+  it('frost and fade are authored only — a history reaches none of their bands', () => {
+    const f = new DecayLadder('frost');
     expect(f.isDerivable()).toBe(false);
     expect(f.bandAt(100)).toBeNull();
-    expect(new DecayScale('rot').isDerivable()).toBe(true);
+    // Fade derives by the sun law on the dyed thing (D8), never by progress.
+    expect(new DecayLadder('fade').isDerivable()).toBe(false);
+    expect(new DecayLadder('fade').bandAt(100)).toBeNull();
+    expect(new DecayLadder('rot').isDerivable()).toBe(true);
   });
 });
 
@@ -48,7 +51,7 @@ describe('DecayMark — what a band does', () => {
   });
 
   it('corrosion caps lower and costs more metal as it goes, and its last band is failure', () => {
-    const bands = new DecayScale('corrosion').bands().map((b) => new DecayScale('corrosion').mark(b));
+    const bands = new DecayLadder('corrosion').bands().map((b) => new DecayLadder('corrosion').mark(b));
     const ceilings = bands.map((m) => m.ceiling());
     const lost = bands.map((m) => m.lostShare());
     expect(ceilings).toEqual([...ceilings].sort((a, b) => b - a));
@@ -68,6 +71,16 @@ describe('DecayMark — what a band does', () => {
       expect(m.isFailure()).toBe(false);
       expect(m.ceiling()).toBe(1);
     }
+  });
+
+  it('⭐ a fade is never stored: it stands for a bleach dose and leaves no mark (D8)', () => {
+    const faded = new DecayMark({ mechanism: 'fade', band: 'faded' });
+    const bleached = new DecayMark({ mechanism: 'fade', band: 'bleached' });
+    expect(faded.bleachDose()).toBe(0.5);
+    expect(bleached.bleachDose()).toBe(0.9);
+    expect(() => faded.record()).toThrow(/fade leaves no mark/);
+    expect(new DecayMark({ mechanism: 'rot', band: 'soft' }).bleachDose()).toBeNull();
+    expect(new DecayMark({ mechanism: 'rot', band: 'soft' }).record()).toEqual({ mechanism: 'rot', band: 'soft' });
   });
 
   it('a punky haft sits below the broken line’s next blows', () => {

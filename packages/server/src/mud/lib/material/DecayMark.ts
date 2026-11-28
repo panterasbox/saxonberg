@@ -57,9 +57,16 @@ export type DecayBand =
 /** What takes a mark off: a wire brush, any brush, a dye bath. */
 export type DecayCure = "scouring" | "brushing" | "dye";
 
+/**
+ * The mechanisms a mark can be STORED for. ⭐ Fade is not one: it is the
+ * dye's record (`Dyed.bleach`), so a fade leaves no mark on a part or a
+ * whole (decomposition D8).
+ */
+export type MarkMechanism = Exclude<DecayMechanism, "fade">;
+
 /** One decay state on one part. `scoured`: its scale brushed out (pitting only). */
 export interface DecayMarkRecord {
-  mechanism: DecayMechanism;
+  mechanism: MarkMechanism;
   band: DecayBand;
   scoured?: boolean;
 }
@@ -83,6 +90,8 @@ interface BandSpec {
   readonly phrase: string;
   /** The words once scoured. */
   readonly scouredPhrase?: string;
+  /** Fade only: the bleach dose the band stands for (`Dyed.bleach`). */
+  readonly dose?: number;
 }
 
 /**
@@ -220,28 +229,31 @@ const BANDS: Readonly<Record<DecayMechanism, readonly BandSpec[]>> = {
       phrase: "crumbled",
     },
   ],
-  // ⚠ Fade is `Dyed`'s record (D8): these bands are words an author and a
-  // derivation use, and they leave no mark — the ceiling never caps.
+  // ⚠ Fade is `Dyed`'s record AND rate (D8): these bands are words an author
+  // writes, each standing for a bleach dose; they leave no mark, the ceiling
+  // never caps, and no progress reaches them (the sun law derives fade).
   fade: [
     {
       band: "faded",
-      from: 0.2,
+      from: null,
       ceiling: 1,
       lostShare: 0,
       failure: false,
       clearedBy: "dye",
       scourable: false,
       phrase: "has faded",
+      dose: 0.5,
     },
     {
       band: "bleached",
-      from: 0.6,
+      from: null,
       ceiling: 1,
       lostShare: 0,
       failure: false,
       clearedBy: "dye",
       scourable: false,
       phrase: "is bleached",
+      dose: 0.9,
     },
   ],
 };
@@ -250,7 +262,7 @@ const BANDS: Readonly<Record<DecayMechanism, readonly BandSpec[]>> = {
  * One mechanism's ladder of bands, in order. Constructing it for a word that
  * is not a mechanism throws — the one membership test.
  */
-export class DecayScale {
+export class DecayLadder {
   readonly mechanism: DecayMechanism;
 
   constructor(mechanism: string) {
@@ -300,13 +312,20 @@ export class DecayScale {
   }
 }
 
+/** What a mark is read from: a stored record, or an authored fade. */
+export interface DecayMarkInput {
+  mechanism: DecayMechanism;
+  band: DecayBand;
+  scoured?: boolean;
+}
+
 /** The read over one {@link DecayMarkRecord}. Throws on an incoherent record. */
 export class DecayMark {
   private readonly spec: BandSpec;
-  private readonly rec: DecayMarkRecord;
+  private readonly rec: DecayMarkInput;
 
-  constructor(record: DecayMarkRecord) {
-    const scale = new DecayScale(record.mechanism);
+  constructor(record: DecayMarkInput) {
+    const scale = new DecayLadder(record.mechanism);
     if (!scale.hasBand(record.band)) {
       throw new RangeError(
         `'${record.band}' is not a band of ${record.mechanism} (one of: ${scale.bands().join(", ")})`,
@@ -334,9 +353,22 @@ export class DecayMark {
     return this.rec.scoured === true;
   }
 
-  /** The plain record, for a part line or the whole to keep. */
+  /**
+   * The plain record, for a part line or the whole to keep. ⚠ Throws on a
+   * fade: a fade is the dye's and is never stored (decomposition D8).
+   */
   public record(): DecayMarkRecord {
-    return { ...this.rec };
+    if (this.rec.mechanism === "fade") {
+      throw new TypeError(
+        `a fade leaves no mark — it is the dye's (bleach the host instead)`,
+      );
+    }
+    return { ...this.rec, mechanism: this.rec.mechanism };
+  }
+
+  /** Fade only: the bleach dose this band stands for; `null` on any other. */
+  public bleachDose(): number | null {
+    return this.spec.dose ?? null;
   }
 
   /** The condition the part is capped at while this mark stands (`0` = failed). */

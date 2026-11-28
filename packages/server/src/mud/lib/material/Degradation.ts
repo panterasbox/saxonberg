@@ -2,7 +2,9 @@
  * DegradationMixin — *it BREAKS DOWN in its surroundings.*
  *
  * Which decay mechanisms attack this material and how hard: iron rusts,
- * oak rots and molds, linen fades, brick spalls. A mechanism key PRESENT
+ * oak rots and molds, brick spalls. ⚠ Fade is never a key here: what fades
+ * is the DYE on a thing, at the sun law's rate (`Dyed`), not the fiber
+ * (decomposition D8). A mechanism key PRESENT
  * means the material suffers it — the legality test an authored decay state
  * is checked against (*iron does not rot*); `perYear` is the progress it
  * makes per game year at a driver of 1, and an absent `perYear` means the
@@ -18,7 +20,7 @@
 
 import type { FieldMeta, MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
-import { DecayScale, type DecayMechanism } from "./DecayMark";
+import { DecayLadder, type MarkMechanism } from "./DecayMark";
 
 /** How one mechanism attacks this material. */
 export interface DegradationSpec {
@@ -29,14 +31,14 @@ export interface DegradationSpec {
 }
 
 /** Mechanism → how it attacks. A key present = the material suffers it. */
-export type DegradationTable = Partial<Record<DecayMechanism, DegradationSpec>>;
+export type DegradationTable = Partial<Record<MarkMechanism, DegradationSpec>>;
 
 export interface Degradation {
   getDegradation(): Readonly<DegradationTable>;
   setDegradation(value: DegradationTable | null): void;
-  suffers(mechanism: DecayMechanism): boolean;
-  productOf(mechanism: DecayMechanism): string | null;
-  ratePerYear(mechanism: DecayMechanism): number | null;
+  suffers(mechanism: MarkMechanism): boolean;
+  productOf(mechanism: MarkMechanism): string | null;
+  ratePerYear(mechanism: MarkMechanism): number | null;
 }
 
 export function DegradationMixin<TBase extends MixinConstructor<Stuff>>(
@@ -80,7 +82,13 @@ export function DegradationMixin<TBase extends MixinConstructor<Stuff>>(
       }
       const out: DegradationTable = {};
       for (const [key, raw] of Object.entries(value)) {
-        const mechanism = new DecayScale(key).mechanism;
+        const ladder = new DecayLadder(key).mechanism;
+        if (ladder === "fade") {
+          throw new TypeError(
+            `degradation.fade: fade is the dye's — a material has no rate for it (the sun law on the dyed thing decides)`,
+          );
+        }
+        const mechanism: MarkMechanism = ladder;
         const spec = (raw ?? {}) as DegradationSpec;
         if (typeof spec !== "object" || Array.isArray(spec)) {
           throw new TypeError(
@@ -117,17 +125,17 @@ export function DegradationMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /** Whether this material suffers `mechanism` at all. */
-    public suffers(mechanism: DecayMechanism): boolean {
+    public suffers(mechanism: MarkMechanism): boolean {
       return this.degradation[mechanism] !== undefined;
     }
 
     /** The material's word for what `mechanism` leaves on it (`rust`); `null` if none. */
-    public productOf(mechanism: DecayMechanism): string | null {
+    public productOf(mechanism: MarkMechanism): string | null {
       return this.degradation[mechanism]?.product ?? null;
     }
 
     /** Progress per game year at a driver of 1; `null` = not derivable on this material. */
-    public ratePerYear(mechanism: DecayMechanism): number | null {
+    public ratePerYear(mechanism: MarkMechanism): number | null {
       return this.degradation[mechanism]?.perYear ?? null;
     }
   };

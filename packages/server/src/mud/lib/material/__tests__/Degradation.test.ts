@@ -115,9 +115,10 @@ describe('the shipped rows', () => {
   }
 
   for (const key of ['textile/wool', 'textile/linen', 'textile/canvas', 'textile/hemp', 'textile/jute']) {
-    it(`${key} rots, molds and fades`, async () => {
+    it(`${key} rots and molds, and has no rate for fade (the dye's)`, async () => {
       const m = await mint(key, [row(key)]);
-      for (const mech of ['rot', 'mold', 'fade'] as const) expect(m.suffers(mech)).toBe(true);
+      for (const mech of ['rot', 'mold'] as const) expect(m.suffers(mech)).toBe(true);
+      expect(Object.keys(m.getDegradation())).not.toContain('fade');
     });
   }
 
@@ -150,6 +151,10 @@ describe('the validating setter', () => {
 
   it('an unknown mechanism throws, naming it', () => {
     expect(() => wood().setDegradation({ woodworm: { perYear: 1 } } as never)).toThrow(/'woodworm' is not a decay mechanism/);
+  });
+
+  it('⭐ fade throws: it is the dye\'s, never a material rate (D8)', () => {
+    expect(() => wood().setDegradation({ fade: { perYear: 0.03 } } as never)).toThrow(/fade is the dye's/);
   });
 
   it('corrosion without a product throws', () => {
