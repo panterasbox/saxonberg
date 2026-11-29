@@ -1962,6 +1962,11 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
     public introduceToxin(type: string, amount: number): void {
       assertFiniteNonNeg(amount, "MetabolicMixin.introduceToxin");
       if (amount === 0) return;
+      // ⭐ Bring the body current FIRST (the `ingest` rule), or the next
+      // read integrates the whole gap since the last one AFTER the dose —
+      // clearing it at once. Found by the pain drive: `dose me with pot`
+      // said "You take a dose" and left no condition behind.
+      if (!this._reconciling) this.reconcileMetabolism();
       // Straight to the burden — the injected route skips digestion. The
       // burden entry is created on first exposure (the `absorbToxin` idiom).
       this.toxinBurdens[type] = (this.toxinBurdens[type] ?? 0) + amount;

@@ -18,6 +18,7 @@ import "../../../platform/idea/WorldClockRegistry";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { Postures } from "../../slot/Postured";
+import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
 class TestBody extends HasInteractiveMixin(Creature) {
   static _mixinName = "TestBody";
@@ -95,5 +96,26 @@ describe("MetabolicMixin clock freeze — presence", () => {
     end(b); // seed
     advance(b, 6000); // 100 game-min "asleep" (logged out / linkdead)
     expect(end(b)).toBeCloseTo(50, 1); // no recovery while absent
+  });
+});
+
+describe("introduceToxin brings the body current first (pain drive finding)", () => {
+  beforeEach(async () => {
+    await standShippedConditions(); // analgesia's clearance is its row's
+    installV1QuantityMarshallers();
+    WorldClockApi._resetForTesting();
+    real = 100000;
+    WorldClockApi._setNowProviderForTesting(() => real);
+  });
+  afterEach(() => WorldClockApi._resetForTesting());
+
+  it("an injected dose after a quiet hour is not cleared by that hour", () => {
+    const b = makeStuff(() => new TestBody());
+    connect(b);
+    sat(b); // stamp the clock
+    real += (3600 / SCALE) * 1000; // an hour nobody read
+    b.introduceToxin("analgesia", 2);
+    sat(b); // the next read
+    expect(b.toxinBurdens["analgesia"] ?? 0).toBeGreaterThan(1.9);
   });
 });

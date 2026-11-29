@@ -480,7 +480,8 @@ export class TestHarnessLogic extends ApiLogic {
    * whatever going under does (its hands let go, D13) happens now.
    */
   @CallSecurity(TestHarnessApiCallers)
-  public async afflict(handle0: string, conditionPath: string, stage = 1): Promise<AfflictReport> {
+  public async afflict(handle0: string, conditionPath: string, asked?: number): Promise<AfflictReport> {
+    const stage = asked ?? 1;
     // The stage is the logic's to judge, not the verb's (lint:controller-decisions).
     // ⭐ Stage 0 RELIEVES (organism-biology D16): the staged twin of a
     // condition's clearing, so a drive can take a cow out of milk.
@@ -505,7 +506,21 @@ export class TestHarnessLogic extends ApiLogic {
       // Past the top band, and enough over it to hold for a game hour at
       // the row's clearance — long enough to be searched.
       const top = Math.max(0, ...toxin.bands.map((b) => b.threshold));
-      body.introduceToxin(toxin.toxinType, top * 1.5 + toxin.clearanceRate * 60);
+      const at = (): number =>
+        body
+          .getConditions()
+          .reduce((n, c) => (c.kind === 'affliction' && c.templatePath === conditionPath ? Math.max(n, c.stage) : n), 0);
+      if (asked === undefined && !toxin.storeRaw) {
+        body.introduceToxin(toxin.toxinType, top * 1.5 + toxin.clearanceRate * 60);
+      } else {
+        // ⭐ An asked-for stage (or a store-raw toxin — alcohol stores
+        // GRAMS against bands read in BAC, so no threshold is a dose) is
+        // reached by dosing in small steps until the body reads it (found
+        // by the pain drive: alcohol staged at 0).
+        const target = asked ?? Math.max(1, ...toxin.bands.map((b) => b.severity));
+        const step = toxin.storeRaw ? 2 : Math.max(top, 1) / 20;
+        for (let i = 0; i < 500 && at() < target; i++) body.introduceToxin(toxin.toxinType, step);
+      }
       if (!body.getConditions().some((c) => c.kind === 'affliction' && c.templatePath === conditionPath)) {
         body.afflict({ kind: 'affliction', templatePath: conditionPath, stage, elapsed: 0 });
       }
