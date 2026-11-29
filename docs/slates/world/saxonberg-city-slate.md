@@ -311,6 +311,15 @@ the city's non-federal parcels, its ordinances (its law subtree), its apportione
 Compact's premises. Otherwise the residents' election only decides who gives speeches. It is § 5's D.C.
 model made literal, and how much pen a capital's mayor carries is the home-rule question.
 
+## 8c. In the demo, whole — and the Post's newsroom is generic (2026-11-29) **[DECIDED — the owner]**
+
+- **The demo includes all of Saxonberg** — *"all of saxonberg is in it shows off the whole governance
+  model."* It is its own content build, parallel to Market Street ([demand-slate](../society/demand-slate.md)
+  § 6b), and a third stop on the TPA network beside the lounge and Market Street.
+- **The Post's newsroom is a generic newsroom** — *"thats more placeholder content for whoever comes along
+  as editor in chief to decide how they wanna decorate."* The Post's moderators work from anywhere (§ 4);
+  the room is theirs to shape. Its homepage rows (the Editor in Chief, the pool) are unchanged.
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.
