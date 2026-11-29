@@ -431,6 +431,27 @@ Editor in Chief's.**
 4. **No tip jar until there is a floor** — then with the open-matter guard ([moderation-slate](../society/moderation-slate.md)
    § 25h).
 
+## 8i. The Help desk, and the Help subject (2026-11-29)
+
+**The Help subject is moderated by the Post — DECIDED** (the owner: *"help just gets moderated by the Post for now works
+for me. just create a Help subject and be done with it."*). Help is one of **the public channels the Post stewards**
+under the Public Channels Act ([journalism-slate](../society/journalism-slate.md) § *The law that establishes it*), so
+it is **moderated content-neutrally** — time, place and manner, never viewpoint (moderation-slate § 24's rule for Help
+stands; who carries it out is the Post). Moderation and help are different jobs: the Post keeps the channel usable; the
+helping is everyone's.
+
+**The desk itself — a lean** (the owner: *"I'm not exactly sure where that leaves a player-staffed helpdesk"*):
+
+- **The layers of help already designed or shipping** — the rulebook (`help`, the catalogue, the wiki reader: ships) ·
+  your own agent (the [automata-slate](../engine/automata-slate.md)'s tutor, budgeted) · teaching (onboarding through the
+  university) · other players answering in the Help subject (civilian — consumer standing).
+- **No player-staffed help office yet** — a desk with no queue is the clerk problem again (eternal-city-slate § 6j).
+- **The desk is the address of those layers, plus a way to reach a person** — when none of them can help (a bug, a
+  broken account, a strandedness the passage floor does not fix): at launch **the owner**, with root. *Nobody is ever
+  stranded* means a human at the end.
+- **Reporting — open**: executive, the PM's office directly at launch; a named office when there is support staff to
+  organize (nothing designs an operations department yet).
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.

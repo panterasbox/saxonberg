@@ -831,7 +831,7 @@ unable to keep its tone.
 
 | the Compact's | why |
 |---|---|
-| **Help** | a service — *nobody is ever stranded* is the Compact's promise |
+| **Help** | a service — *nobody is ever stranded* is the Compact's promise — ⭐ **moderated by the Post** as one of the public channels it stewards (2026-11-29, saxonberg-city-slate § 8i), content-neutrally |
 | **the gazette** | its own announcements: enactments, notices, rulings (the Federal Register) |
 | **the floor, and a Subject per bill on the floor** | deliberation — public forums by nature; a bill's Subject is archived when the bill is enacted or lapses |
 
