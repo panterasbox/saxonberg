@@ -177,7 +177,7 @@ describe("W6b — bodies wake on the game clock", () => {
     expect(c.thermalWakeAtS).toBeGreaterThan(0); // and re-armed
   });
 
-  it("⭐⭐ a whole-day gap with a wake armed is integrated — the late wake still bills the night", () => {
+  it("⭐⭐ a whole-day gap is integrated for a body nobody plays, wake armed or not (cast-in-winter D8)", () => {
     const billed = hotDry();
     const absent = hotDry();
     for (const c of [billed, absent]) c.reconcileThermalRegulation();
@@ -193,7 +193,7 @@ describe("W6b — bodies wake on the game clock", () => {
     absent.reconcileThermalRegulation();
 
     expect(core(billed)).toBeGreaterThan(before); // the day was billed
-    expect(core(absent)).toBe(before); // absence is not billed
+    expect(core(absent)).toBeGreaterThan(before); // so was this one: only a player is spared
   });
 
   it("⭐ a player's body is never billed for a gap — its absence is a logout", () => {

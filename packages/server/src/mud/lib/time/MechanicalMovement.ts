@@ -125,10 +125,10 @@ export function MechanicalMovementMixin<TBase extends MixinConstructor>(
 
     static fieldMeta: FieldMeta = {
       setTo: { persistent: true, authorable: true },
-      setAt: { persistent: true, authorable: true },
+      setAt: { persistent: true, authorable: true, clock: 's' },
       rate: { persistent: true, authorable: true },
       runSeconds: { persistent: true, runtimeState: true },
-      springStamp: { persistent: true, runtimeState: true },
+      springStamp: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /**

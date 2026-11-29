@@ -26,6 +26,9 @@ import type {
   PutRoute,
 } from '../../../api/containment';
 import { ContainmentApi } from '../../../api/containment';
+import { WorldClockApi } from '../../../api/worldclock';
+import { TemplatePaths } from '../../../lib/paths';
+import { SchedulerApi } from '../../../api/scheduler';
 import { Placements } from '../../../lib/spatial/Placement';
 
 type ContainerStuff = Stuff & Container;
@@ -477,6 +480,80 @@ function pressAfterArrival(item: ContainableStuff, to: ContainerStuff): void {
  * any side effects the hooks attach observe every call; `force=true`
  * skips only the veto-result enforcement.
  */
+/**
+ * ⭐ The game second the item, or what it was in, left the story — the
+ * nearest stamp up its chain — or 0 (a fresh clone, never in the story).
+ */
+function leftStoryAt(item: ContainableStuff): number {
+  return item.awayFromStorySinceS();
+}
+
+/**
+ * ⭐⭐ **Out of the story is out of time** (cast-in-winter D7) — the ONE rule
+ * for the whole held subtree, at the one primitive every move goes through.
+ *
+ * - **Story → out**: the item is stamped with now, and what it was doing
+ *   ends (`left-story`) — an act is not carried frozen into nowhere.
+ * - **Out → story**: every node of the moved subtree has each field its
+ *   class declares `clock: 's'` shifted by the time it spent away (its own
+ *   stamp when it left later than the item), its `rebaseClocks` hook runs,
+ *   its world-clock wakes move with it, and its stamp is cleared.
+ *
+ * Records, places and anything unloaded keep running: none of them is a
+ * thing in nowhere.
+ */
+function crossStory(item: ContainableStuff, wasOut: boolean, awaySince: number): void {
+  const nowOut = item.isOutOfStory();
+  if (wasOut === nowOut) return;
+  // A thing placed for the first time (a fresh clone) was never away.
+  if (!nowOut && awaySince === 0 && !hasStampBelow(item as unknown as Stuff, 0)) return;
+  // No clock standing (a unit world): nothing to stamp against.
+  if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) return;
+  const now = WorldClockApi.getNow().rawValue();
+  if (nowOut) {
+    item._setOutOfStorySinceS(now);
+    if (MixinApi.isEngaged(item)) {
+      for (const e of [...item.getEngagements()]) SchedulerApi.cancel(e, 'left-story');
+    }
+    return;
+  }
+  rebaseSubtree(item as unknown as Stuff, awaySince, now, 0);
+}
+
+/** Does anything in this subtree carry its own out-of-story stamp? */
+function hasStampBelow(node: Stuff, depth: number): boolean {
+  if (depth > 32 || !MixinApi.isContainer(node)) return false;
+  for (const child of node.getContents()) {
+    const c = child as unknown as Stuff;
+    if (MixinApi.isContainable(c) && c.getOutOfStorySinceS() > 0) return true;
+    if (hasStampBelow(c, depth + 1)) return true;
+  }
+  return false;
+}
+
+/** Shift one node's clocks by its time away, then its contents' (D7). */
+function rebaseSubtree(node: Stuff, inheritedSince: number, now: number, depth: number): void {
+  if (depth > 32) return;
+  const own = MixinApi.isContainable(node) ? node.getOutOfStorySinceS() : 0;
+  const since = own > 0 ? own : inheritedSince;
+  const delta = since > 0 ? Math.max(0, now - since) : 0;
+  if (delta > 0) {
+    const target = node as unknown as Record<string, unknown>;
+    const meta = MixinApi.getAllFieldMeta(node.constructor as never) as Record<string, { clock?: unknown }>;
+    for (const [field, entry] of Object.entries(meta)) {
+      if (entry?.clock !== 's') continue;
+      const v = target[field];
+      if (typeof v === 'number' && v > 0) target[field] = v + delta;
+    }
+    node.rebaseClocks(delta);
+  }
+  if (since > 0) WorldClockApi.rebaseHost(node, delta);
+  if (own > 0 && MixinApi.isContainable(node)) node._setOutOfStorySinceS(0);
+  if (MixinApi.isContainer(node)) {
+    for (const child of node.getContents()) rebaseSubtree(child as unknown as Stuff, since, now, depth + 1);
+  }
+}
+
 function moveCore(
   item: ContainableStuff,
   to: ContainerStuff | null,
@@ -528,6 +605,10 @@ function moveCore(
 
   const from = item.getContainer();
   if (from === to) return;
+  // ⭐ Out of the story is out of time (cast-in-winter D7): read where the
+  // item stands in the story BEFORE it moves, and since when it was away.
+  const wasOut = item.isOutOfStory();
+  const awaySince = wasOut ? leftStoryAt(item) : 0;
 
   // ⭐⭐ What travels with it (size and carrying D33): everything placed on
   // or from this thing — a tray's cups, a belt's pouches — lives in its OLD
@@ -605,6 +686,7 @@ function moveCore(
   if (from) callHook(from, 'onContainableRemoved', [item, to]);
   if (to) callHook(to, 'onContainableAdded', [item, from]);
   callHook(item, 'onMoved', [from, to]);
+  crossStory(item, wasOut, awaySince);
 
   // Merge-on-arrival ripple (stackable substrate). Fires after the
   // arrival witnesses so subscribers see the arriving Stuff before

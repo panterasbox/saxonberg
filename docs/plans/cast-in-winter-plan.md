@@ -1228,7 +1228,24 @@ jumper and reads `bodyInsulation()` up by the arms' share; `grep` shows every
 `slotClaims` row still names real slots (review B4).
 Commit: `build(cast-in-winter W3): sleeves cover the arms`.
 
-### W4 — Null is timeless (D7, D8)
+### W4 — Null is timeless (D7, D8) ✅
+
+> **Done.** Census **96** stamps (the plan feared over 80). It came under by
+> scoping: records are not asked (by base class), and places, ground,
+> fixtures and exits declare `clock: false` with their reason. All 96 are
+> declared and the gate's ceiling is 0. Decided in the build:
+> - World-clock wakes are **held generically** in the registry (a
+>   `suspended` flag; `WorldClockApi.rebaseHost` shifts and releases them),
+>   so no class re-arms its own wake.
+> - **D8 narrowed:** only metabolism's `integratesLongAbsence` and thermal's
+>   `billsTheGap` change, to "every body but a player's". The respiration,
+>   wound and faculty guards spare every body alike, not unowned NPCs in
+>   particular, so they stay (deferred with thermal-slate's "one
+>   reconcile shape").
+> - The metabolism collapse-to-exact-stepping moves to **W7**, its first
+>   caller.
+> - The `left-story` abort has no reason row yet; W9's drive (step 7a)
+>   checks the line.
 
 Files: `S/lib/mixin.ts` (`FieldMeta.clock`), `S/lib/stuff/Stuff.ts`
 (`rebaseClocks`), `S/lib/spatial/Containable.ts`,

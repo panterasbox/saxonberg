@@ -573,7 +573,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
       fuelBed: { persistent: true, authorable: true },
       draught: { persistent: true, authorable: true },
       flameEnclosed: { persistent: true, authorable: true },
-      burnerFuelClockStamp: { persistent: true, runtimeState: true },
+      burnerFuelClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       ashKg: { persistent: true, runtimeState: true },
       chamberVapors: { persistent: true, runtimeState: true },
       ashAlkaliKg: { persistent: true, runtimeState: true },

@@ -300,6 +300,16 @@ export class WorldClockApi {
   }
 
   /**
+   * ⭐ A host came back into the story after `deltaS` game seconds away
+   * (cast-in-winter D7): shift every schedule it holds by the absence and
+   * release the ones held while it was out. Called by `ContainmentApi.move`.
+   * @internal
+   */
+  public static rebaseHost(host: Stuff, deltaS: number): number {
+    return logic().rebaseHost(host, deltaS);
+  }
+
+  /**
    * Cancel every schedule registered from `scope`'s circle context — the
    * sandbox reap seam (continuations die with their circle). @internal
    */

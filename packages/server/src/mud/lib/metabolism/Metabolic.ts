@@ -588,7 +588,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       solidVolume: { persistent: true, runtimeState: true },
       liquidVolume: { persistent: true, runtimeState: true },
       toxinBurdens: { persistent: true, runtimeState: true },
-      metabolicClockStamp: { persistent: true, runtimeState: true },
+      metabolicClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       lastMealLabel: { persistent: true, runtimeState: true },
       toxinMakers: { persistent: true, runtimeState: true },
     };
@@ -816,13 +816,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * @hook Does this body integrate an absence longer than the far-past
      * guard?
      *
-     * ⭐ **The answer is "yes iff somebody owns it."** A player's body is
-     * protected because their absence is real life; an NPC in a tavern is
-     * protected because nobody is responsible for feeding it and starving
-     * the world's cast across a server restart would be a bug rather than
-     * a lesson. **A kept animal is neither** — it is somebody's, they took
-     * it on, and the whole of D29 (*one mortality rule for every kept
-     * animal*) rests on its clock running while they are away.
+     * ⭐ **The answer is "yes, unless it is a player's"** (cast-in-winter
+     * D8; until then it was "yes iff somebody owns it", which spared every
+     * NPC and stray). A kept animal's clock running while its keeper is
+     * away is what D29 rests on; an NPC's now does too.
      *
      * ⚠ Ownership is read through the chattel stamp, which is a
      * **synchronous** check by design: this sits on the reconcile-on-read
@@ -834,8 +831,12 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * after — deliberate sequencing, not an accident.
      */
     protected integratesLongAbsence(): boolean {
-      const self = this as unknown as Stuff;
-      return MixinApi.isChattel(self) && self.isStamped();
+      // ⭐⭐ Every body but a player's (cast-in-winter D8). A player's
+      // absence is real life and is never billed. An NPC is no longer
+      // spared: off shift it is out of the story, which has no clock at
+      // all (its stamps shift on its return, D7), and in a room nobody is
+      // in it is IN the story, where an honest gap is a lesson, not a bug.
+      return !MixinApi.isHasInteractive(this as unknown as Stuff);
     }
 
     /**

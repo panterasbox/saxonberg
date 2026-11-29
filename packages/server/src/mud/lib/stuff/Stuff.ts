@@ -1499,6 +1499,22 @@ export abstract class Stuff {
   public onDestruct(): void {}
 
   /**
+   * ⭐⭐ **Out of the story is out of time** (cast-in-winter D7). A thing
+   * that left the narrative (its container chain ends in null, not a
+   * place) has no clock while it is there; when it comes back,
+   * `ContainmentApi.move` shifts every field this class declares
+   * `clock: 's'` by the `deltaS` it spent away, and then calls this for
+   * the clocks the walk cannot see — a per-entry stamp, a trajectory log,
+   * a wake to re-arm.
+   *
+   * @hook Override for game-time instants held anywhere but a declared
+   *   `clock: 's'` field, and **chain `super.rebaseClocks(deltaS)`** so
+   *   every mixin layer shifts its own. Never shift a declared field here
+   *   (the walk already has).
+   */
+  public rebaseClocks(_deltaS: number): void {}
+
+  /**
    * Terminal `onCreate` no-op — the twin of `onDestruct` at the other
    * end of a Stuff's life. Every Stuff is registered, so the hook
    * bottoms out here and nothing composes a marker mixin to get it

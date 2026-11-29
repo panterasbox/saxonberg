@@ -118,6 +118,13 @@ export function MemorizedMixin<TBase extends MixinConstructor>(Base: TBase) {
     };
 
     /** The held repertoire. No slot cap — interference is the limiter. */
+    /** ⭐ Each memorized entry's clock moves by the time away (cast-in-winter D7). */
+    public rebaseClocks(deltaS: number): void {
+      const sup = (Base.prototype as { rebaseClocks?: (d: number) => void }).rebaseClocks;
+      if (typeof sup === 'function') sup.call(this, deltaS);
+      for (const m of this.memorized) if (m.tickedAt > 0) m.tickedAt += deltaS;
+    }
+
     public memorized: MemorizedSpec[] = [];
 
     private _reconcilingMemory = false;

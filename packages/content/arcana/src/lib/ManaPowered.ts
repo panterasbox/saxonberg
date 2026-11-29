@@ -167,7 +167,7 @@ export function ManaPoweredMixin<
       mainsRef: { persistent: true, authorable: true },
       armingFloorTau: { persistent: true, authorable: true },
       standbyWatts: { persistent: true, authorable: true },
-      standbyClockStamp: { persistent: true, runtimeState: true },
+      standbyClockStamp: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /** Which supply SHAPE this device needs. */

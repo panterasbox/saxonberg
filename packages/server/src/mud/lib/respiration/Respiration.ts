@@ -379,7 +379,7 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
     static _mixinName = 'RespirationMixin';
 
     static fieldMeta: FieldMeta = {
-      respirationClockStamp: { persistent: true, runtimeState: true },
+      respirationClockStamp: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /**

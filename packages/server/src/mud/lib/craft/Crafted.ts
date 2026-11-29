@@ -163,7 +163,7 @@ export function CraftedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // fourteen would be the gang's (ceramics drive A, run 32).
       maker: { persistent: true, runtimeState: true, stackIdentity: true },
       recipe: { persistent: true, runtimeState: true },
-      craftedAt: { persistent: true, runtimeState: true },
+      craftedAt: { persistent: true, runtimeState: true, clock: 's' },
       // ⭐ What a cast was cast FROM (ceramics M9) and in which trade's
       // mould. Runtime state: only a pour (or a strike) writes it.
       castFrom: { persistent: true, runtimeState: true },

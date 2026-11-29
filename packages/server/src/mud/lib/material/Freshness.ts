@@ -988,8 +988,8 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
 
     static fieldMeta: FieldMeta = {
       _microbialLoad: { persistent: true },
-      freshnessClockStamp: { persistent: true },
-      rottenSince: { persistent: true, runtimeState: true },
+      freshnessClockStamp: { persistent: true, clock: 's' },
+      rottenSince: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /** Derived spoilage band line appended to the host's long description. */

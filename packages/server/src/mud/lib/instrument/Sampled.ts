@@ -93,7 +93,7 @@ export function SampledMixin<TBase extends NestingConstructor>(Base: TBase) {
       // ⚠ `ref: identity` on `sampledAt` says what it IS — a path
       // string, persistable, re-resolved by nobody. Not an instance
       // ref: the place may be gone and the claim still true.
-      sampledAt: { persistent: true, ref: 'identity:provenance' },
+      sampledAt: { persistent: true, ref: 'identity:provenance', clock: 's' },
       sampledBy: { persistent: true },
       sampledOn: { persistent: true },
     };

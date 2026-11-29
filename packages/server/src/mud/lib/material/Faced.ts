@@ -524,7 +524,7 @@ export function FacedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       coats: { persistent: true, authorable: true, runtimeState: true, ref: 'identity:constituent' },
       absorbed: { persistent: true, runtimeState: true },
       wallSpent: { persistent: true, runtimeState: true },
-      weatheredToS: { persistent: true, runtimeState: true },
+      weatheredToS: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /**

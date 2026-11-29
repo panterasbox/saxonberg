@@ -659,7 +659,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
         runtimeState: true,
         authorable: true,
       },
-      thermalClockStamp: { persistent: true, runtimeState: true },
+      thermalClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       lastAmbientK: { persistent: true, runtimeState: true },
       barrier: { persistent: true, authorable: true },
       // ⭐ The body's own temperature breakpoint ring — a bounded history
@@ -672,13 +672,13 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       // has gone — a firing's heat-work, a loaf's staling. `null` until its
       // material declares a change — a plate on a shelf never keeps one.
       kineticRecord: { persistent: true, runtimeState: true },
-      coatsCheckedS: { persistent: true, runtimeState: true },
-      shockCheckedS: { persistent: true, runtimeState: true },
+      coatsCheckedS: { persistent: true, runtimeState: true, clock: 's' },
+      shockCheckedS: { persistent: true, runtimeState: true, clock: 's' },
       // ⭐ The spent liquor's drain is through (D13) — re-armed on restore.
-      liquorWakeAtS: { persistent: true, runtimeState: true },
+      liquorWakeAtS: { persistent: true, runtimeState: true, clock: 's' },
       // ⭐ A volatile body in a lit chamber goes to vapor on time (D16) —
       // re-armed on restore.
-      vaporWakeAtS: { persistent: true, runtimeState: true },
+      vaporWakeAtS: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /**
@@ -811,6 +811,13 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     public lastAmbientK: number = THERMAL_DEFAULTS.DEFAULT_TEMPERATURE_K;
     public barrier: string | null = null;
     /** The breakpoint ring backing {@link temperatureTrajectory}. */
+    /** ⭐ The temperature log's breakpoints move by the time away (cast-in-winter D7). */
+    public rebaseClocks(deltaS: number): void {
+      const sup = (Base.prototype as { rebaseClocks?: (d: number) => void }).rebaseClocks;
+      if (typeof sup === 'function') sup.call(this, deltaS);
+      for (const b of this.thermalLog) b.atS += deltaS;
+    }
+
     public thermalLog: Breakpoint[] = [];
 
     /**

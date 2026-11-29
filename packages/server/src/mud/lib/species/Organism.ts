@@ -208,8 +208,8 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     static markupAugmenters: MarkupAugmenter[] = [ageAugmenter];
     static fieldMeta: FieldMeta = {
       _speciesPath: { persistent: true, authorable: true, authorPicker: 'Species', ref: 'identity:constituent' },
-      bornAt: { persistent: true, authorable: true },
-      diedAt: { persistent: true },
+      bornAt: { persistent: true, authorable: true, clock: 's' },
+      diedAt: { persistent: true, clock: 's' },
       lifecycleState: { persistent: true, runtimeState: true },
       sex: { persistent: true, authorable: true },
     };

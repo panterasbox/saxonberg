@@ -539,6 +539,8 @@ const KNOWN_PROPS = new Set([
   "seed",
   "birthOnly",
   "appliedAfter",
+  // A game-time instant, and whether it shifts back from nowhere (cast-in-winter D7).
+  "clock",
 ]);
 const TRUE_ONLY = new Set([
   "persistent",

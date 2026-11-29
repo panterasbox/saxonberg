@@ -183,7 +183,7 @@ export function BusinessMixin<
         authorPicker: 'Template',
         ref: 'identity:relation',
       },
-      banksAt: { persistent: true, authorable: true, authorPicker: 'Template' },
+      banksAt: { persistent: true, authorable: true, authorPicker: 'Template', clock: false }, // a house is a record, not a thing in nowhere
       parLines: { persistent: true, authorable: true },
       offShift: { persistent: true, authorable: true },
       charter: { persistent: true, authorable: true },

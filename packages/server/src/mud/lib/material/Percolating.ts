@@ -89,8 +89,8 @@ export function PercolatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
     static fieldMeta: FieldMeta = {
       percolant: { persistent: true, runtimeState: true },
       percolationReach: { persistent: true, runtimeState: true },
-      percolationStamp: { persistent: true, runtimeState: true },
-      percolationWakeAtS: { persistent: true, runtimeState: true },
+      percolationStamp: { persistent: true, runtimeState: true, clock: 's' },
+      percolationWakeAtS: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /** The liquid working through the solid, or `null`. */

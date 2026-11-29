@@ -27,6 +27,7 @@
  * Inter-Stuff Contract (only methods are external surface).
  */
 
+import { MixinApi } from '../../api/mixin';
 import { SecurityApi } from '../../api/security';
 import { GrammarApi } from '../../api/grammar';
 import { Idea } from '../../lib/stuff/Idea';
@@ -98,6 +99,12 @@ interface Schedule {
   cb: ClockCallback;
   host: Stuff | null;
   tag: string | null;
+  /**
+   * ⭐ Held, not fired: it came due while its host was out of the story
+   * (cast-in-winter D7). Nowhere has no clock; `rebaseHost` shifts it by the
+   * time away and lets it go again.
+   */
+  suspended?: boolean;
   hostSub: Subscription<unknown> | null;
   handle: ClockHandle;
   /**
@@ -341,6 +348,24 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
       this.cancelInternal(s);
       count++;
     }
+    return count;
+  }
+
+  /**
+   * ⭐ A host is back in the story after `deltaS` away (cast-in-winter D7):
+   * every schedule it holds moves `deltaS` later — the ones held while it
+   * was out, and the ones not yet due — and the held ones go again.
+   */
+  @CallSecurity(WorldClockApiCallers)
+  public rebaseHost(host: Stuff, deltaS: number): number {
+    let count = 0;
+    for (const s of this.schedules.values()) {
+      if (!this.sameHost(s.host, host) || s.nextFireAtS === null) continue;
+      if (deltaS > 0) s.nextFireAtS += deltaS;
+      s.suspended = false;
+      count++;
+    }
+    if (count > 0) this.rearmHeartbeat();
     return count;
   }
 
@@ -840,7 +865,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   private earliestDeadline(): number | null {
     let earliest: number | null = null;
     for (const s of this.schedules.values()) {
-      if (s.nextFireAtS === null) continue;
+      if (s.nextFireAtS === null || s.suspended) continue;
       if (earliest === null || s.nextFireAtS < earliest) {
         earliest = s.nextFireAtS;
       }
@@ -884,11 +909,17 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     const now = this.currentGameSeconds();
     const deadline = now + FIRE_EPSILON_S;
     const due = [...this.schedules.values()]
-      .filter((s) => s.nextFireAtS !== null && s.nextFireAtS <= deadline)
+      .filter((s) => s.nextFireAtS !== null && s.nextFireAtS <= deadline && !s.suspended)
       .sort((a, b) => (a.nextFireAtS as number) - (b.nextFireAtS as number));
 
     for (const s of due) {
       if (this.schedules.get(s.id) !== s || s.nextFireAtS === null) {
+        continue;
+      }
+      // ⭐ Out of the story is out of time (D7): a wake whose host is
+      // nowhere is held until it comes back, then shifted by the absence.
+      if (s.host && MixinApi.isContainable(s.host) && s.host.awayFromStorySinceS() > 0) {
+        s.suspended = true;
         continue;
       }
       if (s.intervalS === null) {

@@ -501,7 +501,7 @@ export function FloorMixin<
       worked: { persistent: true, authorable: true },
       strewn: { persistent: true, runtimeState: true },
       stalls: { persistent: true, authorable: true },
-      stallsStamp: { persistent: true, runtimeState: true },
+      stallsStamp: { persistent: true, runtimeState: true, clock: false }, // the ground keeps running
       sweepsInto: { persistent: true, authorable: true },
     };
 

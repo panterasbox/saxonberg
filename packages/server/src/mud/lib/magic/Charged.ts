@@ -238,7 +238,7 @@ export function ChargedMixin<TBase extends MixinConstructor>(Base: TBase) {
       capacityTau: { persistent: true, authorable: true, spoiler: 1 },
       alwaysOn: { persistent: true, authorable: true },
       drawActive: { persistent: true, runtimeState: true },
-      chargeClockStamp: { persistent: true, runtimeState: true },
+      chargeClockStamp: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /** Shell capacity, τ. */

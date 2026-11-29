@@ -1515,6 +1515,20 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.conditions = this.conditions.filter((c) => c.kind !== 'trauma' || keep.has(c.site));
       this.subtree = key;
     }
+    /**
+     * ⭐ Out of the story is out of time (cast-in-winter D7): each
+     * condition's `tickedAt` moves by the time the body spent nowhere, so a
+     * wound is no further healed and no worse for a night off shift.
+     */
+    public rebaseClocks(deltaS: number): void {
+      const sup = (Base.prototype as { rebaseClocks?: (d: number) => void }).rebaseClocks;
+      if (typeof sup === 'function') sup.call(this, deltaS);
+      for (const c of this.conditions ?? []) {
+        const rec = c as { tickedAt?: number };
+        if (typeof rec.tickedAt === 'number' && rec.tickedAt > 0) rec.tickedAt += deltaS;
+      }
+    }
+
     public conditions: ActiveCondition[] = [];
     /** ⭐ Healed-over scars the body keeps (D14) — never a penalty, read by
      * `assess` and `look`. Written at the clear sweep from a wound's `peak`. */

@@ -226,6 +226,18 @@ export interface FieldMetaEntry {
   /** Studio picker type for an authorable ref. Was `@authorable ref:<T>`. */
   authorPicker?: string;
   /**
+   * ⭐ **This field is a game-time instant** (game seconds) — the stamp a
+   * derive-on-read clock reconciles from, a birth, a deadline, a wake
+   * (cast-in-winter D7). `'s'`: out of the story is out of time, so when
+   * the thing comes back the move shifts this field by the time it spent
+   * away. `false`: it is game seconds but must NOT shift (a place's
+   * clock, which keeps running; a history fact about the world), and the
+   * entry says why. `lint:clock-fields` asks every persistent stamp-named
+   * field on a thing to say which.
+   */
+  clock?: 's' | false;
+
+  /**
    * Engine-written rather than author-editable. Was `@runtimeState`.
    * A **subset** of `persistent`, not a contradiction with it.
    */

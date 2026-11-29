@@ -34,6 +34,7 @@ import { CelestialApi } from '../../../api/celestial';
 import { EARTH_LIKE } from '../../time/CelestialProfile';
 import { setFlatTaps } from '../../species/__tests__/flat-body';
 
+
 const DAY = 86_400;
 const SPECIES_PATH = '/stuff/idea/species/_test/beast';
 
@@ -46,7 +47,15 @@ const TAPS: TapSpec[] = [
   { key: 'wool', yieldRow: '/x/fleece', perGameDay: 0.008, behaviour: 'continuous', windowDays: 0 },
 ];
 
-class TestBeast extends ProducingMixin(Creature) {}
+class TestBeast extends ProducingMixin(Creature) {
+  // ⚠ These tests read the TAPS' arithmetic across game years. Since
+  // cast-in-winter D8 an unfed body nobody owns bills its whole gap and
+  // starves in days — honest, and not what these tests are about — so this
+  // beast's metabolism keeps the old far-past guard.
+  protected override integratesLongAbsence(): boolean {
+    return false;
+  }
+}
 
 describe('the taps', () => {
   let clock: ReturnType<typeof vi.spyOn>;

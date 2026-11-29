@@ -233,7 +233,7 @@ export default class Rope extends CuttableMixin(
     marks: { persistent: true, authorable: true },
     chafe: { persistent: true, runtimeState: true },
     rot: { persistent: true, runtimeState: true },
-    rotAt: { persistent: true, runtimeState: true },
+    rotAt: { persistent: true, runtimeState: true, clock: 's' },
     coiledDown: { persistent: true, authorable: true },
     cutEnds: { persistent: true, runtimeState: true },
     knots: { persistent: true, runtimeState: true },

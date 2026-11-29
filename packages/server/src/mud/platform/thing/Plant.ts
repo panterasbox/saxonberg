@@ -114,7 +114,7 @@ export default class Plant extends PlantBase {
     seedTemplatePath: { persistent: true, authorable: true },
     standardMaterialPath: { persistent: true, authorable: true },
     // ⭐ The root zone's own clock (field population D6). `0` = no zone.
-    _rootZoneStamp: { persistent: true, runtimeState: true },
+    _rootZoneStamp: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /**

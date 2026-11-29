@@ -35,7 +35,7 @@ export function EstateMixin<TBase extends MixinConstructor<Stuff>>(
     static _mixinName = "EstateMixin";
 
     static fieldMeta: FieldMeta = {
-      escheatedAt: { persistent: true },
+      escheatedAt: { persistent: true, clock: false }, // a record of the estate
       beneficiary: { persistent: true },
     };
 

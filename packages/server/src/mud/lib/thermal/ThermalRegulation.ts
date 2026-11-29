@@ -285,12 +285,12 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       effectiveAmbientK: { persistent: true, runtimeState: true },
       cachedHumidity: { persistent: true, runtimeState: true },
       cachedWindMs: { persistent: true, runtimeState: true },
-      thermalRegStamp: { persistent: true, runtimeState: true },
+      thermalRegStamp: { persistent: true, runtimeState: true, clock: 's' },
       heatLoadJ: { persistent: true, runtimeState: true },
       // ⭐ The body's next wake on the game clock (organism-biology D17):
       // persisted, re-armed by its setter — a restart re-arms it and a
       // wake already past fires at once.
-      thermalWakeAtS: { persistent: true, runtimeState: true },
+      thermalWakeAtS: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /** Game-seconds of this body's next thermal wake, or 0 (D17). */
@@ -564,15 +564,14 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     }
 
     /**
-     * ⭐⭐ The far-past guard drops a gap only for a body that had NO wake
-     * armed (D17): absence is not billed. A resident body with a wake
-     * integrates the whole gap — a wake that fires late, after a restart or
-     * a day's clock jump, must still cool the frog through the night. A
-     * player's body is never billed for a gap: its absence is a logout.
+     * ⭐⭐ The far-past guard drops a gap only for a player's body: its
+     * absence is a logout. Every other body integrates the whole gap
+     * (cast-in-winter D8; it used to be every body with no wake armed).
      */
     private billsTheGap(): boolean {
-      if (MixinApi.isHasInteractive(this.regHost)) return false;
-      return this.thermalWakeAtS !== 0;
+      // ⭐ Every body but a player's bills its gap (cast-in-winter D8): an
+      // NPC off shift is out of the story and its stamp has already moved.
+      return !MixinApi.isHasInteractive(this.regHost);
     }
 
     /** Run `fn` as a projection: the clothes read once, no tap read live, nothing kept. */

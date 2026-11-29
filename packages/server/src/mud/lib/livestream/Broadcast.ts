@@ -137,9 +137,9 @@ export function BroadcastMixin<
     static fieldMeta: FieldMeta = {
       streamPhase: { persistent: true, runtimeState: true },
       streamReason: { persistent: true, runtimeState: true },
-      streamStartsAt: { persistent: true, runtimeState: true },
+      streamStartsAt: { persistent: true, runtimeState: true, clock: false }, // a broadcast is scheduled in real time
       streamAwayUntil: { persistent: true, runtimeState: true },
-      streamEndsAt: { persistent: true, runtimeState: true },
+      streamEndsAt: { persistent: true, runtimeState: true, clock: false }, // a broadcast is scheduled in real time
       streamTopic: { persistent: true, runtimeState: true },
       streamAgenda: { persistent: true, runtimeState: true },
       streamAgendaIndex: { persistent: true, runtimeState: true },

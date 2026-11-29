@@ -790,13 +790,13 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
      * window it closed would re-open from nothing.
      */
     static fieldMeta: FieldMeta = {
-      soilClockStamp: { persistent: true, runtimeState: true },
+      soilClockStamp: { persistent: true, runtimeState: true, clock: false }, // the ground keeps running
       _soilMeanMoisture: { persistent: true, runtimeState: true },
       // The sky edge's own checkpoint + the identity it integrates
       // against. All four persist: an unresolved ref that came back
       // resolved must not forget it across a restart, and the stamp is
       // the thing that makes the back-fill exact.
-      rainClockStamp: { persistent: true, runtimeState: true },
+      rainClockStamp: { persistent: true, runtimeState: true, clock: false }, // the ground keeps running
       _rainLocalityPath: { persistent: true, runtimeState: true },
       _rainSkyExposed: { persistent: true, runtimeState: true },
       _rainResolved: { persistent: true, runtimeState: true },
@@ -804,7 +804,7 @@ export function SoilMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
       // ⭐ water-supply D15: the inlets (authored), their stamp, the water
       // standing on the ground, and the salt the water has left.
       inlets: { persistent: true, authorable: true },
-      inletClockStamp: { persistent: true, runtimeState: true },
+      inletClockStamp: { persistent: true, runtimeState: true, clock: false }, // the ground keeps running
       pondedL: { persistent: true, runtimeState: true },
       soilSaltKg: { persistent: true, runtimeState: true },
     };
