@@ -7,9 +7,11 @@
  * `book` are each a controller of their own (`Bank<Sub>Controller`); bare
  * `bank` reads the balance (`BankBalanceController`).
  *
- * Holds the one resolution every subcommand starts from — *the bank here*
- * (the affording counter, else a `BankMixin` host in the room), refused
- * when there is none — and the refusal words they share. Accounts resolve
+ * Holds the one resolution every subcommand starts from — *which bank*
+ * (`BankingApi.bankFor`, the Exchange build): a bank named `at <bank>`, else
+ * the counter here, else the one bank app on your line — refused when there
+ * is none, or when two bank apps leave it open — and the refusal words they
+ * share. Cash needs the counter itself (`counterOf`). Accounts resolve
  * by identity + branch context (no number typed); the actor is the
  * context-derived author throughout.
  */
@@ -36,38 +38,62 @@ export interface BankModel extends CommandModel {
   count?: string;
   /** `borrow --for stock|wages`. */
   for?: string;
+  /** `… at <bank>` — which bank, when two of your bank apps could mean it. */
+  bank?: string;
+}
+
+/** Which bank the verb means, and the counter here when it is at one. */
+export interface BankAt {
+  bank: string;
+  counter: (Stuff & Bank) | null;
 }
 
 export abstract class BankControllerBase<
   T extends BankModel = BankModel,
 > extends BankingControllerBase<T> {
   async execute(model: T, context: CommandContext): Promise<void> {
-    const bank = this.resolveBank(context);
-    if (!bank) {
-      MessageApi.scene(context.commandGiver)
-        .topic(TOPIC)
-        .toSelf(Mml.compose`There's no bank here.`)
-        .send();
-      context.note({ kind: "controller-rejected", reason: "no-bank-here", detail: "bank" });
-      return;
+    const answer = BankingApi.bankFor(model.bank, this.counterHere(context));
+    if (!answer.ok) {
+      if (answer.reason === "no-bank-here") return this.noBankHere(context);
+      return this.refuse(context, answer);
     }
-    return this.atBank(bank, model, context);
+    return this.atBank({ bank: answer.bank, counter: answer.counter }, model, context);
   }
 
-  /** The subcommand's act, at the bank the giver stands at. */
+  /** The subcommand's act, for the bank the verb means. */
   protected abstract atBank(
-    bank: Stuff & Bank,
+    at: BankAt,
     model: T,
     context: CommandContext,
   ): Promise<void>;
 
+  /** *There's no bank here.* — said and noted. */
+  protected noBankHere(context: CommandContext): void {
+    MessageApi.scene(context.commandGiver)
+      .topic(TOPIC)
+      .toSelf(Mml.compose`There's no bank here.`)
+      .send();
+    context.note({ kind: "controller-rejected", reason: "no-bank-here", detail: "bank" });
+  }
+
+  /**
+   * The counter, for an act that needs one (cash across it, opening an
+   * account, borrowing, the book) — or *There's no bank here*: a bank's app
+   * reads your account from anywhere, and moves no coin.
+   */
+  protected counterOf(at: BankAt, context: CommandContext): (Stuff & Bank) | null {
+    if (at.counter !== null) return at.counter;
+    this.noBankHere(context);
+    return null;
+  }
+
   /** The giver's account at this bank, or the `no-account` refusal. */
   protected async accountHere(
-    bank: Stuff & Bank,
+    bank: string,
     context: CommandContext,
     sub: string,
   ): Promise<string | null> {
-    const accountId = await BankingApi.myAccountAt(bank.getBank());
+    const accountId = await BankingApi.myAccountAt(bank);
     if (accountId) return accountId;
     MessageApi.scene(context.commandGiver)
       .topic(TOPIC)

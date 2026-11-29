@@ -23,6 +23,8 @@ import type { CoinLine, CoinSupply } from "../../../lib/banking/Coinage";
 import { BankTransaction } from "../../../lib/banking/Transaction";
 import type { LedgerLeg } from "../../../lib/banking/Transaction";
 import type { Bank } from "../../../lib/banking/Bank";
+import BankApp from "../BankApp";
+import type { BankAnswer } from "../../../api/banking";
 import type { PaymentCredential } from "../../../lib/credential/Credential";
 import type { CredentialWallet } from "../../../lib/credential/CredentialWallet";
 import PaymentCard from "../../thing/PaymentCard";
@@ -1352,6 +1354,41 @@ function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null
     return { cred: line?.ensureCredential("payment") ?? null, keep: () => void line?.keep() };
   }
   return { cred: reachableCredential(actor), keep: () => undefined };
+}
+
+/**
+ * ⭐ Which bank a `bank` verb means (the Exchange build, D9): a bank NAMED
+ * (`at goodkin`) among the counter here and the bank apps on the acting
+ * person's line; else the counter here, as it always meant; else the one
+ * bank app; two apps and no name refuses `bank-which`, naming them — `bank`
+ * never picks between two banks. The app needs only the institution key, so
+ * no branch has to be loaded.
+ */
+function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+  const actor = ExecutionContextApi.getActor() as Stuff | null;
+  const line = actor !== null && MixinApi.isHasLine(actor) ? actor.lineShownTo(null) : null;
+  const apps: string[] = [];
+  for (const a of line?.getHostedApps() ?? []) {
+    if (a instanceof BankApp && !apps.includes(a.getBank())) apps.push(a.getBank());
+  }
+  const named = word?.trim().toLowerCase() ?? "";
+  const list = (keys: string[]): string =>
+    keys.length <= 1 ? (keys[0] ?? "") : `${keys.slice(0, -1).join(", ")} and ${keys[keys.length - 1]}`;
+  if (named) {
+    if (counter !== null && counter.getBank().toLowerCase() === named) {
+      return { ok: true, bank: counter.getBank(), counter };
+    }
+    const app = apps.find((k) => k.toLowerCase() === named);
+    if (app !== undefined) {
+      return { ok: true, bank: app, counter: counter !== null && counter.getBank() === app ? counter : null };
+    }
+    const banks = [...new Set([...(counter ? [counter.getBank()] : []), ...apps])];
+    return { ok: false, reason: "bank-unknown", facts: { bank: word!.trim(), banks: list(banks) } };
+  }
+  if (counter !== null) return { ok: true, bank: counter.getBank(), counter };
+  if (apps.length === 1) return { ok: true, bank: apps[0]!, counter: null };
+  if (apps.length > 1) return { ok: false, reason: "bank-which", facts: { banks: list(apps) } };
+  return { ok: false, reason: "no-bank-here", facts: {} };
 }
 
 /** Link a freshly-opened account onto the owner's line (best-effort). */
@@ -2876,6 +2913,12 @@ export class BankingLogic extends ApiLogic {
   public async ownerKeyOf(accountId: string): Promise<string | null> {
     const account = await accountByIdImpl(accountId);
     return account?.owner ?? null;
+  }
+
+  /** See {@link BankingApi.bankFor}. */
+  @CallSecurity(BankingApiCallers)
+  public bankFor(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+    return bankForImpl(word, counter);
   }
 
   /** See {@link BankingApi.linkAccount}. */

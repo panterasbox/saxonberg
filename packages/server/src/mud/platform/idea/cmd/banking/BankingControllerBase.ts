@@ -142,7 +142,8 @@ export abstract class BankingControllerBase<
     void giver.creditDeed({ discipline: "finance", difficulty: "easy", outcome: "success" });
   }
 
-  protected resolveBank(context: CommandContext): (Stuff & Bank) | null {
+  /** The bank counter here — the affording counter, else one in the room — or `null`. */
+  protected counterHere(context: CommandContext): (Stuff & Bank) | null {
     const source = context.commandSource as Stuff | undefined;
     if (source && MixinApi.isBank(source)) return source;
     // MQL enumerates; `isBank` is the interim capability filter (a future

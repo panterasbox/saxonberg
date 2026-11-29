@@ -1,0 +1,7 @@
+# `bank … at <bank>` naming a bank neither here nor on your line (the
+# Exchange build).
+facts:
+  bank: text
+  banks: text?
+says: "There's no '{{ bank }}' here or on your line.{% if banks %} You can bank with {{ banks }}.{% endif %}"
+topic: act.deed

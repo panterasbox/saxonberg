@@ -126,7 +126,7 @@ export abstract class Credential {
       case "key":
         return KeyCredential.fromData(row);
       case "license":
-        return LicenseCredential.fromData(row);
+        return new LicenseCredential(row);
       default:
         throw new Error(
           `Credential.fromData: unknown kind ${String(row.kind)}`,
@@ -425,19 +425,19 @@ export class LicenseCredential extends Credential {
 
   private _licenses: Map<string, LicenseEntry> = new Map();
 
-  static fromData(row: SerializedCredential): LicenseCredential {
-    const c = new LicenseCredential();
-    for (const l of row.licenses ?? []) {
+  /** A fresh record, or one rebuilt from its serialized row. */
+  constructor(row?: SerializedCredential) {
+    super();
+    for (const l of row?.licenses ?? []) {
       if (typeof l?.listing !== "string" || typeof l.app !== "string") continue;
       const kind: HeldLicenseKind = l.kind === "subscription" ? "subscription" : "owned";
-      c._licenses.set(l.listing, {
+      this._licenses.set(l.listing, {
         listing: l.listing,
         app: l.app,
         kind,
         ...(kind === "subscription" && typeof l.paidThroughS === "number" ? { paidThroughS: l.paidThroughS } : {}),
       });
     }
-    return c;
   }
 
   toData(): SerializedCredential {

@@ -1,0 +1,8 @@
+# Goodkin — the bank's app (the Exchange build, eternal-city-slate § 6e):
+# installed on your line, it lends `bank balance`, `bank statement` and
+# `bank transfer` for Goodkin from anywhere. Cash stays at the counter. A
+# second bank's app is these two rows with its own key.
+class: /platform/idea/BankApp
+data:
+  appName: Goodkin
+  bank: goodkin

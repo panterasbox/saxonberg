@@ -128,6 +128,14 @@ export type DrawResult =
   | { ok: true }
   | { ok: false; reason: "business-short" | "no-account" | "frozen" };
 
+/**
+ * ⭐ Which bank a `bank` verb means (the Exchange build): the institution
+ * key, and the counter here when the verb is at one (cash needs it).
+ */
+export type BankAnswer =
+  | { ok: true; bank: string; counter: (Stuff & Bank) | null }
+  | { ok: false; reason: "no-bank-here" | "bank-which" | "bank-unknown"; facts: Record<string, string> };
+
 export class BankingApi {
   /**
    * Mint money into an account — the central-bank faucet. Supply grows by
@@ -457,10 +465,21 @@ export class BankingApi {
   }
 
   /**
-   * Link `accountId` into `actor`'s REACHABLE payment credential (an
-   * implant or carried card — the actor composes no wallet mixin, so
-   * this stays an actor-relative Api walk; the `wallet use house`
-   * conferral seam). Returns false when the actor carries no credential.
+   * ⭐ Which bank a `bank` verb means for the acting person (the Exchange
+   * build, D9): a bank named (`at goodkin`) among `counter` — the counter
+   * here, or `null` — and the bank apps on their line; else the counter; else
+   * their one bank app. Two apps and no name refuses `bank-which`; none,
+   * `no-bank-here`. It replaces the controller's old *the bank here* read.
+   */
+  public static bankFor(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+    return logic().bankFor(word, counter);
+  }
+
+  /**
+   * Link `accountId` into `actor`'s payment credential — the one on their
+   * line at the Exchange (the Exchange build: the issuer writes the line
+   * directly), else a carried card (an NPC). Returns false when the actor
+   * holds none.
    */
   public static linkAccount(actor: Stuff, accountId: string): boolean {
     return logic().linkAccount(actor, accountId);
