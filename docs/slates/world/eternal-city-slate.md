@@ -3,7 +3,7 @@
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
-> bank branch · the NPC float sweep · the run on the bar's account · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
+> bank branch · the NPC float sweep · the market run (the list, the grant, dockets, substitution) · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
 
@@ -121,13 +121,44 @@ actually mean put back into the treasury."*
    but drinks at the bar because if they go to market street and buying things there they fuck with our
    economics."* A shop sells to a business account; a player's own wallet is turned away (*trade
    accounts only* — the shop's stated rule, content, not an engine wall). ⚠ So **the run buys on the
-   bar's account** — the shop bills the house, the player carries the goods and is paid the run's fee —
+   bar's account** — through a spending grant (§ 6b); the player carries the goods and is paid the run's fee —
    replacing logistics' buy-and-be-reimbursed for this run
    ([logistics.md](../../subsystems/logistics.md) § `restocks`).
 5. **The bank branch is open to everyone** — *"they should be able to bank though."*
 
 ⚠ This narrows markets-slate's *private NPC consumption is never a money flow*: the bar's staff do pay
 for their drinks from their wages — and the sweep returns what they keep.
+
+## 6b. ⭐⭐ The market run (2026-11-29) **[the grant DECIDED; the steps a LEAN]**
+
+The first player job (daves-bar-slate § *Demand at the bar*), built almost entirely from shipped pieces:
+
+1. **The list** — on the review day Mara, as keeper, derives the shopping list (derived par minus on
+   hand), each line with its tier: *gin, well, 0.75 L*.
+2. **The posting** on the works board by the door: *Market run for Dave's Bar · 6 lines · Market Street
+   · pays 4z plus your fare home*. The fee and the fare go into escrow, as every gig's pay does.
+3. **The claim** — `job claim`; Mara hands over the list as a sheet of paper, and ⭐ **grants the runner
+   a capped spend on the bar's account**: the list's cost plus a small margin, *Market Street only*,
+   ending at turn-in ([spending-grants-slate](../society/spending-grants-slate.md)). It shows in the
+   runner's `wallet`.
+4. **Out** — walk to the lounge's terminal and hop to Eternal City; the mana for this leg costs nothing
+   (Dave posts 0 — fast-travel-slate § *Whose mana*).
+5. **The shops** — `buy` on the grant. The trade-only rule reads the account behind it, sees a business,
+   and sells; the purchase settles on the spot from the bar's account (no tab — credit-slate § *The
+   charge account*). Each shop hands back a **delivery docket** (the blood loop's prescription-slip
+   shape).
+6. **Judgment** — a sold-out line may be substituted within the line (another well gin, or the premium
+   if the cap allows): the small piece of real work NPCs are bad at.
+7. **Carrying** — a bottle or two, a bag of limes, by hand or in a bag; glass dropped breaks.
+8. **Back** — the hop home on the TPA's batteries, about 1z, paid out of pocket and refunded from escrow.
+9. **Turn-in** — the goods on the receiving bench, checked against the list by the shipped supply
+   condition (a quantity by category, so *0.75 L of gin* is satisfied however it arrives); the fee and
+   fare are paid, the grant ends, Mara puts the stock away in the cellar.
+
+**If it goes wrong:** goods bought on the bar's account are the bar's — keeping them is theft, possible
+and remembered; a short delivery pays for what arrived; a run nobody finishes in its window is covered
+by the NPC carter. **Genuinely new:** the list as paper, the docket, substitution within a line, and the
+grant. Everything else ships — the board, escrow, the supply check, the carter.
 
 ## 7. Open
 
