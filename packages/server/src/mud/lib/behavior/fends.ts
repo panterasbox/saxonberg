@@ -13,8 +13,11 @@
  * every person row and visible there; a person who must not fend says
  * `{ remove: /lib/behavior/fends, why: … }` on their own row.
  *
- * Presence-gated (the default): an unwatched body is settled by arithmetic
- * when somebody looks, not by a beat nobody sees.
+ * ⭐ **Not presence-gated** (cast-in-winter W7): a body nobody watches
+ * still drinks, eats and goes to the fire, on the nightly beat — by the
+ * same acts, so its records are the ordinary ones and a watcher arriving
+ * finds it where its needs put it. (The plan's arithmetic settle, D15, is
+ * deferred to unobserved-economy-slate; this is the honest coarse twin.)
  */
 
 import type { EngagementSlot } from '../activity/Engaged';
@@ -32,10 +35,14 @@ export const brain = class {
     'town provides, and goes back to its post.';
   static consumes: readonly string[] = ['water', 'food', 'warmth'];
   static claims: readonly EngagementSlot[] = ['body'];
+  static presenceGated = false;
+  static ambient = false;
 
   static urgency(ctx: BrainContext): Urgency {
     const host = ctx.host;
     if (!(host instanceof NPC)) return new Urgency('idle');
+    // Out of the story is out of time: nowhere has no thirst to see to.
+    if (host.isOutOfStory()) return new Urgency('idle');
     const worst = host.worstDiscomfort();
     if (worst) return worst.urgency;
     // Nothing presses, and it is away from where it was: go back.

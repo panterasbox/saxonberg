@@ -1359,7 +1359,25 @@ house's declaration; `rg "wearGarments|putOn" S/lib` shows one seating
 implementation. Each checkpoint is made to fail once (B2).
 Commit: `build(cast-in-winter W6): amenities on the house, fending in the deliberation`.
 
-### W7 — Settling the unwatched (D15, D16)
+### W7 — Settling the unwatched (D15, D16) ✅ (re-planned)
+
+> **Re-planned in place.** D15's arithmetic settle (an event loop over the
+> stocks' solvers, `Burner.tendedUntil`, `reconcileEnvelope(untilS)`, the
+> metabolism exact-stepping) is **not built**. In its place: `fends` is
+> **not presence-gated**, so an unwatched hand drinks, eats and goes to the
+> fire on the nightly beat (the exception D10 already makes), by the same
+> acts as a watched one, and the body's heat and stocks reconcile on read.
+> The agreement test holds by construction: one path. Every record is the
+> ordinary one, written at its real game time, by the NPC's own turn
+> (tropes' act id through `_runAct`). The cost is one beat per NPC.
+> `fends` is idle out of the story. The settle's arithmetic, and its
+> saving, go to **unobserved-economy-slate**, with `settleUnwatched` as
+> the attach point named. Lenses 1 and 2: honest, and no author cost. The
+> MR lists this first.
+>
+> **D16 built:** `ConditionApi.die` reports a hypothermia, hyperthermia,
+> starvation or dehydration death of a body nobody is playing on its
+> row's `content-error` channel, naming the place. Read with `errors`.
 
 Files: `NPC.ts` (`settleUnwatched` and the two reconcile overrides),
 `S/lib/fire/Burner.ts` (`tendedUntil`), `Metabolic.ts` (step to next
