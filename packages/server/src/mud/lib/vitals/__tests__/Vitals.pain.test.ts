@@ -285,4 +285,23 @@ describe('pain — the felt read', () => {
     expect(b.feltPain().band).not.toBe(a.feltPain().band);
     expect(read(b)).toEqual(read(a));
   });
+  it('⭐ look — yourself: each hurt and the dulling; anyone else: the sign, never soreness', () => {
+    const look = (host: Creature, viewer: Creature): string => host.getMarkupLong(viewer);
+    const me = person();
+    const other = person();
+    me.afflict(wound('rupture', 'body.torso.liver', 1));
+    expect(look(me, me)).toContain('You feel a deep ache somewhere deep in your torso.');
+    expect(look(me, other)).toContain('They are wincing.');
+    expect(look(me, other)).not.toContain('You feel');
+    dose(me, TEA);
+    expect(look(me, me)).toContain('The pain is dulled.');
+    expect(look(me, other)).not.toContain('wincing');
+    const broken = person();
+    broken.afflict(wound('fracture', 'body.arm.left', 1.3));
+    expect(look(broken, other)).toContain('They are in agony.');
+    const sore = person();
+    sore.afflict(wound('contusion', 'body.arm.left', 1.5));
+    expect(look(sore, other)).not.toMatch(/wincing|agony/);
+    expect(look(sore, sore)).toContain('You feel an ache in your left arm.');
+  });
 });
