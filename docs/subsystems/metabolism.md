@@ -417,6 +417,14 @@ against a `Prescription` for THIS body. A closed `DoseRefusal`
 `not-licensed`) is what the verb words; the plan is instant
 (`durationMs: 0`) and spends the dose at completion.
 
+## Analgesia and drink (the pain build)
+
+`analgesia` is a read: `Vitals.analgesiaRelief()` — the strongest `relief`
+in force, an entry with `atStage` counting only at/above it — scales the
+felt pain and a conscious patient's strain on the table. Willow tea is 0.6;
+`alcohol.yaml`'s bands 2 · 3 · 4 carry 0.3 · 0.5 · 0.7. See
+[harm.md § Pain](./harm.md).
+
 ## Deliberately not modeled
 
 **Waste** (defecation/urination as a tracked reserve) is not a mechanic

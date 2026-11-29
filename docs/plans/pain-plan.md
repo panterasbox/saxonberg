@@ -526,7 +526,14 @@ Each ends at a commit, staged **by name**. Gate between waves:
 `pnpm test:near`, `trade-medicine`'s vitest where touched, and
 `lint:family`. `pnpm test` runs once, at code-complete.
 
-### W0 — probes (no source change)
+### W0 — probes (no source change) — ⏩ FOLDED INTO THE DRIVE
+
+> **Build note.** The five probes need a standing world; they are answered
+> by the drive's first run (W5) and recorded in the drive record, not as a
+> separate boot. Probe 5 (`worldHeldStill` on the card read) was routed
+> around in code instead: `feltPain()` reads as the body stands and never
+> reconciles, and the notice is seeded *before* a change lands (see W2's
+> note), so neither the BODY row nor the cue depends on it.
 
 Answer the five unverified facts in a standing world and record them in
 this plan's Risks section:
@@ -544,7 +551,20 @@ this plan's Risks section:
 
 **Commit:** `plan(pain): W0 probes recorded`.
 
-### W1 — the declaration and the read (D1–D7, D13)
+### W1 — the declaration and the read (D1–D7, D13) — ✅ DONE `9494084ed`
+
+> **Build note.** As planned, plus: (1) `feltPain()` does **not**
+> reconcile — it reads as the body stands (the `capacityAsStands` rule; a
+> `look` at another body must never integrate it). (2) The nerve walk also
+> checks every conduit *up the tree* from the nerve, so a high spine cut
+> numbs the legs (the lower spine hangs off the upper in the fixture) — a
+> nerve-only `innervatedBy` walk missed it. (3) ⚠ **Pre-existing defect**:
+> `squeeze` and `burst-eardrum` were afflicted at stage 0 under the decay
+> law and relieved on their first reconcile — they never did anything.
+> They now land at 1 and 3 (burst's decay rate is ~3 game days from 3).
+> (4) `burst-eardrum` also declares pain (*a sharp ache*, the head) — its
+> own cue says *"a stab of pain"*. (5) The squeeze's weight is 1.2 per
+> stage (hurting when it lands, sore as it fades); its site is the head.
 
 - `platform/idea/Condition.ts`: the `pain` union member; `atStage?` on
   `analgesia`; `HARM_DEFAULTS.PAIN_PER_SEVERITY`, `PAIN_TREATED_PER_SEVERITY`,
@@ -578,7 +598,17 @@ this plan's Risks section:
 **Acceptance:** the read is correct and nothing yet shows it.
 **Commit:** `feat(pain): the felt-pain read — wounds and conditions, through nerves, under relief`.
 
-### W2 — the body tells you (D8, D9)
+### W2 — the body tells you (D8, D9) — ✅ DONE `f8419ea86`
+
+> **Build note.** The seed is taken **before** a change (`afflict`,
+> `applyTreatment`, `leaveWoundOpen` call `seedPainBeforeChange`), else a
+> body's first wound would be its silent first read. A restored body that
+> already hurts is seeded by its first reconcile, silently. The cue speaks
+> only to an interactive **sensor** (the Respiration `bodyCue` gate — no
+> new empty `catch`). Both alarm terms are skipped for a body nobody plays
+> and for an unconscious one (else NOW would never settle). No help page
+> documents the BODY row's cues, so W2's help line went into the row's
+> own tooltip text (`Shelf.tsx` desc) and the subsystem docs.
 
 - `lib/vitals/Vitals.ts`: the three runtime fields; `noticePain()` at the
   reconcile tail; the two `nextInterestingAt()` terms; `rescheduleNotify()`
@@ -604,7 +634,13 @@ this plan's Risks section:
 **Acceptance:** AC 1, 2, 5 (felt half), 6, 7, 9, 10, 11 hold in a standing
 world by hand. **Commit:** `feat(pain): the BODY row's pain word and its cues`.
 
-### W3 — look, and the medic's read (D10, D11)
+### W3 — look, and the medic's read (D10, D11) — ✅ DONE `8185255e3`
+
+> **Build note.** Others never see `sore`, a competent medic included —
+> S10 read literally, and it is what makes *"a masked rupture lists with no
+> pain line"* true. `analyze patient`'s placement line reads at every band
+> (a wince is plain to anybody); `patient.yaml` has no help text to amend.
+> The look line for others is *"They are wincing."* (no pronoun guess).
 
 - `lib/vitals/Vitals.ts`: `painAugmenter`, appended to `markupAugmenters`.
 - `platform/idea/cmd/perception/AssessController.ts`: the pain block; the
@@ -622,7 +658,12 @@ world by hand. **Commit:** `feat(pain): the BODY row's pain word and its cues`.
 **Acceptance:** AC 3, 4, 5 (seen half). **Commit:**
 `feat(pain): look lists your hurts; others see a wince; a medic places it`.
 
-### W4 — the conscious operation (D12)
+### W4 — the conscious operation (D12) — ✅ DONE `aafaf2ba5`
+
+> **Build note.** ⚠ One behavior change beyond the plan's arithmetic: the
+> old controller applied analgesia's × 0.8 duration **even to an
+> unconscious patient**; the strain of an unconscious patient is `{1, 1}`.
+> `lint:controller-decisions` fell 501 → 499 and is re-pinned.
 
 - `lib/vitals/Vitals.ts`: `strain` on `operable()`'s ok answer and its
   `OperableAnswer` type.
