@@ -76,6 +76,16 @@ build should route the inhabited body's wake through ONE reconcile rather
 than teaching ten guards about sleep separately — a lifecycle seam, not ten
 flags.
 
+## ⚠ The first exception — Steward 6 (2026-11-29)
+
+The lounge's kitchen robot ([daves-bar-slate](../world/daves-bar-slate.md) § *The kitchen and Steward 6*) is a sentient
+construct whose species keeps no day and night (*circadian: aperiodic*), eats nothing, and is *powered* or *unpowered*. So
+**sleep pressure must read the species**; his rest is recharging, set by his own charge. ⚠ **Aperiodic is not
+sleepless** (the sperm whale is aperiodic and sleeps) — whether a body sleeps is its own declaration, apart from its
+circadian band ([mind-slate](./mind-slate.md) § M6, the census row 11).
+Hunger and exertion need the same exception (no diet; charge and wear in place of wind and lean). Design them in, rather
+than discover them.
+
 ## Related
 
 - [physiology-slate](./physiology-slate.md) Part 7d — in bed (posture) vs

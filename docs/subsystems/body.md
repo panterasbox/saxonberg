@@ -141,5 +141,7 @@ recipe — no source changed.
 - A per-species eye override, which would let a band shift derive from
   an eye's aperture (B36).
 - A lone silkworm ageing off its tray; a stack of one (B34).
+- A construct body (2026-11-29): construct modules, and a part **fitted** into a bay at runtime beside the
+  `missing` delta — designed in [mind-slate § M6](../slates/engine/mind-slate.md).
 - Conception and calving (`pregnant` and `with-young` ship as staged
   conditions only).

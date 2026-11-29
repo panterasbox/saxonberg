@@ -18,6 +18,18 @@ cd "$root" || exit 0
 iid=$(jq -r '.tool_input.merge_request_iid // "?"')
 branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
 problem=''
+# A merge that changes no SOURCE needs no suite (CLAUDE.md: "a green run
+# stays valid until a SOURCE file changes"): if the branch's source
+# fingerprint equals its fork point's, the MR is docs-only — allow silently.
+# Still requires the branch pushed as checked out, so the check is of what
+# the MR actually merges.
+if [ "$branch" != "HEAD" ] && [ "$branch" != "master" ] \
+  && git fetch -q origin "$branch" master 2>/dev/null \
+  && [ "$(git rev-parse HEAD)" = "$(git rev-parse -q --verify "refs/remotes/origin/$branch" 2>/dev/null)" ] \
+  && base=$(git merge-base HEAD origin/master 2>/dev/null) \
+  && [ "$(tools/source-fingerprint HEAD)" = "$(tools/source-fingerprint "$base")" ]; then
+  exit 0
+fi
 if [ "$branch" = "HEAD" ] || [ "$branch" = "master" ]; then
   problem="this worktree is not on a feature branch ($branch), so there is no suite record for what !$iid merges"
 elif git fetch -q origin "$branch" 2>/dev/null; [ "$(git rev-parse HEAD)" != "$(git rev-parse -q --verify "refs/remotes/origin/$branch" 2>/dev/null)" ]; then
