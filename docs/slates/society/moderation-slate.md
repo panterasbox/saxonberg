@@ -1028,6 +1028,34 @@ I'd say both get paid in consumer but I dont like the idea of double dipping for
 The same person may earn both over time from **different** acts (a constable who also gives blood); only the
 same act cannot count twice.
 
+### 25b. ⭐⭐⭐ Moderators at launch — light on process (2026-11-29) **[DECIDED — the owner]**
+
+The owner, on a proposal to make the pool a self-declared, derived list nobody holds: *"if it's who gets to
+be a moderator, I'm going to be making those calls in the beginning in practice … long term I'll want to
+offload all that process to staff of different kinds but I'd rather we be light on process now so that
+future staff can create the processes that work for them. personally all I care about is having a short
+application people can fill out to mod and then I'll chat with them personally."* So the derived-pool
+proposal is dropped; the reality is:
+
+1. **A short application** — a few questions, filled out in the game; the homepage's *start here* sends you
+   to sign in and apply. The shipped job machinery carries it (`job apply` to one opening, *moderator*, the
+   answers attached — [employment.md](../../subsystems/employment.md)): authored questions, no new system.
+2. **The owner reads it and chats with the applicant personally.**
+3. **Yes makes them a moderator** — the general badge: a seat meaning only *accepted as a moderator*, on
+   their profile, appointed by the owner as caretaker. **The pool is simply the accepted moderators** — so it
+   is the owner's for now, as the one who appoints.
+4. **Deputizing is a second seat in a specific body**, which carries the tools and the reach:
+   - **the Post's moderators** — the owner appoints as caretaker until five are seated, and **they elect the
+     Editor in Chief from among themselves** ([journalism-slate](./journalism-slate.md) § *founding the Post*);
+   - **the Constabulary's constables** — under a **High Constable the owner picks**, most likely one of the
+     moderators; § 7r's floor confirmation waits for a floor, and the owner appoints as acting PM meanwhile;
+   - **the Sergeant at Arms and the floor deputies** — later, once at least one Speaker exists to appoint for
+     the legislature.
+5. **Everything past that is the staff's to invent** — no written procedures now.
+
+§ 25's fuller machinery (the Clerk assigning public moderators, tenure badges, the private mirror, reach
+thresholds) **stays the long-term design**, for the staff to adopt or replace.
+
 ### ⭐ The host's slur filter — needed now
 
 The instance is on the public web today. **The host's floor** — the operator as host, a separate actor
