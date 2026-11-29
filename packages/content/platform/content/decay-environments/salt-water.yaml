@@ -1,0 +1,12 @@
+# salt-water — the sea (decomposition D5).
+#
+# ⭐ Wet, airy enough and salt: the fastest rust there is. Salt slows rot
+# a little; nothing molds under water. The open sea's mean, not the deep's.
+name: salt water
+description: The sea, well stirred and salt.
+wetness: 1
+oxygen: 0.6
+sky: 0
+pH: 8.1
+salinityPpt: 35
+temperatureC: 10

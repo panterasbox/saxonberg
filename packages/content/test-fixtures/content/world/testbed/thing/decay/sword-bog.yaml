@@ -1,0 +1,10 @@
+# The test sword, fifty years in peat-bog (decomposition D7, D17): its state is
+# derived once at mint from this history and nothing else.
+# The decomposition drive clones it with the wizard `clone` (D17).
+unreachable: exemplar
+extends: /world/testbed/thing/decay/sword
+data:
+  shortDescription: bog sword
+  keywords: [sword, "bog sword"]
+  history:
+    - { in: /platform/decay-environments/peat-bog, years: 50 }

@@ -1,0 +1,13 @@
+# peat-bog — waterlogged, acid and nearly airless (decomposition D5).
+#
+# ⭐ The classic preserver: with no oxygen nothing rusts or rots, and the
+# acid stops the rot that could; a sword fifty years down comes up whole.
+# Under water, so nothing molds; buried, so the sky never reaches it.
+name: a peat bog
+description: Waterlogged peat, acid and nearly airless, under the turf.
+wetness: 1
+oxygen: 0.02
+sky: 0
+pH: 3.8
+salinityPpt: 0
+temperatureC: 8

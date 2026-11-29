@@ -51,6 +51,10 @@ data:
   # is what the prose already describes.
   props:
     - /trade/quarrying/thing/spade
+    # ⭐ A sword cut out of the face (decomposition D12): fifty years in the
+    # peat, and whole for it — the bog preserves what damp ground eats. The
+    # bank keeps, so it is found once.
+    - /world/moor/thing/bog-sword
   exits:
     west:
       destination: /world/moor/stormy-heath

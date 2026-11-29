@@ -1,0 +1,10 @@
+# The iron bar, pitted with rust (decomposition D17): lighter by the
+# metal the rust ate, and capped below sound.
+# The decomposition drive clones it with the wizard `clone` (D17).
+unreachable: exemplar
+extends: /world/testbed/thing/decay/bar
+data:
+  shortDescription: pitted bar
+  keywords: [bar, "pitted bar"]
+  decay:
+    whole: { corrosion: pitted }

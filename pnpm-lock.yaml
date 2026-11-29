@@ -2807,6 +2807,9 @@ importers:
       '@saxonberg/content-energy':
         specifier: workspace:*
         version: link:../energy
+      '@saxonberg/content-generic-objects':
+        specifier: workspace:*
+        version: link:../generic-objects
       '@saxonberg/content-ground':
         specifier: workspace:*
         version: link:../ground

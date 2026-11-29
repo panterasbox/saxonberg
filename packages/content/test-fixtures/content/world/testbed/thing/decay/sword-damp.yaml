@@ -1,0 +1,10 @@
+# The test sword, fifty years in damp-ground (decomposition D7, D17): its state is
+# derived once at mint from this history and nothing else.
+# The decomposition drive clones it with the wizard `clone` (D17).
+unreachable: exemplar
+extends: /world/testbed/thing/decay/sword
+data:
+  shortDescription: damp sword
+  keywords: [sword, "damp sword"]
+  history:
+    - { in: /platform/decay-environments/damp-ground, years: 50 }

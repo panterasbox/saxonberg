@@ -1,0 +1,12 @@
+# The claims office's hire pick (decomposition D12, D14) — mining's pick,
+# off the rack, and the rot demonstration: its ash haft has gone PUNKY,
+# sound outside and rotten within. The eye reads only *gone soft*; a blade
+# pressed into it (`analyze soundness`) tells the rest, and three blows of
+# `hew` break it. `fit` a new haft (the Terminus general store sells them)
+# and it works again.
+extends: /trade/mining/thing/pick
+data:
+  shortDescription: old miner's pick
+  keywords: [pick, miners-pick, "miner's", miner, old, hire]
+  decay:
+    haft: { rot: punky }

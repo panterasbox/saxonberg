@@ -689,6 +689,17 @@ tail). A two-piece mould is itself an assembly — the platform `Mould`
 composes `Assembled`, so a mould with a `bill` of two halves is worn and
 mended at its joint, and every bill-less mould reads *It is one piece*.
 
+## Decay on a line (decomposition, 2026-11-28)
+
+A `PartLine` can carry decay marks (`decay?`, rust · rot · mold · frost)
+and the metal its corrosion cost (`lostKg?`), authored on a row's
+`decay:` by part name or derived once from its `history:`. A mark is a
+CEILING every writer of `line.condition` clamps to (one read,
+`lineCeiling`); a failing band fails the line through the shipped failure
+path; `fit` (a fully replaced line) and a reforge clear the mark and the
+loss; `repair` stops at the ceiling and names the cure. The whole's marks
+stay Durable's. See [decay.md](./decay.md).
+
 ## Deferred seams
 
 - The table and wardrobe (`Fitting`, `Chest` as hosts), casks that are not

@@ -46,6 +46,8 @@ import { WorldClockApi } from '../../api/worldclock';
 import { AppSettingKeys } from '../config/AppSettings';
 import { TemplatePaths } from '../paths';
 import { Contamination } from '../material/Contaminable';
+import { BrushableMixin, type BrushRefusal, type BrushResult } from './Brushable';
+import type { BrushOffer } from '../material/DecayMark';
 import { WashableMixin } from './Washable';
 import { DirtKinds, type DirtKindDescriptor } from './DirtKind';
 import type { CleanserAction, CleanserDescriptor } from './Cleanser';
@@ -332,7 +334,8 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
 ) {
   // ⭐ A soilable thing is washed (`WashableMixin`, controller-liquidity W7c):
   // `wash` asks it the plan, and the default washes the load by `washSite`.
-  return class SoilableMixin extends WashableMixin(Base) implements Soilable {
+  // …and brushed (`BrushableMixin`, decomposition D9): the loose dirt out.
+  return class SoilableMixin extends BrushableMixin(WashableMixin(Base)) implements Soilable {
     static _mixinName: string = 'SoilableMixin';
 
     static fieldMeta: FieldMeta = {
@@ -557,6 +560,25 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         return 'sanitised';
       }
       return 'clean';
+    }
+
+    /**
+     * ⭐ `brush`'s dirt half (decomposition D9): a soilable thing can give up
+     * loose dirt, which is only known by brushing it — so it never refuses
+     * ahead of the work, except that a floor is swept, not brushed.
+     *
+     * @nothing `null`: a brush may go over it.
+     */
+    public override brushRefusal(offer: BrushOffer): BrushRefusal | null {
+      if (MixinApi.isFloor(this as unknown as Stuff)) return { ok: false, reason: 'sweep-it', facts: {} };
+      return this.strongerRefusal(null, super.brushRefusal(offer));
+    }
+
+    /** `brush`'s dirt half: the loose dirt out, added to what the rest of the thing gave up. */
+    public override brushDown(offer: BrushOffer, effort: number): BrushResult {
+      const out = super.brushDown(offer, effort);
+      if (MixinApi.isFloor(this as unknown as Stuff)) return out;
+      return { ...out, dirt: { ...out.dirt, ...this.brushOff(effort) } };
     }
 
     public brushOff(effort: number, site: string = WHOLE_SITE): Record<string, number> {
