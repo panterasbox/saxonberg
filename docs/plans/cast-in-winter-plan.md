@@ -1714,4 +1714,29 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)*
+`packages/wire/tests/cast-in-winter.dirty.wire.test.ts`, owned world on
+2013, fresh database. Five runs; the last code is green on every suite in it.
+
+| step | result |
+|---|---|
+| 1 a byre is warm | ✅ six housed cows give 3.9 kW; steady +2.1 K, and the housed byre reads above the turned-out one after 3 h (brick is slow) |
+| 2 work warms | ✅ on shift the smith makes over 1.5× the heat she does off it |
+| 5 a Cast drinks | ✅ over a game day the smith's hydration stays within 30 points (drinking at the town's cistern) |
+| 6 a fire is kept | ✅ the smith lights the forge her house declares |
+| 7 / 7a off shift | ✅ the clerk leaves the story at 18:00 and comes back at 09:00 having spent nothing while away |
+| 10 sleeves | ✅ the biped's `arms` slot covers both arms |
+| 3, 4, 8, 9, 11, 12, 13, 14, 15 | not driven — the owner's call at the sweep (9 needs a no-supply fixture; 13 is the gym bench) |
+
+**What it found** (each fixed in `fix(cast-in-winter): what the drive found`):
+- `Behaved.getBehaviors()` returned `null` for a row with no behaviors of
+  its own: now that every NPC is asked where it goes off shift,
+  `calledToAt` iterated it and **took the world down** (pre-existing).
+- The clock's `advance` drain counted HELD schedules as due and never
+  settled (*"heartbeat did not settle (runaway schedule?)"*).
+- The byre had no walls or door in its row, so its herd's warmth went
+  straight out of the open way to the yard (+0.15 K): brick, slate and a
+  byre door shut in winter make it +2.1 K.
+- The drive's own staging (no `Quantity` in the eval sandbox; `||` reads as
+  a pipe; the attendant works around the clock).
+
+Soak drive: `packages/wire/tests/cast-in-winter.soak.dirty.wire.test.ts`.
