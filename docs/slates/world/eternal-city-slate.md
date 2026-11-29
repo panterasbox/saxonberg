@@ -24,6 +24,23 @@ putting on AWS you just get the bar, the lounge, and whatever content we decide 
 economically. no university, no dorms, no onboarding, none of that yet … maybe call it eternal city for
 now, and it'll be the seed of a new terminus when we finally start making the actual city."*
 
+## 0b. ⭐ *Eternal City* is our name, never the game's (2026-11-29) **[DECIDED — the owner]**
+
+*"just call it all 'Market Street' it's only like 3 rooms isn't it? … I dont want the name 'Eternal City'
+anywhere in the content. like its fine for us to call it that but in the game it's just 'Market Street'
+and is just sort of its own thing a street in the middle of nothing"* — and, on the path: *"you can keep it
+named /world/eternal-city if it leaks thats fine I just dont want anything headlining the city name it's
+not important and it's all going away when we stand up Terminus for real."*
+
+- **Every street room is just *Market Street*** — no section names; the shops, the bank lobby and the dead
+  end open off it. (Supersedes § 3's sections and dead-end names.)
+- **Nothing in the content headlines a city** — the TPA board's destination is *Market Street*, labels read
+  *Imported by …, Market Street*, no room or line announces *Eternal City*. Around the street, nothing: its
+  ends lead nowhere, and it is its own thing, like the lounge.
+- **The pack and path keep the working name** (`eternal-city`, `/world/eternal-city`); a player seeing the
+  path is fine. The canon's *Terminus, the Eternal City* stays reserved for the real city, which replaces
+  all of this.
+
 ## 1. ⭐⭐ What it is **[DECIDED]**
 
 - **Permanent content, admitted from a trace.** A shop, a job or a fixture exists here only if a line
@@ -57,7 +74,7 @@ wholesale-market-slate's, later.
 The shops close the bar's three supply gaps (vermouth, vinegar, glassware — the par sheet's
 no-producer lines). The counters are self-service for now (§ 6i).
 
-## 3. ⭐ Market Street **[DECIDED — the name and the shape; the layout is a lean]**
+## 3. ⭐ Market Street **[DECIDED — the name; the section layout below is superseded by § 0b: every street room is just *Market Street*]**
 
 The owner: *"the street can be called Market Street and probably has a few sections and dead ends."*
 One street off the TPA terminal, growing as the trace admits more. The proposed shape (section names
@@ -270,7 +287,7 @@ vision for how we solve problems."*
 1. **Where and what it costs** — the terminal end of Market Street, beside the bank's machine lobby; 100 τ
    a ride each way; out of the lounge free (Dave's line), back about 1z on the TPA's batteries, network
    fee 0 ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*). The demo's network is two
-   nodes — the lounge and Eternal City; the placeholder city's terminal is off the board.
+   nodes — the lounge and Market Street (the board's name for it, § 0b); the placeholder city's terminal is off the board.
 2. **One big battery.** Eternal City has no mana source, so its gate runs on TPA cells, and a gate drains
    standing ready (*absence is a cost*). The cell is sized so standby plus demo traffic never takes it
    to grey — one number on the row. **Left: swapping the TPA's batteries as a player job** (the slate's
@@ -326,7 +343,7 @@ content pass under it.
 2. **The reset sweep restocks** the import lines to par, as shipped. With one buyer — the bar, a bottle
    or two a week — nothing sells out, so **substitution waits for more buyers** (players stocking venues
    of their own). No artificial sell-outs.
-3. **Labels name the importer** — *Imported by [the wine merchant], Market Street, Eternal City* — the
+3. **Labels name the importer** — *Imported by [the wine merchant], Market Street* — the
    real fact we have, as on real imported goods. The country of origin is added when the place-names
    conversation names the places (branding B8).
 
@@ -334,4 +351,4 @@ content pass under it.
 
 1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
    the city's own utility with no venue.
-3. **The section names** of Market Street, and the clerks' cast.
+3. The clerks' cast (when the clerk seats fill).
