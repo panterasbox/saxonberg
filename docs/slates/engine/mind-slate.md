@@ -8,6 +8,8 @@
 > emote-distribution read, no situational or persistent condition in
 > code. *(Compacted 2026-09-19 — one stale status block cut, body kept
 > whole; ledger: `docs/plans/slate-compaction/unlinked-1.md`.)*
+> ⭐ **2026-11-28 — the next build is scoped** (§ *The build, scoped* at the end): tier 1 and its five
+> readers; equanimity shows as a felt word; "acting against your traits" comes through the moral pack.
 > **Left:** the equanimity Reserve + the stress equilibrium (the deferred
 > `traits-stress` build named in trait.md) · the start/stop axis on
 > `AbortReason` · emotes as evidence about the ACTOR (rate · range ·
@@ -863,3 +865,63 @@ Proposed, not ruled on:
 
 The first reader's input ships in the smell and taste build: a signed, per-person
 liking read, scaled by hunger, plus a record of what you've eaten.
+
+## ⭐⭐⭐ The build, scoped — after the tropes build and the bar (owner, 2026-11-28) **[DECIDED]**
+
+The owner: *"I'm really actually mostly interested in exploring how all this hits the mind slate which
+I want to build next as soon as a build agent is free."* Held after the day's bar design
+([daves-bar-slate](../world/daves-bar-slate.md) § *What a drink is for*), the
+[lounge](../world/lounge-slate.md)'s abstract/concrete split, and the biome, bestiary, surgery and
+afterlife designs.
+
+### M1 · The meter is kernel; "acting against yourself" comes through the moral pack
+
+This slate assumed traits computed from what you did. Since the [tropes build](./tropes-slate.md)
+**traits are written by tropes, and tropes live in an optional moral pack** (morality-commons; no
+load-bearing pack may depend on it). So:
+
+- **Kernel:** the equanimity meter; body states slowing its recovery (hunger, thirst, cold,
+  tiredness, pain, grime — the interlock's throttle); liking, company and sleep restoring it; fear and
+  shock spending it; the break as the mental faint.
+- **Only where a moral pack writes traits:** acting against your own traits spends it. Without a pack,
+  equanimity still moves with body, food, company and sleep — the lounge's split again (abstract and
+  amoral; concrete with a morality).
+
+### M2 · The build is tier 1 and its five readers
+
+Tiers 2 and 3 are content on the system later (this slate's own build order).
+
+| reader | what equanimity does there |
+|---|---|
+| **composure** — combat and magic | fills the inert `g(composure)` seam in the sharpness law; low equanimity slows mana's recovery (body → mind → magic) |
+| **starting and stopping** long or demanding acts | harder to start, harder to sustain — the abort axis, changing what is easy, never what is possible |
+| **emotes** | expression shifts, as evidence, never effects |
+| **regard** | others read a change only from their own baseline — the relationship is the instrument |
+| **substances** | the cope spiral through the [intoxication-slate](./intoxication-slate.md): relief now; worse sleep and a slower tomorrow; tolerance; dependence, with withdrawal spending equanimity — never against an absent body |
+
+### M3 · ⭐ Tier 1 shows as a felt word; tiers 2 and 3 never show
+
+Equanimity reads as a felt word, the way *tired* does — exertion's word-ladder shape, which the
+interlock proposed. A **condition** (tiers 2 and 3) is never shown: the channel principle stands, and
+the record is how you find out.
+
+### M4 · How the day's designs land here
+
+- **The bar's loop is the mind's** — a liked drink or meal restores, scaled by need (the liking read
+  ships); **company restores**, which gives the lounge a reason that is physics, not game; ⭐ **the
+  bartender who knows you is the instrument** — only someone with your baseline can tell you are not
+  okay, so being a regular means somebody notices (in the Pantera's Box Lounge, a trope can record it as
+  an aid beat).
+- **The field spends, the town restores** — fear, the dark ring, a companion's death, field rations with
+  little relief (spoilage: you cannot pack your favorite meal); back to a lodge or the bar. The hunt's
+  arcs get a rhythm with no rule written.
+- **Grief is situational** (tier 2) — a wake is company.
+- **The Gage question** ([surgery-specialty-slate](../trades/surgery-specialty-slate.md) S7) has its
+  home: a brain injury changes the mind's state, never traits directly.
+- **Liston's spectator, dead of fright**, is the break.
+
+### M5 · Not in this build
+
+**The flavor gaps** — solid dishes tasting of their ingredients, heat changing flavor, the missing
+sensations, the pantry, a seasoning step — are their own build →
+[flavor-slate](../trades/flavor-slate.md). The mind build needs only the liking read, which ships.
