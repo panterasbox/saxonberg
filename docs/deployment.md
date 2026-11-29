@@ -616,3 +616,35 @@ Lightsail cost target, deploy-time materialization is the better fit.)
   with `--with-decryption`).
 - **Non-secret config** → SSM `String`, or just the env file.
 - **Local dev** → `packages/server/.env`. Never touches SSM.
+
+## ⭐ The deployment repo — one per instance (designed 2026-11-29, not built)
+
+Today one repo holds everything because one operator runs one platform. When content packs move to their own repos,
+three kinds of thing stay distinct, and the test is **who it is the same for**:
+
+| repo | holds | the same for |
+|---|---|---|
+| **the platform** | the engine — AGPL code | everyone |
+| **a pack** | content any instance may install (portable) | whoever installs it |
+| ⭐ **the deployment** | the facts about ONE running instance | only that instance |
+
+The deployment repo already exists in all but name: packs are discovered from the **deployment manifest** (the root
+`package.json`, or `SAXONBERG_DEPLOYMENT_ROOT` — [content-packs.md](./subsystems/content-packs.md)), and when packs are
+their own repos *"that manifest is the only file that changes."* The deployment repo is where that file lives. It
+holds:
+
+- **the manifest** — which packs this instance runs, at which versions;
+- **the instance's non-secret config** — what SSM `String` and the env file hold today (secrets stay in SSM
+  `SecureString`, never the repo);
+- ⭐ **the operator's budget** — the real-money ceiling the host commits (hosting, LLM spend): a reviewed file, a
+  commit per change. A budget is not a pack — no other instance would ever install it;
+- **the in-runtime VCS's remote** — the instance's `authoring` branch (`GitApi` snapshot-and-push) pushes here, so
+  the instance's document tree is versioned beside its config — including the **polity's appropriation**
+  ([llm-economy-slate](./slates/platform/llm-economy-slate.md) § 12).
+
+**Two budgets, one repo.** The operator's ceiling is a file the **operator** commits; the appropriation inside it is a
+document the **committee** holds title to and edits in-world (the `budget` verb). Both are versioned in the deployment
+repo; the committee can never edit the ceiling, and only a new ceiling raises the appropriation's cap.
+
+**Public or private is the operator's call** — the AGPL covers code, not an instance's config. Transparency comes from
+the published export (Open Fiscal Data Package), not from opening the repo.
