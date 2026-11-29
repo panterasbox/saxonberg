@@ -569,7 +569,7 @@ Builds on § *The cellar and the room* (one `down` from the bar; kegs feeding th
 
 1. **The node is a spring** — mana welling up with water, and **the lounge's cistern is fed by it**: one
    source for the free water and the free power. Its kind on the mana pack's node grid is flowing water
-   ([mana-economy-design-pack](../society/mana-economy-design-pack.md)).
+   ([mana-economy-design-pack](../engine/mana-economy-design-pack.md)).
 2. **The cellar is a walk-in cooler** — the energy pack's shipped `ColdRoom`, not a naturally cool cellar
    (a pocket dimension has no ground to keep it cool): kegs at serving temperature so the taps pour cold,
    overstock produce, opened vermouth and wine. **Dry storage sits outside the cooler** — spirit
