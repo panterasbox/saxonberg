@@ -2,8 +2,8 @@
 
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
-> **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops and the
-> bank branch · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
+> **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
+> bank branch · the NPC float sweep · the run on the bar's account · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
 
@@ -99,11 +99,38 @@ The load is small: the street lights, the greengrocer's cold case. The terminal 
 Rejected: lamp-oil (commits the city to an epoch the bar's fridge and TVs already contradict, and
 adds a fuel to carry); a fuel power house (a building, fuel and staff for one street).
 
-## 6. Open
+## 6. ⭐⭐ The demo's money loop **[DECIDED — the owner, 2026-11-29]**
 
-1. **The money loop.** With every good and every kWh imported, money drains at the edge; the reserve's
-   faucet (the bar's subsidy, opening advances, wages) has to equal that drain at steady state —
-   markets-slate's price levers and import ceiling are the dials. Presented, not ruled.
-2. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
+The owner: *"we're not gonna have a circulating economy with 1 business and that's fine, we're just
+demoing the game right now. so the money flow is really new characters get minted and money comes in,
+they can spend it on the bar and thats it really so it goes where it goes from there but eventually
+just gets burned so new players dont continue to inflate for no reason"* — and *"when I say 'burn' I
+actually mean put back into the treasury."*
+
+1. **Money enters only when a new member arrives** — the perpetual (`reserve.moneyPerActiveMember ×`
+   active members, minted into the treasury and never redeemed) and the Arrival Note's disbursement.
+   Unchanged from what ships ([credit.md](../../subsystems/credit.md)). Imports stay free of money.
+2. **Players spend it at the bar, and only there.** The bar pays its staff, who drink part of it back.
+3. ⭐ **The sweep: every NPC account keeps a working float, and what is above it returns to the
+   treasury** (a real → real transfer on the roster tick; the money supply does not move). It covers
+   the bar's house account, the bartenders (a float of about one shift's pay) and the Market Street
+   shops. The treasury then funds the bar's red P&L again, so the loop is mostly self-funding and
+   needs no override. Rejected: a true burn (a drain), and topping the perpetual up against total
+   supply.
+4. ⭐ **Market Street sells to the trade only** — *"right now I dont really want them buying anything
+   but drinks at the bar because if they go to market street and buying things there they fuck with our
+   economics."* A shop sells to a business account; a player's own wallet is turned away (*trade
+   accounts only* — the shop's stated rule, content, not an engine wall). ⚠ So **the run buys on the
+   bar's account** — the shop bills the house, the player carries the goods and is paid the run's fee —
+   replacing logistics' buy-and-be-reimbursed for this run
+   ([logistics.md](../../subsystems/logistics.md) § `restocks`).
+5. **The bank branch is open to everyone** — *"they should be able to bank though."*
+
+⚠ This narrows markets-slate's *private NPC consumption is never a money flow*: the bar's staff do pay
+for their drinks from their wages — and the sweep returns what they keep.
+
+## 7. Open
+
+1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
    the city's own utility with no venue.
 3. **The section names** of Market Street, and the clerks' cast.
