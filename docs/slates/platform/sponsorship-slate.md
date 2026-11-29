@@ -189,6 +189,10 @@ gonna end at emotes we have a whole simulation to market. and again, a codified
 incentives structure answerable to a codified governance framework."* And: *"personally
 I'm eager to do business with Coca-Cola but I'll settle for Pepsi."*
 
+> ⭐ **Widened (2026-11-29, [branding-slate](../society/branding-slate.md) B7):** a real brand may join a
+> corpo **or stand independent**, as its own pack either way, under the install vote; and it registers
+> at the Registrar of Corporations like any brand (B3).
+
 ### 11.1 A brand joins a corpo, and picks a package
 
 - ⭐ **The usual route: a real brand joins one of our fictional corpos** (Coca-Cola as
