@@ -16,7 +16,11 @@ data:
   toxinBehavior:
     toxinType: analgesia
     absorptionRate: 6
-    clearanceRate: 1.5
+    # ⭐ Per GAME MINUTE (zero-order): one dose (2) holds the first band for
+    # about two game hours, as willow bark does. It was 1.5 — the whole
+    # dose gone in about a minute, so no relief was ever felt (found by the
+    # pain drive).
+    clearanceRate: 0.008
     potency: 1
     bands:
       - { threshold: 1, severity: 1 }

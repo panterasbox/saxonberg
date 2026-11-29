@@ -80,7 +80,12 @@ async function painWord(s: Session): Promise<string | null> {
 /** A command's prose, plus whatever the body said just after it (the cue
  * rides the alarm, a beat behind the command's own narration). */
 async function doAndHear(s: Session, text: string, ms = 1500): Promise<string> {
+  // ⚠ What the body said since this session's last command first: a cue
+  // booked by someone else's act (a wizard's staging, a clock jump) lands
+  // between commands, and `cmd` clears the buffer when it starts.
+  const pending = await s.listen(ms, { sinceDrain: true });
   const said = plain(await (await s.cmd(text)).said());
+  if (pending) return `${pending}\n${said}\n${await s.listen(ms, { sinceDrain: true })}`;
   const after = await s.listen(ms, { sinceDrain: true });
   return `${said}\n${after}`;
 }
@@ -90,6 +95,12 @@ async function bodyOf(who: Session): Promise<string> {
   return plain(await (await wiz.cmd(`testharness body ${who.handle}`)).said())
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, '&');
+}
+
+/** A body named for another viewer: `#<id>` (a handle is not a name others see). */
+async function ref(s: Session): Promise<string> {
+  const rows = await s.query('me', { fields: ['bodyState'] });
+  return `#${String((rows[0] as { stuffId?: string } | undefined)?.stuffId ?? '')}`;
 }
 
 async function conscious(s: Session): Promise<void> {
@@ -171,16 +182,16 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
   }, 180_000);
 
   it('5 · ⭐ the wince — someone else sees real pain', async () => {
-    const seen = plain(await (await onlooker.cmd(`look ${patient.handle}`)).said());
+    const seen = plain(await (await onlooker.cmd(`look ${await ref(patient)}`)).said());
     log('step 5 look', seen);
     expect(seen).toMatch(/They are (wincing|in agony)\./);
   }, 60_000);
 
   it('6 · ⭐ the medic places it — an untrained eye the worst place, a competent one the character', async () => {
-    const plainEye = plain(await (await onlooker.cmd(`assess ${patient.handle}`)).said());
+    const plainEye = plain(await (await onlooker.cmd(`assess ${await ref(patient)}`)).said());
     log('step 6 untrained', plainEye);
     expect(plainEye).toMatch(/is (in pain|in agony) — deep in the torso\./);
-    const trained = plain(await (await medic.cmd(`assess ${patient.handle}`)).said());
+    const trained = plain(await (await medic.cmd(`assess ${await ref(patient)}`)).said());
     log('step 6 competent', trained);
     expect(trained).toMatch(/is (hurting|in agony) — an ache somewhere deep in the torso\./);
   }, 60_000);
@@ -190,7 +201,7 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     // dose taken from it. ⚠ DRINKING the pot reaches no band (a finding for
     // clinical-medicine: a drink's dose is divided by body mass) — `dose`
     // is the remedy's verb.
-    const before = plain(await (await medic.cmd(`assess ${patient.handle}`)).said());
+    const before = plain(await (await medic.cmd(`assess ${await ref(patient)}`)).said());
     await hand(patient, POT);
     await hand(patient, BARK);
     const steep = plain(await (await patient.cmd('steep bark in pot')).said());
@@ -203,16 +214,16 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     await conscious(patient);
     expect(heard).toMatch(/The pain is dulled\./);
     expect(await painWord(patient)).toBe('sore');
-    const after = plain(await (await medic.cmd(`assess ${patient.handle}`)).said());
+    const after = plain(await (await medic.cmd(`assess ${await ref(patient)}`)).said());
     expect(after, 'the bruise is still there').toMatch(/contusion/);
     expect(before).toMatch(/contusion/);
   }, 240_000);
 
   it('8 · ⭐ the mask hides the sign — no wince now, though the organ is torn', async () => {
-    const seen = plain(await (await onlooker.cmd(`look ${patient.handle}`)).said());
+    const seen = plain(await (await onlooker.cmd(`look ${await ref(patient)}`)).said());
     log('step 8 look', seen);
     expect(seen).not.toMatch(/wincing|in agony/);
-    const plainEye = plain(await (await onlooker.cmd(`assess ${patient.handle}`)).said());
+    const plainEye = plain(await (await onlooker.cmd(`assess ${await ref(patient)}`)).said());
     expect(plainEye).not.toMatch(/in pain|in agony/);
   }, 60_000);
 
@@ -278,18 +289,25 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     const p1 = await open('painop1', WARD);
     const p2 = await open('painop2', WARD);
     for (const p of [p1, p2]) {
-      await wound(p, 'body.leg.left', 'edge', 2.5);
+      // The same bleeding cut on both, so only the relief differs.
+      await wound(p, 'body.arm.left', 'edge', 1.5);
       await p.cmd('lie');
     }
     await afflict(p2, ANALGESIA);
-    const a = plain(await (await medic.cmd(`operate ${p1.handle} for bleed-control`)).said());
-    log('step 13 undulled', a);
-    await medic.cmd('stop');
-    const b = plain(await (await medic.cmd(`operate ${p2.handle} for bleed-control`)).said());
-    log('step 13 dulled', b);
-    await medic.cmd('stop');
-    expect(a).toMatch(/begin|operat/i);
-    expect(b).toMatch(/begin|operat/i);
+    const length = async (p: Session): Promise<number> => {
+      const r = await medic.cmd(`operate ${await ref(p)} for bleed-control`);
+      const said = plain(await r.said());
+      const started = (r.notes as Array<{ kind?: string; duration?: number }>).find((n) => n.kind === 'engagement-started');
+      log(`step 13 ${p.handle}`, `${said} — ${String(started?.duration)}`);
+      await medic.cmd('stop');
+      return started?.duration ?? NaN;
+    };
+    const undulled = await length(p1);
+    const dulled = await length(p2);
+    expect(undulled, 'the operation began on the undulled patient').toBeGreaterThan(0);
+    expect(dulled, 'the operation began on the dulled patient').toBeGreaterThan(0);
+    // ×1.5 conscious and undulled; ×1.2 under willow tea's 0.6 relief.
+    expect(dulled / undulled).toBeCloseTo(1.2 / 1.5, 1);
   }, 180_000);
 
   it('14 · a venom hurts with no place', async () => {
@@ -305,7 +323,11 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
   it('15 · ⭐⭐ restart — the pain is still there, and the first read is silent', async () => {
     if (!isOwnedTestWorld()) return;
     const handle = walker.handle;
+    // A wound that outlasts the restart (the trap's cut has knitted by now).
+    await wound(walker, 'body.arm.left', 'blunt', 5);
+    await walker.listen(1500);
     const before = await painWord(walker);
+    expect(before, 'hurt before the restart').toBe('in agony');
     for (const s of opened) s.close();
     opened.length = 0;
     const stop = await restartWorld();
@@ -319,8 +341,8 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     const heard = await doAndHear(walker, 'assess');
     log('step 15 after restart', `${arrival} || ${heard}`);
     expect(await painWord(walker)).toBe(before);
-    expect(heard).toMatch(/You feel a stinging pain/);
-    expect(heard).not.toMatch(/Your (left|right) foot is/);
+    expect(heard).toMatch(/You feel a sharp, deep pain in your left arm\./);
+    expect(heard, 'the first read is silent').not.toMatch(/Your left arm is/);
   }, 600_000);
 
   it('16 · ⭐ it eases — a small wound mends and the body says so once', async () => {
@@ -338,14 +360,16 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
 
   it('17 · relief wears off — the word climbs back, with no new line', async () => {
     const j = await open('painwear', WARD);
-    await wound(j, 'body.arm.left', 'blunt', 2.5);
-    await afflict(j, ANALGESIA);
+    await wound(j, 'body.arm.left', 'edge', 2);
+    await afflict(j, ANALGESIA, 1);
     await doAndHear(j, 'assess');
     const dulled = await painWord(j);
-    expectOk(await wiz.cmd('testharness clock-advance 2h'));
+    expect(dulled).toBe('sore');
+    expectOk(await wiz.cmd('testharness clock-advance 15m'));
     const heard = await doAndHear(j, 'assess');
     log('step 17 heard', `${dulled} → ${heard}`);
     log('step 17 body', await bodyOf(j));
+    expect(await painWord(j), 'the word climbs back').toMatch(/hurting|in agony/);
     expect(heard).not.toMatch(/The pain is dulled\.|is (hurting|agony)\./);
   }, 180_000);
 });
