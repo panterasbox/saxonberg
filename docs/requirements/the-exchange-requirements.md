@@ -159,8 +159,9 @@ Everything else is reuse.
 - **Apps are listed by whoever ships them.** The platform pack ships Messages, Broadcast, Wallet,
   Calendar and Forums. Goodkin's pack ships Goodkin's bank app (a corpo may publish; § Surface decisions). The TPA pack ships the travel card as a
   carrier.
-- **A second instance needs no code.** A second bank's app, a new carrier row, or a new
-  credential kind an institution issues are all rows.
+- **A second instance needs no code.** A second bank's app or a new carrier row is rows. ⚠ A new
+  *credential kind* is not yet rows (the kinds are a closed list in code); that gap is recorded,
+  not closed here.
 
 ## Collisions
 
@@ -295,8 +296,8 @@ data).
 1. **Pedagogy.** Real computing: the work happens elsewhere, and a device is a terminal that shows
    what it physically can. A sale is a license because copying costs nothing. ⚠ **Gap:** no
    computing or signals Discipline exists to exercise (§ 12.7). Recorded, not built.
-2. **Expression.** A new carrier row, a new listing, a new credential kind an institution issues,
-   and a second bank's app are all rows. The bespoke case, a walled-garden device for a story
+2. **Expression.** A new carrier row, a new listing and a second bank's app are all rows.
+   ⚠ **Gap:** a new credential kind still needs code (the kinds are a closed list). The bespoke case, a walled-garden device for a story
    (a prison phone), is one authored row.
 3. **Immersion and participation.** A lost phone replaced with your apps intact is how real
    phones work. The travel card is a real transit pass. The works going down while texts still
@@ -355,10 +356,12 @@ made (`player` · `staged`).
    - An unfunded player is refused **before** any money moves, and nothing installs.
    - Declining the confirmation moves no money.
 6. `instant · staged` — **A subscription lapses** (the staged twin of S1). With a test-only
-   subscription listing, install it, then stage its term as ended.
-   - **See:** the app is still listed, and its verb is refused: *your … subscription lapsed —
-     renew it*.
-   - Renewing settles once and restores it, and the royalty is paid again at renewal.
+   subscription listing, install it, empty the account, then stage its term as ended.
+   - **See:** renewal is tried once and fails for want of funds. The app is still listed, and its
+     verb is refused: *your … subscription lapsed — renew it*.
+   - Fund the account and `apps install` it again: that renews, settling once and restoring it,
+     with the royalty paid again.
+   - A funded subscription past its term renews by itself (S1).
 7. `instant · player` — **A new phone shows the same line.** Buy an Aevex Meridian at the general
    store, carry both phones, and `dm` a second player.
    - **See:** the second player gets one message.
