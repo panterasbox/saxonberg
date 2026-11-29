@@ -50,6 +50,34 @@ subcommands:
         type: string
         required: true
 
+  avatar:
+    controller: /platform/idea/cmd/author/PlayerAvatarController
+    description: "Set the image that stands for you out of the fiction"
+    help: |
+      Choose the image that stands for this character wherever you are
+      shown outside the story — the front page's masthead first. It is
+      your own mark, not a picture of how your character looks in the
+      world (that is what others see when they look at you).
+
+      Name an image we host by its media key, such as
+      `avatar/bobalu-smallberries.png`. A web address from somewhere else
+      is refused: the front page shows only images we host, so a visitor
+      is never sent to a site a player chose. `--clear` removes it.
+    examples:
+      - cmd: player avatar avatar/bobalu-smallberries.png
+        note: Use that hosted image as your avatar
+      - cmd: player avatar --clear
+        note: Remove your avatar
+    args:
+      - name: key
+        type: string
+        required: false
+    options:
+      clear:
+        type: boolean
+        field: clear
+        description: "Remove your avatar image"
+
   compact:
     controller: /platform/idea/cmd/author/PlayerCompactController
     description: "Make this character your Compact character"

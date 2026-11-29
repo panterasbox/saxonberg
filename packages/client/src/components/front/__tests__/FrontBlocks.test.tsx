@@ -66,6 +66,20 @@ describe("the masthead — top of the page, in the identity band", () => {
     vi.unstubAllGlobals();
   });
 
+  it("the seat holder's avatar image beside the name, from our media host; none chosen → no image", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister", acting: true, avatar: "avatar/bobalu-smallberries.png" } });
+    const { unmount } = render(<StartScreen />);
+    const img = screen.getByTestId("masthead-avatar") as HTMLImageElement;
+    expect(img.getAttribute("src")).toMatch(/\/avatar\/bobalu-smallberries\.png$/);
+    expect(img.getAttribute("src")).toMatch(/^https?:\/\//);
+    unmount();
+    setFront({ masthead: { name: "Bo", seat: "Prime Minister" } });
+    render(<StartScreen />);
+    expect(screen.queryByTestId("masthead-avatar")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it("after a hand-off the seat alone; no holder → no masthead", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     setFront({ masthead: { name: "Bo", seat: "Prime Minister" } });

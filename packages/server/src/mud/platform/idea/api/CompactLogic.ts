@@ -315,7 +315,21 @@ async function publicFaceOfOfficeImpl(
   if (held.kind === "unknown" || !held.holderPlayerId) return null;
   const name = await characterName(held.holderPlayerId);
   if (!name || name === held.holderPlayerId) return null;
-  return { name, seat: office.getDisplayName(), acting: held.kind === "founder" };
+  const face: CompactPublicFace = { name, seat: office.getDisplayName(), acting: held.kind === "founder" };
+  const avatar = await characterAvatar(held.holderPlayerId);
+  if (avatar) face.avatar = avatar;
+  return face;
+}
+
+/**
+ * The avatar image a character chose (`PersonaMixin.avatarImage`, a media
+ * key) — live when the body is loaded, else its stored field; never loads it.
+ */
+async function characterAvatar(playerId: string): Promise<string | null> {
+  const live = PlayerApi.findAvatarByPlayerId(playerId);
+  if (live) return live.getAvatarImage();
+  const stored = await PersistableApi.storedField(identityPathOf(playerId), Mixins.Persona, "avatarImage");
+  return typeof stored === "string" && stored ? stored : null;
 }
 
 // ──────────────────────── the committee half ───────────────────────

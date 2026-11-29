@@ -1,0 +1,3 @@
+# `player avatar` with neither a key nor `--clear`.
+says: "Name the image by its media key, such as avatar/your-name.png, or say --clear."
+topic: shell.error

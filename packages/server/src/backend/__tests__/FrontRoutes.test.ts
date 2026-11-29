@@ -213,11 +213,17 @@ describe("GET /api/front — the masthead", () => {
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
       acting: true,
+      avatar: "avatar/bobalu-smallberries.png",
       email: "founder@e2e.local",
     } as never);
     const body = (await request(app).get("/api/front")).body;
     expect(face).toHaveBeenCalledWith("prime-minister");
-    expect(body.masthead).toEqual({ name: "Bobalu Smallberries", seat: "Prime Minister", acting: true });
+    expect(body.masthead).toEqual({
+      name: "Bobalu Smallberries",
+      seat: "Prime Minister",
+      acting: true,
+      avatar: "avatar/bobalu-smallberries.png",
+    });
     expect(body.show.host).toEqual({ name: "Ada Lovelace" });
   });
 

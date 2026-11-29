@@ -3437,6 +3437,8 @@ export interface FrontHost {
   seat?: string;
   /** True while that seat rests on the founder default (no hand-off). */
   acting?: boolean;
+  /** The character's own avatar image, a media key (the client resolves it). */
+  avatar?: string;
 }
 
 /** The front page's show: a program's public listing plus its host line. */

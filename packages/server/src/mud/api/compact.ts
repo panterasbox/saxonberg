@@ -90,6 +90,8 @@ export interface CompactPublicFace {
   seat?: string;
   /** True while that seat rests on the founder default. */
   acting?: boolean;
+  /** The character's avatar image (`PersonaMixin`), a media key. */
+  avatar?: string;
 }
 
 /** A committee's chat channel, by well-known name. */

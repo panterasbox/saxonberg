@@ -57,7 +57,7 @@ import {
 } from "../services/arrival";
 import { ShowTile, carrierLinkOf } from "./front/ShowTile";
 import type { FrontResponse } from "@saxonberg/types";
-import { SERVER_URL, WS_URL } from "../config";
+import { SERVER_URL, WS_URL, mediaUrl } from "../config";
 import { websocketClient } from "../services/websocket";
 import { useStore } from "../store/index";
 import { tokens } from "./ui";
@@ -71,6 +71,7 @@ import {
   IdentityMasthead,
   MastheadName,
   MastheadSeat,
+  MastheadAvatar,
   FoldBand,
   FoldLeft,
   FoldRight,
@@ -430,11 +431,18 @@ export const StartScreen: React.FC = () => {
           </div>
           {masthead ? (
             <IdentityMasthead data-testid="masthead">
-              <MastheadName data-testid="masthead-name">{masthead.name}</MastheadName>
-              {masthead.seat ? (
-                <MastheadSeat data-testid="masthead-seat">
-                  {masthead.acting ? `Acting ${masthead.seat}` : masthead.seat}
-                </MastheadSeat>
+              <div>
+                <MastheadName data-testid="masthead-name">{masthead.name}</MastheadName>
+                {masthead.seat ? (
+                  <MastheadSeat data-testid="masthead-seat">
+                    {masthead.acting ? `Acting ${masthead.seat}` : masthead.seat}
+                  </MastheadSeat>
+                ) : null}
+              </div>
+              {/* The seat holder's own mark (`player avatar`), read off their
+                  Compact character — absent when they chose none. */}
+              {masthead.avatar ? (
+                <MastheadAvatar src={mediaUrl(masthead.avatar)} alt="" data-testid="masthead-avatar" />
               ) : null}
             </IdentityMasthead>
           ) : null}
