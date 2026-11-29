@@ -210,18 +210,7 @@ declare a kind* was true of the closed table and is not any more: a pack
 ships its kinds' declarations; what stays closed is the set of filing
 TRANSPORTS, because each is a security path.
 
-⭐ **`house-needs`** (front-page-sources, 2026-11) — a house's own report of
-its top open seat and its deepest-short bought line, at `<house>/needs`,
-`filed: business` (written through `saveAsBusiness`, the `cap-table`
-precedent), card keys `hiringOpen` and `buyingShort` that the front page's
-demand line reads world-wide with two `findByKey` calls and no house
-loaded ([employment.md](./employment.md) § What the world needs). ⚠ It is a
-**derived projection that persists**, against *derivable state should not
-persist* (§ The verb test) — and the exception is principled: that rule
-retires a cache the server can rebuild at boot, and this one could be
-rebuilt only by standing every house and every shop up, which load-on-use
-forbids. It carries `location_graph`'s contract: never a source of truth,
-droppable at any moment, re-filed by the next passes. ⭐ And a release
+⭐ A release
 now carries an optional event date (`eventOn`/`eventAt`/`eventZone`) with
 the `eventAt` card key ([press.md](./press.md)); a program carries a
 weekly `slot` ([livestream.md](./livestream.md)).

@@ -10,7 +10,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { FrontResponse, FrontShow, PublicReleaseRow } from "@saxonberg/types";
 import { useStore } from "../../../store";
 import { ComingUp, calendarOf } from "../ComingUp";
-import { WorldNeeds } from "../WorldNeeds";
 import { ShowTile } from "../ShowTile";
 import { Archive } from "../Archive";
 import { StartScreen } from "../../StartScreen";
@@ -113,30 +112,6 @@ describe("Coming up (D20)", () => {
   });
 });
 
-describe("The world needs (D27)", () => {
-  it("one row per kind sent, kind · what · where, nothing else", () => {
-    setFront({
-      needs: [
-        { kind: "hiring", what: "a barkeep", where: "The Hall" },
-        { kind: "buying", what: "rope", where: "The Shopfront" },
-        { kind: "gig", what: "deliver a crate to the plaza", where: "Testbed" },
-      ],
-    });
-    render(<WorldNeeds />);
-    expect(screen.getByTestId("need-hiring").textContent).toBe("Hiringa barkeep · The Hall");
-    expect(screen.getByTestId("need-buying").textContent).toBe("Buyingrope · The Shopfront");
-    expect(screen.getByTestId("need-gig").textContent).toBe("Gigdeliver a crate to the plaza · Testbed");
-  });
-
-  it("an empty slice → no block; an absent one → no block", () => {
-    setFront({ needs: [] });
-    const { container, unmount } = render(<WorldNeeds />);
-    expect(container.innerHTML).toBe("");
-    unmount();
-    setFront({});
-    expect(render(<WorldNeeds />).container.innerHTML).toBe("");
-  });
-});
 
 function release(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
   return {
@@ -202,19 +177,8 @@ describe("the page (W6)", () => {
     render(<StartScreen />);
     expect(screen.getByTestId("provider-google")).toBeTruthy();
     expect(screen.getByTestId("guest-button")).toBeTruthy();
-    expect(screen.queryByTestId("world-needs")).toBeNull();
     expect(screen.queryByTestId("coming-up")).toBeNull();
     expect(screen.queryByTestId("latest")).toBeNull();
-    vi.unstubAllGlobals();
-  });
-
-  it("the Play chamber carries the needs block; Make and Fund carry none", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ needs: [{ kind: "gig", what: "watch the plaza", where: "Testbed" }] });
-    render(<StartScreen />);
-    const block = screen.getByTestId("world-needs");
-    const row = block.closest("li")!;
-    expect(row.textContent).toMatch(/^03Play/);
     vi.unstubAllGlobals();
   });
 

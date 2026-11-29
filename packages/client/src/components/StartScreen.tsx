@@ -90,7 +90,6 @@ import {
 } from "./front/Bands";
 import { Latest } from "./front/Latest";
 import { ComingUp } from "./front/ComingUp";
-import { WorldNeeds } from "./front/WorldNeeds";
 import { Archive } from "./front/Archive";
 import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
@@ -459,10 +458,9 @@ export const StartScreen: React.FC = () => {
                             <strong>{c.lead}</strong>
                             {c.rest}
                           </ChamberText>
-                          {/* ⭐ Play's block is the world's unmet demand
-                              (front-page-sources D27); Make's and Fund's
-                              have no source yet and stay absent. */}
-                          {c.name === "Play" ? <WorldNeeds /> : null}
+                          {/* ⭐ The chambers' blocks (Make's hiring, Fund's
+                              goals, Play's demand) have no source yet and
+                              stay absent — real or absent. */}
                         </ChamberBody>
                       </ChamberRow>
                     ))}

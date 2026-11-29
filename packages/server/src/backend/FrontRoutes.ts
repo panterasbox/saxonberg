@@ -3,7 +3,7 @@
  * front-page-sources D28–D30).
  *
  *   GET /api/front[?watch=<program>&carrier=<twitch|youtube|kick>]   (⭐ ANONYMOUS)
- *     → { show?, events?, needs?, links? }   (FrontResponse)
+ *     → { show?, events?, links? }   (FrontResponse)
  *
  * ⭐ **Anonymous by construction, as the press room is** (`PressRoutes`): it
  * reads no session, sets no cookie, and touches neither `req.user` nor any
@@ -16,9 +16,9 @@
  * featured one (`stream.featuredProgram`), else no `show` at all — the page
  * then has no show band. Nothing a link supplies is ever a channel.
  *
- * ⭐⭐ **A fan-out with no rule in it (D28).** Five reads run concurrently —
- * the show (with its host line), the calendar's events, the houses' needs,
- * the top gig and the footer's links — each in its own `try` with its own
+ * ⭐⭐ **A fan-out with no rule in it (D28).** Three reads run concurrently —
+ * the show (with its host line), the calendar's events and the footer's
+ * links — each in its own `try` with its own
  * budget. A read that throws or overruns is ABSENT and logged; the others
  * still answer. Every ordering, filter and limit is the Api's: this file
  * only projects each row onto its frozen wire shape (so a field added to an
@@ -41,15 +41,12 @@ import type { Express, Response } from "express";
 import type {
   FrontEvent,
   FrontLinks,
-  FrontNeedRow,
   FrontResponse,
   FrontShow,
 } from "@saxonberg/types";
 import { PROGRAM_CARRIERS, type ProgramCarrier } from "@saxonberg/types";
 import { StreamApi } from "../mud/api/stream";
 import { PressApi } from "../mud/api/press";
-import { EmploymentApi } from "../mud/api/employment";
-import { ContractApi } from "../mud/api/contract";
 import { AppApi } from "../mud/api/app";
 import { AppSettingKeys } from "../mud/lib/config/AppSettings";
 import { PROGRAM_NAME_RE } from "../mud/lib/livestream/Program";
@@ -84,8 +81,6 @@ interface MemoEntry<T> {
 /** The non-show reads, by slice name — what is memoized. */
 interface MemoSlices {
   events: FrontEvent[];
-  needs: FrontNeedRow[];
-  gig: FrontNeedRow | null;
   links: FrontLinks;
 }
 
@@ -143,7 +138,7 @@ export class FrontRoutes {
   }
 
   /**
-   * ⭐ The body (D28): five concurrent reads, each absent alone. Never
+   * ⭐ The body (D28): three concurrent reads, each absent alone. Never
    * throws — every read is caught in its own slice.
    */
   public static async answer(
@@ -151,18 +146,14 @@ export class FrontRoutes {
     opts: { nowMs: number; memo: boolean },
   ): Promise<FrontResponse> {
     const { nowMs, memo } = opts;
-    const [show, events, needs, gig, links] = await Promise.all([
+    const [show, events, links] = await Promise.all([
       FrontRoutes.slice("show", () => StreamApi.frontListing(query.watch, query.carrier, nowMs)),
       FrontRoutes.memoSlice("events", memo, () => PressApi.upcomingEvents(nowMs, EVENTS_LIMIT)),
-      FrontRoutes.memoSlice("needs", memo, () => EmploymentApi.topNeeds()),
-      FrontRoutes.memoSlice("gig", memo, () => ContractApi.topOpenGig()),
       FrontRoutes.memoSlice("links", memo, async () => FrontRoutes.readLinks()),
     ]);
     const body: FrontResponse = {};
     if (show) body.show = FrontRoutes.showRow(show);
     if (events && events.length > 0) body.events = events.slice(0, EVENTS_LIMIT).map(FrontRoutes.eventRow);
-    const rows: FrontNeedRow[] = [...(needs ?? []), ...(gig ? [gig] : [])].map(FrontRoutes.needRow);
-    if (rows.length > 0) body.needs = rows;
     if (links && Object.keys(links).length > 0) body.links = links;
     return body;
   }
@@ -248,10 +239,5 @@ export class FrontRoutes {
     if (event.atMs !== undefined) out.atMs = event.atMs;
     if (event.source) out.source = event.source;
     return out;
-  }
-
-  /** One demand row — kind, what, where; there is no field for anything else. */
-  private static needRow(row: FrontNeedRow): FrontNeedRow {
-    return { kind: row.kind, what: row.what, where: row.where };
   }
 }

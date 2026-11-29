@@ -12,10 +12,10 @@ import { openWorldAs, runCommand, uniqueHandle, mintSession, commandInput } from
  *   3  *From the Office of the Prime Minister*: date + headline, the repost
  *      line, the archive link → the archive → back
  *   4  *Coming up* in two time zones: one event, two labelled times
- *   5  *The world needs*: one row per need the read sent
+ *   5  (the Play block left with demand, D21r — asserted absent)
  *   6  the footer: Discord and Privacy set, the public record not
  *   7  phone width: no horizontal scroll; sign-in, the show, the chambers
- *      with the Play block, then the notices and the calendar
+ *      then the notices and the calendar
  *   8  character select: the figures on the Compact card; *Play as my
  *      Compact character* enters as that one and makes it the Compact
  *      character (`play <id> --compact`); the front page names the new one
@@ -43,9 +43,9 @@ function programOf(handle: string): string {
   return handle.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '');
 }
 
-async function frontBody(): Promise<{ needs?: unknown[]; show?: { host?: { name: string } } }> {
+async function frontBody(): Promise<{ show?: { host?: { name: string } } }> {
   const res = await fetch(`${SERVER_URL}/auth/test-front?now=${Date.now()}`);
-  return (await res.json()) as { needs?: unknown[]; show?: { host?: { name: string } } };
+  return (await res.json()) as { show?: { host?: { name: string } } };
 }
 
 /** A signed-out visitor's page. */
@@ -160,13 +160,8 @@ test.describe('front-page sources, in a browser', () => {
       expect(eastern).toMatch(/10 p\.m\.|10:00 PM|EST|EDT/);
       expect(await cal.getByTestId('coming-up-row').count()).toBeGreaterThanOrEqual(2);
 
-      const needs = (await frontBody()).needs ?? [];
-      if (needs.length > 0) {
-        await expect(v.getByTestId('world-needs')).toBeVisible();
-        expect(await v.locator('[data-testid^="need-"]').count()).toBe(needs.length);
-      } else {
-        await expect(v.getByTestId('world-needs')).toHaveCount(0);
-      }
+      // The Play block left with demand (D21r): it is never on the page.
+      await expect(v.getByTestId('world-needs')).toHaveCount(0);
 
       await expect(v.getByTestId('footer-discord')).toHaveAttribute('href', 'https://discord.gg/panterasbox');
       await expect(v.getByTestId('footer-privacy')).toHaveAttribute('href', 'https://example.org/privacy');

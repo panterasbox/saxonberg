@@ -670,18 +670,6 @@ out. Exclusivity of a harvest (who may cut a pond) is a use of the reach
 → [navigable-water-slate](../slates/world/navigable-water-slate.md) § Ice
 harvest as a use of the reach.
 
-### ⭐ A short bought line is the front page's *Buying* line
-
-`Stock.buyingNeeds()` exposes the one "how short" read (`scarcityOf`) for
-every `buys: true` line above zero, each by its good's KIND path — the
-house names it from the row when it files (`TemplateApi.presentationOf`,
-front-page-sources D27a), so the front page never reads a template leaf.
-⚠ `buyingWords()` (the counter's own `look`) still says the leaf — not yet
-moved onto the row's name. Its one consumer is the
-house's needs report (employment.md § What the world needs) — so a counter
-that buys and is short shows on the front page, world-wide, with nobody
-standing at it. A counter with no bought line answers `[]`.
-
 ## Deferred
 
 The NPC buying goods for its own coin (the vendor-trash faucet, behind the

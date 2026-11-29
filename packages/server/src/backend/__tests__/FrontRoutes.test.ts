@@ -16,12 +16,10 @@ import "../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import express, { type Express } from "express";
 import request from "supertest";
-import type { FrontEvent, FrontNeedRow, FrontShow } from "@saxonberg/types";
+import type { FrontEvent, FrontShow } from "@saxonberg/types";
 import { FrontRoutes } from "../FrontRoutes";
 import { StreamApi } from "../../mud/api/stream";
 import { PressApi } from "../../mud/api/press";
-import { EmploymentApi } from "../../mud/api/employment";
-import { ContractApi } from "../../mud/api/contract";
 import { AppApi } from "../../mud/api/app";
 
 const SHOW: FrontShow = {
@@ -33,9 +31,6 @@ const SHOW: FrontShow = {
   host: { name: "Ada Lovelace", seat: "Prime Minister", acting: true },
 };
 const EVENT: FrontEvent = { headline: "Town meeting", date: "2026-12-04", atMs: Date.UTC(2026, 11, 4, 19, 0) };
-const HIRING: FrontNeedRow = { kind: "hiring", what: "a barkeep", where: "The Hall" };
-const BUYING: FrontNeedRow = { kind: "buying", what: "rope", where: "The Shopfront" };
-const GIG: FrontNeedRow = { kind: "gig", what: "deliver a crate to the plaza", where: "Testbed" };
 
 let app: Express;
 let calls: Array<[string | undefined, string | undefined]>;
@@ -54,8 +49,6 @@ beforeEach(() => {
     return SHOW;
   });
   vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([EVENT]);
-  vi.spyOn(EmploymentApi, "topNeeds").mockResolvedValue([HIRING, BUYING]);
-  vi.spyOn(ContractApi, "topOpenGig").mockResolvedValue(GIG);
   vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => settings[k] ?? "") as never);
   app = express();
   FrontRoutes.setup(app);
@@ -72,7 +65,7 @@ describe("GET /api/front — the query", () => {
   it("answers anonymously, sets no cookie", async () => {
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ show: SHOW, events: [EVENT], needs: [HIRING, BUYING, GIG] });
+    expect(res.body).toEqual({ show: SHOW, events: [EVENT] });
     expect(res.headers["set-cookie"]).toBeUndefined();
     expect(calls).toEqual([[undefined, undefined]]);
   });
@@ -112,19 +105,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
     expect(res.body[slice]).toBeUndefined();
-    expect(res.body.needs).toEqual([HIRING, BUYING, GIG]);
-    expect(warn).toHaveBeenCalled();
-  });
-
-  it("the houses' read throws → the gig still answers; both throw → no needs slice", async () => {
-    const warn = quiet();
-    vi.spyOn(EmploymentApi, "topNeeds").mockRejectedValue(new Error("down"));
-    expect((await request(app).get("/api/front")).body.needs).toEqual([GIG]);
-    vi.setSystemTime((clock += 60_000));
-    vi.spyOn(ContractApi, "topOpenGig").mockRejectedValue(new Error("down"));
-    const body = (await request(app).get("/api/front")).body;
-    expect(body.needs).toBeUndefined();
-    expect(body.show).toEqual(SHOW);
+    expect(Object.keys(res.body).length).toBe(1);
     expect(warn).toHaveBeenCalled();
   });
 
@@ -133,8 +114,6 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     for (const api of [
       [StreamApi, "frontListing"],
       [PressApi, "upcomingEvents"],
-      [EmploymentApi, "topNeeds"],
-      [ContractApi, "topOpenGig"],
     ] as const) {
       vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
     }
@@ -145,8 +124,6 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
 
   it("an empty slice is not sent", async () => {
     vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([]);
-    vi.spyOn(EmploymentApi, "topNeeds").mockResolvedValue([]);
-    vi.spyOn(ContractApi, "topOpenGig").mockResolvedValue(null);
     expect((await request(app).get("/api/front")).body).toEqual({ show: SHOW });
   });
 
@@ -205,13 +182,10 @@ describe("GET /api/front — frozen rows, no credential (D11, D27, D29)", () => 
       runner: "p-123",
     } as never);
     vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([{ ...EVENT, author: "x" } as never]);
-    vi.spyOn(EmploymentApi, "topNeeds").mockResolvedValue([{ ...HIRING, poster: "p-1", wage: 5 } as never]);
-    vi.spyOn(ContractApi, "topOpenGig").mockResolvedValue({ ...GIG, rewardMinor: 900 } as never);
     const body = (await request(app).get("/api/front")).body;
     expect(Object.keys(body.show).sort()).toEqual(["feeds", "host", "live", "name", "nextShowAt", "title"]);
     expect(Object.keys(body.show.host).sort()).toEqual(["acting", "name", "seat"]);
     expect(Object.keys(body.events[0]).sort()).toEqual(["atMs", "date", "headline"]);
-    for (const row of body.needs) expect(Object.keys(row).sort()).toEqual(["kind", "what", "where"]);
     expect(JSON.stringify(body)).not.toContain("founder@e2e.local");
   });
 

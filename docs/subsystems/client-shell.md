@@ -1210,12 +1210,9 @@ on it. What each block shows:
   account's **Compact character** (governance.md), with beneath it the
   first Compact seat that character holds, *Acting* while the seat is the
   founder default. No credential (email, handle) is ever a label.
-- **The world needs** (in the Play chamber): up to one *Hiring*, one
-  *Buying* and one *Gig* row — kind, what, where — from the houses' filed
-  needs reports and the open gigs (employment.md § What the world needs),
-  world-wide and with no house loaded; no poster, no price. A gig is told
-  in its rows' own names (*deliver a block of raw sugar to the receiving
-  bench*) or not shown — never a key, a path or an id (contract.md, D26c).
+- **The Play chamber's block** — *The world needs* — is **absent**: demand
+  has its own design ([demand-slate](../slates/society/demand-slate.md)),
+  like Make's and Fund's blocks.
 - **The archive** — `?archive` on the front page's URL renders
   `front/Archive.tsx` in place of the bands, paging the anonymous
   `GET /api/press/public` (press.md).

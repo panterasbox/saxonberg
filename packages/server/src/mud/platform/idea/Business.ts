@@ -44,12 +44,6 @@ import { ParLine, type ParLineData } from '../../lib/employment/ParLine';
 import type { ContractRecord } from '../../lib/employment/ContractRecord';
 import { PublisherMixin } from '../../lib/press/Publisher';
 import { OnCallMixin, type OnCall } from '../../lib/employment/OnCall';
-import { HouseNeeds } from '../../lib/employment/HouseNeeds';
-import Stock from '../../lib/retail/Stock';
-import { StuffApi } from '../../api/stuff';
-import { MixinApi } from '../../api/mixin';
-import { EmploymentApi } from '../../api/employment';
-import { TemplateApi } from '../../api/template';
 
 /**
  * The trading half of the surface — what a Business adds to the chart
@@ -143,23 +137,6 @@ export interface BusinessTrade {
    * not unwind a completed contract, so the caller swallows and logs.
    */
   onContractSettled(record: ContractRecord): Promise<void>;
-  /**
-   * ⭐ What this house most needs now (front-page-sources D23): its
-   * largest opening (none while it is closed — a closed house is not
-   * hiring) and the deepest-short line its LIVE counters buy. When none of
-   * its counters is live the buying half is carried from `previous` —
-   * stock cannot have moved while its counter was not there. A need that
-   * stays the top one keeps its `…SinceS`; a new top need starts at
-   * `nowS`.
-   *
-   * ⭐ Every *what* is a name a stranger can read, or the need is not filed
-   * (front-page-sources D27a): a seat by its `noun` (its keyword form's
-   * hyphens read as spaces — `communications-director` is *communications
-   * director*), else its `label`; a bought line by its good's row
-   * (`TemplateApi.presentationOf`, read by path) — the deepest-short line
-   * that HAS a name, each unnamed one logged and passed over.
-   */
-  needs(previous: HouseNeeds | null, nowS: number): Promise<HouseNeeds>;
 }
 
 /**
@@ -397,88 +374,6 @@ export function BusinessMixin<
 
     public getOperatingRevision(): number {
       return this.operatingRevision;
-    }
-
-    /** See {@link BusinessTrade.needs}. */
-    public async needs(previous: HouseNeeds | null, nowS: number): Promise<HouseNeeds> {
-      let hiringOpen = 0;
-      let hiringWhat = '';
-      if (!this.isClosed()) {
-        for (const opening of (this as unknown as Organization).openings()) {
-          if (opening.open <= hiringOpen) continue;
-          // A seat's `noun` is a keyword (one token, so hyphened); the row
-          // reads it as words. Its `label` is prose already. Neither is the key.
-          const what = (opening.position.noun ?? '').replace(/-+/g, ' ').trim() || opening.position.label.trim();
-          if (what === '') continue;
-          hiringOpen = opening.open;
-          hiringWhat = what;
-        }
-      }
-      const hiringSinceS =
-        hiringOpen > 0 && previous !== null && previous.hiringOpen > 0 && previous.hiringWhat === hiringWhat
-          ? previous.hiringSinceS
-          : nowS;
-
-      const counters = this.liveCounters();
-      let buyingShort = 0;
-      let buyingWhat = '';
-      let buyingSinceS = 0;
-      if (counters.length === 0) {
-        buyingShort = previous?.buyingShort ?? 0;
-        buyingWhat = previous?.buyingWhat ?? '';
-        buyingSinceS = previous?.buyingSinceS ?? 0;
-      } else {
-        const short = counters
-          .flatMap((counter) => counter.buyingNeeds())
-          .sort((a, b) => b.shortPerMille - a.shortPerMille);
-        for (const need of short) {
-          const name = await TemplateApi.presentationOf(need.kind);
-          if (name === null) {
-            console.warn(`Business: a bought line '${need.kind}' names no row — not filed as a need`);
-            continue;
-          }
-          buyingShort = need.shortPerMille;
-          buyingWhat = name.bare();
-          break;
-        }
-        buyingSinceS =
-          buyingShort > 0 && previous !== null && previous.buyingShort > 0 && previous.buyingWhat === buyingWhat
-            ? previous.buyingSinceS
-            : nowS;
-      }
-
-      return new HouseNeeds({
-        label: EmploymentApi.organizationLabel(this as unknown as Stuff & Business),
-        hiringOpen,
-        hiringWhat,
-        hiringSinceS,
-        buyingShort,
-        buyingWhat,
-        buyingSinceS,
-      });
-    }
-
-    /**
-     * The counters this house operates that are live now — an operating
-     * location that IS a counter, or a counter standing in a live room it
-     * operates. Never loads anything (stock state lives only on a live
-     * counter; a cold one is carried, D23).
-     */
-    private liveCounters(): Stock[] {
-      const out = new Set<Stock>();
-      for (const path of this.operatingLocations) {
-        const live = StuffApi.findByTemplatePath(path);
-        if (live instanceof Stock) {
-          out.add(live);
-          continue;
-        }
-        if (live && MixinApi.isContainer(live)) {
-          for (const fixture of live.getContents()) {
-            if (fixture instanceof Stock) out.add(fixture);
-          }
-        }
-      }
-      return [...out];
     }
 
     public getAccountPath(): string {

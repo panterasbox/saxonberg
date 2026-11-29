@@ -390,6 +390,13 @@ no new hook, no new module category, no new exported helper function.** One new 
 
 ### What the world needs
 
+- **D21r — (review, owner 2026-11-29) demand is pulled out of this build.** *"pull it out, we'll
+  design demand separately."* D21–D27 and W4 below are history: their code was reverted to the
+  merge point (`house-needs`, `HouseNeeds`, `Business.needs`, `Stock.buyingNeeds`,
+  `EmploymentApi.topNeeds/fileNeeds`, `ContractApi.topOpenGig`, the `needs` slice, `WorldNeeds`,
+  drive steps 10–12, the soak drive). Kept: `ContractRecord.namedActPhrase` +
+  `TemplateApi.presentationOf` (the `job` board's names, D26c). Destination:
+  [demand-slate](../slates/society/demand-slate.md).
 - **D21 — ⭐ the hardest call: each house files its own needs; the page reads the filings, never a
   house.** Three facts decide it. (1) A house's openings and a counter's shortfall can only be
   computed by the live house, and **can only change while it is live** — so the house is the one
@@ -691,7 +698,7 @@ and the archive.
   passes it on), and the lock's `null` ("nothing holds it") carries `@nothing`. `lint:reason-rows`
   (968) and `lint:silent-catch` (1009) had fallen and were re-pinned.
 
-### W4 — what the world needs
+### W4 — what the world needs  ⛔ **Reverted at review (D21r).**
 **Implements** D21–D27. **Files:** `lib/employment/HouseNeeds.ts`; `content/kinds/house-needs.yaml`
 (`title`, `traits: { filed: business }`, `fields:` with `hiringOpen: { type: number, index:
 hiringOpen, default: 0 }`, `buyingShort: { type: number, index: buyingShort, default: 0 }` and the

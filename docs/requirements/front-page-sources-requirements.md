@@ -14,6 +14,11 @@ has been said** (the Office of the Prime Minister's notices), **what is coming**
 an account takes part in the Compact through* — the question the Acting-PM line could not be answered
 without (owner, 2026-11-28).
 
+> ⚠ **Demand pulled out (owner, review 2026-11-29):** *"pull it out, we'll design demand
+> separately."* Everything below about *what the world needs* — the Play block, the goal, the
+> surface decision, drive steps 10–12, the soak drive and its acceptance line — moved to
+> [demand-slate](../slates/society/demand-slate.md). The block stays absent, as Make's and Fund's.
+
 One MR, finished (owner: *"just build it … give me one finished product to look at"*). Fund (the
 books) and Make (the hiring block) are later builds and stay absent.
 

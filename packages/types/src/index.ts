@@ -342,20 +342,6 @@ export interface FrontEvent {
 }
 
 /**
- * ⭐ One line of the front page's *The world needs* (front-page-sources
- * D27) — a seat a player could apply for, a good a house buys and is short
- * of, or an open gig. A standalone frozen row: it has no field for a
- * poster, a reward or a price, so none can leak.
- */
-export interface FrontNeedRow {
-  kind: "hiring" | "buying" | "gig";
-  /** What is wanted, in words — a seat's noun, a good, a gig's act. */
-  what: string;
-  /** The place's own name — the house, or the Locality the work starts in. */
-  where: string;
-}
-
-/**
  * One heading in an article, as the wiki card's outline shows it.
  * `anchor` is the **sticky** anchor — the durable citation target, not
  * a slug re-derived from the title, so a reworded heading keeps it.
@@ -3479,13 +3465,11 @@ export interface FrontLinks {
  *
  * - `show` — the featured (or linked) program, with its host line.
  * - `events` — dated `event` releases still ahead, soonest first, ≤ 4.
- * - `needs` — at most one Hiring, one Buying and one Gig row.
  * - `links` — the footer's set links.
  */
 export interface FrontResponse {
   show?: FrontShow;
   events?: FrontEvent[];
-  needs?: FrontNeedRow[];
   links?: FrontLinks;
 }
 

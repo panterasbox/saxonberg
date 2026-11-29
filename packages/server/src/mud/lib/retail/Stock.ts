@@ -826,7 +826,7 @@ export default class Stock extends StockBase {
     const parts: string[] = [];
     for (const line of this.stockLines) {
       if (line.buys !== true) continue;
-      const name = this.lineName(line);
+      const name = line.itemTemplatePath.split("/").pop() ?? line.itemTemplatePath;
       const src = this.sourceOf(line);
       const store = src.kind === "store" ? this.storeAt(src.store) : null;
       if (store !== null) {
@@ -845,34 +845,6 @@ export default class Stock extends StockBase {
       if (bid !== null) parts.push(`The house buys ${name} at ${Money.of(bid, BankingApi.compactCurrency()).render()}.`);
     }
     return parts.join(" ");
-  }
-
-  /**
-   * ⭐ The lines this counter BUYS that are short, and how short — per
-   * mille of the one {@link Stock.scarcityOf} read the bid is priced from
-   * (front-page-sources D23). A line at or over par, or a shelf line with
-   * no par to be short against, is not a need. Named the way the counter's
-   * own `look` names it. `[]` for a counter that buys nothing.
-   *
-   * ⭐ Each need names its line by the good's KIND path (`kind`), not a
-   * word: the house names it from the row (`TemplateApi.presentationOf`)
-   * when it files, so the front page never reads a leaf key
-   * (front-page-sources D27a).
-   */
-  public buyingNeeds(): Array<{ kind: string; shortPerMille: number }> {
-    const out: Array<{ kind: string; shortPerMille: number }> = [];
-    for (const line of this.stockLines) {
-      if (line.buys !== true) continue;
-      if (this.sourceOf(line).kind !== "store" && line.par <= 0) continue;
-      const shortPerMille = Math.round(Math.min(1, this.scarcityOf(line)) * 1000);
-      if (shortPerMille > 0) out.push({ kind: line.itemTemplatePath, shortPerMille });
-    }
-    return out;
-  }
-
-  /** A line's good in words — its template's leaf, as `look` says it. */
-  private lineName(line: StockLine): string {
-    return line.itemTemplatePath.split("/").pop() ?? line.itemTemplatePath;
   }
 
   /** Transient: the last sale to the house failed on its money (cleared by a good one). */

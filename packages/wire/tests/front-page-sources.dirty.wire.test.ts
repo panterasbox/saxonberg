@@ -1,9 +1,8 @@
 /**
  * ⭐ The front-page-sources drive (blocking) — who runs the place, what
- * has been said, what is coming and what the world needs, read the way a
- * stranger reads them: the anonymous front read. Requirements § The drive;
+ * has been said and what is coming, read the way a stranger reads them: the anonymous front read. Requirements § The drive;
  * the plan's drive mapping. Every step is `instant` or `staged` except 9
- * and 12 (`short`: one game hour, the requirement's own freshness bound).
+ * (`short`). Steps 10–12 (the Play block) left with demand (D21r).
  *
  *  1  instant · player — the anonymous reads answer alone, set no cookie
  *  2  instant · staged — the founder, two characters, no hand-off: the
@@ -21,10 +20,6 @@
  *     members-only release; the public archive
  *  8  instant · player — a weekly slot; the calendar's two sources
  *  9  short · staged — past the event it drops; the show rolls a week
- * 10  instant · player — a gig posted → *Gig · what · where*
- * 11  instant · staged — after a restart, Hiring and Buying from a house
- *     nobody visited; a deleted report is filed again unvisited
- * 12  short · player — hired, claimed, restocked: each line moves
  * 13  instant · staged — two footer links set, one not
  * 14  instant · staged — a restart reads everything back
  * 15  — the phone width is the browser walk's
@@ -38,25 +33,16 @@ import {
   SERVER_URL,
   expectOk,
   restartWorld,
-  advanceWorldClock,
-  fundedAccount,
   hand,
   plain,
-  ROPE,
   PLAZA,
-  SHOP,
-  HALL,
-  APPROACH,
-  TESTBED,
-  EXITS,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   'publishes four releases under the Office of the Prime Minister — the ' +
   "front page's one publisher, and nothing un-publishes a release from the " +
-  'archive — and reads the Play block, a WORLD-WIDE ranking any concurrent ' +
-  "file's gig, purchase or hire would change under it";
+  'archive';
 
 declareFile({
   file: 'front-page-sources.dirty.wire.test.ts',
@@ -69,7 +55,6 @@ const EXECUTIVE = '/compact/executive';
 const FOUNDER_EMAIL = 'founder@e2e.local';
 const ZONE = 'America/Los_Angeles';
 const tag = Date.now().toString(36);
-const VENUE_NEEDS = '/world/testbed/idea/venue/needs';
 
 /* ─────────────────────────── reads ─────────────────────────── */
 
@@ -81,7 +66,6 @@ interface Host {
 interface Front {
   show?: { name: string; schedule?: string; nextShowAt?: number; host?: Host };
   events?: Array<{ headline: string; date: string; atMs?: number; source?: string }>;
-  needs?: Array<{ kind: string; what: string; where: string }>;
   links?: { discord?: string; publicRecord?: string; privacy?: string };
 }
 
@@ -175,19 +159,6 @@ function nextTuesday(): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** The venue's filed needs report, read as the testbed's holder. */
-async function venueNeeds(holder: Session): Promise<Record<string, unknown> | null> {
-  const r = await holder.cmd(
-    `eval --parcel ${TESTBED} JSON.stringify((await DocumentApi.read('${VENUE_NEEDS}'))?.getData() ?? null)`
-  );
-  let said = plain(await r.said()).replace(/\s+/g, ' ');
-  for (let i = 0; i < 6 && !/\{|null|error/i.test(said); i++) said += ` ${plain(await holder.listen(1_000))}`;
-  if (/\bnull\b/.test(said) && !/\{/.test(said)) return null;
-  const m = /\{.*\}/.exec(said.replace(/\\"/g, '"'));
-  if (!m) throw new Error(`venueNeeds: eval said ${said.slice(0, 400)}`);
-  return JSON.parse(m[0]) as Record<string, unknown>;
-}
-
 /* ─────────────────────────── the cast ─────────────────────────── */
 
 let founder0: Session; // the founder's first character, the program's runner
@@ -198,7 +169,6 @@ const FOUNDER_SECOND = 'founder Second';
 
 let holderHandle = '';
 let writer: Session | undefined;
-let keeper: Session | undefined; // the testbed's holder (eval)
 
 const PROGRAM = 'founder';
 const NOTICE = `Office hours resume ${tag}`;
@@ -216,7 +186,7 @@ const note = (line: string): void => {
   record.push(line);
 };
 
-suite('front-page sources — the host, the voice, the calendar, the needs, the footer', () => {
+suite('front-page sources — the host, the voice, the calendar, the footer', () => {
   beforeAll(async () => {
     founder0 = await Session.open('founder', { startLocation: PLAZA, characters: 2, streamer: true });
     // Rerunnable: a run that died before its afterAll may have left the
@@ -246,7 +216,6 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
     founder0?.close();
     founder1?.close();
     writer?.close();
-    keeper?.close();
     console.log(`\n── front-page-sources drive record ──\n${record.join('\n')}\n`);
   }, 600_000);
 
@@ -443,144 +412,6 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
     note(`9 green: event gone at +1 s; show rolled to ${new Date(next).toISOString()}`);
   }, 120_000);
 
-  let gigWhat = '';
-  let gigId = '';
-  let poster: Session;
-  let posterHandle = '';
-
-  it('step 10 [instant · player] — a gig posted on the board shows as Gig · what · where, no poster, no reward', async () => {
-    posterHandle = uniqueHandle('fps-post');
-    await fundedAccount(posterHandle, 2_000, 'wire: front-page-sources gig');
-    poster = await Session.open(posterHandle, { startLocation: SHOP });
-    expectOk(await poster.cmd('buy notebook'));
-    expectOk(await poster.cmd(`go ${EXITS.shop.plaza}`));
-    expectOk(await poster.cmd('drop notebook'));
-    const posted = await poster.cmd(`job post deliver notebook to ${APPROACH} for 900`);
-    expectOk(posted);
-    const said = plain(await posted.said());
-    gigId = /\[([0-9a-zA-Z_-]{4,})\]/.exec(said)?.[1] ?? '';
-    const needs = (await front()).needs ?? [];
-    const gig = needs.find((n) => n.kind === 'gig');
-    expect(gig, JSON.stringify(needs)).toBeDefined();
-    expect(Object.keys(gig!).sort()).toEqual(['kind', 'what', 'where']);
-    // ⭐ D26c: the rows' own names — a one-item gig by its kind's — never a
-    // key, a path or an id (*deliver a marked item (ch-…) to approach* was).
-    expect(gig!.what).toMatch(/^deliver (the|a) notebook to the testbed approach$/);
-    expect(gig!.what).not.toMatch(/ch-|\/|marked item/);
-    expect(gig!.where).toBe('The Testbed');
-    const body = JSON.stringify(needs);
-    expect(body).not.toContain(posterHandle);
-    expect(body).not.toContain('900');
-    gigWhat = gig!.what;
-    note(`10 green: ${JSON.stringify(gig)} (gig ${gigId})`);
-  }, 300_000);
-
-  let buyer: Session;
-  let hiringBefore: { what: string; where: string } | undefined;
-
-  it('step 11 [instant · staged] — after a restart, Hiring and Buying lines from a house nobody visits', async () => {
-    // Stage: the counter's bought line is short (rope is bought in from
-    // players and starts at none); the hall stood in once, an hour for the
-    // roster tick to file.
-    const buyerHandle = uniqueHandle('fps-sell');
-    await fundedAccount(buyerHandle, 200, 'wire: front-page-sources rope');
-    buyer = await Session.open(buyerHandle, { startLocation: SHOP });
-    // Rope an earlier run sold back sits on the counter: buy it out, so
-    // the line is short on any world (the drive runs twice on one world).
-    for (let i = 0; i < 6; i++) if ((await buyer.cmd('buy rope')).status !== 'ok') break;
-    // And pay the house: the run's purge retires the scaffold's takings, and
-    // a house with an empty till cannot buy the rope back in step 12.
-    for (let i = 0; i < 6; i++) if ((await buyer.cmd('buy notebook')).status !== 'ok') break;
-    expectOk(await buyer.cmd(`go ${EXITS.shop.plaza}`));
-    expectOk(await buyer.cmd(`go ${EXITS.plaza.hall}`));
-    expectOk(await buyer.cmd(`go ${EXITS.hall.plaza}`));
-    await advanceWorldClock('1 hour');
-    keeper = await Session.open(uniqueHandle('fps-keep'), {
-      startLocation: PLAZA,
-      wizard: true,
-      committees: [`${TESTBED}:owner`],
-    });
-    const filed = await venueNeeds(keeper);
-    note(`11 staged: the venue filed ${JSON.stringify(filed)}`);
-    expect(filed?.buyingWhat, JSON.stringify(filed)).toBe('rope');
-    expect(Number(filed?.buyingShort)).toBe(1000);
-    expect(Number(filed?.hiringOpen)).toBeGreaterThan(0);
-
-    for (const s of [founder0, founder1, poster, buyer, writer, keeper]) s?.close();
-    await restartWorld();
-    // A cold world's first reads can drop a slice over its budget (D28).
-    let needs = (await front()).needs ?? [];
-    for (let i = 0; i < 10 && !needs.some((n) => n.kind === 'buying'); i++) {
-      await new Promise((r) => setTimeout(r, 3_000));
-      needs = (await front()).needs ?? [];
-    }
-    const hiring = needs.find((n) => n.kind === 'hiring');
-    const buying = needs.find((n) => n.kind === 'buying');
-    expect(hiring, JSON.stringify(needs)).toBeDefined();
-    expect(buying, JSON.stringify(needs)).toEqual({ kind: 'buying', what: 'rope', where: 'the testbed hall' });
-    // ⭐ D27a: a seat in words, never its key (`ice-cutter`) or a path.
-    expect(hiring!.what).not.toMatch(/\/|^[a-z0-9]+(-[a-z0-9]+)+$/);
-    hiringBefore = hiring;
-    note(`11 green (after restart, nobody near): ${JSON.stringify(needs)}`);
-
-    // ⚠ D25 (a house nobody has stood up files its first report, four a
-    // tick) is NOT checked here, and the gap is the harness's: a filed
-    // report cannot be deleted from a drive (`filed: business` refuses the
-    // plain write) and the location graph's house roster is outside the
-    // eval sandbox, so neither "no report → a report" nor "every attached
-    // house reported" can be staged or read. The stand-up is unit-tested
-    // (EmploymentLogic.needs.test.ts) and logged per house on the world.
-  }, 900_000);
-
-  it('step 12 [short · player] — hired, claimed and restocked: each line moves within a game hour', async () => {
-    // Step 11 closed every session across its restart.
-    keeper = await Session.open(keeper!.handle, { startLocation: PLAZA, wizard: true, committees: [`${TESTBED}:owner`] });
-    const hire = await Session.open(uniqueHandle('fps-hire'), { startLocation: HALL });
-    expectOk(await hire.cmd('job apply for host'));
-    const before = await venueNeeds(keeper!);
-    const claimer = await Session.open(uniqueHandle('fps-claim'), { startLocation: PLAZA });
-    if (gigId) expectOk(await claimer.cmd(`job claim ${gigId}`));
-    // The house's till: the run's purge retires the scaffold's takings, so
-    // on a reused world the venue cannot pay for what it buys. A recorded
-    // override from the Governor's seat (the `fundedAccount` precedent).
-    const gov = await Session.open(uniqueHandle('fps-gov'), { startLocation: HALL, offices: ['central-bank-governor'] });
-    const till = await gov.cmd(`reserve override 200 to venue "wire: the testbed venue's till"`);
-    note(`12: till ${till.status} ${plain(await till.said()).replace(/\s+/g, ' ').slice(0, 160)}`);
-    gov.close();
-    const fv = await Session.open('founder', { startLocation: PLAZA, characters: 2, character: 1 });
-    await fv.cmd('office vacate central-bank-governor');
-    fv.close();
-    // A fresh seller with empty hands (step 11's buyer carries notebooks,
-    // and a rope handed to full hands is set down, not held).
-    const sellerHandle = uniqueHandle('fps-sell');
-    await fundedAccount(sellerHandle, 50, 'wire: front-page-sources seller');
-    const seller = await Session.open(sellerHandle, { startLocation: SHOP });
-    await hand(seller, ROPE);
-    await hand(seller, ROPE);
-    // Sell rope back until the house takes no more (it holds two at par;
-    // the seller may carry the ones step 11 bought out as well).
-    let sold = 0;
-    for (let i = 0; i < 4; i++) {
-      const r = await seller.cmd('sell rope to counter');
-      if (r.status !== 'ok') {
-        note(`12: sell stopped after ${sold}: ${JSON.stringify(r.notes).slice(0, 160)}`);
-        break;
-      }
-      sold++;
-    }
-    expect(sold, 'the house bought rope back').toBeGreaterThan(0);
-    await advanceWorldClock('1 hour');
-    const after = await venueNeeds(keeper!);
-    note(`12: venue before ${JSON.stringify(before)} after ${JSON.stringify(after)}`);
-    expect(Number(after?.buyingShort), 'restocked: nothing short').toBe(0);
-    expect(after?.hiringWhat === before?.hiringWhat && after?.hiringOpen === before?.hiringOpen, 'the seat moved').toBe(false);
-    const needs = (await front()).needs ?? [];
-    expect(needs.find((n) => n.kind === 'gig' && n.what === gigWhat), 'the claimed gig is gone').toBeUndefined();
-    expect(needs.find((n) => n.kind === 'buying' && n.where === 'the testbed hall' && n.what === 'rope')).toBeUndefined();
-    note(`12 green: ${JSON.stringify(needs)} (hiring was ${JSON.stringify(hiringBefore)})`);
-    for (const s of [hire, claimer, seller]) s.close();
-  }, 600_000);
-
   it('step 13 [instant · staged] — Discord and Privacy set appear in the footer; the public record unset does not', async () => {
     // The founder's Compact character (the second, since step 3) holds the
     // default seats now — the first holds none, and a setting is the
@@ -593,11 +424,10 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
     note(`13 green: ${JSON.stringify(links)}`);
   }, 120_000);
 
-  it('step 14 [instant · staged] — a restart reads every fact back, and the Play block recomputes unvisited', async () => {
+  it('step 14 [instant · staged] — a restart reads every fact back', async () => {
     const before = await front();
     const listedBefore = plain(await founder0.prose('office list'));
     founder0.close();
-    keeper?.close();
     await restartWorld();
     // A slice over its 4000 ms budget is ABSENT by design (D28, D28b), and the
     // first reads of a cold world can be: ask until the show answers.
@@ -612,22 +442,12 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
     expect(after.show?.nextShowAt).toBe(before.show?.nextShowAt);
     expect(after.events).toEqual(before.events);
     expect(after.links).toEqual(before.links);
-    // The houses' own rows read back unchanged. ⚠ The HIRING row is not
-    // compared: two ships' companies tie on their deckhand openings and
-    // the tie went to a different one after a restart (drive run 5) — a
-    // seat's holders are counted from LIVE actors (plan Risk 9), so a
-    // company's openings move when its crew is not loaded. Recorded as a
-    // finding, not hidden: the row must still be there.
-    const byKind = (f: Front, k: string) => f.needs?.find((n) => n.kind === k);
-    expect(byKind(after, 'buying')).toEqual(byKind(before, 'buying'));
-    expect(byKind(after, 'gig')).toEqual(byKind(before, 'gig'));
-    expect(Boolean(byKind(after, 'hiring'))).toBe(Boolean(byKind(before, 'hiring')));
     founder0 = await Session.open('founder', { startLocation: PLAZA, characters: 2, character: 1 });
     const listedAfter = plain(await founder0.prose('office list'));
     expect(listedAfter.replace(/\s+/g, ' ')).toBe(listedBefore.replace(/\s+/g, ' '));
     const archive = JSON.parse(await anonymous('/api/press/public?limit=20')) as Array<{ headline: string }>;
     for (const h of [NOTICE, EVENT, REPOST]) expect(archive.map((r) => r.headline)).toContain(h);
-    note(`14 green: ${JSON.stringify({ host: after.show?.host, events: after.events?.length, needs: after.needs, links: after.links })}`);
+    note(`14 green: ${JSON.stringify({ host: after.show?.host, events: after.events?.length, links: after.links })}`);
     void founderFirstId;
   }, 1_200_000);
 });

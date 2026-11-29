@@ -369,30 +369,20 @@ decisions (the spine)*, items 3 · 5 · 6):
   writes a durable row and a regard nudge and *no global reputation*, and
   why settlement tells the issuer and nobody else.
 
-## ⭐ The front page's gig (front-page-sources D26)
+## ⭐ A gig is told in its rows' own names (front-page-sources D26c)
 
-`ContractApi.topOpenGig()` is the *Gig* line of the front page's *The world
-needs*: `ContractRecord.findByKind('gig', 'open')`, lapsed postings dropped
-by `postingExpiresAt` — **filtered, never expired**: the lazy expiry moves
-escrow, and a stranger's read must not write — sorted by reward then
-recency, one taken. *What* is `ContractRecord.namedActPhrase()` — the
-clause's `deliver … to …` / `watch …` / `clean …` phrase in **the rows' own
-names** (D26c): each name is the named row's `shortDescription` in its
-`register` (`TemplateApi.presentationOf`, `extends:` resolved — load on use,
-nothing instanced), the item indefinite (*a block of raw sugar*), the place
-definite (*the receiving bench*), a one-item gig's item by its **kind** as
-*the* one (the kind is stamped on the chattel ref at `job post`,
-`templatePath`, since the chattel registry records none), a category gig by
-its category's words. ⛔ **Never a key, a path or an id**: when a word
-cannot be found — a row with no `shortDescription`, a one-item gig posted
-before the stamp, a body bound by identity — the method answers `null` and
-the front page skips the gig (logged). *Where* is the name of the Locality
-covering the gig's origin, and a gig whose origin resolves to none is
-skipped and logged, never shown with a path. ⛔ Neither the poster nor the
-reward reaches the page.
+`ContractRecord.namedActPhrase()` is the clause's `deliver … to …` /
+`watch …` / `clean …` phrase in **the rows' own names**: each name is the
+named row's `shortDescription` in its `register` (`TemplateApi.presentationOf`,
+`extends:` resolved — load on use, nothing instanced), the item indefinite
+(*a block of raw sugar*), the place definite (*the receiving bench*), a
+one-item gig's item by its **kind** as *the* one (the kind is stamped on the
+chattel ref at `job post`, `templatePath`, since the chattel registry records
+none), a category gig by its category's words. When a word cannot be found
+the method answers `null`.
 
-⭐ **One wording (lens 2).** `job`'s board line says the same named phrase;
-only the board falls back to `actPhrase()` (the rows' leaf keys — *deliver
+⭐ **One wording (lens 2).** `job`'s board line says the named phrase, and
+falls back to `actPhrase()` (the rows' leaf keys — *deliver
 crate to bar*) when a name is missing, because every posted gig must stay
 listed and claimable by its id.
 
