@@ -604,6 +604,17 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       );
     }
 
+    /**
+     * ⭐ Somebody arrived (cast-in-winter D9): bring the body current and
+     * arm its wake again.
+     */
+    public comeIntoView(): void {
+      const sup = (Base.prototype as { comeIntoView?: () => void }).comeIntoView;
+      if (typeof sup === 'function') sup.call(this);
+      this.reconcileThermalRegulation();
+      this.armThermalWake();
+    }
+
     /** The wake: bring the body current, then arm the next (D17). */
     private thermalWake(): void {
       this._thermalWake = null;
@@ -627,7 +638,10 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       // A presence check that never throws: a test world may stand several.
       if (StuffApi.findAllByTemplatePath('/platform/idea/EventRegistry').length === 0) return;
       const frozen = MixinApi.isHasInteractive(self) && self.isLinkdead();
-      if (frozen || !self.isLivingBody()) {
+      // ⭐ A body nobody watches holds no wake (cast-in-winter D9): it is
+      // brought current when somebody arrives, by the same solve.
+      const unwatched = !self.isWatched() && !self.isAlwaysSimulated();
+      if (frozen || unwatched || !self.isLivingBody()) {
         if (this.thermalWakeAtS !== 0) this.setThermalWakeAtS(0);
         return;
       }

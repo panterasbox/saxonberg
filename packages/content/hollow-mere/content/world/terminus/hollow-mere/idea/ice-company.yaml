@@ -87,7 +87,7 @@ data:
   # ⭐ Off shift, the company's people go to its shed by their own hours
   # (persistence-model D15 — each hand's `frequents` the shed; the drive, run
   # 4: with nowhere to go, the winter crew stood on in the mere all summer —
-  # in the water once it opened). No `offShift`: they stay in the story.
+  # in the water once it opened). They stay in the story: each hand says `presence: { offShift: here }`.
   operatingLocations:
     - /world/terminus/hollow-mere/icehouse/place/platform
     - /world/terminus/hollow-mere/icehouse/thing/counter

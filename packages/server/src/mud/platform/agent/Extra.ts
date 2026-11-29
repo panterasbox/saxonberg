@@ -33,8 +33,14 @@
  */
 
 import { NPC } from '../../lib/npc/NPC';
+import { Presence } from '../../lib/npc/Presence';
 
 export class Extra extends NPC {
+  /** ⭐ An Extra is a role (cast-in-winter D17): a fresh body each shift. */
+  public override defaultPresence(): Presence {
+    return Presence.of('role', 'out');
+  }
+
   /**
    * ⭐⭐ A role holds no personal opinion of you — the rung declaring the
    * fact that names it.

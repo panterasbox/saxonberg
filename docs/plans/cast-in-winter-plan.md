@@ -1270,7 +1270,23 @@ sign-out, a clock advance and login read the same body for the old reason
 before.
 Commit: `build(cast-in-winter W4): out of the story is out of time`.
 
-### W5 — Watched, and presence (D9, D10, D17)
+### W5 — Watched, and presence (D9, D10, D17) ✅
+
+> **Done.** Decided in the build:
+> - `isWatched`, `isAlwaysSimulated` and `comeIntoView` live on
+>   **`Containable`**, not `Creature`. Both callers (`Behaved`,
+>   `ThermalRegulation`) sit under it, and "is somebody in my place" is
+>   true of anything containable.
+> - Off shift is the **hand's answer**: an `Employed.offShiftPlacement()`
+>   `@hook` (default `stays`, which covers players and animals), which
+>   `NPC` answers from `presence`. That avoids `EmploymentLogic` importing
+>   `NPC` and closing a cycle.
+> - **`refreshBody` is on `NPC`**, not `Vitals`: only a role calls it, and
+>   the body parts it resets belong to four mixins. It is called from
+>   `Employed.beginsShift()`.
+> - The five hands whose houses said nothing now say
+>   `presence: { offShift: here }`: the four Hollow Mere hands and the
+>   testbed smith.
 
 Files: `S/lib/creature/Creature.ts`, `S/lib/behavior/Behaved.ts`
 (`_hasAudience` → `isWatched`, `_scheduleBeat`), the place base's

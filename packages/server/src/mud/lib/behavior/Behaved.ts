@@ -612,6 +612,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     private _scheduleBeat(): void {
       if (!this._behaviorsLive) return;
       if (this._beatHandle) return;
+      if (!this._hasAudience() && !this._beatsUnwatched()) return;
       const base = this._beatPeriod();
       const jitter = 1 + (Math.random() * 2 - 1) * JITTER_FRACTION;
       const delay = Math.max(1, Math.round(base * jitter));
@@ -1094,8 +1095,29 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       );
     }
 
+    /** Watched — the body's own predicate (cast-in-winter D9). */
     private _hasAudience(): boolean {
-      return this._currentPlayers().length > 0;
+      const self = this as unknown as Stuff;
+      return MixinApi.isContainable(self) ? self.isWatched() : this._currentPlayers().length > 0;
+    }
+
+    /**
+     * ⭐ An unwatched host beats only for the brains that run unwatched
+     * (cast-in-winter D10): one that composes none holds no timer at all,
+     * and `comeIntoView` starts it again.
+     */
+    private _beatsUnwatched(): boolean {
+      const self = this as unknown as Stuff;
+      if (MixinApi.isContainable(self) && self.isAlwaysSimulated()) return true;
+      return this._candidates().some((w) => this._resolveBrain(w.spec.brain)?.presenceGated === false);
+    }
+
+    /** ⭐ Somebody arrived: start the beat again (cast-in-winter D10). */
+    public comeIntoView(): void {
+      const sup = (Base.prototype as { comeIntoView?: () => void }).comeIntoView;
+      if (typeof sup === 'function') sup.call(this);
+      if (this._candidates().length) this._scheduleBeat();
+      this.requestBeat();
     }
 
     private _warn(msg: string): void {

@@ -35,8 +35,6 @@ data:
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 20] }
   banksAt: goodkin
-  # ⭐ Off shift a hand is out of the narrative (persistence-model D15).
-  offShift: out
   operatingLocations:
     - /world/terminus/wharfside/ropewalk/place/walk
     - /world/terminus/wharfside/ropewalk/thing/counter

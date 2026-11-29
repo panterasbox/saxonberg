@@ -49,6 +49,7 @@ import type { ActRefusal } from '../craft/ActPlan';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { MixinApi } from '../../api/mixin';
+import { Mixins } from '../mixin';
 import { ContainmentApi } from '../../api/containment';
 import { StuffApi } from '../../api/stuff';
 import {
@@ -150,6 +151,12 @@ export interface Containable {
   isOutOfStory(): boolean;
   /** ⭐ Since when it (or what it is in) left the story, game seconds, or 0 (D7). */
   awayFromStorySinceS(): number;
+  /** ⭐ Is a body with a live session in this thing's place (D9)? */
+  isWatched(): boolean;
+  /** Simulated even unwatched — an NPC made `live` (D9/D10)? */
+  isAlwaysSimulated(): boolean;
+  /** ⭐ Somebody arrived where this thing is: bring it current (D9). */
+  comeIntoView(): void;
 
   /**
    * @hook ⭐ The placement pair just changed from `was` to `now` (member
@@ -367,6 +374,53 @@ export function ContainableMixin<TBase extends MixinConstructor>(Base: TBase) {
         node = up as unknown as Stuff;
       }
       return 0;
+    }
+
+    /**
+     * ⭐⭐ **Is somebody watching?** (cast-in-winter D9) — a body with a live
+     * session stands in this thing's place (a player is watched by
+     * itself). The ONE answer to "simulate it now, or reconcile it when
+     * someone looks": a body nobody watches holds no wake and no beat and
+     * is brought current, honestly, the moment somebody arrives.
+     */
+    public isWatched(): boolean {
+      const self = this as unknown as Stuff;
+      if (MixinApi.isHasInteractive(self) && self.hasLiveSession()) return true;
+      const place = (this as unknown as Containable).getEnclosingPlace();
+      if (!place) return false;
+      return place.getContents().some(
+        (c) =>
+          c.stuffId !== self.stuffId &&
+          MixinApi.isSensor(c) &&
+          !MixinApi.hasMixin(c, Mixins.Behaved) &&
+          MixinApi.isHasInteractive(c) &&
+          c.hasLiveSession(),
+      );
+    }
+
+    /**
+     * Is this thing simulated even unwatched — its wakes and beats kept
+     * running (D9/D10)? `false` for everything but an NPC an author made
+     * `live`.
+     *
+     * @hook Override to answer `true` for a host that must keep time with
+     *   nobody there; chain `super` where a layer below might.
+     */
+    public isAlwaysSimulated(): boolean {
+      const sup = (Base.prototype as { isAlwaysSimulated?: () => boolean }).isAlwaysSimulated;
+      return typeof sup === 'function' ? sup.call(this) : false;
+    }
+
+    /**
+     * ⭐ Somebody has just arrived where this thing is (D9): bring it
+     * current and start whatever it runs while watched.
+     *
+     * @hook Each layer that simulates something while watched (the body's
+     *   heat, its beat) overrides and **chains `super.comeIntoView()`**.
+     */
+    public comeIntoView(): void {
+      const sup = (Base.prototype as { comeIntoView?: () => void }).comeIntoView;
+      if (typeof sup === 'function') sup.call(this);
     }
 
     public isOutOfStory(): boolean {

@@ -647,10 +647,25 @@ in [trait.md](./trait.md).) The speech/idle cadence brains declare
 mid-conversation (a `DialogueConversation` holds both slots) — the spoken
 dialogue isn't muddied by ambient chatter.
 
+### ⭐ Watched or not (cast-in-winter W5, D9/D10)
+
+**Watched** is one predicate, `Containable.isWatched()`: a body with a
+live session stands in this thing's place (a player is watched by
+itself). It replaced `Behaved._hasAudience`'s own walk. Unwatched, a
+host whose brains are all presence-gated holds **no beat timer at all**
+(`_scheduleBeat` returns); one that composes a `presenceGated: false`
+brain keeps the nightly beat for those brains only; a `live` NPC
+(`isAlwaysSimulated()`) keeps its beat. When a body with a live session
+arrives, the place calls `comeIntoView()` on every occupant — a
+`Containable` `@hook` the body's heat (reconcile, arm the wake) and the
+beat (schedule, request) each chain — so the cast is brought current to
+the state honest physics puts it in, the moment somebody looks.
+
 ⛔ **`shifts` and `covers` were retired (2026-09-30).** Presence and cover
-are the **roster tick's**, not a brain's — `offShift:` on the Business
-(`out`: off shift a hand leaves the narrative, unless a brain's `callsAt`
-calls it somewhere — the `Offstage` parking room retired 2026-11-24),
+are the **roster tick's**, not a brain's — the hand's `presence` (since
+cast-in-winter W5; `offShift:` on the Business is deleted) — off shift a
+hand leaves the narrative, unless a brain's `callsAt` calls it somewhere,
+or it says `here` or a home (the `Offstage` parking room retired 2026-11-24),
 `station:` on the seat, the move on each shift transition, and the cover
 reconciled at the end of `tickBusiness` (so also on the first `order`). See
 [employment.md](./employment.md) § Presence and cover.

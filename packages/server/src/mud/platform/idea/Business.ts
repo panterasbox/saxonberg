@@ -92,8 +92,6 @@ export interface BusinessTrade {
   getAccountPath(): string;
   /** The bank branch custodying the operating account ('' = unauthored). */
   getBanksAt(): string;
-  /** ⭐ `'out'` when this house's hands leave the narrative off shift; `null` — they stay where they are. */
-  getOffShift(): 'out' | null;
   /** The charters this business holds (`bank` — it may lend and present paper at the window). */
   getCharters(): readonly Charter[];
   /** Does it hold `charter`? */
@@ -185,38 +183,9 @@ export function BusinessMixin<
       },
       banksAt: { persistent: true, authorable: true, authorPicker: 'Template', clock: false }, // a house is a record, not a thing in nowhere
       parLines: { persistent: true, authorable: true },
-      offShift: { persistent: true, authorable: true },
       charter: { persistent: true, authorable: true },
       payrollArrears: { persistent: true },
     };
-
-    /**
-     * ⭐⭐ **Whether this house's hands leave the narrative off shift**
-     * (persistence-model D15). `out`: a hand off shift and called nowhere
-     * (no visit window of its own open) is out of the narrative — null,
-     * never a room meaning "nowhere" — and comes back through the station's
-     * door when a shift starts or a visit opens. Empty: the engine moves
-     * nobody, as for every house that never said.
-     *
-     * A field on the BUSINESS, not config on each person's row: presence
-     * follows employment, so the fact belongs to the employer.
-     */
-    public offShift: string = '';
-
-    /** See {@link Business.getOffShift}. */
-    public getOffShift(): 'out' | null {
-      return this.offShift === 'out' ? 'out' : null;
-    }
-
-    /** The applier's setter: `out`, or nothing. */
-    public setOffShift(value: unknown): void {
-      if (value === null || value === undefined || value === '') {
-        this.offShift = '';
-        return;
-      }
-      if (value !== 'out') throw new Error(`Business.offShift: 'out' or nothing (got ${JSON.stringify(value)})`);
-      this.offShift = 'out';
-    }
 
     /**
      * ⭐ The charters this business holds (economic bootstrap D19) — a

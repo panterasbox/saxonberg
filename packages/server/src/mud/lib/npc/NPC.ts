@@ -23,6 +23,9 @@ import { CostumedMixin } from '../stuff/Costumed';
 import { PropsMixin } from '../stuff/Props';
 import { BehavedMixin } from '../behavior/Behaved';
 import type { FieldMeta } from '../mixin';
+import { Presence, type PresenceData } from './Presence';
+import { Quantity } from '../quantity';
+import type { OffShiftPlacement } from '../employment/Employed';
 import type { LentBehavior } from '../behavior/brain';
 import type { Stuff } from '../stuff/Stuff';
 import type { Organization } from '../employment/Organization';
@@ -61,13 +64,90 @@ interface HeldSeat {
   covered: boolean;
 }
 
+/** The conditions a body gets from neglect — what a role's fresh body sheds (D17). */
+const NEGLECT = ['/thermal/hypothermia', '/thermal/hyperthermia', '/metabolism/starvation', '/metabolism/dehydration'];
+
 export class NPC extends NPCBase {
   static fieldMeta: FieldMeta = {
     // ⭐ What each seat's kit put on this body, by source, as chattel ids
     // — so a restart neither doubles the kit nor loses it (D6). Runtime
     // state on the NPC's own record, like `_costumeWorn`.
     seatKit: { persistent: true, runtimeState: true },
+    // ⭐ How this NPC is simulated and where it is off shift (cast-in-winter
+    // D17) — authored, over the rung's default.
+    presence: { persistent: true, authorable: true },
   };
+
+  /** The authored presence, or null for the rung's default (D17). */
+  public presence: PresenceData | null = null;
+
+  /** Set the presence from its authored form; a typo throws (D17). */
+  public setPresence(value: unknown): void {
+    if (value == null || value === '') {
+      this.presence = null;
+      return;
+    }
+    this.presence = Presence.parse(value, this.defaultPresence()).serialize();
+  }
+
+  /** ⭐ How this NPC is simulated and where it is off shift (D17). */
+  public getPresence(): Presence {
+    return Presence.parse(this.presence, this.defaultPresence());
+  }
+
+  /**
+   * The rung's presence when the row says none (D17): a person is watched
+   * and out of the story off shift.
+   *
+   * @hook `Extra` answers a role.
+   */
+  public defaultPresence(): Presence {
+    return Presence.of('watched', 'out');
+  }
+
+  /** ⭐ A `live` NPC keeps time with nobody there (D9/D10). */
+  public override isAlwaysSimulated(): boolean {
+    return this.getPresence().isLive() || super.isAlwaysSimulated();
+  }
+
+  /** ⭐ Off shift, by its presence (D17). */
+  public override offShiftPlacement(): OffShiftPlacement {
+    const p = this.getPresence();
+    if (p.staysOffShift()) return { kind: 'stays' };
+    const home = p.home();
+    return home ? { kind: 'home', path: home } : { kind: 'out' };
+  }
+
+  /** ⭐ A role's body is fresh each shift (D17). */
+  public override beginsShift(): void {
+    super.beginsShift();
+    if (this.getPresence().isRole()) this.refreshBody();
+  }
+
+  /**
+   * ⭐ **A fresh body for a role** (D17, the Extra rung's body half): its
+   * reserves full, its core at its setpoint, the conditions neglect gives
+   * a body cleared. The role continues; the body that held it last shift
+   * does not.
+   */
+  public refreshBody(): void {
+    const self = this as unknown as Stuff;
+    if (MixinApi.isReserved(self)) {
+      for (const key of ['satiation', 'hydration']) {
+        const r = self.getReserve(key);
+        if (r) self.adjustReserve(key, Quantity.of(r.capacity.rawValue() - r.current.rawValue(), "%"));
+      }
+    }
+    if (MixinApi.isThermalRegulation(self) && MixinApi.isVitals(self)) {
+      self.setVitalSign('coreTemperature', self.getSetpoint());
+    }
+    if (MixinApi.isVitals(self)) {
+      for (const c of [...self.getConditions()]) {
+        if (c.kind !== 'affliction') continue;
+        if (NEGLECT.some((leaf) => c.templatePath.endsWith(leaf))) self.relieve(c);
+      }
+    }
+  }
 
   /** `<house>#<position>` → the chattel ids of the kit that seat put on. */
   public seatKit: Record<string, string[]> | null = null;

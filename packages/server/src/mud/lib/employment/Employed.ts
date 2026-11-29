@@ -327,6 +327,10 @@ export interface Employed {
   getEmployment(organizationPath: string): Employment | undefined;
   /** On shift for this one organization (any shift elsewhere does not count). */
   isOnShiftFor(organizationPath: string): boolean;
+  /** ⭐ Where this hand goes when its shift ends (cast-in-winter D17). */
+  offShiftPlacement(): OffShiftPlacement;
+  /** ⭐ A shift has just begun for this hand (cast-in-winter D17). */
+  beginsShift(): void;
   /** The first still-active (not quit/fired) employment, or undefined. */
   getActiveEmployment(): Employment | undefined;
   /**
@@ -389,6 +393,9 @@ function Employed_shiftEffort(): number {
     return 1;
   }
 }
+
+/** Where a hand goes off shift (cast-in-winter D17). */
+export type OffShiftPlacement = { kind: 'stays' } | { kind: 'out' } | { kind: 'home'; path: string };
 
 export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
   class EmployedMixin extends Base implements Employed {
@@ -555,6 +562,26 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * is how a stoker in the cold keeps warmer than one who stands idle.
      * The larger of this and whatever the body below says.
      */
+    /**
+     * ⭐ Where this hand goes off shift (cast-in-winter D17): it `stays`
+     * (the default — a player chooses for themselves, and an animal on a
+     * roster is not sent anywhere), goes `out` of the story, or goes
+     * `home` to a place.
+     *
+     * @hook `NPC` answers from its presence.
+     */
+    public offShiftPlacement(): OffShiftPlacement {
+      return { kind: 'stays' };
+    }
+
+    /**
+     * A shift has just begun for this hand — the roster tick, after the
+     * record turns. No-op terminal.
+     *
+     * @hook `NPC` overrides it: a role gets a fresh body.
+     */
+    public beginsShift(): void {}
+
     public sustainedEffort(): number {
       const sup = (Base.prototype as { sustainedEffort?: () => number }).sustainedEffort;
       let effort = typeof sup === 'function' ? sup.call(this) : 0;

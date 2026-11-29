@@ -819,6 +819,16 @@ export function AtmosphericMixin<
       const sup = (Base.prototype as { onContainableAdded?: (t: Stuff & Containable, f?: Stuff | null) => void }).onContainableAdded;
       if (typeof sup === 'function') sup.call(this, thing, from);
       this.reconcileAcrossEdge('arriving', thing);
+      // ⭐ Somebody watching arrived (cast-in-winter D9): everyone already
+      // here is brought current — the honest state the physics puts them
+      // in — and starts what it runs while watched.
+      const arrival = thing as unknown as Stuff;
+      if (MixinApi.isSensor(arrival) && MixinApi.isHasInteractive(arrival) && arrival.hasLiveSession()) {
+        for (const occupant of this.occupants()) {
+          if (occupant === arrival || !MixinApi.isContainable(occupant)) continue;
+          occupant.comeIntoView();
+        }
+      }
     }
 
     public onContainableRemoved(thing: Stuff & Containable, to?: Stuff | null): void {

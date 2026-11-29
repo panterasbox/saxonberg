@@ -64,5 +64,3 @@ data:
     - /world/terminus/hearts-delight/thing/tinkers-slate
     - /world/terminus/rejection/place/smelter
     - /world/terminus/rejection/thing/mending-slate
-  # ⭐ Off shift a hand is out of the narrative (persistence-model D15).
-  offShift: out
