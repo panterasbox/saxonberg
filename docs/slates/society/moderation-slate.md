@@ -1263,7 +1263,7 @@ original — **the wizards' hall**.
    | **the floor's deputies** | the legislature | **a cloakroom inside the Assembly hall**, rising with it |
    | **the Post's moderators** | the paper and the public channels | **the newsroom** |
    | **the Constabulary** | the peace between players, and **the court** (it brings holds to court and carries out verdicts — § 14a) | ⭐ **a watch-house on Court Street, beside the Courthouse** |
-   | **the moderators' guild** | the profession, across every body | **the guild hall** — opened by membership |
+   | **the moderators' guild** | the profession, across every body | **the guild hall** — opened by membership; on B Street (saxonberg-city-slate § 8f) |
 
    **The Constabulary is a body, and historically it had a home**: England's parish constables served the court and
    kept the peace with no police force; the night watch stood by in a **watch-house** — the police station's ancestor;

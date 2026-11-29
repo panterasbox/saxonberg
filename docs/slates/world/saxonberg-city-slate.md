@@ -372,6 +372,23 @@ Courthouse lot rising later — Court Street now holds the court, the record and
 **the moderators' guild hall**. Both show who is on shift and how deep the queue is (the windows test). The floor's
 cloakroom rises inside the Assembly hall; the Post keeps its newsroom.
 
+## 8f. The guild hall (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+1. **On B Street, in one of the four leasable storefronts** — the guild is a private body (the profession, not the
+   state), so not on the civic axis; B Street is *commerce invited*. **The city grants the lease at no rent** for now
+   (the guild has no money — no dues, and NPCs never pay dues), ⚠ **authored as a grant**: shell leasing is not a
+   mechanic yet (title grants work; nothing lets a player lease a shop — § 8d's survey).
+2. **Four things, and nothing else until the members add them** (*light on process*):
+   - **the board** — every body's shifts and queue depth on one wall (the Post, the Constabulary, the floor once it
+     exists, the show if the owner wants it there): the profession's view of where help is needed — it passes § 3's
+     windows test;
+   - **the roll** — who the members are (membership is already visible on a profile — moderation-slate § 25); **no bands
+     on the wall** (the no-gauge rule);
+   - **the charter shelf** — the guild's charter, empty until the members write one;
+   - **a quiet room** — away from the lounge; the privilege itself.
+3. **Members only**, by a key credential that comes and goes with membership
+   ([moderation-slate](../society/moderation-slate.md) § 25h).
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.
