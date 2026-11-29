@@ -172,7 +172,9 @@ export class NPC extends NPCBase {
     }
 
     // 2 — duties.
-    const taken = new Set(this.behaviors.map(dutyKey));
+    // ⚠ Found by the drive's boot: a row with no behaviors of its own may
+    // carry `null` here (the cash-and-carry's clerk), not `[]`.
+    const taken = new Set((this.behaviors ?? []).map(dutyKey));
     const lentNow = new Set<string>();
     for (const [source, seat] of seats) {
       const { housePath, position } = seat;

@@ -292,3 +292,15 @@ describe('kit', () => {
     expect(wear.calls).toBe(0);
   });
 });
+
+describe('a row with no behaviors of its own', () => {
+  it('⚠ (found by the drive) `behaviors: null` reconciles, and is lent the seat’s work', async () => {
+    works([smithSeat()]);
+    const n = npc();
+    (n as unknown as { behaviors: unknown }).behaviors = null;
+    await n.onCreate();
+    n.employments = [record('smith', 'on-shift')];
+    await n.reconcileSeats();
+    expect(n.getBehaviors().map((b) => b.brain)).toContain(DUTY);
+  });
+});

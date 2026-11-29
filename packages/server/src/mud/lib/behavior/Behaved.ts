@@ -275,7 +275,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
 
     public getBehaviors(): readonly BehaviorSpec[] {
       if (this._lent.size === 0) return this.behaviors;
-      const out: BehaviorSpec[] = [...this.behaviors];
+      const out: BehaviorSpec[] = [...(this.behaviors ?? [])];
       for (const lent of this._lent.values()) for (const l of lent) out.push(l.spec);
       return out;
     }
