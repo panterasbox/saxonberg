@@ -1358,6 +1358,10 @@ content until a playtest says otherwise.
   - **No odds are shown**; the genotypes are one click away and the reasoning is the player's
     **[LEAN]**.
 
+> ⭐ **2026-11-28 → [daves-bar-slate](../world/daves-bar-slate.md) B1:** the palate's born offset becomes
+> inherited **taste loci** (bitterness sensitivity, the cilantro gene, lactase persistence, the alcohol
+> flush, a sweet tooth), filling metabolism's `heritage()` seam; discovered at a first-visit tasting flight.
+
 ### The genetics — a handful of loci, real rules
 
 - **Species is the outermost layer** — both parents one species (§ *decision A*), so you inherit its

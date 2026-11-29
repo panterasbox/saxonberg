@@ -368,6 +368,10 @@ the whole jar. `--eft` tips go to "the present on-shift server", on their ledger
 
 ## 16. ⭐⭐ Where demand comes from **[LEAN]**
 
+> ⭐ **2026-11-28 → answered in [daves-bar-slate](./daves-bar-slate.md) § *What a drink is for*:** pleasure
+> restoring equanimity, an inherited palate and the tasting flight, alcohol's specific trade-offs, the
+> decision matrix, traits written by tropes in the Pantera's Box Lounge.
+
 *"Demand may be really low in the beginning; there's not really any value to spending money on
 drinks right now if water satisfies every need."* Verified: a cocktail hydrates and its sugar gives
 some satiation, and the alcohol model exists, but free water and free pizza meet every need.
