@@ -825,7 +825,8 @@ export function AtmosphericMixin<
       const arrival = thing as unknown as Stuff;
       if (MixinApi.isSensor(arrival) && MixinApi.isHasInteractive(arrival) && arrival.hasLiveSession()) {
         for (const occupant of this.occupants()) {
-          if (occupant === arrival || !MixinApi.isContainable(occupant)) continue;
+          // A body, not every thing: a chair has nothing to bring current.
+          if (occupant === arrival || !MixinApi.isAttended(occupant)) continue;
           occupant.comeIntoView();
         }
       }

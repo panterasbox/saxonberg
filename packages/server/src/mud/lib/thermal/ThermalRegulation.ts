@@ -54,6 +54,7 @@ import type { Organism } from "../species/Organism";
 import type { Thermal } from "./Thermal";
 import type { AfflictionRecord } from "../../platform/idea/Condition";
 import type { RoomHeatExchange } from "./RoomHeatExchange";
+import type { Attended } from "../creature/Attended";
 import { Evaporation } from '../material/Evaporation';
 import { Quantity, M2K_PER_W_PER_CLO } from "../quantity";
 import { MaterialApi } from "../../api/material";
@@ -96,6 +97,7 @@ function readDial(key: string, fallback: number): number {
  * ambient it resolves). The `MetabolicHost` intersection-cast idiom.
  */
 type RegulationHost = Stuff &
+  Attended &
   Thermal &
   Vitals &
   Reserved &

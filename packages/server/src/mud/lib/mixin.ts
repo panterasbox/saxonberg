@@ -744,6 +744,7 @@ export const Mixins = {
   // (`lib/pump/Pumpable`), not this capability.
   Pumping: 'PumpingMixin',
   Behaved: 'BehavedMixin',
+  Attended: 'AttendedMixin',
   Graded: 'GradedMixin',
   // A physical thing that wears out with use (the condition/wear gauge).
   // Composed by tools, weapons, and armor alike — durability is not "tool".

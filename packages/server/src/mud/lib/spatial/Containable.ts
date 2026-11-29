@@ -151,12 +151,6 @@ export interface Containable {
   isOutOfStory(): boolean;
   /** ⭐ Since when it (or what it is in) left the story, game seconds, or 0 (D7). */
   awayFromStorySinceS(): number;
-  /** ⭐ Is a body with a live session in this thing's place (D9)? */
-  isWatched(): boolean;
-  /** Simulated even unwatched — an NPC made `live` (D9/D10)? */
-  isAlwaysSimulated(): boolean;
-  /** ⭐ Somebody arrived where this thing is: bring it current (D9). */
-  comeIntoView(): void;
 
   /**
    * @hook ⭐ The placement pair just changed from `was` to `now` (member
@@ -354,8 +348,8 @@ export function ContainableMixin<TBase extends MixinConstructor>(Base: TBase) {
      * ⭐ **Is this thing out of the story?** (cast-in-winter D7) — its
      * container chain ends in nothing rather than in a place: an off-shift
      * hand gone home to nowhere, the milk in its pail. A room nobody is in
-     * is IN the story. A body somebody plays never is out of it (a player
-     * is destructed at sign-out, never put in null).
+     * is IN the story. (A body somebody plays is never STAMPED out of it —
+     * the move's walker skips it: a player is destructed at sign-out.)
      */
     /**
      * ⭐ Since when this thing — or what it is in — has been away from the
@@ -376,59 +370,12 @@ export function ContainableMixin<TBase extends MixinConstructor>(Base: TBase) {
       return 0;
     }
 
-    /**
-     * ⭐⭐ **Is somebody watching?** (cast-in-winter D9) — a body with a live
-     * session stands in this thing's place (a player is watched by
-     * itself). The ONE answer to "simulate it now, or reconcile it when
-     * someone looks": a body nobody watches holds no wake and no beat and
-     * is brought current, honestly, the moment somebody arrives.
-     */
-    public isWatched(): boolean {
-      const self = this as unknown as Stuff;
-      if (MixinApi.isHasInteractive(self) && self.hasLiveSession()) return true;
-      const place = (this as unknown as Containable).getEnclosingPlace();
-      if (!place) return false;
-      return place.getContents().some(
-        (c) =>
-          c.stuffId !== self.stuffId &&
-          MixinApi.isSensor(c) &&
-          !MixinApi.hasMixin(c, Mixins.Behaved) &&
-          MixinApi.isHasInteractive(c) &&
-          c.hasLiveSession(),
-      );
-    }
-
-    /**
-     * Is this thing simulated even unwatched — its wakes and beats kept
-     * running (D9/D10)? `false` for everything but an NPC an author made
-     * `live`.
-     *
-     * @hook Override to answer `true` for a host that must keep time with
-     *   nobody there; chain `super` where a layer below might.
-     */
-    public isAlwaysSimulated(): boolean {
-      const sup = (Base.prototype as { isAlwaysSimulated?: () => boolean }).isAlwaysSimulated;
-      return typeof sup === 'function' ? sup.call(this) : false;
-    }
-
-    /**
-     * ⭐ Somebody has just arrived where this thing is (D9): bring it
-     * current and start whatever it runs while watched.
-     *
-     * @hook Each layer that simulates something while watched (the body's
-     *   heat, its beat) overrides and **chains `super.comeIntoView()`**.
-     */
-    public comeIntoView(): void {
-      const sup = (Base.prototype as { comeIntoView?: () => void }).comeIntoView;
-      if (typeof sup === 'function') sup.call(this);
-    }
-
     public isOutOfStory(): boolean {
       let node = this as unknown as Stuff;
       for (let i = 0; i < 64; i++) {
         if (node.isPlace()) return false;
         const up = MixinApi.isContainable(node) ? node.getContainer() : null;
-        if (up === null) return !MixinApi.isHasInteractive(node);
+        if (up === null) return true;
         node = up as unknown as Stuff;
       }
       return false;

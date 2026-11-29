@@ -1273,10 +1273,15 @@ Commit: `build(cast-in-winter W4): out of the story is out of time`.
 ### W5 — Watched, and presence (D9, D10, D17) ✅
 
 > **Done.** Decided in the build:
-> - `isWatched`, `isAlwaysSimulated` and `comeIntoView` live on
->   **`Containable`**, not `Creature`. Both callers (`Behaved`,
->   `ThermalRegulation`) sit under it, and "is somebody in my place" is
->   true of anything containable.
+> - `isWatched`, `isAlwaysSimulated` and `comeIntoView` first landed on
+>   `Containable`. **Moved in review (owner, 2026-11-29)** to a small
+>   **`AttendedMixin`** on `Creature`, composed inner of `ThermalRegulation`
+>   and `Behaved`, with a declared predicate (`MixinApi.isAttended`). Only
+>   bodies use these members, so every chair and loaf carrying two no-op
+>   hooks was the wrong host (P2), and the place's arrival loop now rings
+>   bodies only. `Containable` keeps just the out-of-story stamp and its
+>   two chain reads. The player rule ("never stamped out") moved from
+>   `isOutOfStory()` to the move's walker.
 > - Off shift is the **hand's answer**: an `Employed.offShiftPlacement()`
 >   `@hook` (default `stays`, which covers players and animals), which
 >   `NPC` answers from `presence`. That avoids `EmploymentLogic` importing

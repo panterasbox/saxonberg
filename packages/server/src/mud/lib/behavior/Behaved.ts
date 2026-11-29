@@ -1101,7 +1101,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     /** Watched — the body's own predicate (cast-in-winter D9). */
     private _hasAudience(): boolean {
       const self = this as unknown as Stuff;
-      return MixinApi.isContainable(self) ? self.isWatched() : this._currentPlayers().length > 0;
+      return MixinApi.isAttended(self) ? self.isWatched() : this._currentPlayers().length > 0;
     }
 
     /**
@@ -1111,7 +1111,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
      */
     private _beatsUnwatched(): boolean {
       const self = this as unknown as Stuff;
-      if (MixinApi.isContainable(self) && self.isAlwaysSimulated()) return true;
+      if (MixinApi.isAttended(self) && self.isAlwaysSimulated()) return true;
       return this._candidates().some((w) => this._resolveBrain(w.spec.brain)?.presenceGated === false);
     }
 

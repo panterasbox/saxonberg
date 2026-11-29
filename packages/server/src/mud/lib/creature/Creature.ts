@@ -59,6 +59,7 @@ import { MetabolicMixin } from '../metabolism/Metabolic';
 import { EatingMixin } from '../metabolism/Eating';
 import { BuoyantMixin } from '../encumbrance/Buoyant';
 import { ThermalMixin } from '../thermal/Thermal';
+import { AttendedMixin } from './Attended';
 import { ThermalRegulationMixin } from '../thermal/ThermalRegulation';
 import { ExertingMixin } from '../exertion/Exerting';
 import { RespirationMixin } from '../respiration/Respiration';
@@ -196,6 +197,9 @@ const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
         // LoadBearing (which reads its lean margin).
         ExertingMixin(
           ThermalRegulationMixin(
+            // ⭐ Is anybody watching (cast-in-winter D9): inner of the heat
+            // that reads it for its wake, and of the beat outside.
+            AttendedMixin(
             ThermalMixin(
               RespirationMixin(
                 // ⭐ The act of eating, carved off digestion (controllers-are-io D6).
@@ -252,7 +256,7 @@ const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
   )
   ))
   )
-))));
+)))));
 
 /**
  * The body-condition bands, thin to fat — ⭐ a CLOSED, ordinal

@@ -511,6 +511,10 @@ function crossStory(item: ContainableStuff, wasOut: boolean, awaySince: number):
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) return;
   const now = WorldClockApi.getNow().rawValue();
   if (nowOut) {
+    // ⭐ A body somebody plays never leaves the story: a player is
+    // destructed at sign-out, and a body between its materialize and its
+    // placement is not "away" (cast-in-winter D7).
+    if (MixinApi.isHasInteractive(item)) return;
     item._setOutOfStorySinceS(now);
     if (MixinApi.isEngaged(item)) {
       for (const e of [...item.getEngagements()]) SchedulerApi.cancel(e, 'left-story');

@@ -622,15 +622,16 @@ dialogue isn't muddied by ambient chatter.
 
 ### ⭐ Watched or not (cast-in-winter W5, D9/D10)
 
-**Watched** is one predicate, `Containable.isWatched()`: a body with a
+**Watched** is one predicate, `AttendedMixin.isWatched()` (on every
+`Creature`, inner of the heat and the beat): a body with a
 live session stands in this thing's place (a player is watched by
 itself). It replaced `Behaved._hasAudience`'s own walk. Unwatched, a
 host whose brains are all presence-gated holds **no beat timer at all**
 (`_scheduleBeat` returns); one that composes a `presenceGated: false`
 brain keeps the nightly beat for those brains only; a `live` NPC
 (`isAlwaysSimulated()`) keeps its beat. When a body with a live session
-arrives, the place calls `comeIntoView()` on every occupant — a
-`Containable` `@hook` the body's heat (reconcile, arm the wake) and the
+arrives, the place calls `comeIntoView()` on every body there — an
+`Attended` `@hook` the body's heat (reconcile, arm the wake) and the
 beat (schedule, request) each chain — so the cast is brought current to
 the state honest physics puts it in, the moment somebody looks.
 
