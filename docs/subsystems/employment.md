@@ -1026,11 +1026,14 @@ is the shipped precedent (`.../distributor/thing/counter` *and*
 every `parLines[].supplier` must resolve to a house whose operating
 locations include a room something props a counter into.
 
-**The player path to the seat** is diegetic: Dave's tree-dialogue
-(*"Looking for work?"*) carries a `dispatch` effect that runs `house appoint
-$player to keeper at /world/lounge/idea/business` as Dave, guarded on
-`position:/world/lounge/idea/business eq false`
-([npc-dialogue.md](./npc-dialogue.md)). No wizard anywhere in the loop.
+**No player path to the seat — for now** (owner, 2026-11-28: *"I dont
+care about player staff at all until we figure out how to make NPCs
+work"*). The keeper seat became the **head-bartender** seat (Mara's; its
+`restocks` is the seat's duty, Dave covers it — § A seat's duties and
+kit), and Dave's *"Looking for work?"* branch, which ran `house appoint
+$player to keeper` as Dave, was removed by the agents pass. The
+`dispatch` dialogue effect it used is unchanged
+([npc-dialogue.md](./npc-dialogue.md)).
 
 ## Tips — the tip jar (`tip` / `collect`)
 
@@ -1337,6 +1340,7 @@ plan. Notable design→implementation shifts:
 > substrate ([press.md](./press.md)); the obvious next one is `Corpo`,
 > which cannot answer *who runs Veshko?* while positions live only on
 > Businesses.
+- **2026-11-28 — the agents pass** (MR !695): a seat carries `duties`, `kit` and `coveredBy`; `NPC.reconcileSeats` is the one join; 57 people's job work and 22 job garments moved from their rows to 46 houses' seats; the lounge's keeper seat became the head-bartender seat and Dave's hiring branch went.
 
 ## ⭐ The employee roster — a memo, never a warm
 

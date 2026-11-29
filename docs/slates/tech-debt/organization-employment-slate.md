@@ -1,7 +1,10 @@
 # Organization employment — a plain Organization's roster that does nothing
 
-> **Status: OPEN, small.** Logged by the agents pass (agent-taxonomy,
-> 2026-11-28, plan RC3 / RC5). Not designed.
+> **Status: OPEN** — logged by the agents pass (agent-taxonomy, MR !695,
+> 2026-11-28). Not designed.
+> **Left:** whether a plain Organization's roster materializes employment;
+> whether an Employment carries every seat a person holds at a house
+> **Size:** a wave
 
 ## The gap
 

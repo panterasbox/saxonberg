@@ -330,8 +330,8 @@ row shape, so the two must not be in flight together.
 
 ## Reuse ledger for the plan (agent taxonomy, 2026-11-28)
 
-The agents pass of the template taxonomy refactor
-([requirements](../../requirements/agent-taxonomy-requirements.md)) builds
+The agents pass of the template taxonomy refactor (MR !695, built
+2026-11-28; its requirements and plan retired at the sweep) built
 this slate's items 1–4 (the student row, abstract rows, the naming rule,
 removal). For every concept it needs: what already does it, and whether the
 plan should reuse it or generalize it.

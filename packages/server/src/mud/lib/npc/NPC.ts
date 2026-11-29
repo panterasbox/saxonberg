@@ -114,7 +114,7 @@ export class NPC extends NPCBase {
     this._reconcilePending = true;
     ScheduleApi.schedule(1, () => {
       this._reconcilePending = false;
-      this.reconcileSeats().catch((err: unknown) => this._reportSeatFailure(null, err));
+      this.reconcileSeats().catch((err: unknown) => this._reportSeatFailure(err));
     });
   }
 
@@ -241,16 +241,14 @@ export class NPC extends NPCBase {
     this.seatKit = Object.keys(record).length > 0 ? record : null;
   }
 
-  /** A reconcile that could not finish, on the diagnostics channel of the row it concerns. */
-  private _reportSeatFailure(housePath: string | null, err: unknown): void {
+  /** A reconcile that could not finish, on this person's own diagnostics channel. */
+  private _reportSeatFailure(err: unknown): void {
     const self = this as unknown as Stuff;
     import('../../api/diagnostics').then(({ DiagnosticApi }) =>
       DiagnosticApi.record({
-        path: housePath ?? self.getIdentityPath(),
+        path: self.getIdentityPath(),
         severity: 'warning',
-        message:
-          `${self.getIdentityPath()} could not take up its seats` +
-          `${housePath ? ` at ${housePath}` : ''}: ${err instanceof Error ? err.message : String(err)}`,
+        message: `${self.getIdentityPath()} could not take up its seats: ${err instanceof Error ? err.message : String(err)}`,
       }),
     ).catch(() => {
       // @quiet a diagnostic that cannot be written must not take down the person it describes

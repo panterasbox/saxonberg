@@ -34,10 +34,11 @@ block, never this file. Back to [all slates](../README.md).
 | [washer-at-the-ford](./washer-at-the-ford-slate.md) | tail | UNBUILT | whom she names (the dying now, or the recently dead) · the index of who is dying · how she says it. |
 | [worlds](./worlds-slate.md) | build | UNBUILT | bodies as biomes under a space root · re-parenting today's world under a home-planet biome · the radius inheritable, gravity derived from mass and radius · the celestial profile on the planet biome … |
 
-## Partial — substrate shipped, the remainder below (17)
+## Partial — substrate shipped, the remainder below (18)
 
 | slate | size | status | left |
 |---|---|---|---|
+| [afterlife](./afterlife-slate.md) | build | DESIGNED | the death hook (what this death becomes and where it goes, answered by the afterlife pack covering the place of death) · the shade's look taken from the person it was (today's row extends the human species) · the kernel naming no shade species by path · the forms of the dead as packs … |
 | [bathroom](./bathroom-slate.md) | build | PARTIAL | the washing/cleanliness state · the mirror self-recognition read · the interior lock as a consequence · the closed restroom archetype set + district skins … |
 | [campus-grounds](./campus-grounds-slate.md) | build | PARTIAL | the four labs (assay · fermentation · agronomy · medical) + the observatory … |
 | [cast-archetype](./cast-archetype-slate.md) | build | PARTIAL | the archetype rows themselves (closed `role` + `temperament` kinds, open entries; the ten temperaments + `counter`/`venue-staff`) · the lens-vs-seed dual compilation · the `requires` config gate + its lint (with `temperament: opaque` and the ungateable role) · standing as pointers (Change 2) … |
