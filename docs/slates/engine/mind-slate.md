@@ -979,6 +979,39 @@ properly: the exception is **declared on the row**, never an `if construct` in t
 - **The first consumer is Stew.** The mind build's drive should include him: a long round lowers charge and adds wear,
   his recovery slows, a charge and a part restore him, and nothing about him reads "robot" in the code.
 
+#### ⭐ The census — every body the meter must fit (2026-11-29)
+
+Taken from the shipped species rows (`species-and-names` and every trade pack), the three named bodies, and the
+absent-body decision. **Every row below is handled on its row or its body — no exception lives in kernel code.**
+
+| # | who | what the rows say today | proposed handling | altitude |
+|---|---|---|---|---|
+| 1 | **people** — the 17 `Homo` rows, players and Cast | `sentient`, a diet, a circadian band, `alive · dead · undead` | **the base case** — the meter as M1 specifies it | invariant |
+| 2 | **a ghoul** (*Homo ghulius*) — and any people with its own body limits | runs cool (`vitalProfile` core 296–312 K) | ⭐ **the precedent, already shipped**: cold's throttle reads the species' own comfort range, so a ghoul in the cold is at ease. Every body input reads its range off the row this way | invariant |
+| 3 | **a construct** (*Constructa metallica*, Stew) | `sentient`, `diet: ~`, aperiodic, `powered · unpowered · destroyed` | the row declares its body states — **charge, wear, heat, grime**; unpowered is not dying; see Stew's tiers above | grain |
+| 4 | **a shade** (`ShadeAvatar`, *Umbra*) — everyone between dying and re-embodying | `lifecycleStates: [undead]`, **but it `extends:` sapiens and does not override `diet` or `circadianBand`**, so it inherits a human's hunger and day | ⚠ **a finding**: the shade must declare **no body states at all** (it cannot eat, sleep or be cold). Its meter moves only on **mind** inputs: fear and shock spend, company restores — the wake, the people who come for you. Requirements verifies whether `requiresEmbodied` already keeps hunger off it | grain on the row |
+| 5 | **a circle body** (`SandboxAvatar`) — the same person in the holodeck | the same person, a sandboxed body | **one meter per person, not per body**: the person carries it into the circle, and the circle's body states feed it while you are there. ⚠ Open: does fear *inside* a circle spend the real meter? Lean: **yes, but only events** (a fright is real to the one who felt it); nothing the circle does to the *body* follows you out — that is the sandbox's taint rule | values (ruling 5) |
+| 6 | **an Extra** — a role (*the doorman*), not a person | no name, a role, no persistent identity | lean: **no meter**. An Extra is a role, and a role has no mind to keep steady; the brain reads its authored bounds. When an Extra is promoted to Cast (naming), it gets a meter from then on | grain |
+| 7 | **a pet or a working animal** — cat, hog, horse, mule, pit pony, canary | not `sentient`; the bond is regard × handling | lean: **the same meter, body half only** — body states throttle, fear spends, a liked feed and its keeper's company restore; **no traits and no moral input** (no person is acting). A spooked horse under a rider is composure, and that reads the meter | values (ruling 6) |
+| 8 | **a wild animal** — wolf, rat, cave-cricket, frog, the fish | not `sentient`; the `wary` brain | the same as 7: fear is already behavior's flee; the meter is what makes a cornered animal break. Lean: **yes, with no new content** — the wild animal's ladder is food, fear, rest | grain |
+| 9 | **a colony** — bees, silkworms in a tray | the colony is the animal; only the queen is an individual | **no meter** — a colony's state is the colony's (swarm, abscond, starve), already modeled | invariant |
+| 10 | **plants, fungi, yeast** | `diet: photosynthesis · saprotrophy · none` | **no meter** — no mind. ⚠ The meter needs the row to say *whether there is a mind*; `sentient` is not that flag (animals have minds and no sentience). Requirements names the declaration | invariant |
+| 11 | **an aperiodic body** — the sperm whale, the construct, every plant | `circadianBand: aperiodic` | ⚠ **a finding — aperiodic is not sleepless.** A whale has no daily rhythm and still sleeps. [sleep-slate](./sleep-slate.md)'s *"an aperiodic body feels none"* conflates the two: **whether a body sleeps** must be its own declaration, separate from the band. Stew does not sleep; the whale does | invariant |
+| 12 | **an absent player** — logged out or linkdead | decided 2026-09-30, not built: **absence is sleep** ([metabolism](../../subsystems/metabolism.md), absent-body-slate) | the meter follows: away is asleep, and sleep restores at the place's rest quality — bed beats rough. A construct player (if one is ever a pick) would be **powered down at a charger** the same way | grain |
+| 13 | **the dying, the unconscious, the broken** | the rescuable dying clock; the faint; the break | the meter does not move while unconscious (no events reach a mind that is out); a break cannot fire while dying. Lean: **the break and the dying clock never stack** | grain |
+| 14 | **the dead** — a corpse | the Thing branch; a corpse is matter | **no meter** — the person is a shade (row 4); the body is a thing | invariant |
+| 15 | **the animated** — a construct of the dead, a corpse moved by a binding | [afterlife-slate](../world/afterlife-slate.md): *"animated with nobody inside"* | **no meter** — nobody is inside. It is a machine of flesh, not a mind; fear cannot spend what is not there | invariant |
+
+**What the census asks of the build, in one line each:**
+
+- a row says **whether it has a mind** (rows 9, 10, 14, 15 say no) — not `sentient`;
+- a row says **which body states feed the meter, and their ranges** (rows 2, 3, 4 differ; the ghoul is the pattern);
+- a row says **whether its body sleeps**, apart from its circadian band (row 11);
+- a mind's **traits are optional** — animals have a meter and no traits (rows 7, 8); the trait-weighted inputs
+  (company, work done well) fall back to a species default;
+- the meter belongs to the **person, not the body** (rows 4, 5, 12) — one meter across the primary, shade and circle
+  bodies.
+
 #### The open rulings (lens 4 — values; the owner's)
 
 1. **One meter, inputs through species and traits** — accept as the principle? *(lenses 1 and 2 favor it: one model to
@@ -991,3 +1024,7 @@ properly: the exception is **declared on the row**, never an `if construct` in t
    `passage` floor — [afterlife-slate](../world/afterlife-slate.md) covers people and animated built bodies, not a
    sentient machine dying), a **backup** (restore from a saved mind — which makes death cheap for exactly one species),
    or an **ending**? No derivable answer; it must be decided anyway.
+5. **Fear inside a circle** (census row 5) — does a fright in the holodeck spend the real meter? Lean: yes for mind
+   events, never for the circle's body states.
+6. **Animals** (census rows 7–8) — do they carry the meter (body half, no traits, no moral input)? Lean: yes; a
+   spooked mount is composure.
