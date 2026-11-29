@@ -1,5 +1,10 @@
 # Grid slate — service, streets, and how a parcel answers for its power
 
+> ⚠ **Stale, corrected 2026-11-29:** the network SHIPS — `ParcelRecord.feeder` + `powerBand`, `Feeder`
+> rows, `GridCatalogue`, `lint:power-posture` ([energy.md](../../subsystems/energy.md)). The umbrella and
+> the order are [energy-industry-slate](./energy-industry-slate.md); what this slate still owns is its
+> Tier B/C detail. The paragraph below is history.
+>
 > **Status: PARTIAL** — the network is unbuilt (verified 2026-09-19:
 > `ParcelRecord` has no service field — `extent · zonePath · owner ·
 > parentParcel · grants · allowance · landUse · area · storeys · reach`;

@@ -553,7 +553,8 @@ incidentally, is a LULU.
 
 *Homed 2026-09-22 → [settlement-model.md § 8 · Absorbed from delivery-slate — natural monopoly](../../settlement-model.md).*
 
-⚠ **Boundary:** **metering and per-parcel billing belong to the
+⚠ **Reassigned 2026-11-29:** metering and billing for power are the power-utility build's (E3 in
+[energy-industry-slate](./energy-industry-slate.md)). ⚠ **Boundary (as first written):** **metering and per-parcel billing belong to the
 property/residences build** (service to titled property, the
 invoice-the-owners loop). **Design the network; let them own the
 invoice.**
