@@ -38,4 +38,5 @@ data:
   banksAt: testbed-bank
   operatingLocations:
     - /world/testbed/place/works
-  offShift: out
+  # No `offShift`: off shift the smith stays at the forge, so a drive can
+  # watch her NOT working (a house that says nothing moves nobody off).
