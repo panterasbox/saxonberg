@@ -559,3 +559,38 @@ need for the week/month/whatever … it's infrequent and probably just involves 
 two."* One errand per review period, not a haul per line: on the day, the keeper's whole list goes up
 as one run — goods + the fare home + a fee. The carter still covers a run nobody takes. The bar back
 is the first job behind the bar, later.
+
+## ⭐⭐ The cellar, designed (2026-11-29) **[DECIDED — the owner: *"yes to all four, spring"*]**
+
+Builds on § *The cellar and the room* (one `down` from the bar; kegs feeding the taps through the pump's
+*a tap that reads its main*; one open bottle of each spirit on the back-bar, the rest below) and on
+§ *Demand at the bar* (the node and its generator; the keeper's three-way match as she puts away —
+[eternal-city-slate](./eternal-city-slate.md) § 6c).
+
+1. **The node is a spring** — mana welling up with water, and **the lounge's cistern is fed by it**: one
+   source for the free water and the free power. Its kind on the mana pack's node grid is flowing water
+   ([mana-economy-design-pack](../society/mana-economy-design-pack.md)).
+2. **The cellar is a walk-in cooler** — the energy pack's shipped `ColdRoom`, not a naturally cool cellar
+   (a pocket dimension has no ground to keep it cool): kegs at serving temperature so the taps pour cold,
+   overstock produce, opened vermouth and wine. **Dry storage sits outside the cooler** — spirit
+   overstock, sugar, coffee, cases of glassware. The fridge behind the bar shrinks to working stock and
+   the freezer that makes the ice.
+3. **Locked, and the key comes with the seat.** The lounge is the one place everyone can always go; the
+   cellar is the bar's stockroom. Its door takes a key credential dealt with a bartender or keeper seat
+   (as the house card is) and withdrawn when the seat ends — so a player bar back gets it at hire. *Theft
+   is priced, not walled*: the door is the price.
+4. ⭐ **The shedding order** when the lounge draws more than the spring gives (power-utility-slate's
+   junior-first shedding): **the TVs** first, then **the lights**, then **the cooler and the fridge** (they
+   hold cold a while; stock warms slowly) — and **never the TPA terminal**: the lounge is where nobody is
+   stranded, so the way out always has power.
+5. **Sizing.** Power dominates, not rides: ~4 kWh of electricity a day at η 0.40 is ~36,000 τ of mana; ten
+   100 τ rides are ~1,000 τ. The spring's rate is set by the lounge's appliances with headroom. ⭐ **No new
+   physics** — the owner wondered about *"some extra physics or something akin to a mana transformer"*:
+   36,000 τ is ~36 MJ, a steady ~400 W, an ordinary household; it reads huge only beside a caster (*a full
+   reserve buys about a quarter of a banana* — [arcane-science.md](../../arcane-science.md)). A
+   transformer changes how energy is carried, not how much — it belongs to the mana economy's long-line
+   distribution if that ever exists. **Shown with SI prefixes**: the spring's output in **kτ** (the thaum
+   mirrors the kilojoule); a reserve stays 120 τ. Integer range is not a concern (~1.3 × 10⁷ τ a year
+   against 2⁵³).
+6. **Deliveries** — the merchant's carter brings kegs by TPA straight down to the cooler; the run's goods
+   land on the receiving bench in the bar and the keeper carries them down.
