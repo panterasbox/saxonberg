@@ -210,6 +210,18 @@ export function findingsIn(
           out.push(`${file}: an 'analgesia' effect's 'atStage' must be a number`);
         }
         if (kind === "pain") {
+          // ⚠ An unquoted comma in a flow mapping (`character: a hot,
+          // throbbing ache`) makes a stray KEY and cuts the character short
+          // — silently. A pain entry carries these keys and no others.
+          const stray = Object.keys(e).filter(
+            (k) => !["kind", "perSeverity", "treated", "character", "site"].includes(k),
+          );
+          if (stray.length > 0) {
+            out.push(
+              `${file}: a 'pain' effect has unknown key(s) ${stray.join(", ")} — ` +
+                `quote a character that holds a comma`,
+            );
+          }
           if (typeof e.perSeverity !== "number") {
             out.push(`${file}: a 'pain' effect needs a numeric 'perSeverity'`);
           }

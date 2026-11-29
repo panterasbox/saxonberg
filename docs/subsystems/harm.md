@@ -403,8 +403,15 @@ Pain is a **derived read**: nothing stores it and it changes no capability
 - **Sources.** Every wound type declares a `pain` effect on the closed
   table (weights `HARM_DEFAULTS.PAIN_PER_SEVERITY`, `…_TREATED_…`,
   characters `PAIN_CHARACTER`) — a splint, a dressing, a closed rupture ease
-  it; a rewarmed frostbite *raises* it. Any `Condition` row may declare one
-  (`venom`, `squeeze`, `burst-eardrum`), with an optional `site`.
+  it; a rewarmed frostbite *raises* it. Any `Condition` row may declare one,
+  with an optional `site` — seventeen do: the gut illnesses (dysentery,
+  e. coli, salmonella, perfringens, ptomaine, staph toxin — a cramping ache
+  in the torso), lead's colic, turpentine's burn, the headache of carbon
+  monoxide and methanol, the bends' joints, scurvy's limbs, wound sepsis's
+  throb (no place: a row cannot know which wound), a transfusion reaction's
+  back, venom, the ear squeeze and a burst eardrum. Weights are set so a
+  full-blown case reads *hurting*; *agony* is the worst wounds' — except
+  the untreated bends, whose stage climbs without a cap.
 - **Nerves.** A part whose nerve path (`innervatedBy`, walked up the tree,
   every conduit on it) passes nothing feels nothing. Not the blood supply:
   a tourniquet does not stop a hand hurting. Partial damage passes pain whole.

@@ -9,6 +9,8 @@ data:
   # merely unpleasant. Dehydration already ends where it ends.
   signature:
     - { kind: reserve, reserve: hydration, pctPerHour: -3 }
+    # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
+    - { kind: pain, perSeverity: 0.6, character: a cramping ache, site: body.torso }
   progression:
     law: burden
   resolution:

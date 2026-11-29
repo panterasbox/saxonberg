@@ -115,6 +115,8 @@ describe('check-conditions — must NOT fire', () => {
     expect(flags({ signature: [{ kind: 'pain', perSeverity: 1 }] })).toHaveLength(1);
     expect(flags({ signature: [{ kind: 'pain', perSeverity: 1, character: 'x', site: 'head' }] })).toHaveLength(1);
     expect(flags({ signature: [{ kind: 'pain', perSeverity: 1, character: 'x', treated: 0.5 }] })).toHaveLength(1);
+    // an unquoted comma: `character: a hot, throbbing ache` parses as a stray key
+    expect(flags({ signature: [{ kind: 'pain', perSeverity: 1, character: 'a hot', 'throbbing ache': null }] })).toHaveLength(1);
   });
 
   it('analgesia may carry a numeric atStage', () => {

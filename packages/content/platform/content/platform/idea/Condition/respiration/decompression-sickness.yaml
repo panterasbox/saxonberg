@@ -11,6 +11,8 @@ data:
   signature:
     - { kind: expression, bands: 1 }
     - { kind: reserve, reserve: endurance, pctPerHour: -20 }
+    # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
+    - { kind: pain, perSeverity: 0.5, character: a deep ache in the joints }
   progression:
     law: stage
     intervalMs: 1200000

@@ -22,6 +22,8 @@ data:
     - { kind: reserve, reserve: endurance, pctPerHour: -15 }
     - { kind: vital, sign: bloodVolume, perHour: -0.05 }
     - { kind: expression, bands: 1 }
+    # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
+    - { kind: pain, perSeverity: 0.8, character: "a deep, aching pain", site: body.torso.spine.lower }
   # A landed impulse that fades: stage 3 clears in roughly six game-hours
   # (3 / 0.000139 ≈ 21600 s). The stage is seeded by receiveBlood.
   progression:

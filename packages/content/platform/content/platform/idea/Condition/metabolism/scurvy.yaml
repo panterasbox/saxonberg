@@ -24,7 +24,9 @@
 class: /platform/idea/Condition
 data:
   name: scurvy
-  signature: []
+  signature:
+    # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
+    - { kind: pain, perSeverity: 0.3, character: a dull aching in the limbs }
   progression:
     law: stage
     intervalMs: 604800000
