@@ -1033,9 +1033,34 @@ does not close the door:
   - **char-gen's lineage** — father + mother → you; a construct is `manufactured`, so its lineage is a maker and a
     model line. Needs its own intake.
   - **magic** — can a construct cast? The arcane science has no answer for a made mind.
-  - **the aether** — a built-in tuner (no phone) would be an advantage organics buy; needs its price.
   - **the afterlife** (ruling 4) — required before the first player construct.
   - **pain or fault** (ruling 3) — decides whether a player construct feels its wounds as organics do.
+- ✅ **The built-in phone — yes** (the owner: *"the builtin phone sounds great"*). The shipped precedent is the
+  **implant** — a tuner the body bears, always on ([aether-devices](../../subsystems/aether-devices.md)). For a construct
+  the tuner is **a part in its assembly drawing on its own charge**, so it is priced in energy, and it wears and can be
+  repaired or replaced like any part.
+- **The physical side — there are no strength or dexterity stats, so it lands as physics** (the owner: *"there's
+  probably implications for bodymass and strength and dex and other physical traits"*):
+  - **body mass is an authored row value**, not steel's density × a human's volume (that would be ~500 kg; a real biped
+    is a hollow frame). Mass decides carrying (capacity scales with mass), sinking, floors, mounts and a blow's weight
+    (fists are `massScaled`).
+  - **strength is the motors, and motors are parts.** An organic's strength is the `lean` margin, which **trains**; a
+    construct has no conditioning stock — ⭐ **organics improve by training, constructs by buying parts.** One
+    advancement is labor, the other is capital; the economy prices the upgrade, and a discontinued model's parts are
+    scarce.
+  - **dexterity is competence plus hands.** Fine work is the transcript's (a mind's evidence, learned like anyone's) and
+    the body plan's hands and grip; a construct learns a trade the same way an organic does.
+  - **the wind does not apply; heat does** — a hard shift heats the chassis instead of winding it, so the sustained
+    limit is cooling, not breath.
+- ⭐ **No casting — and it falls out of the arcane science, not a balance switch** (the owner: *"depending on where those
+  land, I would think removing the ability to cast from synthetics would be a really good way to balance them"*). The
+  law: *living things accumulate mana slowly from their surroundings* — that is where a caster's reserve comes from. A
+  construct is not living, so **it has no reserve and cannot cast**; the row simply omits `CasterMixin`. The same law
+  cuts both ways: a spell that works on a **living body** (healing, transformation) does nothing to a chassis — repair
+  is the only mend.
+  - ⚠ **Soft limits, not immunity:** a construct can still **use a charged magic item** (the item carries its own
+    charge — using a thing is not casting) and can **run on mana** (Stew charges off the spring; `ManaPowered` is the
+    wall socket). Open: confirm items stay usable (ruling 7).
 - **The mind build's only obligation now:** keep the meter's inputs on the row (the census), so a playable construct
   is a species row, an intake and the gaps above — never a second mind.
 
@@ -1057,3 +1082,5 @@ does not close the door:
    events, never for the circle's body states.
 6. **Animals** (census rows 7–8) — do they carry the meter (body half, no traits, no moral input)? Lean: yes; a
    spooked mount is composure.
+7. **Magic items in a construct's hands** — no reserve means no casting; can it still use a charged item? Lean: yes
+   (a tool is a tool; soft limits, never an immunity switch).
