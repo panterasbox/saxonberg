@@ -22,9 +22,11 @@
  *   - **Never awaited by the sign-in path.** The panel above paints
  *     regardless; this fills in beside it or doesn't.
  *
- * ⚠ The date is the release's own `publishedOn` — the world's calendar,
- * the only publish date a release carries — never a wall date invented
- * for the page.
+ * ⭐ The date is the release's wall-clock publish instant (`publishedAtMs`,
+ * front-page-sources D14b, superseding D14a's game calendar — a stranger
+ * cannot read *Oneday, 1 Arienle 1*), in the visitor's own zone, as Coming
+ * up prints its dates. A release published before the stamp existed has
+ * none and shows NO date — real or absent, never invented.
  *
  * ⚠ MML renders through the shared `MmlRenderer` with **no-op**
  * `onCommandClick` / `onCommandPreview`: nothing reaches the command bus on
@@ -37,6 +39,7 @@ import styled from "styled-components";
 import { SERVER_URL } from "../../config";
 import { tokens } from "../ui";
 import { MmlRenderer } from "../MmlRenderer";
+import { formatNoticeDate } from "../../lib/stream/showTime";
 import type { PublicReleaseRow } from "@saxonberg/types";
 
 const Panel = styled.section`
@@ -74,7 +77,7 @@ const Item = styled.li`
   border-bottom: 1px solid ${tokens.color.borderMuted};
 `;
 
-/** The date column: the world's calendar, in the mono face. */
+/** The date column: the publish date in the visitor's zone, in the mono face. */
 export const NoticeDate = styled.span`
   flex: none;
   max-width: 100%;
@@ -117,6 +120,14 @@ const ArchiveLink = styled.a`
 /** Where the archive is: the front page's own URL, `?archive` (D31). */
 export const ARCHIVE_HREF = "?archive";
 
+/**
+ * ⭐ How many notices the front page shows — the design's newest few, pinned
+ * first (the press room's own order); everything else is the archive's.
+ * Asked of the server AND held here, so a server that ignores `limit` still
+ * cannot turn the block into the whole feed (16 rows, review 11-28).
+ */
+export const NOTICE_LIMIT = 3;
+
 /** The terminal states. Only `rows` renders. */
 type Feed =
   | { state: "loading" }
@@ -130,7 +141,9 @@ const noop = (): void => undefined;
 export function NoticeLine({ row }: { row: PublicReleaseRow }): JSX.Element {
   return (
     <>
-      <NoticeDate>{row.publishedOn}</NoticeDate>
+      {row.publishedAtMs !== undefined ? (
+        <NoticeDate data-testid="notice-date">{formatNoticeDate(row.publishedAtMs)}</NoticeDate>
+      ) : null}
       <NoticeHeadline>
         <MmlRenderer text={row.headline} onCommandClick={noop} onCommandPreview={noop} />
         {row.source ? <NoticeAside data-testid="notice-source"> — from {row.source}</NoticeAside> : null}
@@ -149,7 +162,7 @@ export const Latest: React.FC = () => {
     // body — and an empty list all land in `none`: nothing renders.
     void (async () => {
       try {
-        const res = await fetch(`${SERVER_URL}/api/press/releases`, {
+        const res = await fetch(`${SERVER_URL}/api/press/releases?limit=${NOTICE_LIMIT}`, {
           // ⚠ NOT 'include'. This route reads no session and must be sent
           // no cookies; the rest of this client says 'include'.
           credentials: "omit",
@@ -161,7 +174,11 @@ export const Latest: React.FC = () => {
         }
         const rows = (await res.json()) as PublicReleaseRow[];
         if (abort.signal.aborted) return;
-        setFeed(Array.isArray(rows) && rows.length > 0 ? { state: "rows", rows } : { state: "none" });
+        setFeed(
+          Array.isArray(rows) && rows.length > 0
+            ? { state: "rows", rows: rows.slice(0, NOTICE_LIMIT) }
+            : { state: "none" },
+        );
       } catch {
         if (!abort.signal.aborted) setFeed({ state: "none" });
       }

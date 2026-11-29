@@ -48,6 +48,7 @@ function makeRelease(
     body: fields.body ?? "",
     author: fields.author ?? "",
     publishedAtS: fields.publishedAtS ?? 0,
+    publishedAtMs: 0,
     expiresAtS: fields.expiresAtS ?? 0,
     pinned: fields.pinned ?? false,
     retracted: false,

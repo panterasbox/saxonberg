@@ -59,9 +59,10 @@ const FROZEN_KEYS = [
   "headline",
   "body",
   "publishedAt",
-  // The date in words on the world's calendar (naming overhaul D-A10) —
-  // a release's own content, rendered by the server for a clockless page.
-  "publishedOn",
+  // ⭐ The publish instant in WALL time (front-page-sources D14b) — the page
+  // is outside the fiction, so the game calendar (`publishedOn`) is not
+  // here; a release published through the transport always carries it.
+  "publishedAtMs",
   "pinned",
 ].sort();
 

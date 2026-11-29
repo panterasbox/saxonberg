@@ -269,6 +269,9 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
     body: req.body ?? '',
     author,
     publishedAtS: WorldClockApi.getNow().rawValue(),
+    // ⭐ Wall time too (D14b): the front page is outside the fiction and
+    // prints a date a stranger can read — the interface tier's clock (D16).
+    publishedAtMs: Date.now(),
     expiresAtS: req.expiresAt ?? 0,
     pinned: req.pinned ?? false,
     retracted: false,
@@ -459,6 +462,7 @@ async function listedPublishersImpl(): Promise<Map<string, Stuff & Publisher>> {
  */
 function publicRowOf(release: Release, publisher: Stuff & Publisher): PublicReleaseRow {
   const source = release.getSource();
+  const publishedAtMs = release.getPublishedAtMs();
   return {
     releaseId: release.getReleaseId(),
     publisher: release.getPublisher(),
@@ -469,7 +473,9 @@ function publicRowOf(release: Release, publisher: Stuff & Publisher): PublicRele
     headline: release.getHeadline(),
     body: release.getBody(),
     publishedAt: release.getPublishedAt(),
-    publishedOn: release.getPublishedOn(),
+    // ⭐ Wall time or nothing (D14b): the game calendar is not on the
+    // anonymous row — a stranger cannot read it.
+    ...(publishedAtMs !== null ? { publishedAtMs } : {}),
     pinned: release.isPinned(),
   };
 }

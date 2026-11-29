@@ -148,7 +148,7 @@ function release(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
     headline: "Something happened",
     body: "The whole story.",
     publishedAt: 1_000,
-    publishedOn: "20 Teliminus 1",
+    publishedAtMs: Date.UTC(2026, 10, 28, 12, 0),
     pinned: false,
     ...overrides,
   };
@@ -165,6 +165,8 @@ describe("the archive (D15, D31)", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<Archive />);
     await waitFor(() => expect(screen.getAllByTestId("archive-notice")).toHaveLength(20));
+    // ⭐ D14b: the archive dates a notice by its wall-clock instant too.
+    expect(screen.getAllByTestId("archive-notice")[0]!.textContent).toContain("Nov 28");
     expect(String(fetchMock.mock.calls[0]![0])).toMatch(/\/api\/press\/public\?limit=20$/);
     expect((fetchMock.mock.calls[0]![1] as RequestInit).credentials).toBe("omit");
     fireEvent.click(screen.getByTestId("archive-older"));

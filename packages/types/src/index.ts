@@ -312,10 +312,15 @@ export interface PublicReleaseRow {
   source?: string;
   headline: string;
   body: string;
-  /** Publish time, game seconds (ordering). */
+  /** Publish time, game seconds (ordering, and the archive's `before`). */
   publishedAt: number;
-  /** The publish date in words, on the world's calendar. */
-  publishedOn: string;
+  /**
+   * Publish time in WALL time, epoch ms (front-page-sources D14b) — the page
+   * formats it in the visitor's zone. Absent on a release published before
+   * it was stamped: no date is shown, never the game calendar (a stranger
+   * cannot read it) and never an invented one.
+   */
+  publishedAtMs?: number;
   pinned: boolean;
 }
 

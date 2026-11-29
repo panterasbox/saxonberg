@@ -39,3 +39,22 @@ export function formatCivilDate(date: string): string {
     day: "numeric",
   }).format(new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1)));
 }
+
+/**
+ * ⭐ When a notice was published, as `Nov 28` in the reader's zone — with
+ * the year only when it is not this year's (`Nov 28, 2025`)
+ * (front-page-sources D14b). The front page and its archive are outside
+ * the fiction, so a release's date there is its wall-clock instant, never
+ * the game calendar. `nowMs` is for tests.
+ */
+export function formatNoticeDate(ms: number, timeZone?: string, nowMs: number = Date.now()): string {
+  const zone = timeZone ? { timeZone } : {};
+  const year = (at: number): string =>
+    new Intl.DateTimeFormat("en-US", { ...zone, year: "numeric" }).format(new Date(at));
+  return new Intl.DateTimeFormat("en-US", {
+    ...zone,
+    month: "short",
+    day: "numeric",
+    ...(year(ms) === year(nowMs) ? {} : { year: "numeric" }),
+  }).format(new Date(ms));
+}

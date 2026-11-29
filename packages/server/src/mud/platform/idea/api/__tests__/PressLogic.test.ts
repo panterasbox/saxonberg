@@ -79,6 +79,7 @@ function seed(
     body: '',
     author: '',
     publishedAtS: 0,
+    publishedAtMs: 0,
     expiresAtS: 0,
     pinned: false,
     retracted: false,
@@ -444,8 +445,17 @@ describe('PressApi.publicArchive — the anonymous archive (D15)', () => {
     const rows = await PressApi.publicArchive({});
     expect(rows.map((r) => r.releaseId)).toEqual(['c', 'b', 'a']);
     expect(Object.keys(rows[0]!).sort()).toEqual(
-      ['body', 'headline', 'kind', 'pinned', 'publishedAt', 'publishedOn', 'publisher', 'publisherLabel', 'realm', 'releaseId'].sort(),
+      ['body', 'headline', 'kind', 'pinned', 'publishedAt', 'publisher', 'publisherLabel', 'realm', 'releaseId'].sort(),
     );
+  });
+
+  it('⭐ D14b: a stamped release carries its wall-clock instant; an unstamped one carries no date at all', async () => {
+    seed({ releaseId: 'stamped', publishedAtS: 50, publishedAtMs: Date.UTC(2026, 10, 28, 18, 0) }, 'ooc');
+    const rows = await PressApi.publicArchive({});
+    expect(rows[0]).toMatchObject({ releaseId: 'stamped', publishedAtMs: Date.UTC(2026, 10, 28, 18, 0) });
+    // The game calendar never reaches the anonymous row.
+    expect(rows[0]).not.toHaveProperty('publishedOn');
+    expect(rows.find((r) => r.releaseId === 'c')).not.toHaveProperty('publishedAtMs');
   });
 
   it('pages by before and limit', async () => {

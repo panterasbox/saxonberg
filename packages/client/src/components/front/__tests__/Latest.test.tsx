@@ -28,7 +28,6 @@ function row(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
     headline: "Something happened",
     body: "",
     publishedAt: 1_700_000,
-    publishedOn: "Twoday, 20 Teliminus 1 16:13",
     pinned: false,
     ...overrides,
   };
@@ -56,7 +55,7 @@ function respond(body: unknown, ok = true): void {
 describe("Latest", () => {
   it("renders each row as a date and a headline, under the Office's heading, with the archive link", async () => {
     respond([
-      row({ releaseId: "a", headline: "First", publishedOn: "20 Teliminus 1" }),
+      row({ releaseId: "a", headline: "First", publishedAtMs: Date.UTC(2026, 10, 28, 12, 0) }),
       row({ releaseId: "b", headline: "Second" }),
     ]);
     render(<Latest />);
@@ -64,10 +63,34 @@ describe("Latest", () => {
     expect(screen.getByText("From the Office of the Prime Minister")).toBeTruthy();
     const notices = screen.getAllByTestId("notice");
     expect(notices).toHaveLength(2);
-    expect(notices[0]!.textContent).toContain("20 Teliminus 1");
+    // ⭐ D14b: a wall date in the reader's words, never the game calendar.
+    expect(notices[0]!.textContent).toContain("Nov 28");
+    expect(notices[0]!.textContent).not.toMatch(/Teliminus|Arienle|day,/);
+    // A release published before the stamp existed shows no date at all.
+    expect(notices[1]!.querySelector('[data-testid="notice-date"]')).toBeNull();
     // One voice: no per-item publisher label.
     expect(screen.queryByText("the Compact")).toBeNull();
     expect(screen.getByTestId("archive-link").getAttribute("href")).toBe("?archive");
+  });
+
+  it("⭐ shows the newest THREE, in the press room's order (pinned first), and asks for three", async () => {
+    respond([
+      row({ releaseId: "p", headline: "Pinned", pinned: true }),
+      row({ releaseId: "a", headline: "Newest" }),
+      row({ releaseId: "b", headline: "Older" }),
+      row({ releaseId: "c", headline: "Oldest" }),
+      row({ releaseId: "d", headline: "Ancient" }),
+    ]);
+    render(<Latest />);
+    await screen.findByText("Pinned");
+    const notices = screen.getAllByTestId("notice");
+    expect(notices.map((n) => n.textContent)).toEqual([
+      expect.stringContaining("Pinned"),
+      expect.stringContaining("Newest"),
+      expect.stringContaining("Older"),
+    ]);
+    expect(String(fetchMock.mock.calls[0]![0])).toContain("/api/press/releases?limit=3");
+    expect(screen.getByTestId("archive-link")).toBeTruthy();
   });
 
   it("a repost carries one line, — from <the original publisher>", async () => {
