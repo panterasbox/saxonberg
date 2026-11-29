@@ -31,7 +31,7 @@ import { ProseApi } from '../../api/prose';
 import { WorldClockApi } from '../../api/worldclock';
 import { PersistApi } from '../../api/persist';
 import { Final, Unshadowable } from '../security/decorators';
-import type { ActOutcome, ActRefusal } from '../craft/ActPlan';
+import type { ActDone, ActOutcome, ActRefusal } from '../craft/ActPlan';
 import { Refusal } from '../errors';
 
 /**
@@ -61,6 +61,9 @@ export interface Persona {
   setBio(value: string): void;
   getAvatarImage(): string | null;
   setAvatarImage(value: string | null): void;
+  chooseAvatarImage(
+    value: string | null
+  ): ActDone<{ key: string | null }, ActRefusal<'avatar-not-a-key', { given: string }>>;
   recordClaim(fields: ChronicleEntryFields): Promise<void>;
   recordDeed(fields: ChronicleEntryFields): Promise<void>;
   recordChronicleOnce(
@@ -297,6 +300,26 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         throw new Refusal('avatar-not-a-key', { given: raw });
       }
       this.avatarImage = raw;
+    }
+
+    /**
+     * ⭐ The act behind `player avatar` (controllers-are-io): choose, or
+     * clear with `null`, this character's avatar image. The rule — a media
+     * key, never a URL — is `setAvatarImage`'s; this answers the outcome the
+     * controller words, refused `avatar-not-a-key` with what was given.
+     */
+    public chooseAvatarImage(
+      value: string | null
+    ): ActDone<{ key: string | null }, ActRefusal<'avatar-not-a-key', { given: string }>> {
+      try {
+        this.setAvatarImage(value);
+      } catch (err) {
+        if (err instanceof Refusal && err.reason === 'avatar-not-a-key') {
+          return { ok: false, reason: 'avatar-not-a-key', facts: { given: String(err.facts.given ?? '') } };
+        }
+        throw err;
+      }
+      return { ok: true, facts: { key: this.avatarImage } };
     }
 
     /* ────────── the chronicle owner face (the OO sweep) ──────────
