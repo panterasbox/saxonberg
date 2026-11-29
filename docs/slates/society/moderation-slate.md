@@ -984,8 +984,9 @@ need a court), so a zealous moderator's error costs minutes, never a person's pl
   (a month, six months, a year; shifts and panels served); **a permanent chronicle record of service**;
   **a verified profile line** (*Moderator, the Saxonberg Post*); **thanks on the show, by name**; **a seat
   at the table** on the conduct rules they enforce; **the ladder** to the three offices. **No leaderboards,
-  no points, no per-action reward.** ⚠ *Narrowed 2026-11-29 (§ 25a): only **civilian** moderation — and jury
-  service — is civic; a **state** seat's moderation is labor.* Moderation and jury service fit the civic-service criterion
+  no points, no per-action reward.** ⚠ *Narrowed 2026-11-29 (§ 25a): **civilian** moderation earns consumer
+  standing (positive engagement); a **state** seat's moderation is labor; the "civic-service criterion" named next was
+  struck the same day.* Moderation and jury service fit the civic-service criterion
   ([standing-mint-slate](./standing-mint-slate.md)), but only capital standing is minted for now — the
   service is **recorded**; the standing schedule decides later.
 - **The tools** so it is not a ball and chain: a triage queue with the case assembled (reported lines,
@@ -1016,9 +1017,11 @@ I'd say both get paid in consumer but I dont like the idea of double dipping for
    |---|---|---|
    | is | holds a **seat** in a body the Compact funds | moderates **without a seat** — a volunteer for a community's own space |
    | e.g. | the Sergeant at Arms's floor deputies · the Constabulary's constables · a public moderator the Clerk assigns · the Post's moderators | a guild's channel, a player's forum, a club's chat |
-   | earns | **labor** — a job, and labor standing is the Compact's pay | **consumer** — unpaid service to a community, the giving-blood test |
+   | earns | **labor** — making and running the game, in a seat the Compact funds | **consumer** — positive engagement with the game, keeping their own community going |
 
-   *Standing is what the Compact gives where money does not*: labor for a job, civic for a selfless act.
+   ⚠ *Corrected the same day:* the chambers from basics — labor makes and runs the game, consumer rewards positive
+   engagement with it, capital enables both ([standing-mint-slate](./standing-mint-slate.md)); giving blood is one act,
+   not a test.
 3. **The Post's moderators are state** — independent in direction, but their seats are funded by the Public
    Channels Act's arm's-length grant ([journalism-slate](./journalism-slate.md) § *What the Post earns*). The
    test is who pays for the seat, not who directs it (the BBC's shape).
@@ -1055,6 +1058,44 @@ proposal is dropped; the reality is:
 
 § 25's fuller machinery (the Clerk assigning public moderators, tenure badges, the private mirror, reach
 thresholds) **stays the long-term design**, for the staff to adopt or replace.
+
+### 25c. ⭐⭐ The moderator application, and the show's own mods (2026-11-29) **[DECIDED — the owner]**
+
+**The badge is a group** — membership in *moderators* (the shipped group substrate,
+[grouping.md](../../subsystems/grouping.md)), nothing else. Tools come only from being deputized into a body (§ 25b).
+
+**The form asks nothing root can see** — the owner: *"dont ask anything I can look up myself. I have root I can see
+everything."* So no name, play history or hours. What only the applicant knows:
+
+1. **Which would you like to do?** (check all that apply) — ☐ moderate for **the Saxonberg Post** (its sections and
+   the public channels) · ☐ serve as a **constable**, under the High Constable · ☐ deputy on **the floor** of the
+   Compact (when it opens) · ☐ moderate **the show's chat**, working for Bobalu directly. (*"we're hiring them to a
+   general pool but I want to know which positions they're interested in"*.)
+2. **Have you moderated anywhere before?** Where, and for how long — *never* is fine.
+3. **Why do you want to?**
+4. **A scenario** — *two people are arguing in a public channel and it is turning personal; what do you do first?*
+5. **Anything else we should know?**
+6. **I confirm I am 18 or over** — yes/no (moderators see harassment and worse).
+7. **Off-platform handles** (Twitch, Discord, YouTube) — **optional**; the one thing root cannot see.
+
+One line says what the job is: *moderators keep conversations usable; they report, they don't punish — a constable acts
+on reports.*
+
+**The mechanism — the one new piece: appointment-mode openings** (named in front-page-slate § 6). Shipped `job apply`
+hires on the spot against a closed list of criteria ([employment.md](../../subsystems/employment.md)); here applying
+**files** the answers as a private document (readable by the applicant and the appointing authority — *transcripts are
+private unless presented*), **notifies** the owner, and waits; the owner chats, then appoints into the group, or declines
+with a note.
+
+**The show's mods** — the owner: *"my personal mods for the livestream which report to me directly. we'll have to stand
+up a business for Bobalu Smallberries productions or whatever to pay them out of but they just earn zorkmids and consumer
+standing … there's no labor standing earned. they're not working for the game they're working for me."*
+- **A production company** (a Business, the name the owner's) holds the show's mod seats and pays them **zorkmids**.
+- They earn **consumer standing** (positive engagement), never labor. Zorkmids are not a chamber, so *one act, one
+  chamber* holds.
+- ⚠ **Gap — where the company's zorkmids come from.** No hand mint (the no-authored-faucet rule), and the firewall
+  (constitution Art. VIII) keeps the stream's real money from ever becoming zorkmids; the company needs in-game income of
+  its own. Named, not invented.
 
 ### ⭐ The host's slur filter — needed now
 
