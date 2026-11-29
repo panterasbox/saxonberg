@@ -6,7 +6,8 @@
  *
  *  1  instant · player — the anonymous reads answer alone, set no cookie
  *  2  instant · staged — the founder, two characters, no hand-off: the
- *     host line is the FIRST character, *Acting Prime Minister*; no
+ *     MASTHEAD is the FIRST character, *Acting Prime Minister*, wearing the
+ *     avatar it chose (a URL refused); the show names its host only; no
  *     credential in any anonymous body or in `office list`
  *  3  instant · player — at character select, `play <id> --compact`
  *     moves the host line to the second character; `player show` says so
@@ -55,6 +56,8 @@ const PM = 'prime-minister';
 const EXECUTIVE = '/compact/executive';
 const FOUNDER_EMAIL = 'founder@e2e.local';
 const ZONE = 'America/Los_Angeles';
+/** The founder's brand, published to the media bucket. */
+const AVATAR = 'avatar/bobalu-smallberries.png';
 const tag = Date.now().toString(36);
 
 /* ─────────────────────────── reads ─────────────────────────── */
@@ -63,8 +66,11 @@ interface Host {
   name: string;
   seat?: string;
   acting?: boolean;
+  avatar?: string;
 }
 interface Front {
+  /** The masthead: the Prime Minister's seat holder (owner review 11-29). */
+  masthead?: Host;
   show?: { name: string; schedule?: string; nextShowAt?: number; host?: Host };
   events?: Array<{ headline: string; date: string; atMs?: number }>;
   links?: { discord?: string; publicRecord?: string; privacy?: string };
@@ -224,6 +230,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     }
     await founder0?.cmd(`office vacate ${PM}`).catch(() => undefined);
     await founder0?.cmd('player compact').catch(() => undefined);
+    await founder0?.cmd('player avatar --clear').catch(() => undefined);
     founder0?.close();
     founder1?.close();
     writer?.close();
@@ -239,7 +246,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     note('1 green: four anonymous reads, no cookie; the archive 400s an unknown key');
   });
 
-  it('step 2 [instant · staged] — the founder default names the FIRST character, Acting Prime Minister, and no credential', async () => {
+  it('step 2 [instant · staged] — the masthead names the founder\'s FIRST character, Acting Prime Minister, its avatar, and no credential', async () => {
     const roster = await Session.openAtRoster('founder', { characters: 2 });
     const chars = roster.session.rosterCharacters();
     roster.session.close();
@@ -250,7 +257,14 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
 
     const page = await front();
     expect(page.show?.name).toBe(PROGRAM);
-    expect(page.show?.host, JSON.stringify(page.show)).toEqual({ name: 'founder', seat: 'Prime Minister', acting: true });
+    // ⭐ The seat is the masthead's (top of the page); the show names its host only.
+    expect(page.masthead, JSON.stringify(page)).toEqual({ name: 'founder', seat: 'Prime Minister', acting: true });
+    expect(page.show?.host, JSON.stringify(page.show)).toEqual({ name: 'founder' });
+    // The avatar is the character's own (`player avatar`, a media key only).
+    const url = await founder0.cmd('player avatar https://tracker.example/me.png');
+    expect(reasonOf(url), JSON.stringify(url.notes)).toBe('avatar-not-a-key');
+    expectOk(await founder0.cmd(`player avatar ${AVATAR}`));
+    expect((await front()).masthead?.avatar).toBe(AVATAR);
     for (const path of ['/api/front', '/api/press/releases', '/api/press/public']) {
       const body = await anonymous(path);
       expect(body, `${path} carries no credential`).not.toContain(FOUNDER_EMAIL);
@@ -259,7 +273,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const listed = plain(await founder0.prose('office list'));
     expect(listed).not.toContain(FOUNDER_EMAIL);
     expect(listed).toMatch(/founder \(by default/);
-    note(`2 green: host ${JSON.stringify(page.show?.host)}; no credential in three bodies or office list`);
+    note(`2 green: masthead ${JSON.stringify((await front()).masthead)}; a URL refused as an avatar; no credential in three bodies or office list`);
   }, 120_000);
 
   it('step 3 [instant · player] — at character select, the second character becomes the Compact character', async () => {
@@ -267,12 +281,15 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const at = await Session.openAtRoster('founder', { characters: 2 });
     await at.session.play(founderSecondId, ' --compact');
     at.session.close();
-    const host = (await front()).show?.host;
+    const page3 = await front();
+    const host = page3.masthead;
+    // The avatar was the FIRST character's: it does not follow the seat to the second.
     expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
+    expect(page3.show?.host).toEqual({ name: FOUNDER_SECOND });
     // `player show` in the game says the same, on the other character.
     const shown = plain(await founder0.prose('player show'));
     expect(shown, shown).toMatch(new RegExp(`no — ${FOUNDER_SECOND} is your Compact character`));
-    note(`3 green: host ${JSON.stringify(host)}`);
+    note(`3 green: masthead ${JSON.stringify(host)}`);
   }, 120_000);
 
   it('step 4 [instant · player] — standing: Make and Fund on the Compact character, a pointer on the other', async () => {
@@ -306,12 +323,13 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     expect(refusal, refusal).not.toContain(holderHandle);
 
     expectOk(await founder0.cmd(`office assign @${mainId} ${PM}`));
-    const host = (await front()).show?.host;
-    expect(host?.name).toBe(FOUNDER_SECOND);
-    expect(host?.seat, 'the founder no longer holds the Prime Minister').not.toBe('Prime Minister');
+    const page5 = await front();
+    const host = page5.masthead;
+    expect(page5.show?.host?.name).toBe(FOUNDER_SECOND);
+    expect(host, 'the masthead names the new holder, not acting').toEqual({ name: holderName0, seat: 'Prime Minister' });
     const listed = plain(await founder0.prose('office list'));
     expect(listed).toContain(holderName0);
-    note(`5 green: refused office-needs-compact-character; accepted; host now ${JSON.stringify(host)}`);
+    note(`5 green: refused office-needs-compact-character; accepted; masthead now ${JSON.stringify(host)}`);
   }, 240_000);
 
   it('step 6 [instant · player] — the holder cannot change faces while seated; once vacated, can', async () => {
@@ -328,10 +346,10 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     altPlayer.session.close();
     expectOk(await founder0.cmd(`office vacate ${PM}`));
     expectOk(await holder1.cmd('player compact'));
-    expect((await front()).show?.host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
+    expect((await front()).masthead).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     holder0.close();
     holder1.close();
-    note('6 green: compact-seated while seated (player compact; play --compact stayed at the roster); accepted after vacate; host back to Acting Prime Minister');
+    note('6 green: compact-seated while seated (player compact; play --compact stayed at the roster); accepted after vacate; masthead back to Acting Prime Minister');
   }, 180_000);
 
   it('step 7 [instant · player] — the Office publishes a notice and a repost, a members-only release is hidden, the archive; an event on its calendar', async () => {
@@ -456,6 +474,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
       after = await front();
     }
     expect(after.show?.host).toEqual(before.show?.host);
+    expect(after.masthead).toEqual(before.masthead);
     expect(after.show?.host?.name).toBe(FOUNDER_SECOND);
     expect(after.show?.schedule).toBe(before.show?.schedule);
     expect(after.show?.nextShowAt).toBe(before.show?.nextShowAt);
@@ -466,7 +485,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     expect(listedAfter.replace(/\s+/g, ' ')).toBe(listedBefore.replace(/\s+/g, ' '));
     const archive = JSON.parse(await anonymous('/api/press/public?limit=20')) as Array<{ headline: string }>;
     for (const h of [NOTICE, REPOST]) expect(archive.map((r) => r.headline)).toContain(h);
-    note(`14 green: ${JSON.stringify({ host: after.show?.host, events: after.events?.length, links: after.links })}`);
+    note(`14 green: ${JSON.stringify({ masthead: after.masthead, host: after.show?.host, events: after.events?.length, links: after.links })}`);
     void founderFirstId;
   }, 1_200_000);
 });
