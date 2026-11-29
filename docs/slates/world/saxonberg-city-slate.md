@@ -1,8 +1,12 @@
 # Saxonberg city slate — the demo capital, built now because the prison is
 
-> **Status: UNBUILT** — no City of Saxonberg locality pack exists (verified 2026-09-19: the `/world`
-> roots are `eternal · hearthworks · hearts-delight · terminus · newbie-wilds · rejection · lounge ·
-> moor · practicum · substation`; no `Government` row for the city; no office-keyed tenure anywhere in
+> ⭐ **2026-11-29: the city grows with the Compact** (§ 8d) — buildings open where their systems ship;
+> the rest are empty lots on the axis until theirs do. ⚠ Corrected the same day: `/world/saxonberg` is a
+> declared, **empty** title extent in the platform pack, held — like every unheld extent — by the Office of
+> the PM (`/compact/executive`), not a *core* committee (§§ 5, 7.2, 8b say *core*; read *the executive*).
+>
+> **Status: UNBUILT** — no City of Saxonberg locality pack exists (verified 2026-09-19 — ⚠ the root list
+> that follows is stale: most localities now sit under `/world/terminus`: no `Government` row for the city; no office-keyed tenure anywhere in
 > the residence spine). The substrates it is content over ship: Locality-declared jurisdiction +
 > `Government` rows (`civics.md`), the committee (`access.md § The committee`), parcel title + the
 > closed six land uses, the TPA network, displays (`display.md`), the three-way pack reconcile
@@ -319,6 +323,46 @@ model made literal, and how much pen a capital's mayor carries is the home-rule 
 - **The Post's newsroom is a generic newsroom** — *"thats more placeholder content for whoever comes along
   as editor in chief to decide how they wanna decorate."* The Post's moderators work from anywhere (§ 4);
   the room is theirs to shape. Its homepage rows (the Editor in Chief, the pool) are unchanged.
+
+## 8d. ⭐⭐ The city grows with the Compact (2026-11-29) **[DECIDED — the owner]**
+
+The demo includes all of Saxonberg (§ 8c), but a survey against the code (2026-11-29) found most of the
+governance it is meant to show **unbuilt** — no bills or floor, no moderation, no courts, no prison, no
+record integrity. The owner: *"none of it exists because we have no community to use any of it. but with
+the demo thats gonna change hopefully … we're gonna be building this all in short measure."* So, by § 3's
+own test (*decoration fails*):
+
+1. **Open at launch — the buildings whose systems ship:**
+
+   | building | shows | gap to close |
+   |---|---|---|
+   | the Help desk | help | none |
+   | the PM's Residence | the seat and its holder | a display card for the office roster (today prose only) |
+   | the TPA station | the departures board | none (network-wide is later) |
+   | the Post's newsroom | releases, the press room | **the Post as a real publisher** — no row exists |
+   | Residence Row · the café | residence; a menu and stock | content only |
+   | the Central Bank | the money supply and the reserve | **a public read** — today every `reserve` read is Governor-gated |
+
+2. **Every other building is an empty lot on the axis until its system goes live** — the embassy-row
+   precedent (*reserved lots say it before it arrives*). The axis's rhetoric survives from day one, and a
+   building **goes up when its system does**: the Assembly hall rises when the first bill can be
+   introduced. No *coming soon* sign anywhere — real or absent.
+3. **The Saxonberg content build also carries:** the display sources (the office roster; the money supply
+   as a public read; the tallies later, with the legislature); the Post as a publisher; **the city's own
+   `Government` row** (none exists); **its own power** — it is its own dimension, so a source or an intertie
+   on the energy-industry model; and **open TPA access** (§ 9.1's lean).
+4. **The governance builds that raise the rest** — the legislature (bills and the floor) · moderation (the
+   log, holds, the Constabulary) · the courts (panels by lot) · the prison · record integrity. **Order left
+   open** for when they are taken up; the standing direction is *Compact first — run the legislature before
+   content*, and moderation-slate § 19 holds the go-live list.
+
+**Stale claims corrected:** the Status block's `/world` roots; the interim holder (the executive, not
+*core*); ⚠ *"every mint logged with its authority"* (§§ 3, 8b) refers to a `reserve mint` verb that is gone —
+issuance runs by published rules (the window, the perpetual), and the only hand-typed acts are `reserve
+override` and `reserve retire`, each with a reason ([credit.md](../../subsystems/credit.md)); ⚠ § 8c's
+*"its homepage rows (the Editor in Chief, the pool)"* live in MR !686 (front-page sources), not yet merged;
+⚠ § 9.5's *"shipped card sources"* — no source exists for a tally, the money supply or the mod log
+(display.md also omits the shipped `document` kind).
 
 ## 9. Open
 
