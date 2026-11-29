@@ -144,7 +144,7 @@ richer arc); *death must not heal* (what a pack's way back returns is its own pr
 
 ## 5. Open
 
-1. **Which pack answers when two cover a place** — the finest covering one, as Locality fields shadow
+1. **Which pack answers when two cover a place** — ⭐ and a second candidate since the faith reconciliation: **the dead person's faith** (a faith is a moral pack you join — [faith-slate](../society/faith-slate.md) § *Reconciled*) against the place where they died; for two places, the finest covering one, as Locality fields shadow
    their parents, or an order a realm declares.
 2. **What the death hook may read** — the chronicle's deeds, the harm ledger's cause, burial, the tropes'
    open promises; and how a pack sees an incident it did not record.
