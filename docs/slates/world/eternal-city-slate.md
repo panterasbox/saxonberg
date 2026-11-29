@@ -2,7 +2,7 @@
 
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
-> **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
+> **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only, self-service, importer labels) and the
 > bank branch (unstaffed machines; Goodkin's app) · the TPA gate (one big battery) · Dave's ticket and the runners' list · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
@@ -55,7 +55,7 @@ wholesale-market-slate's, later.
 | **a restaurant supply store** | **glassware** now; bar tools and equipment later | trade equipment (the owner: *"I've never heard of a bar supply store. I've heard of restaurant supply stores"*) |
 
 The shops close the bar's three supply gaps (vermouth, vinegar, glassware — the par sheet's
-no-producer lines). Each has a clerk; clerks earn wages and do not drink at the bar.
+no-producer lines). The counters are self-service for now (§ 6i).
 
 ## 3. ⭐ Market Street **[DECIDED — the name and the shape; the layout is a lean]**
 
@@ -314,6 +314,20 @@ The wine and spirits merchant needs a well and a premium bottle per spirit for `
 [branding-slate](../society/branding-slate.md) (a brand is identity only, its standing the history of
 its goods; anyone may own one; a register; most goods unbranded). The merchant's brands are named in the
 content pass under it.
+
+## 6i. The shops' counters, stock and labels (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+1. **Self-service counters, open around the clock.** The attendant substrate's shipped `self-service`
+   staffing policy (*a bounded machine, no human* — [attendant.md](../../subsystems/attendant.md)): look at
+   the counter for the asks, pay on the grant; the trade-only check is the counter's own rule. Each shop is
+   still a **Business with an empty clerk seat**, so a clerk comes later as a player job with nothing
+   rebuilt. No wage line, no NPC money to sweep. (Corrects § 2's earlier *each has a clerk*.)
+2. **The reset sweep restocks** the import lines to par, as shipped. With one buyer — the bar, a bottle
+   or two a week — nothing sells out, so **substitution waits for more buyers** (players stocking venues
+   of their own). No artificial sell-outs.
+3. **Labels name the importer** — *Imported by [the wine merchant], Market Street, Eternal City* — the
+   real fact we have, as on real imported goods. The country of origin is added when the place-names
+   conversation names the places (branding B8).
 
 ## 7. Open
 
