@@ -423,7 +423,7 @@ non-sealable case (a mug): no barrier → it cools in minutes.
 hook, not its own mechanic. Contact-touch (external) stays separate from
 the body's interoceptive shiver/sweat cues (sensing its own core).
 
-## `ThermalRegulationMixin` — the living body (Option C)
+## `ThermalRegulationMixin` — the living body (a heat budget)
 
 Composes on `Creature` outer of `ThermalMixin`/`MetabolicMixin`, inner of
 `LoadBearing`. Drives `coreTemperature` by overriding **`getVitalSign`**
@@ -444,9 +444,9 @@ every `look` moved the body it looked at.
   (`wouldIntegrate`) and its own slices on a **probe** — the core, the
   heat load and the reserves the slice spends, held aside — and returns
   the probe's core. Nothing is stamped, spent or cued. ⭐ One formula: the
-  same `integrateThermalSlice` runs for both, routed through
-  `readCore`/`setCore`/`reserveCurrent`/`spendReserve`, so the projection
-  equals what the reconcile stores (a unit test pins this).
+  same segment solver runs for both on a copy of the state, and only the
+  reconcile applies it, so the projection equals what the reconcile
+  stores (a unit test pins this).
 - **The reconcile is the only writer**, and at its end it **arms a wake**:
   `thermalWakeAtS`, a host-bound `WorldClockApi.at` (tag
   `thermal-regulation`) at the next projected crossing of a threshold the
@@ -468,26 +468,50 @@ every `look` moved the body it looked at.
   `reconcileThermalRegulation()` — the thermal suites' `advance` helpers
   do. Seeding the stamp is a reconcile, not a read.
 
-The per-slice reconcile (mirroring metabolism's skeleton) branches on the
-thermoneutral dead-band:
+### ⭐⭐ A heat budget, solved in segments (cast-in-winter W1)
 
-- **Within `[setpoint ± band]`** → pin core at setpoint, zero cost.
-- **Below band (cold stress)** → spend **satiation** ∝ gap to hold the
-  setpoint; shiver cue. Out of fuel → drift (the "starving = cold"
-  cliff).
-- **Above band (heat stress)** → spend **hydration** ∝ gap to sweat,
-  capped by the **wet-bulb evaporative ceiling**; sweat cue. Past the
-  ceiling or out of water → drift up.
+Until 2026-11-29 the core was a **comfort band**: inside `setpoint ± 8 K −
+clo·8 K` free, below it satiation spent per degree of gap, work heat
+ignored while losing. The world's cast died of it in winter. Now a body
+keeps a budget:
 
-**Strategy split** (`BodyPlan.thermalStrategy`): an **endotherm** defends
-the setpoint; an **ectotherm** / dead / no-spendable-reserves body floats
-to the effective ambient (the robot/corpse limiting case — no special
-case). `effectiveAmbient()` (a `protected` re-stamp-time resolver, **not**
-an Api) sums biome ambient + occupied warming-slot `warmth` + the
-wind-chill (cold) / heat-index (hot) transforms read through the
-surrounding-medium conductivity. Worn `clo` widens the comfort band
-downward. A body in water reads the water instead — see *Immersion*
-below.
+| term | what it is |
+|---|---|
+| `A` | skin area, Meeh (`0.1·m^(2/3)`) |
+| `M` | heat made: **1 met** (58.2 W/m² × A) × `(1 + sustainedEffort())` |
+| usable | `(1 − thermal.insensibleShare) · M` — breath and diffusion take the rest |
+| `R_ca` | `0.155·clo + R_air/f_cl`, over `1 + wetAmp`; `R_air = 1/(h_c + 4.7)`, `h_c = max(3.1, 8.3·v^0.6)`, `v` the wind through what the outer layer does not stop |
+| need | `A·(t_skin − T_air)/R_ca` at ISO 11079's **neutral skin** `35.7 − 0.0285·M/A` °C |
+
+The regimes, each held over a **segment** that ends at the first event (a
+reserve or the carried load reaching zero, the core crossing a cascade
+line, the end): **neutral** (need ≤ usable; carried heat sheds free up to
+the vasodilated loss — `thermal.tissueCloMin` — then by sweat), **shiver**
+(the shortfall, at satiation's own price: a basal minute buys a resting
+minute's watts; **carried work heat pays first**), **losing** (sustained
+shivering, `COLD_SPEND_MAX_BASAL_MULT` = 3× rest, is not enough: the core
+relaxes exactly toward `T_air + (usable + shiver)/G`, `τ = C/G`),
+**sweat** (a surplus sweated at hydration's price, capped by the wet-bulb
+ceiling and `1/(1 + clo)`), **overheating** (more than sweat can carry).
+A cooled body rewarms on whatever is spare. An ectotherm, or a body that
+runs no living processes, drifts passively (`bodyTau`).
+
+- ⭐ **Wind and wet are conductance, not a colder air** — `effectiveAmbientK`
+  is the air plus a seat's warmth, a working's offset, or the water's
+  immersion fold; the old wind-chill and wet subtractions are gone.
+- ⭐ **The stored core always READS the load** (`set + load/C`):
+  `absorbHeatLoad` raises it at once; the solver works on the core
+  without it.
+- **Work warms.** `sustainedEffort()` is a `@hook`: `EmployedMixin`
+  answers the on-shift seat's `positions[].effort` (else
+  `employment.shiftEffort`, 1).
+- `heatBudget()` is the read: `testharness body` prints it.
+- **The calibration** (`Thermal.cold.gym.test.ts`): 1 clo, 1 met, still
+  air is neutral at **21.5 °C** (the clo's definition, ±1 K), and the
+  required insulation sits within ±0.4 clo or ±20 % of ISO 11079's dry
+  balance at 70/115/175 W/m², +10…−20 °C. `insensibleShare` was fitted
+  to **0.15** to do it. ⚠ The standard's own tables were not to hand;
+  the bench cites the balance it pins to.
 
 ### ⭐⭐ Under the open sky the pull side reads the weather (#139)
 
@@ -561,7 +585,7 @@ character would gain a quarter of their mass and move carry capacity,
 thermal mass, basal drain and the mass-scaled fist at once. A body's
 water is metabolism's business.
 
-**The sum is per part.** `wornInsulationKelvin()` now reads
+**The sum is per part.** The budget's `clo` reads
 `Attired.bodyInsulation()`, which weights each part's covering by its
 share of the body's surface — Meeh's law (`m^(2/3)`) over the tissue
 masses `BodyPlan.bodyParts` already authors, organs excluded. ⚠ A
@@ -711,7 +735,7 @@ that sits at 313 K is miserable rather than doomed.
 ## Dials
 
 All tuning constants live in `THERMAL_DEFAULTS` (`lib/thermal/Thermal.ts`)
-— τ geometry, band half-width, spend-per-degree, body specific heat,
+— τ geometry, the budget's physiology (met, neutral skin, air film), body specific heat,
 wet-bulb ceiling, wind-chill, torpor band, lethal dwell — except the Q10
 coefficient + reference, which live in `METABOLIC_DEFAULTS` (its consumer
 is `basalDrain`). **Rates are playtest-tuned, not plan decisions.**
@@ -871,24 +895,12 @@ a soaking) and re-derives on the raw number.
 
 ### ⭐ Cold is a cost, not a corpse
 
-The cold branch was retuned by measurement (`Thermal.cold.gym.test.ts`
-prints the table). Before: **every** row of sixteen was dead inside
-twelve game hours, including a body in a wool coat in a 21 °C room.
-
-- `CLO_TO_KELVIN` 2.5 → **8**, which is the number the unit is *defined*
-  by: a naked body's comfort floor is 302 K, and one clo is comfort at
-  21 °C, so one clo is worth 8 K.
-- `COLD_SPEND_PER_DEGREE` 0.05 → **0.005**, calibrated with the cap so
-  the gap shivering can close is **20 K** — which puts a naked body's
-  drift target on an 8 °C night at exactly the shipped `survivableMin`.
-- ⭐⭐ **`COLD_SPEND_MAX_BASAL_MULT = 5`.** Shivering peaks at about five
-  times resting metabolism. The shipped branch was linear and
-  **uncapped**, so a cold enough room drained the tank and the body
-  **starved to death in a snowdrift** — the wrong death twice, because
-  cold kills by cooling you and hypothermia is rescuable. Past the
-  coverable gap the body drifts toward `ambient + coveredGap`.
-- Worn `clo` now enters `bodyTau()`: insulation matters most once you
-  have stopped generating heat.
+The band's retunes (2026-09-24: `CLO_TO_KELVIN` 8, `COLD_SPEND_PER_DEGREE`
+0.005) are gone with the band (cast-in-winter W1). What survives: the
+ceiling on shivering (now the **sustained** 3× rest, not the 5× peak a
+body holds for minutes), so the hard case fails by **cooling** — a naked
+body at −5 °C is hypothermic in twelve hours with fuel left — and worn
+`clo` in `bodyTau()` for a body that no longer regulates.
 
 ## Non-goals (deliberate)
 

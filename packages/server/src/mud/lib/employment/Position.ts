@@ -209,6 +209,14 @@ export interface PositionData {
    * every seat by default would put every proprietor to every job.
    */
   coveredBy?: SeatCover;
+  /**
+   * ⭐ **How hard the seat works its holder** (cast-in-winter D3), as a
+   * multiple of a body at rest ADDED to rest: `1` is a light trade (two
+   * met), `2` heavy work (the hewer, the ice crew, the cane cutter — three
+   * met). A body on shift here makes that much more heat. Absent = the
+   * setting `employment.shiftEffort`.
+   */
+  effort?: number;
 }
 
 /** When a seat's duty runs: on shift (the default) or whenever the seat is held. */
@@ -262,6 +270,8 @@ export class Position {
     public readonly kit: readonly CostumeSpec[] = [],
     /** Who covers the seat's duties. See {@link PositionData.coveredBy}. */
     public readonly coveredBy?: SeatCover,
+    /** How hard the seat works its holder, or undefined (= the setting). See {@link PositionData.effort}. */
+    public readonly effort?: number,
   ) {}
 
   /** Build a Position from an already-typed descriptor. */
@@ -282,6 +292,7 @@ export class Position {
       Position.coerceDuties(data.duties),
       Position.coerceKit(data.kit),
       Position.coerceCover(data.coveredBy),
+      Position.coerceEffort(data.effort),
     );
   }
 
@@ -325,6 +336,7 @@ export class Position {
       Position.coerceDuties(data.duties),
       Position.coerceKit(data.kit),
       Position.coerceCover(data.coveredBy),
+      Position.coerceEffort(data.effort),
     );
   }
 
@@ -381,6 +393,16 @@ export class Position {
       }
       throw new Error(`Position.kit[${i}]: expected a garment path or { template, as }, got ${JSON.stringify(k)}`);
     });
+  }
+
+  /** A seat's effort, coerced; anything but a finite number ≥ 0 THROWS. */
+  private static coerceEffort(value: unknown): number | undefined {
+    if (value == null) return undefined;
+    const n = Number(value);
+    if (typeof value === 'boolean' || !Number.isFinite(n) || n < 0) {
+      throw new Error(`Position.effort: '${String(value)}' — a multiple of rest, 0 or more (1 light work, 2 heavy)`);
+    }
+    return n;
   }
 
   /** Who covers the seat's duties, coerced; an unknown word THROWS. */
@@ -555,6 +577,7 @@ export class Position {
         ? { kit: this.kit.map((k) => (typeof k === 'string' ? k : { ...k })) }
         : {}),
       ...(this.coveredBy ? { coveredBy: this.coveredBy } : {}),
+      ...(this.effort !== undefined ? { effort: this.effort } : {}),
     };
   }
 }

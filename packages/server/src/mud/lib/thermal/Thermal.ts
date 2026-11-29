@@ -193,63 +193,26 @@ export const THERMAL_DEFAULTS = {
   SURFACE_EXPOSURE_K: 0.01,
 
   // ── Phase-2 thermoregulation (the living body) ──
-  /** Integration slice (game-seconds) for the regulation reconcile. */
-  REG_STEP_SEC: 60,
-  /** Max fixed slices before collapsing the remainder. */
-  REG_MAX_STEPS: 720,
+  /**
+   * The least gap (game-seconds) a regulation reconcile integrates: below
+   * it the elapsed time accumulates for the next read, so a read storm
+   * does not reconcile slivers. (The budget itself is closed-form.)
+   */
+  REG_MIN_GAP_SEC: 60,
   /** Default setpoint (K) the body defends (the movable fever seam). */
   SETPOINT_K: 310,
   /**
-   * Thermoneutral dead-band half-width (K) around the setpoint. Effective
-   * ambient inside `[setpoint ± this]` costs nothing (Option C).
+   * ⭐⭐ **The ceiling on shivering a body can SUSTAIN**, as a multiple of
+   * resting metabolism (total, rest included): shivering reaches about
+   * five times rest for minutes, but over the hours a winter night lasts
+   * it holds near three (cast-in-winter D1; the budget's segments are
+   * hours long, so the sustained figure is the honest one).
+   *
+   * Past it the body cannot hold its setpoint and the core relaxes toward
+   * the warmest temperature its shivering can defend — hypothermia, which
+   * somebody can carry you in from, not starvation in a snowdrift.
    */
-  BAND_HALF_WIDTH_K: 8,
-  /**
-   * Cold-side fuel spend (satiation %-points per game-min per K of gap).
-   *
-   * ⚠⚠ **Retuned 2026-09-24 (envelope W1), from `0.05`, by measurement.**
-   * The shipped value burned 21 %/h on a NAKED body at 294 K — the
-   * shipped indoor decree, a comfortable room — and 47 %/h on a
-   * *dressed* one at 8 °C. Every one of the cold bench's sixteen rows,
-   * at every temperature and every insulation level, was **dead inside
-   * twelve game hours**: a body in a wool coat in a 21 °C room starved
-   * to death. Nobody saw it because every interior in the realm was
-   * 21 °C by decree and nothing kept a cast member anywhere for long;
-   * the envelope build removes the decree, so the dial had to be true
-   * before rooms were allowed to get cold.
-   *
-   * Calibrated against {@link COLD_SPEND_MAX_BASAL_MULT}: the product
-   * `cap / this` is the temperature gap shivering can actually cover,
-   * and it is set so that gap is **20 K**. That is not arbitrary — a
-   * naked body's comfort floor is 302 K, so 20 K of coverage puts its
-   * drift target at 282 K ≈ the `survivableMin` of 301 K, which says:
-   * *a naked human outdoors on an 8 °C night is exactly on the
-   * hypothermia line*. Which is true.
-   */
-  COLD_SPEND_PER_DEGREE: 0.005,
-  /**
-   * ⭐⭐ **The ceiling on shivering, as a multiple of basal metabolism.**
-   *
-   * Shivering thermogenesis peaks at roughly five times resting
-   * metabolic rate; a body cannot spend its way out of an arbitrarily
-   * cold room, and the shipped model let it try — the cold branch was
-   * linear in the gap and **uncapped**, so a cold enough room simply
-   * drained the tank at whatever rate the arithmetic asked for and the
-   * body starved to death in a snowdrift.
-   *
-   * ⚠ That is the wrong death. Cold kills by COOLING you, and
-   * hypothermia is rescuable — somebody can carry you inside, and the
-   * `warm` verb exists for exactly that. Starvation is not rescuable on
-   * that timescale and reads as a bug. So past the gap this cap can
-   * cover, the body stops trying to hold the setpoint and **drifts
-   * toward the warmest temperature its shivering CAN defend**
-   * (`ambient + coveredGap`) — see `integrateThermalSlice`.
-   *
-   * Named against metabolism's own basal drain rather than written as a
-   * bare rate, so the two cannot drift apart: if resting metabolism is
-   * ever retuned, the ceiling on shivering follows it.
-   */
-  COLD_SPEND_MAX_BASAL_MULT: 5,
+  COLD_SPEND_MAX_BASAL_MULT: 3,
   /** Hot-side water spend (hydration %-points per game-min per K of gap). */
   HEAT_SPEND_PER_DEGREE: 0.06,
   /**
@@ -308,26 +271,24 @@ export const THERMAL_DEFAULTS = {
    * A chilled trout is slow before it is still.
    */
   SLUGGISH_ONSET_K: 6,
-  /**
-   * Each worn `clo` widens the comfort band downward by this many K.
-   *
-   * ⭐ **Retuned 2026-09-24 (envelope W1) from `2.5`, to the number the
-   * unit is DEFINED by.** One clo is the insulation at which a seated
-   * person is comfortable at 21 °C — that is what the unit means. A
-   * naked body's comfort floor here is `SETPOINT_K − BAND_HALF_WIDTH_K`
-   * = 302 K (29 °C, which is the real thermoneutral zone for an
-   * unclothed human), so one clo must carry it from 302 K down to
-   * 294 K: **8 K per clo, by definition rather than by taste.**
-   *
-   * At 2.5 a wool coat was worth 5 K against a 21 K gap and clothing
-   * barely registered — the bench's first table showed a naked body and
-   * a coated one dying within minutes of each other.
-   */
-  CLO_TO_KELVIN: 8,
   /** Wet-bulb temperature (K) above which sweat can't shed heat (~35 °C). */
   WET_BULB_CEILING_K: 308,
-  /** Wind-chill: each m/s of wind cools effective ambient this many K. */
-  WIND_CHILL_PER_MS: 0.6,
+  /**
+   * ⭐ The heat budget's physiology (cast-in-winter D1). One met — a seated
+   * body at rest — is 58.2 W per m² of skin (the unit's definition).
+   */
+  MET_W_PER_M2: 58.2,
+  /**
+   * ISO 11079's neutral skin temperature, `35.7 °C − 0.0285 · M` (M in
+   * W/m²): the coldest a body lets its skin run before it shivers, and
+   * lower the harder it works.
+   */
+  NEUTRAL_SKIN_K: 308.85,
+  NEUTRAL_SKIN_PER_W_M2: 0.0285,
+  /** The air film's still-air convection floor, W/m²K (ASHRAE: `8.3·v^0.6`, floor 3.1). */
+  CONVECTIVE_FLOOR_W_M2K: 3.1,
+  /** The linear radiative coefficient between skin and surroundings, W/m²K. */
+  RADIATIVE_W_M2K: 4.7,
   /**
    * How much of the wind chill a fully close-woven, dry OUTER layer
    * removes (`0..1`). Not the whole of it: a coat is not a wall, and a

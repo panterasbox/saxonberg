@@ -537,6 +537,28 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return false;
     }
 
+    /**
+     * ⭐ **The work in a seat warms the body that does it** (cast-in-winter
+     * D3) — over the regulation's `sustainedEffort` hook: while on shift,
+     * the seat's `effort` (else `employment.shiftEffort`), as a multiple of
+     * rest. A sustained post has no discrete acts to deposit heat, so this
+     * is how a stoker in the cold keeps warmer than one who stands idle.
+     * The larger of this and whatever the body below says.
+     */
+    public sustainedEffort(): number {
+      const sup = (Base.prototype as { sustainedEffort?: () => number }).sustainedEffort;
+      let effort = typeof sup === 'function' ? sup.call(this) : 0;
+      for (const e of this.employments ?? []) {
+        if (e.status !== 'on-shift') continue;
+        const organization = StuffApi.findByTemplatePath(recordKey(e));
+        if (!organization || !MixinApi.isOrganization(organization)) continue;
+        const seat = organization.getPosition(e.positionKey)?.effort;
+        const fallback = Number.parseFloat(AppApi.setting(AppSettingKeys.employmentShiftEffort) ?? '');
+        effort = Math.max(effort, seat ?? (Number.isFinite(fallback) ? fallback : 1));
+      }
+      return effort;
+    }
+
     /** See {@link Employed.getPositionNoun}. */
     public getPositionNoun(): string | null {
       // The same walk `isFulfilling` makes, taken once against the first

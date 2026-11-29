@@ -6,6 +6,7 @@
 // the face is `@TestOnly`, so outside a test world none of this is
 // reachable at all. See docs/testing.md § The soak lane.
 
+import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
 import { Mixins } from '../../../lib/mixin';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
@@ -259,6 +260,8 @@ export interface BodyReport {
   readonly capacities: Readonly<Record<string, string>>;
   readonly missing: readonly string[];
   readonly massKg: number | null;
+  /** ⭐ The heat budget as it stands (cast-in-winter W1): air, clo, watts made and lost, regime. */
+  readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
 }
@@ -568,6 +571,7 @@ export class TestHarnessLogic extends ApiLogic {
       capacities,
       missing: vitals?.getMissingParts().map((p) => p.key) ?? [],
       massKg: MixinApi.isTangible(body) ? body.getMass().rawValue() : null,
+      budget: MixinApi.isThermalRegulation(body) ? body.heatBudget() : null,
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };

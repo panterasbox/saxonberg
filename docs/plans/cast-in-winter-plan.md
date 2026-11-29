@@ -1147,7 +1147,25 @@ Files: the harness view and controllers, `TestHarnessLogic.ts`, the bench.
 Acceptance: `testharness body <cast>` prints; the bench runs.
 Commit: `build(cast-in-winter W0): the staging tools and the bench's target`.
 
-### W1 — The heat budget (D1–D4)
+### W1 — The heat budget (D1–D4) ✅
+
+> **Done.** The budget is a segment solver over five regimes. Decided in the
+> build (each in the MR):
+> - `M_rest` is **1 met = 58.2 W/m² × A** (the standards' own unit), not
+>   `3.5·m^0.75`.
+> - The no-shiver line is **ISO 11079's neutral skin** (`35.7 − 0.0285·M`),
+>   not a fixed tissue clo; the vasodilated warm limit is
+>   `thermal.tissueCloMin` 0.15.
+> - `insensibleShare` (the plan's `f_resp`) is **fitted at 0.15**: anchor
+>   21.5 °C, every IREQ cell inside tolerance. The bench pins to the
+>   formula (the standard was not to hand), as the plan allowed.
+> - Shivering's ceiling is the **sustained 3× rest**, not the 5× peak.
+>   Otherwise a naked body at −5 °C held its core for twelve hours.
+> - The stored core **includes the carried load**, and `absorbHeatLoad`
+>   raises it at once (the solver's first bug double-counted it).
+> - Wind and wet moved from the ambient into conductance; the heat-index
+>   bump is gone (the wet-bulb ceiling covers it).
+> - The far-past guard and `billsTheGap` stay as they are for W4.
 
 Files: `S/lib/thermal/ThermalRegulation.ts`, `Thermal.ts` (constants),
 `S/lib/employment/Employed.ts` + `Position.ts` (`effort`, `sustainedEffort`),

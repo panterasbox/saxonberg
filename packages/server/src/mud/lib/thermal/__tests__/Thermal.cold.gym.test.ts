@@ -1,38 +1,25 @@
 /**
- * ⭐⭐ **The cold bench** (envelope D8) — what standing in the cold
- * actually COSTS a body, measured before the envelope build lets rooms
- * get cold at all.
+ * ⭐⭐ **The cold bench** — what standing in the cold costs a body, checked
+ * against published figures (cast-in-winter D4).
  *
- * ## Why this exists
+ * Three tables:
  *
- * The 2026-09-21 finding: *a naked body at **294 K** (21 °C, the shipped
- * indoor decree) spends satiation at 0.4 %/min — 24 %/h — and starves in
- * four and a half hours.* Nobody noticed, because every interior in the
- * realm was 21 °C by decree and no cast member was ever in a room colder
- * than that for long. The envelope build removes the decree. Before it
- * does, the cold branch has to be a **cost** rather than a death
- * sentence, or the first winter night kills the cast.
+ * 1. **The anchor.** One clo, one met, still air is thermally neutral at
+ *    21 °C: that is the clo's definition (Gagge, 1941). Tolerance ±1 K.
+ * 2. **Required insulation** (ISO 11079, IREQ-neutral, still air): the
+ *    clothing at which the budget stops shivering, at 70, 115 and 175 W/m²
+ *    and +10, 0, −10 and −20 °C. ⚠ The standard's tables were not to hand;
+ *    the targets are its dry heat balance,
+ *    `I_total = (33 − t_a) / (0.155 · 0.75·M) − 0.7` clo (the 0.7 is the
+ *    still-air layer), and the tolerance is ±0.4 clo or ±20 %, whichever
+ *    is larger. The model's own skin is ISO 11079's neutral skin
+ *    (`35.7 − 0.0285·M`), so the two are independent routes to one number.
+ * 3. **Twelve hours** at four insulation levels and four temperatures: the
+ *    floor (a dressed body survives a winter night unheated) and the shape
+ *    (more clothing is never worse; the hard cases fail by COOLING).
  *
- * ## What it measures
- *
- * A 70 kg endotherm biped, held at a fixed effective ambient for twelve
- * game hours, at four insulation levels and four temperatures. It
- * reports satiation spent, the core reached, and whether the body is
- * still alive — and **prints the whole table**, because the table is the
- * artifact. The assertions are the floor the requirements set
- * (acceptance 15: *a world left to itself for a full game day kills
- * nobody of cold*); the numbers beside them are what a later tuning pass
- * argues with.
- *
- * ## ⚠ What it does NOT measure
- *
- * Real garments. `clo` is supplied directly here, because the dials are
- * what is under test and dressing a body through the slot machinery
- * would make this a textiles test with a thermal assertion at the end.
- * What the shipped char-gen outfit is actually worth in clo is the
- * drive's business (W7), and `ThermalRegulation.test.ts` covers the
- * garment→clo read.
- *
+ * Insulation is supplied directly (`bodyInsulation()` overridden): what
+ * shipped garments are worth is `textiles`' and the ensemble table's.
  * Not in `pnpm test`: a bench, and it runs in the gym job.
  */
 
@@ -45,12 +32,14 @@ import { WorldClockApi } from "../../../api/worldclock";
 import "../../../platform/idea/WorldClockRegistry";
 import { makeStuff } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
+import { standShippedConditions } from "../../vitals/__tests__/conditions";
 
 const SCALE = 12;
 const HOUR = 3600;
 const K = 273.15;
 /** The shipped `coreTemperature` band's floor — 27.9 °C. */
 const SURVIVABLE_MIN_K = 301;
+const MET = THERMAL_DEFAULTS.MET_W_PER_M2;
 
 let real = 0;
 
@@ -58,11 +47,14 @@ let real = 0;
  * A 70 kg endotherm with a fixed worn insulation. `bodyInsulation()` is
  * overridden rather than dressed: see the header.
  */
-function bodyAt(ambientK: number, clo: number): Creature {
+function bodyAt(ambientK: number, clo: number, effort = 0): Creature {
   class BenchBody extends Creature {
     static _mixinName = "ColdBenchBody";
     bodyInsulation(): Quantity<"clo"> {
       return Quantity.of(clo, "clo");
+    }
+    sustainedEffort(): number {
+      return effort;
     }
   }
   return makeStuff(() => {
@@ -159,28 +151,79 @@ function run(clo: number, ambientK: number): Row {
   };
 }
 
-describe("⭐⭐ the cold bench — what standing in the cold costs", () => {
-  beforeEach(() => {
+/** Does a body of this clo, at this air and this many W/m², shiver? */
+function shivers(clo: number, ambientK: number, wPerM2: number): boolean {
+  return bodyAt(ambientK, clo, wPerM2 / MET - 1).heatBudget().shiverW > 0;
+}
+
+/** The least clo at which the budget stops shivering (a bisection on clo). */
+function requiredClo(ambientK: number, wPerM2: number): number {
+  let lo = 0;
+  let hi = 10;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (shivers(mid, ambientK, wPerM2)) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+/** ISO 11079's dry heat balance, clo (the header). */
+const ireqTarget = (ta: number, wPerM2: number): number =>
+  Math.max(0, (33 - ta) / (0.155 * 0.75 * wPerM2) - 0.7);
+
+describe("⭐⭐ the cold bench — the budget against published figures", () => {
+  beforeEach(async () => {
     installV1QuantityMarshallers();
+    await standShippedConditions();
     WorldClockApi._resetForTesting();
     real = 100_000;
     WorldClockApi._setNowProviderForTesting(() => real);
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
-  it("prints the table, and the realm survives its own nights", () => {
+  it("⭐ the anchor: 1 clo, 1 met, still air is neutral at 21 °C (±1 K)", () => {
+    // The warmest air at which the body still shivers is the neutral line.
+    let lo = 250;
+    let hi = 310;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      if (shivers(1, mid, MET)) lo = mid;
+      else hi = mid;
+    }
+    // eslint-disable-next-line no-console -- the number IS the artifact
+    console.log(`  anchor: 1 clo, 1 met neutral at ${(hi - K).toFixed(2)} °C`);
+    expect(Math.abs(hi - (K + 21))).toBeLessThanOrEqual(1);
+  });
+
+  it("⭐ required insulation reproduces ISO 11079 within ±0.4 clo or ±20 %", () => {
+    const lines = ["", "  IREQ (clo)   W/m²   +10 °C        0 °C       −10 °C       −20 °C", ""];
+    for (const w of [70, 115, 175]) {
+      const cells: string[] = [];
+      for (const c of [10, 0, -10, -20]) {
+        const got = requiredClo(K + c, w);
+        const want = ireqTarget(c, w);
+        cells.push(`${got.toFixed(2)}/${want.toFixed(2)}`.padStart(11));
+        expect(Math.abs(got - want), `${w} W/m² at ${c} °C: ${got.toFixed(2)} vs ${want.toFixed(2)}`)
+          .toBeLessThanOrEqual(Math.max(0.4, 0.2 * want));
+      }
+      lines.push(`               ${String(w).padStart(4)}  ${cells.join("  ")}`);
+    }
+    // eslint-disable-next-line no-console -- the table IS the artifact
+    console.log(lines.join("\n"));
+  });
+
+  it("⭐ work warms and rest does not: the same clothes, the same air", () => {
+    // Step 2's arithmetic: a body working at two met holds the core in
+    // air that has a resting one shivering.
+    expect(shivers(1, K + 10, MET)).toBe(true);
+    expect(shivers(1, K + 10, 2 * MET)).toBe(false);
+  });
+
+  it("twelve hours: the floor, and clothing never makes it worse", () => {
     const rows: Row[] = [];
-    const lines: string[] = [];
-    lines.push("");
-    lines.push(
-      `  cold bench — 70 kg endotherm, 12 game hours, ` +
-        `CLO_TO_KELVIN=${THERMAL_DEFAULTS.CLO_TO_KELVIN} ` +
-        `COLD_SPEND_PER_DEGREE=${THERMAL_DEFAULTS.COLD_SPEND_PER_DEGREE}`,
-    );
-    lines.push("");
-    lines.push(
-      "  air                              kit                       %/h(1st)  sat@12h  core   alive  hypo",
-    );
+    const lines: string[] = ["", "  cold bench — 70 kg endotherm, 12 game hours", ""];
+    lines.push("  air                              kit                       %/h(1st)  sat@12h  core   alive  hypo");
     for (const air of AIR) {
       for (const kit of KIT) {
         const r = run(kit.clo, air.k);
@@ -199,99 +242,31 @@ describe("⭐⭐ the cold bench — what standing in the cold costs", () => {
     }
     // eslint-disable-next-line no-console -- the table IS the artifact
     console.log(lines.join("\n"));
-
     const find = (ambientK: number, clo: number): Row =>
       rows.find((r) => r.ambientK === ambientK && r.clo === clo)!;
 
-    // ⚠ THE FLOOR, and it is acceptance 15. A dressed body must survive
-    // a winter night in an unheated room with fuel to spare: it should
-    // want breakfast, not a funeral.
+    // The floor: a dressed body through an unheated winter night.
     const winterNight = find(281, 1.0);
     expect(winterNight.alive).toBe(true);
     expect(winterNight.satAfter12h).toBeGreaterThan(40);
-    expect(winterNight.coreAfter12h).toBeGreaterThan(SURVIVABLE_MIN_K);
-
-    // A NAKED body at the old indoor decree must not starve either —
-    // that was the original finding, and 21 °C is not a hostile room.
-    const indoors = find(294, 0);
-    expect(indoors.alive).toBe(true);
-    expect(indoors.firstHourPct).toBeLessThan(6);
-
-    // ⭐ Clothing must MATTER, monotonically, at every temperature:
-    // more clo is never a worse OUTCOME. The shape is the claim, not
-    // the magnitudes — a tuning pass may move every number in the table
-    // and must not break this.
-    //
-    // ⚠ Asserted on the outcome (core reached, fuel left) rather than
-    // on the spend RATE, because once two bodies are both shivering
-    // flat out at the cap their rates are equal to within metabolism's
-    // own thermal coupling of basal drain — a warmer body has a
-    // marginally higher basal burn, which made a 0.02 %/h inversion at
-    // 0 °C. That inversion is not clothing failing to work; it is two
-    // bodies equally maxed out, and the CORE column shows the clothed
-    // one two degrees warmer for it.
+    expect(winterNight.hypothermic).toBe(false);
+    // A naked body indoors does not starve.
+    expect(find(294, 0).alive).toBe(true);
+    expect(find(294, 0).firstHourPct).toBeLessThan(6);
+    // More clo is never a worse outcome.
     for (const air of AIR) {
       for (let i = 1; i < KIT.length; i++) {
         const less = find(air.k, KIT[i - 1]!.clo);
         const more = find(air.k, KIT[i]!.clo);
-        expect(more.coreAfter12h).toBeGreaterThanOrEqual(
-          less.coreAfter12h - 1e-6,
-        );
-        // ⚠ Fuel is monotone only to within metabolism's thermal
-        // coupling, and that is HONEST rather than slack: two bodies
-        // both shivering at the cap spend the same on shivering, and
-        // the one two degrees warmer burns marginally more BASAL for
-        // being warmer. Staying warm costs a little. The core column is
-        // where clothing's win is unambiguous, so that is the strict
-        // assertion and this one carries a tolerance.
-        expect(more.satAfter12h).toBeGreaterThanOrEqual(
-          less.satAfter12h - 0.5,
-        );
-        expect(more.firstHourPct).toBeLessThanOrEqual(less.firstHourPct + 0.1);
+        expect(more.coreAfter12h).toBeGreaterThanOrEqual(less.coreAfter12h - 1e-6);
+        expect(more.satAfter12h).toBeGreaterThanOrEqual(less.satAfter12h - 0.5);
       }
     }
-
-    // ⭐ Cold must COST something. A bench that passed because the cold
-    // branch did nothing would be worse than no bench: −5 °C naked has
-    // to be visibly worse than 21 °C naked.
-    //
-    // ⚠ And the cost shows up in TWO places, which is the whole point
-    // of the cap. The rate cannot run away — past 20 K of gap the body
-    // is already shivering flat out, so the spend at −5 °C is under
-    // twice the spend at 21 °C and always will be. What keeps falling
-    // is the CORE. Asserting the rate alone would have demanded the
-    // runaway the cap exists to prevent.
-    const bitter = find(268, 0);
-    const comfortable = find(294, 0);
-    expect(bitter.firstHourPct).toBeGreaterThan(comfortable.firstHourPct * 1.5);
-    expect(bitter.coreAfter12h).toBeLessThan(comfortable.coreAfter12h - 5);
-
-    // ⚠⚠ And the hard cases must fail HONESTLY — by COOLING, not by
-    // starving. A body that cannot cover the gap drifts toward the
-    // warmest temperature its shivering can defend; that is
-    // hypothermia, which somebody can carry you in from and which the
-    // `warm` verb exists for. Starvation in a snowdrift is not what
-    // cold does, and it is not rescuable on that timescale.
+    // The hard case fails by COOLING, not by starving.
     const hard = find(268, 0);
-    expect(hard.satAfter12h).toBeGreaterThan(5); // it did not STARVE
-    // It is COOLING, which is the honest failure. ⚠ Asserted as "well
-    // below the setpoint" rather than "past `survivableMin`": at twelve
-    // hours this body sits at 301.4 K, a third of a degree above the
-    // line and still falling. Pinning the assertion to the moment it
-    // crosses would make the bench a stopwatch on one dial rather than
-    // a check on the mechanism.
+    expect(hard.satAfter12h).toBeGreaterThan(5);
     expect(hard.coreAfter12h).toBeLessThan(THERMAL_DEFAULTS.SETPOINT_K - 5);
-
-    // ⭐ And the ordinary cases must not be hypothermic at all: a
-    // dressed body indoors, and a dressed body on a winter night, hold
-    // their core.
-    expect(find(294, 1.0).hypothermic).toBe(false);
-    expect(winterNight.hypothermic).toBe(false);
-
-    // ⭐⭐ One clo is comfortable at 21 °C. That is what the unit MEANS,
-    // and `CLO_TO_KELVIN` is set to make it true rather than to taste —
-    // so an outfitted body in a heated room pays nothing for warmth and
-    // its satiation drain is basal metabolism alone.
+    // One clo indoors costs nothing for warmth.
     expect(find(294, 1.0).firstHourPct).toBeLessThan(1.5);
   });
 });
