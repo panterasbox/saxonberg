@@ -331,6 +331,9 @@ export const Mixins = {
   AetherHost: 'AetherHostMixin',
   Battery: 'BatteryMixin',
   AetherHosted: 'AetherHostedMixin',
+  // ⭐ The Exchange build: a person's line, and what shows it.
+  HasLine: 'HasLineMixin',
+  LineCarrier: 'LineCarrierMixin',
   Comms: 'CommsMixin',
   Forums: 'ForumsMixin',
   Calendar: 'CalendarMixin',
@@ -778,6 +781,7 @@ export const Mixins = {
   Pumpable: 'PumpableMixin',
   Splittable: 'SplittableMixin',
   TravelNode: 'TravelNodeMixin',
+  LineKeeper: 'LineKeeperMixin',
   Cuttable: 'CuttableMixin',
   CutPlanner: 'CutPlannerMixin',
   // ⭐ The cutting acts that are not `cut` (controller-liquidity D14).
@@ -1113,6 +1117,9 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   LockableMixin: "{} doesn't lock",
   SwitchableMixin: "{} doesn't switch on and off",
   AetherHostMixin: "{} runs no apps",
+  HasLineMixin: "{} has no line at the Exchange",
+  LineCarrierMixin: "{} doesn't reach the aether",
+  LineKeeperMixin: "{} keeps no lines",
   FoldableMixin: "{} doesn't fold",
   TearableMixin: "{} won't tear",
   HazardMixin: "{} isn't a trap",

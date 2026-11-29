@@ -72,6 +72,14 @@ export interface AetherHost {
    */
   _dropHostedApp(app: Stuff): void;
 
+  /**
+   * Whose command line this host's apps give their verbs to (the Exchange
+   * build: a line's person), or `null`.
+   */
+  getAppUser(): Stuff | null;
+  /** Bind this host to the person whose command line its apps serve. */
+  setAppUser(person: Stuff | null): void;
+
   /** The installed list — the app row paths this host runs. */
   getInstalledApps(): readonly string[];
   /**
@@ -142,6 +150,9 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       // removal), so the host owns its apps — the destruct cascade (slot
       // 2.5) takes them with it.
       _hostedApps: { ref: 'instance', lifetime: 'owned' },
+      // The person a line serves — weak: the person owns the line, never
+      // the reverse.
+      _appUser: { ref: 'instance', lifetime: 'weak' },
       installedApps: { persistent: true },
       // ⚠ Authored fields must be declared to be APPLIED: the template
       // phase writes only declared persistent fields (the drive found
@@ -151,6 +162,17 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
     };
 
     private _hostedApps: (Stuff & AetherHosted)[] = [];
+
+    /** The person whose command line this host's apps serve. Runtime live-ref. */
+    private _appUser: Stuff | null = null;
+
+    getAppUser(): Stuff | null {
+      return this._appUser !== null && !this._appUser.isDestroyed() ? this._appUser : null;
+    }
+
+    setAppUser(person: Stuff | null): void {
+      this._appUser = person;
+    }
 
     /** Persisted: the app row paths installed on this host. */
     installedApps: string[] = [];

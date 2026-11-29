@@ -1,0 +1,19 @@
+# A person's line at the Exchange (the Exchange build, aether-devices-slate
+# § 12): the one host of their apps and holder of their aether credentials.
+# Every player body opens one; a phone, an implant or a travel card is only a
+# window onto it. Its record is filed by the Exchange, never on the body.
+#
+# A new line opens with the four preinstalled apps. Messages and the Wallet
+# are the floor: they can't be uninstalled (§ 1's test — uninstalling
+# Messages could leave someone unable to talk). Calendar and Forums are
+# preinstalled and removable; the store lists them so they can come back.
+class: /platform/idea/AetherLine
+data:
+  installedApps:
+    - /platform/idea/app/messages
+    - /platform/idea/app/wallet
+    - /platform/idea/app/calendar
+    - /platform/idea/app/forums
+  floorApps:
+    - /platform/idea/app/messages
+    - /platform/idea/app/wallet

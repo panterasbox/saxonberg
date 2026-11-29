@@ -39,6 +39,10 @@ import type { Vocal } from '../lib/message/Vocal';
 import type { Aether } from '../lib/message/Aether';
 import type { AetherHosted } from '../lib/augmentation/AetherHosted';
 import type { AetherHost } from '../lib/augmentation/AetherHost';
+import type { HasLine } from '../lib/augmentation/HasLine';
+import type { LineCarrier } from '../lib/augmentation/LineCarrier';
+import type { LineKeeper } from '../lib/augmentation/LineKeeper';
+import type { Branded } from '../lib/corpo/Branded';
 import type { Battery } from '../lib/supply/Battery';
 import type { Comms } from '../lib/comms/Comms';
 import type { Forums } from '../lib/forum/Forums';
@@ -1200,6 +1204,26 @@ export class MixinApi {
   /** Does `obj` host aether software (apps)? Composition, not tuning. */
   public static isAetherHost(obj: Stuff): obj is Stuff & AetherHost {
     return this.hasMixin(obj, Mixins.AetherHost);
+  }
+
+  /** ⭐ Does `obj` have a line at the Exchange (a player body)? */
+  public static isHasLine(obj: Stuff): obj is Stuff & HasLine {
+    return this.hasMixin(obj, Mixins.HasLine);
+  }
+
+  /** ⭐ Borne by a person, does `obj` show their line (a phone, an implant, a travel card)? */
+  public static isLineCarrier(obj: Stuff): obj is Stuff & LineCarrier {
+    return this.hasMixin(obj, Mixins.LineCarrier);
+  }
+
+  /** ⭐ Does `obj` keep the record of people's lines (`LineKeeperMixin`, a protocol)? */
+  public static isLineKeeper(obj: Stuff): obj is Stuff & LineKeeper {
+    return this.hasMixin(obj, Mixins.LineKeeper);
+  }
+
+  /** Does `obj` carry a maker's mark? */
+  public static isBranded(obj: Stuff): obj is Stuff & Branded {
+    return this.hasMixin(obj, Mixins.Branded);
   }
 
   public static isAetherHosted(obj: Stuff): obj is Stuff & AetherHosted {
