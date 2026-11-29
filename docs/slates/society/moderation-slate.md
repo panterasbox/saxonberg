@@ -1181,10 +1181,7 @@ out: *anything per ban breeds zeal*). Wikipedia's adminship is the other half: t
    - **No separate rung seats** — the band is the rung; deputization only picks the body.
    - ⛔ Corrects the first draft of this section, which said a rung is *a band someone confers* and is climbed *by
      conferral*: a band is never set by hand, it derives from evidence — and here the evidence is an assessment.
-   - **Later: a moderators' exam at the university** — the university teaches and examines (*the university only
-     teaches*); the result is a credential, and since **transcripts are private unless presented**, an applicant
-     **chooses** to attach it to the application, as an initial assessment. When the university is in the world (not
-     the demo).
+   - **Later: a moderators' placement exam at the university** — designed in § 25f.
 4. **Everyone has the verbs** — advancement retired verb conferral (*the verb is global and the outcome graduated*), so
    lacking the band is a refusal that names what lifts it: *a hold that long needs moderation band 3*.
 5. **Lens 7** — an assessment judges a person: **criterion** the assessor's judgment, on the record; **appeal** an
@@ -1194,6 +1191,29 @@ out: *anything per ban breeds zeal*). Wikipedia's adminship is the other half: t
 **Lens pass (short):** 1 graduated trust, probation, earned authority — real institutional design · 2 rungs and seat
 ceilings are rows · 3a outside the fiction, nothing betrayed; 3b a real career ladder · 4 severity stays with trust, zeal
 unrewarded · 5 epoch-free · 6 no cost; it protects the moderated · 7 above. Rungs are bands; seat ceilings are rows.
+
+### 25f. ⭐⭐ The moderators' exam is a placement exam (2026-11-29) **[DECIDED — the owner]**
+
+The owner, correcting a draft that said the exam *never* sets the band: *"the answer to 'do exams promote you?' is
+'sometimes'. for one thing, there's different types of exams. for moderation, we're talking about an initial
+assessment not a final exam. the whole point is to assess and place you. a final exam is to credential you."* A
+**placement exam** (a diagnostic) assesses and places; a **final exam** credentials. Both are exams.
+
+1. **It assesses and places** — it sets your **initial `moderation` band** and maps **which parts** you are strong or
+   weak in (de-escalation, the conduct code, holds and appeals, reach and extents) — a diagnostic's real output, a
+   per-skill strengths map, never a single score. It is an issuer's exam over the Discipline's nodes
+   ([assessment-slate](./assessment-slate.md) §§ 3–4; the university as issuer).
+2. **Placement can place you only as high as the exam can test — up to band 2** (presiding, and holds that end
+   themselves). The owner: *"it depends on what the exam can actually test but whatever band 2 is fine."* Paper can
+   show readiness to preside and to hold briefly; it cannot show readiness to ban. **Above band 2, only a human's
+   assessment moves you** (§ 25e — *the assessment is the promotion*, now by a person or by placement).
+3. **Its items** — knowledge items, plus **situational judgment items** (a scenario, then rank the responses — the
+   format police and medical recruitment use), written by **moderators, as labor**: the people who know the job write
+   its test.
+4. **Optional to present** — the result is yours; transcripts are private unless presented, so an applicant **chooses**
+   to attach it to the application (§ 25c).
+5. **A final exam** (a moderation certificate) is a different, later thing — if the staff want one.
+6. **When** — the university is not in the demo; built when it arrives.
 
 ### ⭐ The host's slur filter — needed now
 
