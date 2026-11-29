@@ -8,6 +8,8 @@
 > yields · the readers (§ 5) · the front page's line (§ 6) · household final demand beyond the bar's
 > staff and the two bread-eaters (§ 7)
 > **Size:** a build for the bar's trace; the readers and the front page are builds behind it
+> ⭐ **The build order to the homepage line is § 6b** — power utility → Market Street and the cellar → the bar
+> and the run → the page (the page may run in parallel).
 
 Related: [front-page-slate](../client/front-page-slate.md) (Play's *the world needs* line) ·
 [markets-slate](./markets-slate.md) (dealing as a bid on a line; imports at a ceiling; the price
@@ -114,6 +116,36 @@ Analysis over time needs the houses to keep a **dated series**, not the snapshot
 - **Rank by money waiting** (price × unmet quantity), longest-unmet breaking a tie — derivable, and
   it answers front-page-slate's open question 4. Each line: kind · what · where · **what it pays**.
   Empty → the band does not render.
+
+## 6b. ⭐⭐ The build order to the homepage line (2026-11-29) **[DECIDED — the owner: *"write up the build order"*]**
+
+Back to where the demand conversation began: the homepage's *the world needs* line. In the demo exactly one
+honest demand can sit on it — **the bar's market run**: *Market run for Dave's Bar · Market Street · pays 3z
+plus your fare*. Everything designed in [eternal-city-slate](../world/eternal-city-slate.md),
+[daves-bar-slate](../world/daves-bar-slate.md) § *Demand at the bar* onward, and
+[energy-industry-slate](../trades/energy-industry-slate.md) is what makes that line **true** — a real job a
+stranger could go and do.
+
+**The page part is small.** Read the open gigs off the job board (it ships), rank by pay (§ 6 — money
+waiting), render kind · what · where · pays, absent when empty. Build-4's open-gig read (a keyed index
+lookup, MR !686) is salvageable; its *house-needs* filings are not (§ 1). ⚠ **Gigs only, not openings, for
+now** — the bar's bartender seat has headcount 5 against 4 holders, so it already advertises an opening
+while Dave hires nobody: the page skips openings until hiring opens, **and** the headcount goes to 4.
+
+**The order:**
+
+| # | build | delivers | why it is on the path |
+|---|---|---|---|
+| **1** | **The power utility** — energy-industry E1–E5 | the grid reads source watts; load against capacity and shedding; metered kWh and the bill; import interties; several sources per feeder. ⭐ With it, **the hundredth-of-a-zorkmid storage sweep** ([currency-slate](./currency-slate.md) § *The hundredth*) — metered billing is the first thing that needs fractions | ruled first, so Market Street is born on a real intertie |
+| **2** | **Market Street and the cellar** — content | the street; four self-service trade-only shops with the price list and importer labels; the bank's machines; the TPA gate on one big battery; the intertie; the cellar's spring, walk-in cooler and mana converter, and the fridge that makes ice; the lounge repointed off the placeholder city | the place the run goes, and the cold storage the derived par assumes |
+| **3** | **The bar and the run** | prices by the bottle poured (`--premium`, `with <brand>`, `--tip`); wages ~1z an hour and the float sweep; draw tags and the derived par; the off-shift stay; Dave's day, the ask and the runners' list; **one-use tickets** ([fast-travel-slate](../engine/fast-travel-slate.md) § *The ticket*); **spending grants** ([spending-grants-slate](./spending-grants-slate.md)); the run itself (list, grant, receipts, fee per shop, the keeper's three-way match); **TPA fares priced by the supply's owner** (fast-travel-slate § *Whose mana*) | the run **is** the demand on the page |
+| **4** | **The homepage line** | the page part above | may be built any time, even in parallel — it only reads the board, and shows nothing until build 3 posts the first run (*every band is real or absent* — front-page-slate) |
+
+**Not on the path:** the other readers (§ 5 — council, Gazette, reserve, `analyze demand`), the dated
+series, Goodkin's banking app, branding's register, energy-industry E6–E9, household final demand (§ 7.1).
+
+Each build starts with `/requirements` in a free build worktree; build 1's seed is energy-industry-slate
+E1–E5 with power-utility-slate as detail.
 
 ## 7. Open
 
