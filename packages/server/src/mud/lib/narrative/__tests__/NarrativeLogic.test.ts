@@ -176,6 +176,25 @@ describe('the trope matcher (tropes D13–D19)', () => {
     expect(rows('disposition_events').map((t) => t.valence)).toEqual([4, 2, 1]);
   });
 
+  it('⭐ beats arriving together are read one at a time: repetition and `once` still hold', async () => {
+    // The drive's step 12: five pets in a second were told twice, each read
+    // seeing "not told yet" before the other wrote.
+    trope('practice', {
+      cast: { worker: {} },
+      plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { outcome: 'success' } }],
+      writes: [{ to: 'worker', trait: 'diligence', valence: 4 }],
+      telling: { text: '{{ worker }} kept at it.', keep: 'once' },
+      repeat: { window: 2592000, falloff: 0.5 },
+    });
+    const wren = makeStuffAtPath(() => new Person(), P, P);
+    await Promise.all(
+      ['a', 'b', 'c'].map((id) => asAct(`cmd-${id}`, wren, () => wren.recordExercise(GATHER, { outcome: 'success' }))),
+    );
+    await settle();
+    expect(rows('disposition_events').map((t) => t.valence)).toEqual([4, 2, 1]);
+    expect(rows('chronicles').filter((c) => (c.tags as string[] | undefined)?.includes('trope:practice'))).toHaveLength(1);
+  });
+
   it('with no tropes installed, nothing characterizes anyone', async () => {
     const wren = makeStuffAtPath(() => new Person(), P, P);
     await asAct('cmd-x', wren, () => wren.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));

@@ -322,8 +322,24 @@ export class NarrativeLogic extends ApiLogic {
     await this.match(occurrences);
   }
 
+  /**
+   * The beats waiting to be read, one at a time and in the order they came.
+   * ⚠ Matching reads the ledgers and then writes them (has this been told to
+   * this person? how often did this trope fire?), so two beats read at once
+   * both see "not yet" — five pets in a second were told twice (the tropes
+   * drive, step 12). Transient: a restart loses only the queue, never a row.
+   */
+  private matching: Promise<void> = Promise.resolve();
+
+  /** Queue `occurrences` behind every beat already waiting; resolves when they are read. */
+  private match(occurrences: readonly BeatOccurrence[]): Promise<void> {
+    const run = this.matching.then(() => this.matchNow(occurrences));
+    this.matching = run.catch(() => undefined);
+    return run;
+  }
+
   /** Match each occurrence against the tropes that close on its beat. */
-  private async match(occurrences: readonly BeatOccurrence[]): Promise<void> {
+  private async matchNow(occurrences: readonly BeatOccurrence[]): Promise<void> {
     for (const occ of occurrences) {
       let closing: readonly Trope[];
       try {
