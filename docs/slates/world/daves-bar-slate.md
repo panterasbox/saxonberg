@@ -711,8 +711,9 @@ The lounge needs pizza (*"at the very least we want pizza so people can feed the
 - ⭐ **Recharging is his rest** — a battery (the shipped battery substrate) recharged at a stand in the kitchen off the
   spring, free: he works until low, steps away, comes back — **24/7 less charging, set by his own charge**, never authored
   hours. His shifts are clocked by those cycles.
-- ⭐ **Wear is what his wage is for** — a body is an assembly with localized wear and repair (shipped); his joints and
-  servos wear with the miles he walks. ⭐ **aevex no longer makes parts for the Steward line**, so his replacements are
+- ⭐ **Wear is what his wage is for** — his joints and servos wear with the miles he walks. ⚠ *Corrected 2026-11-29:*
+  a body is **not** an assembly today (assembly composes on tools, weapons and garments); a construct's fitted parts
+  are a new body delta — see the carve below and [mind-slate § M6](../engine/mind-slate.md). ⭐ **aevex no longer makes parts for the Steward line**, so his replacements are
   **aftermarket** — from Market Street's restaurant supply, or salvaged. What he does with anything left over is the NPC
   content pass's (a record for the jukebox, a tip into the bartenders' jar, savings).
 - **The named exception** — anything applied to every agent needs exceptions: **sleep** (sleep pressure must read the
@@ -729,6 +730,42 @@ The lounge needs pizza (*"at the very least we want pizza so people can feed the
   about it."* For now his needs are **charge** and **upkeep** (parts). The proposal (no robot mind — one meter, read through
   the species row and the traits; Stew's low company need is his personality, not a robot rule) and its open rulings
   live in the mind slate, where the build that answers them will read them.
+
+### ⭐ Stew's carve — first pass (2026-11-29) **[ACCEPTED for now — the owner: *"it's good for now"*; open questions held for the lounge-NPC deep dive]**
+
+The standard staff carve (the shape of Dave, Remy, Mara, Sloane and Augie's rows, and Gus's staging outline), with
+what changes because he is a machine marked ⚙. The robot substrate it needs is in
+[mind-slate § M6](../engine/mind-slate.md) *Robot design — what the carve found*.
+
+- **Premise** — a discontinued aevex Steward in a has-been's bar (above).
+- **Row** — a `Cast`, `register: proper`, name *Steward 6*, keywords `stew · steward · robot`, pronouns *he* (a player
+  calling him *it* is that player's own label), `lifecycleState: powered`. ⚙ Species: **one row per model line** under
+  a shared parent — `constructa/metallica/steward` beside `tutor-bot` (template inheritance), his revision a row. ⚙ He
+  does **not** extend `/stuff/agent/person` as-is — that kind costumes every row in student clothes; he wears an
+  **apron** (clothing composes on any creature, and it keeps grime off the chassis).
+- **Traits** — diligence +70 (work done well is his *liking*) · sociability −70 (ruled) · candor +70 · patience +70.
+  ⚙ **The archetype stamp `steward` is aevex's factory personality profile**; his dossier's drift from it is who he
+  became after the factory — for a construct, *deviation from baseline* is literal.
+- **Dossier** — prologue: built a Steward, served somewhere grand, the line discontinued, landed at Dave's. Competence:
+  baking · cooking · hospitality-catering, competent. Renown: familiar. ⚙ **Skills are never installed (lens 1
+  decided):** competence is evidence of practice, so his factory training is a *claim* like anyone's and a lived record
+  outweighs it — and no player construct ever buys a skill module (strength and mana cells, yes; skill, never).
+- **Look** — the lowercase aevex mark, the apron, ⚙ **aftermarket parts in a finish that does not match** — a
+  replaced arm is his history, readable by `look` with nothing authored (needs the fitted-part delta).
+- **His things** — the charging stand, the kitchen, the order slips, his tip jar, a box of spare parts.
+- **Voice** — precise, a service register, never *beep boop*. ⚙ **The bit:** a factory greeting or aevex tagline from
+  firmware nobody updates, which he cannot quite stop saying — Dave's Bruce Willis in chrome: two has-beens, two
+  rehearsed bits.
+- **Routine and behaviors** — rounds, bake, bus, wash, charge, paced by charge. No `introduces`/`greets` (he does not
+  socialize; at most he acknowledges an order); a few kitchen idles; a short `tree-dialogue` (answers, never chats;
+  a high-regard node says something about the other five). ⚙ Two new brains: **deliver** (rounds + `order pizza`)
+  and **charge** (rest by charge) — his urgency comes from charge as an organic's comes from hunger.
+- **Senses** — ⚙ no smell or taste module: **a cook who cannot taste**, cooking by instrument (a probe, a timer — the
+  instrumentation ladder). An aftermarket olfactory module is a purpose seed for the NPC content pass.
+- **The note under the joke** — a sentient worker made and abandoned by his maker, planned obsolescence; the game has
+  already said he is a person (paid; the butcher refuses him).
+- **Held for the deep dive:** what happened to Steward 1–5 · the bit's actual line · memory (the shipped belief
+  substrate like anyone, or perfect recall — lean: like anyone) · where he served before Dave's.
 
 ### The lens pass (2026-11-29)
 
