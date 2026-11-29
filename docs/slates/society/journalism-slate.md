@@ -608,7 +608,10 @@ the Post's newsroom opens at launch, once the Post exists — **no Post row exis
    as its purpose, and the newsroom choosing every editor after the first.
 4. **No money at launch** — the seats earn labor standing (below); revenue (endowment, subscriptions,
    advertising) comes later. The paper edition waits for printing content.
-5. **The homepage** — the Post headlines its independence and teases the editor (front-page-slate § 4b):
+5. **The newsroom** — on the Square: a public front room (the live front page, the masthead, the charter, the story
+   desk, the moderators' tip jar) and a staff floor; everything beyond that the Editor in Chief's to decorate, with title
+   ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8g).
+6. **The homepage** — the Post headlines its independence and teases the editor (front-page-slate § 4b):
    *The Saxonberg Post · an independent paper; its charter keeps it out of the government's hands; it runs the
    public channels, and its moderators answer to the paper, not the state* · *Editor in Chief · chosen by the
    Post's moderators from among themselves once there are five · now n* (then *voting*, then the name) ·
