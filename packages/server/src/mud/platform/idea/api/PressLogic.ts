@@ -40,7 +40,7 @@ import type {
 } from '../../../api/press';
 import type { ReleaseFeedFrame, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
 import { Agenda, type CalendarChange, type CalendarOccurrence } from '../../../lib/calendar/Agenda';
-import type { CalendarEntryStored } from '../../../lib/calendar/CalendarEntry';
+import { CALENDAR_REPEATS, type CalendarEntryStored } from '../../../lib/calendar/CalendarEntry';
 import { Refusal } from '../../../lib/errors';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 
@@ -531,9 +531,40 @@ async function publicArchiveImpl(query: PublicArchiveQuery): Promise<PublicRelea
  * calendar is a document it owns — the release's own pattern.
  */
 async function publisherCalendarImpl(publisher: Stuff & Publisher): Promise<Agenda> {
-  const doc = await DocumentApi.read(`${publisher.getTemplatePath() ?? ''}/${CALENDAR_LEAF}`);
-  const data = (doc?.data ?? {}) as { entries?: unknown };
-  return new Agenda(Array.isArray(data.entries) ? (data.entries as CalendarEntryStored[]) : []);
+  const path = `${publisher.getTemplatePath() ?? ''}/${CALENDAR_LEAF}`;
+  const doc = await DocumentApi.read(path);
+  const raw = doc?.data?.entries;
+  if (raw === undefined) return new Agenda([]);
+  if (!Array.isArray(raw)) {
+    console.warn(`[PressLogic] ${path}: entries is not a list; the calendar reads empty`);
+    return new Agenda([]);
+  }
+  const entries = raw.filter(isStoredCalendarEntry);
+  if (entries.length < raw.length) {
+    console.warn(`[PressLogic] ${path}: skipped ${raw.length - entries.length} malformed calendar entr(ies)`);
+  }
+  return new Agenda(entries);
+}
+
+/** Whether a stored value is a well-formed calendar entry (the shape `Agenda` reads). */
+function isStoredCalendarEntry(value: unknown): value is CalendarEntryStored {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const e = value as Record<string, unknown>;
+  const optional = (k: string, type: 'string' | 'number'): boolean =>
+    e[k] === undefined || typeof e[k] === type;
+  return (
+    typeof e.id === 'string' &&
+    typeof e.label === 'string' &&
+    typeof e.source === 'string' &&
+    typeof e.addedAtS === 'number' &&
+    optional('firedAtS', 'number') &&
+    (e.clock === undefined || e.clock === 'game' || e.clock === 'wall') &&
+    optional('whenGameS', 'number') &&
+    optional('on', 'string') &&
+    optional('at', 'string') &&
+    optional('zone', 'string') &&
+    (e.every === undefined || (CALENDAR_REPEATS as readonly unknown[]).includes(e.every))
+  );
 }
 
 /** The publisher at `path`, or the `calendar-no-holder` refusal. */

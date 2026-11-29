@@ -97,10 +97,17 @@ async function readPage(after: Cursor | null, signal: AbortSignal): Promise<Publ
   try {
     // ⚠ NOT 'include' — the route reads no session (the press room's rule).
     const res = await fetch(`${SERVER_URL}/api/press/public?${q}`, { credentials: "omit", signal });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`[Archive] /api/press/public answered ${res.status}; showing what is already read`);
+      return null;
+    }
     const rows = (await res.json()) as unknown;
-    return Array.isArray(rows) ? (rows as PublicReleaseRow[]) : null;
-  } catch {
+    if (Array.isArray(rows)) return rows as PublicReleaseRow[];
+    console.warn("[Archive] /api/press/public answered something that is not a list of notices");
+    return null;
+  } catch (err) {
+    // An abort is the page leaving, not a failure worth a line.
+    if (!signal.aborted) console.warn("[Archive] the archive read failed:", err);
     return null;
   }
 }

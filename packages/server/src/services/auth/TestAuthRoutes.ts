@@ -130,19 +130,23 @@ export class TestAuthRoutes {
 
       // ⭐ A second character (front-page-sources W7): how many the account
       // has, and which one this login's options apply to and plays.
-      const small = (v: unknown): v is number =>
-        typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 4;
-      if (body?.characters !== undefined && !(small(body.characters) && body.characters >= 1)) {
-        res.status(400).json({ error: 'characters must be 1–4' });
+      // Up to four characters, so an index is 0–3 and a count 1–4.
+      const MAX_CHARACTERS = 4;
+      const inRange = (v: unknown, lo: number, hi: number): v is number =>
+        typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+      const count = (v: unknown): v is number => inRange(v, 1, MAX_CHARACTERS);
+      const index = (v: unknown): v is number => inRange(v, 0, MAX_CHARACTERS - 1);
+      if (body?.characters !== undefined && !count(body.characters)) {
+        res.status(400).json({ error: `characters must be 1–${MAX_CHARACTERS}` });
         return;
       }
-      if (body?.character !== undefined && !small(body.character)) {
-        res.status(400).json({ error: 'character must be an index 0–3' });
+      if (body?.character !== undefined && !index(body.character)) {
+        res.status(400).json({ error: `character must be an index 0–${MAX_CHARACTERS - 1}` });
         return;
       }
       const cast: TestCast = {
-        ...(small(body?.characters) ? { characters: body.characters } : {}),
-        ...(small(body?.character) ? { character: body.character } : {}),
+        ...(count(body?.characters) ? { characters: body.characters } : {}),
+        ...(index(body?.character) ? { character: body.character } : {}),
       };
 
       void TestHooks.authenticate(

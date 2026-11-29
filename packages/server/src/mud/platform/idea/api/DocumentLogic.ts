@@ -21,6 +21,7 @@ import { Refusal } from "../../../lib/errors";
 import { MixinApi } from "../../../api/mixin";
 import type { Stuff } from "../../../lib/stuff/Stuff";
 import type { Publisher } from "../../../lib/press/Publisher";
+import type { CalendarEntryStored } from "../../../lib/calendar/CalendarEntry";
 import type { Business } from "../Business";
 import { RELEASE_DOCUMENT_KIND } from "../../../lib/press/Release";
 import { CommandApi } from "../../../api/command";
@@ -433,7 +434,7 @@ async function saveReleaseImpl(
  */
 async function saveCalendarImpl(
   publisher: Stuff & Publisher,
-  data: Record<string, unknown>,
+  data: { entries: CalendarEntryStored[] },
 ): Promise<void> {
   if (!MixinApi.isPublisher(publisher)) {
     throw new Error("DocumentApi.saveCalendar: the holder must be a publisher organization");
@@ -443,7 +444,7 @@ async function saveCalendarImpl(
     throw new Error("DocumentApi.saveCalendar: the publisher has no durable path to own by");
   }
   const path = `${owner}/calendar`;
-  await writeDocument({ kind: CALENDAR_DOCUMENT_KIND, path, owner, data, by: 'calendar' });
+  await writeDocument({ kind: CALENDAR_DOCUMENT_KIND, path, owner, data: { entries: data.entries }, by: 'calendar' });
   await ProvenanceApi.recordAuthoring({ path });
 }
 
@@ -1175,7 +1176,7 @@ export class DocumentLogic extends ApiLogic {
   @CallSecurity(DocumentApiCallers)
   public async saveCalendar(
     publisher: Stuff & Publisher,
-    data: Record<string, unknown>,
+    data: { entries: CalendarEntryStored[] },
   ): Promise<void> {
     return saveCalendarImpl(publisher, data);
   }

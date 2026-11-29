@@ -356,6 +356,19 @@ describe('a publisher\'s calendar (front-page-sources W8 C1a, C3)', () => {
     expect(calendarDoc(`${PUBLISHER}/calendar`)).toBeUndefined();
   });
 
+  it('a stored entry that is not a calendar entry is skipped, loudly, not cast', async () => {
+    const agenda = await publishAs(author(), () =>
+      PressApi.amendCalendar(PUBLISHER, { kind: 'add', words: words('2026-12-08', 'Vote') }),
+    );
+    const doc = calendarDoc(`${PUBLISHER}/calendar`)!;
+    const good = (doc.data as { entries: unknown[] }).entries[0];
+    doc.data = { entries: [good, 'junk', { id: 7, label: 'x' }, { ...(good as object), every: 'fortnight' }] };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const back = await PressApi.calendarOf(PUBLISHER);
+    expect(back.getEntries().map((e) => e.getId())).toEqual([agenda.getEntries()[0]!.getId()]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('skipped 3 malformed'));
+  });
+
   it('a path that keeps no calendar is refused', async () => {
     const err = await PressApi.calendarOf('/compact/nobody').catch((e: unknown) => e);
     expect((err as Refusal).reason).toBe('calendar-no-holder');

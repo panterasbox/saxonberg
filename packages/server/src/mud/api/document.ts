@@ -27,6 +27,7 @@ import type {
   StoredDocument,
 } from "../lib/document/StoredDocument";
 import type { Publisher } from "../lib/press/Publisher";
+import type { CalendarEntryStored } from "../lib/calendar/CalendarEntry";
 import type { Business } from "../platform/idea/Business";
 import type { Stuff } from "../lib/stuff/Stuff";
 import { StuffApi } from "./stuff";
@@ -295,7 +296,7 @@ export class DocumentApi {
   @CallSecurity(RELEASE_TRANSPORT_CALLERS)
   static saveCalendar(
     publisher: Stuff & Publisher,
-    data: Record<string, unknown>,
+    data: { entries: CalendarEntryStored[] },
   ): Promise<void> {
     return logic().saveCalendar(publisher, data);
   }
@@ -356,7 +357,8 @@ export class DocumentApi {
 
   /**
    * ⚠⚠ **The business-filed-paper transport — `saveRelease`'s twin, and
-   * one of the three ownership bypasses** (with `saveToRegister` above).
+   * one of the four ownership bypasses** (with `saveCalendar` and
+   * `saveToRegister` above).
    * Writes a document **owned by a `Business`** rather than by the acting
    * author.
    *

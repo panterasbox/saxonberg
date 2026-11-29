@@ -157,6 +157,25 @@ describe('TestAuthRoutes', () => {
     });
   });
 
+  describe('/auth/test-login — characters', () => {
+    it('admits what its refusal says: a count 1–4 and an index 0–3', async () => {
+      for (const body of [{ characters: 4 }, { characters: 1 }, { character: 3 }, { characters: 4, character: 3 }]) {
+        const res = await request(makeApp()).post('/auth/test-login').send({ handle: 'p', ...body });
+        expect(res.status, JSON.stringify(body)).toBe(200);
+      }
+      for (const [body, error] of [
+        [{ characters: 0 }, 'characters must be 1–4'],
+        [{ characters: 5 }, 'characters must be 1–4'],
+        [{ character: 4 }, 'character must be an index 0–3'],
+        [{ character: -1 }, 'character must be an index 0–3'],
+      ] as const) {
+        const res = await request(makeApp()).post('/auth/test-login').send({ handle: 'p', ...body });
+        expect(res.status, JSON.stringify(body)).toBe(400);
+        expect(res.body.error).toBe(error);
+      }
+    });
+  });
+
   describe('/auth/test-login — parcels', () => {
     it('refuses a parcels value that is not a list of /-rooted paths', async () => {
       for (const parcels of ['x', [1], ['world/terminus']]) {
