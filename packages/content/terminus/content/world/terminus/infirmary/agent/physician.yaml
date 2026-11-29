@@ -9,10 +9,10 @@
 # medic-judgment's build. `order treatment` remains the kernel-orchestrated
 # paid path beside her.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
@@ -36,9 +36,3 @@ data:
   archetype: physician
   competence:
     - { discipline: medicine, asserting: proficient }
-  behaviors:
-    # ⚠ This spec carried NO `trigger:` and a spec-level `cadenceMs: 20000`
-    # that the engine never reads, so `_parseTrigger(undefined)` threw and
-    # the spec was skipped with a warning at every wire: nobody in this
-    # infirmary has ever been nursed. `lint:idle-cadence` found it.
-    - { brain: /trade/medicine/behavior/nurses, trigger: candidate }

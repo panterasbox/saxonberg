@@ -2,7 +2,7 @@
 # household exists so the herd is somebody's; staffing the hourly tap is
 # the ranching slate's (a seat that fulfils nothing here).
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

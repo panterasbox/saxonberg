@@ -16,6 +16,29 @@ data:
       label: running Hollis's bottling floor
       wageRate: 3
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/shopkeeping/behavior/consigns
+          trigger: candidate
+          while: held
+          config:
+            stock: /world/terminus/goods-yards/hollis/thing/stock
+            shelf: /world/terminus/counting-houses/distributor/thing/counter
+            # ⚠⚠ `board`, `crate` and `carriage` USED to sit here — the
+            # posting version of this beat, from before the hand could
+            # walk. `consigns` reads none of them, so they were three keys
+            # that looked like configuration and were configuration of
+            # nothing. Removed rather than left: a dead key in a row is the
+            # quietest lie a content tree can tell.
+            #
+            # ⚠ Retuned by logistics D11 all the same: twelve a beat, not six
+            # loose goods, because a walk to the counter and back is the same
+            # walk whatever the hand is carrying.
+            batch: 12
+            ask:
+              spirit:old-hollis: 10
+              spirit:hollis-cane: 10
   rosterSlots:
     - positionKey: hand
       assignee: /world/terminus/goods-yards/hollis/agent/hand

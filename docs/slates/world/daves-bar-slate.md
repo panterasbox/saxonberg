@@ -14,7 +14,10 @@
 > a full room · the congener / hangover tuning (appraisal shipped as the
 > palate) · glass theft remembered + the glassware leak · the dartboard
 > · the player distillery that retires Veshko's floor · numeric tuning
-> · ⭐ **the cellar** (§ *The cellar and the room* below — 2026-11-01)
+> · ⭐ **the cellar** (§ *The cellar and the room* below — 2026-11-01) — now with the mana node
+> and its generator · ⭐ **the demand trace** (§ *Demand at the bar*, 2026-11-29: the draw tag, the
+> derived par, the staff's shift drink, the fridge, the market run as the first job; prices by the
+> bottle poured, `--premium`, `--tip`, wages at ~1z an hour)
 > **Size:** a build
 
 Contributing slates (Dave's Bar is where they meet):
@@ -476,3 +479,83 @@ unpaid `owner` seat and out back otherwise.
   stool (stools carry `bar` as a keyword). `put shaker on bar` resolved to
   the spoon without asking; the placement drive's step 3 fails on it.
 
+
+## ⭐⭐ Demand at the bar — the trace, the cellar's node, the first job (2026-11-29) **[DECIDED — the owner]**
+
+Held in the demand conversation ([demand-slate](../society/demand-slate.md)); the city that supplies
+it is [eternal-city-slate](./eternal-city-slate.md). Scope (the owner): *"right now I'm only focused on
+the bar's offerings and their supply chains plus whatever labor we need."* Pizza is out — undesigned.
+
+**Who drinks.** Players, at the menu price. **The four bartenders** (Mara, Remy, Sloane, Augie) —
+*"the staff order drinks with their earnings when they're off shift. They get one free shift drink."*
+Which drink is their palate's; whether they buy a second is their purse's (the `eats` rule — the purse
+chooses, nothing is written about the person). **Dave** — *"doesn't drink alcohol and if he has a soft
+drink he doesn't pay because he's the owner."* Nobody else drinks at the bar today.
+⚠ **Collision:** the house sends a hand *out* the moment a shift ends (`offShift: out`); the staff need
+a short stay at the bar between clocking off and leaving.
+
+**The draw tag.** Every draw off the rail is *sold* · *shift drink* · *owner* · *loss*; the trace reads
+what leaves the rail, not the till. The books read the shift drink as a labor cost and Dave's soda as
+the owner's draw. Rough week: ~19 shift-ends (19 free drinks plus a few bought), ~7 of Dave's sodas,
+plus players — about a litre of spirits across the bottles, a few litres of mixer, a couple dozen
+limes. *A bottle or two.*
+
+**⭐⭐ Prices, wages and ordering** (the owner, 2026-11-29 — *"every drink should be like 3-5
+zorkmids depending on if you get premium spirits or not. it doesn't vary by the mix it varies by the
+quality of the spirits you're using"*; *"let's make it 3z and 4z so 1z tip makes it 5z for a good
+drink"*; *"soft drinks are 1z"*; ordering, *"yes to all four, --premium is fine"*):
+
+| line | house | premium |
+|---|---|---|
+| any spirit drink | 3z | 4z |
+| pint | 3z | 4z |
+| glass of wine | 3z | 4z |
+| soft drink, coffee | 1z | — |
+
+- **The bottle poured sets the price** — a well bottle is a 3z drink, a premium bottle 4z, named or
+  not; naming the well brand still costs 3z. **Only the base spirit sets the tier** (a Negroni's gin;
+  the vermouth and Campari are the house's). Replaces the menu's flat per-recipe `prices` (3–12z),
+  which can only price by recipe — ⚠ pricing by the tier actually poured is new work.
+- **Asking for the good stuff:** the shipped rail rule already pours the well for an unnamed order and
+  honors `with <brand>` ([crafting.md](../../subsystems/crafting.md) § *The rail rule*); **`--premium`**
+  pours the best of the base spirit on the rail, for a guest who knows no brands.
+- **The menu shows both prices** (*Martini 3z · 4z premium*); `look` at the back-bar shows the bottles,
+  so brands are learned by looking. A brand the bar does not carry is **refused with what is on the
+  rail** — no silent swap.
+- **The tip:** a custom, never a charge — `order martini --tip 1` beside the shipped `tip`; it goes to
+  whoever made the drink, cash in the jar unless the card transfer is chosen.
+- **The shift drink belongs to the seat** — whoever clocks off a bartender seat, NPC or player, gets
+  one free drink, tagged *shift drink*; Dave's soda is tagged *owner*.
+- **Wages: about 1z per game-hour on shift** (today 4z), plus tips — enough to drink off shift (*"you
+  only need to pay them enough so they can drink off shift"*). The float is about one shift's pay;
+  above it is swept to the treasury ([eternal-city-slate](./eternal-city-slate.md) § 6).
+- **Cost of goods follows** — a drink takes ~50 ml, a fifteenth of a 750 ml bottle: a well bottle near
+  15z costs ~1z a drink, a premium near 20–25z keeps a margin at 4z. Market Street's import prices set
+  it. The Arrival Note's 20z buys four to six drinks.
+
+**The derived par** (demand-slate § 4) shrinks the list to one small weekly trip — today's par (6 L of
+gin, 60 L of ale, 48 limes) is massively over. ⭐ **Perishables set the cadence, not demand** — and
+**the menu is a bet on demand**: the slow movers mostly spoil. Wine by the glass stays mostly *loss*
+even cold, and the par will say so.
+
+**Refrigeration, not ice** (the owner: *"ice would add another economic input but refrigeration is
+easier"*). A `ColdStore` behind the bar (the energy pack's fridge with a freezer compartment) keeps
+the fresh lines through the week and **makes the ice** in its ice pan from the cistern's water — ice
+leaves the shopping list. The ice trade stays for venues with no power.
+
+**⭐ The cellar and the node.** The cellar (§ *The cellar and the room*, unminted — the lounge has the
+bar, the lounge and the office) holds the kegs, the overstock and **the node**: *"the mana is free and
+powered off of some natural mana source the whole bar/lounge area feeds off of."* The lounge is not in
+the city's dimension, so no grid reaches it: a **mana generator** off the node powers the fridge, the
+TVs and the lights. Free because the node is the site's (the mana pack's *nodes are Ricardian land*),
+but **bounded** — the node delivers at a rate, the generator converts at η 0.40
+([arcane-science.md](../../arcane-science.md) § *The price list*), and a draw above it browns the
+lounge out. The rate is sized for the lounge's load **and** the TPA terminal, which draws on the same
+node ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*).
+
+**⭐ The first player job: the market run.** *"the best labor we can have the player do is the part
+that's actually hard for the NPCs to automate which is going to market and getting the stock they
+need for the week/month/whatever … it's infrequent and probably just involves carrying a bottle or
+two."* One errand per review period, not a haul per line: on the day, the keeper's whole list goes up
+as one run — goods + the fare home + a fee. The carter still covers a run nobody takes. The bar back
+is the first job behind the bar, later.

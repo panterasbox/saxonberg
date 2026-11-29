@@ -1191,6 +1191,9 @@ importers:
 
   packages/content/test-fixtures:
     dependencies:
+      '@saxonberg/content-generic-objects':
+        specifier: workspace:*
+        version: link:../generic-objects
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform

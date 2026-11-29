@@ -13,17 +13,15 @@
 # the recognized-standing marker → the raised withdrawal quota) with the
 # Enclave-housing steer — the velvet cage in one gesture.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
-  costume:
-    - /stuff/thing/clothes/blazer
   name: Halloran
   keywords: [halloran, goodkin, branch, officer]
   pronouns: he

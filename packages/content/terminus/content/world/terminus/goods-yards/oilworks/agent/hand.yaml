@@ -4,7 +4,7 @@
 # carrying casks to the cash-and-carry counter and consigning them AS the oil
 # works. The counter path is this config's, never the trade's.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Marn Hesk
   keywords: [hand, marn, hesk, cooper, oil, works]
@@ -22,19 +22,6 @@ data:
   competence:
     - { discipline: colliery, asserting: novice }
   behaviors:
-    - brain: /trade/shopkeeping/behavior/consigns
-      trigger: candidate
-      config:
-        stock: /world/terminus/goods-yards/oilworks/thing/stock
-        shelf: /world/terminus/counting-houses/distributor/thing/counter
-        # A cask is heavy — a few to a walk, not a dozen loose goods.
-        batch: 4
-        ask:
-          # ⭐ Priced so a night of an oil-lit town's lighting (6 L at ~2/L)
-          # costs about what envelope's calibrated 4 × 3 streets did (12):
-          # a 40 L cask at 80 is 2 credits the litre, and the demand
-          # survives as a market price rather than a constant.
-          fuel:lamp-oil: 80
     - brain: /lib/behavior/idles
       trigger: candidate
       config:

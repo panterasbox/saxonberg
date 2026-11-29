@@ -862,6 +862,7 @@ MountableMixin.mountSlot = 0
 MovingMixin.trajectory = 0
 MovingZoneMixin._place = 0
 MuscleMixin.work = 1 (name 0)
+NPC.seatKit = 0
 NamedMixin.alternateNames = 0
 NamedMixin.honorific = 0
 NamedMixin.name = 0

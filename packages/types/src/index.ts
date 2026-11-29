@@ -5250,6 +5250,15 @@ export interface CmsReadResult {
      * `quantity (birth-only)`, `unapplied: material`, `remembers: beliefs`.
      */
     fill?: string[];
+    /**
+     * What this row REMOVES from its ancestors, by field — each entry
+     * the removed key, the ancestor that states it, and the row's reason
+     * (`{ remove, why }` in a by-entry list). Absent when it removes
+     * nothing.
+     */
+    removed?: Record<string, Array<{ key: string; from: string; why: string }>>;
+    /** The row is ABSTRACT — a kind, refused by `clone`. */
+    abstract?: true;
   };
 }
 

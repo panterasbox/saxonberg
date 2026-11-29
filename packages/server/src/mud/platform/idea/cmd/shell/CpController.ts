@@ -57,6 +57,7 @@ export default class CpController extends CommandController<CpModel> {
         const wrote = await TemplateApi.writeTemplate(dst, {
           class: tpl.own.class,
           extends: tpl.extends,
+          abstract: tpl.isAbstract(),
           data: tpl.own.data ?? {},
         });
         if (!wrote.ok) {

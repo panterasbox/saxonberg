@@ -24,6 +24,16 @@ data:
       purchases: true
       fulfills: [sericulture]
       headcount: 2
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/sericulture/behavior/tends
+          trigger: candidate
+          while: held
+          config:
+            floor: /world/terminus/hearts-delight/silk-house/place/floor
+            walk: /world/terminus/hearts-delight/silk-house/place/walk
+            counter: /world/terminus/hearts-delight/silk-house/thing/counter
   rosterSlots:
     - positionKey: keeper
       assignee: /world/terminus/hearts-delight/silk-house/agent/keeper

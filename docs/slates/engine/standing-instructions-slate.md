@@ -120,6 +120,13 @@ discharges it today.
   order a household leaves for the iceman, and a real-world interface for
   this slate's *pay somebody* limb. The route is logistics-slate's.
 
+## From the demand design (2026-11-29)
+
+[demand-slate](../society/demand-slate.md) § 3 adopts Nivalis Nights' **shopping list** — the derived
+par minus what is on hand — and keeps it on this side of the line: **the list states demand; it never
+buys.** A player shops it, posts it, or the NPC covers the residual. Whether a player may set the
+buying to run by itself is still this slate's first question.
+
 ## Cross-references
 
 - `docs/subsystems/taps.md` § The relief — the cut, and milk's open question

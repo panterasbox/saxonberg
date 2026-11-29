@@ -57,6 +57,7 @@ import YAML from 'yaml';
 import { packSources, classFileOf,
   effectiveDoc,
   inheritanceIndex,
+  isAbstractRow,
   type InheritanceIndex,
 } from './pack-roots';
 
@@ -122,6 +123,8 @@ function templateRows(): Row[] {
         continue;
       }
       if (!parsed || typeof parsed !== 'object') continue;
+      // ⭐ A kind (`abstract: true`) is inherited, never kept itself (D3).
+      if (isAbstractRow('/' + relative(root, file).replace(/\.yaml$/, '').split('\\').join('/'), inheritIdx().rows)) continue;
       const r = effectiveDoc(file, parsed as Record<string, unknown>, inheritIdx()) as { class?: unknown; data?: unknown };
       rows.push({
         path:

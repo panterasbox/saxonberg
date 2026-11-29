@@ -534,6 +534,8 @@ const KNOWN_PROPS = new Set([
   "spoiler",
   "spoilerName",
   "inherit",
+  // A by-entry list's entry identity property (agent-taxonomy D1).
+  "entryKey",
   "seed",
   "birthOnly",
   "appliedAfter",
@@ -702,6 +704,12 @@ function lint(): void {
                 problems.push(
                   `${at(attr)}  \`${field}.inherit\` must be 'replace', ` +
                     `'by-key', 'by-entry' or 'never'`
+                );
+              }
+              if (key === "entryKey" && !ts.isStringLiteral(val)) {
+                problems.push(
+                  `${at(attr)}  \`${field}.entryKey\` must be a string ` +
+                    `literal naming the entry property that is its identity`
                 );
               }
               if (

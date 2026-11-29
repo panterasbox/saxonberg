@@ -51,6 +51,7 @@ import {
 } from '../../../../api/execution-context';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { Template } from '../../../../lib/stuff/Template';
+import { Refusal } from '../../../../lib/errors';
 import type { Container } from '../../../../lib/spatial/Container';
 import type { Containable } from '../../../../lib/spatial/Containable';
 
@@ -181,6 +182,7 @@ export default class CloneController extends CommandController<CloneModel> {
       try {
         extra = await StuffApi.clone(path);
       } catch (err) {
+        if (err instanceof Refusal) return this.refuse(context, err);
         return this.fail(
           context,
           `stopped at copy ${i + 1}/${count}: ${(err as Error).message}`,
@@ -199,6 +201,8 @@ export default class CloneController extends CommandController<CloneModel> {
     try {
       cloned = await StuffApi.clone(path);
     } catch (err) {
+      // ⭐ A refusal (an abstract row) is worded by its reason row.
+      if (err instanceof Refusal) return this.refuse(context, err);
       return this.fail(context, (err as Error).message);
     }
     const name = cloned.getPresentation();

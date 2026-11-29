@@ -20,6 +20,14 @@ data:
       label: on the ash round
       wageRate: 1
       headcount: 1
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/potash/behavior/ashes
+          trigger: candidate
+          while: held
+          config:
+            counter: /world/terminus/wharfside/chandlery/thing/counter
   rosterSlots:
     - positionKey: ash-man
       assignee: /world/terminus/wharfside/chandlery/agent/ash-man

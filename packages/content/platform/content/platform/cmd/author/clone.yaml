@@ -19,6 +19,10 @@ help: |
   resolves both ways, `--instance` forces the live seed and `--fresh`
   forces a template-fresh mint. `--count <n>` mints several in one
   act (stand up a test rig).
+
+  A row marked `abstract: true` is a KIND — the person kind, say —
+  that other rows extend; it is never cloned itself, and `clone`
+  refuses it. Clone a row that extends it.
 args:
   - name: template
     type: string

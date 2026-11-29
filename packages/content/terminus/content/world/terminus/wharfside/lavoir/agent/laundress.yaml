@@ -1,7 +1,7 @@
 # Bet Holloway, the laundress (cleanliness D27) — a competent hand: she
 # reads the cloth, washes wool lukewarm and blood cold, and says so.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Bet Holloway
   keywords: [bet, holloway, laundress, washerwoman]

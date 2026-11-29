@@ -1,7 +1,7 @@
 # The creamery keeper (dairy D14) — runs the co-op's creamery for its
 # members. Holds the co-op's seat; the creamery is titled to the co-op.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

@@ -19,11 +19,29 @@ data:
       label: tending a diver's line
       wageRate: 4
       fulfills: [diving]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/diving/behavior/tends
+          trigger: candidate
+          while: held
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
     - key: pump-hand
       noun: pumper
       label: working the air pump
       wageRate: 3
       fulfills: [diving]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/diving/behavior/cranks
+          trigger: candidate
+          while: held
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
   rosterSlots:
     - positionKey: master
       assignee: /world/terminus/wharfside/diving/agent/dive-master

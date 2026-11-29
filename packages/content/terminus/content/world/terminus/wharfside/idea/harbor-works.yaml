@@ -20,6 +20,21 @@ data:
       label: keeping the harbor works
       wageRate: 4
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/diving/behavior/surveys
+          trigger: candidate
+          while: held
+          config:
+            board: /world/terminus/wharfside/thing/harbor-board
+            bank: /world/terminus/wharfside/bank
+            anchor: /world/terminus/wharfside/water/thing/lost-anchor
+            basin: /world/terminus/wharfside/water/place/basin
+            reward: 30
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
     - key: harbormaster
       noun: harbormaster
       label: keeping the harbor's book

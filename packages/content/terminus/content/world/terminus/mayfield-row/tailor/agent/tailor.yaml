@@ -6,10 +6,10 @@
 # them is Vasca's, and another shopkeeper could reasonably make
 # something else of the same facts.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
@@ -44,22 +44,3 @@ data:
   competence:
     - { discipline: tailoring, asserting: proficient }
     - { discipline: textiles, asserting: competent }
-  behaviors:
-    - brain: /trade/tailoring/behavior/tailors
-      trigger: candidate
-    # ⭐ She ORDERS the shortfall and RECEIVES what a hauler leaves on the
-    # bench (logistics D11) — she does not go and get it. Each short par
-    # line becomes a carriage bounty on the TERMINAL HALL's board, which
-    # is the board a new arrival reads, and makes this shop the realm's
-    # second poster.
-    - brain: /lib/behavior/restocks
-      trigger: candidate
-      config:
-        # The cutting table is where a bolt lands.
-        shelf: /trade/tailoring/thing/cutting-table
-        board: /world/terminus/terminal/thing/job-board
-        bench: /trade/haulage/thing/receiving-bench
-        # ⚠ Goods PLUS carriage: the mill's weaver consigns a bolt onto
-        # the general store's counter at 40, so a hauler fronts 40 and is
-        # reimbursed on delivery.
-        reward: 48

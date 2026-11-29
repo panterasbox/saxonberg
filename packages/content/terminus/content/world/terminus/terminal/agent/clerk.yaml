@@ -9,6 +9,8 @@
 # free, because a stranded traveller is a problem and Tootie does not care for
 # problems. Human (canon).
 class: /world/terminus/terminal/agent/TicketClerk
+# ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
+extends: /stuff/agent/person
 data:
   name: Tootie
   keywords: [tootie, ticket, clerk]

@@ -56,14 +56,18 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // (MR !640, `navigation.dirty.wire.test.ts`), written 2026-11-20 while this
 // gate was not yet on master — the same case. It walks the lounge (the
 // backstop), the Delve's traps and levels and the bank's locked door; it is
-// build 2's to migrate with the other content drives. → 115 (tropes build 1,
-// 2026-11-29; a test-only ratchet, auto-approved): `tropes-content` and
-// `tropes.soak` drive steps whose SUBJECT is content — a blood window (the
-// scaffold has none, and test-fixtures may not depend on trade-medicine),
-// the terminal clerk's dialogue, the lounge as before (requirements steps 1,
-// 2, 13, 18, S1). Every tropes step that needs only a kit and a body stands
-// in the scaffold (`tropes.dirty`). Build 2's content-drive list takes them.
-export const WIRE_CONTENT_CEILING = 115;
+// build 2's to migrate with the other content drives.
+// agent-taxonomy: +1 (113 → 114, a test-only rise) — its drive checks the
+// BAR's designed change (Dave in the office, the head-bartender seat), and
+// the bar is the reference venue, not placeholder content.
+// → 116 (tropes build 1, 2026-11-29; a test-only ratchet, auto-approved):
+// `tropes-content` and `tropes.soak` drive steps whose SUBJECT is content — a
+// blood window (the scaffold has none, and test-fixtures may not depend on
+// trade-medicine), the terminal clerk's dialogue, the lounge as before
+// (requirements steps 1, 2, 13, 18, S1). Every tropes step that needs only a
+// kit and a body stands in the scaffold (`tropes.dirty`). Build 2's
+// content-drive list takes them.
+export const WIRE_CONTENT_CEILING = 116;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

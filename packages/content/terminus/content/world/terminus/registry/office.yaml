@@ -19,7 +19,7 @@ data:
     y: 0
     z: 0
   cast:
-    - /world/terminus/registry/clerk
+    - /world/terminus/registry/agent/clerk
   # ⚠⚠ The deed desk is a PROP, not cast, and it was on the wrong list.
   # `props:`/`cast:` is a DECLARED DESIGNATION with a `Behaved` gate in
   # both directions, so a fixture under `cast:` throws at hydrate — and

@@ -569,6 +569,11 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // stamp is set by the engine via `_upsertEmployment` (it owns the
       // clock).
       if (status !== 'on-shift') record.onShiftSince = null;
+      // ⭐ An EXIT is written here in place, so the setter never hears it:
+      // say so, or a dismissed NPC keeps its seat's duties and kit
+      // (agent-taxonomy D6). A shift flip needs nothing — a duty's gate
+      // reads the record.
+      if (INACTIVE.includes(status)) this._noteEmploymentChange();
     }
 
     @CallSecurity(ByEmployingOrganization)

@@ -13,7 +13,7 @@
 # `requires` arm still governs a PLAYER who applies, which is the point of
 # the seat (it is a real first job).
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   # ⚠ Named, not "the cookhand": `lint:identity` rule 2 refuses
   # `register: indefinite` on a nameless Cast, and rightly — a nameless Cast
