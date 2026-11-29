@@ -117,3 +117,40 @@ you just get something basic. same goes for youtube or kick or patreon."*
    today Twitch and Kick subscribe to chat only.
 7. **[LEAN — not ruled]** No scaling with the amount: one alert per act, the same size, matching *the act, not the
    amount*.
+8. ⭐ **The animations reinforce the brands** — the owner: *"the animations themselves should reinforce the brand(s).
+   which 3 and how I'm not sure yet."* Presumably the three names — **Saxonberg** (the platform), **Pantera's Box**
+   (the community), **Bobalu** (the founder and the show). Which brand rides which alert, and how: **open**.
+9. **The audio — open.** The owner's old Streamlabs set was **Mystery Men** quotes matched to each event (the film is
+   where the *Bobalu Smallberries* tagline comes from, the mad scientist's line); *"I dont love the old streamlabs audio
+   but I dont have anything better thats on brand."* Considerations for the deep dive:
+   - ⚠ **The VODs are the product** (§ 1), and film audio in a VOD or a clip invites copyright claims on Twitch and
+     YouTube — the clips we most want to spread are the ones most at risk.
+   - **Alternatives:** a short **sonic logo** (a three-note motif, varied per event) · **diegetic sounds from the
+     world** — Dave's bar bell, the tip jar's clink, the TPA gate's chime, Stew's aevex start-up jingle — so an alert
+     sounds like a place you could go (the conversion lens again) · the homage kept in the **owner's own voice**.
+
+## 4. Moderation go-live, and automod (2026-11-29) **[DESIGNING]**
+
+The ten go-live items are [moderation-slate § 19](../society/moderation-slate.md) (with the host's slur filter, § 25);
+nothing is built.
+
+1. **Automod is one system of automatic checks, and each is a hold or a flag — never a sentence** (§ 14a: the
+   executive holds, the court decides):
+   - **the host's slur filter** — refuses with a plain reason; repeats surfaced to a constable (designed, § 25);
+   - **spam and flood** — one person's repeats or bursts slowed, a hold that ends itself;
+   - **the circuit breaker** — a spike in messages or new accounts slows a channel while someone looks (§ 19
+     deferred it);
+   - **new-account limits** — the first hour or so: no links, a slower rate (**[LEAN]**, open — it touches the
+     newcomers we want);
+   - **LLM triage** — flags into the queue with the context assembled; never acts (designed, § 25).
+2. **Its rules are data at two tiers:** the host's floor (the slur list) is the operator's; anything wider is the
+   Compact's (§ 18, the word list).
+3. **External chat passes the host's filter before it reaches the overlay** (lens 3a: the overlay is the host's
+   broadcast); the carrier's own automod still runs on its side.
+4. ⭐ **Moderators steer and override it** — the owner: *"whatever the automod is, the real moderators need to be able
+   to steer or otherwise override it."* A moderator can **release** a flagged or held line, **lift** an automod hold,
+   **end** a slow mode, **tune** a check's thresholds within the bounds the rules set, and mark a **false positive** so
+   the check learns from it. Every override is a recorded act like any other moderation — in the log, reviewable.
+   The one thing a moderator cannot change is the host's slur list (the operator's floor).
+5. **[LEAN — open]** Past the slur list, automod **flags** rather than hides — a machine hiding speech is censorship by
+   default, and with no moderators yet a hidden line waits on the operator.
