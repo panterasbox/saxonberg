@@ -809,7 +809,7 @@ is not reopened; each is implemented as stated here and recorded.
   steps 4–8 do not fit, stage the rupture immediately before each group on
   a fresh character, or hold the patient with the shipped `transfuse`.
   Never weaken the bleed.
-- **R6 · The booked re-read is a sample, not a prediction.** D8's second
+- **R6 · The booked re-read is a sample, not a prediction. ✅ DECIDED (owner, 2026-11-29): the 5-game-minute re-check — no closed-form time-to-band.** D8's second
   alarm term re-reads a hurt or medicated interactive body every
   `PAIN_REREAD_SEC` game seconds. It is the slate's own cadence and it is a
   hint, never a fact — but it is a recurring booked read where the shipped
