@@ -1,7 +1,7 @@
 import { test, expect, request } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { appendFileSync, mkdirSync, writeFileSync } from 'fs';
-import { openWorldAs, runCommand } from './helpers';
+import { openWorldAs, runCommand, sendUntil } from './helpers';
 
 /**
  * ⭐⭐ **The tropes build's live walk** — what a person sees when the roster
@@ -39,6 +39,15 @@ let shot = 0;
 async function snap(page: Page, name: string): Promise<void> {
   shot += 1;
   await page.screenshot({ path: `${OUT}/${String(shot).padStart(2, '0')}-${name}.png`, fullPage: true });
+}
+
+/**
+ * The first command after entering the world can be dropped while the socket
+ * settles (helpers' `sendUntil`): resend a `look` until it lands, before
+ * anything a station counts on.
+ */
+async function settle(page: Page): Promise<void> {
+  await sendUntil(page, 'look', page.getByText(/Obvious exits/).first());
 }
 
 /** Type `cmd`; wait for a reply matching `reply` (or just settle); log and return what it added. */
@@ -122,15 +131,17 @@ test.describe.serial('tropes, in a browser', () => {
 
   test('⭐ giving blood is told in your chronicle, your traits and your standing', async ({ browser }) => {
     test.setTimeout(400_000);
-    const { page, close } = await openWorldAs(browser, 'tw-donor', { startLocation: WARD });
+    const { page, close, handle } = await openWorldAs(browser, 'tw-donor', { startLocation: WARD });
     try {
-      await say(page, 'look');
+      await settle(page);
       await snap(page, 'ward');
-      await say(page, 'get syringe', /syringe/i);
-      await say(page, 'get "blood bag"', /blood bag/i);
-      await say(page, 'bleed into bag', /begin|drawing|steady|blood/i);
+      // Staged: the donor brings their own kit. The ward's few syringes are not
+      // a walk's to race for (a run that stops mid-way walks off with them).
+      await testRoute('/auth/test-hand', { handle, template: '/trade/medicine/thing/syringe' });
+      await testRoute('/auth/test-hand', { handle, template: '/trade/medicine/thing/blood-bag' });
+      await say(page, 'bleed into bag', /begin|drawing|steady/i);
       await testRoute('/auth/test-clock', { advance: '5 minutes' });
-      await say(page, 'donate bag', /window|bank|gift|blood/i);
+      await say(page, 'donate bag', /You give your blood to the window/i);
       const told = await chronicle(page, /gave blood/i);
       expect(told).toMatch(/asked nothing for it/i);
       await snap(page, 'chronicle-blood');
@@ -149,6 +160,7 @@ test.describe.serial('tropes, in a browser', () => {
     test.setTimeout(300_000);
     const { page, close } = await openWorldAs(browser, 'tw-clerk', { startLocation: TOOTIE_ON_SHIFT });
     try {
+      await settle(page);
       await say(page, 'talk tootie', /Ticket window|you again/i);
       await snap(page, 'tootie');
       await tap(page, /I've lost my travel card\./, /./);
@@ -168,9 +180,11 @@ test.describe.serial('tropes, in a browser', () => {
   test('⭐ a good given to a stranger is a gift; the giver is told so', async ({ browser }) => {
     test.setTimeout(300_000);
     const taker = await openWorldAs(browser, 'tw-taker', { startLocation: GARDEN });
+    await settle(taker.page);
     const id = await myId(taker.page);
     const giver = await openWorldAs(browser, 'tw-giver', { startLocation: GARDEN });
     try {
+      await settle(giver.page);
       // Staged: the giver has a book of their own to give.
       await testRoute('/auth/test-hand', { handle: giver.handle, template: '/world/testbed/thing/lamp' });
       await say(giver.page, `give lamp to #${id}`, /You give/i);
@@ -186,6 +200,7 @@ test.describe.serial('tropes, in a browser', () => {
     test.setTimeout(300_000);
     const { page, close } = await openWorldAs(browser, 'tw-pet', { startLocation: LANE });
     try {
+      await settle(page);
       const id = await myId(page);
       // Staged: the lane cat already trusts this person (regard × handling).
       await testRoute('/auth/test-stage', { path: LANE_CAT, method: 'setHandling', args: [1] });
