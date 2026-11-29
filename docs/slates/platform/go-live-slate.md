@@ -94,3 +94,26 @@ prioritize the ticker content."* So the ticker is ranked by **conversion**, not 
    and are not nailed down now; they fill in as they earn their place by the same lens.
 4. **Unchanged:** never repeat inside a window, never invent a line (*real or absent*), your own line
    (`rodney ticker "<line>"`) and the presets (BRB, starting soon) stay.
+
+## 3. ⭐ Alerts — the fancy one is for a linked account (2026-11-29) **[DECIDED — the owner, and lens 2 where marked]**
+
+The owner: *"the twitch event isn't the thing that matters. its if their twitch event is connected to a saxonberg
+player account … the point is make an account and you get the fancy animation. do it on twitch without an account and
+you just get something basic. same goes for youtube or kick or patreon."*
+
+1. ⭐ **The tier is the link, not the platform.** An event from an external identity **linked** to a Saxonberg account
+   (the shipped linking — `external-linked` in [streaming.md](../../subsystems/streaming.md)) gets the full alert: the
+   animation, the sound, the character's name. **Unlinked** gets something basic. Twitch, YouTube, Kick and Patreon
+   alike. An act done inside the game is from an account by definition.
+2. ⭐ **The basic alert carries the door** — it names what linking would have given (*"link your Twitch at
+   panterasbox.com"*), and [giving-slate](../society/giving-slate.md) already **holds** unlinked support until the
+   account is linked, so the basic alert can say the standing is waiting.
+3. **Presets are data** (lens 2) — one file per event kind, each with its words, sound, animation and duration, in a
+   linked and an unlinked form; Streamlabs sounds may become assets.
+4. **The interrupt** briefly takes the lower third (broadcast-ready-slate § Alerts), then the rotation resumes.
+5. **One queue** — alerts close together play in order, never on top of each other; a burst (a gift-sub train)
+   collapses into one.
+6. **Needs:** the platform event subscriptions (follows, subs, bits, raids, YouTube and Kick equivalents, Patreon) —
+   today Twitch and Kick subscribe to chat only.
+7. **[LEAN — not ruled]** No scaling with the amount: one alert per act, the same size, matching *the act, not the
+   amount*.
