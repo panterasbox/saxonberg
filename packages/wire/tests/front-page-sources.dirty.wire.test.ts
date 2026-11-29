@@ -356,7 +356,9 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
   it('step 7 [instant · player] — the Office publishes a notice, an event and a repost; a members-only release is hidden; the archive', async () => {
     writer = await Session.open(uniqueHandle('fps-pen'), { startLocation: PLAZA, offices: [PM] });
     expectOk(await writer.cmd(`house appoint me to communications-director at ${EXECUTIVE}`));
-    expectOk(await writer.cmd(`press post ${NOTICE} --as ${EXECUTIVE} --kind notice`));
+    // ⭐ Quoted on purpose (review 11-28): the quotes are syntax, never the headline.
+    const postedAtMs = Date.now();
+    expectOk(await writer.cmd(`press post "${NOTICE}" --as ${EXECUTIVE} --kind notice`));
     const posted = await writer.cmd(
       `press post ${EVENT} --as ${EXECUTIVE} --kind event --on ${EVENT_ON} --at ${EVENT_AT} --zone ${ZONE}`
     );
@@ -369,8 +371,23 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
     expect(reasonOf(noZone)).toBe('event-time-needs-zone');
     expectOk(await founder0.cmd(`office vacate ${PM}`));
 
-    const room = JSON.parse(await anonymous('/api/press/releases')) as Array<{ headline: string; source?: string; publisher: string }>;
+    const room = JSON.parse(await anonymous('/api/press/releases')) as Array<{
+      headline: string;
+      source?: string;
+      publisher: string;
+      publishedAtMs?: number;
+      publishedOn?: string;
+    }>;
     const heads = room.map((r) => r.headline);
+    // ⭐ D14b: a release published now carries its WALL-clock instant, and the
+    // anonymous row carries no game-calendar date at all.
+    const notice = room.find((r) => r.headline === NOTICE);
+    expect(notice?.publishedAtMs ?? 0, JSON.stringify(notice)).toBeGreaterThanOrEqual(postedAtMs - 5_000);
+    expect(notice?.publishedAtMs ?? 0).toBeLessThanOrEqual(Date.now() + 5_000);
+    expect(room.some((r) => 'publishedOn' in r)).toBe(false);
+    // The front page asks for its three.
+    const three = JSON.parse(await anonymous('/api/press/releases?limit=3')) as unknown[];
+    expect(three.length).toBeLessThanOrEqual(3);
     for (const h of [NOTICE, EVENT, REPOST]) expect(heads, `press room: ${heads.join(' | ')}`).toContain(h);
     expect(heads).not.toContain(MEMBERS);
     expect(room.every((r) => r.publisher === EXECUTIVE), 'one voice: every row is the Office').toBe(true);
@@ -445,8 +462,10 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
     const gig = needs.find((n) => n.kind === 'gig');
     expect(gig, JSON.stringify(needs)).toBeDefined();
     expect(Object.keys(gig!).sort()).toEqual(['kind', 'what', 'where']);
-    // A chattel-bound gig is named as the board names it: *a marked item (ch-…)*.
-    expect(gig!.what).toMatch(/^deliver .+ to approach$/);
+    // ⭐ D26c: the rows' own names — a one-item gig by its kind's — never a
+    // key, a path or an id (*deliver a marked item (ch-…) to approach* was).
+    expect(gig!.what).toMatch(/^deliver (the|a) notebook to the testbed approach$/);
+    expect(gig!.what).not.toMatch(/ch-|\/|marked item/);
     expect(gig!.where).toBe('The Testbed');
     const body = JSON.stringify(needs);
     expect(body).not.toContain(posterHandle);
@@ -577,7 +596,7 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
     founder0.close();
     keeper?.close();
     await restartWorld();
-    // A slice over its 1500 ms budget is ABSENT by design (D28), and the
+    // A slice over its 4000 ms budget is ABSENT by design (D28, D28b), and the
     // first reads of a cold world can be: ask until the show answers.
     let after = await front();
     for (let i = 0; i < 10 && !after.show?.host; i++) {

@@ -1180,8 +1180,12 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
    it **the show** as a small 16:9 thumbnail — present, not the headliner.
    `wrap-reverse`, so on a phone sign-in and the show come first;
 4. **From the Office of the Prime Minister** (the one publisher the press
-   room stocks: each notice a date and a headline, a repost with *— from
-   <its publisher>*, and *Every notice, in the archive →*) beside **Coming
+   room stocks: its newest **three**, pins first, each notice a date and a
+   headline — the date the release's **wall-clock** publish instant in the
+   visitor's zone, *Nov 28*, or none for a release published before it was
+   stamped; never the game calendar, which a stranger cannot read (D14b) —
+   a repost with *— from <its publisher>*, and *Every notice, in the
+   archive →*, which pages them all, dated the same way) beside **Coming
    up** (dated `event` releases and the featured program's next show,
    merged soonest first, at most four, in the visitor's own time zone);
 5. **the footer** — links with real destinations only: panterasbox.com,
@@ -1192,9 +1196,10 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
 
 ⭐ **The page's facts come from one anonymous read**, `GET /api/front`
 (`backend/FrontRoutes.ts`), which fans out to five slices — `show` (with
-its `host` line), `events`, `needs`, `links` — each under its own 1500 ms
+its `host` line), `events`, `needs`, `links` — each under its own 4000 ms
 budget and each **absent alone** when it throws, overruns or is empty
-(front-page-sources D28). Every row is projected onto a frozen wire type
+(front-page-sources D28; 4000 not 1500, D28b — nothing waits on the read,
+and 1500 ms dropped slices thirteen times in one session on a loaded box). Every row is projected onto a frozen wire type
 (`FrontShow`/`FrontHost`/`FrontEvent`/`FrontNeedRow`/`FrontLinks`, the
 `PublicReleaseRow` precedent), so nothing an Api adds later reaches the
 open internet; the non-show slices are memoized 15 s. Sign-in never waits
@@ -1208,7 +1213,9 @@ on it. What each block shows:
 - **The world needs** (in the Play chamber): up to one *Hiring*, one
   *Buying* and one *Gig* row — kind, what, where — from the houses' filed
   needs reports and the open gigs (employment.md § What the world needs),
-  world-wide and with no house loaded; no poster, no price.
+  world-wide and with no house loaded; no poster, no price. A gig is told
+  in its rows' own names (*deliver a block of raw sugar to the receiving
+  bench*) or not shown — never a key, a path or an id (contract.md, D26c).
 - **The archive** — `?archive` on the front page's URL renders
   `front/Archive.tsx` in place of the bands, paging the anonymous
   `GET /api/press/public` (press.md).

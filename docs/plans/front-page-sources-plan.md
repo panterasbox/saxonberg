@@ -842,6 +842,47 @@ Decided: D25b, D26b.
   `ZoneApi.resolveZoneForPath(origin).lookupField('address')` — no place loaded. *Chosen by:* the
   address subsystem's own resolve order.
 
+### Review round 1 (11-28) — five defects off the browser walk's screenshot
+Each reproduced by a unit test first (B2). Decided: D14b, D26c, D28b, D14c, D14d.
+
+- **D14b — (review) a notice's date is its WALL-clock publish instant; supersedes D14a for the front
+  page and its archive.** D14a printed `publishedOn` (*Oneday, 1 Arienle 1 18:56*) on a page outside
+  the fiction, beside Coming up's wall dates — a stranger cannot read it. A release now carries
+  `publishedAtMs` (epoch ms, `Date.now()` at publish — the interface tier's clock, D16) beside its
+  game-second `publishedAtS`; the anonymous `PublicReleaseRow` carries `publishedAtMs` when stamped
+  and **drops `publishedOn`** (a field nobody outside the fiction can use is a field that should not
+  reach the open internet). The page prints it with `formatNoticeDate` (`lib/stream/showTime.ts`,
+  beside the calendar's formatter): *Nov 28* in the visitor's zone, the year only when it is not this
+  one. A release published before the stamp shows **no date** — real or absent, no migration. The
+  in-game ticker, archive and news card keep the game calendar (`ReleaseRow.publishedOn`). *Chosen
+  by:* lens 3a (the fiction's calendar on a page that is not the fiction betrays both) + real-or-absent.
+- **D26c — (review) a gig is told in its rows' own names, or not shown.** `actPhrase()` printed
+  leaf keys (*deliver raw-sugar-block to receiving-bench*) and a chattel-id fragment (*a marked item
+  (ch-…)*). `ContractRecord.namedActPhrase()` reads each named row by path (`Template.findByPath`,
+  `extends:` resolved; nothing instanced, nothing searched) and builds the phrase from its
+  `shortDescription` in its `register` through `GrammarApi.phrase`: the item indefinite, the place
+  definite — *deliver a block of raw sugar to the receiving bench*. A one-item gig names the item by
+  its **kind** as *the* one: `job post` now stamps the kind on the chattel ref (`templatePath`), since
+  the chattel registry records none; a category gig by its category's words. Any word missing → `null`
+  → `topOpenGig` skips the gig and logs it. *Lens 2 — one wording:* `job`'s board line says the same
+  phrase and alone falls back to `actPhrase()`, because every posted gig must stay listed and
+  claimable by its id. *Chosen by:* lens 2 + the never-a-key rule of D26.
+- **D28b — (review) the per-slice budget is 4000 ms, not 1500; the 15 s reuse stands.** On a loaded
+  box against Atlas the slices overran 1500 ms thirteen times in one session (show 5, gig 3, needs 3,
+  events 2) and blocks blinked out. Nothing waits on `/api/front` — sign-in paints without it — so a
+  longer budget costs no visitor anything and a dropped slice costs the page a block. *Chosen by:*
+  the walk's measurement.
+- **D14c — (review) the notices block is the newest three.** The design's block is three items; the
+  page listed the whole window (16). `Latest` asks `/api/press/releases?limit=3` and also keeps three,
+  in the press room's order (pins first, then newest); the archive pages everything. *Chosen by:* the
+  design.
+- **D14d — (review) a headline's quotes are syntax.** The binder keeps a TRAILING greedy field's
+  source slice verbatim (free text — `say "no"` keeps its quotes, by design), so `press post "Walk
+  notice x"` stored the marks. `PressControllerBase.headlineOf` removes one matching pair around the
+  whole headline on `post` and `edit`; an interior quote is kept. Not a binder change: the binder's
+  rung-2 rule is right for speech, and a headline is the one free-text field that is a title. *Chosen
+  by:* the nearest owner of the meaning (the press controller).
+
 ---
 
 ## Reachability wiring
@@ -1083,14 +1124,12 @@ Findings, not fixed here:
   Kittiwake's company* after. Holders are counted from live actors (Risk 9), so a company's openings
   move when its crew is not loaded. Step 14 compares the Buying and Gig rows exactly and the Hiring
   row's presence. → the labor-market slate (Risk 9).
-- **A chattel-bound gig reads *deliver a marked item (ch-dpM…) to approach*** on the front page — the
-  board's own phrase, chattel-id fragment included. → owner's eye.
-- **A quoted headline keeps its quotes** (`press post "Office hours" …` stores `"Office hours"`) —
-  pre-existing; the front page would show them. → press.
+- ~~**A chattel-bound gig reads *deliver a marked item (ch-dpM…) to approach***~~ → fixed, D26c.
+- ~~**A quoted headline keeps its quotes**~~ → fixed, D14d.
 - **Step 12's *with none left the block is absent*** is not assertable on a world with other houses
   hiring (the testbed's lines drop; the world's deckhands remain).
-- After a restart the first `/api/front` reads can drop the show slice (over its 1500 ms budget on a
-  cold world) — by design (D28); step 14 asks again until it answers.
+- After a restart the first `/api/front` reads can drop the show slice (over its budget on a cold
+  world — 1500 ms then, 4000 ms since D28b) — by design (D28); step 14 asks again until it answers.
 
 **Sibling drives on this branch.** `wizard-axis` 13/13 green. `stream-arrival` 8/9: its restart
 steps needed a 900 s budget (a restart of the all-packs world measured 430–650 s) and its `front()`
@@ -1107,5 +1146,5 @@ Privacy, no public record; at 360 px no horizontal scroll and the order sign-in 
 notices · calendar; character select moved the Compact character and the front page named it. ⚠ On a
 busy box the front read's slices overran their 1500 ms budget 13 times in one session (show 5, gig 3,
 needs 3, events 2) — absent by design (D28), recovered by the page's poll; the walk reloads as the
-poll would. → owner's eye: whether 1500 ms is the right budget against Atlas.
+poll would. → raised to 4000 ms, D28b.
 

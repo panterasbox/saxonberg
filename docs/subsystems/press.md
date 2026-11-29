@@ -126,7 +126,7 @@ not resolve, and a principal with no durable identity.
 
 Stored: `releaseId`, `kind`, MML `headline` + `body`, `author` (the acting
 author's durable `templatePath` — a stored identity string, **not** an
-`AuthoringEvent`), `publishedAtS` (the **game-clock** second it was published — the kind's `dated` trait, naming-overhaul A3) / `expiresAt` (epoch-ms; `0` = never), `pinned`, `retracted` (a **soft** delete — the
+`AuthoringEvent`), `publishedAtS` (the **game-clock** second it was published — the kind's `dated` trait, naming-overhaul A3), `publishedAtMs` (the same moment in **wall time**, epoch ms, stamped at publish for the readers outside the fiction — front-page-sources D14b; `0` on a release published before the stamp, which then shows no date there) / `expiresAt` (epoch-ms; `0` = never), `pinned`, `retracted` (a **soft** delete — the
 document stays, the window drops it), the optional `visibility` narrowing
 (`null` = inherit) and `source` (a `repost`'s provenance line), and the
 optional **event date** — `eventOn` (`YYYY-MM-DD`), `eventAt` (`HH:MM`)
@@ -275,6 +275,14 @@ no-arg shape in `press-read.yaml`, ungated, opens the `news` card).
   with no zone is refused, never guessed). `edit` judges the stored parts
   with the passed ones laid over them.
 - ⚠ **No `--realm`.** Derived.
+- ⭐ **A headline's quotes are syntax** (`PressControllerBase.headlineOf`,
+  `post` and `edit`). The binder keeps a trailing greedy field's source
+  slice verbatim — free text, where quotes are content (`say "no"`) — so
+  `press post "Office hours" …` stored `"Office hours"` with its marks and
+  the front page showed them. A headline is a title: one matching pair
+  around the whole of it is removed; an interior quote (`Mayor says "no"`)
+  is kept. The Gazette's `prints` beat and the blood bank's notice both
+  post quoted headlines, and now publish them bare.
 
 ### ⚠ `requiresPublisher`, and the break it fixes
 
@@ -338,7 +346,12 @@ field added later leaks to the open internet without anyone noticing. Its
 key set is frozen and asserted as frozen. **No `author`** — the
 organization is the speaker, not the person who typed it — and **no
 `expiresAt`**, which is operational metadata rather than press-room
-content.
+content. ⭐ **Its date is wall time** (`publishedAtMs`, present only when
+the release was stamped — D14b): the anonymous row carries **no
+game-calendar date** (`publishedOn` is the in-game row's), because a
+stranger cannot read *Oneday, 1 Arienle 1*. The in-game ticker, archive
+and news card stay on the game calendar. The front page asks for
+`?limit=3` — its newest three, pins first (the window's order).
 
 ⚠ **No CORS change is needed and none should be made.** The app-wide
 policy is single-origin with `credentials: true`, already covering
@@ -349,7 +362,9 @@ appended without reasoning about the credentialed routes it also governs.
 ## The client
 
 - **`front/Latest.tsx`** — the front page's *From the Office of the Prime
-  Minister*: date (the world-calendar `publishedOn`) + headline, *— from
+  Minister*: the newest **three** (pins first), each the wall-clock
+  publish date in the visitor's zone (*Nov 28*; none for an unstamped
+  release — D14b) + headline, *— from
   <source>* on a repost, and the link to `?archive` (`front/Archive.tsx`,
   which pages `/api/press/public`). Renders nothing when empty. See
   client-shell.md § The front door.

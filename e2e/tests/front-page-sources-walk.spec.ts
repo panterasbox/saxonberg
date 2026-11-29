@@ -58,7 +58,7 @@ async function visitor(browser: Browser, opts: Parameters<Browser['newContext']>
 
 /**
  * Wait for the show's host line, reloading as the page's own 60 s poll
- * would: a slice over its 1500 ms budget is ABSENT by design (D28), and a
+ * would: a slice over its 4000 ms budget is ABSENT by design (D28, D28b), and a
  * busy world overruns it now and then.
  */
 async function hostLine(page: Page): Promise<string> {
@@ -94,7 +94,8 @@ test.describe('front-page sources, in a browser', () => {
         'config front.privacyUrl https://example.org/privacy',
         'config front.publicRecordUrl ""',
         `house appoint me to communications-director at ${EXECUTIVE}`,
-        `press post ${NOTICE} --as ${EXECUTIVE} --kind notice`,
+        // Quoted on purpose: the quotes are syntax, never the headline (review 11-28).
+        `press post "${NOTICE}" --as ${EXECUTIVE} --kind notice`,
         `press post ${EVENT} --as ${EXECUTIVE} --kind event --on ${nextTuesday()} --at 19:00 --zone America/Los_Angeles`,
         `press post ${REPOST} --as ${EXECUTIVE} --kind repost --source "the Terminus Gazette"`,
       ]) {
@@ -141,6 +142,13 @@ test.describe('front-page sources, in a browser', () => {
       const latest = v.getByTestId('latest');
       await expect(latest).toContainText('From the Office of the Prime Minister');
       await expect(latest.getByTestId('notice').filter({ hasText: NOTICE })).toHaveCount(1);
+      // The newest three, then the archive; the headline without its quotes.
+      expect(await latest.getByTestId('notice').count()).toBeLessThanOrEqual(3);
+      await expect(latest.getByTestId('notice').filter({ hasText: `"${NOTICE}"` })).toHaveCount(0);
+      // ⭐ D14b: a wall date in the visitor's words (*Nov 28*), never the game calendar.
+      await expect(latest.getByTestId('notice').filter({ hasText: NOTICE }).getByTestId('notice-date')).toHaveText(
+        /^[A-Z][a-z]{2} \d{1,2}(, \d{4})?$/,
+      );
       await expect(latest.getByTestId('notice').filter({ hasText: REPOST }).getByTestId('notice-source')).toHaveText(
         /— from the Terminus Gazette/,
       );
