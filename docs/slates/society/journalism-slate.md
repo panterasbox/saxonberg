@@ -598,7 +598,8 @@ the Post's newsroom opens at launch, once the Post exists — **no Post row exis
    seats; it publishes nothing until people do.
 2. ⭐ **The cold start.** The lean (*the newsroom elects its editor*) has no newsroom on day one. So the
    founder holds the appointing authority **as caretaker, for moderators only**, appointed from the one
-   moderator pool — never an editorial seat. **When five moderators are seated, they elect the first Editor
+   moderator pool — never an editorial seat (the pool is the accepted moderators: a short application the
+   owner reads — [moderation-slate](./moderation-slate.md) § 25b). **When five moderators are seated, they elect the first Editor
    in Chief from among themselves**, and the caretaker hold **ends**; the trigger is in the charter, public
    and irrevocable, and the plaque in Saxonberg records the handoff. The owner: *"it's not actionable until
    there's moderators to do the selection process and they'll probably elect from among their own."*

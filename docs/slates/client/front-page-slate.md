@@ -108,7 +108,7 @@ demand becomes labor demand. Two lines change:
   | **Sergeant at Arms** | keeps order on the floor of the Compact · open | the floor office's opening |
   | **High Constable** | keeps the peace between players · open | the Constabulary's opening |
   | **Editor in Chief** | runs the Saxonberg Post · open | the Post's opening |
-  | **Moderators** | join the pool all three hire from · *start here* · *n* in the pool | **the moderator pool** |
+  | **Moderators** | join the pool all three hire from · *start here* · *n* in the pool — ⭐ **2026-11-29:** *apply · start here · n moderators* (a short application the owner reads; [moderation-slate](../society/moderation-slate.md) § 25b) | **the moderator pool** |
 
   and one line beneath: *Three separate authorities, each with its own rules. Most moderators will serve
   more than one.* A filled seat shows its holder's name instead of *open*.
