@@ -18,6 +18,8 @@
 > and its generator · ⭐ **the demand trace** (§ *Demand at the bar*, 2026-11-29: the draw tag, the
 > derived par, the staff's shift drink, the fridge, the market run as the first job; prices by the
 > bottle poured, `--premium`, `--tip`, wages at ~1z an hour)
+> · ⭐ **the off-shift stay** (§ *The off-shift stay*, 2026-11-29: the shiftie floor, round-by-round
+> from traits, regard, purse and body; visit nights as custom; the NPC content pass)
 > **Size:** a build
 
 Contributing slates (Dave's Bar is where they meet):
@@ -492,7 +494,7 @@ Which drink is their palate's; whether they buy a second is their purse's (the `
 chooses, nothing is written about the person). **Dave** — *"doesn't drink alcohol and if he has a soft
 drink he doesn't pay because he's the owner."* Nobody else drinks at the bar today.
 ⚠ **Collision:** the house sends a hand *out* the moment a shift ends (`offShift: out`); the staff need
-a short stay at the bar between clocking off and leaving.
+a stay at the bar between clocking off and leaving — designed in § *The off-shift stay*.
 
 **The draw tag.** Every draw off the rail is *sold* · *shift drink* · *owner* · *loss*; the trace reads
 what leaves the rail, not the till. The books read the shift drink as a labor cost and Dave's soda as
@@ -594,3 +596,49 @@ Builds on § *The cellar and the room* (one `down` from the bar; kegs feeding th
    against 2⁵³).
 6. **Deliveries** — the merchant's carter brings kegs by TPA straight down to the cooler; the run's goods
    land on the receiving bench in the bar and the keeper carries them down.
+
+## ⭐⭐ The off-shift stay — NPC-driven, personality-forward (2026-11-29) **[DECIDED — the owner]**
+
+Resolves the collision § *Demand at the bar* named (a hand goes *out* the moment its shift ends). The
+owner, on a fixed length: *"maybe not everyone stays and drinks that long, they need to be different
+personalities … everyone at least stays long enough for their shiftie and they can stay as long as they
+want really up to maybe even till the end of the next shift"* — and on the round-by-round model below:
+*"this is exactly the right mentality we should be using to decide these things. NPC driven and
+personality forward."*
+
+1. **The bounds are the owner's; the length is the bartender's.** The **floor**: everyone stays for the
+   shiftie, poured by whoever is coming on (every shift end has someone incoming — Mara 14:00 → Remy;
+   Remy 22:00 → Sloane; Sloane 06:00 → Mara on weekdays, Augie on weekends; Augie 24:00 → Sloane). The
+   **ceiling**: the end of the next shift (Dave's never closes). The stay is read from the roster — a
+   moved shift moves the drink with it.
+2. ⭐ **Between them, each bartender decides one round at a time** — about an hour, *another, or head
+   out?* — from shipped reads, never an authored duration:
+
+   | what weighs in | where it comes from |
+   |---|---|
+   | how much they like a drink | the **temperance** trait ([trait.md](../../subsystems/trait.md)) |
+   | company worth staying for | **sociability**, and regard for whoever is in the room ([belief.md](../../subsystems/belief.md)) |
+   | whether they can afford it | the purse (the `eats` rule — the purse chooses) |
+   | how it is going | intoxication — an honest body reading, so the stop is the body's, not a script |
+   | how tired they are | they have just worked a shift ([exertion.md](../../subsystems/exertion.md)) |
+
+   What the shipped traits give: **Mara** (reserved, temperate) — the shiftie, maybe one more, gone;
+   **Remy** (gregarious) — stays while there is a room to talk to; **Sloane** (deeply reserved, off the
+   graveyard) — quick and quiet, and what she drinks at 06:00 is her palate's; **Augie** (generous,
+   patient, sociable; temperance unauthored, so neutral) — stays while there is someone to tell stories to,
+   and stands a round. ⭐ The wage balances itself: ~8z a shift is two more well drinks with the tip, so at
+   most a bartender drinks what the shift paid, and the purse decides whether they do.
+3. **Visit nights become custom.** On the shipped `frequents` windows a regular orders and pays like a
+   player — `order` from whoever is on, round by round the same way, with the customary 1z tip (tipping a
+   colleague well is real bar culture). Above a float, it is swept to the treasury.
+4. **Dave keeps his hour out front** (20–21), a soda tagged *owner*, never charged.
+5. **The roll call shows it** — *Mara, off shift, nursing a gin and tonic* — beside the shipped *Remy,
+   behind the bar*. The stay is where the handoff happens (*low on gin*), so the shift change becomes the
+   ritual § *NPC business & the shift-change ritual* wanted.
+6. **A player bartender gets the shiftie** (it belongs to the seat); whether they stay is theirs. Only NPCs
+   get the stay as a behavior.
+
+**Left for the NPC content pass** (the owner: *"we're gonna do a real content pass on all the NPCs later
+to figure out their exact dialogue and everything but this is all good for now"*): each bartender's
+exact traits (Augie's temperance among them), their dialogue at the stay, and the numbers behind each
+round's weighing.
