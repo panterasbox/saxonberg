@@ -720,3 +720,25 @@ The lounge needs pizza (*"at the very least we want pizza so people can feed the
   charge and wear) — recorded in [sleep-slate](../engine/sleep-slate.md) so the mind sequence designs for him.
 - **Players may call him what they like** (a personal nickname, shown only to them — whether the shipped belief or contacts
   systems already carry personal labels is for requirements; pets' *naming as the promotion* is the precedent).
+- **Tips: individual** — he is the only kitchen staff, so a jar in the kitchen and `tip Stew`; no open-matter guard
+  (nothing about him is state) — the owner: *"sure whatever."*
+- **He does not socialize** — the owner: *"if he needs to charge yes but I dont really want stew hanging out with the
+  regulars or the staff."* He works, and steps away only to charge; no off-shift stay, no visits.
+- **Open — a robot's hierarchy of needs.** The owner: *"I guess we need to talk about a robots hierarchy of needs. is
+  socialization one of them because I would opt for now but I'm willing to talk about it."* For now his needs are **charge**
+  and **upkeep** (parts); whether a sentient construct needs company — and what else sits on a robot's ladder — is a
+  conversation of its own.
+
+### The lens pass (2026-11-29)
+
+Run on the kitchen, Steward 6 and the demo lounge before compaction: **1** thin by design — the lounge teaches through its
+machinery (the loss leader, planned obsolescence and the aftermarket, power against energy, heat at 0.85 against
+electricity at 0.40) · **2** players make the screens and Stew's nicknames theirs; the pizza and rooms fixed for now ·
+**3a** Stew's rounds (`provide` beats), eating, the show on every screen, rooms budding — all visible; a barred door and an
+aperiodic machine contradict nothing · **3b** the remote, the room's nickname, the watch party's culture left to players ·
+**4** kindness to Stew fits shipped tropes (*Pet the Dog*, *The Gift*); Stew acts as himself; his hours are a values call,
+ruled above · **5** the mana oven on any rung that allows magic; screens fine outside the fiction · **6** pizza is final
+consumption at zero (flour, cheese, tomatoes imported on the run); Stew's parts are derived demand from wear; the spring is
+free; eating and watching feed the consumer chamber; Stew earns no standing · **7** characters only — except the shared
+screen, where a real stream reaches a room: ⭐ **the Constabulary moderates the lounge** (the owner: *"the constabulary
+does like anything that happens in a specific location that's outside anyones jurisdiction"*).

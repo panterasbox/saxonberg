@@ -79,6 +79,9 @@ together."* The fuller designs below (the pizza-as-consensus toy, the contested 
    alike, a bud when every room is full, empty rooms reaped after a grace, never rebalancing a live crowd, tunable
    thresholds — *an unproven UX bet* the demo will test. Each budded room is a clone with its own screen, served by Stew.
    Characterful rooms are the themed booths below, later.
+5. ⭐ **The Constabulary moderates the lounge** — its rooms and shared screens, like anything that happens in a place
+   outside anyone's jurisdiction ([moderation-slate](../society/moderation-slate.md) § 25g); the conduct code applies to
+   what a player puts on a shared screen.
 
 ## ⭐⭐ The name: the operator's brand, never "Saxonberg" **[DECIDED — the owner, 2026-11-08]**
 
