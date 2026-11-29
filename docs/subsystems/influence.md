@@ -118,10 +118,29 @@ Two supporting facts:
   so two of one account's characters credit separately **because they
   are separate content**.
 
+#### ⭐ Three answers: here, on the Compact character, unresolved
+
+`standingForHost` returns a `HostStanding` (front-page-sources D12):
+
+| answer | when | what the surfaces do |
+|---|---|---|
+| `{ at: 'here', standing }` | a character-level stock, or an account-level one on the account's **Compact character** (governance.md § The Compact character) | show the band |
+| `{ at: 'compact-character', subject }` | an account-level stock on any OTHER of the account's characters | say where it is shown: `standing` prints *Make and Fund are your account's — they are shown on <name>, your Compact character*; the owner's own `profile` adds the same pointer (`ProfileDigest.accountShownOn`); the `makeStanding` live field sends `{ elsewhere: true }` and the shelf says where |
+| `{ at: 'unresolved' }` | the account could not be resolved | see below |
+
+⭐ **The figure is shown on ONE character**, and labor done by any of the
+account's characters still counts toward it — the arithmetic
+(`standingForAccount`, sum) did not move. `Avatar.getAccountSubjects()`
+carries `compact` (`{ subject, playerId }`) from `user.compactCharacterId()`;
+that is how the seam knows which host is the face. ⛔ Another player's view
+of a non-Compact character says NOTHING about where the figure lives — the
+link between an account's characters stays closed. At character select the
+roster payload carries `compactPlayerId`: the figures render on that card,
+the others say where they are and offer *Make this my Compact character*.
+
 #### ⚠⚠ Unresolved is a first-class outcome
 
-`standingForHost` returns `InfluenceStanding | undefined`, and
-`undefined` means *this account could not be resolved*. **No caller may
+`unresolved` means *this account could not be resolved*. **No caller may
 substitute a per-character figure for it.** The account resolves through
 the host's runtime `User`, which is unpersisted, so "no account in hand"
 is a reachable state — a guest, a seed, a body nobody has played.

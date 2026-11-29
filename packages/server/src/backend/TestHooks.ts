@@ -9,6 +9,18 @@ export interface TestLinkedAccounts {
 }
 
 /**
+ * How many characters a test account has, and which one a login plays
+ * (front-page-sources W7). `characters` provisions up to that many (the
+ * second and later named `<handle> Second`, `<handle> Third`…);
+ * `character` is the index the login's options apply to — its start
+ * place, seats, offices, program — and the one the session plays.
+ */
+export interface TestCast {
+  characters?: number;
+  character?: number;
+}
+
+/**
  * TestHooks — every backend seam that exists ONLY to support tests, in
  * one module, out of the business logic.
  *
@@ -139,7 +151,8 @@ export class TestHooks {
     committees: readonly string[] = [],
     offices: readonly string[] = [],
     streamer = false,
-    linked: TestLinkedAccounts = {}
+    linked: TestLinkedAccounts = {},
+    cast: TestCast = {}
   ): Promise<void> {
     if (process.env.AUTH_MODE !== 'test') {
       done(new Error('TestHooks: test authentication is disabled'));
@@ -170,14 +183,15 @@ export class TestHooks {
               parcels,
               committees,
               offices,
-              streamer
+              streamer,
+              cast
             );
           }
           return id;
         }
       );
       const user = await User.findById(userId);
-      const playerId = user?.playerIds[0];
+      const playerId = user?.playerIds[cast.character ?? 0] ?? user?.playerIds[0];
       done(null, playerId ? { id: userId, playerId } : { id: userId });
     } catch (error) {
       console.error('TestHooks: error in authenticate:', error);
@@ -218,26 +232,33 @@ export class TestHooks {
     parcels: readonly string[] = [],
     committees: readonly string[] = [],
     offices: readonly string[] = [],
-    streamer = false
+    streamer = false,
+    cast: TestCast = {}
   ): Promise<void> {
     TestHooks.#assertTestMode('provisionCharacter');
     const user = await User.findById(userId);
     if (!user) {
       throw new Error(`TestHooks.provisionCharacter: no user ${userId}`);
     }
-    if (user.playerIds.length === 0) {
+    const index = cast.character ?? 0;
+    const wanted = Math.max(cast.characters ?? 1, index + 1);
+    const fresh = new Set<number>();
+    while (user.playerIds.length < wanted) {
+      const n = user.playerIds.length;
       const playerId = await TestHooks.#createDefaultCharacter(
         user,
         name,
-        undefined,
-        startLocation
+        n === 0 ? undefined : (TestHooks.#ORDINALS[n] ?? `No${n + 1}`),
+        n === index ? startLocation : undefined
       );
       user.playerIds.push(playerId);
       await user.save();
-    } else if (startLocation) {
-      await TestHooks.rehomeCharacter(user, startLocation);
+      fresh.add(n);
     }
-    const playerId = user.playerIds[0];
+    if (startLocation && !fresh.has(index)) {
+      await TestHooks.rehomeCharacter(user, startLocation, index);
+    }
+    const playerId = user.playerIds[index];
     if (playerId === undefined) return;
     if (wizard) await TestHooks.#joinGroup(playerId, 'wizards', 'member');
     if (streamer) await TestHooks.#stageProgram(user, playerId, name);
@@ -333,6 +354,9 @@ export class TestHooks {
       throw new Error(`TestHooks: 'program run ${name}' answered ${String(ran)} for ${playerId}`);
     }
   }
+
+  /** The surname a test account's second and later characters carry. */
+  static readonly #ORDINALS: readonly string[] = ['', 'Second', 'Third', 'Fourth'];
 
   /** The program a test handle's broadcaster runs: the handle, as a short name. */
   public static programNameFor(handle: string): string {
@@ -470,10 +494,11 @@ export class TestHooks {
    */
   public static async rehomeCharacter(
     user: User,
-    startLocation: string
+    startLocation: string,
+    index = 0
   ): Promise<void> {
     TestHooks.#assertTestMode('rehomeCharacter');
-    const playerId = user.playerIds[0];
+    const playerId = user.playerIds[index];
     if (!playerId) return;
     let avatar = PlayerApi.findAvatarByPlayerId(playerId);
     if (avatar) {

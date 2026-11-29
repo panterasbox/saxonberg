@@ -116,8 +116,9 @@ through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
 - `FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE` (env, read at
   `OfficeRegistry.onCreate`). Both normalized lowercased for
   comparison; the Twitch handle matches the lowercased `TwitchProfile.login`
-  case-insensitively. The original-case handle is kept for offline
-  display (`founderLabel`).
+  case-insensitively. ⛔ The env values are the **recognizer only** — never
+  a label. `founderLabel` was deleted (front-page-sources D9): no email or
+  handle is printed by `office list`, a group roster or the front page.
 - `isFounder(player)` resolves the player's Avatar → playerId → owning
   `User` (`User.find({ playerIds })`) → its `GoogleProfile.email` /
   `TwitchProfile.login`, true iff either matches. Resolved **per-check**
@@ -143,13 +144,63 @@ absence of a row = the founder default holds the seat.**
 - At founding the store is **empty** — every office resolves to the
   founder. A row appears only on `assign` and is deleted on `vacate`.
 - `holderOf(office)` = the explicit holder if a row is stored, else the
-  founder (presented by handle even while offline).
+  founder default — whose `holderPlayerId` is **the founder account's
+  Compact character** (credential → profile → `User` →
+  `compactCharacterId()`, `OfficeRegistry.founderSeatHolder`), or `null`
+  when the founder has never signed in or has no character.
 - `holdsOffice(player, office)` = explicit-holder match, OR (no explicit
-  row AND `isFounder(player)`).
+  row AND `player` IS that character). ⭐ **Offices seat characters, never
+  accounts** (front-page-sources D7): the founder's other characters hold
+  no default seat, and changing the founder's Compact character moves every
+  default seat with no write. Founding AUTHORITY (`isFounder`,
+  `requiresFoundingAuthority`) stays the account's — any of the founder's
+  characters may hand a seat off (D8).
+- `office list` prints a default seat as `<name> (by default — the
+  founder)`, or `the founder` alone when there is no character.
 - `assign(player, office)` upserts the explicit-holder row (replacing any
-  prior — auditable). `vacate(office)` **deletes** the row → the seat
+  prior — auditable). ⭐ It seats only an account's **Compact character**:
+  `CompactLogic`'s assign path (the verb and its `@TestOnly` twin alike)
+  refuses any other with `office-needs-compact-character`, whose words
+  never name which character IS that account's (D10a — the link between an
+  account's characters stays closed to other players). `vacate(office)` **deletes** the row → the seat
   reverts to the founder default. `vacate` is **office-only** (no player
   arg): a singular seat reverts to the founder, there is no empty state.
+
+## The Compact character
+
+⭐ **Every account takes part in the Compact through exactly one of its
+characters** (front-page-sources): it shows the account's Make and Fund
+(influence.md § Standing levels), casts the account's one vote, and alone
+may hold a Compact office. In-fiction offices (a town's, a guild's) are
+untouched — any character, by play standing.
+
+- **Stored** as `User.compactPlayerId`, **read** only through
+  `User.compactCharacterId()`: the chosen id while it is still one of
+  `playerIds`, else the first character, else none. An account that never
+  chose has its first; a stale id can never strand one; nothing is
+  migrated (D1).
+- **Chosen** with `compact character <character>` (`governance/compact.yaml`,
+  afforded to every body from `Persona` and to the pre-world `Login`, so
+  character select and the game type the same line; the screen's *Make this
+  my Compact character* sends it). Named among the account's OWN characters
+  by `GrammarApi.nameAmong` (`CompactApi.ownCharacterNamed`), never MQL —
+  an offline character is no runtime Stuff. Bare `compact` reads.
+- **The lock** (`CompactApi.designateCompactCharacter`): refused while the
+  current Compact character is the EXPLICIT holder of an office
+  (`compact-seated`, naming it) or holds any conviction position
+  (`compact-vote-open` — a held stake is an open vote); the founder
+  DEFAULT is no lock, it follows the designation. Also `compact-no-account`
+  (a guest), `compact-not-yours`, `compact-unchanged`. The write restamps
+  the account pointer on every live body of the account (D6).
+- **The public face**: `CompactApi.publicFaceOf(playerId)` → `{ name,
+  seat?, acting? }` — the account's Compact character's stored name, the
+  first office in apparatus order it holds, and whether that seat is the
+  founder default. The front page's host line (client-shell.md § The front
+  door) is this, and nothing in it can carry a credential.
+- ⚠ **Deferred seams**: no character deletion ships — the act that adds it
+  calls the same lock and relies on the first-character fallback; the
+  ballot verb asks `CompactApi.isCompactCharacter` before
+  `ConvictionApi.hold`.
 
 ## The Api / Logic surface
 
@@ -159,8 +210,8 @@ all seeding. The caller surface is **the office face of `CompactApi`**
 (`api/compact.ts` — the single meta-institution facade; the standalone
 `OfficeApi`/`OfficeLogic` pair was folded into it in the civics build,
 with office-flavored method names: `holdsOffice` / `officesOf` /
-`isFounder` / `officeHolderOf` / `officeRoster` / `founderLabel` /
-`assignOffice` / `vacateOffice`). The facade forwards to the
+`isFounder` / `officeHolderOf` / `officeRoster` / `assignOffice` /
+`vacateOffice`, plus the Compact-character statics below). The facade forwards to the
 hot-reloadable `CompactLogic` singleton (`/platform/idea/api/compact`), which owns
 registry resolution + the playerId short-circuit + the fail-closed
 policy. The Registry's methods carry `@CallSecurity` admitting the logic
@@ -172,7 +223,7 @@ boundary; the fold moved the office surface BETWEEN facades, it did not
 collapse the tier.)
 
 - **Public (ungated) reads** — `holderOf` / `holdsOffice` / `officesOf` /
-  `isFounder` / `roster` / `founderLabel`. The roster (offices, branch,
+  `isFounder` / `roster`. The roster (offices, branch,
   origin, current holder) is **publicly readable** — governance is
   transparent by constitutional design (Art. VII).
 - **Gated mutations** — `assign` / `vacate` carry the string-keyed

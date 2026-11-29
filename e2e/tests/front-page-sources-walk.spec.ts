@@ -1,0 +1,209 @@
+import { test, expect } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
+import { openWorldAs, runCommand, uniqueHandle, mintSession } from './helpers';
+
+/**
+ * ⭐⭐ The front-page-sources walk — what a stranger SEES of the facts the
+ * wire drive proves: a real Chromium on the real client, signed out.
+ *
+ *   1  the page paints sign-in with `/api/front` blocked, and again with it
+ *      answering
+ *   2  the host line: the host's Compact character, no seat
+ *   3  *From the Office of the Prime Minister*: date + headline, the repost
+ *      line, the archive link → the archive → back
+ *   4  *Coming up* in two time zones: one event, two labelled times
+ *   5  *The world needs*: one row per need the read sent
+ *   6  the footer: Discord and Privacy set, the public record not
+ *   7  phone width: no horizontal scroll; sign-in, the show, the chambers
+ *      with the Play block, then the notices and the calendar
+ *   8  character select: the figures on the Compact card; *Make this my
+ *      Compact character* moves them; the front page names the new one
+ */
+
+const CLIENT_URL = process.env.E2E_CLIENT_URL ?? 'http://localhost:5173';
+const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
+const SHOTS = process.env.FPS_WALK_SHOTS ?? '';
+
+const tag = Date.now().toString(36);
+const EXECUTIVE = '/compact/executive';
+const NOTICE = `Walk notice ${tag}`;
+const EVENT = `Walk town meeting ${tag}`;
+const REPOST = `Walk repost ${tag}`;
+
+/** Next Tuesday's civil date (at least one day out). */
+function nextTuesday(): string {
+  const now = new Date();
+  const ahead = ((2 - now.getUTCDay() + 7) % 7) || 7;
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + ahead)).toISOString().slice(0, 10);
+}
+
+/** The program a test handle's broadcaster runs — `TestHooks.programNameFor`. */
+function programOf(handle: string): string {
+  return handle.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '');
+}
+
+async function frontBody(): Promise<{ needs?: unknown[]; show?: { host?: { name: string } } }> {
+  const res = await fetch(`${SERVER_URL}/auth/test-front?now=${Date.now()}`);
+  return (await res.json()) as { needs?: unknown[]; show?: { host?: { name: string } } };
+}
+
+/** A signed-out visitor's page. */
+async function visitor(browser: Browser, opts: Parameters<Browser['newContext']>[0] = {}): Promise<Page> {
+  const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, ...opts });
+  const page = await ctx.newPage();
+  await page.goto(`${CLIENT_URL}/`);
+  await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 30_000 });
+  return page;
+}
+
+async function send(page: Page, line: string): Promise<void> {
+  await runCommand(page, line);
+  await page.waitForTimeout(700);
+}
+
+test.describe('front-page sources, in a browser', () => {
+  test('⭐⭐ a stranger reads who runs it, what was said, what is coming and what is needed', async ({ browser }) => {
+    test.setTimeout(900_000);
+
+    // ── staging, by playing ──
+    // The host: two characters, the program run by the first. The pen: the
+    // Prime Minister's seat, a communications appointment, the settings.
+    const hostHandle = uniqueHandle('fps-walk-host');
+    await mintSession({ handle: hostHandle, withCharacter: true, characters: 2, streamer: true });
+    const pen = await openWorldAs(browser, 'fps-walk-pen', { offices: ['prime-minister'] });
+    const program = programOf(hostHandle);
+    try {
+      for (const line of [
+        `config stream.featuredProgram ${program}`,
+        'config front.discordUrl https://discord.gg/panterasbox',
+        'config front.privacyUrl https://example.org/privacy',
+        'config front.publicRecordUrl ""',
+        `house appoint me to communications-director at ${EXECUTIVE}`,
+        `press post "${NOTICE}" --as ${EXECUTIVE} --kind notice`,
+        `press post "${EVENT}" --as ${EXECUTIVE} --kind event --on ${nextTuesday()} --at 19:00 --zone America/Los_Angeles`,
+        `press post "${REPOST}" --as ${EXECUTIVE} --kind repost --source "the Terminus Gazette"`,
+      ]) {
+        await send(pen.page, line);
+      }
+      // The host's program airs Saturdays; staged by its own runner.
+      const host = await mintSession({ handle: hostHandle, withCharacter: true, characters: 2 });
+      const hostCtx = await browser.newContext({ storageState: host.state });
+      const hp = await hostCtx.newPage();
+      await hp.goto(`${CLIENT_URL}/`);
+      await expect(hp.getByTestId('roster-screen')).toBeVisible({ timeout: 30_000 });
+      await expect(async () => {
+        await hp.getByRole('button', { name: /^Enter as / }).first().click();
+        await expect(hp.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 30_000 });
+      await send(hp, `program schedule ${program} saturday 10:00 America/Los_Angeles`);
+      await hostCtx.close();
+      await expect.poll(async () => (await frontBody()).show?.host?.name, { timeout: 30_000 }).toBe(hostHandle);
+
+      // The real read memoizes its non-show slices 15 s: let the staging land.
+      await new Promise((r) => setTimeout(r, 16_000));
+
+      // ── 1: sign-in paints with the read blocked ──
+      const blockedCtx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+      await blockedCtx.route('**/api/front**', (route) => route.abort());
+      const blocked = await blockedCtx.newPage();
+      await blocked.goto(`${CLIENT_URL}/`);
+      await expect(blocked.getByTestId('start-screen')).toBeVisible({ timeout: 30_000 });
+      await expect(blocked.getByTestId('provider-google')).toBeVisible();
+      await expect(blocked.getByTestId('guest-button')).toBeVisible();
+      await expect(blocked.getByTestId('show-band')).toHaveCount(0);
+      await expect(blocked.getByTestId('world-needs')).toHaveCount(0);
+      await blockedCtx.close();
+
+      // ── 2–6: the page, answering ──
+      const v = await visitor(browser, { viewport: { width: 1440, height: 1000 }, timezoneId: 'America/New_York' });
+      await expect(v.getByTestId('show-host')).toHaveText(hostHandle, { timeout: 70_000 });
+      await expect(v.getByTestId('show-seat')).toHaveCount(0);
+      const html = await v.content();
+      expect(html).not.toContain('e2e.local');
+
+      const latest = v.getByTestId('latest');
+      await expect(latest).toContainText('From the Office of the Prime Minister');
+      await expect(latest.getByTestId('notice').filter({ hasText: NOTICE })).toHaveCount(1);
+      await expect(latest.getByTestId('notice').filter({ hasText: REPOST }).getByTestId('notice-source')).toHaveText(
+        /— from the Terminus Gazette/,
+      );
+
+      const cal = v.getByTestId('coming-up');
+      await expect(cal.getByTestId('coming-up-row').filter({ hasText: EVENT })).toHaveCount(1);
+      const eastern = await cal.getByTestId('coming-up-row').filter({ hasText: EVENT }).innerText();
+      expect(eastern).toMatch(/10 p\.m\.|10:00 PM|EST|EDT/);
+      expect(await cal.getByTestId('coming-up-row').count()).toBeGreaterThanOrEqual(2);
+
+      const needs = (await frontBody()).needs ?? [];
+      if (needs.length > 0) {
+        await expect(v.getByTestId('world-needs')).toBeVisible();
+        expect(await v.locator('[data-testid^="need-"]').count()).toBe(needs.length);
+      } else {
+        await expect(v.getByTestId('world-needs')).toHaveCount(0);
+      }
+
+      await expect(v.getByTestId('footer-discord')).toHaveAttribute('href', 'https://discord.gg/panterasbox');
+      await expect(v.getByTestId('footer-privacy')).toHaveAttribute('href', 'https://example.org/privacy');
+      await expect(v.getByTestId('footer-public-record')).toHaveCount(0);
+      if (SHOTS) await v.screenshot({ path: `${SHOTS}/front-desktop.png`, fullPage: true });
+
+      // The archive and back.
+      await v.getByTestId('archive-link').click();
+      await expect(v.getByTestId('archive')).toBeVisible({ timeout: 30_000 });
+      for (const h of [NOTICE, EVENT, REPOST]) {
+        await expect(v.getByTestId('archive-notice').filter({ hasText: h })).toHaveCount(1);
+      }
+      await v.getByTestId('archive-back').click();
+      await expect(v.getByTestId('latest')).toBeVisible({ timeout: 30_000 });
+
+      // ── 4: one event, another zone, another labelled time ──
+      const t = await visitor(browser, { timezoneId: 'Asia/Tokyo' });
+      const tokyo = await t.getByTestId('coming-up').getByTestId('coming-up-row').filter({ hasText: EVENT }).innerText({ timeout: 70_000 });
+      expect(tokyo).not.toBe(eastern);
+      expect(tokyo).toMatch(/GMT\+9|JST|12 p\.m\.|noon/i);
+
+      // ── 7: phone width ──
+      const phone = await visitor(browser, { viewport: { width: 360, height: 780 }, timezoneId: 'America/New_York' });
+      await expect(phone.getByTestId('show-host')).toBeVisible({ timeout: 70_000 });
+      const wide = await phone.evaluate(() => document.documentElement.scrollWidth);
+      expect(wide, 'no horizontal scroll at 360 px').toBeLessThanOrEqual(360);
+      const y = async (id: string): Promise<number> => (await phone.getByTestId(id).boundingBox())?.y ?? -1;
+      const signIn = await y('provider-google');
+      const show = await y('show-band');
+      const chambers = await y('chambers');
+      const notices = await y('latest');
+      const calendar = await y('coming-up');
+      expect(signIn).toBeLessThan(chambers);
+      expect(show).toBeLessThan(chambers);
+      expect(chambers).toBeLessThan(notices);
+      expect(chambers).toBeLessThan(calendar);
+      if (SHOTS) await phone.screenshot({ path: `${SHOTS}/front-phone.png`, fullPage: true });
+
+      // ── 8: character select moves the Compact character ──
+      const sel = await mintSession({ handle: hostHandle, withCharacter: true, characters: 2 });
+      const selCtx = await browser.newContext({ storageState: sel.state, viewport: { width: 1440, height: 1000 } });
+      const s = await selCtx.newPage();
+      await s.goto(`${CLIENT_URL}/`);
+      await expect(s.getByTestId('roster-screen')).toBeVisible({ timeout: 30_000 });
+      const cards = s.locator('[data-testid^="roster-card-"]');
+      await expect(cards).toHaveCount(2, { timeout: 30_000 });
+      const firstId = (await cards.nth(0).getAttribute('data-testid'))!.replace('roster-card-', '');
+      const secondId = (await cards.nth(1).getAttribute('data-testid'))!.replace('roster-card-', '');
+      await expect(s.getByTestId(`roster-compact-flag-${firstId}`)).toBeVisible();
+      await cards.nth(1).click();
+      await expect(s.getByTestId('compact-elsewhere')).toBeVisible();
+      await s.getByTestId(`roster-compact-${secondId}`).click();
+      await expect(s.getByTestId('compact-figures')).toBeVisible({ timeout: 30_000 });
+      await expect(s.getByTestId(`roster-compact-flag-${secondId}`)).toBeVisible();
+      await selCtx.close();
+      await expect.poll(async () => (await frontBody()).show?.host?.name, { timeout: 30_000 }).toBe(`${hostHandle} Second`);
+      const again = await visitor(browser);
+      await expect(again.getByTestId('show-host')).toHaveText(`${hostHandle} Second`, { timeout: 70_000 });
+    } finally {
+      for (const line of ['config stream.featuredProgram ""', 'config front.discordUrl ""', 'config front.privacyUrl ""']) {
+        await send(pen.page, line).catch(() => undefined);
+      }
+      await pen.close();
+    }
+  });
+});

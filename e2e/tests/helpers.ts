@@ -95,6 +95,8 @@ export async function mintSession(
     streamer?: boolean;
     /** Synthetic linked carrier accounts (stream arrival A-12). */
     linked?: { twitch?: string; kick?: string; youtube?: string };
+    /** How many characters the account has (front-page-sources W7). */
+    characters?: number;
   } = {}
 ): Promise<{ state: SessionState; handle: string }> {
   const handle = opts.handle ?? uniqueHandle('user');
@@ -114,6 +116,7 @@ export async function mintSession(
           ...(opts.offices?.length ? { offices: opts.offices } : {}),
           ...(opts.streamer ? { streamer: true } : {}),
           ...(opts.linked ? { linked: opts.linked } : {}),
+          ...(opts.characters ? { characters: opts.characters } : {}),
         },
         headers: TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {},
       });

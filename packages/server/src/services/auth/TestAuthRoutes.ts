@@ -36,7 +36,7 @@
 
 import type { Express, Request, Response } from 'express';
 import type { Application } from '../../backend/Application';
-import { TestHooks, type TestLinkedAccounts } from '../../backend/TestHooks';
+import { TestHooks, type TestLinkedAccounts, type TestCast } from '../../backend/TestHooks';
 import { AuthRoutes } from './AuthRoutes';
 import { FrontRoutes } from '../../backend/FrontRoutes';
 
@@ -68,6 +68,8 @@ export class TestAuthRoutes {
             offices?: unknown;
             streamer?: unknown;
             linked?: unknown;
+            characters?: unknown;
+            character?: unknown;
           }
         | undefined;
       const handle = String(body?.handle ?? 'default');
@@ -126,6 +128,23 @@ export class TestAuthRoutes {
         if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v)) linked[k] = v;
       }
 
+      // ⭐ A second character (front-page-sources W7): how many the account
+      // has, and which one this login's options apply to and plays.
+      const small = (v: unknown): v is number =>
+        typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 4;
+      if (body?.characters !== undefined && !(small(body.characters) && body.characters >= 1)) {
+        res.status(400).json({ error: 'characters must be 1–4' });
+        return;
+      }
+      if (body?.character !== undefined && !small(body.character)) {
+        res.status(400).json({ error: 'character must be an index 0–3' });
+        return;
+      }
+      const cast: TestCast = {
+        ...(small(body?.characters) ? { characters: body.characters } : {}),
+        ...(small(body?.character) ? { character: body.character } : {}),
+      };
+
       void TestHooks.authenticate(
         application,
         handle,
@@ -165,7 +184,8 @@ export class TestAuthRoutes {
         // ⭐ A broadcaster (stream arrival A2): a program named for the
         // handle, created and run by the character — typed, not granted.
         body?.streamer === true,
-        linked
+        linked,
+        cast
       );
     });
 

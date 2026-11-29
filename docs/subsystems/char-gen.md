@@ -48,7 +48,11 @@ branches on the user's character count (`Login.enter`,
 - **≥1 character** → the character-select roster. `Login` emits a
   `session.identity.roster` frame and stays alive, awaiting a
   `play <playerId>` (handled by `PlayController` → `Login.playCharacter`)
-  or an `embody` to mint an additional character. Multichar is on:
+  or an `embody` to mint an additional character. The roster payload
+  carries `compactPlayerId` — which card is the account's Compact
+  character, where Make and Fund render; the others offer *Make this my
+  Compact character* (`compact character <playerId>`, typed at the roster
+  like any command; governance.md § The Compact character). Multichar is on:
   signup creates **zero** avatars, so char-gen is the only path to a
   first character, and the roster is the hub thereafter.
 

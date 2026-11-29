@@ -142,6 +142,16 @@ with player verbs.
   character in each office (`CompactApi.assignOfficeForTest`, `@TestOnly`) — one holder per office,
   so the seat MOVES from the founder. A session that stages names what it stages inside; a session
   that only plays asks for nothing.
+- **`{characters: 2}`** gives the test account up to that many characters (the second named
+  `<handle> Second`), and **`{character: 1}`** is the index the login's other options apply to and
+  the one the session plays (front-page-sources W7) — what an account with a Compact character and
+  an alt needs. ⚠ Offices seat only an account's Compact character, so `offices:` on a
+  non-Compact `character:` is refused. The purge returns a kept account (`founder`, `dev`, …) that a
+  drive moved to another Compact character to its first.
+- **`GET /auth/test-front?now=<epoch ms>`** answers the front page's anonymous body computed at
+  `now`, unmemoized — the staging tool for wall-time facts no clock route moves (an event passing,
+  a weekly show rolling), and for reading a slice right after changing it (the real `/api/front`
+  memoizes its non-show slices 15 s).
 - **`pinWeather(type, scope)` / `unpinWeather(scope)`** (`/auth/test-weather`) hold the weather of
   the Locality covering `scope`, applied at once as a segment boundary applies it. A drive that
   pins, unpins.

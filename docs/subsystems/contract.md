@@ -369,6 +369,19 @@ decisions (the spine)*, items 3 · 5 · 6):
   writes a durable row and a regard nudge and *no global reputation*, and
   why settlement tells the issuer and nobody else.
 
+## ⭐ The front page's gig (front-page-sources D26)
+
+`ContractApi.topOpenGig()` is the *Gig* line of the front page's *The world
+needs*: `ContractRecord.findByKind('gig', 'open')`, lapsed postings dropped
+by `postingExpiresAt` — **filtered, never expired**: the lazy expiry moves
+escrow, and a stranger's read must not write — sorted by reward then
+recency, one taken. *What* is `ContractRecord.actPhrase()` (the clause's
+`deliver … to …` / `watch …` / `clean …` phrase; the board's browse line
+calls the same method); *where* is the name of the Locality covering the
+gig's origin, and a gig whose origin resolves to none is skipped and
+logged, never shown with a path. ⛔ Neither the poster nor the reward
+reaches the page.
+
 ## Dials
 
 `contract.claimExpiryGameHours` (48) · `contract.postingExpiryDefaultGameHours`

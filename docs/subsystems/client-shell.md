@@ -1179,14 +1179,44 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
    line, who is on, the reset notice when stated, the dev login) and under
    it **the show** as a small 16:9 thumbnail — present, not the headliner.
    `wrap-reverse`, so on a phone sign-in and the show come first;
-4. **Latest** (the press room's headlines) beside **Coming up** (the
-   featured program's next show);
+4. **From the Office of the Prime Minister** (the one publisher the press
+   room stocks: each notice a date and a headline, a repost with *— from
+   <its publisher>*, and *Every notice, in the archive →*) beside **Coming
+   up** (dated `event` releases and the featured program's next show,
+   merged soonest first, at most four, in the visitor's own time zone);
 5. **the footer** — links with real destinations only: panterasbox.com,
-   *the show on <carrier>* for each feed, the source.
+   *the show on <carrier>* for each feed, the source, and **Discord**, **the
+   public record** and **Privacy** exactly when the operator has set
+   `front.discordUrl` / `front.publicRecordUrl` / `front.privacyUrl` (an
+   `https:` URL; nothing is set by default).
 
-⚠ **Absent, never sampled**: the chambers' WANTED · FUNDING NOW · NEEDS
-blocks and the mock's Acting-PM line have no source yet, so they are not
-rendered. The show band is absent when `GET /api/front` carries no `show`.
+⭐ **The page's facts come from one anonymous read**, `GET /api/front`
+(`backend/FrontRoutes.ts`), which fans out to five slices — `show` (with
+its `host` line), `events`, `needs`, `links` — each under its own 1500 ms
+budget and each **absent alone** when it throws, overruns or is empty
+(front-page-sources D28). Every row is projected onto a frozen wire type
+(`FrontShow`/`FrontHost`/`FrontEvent`/`FrontNeedRow`/`FrontLinks`, the
+`PublicReleaseRow` precedent), so nothing an Api adds later reaches the
+open internet; the non-show slices are memoized 15 s. Sign-in never waits
+on it. What each block shows:
+
+- **The host line** (on the show tile's byline): the show's host — the
+  account whose home owns the program, else its runner — named by that
+  account's **Compact character** (governance.md), with beneath it the
+  first Compact seat that character holds, *Acting* while the seat is the
+  founder default. No credential (email, handle) is ever a label.
+- **The world needs** (in the Play chamber): up to one *Hiring*, one
+  *Buying* and one *Gig* row — kind, what, where — from the houses' filed
+  needs reports and the open gigs (employment.md § What the world needs),
+  world-wide and with no house loaded; no poster, no price.
+- **The archive** — `?archive` on the front page's URL renders
+  `front/Archive.tsx` in place of the bands, paging the anonymous
+  `GET /api/press/public` (press.md).
+
+Every block renders nothing on an empty or absent slice — real or absent.
+⚠ **Still absent, never sampled**: the chambers' FUNDING NOW (the books)
+and Make's hiring block — later builds. The show band is absent when the
+read carries no `show`.
 
 The providers are **ordered by where the visitor came from** (`?from=` or
 the referrer; *You came from Twitch.* / *Kick.* / *the stream.* / *YouTube —

@@ -128,7 +128,14 @@ Stored: `releaseId`, `kind`, MML `headline` + `body`, `author` (the acting
 author's durable `templatePath` — a stored identity string, **not** an
 `AuthoringEvent`), `publishedAtS` (the **game-clock** second it was published — the kind's `dated` trait, naming-overhaul A3) / `expiresAt` (epoch-ms; `0` = never), `pinned`, `retracted` (a **soft** delete — the
 document stays, the window drops it), the optional `visibility` narrowing
-(`null` = inherit) and `source` (a `repost`'s provenance line).
+(`null` = inherit) and `source` (a `repost`'s provenance line), and the
+optional **event date** — `eventOn` (`YYYY-MM-DD`), `eventAt` (`HH:MM`)
+and `eventZone` (an IANA zone), each `''` when unset (front-page-sources
+D17). The date is when the thing announced HAPPENS, in **wall time**, not
+game time: the calendar a visitor reads is their own week. The kind
+declares an `eventAt` card key (`eventAtMs`, written from `WallTime` on
+save: the instant of a timed event, 00:00 UTC of the date for a date-only
+one). Any kind may carry one; only `event` releases reach the calendar.
 
 **Derived, never stored:**
 
@@ -204,6 +211,17 @@ shell ending in `SecurityApi.decorateApiClass`; the logic is `@internal
 - loading one release by id (`edit`, `retract`, a permalink) reads the
   board's cache, else `findByKey('release', 'releaseId', {eq})`.
 - ⭐ `pressRoom(limit?)` → `PublicReleaseRow[]` — the **anonymous** read.
+- ⭐ `publicArchive({ before, limit })` → `PublicReleaseRow[]` — the
+  anonymous archive: the same ordered `findByKey('release', 'date', …)`
+  read `archive` does, through the press room's own two filters
+  (placement, then `public`) — one `publicRowOf` serves both.
+- ⭐ `upcomingEvents(nowMs, limit)` → `FrontEvent[]` — the stocked
+  publisher's public, unretracted `event` releases whose date is still
+  ahead, soonest first (read by the `eventAt` key from two days before
+  now). A timed event has passed when its instant is behind now; a
+  date-only one when its date has ended EVERYWHERE (the following
+  midnight at UTC−12), so a visitor never loses today's event to a server
+  ahead of them (D18).
 - `holdsAnyPublishingPosition(principal)` — the affordance-level boolean
   behind `requiresPublisher`. ⚠ It **selects nothing**, which is what
   keeps it from being the banned pick-a-publisher helper: that shape turns
@@ -250,6 +268,12 @@ no-arg shape in `press-read.yaml`, ungated, opens the `news` card).
 - `--kind` — `changelog | decision | event | notice | repost`.
 - `--source` — where a `repost`'s substance came from.
 - `--pin`, `--expires` (the view's `type: duration` — `2h` / `7d` / `1h30m`; a bare number is refused, a duration names its unit).
+- `--on <date>` `[--at <HH:MM> --zone <IANA>]` — the event date, on `post`
+  and `edit` alike. Judged in `PressLogic` before anything is minted; a bad
+  value throws a `Refusal` the controller words: `bad-date`, `bad-time`,
+  `bad-time-zone`, `event-time-needs-date`, `event-time-needs-zone` (a time
+  with no zone is refused, never guessed). `edit` judges the stored parts
+  with the passed ones laid over them.
 - ⚠ **No `--realm`.** Derived.
 
 ### ⚠ `requiresPublisher`, and the break it fixes
@@ -268,7 +292,7 @@ The affordance was never the barrier — `AuthorMixin` rides
 `Shell`, so every Avatar already carries the contribution. The
 **validator** was.
 
-## Reading it — three surfaces
+## Reading it — four surfaces
 
 1. **The live window — the `publication.press` frame.** On
    publish/edit/retract, `fanFeedImpl` fans a `ReleaseFeedFrame`
@@ -284,6 +308,11 @@ The affordance was never the barrier — `AuthorMixin` rides
    `?before=&limit=&realm=&kind=`, realm/kind validated (400 on a bad
    value), rows projected via `toRow`.
 3. ⭐ **The press room — `GET /api/press/releases`** (**anonymous**).
+4. ⭐ **The public archive — `GET /api/press/public?before=&limit=`**
+   (**anonymous**, front-page-sources D15): `publicArchive`, paged, newest
+   first; any other query key → 400; no cookie. Members-only releases
+   never appear. Its own route for the press room's own reason below: the
+   signed-in archive is untouched, and an anonymous contract is not a flag.
 
 ### ⭐ The anonymous press room
 
@@ -319,6 +348,11 @@ appended without reasoning about the credentialed routes it also governs.
 
 ## The client
 
+- **`front/Latest.tsx`** — the front page's *From the Office of the Prime
+  Minister*: date (the world-calendar `publishedOn`) + headline, *— from
+  <source>* on a repost, and the link to `?archive` (`front/Archive.tsx`,
+  which pages `/api/press/public`). Renders nothing when empty. See
+  client-shell.md § The front door.
 - **`PressRoom`** (`components/PressRoom.tsx`) — the start screen's
   press room, beside the sign-in panel and **never awaited by it**.
   ⚠ `credentials: 'omit'`, spelled out because every other client fetch
@@ -364,7 +398,16 @@ query to serve.
 | path | realm | visibility | appointing authority | feed |
 |---|---|---|---|---|
 | `/compact/press` | `ooc` | `public` | `{kind: committee, parcel: /compact}` | `/compact/press/feed` |
-| `/compact/executive` | `world` | `members` | `{kind: office, office: prime-minister}` | `/compact/executive/feed` |
+| `/compact/executive` | `world` | `public` | `{kind: office, office: prime-minister}` | `/compact/executive/feed` |
+
+⭐ **The front page speaks with one voice** (front-page-sources D14):
+`press.frontPage` ships as `/compact/executive` alone, and the Office of
+the Prime Minister is `public` so its notices can reach a stranger. The
+Compact press office's releases and the Gazette's price notices stay in
+the game and leave the front page; the Office may repost them (`--kind
+repost --source …`). ⚠ `settings` seed merge-missing: a world seeded
+before this keeps its old value until an operator runs `config
+press.frontPage /compact/executive`.
 
 Both ship **unfilled**, which is the design (decision 2). ⚠ The Compact's
 **committee** authority is load-bearing: only `office` and `committee`
@@ -463,9 +506,9 @@ with the publisher fields, `realm: world`, `visibility: public`, an
 `prints` beat (`lib/behavior/prints.ts`) runs `press post "Prices: the
 basket stands at … against a base of one hundred" --as
 /world/terminus/gazette --kind notice` once every
-`press.indexEditionGameHours` of GAME time. `press.frontPage` lists the
-Gazette beside the Compact's own room; an install without terminus skips
-the entry with the boot line. ⭐ The state aggregates, never reports —
+`press.indexEditionGameHours` of GAME time. (`press.frontPage` listed the
+Gazette until front-page-sources; the front page now stocks the Office of
+the Prime Minister alone, which may repost an edition.) ⭐ The state aggregates, never reports —
 `reserve` prints the same index to the Governor; the paper prints it to
 everyone. See [credit.md](./credit.md).
 

@@ -26,7 +26,7 @@ retired.
 | `StandbyReason` · `LowerThirdPanel` | `lib/livestream/` (`@internal` value objects) | A reason row and a panel row, validated. |
 | `standby-reason` · `lower-third-panel` · `stream-token` | kind declarations (`/platform/kinds/<kind>`) | Reasons and panels are platform-pack rows (`/platform/standby-reasons/<key>`, `/platform/lower-third-panels/<key>`); tokens are runtime-written (`/platform/stream-tokens/<sha256>`, `onVanish: keep`). |
 | `StreamApi` ↔ `StreamLogic` | `api/stream.ts`, `platform/idea/api/StreamLogic.ts` | Tokens (`issueToken`/`resolveToken`), the away grammar (`interpretAway`, `parseDuration`), the rows (`standbyReasons`, `lowerThirdPanels`), the program statics (`createProgram`, `amendProgram`, `attachFeed`, `detachFeed`, `runProgram`, `programGate`, `programListing`, `frontListing`, `programs()`), the streamer's numbers. |
-| `program` kind · `Program` · `ProgramCatalogue` | `content/kinds/program.yaml`, `lib/livestream/Program.ts`, `platform/idea/ProgramCatalogue.ts` | A broadcast's standing record at `/platform/programs/<name>`: title, owner (a titled path) + `ownerName`, a one-line `schedule`, proven `feeds`, the `runner`. Written only by `StreamLogic` through `DocumentApi.saveProgram` (filing transport `program`). |
+| `program` kind · `Program` · `ProgramCatalogue` | `content/kinds/program.yaml`, `lib/livestream/Program.ts`, `platform/idea/ProgramCatalogue.ts` | A broadcast's standing record at `/platform/programs/<name>`: title, owner (a titled path) + `ownerName`, a weekly `slot` + `returnsOn`, proven `feeds`, the `runner`. Written only by `StreamLogic` through `DocumentApi.saveProgram` (filing transport `program`). |
 | `requiresProgram` | `lib/command/validators/requiresProgram.ts` | `rodney`'s gate: the giver's stream runs a program and the giver still holds its pen. |
 | `FrontRoutes` | `backend/FrontRoutes.ts` | Anonymous `GET /api/front`: the named program (`?watch=&carrier=`), else the featured one (`stream.featuredProgram`). |
 | `BroadcastApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/BroadcastApp.ts`, `platform/thing/` | What affords `rodney` + `program`: the app on a phone you carry ([aether-devices.md](./aether-devices.md)), or a desk you sit at (`peers`). The sign's light is derived. |
@@ -144,7 +144,7 @@ streamer's own login when they have stepped up (see
 document at `/platform/programs/<name>` (kind `program`): a short name
 (first come, never changes), a title, an **owner** — a titled path whose
 pen edits it (a player's own home, or an institution's branch with
-`--owner`) — a one-line schedule, and its feeds. **The pen is the document
+`--owner`) — a weekly slot, and its feeds. **The pen is the document
 store's own write gate, `DocumentApi.mayWrite`** (own `/home/<key>/`
 first, else `AccessApi.canAtPath`) asked of `<owner>/programs/<name>`.
 
@@ -172,7 +172,7 @@ D22; it was `stream`): `start [in <dur>]` · `live` · `away <reason>
 `technical` (no timer), `generic` (what a bare duration means).
 
 `program`: `create <name> [--title …] [--owner <path>]` · `retitle` ·
-`schedule <name> <text>` / `--clear` · `channel <name> <carrier>` /
+`schedule <name> <day> <time> <zone> [--returns <date>]` / `--clear` · `channel <name> <carrier>` /
 `--clear` · `run <name>` · `about <name>`. Bare `program` shows the
 program your stream runs.
 
@@ -186,13 +186,41 @@ lit while anyone in the booth is a broadcast host on air — never switched
 (`OnAirSign` overrides `getEmittedFlux` and `getLong`). The testbed hut has
 both.
 
+## The schedule — a real weekly slot
+
+⭐ **A program's schedule is wall time, not game time** (front-page-sources
+D16, D19): the game clock is scaled and jumps, and a show happens in the
+visitor's week. `ProgramData.slot` is `{ day: 0–6, time: 'HH:MM', zone:
+<IANA> } | null`, with an optional `returnsOn: 'YYYY-MM-DD'` for a break;
+the old free-text line is gone (a program re-states its slot; no
+migration). `program schedule <name> <day> <time> <zone>` — `day` an enum
+(sunday…saturday), each part `required: false` so a missing one is the
+`program-slot-incomplete` row rather than a silent binder refusal; bad
+values are `bad-weekday` / `bad-time` / `bad-time-zone` / `bad-date`.
+
+`WeeklySlot.nextAfter(nowMs, returnsOn)` (`lib/livestream/WeeklySlot.ts`,
+over `lib/time/WallTime.ts`) derives the next show: the first occurrence
+`>= now` and not before `returnsOn` in the slot's zone — at the slot
+instant it is still that show, a second later it rolls a week; DST is
+resolved by two candidate offsets. The listing carries `schedule` (the slot
+in words, in the host's zone: *Saturdays at 10:00 America/Los_Angeles*)
+and `nextShowAt` (epoch ms); the show tile's *next show* and the front
+page's *Coming up* format the one `nextShowAt` with the same client
+function, so the two cannot disagree. In-game `program about` prints the
+slot in the host's zone and the next show in UTC, labelled.
+
 ## The front page's show
 
 `stream.featuredProgram` (Tier B setting, `config stream.featuredProgram
 <name>`) names the program the anonymous `GET /api/front` answers with,
 unless a link named one (`?watch=<name>&carrier=<c>`). The answer carries
-the title, owner name, live flag, next show and the PROVEN feeds only;
-nothing is shown when no program is named or featured.
+the title, live flag, `schedule`/`nextShowAt`, the PROVEN feeds only, and
+⭐ the **host line**: `Program.hostPlayerId()` (the player whose home owns
+it — `/home/<playerId>` exactly — else the runner, else none) →
+`CompactApi.publicFaceOf` → `{ name, seat?, acting? }`, the account's
+Compact character and its first Compact seat (governance.md § The Compact
+character). The tile prints the host, never `ownerName`; no credential is
+in the shape. Nothing is shown when no program is named or featured.
 
 ## The client and the overlay
 
