@@ -49,6 +49,18 @@ In the doc's own format — **seven short headings, a couple of sentences each**
 - **Mark each answer's altitude**: *invariant* (law), *grain* (a default an author may change), or *title* (content).
 - **A heading that is hard to fill is the finding** — write the gap down; do not write something that sounds fine.
 
+## 3a. Optionally — the Schell deck, when the owner asks
+
+**Only when asked** (*"check it against Schell"*): after the pass, interrogate the design with the Schell lenses we have
+documents for — [docs/lenses/](../../../docs/lenses/README.md), one file per Schell lens, each **indexed by which of our
+seven it sharpens**. It is **a box of instruments pointed at the rubric, never the rubric** (the deck's own README).
+
+1. Read `docs/lenses/README.md`, then pick the entries indexed under the lenses this design leans on hardest — a handful,
+   not the whole deck.
+2. Ask each entry's questions of the design, and report **what holds up and what does not**, briefly, per entry.
+3. A Schell finding that changes the design becomes a ruling like any other, **naming our lens it sharpened** (the Schell
+   lens is the instrument, ours is the decision).
+
 ## 4. Derive the rulings
 
 Turn the pass into **numbered rulings**, each saying **which lens decided it**. Lenses 1 and 2 decide forks: when they
@@ -70,5 +82,6 @@ Check the draft against the lessons that do not belong in the rubric:
 
 ## Output
 
-The pass, then the numbered rulings with their deciding lens, then only the questions that are the owner's to answer.
+The pass (and, when asked, the Schell findings), then the numbered rulings with their deciding lens, then only the
+questions that are the owner's to answer.
 Write nothing to disk until the owner rules.
