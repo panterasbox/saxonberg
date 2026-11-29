@@ -183,5 +183,6 @@ Found by the survey; each fixed or recorded here:
 
 1. Whether voltage and line loss ever enter the grid, or stay a stated abstraction (11).
 2. The shedding order's defaults beyond the lounge's.
-3. Who owns each city's utility — power-utility-slate's office · corpo · co-op fork (Eternal City's default
-   there: a municipal utility appointed by the Prime Minister's office).
+3. Who owns each city's utility — power-utility-slate's office · corpo · co-op fork. ✅ For Market Street:
+   **the Compact** (state-owned, the Prime Minister's office appointing —
+   [eternal-city-slate](../world/eternal-city-slate.md) § 6k).

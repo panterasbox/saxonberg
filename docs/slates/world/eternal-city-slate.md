@@ -368,7 +368,24 @@ is already the bar back.
    counters where the clerk does the work (the greengrocer weighing produce, the merchant judging grade);
    enough buyers to need a till. Those belong to Terminus's real shops, designed from the bar back first.
 3. **Who owns the shops** — the shipped precedent: the Prime Minister's office appoints, like the
-   cash-and-carry, until anyone needs to.
+   cash-and-carry, until anyone needs to. Owner: the Compact (§ 6k).
+
+## 6k. ⭐ State-owned — the shops and the utility belong to the Compact (2026-11-29) **[DECIDED — the owner]**
+
+*"as far as ownership goes, the shops and the utilities for now can all be owned by the state (the
+compact)."*
+
+- **The owner is the Compact**; the **Prime Minister's office appoints** (the cash-and-carry precedent).
+- **The money is simpler** — a state shop's takings are already the state's, so these businesses have
+  nothing to sweep back (§ 6's float sweep still covers the bar and its staff).
+- **The utility** — power-utility U6's municipal default, one level up: a **state utility** whose tariff is
+  a public price; the polity may franchise it or charter a co-op later
+  ([energy-industry-slate](../trades/energy-industry-slate.md) § 7.3, [power-utility-slate](../trades/power-utility-slate.md)
+  § *The municipal layer*).
+- **Lens 7 — public enterprises in public books.** The Compact's journal is kept by office
+  ([budget-slate](../platform/budget-slate.md)), so the shops' sales and the power billed are lines in it —
+  what signed-in players see (*the books stay inside*, front-page-slate).
+- **Not the bank** — the branch stays Goodkin's, a corpo bank on state ground.
 
 ## 7. Open
 
