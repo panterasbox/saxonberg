@@ -41,7 +41,6 @@ import { tokens } from "../ui";
 import { MmlRenderer } from "../MmlRenderer";
 import { formatNoticeDate } from "../../lib/stream/showTime";
 import type { PublicReleaseRow } from "@saxonberg/types";
-import { useStore } from "../../store";
 
 const Panel = styled.section`
   display: flex;
@@ -60,29 +59,6 @@ const Title = styled.h2`
   letter-spacing: 0.19em;
   text-transform: uppercase;
   color: ${tokens.color.fgEmphasis};
-`;
-
-/**
- * ⭐ The masthead (owner, review 2026-11-29: *"the acting PM needs to read
- * like a masthead, not buried in a caption"*): who holds the seat the Office
- * speaks for, set large under the Office's name — *Bobalu Smallberries,
- * Acting Prime Minister*. It reads the SEAT, never the featured show, so it
- * is right whoever's program is on. Real or absent: no holder, no line.
- */
-const Masthead = styled.div`
-  margin: 2px 0 12px 0;
-  font-family: ${tokens.font.engraved};
-  font-size: 26px;
-  line-height: 1.15;
-  color: ${tokens.color.fg};
-`;
-const MastheadSeat = styled.div`
-  margin-top: 4px;
-  font-family: ${tokens.font.engraved};
-  font-size: 12px;
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  color: ${tokens.color.accent};
 `;
 
 const List = styled.ul`
@@ -178,7 +154,6 @@ export function NoticeLine({ row }: { row: PublicReleaseRow }): JSX.Element {
 }
 
 export const Latest: React.FC = () => {
-  const masthead = useStore((s) => s.front?.masthead ?? null);
   const [feed, setFeed] = React.useState<Feed>({ state: "loading" });
 
   React.useEffect(() => {
@@ -211,36 +186,21 @@ export const Latest: React.FC = () => {
     return () => abort.abort();
   }, []);
 
-  const hasRows = feed.state === "rows";
-  if (!hasRows && !masthead) return null;
+  if (feed.state !== "rows") return null;
 
   return (
     <Panel aria-labelledby="fp-latest" data-testid="latest">
       <Title id="fp-latest">From the Office of the Prime Minister</Title>
-      {masthead ? (
-        <Masthead data-testid="masthead">
-          {masthead.name}
-          {masthead.seat ? (
-            <MastheadSeat data-testid="masthead-seat">
-              {masthead.acting ? `Acting ${masthead.seat}` : masthead.seat}
-            </MastheadSeat>
-          ) : null}
-        </Masthead>
-      ) : null}
-      {feed.state === "rows" ? (
-        <>
-          <List>
-            {feed.rows.map((row) => (
-              <Item key={row.releaseId} data-testid="notice">
-                <NoticeLine row={row} />
-              </Item>
-            ))}
-          </List>
-          <ArchiveLink href={ARCHIVE_HREF} data-testid="archive-link">
-            Every notice, in the archive →
-          </ArchiveLink>
-        </>
-      ) : null}
+      <List>
+        {feed.rows.map((row) => (
+          <Item key={row.releaseId} data-testid="notice">
+            <NoticeLine row={row} />
+          </Item>
+        ))}
+      </List>
+      <ArchiveLink href={ARCHIVE_HREF} data-testid="archive-link">
+        Every notice, in the archive →
+      </ArchiveLink>
     </Panel>
   );
 };

@@ -424,6 +424,7 @@ export const IdentityBand = styled(FrontBand)`
 
   ${FrontInner} {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: center;
   }
@@ -442,6 +443,38 @@ export const IdentityBand = styled(FrontBand)`
     color: ${tokens.color.fgDim};
     max-width: 70ch;
   }
+`;
+
+/**
+ * ⭐ The masthead (owner, review 2026-11-29): who runs the place, at the top
+ * of the page — *Bobalu Smallberries · Acting Prime Minister*. Not vanity:
+ * it is the "you're in the right place" a visitor from the stream needs
+ * (the founder broadcasts under that name), and the seat says *this isn't
+ * just a normal RPG* to someone who reads nothing else. Set beside the
+ * wordmark in its own engraved small caps, not large; on a narrow screen it
+ * wraps under the tagline.
+ */
+export const IdentityMasthead = styled.div`
+  margin-left: auto;
+  text-align: right;
+  font-family: ${tokens.font.engraved};
+  line-height: 1.3;
+
+  @media (max-width: 640px) {
+    margin-left: 56px;
+    text-align: left;
+  }
+`;
+export const MastheadName = styled.div`
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: ${tokens.color.fg};
+`;
+export const MastheadSeat = styled.div`
+  font-size: 11px;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: ${tokens.color.accent};
 `;
 
 export const FoldBand = styled(FrontBand)`

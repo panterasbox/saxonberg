@@ -68,6 +68,9 @@ import {
   HostBar,
   HostName,
   IdentityBand,
+  IdentityMasthead,
+  MastheadName,
+  MastheadSeat,
   FoldBand,
   FoldLeft,
   FoldRight,
@@ -354,6 +357,7 @@ export const StartScreen: React.FC = () => {
   const [guestBusy, setGuestBusy] = useState(false);
   useFrontAnswer();
   const show = useStore((s) => s.front?.show ?? null);
+  const masthead = useStore((s) => s.front?.masthead ?? null);
   const links = useStore((s) => s.front?.links);
   // ⭐ `?archive` shows every notice in place of the bands (D31) — read
   // once, at mount: the archive and its back link are full navigations.
@@ -424,6 +428,16 @@ export const StartScreen: React.FC = () => {
               you&apos;d be joining before 1.0.
             </p>
           </div>
+          {masthead ? (
+            <IdentityMasthead data-testid="masthead">
+              <MastheadName data-testid="masthead-name">{masthead.name}</MastheadName>
+              {masthead.seat ? (
+                <MastheadSeat data-testid="masthead-seat">
+                  {masthead.acting ? `Acting ${masthead.seat}` : masthead.seat}
+                </MastheadSeat>
+              ) : null}
+            </IdentityMasthead>
+          ) : null}
         </FrontInner>
       </IdentityBand>
 

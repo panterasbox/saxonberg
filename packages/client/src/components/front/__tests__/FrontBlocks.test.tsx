@@ -51,27 +51,30 @@ describe("the show tile's host line (D11) — the name only", () => {
   });
 });
 
-describe("the masthead — the Prime Minister's seat, under the Office's name", () => {
-  it("Acting <seat> on the founder default, with no notices yet", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
+describe("the masthead — top of the page, in the identity band", () => {
+  it("the seat holder's name and Acting <seat> beside the wordmark; nothing in the notices block", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister", acting: true } });
-    render(<Latest />);
-    expect((await screen.findByTestId("masthead")).textContent).toContain("Bobalu Smallberries");
+    render(<StartScreen />);
+    expect(screen.getByTestId("masthead-name").textContent).toBe("Bobalu Smallberries");
     expect(screen.getByTestId("masthead-seat").textContent).toBe("Acting Prime Minister");
-    expect(screen.queryByTestId("archive-link")).toBeNull();
+    // At the top: inside the identity band, before the chambers and the notices.
+    const masthead = screen.getByTestId("masthead");
+    const wordmark = screen.getByRole("heading", { level: 1, name: /saxonberg/i });
+    expect(masthead.parentElement).toBe(wordmark.parentElement?.parentElement);
+    expect(screen.queryByTestId("latest")).toBeNull();
     vi.unstubAllGlobals();
   });
 
-  it("after a hand-off the seat alone; no masthead and no notices → nothing", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
+  it("after a hand-off the seat alone; no holder → no masthead", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     setFront({ masthead: { name: "Bo", seat: "Prime Minister" } });
-    const { unmount } = render(<Latest />);
-    expect((await screen.findByTestId("masthead-seat")).textContent).toBe("Prime Minister");
+    const { unmount } = render(<StartScreen />);
+    expect(screen.getByTestId("masthead-seat").textContent).toBe("Prime Minister");
     unmount();
     setFront({});
-    const { container } = render(<Latest />);
-    await new Promise((r) => setTimeout(r, 0));
-    expect(container.innerHTML).toBe("");
+    render(<StartScreen />);
+    expect(screen.queryByTestId("masthead")).toBeNull();
     vi.unstubAllGlobals();
   });
 });
