@@ -3,7 +3,7 @@
  *   - a per-credential spend cap rejects an over-cap charge (AC#13 cap);
  *   - a card spends up to its cap until frozen; freeze revokes it WITHOUT
  *     touching the account balance; a reissued card works;
- *   - the implant is body-bound (hosted, not a carryable Thing).
+ *   - the line is nobody's to carry (an Idea at the Exchange, not a Thing).
  */
 
 import "../../../../test-bootstrap";
@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi, Money } from "../../../api/banking";
 import type { Charge } from "../../../api/banking";
 import PaymentCard from "../../../platform/thing/PaymentCard";
-import WalletApp from "../../../platform/idea/WalletApp";
+import AetherLine from "../../../platform/idea/AetherLine";
 import { MixinApi } from "../../../api/mixin";
 import { Idea } from "../../stuff/Idea";
 import { ContainerMixin } from "../../spatial/Container";
@@ -128,15 +128,12 @@ describe("Credential risk ladder", () => {
     expect(BankingApi.balanceOf(accountId).minor).toBe(850);
   });
 
-  it("the wallet implant is body-bound (an app, not a carryable Thing)", () => {
-    const implant = makeStuffAtPath(
-      () => new WalletApp(),
-      "/platform/idea/WalletApp"
-    );
-    // A card is Containable (carryable / losable); the wallet implant is not.
+  it("the line holds the payment link, and is nobody's to carry (the Exchange build)", () => {
+    const line = makeStuffAtPath(() => new AetherLine(), "/platform/idea/line");
+    // A card is Containable (carryable / losable); a line at the Exchange is not.
     const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
     expect(MixinApi.isContainable(card)).toBe(true);
-    expect(MixinApi.isContainable(implant)).toBe(false);
-    expect(MixinApi.isCredentialWallet(implant)).toBe(true);
+    expect(MixinApi.isContainable(line)).toBe(false);
+    expect(MixinApi.isCredentialWallet(line)).toBe(true);
   });
 });

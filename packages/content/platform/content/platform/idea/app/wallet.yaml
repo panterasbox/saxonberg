@@ -1,8 +1,7 @@
-# Wallet — the credential wallet app: one holder for every credential kind,
-# installed on the person by the default loadout. Ships an empty payment
-# record (accounts re-link at login) and a travel record (re-floored to the
-# born-with University Avenue node), from WalletApp.defaultCredentialKinds.
-# Session-durable (re-cloned each login).
+# Wallet — the wallet app (the Exchange build): `pay` and `wallet`. It holds
+# nothing itself — every credential you are issued (the payment link, TPA
+# clearance, the keychain, licenses) is on your line. On the floor of every
+# line: it can't be uninstalled.
 class: /platform/idea/WalletApp
 data:
   appName: Wallet

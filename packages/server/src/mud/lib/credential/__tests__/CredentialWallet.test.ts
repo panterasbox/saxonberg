@@ -6,8 +6,9 @@
  *   - the `credentials` persistence accessor round-trips the held records
  *     (travel re-floors);
  *   - one scan (the MQL `reachable` pool filtered on `isCredentialWallet`)
- *     finds the holder whether it's a hosted WalletApp or a
- *     carried card (the Thing/Idea symmetry the consumers share).
+ *     finds the holder whether it's the person's line at the Exchange (an
+ *     Idea, presented while a carrier shows it) or a carried card (a Thing)
+ *     — the symmetry the consumers share.
  */
 
 import "../../../../test-bootstrap";
@@ -17,7 +18,11 @@ import { MixinApi } from "../../../api/mixin";
 import { MqlApi } from "../../../api/mql";
 import type { CommandGiver } from "../../command/CommandGiver";
 import { AetherMixin } from "../../message/Aether";
-import { AetherHostMixin } from "../../augmentation/AetherHost";
+import { HasLineMixin } from "../../augmentation/HasLine";
+import { LineCarrierMixin } from "../../augmentation/LineCarrier";
+import { CommandGiverMixin } from "../../command/CommandGiver";
+import { StuffApi } from "../../../api/stuff";
+import AetherLine from "../../../platform/idea/AetherLine";
 import { ContainerMixin } from "../../spatial/Container";
 import { ContainableMixin } from "../../spatial/Containable";
 import { Idea } from "../../stuff/Idea";
@@ -25,13 +30,12 @@ import {
   CredentialWalletMixin,
   type CredentialWallet,
 } from "../CredentialWallet";
-import WalletApp from "../../../platform/idea/WalletApp";
 import PaymentCard from "../../../platform/thing/PaymentCard";
 import Good from "../../stuff/Good";
 import type { CredentialKind } from "../Credential";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../config/AppSettings";
-import { makeStuff } from "../../security/__tests__/test-setup";
+import { makeStuff, stampTemplatePathForTest } from "../../security/__tests__/test-setup";
 import type { Stuff } from "../../stuff/Stuff";
 
 class TestWallet extends CredentialWalletMixin(Idea) {
@@ -64,8 +68,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// An attuned actor that can both carry (Container) and host (Aether).
-class Traveller extends AetherHostMixin(AetherMixin(ContainerMixin(ContainableMixin(Idea)))) {}
+// A person who carries (Container) and has a line (HasLine).
+class Traveller extends HasLineMixin(
+  CommandGiverMixin(AetherMixin(ContainerMixin(ContainableMixin(Idea)))),
+) {}
+/** A carrier that shows its bearer's line (an implant's shape). */
+class TestCarrier extends LineCarrierMixin(Good) {}
 
 const isWallet = (s: Stuff): s is Stuff & CredentialWallet =>
   MixinApi.isCredentialWallet(s);
@@ -118,13 +126,17 @@ describe("CredentialWalletMixin holder", () => {
 });
 
 describe("either-base resolution (one scan finds the holder)", () => {
-  it("resolves a hosted wallet update (no card)", () => {
+  it("resolves the person's line while a carrier shows it (no card)", async () => {
+    vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
+      const l = makeStuff(() => new AetherLine());
+      stampTemplatePathForTest(l, path);
+      return l;
+    }) as never);
     const actor = makeStuff(() => new Traveller());
-    const wallet = makeStuff(() => new WalletApp());
-    wallet.ensureCredential("travel"); // seed/clone mints this in prod
-    (actor as unknown as { hostApp: (u: unknown) => void }).hostApp(
-      wallet,
-    );
+    await actor.openLine();
+    const wallet = actor.getLine()!;
+    expect(reachableFrom(actor as unknown as Stuff).find(isWallet) ?? null).toBeNull();
+    ContainmentApi.move(makeStuff(() => new TestCarrier()), actor as never);
 
     const resolved =
       reachableFrom(actor as unknown as Stuff).find(isWallet) ?? null;
@@ -133,7 +145,7 @@ describe("either-base resolution (one scan finds the holder)", () => {
     for (const node of FLOOR) {
       expect(resolved?.getCredential("travel")!.isRegistered(node)).toBe(true);
     }
-    // `register` writes to the app's travel record.
+    // `register` writes to the line's travel record.
     resolved?.getCredential("travel")!.register("/world/x/node");
     expect(wallet.getCredential("travel")!.isRegistered("/world/x/node")).toBe(
       true,
@@ -154,11 +166,11 @@ describe("either-base resolution (one scan finds the holder)", () => {
     }
   });
 
-  it("narrows the holders: update is AetherHosted, cards are carryable", () => {
-    const wallet = makeStuff(() => new WalletApp());
+  it("narrows the holders: the line is an AetherHost Idea, cards are carryable", () => {
+    const wallet = makeStuff(() => new AetherLine());
     const payCard = makeStuff(() => new PaymentCard());
     expect(MixinApi.isCredentialWallet(wallet)).toBe(true);
-    expect(MixinApi.isAetherHosted(wallet)).toBe(true);
+    expect(MixinApi.isAetherHost(wallet)).toBe(true);
     expect(MixinApi.isContainable(wallet)).toBe(false);
     expect(MixinApi.isCredentialWallet(payCard)).toBe(true);
     expect(MixinApi.isContainable(payCard)).toBe(true);

@@ -85,8 +85,9 @@ export class Lock {
   /**
    * Whether `mover` presents a key that opens this lock — a
    * **synchronous** wallet scan over the MQL `person` pool (bearer
-   * semantics: implant keychain first, then a carried physical `Key` —
-   * never a key lying in the room), so it is safe from a door's
+   * semantics: the keychain on the mover's line when a carrier shows it,
+   * then a carried physical `Key` — never a key lying in the room), so it
+   * is safe from a door's
    * `canTraverse`. No matching key (or an empty keyway) → false.
    */
   opensFor(mover: Stuff): boolean {
@@ -108,8 +109,8 @@ export class Lock {
 
 
   /**
-   * Issue a bearer key for **this lock** to `holder`: an entry in their
-   * implant keychain (if they have one) AND a physical `Key` Thing in
+   * Issue a bearer key for **this lock** to `holder`: an entry in the
+   * keychain on their line (if they have one) AND a physical `Key` Thing in
    * their inventory. Either opens the lock; the physical key is the
    * durable form.
    *
@@ -176,29 +177,22 @@ export class Lock {
   }
 }
 
-/** Add an entry to the holder's implant keychain (the first reachable wallet
- *  — the implant, before any physical key exists). No-op if they have none
- *  (e.g. an NPC without an implant — the physical key carries their access). */
+/** Add an entry to the holder's keychain on their line at the Exchange (the
+ *  Exchange build, D4: an issuer writes the line directly, no carrier is
+ *  needed). No-op for a holder with no line (an NPC — the physical key
+ *  carries their access). */
 function addToKeychain(
   holder: Stuff,
   keyway: string,
   technology: LockType,
   master: boolean,
 ): void {
-  const wallet =
-    MqlApi.resolveMany("~person", {
-      // Key holders are Characters (CommandGivers); the static type
-      // at this seam is only `Stuff`.
-      commandGiver: holder as Stuff & CommandGiver,
-      scope: "~person",
-    }).stuff.find(
-      (s): s is Stuff & CredentialWallet =>
-        MixinApi.isCredentialWallet(s) && s.hasCredential("key"),
-    ) ?? null;
-  if (!wallet) return;
-  const cred = wallet.ensureCredential("key");
+  const line = MixinApi.isHasLine(holder) ? holder.getLine() : null;
+  if (!line) return;
+  const cred = line.ensureCredential("key");
   if (master) cred.addMaster(technology);
   else cred.addKey(keyway, technology);
+  void line.keep();
 }
 
 /** Clone a physical `Key` Thing carrying the entry into the holder's

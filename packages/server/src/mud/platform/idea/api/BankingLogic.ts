@@ -1312,13 +1312,21 @@ async function transferFeeFor(
 }
 
 /**
- * The actor's routing payment credential (implant-first via the MQL
- * `reachable` pool's on-person-first ordering — self-hosted wallet, then
- * carried cards). A **frozen** credential is skipped — a revoked card is
- * not a usable routing credential, so a reissued card is found in its
- * place even while the dead one is still carried.
+ * The actor's routing payment credential (line-first via the MQL `~person`
+ * pool's on-person-first ordering — the person's line at the Exchange when a
+ * carrier shows it, then carried cards). A **frozen** credential is skipped
+ * — a revoked card is not a usable routing credential, so a reissued card is
+ * found in its place even while the dead one is still carried.
+ *
+ * ⭐ `reader` (the Exchange build, D4): a terminal that a restricted carrier
+ * shows the line to (a TPA node reads a travel card) names itself, and the
+ * line shown to it is tried first.
  */
-function reachableCredential(actor: Stuff): PaymentCredential | null {
+function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCredential | null {
+  if (reader && MixinApi.isHasLine(actor)) {
+    const shown = actor.lineShownTo(reader)?.getCredential("payment");
+    if (shown && !shown.isFrozen()) return shown;
+  }
   const holder =
     MqlApi.resolveMany("~person", {
       // The settling actor is a Character (a CommandGiver); the static
@@ -1333,11 +1341,27 @@ function reachableCredential(actor: Stuff): PaymentCredential | null {
   return holder?.getCredential("payment") ?? null;
 }
 
-/** Link a freshly-opened account onto the owner's implant wallet (best-effort). */
+/**
+ * The payment credential an ISSUER writes (the Exchange build, D4): a
+ * person's line, directly — the Exchange issues, no carrier is involved —
+ * else (an NPC) the card in reach. Keeps the line after.
+ */
+function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null; keep: () => void } {
+  if (MixinApi.isHasLine(actor)) {
+    const line = actor.getLine();
+    return { cred: line?.ensureCredential("payment") ?? null, keep: () => void line?.keep() };
+  }
+  return { cred: reachableCredential(actor), keep: () => undefined };
+}
+
+/** Link a freshly-opened account onto the owner's line (best-effort). */
 function autoLinkToWallet(actor: Stuff | null, accountId: string): void {
   if (!actor) return;
-  const cred = reachableCredential(actor);
-  if (cred) cred.linkAccount(accountId);
+  const { cred, keep } = issuedPaymentCredential(actor);
+  if (cred) {
+    cred.linkAccount(accountId);
+    keep();
+  }
 }
 
 /**
@@ -1454,7 +1478,7 @@ async function settleLegs(
   }
 
   // credential method
-  const cred = reachableCredential(payer);
+  const cred = reachableCredential(payer, charge.reader ?? null);
   if (!cred)
     throw new Error("BankingLogic.settle: you have no payment credential");
   let routingAccount: string | null;
@@ -2857,16 +2881,20 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.linkAccount}. */
   @CallSecurity(BankingApiCallers)
   public linkAccount(actor: Stuff, accountId: string): boolean {
-    const cred = reachableCredential(actor);
+    const { cred, keep } = issuedPaymentCredential(actor);
     if (!cred) return false;
     cred.linkAccount(accountId);
+    keep();
     return true;
   }
 
   /** See {@link BankingApi.unlinkAccount}. */
   @CallSecurity(BankingApiCallers)
   public unlinkAccount(actor: Stuff, accountId: string): void {
-    reachableCredential(actor)?.unlinkAccount(accountId);
+    const { cred, keep } = issuedPaymentCredential(actor);
+    if (!cred) return;
+    cred.unlinkAccount(accountId);
+    keep();
   }
 
   /** See {@link BankingApi.deposit}. Coin → vault, balance credited (1:1). */

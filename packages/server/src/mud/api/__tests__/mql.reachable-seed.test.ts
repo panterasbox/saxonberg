@@ -111,18 +111,22 @@ describe('MQL reachable seed — corporeal legs', () => {
   });
 });
 
-// ─── Three-base capability model: self + host-descent legs ──────────
+// ─── The Exchange build: the person's line and its apps ──────────
 
-import { AetherMixin } from '../../lib/message/Aether';
-import { AetherHostMixin } from '../../lib/augmentation/AetherHost';
+import { vi, afterEach } from 'vitest';
+import { HasLineMixin } from '../../lib/augmentation/HasLine';
+import { LineCarrierMixin } from '../../lib/augmentation/LineCarrier';
 import { AetherHostedMixin } from '../../lib/augmentation/AetherHosted';
+import { StuffApi } from '../stuff';
+import AetherLine from '../../platform/idea/AetherLine';
+import { stampTemplatePathForTest } from '../../lib/security/__tests__/test-setup';
 
-// An attuned actor: hosts updates (AetherMixin) + carries inventory.
-class AttunedActor extends AetherHostMixin(AetherMixin(
+// A person with a line: carries inventory and wears a carrier in a slot.
+class LinedActor extends HasLineMixin(SlottedMixin(
   ContainerMixin(ContainableMixin(Idea)),
 )) {}
-// A carried attuned Thing (the future radio): a host you carry.
-class CarriedRadio extends AetherHostMixin(AetherMixin(ContainableMixin(Idea))) {}
+// A seated carrier with no conditions (an implant's shape).
+class SeatedCarrier extends LineCarrierMixin(SlottableMixin(ContainableMixin(Idea))) {}
 // An incorporeal app.
 class HostedUpdate extends AetherHostedMixin(Idea) {}
 
@@ -155,45 +159,53 @@ describe('MQL person seed — bearer semantics (no location leg)', () => {
   });
 });
 
-describe('MQL reachable seed — self + host-descent legs', () => {
-  let actor: AttunedActor;
+describe('MQL reachable seed — self + the line', () => {
+  let actor: LinedActor;
   let location: Place;
 
-  beforeEach(() => {
-    actor = makeStuff(() => new AttunedActor());
+  beforeEach(async () => {
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
+      const line = makeStuff(() => new AetherLine());
+      stampTemplatePathForTest(line, path);
+      return line;
+    }) as never);
+    actor = makeStuff(() => new LinedActor());
+    actor.setStaticSlots([{ name: 'aug:1', accepts: 'SlottableMixin' }]);
     location = makeStuff(() => new Place());
     ContainmentApi.move(actor, location);
+    await actor.openLine();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('self leg: a capability composed intrinsically on the actor is found', () => {
     expect(findIn(reachableFrom(actor), actor.stuffId)).toBe(actor);
   });
 
-  it('host-descent (self): an update hosted on the actor is found', () => {
+  it('the line and its apps are found while a carrier shows the line', () => {
+    actor.occupy(makeStuff(() => new SeatedCarrier()), 'aug:1');
     const update = makeStuff(() => new HostedUpdate());
-    actor.hostApp(update);
-    expect(findIn(reachableFrom(actor), update.stuffId)).toBe(update);
+    actor.getLine()!.hostApp(update);
+    const pool = reachableFrom(actor);
+    expect(findIn(pool, update.stuffId)).toBe(update);
+    expect(findIn(pool, actor.getLine()!.stuffId)).toBe(actor.getLine());
   });
 
-  it('carried-host-descent: an update hosted on a carried attuned Thing is found', () => {
-    const radio = makeStuff(() => new CarriedRadio());
-    ContainmentApi.move(radio, actor);
+  it('no carrier: the line is not presented (issuers write it directly)', () => {
     const update = makeStuff(() => new HostedUpdate());
-    radio.hostApp(update);
-    expect(findIn(reachableFrom(actor), update.stuffId)).toBe(update);
+    actor.getLine()!.hostApp(update);
+    const pool = reachableFrom(actor);
+    expect(findIn(pool, update.stuffId)).toBeNull();
+    expect(findIn(pool, actor.getLine()!.stuffId)).toBeNull();
   });
 
-  it('order: a self-app wins over a carried match', () => {
-    const update = makeStuff(() => new HostedUpdate());
-    actor.hostApp(update);
-    const carried = makeStuff(() => new HostedUpdate());
-    // Park a second matchable update on a carried radio.
-    const radio = makeStuff(() => new CarriedRadio());
-    ContainmentApi.move(radio, actor);
-    radio.hostApp(carried);
-
+  it('order: the line wins over a carried match', () => {
+    actor.occupy(makeStuff(() => new SeatedCarrier()), 'aug:1');
+    const carried = makeStuff(() => new TargetThing());
+    ContainmentApi.move(carried, actor);
     expect(
-      findIn(reachableFrom(actor), update.stuffId, carried.stuffId),
-    ).toBe(update);
+      findIn(reachableFrom(actor), actor.getLine()!.stuffId, carried.stuffId),
+    ).toBe(actor.getLine());
   });
 });

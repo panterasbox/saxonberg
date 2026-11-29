@@ -16,6 +16,6 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [head]
   _materialPath: /stuff/idea/material/alloy/brass
   mass: 0.15
-  # An aether host like the implant it is (aether-devices D2): Messages.
-  installedApps: [/platform/idea/app/messages]
+  # A carrier like the implant it is (the Exchange build): worn, it shows
+  # its person's line, known straight to the mind.
   manifestsAs: known

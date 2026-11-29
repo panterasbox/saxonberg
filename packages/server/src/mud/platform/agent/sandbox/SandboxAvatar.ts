@@ -48,6 +48,17 @@ export interface SandboxAvatarInitContext extends AvatarInitContext {
 }
 
 export default class SandboxAvatar extends Avatar {
+  /**
+   * ⭐ A wire body's line is a SESSION line (the Exchange build, R4): the
+   * floor apps, filed nowhere. The parked field avatar's line is the
+   * player's record; two live bodies of one player must not both write it.
+   *
+   * @nothing a wire body files no line.
+   */
+  public override lineKey(): string | null {
+    return null;
+  }
+
   /*
    * ⚠⚠ **There is deliberately NO `getIdentityPath()` override here**,
    * and this comment exists because its absence looks like a bug.

@@ -1,6 +1,9 @@
-# An owner-locked phone in somebody else's hands (aether-devices D10).
+# An owner-locked carrier in somebody else's hands (aether-devices D10, the Exchange build).
 facts:
+  app: text?
+  carrier: text?
+  why: text?
   kept: text?
   cap: text?
-says: "That phone runs only for its owner.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
+says: "{% if app %}{{ app }}{% else %}That{% endif %} can't reach your line: that {{ carrier }} runs only for its owner.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
 topic: speech.comms

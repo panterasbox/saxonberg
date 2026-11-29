@@ -29,16 +29,17 @@ import Good from '../../lib/stuff/Good';
 import { SlottableMixin } from '../../lib/slot/Slottable';
 import { TangibleMixin } from '../../lib/material/Tangible';
 import { AugmentMixin } from '../../lib/augmentation/Augment';
-import { AetherHostMixin } from '../../lib/augmentation/AetherHost';
+import { LineCarrierMixin } from '../../lib/augmentation/LineCarrier';
 import { TemplatePaths } from '../../lib/paths';
 
 // The baseline implant confers attunement only — credentials are no
 // longer carried here. They live in the hosted `WalletApp`
 // that `Avatar.installDefaultLoadout` injects into the host alongside
 // the comms + forums updates. One conferrer, apps carry the rest.
-// ⭐ An aether host (aether-devices D2): the implant runs apps — Messages,
-// installed from its row — for the person it is seated in.
-const AetherImplantBase = AetherHostMixin(
+// ⭐ A line carrier (the Exchange build): seated, it shows its person's line
+// — every app on it — straight to the mind (`manifestsAs: known`). It hosts
+// nothing itself; the apps live on the line.
+const AetherImplantBase = LineCarrierMixin(
   AugmentMixin(SlottableMixin(TangibleMixin(Good))),
 );
 

@@ -1,12 +1,13 @@
-# The v1 default fast-travel credential — a carryable TPA travel card. Issued
-# into every fresh avatar's inventory by Avatar.installDefaultLoadout. State
-# (the registered-node set) lives on the card, so it's transferable.
+# A Teleport Authority travel card — the cheapest carrier (the Exchange
+# build): borne, it shows your line at the Exchange to a TPA terminal, and to
+# nothing else. No battery. It holds nothing: clearance is on the line of
+# whoever bears it, so a lent card rides on the borrower's clearance. Tootie
+# replaces a lost one free (`procure card`).
 class: /system/tpa/thing/TravelCard
 data:
   shortDescription: Teleport Authority travel card
   keywords: [card, teleport, authority, travel]
   register: indefinite
   longDescription: |
-    A slim card of brushed alloy, warm to the touch, its face etched with the Teleport Authority's spiral mark. A row of tiny indicator pips records the stops you've registered.
-  # The born-with travel credential record (registered-node set + floor)
-  # comes from TravelCard.defaultCredentialKinds.
+    A slim card of brushed alloy, warm to the touch, its face etched with the Teleport Authority's spiral mark. Tap it at a terminal and it shows the Authority your line.
+  manifestsAs: none

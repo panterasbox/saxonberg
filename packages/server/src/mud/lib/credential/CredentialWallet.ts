@@ -32,6 +32,7 @@ import {
   type PaymentCredential,
   type TravelCredential,
   type KeyCredential,
+  type LicenseCredential,
 } from "./Credential";
 
 /** Maps a kind to the concrete record type {@link CredentialWallet} returns. */
@@ -39,6 +40,7 @@ export interface CredentialByKind {
   payment: PaymentCredential;
   travel: TravelCredential;
   key: KeyCredential;
+  license: LicenseCredential;
 }
 
 /** Public shape provided by {@link CredentialWalletMixin}. */

@@ -108,7 +108,7 @@ describe('ShadeAvatar — activations differ, composition does not', () => {
   it('is attuned with NO implant occupying a slot', async () => {
     const sh = await shadeFor('ghost-5');
     expect(MixinApi.isActive(sh as never, 'AetherMixin')).toBe(true);
-    expect(sh.isOwnAetherHost()).toBe(true);
+    expect(sh.tunedByNature()).toBe(true);
     // The point: attunement without hardware. A ghost does not wear a
     // cranial implant; it is simply still on the network.
     expect(sh.getOccupants('cranial').size).toBe(0);

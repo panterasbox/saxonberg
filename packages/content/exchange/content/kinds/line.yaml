@@ -1,0 +1,14 @@
+# A line at the Exchange — the Exchange's book about one player's line (the
+# Exchange build): the apps installed on it and every credential issued to
+# it (the payment link, TPA clearance, the keychain, app licenses). One per
+# player at `/system/exchange/lines/<key>`, filed only by the Exchange's works
+# through the register transport — you file; you do not hold the pen.
+# Secret: a line is nobody's business but its subscriber's and the Exchange's.
+title: Line at the Exchange
+traits:
+  filed: register
+  secret: true
+fields:
+  subscriber: { type: string }
+  installedApps: { type: list }
+  credentials: { type: list }

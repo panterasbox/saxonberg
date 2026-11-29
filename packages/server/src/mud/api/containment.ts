@@ -423,7 +423,7 @@ export class ContainmentApi {
   // `candidatesForReachable` — self → own apps → slot occupants
   // → carried → the place's surface → peers, on-person first). Callers resolve the pool via `MqlApi.resolveMany('~reachable',
   // …)` and narrow locally; identity-bound (own-attunement) reads scan
-  // `actor.getHostedApps()` directly.
+  // the person's line (`actor.getLine()`) directly.
 
   /**
    * ⭐⭐ **Everything `actor` can act on**, on-person-first: what they

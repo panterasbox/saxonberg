@@ -48,7 +48,6 @@ import { WorldClockApi } from "@saxonberg/server/mud/api/worldclock";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { AddressApi } from "@saxonberg/server/mud/api/address";
-import { MqlApi } from "@saxonberg/server/mud/api/mql";
 import { MagicApi } from "@saxonberg/server/mud/api/magic";
 import { AppApi } from "@saxonberg/server/mud/api/app";
 import { EmploymentApi } from "@saxonberg/server/mud/api/employment";
@@ -64,14 +63,11 @@ import {
   type TravelRideOutcome,
   type TravelRideSpec,
 } from "@saxonberg/server/mud/lib/travel/TravelNode";
-import type { CommandGiver } from "@saxonberg/server/mud/lib/command/CommandGiver";
 import type { Charged } from "@saxonberg/server/mud/lib/magic/Charged";
 import {
   MANA_POWERED_MIXIN,
   type ManaPowered,
 } from "@saxonberg/content-arcana/src/lib/ManaPowered";
-import type { AetherHosted } from "@saxonberg/server/mud/lib/augmentation/AetherHosted";
-import type { CredentialWallet } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import type { ActOutcome, ActRefusal } from "@saxonberg/server/mud/lib/craft/ActPlan";
 
 /**
@@ -290,27 +286,22 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * ⭐ **Record this node on `traveller`'s travel credential** (the
-     * `register` verb's act, controller-liquidity W12). Clearance is bound
-     * to the traveller's IDENTITY — the born-with, aether-hosted wallet —
-     * never to a carried, transferable card, so the write targets their own
-     * hosted wallet. A departures-only terminal has nothing to register.
+     * `register` verb's act, controller-liquidity W12). Clearance lives on
+     * the traveller's LINE at the Exchange (the Exchange build, D4) — never
+     * on a carried, transferable card. The TPA issues it: it writes the
+     * line directly, with no carrier needed. A departures-only terminal has
+     * nothing to register.
      */
     registerFor(traveller: Stuff): ActOutcome<RegisterDone> | RegisterRefusal {
       if (!this.isArrival()) return { ok: false, reason: "not-arrival" };
-      const holder = MixinApi.isAetherHost(traveller)
-        ? (traveller
-            .getHostedApps()
-            .find(
-              (s): s is Stuff & AetherHosted & CredentialWallet =>
-                MixinApi.isCredentialWallet(s) && !!s.getCredential("travel"),
-            ) ?? null)
-        : null;
-      if (holder === null) return { ok: false, reason: "no-credential" };
+      const line = MixinApi.isHasLine(traveller) ? traveller.getLine() : null;
+      if (line === null) return { ok: false, reason: "no-credential" };
       const ref = (this as unknown as Stuff).getTemplatePath();
       if (!ref) return { ok: false, reason: "no-identity" };
-      const cred = holder.ensureCredential("travel");
+      const cred = line.ensureCredential("travel");
       if (cred.isRegistered(ref)) return { ok: true, facts: { already: true } };
       cred.register(ref);
+      void line.keep();
       return { ok: true, facts: { already: false } };
     }
 
@@ -514,18 +505,9 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     async renderDepartures(viewer: Stuff & Sensor): Promise<string> {
-      // "— not yet registered" reflects IDENTITY clearance (the viewer's own
-      // aether-hosted wallet — a single-object read on the viewer's own
-      // apps), not whatever card they happen to carry.
-      const holder = MixinApi.isAetherHost(viewer)
-        ? (viewer
-            .getHostedApps()
-            .find(
-              (s): s is Stuff & AetherHosted & CredentialWallet =>
-                MixinApi.isCredentialWallet(s) && !!s.getCredential("travel"),
-            ) ?? null)
-        : null;
-      const cred = holder?.getCredential("travel");
+      // "— not yet registered" reflects the clearance on the viewer's LINE
+      // (the Exchange build), not whatever card they happen to carry.
+      const cred = MixinApi.isHasLine(viewer) ? viewer.getLine()?.getCredential("travel") : undefined;
       const selected = this.selectedDestinationRef;
       const lines: string[] = [
         `Departures — ${(this as unknown as Stuff).getPresentation()}:`,
@@ -600,36 +582,20 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     ): Promise<TravelRideOutcome> {
       // Everything below is a RIDE, and a ride is gated.
 
-      // Instrument gate: "do you have the means to use the TPA at all?" — any
-      // reachable travel holder satisfies it (a carried card OR the born-with
-      // implant), so onboarding and the un-implanted are never stranded.
-      const instrument =
-        MqlApi.resolveMany("~reachable", {
-          commandGiver: traveller as Stuff & CommandGiver,
-          scope: "~reachable",
-        }).stuff.find(
-          (s): s is Stuff & CredentialWallet =>
-            MixinApi.isCredentialWallet(s) && !!s.getCredential("travel"),
-        ) ?? null;
-      if (!instrument) {
-        return nil("you have no Teleport Authority credential",
-          "no-credential",
+      // The carrier gate (the Exchange build, D5): something the traveller
+      // bears must show their line to this terminal — a phone, an implant,
+      // or a travel card (which shows it to a terminal and nothing else), so
+      // a dead phone never strands anyone who has a card.
+      const line =
+        MixinApi.isHasLine(traveller) ? traveller.lineShownTo(this as unknown as Stuff) : null;
+      if (line === null) {
+        return nil("nothing you carry shows your line to the terminal — a phone, an implant or a travel card does; the clerk gives out cards free",
+          "travel-no-carrier",
         );
       }
-      // Clearance is read off IDENTITY, never the carried instrument: the
-      // actor's own aether-hosted wallet (a single-object read on the traveller's
-      // own apps). A loaded card handed to another player confers no
-      // clearance. When the actor hosts no wallet (un-attuned, card-only) the
-      // clearance store is the born-with floor only.
-      const identity = MixinApi.isAetherHost(traveller)
-        ? (traveller
-            .getHostedApps()
-            .find(
-              (s): s is Stuff & AetherHosted & CredentialWallet =>
-                MixinApi.isCredentialWallet(s) && !!s.getCredential("travel"),
-            ) ?? null)
-        : null;
-      const cred = identity?.getCredential("travel") ?? null;
+      // Clearance is read off the traveller's LINE, never the carrier: a card
+      // handed to another player rides on THEIR clearance.
+      const cred = line.getCredential("travel") ?? null;
 
       if (!this.isDeparture()) {
         return nil("this terminal is for arrivals only",
@@ -934,6 +900,9 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
         payeeAccountId,
         category: "fare",
         splits,
+        // ⭐ The fare reads the line this terminal is shown (the Exchange
+        // build, D5): a travel card shows it to a terminal only.
+        reader: this as unknown as Stuff,
       };
       // Credential first, then cash — a coin-holder rides too, and the split
       // holds either way (cash crosses the bridge). The credential attempt

@@ -15,7 +15,7 @@
  * `DmController` pattern) and confirms the capability is active.
  *
  * **Soft pairing with `AetherHostedMixin`** — same as `CommsMixin`:
- * `getOperator()` reads `getHost()`, provided by the co-composed
+ * `getOperator()` reads `getHost().getAppUser()` — the line's person — via the co-composed
  * `AetherHostedMixin`, through a single documented cast naming that
  * pairing.
  */
@@ -26,7 +26,6 @@ import type { CommandContributions } from '../../api/command';
 import { MixinApi } from '../../api/mixin';
 import { InactiveCapabilityError } from '../security/RequiresActive';
 import type { AetherHosted } from '../augmentation/AetherHosted';
-import type { AetherHost } from '../augmentation/AetherHost';
 
 export interface Forums {
   /**
@@ -34,10 +33,10 @@ export interface Forums {
    * unhosted. Throws `InactiveCapabilityError` via `requireOperator` when
    * a verb needs a live operator.
    */
-  getOperator(): (Stuff & AetherHost) | null;
+  getOperator(): Stuff | null;
 
   /** Resolve the operator or throw if the capability is inactive. */
-  requireOperator(verb: string): Stuff & AetherHost;
+  requireOperator(verb: string): Stuff;
 }
 
 export function ForumsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -56,17 +55,17 @@ export function ForumsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       environment: [],
     };
 
-    getOperator(): (Stuff & AetherHost) | null {
-      // ForumsMixin and AetherHostedMixin compose orthogonally, so the
-      // `getHost` back-ref isn't on this mixin's own `this` type; it's
-      // co-composed on the update class (ForumsApp). The cast names
-      // that pairing contract — identical to CommsMixin.tell.
-      return (this as unknown as AetherHosted).getHost();
+    getOperator(): Stuff | null {
+      // The person whose line runs this app (the Exchange build): the app's
+      // host is the line, and the line serves one person. The cast names
+      // the pairing contract — this mixin co-composes with
+      // AetherHostedMixin on the app class.
+      return (this as unknown as AetherHosted).getHost()?.getAppUser() ?? null;
     }
 
-    requireOperator(verb: string): Stuff & AetherHost {
+    requireOperator(verb: string): Stuff {
       const operator = this.getOperator();
-      if (!operator || !MixinApi.isAetherHost(operator)) {
+      if (!operator) {
         throw new InactiveCapabilityError('AetherMixin', verb);
       }
       return operator;

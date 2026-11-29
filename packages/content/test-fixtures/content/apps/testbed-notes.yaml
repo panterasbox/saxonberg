@@ -1,0 +1,6 @@
+# Testbed Notes in the store: 10z, owned, published by the testbed works
+# (the Exchange build — the paid path, proved with a test-only listing).
+app: /world/testbed/idea/app/notes
+price: 10
+license: owned
+publisher: /world/testbed/idea/works

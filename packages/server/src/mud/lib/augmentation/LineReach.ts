@@ -83,15 +83,16 @@ export class LineReach {
   }
 
   /**
-   * Why `app` (or the line) does not reach the person, as a refusal its row
-   * words — facts `app`, `carrier` — or `null` when it reaches. The carrier
+   * Why `app` (an app, or what to call the act — *Your apps*) does not
+   * reach the person's line, as a refusal its row words — facts `app`,
+   * `carrier` — or `null` when it reaches. The carrier
    * named is the most fixable one borne; none borne is `aether-none`.
    *
    * @nothing the line reaches: there is nothing to refuse.
    */
-  refusal(app?: Stuff & AetherHosted): Refusal | null {
+  refusal(app?: (Stuff & AetherHosted) | string): Refusal | null {
     if (this.ok()) return null;
-    const appName = app ? app.getAppName() : 'Messages';
+    const appName = app === undefined ? 'Messages' : typeof app === 'string' ? app : app.getAppName();
     const b = this.mostFixable();
     if (b === null) return new Refusal('aether-none', { app: appName });
     return new Refusal(REFUSAL_ROWS[b.why], {

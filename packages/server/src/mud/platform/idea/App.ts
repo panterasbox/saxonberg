@@ -1,5 +1,5 @@
 /**
- * App — a piece of software an aether host runs.
+ * App — a piece of software on a person's line at the Exchange.
  *
  * The one class every app is (aether-devices D2, D2a): an incorporeal
  * `Idea` bound to its host for life (`AetherHostedMixin`), with a name a
@@ -7,12 +7,10 @@
  * it by name (`apps`, `look`). An app's key — what `apps install <key>`
  * types — is the last segment of its row path.
  *
- * **Messages** is the thinnest app: the row `/platform/idea/app/messages`
- * on this class and nothing else. It does nothing by itself — it is what
- * the person's comms (`CommsMixin`, on the person) looks for on the host
- * that would carry a message. The forums, the wallet and the calendar are
- * apps with a capability mixin of their own (`ForumsApp`, `WalletApp`,
- * `CalendarApp`), installed on the person.
+ * An app's verbs are declared by its class (aether-devices-slate § 12.6):
+ * `MessagesApp` (`dm`, `reply`, `chat`, `broadcast`), `WalletApp`,
+ * `ForumsApp`, `CalendarApp`, `BroadcastApp`. Every app lives on a line
+ * (`AetherLine`), never on a device.
  *
  * Carries no persistent state: an app instance is re-cloned into its host
  * from the host's persisted installed list.
@@ -21,8 +19,26 @@
 import { Idea } from "../../lib/stuff/Idea";
 import { AetherHostedMixin } from "../../lib/augmentation/AetherHosted";
 import { TemplatePaths } from "../../lib/paths";
+import type { FieldMeta } from "../../lib/mixin";
 
 export default class App extends AetherHostedMixin(Idea) {
-  /** The Messages row — the app the person's comms looks for. */
+  /** The Messages row (`MessagesApp`). */
   static readonly MESSAGES_PATH = TemplatePaths.messagesApp;
+
+  /** `ridesField` is authored on the row — declared so it is applied. */
+  static fieldMeta: FieldMeta = {
+    ridesField: { persistent: true },
+  };
+
+  /**
+   * Authored: this app rides the field itself (the Exchange build, § 12.5).
+   * Its verbs never ask the Exchange's works, and the dispatcher does not
+   * gate them on reach: they ask the person's comms, which holds what cannot
+   * go yet. Messages says yes; a rival messenger may.
+   */
+  ridesField = false;
+
+  ridesTheField(): boolean {
+    return this.ridesField === true;
+  }
 }

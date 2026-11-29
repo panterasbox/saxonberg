@@ -1,25 +1,39 @@
 /**
- * AppsListController — bare `apps`: what the device you carry runs, and
- * what else the app store has (aether-devices D3, stream arrival D21).
+ * AppsListController — bare `apps`: the apps on your line, under the
+ * carrier it reaches you through, then the store with each price and how it
+ * is sold (the Exchange build). No device is named as where an app lives. A
+ * due subscription is tried for renewal first.
  */
 
-import type { CommandContext } from '../../../../api/command';
 import { AppsControllerBase, type AppsModel } from './AppsControllerBase';
+import type { CommandContext } from '../../../../api/command';
+import type { StoreOffered } from '../../AetherLine';
 
 export default class AppsListController extends AppsControllerBase {
-  async execute(model: AppsModel, context: CommandContext): Promise<void> {
-    const device = this.deviceFor(model, context);
-    if (!device) return;
-    const runs = device.getInstalledApps().map((p) => this.nameOf(device, p));
-    const offered = (await device.availableApps()).map((p) => p.slice(p.lastIndexOf('/') + 1));
+  async execute(_model: AppsModel, context: CommandContext): Promise<void> {
+    const line = this.lineFor(context);
+    if (!line) return;
+    await line.renewDue();
+    const view = await line.storeView();
+    const installed = view.installed.map((a) =>
+      a.license === 'lapsed' ? `${a.name} (lapsed — \`apps install ${a.listing}\` renews it)` : a.name,
+    );
     const lines = [
-      runs.length
-        ? `${this.deviceName(device)} runs: ${runs.join(', ')}.`
-        : `${this.deviceName(device)} runs nothing.`,
+      `${this.heading(context)}:`,
+      installed.length ? `  Installed: ${installed.join(', ')}.` : '  Nothing is installed.',
     ];
-    if (offered.length) {
-      lines.push(`The app store has: ${offered.join(', ')} — \`apps install <app>\`.`);
+    if (view.offered.length) {
+      lines.push(`  The store has: ${view.offered.map((o) => this.offer(o)).join(', ')} — \`apps install <app>\`.`);
     }
     this.say(context, lines.join('\n'));
+  }
+
+  /** *broadcast (free)*, *notes (10z, yours to keep)*, *plus (10z every 30 days)*. */
+  private offer(o: StoreOffered): string {
+    if (o.price === 0) return `${o.key} (free)`;
+    if (o.held) return `${o.key} (licensed — free to reinstall)`;
+    return o.license === 'subscription'
+      ? `${o.key} (${o.price}z every ${o.termDays} days)`
+      : `${o.key} (${o.price}z, yours to keep)`;
   }
 }

@@ -16,13 +16,12 @@ import type { Stuff } from '../stuff/Stuff';
 import type { CommandContributions } from '../../api/command';
 import { MixinApi } from '../../api/mixin';
 import { InactiveCapabilityError } from '../security/RequiresActive';
-import type { AetherHost } from '../augmentation/AetherHost';
 import type { AetherHosted } from '../augmentation/AetherHosted';
 import type { CalendarKeeping } from './Calendar';
 
 export interface CalendarAppSurface {
   /** The host (operator) whose calendar this app surfaces, or null. */
-  getOperator(): (Stuff & AetherHost) | null;
+  getOperator(): Stuff | null;
   /** The operator as a calendar keeper, or throw if inactive/unable. */
   requireCalendarKeeper(verb: string): Stuff & CalendarKeeping;
 }
@@ -39,16 +38,17 @@ export function CalendarAppMixin<TBase extends MixinConstructor<Stuff>>(
       environment: [],
     };
 
-    getOperator(): (Stuff & AetherHost) | null {
-      // CalendarAppMixin and AetherHostedMixin compose orthogonally; the
-      // `getHost` back-ref rides the composed update class. The cast names
-      // that pairing contract — identical to ForumsMixin.getOperator.
-      return (this as unknown as AetherHosted).getHost();
+    getOperator(): Stuff | null {
+      // The person whose line runs this app (the Exchange build): the app's
+      // host is the line, and the line serves one person. The cast names
+      // the pairing contract — this mixin co-composes with
+      // AetherHostedMixin on the app class.
+      return (this as unknown as AetherHosted).getHost()?.getAppUser() ?? null;
     }
 
     requireCalendarKeeper(verb: string): Stuff & CalendarKeeping {
       const operator = this.getOperator();
-      if (!operator || !MixinApi.isAetherHost(operator)) {
+      if (!operator) {
         throw new InactiveCapabilityError('AetherMixin', verb);
       }
       if (!MixinApi.isCalendarKeeping(operator)) {

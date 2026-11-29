@@ -10,7 +10,9 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
-import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
+import { HasLineMixin, type HasLine } from "@saxonberg/server/mud/lib/augmentation/HasLine";
+import AetherLine from "@saxonberg/server/mud/platform/idea/AetherLine";
+import TravelCard from "../thing/TravelCard";
 import { MobileMixin } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
@@ -21,7 +23,6 @@ import { FastTravelMixin, type FastTravel } from "../lib/FastTravel";
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import Place from "@saxonberg/server/mud/lib/stuff/Place";
 import { Agent } from "@saxonberg/server/mud/lib/stuff/Agent";
-import WalletApp from "@saxonberg/server/mud/platform/idea/WalletApp";
 import BusinessEntity from "@saxonberg/server/mud/platform/idea/Business";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
@@ -49,7 +50,6 @@ import {
   installBankingHarness,
   teardownBankingHarness,
 } from "@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness";
-import type { AetherHosted } from "@saxonberg/server/mud/lib/augmentation/AetherHosted";
 import type { CredentialWallet } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import Coin from "@saxonberg/server/mud/platform/thing/Coin";
 import { Quantity } from "@saxonberg/server/mud/lib/quantity";
@@ -66,7 +66,7 @@ const TPA_BIZ = "/world/test/fare/tpa";
 class Node extends FastTravelMixin(Good) {
   static _mixinName = "Node";
 }
-class Traveller extends AetherHostMixin(AetherMixin(
+class Traveller extends HasLineMixin(AetherMixin(
   MobileMixin(
     SensorMixin(
       CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
@@ -128,17 +128,23 @@ async function ride(t: Traveller, location: Stuff): Promise<CommandContext> {
   return c;
 }
 
-function makeWalletTraveller(name: string): Traveller {
+/**
+ * A traveller with a line at the Exchange (the Exchange build), carrying a
+ * travel card — the carrier that shows the line to the terminal — and
+ * cleared for ARRIVE on the line (so the ride is gated on funds, not
+ * registration).
+ */
+async function makeWalletTraveller(name: string): Promise<Traveller> {
   const t = makeStuff(() => {
     const a = new Traveller();
     a.setName(name);
     return a;
   });
-  const wallet = makeStuff(() => new WalletApp());
-  (t as unknown as { hostApp(u: Stuff): void }).hostApp(wallet);
-  // Identity clearance for ARRIVE (so the ride is gated on funds, not
-  // registration).
-  wallet.getCredential("travel")!.register(ARRIVE);
+  await t.openLine();
+  const card = makeStuff(() => new TravelCard());
+  card.setManifestsAs("none");
+  ContainmentApi.move(card, t as unknown as Stuff & Container);
+  t.getLine()!.ensureCredential("travel").register(ARRIVE);
   return t;
 }
 
@@ -200,18 +206,9 @@ async function tpaBal(): Promise<number> {
   return acct ? BankingApi.balanceOf(acct).minor : 0;
 }
 
-/** The traveller's identity wallet (the hosted WalletApp —
- *  a single-object read on the traveller's own apps). */
+/** The traveller's line at the Exchange — where every credential lives. */
 function walletOf(t: Stuff): CredentialWallet {
-  if (!MixinApi.isAetherHost(t)) {
-    throw new Error("traveller is not an aether host");
-  }
-  return t
-    .getHostedApps()
-    .find(
-      (s): s is Stuff & AetherHosted & CredentialWallet =>
-        MixinApi.isCredentialWallet(s),
-    )!;
+  return (t as unknown as HasLine).getLine()!;
 }
 
 /** Link + fund a payment account on the traveller's wallet. */
@@ -230,6 +227,7 @@ describe("TPA fare settlement (integration)", () => {
     // issueCash / StackableApi.split clone /stuff/thing/Coin — stub the clone so the
     // coin stack round-trips without a full domain-store hydration.
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
+      if (path === AetherLine.TEMPLATE_PATH) return makeStuff(() => new AetherLine());
       const c = makeStuffAtPath(() => {
     const coin = new Coin();
     coin.currency = "zorkmid";
@@ -262,7 +260,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("credential fare splits city + TPA, conserved (no mint)", async () => {
     const { dRoom } = seedNetwork(15);
-    const t = makeWalletTraveller("alice");
+    const t = await makeWalletTraveller("alice");
     // Fund a payment account and link it to the wallet.
     await fundAccount(t, "alice-acct", 100);
     ContainmentApi.move(t, dRoom);
@@ -282,7 +280,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("the TPA collects a non-zero fee on a micro-fare (flat base)", async () => {
     const { dRoom } = seedNetwork(3);
-    const t = makeWalletTraveller("bob");
+    const t = await makeWalletTraveller("bob");
     await fundAccount(t, "bob-acct", 100);
     ContainmentApi.move(t, dRoom);
 
@@ -294,7 +292,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("insufficient funds refuses the ride (no partial charge)", async () => {
     const { dRoom } = seedNetwork(15);
-    const t = makeWalletTraveller("carol");
+    const t = await makeWalletTraveller("carol");
     await fundAccount(t, "carol-acct", 5); // < fee
     ContainmentApi.move(t, dRoom);
 
@@ -310,7 +308,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("a free route (fee 0) charges nothing, even underfunded", async () => {
     const { dRoom } = seedNetwork(0);
-    const t = makeWalletTraveller("dave"); // no funds at all
+    const t = await makeWalletTraveller("dave"); // no funds at all
     ContainmentApi.move(t, dRoom);
 
     await ride(t, dRoom);
@@ -322,7 +320,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("cash fares split identically via the cash bridge (supply-neutral)", async () => {
     const { dRoom } = seedNetwork(15);
-    const t = makeWalletTraveller("erin"); // no payment account
+    const t = await makeWalletTraveller("erin"); // no payment account
     ContainmentApi.move(t, dRoom);
     // Cash-fund the traveller (a CB mint — the one supply increase). 20 credits
     // dispenses as four 5-credit crowns, so the 15 fare is payable in exact
@@ -344,7 +342,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("an arrival surcharge splits a third operator: total = fee + surcharge", async () => {
     const { dRoom } = seedNetwork(15, { surcharge: 2, destOperator: true });
-    const t = makeWalletTraveller("frank");
+    const t = await makeWalletTraveller("frank");
     await fundAccount(t, "frank-acct", 100);
     ContainmentApi.move(t, dRoom);
     const destAccount = await BankingApi.ensureVenueAccount(
@@ -366,7 +364,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("a surcharge with no destination operator refuses the ride", async () => {
     const { dRoom } = seedNetwork(15, { surcharge: 2 }); // no destOperator
-    const t = makeWalletTraveller("grace");
+    const t = await makeWalletTraveller("grace");
     await fundAccount(t, "grace-acct", 100);
     ContainmentApi.move(t, dRoom);
 
@@ -381,7 +379,7 @@ describe("TPA fare settlement (integration)", () => {
 
   it("a surcharge on a FREE route goes wholly to the destination (no TPA fee)", async () => {
     const { dRoom } = seedNetwork(0, { surcharge: 2, destOperator: true });
-    const t = makeWalletTraveller("heidi");
+    const t = await makeWalletTraveller("heidi");
     await fundAccount(t, "heidi-acct", 100);
     ContainmentApi.move(t, dRoom);
     const destAccount = await BankingApi.ensureVenueAccount(

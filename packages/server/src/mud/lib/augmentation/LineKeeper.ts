@@ -57,10 +57,10 @@ export interface LineKeeper {
   /** Delete the record under `key` (account deletion). */
   closeLine(key: string): Promise<void>;
   /**
-   * Why the works will not run an app now (`works-down`), or `null`.
-   * Messages rides the field and never asks.
+   * Why the works will not run the app named `app` now (`works-down`), or
+   * `null`. Messages rides the field and never asks.
    */
-  worksRefusal(): Refusal | null;
+  worksRefusal(app: string): Refusal | null;
   /**
    * Settle one sale from the acting person's payment credential: the
    * publisher's leg, the Exchange's cut and the makers' royalty, one charge.
@@ -90,7 +90,7 @@ export function LineKeeperMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
     }
 
     /** @hook @nothing the default works are always up. */
-    public worksRefusal(): Refusal | null {
+    public worksRefusal(_app: string): Refusal | null {
       return null;
     }
 

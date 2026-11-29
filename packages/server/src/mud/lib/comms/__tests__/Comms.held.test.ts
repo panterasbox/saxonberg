@@ -18,7 +18,8 @@ import Species from '../../../platform/idea/species/Species';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
 import { AetherMixin } from '../../message/Aether';
-import { AetherHostMixin } from '../../augmentation/AetherHost';
+import { HasLineMixin } from '../../augmentation/HasLine';
+import AetherLine from '../../../platform/idea/AetherLine';
 import { SensorMixin } from '../../message/Sensor';
 import { NamedMixin } from '../../description/Named';
 import { SlottedMixin } from '../../slot/Slotted';
@@ -38,7 +39,7 @@ import type { FieldMeta } from '../../mixin';
 import type { AnyConstructor } from '../../../api/mixin';
 
 class Person extends CommsMixin(CommandGiverMixin(SlottedMixin(
-  AetherHostMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
+  HasLineMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
 ))) {
   static fieldMeta: FieldMeta = {};
   override staticSlots = [
@@ -91,7 +92,8 @@ function makePerson(name: string): Person & Comms {
 async function seatImplant(p: Person, messages = true): Promise<AetherImplant> {
   const implant = makeStuff(() => new AetherImplant());
   p.occupy(implant, 'cranial');
-  if (messages) await implant.installApp(App.MESSAGES_PATH);
+  await p.openLine();
+  if (messages) await p.getLine()!.installApp(App.MESSAGES_PATH);
   return implant;
 }
 
@@ -112,7 +114,7 @@ describe('held, never silent', () => {
     StuffApi.clearAll();
     buildAllModalities();
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
-      withPath(makeStuff(() => new App()), path)) as never);
+      withPath(makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App())), path)) as never);
     // Flushes run on the next tick; run them now so the test can read them.
     vi.spyOn(ScheduleApi, 'schedule').mockImplementation(((_ms: number, fn: () => void) => {
       fn();
@@ -154,7 +156,7 @@ describe('held, never silent', () => {
     for (let i = 0; i < 50; i++) ana.sendOrHold(`dm bob ${i}`);
     const r = ana.sendOrHold('dm bob overflow');
     expect(r?.held).toBe(false);
-    expect(r?.facts).toEqual({ cap: '50' });
+    expect(r?.facts).toEqual({ app: 'Messages', cap: '50' });
     expect(ana.heldOutbound).toHaveLength(50);
   });
 
@@ -196,7 +198,7 @@ describe('reading needs sight (D9)', () => {
     StuffApi.clearAll();
     buildAllModalities();
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
-      withPath(makeStuff(() => new App()), path)) as never);
+      withPath(makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App())), path)) as never);
   });
   afterEach(() => {
     vi.restoreAllMocks();

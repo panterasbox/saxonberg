@@ -33,7 +33,7 @@ import type { StoredDocument } from '../../../lib/document/StoredDocument';
 import { SecurityApi } from '../../../api/security';
 import Ajv, { type ValidateFunction } from 'ajv';
 import { CARD_IDS } from '@saxonberg/types';
-import type { WhichAnswer, WhichCollision, WhichGroup, WhichRelation, WhichSource, WhichVerb } from '@saxonberg/types';
+import type { WhichAnswer, WhichCollision, WhichGroup, WhichLine, WhichRelation, WhichSource, WhichVerb } from '@saxonberg/types';
 import type { Relating } from '../../../lib/relation/Relating';
 import { BUILTIN_RELATION_WORDS } from '../../../lib/relation/BuiltinRelations';
 import { SourceTreeApi } from '../../../api/source-tree';
@@ -2750,9 +2750,8 @@ function carriedBy(thing: Stuff, viewer: Stuff): boolean {
 function sourceShown(source: Stuff, viewer: Stuff): boolean {
   if (source.stuffId === viewer.stuffId) return true;
   if (MixinApi.isAetherHosted(source)) {
-    const host = source.getHost();
-    if (host === null) return false;
-    return host.stuffId === viewer.stuffId || sourceShown(host, viewer);
+    // ⭐ An app on the viewer's own line is theirs (the Exchange build).
+    return source.getHost()?.getAppUser()?.stuffId === viewer.stuffId;
   }
   if (!carriedBy(source, viewer) && !PerceptionApi.perceives(viewer, source)) return false;
   return (
@@ -2766,10 +2765,9 @@ function whichSourceOf(source: Stuff, viewer: Stuff, count = 1): WhichSource {
   const id = source.stuffId;
   if (id === viewer.stuffId) return { id, handle: 'me', name: 'you', place: '' };
   if (MixinApi.isAetherHosted(source)) {
+    // ⭐ *Messages, on your line, through your Hollis Pal* (the Exchange build).
     const app = source.getAppName();
-    const place = source.whereFor(viewer);
-    const word = app.toLowerCase();
-    return { id, handle: word, name: place === '' ? `your ${word}` : `the ${word} app`, place };
+    return { id, handle: app.toLowerCase(), name: app, place: source.whereFor(viewer) };
   }
   const phrase = source.handlePhrase();
   const handle = phrase.bare();
@@ -3004,7 +3002,47 @@ function collisionsOf(verbs: string[], givers: Givers, viewer: Stuff): WhichColl
   return out;
 }
 
-/** See {@link CommandApi.which}. */
+/**
+ * ⭐ The line section (the Exchange build, D8): your apps' verbs as groups,
+ * under *Your line, through your Hollis Pal* — greyed with its mark when no
+ * carrier shows the line, so the verbs (and the fix) are still listed.
+ */
+async function whichLine(
+  apps: { entry: SourceVerbs; verbs: string[] }[],
+  viewer: Stuff & CommandGiver,
+): Promise<WhichLine> {
+  const reach = MixinApi.isHasLine(viewer) ? viewer.lineReach(null) : null;
+  const through = reach?.throughPhrase(viewer) ?? '';
+  const blocked = reach?.blockedCarrier() ?? null;
+  const heading = through
+    ? `Your line, ${through}`
+    : blocked !== null
+      ? `Your line, through your ${blocked.handlePhrase().bare()}`
+      : 'Your line';
+  const mark = reach?.mark() ?? null;
+  return {
+    heading,
+    ...(mark !== null ? { mark } : {}),
+    dim: !(reach?.ok() ?? false),
+    apps: await whichGroups(apps, viewer),
+  };
+}
+
+/**
+ * `which <carrier>` (the Exchange build, D8): a carrier the viewer bears that
+ * shows their line CARRIES the line's apps — the second part of its answer,
+ * beside what it is (`switch`). `null` for anything else.
+ *
+ * @nothing not a carrier the viewer bears that shows their line.
+ */
+function carriesFor(thing: Stuff, viewer: Stuff): { apps: string[] } | null {
+  if (!MixinApi.isLineCarrier(thing) || !MixinApi.isHasLine(viewer)) return null;
+  if (!viewer.getCarriers().some((c) => c.stuffId === thing.stuffId)) return null;
+  if (thing.lineRefusalFor(viewer, null) !== null) return null;
+  const line = viewer.getLine();
+  return line === null ? null : { apps: line.getHostedApps().map((a) => a.getAppName()) };
+}
+
 /** See {@link CommandApi.which}. */
 async function whichImpl(viewer: Stuff & CommandGiver, opts: WhichAsking = {}): Promise<WhichResult> {
   const { usual, sources, givers } = whichSources(viewer);
@@ -3034,11 +3072,15 @@ async function whichImpl(viewer: Stuff & CommandGiver, opts: WhichAsking = {}): 
       if (shared.length > 0) commonSources.push(whichSourceOf(entry.source, viewer));
       if (own.length > 0) entries.push({ entry, verbs: own });
     }
+    // ⭐ Your apps are one section, headed by how your line reaches you.
+    const apps = entries.filter((e) => MixinApi.isAetherHosted(e.entry.source));
+    const things = entries.filter((e) => !MixinApi.isAetherHosted(e.entry.source));
     const answer: WhichAnswer = {
       ask: { mode: 'all', command: `which${flags}` },
-      groups: await whichGroups(entries, viewer),
+      groups: await whichGroups(things, viewer),
       usual: { verbs: usual },
     };
+    if (apps.length > 0) answer.line = await whichLine(apps, viewer);
     if (commonSeen.length > 0) answer.common = { verbs: commonSeen, sources: commonSources };
     return { ok: true, facts: answer };
   }
@@ -3056,10 +3098,12 @@ async function whichImpl(viewer: Stuff & CommandGiver, opts: WhichAsking = {}): 
     const entries = sourceShown(thing, viewer)
       ? sources.filter((e) => e.source.stuffId === thing.stuffId).map((entry) => ({ entry, verbs: [...entry.defs.keys()] }))
       : [];
-    if (entries.length === 0) {
+    if (entries.length === 0 && carriesFor(thing, viewer) === null) {
       return { ok: false, reason: 'gives-nothing', facts: { thing: whichSourceOf(thing, viewer).name } };
     }
     const answer: WhichAnswer = { ask, groups: await whichGroups(entries, viewer) };
+    const carried = carriesFor(thing, viewer);
+    if (carried !== null) answer.carries = carried;
     // Asked for (owner, review): its words that mean another command here too.
     // ⛔ No "what can I do TO it" — a verb's objects play roles (from, into,
     // with) no answer can guess; designed in command-line-reflection-slate.
@@ -4887,8 +4931,6 @@ function applyContainmentDeltaImpl(
         }
       }
     }
-    // …and what a carried device's apps had lent its old bearers (D16).
-    for (const m of moved) lendHostedApps(m, [from, ...ancestorsOf(from)], 'unlend');
     // And the moved subtree drops whatever the old surroundings gave it.
     for (const m of moved) {
       if (!MixinApi.isCommandGiver(m)) continue;
@@ -4942,9 +4984,6 @@ function applyContainmentDeltaImpl(
     return [...inner, ...ancestors];
   };
   for (const m of moved) {
-    // ⭐ A carried device's APPS lend their verbs to the same receivers,
-    // at the same moment, as the device's own `environment` verbs (D16).
-    lendHostedApps(m, receiversFor(m), 'lend');
     const defs = collectBucketDefs(m.constructor, 'environment');
     if (defs.length === 0) continue;
     for (const anc of receiversFor(m)) {
@@ -5131,55 +5170,23 @@ function applyShadowDeltaImpl(
 }
 
 /**
- * ⭐⭐ **An app's verbs reach whoever bears its device** (stream arrival
- * D16) — the ONE routine for it, called at every site that pushes or pops
- * a carried thing's `environment` verbs (a containment delta's attach and
- * detach, the mover's own `self-moved` re-push) and by an install or
- * uninstall on a device already borne.
- *
- * A host that is itself a command giver (a person's own apps) is served
- * directly by `applyHostedAppDeltaImpl` and is NOT lent through here. For
- * any other aether host (a phone, a headset) each hosted app's `self`
- * verbs are pushed onto every command giver in `receivers` — the host's
- * container chain — with the APP as the source and `environment` as the
- * bucket, or popped from them. So a phone handed over, dropped, pocketed
- * or stolen moves its apps' verbs with it. Whether the device will RUN
- * when one is typed is asked at the match (`CommandGiver._runChain`'s
- * pass-over), never here: a device off, dead, packed or not yours still
- * lends the verb so it can SAY why it will not work.
+ * ⭐⭐ **An app's verbs sit on its person's command line once** (the Exchange
+ * build). Every app lives on a line (`AetherLine`), and the line serves one
+ * person (`getAppUser()`): an app hosted pushes its `self` verbs onto that
+ * person's stack, with the APP as the source; unhosted, they are popped.
+ * Nothing is lent through a device — a carrier hosts nothing. Whether a verb
+ * RUNS (does a carrier show the line, are the works up, is the license good)
+ * is asked at the match (`HasLineMixin.appRefusal`), never here.
  */
-function lendHostedApps(
-  host: Stuff,
-  receivers: readonly Stuff[],
-  op: 'lend' | 'unlend',
-  only?: Stuff,
-): void {
-  if (MixinApi.isCommandGiver(host) || !MixinApi.isAetherHost(host)) return;
-  const apps = only
-    ? [{ source: only, defs: collectBucketDefs(only.constructor, 'self') }]
-    : collectHostedAppDefsImpl(host);
-  for (const { source, defs } of apps) {
-    if (op === 'lend' && defs.length === 0) continue;
-    for (const r of receivers) {
-      if (!MixinApi.isCommandGiver(r)) continue;
-      const cg = r as Stuff & CommandGiver;
-      if (op === 'lend') cg.pushCommandSource(source, 'environment', defs);
-      else cg.popCommandSource(source);
-    }
-  }
-}
-
 function applyHostedAppDeltaImpl(
   host: Stuff,
   update: Stuff,
   op: 'host' | 'unhost'
 ): void {
-  if (!MixinApi.isCommandGiver(host)) {
-    // A device: lend (or take back) the app's verbs from its bearers (D16).
-    lendHostedApps(host, ancestorsOf(host), op === 'host' ? 'lend' : 'unlend', update);
-    return;
-  }
-  const cg = host as Stuff & CommandGiver;
+  if (!MixinApi.isAetherHost(host)) return;
+  const user = host.getAppUser();
+  if (user === null || !MixinApi.isCommandGiver(user)) return;
+  const cg = user as Stuff & CommandGiver;
   if (op === 'host') {
     // Keep `'self'` at index 0 — seed the giver's own self entry
     // before layering the update's contributions on top.
@@ -5192,13 +5199,11 @@ function applyHostedAppDeltaImpl(
 }
 
 function collectHostedAppDefsImpl(
-  host: Stuff
+  giver: Stuff
 ): Array<{ source: Stuff; defs: CommandDefinition[] }> {
-  // `isAether` is the composition check (and narrows `host` to an
-  // `AetherHost`). Transmission-time gating (attunement active) rides
-  // the validators / controller / `tell` guard, mirroring how
-  // augment-gated verbs surfaced-but-refused before this build.
-  if (!MixinApi.isAetherHost(host)) return [];
+  // A person's apps are their line's (the Exchange build).
+  const host = MixinApi.isHasLine(giver) ? giver.getLine() : null;
+  if (host === null) return [];
   const out: Array<{ source: Stuff; defs: CommandDefinition[] }> = [];
   for (const u of host.getHostedApps()) {
     const defs = collectBucketDefs(u.constructor, 'self');

@@ -129,6 +129,10 @@ export function HasLineMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     }
 
     appRefusal(app: Stuff & AetherHosted): Refusal | null {
+      // ⭐ An app that rides the field (Messages) is never gated here: its
+      // verbs ask the person's comms, which HOLDS a line that cannot go yet
+      // and sends it when it can (held, never silent — D8).
+      if (this.getLine()?.appRidesField(app)) return null;
       const reach = this.lineReach(null);
       const why = reach.refusal(app);
       if (why !== null) return why;

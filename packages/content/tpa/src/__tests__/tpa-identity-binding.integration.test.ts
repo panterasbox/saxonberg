@@ -1,22 +1,24 @@
 /**
  * TPA identity-binding — the headline security regression. Travel
- * **authorization** (the registered-node set) is bound to the traveller's
- * *identity* (their born-with, aether-hosted wallet), never to a carried,
- * transferable `TravelCard`. Handing a loaded card to another player confers
- * no clearance they didn't already hold on their own identity.
+ * **authorization** (the registered-node set) lives on the traveller's LINE
+ * at the Exchange (the Exchange build), never on a carried, transferable
+ * `TravelCard`. The card is a carrier: it shows its BEARER's line to a
+ * terminal and holds nothing, so a card handed to another player rides on
+ * their clearance, never yours.
  *
- * Also covers: `register` writes to identity (not the carried card);
- * card-or-implant both satisfy the instrument gate; out-of-service departure
- * gates refuse the ride.
+ * Also covers: `register` writes the line (the card holds nothing); a card or
+ * an implant each satisfies the carrier gate, and nothing at all is refused
+ * `travel-no-carrier`; out-of-service departure gates refuse the ride.
  */
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import RegisterController from "../idea/cmd/movement/RegisterController";
 import TravelCard from "../thing/TravelCard";
-import WalletApp from "@saxonberg/server/mud/platform/idea/WalletApp";
+import AetherLine from "@saxonberg/server/mud/platform/idea/AetherLine";
+import AetherImplant from "@saxonberg/server/mud/platform/thing/AetherImplant";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
-import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
+import { HasLineMixin } from "@saxonberg/server/mud/lib/augmentation/HasLine";
 import { MobileMixin } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
@@ -37,8 +39,6 @@ import {
 } from "@saxonberg/server/mud/api/command";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import type { Container } from "@saxonberg/server/mud/lib/spatial/Container";
-import type { AetherHosted } from "@saxonberg/server/mud/lib/augmentation/AetherHosted";
-import type { CredentialWallet } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import type { FastTravel } from "../lib/FastTravel";
 import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 import { installStore, type Doc } from "@saxonberg/server/mud/lib/persistence/__tests__/backend-store";
@@ -53,9 +53,9 @@ const DEPART = "/world/test/depart"; // operational departure gate
 const OFF_GATE = "/world/test/depart-off"; // out-of-service departure gate
 const ARRIVE = "/world/test/arrive"; // restricted destination (arrival-capable)
 
-// An attuned traveller: hosts updates (identity wallet), carries inventory,
-// moves, gives + receives commands.
-class Traveller extends AetherHostMixin(AetherMixin(
+// A traveller with a line, who carries inventory, moves, gives + receives
+// commands.
+class Traveller extends HasLineMixin(AetherMixin(
   MobileMixin(
     SensorMixin(
       CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
@@ -160,31 +160,30 @@ async function rideFrom(
   }
 }
 
-function makeTraveller(name: string): Traveller {
+/** A traveller with a line at the Exchange — and no carrier yet. */
+async function makeTraveller(name: string): Promise<Traveller> {
   const t = makeStuff(() => {
     const a = new Traveller();
     a.setName(name);
     return a;
   });
-  // Give it a born-with identity wallet (the aether-hosted CredentialWallet).
-  const wallet = makeStuff(() => new WalletApp());
-  (t as unknown as { hostApp(u: Stuff): void }).hostApp(wallet);
+  vi.spyOn(StuffApi, "clone").mockImplementationOnce((async () =>
+    makeStuff(() => new AetherLine())) as never);
+  await t.openLine();
   return t;
 }
 
-function identityTravel(t: Stuff): CredentialWallet {
-  // A single-object read on the traveller's own apps (the old
-  // findHostedUpdate leg-2 isolation, now a direct read).
-  const w = MixinApi.isAetherHost(t)
-    ? (t
-        .getHostedApps()
-        .find(
-          (s): s is Stuff & AetherHosted & CredentialWallet =>
-            MixinApi.isCredentialWallet(s) && !!s.getCredential("travel"),
-        ) ?? null)
-    : null;
-  if (!w) throw new Error("no identity wallet");
-  return w;
+/** A travel card, carried by `t`. */
+function giveCard(t: Traveller): TravelCard {
+  const card = makeStuff(() => new TravelCard());
+  card.setManifestsAs("none");
+  ContainmentApi.move(card, t);
+  return card;
+}
+
+/** The travel credential on `t`'s line. */
+function lineTravel(t: Traveller) {
+  return t.getLine()!.getCredential("travel")!;
 }
 
 /**
@@ -209,88 +208,78 @@ describe("TPA identity binding (integration)", () => {
     vi.restoreAllMocks();
   });
 
-  it("register writes to identity, never to a carried card", async () => {
-    const a = makeTraveller("alice");
-    const card = makeStuff(() => new TravelCard());
-    ContainmentApi.move(card, a);
+  it("register writes the line, and the carried card holds nothing", async () => {
+    const a = await makeTraveller("alice");
+    const card = giveCard(a);
 
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => registerCtl().execute({} as CommandModel, ctx$)))(ctx(a, null, "register", arrive as unknown as Stuff));
 
-    expect(identityTravel(a).getCredential("travel")!.isRegistered(ARRIVE)).toBe(true);
-    // The carried card's OWN set is untouched — clearance is not stored there.
-    expect(card.getCredential("travel")!.isRegistered(ARRIVE)).toBe(false);
+    expect(lineTravel(a).isRegistered(ARRIVE)).toBe(true);
+    // The card is a carrier, not a store: there is nothing on it to load.
+    expect(MixinApi.isCredentialWallet(card)).toBe(false);
   });
 
-  it("a loaded card handed to another player confers no clearance (headline)", async () => {
-    const a = makeTraveller("alice");
-    const b = makeTraveller("bob");
+  it("a card handed to another player rides on THEIR clearance (headline)", async () => {
+    const a = await makeTraveller("alice");
+    const b = await makeTraveller("bob");
 
-    // A registers the restricted destination on identity.
+    // A registers the restricted destination on their line.
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => registerCtl().execute({} as CommandModel, ctx$)))(ctx(a, null, "register", arrive as unknown as Stuff));
 
-    // Simulate the OLD vulnerability: a card physically carrying the node in
-    // its own set. Hand it to B.
-    const card = makeStuff(() => new TravelCard());
-    card.ensureCredential("travel").register(ARRIVE);
+    // A's card, handed to B.
+    const card = giveCard(a);
     ContainmentApi.move(card, b);
 
-    // Both stand at the operational departure gate.
     const dRoom = await StuffApi.singleton<Stuff & Container>(D_ROOM);
     await StuffApi.singleton(DEPART); // seat the gate into the room
     ContainmentApi.move(a, dRoom);
     ContainmentApi.move(b, dRoom);
 
-    // B rides (bare teleport → selected route = the restricted destination).
-    await rideFrom(ctx(b, dRoom, "teleport").commandGiver as Stuff, ctx(b, dRoom, "teleport"));
-    // B did NOT move — clearance read from identity, not the loaded card.
+    // B rides on B's line: not registered.
+    const cb = ctx(b, dRoom, "teleport");
+    await rideFrom(b, cb);
     expect(b.getContainer()).toBe(dRoom);
+    expect(cb.getNotes().some((n) => n.kind === "controller-rejected" && n.reason === "not-registered")).toBe(true);
 
-    // A rides successfully — A's identity holds the clearance.
-    await rideFrom(ctx(a, dRoom, "teleport").commandGiver as Stuff, ctx(a, dRoom, "teleport"));
+    // A, with nothing that shows the line now, is refused for want of a carrier…
+    const ca = ctx(a, dRoom, "teleport");
+    await rideFrom(a, ca);
+    expect(a.getContainer()).toBe(dRoom);
+    expect(ca.getNotes().some((n) => n.kind === "controller-rejected" && n.reason === "travel-no-carrier")).toBe(true);
+
+    // …and with a fresh card from the window, A's clearance rides.
+    giveCard(a);
+    await rideFrom(a, ctx(a, dRoom, "teleport"));
     const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
     expect(a.getContainer()).toBe(rRoom);
   });
 
-  it("card-or-implant both satisfy the instrument gate", async () => {
-    // Card-only actor: no hosted wallet, carries a card whose set holds R.
-    const cardOnly = makeStuff(() => {
-      const a = new Traveller();
-      a.setName("carol");
-      return a;
-    });
-    // Implant-only actor: hosted wallet, no card.
-    const implantOnly = makeTraveller("dave");
+  it("a card or an implant each shows the line to the terminal", async () => {
+    const cardOnly = await makeTraveller("carol");
+    const implantOnly = await makeTraveller("dave");
+    giveCard(cardOnly);
+    ContainmentApi.move(makeStuff(() => new AetherImplant()), implantOnly);
 
-    // Register R on the implant actor's identity so it can ride.
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => registerCtl().execute({} as CommandModel, ctx$)))(ctx(implantOnly, null, "register", arrive as unknown as Stuff));
+    for (const t of [cardOnly, implantOnly]) {
+      await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => registerCtl().execute({} as CommandModel, ctx$)))(ctx(t, null, "register", arrive as unknown as Stuff));
+    }
 
     const dRoom = await StuffApi.singleton<Stuff & Container>(D_ROOM);
     await StuffApi.singleton(DEPART);
-
-    // The card-only actor passes the instrument gate (a carried card counts)
-    // — it is refused only at CLEARANCE (no identity store, empty clearance),
-    // NOT at the instrument gate ("no credential").
-    const card = makeStuff(() => new TravelCard());
-    card.ensureCredential("travel").register(ARRIVE);
-    ContainmentApi.move(card, cardOnly);
-    ContainmentApi.move(cardOnly, dRoom);
-    const c1 = ctx(cardOnly, dRoom, "teleport");
-    await rideFrom(c1.commandGiver as Stuff, c1);
-    expect(cardOnly.getContainer()).toBe(dRoom); // refused (no identity clearance)
-    expect(c1.getNotes().some((n) => n.kind === "controller-rejected" && n.reason === "not-registered")).toBe(true);
-
-    // The implant-only actor rides.
-    ContainmentApi.move(implantOnly, dRoom);
-    await rideFrom(ctx(implantOnly, dRoom, "teleport").commandGiver as Stuff, ctx(implantOnly, dRoom, "teleport"));
     const rRoom = await StuffApi.singleton<Stuff & Container>(R_ROOM);
-    expect(implantOnly.getContainer()).toBe(rRoom);
+    for (const t of [cardOnly, implantOnly]) {
+      ContainmentApi.move(t, dRoom);
+      await rideFrom(t, ctx(t, dRoom, "teleport"));
+      expect(t.getContainer()).toBe(rRoom);
+    }
   });
 
   it("an out-of-service departure gate refuses the ride", async () => {
-    const a = makeTraveller("erin");
+    const a = await makeTraveller("erin");
+    giveCard(a);
     // Register R so clearance is not the reason for refusal.
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => registerCtl().execute({} as CommandModel, ctx$)))(ctx(a, null, "register", arrive as unknown as Stuff));
@@ -312,8 +301,9 @@ describe("TPA identity binding (integration)", () => {
   // whole room got the board annotated against whichever traveller last
   // touched it: wrong for everyone else, and nobody else's business.
   it("the board reads per reader, and driving it puts nothing on the screen", async () => {
-    const registered = makeTraveller("gina");
-    const stranger = makeTraveller("hank");
+    const registered = await makeTraveller("gina");
+    const stranger = await makeTraveller("hank");
+    giveCard(stranger);
 
     const arrive = await StuffApi.singleton<Stuff & FastTravel>(ARRIVE);
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => registerCtl().execute({} as CommandModel, ctx$)))(ctx(registered, null, "register", arrive as unknown as Stuff));

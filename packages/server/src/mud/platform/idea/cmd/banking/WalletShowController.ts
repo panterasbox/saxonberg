@@ -11,6 +11,8 @@ import { ContractApi } from "../../../../api/contract";
 import { MixinApi } from "../../../../api/mixin";
 import { Mml } from "../../../../api/mml";
 import { StuffApi } from '../../../../api/stuff';
+import { WorldClockApi } from "../../../../api/worldclock";
+import type { Stuff } from "../../../../lib/stuff/Stuff";
 
 const TOPIC = "act.deed";
 
@@ -48,10 +50,34 @@ export default class WalletShowController extends BankingControllerBase<CommandM
       : house
         ? `Your wallet is set to the house account of ${house}.`
         : `Your wallet is set to your ${corpo ?? "bank"} account.`;
-    MessageApi.scene(giver)
-      .topic(TOPIC)
-      .toSelf(paper.length ? Mml.compose`${head} ${paper.join(" ")}` : Mml.compose`${head}`)
-      .send();
+    const onLine = this.onYourLine(giver);
+    const said = [head, ...paper, ...onLine].join(" ");
+    MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`${said}`).send();
+  }
+
+  /**
+   * ⭐ What else is on your line at the Exchange (the Exchange build): the
+   * keys on your keychain and the apps you hold a license for.
+   */
+  private onYourLine(giver: Stuff): string[] {
+    const line = MixinApi.isHasLine(giver) ? giver.getLine() : null;
+    if (line === null) return [];
+    const out: string[] = [];
+    const keys = line.getCredential("key")?.getKeys() ?? [];
+    if (keys.length > 0) {
+      out.push(`Your line holds ${keys.length === 1 ? "a key" : `${keys.length} keys`} on its keychain (${keys.map((k) => k.keyway).join(", ")}).`);
+    }
+    const now = Math.floor(WorldClockApi.getNow().value);
+    const licenses = line.getCredential("license");
+    const held = (licenses?.getLicenses() ?? []).map((l) =>
+      l.kind === "owned"
+        ? `${l.listing} (yours to keep)`
+        : licenses!.stateOf(l.listing, now) === "lapsed"
+          ? `${l.listing} (lapsed)`
+          : `${l.listing} (subscribed)`,
+    );
+    if (held.length > 0) out.push(`Licenses on your line: ${held.join(", ")}.`);
+    return out;
   }
 }
 

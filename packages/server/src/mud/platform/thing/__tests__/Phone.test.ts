@@ -121,7 +121,7 @@ describe('Phone', () => {
     expect(tuned(me)).toBe(true);
   });
 
-  it('a carried phone affords `apps` to its bearer', () => {
+  it('a carried phone sits on its bearer\'s recency stack (its `switch` reaches them — the conferral leg reads that)', () => {
     const { me, plan } = bearer();
     ContainmentApi.move(me, room);
     const p = phone();
@@ -130,13 +130,26 @@ describe('Phone', () => {
     expect(me.getCommandSources('environment')).toContain(p);
   });
 
-  it('its installed apps are a persistent field (they ride the phone)', async () => {
+  it('a phone hosts no apps — it is a carrier that shows its bearer\'s line (the Exchange build)', () => {
     const p = phone();
-    await p.installApp(App.MESSAGES_PATH);
-    expect(MixinApi.getAllPersistentFields(Phone as unknown as AnyConstructor)).toContain(
+    expect(MixinApi.isAetherHost(p)).toBe(false);
+    expect(MixinApi.isLineCarrier(p)).toBe(true);
+    expect(MixinApi.getAllPersistentFields(Phone as unknown as AnyConstructor)).not.toContain(
       'installedApps',
     );
-    expect(p.hasApp('messages')).toBe(true);
+  });
+
+  it('it shows the line to its bearer and a reader exactly when it tunes', () => {
+    const { me, plan } = bearer();
+    ContainmentApi.move(me, room);
+    const p = phone();
+    p.setSlotClaims({ [plan]: ['hand:right'] });
+    me.seatInSlot(p, 'hand:right');
+    expect(p.lineRefusalFor(me, null)).toBeNull();
+    expect(p.lineRefusalFor(me, room)).toBeNull();
+    p.setOn(false);
+    expect(p.lineRefusalFor(me, null)).toBe('off');
+    expect(p.lineRefusalFor(me, room)).toBe('off');
   });
 
   it('ownership is the lock: a locked phone runs only for its title-holder; unstamped runs for anyone', () => {
@@ -168,7 +181,7 @@ describe('Phone', () => {
   it('every field a phone row authors is one the template phase applies', () => {
     const fields = MixinApi.getAllPersistentFields(Phone as unknown as AnyConstructor);
     for (const f of [
-      'on', 'brand', 'installedApps', 'manifestsAs', 'ownerLocked',
+      'on', 'brand', 'manifestsAs', 'ownerLocked',
       'capacityWh', 'standbyW', 'useWh', 'acceptW', 'slotClaims',
     ]) {
       expect(fields, f).toContain(f);
@@ -177,5 +190,6 @@ describe('Phone', () => {
     expect(appFields).toContain('appName');
     // `offersApps` retired — the store is the published rows (D21).
     expect(fields).not.toContain('offersApps');
+    expect(fields).not.toContain('installedApps');
   });
 });

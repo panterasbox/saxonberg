@@ -1,0 +1,18 @@
+# The Exchange — the phone company and app store, as a Business (everything
+# is a business): the entity that takes the Exchange's cut of every paid app
+# sale (`exchange.cutBase` + `exchange.cutRate`), landing on this Business's
+# operating account. Shaped exactly like the Teleport Authority: a public
+# utility, not the state and not a corpo, appointed by the committee over its
+# OWN extent (which names no realm, so the row ships inside the mechanism
+# pack), banking commercially at Goodkin.
+#
+# No positions yet: the Exchange's building and its operators (app review,
+# line support) are the Saxonberg City slate's (aether-devices-slate § 12.2).
+class: /platform/idea/Business
+data:
+  appointingAuthority:
+    kind: committee
+    parcel: /system/exchange
+  positions: []
+  operatingLocations: []
+  banksAt: goodkin

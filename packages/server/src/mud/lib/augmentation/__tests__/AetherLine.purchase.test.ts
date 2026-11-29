@@ -1,0 +1,183 @@
+/**
+ * The Exchange build W5 — installing is buying.
+ *
+ *  1. ⭐ Every refusal comes before any money moves: an unaffordable app and
+ *     a priced app with no Exchange sell nothing and install nothing.
+ *  2. An owned app is bought once: uninstalling keeps the license, so
+ *     reinstalling is free.
+ *  3. ⭐ A subscription past its term renews ONCE at first use when the
+ *     account covers it, and lapses (installed, refusing) when it does not —
+ *     one attempt per term, never a double charge across a boundary.
+ *  4. `apps install` on a lapsed subscription is the renewal.
+ */
+
+import '../../../../test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { Body } from '../../slot/__tests__/carrying-fixture';
+import { CommandGiverMixin } from '../../command/CommandGiver';
+import { HasLineMixin } from '../HasLine';
+import { LineKeeperMixin, type AppSale } from '../LineKeeper';
+import { Idea } from '../../stuff/Idea';
+import { Refusal } from '../../errors';
+import { StuffApi } from '../../../api/stuff';
+import { AppApi } from '../../../api/app';
+import { BankingApi } from '../../../api/banking';
+import { TemplateApi } from '../../../api/template';
+import { WorldClockApi } from '../../../api/worldclock';
+import { MixinApi } from '../../../api/mixin';
+import { AppSettingKeys } from '../../config/AppSettings';
+import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import AetherLine from '../../../platform/idea/AetherLine';
+import App from '../../../platform/idea/App';
+import type { StoreApp } from '../../../platform/idea/AppStore';
+import type { SettlementReceipt } from '../../banking/Charge';
+
+const KEEPER = '/test/exchange/works';
+const NOTES = '/world/testbed/idea/app/notes';
+const PLUS = '/world/testbed/idea/app/plus';
+const DAY = 86_400;
+
+const STORE: StoreApp[] = [
+  { key: 'testbed-notes', path: NOTES, price: 10, license: 'owned', termDays: 0, publisher: '/world/testbed/idea/works' },
+  { key: 'testbed-plus', path: PLUS, price: 10, license: 'subscription', termDays: 30, publisher: '/world/testbed/idea/works' },
+];
+
+class Person extends HasLineMixin(CommandGiverMixin(Body)) {}
+
+class Exchange extends LineKeeperMixin(Idea) {
+  sales: AppSale[] = [];
+  balance = 100;
+  override async sell(sale: AppSale): Promise<SettlementReceipt> {
+    if (this.balance < sale.price.minor) throw new Refusal('insufficient-funds', {});
+    this.balance -= sale.price.minor;
+    this.sales.push(sale);
+    return { method: 'credential' };
+  }
+}
+
+let exchange: Exchange | null;
+let now = 1_000_000;
+
+async function person(id: string): Promise<{ me: Person; line: AetherLine }> {
+  const me = makeStuff(() => new Person());
+  stampTemplatePathForTest(me, `/platform/agent/Avatar/${id}`);
+  await me.openLine();
+  return { me, line: me.getLine()! };
+}
+
+beforeEach(() => {
+  StuffApi.clearAll();
+  now = 1_000_000;
+  exchange = makeStuff(() => new Exchange());
+  vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => ({ value: now }) as never);
+  vi.spyOn(AppApi, 'setting').mockImplementation((key: string) =>
+    key === AppSettingKeys.exchangeWorksPath && exchange ? KEEPER : '',
+  );
+  vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
+    path === KEEPER ? exchange : null) as never);
+  vi.spyOn(BankingApi, 'accountIdsOf').mockResolvedValue([]);
+  vi.spyOn(BankingApi, 'compactCurrency').mockReturnValue('z' as never);
+  vi.spyOn(BankingApi, 'canSettle').mockImplementation((m) => (exchange?.balance ?? 0) >= m.minor);
+  vi.spyOn(TemplateApi, 'appStore').mockReturnValue({ published: async () => STORE } as never);
+  vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
+    const made = makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App()));
+    stampTemplatePathForTest(made, path);
+    return made;
+  }) as never);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+describe('installing is buying', () => {
+  it('quotes the price, and the install pays it once', async () => {
+    const { line } = await person('a');
+    const quote = await line.quoteInstall(NOTES);
+    expect(quote).toMatchObject({ ok: true, already: false, renewal: false });
+    expect(quote.ok && quote.due?.minor).toBe(10);
+    expect((await line.install(NOTES)).ok).toBe(true);
+    expect(exchange!.sales).toHaveLength(1);
+    expect(exchange!.sales[0]).toMatchObject({ listing: 'testbed-notes', publisher: STORE[0]!.publisher });
+    expect(line.hasApp('notes')).toBe(true);
+  });
+
+  it('⭐ unaffordable: refused before any money moves, and nothing installs', async () => {
+    exchange!.balance = 3;
+    const { line } = await person('b');
+    const done = await line.install(NOTES);
+    expect(done).toMatchObject({ ok: false, reason: 'app-unaffordable' });
+    expect(exchange!.sales).toHaveLength(0);
+    expect(exchange!.balance).toBe(3);
+    expect(line.hasApp('notes')).toBe(false);
+  });
+
+  it('a priced app with no Exchange sells nothing', async () => {
+    exchange = null;
+    const { line } = await person('c');
+    expect(await line.install(NOTES)).toMatchObject({ ok: false, reason: 'no-exchange' });
+    expect(line.hasApp('notes')).toBe(false);
+  });
+
+  it('owned: uninstall keeps the license, so reinstalling is free', async () => {
+    const { line } = await person('d');
+    await line.install(NOTES);
+    expect((await line.uninstall('notes')).ok).toBe(true);
+    const quote = await line.quoteInstall(NOTES);
+    expect(quote.ok && quote.due).toBeNull();
+    expect((await line.install(NOTES)).ok).toBe(true);
+    expect(exchange!.sales).toHaveLength(1);
+  });
+});
+
+describe('a subscription', () => {
+  it('⭐ funded past its term: renews once at first use, through now + term', async () => {
+    const { line } = await person('e');
+    await line.install(PLUS);
+    expect(exchange!.sales).toHaveLength(1);
+    now += 31 * DAY;
+    expect(line.hasRenewalDue()).toBe(true);
+    await line.renewDue();
+    await line.renewDue(); // a second read across the same boundary
+    expect(exchange!.sales).toHaveLength(2);
+    expect(line.getCredential('license')?.get('testbed-plus')?.paidThroughS).toBe(now + 30 * DAY);
+    expect(line.hasRenewalDue()).toBe(false);
+  });
+
+  it('⭐ unfunded past its term: one attempt, then installed and refusing', async () => {
+    const { line } = await person('f');
+    await line.install(PLUS);
+    exchange!.balance = 0;
+    now += 31 * DAY;
+    await line.renewDue();
+    await line.renewDue();
+    expect(exchange!.sales).toHaveLength(1);
+    expect(line.hasApp('plus')).toBe(true);
+    const app = line.getHostedApps().find((a) => a.getTemplatePath() === PLUS)!;
+    expect(line.appRefusal(app)?.reason).toBe('license-lapsed');
+    expect(line.hasRenewalDue()).toBe(false);
+  });
+
+  it('`apps install` on a lapsed subscription is the renewal', async () => {
+    const { line } = await person('g');
+    await line.install(PLUS);
+    exchange!.balance = 0;
+    expect(line.setLicenseTerm('testbed-plus', now - 1)).toBe(true);
+    await line.renewDue();
+    exchange!.balance = 50;
+    const quote = await line.quoteInstall(PLUS);
+    expect(quote).toMatchObject({ ok: true, renewal: true });
+    expect((await line.install(PLUS)).ok).toBe(true);
+    expect(exchange!.sales).toHaveLength(2);
+    const app = line.getHostedApps().find((a) => a.getTemplatePath() === PLUS)!;
+    expect(line.appRefusal(app)).toBeNull();
+  });
+
+  it('the royalty goes to the makers of the carriers the line reached through', async () => {
+    const { me, line } = await person('h');
+    vi.spyOn(me, 'lineReach').mockReturnValue({ makers: () => ['hollis'] } as never);
+    vi.spyOn(MixinApi, 'isHasLine').mockReturnValue(true);
+    await line.install(NOTES);
+    expect(exchange!.sales[0]!.makers).toEqual(['hollis']);
+  });
+});

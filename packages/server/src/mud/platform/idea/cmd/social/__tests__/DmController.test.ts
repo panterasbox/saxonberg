@@ -1,8 +1,8 @@
 /**
- * DmController — comms is the person's; Messages is the app it looks for
- * (aether-devices D2).
+ * DmController — comms is the person's; Messages is the app on their line
+ * (the Exchange build).
  *
- * Covers: dm goes through an implant with Messages installed; refuses
+ * Covers: dm goes through an implant showing a line with Messages; refuses
  * naming `apps install messages` when Messages is uninstalled; sends again
  * on reinstall; a shade-like born-tuned person sends from their own host;
  * an unattuned recipient drops the frame (reception gate unchanged).
@@ -23,7 +23,8 @@ import Species from '../../../species/Species';
 import BodyPlan from '../../../species/BodyPlan';
 import { OrganismMixin } from '../../../../../lib/species/Organism';
 import { AetherMixin } from '../../../../../lib/message/Aether';
-import { AetherHostMixin, type AetherHost } from '../../../../../lib/augmentation/AetherHost';
+import { HasLineMixin, type HasLine } from '../../../../../lib/augmentation/HasLine';
+import AetherLine from '../../../AetherLine';
 import { SensorMixin } from '../../../../../lib/message/Sensor';
 import { NamedMixin } from '../../../../../lib/description/Named';
 import { SlottedMixin } from '../../../../../lib/slot/Slotted';
@@ -43,7 +44,7 @@ import type { FieldMeta } from '../../../../../lib/mixin';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 class Actor extends CommsMixin(SlottedMixin(
-  AetherHostMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
+  HasLineMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
 )) {
   static fieldMeta: FieldMeta = {};
   override staticSlots = [
@@ -62,7 +63,7 @@ function withPath<T extends Stuff>(obj: T, path: string): T {
 
 let seq = 0;
 /** Build an embodied Sensor actor; `attuned` occupies the implant. */
-function makeActor(name: string, attuned: boolean): Actor & AetherHost & Comms {
+function makeActor(name: string, attuned: boolean): Actor & HasLine & Comms {
   const biped = withPath(
     makeStuff(() => new BodyPlan()),
     `/stuff/idea/species/BodyPlan/biped-dm-test-${seq}`,
@@ -87,17 +88,21 @@ function makeActor(name: string, attuned: boolean): Actor & AetherHost & Comms {
     const implant = makeStuff(() => new AetherImplant());
     (actor as unknown as Actor).occupy(implant, 'cranial');
   }
-  return actor as unknown as Actor & AetherHost & Comms;
+  return actor as unknown as Actor & HasLine & Comms;
 }
 
-function implantOf(actor: Actor): AetherImplant {
-  return [...actor.getOccupants('cranial')][0] as unknown as AetherImplant;
+/** Open `a`'s line with Messages on it. */
+async function lineWithMessages(a: HasLine): Promise<AetherLine> {
+  await a.openLine();
+  const line = a.getLine()!;
+  await line.installApp(App.MESSAGES_PATH);
+  return line;
 }
 
-/** An attuned actor whose implant runs Messages. */
-async function withMessages(name: string): Promise<Actor & AetherHost & Comms> {
+/** An attuned actor whose line runs Messages. */
+async function withMessages(name: string): Promise<Actor & HasLine & Comms> {
   const a = makeActor(name, true);
-  await implantOf(a).installApp(App.MESSAGES_PATH);
+  await lineWithMessages(a);
   return a;
 }
 
@@ -129,7 +134,7 @@ describe('DmController', () => {
     StuffApi.clearAll();
     buildAllModalities();
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
-      withPath(makeStuff(() => new App()), path)) as never);
+      withPath(makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App())), path)) as never);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -157,7 +162,7 @@ describe('DmController', () => {
   it('refuses naming the fix when Messages is uninstalled; reinstall sends', async () => {
     const alice = await withMessages('Alice');
     const bob = await withMessages('Bob');
-    implantOf(alice).uninstallApp('messages');
+    alice.getLine()!.uninstallApp('messages');
 
     const ctx = await dm(alice, bob);
     expect(heard(bob)).toBe(false);
@@ -168,7 +173,7 @@ describe('DmController', () => {
     ).toBe(true);
     // The words are the `aether-no-messages` row's, said at emit (D11).
 
-    await implantOf(alice).installApp(App.MESSAGES_PATH);
+    await alice.getLine()!.installApp(App.MESSAGES_PATH);
     await dm(alice, bob);
     expect(heard(bob)).toBe(true);
   });
@@ -183,11 +188,11 @@ describe('DmController', () => {
     ).toBe(true);
   });
 
-  it('a born-tuned person sends from their own host', async () => {
+  it('a born-tuned person sends, their line reached by nature', async () => {
     // Tuned by nature: the species carries the sense (the shade's shape).
     const alice = makeActor('Alice', false);
     (alice as unknown as { getSpecies(): Species }).getSpecies().setInnateMixins(['AetherMixin']);
-    await alice.installApp(App.MESSAGES_PATH);
+    await lineWithMessages(alice);
     const bob = await withMessages('Bob');
     await dm(alice, bob);
     expect(heard(bob)).toBe(true);

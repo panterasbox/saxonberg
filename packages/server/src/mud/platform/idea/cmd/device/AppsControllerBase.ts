@@ -1,51 +1,50 @@
 /**
- * AppsControllerBase — the shared half of the `apps` verb (aether-devices
- * D3): which device the act is on, and the one way a refusal is said.
+ * AppsControllerBase — the shared half of the `apps` verb (the Exchange
+ * build): the person's line, when it reaches them, and the one way a line
+ * is said.
  *
- * The device is the one named (`on <device>`), else the device that
- * afforded the verb (`commandSource` — a host hands `apps` outward to
- * whoever bears it). A person's own host is never that source, and a
- * host that is not a device (a mount's rider) is answered *nothing to act
- * on*. The host decides everything after that; these controllers render.
+ * `apps` is the person's verb (`HasLineMixin`): their apps live on their
+ * line, never on a device. Managing them needs a carrier that shows the
+ * line to its bearer — a refusal otherwise names the carrier and the fix.
+ * The line decides everything after that; these controllers render.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
-import type { MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
-import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { AetherHost } from '../../../../lib/augmentation/AetherHost';
+import type AetherLine from '../../AetherLine';
 
 export interface AppsModel extends CommandModel {
   app?: string;
-  device?: MqlOneResult;
+  /** `apps install --yes`: buy without the price question. */
+  yes?: boolean;
 }
 
 export abstract class AppsControllerBase extends CommandController<AppsModel> {
-  /** The device this `apps` act is on, or `null` (already said why). */
-  protected deviceFor(
-    model: AppsModel,
-    context: CommandContext,
-  ): (Stuff & AetherHost) | null {
-    const named = model.device?.stuff;
-    const candidate = named ?? context.commandSource;
-    if (
-      candidate &&
-      MixinApi.isAetherHost(candidate) &&
-      MixinApi.isAugment(candidate)
-    ) {
-      return candidate;
+  /** The actor's line when it reaches them, or `null` (already said why). */
+  protected lineFor(context: CommandContext): AetherLine | null {
+    const giver = context.commandGiver;
+    if (!MixinApi.isHasLine(giver)) {
+      this.refuse(context, { ok: false, reason: 'aether-none', facts: {} });
+      return null;
     }
-    this.refuse(context, { ok: false, reason: 'no-device', facts: {} });
-    return null;
+    const reach = giver.lineReach(null);
+    const why = reach.refusal('Your apps');
+    if (why !== null || reach.line === null) {
+      this.refuse(context, why ?? { ok: false, reason: 'aether-none', facts: {} });
+      return null;
+    }
+    return giver.getLine();
   }
 
-  /** The name a player reads for the app at `path` on `host`. */
-  protected nameOf(host: Stuff & AetherHost, path: string): string {
-    const running = host.getHostedApps().find((a) => a.getTemplatePath() === path);
-    return running ? running.getAppName() : path.slice(path.lastIndexOf('/') + 1);
+  /** *Your line, through your Hollis Pal* — the heading `apps` prints. */
+  protected heading(context: CommandContext): string {
+    const giver = context.commandGiver;
+    if (!MixinApi.isHasLine(giver)) return 'Your line';
+    const through = giver.lineReach(null).throughPhrase(giver);
+    return through ? `Your line, ${through}` : 'Your line';
   }
 
   /** Say a line to the actor (a refusal is passed on; its row words it). */
@@ -54,10 +53,5 @@ export abstract class AppsControllerBase extends CommandController<AppsModel> {
       .topic('act.deed')
       .toSelf(Mml.fromMarkup(`\n${line}\n`))
       .send();
-  }
-
-  /** `the phone`, `the aether implant` — how the device is named in a line. */
-  protected deviceName(device: Stuff): string {
-    return Mml.actor(device).toString();
   }
 }

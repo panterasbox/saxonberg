@@ -1,0 +1,12 @@
+# The Exchange's works — the one object the kernel's lines meet the Exchange
+# through (`LineKeeperMixin`, found by the setting `exchange.worksPath`). It
+# keeps the register of lines (`/system/exchange/lines/<key>`, kind `line`,
+# owned by the Exchange — a line its subscriber could edit would be a forged
+# license), says whether the works are up (every app but Messages rides
+# them), and settles the sale of an app.
+class: /system/exchange/idea/ExchangeWorks
+data:
+  registerPrefix: /system/exchange/lines
+  registerOwner: /system/exchange
+  registerKind: line
+  authority: /system/exchange/idea/exchange

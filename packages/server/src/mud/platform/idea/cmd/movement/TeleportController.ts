@@ -53,8 +53,6 @@ import { CastActivity } from '../../../../lib/magic/CastActivity';
 import type { AbortReason } from '@saxonberg/types';
 import type { Caster } from '../../../../lib/magic/Caster';
 import type { CommandGiver } from '../../../../lib/command/CommandGiver';
-import type { AetherHosted } from '../../../../lib/augmentation/AetherHosted';
-import type { CredentialWallet } from '../../../../lib/credential/CredentialWallet';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { TeleportControllerBase, type TeleportModel } from './TeleportControllerBase';
 
@@ -437,21 +435,13 @@ export default class TeleportController extends TeleportControllerBase {
   }
 
   /**
-   * The node paths on the actor's IDENTITY-bound travel credential —
-   * the places they have physically been and registered. Read off the
-   * aether-hosted wallet, never a carried card (a loaded card handed to
-   * someone else confers nothing).
+   * The node paths on the actor's travel credential — on their LINE at the
+   * Exchange (the Exchange build): the places they have physically been and
+   * registered. Never a carried card (a card handed to someone else confers
+   * nothing).
    */
   private static registeredNodes(giver: Stuff): readonly string[] {
-    if (!MixinApi.isAetherHost(giver)) return [];
-    const holder =
-      giver
-        .getHostedApps()
-        .find(
-          (s): s is Stuff & AetherHosted & CredentialWallet =>
-            MixinApi.isCredentialWallet(s) && !!s.getCredential("travel"),
-        ) ?? null;
-    const cred = holder?.getCredential("travel");
+    const cred = MixinApi.isHasLine(giver) ? giver.getLine()?.getCredential("travel") : undefined;
     return cred ? [...cred.getRegistered()] : [];
   }
 }
