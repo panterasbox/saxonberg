@@ -128,6 +128,12 @@ export function HasLineMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       return this.lineReach(reader).ok() ? this.getLine() : null;
     }
 
+    /**
+     * Why `app`'s verb will not run now — reach first, then the line's own
+     * answer — or `null`.
+     *
+     * @nothing the app rides the field, or reaches and runs.
+     */
     appRefusal(app: Stuff & AetherHosted): Refusal | null {
       // ⭐ An app that rides the field (Messages) is never gated here: its
       // verbs ask the person's comms, which HOLDS a line that cannot go yet

@@ -142,6 +142,10 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // cites, followed by a refusal to say "honey is a different
     // sweetener". A rowless one silently loses the sentence.
     '_familyPath',
+    // ⭐ `authority` (the Exchange build) — the Business the Exchange's works
+    // pay its cut to. A rowless one is a sale the works refuse
+    // (`no-exchange`) for a reason no author could find.
+    'authority',
     // ⭐ The mana-device citations (TPA reform W5/W6). `mainsRef` names
     // the line a device is wired to and `bornWithCell` the cell a gate
     // shipped with — both resolved live, so a rowless one is a device
@@ -276,11 +280,12 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   // rowless one exempts nobody and every city craft pays dues.
   // ⭐ A charter book's `ships` — the ships a line's desk lets;
   // a rowless one is a charter for a ship that is not there.
-  // ⭐ An aether host's `installedApps` (aether-devices D2) — the app rows
+  // ⭐ A line's `installedApps` and `floorApps` (aether-devices D2, the
+  // Exchange build) — the app rows
   // it clones at birth; a rowless one is a phone whose Messages throws at
   // the clone. (`offersApps` retired: the app store is the published rows,
   // stream arrival D21.)
-  for (const f of ['endpoints', 'featured', 'horizon', 'landings', 'exempt', 'ships', 'installedApps'] as const) {
+  for (const f of ['endpoints', 'featured', 'horizon', 'landings', 'exempt', 'ships', 'installedApps', 'floorApps'] as const) {
     if (Array.isArray(data[f])) for (const v of data[f] as unknown[]) push(f, v);
   }
   // ⭐ A harbor's `quays[].place` — a rowless one is a berth

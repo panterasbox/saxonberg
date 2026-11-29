@@ -67,6 +67,7 @@ function dial(key: string, fallback: number): number {
     const n = Number(AppApi.setting(key));
     return Number.isFinite(n) ? n : fallback;
   } catch {
+    // @quiet settings unwarmed (unit fixtures): the dial's fallback.
     return fallback;
   }
 }
@@ -163,7 +164,7 @@ export default class ExchangeWorks extends LineKeeperMixin(RegistrarMixin(Idea))
 
   /** @nothing the works are up: nothing stops the app. */
   public override worksRefusal(app: string): Refusal | null {
-    return this._worksUp ? null : new Refusal("works-down", { app });
+    return this._worksUp ? null : new Refusal("/system/exchange/reasons/works-down", { app });
   }
 
   /* ───────────── the sale ───────────── */

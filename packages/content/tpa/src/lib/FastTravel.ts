@@ -301,7 +301,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       const cred = line.ensureCredential("travel");
       if (cred.isRegistered(ref)) return { ok: true, facts: { already: true } };
       cred.register(ref);
-      void line.keep();
+      line.keepSoon();
       return { ok: true, facts: { already: false } };
     }
 

@@ -95,7 +95,7 @@ describe('the works', () => {
     expect(w.worksRefusal('Calendar')).toBeNull();
     w.setWorksUp(false);
     const why = w.worksRefusal('Calendar');
-    expect(why?.reason).toBe('works-down');
+    expect(why?.reason).toBe('/system/exchange/reasons/works-down');
     expect(why?.facts.app).toBe('Calendar');
     w.setWorksUp(true);
     expect(w.isWorksUp()).toBe(true);

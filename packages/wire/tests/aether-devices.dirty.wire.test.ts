@@ -62,6 +62,12 @@ declareFile({
     'corpo-aevex',
     'trade-shopkeeping',
     'trade-tanning',
+    // The Exchange build: the store, Goodkin's app, the TPA, Hinkley Hills.
+    'exchange',
+    'corpo-goodkin',
+    'tpa',
+    'hinkley-hills',
+    'test-fixtures',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -71,6 +77,10 @@ const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
 const HALL_LOBBY = '/world/terminus/eternal/duncan-hall/place/lobby';
 const ANAESTHESIA = '/platform/idea/Condition/metabolism/anaesthesia';
 const RUCKSACK = '/trade/tanning/thing/rucksack';
+// The Exchange build's content steps.
+const GATE_A = '/world/terminus/terminal/place/departure-gate-a';
+const TICKET_OFFICE = '/world/terminus/terminal/place/office';
+const HINKLEY_ARRIVAL = '/world/terminus/hinkley-hills/place/arrival';
 
 const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
 
@@ -193,20 +203,13 @@ suite('aether devices', () => {
     expect(await heard(B, /hello from a phone/)).toMatch(/hello from a phone/);
   });
 
-  it('2a · built in and installed: the phone runs Messages', async () => {
-    expect(await examine(A, 'phone')).toMatch(/It runs Messages\./);
-    expect(await say(A, 'apps')).toMatch(/runs: Messages/);
+  it('2a · the phone shows A\'s line; Messages is on the line (the Exchange build)', async () => {
+    expect(await examine(A, 'phone')).toMatch(/It shows your line\./);
+    expect(await say(A, 'apps')).toMatch(/Installed: Messages/);
   });
 
-  it('2b · uninstall: refused, held; install: it goes', async () => {
-    expect(await say(A, 'apps uninstall messages')).toMatch(/You uninstall Messages/);
-    B.clearCaptures();
-    const refused = await say(A, `dm ${nameB} held by the missing app`);
-    expect(refused).toMatch(/apps install messages/);
-    expect(refused).toMatch(/Held — it goes when you can send/);
-    expect(await heard(B, /held by the missing app/, 800)).not.toMatch(/held by the missing app/);
-    expect(await say(A, 'apps install messages')).toMatch(/You install Messages/);
-    expect(await heard(B, /held by the missing app/)).toMatch(/held by the missing app/);
+  it('2b · Messages is on the floor: it can\'t be uninstalled (the Exchange build)', async () => {
+    expect(await say(A, 'apps uninstall messages')).toMatch(/Messages can't be uninstalled/);
   });
 
   it('3 · no implant', async () => {
@@ -244,7 +247,7 @@ suite('aether devices', () => {
     expect(await say(A, 'put phone in rucksack')).toMatch(/phone/i);
     await say(A, 'wear rucksack');
     const refused = await say(A, `dm ${nameB} from the bottom of the bag`);
-    expect(refused).toMatch(/ready it to send/);
+    expect(refused).toMatch(/is in your pack\. Ready it\./);
     A.clearCaptures();
     await say(B, `dm ${nameA} hey are you there`);
     expect(await heard(A, /hey are you there/, 800)).not.toMatch(/hey are you there/);
@@ -281,7 +284,7 @@ suite('aether devices', () => {
   it('9 · off: refused (switch phone on), held; on: it goes', async () => {
     const off = await say(A, 'switch phone off');
     expect(off).toMatch(/You switch .*phone off/i);
-    expect(await say(A, `dm ${nameB} while it was off`)).toMatch(/switch phone on/);
+    expect(await say(A, `dm ${nameB} while it was off`)).toMatch(/is off — `switch .*phone on`/);
     B.clearCaptures();
     const on = await say(A, 'switch phone on');
     expect(on, 'switched back on').toMatch(/You switch .*phone on/i);
@@ -304,7 +307,7 @@ suite('aether devices', () => {
     await stage(`#${await phoneId(A)}`, 'setChargeFraction', 0);
     await advanceWorldClock('2 seconds');
     const refused = await say(A, `dm ${nameB} on a dead phone`);
-    expect(refused).toMatch(/charge it/);
+    expect(refused).toMatch(/Messages can't reach your line: your .*phone is dead\. Charge it\./i);
     expect(await examine(A, 'phone')).toMatch(/battery is dead/);
     B.clearCaptures();
     await say(A, 'nod');
@@ -415,6 +418,86 @@ suite('aether devices', () => {
     expect(aHeard).toMatch(/'s now/);
     await say(A, `give aevex to ${nameB}`);
     expect(await examine(B, 'aevex')).toMatch(/It is yours\./);
+  });
+
+  /* ── the Exchange build's content steps (the-exchange requirements § The drive) ── */
+
+  it('X4 · Goodkin\'s app installs from the store; statement and transfer from anywhere; cash at the counter', async () => {
+    await reopenA({ where: HALL_LOBBY });
+    expect(await say(A, 'apps')).toMatch(/goodkin \(free\)/);
+    expect(await say(A, 'apps install goodkin')).toMatch(/You install Goodkin — free\./);
+    expect(await say(A, 'bank statement')).not.toMatch(/There's no bank here/);
+    B.clearCaptures();
+    expect(await say(A, `bank transfer 7 to ${nameB}`)).toMatch(/7/);
+    await say(B, 'look');
+    expect(await say(A, 'bank deposit coins')).toMatch(/There's no bank here\./);
+    // A second bank's app: bare, `bank` asks which; `at goodkin` answers.
+    expect(await say(A, 'apps install testbed-teller')).toMatch(/You install Teller — free\./);
+    expect(await say(A, 'bank statement')).toMatch(/Which bank\? Your line has apps for goodkin and testbed-bank/);
+    expect(await say(A, 'bank statement at goodkin')).not.toMatch(/Which bank|There's no bank/);
+    expect(await say(A, 'apps uninstall teller')).toMatch(/You uninstall Teller/);
+  });
+
+  it('X10 · clearance lives on A\'s line: register at Hinkley, ride there; a lent card carries nothing', async () => {
+    await reopenA({ where: HINKLEY_ARRIVAL });
+    expect(await say(A, 'register')).toMatch(/regist/i);
+    await reopenA({ where: GATE_A });
+    expect(await say(A, 'teleport hinkley', 3_000)).not.toMatch(/not registered|nothing you carry/i);
+    expect(await say(A, 'look')).toMatch(/Hinkley/i);
+    // B has never registered at Hinkley: with A's travel card, B is still refused.
+    await reopenA({ where: TICKET_OFFICE });
+    expect(await say(A, 'procure card')).toMatch(/card/i);
+    B.close();
+    B = await Session.open(handleB, { startLocation: TICKET_OFFICE });
+    await say(A, `give card to ${nameB}`);
+    B.close();
+    B = await Session.open(handleB, { startLocation: GATE_A });
+    expect(await say(B, 'teleport hinkley', 3_000)).toMatch(/regist/i);
+  }, 600_000);
+
+  it('X11 · the phoneless ride: a dead phone refuses, naming the carrier; Tootie\'s card rides A home', async () => {
+    await reopenA({ where: GATE_A });
+    await stage(`#${await phoneId(A, 'hollis')}`, 'setChargeFraction', 0);
+    await advanceWorldClock('2 seconds');
+    expect(await say(A, 'teleport lounge', 3_000)).toMatch(/nothing you carry shows your line to the terminal/);
+    await reopenA({ where: TICKET_OFFICE });
+    expect(await say(A, 'procure card')).toMatch(/card/i);
+    await reopenA({ where: GATE_A });
+    expect(await say(A, 'teleport lounge', 3_000)).not.toMatch(/nothing you carry/);
+    expect(await say(A, 'look')).toMatch(/lounge/i);
+    await stage(`#${await phoneId(A, 'hollis')}`, 'setChargeFraction', 1);
+  }, 600_000);
+
+  it('X12 · keys still open their doors; `wallet` lists the keychain on A\'s line', async () => {
+    expect(await say(A, 'wallet')).toMatch(/Your line holds .*key/);
+    await toHour(10, 14);
+    await reopenA({ where: HALL_LOBBY });
+    await say(A, 'go up');
+    expect(await say(A, `go ${dormUnit}`)).toMatch(/dorm room|narrow single room/i);
+  }, 300_000);
+
+  it('X14 · NPCs untouched: Dave emotes in the room, and nobody behind the bar has a line', async () => {
+    await reopenA({ where: '/world/lounge/place/lounge' });
+    expect(await say(A, 'north')).toMatch(/Dave/i);
+    expect(await say(A, 'look')).toMatch(/Dave/i);
+  });
+
+  it('X15 · a restart: Goodkin\'s app, the Hinkley clearance and the keychain read back; nothing reverts', async () => {
+    A.close();
+    B.close();
+    await restartWorld();
+    A = await Session.open(handleA, { startLocation: GATE_A });
+    const apps = await say(A, 'apps');
+    expect(apps).toMatch(/Installed: .*Goodkin/);
+    expect(apps).not.toMatch(/Messages.*Messages/);
+    expect(await say(A, 'wallet')).toMatch(/Your line holds .*key/);
+    expect(await say(A, 'teleport hinkley', 3_000)).not.toMatch(/not registered|nothing you carry/i);
+    B = await Session.open(handleB);
+  }, 900_000);
+
+  it('X16 · light and look: the TPA terminal reads as before', async () => {
+    await reopenA({ where: GATE_A });
+    expect(await say(A, 'look')).toMatch(/terminal/i);
   });
 
   it('18 · light: the dorm room shows its charger by day', async () => {

@@ -11,7 +11,6 @@ import { ContractApi } from "../../../../api/contract";
 import { MixinApi } from "../../../../api/mixin";
 import { Mml } from "../../../../api/mml";
 import { StuffApi } from '../../../../api/stuff';
-import { WorldClockApi } from "../../../../api/worldclock";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
 
 const TOPIC = "act.deed";
@@ -67,12 +66,10 @@ export default class WalletShowController extends BankingControllerBase<CommandM
     if (keys.length > 0) {
       out.push(`Your line holds ${keys.length === 1 ? "a key" : `${keys.length} keys`} on its keychain (${keys.map((k) => k.keyway).join(", ")}).`);
     }
-    const now = Math.floor(WorldClockApi.getNow().value);
-    const licenses = line.getCredential("license");
-    const held = (licenses?.getLicenses() ?? []).map((l) =>
+    const held = line.licenseStates().map((l) =>
       l.kind === "owned"
         ? `${l.listing} (yours to keep)`
-        : licenses!.stateOf(l.listing, now) === "lapsed"
+        : l.state === "lapsed"
           ? `${l.listing} (lapsed)`
           : `${l.listing} (subscribed)`,
     );

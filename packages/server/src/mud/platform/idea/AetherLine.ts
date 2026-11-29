@@ -36,6 +36,7 @@ import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { DiagnosticApi } from '../../api/diagnostics';
+import { CommandApi } from '../../api/command';
 import { WorldClockApi } from '../../api/worldclock';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
@@ -205,6 +206,14 @@ export default class AetherLine extends AetherLineBase {
     };
   }
 
+  /** Every license on the line, with whether it is held or lapsed now — what `wallet` lists. */
+  licenseStates(): { listing: string; kind: 'owned' | 'subscription'; state: LicenseState }[] {
+    const licenses = this.getCredential('license');
+    if (!licenses) return [];
+    const now = this.nowS();
+    return licenses.getLicenses().map((l) => ({ listing: l.listing, kind: l.kind, state: licenses.stateOf(l.listing, now) }));
+  }
+
   /** Game seconds now. */
   private nowS(): number {
     return Math.floor(WorldClockApi.getNow().value);
@@ -293,6 +302,9 @@ export default class AetherLine extends AetherLineBase {
       try {
         await this.buy(quote.listing);
       } catch {
+        // @quiet a sale that does not clear — no account linked, too little
+        // in it — has moved nothing (the settlement posts all its legs or
+        // none), and the refusal below says so.
         return refused('app-unaffordable', { app: this.nameOf(path), price: `${quote.due.minor}z` });
       }
     }
@@ -364,7 +376,8 @@ export default class AetherLine extends AetherLineBase {
     try {
       path = AppApi.setting(AppSettingKeys.exchangeWorksPath) || '';
     } catch {
-      return null; // settings unwarmed (unit fixtures): a session line
+      // @quiet settings unwarmed (unit fixtures): a session line.
+      return null;
     }
     if (!path) return null;
     const keeper = await StuffApi.singleton<Stuff>(path).catch(() => null);
@@ -381,16 +394,17 @@ export default class AetherLine extends AetherLineBase {
     return person !== null && MixinApi.isHasLine(person) ? person.lineKey() : null;
   }
 
-  /**
-   * Why `app` will not run on this line now, beyond reach, or `null`.
-   *
-   * @nothing nothing on the line stops it.
-   */
   /** Does `app` ride the field itself (Messages) — never gated on reach or the works? */
   appRidesField(app: Stuff & AetherHosted): boolean {
     return app instanceof App && app.ridesTheField();
   }
 
+  /**
+   * Why `app` will not run on this line now, beyond reach — the works down,
+   * its subscription lapsed — or `null`.
+   *
+   * @nothing nothing on the line stops it.
+   */
   appRefusal(app: Stuff & AetherHosted): Refusal | null {
     // ⭐ Messages rides the field itself (§ 12.5): it never asks the works.
     if (this.appRidesField(app)) return null;
@@ -448,6 +462,7 @@ export default class AetherLine extends AetherLineBase {
         changed = true;
         this.tell(`Your ${this.nameOf(row.path)} subscription renewed: ${row.price}z for ${row.termDays} days.`);
       } catch {
+        // @quiet the person is told: the sale did not clear, so it lapses.
         this.tell(`Your ${this.nameOf(row.path)} subscription lapsed — your account couldn't cover ${row.price}z. \`apps install ${listing}\` renews it.`);
       }
     }
@@ -460,7 +475,7 @@ export default class AetherLine extends AetherLineBase {
    */
   setLicenseTerm(listing: string, paidThroughS: number): boolean {
     const ok = this.getCredential('license')?.setPaidThrough(listing, paidThroughS) ?? false;
-    if (ok) void this.keep();
+    if (ok) this.keepSoon();
     return ok;
   }
 
@@ -481,6 +496,15 @@ export default class AetherLine extends AetherLineBase {
   keep(): Promise<void> {
     this._keeping = this._keeping.then(() => this.fileNow());
     return this._keeping;
+  }
+
+  /**
+   * File the record without waiting — for an issuer that cannot await (a
+   * synchronous credential write: a key cut, a stop registered). A failure
+   * is reported, never floated.
+   */
+  keepSoon(): void {
+    this.keep().catch((err: unknown) => CommandApi.reportFailure(err));
   }
 
   private async fileNow(): Promise<void> {

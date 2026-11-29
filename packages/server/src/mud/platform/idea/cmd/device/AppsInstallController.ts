@@ -69,6 +69,7 @@ export default class AppsInstallController extends AppsControllerBase {
     try {
       return await interactive.promptConfirm(label, 'no');
     } catch {
+      // @quiet a prompt that fails (the client went away) is a no.
       return false;
     }
   }

@@ -53,10 +53,7 @@ export abstract class BankControllerBase<
 > extends BankingControllerBase<T> {
   async execute(model: T, context: CommandContext): Promise<void> {
     const answer = BankingApi.bankFor(model.bank, this.counterHere(context));
-    if (!answer.ok) {
-      if (answer.reason === "no-bank-here") return this.noBankHere(context);
-      return this.refuse(context, answer);
-    }
+    if (!answer.ok) return this.refuse(context, answer);
     return this.atBank({ bank: answer.bank, counter: answer.counter }, model, context);
   }
 
@@ -67,13 +64,9 @@ export abstract class BankControllerBase<
     context: CommandContext,
   ): Promise<void>;
 
-  /** *There's no bank here.* — said and noted. */
+  /** *There's no bank here.* — the `no-bank-here` row words it. */
   protected noBankHere(context: CommandContext): void {
-    MessageApi.scene(context.commandGiver)
-      .topic(TOPIC)
-      .toSelf(Mml.compose`There's no bank here.`)
-      .send();
-    context.note({ kind: "controller-rejected", reason: "no-bank-here", detail: "bank" });
+    this.refuse(context, { ok: false, reason: "no-bank-here", facts: {} });
   }
 
   /**

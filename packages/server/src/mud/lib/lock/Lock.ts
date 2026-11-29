@@ -192,7 +192,7 @@ function addToKeychain(
   const cred = line.ensureCredential("key");
   if (master) cred.addMaster(technology);
   else cred.addKey(keyway, technology);
-  void line.keep();
+  line.keepSoon();
 }
 
 /** Clone a physical `Key` Thing carrying the entry into the holder's

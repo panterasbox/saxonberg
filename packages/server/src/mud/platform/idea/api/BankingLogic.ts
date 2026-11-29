@@ -23,6 +23,7 @@ import type { CoinLine, CoinSupply } from "../../../lib/banking/Coinage";
 import { BankTransaction } from "../../../lib/banking/Transaction";
 import type { LedgerLeg } from "../../../lib/banking/Transaction";
 import type { Bank } from "../../../lib/banking/Bank";
+import { GrammarApi } from "../../../api/grammar";
 import BankApp from "../BankApp";
 import type { BankAnswer } from "../../../api/banking";
 import type { PaymentCredential } from "../../../lib/credential/Credential";
@@ -1351,7 +1352,7 @@ function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCreden
 function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null; keep: () => void } {
   if (MixinApi.isHasLine(actor)) {
     const line = actor.getLine();
-    return { cred: line?.ensureCredential("payment") ?? null, keep: () => void line?.keep() };
+    return { cred: line?.ensureCredential("payment") ?? null, keep: () => line?.keepSoon() };
   }
   return { cred: reachableCredential(actor), keep: () => undefined };
 }
@@ -1371,19 +1372,21 @@ function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): 
   for (const a of line?.getHostedApps() ?? []) {
     if (a instanceof BankApp && !apps.includes(a.getBank())) apps.push(a.getBank());
   }
-  const named = word?.trim().toLowerCase() ?? "";
   const list = (keys: string[]): string =>
     keys.length <= 1 ? (keys[0] ?? "") : `${keys.slice(0, -1).join(", ")} and ${keys[keys.length - 1]}`;
-  if (named) {
-    if (counter !== null && counter.getBank().toLowerCase() === named) {
-      return { ok: true, bank: counter.getBank(), counter };
-    }
-    const app = apps.find((k) => k.toLowerCase() === named);
-    if (app !== undefined) {
-      return { ok: true, bank: app, counter: counter !== null && counter.getBank() === app ? counter : null };
-    }
+  if (word !== undefined && word.trim() !== "") {
+    // ⭐ The one naming rule (naming overhaul D-C5): the bank by its key.
     const banks = [...new Set([...(counter ? [counter.getBank()] : []), ...apps])];
-    return { ok: false, reason: "bank-unknown", facts: { bank: word!.trim(), banks: list(banks) } };
+    const answer = GrammarApi.nameAmong(
+      word,
+      banks.map((key) => ({ value: key, keywords: [key, key.replace(/-/g, " ")], title: key })),
+    );
+    if (answer.kind === "one") {
+      const bank = answer.one;
+      return { ok: true, bank, counter: counter !== null && counter.getBank() === bank ? counter : null };
+    }
+    if (answer.kind === "tie") return { ok: false, reason: "bank-which", facts: { banks: list(answer.tie) } };
+    return { ok: false, reason: "bank-unknown", facts: { bank: word.trim(), banks: list(banks) } };
   }
   if (counter !== null) return { ok: true, bank: counter.getBank(), counter };
   if (apps.length === 1) return { ok: true, bank: apps[0]!, counter: null };

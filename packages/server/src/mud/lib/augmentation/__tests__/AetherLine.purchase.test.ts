@@ -33,13 +33,13 @@ import type { StoreApp } from '../../../platform/idea/AppStore';
 import type { SettlementReceipt } from '../../banking/Charge';
 
 const KEEPER = '/test/exchange/works';
-const NOTES = '/world/testbed/idea/app/notes';
-const PLUS = '/world/testbed/idea/app/plus';
+const NOTES = '/test/exchange/app/notes';
+const PLUS = '/test/exchange/app/plus';
 const DAY = 86_400;
 
 const STORE: StoreApp[] = [
-  { key: 'testbed-notes', path: NOTES, price: 10, license: 'owned', termDays: 0, publisher: '/world/testbed/idea/works' },
-  { key: 'testbed-plus', path: PLUS, price: 10, license: 'subscription', termDays: 30, publisher: '/world/testbed/idea/works' },
+  { key: 'testbed-notes', path: NOTES, price: 10, license: 'owned', termDays: 0, publisher: '/test/exchange/publisher' },
+  { key: 'testbed-plus', path: PLUS, price: 10, license: 'subscription', termDays: 30, publisher: '/test/exchange/publisher' },
 ];
 
 class Person extends HasLineMixin(CommandGiverMixin(Body)) {}

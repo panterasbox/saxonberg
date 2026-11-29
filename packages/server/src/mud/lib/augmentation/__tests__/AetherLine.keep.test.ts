@@ -95,7 +95,7 @@ describe('a line is the Exchange\'s record', () => {
     expect(keeper!.book.get('p1')?.installedApps).toEqual([MESSAGES, WALLET, CALENDAR]);
     // Change it: uninstall Calendar, register a stop, issue a key.
     expect((await line.uninstall('calendar')).ok).toBe(true);
-    line.ensureCredential('travel').register('/world/x/node');
+    line.ensureCredential('travel').register('/test/x/node');
     line.ensureCredential('key').addKey('dorm-12', 'pin-tumbler');
     await line.keep();
 
@@ -106,7 +106,7 @@ describe('a line is the Exchange\'s record', () => {
     const back = again.getLine()!;
     expect(back.getInstalledApps()).toEqual([MESSAGES, WALLET]);
     expect(back.getHostedApps()).toHaveLength(2);
-    expect(back.getCredential('travel')?.isRegistered('/world/x/node')).toBe(true);
+    expect(back.getCredential('travel')?.isRegistered('/test/x/node')).toBe(true);
     expect(back.getCredential('key')?.authorize('dorm-12', 'pin-tumbler')).toBe(true);
     expect(back.getCredential('key')?.getKeys()).toHaveLength(1);
   });
