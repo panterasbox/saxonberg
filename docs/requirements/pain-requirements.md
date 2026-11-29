@@ -69,7 +69,7 @@ sign others and a medic read, and the conscious patient on the table.
   it is, read by competence.
 - **A conscious operation goes as hard as the patient's pain**, eased by
   whatever relief they have taken.
-- **A new hurting illness is a row**, not code.
+- **A new hurting illness or painkiller is a row**, not code.
 
 ## Non-goals
 
@@ -98,8 +98,9 @@ every pack, so it cannot be a trade's. The **content** it reads stays where it
 lives: wound types' weights and characters on the platform's wound data;
 `relief` on the platform's analgesia and alcohol conditions; a hurting
 condition's pain on its own row (venom); the operations in `trade-medicine`.
-⭐ **A second instance needs no code**: a new illness that hurts, a new
-painkiller and a new wound type are all rows.
+⭐ **A second instance needs no code**: a new illness that hurts and a new
+painkiller are rows. (A new wound *type* is engine vocabulary and already
+needs code; its pain weight is declared beside its behavior.)
 
 ## Collisions
 
@@ -138,12 +139,12 @@ hurts. A future colic or kidney stone hurts by content alone.
 hurting."* Naming the organ stays the medic's skill; the region is the honest
 clue that sends you to one. A condition names the place its row gives.
 
-### S5 · Each wound type has a weight and a character, as data — *owner, lens 1 + 2*
+### S5 · Each wound type has a weight and a character, declared with its behavior — *owner, lens 1*
 Burn and caustic *burning*, high · fracture *sharp, deep*, high · avulsion
 *tearing*, high · rupture *a deep ache*, high and regional · laceration and
 puncture *stinging*, moderate · foreign body *stabbing*, moderate, until it is
-out · contusion *aching*, low · **frostbite numb while frozen, burning on
-rewarming** — the honest trap. A **splint** removes most of a fracture's pain;
+out · contusion *aching*, low · **frostbite numb while frozen, burning once
+`warm`ed** — the honest trap. A **splint** removes most of a fracture's pain;
 a **dressing** eases a little.
 
 ### S6 · Nerves decide whether it can hurt — *lens 1*
@@ -201,8 +202,8 @@ ships, and is rewarmed).
    diagnostic clue, frostbite's numbness, immobilization as pain relief. All
    derivable from the wound model, nothing tabled per case.
 2. **Creative expression** — the ordinary case is no work: every wound already
-   hurts. The bespoke case is rows: an author's new illness, painkiller or
-   wound type, with no code.
+   hurts. The bespoke case is rows: an author's new illness or painkiller,
+   with no code.
 3. **a Immersion** — felt in words, never a number; it works in the dark; a
    dulled patient looks fine. **b Participation** — a polity could ban willow
    tea and get more suffering and fewer hidden bleeds (physiology's own
