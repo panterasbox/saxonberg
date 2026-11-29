@@ -5,8 +5,6 @@
 class: /platform/agent/Extra
 extends: /stuff/agent/person
 data:
-  costume:
-    - /stuff/thing/clothes/white-coat
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive
   shortDescription: night registrar
@@ -19,11 +17,6 @@ data:
     - { disposition: diligence, valence: 55 }
     - { disposition: sociability, valence: -30 }
   behaviors:
-    - brain: /trade/medicine/behavior/banks
-      trigger: candidate
-      config:
-        window: /world/terminus/infirmary/thing/blood-window
-        quiet: true
     # ⭐ The night keeper knows the Decree too (W6 drive finding: the day
     # registrar is off-shift at night, so without this the window's history
     # is untellable after dark).

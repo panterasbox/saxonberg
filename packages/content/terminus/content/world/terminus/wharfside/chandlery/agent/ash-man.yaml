@@ -26,8 +26,3 @@ data:
     - { discipline: retail-sales, asserting: novice }
   dispositions:
     - { disposition: diligence, valence: 55 }
-  behaviors:
-    - brain: /trade/potash/behavior/ashes
-      trigger: candidate
-      config:
-        counter: /world/terminus/wharfside/chandlery/thing/counter

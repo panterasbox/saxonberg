@@ -3,8 +3,6 @@
 class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
-  costume:
-    - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive
   name: Dunny
@@ -19,6 +17,3 @@ data:
     - { discipline: diving, asserting: novice }
   props:
     - /trade/diving/thing/hose
-  behaviors:
-    - brain: /trade/diving/behavior/cranks
-      trigger: candidate

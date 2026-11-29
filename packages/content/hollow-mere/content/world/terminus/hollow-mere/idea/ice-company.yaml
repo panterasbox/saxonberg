@@ -27,17 +27,41 @@ data:
       label: working the house
       wageRate: 3
       fulfills: [ice-harvesting]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/ice/behavior/keeps-house
+          trigger: candidate
+          while: held
+          config: { stack: stack }
     - key: crew
       noun: cutter
       label: cutting ice
       wageRate: 4
       headcount: 2
       fulfills: [ice-harvesting]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/ice/behavior/harvests
+          trigger: candidate
+          while: held
+          config: { pool: /world/terminus/hollow-mere/place/pool, shore: /world/terminus/hollow-mere/place/shore, out: north, back: south }
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /trade/ice/thing/saw-sling
     - key: ice-boss
       noun: boss
       label: running the harvest
       wageRate: 6
       fulfills: [ice-harvesting]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/ice/behavior/bosses
+          trigger: candidate
+          while: held
+          config: { marginKg: 200, pool: /world/terminus/hollow-mere/place/pool, shore: /world/terminus/hollow-mere/place/shore, out: north, back: south }
   rosterSlots:
     - positionKey: keeper
       assignee: /world/terminus/hollow-mere/agent/keeper

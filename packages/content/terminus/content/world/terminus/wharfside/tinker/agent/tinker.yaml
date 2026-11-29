@@ -47,6 +47,3 @@ data:
   # smelter's charcoal) — "where there is a fire: iron mended there" was a
   # promise nothing kept until a player lit it (the repair build's walk).
   # Idle at every stop with no fire.
-  behaviors:
-    - brain: /lib/behavior/stokes
-      trigger: candidate

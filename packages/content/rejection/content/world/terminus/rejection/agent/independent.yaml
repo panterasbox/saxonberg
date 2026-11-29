@@ -42,11 +42,3 @@ data:
   props:
     - /trade/mining/thing/pick
     - /world/terminus/rejection/thing/glowcap-jar
-  behaviors:
-    - brain: /trade/mining/behavior/delves
-      trigger: candidate
-      config:
-        home: /world/terminus/rejection/place/fringe-claim
-        shelf: /world/terminus/rejection/thing/assay-counter
-        ask: 6
-        batch: 3

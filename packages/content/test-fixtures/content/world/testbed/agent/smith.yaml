@@ -2,10 +2,14 @@
 # day (agent-taxonomy D14). ⭐ Her row says WHO she is and nothing about the
 # job: no `stokes`, no jacket. Both come from the seat she holds, which is
 # what the drive checks. ⚠ TEST-ONLY.
-class: /platform/agent/Extra
+class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
-  keywords: [smith, extra, person]
+  # A Cast, not an Extra: she holds a dossier (`archetype`, `competence`),
+  # which only the named rung carries (lint:instanceable invariant 12).
+  name: Hedda
+  pronouns: she
+  keywords: [hedda, smith, person]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive
   shortDescription: smith

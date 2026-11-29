@@ -27,12 +27,41 @@ data:
       purchases: true
       fulfills: [brickmaking]
       headcount: 3
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/ceramics/behavior/moulds
+          trigger: candidate
+          config:
+            shed: /world/terminus/hearts-delight/brickfield/place/moulding-shed
+            temper: /world/terminus/hearts-delight/brickfield/thing/temper-pit
+            hacks: /world/terminus/hearts-delight/brickfield/place/hacks
+            pit: /world/terminus/hearts-delight/brickfield/place/clay-pit
+            # ⭐ What this worker knows of the world — an extent; every walk is
+            # planned within it and taken a `go` at a time (B107; it was a
+            # hand-written `ways:` list).
+            knows: /world/terminus/hearts-delight/brickfield
     - key: setter
       noun: setter
       label: at the clamp
       wageRate: 5
       purchases: true
       fulfills: [brickmaking]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/ceramics/behavior/sets
+          trigger: candidate
+          config:
+            home: /world/terminus/hearts-delight/brickfield/place/clamp-ground
+            clamp: /trade/ceramics/thing/clamp
+            hacks: /world/terminus/hearts-delight/brickfield/place/hacks
+            batch: 40
+            burn: 3 days
+            # ⭐ What this worker knows of the world — an extent; every walk is
+            # planned within it and taken a `go` at a time (B107; it was a
+            # hand-written `ways:` list).
+            knows: /world/terminus/hearts-delight/brickfield
   rosterSlots:
     - positionKey: master
       assignee: /world/terminus/hearts-delight/brickfield/agent/brickmaster

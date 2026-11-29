@@ -29,12 +29,3 @@ data:
   archetype: hand
   competence:
     - { discipline: textiles, asserting: competent }
-  behaviors:
-    - brain: /trade/shopkeeping/behavior/consigns
-      trigger: candidate
-      config:
-        stock: /world/terminus/wharfside/mill/thing/stock
-        shelf: /world/terminus/general-store/counter
-        batch: 2
-        ask:
-          cloth:linen: 40

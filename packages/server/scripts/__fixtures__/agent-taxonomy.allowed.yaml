@@ -37,3 +37,60 @@
 # W4 — the testbed works and its smith (test-fixtures, D14).
 - { row: /world/testbed/idea/works, field: (row), change: added }
 - { row: /world/testbed/agent/smith, field: (row), change: added }
+
+# W5 — each house whose seats took up their holders' work or kit (D11); the
+# holders themselves compose equal to the baseline (--compose-seats).
+- { row: /trade/haulage/idea/carrier-business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/counting-houses/business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/counting-houses/distributor/idea/business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/eternal/campus-farm/idea/farm-unit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/general-store/business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/bottling/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/brewing/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/crowsfoot/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/farm/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/hollis/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/oilworks/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/pantry/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/sugar-house/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/veshko/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/goods-yards/vintner/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/harbor/ships/coaster/idea/company, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/harbor/ships/ketch/idea/company, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/hearthworks/idea/business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/hearts-delight/brickfield/idea/brickmaster, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/hearts-delight/brickfield/idea/pottery, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/hearts-delight/ditch/idea/company, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/hearts-delight/idea/dairy-business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/hearts-delight/public-works/idea/department, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/hearts-delight/silk-house/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/hollow-mere/idea/ice-company, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/infirmary/business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/infirmary/idea/bloodworks, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/infirmary/idea/window, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/market/business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/mayfield-row/tailor/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/nesbit-ferry/idea/ferry, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/registry/business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/rejection/idea/coop-business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/rejection/idea/fringe-outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/rejection/idea/fuel-yard-business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/rejection/idea/glasshouse-business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/rejection/idea/provisioning-business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/rejection/idea/smelter-business, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/waponi-woo/idea/estate, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/wharfside/chandlery/idea/ash-round, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/wharfside/colorman/idea/painters-round, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/wharfside/diving/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/wharfside/idea/harbor-works, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/wharfside/mill/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/wharfside/ropewalk/idea/outfit, field: positions, change: duties/kit moved from the holders }
+- { row: /world/terminus/wharfside/tinker/idea/round, field: positions, change: duties/kit moved from the holders }
+
+# W5 — the bar's two designed changes (owner, 2026-11-28; plan § Framing).
+# Dave: `enforces` moves to the owner seat and gains `floor` (he keeps the
+# bar from the office); his hiring branch is gone. Mara composes equal (her
+# `restocks` is the head-bartender seat's now).
+- { row: /world/lounge/agent/dave, field: behaviors, change: enforces gains floor; the hiring branch removed }
+- { row: /world/lounge/idea/business, field: positions, change: the owner seat in the office; keeper → head-bartender }
+- { row: /world/lounge/idea/business, field: rosterSlots, change: Dave's hours and station; Mara's slot → head-bartender }

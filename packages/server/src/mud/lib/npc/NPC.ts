@@ -127,8 +127,9 @@ export class NPC extends NPCBase {
    * in their kit, by construction (RC6).
    *
    * Each run, idempotently:
-   * 1. **Seats.** For each active employment, the house (loaded on use by
-   *    its recorded path) says which seats this person holds there
+   * 1. **Seats.** For each active employment, the house — if it is
+   *    standing; a record only changes when its house ticks, and every
+   *    change reconciles again — says which seats this person holds there
    *    (`seatsOf`); and a house this person is the PROPRIETOR of names the
    *    seats it covers (`coveredBy: proprietor`) that they do not hold.
    * 2. **Duties.** Each seat's duties are lent under the source
@@ -150,16 +151,13 @@ export class NPC extends NPCBase {
     const seats = new Map<string, HeldSeat>();
     for (const e of this.getActiveEmployments()) {
       const housePath = e.organizationPath;
-      let house: Stuff;
-      try {
-        house = await StuffApi.singleton(housePath);
-      } catch (err) {
-        // @quiet here, loud there: a seat whose house will not load lends
-        // nothing, and `_reportSeatFailure` records it on the house's own
-        // diagnostics channel (P3).
-        this._reportSeatFailure(housePath, err);
-        continue;
-      }
+      // ⚠⚠ Only a house that is ALREADY STANDING (agent-taxonomy R2). A
+      // `singleton` here minted a second copy of a house that was not
+      // resident yet (the distilling suite caught it: two outfits at one
+      // path). Nothing is lost by waiting: a record changes only when its
+      // standing house ticks, and every change reconciles again.
+      const house = StuffApi.findByTemplatePath(housePath);
+      if (!house) continue;
       if (!MixinApi.isOrganization(house)) continue;
       for (const position of house.seatsOf(this)) {
         seats.set(`${housePath}#${position.key}`, { house, housePath, position, covered: false });

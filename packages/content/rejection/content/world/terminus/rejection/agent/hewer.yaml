@@ -23,8 +23,6 @@ data:
   # 21 °C by decree.
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
-  costume:
-    - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   lifecycleState: alive
   keywords: [hewer, miner, tutwork]
@@ -42,11 +40,3 @@ data:
   props:
     - /trade/mining/thing/pick
     - /world/terminus/rejection/thing/glowcap-jar
-  behaviors:
-    - brain: /trade/mining/behavior/delves
-      trigger: candidate
-      config:
-        home: /world/terminus/rejection/ferrow/timbered-drift
-        shelf: /world/terminus/rejection/thing/assay-counter
-        ask: 9
-        batch: 3

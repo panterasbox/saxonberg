@@ -12,8 +12,6 @@ data:
   # 21 °C by decree.
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
-  costume:
-    - /stuff/thing/clothes/blazer
   name: Tam Ferrier
   keywords: [clerk, tam, ferrier, brisk, stub, chalk]
   pronouns: she

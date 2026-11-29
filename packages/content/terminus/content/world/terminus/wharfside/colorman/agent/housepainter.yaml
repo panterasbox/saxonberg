@@ -31,5 +31,3 @@ data:
   behaviors:
     - brain: /lib/behavior/introduces
       trigger: arrival
-    - brain: /trade/painting/behavior/paints
-      trigger: candidate

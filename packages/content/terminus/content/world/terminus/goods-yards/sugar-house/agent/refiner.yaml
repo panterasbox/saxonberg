@@ -21,23 +21,6 @@ data:
   competence:
     - { discipline: sugar-refining, asserting: competent }
   behaviors:
-    - brain: /trade/sugar/behavior/refines
-      trigger: candidate
-      config:
-        counter: /world/terminus/goods-yards/sugar-house/thing/stock
-        out: south
-        back: north
-    # ⭐ The keeper's beat (sugar W6): the par sheet read off the floor, the
-    # shortfall posted as a bounty — raw sugar from the island, lime from
-    # Rejection — and what a hauler lands on the bench put on the table.
-    # ⭐ What each line pays is on the par line itself (`rewardPerUnit`,
-    # the outfit), so she orders only what the house can fund.
-    - brain: /lib/behavior/restocks
-      trigger: candidate
-      config:
-        shelf: /stuff/thing/fixture/table
-        board: /trade/haulage/thing/works-board
-        bench: /trade/haulage/thing/receiving-bench
     - brain: /lib/behavior/greets
       trigger: arrival
       config:

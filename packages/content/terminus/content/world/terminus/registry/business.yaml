@@ -27,6 +27,9 @@ data:
       noun: registrar
       label: keeping the city registry
       wageRate: 4
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/blazer
     - key: magistrate
       noun: magistrate
       label: sitting as Magistrate of Terminus

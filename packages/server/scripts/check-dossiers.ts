@@ -96,6 +96,7 @@ import { composesMixin, packSources,
   effectiveDoc,
   inheritanceIndex,
   isAbstractRow,
+  seatDutyHolders,
   type InheritanceIndex,
 } from './pack-roots';
 
@@ -105,6 +106,11 @@ import { composesMixin, packSources,
 let _inheritIdx: InheritanceIndex | null = null;
 function inheritIdx(): InheritanceIndex {
   return (_inheritIdx ??= inheritanceIndex());
+}
+let _dutyHolders: Set<string> | null = null;
+/** People whose job's brains are on their seat (agent-taxonomy W5). */
+function dutyHolders(): Set<string> {
+  return (_dutyHolders ??= seatDutyHolders(inheritIdx()));
 }
 
 
@@ -275,7 +281,8 @@ function main(): void {
   const inventory: string[] = [];
 
   for (const row of rows) {
-    if (!Array.isArray(row.data.behaviors)) continue;
+    // A brain on their seat counts as theirs (agent-taxonomy W5).
+    if (!Array.isArray(row.data.behaviors) && !dutyHolders().has(row.path)) continue;
     const cls = typeof row.raw.class === 'string' ? row.raw.class : '';
     // The rung is `lint:identity`'s question; this gate only needs to
     // know a dossier when it sees one, plus which rows are eligible.

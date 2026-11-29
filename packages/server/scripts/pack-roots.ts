@@ -915,6 +915,31 @@ export function isAbstractRow(path: string, rows: ReadonlyMap<string, TemplateRo
   return rows.get(path)?.raw.abstract === true;
 }
 
+/**
+ * ⭐ Everyone a roster puts in a seat that carries `duties` — the people
+ * whose job's brains live on the SEAT (agent-taxonomy W5). The gates that
+ * find characters "by brain" add this set, so a person whose only
+ * behaviors were their job is not dropped from the census when the work
+ * moves to the seat. Deliberately no wider: a person with no brain and no
+ * duty seat was never in those censuses, and widening them is another
+ * build's question.
+ */
+export function seatDutyHolders(idx: InheritanceIndex): Set<string> {
+  const out = new Set<string>();
+  for (const [path] of idx.rows) {
+    const eff = effectiveRow(path, idx.rows, idx.rules);
+    const positions = Array.isArray(eff.data.positions) ? (eff.data.positions as Array<Record<string, unknown>>) : [];
+    const slots = Array.isArray(eff.data.rosterSlots) ? (eff.data.rosterSlots as Array<Record<string, unknown>>) : [];
+    const dutySeats = new Set(
+      positions.filter((p) => Array.isArray(p?.duties) && (p.duties as unknown[]).length > 0).map((p) => p.key),
+    );
+    for (const sl of slots) {
+      if (dutySeats.has(sl.positionKey) && typeof sl.assignee === "string") out.add(sl.assignee);
+    }
+  }
+  return out;
+}
+
 export function walkYamlFiles(dir: string, out: string[] = []): string[] {
   let entries: string[];
   try {

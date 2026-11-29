@@ -43,26 +43,6 @@ data:
     - { discipline: appraisal, asserting: proficient }
     - { discipline: business-administration, asserting: competent }
   behaviors:
-    # ⭐ The keeper STOCKS the counter (economic bootstrap D14): each beat,
-    # every supplied line short of par sends her to the cash-and-carry to
-    # buy the shortfall on terms as the house — `wallet use house`, `buy
-    # limes` — borrowing `bank borrow … --for stock` at Goodkin's window
-    # first when the till is short (rung 1, the real-bills rung: the loan
-    # buys goods, the goods secure the loan, the sale repays it), then
-    # home to `put` them on the counter. Every step the literal verb; a
-    # refusal at the window is the ladder working. Runs with nobody
-    # online, which is why the shop floor is `boot:`-pinned.
-    - brain: /trade/shopkeeping/behavior/stocks
-      trigger: candidate
-      config:
-        counter: /world/terminus/general-store/counter
-        # ⭐ What this worker knows of the world — an extent; every walk is
-        # planned within it and taken a `go` at a time (B107; it was a
-        # hand-written `ways:` list).
-        # ⭐ (ceramics W6, D28) Her pots and jars come from the Delight
-        # pottery, across the brickfield: a long walk for a basket of pots,
-        # which is why the import backstop exists.
-        knows: /world/terminus
     - brain: /lib/behavior/introduces
       trigger: arrival
     - brain: /lib/behavior/idles

@@ -39,48 +39,6 @@ data:
     # master — but the step it is SEATED to must be reachable.
     - { discipline: fermenting, asserting: proficient }
   behaviors:
-    # The producing beats (fermentation W5). The brewhouse beat mashes
-    # off the board, pitches the house barm, kegs finished ale and
-    # consigns it; alternate mash beats run the LAGER LEG — the cold
-    # mash carried down and pitched with the cold strain. The cold-store
-    # beat kegs finished lager (it never mashes or buys). The W8
-    # switchover retired the keg faucet: every keg on the counter is
-    # now a batch these beats brewed.
-    - brain: /lib/behavior/cellars
-      as: brewhouse
-      trigger: candidate
-      config:
-        home: /world/terminus/goods-yards/brewing/place/floor
-        counterRoom: /trade/distribution/place/cash-and-carry
-        crushes: [mash]
-        pitchJar: true
-        lagerLeg:
-          recipe: /trade/brewing/recipes/lager-mash
-          room: /world/terminus/goods-yards/brewing/place/cold-store
-        buyKeyword: malt
-        inputMin: 1
-        vesselCategory: keg
-        vesselKeyword: keg
-        batch: 3
-        buyEvery: 5
-        asks:
-          ale: 12
-          "cask ale": 14
-    # `as:` — two entries of one brain each need a name of their own, or
-    # a child row (and the beat's intention) cannot tell them apart.
-    - brain: /lib/behavior/cellars
-      as: cold-store
-      trigger: candidate
-      config:
-        home: /world/terminus/goods-yards/brewing/place/cold-store
-        counterRoom: /trade/distribution/place/cash-and-carry
-        crushes: []
-        buyEvery: 0
-        vesselCategory: keg
-        vesselKeyword: keg
-        batch: 3
-        asks:
-          lager: 13
     - brain: /lib/behavior/greets
       trigger: arrival
       config:

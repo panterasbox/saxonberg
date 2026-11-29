@@ -4,8 +4,6 @@
 class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
-  costume:
-    - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive
   name: Bet Carrow
@@ -24,6 +22,3 @@ data:
     - { disposition: composure, valence: 70 }
   props:
     - /trade/diving/thing/lifeline
-  behaviors:
-    - brain: /trade/diving/behavior/tends
-      trigger: candidate

@@ -28,10 +28,3 @@ data:
   behaviors:
     - brain: /lib/behavior/introduces
       trigger: arrival
-    - brain: /trade/haulage/behavior/ferries
-      trigger: candidate
-      config:
-        landings: [/world/terminus/estuary/lower-towpath, /world/terminus/nesbit-ferry/landing]
-        bells: [/world/terminus/nesbit-ferry/thing/near-bell, /world/terminus/nesbit-ferry/thing/far-bell]
-        way: across
-        service: /world/terminus/nesbit-ferry/idea/service

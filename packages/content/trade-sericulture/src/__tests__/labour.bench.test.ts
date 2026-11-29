@@ -139,8 +139,11 @@ describe('the labour bench', () => {
     const reelerWage = wage(MILL + 'idea/outfit.yaml', 'reeler');
     const boltsPerWeb = 2; // a plain weave cuts two
     const perBolt = (s.cocoonsPerWeb! * cocoonPrice + (s.reel! + s.throw! + s.weave!) * reelerWage) / boltsPerWeb;
-    const reeler = data(MILL + 'agent/reeler.yaml');
-    const consigns = (reeler.behaviors as Array<{ brain: string; config: { defaultAsk?: number } }>).find((b) =>
+    // ⭐ Consigning is the reeler SEAT's work (agent-taxonomy W5).
+    const seat = (data(MILL + 'idea/outfit.yaml').positions as Array<{ key: string; duties?: unknown[] }>).find(
+      (p) => p.key === 'reeler',
+    )!;
+    const consigns = (seat.duties as Array<{ brain: string; config: { defaultAsk?: number } }>).find((b) =>
       b.brain.endsWith('/consigns'),
     )!;
     console.info(`  a silk bolt: ${r2(perBolt)} (the linen bolt asks 40)\n`);

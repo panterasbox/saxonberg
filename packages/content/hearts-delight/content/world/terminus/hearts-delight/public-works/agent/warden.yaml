@@ -23,18 +23,6 @@ data:
     - { discipline: colliery, asserting: novice }
   archetype: building-super
   behaviors:
-    # The roster (his department's rosterSlot) puts him on shift 6–20; the
-    # `restocks` beat runs while he is on it. No `shifts` brain: the yard is
-    # his post, not a public street that must empty when he is off.
-    # ⭐ The procurement loop: read the par sheet, post the shortfall on the
-    # works board, and rack what the carter leaves on the bench into the store.
-    - brain: /lib/behavior/restocks
-      trigger: candidate
-      config:
-        shelf: /world/terminus/hearts-delight/public-works/thing/store
-        board: /trade/haulage/thing/works-board
-        bench: /trade/haulage/thing/receiving-bench
-        reward: 30
     - brain: /lib/behavior/idles
       trigger: candidate
       config:
