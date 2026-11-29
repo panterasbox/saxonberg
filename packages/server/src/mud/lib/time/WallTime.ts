@@ -25,17 +25,12 @@
  * act that took the words refused them first.
  *
  * A value object: immutable, never stored as itself (its three strings are
- * fields on the document that carries them).
+ * fields on the calendar entry that carries them — `CalendarEntry`, W8).
  */
 
 /** A refusal this value names — the code of its reason row and its facts. */
 export interface WallTimeProblem {
-  reason:
-    | 'bad-date'
-    | 'bad-time'
-    | 'bad-time-zone'
-    | 'event-time-needs-date'
-    | 'event-time-needs-zone';
+  reason: 'bad-date' | 'bad-time' | 'bad-time-zone' | 'time-needs-zone';
   facts: Readonly<Record<string, string>>;
 }
 
@@ -66,17 +61,13 @@ export class WallTime {
 
   /** Why these words are not a moment, or `null` when they are one. */
   problem(): WallTimeProblem | null {
-    if (this.on.length === 0) {
-      return this.at.length > 0 || this.zone.length > 0
-        ? { reason: 'event-time-needs-date', facts: {} }
-        : { reason: 'bad-date', facts: { value: '' } };
-    }
+    if (this.on.length === 0) return { reason: 'bad-date', facts: { value: '' } };
     if (!this.dateParts()) return { reason: 'bad-date', facts: { value: this.on } };
     if (this.at.length > 0 && !this.timeParts()) {
       return { reason: 'bad-time', facts: { value: this.at } };
     }
     if (this.at.length > 0 && this.zone.length === 0) {
-      return { reason: 'event-time-needs-zone', facts: {} };
+      return { reason: 'time-needs-zone', facts: {} };
     }
     if (this.zone.length > 0 && !this.zoneIsKnown()) {
       return { reason: 'bad-time-zone', facts: { value: this.zone } };

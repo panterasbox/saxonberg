@@ -1,4 +1,0 @@
-# A release given a time or a zone for its event but no date (front-page-sources D17).
-facts: {}
-says: "An event's time needs its date — add --on <YYYY-MM-DD>."
-topic: shell.error

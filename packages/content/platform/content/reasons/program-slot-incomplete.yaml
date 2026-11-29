@@ -1,5 +1,0 @@
-# `program schedule` given part of a weekly slot (front-page-sources D19):
-# the day, the time and the zone are all needed.
-facts: {}
-says: "A weekly slot needs its day, its time and your time zone: program schedule <name> saturday 10:00 America/Los_Angeles — or --clear to remove it."
-topic: shell.error

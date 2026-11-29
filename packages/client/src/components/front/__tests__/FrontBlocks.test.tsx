@@ -61,15 +61,16 @@ describe("the show tile's host line (D11)", () => {
   });
 });
 
-describe("Coming up (D20)", () => {
-  it("merges events and the next show, soonest first, at most four", () => {
+describe("Coming up (W8 C5)", () => {
+  it("the calendars' rows, soonest first, at most four — the show is one of them", () => {
     const events = [
       { headline: "Books open", date: "2026-12-01" },
       { headline: "Town meeting", date: "2026-12-04", atMs: Date.UTC(2026, 11, 4, 19, 0) },
+      { headline: "The Cafe Hour", date: "2026-12-05", atMs: SHOW.nextShowAt! },
       { headline: "Late", date: "2026-12-20", atMs: Date.UTC(2026, 11, 20, 19, 0) },
       { headline: "Later", date: "2026-12-21" },
     ];
-    const rows = calendarOf(events, SHOW, "America/Los_Angeles");
+    const rows = calendarOf(events, "America/Los_Angeles");
     expect(rows.map((r) => r.title)).toEqual(["Books open", "Town meeting", "The Cafe Hour", "Late"]);
   });
 
@@ -78,8 +79,8 @@ describe("Coming up (D20)", () => {
       { headline: "Town meeting", date: "2026-12-04", atMs: Date.UTC(2026, 11, 5, 3, 0) },
       { headline: "Books open", date: "2026-12-01" },
     ];
-    const la = calendarOf(events, null, "America/Los_Angeles");
-    const tokyo = calendarOf(events, null, "Asia/Tokyo");
+    const la = calendarOf(events, "America/Los_Angeles");
+    const tokyo = calendarOf(events, "Asia/Tokyo");
     const meetLa = la.find((r) => r.title === "Town meeting")!;
     const meetTokyo = tokyo.find((r) => r.title === "Town meeting")!;
     expect(meetLa.note).toBe("Fri, Dec 4 · 7 p.m. PST");
@@ -92,10 +93,13 @@ describe("Coming up (D20)", () => {
     expect(booksLa.day).toBe("1");
   });
 
-  it("a repost-sourced event says where it is from; the show lists its carriers", () => {
-    const rows = calendarOf([{ headline: "Fair", date: "2026-12-02", source: "the Terminus Gazette" }], SHOW, "UTC");
-    expect(rows[0]!.note).toMatch(/· from the Terminus Gazette$/);
-    expect(rows[1]!.note).toBe(`${formatShowTime(SHOW.nextShowAt!, "UTC")} · Twitch`);
+  it("⭐ the show's row and the tile format one instant identically; a label is plain text", () => {
+    const rows = calendarOf([{ headline: "<b>The Cafe Hour</b>", date: "2026-12-05", atMs: SHOW.nextShowAt! }], "UTC");
+    expect(rows[0]!.note).toBe(formatShowTime(SHOW.nextShowAt!, "UTC"));
+    setFront({ events: [{ headline: "<b>Fair</b>", date: "2026-12-02" }] });
+    const { unmount } = render(<ComingUp />);
+    expect(screen.getByTestId("coming-up-row").textContent).toContain("<b>Fair</b>");
+    unmount();
   });
 
   it("three states: rows · nothing to show → no block · no answer → no block", () => {

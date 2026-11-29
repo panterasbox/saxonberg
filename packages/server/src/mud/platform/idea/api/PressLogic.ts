@@ -39,7 +39,8 @@ import type {
   PublicArchiveQuery,
 } from '../../../api/press';
 import type { ReleaseFeedFrame, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
-import { WallTime } from '../../../lib/time/WallTime';
+import { Agenda, type CalendarChange, type CalendarOccurrence } from '../../../lib/calendar/Agenda';
+import type { CalendarEntryStored } from '../../../lib/calendar/CalendarEntry';
 import { Refusal } from '../../../lib/errors';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 
@@ -63,17 +64,13 @@ const ARCHIVE_MAX_LIMIT = 100;
  */
 const ARCHIVE_OVERFETCH = 4;
 
-/** How many dated events *Coming up* shows (front-page-sources requirements). */
-const EVENTS_DEFAULT_LIMIT = 4;
-/** Hard cap on the events read. */
-const EVENTS_MAX_LIMIT = 20;
-/**
- * How far behind now the events read starts: a date-only event keys at
- * 00:00 UTC of its date and lasts until that date has ended everywhere
- * (36 h later, D18), so the read reaches back past that and `WallTime`
- * decides each one.
- */
-const EVENTS_LOOKBACK_MS = 2 * 86_400_000;
+/** How many rows *Coming up* shows (front-page-sources requirements). */
+const COMING_UP_DEFAULT_LIMIT = 4;
+/** Hard cap on the coming-up read. */
+const COMING_UP_MAX_LIMIT = 20;
+
+/** Where a publisher's calendar document lives: beside it (W8 C1a). */
+const CALENDAR_LEAF = 'calendar';
 
 /** The live PressBoard singleton, or `null` before it warms. */
 function board(): PressBoard | null {
@@ -169,37 +166,11 @@ async function writeReleaseImpl(
   publisher: Stuff & Publisher,
   release: Release,
 ): Promise<void> {
-  // ⭐ The `eventAt` card key's source (D17) is derived HERE, at the one
-  // write: the instant of a timed event, 00:00 UTC of a date-only one. It
-  // is never a field anybody supplies, so it cannot drift from the date.
-  const moment = release.getEventTime();
-  await DocumentApi.saveRelease(publisher, release.getPath(), {
-    ...(release.serialize() as unknown as Record<string, unknown>),
-    ...(moment ? { eventAtMs: moment.startMs() } : {}),
-  });
-}
-
-/**
- * ⭐ The event date a release will carry, judged as ONE moment (D17): the
- * stored parts with the asked-for ones laid over them. All three empty is
- * no event date. Anything else must be a moment, or the act is refused by
- * its row — thrown, so nothing is minted or written.
- */
-function eventDateImpl(
-  stored: { eventOn: string; eventAt: string; eventZone: string },
-  asked: { eventOn?: string; eventAt?: string; eventZone?: string },
-): { eventOn: string; eventAt: string; eventZone: string } {
-  const moment = new WallTime(
-    asked.eventOn ?? stored.eventOn,
-    asked.eventAt ?? stored.eventAt,
-    asked.eventZone ?? stored.eventZone,
+  await DocumentApi.saveRelease(
+    publisher,
+    release.getPath(),
+    release.serialize() as unknown as Record<string, unknown>,
   );
-  if (moment.on.length === 0 && moment.at.length === 0 && moment.zone.length === 0) {
-    return { eventOn: '', eventAt: '', eventZone: '' };
-  }
-  const problem = moment.problem();
-  if (problem) throw new Refusal(problem.reason, problem.facts);
-  return { eventOn: moment.on, eventAt: moment.at, eventZone: moment.zone };
 }
 
 /**
@@ -260,7 +231,6 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
     );
   }
 
-  const event = eventDateImpl({ eventOn: '', eventAt: '', eventZone: '' }, req);
   const releaseId = SecurityApi.uuid();
   const data: ReleaseData = {
     releaseId,
@@ -277,7 +247,6 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
     retracted: false,
     visibility: req.visibility ?? null,
     source: req.source ?? '',
-    ...event,
   };
   const release = Release.of(
     `${feed}/${releaseId}`,
@@ -302,12 +271,7 @@ async function editImpl(
   if (!existing) return null;
   const publisher = await resolvePublisherImpl(existing.getOwner());
   if (!publisher) return null;
-  const event =
-    patch.eventOn !== undefined || patch.eventAt !== undefined || patch.eventZone !== undefined
-      ? eventDateImpl(existing.serialize(), patch)
-      : null;
   const updated = existing.withPatch({
-    ...(event ?? {}),
     ...(patch.headline !== undefined ? { headline: patch.headline } : {}),
     ...(patch.body !== undefined ? { body: patch.body } : {}),
     ...(patch.kind !== undefined ? { kind: patch.kind } : {}),
@@ -512,43 +476,69 @@ async function publicArchiveImpl(query: PublicArchiveQuery): Promise<PublicRelea
 }
 
 /**
- * ⭐ *Coming up*'s dated events (D17–D18): one ordered read over the
- * `eventAt` card key from a little before now, then the press room's two
- * filters, `event` releases only, live ones only (not retracted, not
- * expired on the world clock), and only those whose moment has not passed
- * at `nowMs` — `WallTime` decides, by the D18 rule.
+ * A publishing organization's calendar (W8 C1a): the `calendar` document
+ * beside it, read by path (no document is no entry yet). ⚠ An Organization
+ * is a template singleton with no runtime store of its own, and
+ * `lint:instanceable` inv. 15 keeps `PersistableMixin` off it, so its
+ * calendar is a document it owns — the release's own pattern.
  */
-async function upcomingEventsImpl(nowMs: number, limit?: number): Promise<FrontEvent[]> {
-  const listed = await listedPublishersImpl();
-  if (listed.size === 0) return [];
+async function publisherCalendarImpl(publisher: Stuff & Publisher): Promise<Agenda> {
+  const doc = await DocumentApi.read(`${publisher.getTemplatePath() ?? ''}/${CALENDAR_LEAF}`);
+  const data = (doc?.data ?? {}) as { entries?: unknown };
+  return new Agenda(Array.isArray(data.entries) ? (data.entries as CalendarEntryStored[]) : []);
+}
+
+/** The publisher at `path`, or the `calendar-no-holder` refusal. */
+async function calendarHolderImpl(path: string): Promise<Stuff & Publisher> {
+  const holder = path.trim().replace(/\/+$/, '');
+  const publisher = await resolvePublisherImpl(holder);
+  if (!publisher) throw new Refusal('calendar-no-holder', { holder });
+  return publisher;
+}
+
+async function calendarOfImpl(path: string): Promise<Agenda> {
+  return publisherCalendarImpl(await calendarHolderImpl(path));
+}
+
+/**
+ * ⭐ Change a publisher's calendar (W8 C3): `press post --as`'s rule — the
+ * acting principal holds one of its publishing positions — then the
+ * `Agenda` judges the change, then the narrow transport writes it.
+ */
+async function amendCalendarImpl(path: string, change: CalendarChange): Promise<Agenda> {
+  const publisher = await calendarHolderImpl(path);
+  const acting = ExecutionContextApi.getActingAuthor() as Stuff | null;
+  if (!acting || !MixinApi.isOrganization(publisher) || !publisher.allowsPublishingBy(acting)) {
+    throw new Refusal('calendar-not-yours', { holder: publisher.getIdentityPath() ?? path });
+  }
+  const current = await publisherCalendarImpl(publisher);
+  const next = current.applying(change, WorldClockApi.getNow().rawValue());
+  await DocumentApi.saveCalendar(publisher, { entries: next.toData() });
+  return next;
+}
+
+/**
+ * ⭐ *Coming up*'s rows from the front page's publishers (W8 C5): each
+ * listed publisher's calendar, read by path, its wall occurrences after
+ * `nowMs` merged soonest first. Placement is the press room's first
+ * filter; a calendar has no members-only entry to filter (it is the
+ * organization's public schedule).
+ */
+async function comingUpImpl(nowMs: number, limit?: number): Promise<FrontEvent[]> {
   const size =
     typeof limit === 'number' && limit > 0
-      ? Math.min(Math.floor(limit), EVENTS_MAX_LIMIT)
-      : EVENTS_DEFAULT_LIMIT;
-  const docs = await DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'eventAt', {
-    min: nowMs - EVENTS_LOOKBACK_MS,
-    order: 'asc',
-    limit: size * ARCHIVE_OVERFETCH,
-  });
-  const gameNow = WorldClockApi.getNow().rawValue();
-  const out: FrontEvent[] = [];
-  for (const release of ownedReleases(docs)) {
-    if (release.getKind() !== 'event') continue;
-    if (release.isRetracted() || release.isExpiredAt(gameNow)) continue;
-    if (!listed.has(release.getPublisher())) continue; // placement
-    if (release.getVisibility() !== 'public') continue; // permission
-    const moment = release.getEventTime();
-    if (!moment || moment.hasPassedAt(nowMs)) continue;
-    const source = release.getSource();
-    out.push({
-      headline: release.getHeadline(),
-      date: moment.on,
-      ...(moment.isTimed() ? { atMs: moment.startMs() } : {}),
-      ...(source.length > 0 ? { source } : {}),
-    });
-    if (out.length >= size) break;
+      ? Math.min(Math.floor(limit), COMING_UP_MAX_LIMIT)
+      : COMING_UP_DEFAULT_LIMIT;
+  const occurrences: CalendarOccurrence[] = [];
+  for (const publisher of await frontPagePublishersImpl()) {
+    occurrences.push(...(await publisherCalendarImpl(publisher)).upcoming(nowMs, size));
   }
-  return out;
+  occurrences.sort((a, b) => a.startMs - b.startMs);
+  return occurrences.slice(0, size).map((o) => ({
+    headline: o.label,
+    date: o.on,
+    ...(o.atMs !== undefined ? { atMs: o.atMs } : {}),
+  }));
 }
 
 /**
@@ -623,10 +613,22 @@ export class PressLogic extends ApiLogic {
     return publicArchiveImpl(query);
   }
 
-  /** See {@link PressApi.upcomingEvents}. */
+  /** See {@link PressApi.calendarOf}. */
   @CallSecurity(PressApiCallers)
-  public upcomingEvents(nowMs: number, limit?: number): Promise<FrontEvent[]> {
-    return upcomingEventsImpl(nowMs, limit);
+  public calendarOf(publisherPath: string): Promise<Agenda> {
+    return calendarOfImpl(publisherPath);
+  }
+
+  /** See {@link PressApi.amendCalendar}. */
+  @CallSecurity(PressApiCallers)
+  public amendCalendar(publisherPath: string, change: CalendarChange): Promise<Agenda> {
+    return amendCalendarImpl(publisherPath, change);
+  }
+
+  /** See {@link PressApi.comingUp}. */
+  @CallSecurity(PressApiCallers)
+  public comingUp(nowMs: number, limit?: number): Promise<FrontEvent[]> {
+    return comingUpImpl(nowMs, limit);
   }
 
 }

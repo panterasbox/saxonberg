@@ -20,12 +20,6 @@ export interface ProgramModel extends CommandModel {
   name?: string;
   title?: string;
   owner?: string;
-  /** `program schedule`'s slot: a day name, `HH:MM`, an IANA zone. */
-  day?: string;
-  time?: string;
-  zone?: string;
-  /** `--returns <YYYY-MM-DD>` — no show before that date. */
-  returns?: string;
   carrier?: string;
   channel?: string;
   clear?: boolean;
@@ -56,7 +50,7 @@ export abstract class ProgramControllerBase extends CommandController<ProgramMod
   protected describe(listing: ProgramListing): string {
     const lines = [`${listing.title} (${listing.name})`];
     if (listing.ownerName) lines.push(`  owner: ${listing.ownerName}`);
-    lines.push(`  airs: ${listing.schedule ?? '(no weekly slot)'}`);
+    lines.push(`  airs: ${listing.schedule ?? '(nothing on its calendar)'}`);
     if (listing.nextShowAt !== undefined) {
       lines.push(`  next show: ${this.instantInWords(listing.nextShowAt)}`);
     }

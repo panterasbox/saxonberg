@@ -1,11 +1,17 @@
 verbs: [program]
 category: stream
 controller: /platform/idea/cmd/stream/ProgramController
-description: "A broadcast's standing record: its title, its owner, its schedule and the channels that carry it"
+description: "A broadcast's standing record: its title, its owner, its calendar and the channels that carry it"
 help: |
   A program is what a broadcast IS between shows — a short name, a title,
-  an owner, the weekly slot it airs in, and the video channels that carry
+  an owner, a calendar of when it airs, and the video channels that carry
   it. Anybody can make one; nobody approves it.
+
+  When it airs is an entry on the program's calendar, written with the
+  calendar verb as the program: `calendar add 2027-01-02 10:00 The Cafe
+  Hour --zone America/New_York --every week --as
+  /platform/programs/cafe-hour` — weekly from January 2nd. The next show
+  is worked out from it, never typed.
 
   The owner holds the pen: you own a program you make, or — with
   `--owner` — an institution whose pen you already hold owns it, and its
@@ -26,8 +32,8 @@ help: |
 examples:
   - cmd: program create cafe-hour --title "The Cafe Hour"
     note: File a program named cafe-hour, owned by you
-  - cmd: program schedule cafe-hour saturday 10:00 America/New_York
-    note: Air every Saturday at 10 a.m. Eastern; the next show is worked out
+  - cmd: calendar add 2027-01-02 10:00 The Cafe Hour --zone America/New_York --every week --as /platform/programs/cafe-hour
+    note: Air every Saturday at 10 a.m. Eastern from January 2nd; the next show is worked out
   - cmd: program channel cafe-hour twitch
     note: Attach your own Twitch channel, read from your linked account
   - cmd: program about cafe-hour
@@ -75,48 +81,6 @@ subcommands:
         type: string
         required: true
         greedy: true
-  schedule:
-    controller: /platform/idea/cmd/stream/ProgramScheduleController
-    description: "When the program airs each week (`program schedule cafe-hour saturday 10:00 America/Los_Angeles`)"
-    help: |
-      Set the program's weekly slot: the day, the time (24-hour `HH:MM`)
-      and YOUR time zone, by its IANA name (`America/Los_Angeles`,
-      `Europe/London`, `UTC`). All three are needed — a time with no zone
-      means a different hour to every reader, so it is refused, never
-      guessed.
-
-      The next show is worked out from the slot, never typed: it is the
-      next time that day and hour comes round in your zone, daylight
-      saving included, and the reply prints it back. The front page shows
-      it in each visitor's own time zone, and while the program is off the
-      air its tile says when it is back.
-
-      `--returns <YYYY-MM-DD>` takes a break: no show before that date,
-      and the slot carries on from it. Setting the slot again without
-      `--returns` ends the break. `--clear` removes the slot and the break.
-    args:
-      - name: name
-        type: string
-        required: true
-      - name: day
-        type: enum
-        required: false
-        values: [sunday, monday, tuesday, wednesday, thursday, friday, saturday]
-      - name: time
-        type: string
-        required: false
-      - name: zone
-        type: string
-        required: false
-    options:
-      returns:
-        type: string
-        field: returns
-        description: "No show before this date (YYYY-MM-DD) — a break"
-      clear:
-        type: boolean
-        field: clear
-        description: "Remove the weekly slot and any break"
   channel:
     controller: /platform/idea/cmd/stream/ProgramChannelController
     description: "Attach your own channel on twitch, youtube or kick (`program channel cafe-hour twitch`)"
@@ -163,9 +127,10 @@ subcommands:
     controller: /platform/idea/cmd/stream/ProgramAboutController
     description: "What anyone can read about a program (`program about cafe-hour`)"
     help: |
-      A program's public facts: its title, who owns it, its weekly slot and
-      the next show (in UTC — the slot's own zone is the line above), which
-      carriers carry it, and whether it is on the air now.
+      A program's public facts: its title, who owns it, when it airs (from
+      its calendar) and the next show (in UTC — the entry's own zone is the
+      line above), which carriers carry it, and whether it is on the air
+      now.
     args:
       - name: name
         type: string

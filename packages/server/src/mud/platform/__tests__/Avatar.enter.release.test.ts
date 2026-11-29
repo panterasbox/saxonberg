@@ -56,9 +56,6 @@ function makeRelease(id: string): Release {
     retracted: false,
     visibility: null,
     source: '',
-    eventOn: '',
-    eventAt: '',
-    eventZone: '',
   });
 }
 

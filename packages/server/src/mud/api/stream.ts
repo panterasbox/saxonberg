@@ -25,7 +25,7 @@ import type { StreamerTarget, ParsedTarget } from '../lib/streaming/StreamerTarg
 import type { RelayChannelRef } from '../platform/idea/StreamRelay';
 import { SecurityApi } from './security';
 import type { StandbyReason, StandbyReading } from '../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing, FrontShow } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent } from '@saxonberg/types';
 import type {
   BroadcastChannels,
   BroadcastHost,
@@ -34,6 +34,7 @@ import type {
 } from '../lib/livestream/Broadcast';
 import ProgramCatalogue from '../platform/idea/ProgramCatalogue';
 import type { Program } from '../lib/livestream/Program';
+import type { Agenda, CalendarChange } from '../lib/calendar/Agenda';
 
 const LOGIC_PATH = '/platform/idea/api/stream';
 const PROGRAM_CATALOGUE = '/platform/idea/ProgramCatalogue';
@@ -137,22 +138,23 @@ export type ProgramReason =
   | 'program-in-use'
   | 'program-on-air'
   | 'no-program'
-  | 'program-slot-incomplete'
-  | 'bad-weekday'
   | 'bad-time'
   | 'bad-time-zone'
-  | 'bad-date';
+  | 'bad-date'
+  | 'time-needs-zone'
+  | 'calendar-needs-date'
+  | 'calendar-needs-label'
+  | 'calendar-no-such-entry';
 
 /**
- * A change to a program (D11, front-page-sources D19): its title, and/or
- * its weekly slot as words — `null` clears the slot and the break. The
- * slot's words are judged by `WeeklySlot` in the logic; `returnsOn` rides
- * with a slot.
+ * A change to a program (D11, front-page-sources W8): its title, and/or
+ * one change to its calendar — an entry added from the words a person
+ * typed (`calendar add … --as /platform/programs/<name>`), or one removed
+ * by its id — judged by the program's `Agenda` in the logic.
  */
 export interface ProgramPatch {
   title?: string;
-  slot?: { day: string; time: string; zone: string } | null;
-  returnsOn?: string;
+  calendar?: CalendarChange;
 }
 
 /** What `rodney`'s gate finds (stream arrival D12): the pen, or why not. */
@@ -187,10 +189,11 @@ export class StreamApi {
   }
 
   /**
-   * Change a program's title or weekly slot — the owner's pen (D11). A
-   * slot whose words are not one is refused by its reason row
-   * (`program-slot-incomplete`, `bad-weekday`, `bad-time`, `bad-time-zone`,
-   * `bad-date` for the break).
+   * Change a program's title or its calendar — the owner's pen (D11, W8).
+   * Calendar words that are not an entry are refused by their reason row
+   * (`calendar-needs-date`, `bad-date`, `bad-time`, `bad-time-zone`,
+   * `time-needs-zone`, `calendar-needs-label`; `calendar-no-such-entry`
+   * for a removal).
    */
   static amendProgram(name: string, patch: ProgramPatch): Promise<ProgramAnswer> {
     return logic().amendProgram(name, patch);
@@ -254,6 +257,25 @@ export class StreamApi {
     nowMs: number = Date.now(),
   ): Promise<FrontShow | null> {
     return logic().frontListing(watch, carrier, nowMs);
+  }
+
+  /**
+   * A program's calendar (W8 C3), read by anyone — when it airs is
+   * public, the front page prints it — or null when there is no such
+   * program. Written only through {@link amendProgram} (the pen).
+   */
+  static programCalendar(name: string): Promise<Agenda | null> {
+    return logic().programCalendar(name);
+  }
+
+  /**
+   * ⭐ *Coming up*'s rows from the featured program's calendar (W8 C5):
+   * its wall occurrences after `nowMs`, soonest first, at most `limit`
+   * (default 4). Empty with no featured program. The front route merges
+   * them with the front-page publishers' (`PressApi.comingUp`).
+   */
+  static comingUp(nowMs: number = Date.now(), limit?: number): Promise<FrontEvent[]> {
+    return logic().comingUp(nowMs, limit);
   }
 
   /** Remove the program's feed on `carrier` — the pen only (D13). */

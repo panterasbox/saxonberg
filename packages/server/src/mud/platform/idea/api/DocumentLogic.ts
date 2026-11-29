@@ -41,6 +41,9 @@ import type { ServesDocuments } from '../../../lib/document/DocumentCatalogue';
 import { StuffApi } from '../../../api/stuff';
 import { PROGRAM_NAME_RE, PROGRAMS_BRANCH, type ProgramData } from '../../../lib/livestream/Program';
 
+/** The kind a publishing organization's calendar is filed as (W8 C1a). */
+const CALENDAR_DOCUMENT_KIND = "calendar";
+
 const DocumentApiCallers = SecurityPolicies.FromModule("/api/document#DocumentApi",
 );
 
@@ -419,6 +422,31 @@ async function saveReleaseImpl(
 
 
 /**
+ * ⚠⚠ **The calendar transport** (front-page-sources W8 C1a) — a publishing
+ * organization's calendar, `saveReleaseImpl`'s sibling on the same rails.
+ * An Organization is a template singleton with no runtime store, so the
+ * calendar it keeps is a document it owns, beside it. Rails, structural:
+ * no caller-supplied owner or path (both derived from the publisher's own
+ * durable path), the kind pinned, the Api face gated to `PressLogic`,
+ * which asks `allowsPublishingBy` first.
+ */
+async function saveCalendarImpl(
+  publisher: Stuff & Publisher,
+  data: Record<string, unknown>,
+): Promise<void> {
+  if (!MixinApi.isPublisher(publisher)) {
+    throw new Error("DocumentApi.saveCalendar: the holder must be a publisher organization");
+  }
+  const owner = publisher.getTemplatePath() ?? "";
+  if (owner.length === 0) {
+    throw new Error("DocumentApi.saveCalendar: the publisher has no durable path to own by");
+  }
+  const path = `${owner}/calendar`;
+  await writeDocument({ kind: CALENDAR_DOCUMENT_KIND, path, owner, data, by: 'calendar' });
+  await ProvenanceApi.recordAuthoring({ path });
+}
+
+/**
  * Write a document **owned by a Business** rather than by the acting
  * author — `saveReleaseImpl`'s twin, built to the same rails.
  *
@@ -632,7 +660,7 @@ const PROGRAM_KIND = 'program';
  * ⚠⚠ **The program transport** (stream arrival D10) — the program
  * register, written by `StreamLogic` and nothing else.
  *
- * The owner holds the pen on a program's title and slot, but a feed
+ * The owner holds the pen on a program's title and calendar, but a feed
  * may be written only by proof and the runner only by taking the chair, so
  * the title gate cannot express the write (*you file; you do not hold the
  * pen*). Rails, all structural: the Api face is gated to `StreamLogic`,
@@ -661,8 +689,7 @@ async function saveProgramImpl(
         title: data.title,
         owner: data.owner,
         ownerName: data.ownerName,
-        slot: data.slot ? { ...data.slot } : null,
-        returnsOn: data.returnsOn,
+        calendar: data.calendar.map((e) => ({ ...e })),
         feeds: { ...data.feeds },
         runner: data.runner,
       },
@@ -1141,6 +1168,15 @@ export class DocumentLogic extends ApiLogic {
     data: Record<string, unknown>,
   ): Promise<void> {
     return saveReleaseImpl(publisher, path, data);
+  }
+
+  /** See {@link DocumentApi.saveCalendar}. Rails in `saveCalendarImpl`. */
+  @CallSecurity(DocumentApiCallers)
+  public async saveCalendar(
+    publisher: Stuff & Publisher,
+    data: Record<string, unknown>,
+  ): Promise<void> {
+    return saveCalendarImpl(publisher, data);
   }
 
   /**

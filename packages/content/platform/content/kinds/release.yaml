@@ -14,9 +14,3 @@ traits:
 fields:
   pinned: { type: boolean, index: pinned, default: false }
   releaseId: { type: string, index: releaseId }
-  # ⭐ When the thing a release announces happens (front-page-sources D17):
-  # epoch ms in wall time, written by the press transport from the release's
-  # eventOn/eventAt/eventZone (the instant of a timed event, 00:00 UTC of a
-  # date-only one) and absent on a release that dates nothing. The front
-  # page's calendar reads it in order (`PressApi.upcomingEvents`).
-  eventAtMs: { type: number, index: eventAt }

@@ -42,16 +42,9 @@ help: |
   `1h30m`, `90 minutes`); without one it never expires. A bare
   number is refused — a duration names its unit.
 
-  `--on <YYYY-MM-DD>` dates the thing the release announces —
-  when it HAPPENS, not when it was published. Add `--at <HH:MM>`
-  (24-hour) for a time of day, and then `--zone` with your time zone
-  by its IANA name (`America/Los_Angeles`, `Europe/London`, `UTC`): a
-  time with no zone is refused, never guessed. These are real-world
-  dates and times, not the game's clock. Any release may carry one,
-  but only `event` releases from the front page's publisher appear on
-  its *Coming up* calendar, each in the visitor's own time zone, and
-  each drops off once it has passed (a date-only event once that date
-  has ended everywhere).
+  A release dates nothing: when an event HAPPENS is an entry on the
+  publisher's calendar — `calendar add <date> [<time>] <what> --as
+  <publisher>` — and the front page's *Coming up* reads those.
 
   `press edit <id> …` revises an existing release; `press
   retract <id>` soft-deletes it (the document stays in the archive
@@ -102,21 +95,6 @@ options:
     type: duration
     field: expires
     description: "Lifetime with its unit (e.g. 2h, 7d, 1h30m); omit for never"
-  # The event date (front-page-sources D17), wall time. Strings bound
-  # unread and judged in `PressApi` (`WallTime`), each bad value refused by
-  # its own row; verb-scoped so `post` and `edit` both take them.
-  on:
-    type: string
-    field: on
-    description: "When the event happens: a date, YYYY-MM-DD"
-  at:
-    type: string
-    field: at
-    description: "The event's time of day, HH:MM (24-hour) — needs --on and --zone"
-  zone:
-    type: string
-    field: zone
-    description: "The time zone --at is in, by IANA name (America/Los_Angeles)"
 subcommands:
   post:
     controller: /platform/idea/cmd/system/PressPostController
@@ -133,8 +111,7 @@ subcommands:
       Publish an announcement to the news ticker. Give the headline
       inline and the publisher with `--as`; the verb-scoped
       `--body` / `--visibility` / `--kind` / `--pin` / `--expires`
-      options shape it, and `--on` / `--at` / `--zone` date the event it
-      announces. Bare `press <headline>` is the same thing.
+      options shape it. Bare `press <headline>` is the same thing.
     args:
       - name: headline
         type: string
@@ -149,9 +126,7 @@ subcommands:
       Revise a release you published. Give its id, then the new
       headline inline (or leave it off to edit only the flags). The
       same verb-scoped `--body` / `--visibility` / `--kind` / `--pin` /
-      `--expires` / `--on` / `--at` / `--zone` options apply, changing
-      only the ones you pass (a new `--at` is judged with the date and
-      zone already on the release).
+      `--expires` options apply, changing only the ones you pass.
     args:
       - name: id
         type: string

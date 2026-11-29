@@ -1,0 +1,5 @@
+# `calendar add` with no date (front-page-sources W8 C3). The date comes
+# first, then an optional time, then what the entry is.
+facts: {}
+says: "Give the date first, year, month, day: `calendar add 2027-01-02 10:00 The show --zone America/Los_Angeles`."
+topic: shell.error

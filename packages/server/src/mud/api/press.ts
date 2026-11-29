@@ -31,6 +31,7 @@ import type {
 } from '../lib/press/Publisher';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { ReleaseRow, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
+import type { Agenda, CalendarChange } from '../lib/calendar/Agenda';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
@@ -67,16 +68,6 @@ export interface PublishRequest {
   visibility?: ReleaseVisibility;
   /** Where a `repost`'s substance came from. */
   source?: string;
-  /**
-   * When the thing it announces happens — wall time (front-page-sources
-   * D17): a `YYYY-MM-DD` date, optionally an `HH:MM` time, which then needs
-   * its IANA zone. Judged by `WallTime` in the logic: a bad one throws a
-   * `Refusal` (`bad-date`, `bad-time`, `bad-time-zone`,
-   * `event-time-needs-date`, `event-time-needs-zone`) and nothing is written.
-   */
-  eventOn?: string;
-  eventAt?: string;
-  eventZone?: string;
 }
 
 // ⚠ `realm` is deliberately NOT a publish field. It derives from the
@@ -93,13 +84,6 @@ export interface ReleasePatch {
   /** `null` clears the narrowing (back to inheriting the publisher's). */
   visibility?: ReleaseVisibility | null;
   source?: string;
-  /**
-   * The event date's parts, each changed only when passed and judged
-   * merged with the ones already stored (see {@link PublishRequest}).
-   */
-  eventOn?: string;
-  eventAt?: string;
-  eventZone?: string;
 }
 
 /**
@@ -228,14 +212,36 @@ export class PressApi {
   }
 
   /**
-   * ⭐ What is coming (front-page-sources D17–D18, D20): the front page's
-   * publishers' public `event` releases whose event date has not passed at
-   * `nowMs`, soonest first, at most `limit` (default 4). A timed event has
-   * passed once its instant is behind; a date-only one once its date has
-   * ended everywhere. Wall time: `nowMs` is epoch ms.
+   * A publishing organization's calendar (W8 C1a), read by anyone — what
+   * an organization has dated is its public schedule. Throws the
+   * `calendar-no-holder` {@link Refusal} when `publisherPath` names no
+   * live publisher.
    */
-  public static upcomingEvents(nowMs: number = Date.now(), limit?: number): Promise<FrontEvent[]> {
-    return logic().upcomingEvents(nowMs, limit);
+  public static calendarOf(publisherPath: string): Promise<Agenda> {
+    return logic().calendarOf(publisherPath);
+  }
+
+  /**
+   * ⭐ Change a publishing organization's calendar (W8 C3) — the same rule
+   * as `press post --as`: the acting principal must hold one of its
+   * publishing positions (`calendar-not-yours`). The words are judged by
+   * the `Agenda`; a refusal is thrown before anything is written. Answers
+   * the calendar as it now stands.
+   */
+  public static amendCalendar(publisherPath: string, change: CalendarChange): Promise<Agenda> {
+    return logic().amendCalendar(publisherPath, change);
+  }
+
+  /**
+   * ⭐ *Coming up*'s rows from the front page's publishers' calendars (W8
+   * C5): every wall occurrence after `nowMs`, soonest first, at most
+   * `limit` (default 4). A timed occurrence has passed once its instant is
+   * behind; a date-only one once its date has ended everywhere (D18).
+   * Wall time: `nowMs` is epoch ms. The front route merges these with the
+   * featured program's (`StreamApi.comingUp`).
+   */
+  public static comingUp(nowMs: number = Date.now(), limit?: number): Promise<FrontEvent[]> {
+    return logic().comingUp(nowMs, limit);
   }
 
   /**

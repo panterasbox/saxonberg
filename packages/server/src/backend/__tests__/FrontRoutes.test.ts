@@ -48,7 +48,8 @@ beforeEach(() => {
     calls.push([w, c]);
     return SHOW;
   });
-  vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([EVENT]);
+  vi.spyOn(PressApi, "comingUp").mockResolvedValue([EVENT]);
+  vi.spyOn(StreamApi, "comingUp").mockResolvedValue([]);
   vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => settings[k] ?? "") as never);
   app = express();
   FrontRoutes.setup(app);
@@ -98,7 +99,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
 
   it.each([
     ["show", () => vi.spyOn(StreamApi, "frontListing").mockRejectedValue(new Error("down"))],
-    ["events", () => vi.spyOn(PressApi, "upcomingEvents").mockRejectedValue(new Error("down"))],
+    ["events", () => vi.spyOn(PressApi, "comingUp").mockRejectedValue(new Error("down"))],
   ] as const)("the %s read throws → only that slice is absent, and it is logged", async (slice, breakIt) => {
     breakIt();
     const warn = quiet();
@@ -113,7 +114,8 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     quiet();
     for (const api of [
       [StreamApi, "frontListing"],
-      [PressApi, "upcomingEvents"],
+      [PressApi, "comingUp"],
+      [StreamApi, "comingUp"],
     ] as const) {
       vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
     }
@@ -123,7 +125,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
   });
 
   it("an empty slice is not sent", async () => {
-    vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([]);
+    vi.spyOn(PressApi, "comingUp").mockResolvedValue([]);
     expect((await request(app).get("/api/front")).body).toEqual({ show: SHOW });
   });
 
@@ -131,7 +133,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     vi.useRealTimers();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     vi.setSystemTime((clock += 60_000));
-    vi.spyOn(PressApi, "upcomingEvents").mockImplementation(
+    vi.spyOn(PressApi, "comingUp").mockImplementation(
       () => new Promise((resolve) => setTimeout(() => resolve([EVENT]), 3000)),
     );
     const pending = FrontRoutes.answer({}, { nowMs: clock, memo: false });
@@ -145,7 +147,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     vi.setSystemTime((clock += 60_000));
     const warn = quiet();
-    vi.spyOn(PressApi, "upcomingEvents").mockImplementation(() => new Promise(() => {}));
+    vi.spyOn(PressApi, "comingUp").mockImplementation(() => new Promise(() => {}));
     const pending = FrontRoutes.answer({}, { nowMs: clock, memo: false });
     await vi.advanceTimersByTimeAsync(4100);
     const body = await pending;
@@ -155,7 +157,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
   });
 
   it("the non-show reads are reused for a few seconds; the show is read every time", async () => {
-    const events = vi.spyOn(PressApi, "upcomingEvents");
+    const events = vi.spyOn(PressApi, "comingUp");
     await request(app).get("/api/front");
     vi.setSystemTime(clock + 5_000);
     await request(app).get("/api/front");
@@ -167,10 +169,39 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
   });
 
   it("the staged read is never memoized and passes its own instant", async () => {
-    const events = vi.spyOn(PressApi, "upcomingEvents");
+    const events = vi.spyOn(PressApi, "comingUp");
     await FrontRoutes.answer({}, { nowMs: 111, memo: false });
     await FrontRoutes.answer({}, { nowMs: 222, memo: false });
     expect(events.mock.calls.map((c) => c[0])).toEqual([111, 222]);
+  });
+});
+
+describe("GET /api/front — Coming up merges two calendars (W8 C5)", () => {
+  it("⭐ the publishers' and the featured program's rows, soonest first, four", async () => {
+    vi.spyOn(PressApi, "comingUp").mockResolvedValue([
+      EVENT,
+      { headline: "Books open", date: "2026-12-02" },
+      { headline: "Late", date: "2026-12-20" },
+    ]);
+    vi.spyOn(StreamApi, "comingUp").mockResolvedValue([
+      { headline: "The Cafe Hour", date: "2026-12-05", atMs: Date.UTC(2026, 11, 5, 18, 0) },
+      { headline: "The Cafe Hour (special)", date: "2026-12-03", atMs: Date.UTC(2026, 11, 3, 18, 0) },
+    ]);
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.events.map((e: FrontEvent) => e.headline)).toEqual([
+      "Books open",
+      "The Cafe Hour (special)",
+      "Town meeting",
+      "The Cafe Hour",
+    ]);
+  });
+
+  it("one calendar's read throws → the other's rows still come", async () => {
+    quiet();
+    vi.spyOn(PressApi, "comingUp").mockRejectedValue(new Error("down"));
+    vi.spyOn(StreamApi, "comingUp").mockResolvedValue([{ headline: "The Cafe Hour", date: "2026-12-05" }]);
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.events).toEqual([{ headline: "The Cafe Hour", date: "2026-12-05" }]);
   });
 });
 
@@ -181,7 +212,7 @@ describe("GET /api/front — frozen rows, no credential (D11, D27, D29)", () => 
       host: { ...SHOW.host!, email: "founder@e2e.local" } as never,
       runner: "p-123",
     } as never);
-    vi.spyOn(PressApi, "upcomingEvents").mockResolvedValue([{ ...EVENT, author: "x" } as never]);
+    vi.spyOn(PressApi, "comingUp").mockResolvedValue([{ ...EVENT, author: "x" } as never]);
     const body = (await request(app).get("/api/front")).body;
     expect(Object.keys(body.show).sort()).toEqual(["feeds", "host", "live", "name", "nextShowAt", "title"]);
     expect(Object.keys(body.show.host).sort()).toEqual(["acting", "name", "seat"]);

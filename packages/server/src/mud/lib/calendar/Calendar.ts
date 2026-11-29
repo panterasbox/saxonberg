@@ -1,6 +1,13 @@
 /**
- * CalendarMixin — a played person's **personal calendar** (clinical-medicine
- * D12, the first slice of `personal-calendar-slate`).
+ * CalendarMixin — how a BODY holds its calendar (clinical-medicine D12;
+ * front-page-sources W8 made it the one calendar).
+ *
+ * ⭐ The calendar is one thing held by anything — an {@link Agenda} of
+ * {@link CalendarEntry} lines, on the game clock or the wall clock. This
+ * mixin is the body's hold on one: its entries ride the holder's snapshot.
+ * A publishing organization keeps the same Agenda in its `calendar`
+ * document and a program inside its own record (W8 C1a) — neither is a
+ * Stuff with a runtime store.
  *
  * Dated entries a person keeps and reads on demand — the honest home for
  * *"come back in two weeks"*, which is a clinician's PROGNOSIS communicated
@@ -29,33 +36,33 @@ import { SecurityApi } from '../../api/security';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { Quantity } from '../quantity';
+import { Agenda, type CalendarChange } from './Agenda';
+import { CalendarEntry, type CalendarEntryStored } from './CalendarEntry';
 
-/** A dated entry as it persists on the host. */
-export interface CalendarEntryStored {
-  id: string;
-  /** Game-time (seconds) the entry is FOR. */
-  whenGameS: number;
-  /** What to show ("Remove stitches", "Follow-up: extraction"). */
-  label: string;
-  /** Who/what wrote it (`'medicine'` …) — a provenance tag, not a gate. */
-  source: string;
-  /** Game-time (seconds) it was added. */
-  addedAtS: number;
-  /** Game-time (seconds) the ping fired, if it has. */
-  firedAtS?: number;
-}
+export type { CalendarEntryStored } from './CalendarEntry';
 
 export interface CalendarKeeping {
+  /** A game-clock entry (medicine's return date) — the author seam. */
   addCalendarEntry(spec: {
     label: string;
     whenGameS: number;
     source: string;
   }): CalendarEntryStored;
+  /**
+   * ⭐ One change to this calendar (`calendar add` / `remove` — a wall
+   * entry from the words a person typed, or an entry by id), judged by the
+   * `Agenda`; answers the calendar as it now stands, or throws the
+   * {@link Refusal} and changes nothing.
+   */
+  amendCalendar(change: CalendarChange): Agenda;
+  /** The calendar, as the one `Agenda` every holder reads. */
+  getCalendar(): Agenda;
   getCalendarEntries(): readonly CalendarEntryStored[];
+  /** Remove the entry `id` (code-side); throws `calendar-no-such-entry` when there is none. */
   removeCalendarEntry(id: string): void;
-  /** Entries due at/before `nowS` that have not yet pinged. */
+  /** Game entries due at/before `nowS` that have not yet pinged. */
   dueCalendarEntries(nowS: number): CalendarEntryStored[];
-  /** (Re)book the one-shot ping at the next unfired entry. Idempotent. */
+  /** (Re)book the one-shot ping at the next unfired game entry. Idempotent. */
   rescheduleCalendarPing(): void;
 }
 
@@ -86,6 +93,7 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
     }): CalendarEntryStored {
       const entry: CalendarEntryStored = {
         id: SecurityApi.uuid(),
+        clock: 'game',
         whenGameS: spec.whenGameS,
         label: spec.label,
         source: spec.source,
@@ -96,32 +104,50 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
       return entry;
     }
 
+    @Final
+    @Unshadowable
+    public amendCalendar(change: CalendarChange): Agenda {
+      const next = this.getCalendar().applying(change, WorldClockApi.getNow().rawValue());
+      this.calendarEntries = next.toData();
+      this.rescheduleCalendarPing();
+      return next;
+    }
+
+    public getCalendar(): Agenda {
+      return new Agenda(this.calendarEntries);
+    }
+
     public getCalendarEntries(): readonly CalendarEntryStored[] {
       return this.calendarEntries;
     }
 
     public removeCalendarEntry(id: string): void {
-      this.calendarEntries = this.calendarEntries.filter((e) => e.id !== id);
+      this.calendarEntries = this.getCalendar().without(id).toData();
       this.rescheduleCalendarPing();
     }
 
     public dueCalendarEntries(nowS: number): CalendarEntryStored[] {
-      return this.calendarEntries.filter(
-        (e) => e.firedAtS === undefined && e.whenGameS <= nowS,
-      );
+      return this.calendarEntries.filter((e) => {
+        const when = new CalendarEntry(e).getWhenGameS();
+        return e.firedAtS === undefined && when !== null && when <= nowS;
+      });
     }
 
     public rescheduleCalendarPing(): void {
       this.calendarPingHandle?.cancel();
       this.calendarPingHandle = null;
+      // ⚠ Game entries only: a wall entry never pings (W8 C2 — there is no
+      // wall-clock scheduler, and an organization has nobody to ping).
       const pending = this.calendarEntries
         .filter((e) => e.firedAtS === undefined)
-        .sort((a, b) => a.whenGameS - b.whenGameS);
+        .map((e) => new CalendarEntry(e).getWhenGameS())
+        .filter((when): when is number => when !== null)
+        .sort((a, b) => a - b);
       const next = pending[0];
-      if (!next) return;
+      if (next === undefined) return;
       const self = this as unknown as Stuff;
       this.calendarPingHandle = WorldClockApi.at(
-        Quantity.of(next.whenGameS, 's'),
+        Quantity.of(next, 's'),
         () => this.onCalendarPing(),
         { host: self },
       );

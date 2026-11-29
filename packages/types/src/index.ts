@@ -325,20 +325,19 @@ export interface PublicReleaseRow {
 }
 
 /**
- * ⭐ One dated event on the front page's *Coming up* (front-page-sources
- * D17, D20) — an `event` release of the stocked publisher whose date is
- * still ahead. A standalone frozen row (the {@link PublicReleaseRow}
- * precedent): no author, no publisher path, nothing a visitor should not
- * read.
+ * ⭐ One row on the front page's *Coming up* (front-page-sources W8 C5) —
+ * the next occurrence of one calendar entry, from the calendars of the
+ * front page's publishers and of the featured program, still ahead. A
+ * standalone frozen row (the {@link PublicReleaseRow} precedent): no
+ * author, no holder path, nothing a visitor should not read.
  */
 export interface FrontEvent {
+  /** The entry's label. */
   headline: string;
-  /** The civil date, `YYYY-MM-DD` — printed unshifted when there is no time. */
+  /** The occurrence's civil date, `YYYY-MM-DD` — printed unshifted when there is no time. */
   date: string;
-  /** The instant, epoch ms, when the event has a time of day. */
+  /** The instant, epoch ms, when the occurrence has a time of day. */
   atMs?: number;
-  /** A repost's original publisher line. */
-  source?: string;
 }
 
 /**

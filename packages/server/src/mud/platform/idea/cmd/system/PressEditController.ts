@@ -82,10 +82,6 @@ export default class PressEditController extends PressControllerBase {
       patch.expiresAt = expiresAt;
     }
 
-    if (model.on !== undefined) patch.eventOn = model.on;
-    if (model.at !== undefined) patch.eventAt = model.at;
-    if (model.zone !== undefined) patch.eventZone = model.zone;
-
     try {
       const updated = await PressApi.edit(id, patch);
       if (!updated) {

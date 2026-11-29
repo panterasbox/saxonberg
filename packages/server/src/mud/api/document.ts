@@ -286,6 +286,21 @@ export class DocumentApi {
   }
 
   /**
+   * ⚠⚠ Write a publishing organization's **calendar** — the `calendar`
+   * document at `<publisher>/calendar`, owned by the publisher
+   * (front-page-sources W8 C1a). `saveRelease`'s sibling and narrow the
+   * same way: gated to `PressLogic` alone (which asks `allowsPublishingBy`
+   * first), no caller-supplied owner or path, the kind pinned.
+   */
+  @CallSecurity(RELEASE_TRANSPORT_CALLERS)
+  static saveCalendar(
+    publisher: Stuff & Publisher,
+    data: Record<string, unknown>,
+  ): Promise<void> {
+    return logic().saveCalendar(publisher, data);
+  }
+
+  /**
    * File or update a document in a **register** — a book a society keeps
    * about somebody else (`Registrar`).
    *

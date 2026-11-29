@@ -23,7 +23,7 @@ import {
   type ProgramFeed,
   type ProgramFeeds,
 } from "../../lib/livestream/Program";
-import { WeeklySlot, type WeeklySlotData } from "../../lib/livestream/WeeklySlot";
+import type { CalendarEntryStored } from "../../lib/calendar/CalendarEntry";
 
 export default class ProgramCatalogue extends DocumentCatalogue<Program> {
   /** A register everyone reads (a program's facts are public). */
@@ -54,8 +54,9 @@ export default class ProgramCatalogue extends DocumentCatalogue<Program> {
       title: text(data.title),
       owner,
       ownerName: text(data.ownerName),
-      slot: slotOf(data.slot),
-      returnsOn: text(data.returnsOn),
+      // The calendar as its one writer wrote it (W8): entries, read as an
+      // Agenda; an entry its rules refuse is passed over by every read.
+      calendar: Array.isArray(data.calendar) ? (data.calendar as CalendarEntryStored[]) : [],
       feeds,
       runner,
     });
@@ -72,22 +73,4 @@ function feedOf(v: unknown): ProgramFeed | null {
     provenBy: typeof f.provenBy === "string" ? f.provenBy : "",
     provenAt: typeof f.provenAt === "number" ? f.provenAt : 0,
   };
-}
-
-/**
- * The stored slot, or null when there is none. ⚠ A stored slot the value
- * refuses throws: its one writer validated it, so a bad one is a damaged
- * record, named rather than read as "no schedule".
- */
-function slotOf(v: unknown): WeeklySlotData | null {
-  if (v === null || v === undefined) return null;
-  const s = v as Record<string, unknown>;
-  const slot = new WeeklySlot(
-    typeof s.day === "number" ? s.day : -1,
-    typeof s.time === "string" ? s.time : "",
-    typeof s.zone === "string" ? s.zone : "",
-  );
-  const problem = slot.problem();
-  if (problem) throw new Error(`program slot: ${problem.reason}`);
-  return slot.toData();
 }

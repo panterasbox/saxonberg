@@ -1,0 +1,6 @@
+# A wall-clock time given with no time zone (front-page-sources D17, W8 C3):
+# a time with no zone is a different hour to every reader, so it is refused,
+# never assumed.
+facts: {}
+says: "A time of day needs its time zone — add --zone, the IANA way: --zone America/Los_Angeles."
+topic: shell.error

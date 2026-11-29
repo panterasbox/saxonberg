@@ -1,5 +1,0 @@
-# A program's weekly slot named no day of the week (front-page-sources D19).
-facts:
-  value: text
-says: "'{{ value }}' is not a day of the week — sunday, monday, tuesday, wednesday, thursday, friday or saturday."
-topic: shell.error

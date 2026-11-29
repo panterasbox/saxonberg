@@ -63,7 +63,7 @@ const CARRIERS: ReadonlySet<string> = new Set(PROGRAM_CARRIERS);
 const SLICE_BUDGET_MS = 4000;
 /** How long a non-show read's answer is reused across visitors (D28). */
 const MEMO_MS = 15_000;
-/** The calendar's length — the client merges the show in and keeps four. */
+/** *Coming up*'s length — the two calendars' reads merged, soonest first, four. */
 const EVENTS_LIMIT = 4;
 
 /** The parsed query: what a link may say. */
@@ -81,6 +81,7 @@ interface MemoEntry<T> {
 /** The non-show reads, by slice name — what is memoized. */
 interface MemoSlices {
   events: FrontEvent[];
+  showEvents: FrontEvent[];
   links: FrontLinks;
 }
 
@@ -146,14 +147,18 @@ export class FrontRoutes {
     opts: { nowMs: number; memo: boolean },
   ): Promise<FrontResponse> {
     const { nowMs, memo } = opts;
-    const [show, events, links] = await Promise.all([
+    const [show, events, showEvents, links] = await Promise.all([
       FrontRoutes.slice("show", () => StreamApi.frontListing(query.watch, query.carrier, nowMs)),
-      FrontRoutes.memoSlice("events", memo, () => PressApi.upcomingEvents(nowMs, EVENTS_LIMIT)),
+      // ⭐ W8 C5 — *Coming up* is two calendars' reads, each absent alone:
+      // the front page's publishers' and the featured program's.
+      FrontRoutes.memoSlice("events", memo, () => PressApi.comingUp(nowMs, EVENTS_LIMIT)),
+      FrontRoutes.memoSlice("showEvents", memo, () => StreamApi.comingUp(nowMs, EVENTS_LIMIT)),
       FrontRoutes.memoSlice("links", memo, async () => FrontRoutes.readLinks()),
     ]);
     const body: FrontResponse = {};
     if (show) body.show = FrontRoutes.showRow(show);
-    if (events && events.length > 0) body.events = events.slice(0, EVENTS_LIMIT).map(FrontRoutes.eventRow);
+    const coming = FrontRoutes.soonestFirst([...(events ?? []), ...(showEvents ?? [])]);
+    if (coming.length > 0) body.events = coming.slice(0, EVENTS_LIMIT).map(FrontRoutes.eventRow);
     if (links && Object.keys(links).length > 0) body.links = links;
     return body;
   }
@@ -237,7 +242,15 @@ export class FrontRoutes {
   private static eventRow(event: FrontEvent): FrontEvent {
     const out: FrontEvent = { headline: event.headline, date: event.date };
     if (event.atMs !== undefined) out.atMs = event.atMs;
-    if (event.source) out.source = event.source;
     return out;
+  }
+
+  /**
+   * Rows from several calendars in one order: by instant, a date-only row
+   * at 00:00 UTC of its date (the order each calendar's own read uses).
+   */
+  private static soonestFirst(rows: FrontEvent[]): FrontEvent[] {
+    const key = (row: FrontEvent): number => row.atMs ?? Date.parse(`${row.date}T00:00:00Z`);
+    return [...rows].sort((a, b) => key(a) - key(b));
   }
 }

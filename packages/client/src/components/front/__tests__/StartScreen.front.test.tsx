@@ -80,7 +80,13 @@ describe("the front page", () => {
   });
 
   it("off air: the offline tile with the next show; Coming up says it too — one value, one format", () => {
-    load("?from=twitch", { show: { ...LIVE.show!, live: false } });
+    // The show's row comes from its program's calendar, beside the tile's
+    // `nextShowAt` — the server derives both from one entry (W8 C5).
+    const next = LIVE.show!.nextShowAt!;
+    load("?from=twitch", {
+      show: { ...LIVE.show!, live: false },
+      events: [{ headline: "The Cafe Hour", date: "2026-12-05", atMs: next }],
+    });
     render(<StartScreen />);
     const words = formatShowTime(LIVE.show!.nextShowAt!);
     expect(screen.getByTestId("show-offline").textContent).toContain(`next show ${words}`);

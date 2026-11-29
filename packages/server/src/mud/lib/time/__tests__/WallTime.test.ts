@@ -19,13 +19,13 @@ describe('WallTime — what it refuses', () => {
       reason: 'bad-time-zone',
       facts: { value: 'Mars/Olympus' },
     });
-    expect(new WallTime('', '10:00', LA).problem()?.reason).toBe('event-time-needs-date');
-    expect(new WallTime('', '', LA).problem()?.reason).toBe('event-time-needs-date');
+    expect(new WallTime('', '10:00', LA).problem()?.reason).toBe('bad-date');
+    expect(new WallTime('', '', LA).problem()?.reason).toBe('bad-date');
   });
 
   it('⭐ a time with no zone is refused, never assumed', () => {
-    expect(new WallTime('2026-12-05', '10:00').problem()?.reason).toBe('event-time-needs-zone');
-    expect(() => new WallTime('2026-12-05', '10:00').startMs()).toThrow(/event-time-needs-zone/);
+    expect(new WallTime('2026-12-05', '10:00').problem()?.reason).toBe('time-needs-zone');
+    expect(() => new WallTime('2026-12-05', '10:00').startMs()).toThrow(/time-needs-zone/);
   });
 
   it('a date alone, and a whole moment, are moments; 9:05 is 09:05', () => {

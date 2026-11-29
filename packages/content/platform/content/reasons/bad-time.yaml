@@ -1,4 +1,4 @@
-# A wall-clock time of day that is not one (front-page-sources D17, D19).
+# A wall-clock time of day that is not one (front-page-sources W8 C3).
 facts:
   value: text
 says: "'{{ value }}' is not a time of day — write it on the 24-hour clock: 10:00, 18:30."

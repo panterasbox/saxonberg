@@ -1,0 +1,5 @@
+# `calendar add` with a date (and perhaps a time) but nothing to say what
+# the entry is (front-page-sources W8 C3).
+facts: {}
+says: "Say what the entry is after the date and time: `calendar add 2027-01-02 10:00 The show`."
+topic: shell.error

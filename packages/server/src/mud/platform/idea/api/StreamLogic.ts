@@ -9,6 +9,7 @@ import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
+import { WorldClockApi } from '../../../api/worldclock';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { ScheduleApi } from '../../../api/schedule';
 import type { ScheduleHandle } from '../../../api/schedule';
@@ -36,7 +37,7 @@ import { CompactApi } from '../../../api/compact';
 import { StandbyReason } from '../../../lib/livestream/StandbyReason';
 import { LowerThirdPanel } from '../../../lib/livestream/LowerThirdPanel';
 import type { StandbyReading } from '../../../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing, FrontShow } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent } from '@saxonberg/types';
 import { BROADCAST_TOKEN_SCOPES, BROADCAST_SERVICES } from '../../../lib/livestream/Broadcast';
 import type {
   BroadcastChannels,
@@ -54,8 +55,8 @@ import {
   type ProgramData,
   type ProgramFeeds,
 } from '../../../lib/livestream/Program';
-import { WeeklySlot } from '../../../lib/livestream/WeeklySlot';
-import { WallTime } from '../../../lib/time/WallTime';
+import { Agenda } from '../../../lib/calendar/Agenda';
+import { Refusal } from '../../../lib/errors';
 import { YoutubeRelayReader } from '../../../../backend/YoutubeRelayReader';
 import { KickRelayReader } from '../../../../backend/KickRelayReader';
 import type {
@@ -514,8 +515,7 @@ export class StreamLogic extends ApiLogic {
       title: (opts.title ?? '').trim(),
       owner,
       ownerName: captionFor(actor, owner),
-      slot: null,
-      returnsOn: '',
+      calendar: [],
       feeds: {},
       runner: null,
     });
@@ -535,22 +535,19 @@ export class StreamLogic extends ApiLogic {
     const { actor, program } = held;
     const next: Partial<ProgramData> = { ownerName: captionFor(actor, program.getOwner()) };
     if (patch.title !== undefined) next.title = patch.title.trim();
-    // ⭐ The slot is judged here, by its value object (D19, P5): the
-    // controller binds words and passes them on unread.
-    if (patch.slot === null) {
-      next.slot = null;
-      next.returnsOn = '';
-    } else if (patch.slot !== undefined) {
-      const slot = new WeeklySlot(patch.slot.day, patch.slot.time, patch.slot.zone);
-      const problem = slot.problem();
-      if (problem) return refused(problem.reason, { ...problem.facts });
-      next.slot = slot.toData();
-      const back = (patch.returnsOn ?? '').trim();
-      if (back.length > 0) {
-        // A date alone can only be refused as a date.
-        if (new WallTime(back).problem()) return refused('bad-date', { value: back });
+    // ⭐ The calendar is judged here, by its value object (W8, P5): the
+    // controller binds words and passes them on unread; a refusal is thrown
+    // by the Agenda before anything is written.
+    try {
+      if (patch.calendar !== undefined) {
+        next.calendar = program
+          .getCalendar()
+          .applying(patch.calendar, WorldClockApi.getNow().rawValue())
+          .toData();
       }
-      next.returnsOn = back;
+    } catch (err) {
+      if (err instanceof Refusal) return refused(err.reason as ProgramReason, { ...err.facts } as Record<string, string>);
+      throw err;
     }
     return this.rewrite(program.with(next));
   }
@@ -636,6 +633,25 @@ export class StreamLogic extends ApiLogic {
       if (face.acting) show.host.acting = true;
     }
     return show;
+  }
+
+  /** See {@link StreamApi.programCalendar}. */
+  @CallSecurity(StreamApiCallers)
+  public async programCalendar(name: string): Promise<Agenda | null> {
+    return (await readProgram(name))?.getCalendar() ?? null;
+  }
+
+  /** See {@link StreamApi.comingUp}. */
+  @CallSecurity(StreamApiCallers)
+  public async comingUp(nowMs: number = Date.now(), limit?: number): Promise<FrontEvent[]> {
+    const featured = AppApi.setting(AppSettingKeys.streamFeaturedProgram).trim().toLowerCase();
+    if (!featured) return [];
+    const program = await readProgram(featured);
+    if (!program) return [];
+    return program
+      .getCalendar()
+      .upcoming(nowMs, comingUpSize(limit))
+      .map((o) => ({ headline: o.label, date: o.on, ...(o.atMs !== undefined ? { atMs: o.atMs } : {}) }));
   }
 
   /** See {@link StreamApi.runProgram}. */
@@ -855,6 +871,17 @@ interface OverlayRead {
 
 const overlayReads = new Map<string, OverlayRead>();
 
+/** How many rows *Coming up* shows, and the most a caller may ask for (W8 C5). */
+const COMING_UP_DEFAULT = 4;
+const COMING_UP_MAX = 20;
+
+/** The rows asked for, clamped. */
+function comingUpSize(limit?: number): number {
+  return typeof limit === 'number' && limit > 0
+    ? Math.min(Math.floor(limit), COMING_UP_MAX)
+    : COMING_UP_DEFAULT;
+}
+
 // ---- standby reasons + lower-third panels (pack documents, D2) ---------
 
 /** Where the platform pack installs the reason rows (root + content dir). */
@@ -1062,7 +1089,7 @@ function listingOf(program: Program, nowMs: number = Date.now()): ProgramListing
     feeds,
   };
   if (program.getOwnerName()) out.ownerName = program.getOwnerName();
-  const schedule = program.scheduleInWords();
+  const schedule = program.scheduleInWords(nowMs);
   if (schedule) out.schedule = schedule;
   const next = program.nextShowAt(nowMs);
   if (next !== null) out.nextShowAt = next;

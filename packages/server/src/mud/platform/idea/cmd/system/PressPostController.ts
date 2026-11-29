@@ -104,10 +104,6 @@ export default class PressPostController extends PressControllerBase {
       ...(body ? { body } : {}),
       ...(visibility ? { visibility } : {}),
       ...(model.source ? { source: model.source.trim() } : {}),
-      // The event date's words, unread: `PressApi.publish` judges them.
-      ...(model.on !== undefined ? { eventOn: model.on } : {}),
-      ...(model.at !== undefined ? { eventAt: model.at } : {}),
-      ...(model.zone !== undefined ? { eventZone: model.zone } : {}),
     };
     try {
       const release = await PressApi.publish(req);
