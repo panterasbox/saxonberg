@@ -541,6 +541,48 @@ sentence. No rise. ⚠ A gate's rule changes (reported).
 
 ---
 
+### Decisions the build made (recorded at build time)
+
+- **B1 — carriers are derived, not tracked** (D2 said `_gainCarrier`/`_loseCarrier`
+  from the containment delta). `HasLineMixin.getCarriers()` reads slot occupants and the
+  `environment` stack, exactly as the conferral substrate finds a borne augment — every
+  good lends `ring` outward, so a carried card is on the stack. No new delta hook; the
+  `_gainCarrier`/`_loseCarrier` members do not exist. *Decided by: the nearest pattern
+  (`Comms.borneAugments`, which this deletes).*
+- **B2 — Messages is not gated by the dispatcher on reach.** An app that rides the field
+  (`App.ridesField`, authored on Messages' row) skips `appRefusal` entirely: its verbs ask
+  the person's comms (`sendOrHold`), which HOLDS a line that cannot go and sends it when a
+  carrier shows the line. Gating `dm` at the dispatcher would have broken held, never
+  silent. *Decided by: aether-devices D8, already shipped.*
+- **B3 — `ridesField` lives on `App`, not `AetherHostedMixin`** (N17 put it on the mixin).
+  On the mixin it formed a second disjoint member cluster (`lint:mixin-clusters` 43 > 42);
+  `App` is the one class every app is. The line asks `appRidesField(app)`.
+- **B4 — W3 folded into W2, and W2–W6 landed as one commit.** The line joins the
+  `~person` pool in W2; with the Wallet app still holding credentials, the scan finds the
+  line's empty payment link first. A half-moved wallet is two homes for one credential.
+- **B5 — `cannotSendLine` survives**, reworded through the reach: `broadcast` moved to
+  Messages, which the dispatcher does not gate (B2), so its validator still needs it.
+- **B6 — `closeLine` files a closed record** rather than deleting: the register
+  transport writes, and `DocumentApi.delete` is the branch owner's gate, which the works
+  are not. A closed record reads as no line. No account-deletion path calls
+  `PersistableApi.deleteAllFor` in production today, so nothing calls `closeLine` yet.
+- **B7 — the makers' royalty is paid into each maker's treasury at the Exchange's own
+  bank** (`banksAt` of the Exchange Business). A corpo has no bank of its own on its row.
+- **B8 — `travel-no-carrier` is prose from the node** (`TravelRideOutcome.refusal`), as
+  every other ride refusal is; no reason row was added for it.
+- **B9 — `bank … at <bank>` is on `balance`, `statement` and `transfer` only**, and
+  `resolveBank` survives renamed as `counterHere` — finding the counter in reach is IO;
+  the decision (counter vs apps vs a tie) is `BankingApi.bankFor(word, counter)`. Bare
+  `bank at <bank>` is not offered: a top-level arg beside subcommands needs `fallthrough`.
+- **B10 — D11 not needed.** `lint:data-ideas` holds at 10/10: `MessagesApp` and `BankApp`
+  declare verbs, so neither is counted. The gate's rule is unchanged.
+- **B11 — a wire body's line is a session line** (R4): `SandboxAvatar.lineKey()` is
+  `null`. The parked field avatar's line is the record.
+- **B12 — `apps install` names the app by its key in the price question** (an app not yet
+  installed has no running instance to read its name from) and by its name after.
+- **B13 — `LicenseCredential` rebuilds in its constructor** (no `fromData` static):
+  `lint:lib-statics` holds at 334.
+
 ## ⭐⭐ Host placement
 
 | item | host | what composing it claims |
@@ -650,6 +692,9 @@ Each ends at a commit with `pnpm test:near`, the touched packs' vitest and `lint
 
 ### W1 — The shapes (additive)
 
+✅ **Done** (9d312a6e4). As planned, except B1: no carrier bookkeeping members.
+
+
 *Goal:* the new substrate exists and is unit-tested; nothing uses it. *Decisions:* D1, D2, D5 (the
 mixin only).
 - New: `lib/augmentation/{HasLine,LineCarrier,LineReach,LineKeeper}.ts`,
@@ -664,6 +709,9 @@ mixin only).
 - *Commit:* `feat(exchange): W1 the line, the carrier and the reach`.
 
 ### W2 — The flip: apps live on the line
+
+✅ **Done** (f9354d7b6, with W3–W6 — B4). Surprise: `Phone` stayed on its bearer's stack only through `switch` once `apps` left the environment bucket — the conferral leg still finds it. `look phone` says *It shows your line.*
+
 
 *Goal:* nothing is on the person or a device. *Decisions:* D2, D3.
 - `Avatar.ts`: `HasLineMixin` where `AetherHostMixin` was; `installDefaultLoadout` keeps the guest
@@ -694,6 +742,9 @@ mixin only).
 
 ### W3 — Credentials on the line
 
+✅ **Done** (f9354d7b6). The fare and mana tests now ride on a carried card, so `Charge.reader` is exercised.
+
+
 *Decisions:* D4, D5.
 - `WalletApp` loses the wallet mixin and gains `getWallet()` (its host); `WalletController`,
   `PayController` read it.
@@ -709,6 +760,9 @@ mixin only).
 - *Commit:* `refactor(credential): W3 credentials on the line; the travel card is a carrier`.
 
 ### W4 — The Exchange pack: the register and the works
+
+✅ **Done** (f9354d7b6). B6, B11. `Avatar.save()` keeps the line as the backstop.
+
 
 *Decisions:* D1, D7.
 - `packages/content/exchange/` (files in D7), `package.json`, `tsconfig.json`, `vitest.config.ts`
@@ -726,6 +780,9 @@ mixin only).
 - *Commit:* `feat(exchange): W4 the pack — the register of lines and the works`.
 
 ### W5 — The purchase
+
+✅ **Done** (f9354d7b6). B12, B13. Renewal is tried once per term end (`listing@paidThrough` marks), so an unfunded lapse is not re-billed on every command.
+
 
 *Decision:* D6.
 - `app-listing.yaml` `fields:`; `AppStore.parse` and `StoreApp`.
@@ -745,6 +802,9 @@ mixin only).
 
 ### W6 — How it shows
 
+✅ **Done** (f9354d7b6). `sourceShown` for an app now asks whose line it is on (the line is never carried or perceived).
+
+
 *Decision:* D8.
 - `CommandLogic.ts` `whichSources` / `whichSourceOf` / `whichImpl`; `WhichAnswer.line`,
   `.carries` (`api/command.ts`, `packages/types/src/index.ts`);
@@ -755,6 +815,9 @@ mixin only).
 - *Commit:* `feat(which): W6 the through section`.
 
 ### W7 — Bank apps
+
+✅ **Done** (36b51516d). B9.
+
 
 *Decision:* D9.
 - `platform/idea/BankApp.ts`; `BankingApi.bankFor`; `bank.yaml` (`at`), `BankControllerBase` and
