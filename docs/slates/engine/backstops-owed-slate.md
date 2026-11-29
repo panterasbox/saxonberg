@@ -18,6 +18,8 @@ questions** — physics first, then content, then the lenses.
 
 ## 1. ⭐⭐⭐ The world's cast was dying, and a rule now stops it
 
+> ✅ **Built by cast-in-winter** (2026-11-29, `build/cast-in-winter`). The sweep compacts this section.
+
 **What shipped (!669, `Vitals.diesOfNeglect`):** hypothermia, hyperthermia, starvation and
 dehydration reach the dying seam only for a body somebody answers for (a player's, or an
 owned chattel). The world's Cast and the strays shiver, starve and are impaired, but never
@@ -54,6 +56,8 @@ does not want.
 
 ## 2. ⭐⭐ Clothing insulation: the trapped-air number was picked
 
+> ✅ **Built by cast-in-winter** (2026-11-29, `build/cast-in-winter`). The sweep compacts this section.
+
 **What shipped (!669):** a worn layer adds `textiles.clo.enclosedAir` = **0.5** local clo
 for the still air it holds against the body (`Attired.insulationAt`). Before, a shipped
 outfit summed to 0.07 clo. The cold bench has always assumed 0.6 for shirt and trousers and
@@ -85,6 +89,8 @@ is it written down? Should a blunt torso blow bleed internally at that energy? W
 shove from a 60 kg animal honestly do?
 
 ## 4. ⭐⭐ A new player in student clothes outdoors in winter
+
+> ✅ **Built by cast-in-winter** (2026-11-29, `build/cast-in-winter`). The sweep compacts this section.
 
 **What happened:** soak drives now dress their characters in a greatcoat (`dress()`)
 before working outdoors, because a body in the shipped student outfit goes hypothermic in

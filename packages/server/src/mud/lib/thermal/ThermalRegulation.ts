@@ -1388,9 +1388,9 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
         rec.elapsed += dwell.belowMinS;
         // Ectotherm cold → torpor (immobilize, NOT lethal); endotherm cold
         // → hypothermia (lethal dwell).
-        // ⚠ Neglect kills only a body somebody answers for (`diesOfNeglect`):
-        // the world's cast shivers and is impaired, and lives.
-        if (!ecto && rec.elapsed >= D.THERMAL_LETHAL_SEC && host.diesOfNeglect()) {
+        // ⭐ Neglect kills anybody since cast-in-winter W9: no rule spares the
+        // world's cast. A post that cannot keep a body is reported (D16).
+        if (!ecto && rec.elapsed >= D.THERMAL_LETHAL_SEC) {
           host.beginDying("hypothermia", THERMAL_DEFAULTS.DYING_WINDOW_SEC);
           return;
         }
@@ -1428,7 +1428,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
         // survivable maximum — being ill is not the same as dying of it,
         // and a body that sits at 313 K indefinitely is miserable rather
         // than doomed.
-        if (core > band.survivableMax && rec.elapsed >= D.THERMAL_LETHAL_SEC && host.diesOfNeglect()) {
+        if (core > band.survivableMax && rec.elapsed >= D.THERMAL_LETHAL_SEC) {
           host.beginDying("hyperthermia", THERMAL_DEFAULTS.DYING_WINDOW_SEC);
           return;
         }

@@ -1377,10 +1377,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
           // Accrue dwell-time; progress the lethal ones to the death seam.
           record.elapsed += elapsedSec;
           const lethal = LETHAL_SEC[effect];
-          // ⚠ Hunger and thirst are NEGLECT: they kill only a body somebody
-          // answers for (`Vitals.diesOfNeglect` — a person's, or an owned
-          // one). The world's cast goes hungry and lives (the soak lane).
-          if (lethal !== undefined && record.elapsed >= lethal && self.diesOfNeglect()) {
+          // ⭐ Hunger and thirst kill anybody (cast-in-winter W9: the rule
+          // that spared the world's cast is gone). A post that cannot feed
+          // a body is reported where a person reads it (D16).
+          if (lethal !== undefined && record.elapsed >= lethal) {
             (this as unknown as MetabolicHost).beginDying(
               effect,
               METABOLIC_DEFAULTS.DYING_WINDOW_SEC,

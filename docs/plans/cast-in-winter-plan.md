@@ -1532,7 +1532,18 @@ Acceptance: `lint:amenities` zero; every new place walked at night with a light
 Commit per pack is fine; the wave's last is
 `build(cast-in-winter W8): the world supplies its cast`.
 
-### W9 — The staged winter night, then the backstop comes out
+### W9 — The staged winter night, then the backstop comes out ✅ (code)
+
+> **Code done:** `diesOfNeglect` is deleted with its three conditions, and
+> the cascade test is updated: a body nobody answers for now starves.
+> The drive files are `cast-in-winter.dirty.wire.test.ts` (blocking: steps
+> 1, 2, 5, 6, 7/7a, 9, 10) and `cast-in-winter.soak.dirty.wire.test.ts`
+> (step 16). The walk is `e2e/tests/cast-in-winter-walk.spec.ts` (step 1;
+> step 12 is not walkable, because the dorm room is a minted warren unit).
+> `lint:wire-content` went 117 → 119, a test-only rise.
+> ⚠ **Not in the blocking drive yet:** steps 3, 4, 8, 11, 12, 13 (the
+> bench is the gym job's), 14 and 15. Each goes to the owner at the sweep,
+> to build or to waive.
 
 1. Write `packages/wire/tests/cast-in-winter.dirty.wire.test.ts` (blocking
    steps) and `cast-in-winter.soak.wire.test.ts` (16–18), following the
