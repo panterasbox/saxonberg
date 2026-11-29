@@ -1270,6 +1270,14 @@ hashes as before; invariant 16 and 17 unit cases in
 clean.
 *Commit:* `feat(templates): abstract rows — a kind cannot be cloned`.
 
+✅ **Done (9d067d6ce).** The invariants are **17** and **18** (W1 took 16).
+Both were made to fail once by hand (a `cast:` naming the kind; a header
+that never says its leaf). `lint:template-census` needed no skip: it
+resolves references, and a kind is a row that resolves. A saved
+`Template` writes `abstract: null` like `extends: null` (the `$set` rule);
+the pack preimage normalizes `null` to absent, so no row re-hashes.
+`lint:silent-catch` fell by 2 and was re-pinned (1008).
+
 ### W3 — The person kind; the student row goes; the misfiled rows move (D4, D11.1, D11.8, D12)
 
 Content and the references to it. No kernel change.
@@ -1295,6 +1303,13 @@ effective data. `lint:instanceable` (11, 16, 17), `lint:identity`,
 their Extras dressed; an assertion that fails because an Extra now wears
 clothes is updated and listed in the commit message (RC2).
 *Commit:* `refactor(agents): every person extends the person kind; the student row is gone`.
+
+✅ **Done (W3 commit, 143 files).** 111 re-parented, 14 dressed, the
+kind fixture extends the person kind (a kind of a kind). ⚠ **Found by
+`test:near`:** a pack that extends another pack's row must depend on it,
+so `test-fixtures` now depends on `generic-objects` (`pnpm install`). No
+test assertion changed because the fourteen are dressed (R5 did not
+bite). The allow file holds 25 entries.
 
 ### W4 — Seats carry duties and kit (D5–D9, D16)
 
