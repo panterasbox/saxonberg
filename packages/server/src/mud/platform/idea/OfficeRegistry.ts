@@ -33,9 +33,13 @@
  *     credential is the RECOGNIZER only: it is never a label (no email or
  *     handle reaches any output — front-page-sources D9).
  *
- * Resolution is **per-check** (no founder-playerId cache) so a founder
- * logging in after boot is recognized immediately; call frequency is low
- * (validator preload + roster reads).
+ * The founder's ACCOUNT is resolved once: the profile lookup runs until it
+ * finds the founder's `User`, and its id is kept from then on (a lookup
+ * that finds nobody keeps nothing, so a founder logging in after boot is
+ * recognized at the next check). Its Compact character is read fresh on
+ * every check — from a loaded body's live account object, else one read of
+ * that `User` row by id — so a designation moves every default seat with
+ * no write (D7).
  */
 
 import { Idea } from '../../lib/stuff/Idea';
@@ -44,6 +48,7 @@ import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import { User } from '../../lib/identity/User';
 import { GoogleProfile } from '../../lib/identity/GoogleProfile';
 import { TwitchProfile } from '../../lib/identity/TwitchProfile';
+import { PlayerApi } from '../../api/player';
 import {
   Office,
   OFFICE_APPARATUS,
@@ -91,8 +96,16 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   private founderGoogleEmail: string | null = null;
   /** Founder Twitch login (lowercased handle), at warm (null = unset). */
   private founderTwitchLogin: string | null = null;
+  /**
+   * The founder account's `User` id, once a lookup has found it, and the
+   * characters it listed when last read (where a live body is looked for).
+   */
+  private founderUserId: string | null = null;
+  private founderPlayerIds: readonly string[] = [];
 
   public override async onCreate(_context?: unknown): Promise<void> {
+    this.founderUserId = null;
+    this.founderPlayerIds = [];
     const rawEmail = (process.env.FOUNDER_GOOGLE_EMAIL ?? '').trim();
     const rawHandle = (process.env.FOUNDER_TWITCH_HANDLE ?? '').trim();
     this.founderGoogleEmail =
@@ -266,12 +279,43 @@ export default class OfficeRegistry extends OfficeRegistryBase {
    * ⭐ The founder default's holder (D7): the founder account's Compact
    * character, found from the configured credential (the profile, then the
    * account that links it) — or `null` while the founder has never signed
-   * in or has no character. Per check, like `isFounder`, so a designation
-   * change moves every default seat with no write.
+   * in or has no character. The designation is read per check, so a
+   * designation change moves every default seat with no write.
    */
   private async founderSeatHolder(): Promise<string | null> {
-    const user = await this.founderUser();
+    const user = await this.founderAccount();
     return user?.compactCharacterId() ?? null;
+  }
+
+  /**
+   * The founder's `User`, current: a loaded body's live account object when
+   * one is here, else the row read by its remembered id, else (nothing
+   * remembered yet, or the row is gone) the profile lookup — whose find is
+   * remembered only when it finds somebody.
+   */
+  private async founderAccount(): Promise<User | null> {
+    if (this.founderUserId !== null) {
+      for (const playerId of this.founderPlayerIds) {
+        const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+        if (live && !live.anonymous && String(live._id) === this.founderUserId) {
+          return this.remember(live);
+        }
+      }
+      const row = await User.findById<User>(this.founderUserId);
+      if (row) return this.remember(row);
+      this.founderUserId = null;
+      this.founderPlayerIds = [];
+    }
+    const found = await this.founderUser();
+    return found ? this.remember(found) : null;
+  }
+
+  private remember(user: User): User {
+    if (user._id) {
+      this.founderUserId = String(user._id);
+      this.founderPlayerIds = [...(user.playerIds ?? [])];
+    }
+    return user;
   }
 
   private async founderUser(): Promise<User | null> {

@@ -126,6 +126,12 @@ through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
   immediately. Returns **false until the founder has logged in** (no
   matching `User` yet) — appointment is simply inert until then, which
   is correct.
+- The **default seats' holder** (the founder account's Compact character)
+  resolves the founder's `User` through the profiles ONCE: the first lookup
+  that finds it keeps its id (one that finds nobody keeps nothing). Each
+  check then reads the designation fresh — a loaded body's live account
+  object, else that one `User` row by id — so a designation still moves
+  every default seat with no write (D7).
 
 This axis is **orthogonal to** the `streamers` axis and the `isWizard`
 code-trust axis ([access.md](./access.md)) — this is governance

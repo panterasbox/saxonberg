@@ -25,6 +25,8 @@ import { Document } from '../../lib/persistence/Document';
 import { OfficeHolder } from '../../lib/governance/OfficeHolder';
 import { OFFICE_APPARATUS, Office } from '../../lib/governance/Office';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
+import { User } from '../../lib/identity/User';
+import { TwitchProfile } from '../../lib/identity/TwitchProfile';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 
 interface Doc extends Record<string, unknown> {
@@ -410,6 +412,42 @@ describe('OfficeRegistry', () => {
       expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), 'prime-minister')).toBe(true);
       expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(false);
       expect(col('office_holders')).toEqual([]);
+    });
+
+    it("the founder's account is looked up once; its designation is still read on every check", async () => {
+      process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
+      installInMemoryStore();
+      seedFounderWithTwo();
+      await bootRegistry();
+      const profiles = vi.spyOn(TwitchProfile, 'find');
+      const rows = vi.spyOn(User, 'findById');
+      for (let i = 0; i < 5; i++) {
+        expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
+      }
+      expect(profiles).toHaveBeenCalledTimes(1);
+      // A designation written to the row moves the seat at the next check.
+      const row = col('users').find((d) => Array.isArray(d.playerIds) && (d.playerIds as string[]).includes('founder'))!;
+      row.compactPlayerId = 'founder-alt';
+      expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), 'prime-minister')).toBe(true);
+      expect(profiles).toHaveBeenCalledTimes(1);
+      // With a body of the account loaded, its live account answers: no read at all.
+      const live = Object.assign(new User(), { _id: row._id, playerIds: ['founder', 'founder-alt'], compactPlayerId: 'founder' });
+      const body = makeAvatar('founder');
+      body.setUser(live);
+      vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((id: string) => (id === 'founder' ? body : undefined));
+      rows.mockClear();
+      expect(await CompactApi.holdsOffice(body, 'prime-minister')).toBe(true);
+      expect(rows).not.toHaveBeenCalled();
+      expect(profiles).toHaveBeenCalledTimes(1);
+    });
+
+    it('a lookup that finds no founder is not remembered: a later sign-in seats them', async () => {
+      process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
+      installInMemoryStore();
+      await bootRegistry();
+      expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(false);
+      seedFounderWithTwo();
+      expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
     });
 
     it('founding authority stays the account’s: isFounder is true for both characters', async () => {
