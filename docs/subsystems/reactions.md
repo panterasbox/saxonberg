@@ -403,3 +403,9 @@ is a client-side hide, not a server-side suppression.)
 - No overlay rendering — this build makes reactions *consumable* by the
   overlay (the scope-keyed delta seam); scene selection / rendering are
   the livestream build's (see [livestream.md](./livestream.md)).
+
+## Tropes build 1 (2026-11) — the act id is the act
+
+A reaction's `inReactionTo` is the act's id (`getCurrentAct().actId`);
+`CombatNarration` keys its frames on the act it narrates — the attack the
+fight's continuation carries — and mints a key only when no act is running.

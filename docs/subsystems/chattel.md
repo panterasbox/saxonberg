@@ -358,3 +358,15 @@ the chattel `place` and `pin` (the field, the columns and their indexes,
 `ChattelApi.placedIn`/`pinned`/`evictToStorage`,
 `Chattel.setChattelPlace`/`isOwnerPersisted`, `ChattelLogic.applyPlace`).
 `followCustody` is title derivation plus the teach-once line.
+
+## Tropes build 1 (2026-11) — a transfer says why
+
+`transferChattel(newOwner, basis)` — the basis is required: `unrequited`
+(a gift), `sale` (with the money leg's `txId`), `terms`, `restored` —
+stored on the `transfer` event as `basis` / `txId`, beside `actId` /
+`causeId`. The event's `actor` is **who is acting**, keyed by identity path
+(never the labor-plane author or the shared lineage path). ⭐ `give` passes
+title by default: the good decides (`Chattel.handedOver(from, to, { lend })`
+— a stamped good its giver owns, not lent, not bound); `give … --lend`
+keeps it. An `unrequited` transfer is a `give` beat, a `sale` an `exchange`
+— see [narrative.md](./narrative.md).

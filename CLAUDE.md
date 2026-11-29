@@ -218,6 +218,7 @@ behavior. Read the relevant doc before editing in its area.
   - [participation.md](./docs/subsystems/participation.md) — the quantity half of influence: `participation_events`, real-time decay, the engagement×renown projection
   - [advancement.md](./docs/subsystems/advancement.md) — growth measurement: Discipline catalog, Transcript, derive-on-read Competence bands, conferrals
   - [trait.md](./docs/subsystems/trait.md) — the personality layer: 19 opposed pairs, `disposition_events`, derive-on-read TraitPosition, regard baseline
+  - [narrative.md](./docs/subsystems/narrative.md) — acts, beats and tropes: who is acting on every root (`acting`), the act id on every ledger, the exercise record, the versioned beat vocabulary, the trope matcher, the optional roster (`morality-commons`); ⭐ the kernel holds no moral opinion
   - [renown.md](./docs/subsystems/renown.md) — measured standing: `renown_events` → RenownStanding, reaction + reception signals, per-scope derive
   - [influence.md](./docs/subsystems/influence.md) — the three-stock contract: InfluenceApi dispatcher, the labor stock, the account roll-up seam, conviction hold/flip/tally
   - [provenance.md](./docs/subsystems/provenance.md) — authorship ledger: `authoring_events`, context-derived author, the `recordAuthoring` gate, CreditRouting
@@ -957,7 +958,7 @@ decided by which question it answers:
 | **where** | `/world/<place>` | localities and their rooms |
 | **who makes · who owns** | `/trade/<industry>` · `/corpo/<firm>` | industries and firms |
 | **how the world works** | **`/system/<system>`** | a named system other packs' content sits on |
-| what is written down | `/home` `/studio` `/wiki` `/compact` `/blueprints` `/expression` | document trees; **no classes** |
+| what is written down | `/home` `/studio` `/wiki` `/compact` `/blueprints` `/expression` `/morality` | document trees; **no classes** |
 
 ⭐ **The test for `/system/`** is that *a system is true whether or not
 anyone is participating in it*. A trade is practised by somebody and can

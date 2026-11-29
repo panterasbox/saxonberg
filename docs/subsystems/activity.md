@@ -768,3 +768,17 @@ and
 was deleted. Git history preserves the original slate at
 `docs/slates/activity-slate.md` and the original plan at
 `docs/plans/activity-plan.md` for archaeology.
+
+## Tropes build 1 (2026-11) — a continuation is the act, and work can be walked away from
+
+An engagement's continuation (completion, emissions) carries the ONE
+continuation claim (`captureContinuation`): the actor, the act's id and
+cause, the causing command and the author — so a finish hours later is the
+end of the act begun at the choice. Starting an engagement with nobody
+acting throws. ⭐ An engagement that is WORK implements `ExerciseActivity`
+(`exercise`, `exercisedOn`); when its own actor ends it (`cancelled`,
+`replaced`, `preconditions-changed`) the scheduler records one `abandoned`
+transcript row — never credited — and someone else ending it records
+nothing. Walking off ends the walker's work: a successful self-powered
+crossing cancels their `ExerciseActivity` engagements
+(`preconditions-changed`, in their own act). See [narrative.md](./narrative.md).

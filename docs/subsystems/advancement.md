@@ -173,14 +173,21 @@ already runs the sub-checks to resolve the action, and the Transcript just
 records each as its own row (the owner's `creditSignature` explodes a
 signature into N rows sharing one timestamp).
 
-**One signature, two outputs.** The same signature carries an optional
-`dispositionValence` channel — because traits are "competence for
-dispositions" (the identical derive-from-a-behavior-ledger architecture
-applied to character). **Lane 3 populates and consumes only the
-`discipline` channel**; `dispositionValence` is declared-but-unpopulated,
-the seam lane 1's trait build grafts onto without reshaping the type. See
-[npc-behavior-slate](../slates/engine/npc-behavior-slate.md) § *Traits are
-competence for dispositions*.
+**One output** (tropes build 1, 2026-11). A signature carries Discipline
+evidence only — the old `dispositionValence` channel and its graft are
+retired; what an act says about a CHARACTER is a trope's reading
+([narrative.md](./narrative.md)).
+
+⭐⭐ **The exercise record.** An act's Discipline is named by its
+DEFINITION — the recipe, joint, operation or host kind (`exercises:`) the
+act already uses — and credited by `recordExercise(Exercise.from(path,
+row), { outcome, difficulty?, counterparty?, ending? })`. The transcript row
+names its `definition`, `beat` (`attempt` / `aid`), `counterparty`, `ending`
+and `actId`. A failure is credited with its outcome; `ending: 'abandoned'`
+(work its own actor walked away from — the scheduler writes it for an
+`ExerciseActivity` engagement) is recorded and dropped from the fold.
+`creditDeed` / `creditSignature` are the legacy door, a falling count
+(`lint:discipline-by-name`).
 
 **Difficulty is a world-measurement, not a tag** — the route's length, the
 lot's ambiguity, the live competition. You can't farm a hard attempt by

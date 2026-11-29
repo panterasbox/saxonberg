@@ -937,3 +937,12 @@ The employment layer's "has this venue had its opening advance?" check
 remembers a venue account it has seen with ledger rows (a ledger is
 append-only, so once true, always true) instead of reading two ledger
 finds on every paid act.
+
+## Tropes build 1 (2026-11) — legs name people and the act
+
+Every leg stamps `actId` / `causeId`, `fromParty` / `toParty` (each
+account's recorded owner — a person's identity path or an institution's;
+`''` for a sentinel or escrow leg, read off the warmed index, no await) and
+`heldBefore` (what the paying account held before the posting — the share
+of means a gift was). A `transfer` leg between two people is a `give` beat,
+a `sales` leg an `exchange` — see [narrative.md](./narrative.md).

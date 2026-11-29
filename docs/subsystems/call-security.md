@@ -2425,3 +2425,16 @@ design learned in the building, so it is not relearned:
   `CommandGiverOf(1)`.
 - **A pet's owner does not drive it (owner, lens pass).** Ownership is
   title to a thing, not its will; the keeper of its row authored its mind.
+
+## Tropes build 1 (2026-11) — no root starts with nobody acting
+
+`runRoot` / `runRootGuarded` require `acting`: `{ actor }`, `{ system }`
+(a privilege — admitted at protective checks), `{ boundary }` (outside the
+fiction, neither actor nor system — an anonymous CMS request, a login with
+no body, a unit test) or `{ continuation }`. An empty claim throws.
+Within one frame a person outranks a system (a boundary root that tags its
+principal). `captureActor` / `runAsCaptured` are replaced by
+`captureContinuation` / `runAsContinuation`; `getCurrentAct()` reads the
+act. The two scope apertures (`asAuthorityQuery`, `boundary.project`)
+carry the running act instead of dropping the actor. See
+[narrative.md](./narrative.md).
