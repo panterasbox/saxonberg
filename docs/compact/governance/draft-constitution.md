@@ -410,7 +410,9 @@ unamendable except by founding anew (Article X §4).
 > The founder's **recommended starter set** for the convention — binding on no
 > one until ratified, and amendable thereafter only under Art. X — is: **due
 > process**; **free political expression**, including criticism of the
-> government and its founder; **property** in one's creations and holdings;
+> government and its founder; **freedom of the press** (added to the recommendation 2026-11-29 — the
+> public channels' steward is funded at arm's length by received law, never by its content: see
+> [journalism-slate](../../slates/society/journalism-slate.md) § *The law that establishes it*); **property** in one's creations and holdings;
 > and **privacy** (records gated, integrity preserved). Two protections often
 > grouped with rights need not wait, because the machine already secures them
 > independently of any vote: **freedom from disenfranchisement** (Art. I §5)

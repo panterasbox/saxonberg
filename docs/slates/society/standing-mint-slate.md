@@ -304,6 +304,11 @@ not** — for labor, unpaid work staging the world; for consumers, unpaid servic
 
 ### ⭐⭐⭐ The standing cascade — local labor through the parcel tree **[DECIDED in shape — the owner]**
 
+> ⭐ **Applied to the press (2026-11-29):** a paper's writers are paid from their extent's node (default
+> authorship share — the Terminus Times from Terminus's, the Post from Saxonberg's); the Post's commons
+> stewardship is a separate arm's-length grant by the public channels' use — [journalism-slate](./journalism-slate.md)
+> § *What the Post earns*.
+
 The owner: *"That person is doing labor outside the fiction, so by your criteria they deserve compensation. But it's not
 direct by the Compact. It should flow through the parcel tree … at some nodes on the tree (as adjudicated by the Compact)
 we inject a bunch of standing, an amount based on some kind of performance metrics, and then the operators of that extent
