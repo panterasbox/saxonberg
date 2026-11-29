@@ -229,8 +229,13 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
       }
     }
     await founder0?.cmd(`office vacate ${PM}`).catch(() => undefined);
-    await founder0?.cmd('player compact').catch(() => undefined);
-    await founder0?.cmd('player avatar --clear').catch(() => undefined);
+    // ⚠ The FIRST character, by index — `founder0` may hold the second one by
+    // now (step 14 reopens it), and every later file's `founder` is the first:
+    // restoring the wrong one left wizard-axis's Prime Minister seatless.
+    const first = await Session.open('founder', { startLocation: PLAZA, characters: 2, character: 0 }).catch(() => null);
+    await first?.cmd('player compact').catch(() => undefined);
+    await first?.cmd('player avatar --clear').catch(() => undefined);
+    first?.close();
     founder0?.close();
     founder1?.close();
     writer?.close();
