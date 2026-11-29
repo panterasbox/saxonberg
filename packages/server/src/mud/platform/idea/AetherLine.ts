@@ -41,6 +41,7 @@ import { WorldClockApi } from '../../api/worldclock';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { Money } from '../../lib/banking/Money';
+import { GrammarApi, type NameAnswer } from '../../api/grammar';
 import type { StoreApp, LicenseKind } from './AppStore';
 import type { LicenseState } from '../../lib/credential/Credential';
 import { Refusal, type RefusalFacts } from '../../lib/errors';
@@ -216,6 +217,31 @@ export default class AetherLine extends AetherLineBase {
       if (known.verbs.includes(verb)) return { name: known.name, key: listing.key };
     }
     return null;
+  }
+
+  /**
+   * ⭐ The app a player's words name (naming overhaul D-C5 rule 5) — by the
+   * listing's word (`testbed-plus`), the row's key (`plus`) or the running
+   * name (`Plus`), through the one rule — among the `installed` apps, or
+   * those and every app the store lists (`any`). Paths.
+   */
+  async appNamed(text: string, among: 'installed' | 'any'): Promise<NameAnswer<string>> {
+    const listings = await this.listings();
+    const installed = this.getInstalledApps();
+    const pool = among === 'installed' ? [...installed] : [...new Set([...installed, ...listings.map((l) => l.path)])];
+    return GrammarApi.nameAmong(
+      text,
+      pool.map((path) => {
+        const listing = listings.find((l) => l.path === path);
+        const key = keyOf(path);
+        const words = [key, this.nameOf(path), ...(listing ? [listing.key] : [])];
+        return {
+          value: path,
+          keywords: [...new Set(words.flatMap((w) => [w.toLowerCase(), w.toLowerCase().replace(/-/g, ' ')]))],
+          title: listing?.key ?? this.nameOf(path),
+        };
+      }),
+    );
   }
 
   /** What `apps` prints. */

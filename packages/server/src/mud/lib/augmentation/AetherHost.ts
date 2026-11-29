@@ -32,7 +32,6 @@
  * scan `getHostedApps()` directly.
  */
 
-import { GrammarApi, type NameAnswer } from '../../api/grammar';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import { CommandApi } from '../../api/command';
@@ -94,13 +93,6 @@ export interface AetherHost {
   uninstallApp(key: string): boolean;
   /** Is the app keyed `key` installed? (Reads the record.) */
   hasApp(key: string): boolean;
-  /**
-   * ⭐ The apps a player's words name (naming overhaul D-C5 rule 5) — by
-   * its key and its running name, through the one rule — among the
-   * `installed` ones, or every one the host could run (`any`: the installed
-   * ones and the store's `offered` paths, which the caller reads). Paths.
-   */
-  appNamed(text: string, among: 'installed' | 'any', offered?: readonly string[]): NameAnswer<string>;
 }
 
 /** An app's key is the last segment of its row path (`…/app/messages`). */
@@ -240,21 +232,6 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       return [{ name, meaning: 'the apps installed and running', members: [...this._hostedApps] }, ...below];
     }
 
-    appNamed(text: string, among: 'installed' | 'any', offered: readonly string[] = []): NameAnswer<string> {
-      const pool = among === 'installed' ? [...this.installedApps] : [...new Set([...this.installedApps, ...offered])];
-      return GrammarApi.nameAmong(
-        text,
-        pool.map((p) => {
-          const running = this._hostedApps.find((a) => a.getTemplatePath() === p);
-          const name = running ? running.getAppName() : appKeyOf(p);
-          return {
-            value: p,
-            keywords: [appKeyOf(p), appKeyOf(p).replace(/-/g, ' '), name].map((k) => k.toLowerCase()),
-            title: name,
-          };
-        }),
-      );
-    }
   }
   return AetherHostMixin;
 }

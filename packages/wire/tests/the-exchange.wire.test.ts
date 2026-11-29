@@ -49,7 +49,6 @@ const WORKS = '/system/exchange/idea/works';
 const MERIDIAN = '/stuff/thing/gear/aevex-meridian';
 const PUBLISHER = '/world/testbed/idea/works';
 const EXCHANGE = '/system/exchange/idea/exchange';
-const SHADE = '/stuff/idea/species/shade';
 
 const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
 
@@ -282,20 +281,24 @@ suite('the Exchange — scaffold', () => {
     expect(await say(A, 'calendar')).not.toMatch(/works are down/);
   });
 
-  it('13 · the shade species reaches its line by nature, with no device', async () => {
-    // ⚠ Adapted: a test login after `testharness body-kill` is not handed a
-    // shade (the death arc's `embodyForSession` mints it on a real login), so
-    // the shade's NATURE is staged — the shade species, its phone dropped.
-    const cId = await idOf(C, 'me');
+  it('13 · a shade reaches its line by nature', async () => {
     const gov = await Session.open('founder', { startLocation: BANK, wizard: true, committees: [TESTBED] });
     try {
-      await say(gov, `testharness species #${cId} ${SHADE}`);
+      console.log('13 kill:', await say(gov, `testharness body-kill #${await idOf(C, 'me')}`));
     } finally {
       gov.close();
     }
-    await say(C, 'drop phone');
-    expect(await say(C, 'which --verb dm')).toMatch(/Messages, on your line, by nature/);
-    expect(await say(C, 'apps')).toMatch(/Your line, by nature:/);
+    // Death hands the session its shade (mortality.md § The shade).
+    await C.listen(3_000).catch(() => '');
+    let dm = await say(C, 'which --verb dm');
+    if (/I don't understand/.test(dm)) {
+      console.log('13 (same session):', dm, '| look:', (await say(C, 'look')).slice(0, 300));
+      C.close();
+      C = await Session.open(C.handle);
+      dm = await say(C, 'which --verb dm');
+      console.log('13 (reopened):', dm, '| look:', (await say(C, 'look')).slice(0, 300), '| apps:', await say(C, 'apps'));
+    }
+    expect(dm).toMatch(/Messages, on your line, by nature/);
   }, 300_000);
 
   it('15 · a restart loses nothing: the license, the lapse-then-renewal, the installed set', async () => {

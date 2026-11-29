@@ -19,8 +19,7 @@ export default class AppsInstallController extends AppsControllerBase {
     // ⭐ The app, named by the one rule (naming overhaul D-C5 rule 5):
     // `apps install Messages`; an unknown word lists what the store has.
     const typed = model.app ?? '';
-    const offered = (await line.offered()).map((o) => o.path);
-    const answer = line.appNamed(typed, 'any', offered);
+    const answer = await line.appNamed(typed, 'any');
     if (answer.kind === 'none') return this.refuse(context, await line.unknownApp(typed));
     const path = await this.named(context, answer, 'app', typed);
     if (path === null) return;
