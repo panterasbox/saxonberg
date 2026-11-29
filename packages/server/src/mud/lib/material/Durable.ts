@@ -33,7 +33,7 @@ import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
 import { GrammarApi } from '../../api/grammar';
-import { BrushableMixin } from '../cleanliness/Brushable';
+import { BrushableMixin, type Brushable, type BrushRefusal, type BrushResult } from '../cleanliness/Brushable';
 import { DecayLadder, DecayMark, type BrushOffer, type DecayMarkRecord } from './DecayMark';
 import type { DecayStay } from './Degradation';
 import { MaterialApi } from '../../api/material';
@@ -250,7 +250,11 @@ function wholeDecay(host: Stuff & Durable): { mark: DecayMark; product: string }
 export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
   // ⭐ A brush goes over it (`BrushableMixin`, decomposition D9): rust,
   // verdigris, tarnish and mold come off a thing that wears.
-  return class DurableMixin extends BrushableMixin(Base) implements Durable {
+  // (Captured: Durable takes the loose constructor union, so its overrides
+  // reach the layer beneath through `Brushed.prototype`, not `super`.)
+  const Brushed = BrushableMixin(Base);
+  const beneath = Brushed.prototype as unknown as Brushable;
+  return class DurableMixin extends Brushed implements Durable {
     static _mixinName = 'DurableMixin';
 
     static markupAugmenters: MarkupAugmenter[] = [durableAugmenter];
@@ -449,6 +453,35 @@ export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!material || !MixinApi.hasDegradation(material)) return;
       const marks = material.decayOver(stays);
       if (marks.length > 0) this.markWhole(marks);
+    }
+
+    /**
+     * ⭐ `brush`'s decay half (decomposition D9): what a brush by `offer`
+     * would take — refused ahead of the work when scale stands and nothing
+     * scours, or nothing would come off; the most telling refusal of the
+     * thing's hosts wins, and none if any host can give something up.
+     *
+     * @nothing `null`: a brush may go over it.
+     */
+    brushRefusal(offer: BrushOffer): BrushRefusal | null {
+      const own = this.scourDecay(offer, { commit: false });
+      const under = beneath.brushRefusal.call(this, offer);
+      return own.ok ? null : beneath.strongerRefusal.call(this, { ok: false, reason: own.reason, facts: {} }, under);
+    }
+
+    /** `brush`'s decay half: the marks a brush by `offer` takes, added to what the rest gave up. */
+    brushDown(offer: BrushOffer, effort: number): BrushResult {
+      const out = beneath.brushDown.call(this, offer, effort);
+      const scour = this.scourDecay(offer);
+      if (scour.ok) {
+        return {
+          ...out,
+          cleared: [...out.cleared, ...scour.cleared],
+          scoured: [...out.scoured, ...scour.scoured],
+          wantsWireBrush: out.wantsWireBrush || scour.wantsWireBrush,
+        };
+      }
+      return { ...out, wantsWireBrush: out.wantsWireBrush || scour.reason === 'needs-wire-brush' };
     }
 
     scourDecay(tool: BrushOffer, opts: { commit?: boolean } = {}): ScourAnswer {

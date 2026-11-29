@@ -1343,6 +1343,26 @@ protocol.**
   unplaced row fails `lint:reachability` arm R.
 - Reason rows: `needs-wire-brush`, `nothing-to-brush`, `sweep-it` (the
   floor refusal moved onto the protocol).
+- ⭐ **Reshaped in review (owner, 2026-11-29).** The first protocol had one
+  shared default, and nobody overrode it. That default asked "Soilable?
+  Durable?" and did each half, so the branch had only moved out of the
+  controller, and its union result was the tell mixins.md warns about.
+  Now:
+  - the default answers *nothing to brush*;
+  - `Soilable` overrides both methods for the loose dirt, and `Durable`
+    for the rust and mold;
+  - each override adds its own part to `super`'s answer, and the most
+    telling refusal wins (`strongerRefusal`).
+  
+  A thing that is both composes the protocol twice. The default
+  therefore hands on to the layer beneath when its base already composes
+  Brushable, read once from the mixin registry (`MixinApi.hasMixin` on
+  the base), never by probing a method. That lets the chain reach every
+  override in either composition order.
+  - Durable takes the loose constructor union, so it reaches the layer
+    beneath through `Brushed.prototype`.
+  - New `lib/cleanliness/__tests__/Brushable.test.ts` pins both orders.
+  - B2 was done: cutting the hand-on turns all four both-hosts cases red.
 
 ### W5 — the world is decayed in fact
 
