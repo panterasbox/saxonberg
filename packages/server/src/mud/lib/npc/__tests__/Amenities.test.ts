@@ -4,18 +4,18 @@ import { Amenities } from '../Amenities';
 
 describe('Amenities', () => {
   it('reads what a house gives its hands', () => {
-    const a = Amenities.parse({ fire: '/x/thing/forge', fuel: 'cordwood', water: '/x/thing/butt' }, 'house');
+    const a = new Amenities({ fire: '/x/thing/forge', fuel: 'cordwood', water: '/x/thing/butt' }, 'house');
     expect(a.get('fire')).toBe('/x/thing/forge');
     expect(a.get('fuel')).toBe('cordwood');
     expect(a.get('food')).toBeNull();
-    expect(Amenities.parse(null, 'house').isEmpty()).toBe(true);
+    expect(new Amenities(null, 'house').isEmpty()).toBe(true);
   });
 
   it('⚠ a town has no fire, fuel or pegs of its own; an unknown key or an empty entry throws', () => {
-    expect(() => Amenities.parse({ fire: '/x' }, 'town')).toThrow(/town/);
-    expect(() => Amenities.parse({ pegs: '/x' }, 'town')).toThrow(/town/);
-    expect(Amenities.parse({ water: '/x/thing/standpipe' }, 'town').get('water')).toBe('/x/thing/standpipe');
-    expect(() => Amenities.parse({ bed: '/x' }, 'house')).toThrow(/unknown key/);
-    expect(() => Amenities.parse({ water: '' }, 'house')).toThrow(/path/);
+    expect(() => new Amenities({ fire: '/x' }, 'town')).toThrow(/town/);
+    expect(() => new Amenities({ pegs: '/x' }, 'town')).toThrow(/town/);
+    expect(new Amenities({ water: '/x/thing/standpipe' }, 'town').get('water')).toBe('/x/thing/standpipe');
+    expect(() => new Amenities({ bed: '/x' }, 'house')).toThrow(/unknown key/);
+    expect(() => new Amenities({ water: '' }, 'house')).toThrow(/path/);
   });
 });

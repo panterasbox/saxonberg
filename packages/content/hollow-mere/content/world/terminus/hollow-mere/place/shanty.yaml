@@ -8,6 +8,9 @@ data:
   keywords: [shanty, hut, shelter, "warming shanty"]
   _address: terminus/hollow-mere/shanty
   coords: { x: -1, y: 1, z: 0 }
+  # The hut kind's walls and roof, said on the row the gates read.
+  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
+  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
   exits:
     east:
       destination: /world/terminus/hollow-mere/place/shore

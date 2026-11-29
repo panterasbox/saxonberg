@@ -15,12 +15,11 @@ data:
   register: indefinite
   longDescription: |
     A board hut no bigger than a cart, tarred against the weather, with a brazier on a slab in the middle, a bench round three walls and a row of pegs by the door. It smells of smoke and wet wool, and it is warm.
-  # Tarred boards: not much of a wall, but a wall, and the brazier does the rest.
+  # Tarred boards, walls and roof: not much of a wall, but a wall, and the
+  # brazier does the rest. Its light is its construction's (no window) and
+  # its lamp's.
   enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
-  ambientSource: sky
-  ambientOpening: door
-  ambientIntensity: 60
-  ambientColorTemperature: 2700
+  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
   props:
     - /stuff/thing/brazier
     - /stuff/thing/fixture/coat-pegs

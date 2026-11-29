@@ -392,6 +392,7 @@ function Employed_shiftEffort(): number {
     const n = Number.parseFloat(AppApi.setting(AppSettingKeys.employmentShiftEffort) ?? '');
     return Number.isFinite(n) ? n : 1;
   } catch {
+    // @quiet settings not warm yet (a unit world): the shipped value stands in
     return 1;
   }
 }

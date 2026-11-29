@@ -34,32 +34,31 @@ const HOUSE_ONLY: readonly AmenityKey[] = ['fire', 'fuel', 'pegs'];
 export type AmenitiesData = Partial<Record<AmenityKey, string>>;
 
 export class Amenities {
-  private constructor(private readonly entries: AmenitiesData) {}
-
-  /** Nothing declared. */
-  public static readonly NONE = new Amenities({});
+  private readonly entries: AmenitiesData;
 
   /**
-   * Parse an authored map. ⚠ An unknown key, an empty entry, or (on a
-   * town) a house-only key THROWS — a typo is not an amenity nobody has.
+   * Parse an authored map (null = nothing declared). ⚠ An unknown key, an
+   * empty entry, or (on a town) a house-only key THROWS — a typo is not an
+   * amenity nobody has.
    */
-  public static parse(raw: unknown, host: 'house' | 'town'): Amenities {
-    if (raw == null) return Amenities.NONE;
-    if (typeof raw !== 'object' || Array.isArray(raw)) {
-      throw new Error(`amenities: expected a map of ${AMENITY_KEYS.join(', ')}, got ${JSON.stringify(raw)}`);
-    }
+  constructor(raw: unknown, host: 'house' | 'town') {
     const out: AmenitiesData = {};
-    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-      if (!(AMENITY_KEYS as readonly string[]).includes(k)) {
-        throw new Error(`amenities: unknown key '${k}' — ${AMENITY_KEYS.join(', ')}`);
+    if (raw != null) {
+      if (typeof raw !== 'object' || Array.isArray(raw)) {
+        throw new Error(`amenities: expected a map of ${AMENITY_KEYS.join(', ')}, got ${JSON.stringify(raw)}`);
       }
-      if (host === 'town' && HOUSE_ONLY.includes(k as AmenityKey)) {
-        throw new Error(`amenities.${k}: a town's commons have no ${k} — that is a house's`);
+      for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+        if (!(AMENITY_KEYS as readonly string[]).includes(k)) {
+          throw new Error(`amenities: unknown key '${k}' — ${AMENITY_KEYS.join(', ')}`);
+        }
+        if (host === 'town' && HOUSE_ONLY.includes(k as AmenityKey)) {
+          throw new Error(`amenities.${k}: a town's commons have no ${k} — that is a house's`);
+        }
+        if (typeof v !== 'string' || v.trim() === '') throw new Error(`amenities.${k}: expected a path, got ${JSON.stringify(v)}`);
+        out[k as AmenityKey] = v.trim();
       }
-      if (typeof v !== 'string' || v.trim() === '') throw new Error(`amenities.${k}: expected a path, got ${JSON.stringify(v)}`);
-      out[k as AmenityKey] = v.trim();
     }
-    return new Amenities(out);
+    this.entries = out;
   }
 
   /** The entry for `key`, or null. */

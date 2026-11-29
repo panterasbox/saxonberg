@@ -305,6 +305,7 @@ export class WorldClockApi {
    * release the ones held while it was out. Called by `ContainmentApi.move`.
    * @internal
    */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ContainmentLogic#ContainmentLogic'))
   public static rebaseHost(host: Stuff, deltaS: number): number {
     return logic().rebaseHost(host, deltaS);
   }

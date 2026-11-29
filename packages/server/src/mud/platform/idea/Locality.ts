@@ -585,12 +585,12 @@ export default class Locality extends Idea {
 
   /** ⭐ What this town gives everyone — its commons (cast-in-winter D11). */
   public getAmenities(): Amenities {
-    return Amenities.parse(this.amenities, 'town');
+    return new Amenities(this.amenities, 'town');
   }
 
   /** The applier's setter: validated; a house-only key or a typo throws. */
   public setAmenities(value: unknown): void {
-    this.amenities = value == null ? null : Amenities.parse(value, 'town').serialize();
+    this.amenities = value == null ? null : new Amenities(value, 'town').serialize();
   }
 
   public getWeatherPin(): WeatherPin | null {

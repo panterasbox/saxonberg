@@ -198,12 +198,12 @@ export function BusinessMixin<
 
     /** ⭐ What this house gives its hands (cast-in-winter D11). */
     public getAmenities(): Amenities {
-      return Amenities.parse(this.amenities, 'house');
+      return new Amenities(this.amenities, 'house');
     }
 
     /** The applier's setter: validated, a typo throws. */
     public setAmenities(value: unknown): void {
-      this.amenities = value == null ? null : Amenities.parse(value, 'house').serialize();
+      this.amenities = value == null ? null : new Amenities(value, 'house').serialize();
     }
 
     /**

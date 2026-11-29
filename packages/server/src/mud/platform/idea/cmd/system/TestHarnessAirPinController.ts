@@ -7,7 +7,6 @@ import type { CommandContext } from '../../../../api/command';
 import { TestHarnessApi } from '../../../../api/test-harness';
 import {
   TestHarnessControllerBase,
-  TOPIC,
   type TestHarnessModel,
 } from './TestHarnessControllerBase';
 
@@ -16,10 +15,16 @@ export default class TestHarnessAirPinController extends TestHarnessControllerBa
     return this.staged(context, async () => {
       const where = TestHarnessControllerBase.scopeOf(model, context.commandGiver);
       if (where === null) return this.noLocality(context);
-      const k = Number(model.value);
-      if (!model.value || !Number.isFinite(k)) {
-        return this.refuse(context, TOPIC, 'testharness air-pin <kelvin> — e.g. 268 for a January dawn.', 'test-usage');
+      // ⭐ A bare subcommand READS (the harness's convention): the pin now.
+      if (!model.value) {
+        const r = await TestHarnessApi.weatherPinAt(where);
+        TestHarnessControllerBase.say(
+          context,
+          r.pin?.airK !== undefined ? `The air over ${r.locality} is held at ${r.pin.airK} K.` : `The air over ${r.locality} follows its climate.`,
+        );
+        return;
       }
+      const k = Number(model.value);
       const r = await TestHarnessApi.pinAir(where, k);
       TestHarnessControllerBase.say(
         context,

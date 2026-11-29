@@ -572,6 +572,13 @@ function recipeFiles(contentDir: string): string[] {
  * *Named by a field* is not enough; the field must mint.
  */
 const CITATIONS: Record<string, string> = {
+  // ⭐ An `amenities:` entry (cast-in-winter D11) NAMES the fixture or place a
+  // hand goes to — the row is placed by its own place's `props:`.
+  water: "an amenity: where a house's hands, or a town's, drink — named, not minted",
+  food: "an amenity: the counter a hand buys its meal at — named, not minted",
+  pegs: "an amenity: the house's coat pegs — named, not minted (its place's props stand it)",
+  warmth: "an amenity: the warm place a chilled hand goes to — named, not minted",
+  fire: "an amenity: the house fire a hand keeps — named, not minted",
   casePath: "the case a forme is set from — named, not minted: it stands in its own room",
   stamper: "the stamper that feeds a pulp vat — named, not minted: it stands in its own room (paper W2)",
   onto: "a props entry's target — the target is placed by its OWN entry",

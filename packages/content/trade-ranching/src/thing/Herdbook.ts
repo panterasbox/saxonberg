@@ -165,6 +165,7 @@ export default class Herdbook extends HerdbookBase implements RoomHeatExchanging
         const n = Number.parseFloat(AppApi.setting(key) ?? '');
         return Number.isFinite(n) ? n : fallback;
       } catch {
+        // @quiet settings not warm yet (a unit world): the shipped value stands in
         return fallback;
       }
     };

@@ -27,30 +27,30 @@ export type PresenceAs = (typeof PRESENCE_AS)[number];
 export type PresenceData = PresenceAs | { as?: PresenceAs; offShift?: string };
 
 export class Presence {
-  private constructor(
-    /** How the NPC is simulated. */
-    public readonly as: PresenceAs,
-    /** `out`, `here`, or a place path. */
-    public readonly offShift: string,
-  ) {}
+  /** How the NPC is simulated. */
+  public readonly as: PresenceAs;
+  /** `out`, `here`, or a place path. */
+  public readonly offShift: string;
 
-  /** A presence from its two parts. */
-  public static of(as: PresenceAs, offShift = 'out'): Presence {
-    return new Presence(as, as === 'role' ? 'out' : offShift);
+  /** A presence from its two parts; a role is always `out`. */
+  constructor(as: PresenceAs, offShift = 'out') {
+    this.as = as;
+    this.offShift = as === 'role' ? 'out' : offShift;
   }
 
   /**
-   * Parse an authored value over the rung's default. ⚠ A typo THROWS — an
-   * unknown `as`, a `role` given a home, an empty off-shift place — rather
-   * than read as the default (refuse, skip or throw).
+   * Parse an authored value over THIS presence (the rung's default). ⚠ A
+   * typo THROWS — an unknown `as`, a `role` given a home, an empty
+   * off-shift place — rather than read as the default (refuse, skip or
+   * throw).
    */
-  public static parse(raw: unknown, fallback: Presence): Presence {
-    if (raw == null || raw === '') return fallback;
+  public parse(raw: unknown): Presence {
+    if (raw == null || raw === '') return this;
     if (typeof raw === 'string') {
       if (!(PRESENCE_AS as readonly string[]).includes(raw)) {
         throw new Error(`presence: '${raw}' — an NPC is \`live\`, \`watched\` or a \`role\``);
       }
-      return Presence.of(raw as PresenceAs, raw === 'role' ? 'out' : fallback.offShift);
+      return new Presence(raw as PresenceAs, raw === 'role' ? 'out' : this.offShift);
     }
     if (typeof raw !== 'object' || Array.isArray(raw)) {
       throw new Error(`presence: expected a word or { as, offShift }, got ${JSON.stringify(raw)}`);
@@ -58,18 +58,18 @@ export class Presence {
     const r = raw as { as?: unknown; offShift?: unknown };
     const extra = Object.keys(r).filter((k) => k !== 'as' && k !== 'offShift');
     if (extra.length > 0) throw new Error(`presence: unknown key(s) ${extra.join(', ')}`);
-    const as = r.as === undefined ? fallback.as : r.as;
+    const as = r.as === undefined ? this.as : r.as;
     if (typeof as !== 'string' || !(PRESENCE_AS as readonly string[]).includes(as)) {
       throw new Error(`presence.as: '${String(as)}' — \`live\`, \`watched\` or \`role\``);
     }
-    const off = r.offShift === undefined ? fallback.offShift : r.offShift;
+    const off = r.offShift === undefined ? this.offShift : r.offShift;
     if (typeof off !== 'string' || off.trim() === '') {
       throw new Error(`presence.offShift: '${String(off)}' — \`out\`, \`here\` or a place path`);
     }
     if (as === 'role' && off !== 'out') {
       throw new Error(`presence: a role has no home — its body is fresh each shift (offShift '${off}')`);
     }
-    return Presence.of(as as PresenceAs, off.trim());
+    return new Presence(as as PresenceAs, off.trim());
   }
 
   /** Never leaves the story, always simulated. */

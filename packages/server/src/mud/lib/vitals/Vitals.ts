@@ -1519,8 +1519,16 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const sup = (Base.prototype as { rebaseClocks?: (d: number) => void }).rebaseClocks;
       if (typeof sup === 'function') sup.call(this, deltaS);
       for (const c of this.conditions ?? []) {
-        const rec = c as { tickedAt?: number };
-        if (typeof rec.tickedAt === 'number' && rec.tickedAt > 0) rec.tickedAt += deltaS;
+        // Every kind carries its own `tickedAt` (the idiom); each shifts.
+        switch (c.kind) {
+          case 'affliction':
+          case 'trauma':
+          case 'shock':
+          case 'sustained':
+          case 'dying':
+            if (typeof c.tickedAt === 'number' && c.tickedAt > 0) c.tickedAt += deltaS;
+            break;
+        }
       }
     }
 

@@ -11,3 +11,5 @@ data:
     - { template: /stuff/thing/clothes/scarf, count: 2 }
     - { template: /stuff/thing/clothes/mittens, count: 2 }
     - { template: /stuff/thing/clothes/oilskin, count: 2 }
+    - { template: /stuff/thing/clothes/work-shirt, count: 2 }
+    - { template: /stuff/thing/clothes/wool-socks, count: 2 }

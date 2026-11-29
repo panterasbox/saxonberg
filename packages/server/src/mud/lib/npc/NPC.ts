@@ -101,7 +101,7 @@ async function locateAmenity(
   try {
     standing = StuffApi.findByTemplatePath(entry) ?? null;
   } catch {
-    // ⚠ A kind with many clones (every byre's water butt) is ambiguous as a
+    // @quiet ⚠ A kind with many clones (every byre's water butt) is ambiguous as a
     // standing path: look for the one in this hand's place below.
     standing = null;
   }
@@ -143,12 +143,12 @@ export class NPC extends NPCBase {
       this.presence = null;
       return;
     }
-    this.presence = Presence.parse(value, this.defaultPresence()).serialize();
+    this.presence = this.defaultPresence().parse(value).serialize();
   }
 
   /** ⭐ How this NPC is simulated and where it is off shift (D17). */
   public getPresence(): Presence {
-    return Presence.parse(this.presence, this.defaultPresence());
+    return this.defaultPresence().parse(this.presence);
   }
 
   /**
@@ -158,7 +158,7 @@ export class NPC extends NPCBase {
    * @hook `Extra` answers a role.
    */
   public defaultPresence(): Presence {
-    return Presence.of('watched', 'out');
+    return new Presence('watched', 'out');
   }
 
   /** ⭐ A `live` NPC keeps time with nobody there (D9/D10). */
@@ -604,6 +604,7 @@ export class NPC extends NPCBase {
       const accountId = await BankingApi.primaryAccountIdOf(self.getIdentityPath() ?? "");
       if (accountId) balance = BankingApi.balanceOf(accountId).minor;
     } catch {
+      // @quiet no account (a hand never paid): it can afford nothing
       balance = 0;
     }
     const ceiling = balance * SPEND_FRACTION;
