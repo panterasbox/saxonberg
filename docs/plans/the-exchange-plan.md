@@ -582,6 +582,17 @@ sentence. No rise. ⚠ A gate's rule changes (reported).
   installed has no running instance to read its name from) and by its name after.
 - **B13 — `LicenseCredential` rebuilds in its constructor** (no `fromData` static):
   `lint:lib-statics` holds at 334.
+- **B14 — a carrier is named by its maker's brand** (*your Hollis Pal*), its handle
+  otherwise (*implant*, *travel card*). Found by the drive: the handle read *your phone*.
+- **B15 — a verb an uninstalled app gives names the app** (`app-not-installed`:
+  *Calendar isn't on your line — `apps install calendar` puts it there.*) instead of *I
+  don't understand* — drive step 3. `AetherLine.appGiving(verb)` reads each listed row once.
+- **B16 — an app is named by its listing's word** (`apps install testbed-plus`), the
+  row's key and its running name; `AetherHostMixin.appNamed` (named only by the row key)
+  is deleted. Found by the drive: the paid listings could not be named at all.
+- **B17 — the gates.** `LICENSE_KINDS` and `LINE_MANIFESTATIONS` are declared closed by
+  design in `lint:closed-vocabularies` (each kind is engine behavior); the census reads
+  `floorApps` and `authority`; `no-bank-here` became a row (legacy wordings 572 → 571).
 
 ## ⭐⭐ Host placement
 

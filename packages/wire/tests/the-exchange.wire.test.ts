@@ -31,6 +31,7 @@ import {
   declareFile,
   plain,
   hand,
+  advanceWorldClock,
   stage,
   restartWorld,
   standIn,
@@ -116,16 +117,31 @@ async function balanceOf(s: Session): Promise<number> {
   return Number(m![1]);
 }
 
-/** Answer the next confirm prompt `s` is asked, and return the command's reply. */
+/**
+ * Run `line`, answering the confirm prompt it raises with `answer` (the paint
+ * drive's pattern: the command and the prompt are one exchange), and return
+ * the question asked and everything the command said.
+ */
 async function confirming(s: Session, line: string, answer: 'yes' | 'no'): Promise<string> {
   await s.drainProse();
-  const prompt = s.awaitPrompt(20_000);
-  const run = s.cmd(line);
-  const p = (await prompt) as unknown as { promptId: string; payload?: { promptId?: string; label?: string } };
-  const promptId = p.payload?.promptId ?? p.promptId;
-  const asked = squash(JSON.stringify(p));
-  s.answerPrompt(promptId, answer);
-  const r = await run;
+  let done = false;
+  let asked = '';
+  const pending = s.cmd(line).finally(() => {
+    done = true;
+  });
+  void (async () => {
+    while (!done) {
+      const p = (await s.awaitPrompt(250).catch(() => null)) as
+        | { promptId?: string; payload?: { promptId?: string }; outcome?: { notes?: { label?: string }[] } }
+        | null;
+      if (!p || done) continue;
+      const id = p.payload?.promptId ?? p.promptId;
+      if (!id) continue;
+      asked = squash(JSON.stringify(p));
+      s.answerPrompt(id, answer);
+    }
+  })();
+  const r = await pending;
   return `${asked} ${squash(await r.said())} ${squash(await s.listen(600).catch(() => ''))}`;
 }
 
@@ -204,7 +220,7 @@ suite('the Exchange — scaffold', () => {
     expect(await balanceOf(A)).toBe(100);
     // Yes: the price was named, and it is paid once.
     const bought = await confirming(A, 'apps install testbed-notes', 'yes');
-    expect(bought).toMatch(/Buy testbed-notes for 10z, yours to keep\?/);
+    expect(bought).toMatch(/Buy (testbed-)?notes for 10z, yours to keep\?/i);
     expect(bought).toMatch(/You buy Notes for 10z/);
     expect(await balanceOf(A)).toBe(90);
     const after = await legs();
@@ -226,7 +242,7 @@ suite('the Exchange — scaffold', () => {
     expect(await say(A, 'apps install testbed-plus --yes')).toMatch(/You subscribe to Plus for 10z/);
     expect(await balanceOf(A)).toBe(80);
     // Empty the account, then stage the term's end.
-    await say(A, `bank transfer 80 to #${bId}`);
+    await say(A, 'bank withdraw 80');
     expect(await balanceOf(A)).toBe(0);
     await stage(`#${await lineIdOf()}`, 'setLicenseTerm', 'testbed-plus', 0);
     const lapsed = await say(A, 'program');
@@ -288,11 +304,13 @@ suite('the Exchange — scaffold', () => {
     } finally {
       gov.close();
     }
-    // Death hands the session its shade (mortality.md § The shade).
+    // ⭐ A player's death is the rescuable DYING clock first (mortality.md):
+    // the shade is minted when it runs out, and hands this session to it.
+    await advanceWorldClock('2 hours');
     await C.listen(3_000).catch(() => '');
     let dm = await say(C, 'which --verb dm');
     if (/I don't understand/.test(dm)) {
-      console.log('13 (same session):', dm, '| look:', (await say(C, 'look')).slice(0, 300));
+      console.log('13 (same session):', dm, '| look me:', (await say(C, 'look me')).slice(0, 400), '| apps:', await say(C, 'apps'), '| dm:', await say(C, `dm #${bId} from the far side`));
       C.close();
       C = await Session.open(C.handle);
       dm = await say(C, 'which --verb dm');
