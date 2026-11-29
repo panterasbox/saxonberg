@@ -7,6 +7,8 @@
 > `scheduled`/`cycle` advance modes and the Terminus hub shipped) · terminals
 > that WEAR · the maintenance round the self-governing Authority now owes ·
 > disruption events / rerouting / sabotage (beyond a cut or closed line) ·
+> ⭐ **one posted mana price, and non-TPA supplies** (§ *Whose mana*, 2026-11-29 — reverses the
+> supply-derived rate) ·
 > cross-restart credential durability (no body section here — the design is
 > fasttravel.md § Credential caveat (v1))
 > ⭐ **2026-11-17 direction** (§ *Carriers, tickets and mass*, at the end): carriers lease gates,
@@ -262,3 +264,31 @@ want to touch the network's reliability. Precision belongs to ad-hoc casting
 4. **The container classes and their rates.**
 5. **The starting ticket's issuer** and what it says on it.
 
+
+## ⭐⭐ Whose mana — the TPA's, or another supply (2026-11-29) **[DECIDED — the owner]**
+
+Held in the Eternal City design ([eternal-city-slate](../world/eternal-city-slate.md)), when the
+lounge's terminal came to draw on the bar cellar's free node
+([daves-bar-slate](../world/daves-bar-slate.md) § *Demand at the bar*).
+
+1. **A ride's mana is set by the route alone.** How a terminal gets its mana makes no difference to
+   how much a ride takes.
+2. **The zorkmid price is the TPA's posted price — absolute, never derived.** *"there's no 'market
+   rate' for mana it costs what the TPA says it costs."*
+3. ⭐ **Pay the TPA, or find another supply** — *"which another supply is personal or on site
+   somewhere but the economics of it aren't a factor."* Another supply is your own reserve or an
+   on-site one (the lounge's node); with it, the mana portion costs nothing. **The ride never prices
+   or bills a non-TPA supply** — who may draw on an on-site supply is that premises' own business,
+   outside the ride. ⛔ Rejected: *pay the owner of the mana at their posted price*.
+4. **The one fact a supply needs: is it the TPA's?** The TPA's own cells are; the lounge's line, fed
+   from Dave's node, is not — so rides out of the lounge cost nothing for mana, and the ride back from
+   Eternal City pays. The departures board's line about how *your* ride is funded says *TPA mana* or
+   *on-site supply*.
+5. **Physics is not economics** — a ride drawn through the bar's line still comes out of the node's
+   one rate, the same that runs the fridge.
+
+⚠ **Contradicts the shipped reform** ([fasttravel.md](../../subsystems/fasttravel.md) § the derived
+mana rate): `manaRatePerTau()` prices a ride by its terminal's supply mode (the line 0.002, cells 0.01
+per τ) and AC13 asserts *two gates quote different prices for the same ride*. That reverses to one
+posted price; today every source feeding a terminal (a bay cell, a main, a caster's contact) is
+treated as the TPA's, and a main carries no TPA/not-TPA fact. Code work, unscheduled.
