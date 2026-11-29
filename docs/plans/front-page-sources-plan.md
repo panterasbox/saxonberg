@@ -1092,3 +1092,20 @@ Findings, not fixed here:
 - After a restart the first `/api/front` reads can drop the show slice (over its 1500 ms budget on a
   cold world) — by design (D28); step 14 asks again until it answers.
 
+**Sibling drives on this branch.** `wizard-axis` 13/13 green. `stream-arrival` 8/9: its restart
+steps needed a 900 s budget (a restart of the all-packs world measured 430–650 s) and its `front()`
+now asks again when a cold world's first read drops the show slice; step 7's second `rodney back`
+(next to the desk, phone switched off) answered `aether-off` — a path this build changed no file on.
+→ owner's eye / stream-arrival. Run together, a stream-arrival failure strands the Prime Minister's
+seat on its `sa-pm` and `wizard-axis`'s PM steps fail with it (W1's note); alone, wizard-axis is green.
+
+**Browser walk** (`e2e/tests/front-page-sources-walk.spec.ts`, server on 2019, vite on 5173 with
+`VITE_SERVER_URL`/`VITE_WS_URL`) — **green once**: sign-in paints with `/api/front` aborted; the host
+line; *From the Office of the Prime Minister* with the repost line; the archive and back; one event
+labelled *10 p.m. EST* in New York and differently in Tokyo; the Play rows match the read; Discord and
+Privacy, no public record; at 360 px no horizontal scroll and the order sign-in · show · chambers ·
+notices · calendar; character select moved the Compact character and the front page named it. ⚠ On a
+busy box the front read's slices overran their 1500 ms budget 13 times in one session (show 5, gig 3,
+needs 3, events 2) — absent by design (D28), recovered by the page's poll; the walk reloads as the
+poll would. → owner's eye: whether 1500 ms is the right budget against Atlas.
+

@@ -56,6 +56,21 @@ async function visitor(browser: Browser, opts: Parameters<Browser['newContext']>
   return page;
 }
 
+/**
+ * Wait for the show's host line, reloading as the page's own 60 s poll
+ * would: a slice over its 1500 ms budget is ABSENT by design (D28), and a
+ * busy world overruns it now and then.
+ */
+async function hostLine(page: Page): Promise<string> {
+  for (let i = 0; i < 8; i++) {
+    const host = page.getByTestId('show-host');
+    if (await host.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false)) return host.innerText();
+    await page.reload();
+    await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 30_000 });
+  }
+  return '';
+}
+
 async function send(page: Page, line: string): Promise<void> {
   await runCommand(page, line);
   await page.waitForTimeout(700);
@@ -79,9 +94,9 @@ test.describe('front-page sources, in a browser', () => {
         'config front.privacyUrl https://example.org/privacy',
         'config front.publicRecordUrl ""',
         `house appoint me to communications-director at ${EXECUTIVE}`,
-        `press post "${NOTICE}" --as ${EXECUTIVE} --kind notice`,
-        `press post "${EVENT}" --as ${EXECUTIVE} --kind event --on ${nextTuesday()} --at 19:00 --zone America/Los_Angeles`,
-        `press post "${REPOST}" --as ${EXECUTIVE} --kind repost --source "the Terminus Gazette"`,
+        `press post ${NOTICE} --as ${EXECUTIVE} --kind notice`,
+        `press post ${EVENT} --as ${EXECUTIVE} --kind event --on ${nextTuesday()} --at 19:00 --zone America/Los_Angeles`,
+        `press post ${REPOST} --as ${EXECUTIVE} --kind repost --source "the Terminus Gazette"`,
       ]) {
         await send(pen.page, line);
       }
@@ -91,7 +106,9 @@ test.describe('front-page sources, in a browser', () => {
       const hp = await hostCtx.newPage();
       await hp.goto(`${CLIENT_URL}/`);
       await expect(hp.getByTestId('roster-screen')).toBeVisible({ timeout: 30_000 });
+      // Two characters: the list opens on no detail — pick the first card.
       await expect(async () => {
+        await hp.locator('[data-testid^="roster-card-"]').first().click();
         await hp.getByRole('button', { name: /^Enter as / }).first().click();
         await expect(hp.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 2_000 });
       }).toPass({ timeout: 30_000 });
@@ -116,7 +133,7 @@ test.describe('front-page sources, in a browser', () => {
 
       // ── 2–6: the page, answering ──
       const v = await visitor(browser, { viewport: { width: 1440, height: 1000 }, timezoneId: 'America/New_York' });
-      await expect(v.getByTestId('show-host')).toHaveText(hostHandle, { timeout: 70_000 });
+      expect(await hostLine(v)).toBe(hostHandle);
       await expect(v.getByTestId('show-seat')).toHaveCount(0);
       const html = await v.content();
       expect(html).not.toContain('e2e.local');
@@ -158,13 +175,14 @@ test.describe('front-page sources, in a browser', () => {
 
       // ── 4: one event, another zone, another labelled time ──
       const t = await visitor(browser, { timezoneId: 'Asia/Tokyo' });
+      await hostLine(t);
       const tokyo = await t.getByTestId('coming-up').getByTestId('coming-up-row').filter({ hasText: EVENT }).innerText({ timeout: 70_000 });
       expect(tokyo).not.toBe(eastern);
       expect(tokyo).toMatch(/GMT\+9|JST|12 p\.m\.|noon/i);
 
       // ── 7: phone width ──
       const phone = await visitor(browser, { viewport: { width: 360, height: 780 }, timezoneId: 'America/New_York' });
-      await expect(phone.getByTestId('show-host')).toBeVisible({ timeout: 70_000 });
+      expect(await hostLine(phone)).toBe(hostHandle);
       const wide = await phone.evaluate(() => document.documentElement.scrollWidth);
       expect(wide, 'no horizontal scroll at 360 px').toBeLessThanOrEqual(360);
       const y = async (id: string): Promise<number> => (await phone.getByTestId(id).boundingBox())?.y ?? -1;
@@ -198,7 +216,7 @@ test.describe('front-page sources, in a browser', () => {
       await selCtx.close();
       await expect.poll(async () => (await frontBody()).show?.host?.name, { timeout: 30_000 }).toBe(`${hostHandle} Second`);
       const again = await visitor(browser);
-      await expect(again.getByTestId('show-host')).toHaveText(`${hostHandle} Second`, { timeout: 70_000 });
+      expect(await hostLine(again)).toBe(`${hostHandle} Second`);
     } finally {
       for (const line of ['config stream.featuredProgram ""', 'config front.discordUrl ""', 'config front.privacyUrl ""']) {
         await send(pen.page, line).catch(() => undefined);
