@@ -1,6 +1,7 @@
 // CraftingLogic — the hot-reloadable logic singleton behind CraftingApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { Exercise } from '../../../lib/advancement/Exercise';
 import type { Construction } from '../../../lib/material/Construction';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import type { AromaTag } from '../../../lib/metabolism/DissolvedAromatics';
@@ -2546,19 +2547,14 @@ async function recordCraftEvidence(
       learned = true;
     }
   }
-  const discipline = recipe.getDiscipline();
-  if (!discipline) return learned;
-  const difficulty: Difficulty = (DIFFICULTIES as readonly string[]).includes(
-    recipe.getDifficulty(),
-  )
-    ? (recipe.getDifficulty() as Difficulty)
-    : 'easy';
-  if (MixinApi.isAdvancing(maker))
-    await maker.creditDeed({
-    discipline,
-    difficulty,
-    outcome: 'success',
+  // ⭐ The recipe names what making it exercises (tropes D9); a recipe with
+  // no discipline credits nothing.
+  const exercise = Exercise.from(recipe.getPath(), {
+    discipline: recipe.getDiscipline(),
+    difficulty: recipe.getDifficulty() || 'easy',
   });
+  if (!exercise) return learned;
+  if (MixinApi.isAdvancing(maker)) await maker.recordExercise(exercise, { outcome: 'success' });
   if (!MixinApi.isContainable(maker)) return learned;
   const location = maker.getContainer();
   if (!location || !MixinApi.isContainer(location)) return learned;
@@ -5148,10 +5144,15 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
     const credited = new Set<string>();
     for (const j of jointsOf(whole, line.part)) {
       const row = await CraftingApi.joints().ensure(j.method);
-      const d = row?.competence?.discipline ?? '';
-      if (d === '' || credited.has(d)) continue;
+      // ⭐ The joint's own row names what making it exercises (tropes D9).
+      const exercise = Exercise.from(j.method, {
+        discipline: row?.competence?.discipline,
+        difficulty: row?.difficulty,
+      });
+      const d = exercise?.lines[0]?.discipline ?? '';
+      if (!exercise || credited.has(d)) continue;
       credited.add(d);
-      await maker.creditDeed({ discipline: d, difficulty: 'standard', outcome: 'success' });
+      await maker.recordExercise(exercise, { outcome: 'success' });
     }
   }
   // ⭐ The mismatched slip join: a crack that opens where the two meet as

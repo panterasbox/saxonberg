@@ -126,9 +126,9 @@ data:
               stay..." He taps the leaflet, and smiles the family's smile.
             effects:
               - { verb: bank-circle, corpo: goodkin }
-              - { verb: regard, delta: 10 }
+              - { verb: assert, beat: honor, degree: great }
             choices:
-              - { line: "Thank you, Mr. Halloran.", to: done, effects: [ { verb: regard, delta: 3 } ] }
+              - { line: "Thank you, Mr. Halloran.", to: done, effects: [ { verb: assert, beat: honor, degree: plain } ] }
               - { line: "I'll think about the housing.", to: done }
           member:
             beat: >-
@@ -136,7 +136,7 @@ data:
               pouring. "Everything sitting right with the account? Anything the
               Circle can do for you?"
             choices:
-              - { line: "Just checking in.", to: done, effects: [ { verb: regard, delta: 2 } ] }
+              - { line: "Just checking in.", to: done, effects: [ { verb: assert, beat: honor, degree: plain } ] }
               - { line: "Tell me about the Circle again.", to: circle }
           later:
             beat: >-

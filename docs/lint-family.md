@@ -1234,6 +1234,24 @@ one it is stock; if it exists only so a doc can point at it, declare it.*
 brazier and the stove could not be stock however plainly ownable they
 look. The store's own standup test is what said so.
 
+### ⭐⭐ The tropes build's three — only a trope characterizes (2026-11)
+
+The tropes build (see [narrative.md](./subsystems/narrative.md)) moved every hand-written
+characterization onto trope rows a roster pack ships, and these three make
+the old way unwriteable.
+
+| gate | what it counts | at landing | ceiling |
+|---|---|---|---|
+| `lint:characterization` | AST, kernel + pack `src/`: `.imprintFromTrope(` outside `NarrativeLogic`; `RenownApi.append(` outside `NarrativeLogic`/`RenownLogic`/`TestHarnessLogic`; `.adjustRegard(`/`.setRegard(` outside `NarrativeLogic` and the belief store; and, as data, `verb: regard` dialogue effects in content rows | 0 · 0 · **2** (the named residuals: `DialogueConversation`'s `regard` effect — the lounge and Katie, until the cast's motives; `Bonded`'s hand-fed bond — mechanics, not a reading) · **16** rows (the lounge's 15, Katie's 1) | the same — may only fall |
+| `lint:discipline-by-name` | AST: `.creditDeed(`/`.creditSignature(` calls (the legacy door); `new Exercise(` outside `Exercise.from`; an `Exercise.from` whose source names its Discipline in code (a literal, or an object literal with a literal `discipline`, or the in-file initializer of one); the files building an Exercise from a definition | **91** · 0 · 0 · **13** files | the first falls with the build-2 sweep; a new `Exercise.from` file is a new definition family, said in its commit |
+| `lint:tropes` | every `trope` and `beat` document parses through the catalogues' own `parse`; every plot step on a non-detected beat names a shipped beat; every `assert` effect names a shipped beat; no `pack.yaml` or `package.json` depends on `morality-commons` | 20 tropes, 3 beats | — (a hard gate) |
+
+⭐ **Why the third half matters.** A roster is one community's reading
+(tropes slate § 3.10, the Nazi test): if a load-bearing pack could require
+it, a moral opinion would be in the water supply. `lint:tropes` keeps the
+roster optional by construction — a world without it characterizes nobody,
+and every trade still runs.
+
 ### The identity build's three (2026-09)
 
 Each guards a failure that is **closed and silent** — the family's

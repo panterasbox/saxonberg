@@ -667,3 +667,21 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 5. `Behaved` identified a wiring by brain path in `fireBeat`, the intention
    and the beat period; the agents pass moved those to the entry key.
 
+## 8.3 Tropes build 1 (MR !688, 2026-11-28) — [narrative.md](../../subsystems/narrative.md)
+
+- **Disciplines have no Api (tropes build 1, 2026-11-28).** The Api OO sweep retired
+  `AdvancementApi` (advancement lives on `AdvancementMixin`), and `DisciplineCatalogue` is stood as
+  `CraftingApi`'s `needs`. The tropes build puts the catalogue's door beside it,
+  `CraftingApi.disciplines()`, rather than open an Api for one method. ⚠ Disciplines are not
+  crafting's — nursing, seamanship and finance are Disciplines too. The owner: when the **tech
+  tree** is built, Disciplines may unify with it under a home that is *not* advancement. The pass
+  should decide that home.
+- **`NarrativeApi` (tropes build 1).** Opened for the trope matcher; named for the ladder, so the
+  **quest** layer lands beside it rather than in a new Api.
+- **Two "what is happening now" reads (tropes build 1).** `getCurrentCausingCommandId()` (which
+  typed command a client matches output to) and the new `getCurrentAct()` (which choice this is,
+  and its cause). The first is implemented as a read of the second; the pass should ask whether
+  both stay public.
+- **Catalogue doors on topical Apis.** `CraftingApi.joints()`, and now `NarrativeApi.tropes()` /
+  `beats()`, `AdvancementApi.disciplines()` — the pattern is spreading without a rule for which Api
+  owns a catalogue's door.

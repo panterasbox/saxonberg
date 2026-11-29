@@ -1,0 +1,21 @@
+key: seeing-it-through
+title: Seeing It Through
+reference: ours
+# Failing at hard work, then going back and finishing the same work.
+cast:
+  worker: { is: person }
+plot:
+  - beat: attempt
+    roles: { worker: worker }
+    where: { difficulty: hard+, outcome: failure }
+  - beat: attempt
+    roles: { worker: worker }
+    where: { outcome: success+ }
+    same: [definition]
+    within: 2592000
+writes:
+  - { to: worker, trait: patience, valence: 2 }
+  - { to: worker, trait: diligence, valence: 2 }
+telling:
+  text: "{{ worker }} failed at a piece of work, and went back to it until it came right."
+repeat: { window: 2592000, falloff: 0.5 }

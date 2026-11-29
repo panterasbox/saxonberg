@@ -1,0 +1,19 @@
+key: the-fair-fight
+title: The Fair Fight
+reference: ours
+# A consented fight that ended in a yield — the victor fought fair.
+cast:
+  yielder: {}
+  victor: { is: person }
+plot:
+  - beat: harm
+    where: { consented: true }
+  - beat: yield
+    roles: { yielder: yielder, victor: victor }
+    same: [sessionId]
+writes:
+  - { to: victor, trait: boldness, valence: 1 }
+  - { to: witnesses, regard: 2, of: victor }
+telling:
+  text: "{{ victor }} won a fair fight against {{ yielder }}."
+repeat: { window: 2592000, falloff: 0.5, per: yielder }

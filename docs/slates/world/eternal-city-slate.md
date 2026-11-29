@@ -5,7 +5,8 @@
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only, self-service, importer labels) and the
 > bank branch (unstaffed machines; Goodkin's app) · the TPA gate (one big battery) · Dave's ticket and the runners' list · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
-> **Size:** a content build, after the power utility's intertie
+> **Size:** a content build, after the power utility's intertie — build 2 of the order in
+> [demand-slate](../society/demand-slate.md) § 6b
 
 Related: [daves-bar-slate](./daves-bar-slate.md) § *Demand at the bar* (the trace that admits
 everything here) · [markets-slate](../society/markets-slate.md) (imports at a ceiling, named
@@ -152,7 +153,9 @@ for their drinks from their wages — and the sweep returns what they keep.
 The first player job (daves-bar-slate § *Demand at the bar*), built almost entirely from shipped pieces:
 
 1. **The list** — on the review day Mara, as keeper, derives the shopping list (derived par minus on
-   hand), each line with its tier: *gin, well, 0.75 L*.
+   hand), each line with its tier: *gin, well, 0.75 L* — and posts each line first as an **open supply gig
+   at the import price**; what nobody supplies by run day is what the run buys
+   ([demand-slate](../society/demand-slate.md) § 6c).
 2. **The posting** on the works board by the door: *Market run for Dave's Bar · 6 lines · Market Street
    · pays 3z plus your fare home* (§ 6c). The fee and the fare go into escrow, as every gig's pay does.
 3. **The claim** — `job claim`; Mara hands over the list as a sheet of paper, and ⭐ **grants the runner
@@ -386,6 +389,22 @@ compact)."*
   ([budget-slate](../platform/budget-slate.md)), so the shops' sales and the power billed are lines in it —
   what signed-in players see (*the books stay inside*, front-page-slate).
 - **Not the bank** — the branch stays Goodkin's, a corpo bank on state ground.
+
+## 6l. The broadcast studio — a generic place to broadcast from (2026-11-29) **[DECIDED — the owner]**
+
+*"we're gonna need one other piece of content on market street and that's the broadcasting studio I run my
+livestream out of … just a generic broadcast studio is fine nothing fancy. I just need a location to
+broadcast from that's not the lounge or the bar."*
+
+- **A generic broadcast studio off Market Street** — the show's private premises on the state's street.
+  A stream is run by the body wherever it stands ([livestream.md](../../subsystems/livestream.md)), so the
+  studio is simply where the owner stands to broadcast.
+- **Nothing fancy, and never a workplace** — the show's moderators work from anywhere, in channels
+  (saxonberg-city-slate § 4).
+- **Operated by Bobalu Smallberries Productions** — the owner's company, which pays the show's mods
+  ([moderation-slate](../society/moderation-slate.md) § 25d); a private premises, not the state's.
+- ⛔ **The show's team is not on the homepage** — *"they report directly to me, not the game."* The
+  homepage's shipped show tile (live · offline · next show) is unchanged.
 
 ## 7. Open
 

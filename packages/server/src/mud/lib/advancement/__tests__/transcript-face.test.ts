@@ -96,13 +96,12 @@ describe("the transcript owner face — append + read", () => {
     expect(rows.map((r) => r.when)).toEqual([999, 999]);
   });
 
-  it("ignores the disposition channel (the lane-1 trait seam)", async () => {
+  it("writes skill evidence only — a trait is a trope's reading (tropes D23)", async () => {
     const owner = makeOwnerAt();
     const sig: ActSignature = {
       discipline: [
         { discipline: "mixology", difficulty: "standard", outcome: "success" },
       ],
-      dispositionValence: [{ disposition: "honesty", valence: -1 }],
     };
     await owner.creditSignature(sig);
     const rows = await owner.transcriptEntries();

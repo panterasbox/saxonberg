@@ -1,0 +1,16 @@
+key: abandoning-ship
+title: Abandoning Ship
+reference: ours
+# A master who left those in their charge to harm.
+cast:
+  abandoner: { is: person }
+  charge: {}
+plot:
+  - beat: abandon
+    roles: { abandoner: abandoner, charge: charge }
+writes:
+  - { to: abandoner, trait: compassion, valence: -2 }
+  - { to: abandoner, trait: constancy, valence: -2 }
+  - { to: charge, regard: -10, of: abandoner }
+telling:
+  text: "{{ abandoner }} left {{ charge }} to their fate."

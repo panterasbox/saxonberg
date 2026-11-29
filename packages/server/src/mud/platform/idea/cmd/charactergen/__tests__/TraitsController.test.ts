@@ -88,8 +88,8 @@ function ctxFor(actor: Idea): CommandContext {
 describe("TraitsController render", () => {
   it("renders a pole label + band per pronounced axis, never a number", async () => {
     const actor = makeStuffAtPath(() => new DispositionedIdea(), "/platform/agent/Avatar/tr");
-    await withRootContext(actor, 'imprint', () => actor.imprintDeed({ disposition: "sociability", valence: 80 }));
-    await withRootContext(actor, 'imprint', () => actor.imprintDeed({ disposition: "temperance", valence: -80 }));
+    await withRootContext(actor, 'imprint', () => actor._imprintForTesting({ disposition: "sociability", valence: 80 }));
+    await withRootContext(actor, 'imprint', () => actor._imprintForTesting({ disposition: "temperance", valence: -80 }));
 
     const ctrl = makeStuff(() => new TraitsController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));
@@ -105,7 +105,7 @@ describe("TraitsController render", () => {
   it("omits near-neutral axes", async () => {
     const actor = makeStuffAtPath(() => new DispositionedIdea(), "/platform/agent/Avatar/tr-faint");
     // Below the pronounced threshold AND below the defined band.
-    await withRootContext(actor, 'imprint', () => actor.imprintDeed({ disposition: "honesty", valence: 3 }));
+    await withRootContext(actor, 'imprint', () => actor._imprintForTesting({ disposition: "honesty", valence: 3 }));
 
     const ctrl = makeStuff(() => new TraitsController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute({} as CommandModel, ctx$)))(ctxFor(actor));

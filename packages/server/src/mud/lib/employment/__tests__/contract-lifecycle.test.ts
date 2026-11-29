@@ -301,7 +301,7 @@ describe("contract lifecycle", () => {
     });
   });
 
-  it("claim expiry: lazy breach reopens, reverts escrow, records, nudges regard", async () => {
+  it("claim expiry: lazy breach reopens, reverts escrow, records — and writes no regard in code (tropes W4)", async () => {
     const id = await postAndClaim();
     expect(issuer.regardFor(courier)).toBe(0);
     gameNow += 49 * HOUR; // past the 48h default
@@ -314,7 +314,8 @@ describe("contract lifecycle", () => {
     const events = (await ContractApi.eventsFor(id)).map((e) => e.event);
     expect(events).toContain("breached");
     expect(events).toContain("released-back");
-    expect(issuer.regardFor(courier)).toBe(-15);
+    // What the issuer thinks is *The Broken Promise*'s reading — a roster's, not this code's.
+    expect(issuer.regardFor(courier)).toBe(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
@@ -325,7 +326,7 @@ describe("contract lifecycle", () => {
     });
     expect(BankingApi.balanceOf(issuerAcct).minor).toBe(100);
     expect((await ContractApi.contractById(id))?.state).toBe("open");
-    expect(issuer.regardFor(courier)).toBe(-15);
+    expect(issuer.regardFor(courier)).toBe(0);
     // The gig reopened — another courier can claim it (escrow re-held).
     expect(await as(rival, () => ContractApi.claim(id))).toEqual({ ok: true });
     expect(BankingApi.escrowBalanceOf(id).minor).toBe(REWARD);

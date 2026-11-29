@@ -10,6 +10,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rememberOperationRows } from './operation-rows';
 import TransfuseController from '../idea/cmd/medical/TransfuseController';
 import { Character } from '@saxonberg/server/mud/lib/character/Character';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
@@ -115,6 +116,7 @@ function bloodBag(donor: Stuff, type: BloodUnit['type']): Stuff {
 }
 
 beforeEach(() => {
+  rememberOperationRows();
   installV1QuantityMarshallers();
   seq = 0;
   note = vi.fn();
@@ -189,7 +191,7 @@ describe('transfuse — the engaged give lands after its controller is gone (con
     EventApi._setRegistryForTesting(reg);
     // The give credits a deed, a conferral, which loads the discipline
     // dictionary; there is no store here.
-    await rememberDisciplines();
+    await rememberDisciplines([{ key: 'nursing', channel: 'skill', label: 'nursing' }]);
   });
   afterEach(() => {
     SchedulerApi._clearAllForTesting();

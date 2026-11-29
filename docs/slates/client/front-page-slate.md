@@ -79,7 +79,7 @@ trying to get people to log in — why bother if they can just watch the stream 
 |---|---|---|
 | **host bar** | the Pantera's Box hex seal · *A Pantera's Box community ↗* → panterasbox.com | static |
 | **identity** | the Saxonberg seal (44 px) and wordmark · *"The platform the Pantera's Box community is building together, run under a written Compact. It isn't finished — you'd be joining before 1.0."* ⚠ **Saxonberg is the platform, never "the world"** — the community is Pantera's Box; the product is Saxonberg (the owner, correcting the first draft) | static |
-| **left · What you're signing up for** | **01 Make** — *Build it with us — places, things, trades, code, and the institutions that run them. Real work, opt-in, and it earns you a say.* + **WANTED: Moderators for the Saxonberg Post** — *the first seats on the paper's staff, and the road to its editor's chair* — with a two-line chart: *Moderators · open · start here* / *Editor-in-Chief · open* | derived openings |
+| **left · What you're signing up for** | **01 Make** — *Build it with us — places, things, trades, code, and the institutions that run them. Real work, opt-in, and it earns you a say.* + **WANTED: Moderators for the Saxonberg Post** — *the first seats on the paper's staff, and the road to its editor's chair* — with a two-line chart: *Moderators · open · start here* / *Editor-in-Chief · open* — ⭐ **revised 2026-11-29**: a Post line headlining independence, and the Editor in Chief row in three states (*waiting — chosen by the Post's moderators from among themselves once there are five · now n* · *voting* · the name) — [journalism-slate](../society/journalism-slate.md) § *founding the Post for launch* | derived openings |
 | | **02 Fund** — *Pay for it. Real money keeps it running and earns a say in its own chamber, and buys nothing else.* ⚠ lawyer's read on this sentence + **FUNDING NOW** (only while a proposal is open) — the first open proposal in the Compact's books (*A bigger server — more people in the world at once, and faster answers when you type*), **with dollars**: its monthly cost, running costs, last month's support, and *covered* / *not yet covered*, computed — linking to the public books | **the books** (§ 6) |
 | | **03 Play** — *Live here. Show up and take part. Your say grows from what you actually do, never from what you pay.* + ⭐ **THE WORLD NEEDS** — *work and goods nobody is supplying yet*: three lines, each a kind (**Hiring** · **Buying** · **Gig**), what, and where (*Two hands for the ropewalk · Wharfside*; *Flour, by the sack · the bakery*; *Carry a crate of glass to Hearts Delight · the job board*) | the demand digest (§ 6) |
 | | **Latest** — three one-line items, each labelled with its publisher | `pressRoom` |
@@ -108,14 +108,15 @@ demand becomes labor demand. Two lines change:
   | **Sergeant at Arms** | keeps order on the floor of the Compact · open | the floor office's opening |
   | **High Constable** | keeps the peace between players · open | the Constabulary's opening |
   | **Editor in Chief** | runs the Saxonberg Post · open | the Post's opening |
-  | **Moderators** | join the pool all three hire from · *start here* · *n* in the pool | **the moderator pool** |
+  | **Moderators** | join the pool all three hire from · *start here* · *n* in the pool — ⭐ **2026-11-29:** *apply · start here · n moderators* (a short application the owner reads; [moderation-slate](../society/moderation-slate.md) § 25b) | **the moderator pool** |
 
   and one line beneath: *Three separate authorities, each with its own rules. Most moderators will serve
   more than one.* A filled seat shows its holder's name instead of *open*.
   - ⭐ **The moderator pool** is a submitted section of the Post's directory
     ([directory-slate](../society/directory-slate.md) § 3) — you join with `profile submit`, your
     profile is your application, and **each of the three offices appoints its moderators from the same
-    pool** (appointment-mode openings, § 6). One pool, three authorities: a candidate applies once.
+    pool** (appointment-mode openings, § 6). One pool, three authorities: a candidate applies once. ⭐ It feeds **state** seats only, which earn labor
+    standing ([moderation-slate](../society/moderation-slate.md) § 25a).
   - The earlier rows below (the jobs report's headline) become the full report behind this block.
 - **Make → the monthly jobs report's headline.** The Compact's press office publishes it monthly,
   generated from the record: openings per institution with the load beside each (open cases per
@@ -369,6 +370,10 @@ home in time; this instance stays at mud.panterasbox.com.
    ⭐ **Lean (2026-11-29): rank by money waiting** (price × unmet quantity), show demand **no player
    supplies** (import-filled included), each line saying what it pays. Build-4's `house-needs` filings
    (MR !686) were reverted as underdesigned — the house-files plumbing stays, what it files changes →
+   [demand-slate](../society/demand-slate.md); the build order to a true line is its § 6b (gigs only, not
+   openings, for now), and the **Buying** lines — open supply gigs at the import price, *imported today*,
+   linking how each is made — its § 6c. ⛔ **The show's moderation team is never on the homepage** (the
+   owner: *"they report directly to me, not the game"*); the Make block stays the three offices and the pool.
    [demand-slate](../society/demand-slate.md).
 
 ## Reuse ledger for the plan

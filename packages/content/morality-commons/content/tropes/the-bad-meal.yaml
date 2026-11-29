@@ -1,0 +1,14 @@
+key: the-bad-meal
+title: The Bad Meal
+reference: ours
+# A kept animal fed by hand something that made it ill. The animal
+# remembers; nothing is said about the feeder's character.
+cast:
+  provider: {}
+  provided: { is: animal }
+plot:
+  - beat: provide
+    roles: { provider: provider, provided: provided }
+    where: { kind: food, sickened: true }
+writes:
+  - { to: provided, regard: -25, of: provider }

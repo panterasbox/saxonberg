@@ -6938,3 +6938,27 @@ The rest of the census — `contacts remove`, `job apply`, `move`
 names non-Stuff vocabularies with `nameAmong`, correctly. No gate yet;
 the census is the meter, and a ratchet is the next step (lint-family.md
 § census, then ratchet).
+
+## A Number in Code That Says Who Someone Is
+
+**Don't:** write characterization beside an act — `body.imprintDeed({
+disposition: 'generosity', valence: 2 })`, `witness.adjustRegard(victor,
+-20)`, `RenownApi.append({ … emote: 'applaud' })` in a controller, a mixin
+or a pack. Each decides in the kernel what an act MEANS, and every one of
+them is a moral opinion the platform cannot ship (the Nazi test).
+
+**Do:** let the act's row describe what happened (it is a `BeatSource`),
+and write the reading as a `trope` row in a roster pack. The trope matcher
+is the only writer of trait, regard and renown (`lint:characterization`).
+See [narrative.md](./subsystems/narrative.md).
+
+## A Discipline Named Beside the Act
+
+**Don't:** `actor.creditDeed({ discipline: 'ropework', difficulty: 'easy',
+outcome: 'success' })` — the act's work named in code.
+
+**Do:** name it on the act's definition row (a recipe's `discipline`, a
+joint's or an operation's `competence` + `difficulty`, a host kind's
+`exercises:`) and `actor.recordExercise(Exercise.from(path, row), {
+outcome })`. A failure is credited too. `lint:discipline-by-name` holds the
+legacy count falling. See [advancement.md](./subsystems/advancement.md).

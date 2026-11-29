@@ -1,0 +1,11 @@
+# Setting a broken bone — the act `set` performs; the reduction is measured over this default.
+# ⭐ A row for an ACT, not a choice `operate` offers (tropes D9): `act: set`
+# keeps it out of `operate`'s list. What it names is what the act exercises.
+key: set
+label: set
+act: set
+competence:
+  discipline: nursing
+  band: untrained
+difficulty: hard
+beat: aid

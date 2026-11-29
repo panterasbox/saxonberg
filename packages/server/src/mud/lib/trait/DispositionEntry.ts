@@ -54,6 +54,10 @@ export interface DispositionEntryFields {
   /** Game-time seconds; defaults to "now" when omitted. */
   when?: number | null;
   tags?: string[];
+  /** ⭐ The trope that wrote it (tropes D18) — `''` for a dossier claim. */
+  trope?: string;
+  actId?: string;
+  counterparty?: string;
 }
 
 export default class DispositionEntry extends Document {
@@ -66,6 +70,9 @@ export default class DispositionEntry extends Document {
     valence: { persistent: true },
     tags: { persistent: true },
     archetype: { persistent: true },
+    trope: { persistent: true },
+    actId: { persistent: true },
+    counterparty: { persistent: true },
   };
 
   /** Durable owner key (the character's `templatePath`) — indexed. */
@@ -97,4 +104,13 @@ export default class DispositionEntry extends Document {
    * seams is not possible afterwards at any price.
    */
   archetype = "";
+  /** ⭐ The trope that wrote this row (tropes D18) — `''` for a dossier claim. */
+  trope = "";
+  /** ⭐ The act it read (tropes D1). */
+  actId = "";
+  /**
+   * Toward whom (tropes D17) — written only when the trope counts its
+   * repetition per other (a petted dog is diminished per dog); `''` otherwise.
+   */
+  counterparty = "";
 }

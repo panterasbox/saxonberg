@@ -419,13 +419,6 @@ export const AppSettingKeys = {
    */
   contractPostingExpiryDefaultGameHours:
     "contract.postingExpiryDefaultGameHours",
-  /**
-   * Contracts — the issuer-side regard drop applied to a breaching
-   * claimant (abandon / claim expiry): breach must be felt, cheaply — a
-   * real per-viewer social consequence via the shipped `RegardApi`, no
-   * global reputation write.
-   */
-  contractBreachRegardPenalty: "contract.breachRegardPenalty",
 
   /**
    * Transport — game minutes for one baseline (unloaded, walk-mode)
@@ -1036,10 +1029,6 @@ export const AppSettingKeys = {
   combatMaxBeats: "combat.maxBeats",
   /** Combat (Build 2) — coup de grâce window, game-time seconds. */
   combatCoupSeconds: "combat.coupSeconds",
-  /** Combat (Build 2) — regard witnesses grant a clean duel winner. */
-  combatRegardDuelWin: "combat.regard.duelWin",
-  /** Combat (Build 2) — regard witnesses withdraw from an unlawful killer. */
-  combatRegardUnlawfulKill: "combat.regard.unlawfulKill",
   /** Combat (cycle 2) — extra target poise erosion per additional attacker
    * pressing them (focus-fire: ganging up erodes faster). */
   combatFocusFireErosionPerEdge: "combat.focusFire.erosionPerEdge",
@@ -2785,7 +2774,6 @@ export const AppSettingTiers: Readonly<
   employmentUnpaidStandGameDays: "B",
   contractClaimExpiryGameHours: "B",
   contractPostingExpiryDefaultGameHours: "B",
-  contractBreachRegardPenalty: "B",
   transportDefaultEdgeMinutes: "B",
   navigationAttendedSearchBudget: "B",
   transportLoadFactorAtCapacity: "B",
@@ -2924,8 +2912,6 @@ export const AppSettingTiers: Readonly<
   combatEnergyOpen: "B",
   combatMaxBeats: "B",
   combatCoupSeconds: "B",
-  combatRegardDuelWin: "B",
-  combatRegardUnlawfulKill: "B",
   combatFocusFireErosionPerEdge: "B",
   combatFocusFireSuppressRecoveryAt: "B",
   combatFleePartingShotEnergy: "B",

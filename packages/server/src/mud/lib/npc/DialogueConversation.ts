@@ -385,6 +385,12 @@ export class DialogueConversation implements SustainedEngagement {
             this.npc.adjustRegard(this.player, effect.delta);
           }
           break;
+        case "assert":
+          // ⭐ The listener hears the player assert a beat (tropes D21).
+          if (MixinApi.isBeliefStore(this.npc)) {
+            await this.npc.heardAssertion(this.player, effect.beat, effect.degree ?? "plain");
+          }
+          break;
         case "say":
           this.speak(this.npc, effect.line, this.player);
           break;

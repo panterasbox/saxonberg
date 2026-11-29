@@ -10,6 +10,7 @@ import '@saxonberg/server/test-bootstrap';
 import { withHands } from '@saxonberg/server/mud/lib/slot/__tests__/carrying-fixture';
 import { CarryingMixin } from '@saxonberg/server/mud/lib/slot/Carrying';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rememberOperationRows } from './operation-rows';
 import PrescribeController from '../idea/cmd/medical/PrescribeController';
 import { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import Condition from '@saxonberg/server/mud/platform/idea/Condition';
@@ -76,6 +77,7 @@ function slipsHeldBy(doc: Stuff): (Stuff & Prescription)[] {
 }
 
 beforeEach(() => {
+  rememberOperationRows();
   installV1QuantityMarshallers();
   note = vi.fn();
   silence();

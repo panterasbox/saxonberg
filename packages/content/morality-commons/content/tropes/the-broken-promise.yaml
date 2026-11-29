@@ -1,0 +1,18 @@
+key: the-broken-promise
+title: The Broken Promise
+reference: ours
+# Someone took on a job and did not see it through. (Was the work board's breach penalty.)
+cast:
+  promiser: { is: person }
+  promisee: {}
+plot:
+  - beat: promise
+    roles: { promiser: promiser, promisee: promisee }
+  - beat: break
+    roles: { promiser: promiser, promisee: promisee }
+    same: [contractId]
+writes:
+  - { to: promiser, trait: constancy, valence: -2 }
+  - { to: promisee, regard: -15, of: promiser }
+telling:
+  text: "{{ promiser }} gave their word to {{ promisee }}, and broke it."

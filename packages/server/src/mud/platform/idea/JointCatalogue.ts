@@ -8,6 +8,7 @@
  * the act that ties it, and `need` reads a resident one.
  */
 
+import { DIFFICULTIES, type Difficulty } from "../../lib/advancement/ActSignature";
 import { CompetenceBand } from "../../lib/advancement/CompetenceBand";
 import { DocumentCatalogue } from "../../lib/document/DocumentCatalogue";
 import type { BoundaryRole } from "../../lib/security/BoundaryRole";
@@ -43,6 +44,9 @@ export default class JointCatalogue extends DocumentCatalogue<JointDescriptor> {
 function describe(data: unknown): JointDescriptor | string {
   if (!data || typeof data !== "object") return "no data";
   const d = data as Record<string, unknown>;
+  if (d.difficulty !== undefined && !DIFFICULTIES.includes(d.difficulty as Difficulty)) {
+    return `difficulty '${String(d.difficulty)}' is not one of ${DIFFICULTIES.join("|")}`;
+  }
   if (typeof d.key !== "string" || d.key.length === 0) return "no key";
   const portability = d.portability ?? "hand";
   if (!JOINT_PORTABILITIES.includes(portability as JointPortability)) {
@@ -92,6 +96,9 @@ function describe(data: unknown): JointDescriptor | string {
     needsFlat: d.needsFlat === true,
     failure: failure as JointFailure,
     ...(d.takes === "glue" ? { takes: "glue" as const } : {}),
+    // ⭐ How hard making it is, as evidence (tropes D9) — `standard` unless
+    // the row says (a reef knot is `easy`).
+    difficulty: DIFFICULTIES.includes(d.difficulty as Difficulty) ? (d.difficulty as Difficulty) : "standard",
   };
 }
 

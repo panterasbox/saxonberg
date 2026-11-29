@@ -21,6 +21,8 @@
  * world rather than a tag.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
+import { ConditionApi } from '@saxonberg/server/mud/api/condition';
 import Reading from '@saxonberg/server/mud/lib/instrument/Reading';
 import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 import { CompetenceBand } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
@@ -142,10 +144,12 @@ export default class PostmortemReading extends Reading {
     }
 
     if (MixinApi.isAdvancing(giver)) {
-      await giver.creditDeed({
-        discipline: FORENSICS,
-        difficulty: this.difficultyFrom(readability),
+      // ⭐ The postmortem's own row names what it exercises (tropes D9); how
+      // hard it is is MEASURED from what remains to read (D12).
+      const exercise = Exercise.from('/trade/medicine/operations/postmortem', (await ConditionApi.operations().ensure('/trade/medicine/operations/postmortem')).exercises);
+      if (exercise) await giver.recordExercise(exercise, {
         outcome: visible.length > 0 ? 'success' : 'partial',
+        difficulty: this.difficultyFrom(readability),
       });
     }
 

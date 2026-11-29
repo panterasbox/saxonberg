@@ -41,6 +41,11 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 import { SchedulerLogic } from '../../../platform/idea/api/SchedulerLogic';
 import { StuffApi } from '../../../api/stuff';
 import { SecurityError } from '../../security/errors';
+import { ExecutionContextApi, FrameKind } from '../../../api/execution-context';
+import { ScheduleApi } from '../../../api/schedule';
+import { Quantity } from '../../quantity';
+import { AdvancementMixin } from '../../advancement/Advancement';
+import { Exercise } from '../../advancement/Exercise';
 
 /* ─────────────────────────── Fixtures ─────────────────────────── */
 
@@ -906,5 +911,171 @@ describe('SchedulerLogic singleton encapsulation', () => {
     // The test module is not `mud/api/scheduler#SchedulerApi`, so the
     // FromModule gate on the logic's own methods denies the call.
     expect(() => logic!.getActivityClass('foo')).toThrow(SecurityError);
+  });
+});
+
+/* ───────────── ⭐ the act a continuation keeps (tropes D1/D2) ───────────── */
+
+describe('⭐ a continuation is the end of the act begun at the choice (tropes D1/D2)', () => {
+  let actor: TestActor;
+
+  beforeEach(() => {
+    WorldClockApi._resetForTesting();
+    WorldClockApi.setScale(1);
+    SchedulerApi._clearAllForTesting();
+    actor = makeStuff(() => new TestActor());
+  });
+
+  afterEach(() => {
+    SchedulerApi._clearAllForTesting();
+    WorldClockApi._resetForTesting();
+  });
+
+  /** Run `fn` inside a command frame whose id is `id`, given by `giver`. */
+  function inCommand(id: string, giver: unknown, fn: () => void): void {
+    ExecutionContextApi.runRoot(null, 'r', () => {
+      ExecutionContextApi.run(null, giver, 'executeCommand', {
+        kind: FrameKind.Command,
+        metadata: { causingCommandId: id, commandContext: { commandGiver: giver } },
+      }, fn);
+    }, { acting: { boundary: 'test' } });
+  }
+
+  it('a durative completion reads the originating act and actor', () => {
+    let seen: { act: unknown; actor: unknown } | null = null;
+    const e = makeDurative(actor, {
+      duration: 1000,
+      onComplete: () => {
+        seen = { act: ExecutionContextApi.getCurrentAct(), actor: ExecutionContextApi.getActor() };
+      },
+    });
+    inCommand('cmd-forge', actor, () => {
+      SchedulerApi.start(e);
+    });
+    WorldClockApi._advanceForTesting(1000);
+    expect(seen).not.toBeNull();
+    expect(seen!.act).toEqual({ actId: 'cmd-forge', causeId: null });
+    expect(seen!.actor).toBe(actor);
+  });
+
+  it('a world-clock callback armed in an act reads that act', () => {
+    const acts: unknown[] = [];
+    inCommand('cmd-tend', actor, () => {
+      WorldClockApi.after(Quantity.of(1, 's'), () => {
+        acts.push(ExecutionContextApi.getCurrentAct()?.actId);
+      });
+    });
+    WorldClockApi._advanceForTesting(1000);
+    expect(acts).toEqual(['cmd-tend']);
+  });
+
+  it('a nested command reads the enclosing act as its cause', () => {
+    let act: unknown = null;
+    inCommand('cmd-script', actor, () => {
+      ExecutionContextApi.run(null, actor, 'executeCommand', {
+        kind: FrameKind.Command,
+        metadata: { causingCommandId: 'cmd-step', commandContext: { commandGiver: actor } },
+      }, () => {
+        act = ExecutionContextApi.getCurrentAct();
+      });
+    });
+    expect(act).toEqual({ actId: 'cmd-step', causeId: 'cmd-script' });
+  });
+
+  it('a scheduled callback inside a nested act keeps both the act and its cause', () => {
+    vi.useFakeTimers();
+    try {
+      let act: unknown = null;
+      inCommand('cmd-script', actor, () => {
+        ExecutionContextApi.run(null, actor, 'executeCommand', {
+          kind: FrameKind.Command,
+          metadata: { causingCommandId: 'cmd-step', commandContext: { commandGiver: actor } },
+        }, () => {
+          ScheduleApi.schedule(10, () => {
+            act = ExecutionContextApi.getCurrentAct();
+          });
+        });
+      });
+      vi.advanceTimersByTime(10);
+      expect(act).toEqual({ actId: 'cmd-step', causeId: 'cmd-script' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('an engagement begun with nobody acting is refused (D3)', () => {
+    ExecutionContextApi._clearForTesting();
+    expect(() => SchedulerApi.start(makeDurative(actor))).toThrow(SecurityError);
+  });
+
+  it("a brain's turn is an act of its own, its cause the act it runs inside (D25)", () => {
+    let act: { actId: string; causeId: string | null } | null = null;
+    inCommand('cmd-talk', actor, () => {
+      ExecutionContextApi.run(null, actor, 'think', {}, () => {
+        ExecutionContextApi.runAsSelf(() => {
+          act = ExecutionContextApi.getCurrentAct();
+        }, { act: true });
+      });
+    });
+    expect(act).not.toBeNull();
+    expect(act!.actId).not.toBe('cmd-talk');
+    expect(act!.causeId).toBe('cmd-talk');
+  });
+});
+
+/* ───────────── ⭐ work walked away from (tropes D10) ───────────── */
+
+class TestWorker extends AdvancementMixin(SensorMixin(EngagedMixin(Idea))) {
+  protected override handleEnvelope(_env: EnvelopeTemplate): void {}
+}
+
+describe('⭐ work its own actor walks away from is on the record (tropes D10)', () => {
+  beforeEach(() => {
+    WorldClockApi._resetForTesting();
+    WorldClockApi.setScale(1);
+    SchedulerApi._clearAllForTesting();
+  });
+  afterEach(() => {
+    SchedulerApi._clearAllForTesting();
+    WorldClockApi._resetForTesting();
+    vi.restoreAllMocks();
+  });
+
+  const exercise = new Exercise('/trade/medicine/operations/bleed', [{ discipline: 'nursing', difficulty: 'standard' }], 'attempt');
+
+  function work(actor: TestWorker): Engagement {
+    return Object.assign(makeDurative(actor as unknown as TestActor, { duration: 5000 }), { exercise });
+  }
+
+  function asCommand(id: string, giver: unknown, fn: () => void): void {
+    ExecutionContextApi.runRoot(null, 'r', () => {
+      ExecutionContextApi.run(null, giver, 'executeCommand', {
+        kind: FrameKind.Command,
+        metadata: { causingCommandId: id, commandContext: { commandGiver: giver } },
+      }, fn);
+    }, { acting: { boundary: 'test' } });
+  }
+
+  it('the worker cancelling their own work records it abandoned, in the act it began as', () => {
+    const wren = makeStuff(() => new TestWorker());
+    const spy = vi.spyOn(wren, 'recordExercise').mockResolvedValue(undefined);
+    const e = work(wren);
+    asCommand('cmd-draw', wren, () => SchedulerApi.start(e));
+    asCommand('cmd-stop', wren, () => SchedulerApi.cancel(e, 'cancelled'));
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]![1]).toMatchObject({
+      ending: 'abandoned',
+      act: { actId: 'cmd-draw', causeId: 'cmd-stop' },
+    });
+  });
+
+  it('someone else ending it — or the host going — is fortune, not abandonment', () => {
+    const wren = makeStuff(() => new TestWorker());
+    const other = makeStuff(() => new TestWorker());
+    const spy = vi.spyOn(wren, 'recordExercise').mockResolvedValue(undefined);
+    const e = work(wren);
+    asCommand('cmd-draw', wren, () => SchedulerApi.start(e));
+    asCommand('cmd-barge', other, () => SchedulerApi.cancel(e, 'cancelled'));
+    expect(spy).not.toHaveBeenCalled();
   });
 });

@@ -41,7 +41,7 @@ const CASTRATION: OperationDescriptor = {
   anaesthesia: 'none',
   posture: 'any',
   resolution: 'severance',
-  difficulty: 'standard',
+  difficulty: 'standard', act: 'operate', exercises: {},
 };
 const BLEED_CONTROL: OperationDescriptor = {
   key: 'bleed-control',
@@ -54,7 +54,7 @@ const BLEED_CONTROL: OperationDescriptor = {
   anaesthesia: 'none',
   posture: 'any',
   resolution: 'surgery',
-  difficulty: 'standard',
+  difficulty: 'standard', act: 'operate', exercises: {},
 };
 const OPS = [CASTRATION, BLEED_CONTROL];
 const HAND: OperatingHand = { band: 'competent', capabilities: ['cutting'], self: false };

@@ -15,7 +15,6 @@
 import "../../../../test-bootstrap";
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import type { ActSignature } from "../../advancement/ActSignature";
 import { Idea } from "../../stuff/Idea";
 import { DispositionedMixin } from "../Dispositioned";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -67,55 +66,9 @@ afterEach(() => {
 });
 
 describe("the disposition ledger append + read", () => {
-  it("fans only the dispositionValence channel into rows", async () => {
-    const owner = makeOwnerAt();
-    const sig: ActSignature = {
-      discipline: [
-        { discipline: "mixology", difficulty: "hard", outcome: "success" },
-      ],
-      dispositionValence: [
-        { disposition: "generosity", valence: 40 },
-        { disposition: "temperance", valence: -25 },
-      ],
-    };
-    await withRootContext(owner, 'imprint', () => owner.imprintSignature(sig));
-    const rows = await owner.dispositionEntries();
-    expect(rows).toHaveLength(2);
-    const byAxis = new Map(rows.map((r) => [r.disposition, r]));
-    expect(byAxis.get("generosity")!.valence).toBe(40);
-    expect(byAxis.get("temperance")!.valence).toBe(-25);
-    // The discipline channel produced no disposition rows.
-    expect(rows.some((r) => r.disposition === "mixology")).toBe(false);
-  });
-
-  it("shares one act timestamp across all rows", async () => {
-    const owner = makeOwnerAt();
-    await withRootContext(owner, 'imprint', () => owner.imprintSignature({
-      discipline: [],
-      dispositionValence: [
-        { disposition: "honesty", valence: 10 },
-        { disposition: "boldness", valence: 10 },
-      ],
-    }));
-    const rows = await owner.dispositionEntries();
-    // All sub-checks of one act fold at a single shared timestamp.
-    expect(rows).toHaveLength(2);
-    expect(new Set(rows.map((r) => r.when)).size).toBe(1);
-  });
-
-  it("writes nothing for an act with no disposition valence", async () => {
-    const owner = makeOwnerAt();
-    await withRootContext(owner, 'imprint', () => owner.imprintSignature({
-      discipline: [
-        { discipline: "darts", difficulty: "easy", outcome: "success" },
-      ],
-    }));
-    expect(await owner.dispositionEntries()).toHaveLength(0);
-  });
-
   it("recordDeed writes a single deed row", async () => {
     const owner = makeOwnerAt();
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "compassion", valence: 15 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "compassion", valence: 15 }));
     const rows = await owner.dispositionEntries();
     expect(rows).toHaveLength(1);
     expect(rows[0]!.kind).toBe("deed");
@@ -125,9 +78,9 @@ describe("the disposition ledger append + read", () => {
   it("reads owner-scoped, with an optional per-axis filter", async () => {
     const owner = makeOwnerAt();
     const other = makeOwnerAt();
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "honesty", valence: 10 }));
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "generosity", valence: 10 }));
-    await withRootContext(other, 'imprint', () => other.imprintDeed({ disposition: "honesty", valence: 10 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "honesty", valence: 10 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "generosity", valence: 10 }));
+    await withRootContext(other, 'imprint', () => other._imprintForTesting({ disposition: "honesty", valence: 10 }));
     expect(await owner.dispositionEntries()).toHaveLength(2);
     expect(await owner.dispositionEntries("honesty")).toHaveLength(1);
   });
@@ -135,8 +88,8 @@ describe("the disposition ledger append + read", () => {
   it("round-trips claim provenance", async () => {
     const owner = makeOwnerAt();
     await withRootContext(owner, 'imprint', () =>
-      owner.imprintSignature(
-        { discipline: [], dispositionValence: [{ disposition: "trust", valence: 5 }] },
+      owner._imprintForTesting(
+        { disposition: "trust", valence: 5 },
         { kind: "claim" },
       ),
     );
@@ -147,13 +100,13 @@ describe("the disposition ledger append + read", () => {
   it("no-ops when disconnected", async () => {
     const owner = makeOwnerAt();
     vi.spyOn(PersistenceManager.get(), "isConnected").mockReturnValue(false);
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "honesty", valence: 10 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "honesty", valence: 10 }));
     expect(await owner.dispositionEntries()).toHaveLength(0);
   });
 
   it("no-ops for a keyless (session-ephemeral) owner", async () => {
     const owner = makeStuff(() => new DispositionedIdea());
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "honesty", valence: 10 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "honesty", valence: 10 }));
     expect(store.size).toBe(0);
     expect(await owner.dispositionEntries()).toHaveLength(0);
   });
@@ -162,8 +115,8 @@ describe("the disposition ledger append + read", () => {
 describe("trait derive-on-read", () => {
   it("derives a per-axis signed position + band over the ledger", async () => {
     const owner = makeOwnerAt();
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "sociability", valence: 70 }));
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "temperance", valence: -70 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "sociability", valence: 70 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "temperance", valence: -70 }));
 
     const soc = await owner.traitPosition("sociability");
     expect(soc.position).toBe(70);
@@ -188,9 +141,9 @@ describe("trait derive-on-read", () => {
 
   it("pronouncedFor returns only defining axes, most pronounced first", async () => {
     const owner = makeOwnerAt();
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "sociability", valence: 80 }));
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "generosity", valence: 30 }));
-    await withRootContext(owner, 'imprint', () => owner.imprintDeed({ disposition: "honesty", valence: 3 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "sociability", valence: 80 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "generosity", valence: 30 }));
+    await withRootContext(owner, 'imprint', () => owner._imprintForTesting({ disposition: "honesty", valence: 3 }));
     const pronounced = await owner.pronouncedTraits();
     expect(pronounced.map((e) => e.disposition)).toEqual([
       "sociability",
