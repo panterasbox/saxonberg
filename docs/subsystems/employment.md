@@ -630,6 +630,15 @@ changes.
   `Stock.buyingNeeds()` (a counter an operating location names, or one in
   a live room it operates); with no counter live the buying half is
   carried from `previous` — stock cannot move while its counter is absent.
+  ⭐ **Each *what* is a name, never a key** (front-page-sources D27a): a
+  seat by its `noun` with the keyword's hyphens read as spaces
+  (`communications-director` → *communications director*), else its
+  `label`; a bought line by its good's row — `TemplateApi.presentationOf`
+  (the row's `shortDescription`, read by path), bare: *block of raw
+  sugar*. The deepest-short line that HAS a name is the need; an unnamed
+  one is logged and passed over. `needs` is async for that one read.
+  A report filed before this carries its old words until the next pass
+  re-files it (the reports differ, so it does).
 - **When it is filed** — on the hourly roster tick only, in its system
   frame, and only when the report differs from the last one filed (held
   transient on the house). ⚠ Never on arrival: the save funnel records the

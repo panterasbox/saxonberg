@@ -105,6 +105,13 @@ function reports(): Array<Record<string, unknown>> {
 }
 
 beforeEach(() => {
+  // ⭐ The goods' rows, read by path (D27a) — a bought line is named by its row.
+  const named: Record<string, Record<string, unknown>> = {
+    [ROPE]: { shortDescription: 'coil of rope', register: 'indefinite' },
+    [BOOK]: { shortDescription: 'notebook', register: 'indefinite' },
+  };
+  vi.spyOn(Template, 'findByPath').mockImplementation((async (path: string) =>
+    path in named ? ({ path, data: named[path] } as unknown as Template) : null) as typeof Template.findByPath);
   store = new Map();
   saves = [];
   idCounter = 0;
@@ -137,63 +144,85 @@ afterEach(() => {
 });
 
 describe('Business.needs — what one house most needs now (D23)', () => {
-  it('⭐ the largest opening and the deepest-short line it BUYS', () => {
+  it('⭐ the largest opening and the deepest-short line it BUYS', async () => {
     const b = house();
     counter({ [ROPE]: 3, [BOOK]: 0 });
-    const n = b.needs(null, 500);
+    const n = await b.needs(null, 500);
     expect(n.hiringOpen).toBe(3);
     expect(n.hiringWhat).toBe('clerk');
     expect(n.hiringSinceS).toBe(500);
     // rope: 1 − 3/4 = 250‰; book: 1 − 0/2 = 1000‰. The lamp is not bought.
     expect(n.buyingShort).toBe(1000);
-    expect(n.buyingWhat).toBe('book');
+    expect(n.buyingWhat).toBe('notebook');
     expect(n.label).toBe('the corner shop');
   });
 
-  it('a seat with no noun is named by its label', () => {
+  it('a seat with no noun is named by its label', async () => {
     const b = house(HOUSE, {
       positions: [{ key: 'porter', label: 'carrying bags', wageRate: 3, headcount: 2 }],
     } as Partial<BusinessEntity>);
-    expect(b.needs(null, 1).hiringWhat).toBe('carrying bags');
+    expect((await b.needs(null, 1)).hiringWhat).toBe('carrying bags');
   });
 
-  it('⭐ a closed house is not hiring', () => {
+  it('⭐ a closed house is not hiring', async () => {
     const b = house();
     counter({});
     b.setClosed(true);
-    const n = b.needs(null, 1);
+    const n = await b.needs(null, 1);
     expect(n.hiringOpen).toBe(0);
     expect(n.hiringWhat).toBe('');
     expect(n.buyingShort).toBe(1000); // its counter still says what it buys
   });
 
-  it('⭐ with no counter live the buying half is CARRIED — stock cannot have moved', () => {
+  it('⭐ with no counter live the buying half is CARRIED — stock cannot have moved', async () => {
     const b = house();
     const before = new HouseNeeds({ label: 'x', buyingShort: 400, buyingWhat: 'rope', buyingSinceS: 77 });
-    const n = b.needs(before, 900);
+    const n = await b.needs(before, 900);
     expect(n.buyingShort).toBe(400);
     expect(n.buyingWhat).toBe('rope');
     expect(n.buyingSinceS).toBe(77);
   });
 
-  it('a need that stays the top one keeps its since; a new top need starts now', () => {
+  it('a need that stays the top one keeps its since; a new top need starts now', async () => {
     const b = house();
     const c = counter({ [ROPE]: 0, [BOOK]: 2 });
-    const first = b.needs(null, 100);
-    expect(first.buyingWhat).toBe('rope');
-    const again = b.needs(first, 200);
+    const first = await b.needs(null, 100);
+    expect(first.buyingWhat).toBe('coil of rope');
+    const again = await b.needs(first, 200);
     expect(again.hiringSinceS).toBe(100);
     expect(again.buyingSinceS).toBe(100);
     vi.spyOn(c, 'onHand').mockImplementation((p: string) => (p === ROPE ? 4 : 0));
-    const moved = b.needs(again, 300);
-    expect(moved.buyingWhat).toBe('book');
+    const moved = await b.needs(again, 300);
+    expect(moved.buyingWhat).toBe('notebook');
     expect(moved.buyingSinceS).toBe(300);
   });
 
-  it('a counter at par on every bought line is no buying need', () => {
+  it('⭐ D27a: never a key — a seat\'s keyword noun reads as words; an unnamed line is passed over, logged', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const b = house(HOUSE, {
+      positions: [{ key: 'ice-cutter', noun: 'ice-cutter', label: 'cutting ice', wageRate: 3, headcount: 2 }],
+    } as Partial<BusinessEntity>);
+    const c = makeStuffAtPath(() => {
+      const s = new Stock();
+      s.stockLines = [
+        { itemTemplatePath: '/trade/sugar/thing/raw-sugar-block', par: 4, buys: true },
+        { itemTemplatePath: ROPE, par: 4, buys: true },
+      ];
+      return s;
+    }, COUNTER);
+    vi.spyOn(c, 'onHand').mockImplementation((p: string) => (p === ROPE ? 2 : 0));
+    const n = await b.needs(null, 1);
+    expect(n.hiringWhat).toBe('ice cutter');
+    // The sugar is shorter but its row names nothing: the rope is the need.
+    expect(n.buyingWhat).toBe('coil of rope');
+    expect(n.buyingShort).toBe(500);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('raw-sugar-block'));
+  });
+
+  it('a counter at par on every bought line is no buying need', async () => {
     const b = house();
     counter({ [ROPE]: 4, [BOOK]: 2 });
-    expect(b.needs(null, 1).buyingShort).toBe(0);
+    expect((await b.needs(null, 1)).buyingShort).toBe(0);
   });
 });
 

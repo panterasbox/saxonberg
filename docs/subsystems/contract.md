@@ -378,7 +378,7 @@ escrow, and a stranger's read must not write — sorted by reward then
 recency, one taken. *What* is `ContractRecord.namedActPhrase()` — the
 clause's `deliver … to …` / `watch …` / `clean …` phrase in **the rows' own
 names** (D26c): each name is the named row's `shortDescription` in its
-`register` (`Template.findByPath`, `extends:` resolved — load on use,
+`register` (`TemplateApi.presentationOf`, `extends:` resolved — load on use,
 nothing instanced), the item indefinite (*a block of raw sugar*), the place
 definite (*the receiving bench*), a one-item gig's item by its **kind** as
 *the* one (the kind is stamped on the chattel ref at `job post`,

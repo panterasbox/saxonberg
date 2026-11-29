@@ -853,14 +853,19 @@ export default class Stock extends StockBase {
    * (front-page-sources D23). A line at or over par, or a shelf line with
    * no par to be short against, is not a need. Named the way the counter's
    * own `look` names it. `[]` for a counter that buys nothing.
+   *
+   * ⭐ Each need names its line by the good's KIND path (`kind`), not a
+   * word: the house names it from the row (`TemplateApi.presentationOf`)
+   * when it files, so the front page never reads a leaf key
+   * (front-page-sources D27a).
    */
-  public buyingNeeds(): Array<{ what: string; shortPerMille: number }> {
-    const out: Array<{ what: string; shortPerMille: number }> = [];
+  public buyingNeeds(): Array<{ kind: string; shortPerMille: number }> {
+    const out: Array<{ kind: string; shortPerMille: number }> = [];
     for (const line of this.stockLines) {
       if (line.buys !== true) continue;
       if (this.sourceOf(line).kind !== "store" && line.par <= 0) continue;
       const shortPerMille = Math.round(Math.min(1, this.scarcityOf(line)) * 1000);
-      if (shortPerMille > 0) out.push({ what: this.lineName(line), shortPerMille });
+      if (shortPerMille > 0) out.push({ kind: line.itemTemplatePath, shortPerMille });
     }
     return out;
   }

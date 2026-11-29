@@ -517,6 +517,8 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
     const buying = needs.find((n) => n.kind === 'buying');
     expect(hiring, JSON.stringify(needs)).toBeDefined();
     expect(buying, JSON.stringify(needs)).toEqual({ kind: 'buying', what: 'rope', where: 'the testbed hall' });
+    // ⭐ D27a: a seat in words, never its key (`ice-cutter`) or a path.
+    expect(hiring!.what).not.toMatch(/\/|^[a-z0-9]+(-[a-z0-9]+)+$/);
     hiringBefore = hiring;
     note(`11 green (after restart, nobody near): ${JSON.stringify(needs)}`);
 

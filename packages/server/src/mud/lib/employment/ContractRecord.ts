@@ -22,9 +22,7 @@ import { Collections } from "../persistence/Collections";
 import type { ClauseData } from "./Clause";
 import type { CreditTermsData, ContractKind } from "./CreditTerms";
 import type { FieldMeta } from "../mixin";
-import { Template } from "../stuff/Template";
-import { GrammarApi } from "../../api/grammar";
-import type { NounPhrase } from "../description/NounPhrase";
+import { TemplateApi } from "../../api/template";
 
 /** The lifecycle vocabulary. */
 export const CONTRACT_STATES = [
@@ -239,17 +237,17 @@ export class ContractRecord extends Document {
   async namedActPhrase(): Promise<string | null> {
     const condition = this.clause?.condition;
     if (!condition) return null;
-    const where = await ContractRecord.rowPhrase(condition.destinationPath);
+    const where = await TemplateApi.presentationOf(condition.destinationPath);
     if (!where) return null;
     const place = where.definite();
     if (condition.template === "watch") return `watch ${place}`;
     const item = condition.item;
     let what: string | null = null;
     if (item.kind === "template") {
-      what = (await ContractRecord.rowPhrase(item.path))?.indefinite() ?? null;
+      what = (await TemplateApi.presentationOf(item.path))?.indefinite() ?? null;
     } else if (item.kind === "chattel") {
       const kind = item.templatePath ?? "";
-      what = kind ? ((await ContractRecord.rowPhrase(kind))?.definite() ?? null) : null;
+      what = kind ? ((await TemplateApi.presentationOf(kind))?.definite() ?? null) : null;
     } else if (item.kind === "category") {
       what = item.category.replace(/[-_]+/g, " ").trim() || null;
     }
@@ -260,16 +258,6 @@ export class ContractRecord extends Document {
         : `clean ${what} at ${place}`;
     }
     return `deliver ${what} to ${place}`;
-  }
-
-  /** A row's own name as a phrase (its `shortDescription` + `register`), or null. */
-  private static async rowPhrase(path: string): Promise<NounPhrase | null> {
-    if (path.length === 0) return null;
-    const row = await Template.findByPath(path);
-    const data = row?.data as { shortDescription?: unknown; register?: unknown } | undefined;
-    const stem = typeof data?.shortDescription === "string" ? data.shortDescription.trim() : "";
-    if (stem === "") return null;
-    return GrammarApi.phrase(stem, GrammarApi.isRegister(data?.register) ? data.register : "indefinite");
   }
 
   /** The current-state row for `contractId`, or null. */

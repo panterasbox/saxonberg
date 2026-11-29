@@ -843,7 +843,7 @@ Decided: D25b, D26b.
   address subsystem's own resolve order.
 
 ### Review round 1 (11-28) — five defects off the browser walk's screenshot
-Each reproduced by a unit test first (B2). Decided: D14b, D26c, D28b, D14c, D14d.
+Each reproduced by a unit test first (B2). Decided: D14b, D26c, D28b, D14c, D14d, D27a.
 
 - **D14b — (review) a notice's date is its WALL-clock publish instant; supersedes D14a for the front
   page and its archive.** D14a printed `publishedOn` (*Oneday, 1 Arienle 1 18:56*) on a page outside
@@ -858,7 +858,7 @@ Each reproduced by a unit test first (B2). Decided: D14b, D26c, D28b, D14c, D14d
   by:* lens 3a (the fiction's calendar on a page that is not the fiction betrays both) + real-or-absent.
 - **D26c — (review) a gig is told in its rows' own names, or not shown.** `actPhrase()` printed
   leaf keys (*deliver raw-sugar-block to receiving-bench*) and a chattel-id fragment (*a marked item
-  (ch-…)*). `ContractRecord.namedActPhrase()` reads each named row by path (`Template.findByPath`,
+  (ch-…)*). `ContractRecord.namedActPhrase()` reads each named row by path (`TemplateApi.presentationOf`,
   `extends:` resolved; nothing instanced, nothing searched) and builds the phrase from its
   `shortDescription` in its `register` through `GrammarApi.phrase`: the item indefinite, the place
   definite — *deliver a block of raw sugar to the receiving bench*. A one-item gig names the item by
@@ -867,6 +867,18 @@ Each reproduced by a unit test first (B2). Decided: D14b, D26c, D28b, D14c, D14d
   → `topOpenGig` skips the gig and logs it. *Lens 2 — one wording:* `job`'s board line says the same
   phrase and alone falls back to `actPhrase()`, because every posted gig must stay listed and
   claimable by its id. *Chosen by:* lens 2 + the never-a-key rule of D26.
+- **D27a — (review) the Hiring and Buying rows are names too — D26c's rule for the houses.** The
+  Buying row printed a good's template leaf (`Stock.lineName`), and a seat's `noun` is a KEYWORD
+  (one token, so `communications-director`, `chief-executive`, `hall-manager` ship hyphened). The
+  house now names what it files: a seat by its noun with hyphens read as spaces, else its `label`
+  (prose); a bought line by its good's row through the new `TemplateApi.presentationOf(path)`
+  (the row's `shortDescription` in its `register`, read by path — the one read `namedActPhrase`
+  now shares, so the gig and the house cannot name a row two ways), bare. `Stock.buyingNeeds`
+  answers the KIND path; `Business.needs` is async for the read; the deepest-short line WITH a
+  name is the need, each unnamed one logged and passed over. Resolved at filing, so the read stays
+  index-only (D21). No read-side guard for reports filed before: they re-file within the hour, and
+  a slug heuristic at read would reject real hyphened names. ⚠ The counter's own `look`
+  (`buyingWords`) still says the leaf — outside this round. *Chosen by:* lens 2 + never-a-key.
 - **D28b — (review) the per-slice budget is 4000 ms, not 1500; the 15 s reuse stands.** On a loaded
   box against Atlas the slices overran 1500 ms thirteen times in one session (show 5, gig 3, needs 3,
   events 2) and blocks blinked out. Nothing waits on `/api/front` — sign-in paints without it — so a

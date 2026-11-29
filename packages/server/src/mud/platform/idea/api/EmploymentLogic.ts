@@ -2409,7 +2409,7 @@ export class EmploymentLogic extends ApiLogic {
         const stored = await DocumentApi.read(path);
         previous = stored ? new HouseNeeds(stored.getData()) : null;
       }
-      const next = house.needs(previous, WorldClockApi.getNow().rawValue());
+      const next = await house.needs(previous, WorldClockApi.getNow().rawValue());
       if (!next.sameAs(previous)) {
         await DocumentApi.saveAsBusiness(house, path, HOUSE_NEEDS_KIND, { ...next.serialize() });
       }
