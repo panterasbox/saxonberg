@@ -1143,6 +1143,8 @@ Findings, not fixed here:
 - After a restart the first `/api/front` reads can drop the show slice (over its budget on a cold
   world — 1500 ms then, 4000 ms since D28b) — by design (D28); step 14 asks again until it answers.
 
+**Re-run after review fixes (2026-11-28, on 035dbd0db, 0 behind master) — 14/14 green**, on a world booted fresh for it (`WIRE_PORT=2019`, the worktree DB dropped first): every step green on the first run, step 10's gig *deliver the notebook to the testbed approach* (D26c), step 11's Hiring *deckhand · the Kittiwake's company* after a restart. The browser walk on the same world — **green once** (46.8 s; the quoted headline lands unquoted, the notice dated *Nov 29* in wall time, three notices). No defect found, no code changed.
+
 **Sibling drives on this branch.** `wizard-axis` 13/13 green. `stream-arrival` 8/9: its restart
 steps needed a 900 s budget (a restart of the all-packs world measured 430–650 s) and its `front()`
 now asks again when a cold world's first read drops the show slice; step 7's second `rodney back`
