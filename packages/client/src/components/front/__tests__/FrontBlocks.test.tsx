@@ -10,6 +10,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { FrontResponse, FrontShow, PublicReleaseRow } from "@saxonberg/types";
 import { useStore } from "../../../store";
 import { ComingUp, calendarOf } from "../ComingUp";
+import { Latest } from "../Latest";
 import { ShowTile } from "../ShowTile";
 import { Archive } from "../Archive";
 import { StartScreen } from "../../StartScreen";
@@ -33,31 +34,45 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
-describe("the show tile's host line (D11)", () => {
-  it("the host's name, and Acting <seat> on the founder default", () => {
+describe("the show tile's host line (D11) — the name only", () => {
+  it("the host's name, and never the seat (the seat is the masthead's)", () => {
     setFront({ show: { ...SHOW, host: { name: "Ada Lovelace", seat: "Prime Minister", acting: true } } });
     render(<ShowTile />);
     expect(screen.getByTestId("show-host").textContent).toBe("Ada Lovelace");
-    expect(screen.getByTestId("show-seat").textContent).toBe("Acting Prime Minister");
-  });
-
-  it("after a hand-off: the seat alone; a host holding no seat: the name alone", () => {
-    setFront({ show: { ...SHOW, host: { name: "Bo", seat: "Prime Minister" } } });
-    const { unmount } = render(<ShowTile />);
-    expect(screen.getByTestId("show-seat").textContent).toBe("Prime Minister");
-    unmount();
-    setFront({ show: { ...SHOW, host: { name: "Bo" } } });
-    render(<ShowTile />);
-    expect(screen.getByTestId("show-host").textContent).toBe("Bo");
     expect(screen.queryByTestId("show-seat")).toBeNull();
+    expect(screen.getByTestId("show-band").textContent).not.toContain("Prime Minister");
   });
 
-  it("no host → neither line, and never the owner caption in its place", () => {
+  it("no host → no line, and never the owner caption in its place", () => {
     setFront({ show: { ...SHOW, ownerName: "founder@e2e.local" } });
     render(<ShowTile />);
     expect(screen.queryByTestId("show-host")).toBeNull();
-    expect(screen.queryByTestId("show-seat")).toBeNull();
     expect(screen.getByTestId("show-band").textContent).not.toContain("founder@e2e.local");
+  });
+});
+
+describe("the masthead — the Prime Minister's seat, under the Office's name", () => {
+  it("Acting <seat> on the founder default, with no notices yet", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
+    setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister", acting: true } });
+    render(<Latest />);
+    expect((await screen.findByTestId("masthead")).textContent).toContain("Bobalu Smallberries");
+    expect(screen.getByTestId("masthead-seat").textContent).toBe("Acting Prime Minister");
+    expect(screen.queryByTestId("archive-link")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("after a hand-off the seat alone; no masthead and no notices → nothing", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
+    setFront({ masthead: { name: "Bo", seat: "Prime Minister" } });
+    const { unmount } = render(<Latest />);
+    expect((await screen.findByTestId("masthead-seat")).textContent).toBe("Prime Minister");
+    unmount();
+    setFront({});
+    const { container } = render(<Latest />);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(container.innerHTML).toBe("");
+    vi.unstubAllGlobals();
   });
 });
 

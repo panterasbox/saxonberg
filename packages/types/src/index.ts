@@ -3467,6 +3467,8 @@ export interface FrontLinks {
  * - `links` — the footer's set links.
  */
 export interface FrontResponse {
+  /** The front page's masthead: the Prime Minister's seat holder, *Acting* on the founder default. */
+  masthead?: FrontHost;
   show?: FrontShow;
   events?: FrontEvent[];
   links?: FrontLinks;

@@ -299,6 +299,25 @@ async function publicFaceOfImpl(
   return { name };
 }
 
+/**
+ * The face of an office's holder (front-page-sources masthead): the
+ * holder's character name, the seat's display name, `acting` on the
+ * founder default. A seat is only ever held by a Compact character, so
+ * the name is that character's.
+ */
+async function publicFaceOfOfficeImpl(
+  officeKey: string
+): Promise<CompactPublicFace | null> {
+  const office = OFFICE_APPARATUS.find((o) => o.getKey() === officeKey);
+  const reg = lookupOfficeRegistry();
+  if (!office || !reg) return null;
+  const held = await reg.holderOf(officeKey);
+  if (held.kind === "unknown" || !held.holderPlayerId) return null;
+  const name = await characterName(held.holderPlayerId);
+  if (!name || name === held.holderPlayerId) return null;
+  return { name, seat: office.getDisplayName(), acting: held.kind === "founder" };
+}
+
 // ──────────────────────── the committee half ───────────────────────
 
 /**
@@ -542,6 +561,12 @@ export class CompactLogic extends ApiLogic {
   @CallSecurity(CompactApiCallers)
   public async publicFaceOf(playerId: string): Promise<CompactPublicFace | null> {
     return publicFaceOfImpl(playerId);
+  }
+
+  /** See {@link CompactApi.publicFaceOfOffice}. */
+  @CallSecurity(CompactApiCallers)
+  public async publicFaceOfOffice(officeKey: string): Promise<CompactPublicFace | null> {
+    return publicFaceOfOfficeImpl(officeKey);
   }
 
   /** See {@link CompactApi.vacateOffice}. */

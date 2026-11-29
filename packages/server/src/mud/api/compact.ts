@@ -238,6 +238,20 @@ export class CompactApi {
   }
 
   /**
+   * ⭐ The public face of whoever holds `officeKey` — the front page's
+   * masthead (*Bobalu Smallberries, Acting Prime Minister*): the seat
+   * holder's character name, the seat's display name, and `acting` while
+   * the seat rests on the founder default. `null` when nobody can be named
+   * (an unknown office, or a default seat whose founder has no character).
+   * Public read; nothing in it can carry an email or a handle.
+   */
+  public static async publicFaceOfOffice(
+    officeKey: string
+  ): Promise<CompactPublicFace | null> {
+    return logic().publicFaceOfOffice(officeKey);
+  }
+
+  /**
    * Narrow-entry mutation: set the explicit holder of an office
    * (replacing any prior — auditable). Refuses a character that is not
    * its account's Compact character (`office-needs-compact-character`). Gated to the

@@ -20,6 +20,7 @@ import type { FrontEvent, FrontShow } from "@saxonberg/types";
 import { FrontRoutes } from "../FrontRoutes";
 import { StreamApi } from "../../mud/api/stream";
 import { PressApi } from "../../mud/api/press";
+import { CompactApi } from "../../mud/api/compact";
 import { AppApi } from "../../mud/api/app";
 
 const SHOW: FrontShow = {
@@ -28,7 +29,7 @@ const SHOW: FrontShow = {
   live: true,
   feeds: { twitch: "adaplays" },
   nextShowAt: Date.UTC(2026, 11, 5, 18, 0),
-  host: { name: "Ada Lovelace", seat: "Prime Minister", acting: true },
+  host: { name: "Ada Lovelace" },
 };
 const EVENT: FrontEvent = { headline: "Town meeting", date: "2026-12-04", atMs: Date.UTC(2026, 11, 4, 19, 0) };
 
@@ -48,6 +49,7 @@ beforeEach(() => {
     calls.push([w, c]);
     return SHOW;
   });
+  vi.spyOn(CompactApi, "publicFaceOfOffice").mockResolvedValue(null);
   vi.spyOn(PressApi, "comingUp").mockResolvedValue([EVENT]);
   vi.spyOn(StreamApi, "comingUp").mockResolvedValue([]);
   vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => settings[k] ?? "") as never);
@@ -205,6 +207,31 @@ describe("GET /api/front — Coming up merges two calendars (W8 C5)", () => {
   });
 });
 
+describe("GET /api/front — the masthead", () => {
+  it("names the Prime Minister's seat holder, Acting on the founder default, and the show's host carries no seat", async () => {
+    const face = vi.spyOn(CompactApi, "publicFaceOfOffice").mockResolvedValue({
+      name: "Bobalu Smallberries",
+      seat: "Prime Minister",
+      acting: true,
+      email: "founder@e2e.local",
+    } as never);
+    const body = (await request(app).get("/api/front")).body;
+    expect(face).toHaveBeenCalledWith("prime-minister");
+    expect(body.masthead).toEqual({ name: "Bobalu Smallberries", seat: "Prime Minister", acting: true });
+    expect(body.show.host).toEqual({ name: "Ada Lovelace" });
+  });
+
+  it("no holder to name → no masthead; a failed read → absent alone", async () => {
+    expect((await request(app).get("/api/front")).body.masthead).toBeUndefined();
+    vi.setSystemTime((clock += 60_000));
+    quiet();
+    vi.spyOn(CompactApi, "publicFaceOfOffice").mockRejectedValue(new Error("down"));
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.masthead).toBeUndefined();
+    expect(body.show).toEqual(SHOW);
+  });
+});
+
 describe("GET /api/front — frozen rows, no credential (D11, D27, D29)", () => {
   it("every row carries exactly its frozen key set, whatever an Api adds", async () => {
     vi.spyOn(StreamApi, "frontListing").mockResolvedValue({
@@ -215,7 +242,7 @@ describe("GET /api/front — frozen rows, no credential (D11, D27, D29)", () => 
     vi.spyOn(PressApi, "comingUp").mockResolvedValue([{ ...EVENT, author: "x" } as never]);
     const body = (await request(app).get("/api/front")).body;
     expect(Object.keys(body.show).sort()).toEqual(["feeds", "host", "live", "name", "nextShowAt", "title"]);
-    expect(Object.keys(body.show.host).sort()).toEqual(["acting", "name", "seat"]);
+    expect(Object.keys(body.show.host).sort()).toEqual(["name"]);
     expect(Object.keys(body.events[0]).sort()).toEqual(["atMs", "date", "headline"]);
     expect(JSON.stringify(body)).not.toContain("founder@e2e.local");
   });

@@ -16,8 +16,8 @@
  * featured one (`stream.featuredProgram`), else no `show` at all — the page
  * then has no show band. Nothing a link supplies is ever a channel.
  *
- * ⭐⭐ **A fan-out with no rule in it (D28).** Three reads run concurrently —
- * the show (with its host line), the calendar's events and the footer's
+ * ⭐⭐ **A fan-out with no rule in it (D28).** Reads run concurrently —
+ * the masthead (the Prime Minister's seat holder), the show (with its host's name), the calendar's events and the footer's
  * links — each in its own `try` with its own
  * budget. A read that throws or overruns is ABSENT and logged; the others
  * still answer. Every ordering, filter and limit is the Api's: this file
@@ -40,6 +40,7 @@
 import type { Express, Response } from "express";
 import type {
   FrontEvent,
+  FrontHost,
   FrontLinks,
   FrontResponse,
   FrontShow,
@@ -47,6 +48,7 @@ import type {
 import { PROGRAM_CARRIERS, type ProgramCarrier } from "@saxonberg/types";
 import { StreamApi } from "../mud/api/stream";
 import { PressApi } from "../mud/api/press";
+import { CompactApi } from "../mud/api/compact";
 import { AppApi } from "../mud/api/app";
 import { AppSettingKeys } from "../mud/lib/config/AppSettings";
 import { PROGRAM_NAME_RE } from "../mud/lib/livestream/Program";
@@ -65,6 +67,8 @@ const SLICE_BUDGET_MS = 4000;
 const MEMO_MS = 15_000;
 /** *Coming up*'s length — the two calendars' reads merged, soonest first, four. */
 const EVENTS_LIMIT = 4;
+/** The seat the front page's masthead names. */
+const MASTHEAD_OFFICE = "prime-minister";
 
 /** The parsed query: what a link may say. */
 interface FrontQuery {
@@ -80,6 +84,7 @@ interface MemoEntry<T> {
 
 /** The non-show reads, by slice name — what is memoized. */
 interface MemoSlices {
+  masthead: FrontHost | null;
   events: FrontEvent[];
   showEvents: FrontEvent[];
   links: FrontLinks;
@@ -147,7 +152,8 @@ export class FrontRoutes {
     opts: { nowMs: number; memo: boolean },
   ): Promise<FrontResponse> {
     const { nowMs, memo } = opts;
-    const [show, events, showEvents, links] = await Promise.all([
+    const [masthead, show, events, showEvents, links] = await Promise.all([
+      FrontRoutes.memoSlice("masthead", memo, () => CompactApi.publicFaceOfOffice(MASTHEAD_OFFICE)),
       FrontRoutes.slice("show", () => StreamApi.frontListing(query.watch, query.carrier, nowMs)),
       // ⭐ W8 C5 — *Coming up* is two calendars' reads, each absent alone:
       // the front page's publishers' and the featured program's.
@@ -156,6 +162,7 @@ export class FrontRoutes {
       FrontRoutes.memoSlice("links", memo, async () => FrontRoutes.readLinks()),
     ]);
     const body: FrontResponse = {};
+    if (masthead) body.masthead = FrontRoutes.faceRow(masthead);
     if (show) body.show = FrontRoutes.showRow(show);
     const coming = FrontRoutes.soonestFirst([...(events ?? []), ...(showEvents ?? [])]);
     if (coming.length > 0) body.events = coming.slice(0, EVENTS_LIMIT).map(FrontRoutes.eventRow);
@@ -230,11 +237,16 @@ export class FrontRoutes {
     if (show.ownerName) out.ownerName = show.ownerName;
     if (show.schedule) out.schedule = show.schedule;
     if (show.nextShowAt !== undefined) out.nextShowAt = show.nextShowAt;
-    if (show.host) {
-      out.host = { name: show.host.name };
-      if (show.host.seat) out.host.seat = show.host.seat;
-      if (show.host.acting) out.host.acting = true;
-    }
+    // The seat is the masthead's, never a caption under the show.
+    if (show.host) out.host = { name: show.host.name };
+    return out;
+  }
+
+  /** A seat holder's face, projected onto its frozen wire shape. */
+  private static faceRow(face: FrontHost): FrontHost {
+    const out: FrontHost = { name: face.name };
+    if (face.seat) out.seat = face.seat;
+    if (face.acting) out.acting = true;
     return out;
   }
 

@@ -17,8 +17,8 @@
  * ⭐ The byline is the HOST line (front-page-sources D11): the `@` avatar —
  * the brand glyph, `docs/design/brand/bobalu/at-avatar.svg`, drawn here
  * rect for rect (D32: compared, identical) — ringed red while live; the
- * host's Compact character by name; beneath it the Compact seat that
- * character holds, *Acting* while the seat rests on the founder default.
+ * host's Compact character by name — the name only: the seat is the
+ * masthead's (Latest), never a caption under the show.
  * No host → no name and no seat (a program's owner caption is not a
  * host line). Nothing in it can be a credential: the wire row has no
  * field for one.
@@ -91,15 +91,6 @@ const Title = styled.div`
 const Owner = styled.div`
   font-size: 12.5px;
   color: ${tokens.color.fgDim};
-`;
-
-/** The host's Compact seat, under the name — the design's engraved small caps. */
-const Seat = styled.div`
-  font-family: ${tokens.font.engraved};
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: ${tokens.color.fgMuted};
 `;
 
 const TileAction = styled.p`
@@ -178,9 +169,6 @@ export function ShowTile(): JSX.Element | null {
         <div style={{ minWidth: 0 }}>
           <Title id="fp-show">{show.title}</Title>
           {show.host ? <Owner data-testid="show-host">{show.host.name}</Owner> : null}
-          {show.host?.seat ? (
-            <Seat data-testid="show-seat">{show.host.acting ? `Acting ${show.host.seat}` : show.host.seat}</Seat>
-          ) : null}
         </div>
       </Byline>
       <TileAction>
