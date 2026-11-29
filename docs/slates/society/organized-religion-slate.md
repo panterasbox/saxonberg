@@ -17,6 +17,10 @@
 > the cost of leaving
 > **Size:** a build, when it comes; most of it is content over shipped substrate
 
+> ⭐ **2026-11-28 → [faith-slate](./faith-slate.md) § *Reconciled*:** a faith is a moral pack you join
+> (tropes scoped to members); a schism forks the pack while title still decides the property (§ 3);
+> alignment and its pantheon are an optional pack ([alignment-slate](./alignment-slate.md) § *Reconciled*).
+
 ## 0. The owner's frame
 
 *"What I want to explore here actually is not faith but religion and more
