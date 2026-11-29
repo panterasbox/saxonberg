@@ -34,7 +34,7 @@ block, never this file. Back to [all slates](../README.md).
 | [washer-at-the-ford](./washer-at-the-ford-slate.md) | tail | UNBUILT | whom she names (the dying now, or the recently dead) · the index of who is dying · how she says it. |
 | [worlds](./worlds-slate.md) | build | UNBUILT | bodies as biomes under a space root · re-parenting today's world under a home-planet biome · the radius inheritable, gravity derived from mass and radius · the celestial profile on the planet biome … |
 
-## Partial — substrate shipped, the remainder below (18)
+## Partial — substrate shipped, the remainder below (19)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -45,6 +45,7 @@ block, never this file. Back to [all slates](../README.md).
 | [daves-bar](./daves-bar-slate.md) | build | PARTIAL | the succession arc (Augie recognizes the heir; the house tablet is the clipboard) · tabs (`TabMixin` was RETIRED — zero credit until designed for real) + customer records (regular; 86'd exists only for the armed-patron rule) · the NPC task repertoire + the shift-change ritual (till · receipts … |
 | [dorm-warren](./dorm-warren-slate.md) | wave | PARTIAL | the bounded mixin-field editor + the dorm tier filter · the CMS-inspectable lesson rung · the roommate NPC half (the two expression-slots, the soul/roots field sources, its trait tracking) · hand-authored custom prose (+ the absorbed prose-on-owned-items seam: a `PROSE_FIELDS` allowlist over the spine, on a good) … |
 | [dossier](./dossier-slate.md) | tail | PARTIAL | Q2 the materialized trio (participation + influence still seed-and-fold; make `renownOf` derive) · Q3 a seeded condition's cause · Q4 dossiers for organizations · Q5 converging char-gen's claim seeding |
+| [eternal-city](./eternal-city-slate.md) | build | DESIGNED | the `eternal-city` pack · Market Street and its sections · the four import shops and the bank branch · the TPA terminal … |
 | [eternal-university](./eternal-university-slate.md) | build | PARTIAL | the arrival gate · the Quad + the walkway spine (the EC road names) · Student Services (registrar + housing office) · the Health Center clinic … |
 | [hearth-and-larder-design-pack](./hearth-and-larder-design-pack.md) | wave | PARTIAL | the indoor room-ambient bump (a hearth that warms its room, named a follow-on in thermal.md) · the compost heap (`CompostingMixin`, `turn`) + its nitrogen loop into smallholding · the victualler vocation + the machine-devalues-the-craft story (Part 2). *(`restQuality` gains room temperature → moved to room-condition, 2026-09-21.)* |
 | [household-design-pack](./household-design-pack.md) | wave | PARTIAL | `ParcelApi.householdOf(extent)` — the domicile ∩ extent read · the gate made COLLECTIVE plus the leave-and-ascend-alone exit · household contract clauses over the derived condition read (a condition-band template in contract's closed vocabulary) · co-ownership as a managed group `ParcelOwner` (the owner kind ships; the household flow over it is undriven) … |
