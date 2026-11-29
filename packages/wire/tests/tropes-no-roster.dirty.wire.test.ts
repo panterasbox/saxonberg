@@ -4,10 +4,13 @@
  * holds no reading). The same payment and gift as `tropes.dirty.wire.test.ts`,
  * in a world whose packs omit `morality-commons`.
  *
- * ⚠ `.dirty.`: it needs a world of its own, booted WITHOUT the roster (an
- * owned boot installs every shipped pack unless told otherwise):
- *   SAXONBERG_PACKS=platform,base-library,species-and-names,trade-shopkeeping,test-fixtures \
+ * ⚠ `.dirty.`: it needs a world of its own, booted with EVERY deployed pack
+ * but the roster — the honest form of the step (a whole world, its trades
+ * running, nobody characterized) and the one that does not rot when a pack
+ * grows a dependency (a hand-picked set did, twice in a day):
+ *   SAXONBERG_PACKS="$(node -e 'const p=require("./package.json");console.log(Object.keys(p.dependencies).filter(k=>k.startsWith("@saxonberg/content-")&&k!=="@saxonberg/content-morality-commons").map(k=>k.slice(19)).join(","))')" \
  *   WIRE_BOOT=1 WIRE_PORT=2014 pnpm -C packages/wire exec vitest run tests/tropes-no-roster.dirty.wire.test.ts
+ * (from the repo root; a pack's directory is its name.)
  */
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import { BANK, Session, declareFile, expectOk, fundedAccount, hand, uniqueHandle } from '../src/harness';
