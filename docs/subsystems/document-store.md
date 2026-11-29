@@ -49,7 +49,7 @@ An unknown trait or parameter is an error, never ignored:
 | `keyworded` | what words find one: `{ keywords?: <field>, leaf?: bool, unique?: bool }` — `unique` means a word names one document across every pack (`emote`, `formation`, `topic`, `kind`) |
 | `titled` | what one is called: `{ field }` (no title → the leaf) |
 | `dated` | when: `{ field, unit?: game-s \| real-ms, indexed?: bool }` |
-| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `berth`, `edition` (closed: each is a security path) |
+| `filed` | written only by its transport — `register`, `business`, `release`, `instrument`, `map`, `stream-token`, `program`, `berth`, `edition`, `calendar` (closed: each is a security path) |
 | `paper` | how it prints: `{ template }`, Liquid |
 | `ledger` | writes may add, never alter: `immutable`, or `{ grows: [field…] }` |
 | `tree` | `{ parent: folder \| <field> }` — `DocumentKind.parentOf` |
@@ -211,9 +211,10 @@ ships its kinds' declarations; what stays closed is the set of filing
 TRANSPORTS, because each is a security path.
 
 ⭐ A release
-now carries an optional event date (`eventOn`/`eventAt`/`eventZone`) with
-the `eventAt` card key ([press.md](./press.md)); a program carries a
-weekly `slot` ([livestream.md](./livestream.md)).
+dates nothing (front-page-sources W8: an event's date is an entry on its
+publisher's `calendar` document — [calendar.md](./calendar.md)); a program
+carries its `calendar` entries in its own record
+([livestream.md](./livestream.md)).
 
 ⭐ **`aroma`** (vocabularies-to-rows, 2026-11): what a nose can read; authored
 metadata ([senses.md](./senses.md#one-smell-source-air-nose)). It was an Idea
@@ -661,6 +662,12 @@ A thin gated forwarding shell over a hot-reloadable logic singleton at
 - ⚠⚠ `DocumentApi.saveToRegister(register, path, data)` — the **generic**
   one: a `Registrar` files into the branch it keeps the book for. See
   *The register transport* below.
+- ⚠⚠ `DocumentApi.saveCalendar(publisher, data)` — a publishing
+  organization's calendar at `<publisher>/calendar` (kind `calendar`,
+  `filed: calendar`), owned by the publisher; `saveRelease`'s sibling on
+  the same rails (gated to `PressLogic`, which asks `allowsPublishingBy`
+  first; no caller-supplied owner or path) — front-page-sources W8,
+  [calendar.md](./calendar.md).
 - ⚠⚠ `DocumentApi.saveBerth(ship, landingPath)` — a ship's own line on a
   landing's `berth-roll`, truth read off her; `DocumentApi.berthRollOf`
   reads the roll. See *`berth-roll`* above.

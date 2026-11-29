@@ -362,6 +362,8 @@ no new hook, no new module category, no new exported helper function.** One new 
   owned. Unknown query keys → 400. `/api/press/archive` (signed-in) and `/api/press/releases`
   (window, refuses paging) are untouched — the PressRoutes header's argument for a separate
   anonymous route is the reason.
+- ⚠ **D16–D20 (with D17a, D19a, D20a) are superseded by § W8 — the one calendar** where they conflict:
+  no release event date, no program slot; *Coming up* reads calendars.
 - **D16 — the calendar's times are wall-clock.** The game clock is scaled and jumps; the show and
   the Compact's events happen in the visitor's week. `stream.yaml` already records that the stream
   is interface tier in wall time. So an event date and a program slot are **civil date/time plus an
@@ -916,6 +918,81 @@ Each reproduced by a unit test first (B2). Decided: D14b, D26c, D28b, D14c, D14d
   rung-2 rule is right for speech, and a headline is the one free-text field that is a title. *Chosen
   by:* the nearest owner of the meaning (the press controller).
 
+### W8 — the one calendar (review, owner 2026-11-29)  ✅ built
+*"We already have support for calendar app on for players, why can't we abstract to general calendars
+with recurrent events on them … they should use each other."* The narrow pieces — a release's event
+date (D17, D17a, D18's read), a program's `WeeklySlot` + `returnsOn` (D19, D19a), `program schedule`,
+`PressApi.upcomingEvents`, the `eventAt` card key — are gone. **Supersedes D16–D20, D17a, D19a, D20a
+where they conflict** (D16's wall-clock rule and D18's date-only end stand, now as the calendar's).
+
+- **C1 — one calendar, any holder.** One value, `Agenda` (`lib/calendar/Agenda.ts`) over
+  `CalendarEntry` (`lib/calendar/CalendarEntry.ts`), held by a body (`CalendarMixin`, as before), a
+  publishing Organization and a Program. `Mixins.Calendar` + `MixinApi.isCalendarKeeping` stay the body
+  narrowing.
+- **C1a — (build) each holder keeps the Agenda in the store it already has; only the body composes the
+  mixin.** The body: its snapshot (`calendarEntries`, unchanged). A Program is a value object over its
+  document, not a Stuff → `ProgramData.calendar`, written through `saveProgram`. An Organization is a
+  template singleton with no runtime store, and `lint:instanceable` inv. 15 refuses `PersistableMixin`
+  on a non-container → the nearest compliant store is a **`calendar` document beside it**
+  (`<publisher>/calendar`, kind `calendar`, new filing transport `calendar` = `DocumentApi.saveCalendar`,
+  gated to `PressLogic` — `saveRelease`'s rails). No collection added. *Chosen by:* the persistence
+  model (*history is a ledger, filed as a document*) + inv. 15; the owner's "held by anything" is met by
+  one value, one verb, one row, one reader.
+- **C2 — an entry has a clock and an optional repeat.** `{ id, label, source, addedAtS, firedAtS?,
+  clock, whenGameS?, on?, at?, zone?, every? }`; no clock reads `game` (no migration). `every: 'week'`
+  is wall-only (C2a) and starts on `on` — *the show returns Jan 2, weekly* is one entry, the break the
+  weeks before it. `nextOccurrenceAfter(now)` on the entry's own clock; `occurrenceAfter(nowMs)` the
+  dated `WallTime`; the weekly walk jumps to the week before now (O(1)), DST keeps the wall time. Wall
+  entries never ping (no wall-clock scheduler; an org has nobody to ping).
+- **C2a — (build) weekly is wall-only.** Nothing writes a recurring game entry and there is no
+  game-date parser; a game repeat would be a world-calendar question. *Chosen by:* the brief's scope.
+- **C3 — the verb.** `calendar [--as <path>]` · `calendar add <date> [<time>] <what> [--zone]
+  [--every week] [--as]` · `calendar delete <id> [--as]`; one controller per subcommand over
+  `CalendarControllerBase`. `--as` names the holder by PATH: `/platform/programs/<name>` → `StreamApi`
+  (`programCalendar`, `amendProgram({ calendar: change })`, the pen → `not-your-program`);
+  any other → `PressApi` (`calendarOf`, `amendCalendar`, a publishing position → `calendar-not-yours`).
+  Rows: `calendar-needs-date`, `calendar-needs-label`, `calendar-no-such-entry`, `calendar-no-holder`,
+  `no-calendar`; `event-time-needs-zone` renamed `time-needs-zone`; `event-time-needs-date`,
+  `bad-weekday`, `program-slot-incomplete` deleted (`WallTime` answers an empty date `bad-date`).
+- **C3a — (build) the path routes, the holder decides; reads are public.** The controller routes on
+  the path's branch (a binding, not a decision); who may write is each holder's logic. Reading an
+  organization's or a program's calendar is anyone's — it is a published schedule (the front page
+  prints it). Both args are `required: false` (the binder's silent fail-closed) and a leading `HH:MM` is
+  split off the label by the `Agenda`, never the controller. Ids are eight base58 characters
+  (`SecurityApi.uuid(8)`), typeable; old game entries keep their uuids. *Chosen by:* P5 + the
+  `program schedule` arg lesson.
+- **C3b — (build) `delete`, not `remove`; one change seam per holder.** `remove` is the flat verb for
+  taking off what you wear, and `lint:subcommand-words` holds a second meaning at its ceiling — so the
+  subcommand is `calendar delete <id>`. Every write is ONE `CalendarChange` (`{kind:'add', words}` |
+  `{kind:'remove', id}`) judged by `Agenda.applying`, through each holder's one seam — the body's
+  `amendCalendar`, `PressApi.amendCalendar`, `StreamApi.amendProgram({ calendar })` — so the
+  controllers mutate nothing (`lint:controller-mutations`) and the reading order lives on the Agenda
+  (`inReadingOrder`, `lint:controller-decisions`). *Chosen by:* the ratchets + one-word-one-act.
+- **C4 — the narrow pieces removed.** `ReleaseData.eventOn/eventAt/eventZone`, `getEventTime`, the
+  kind's `eventAtMs` field, `press post|edit --on/--at/--zone`, `PressApi.upcomingEvents`;
+  `ProgramData.slot/returnsOn`, `ProgramPatch.slot/returnsOn`, `program schedule` +
+  `ProgramScheduleController` (+ its row), `lib/livestream/WeeklySlot.ts` (its arithmetic is
+  `CalendarEntry.occurrenceAfter`). `program about` prints the calendar's next entry. `FrontEvent.source`
+  dropped (a calendar row has no repost).
+- **C5 — Coming up reads calendars.** `PressApi.comingUp(nowMs, limit)` (the `press.frontPage`
+  publishers' calendars) and `StreamApi.comingUp(nowMs, limit)` (the featured program's) — two memo
+  slices, each absent alone, merged soonest first ≤ 4 in `FrontRoutes.soonestFirst` (a date-only row at
+  00:00 UTC of its date). `show.nextShowAt` = `Program.nextShowAt` (the calendar's soonest). The client
+  stopped merging `show.nextShowAt` in (the show is already a row), and a label renders as plain text
+  (it is typed by a player, not a release's MML).
+- **C5a — (build) the body's wall entries are captured with the body, as game entries always were**
+  (logout, the periodic save, the shutdown sweep) — no per-entry capture, recorded as the existing
+  behavior, not a new one.
+
+**Verified:** typecheck types/server/client/wire/e2e clean; the new unit suites (`CalendarEntry`/
+`Agenda` — one-off, weekly, `on` start, the roll at the instant, DST both ways, D18; `Calendar` mixin —
+wall entries, no ping, the default slice round-trip; `PressLogic` — the publisher's calendar document,
+the press rule, every refusal, `comingUp`; `StreamLogic.program` — the program's calendar, refusals,
+restore by a fresh read, `comingUp`; `FrontRoutes` — two calendars merged, one failing alone; the
+`calendar` controllers — own, `--as` org, `--as` program, each refusal); B2: un-sorting
+`soonestFirst` and shifting the weekly jump each fail their test. The drive (steps 7–9, 14) and the
+walk now write calendar entries — **not run** (no world boot in this wave; the owner runs the drive).
+
 ---
 
 ## Reachability wiring
@@ -926,8 +1003,8 @@ Each reproduced by a unit test first (B2). Decided: D14b, D26c, D28b, D14c, D14d
 | read it | `player show`; `standing`; character select | same | derived (D1) | same | none |
 | hand-off refusal | `office assign` (shipped) | shipped | `office_holders` | `User.find({ playerIds })` | shipped |
 | the host line | none (anonymous read) | `/api/front` → `show.host` | program document + `office_holders` + `users` | the program by `stream.featuredProgram` (shipped); the founder by credential | n/a |
-| dated events | `press post --on --at --zone` | `press` is afforded as shipped (publishing position) | release document, card key `eventAt` | `findByKey` under the stocked publisher's `feedPath` | options are `type: string`, validated by `WallTime`; each bad value has a reason row |
-| the slot | `program schedule <name> <day> <time> <zone>` | shipped (`program`) | program document | `ProgramCatalogue` per-path (shipped) | three required strings unless `--clear`; reason rows |
+| dated events (W8) | `calendar add <date> [<time>] <what> --zone --as <publisher>` | `calendar` (the CalendarApp on the person) | the `calendar` document at `<publisher>/calendar` | read by path (`DocumentApi.read`) | `date`/`words` `required: false`; the `Agenda` refuses each bad part by its row |
+| when the show airs (W8) | `calendar add … --every week --as /platform/programs/<name>` | `calendar` | the program document's `calendar` | `ProgramCatalogue` per-path (shipped) | as above; the pen in `amendProgram` |
 | the archive | none | the link on the notices block → `?archive` → `/api/press/public` | release documents | `findByKey('release','date')` | route validates `before`/`limit`, 400s others |
 | house needs | none — the house's own pass | `runTick` (hourly, shipped) and `bringHouseCurrent` (on arrival, shipped) | `<house>/needs`, kind `house-needs` | ⚠ **the kind must be declared** in `content/kinds/` or `saveAsBusiness` refuses; a never-stood house loads through D25 | n/a |
 | the demand read | none | `/api/front` → `needs` | `house-needs` card keys; `contracts {kind, state}` | index reads | n/a |

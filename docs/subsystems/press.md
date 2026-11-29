@@ -128,14 +128,15 @@ Stored: `releaseId`, `kind`, MML `headline` + `body`, `author` (the acting
 author's durable `templatePath` — a stored identity string, **not** an
 `AuthoringEvent`), `publishedAtS` (the **game-clock** second it was published — the kind's `dated` trait, naming-overhaul A3), `publishedAtMs` (the same moment in **wall time**, epoch ms, stamped at publish for the readers outside the fiction — front-page-sources D14b; `0` on a release published before the stamp, which then shows no date there) / `expiresAt` (epoch-ms; `0` = never), `pinned`, `retracted` (a **soft** delete — the
 document stays, the window drops it), the optional `visibility` narrowing
-(`null` = inherit) and `source` (a `repost`'s provenance line), and the
-optional **event date** — `eventOn` (`YYYY-MM-DD`), `eventAt` (`HH:MM`)
-and `eventZone` (an IANA zone), each `''` when unset (front-page-sources
-D17). The date is when the thing announced HAPPENS, in **wall time**, not
-game time: the calendar a visitor reads is their own week. The kind
-declares an `eventAt` card key (`eventAtMs`, written from `WallTime` on
-save: the instant of a timed event, 00:00 UTC of the date for a date-only
-one). Any kind may carry one; only `event` releases reach the calendar.
+(`null` = inherit) and `source` (a `repost`'s provenance line).
+
+⭐ **A release dates nothing it announces** (front-page-sources W8 —
+superseding D17's `eventOn`/`eventAt`/`eventZone` and the `eventAt` card
+key). When an event HAPPENS is an entry on the **publisher's calendar** —
+the one calendar ([calendar.md](./calendar.md)), kept as the `calendar`
+document at `<publisher>/calendar`, owned by the organization, written
+through `DocumentApi.saveCalendar` (filing transport `calendar`, gated to
+`PressLogic`). See *The publisher's calendar* below.
 
 **Derived, never stored:**
 
@@ -215,13 +216,21 @@ shell ending in `SecurityApi.decorateApiClass`; the logic is `@internal
   anonymous archive: the same ordered `findByKey('release', 'date', …)`
   read `archive` does, through the press room's own two filters
   (placement, then `public`) — one `publicRowOf` serves both.
-- ⭐ `upcomingEvents(nowMs, limit)` → `FrontEvent[]` — the stocked
-  publisher's public, unretracted `event` releases whose date is still
-  ahead, soonest first (read by the `eventAt` key from two days before
-  now). A timed event has passed when its instant is behind now; a
-  date-only one when its date has ended EVERYWHERE (the following
-  midnight at UTC−12), so a visitor never loses today's event to a server
-  ahead of them (D18).
+- ⭐ `calendarOf(publisherPath)` → `Agenda` — a publisher's calendar,
+  read by anyone (its document, read by path; none is no entry yet);
+  `calendar-no-holder` for a path that is no live publisher.
+- ⭐ `amendCalendar(publisherPath, { add } | { remove })` → `Agenda` —
+  `press post --as`'s rule (`allowsPublishingBy` on the acting author, else
+  `calendar-not-yours`), then the `Agenda` judges the words, then
+  `saveCalendar` writes; every refusal is thrown before anything is stored.
+- ⭐ `comingUp(nowMs, limit)` → `FrontEvent[]` — *Coming up*'s rows from
+  the `press.frontPage` publishers' calendars: every wall occurrence after
+  now (a weekly entry's next), merged soonest first, at most four. A timed
+  occurrence has passed when its instant is behind now; a date-only one
+  when its date has ended EVERYWHERE (the following midnight at UTC−12),
+  so a visitor never loses today's event to a server ahead of them (D18).
+  The front route merges these with the featured program's
+  (`StreamApi.comingUp`).
 - `holdsAnyPublishingPosition(principal)` — the affordance-level boolean
   behind `requiresPublisher`. ⚠ It **selects nothing**, which is what
   keeps it from being the banned pick-a-publisher helper: that shape turns
@@ -268,12 +277,8 @@ no-arg shape in `press-read.yaml`, ungated, opens the `news` card).
 - `--kind` — `changelog | decision | event | notice | repost`.
 - `--source` — where a `repost`'s substance came from.
 - `--pin`, `--expires` (the view's `type: duration` — `2h` / `7d` / `1h30m`; a bare number is refused, a duration names its unit).
-- `--on <date>` `[--at <HH:MM> --zone <IANA>]` — the event date, on `post`
-  and `edit` alike. Judged in `PressLogic` before anything is minted; a bad
-  value throws a `Refusal` the controller words: `bad-date`, `bad-time`,
-  `bad-time-zone`, `event-time-needs-date`, `event-time-needs-zone` (a time
-  with no zone is refused, never guessed). `edit` judges the stored parts
-  with the passed ones laid over them.
+- ⛔ No `--on` / `--at` / `--zone` (retired by W8): date an event with
+  `calendar add <date> [<time>] <what> --zone <iana> --as <publisher>`.
 - ⚠ **No `--realm`.** Derived.
 - ⭐ **A headline's quotes are syntax** (`PressControllerBase.headlineOf`,
   `post` and `edit`). The binder keeps a trailing greedy field's source
@@ -299,6 +304,27 @@ founder included**, and the shipped gate refused the verb outright.
 The affordance was never the barrier — `AuthorMixin` rides
 `Shell`, so every Avatar already carries the contribution. The
 **validator** was.
+
+## The publisher's calendar (front-page-sources W8)
+
+A publishing organization keeps **the one calendar**
+([calendar.md](./calendar.md)) — the Office's dated events are wall-clock
+entries on it, and the front page's *Coming up* reads the calendars of
+the `press.frontPage` publishers (plus the featured program's).
+
+- **Where it lives:** the `calendar` document at `<publisher template
+  path>/calendar`, kind `calendar` (`filed: calendar`), owned by the
+  organization. ⚠ An Organization is a template singleton with no runtime
+  store, and `lint:instanceable` inv. 15 keeps `PersistableMixin` off a
+  non-container, so the calendar is a document it owns — the release's own
+  pattern. It survives a restart and the nightly reset like every declared
+  document.
+- **Who writes:** `calendar add|delete … --as <publisher>` — the same rule
+  as `press post --as`: a publishing position (`calendar-not-yours`
+  otherwise). Holding the appointing authority does not count.
+- **Who reads:** anyone (`calendar --as <publisher>`); it is the
+  organization's public schedule, so the press room's visibility filter has
+  nothing to filter.
 
 ## Reading it — four surfaces
 

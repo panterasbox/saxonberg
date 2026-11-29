@@ -159,6 +159,13 @@ operator can set.
 - Empty → the block does not render (*"No notices yet"* is not shipped: real or absent).
 
 ### Coming up
+> ⭐ **Superseded in review (W8, the owner, 2026-11-29): the one calendar.** *Coming up* reads
+> **calendars** — the front page's publishers' and the featured program's — merged soonest first, four,
+> in the visitor's zone. A release carries no event date (an event is an entry on its publisher's
+> calendar), and a program has no slot (the show is a weekly entry on its own calendar, starting on its
+> *returns on* date). The bullets below are the original surface decision, kept as history; the plan's
+> § W8 is the current one.
+
 - **Sources:** the stocked publisher's `event` releases that carry an **event date** in the future,
   and the featured program's **next show**.
 - **A release may carry an event date** (a date, optionally a time); only `event` releases are shown

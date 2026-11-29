@@ -1186,8 +1186,11 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
    stamped; never the game calendar, which a stranger cannot read (D14b) —
    a repost with *— from <its publisher>*, and *Every notice, in the
    archive →*, which pages them all, dated the same way) beside **Coming
-   up** (dated `event` releases and the featured program's next show,
-   merged soonest first, at most four, in the visitor's own time zone);
+   up** (the next occurrences on the calendars of the front page's
+   publishers and of the featured program — the show is its program's
+   weekly entry — merged soonest first by the server, at most four, each
+   label plain text, in the visitor's own time zone — front-page-sources
+   W8, [calendar.md](./calendar.md));
 5. **the footer** — links with real destinations only: panterasbox.com,
    *the show on <carrier>* for each feed, the source, and **Discord**, **the
    public record** and **Privacy** exactly when the operator has set
@@ -1195,8 +1198,10 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
    `https:` URL; nothing is set by default).
 
 ⭐ **The page's facts come from one anonymous read**, `GET /api/front`
-(`backend/FrontRoutes.ts`), which fans out to five slices — `show` (with
-its `host` line), `events`, `needs`, `links` — each under its own 4000 ms
+(`backend/FrontRoutes.ts`), which fans out to its slices — `show` (with
+its `host` line), `events` (two calendar reads, `PressApi.comingUp` and
+`StreamApi.comingUp`, each absent alone and merged soonest first — W8),
+`links` — each under its own 4000 ms
 budget and each **absent alone** when it throws, overruns or is empty
 (front-page-sources D28; 4000 not 1500, D28b — nothing waits on the read,
 and 1500 ms dropped slices thirteen times in one session on a loaded box). Every row is projected onto a frozen wire type
