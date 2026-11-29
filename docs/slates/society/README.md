@@ -53,7 +53,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wizardry](./wizardry-slate.md) | build | UNBUILT | ⭐ the **curriculum** → wizardry-curriculum-slate (§ 8a) · the seven Discipline rows + the noun extractor (rubric § 10) · the conferral logic · the band's disclosure rule … |
 | [wizardry-curriculum](./wizardry-curriculum-slate.md) | build | UNBUILT | the kind-of-content intake · the eight topics of W101 as lessons · the exemplar set (one per kind) · the detail-density mirror … |
 
-## Partial — substrate shipped, the remainder below (36)
+## Partial — substrate shipped, the remainder below (37)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -65,6 +65,7 @@ block, never this file. Back to [all slates](../README.md).
 | [balance](./balance-slate.md) | build | PARTIAL | the jurisdiction stamp (#0a plant the parcel extent at the command root · #0b `actingParcelKey()` + delete `opts.locality` · #0c title/jurisdiction congruence) · the cross-jurisdiction enumeration … |
 | [branding](./branding-slate.md) | build | DESIGNED | B3's register (the Registrar's examination, first use, the confusion test, the appeal) · B4's reputation as belief and renown · B6's presence channels · B7's widening of sponsorship § 11 … |
 | [call](./call-slate.md) | build | PARTIAL | the whole push-at-range column (dispatch, the turnout, the hue and cry) and the brain-fact eligibility it needs · the addressed posting (`claimMode` gains `addressed`; the resolver already takes a handed-in set) · a `critical` need that REFUSES a call — importance flows one way today and the reverse needs a criterion and an appeal (the lens 7 question below) · the mob's rule, if it turns out to need one (§ *the mob is an employer*) … |
+| [capital-allocation](./capital-allocation-slate.md) | build | DESIGNED | **for the demo** — PM bounties · time deposits and the central bank's savings rate · the venture raise · the law (registration, disclosure, fraud) … |
 | [cooperative](./cooperative-slate.md) | build | PARTIAL | the capital faucet (credit per patron per bucket) + the stake ledger enforcing the founding charter + the dono/sub webhook + mint-at-launch · the honor→chronicle / voice→standing split of the two markers · the ballot over the shipped conviction substrate (passage `tally / totalStanding` · quorum … |
 | [corpos](./corpos-slate.md) | build | PARTIAL | the multipolar approval vector · competition + rival-tanking · sponsorship · approval→access gates … |
 | [credit](./credit-slate.md) | build | PARTIAL | ⭐⭐ risk — a rating, a bureau, risk-based pricing (Part 11) · ⚠ *the LABOR gap Part 11 named is closed — trades-and-labor shipped the openings, the criterion, the sign, `apply` and `clock on/off`, so an NPC house employing a player is a thing that happens now* · ⭐⭐ the secondary market (buying paper) · personal credit + guarantees … |
