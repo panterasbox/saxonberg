@@ -145,6 +145,15 @@ either initial offering terms to cover my live stream donos or … some kinda wi
 money earns you standing vs just going into the budget as income."* At-net conversion,
 held claims, reversing entries, the wording rules and the firewall all stand.
 
+- ⭐⭐ **The window is the live broadcast (2026-11-29 — the owner).** *"I kind of want to make the offering window
+  the livestream broadcast and any dono outside that mints no standing. just to try to create an audience for the
+  broadcast. I doubt I'd get outside donos anyway but this also prevents someone from dumping a huge dono in patreon and
+  swallowing the whole offering."* So an offering round **is a broadcast**: **one-time gifts** (bits, donations, gift
+  subs) and **new rate locks** earn capital standing **only while the stream is live**; anything off-air is income and
+  earns nothing. Each broadcast is a round with **its own fixed pool**, so even a large live gift shares that pool and
+  cannot swallow the offering. ⚠ **One reading to confirm:** a rate lock opened on air **keeps paying at its locked rate
+  on its monthly renewals**, wherever they fall — that is the lock's promise (below); a recurring sub *started* off-air
+  opens no lock. (The bullets below are the 11-08 design; *window* now means *broadcast*.)
 - **An offering is a window.** Inside it, money earns capital standing; **outside it,
   money is income and earns nothing**, ever, retroactively included. It is still recorded
   as given, with the cut shown. A viewer who never links an account is just supporting

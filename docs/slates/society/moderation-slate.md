@@ -423,6 +423,9 @@ heightened risk of a lot of bad shit that can fester in those communities."*
 > 6. **No spam, scams, flooding or ban evasion.** An alt used to dodge a sanction extends it.
 > 7. **Nothing illegal, and no sexual content involving minors, ever.** The legal floor; not
 >    amendable.
+> 8. **Play your own character.** Scripts and tools you operate are fine; nothing — an AI agent or a hidden
+>    script — plays a character for you. Want work done by an agent? Hire an NPC. *(Added 2026-11-29 —
+>    [game-mcp-slate](../platform/game-mcp-slate.md) § 3a.)*
 >
 > **What this code does not cover:** crime inside the fiction. Muggings, theft, burglary and fights
 > between characters outside the lounge are a matter for that place's law in the game, or for
@@ -831,7 +834,7 @@ unable to keep its tone.
 
 | the Compact's | why |
 |---|---|
-| **Help** | a service — *nobody is ever stranded* is the Compact's promise |
+| **Help** | a service — *nobody is ever stranded* is the Compact's promise — ⭐ **moderated by the Post** as one of the public channels it stewards (2026-11-29, saxonberg-city-slate § 8i), content-neutrally |
 | **the gazette** | its own announcements: enactments, notices, rulings (the Federal Register) |
 | **the floor, and a Subject per bill on the floor** | deliberation — public forums by nature; a bill's Subject is archived when the bill is enacted or lapses |
 
@@ -1260,7 +1263,7 @@ original — **the wizards' hall**.
    | body | serves | its place |
    |---|---|---|
    | **the show's mods** (Bobalu Smallberries Productions) | the owner and the show | **the studio's green room**, Market Street — the key comes with a seat at the company; shows whether the show is live, each carrier's chat, the show's queue |
-   | **the floor's deputies** | the legislature | **a cloakroom inside the Assembly hall**, rising with it |
+   | **the floor's deputies** | the legislature | **the Sergeant at Arms's office inside the Assembly hall**, rising with it (renamed from *cloakroom* — a cloakroom is the legislators' room; saxonberg-city-slate § 8h) |
    | **the Post's moderators** | the paper and the public channels | **the newsroom** |
    | **the Constabulary** | the peace between players, and **the court** (it brings holds to court and carries out verdicts — § 14a) | ⭐ **a watch-house on Court Street, beside the Courthouse** |
    | **the moderators' guild** | the profession, across every body | **the guild hall** — opened by membership; on B Street (saxonberg-city-slate § 8f) |
@@ -1278,20 +1281,68 @@ original — **the wizards' hall**.
 5. **Direction, not built now:** *anyone working for the game gets a privileged place to do it* — builders and coders
    someday get **a builders' hall**, the wizards' hall proper.
 
-**Tips, segmented** (refining § 25d's pool) — the owner: *"I think each one of these different offices has its own tip
+**Tips, segmented** (refining § 25d's pool; the general system is [tipping-slate](./tipping-slate.md)) — the owner: *"I think each one of these different offices has its own tip
 jar for its own constituents. still pooled but segmented"*:
 
 | body | its jar | tipped by |
 |---|---|---|
 | the show's mods | the green room's, and *tip the mods* while watching | its viewers |
 | the Post's moderators | the newsroom's | the Post's readers and the public channels' users |
-| the floor's deputies | the cloakroom's (later) | the floor's members |
+| the floor's deputies | the Sergeant at Arms's office (later) | the floor's members |
 | ⛔ **the Constabulary** | **none** — the owner: *"I actually probably wouldn't let constables take tips"*: whoever enforces against you never takes money from anyone | — |
 
 Each is a pool — the staff's money, split by hours clocked on, anonymous to the team. ⚠ **On the other state pools
 (the Post, the floor): you cannot tip a body while you have an open matter with it** — a hold on you, a report you
 filed, a case (the US federal gratuity statute bars even small gifts to officials *for or because of* an official
 act). The show is private, so the guard does not apply there.
+
+### 25i. ⭐⭐⭐ Moderation is a trade (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+The owner: *"these different venues are actually going to be really important early on even if no one uses them
+because they really help describe the different types of moderation and that it's not just one thing here … we can
+publish some docs on how mods operate and even test for it in an exam, but no one reads that stuff unless they're stuck
+… what they know from what they see every day is these buildings as they walk around the game, even if they never go
+inside. so in that way they really frame the whole moderation economy."*
+
+1. **Moderation is a trade** — recorded in the [vocations register](../../vocations.md) § *Moderation*, examined like
+   every other:
+
+   | every trade has | moderation's |
+   |---|---|
+   | a Discipline, or a tree | `moderation` and its branches (2) |
+   | a guild | the moderators' guild (§ 25h) |
+   | a school | courses at the university; the placement exam (§ 25f) |
+   | employers | the Post · the Constabulary · the floor · the show |
+   | venues you see from the street | the newsroom · the watch-house · the Sergeant at Arms's office · the studio's green room · the guild hall |
+   | tools | the moderation verbs, the ladder deciding how far (§ 25e) |
+   | reference | the help system — read when stuck |
+
+2. ⭐ **A Discipline tree — different institutions need different mods:**
+
+   | node | practised by | the real skill |
+   |---|---|---|
+   | **moderation** (root) | everyone | presiding — keeping a conversation usable, de-escalating, reporting with context |
+   | ↳ **parliamentary procedure** | the floor's deputies | Robert's Rules — recognition, the order of business, points of order |
+   | ↳ **editorial standards** | the Post's moderators | curation and fairness — a public editor's ethics |
+   | ↳ **peacekeeping and process** | constables | the lightest measure that stops the harm; holds; bringing matters to court |
+   | ↳ **community moderation** | the show's mods | live chat culture across carriers |
+
+   *A parent's standing derives from its children* ([assessment-slate](./assessment-slate.md) § 3): the `moderation` band
+   is the overall picture, and **each body's seats read their own node** (refining § 25e — the Constabulary's seats read
+   *peacekeeping and process*, the floor's *parliamentary procedure*). One profession, distinct specialties.
+3. **The venues are the trade's face** — built early because they explain the trade whether or not anyone goes in: five
+   houses on the streets say moderation is five jobs before a door opens (lens 1 by legibility, with no instruction).
+4. ⚠ **Two constables** — the Constabulary's constables moderate real conduct (labor); policing-slate's town constable
+   is the fiction's police (play) — by § *What the Post earns*'s test (what an act binds). The register says so.
+
+**Lens pass — moderation as an economy:** 1 five real disciplines, derivable from practice and taught; the separation of
+powers visible in buildings · 2 every body, seat, ceiling, venue and node is a row — a guild's own channel, a corpo's
+private constables, a new realm's floor are more rows · 3a the buildings make it a world, not an admin panel; 3b a real
+career (apply, placed, deputized, assessed up), and a second guild possible · 4 the lightest measure against the fastest;
+zeal never rewarded; constables take no tips · 5 a Wheel-epoch watch-house and a Signal-epoch feed answer the same
+commands · 6 produces usable conversation and peace; consumes time, attention and moderators' heads (§ 25's
+protections); paid in labor standing (state seats), zorkmids (the show), tips by body; the demand was there first and
+scales with reach · 7 every judgment has a criterion, an appeal and a tier.
 
 ### ⭐ The host's slur filter — needed now
 

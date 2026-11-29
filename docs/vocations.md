@@ -293,6 +293,39 @@ right per row is most of the civic design.
 | soldier / militia | designed | post | muster | Garrison; the war faces outward |
 | **crier** | **GAP** | trade | none | notice; the pre-literate publication |
 
+### ⭐⭐ Moderation — a trade outside the fiction (2026-11-29)
+
+The owner: *"different institutions need different kinds of mods. it's all still the same discipline or set of
+disciplines and that's represented by a guild hall and one or more courses at the university. that makes it a real
+trade the way basically everything else has shipped we just got there in reverse … it's helpful to identify it as an
+economy because now we can look at it through all the same lenses we use to look at all our other trades."* Full
+design: [moderation-slate](./slates/society/moderation-slate.md) §§ 25–25i.
+
+| Vocation | Status | Kind | Gate | Notes |
+|---|---|---|---|---|
+| **moderator** | designed | post (deputized) + guild membership | the application + a human's assessment; placement exam to band 2 | presides; earns labor in a state seat, consumer as a civilian volunteer |
+| **constable (the Constabulary)** | designed | post | band + deputization | holds only, reach at the root for its jurisdiction; **no tips** |
+| **floor deputy** | designed | post | band + deputization | under the Sergeant at Arms, once a Speaker exists |
+| **show moderator** | designed | post (a private firm's) | the owner's | Bobalu Smallberries Productions — zorkmids + consumer standing |
+
+⚠ **Two constables.** This table's Constabulary moderates **real conduct** (it binds a real account — labor); the
+*Civic & public service* table's **constable** ([policing](./slates/society/policing-slate.md)) is the **fiction's**
+town police (it binds a character — play). Same word, two trades — moderation-slate § 25i.
+
+### ⭐ Finance — a trade beside banking (2026-11-29)
+
+Banking is kernel (deposits, payments, lending); finance arranges capital — designed in
+[capital-allocation-slate](./slates/society/capital-allocation-slate.md) § 6a. Its self-regulating body is **the
+exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade-finance`, comes then.
+
+| Vocation | Status | Gate | Paid by |
+|---|---|---|---|
+| **promoter / underwriter** | designed (**new**) | the underwriting band | a disclosed fee from the raise |
+| **broker / stock jobber** | designed (was a gap above) — waits on shares that trade | the markets band | the spread, or a commission |
+| **loan officer / credit assessor** | designed (above) | the credit band | the bank |
+| **auditor · accountant** | designed (above) | accounting (a sibling Discipline, to add) | the venture — ⭐ *disclosure creates the demand* |
+| **quantity surveyor** | designed (**new**) — **construction's**, not finance's | pricing a bill of quantities | the builder — the pro forma's hard costs (structure-slate Phase 2) |
+
 ### Industry & the trades
 
 | Vocation | Status | Gate | Notes |

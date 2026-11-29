@@ -406,6 +406,25 @@ broadcast from that's not the lounge or the bar."*
 - ⛔ **The show's team is not on the homepage** — *"they report directly to me, not the game."* The
   homepage's shipped show tile (live · offline · next show) is unchanged.
 
+## 6m. The studio's green room (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+A green room is where performers and guests wait off the set, watch the show on a monitor, and get called — so it does
+double duty ([moderation-slate](../society/moderation-slate.md) § 25h placed the show's mods here).
+
+1. **Two uses** — **the show's mods' room during a show**, watching it and moderating it; **the guests' waiting room**
+   before they go on set (the show books guests — the show prep's booking meeting).
+2. **Access** — mods by a key credential that comes with their seat at Bobalu Smallberries Productions (§ 25d); guests
+   by **a pass for that one show** — a one-use credential like Dave's ticket (§ 6f), opening the green room and the set
+   for that show, then spent.
+3. **What it shows** — **ON AIR** (the stream's state, as the studio's light); **the program on a monitor** (the shipped
+   display projection — [display.md](../../subsystems/display.md)); **each carrier's chat** side by side
+   ([streaming.md](../../subsystems/streaming.md)); **the show's moderation queue**; **the rundown** — the segment on now
+   and what is next. ⚠ That needs the stream's **program document** ([livestream.md](../../subsystems/livestream.md) — it
+   carries the stream's pen and feeds) to carry the rundown's segments too; if it does not, a small gap for the build.
+4. **No public side** — the studio is the owner's private premises, not a public institution (unlike the watch-house and
+   the newsroom).
+5. **The mods' tip jar** — pooled; no open-matter guard, since the show is private (§ 25h).
+
 ## 7. Open
 
 1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is

@@ -9,8 +9,10 @@
 > convenience for editor preferences — it is **the primary path for any
 > creator who brings an agent**, who *"wont even use the cms UI."* The
 > 2026-09-01 note (*"though it's not a big priority yet"*) is superseded.
+> ⭐ **2026-11-29: the MCP has one home — [game-mcp-slate](./game-mcp-slate.md)** (one MCP for every use case; open
+> questions 1, 3–7 settled there). This slate keeps the tokens and WebDAV.
 > **Left:** scoped personal access tokens (content-vs-source scope) · the
-> MCP server (`tree`/`read`/`write`/`diagnostics`/`run`) · WebDAV over
+> MCP server (`tree`/`read`/`write`/`diagnostics`/`run` — designed in game-mcp-slate) · WebDAV over
 > `source` + `document` · read-only WebDAV over `content` · the
 > content-backend `MKCOL`/`DELETE`/`MOVE` semantics
 > **Size:** a build

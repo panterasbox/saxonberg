@@ -92,6 +92,9 @@ eats cloned bread for free and nothing is lost.
 
 ## ⭐⭐ The legitimate consumer is public: spending is the faucet
 
+> ⭐ **2026-11-29:** **PM bounties** — ad-hoc escrowed gigs from appropriations, never to the PM's own company — and
+> capital moving between players are designed in [capital-allocation-slate](./capital-allocation-slate.md).
+
 Institutions consume real things for real reasons, and their money comes
 from the treasury and taxes: **lamp oil for the street lights** (already
 shipped — the public-works warden posts a lamp-oil bounty and street

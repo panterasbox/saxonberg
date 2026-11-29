@@ -315,6 +315,9 @@ relationship.
 
 ### ⭐⭐⭐ The standing cascade — local labor through the parcel tree **[DECIDED in shape — the owner]**
 
+> ⭐⭐ **Tipping counts the act, not the amount (2026-11-29)** — once per recipient per period, never yourself or your
+> employer, rings under the conflict rule — so zorkmids cannot buy the consumer chamber ([tipping-slate](./tipping-slate.md) § 3).
+>
 > ⭐⭐ **One act, one chamber (2026-11-29)** — generalizing the conflict rule: no act earns two kinds of standing,
 > because one act counted twice makes two chambers echo and undoes tally independence; and moderation splits by
 > the seat — **state** seats (in Compact-funded bodies) earn labor, **civilian** volunteers earn consumer —
