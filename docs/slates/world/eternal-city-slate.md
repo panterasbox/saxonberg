@@ -307,6 +307,14 @@ not. Full venue detail: [daves-bar-slate](./daves-bar-slate.md) § *Meeting Dave
    grant. The house keeps a short list of its runners (the call rule's *your regular*, for errands).
    Abuse the trust and you are off it — regard, remembered, never walled.
 
+## 6h. The shops' brands wait on branding (2026-11-29)
+
+The wine and spirits merchant needs a well and a premium bottle per spirit for `with <brand>` and
+`--premium`. The owner paused it to design branding for the whole game —
+[branding-slate](../society/branding-slate.md) (a brand is identity only, its standing the history of
+its goods; anyone may own one; a register; most goods unbranded). The merchant's brands are named in the
+content pass under it.
+
 ## 7. Open
 
 1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
