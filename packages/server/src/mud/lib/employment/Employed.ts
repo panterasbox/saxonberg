@@ -380,6 +380,16 @@ export interface Employed {
 /** The terminal (no-longer-working) statuses. */
 const INACTIVE: readonly EmploymentStatus[] = EXITED_STATUSES;
 
+/** The shift effort setting, its shipped value before the settings are warm. */
+function Employed_shiftEffort(): number {
+  try {
+    const n = Number.parseFloat(AppApi.setting(AppSettingKeys.employmentShiftEffort) ?? '');
+    return Number.isFinite(n) ? n : 1;
+  } catch {
+    return 1;
+  }
+}
+
 export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
   class EmployedMixin extends Base implements Employed {
     static _mixinName = 'EmployedMixin';
@@ -553,8 +563,7 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
         const organization = StuffApi.findByTemplatePath(recordKey(e));
         if (!organization || !MixinApi.isOrganization(organization)) continue;
         const seat = organization.getPosition(e.positionKey)?.effort;
-        const fallback = Number.parseFloat(AppApi.setting(AppSettingKeys.employmentShiftEffort) ?? '');
-        effort = Math.max(effort, seat ?? (Number.isFinite(fallback) ? fallback : 1));
+        effort = Math.max(effort, seat ?? Employed_shiftEffort());
       }
       return effort;
     }

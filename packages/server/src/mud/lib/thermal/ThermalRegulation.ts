@@ -53,6 +53,7 @@ import type { Vitals, VitalSign } from "../vitals/Vitals";
 import type { Organism } from "../species/Organism";
 import type { Thermal } from "./Thermal";
 import type { AfflictionRecord } from "../../platform/idea/Condition";
+import type { RoomHeatExchange } from "./RoomHeatExchange";
 import { Evaporation } from '../material/Evaporation';
 import { Quantity, M2K_PER_W_PER_CLO } from "../quantity";
 import { MaterialApi } from "../../api/material";
@@ -770,6 +771,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
         if (MixinApi.isVitals(self)) self.reconcilePhenology();
         this.thermalRegStamp = nowS;
         this.bankCoatTaps();
+        this._roomConductanceWPerK = this.regConductance();
       } finally {
         this._thermalRegReconciling = false;
         this._reconcileClo = null;
@@ -801,7 +803,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       const b = this.regProject(() => this.regBudget());
       const s = this.regBodyState();
       const seg = this.regProject(() => this.regSegment(b, { ...s }, 60, []));
-      const gK = b.passive ? b.C / b.tauPassive : b.gCold;
+      const gK = this.regConductance();
       return {
         areaM2: b.A,
         clo: this.wornClo(),
@@ -819,10 +821,25 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     }
 
     /**
-     * ⭐ The conductance this body loses heat through right now, W/K — the
-     * cached budget's `G` (W2 reads it for the room it stands in).
+     * ⭐⭐ **A body warms the room it stands in** (cast-in-winter D5) — the
+     * room-heat protocol's third implementer: the room's air is pulled
+     * toward the core through the conductance the body loses heat by, so
+     * the room gains exactly what the body's budget loses, and a crowd can
+     * never heat a room above skin. A corpse answers its drift conductance
+     * and cools into the room. The conductance is the one cached at the
+     * body's last reconcile or re-stamp (no slot walk on the room's loop).
      */
-    protected conductanceWPerK(): number {
+    public roomHeatExchange(): RoomHeatExchange {
+      if (this._roomConductanceWPerK === null) this._roomConductanceWPerK = this.regProject(() => this.regConductance());
+      const core = this.innerVitalSign("coreTemperature").rawValue();
+      return { fixedW: 0, conductanceWperK: this._roomConductanceWPerK, anchorK: core };
+    }
+
+    /** The conductance the room reads, W/K — cached; `null` until first read (D5). Transient. */
+    private _roomConductanceWPerK: number | null = null;
+
+    /** The conductance this body loses heat through, W/K. */
+    private regConductance(): number {
       const b = this.regBudget();
       return b.passive ? b.C / b.tauPassive : b.gCold;
     }
@@ -1310,6 +1327,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       const nowS = this.regNowSeconds();
       if (nowS !== null) this.thermalRegStamp = nowS;
       this.bankCoatTaps();
+      this._roomConductanceWPerK = this.regProject(() => this.regConductance());
       // ⭐ Every re-stamp arms the next wake (D17).
       this.armThermalWake();
     }

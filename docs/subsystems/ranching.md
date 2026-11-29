@@ -126,6 +126,16 @@ applier to subclass. See
 
 ---
 
+### ⭐ A housed herd warms its byre (cast-in-winter D6)
+
+A book says whether its herd is **in** (`housed`, authored; the Delight's
+two books winter in). A housed herd pushes `tally × 3.4·m^0.75 × 2` W
+(less breath) into the room the book is kept in, through the kernel's
+room-heat protocol; a herd at grass pushes nothing. Turning out and
+bringing in have no verb yet — `setHoused` is staged (`stage(<book>,
+'setHoused', [false])`), and the play is backstops-owed-slate's line. ⚠
+The calf register counts its calves at adult mass, which over-credits.
+
 ## ⭐⭐ Draft and return (D21)
 
 Head *n* is a deterministic function of the herd's identity and its index

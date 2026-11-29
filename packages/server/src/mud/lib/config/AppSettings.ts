@@ -1829,6 +1829,12 @@ export const AppSettingKeys = {
    * least a warm body can put between its core and its skin, which caps
    * what it sheds for free before it must sweat (cast-in-winter D1). */
   thermalTissueCloMin: "thermal.tissueCloMin",
+  /** Thermal — ⭐ a beast's resting heat, W per kg^0.75 (Kleiber's 3.4), for
+   * a housed herd's warmth in its byre (cast-in-winter D6). */
+  thermalHerdWPerKg075: "thermal.herdWPerKg075",
+  /** Thermal — how many times its resting heat a beast at maintenance gives
+   * off (fed, standing, digesting), cast-in-winter D6. */
+  thermalHerdMaintenance: "thermal.herdMaintenance",
   /** Employment — ⭐ how hard a seat works its holder when its row says
    * nothing, as a multiple of rest added to rest (cast-in-winter D3). */
   employmentShiftEffort: "employment.shiftEffort",
@@ -3125,6 +3131,8 @@ export const AppSettingTiers: Readonly<
   thermalWaterNeutralK: "B",
   thermalInsensibleShare: "B",
   thermalTissueCloMin: "B",
+  thermalHerdWPerKg075: "B",
+  thermalHerdMaintenance: "B",
   employmentShiftEffort: "B",
   fireBurnRatePerMin: "B",
   fireFlameTemperatureK: "B",

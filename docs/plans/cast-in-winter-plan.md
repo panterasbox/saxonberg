@@ -1179,7 +1179,17 @@ clothes (step 2's arithmetic); a 6-hour reconcile is one call with fewer than
 ten segments in constant air; `rg BAND_HALF_WIDTH_K` is empty.
 Commit: `build(cast-in-winter W1): a body keeps a heat budget`.
 
-### W2 — Bodies and herds warm the room (D5, D6)
+### W2 — Bodies and herds warm the room (D5, D6) ✅
+
+> **Done.** Bodies and housed herd books answer the room-heat protocol; an
+> arrival or departure is a breakpoint (`Atmospheric.onContainableAdded`/
+> `Removed`, and `PersistentLocation` now calls `super` for them).
+> Decided: **no `herd` harness subcommand.** The existing `stage(<book>,
+> 'setHoused', [bool])` stages it, and `setHoused` reconciles the room
+> first. `reconcileEnvelope(untilS?)` is **deferred to W7**, its first
+> caller. `analyze rooms` gains one line in words (`occupantWarmingK`).
+> The Delight books author `housed: true` here, not in W8. ⚠ The calf
+> register uses adult mass.
 
 Files: `ThermalRegulation.ts` (`roomHeatExchange`), `S/lib/biome/Atmospheric.ts`
 (`reconcileEnvelope(untilS?)`, occupancy breakpoints),

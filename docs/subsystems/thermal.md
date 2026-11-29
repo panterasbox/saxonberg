@@ -868,6 +868,26 @@ it shipped. Found by the drive as a `feel` that never answered.
 logout and is dropped; a **room's** is a fact about the world, and a
 room left overnight is cold in the morning.
 
+### ⭐⭐ People and beasts warm the room they share (cast-in-winter W2)
+
+The room-heat protocol (`RoomHeatExchange`) has four implementers now:
+`SpaceHeating` (a fire's fixed watts), `Store` (cold stock's conductance
+to 273 K), **every body** (`ThermalRegulationMixin.roomHeatExchange`: its
+budget's conductance, anchored at its core — so the room gains exactly
+what the body loses, and a crowd cannot heat a room past skin; a corpse
+answers its drift conductance), and a **housed herd's book**
+(`Herdbook.roomHeatExchange`, trade-ranching: `tally × Kleiber × maintenance`,
+nothing while the herd is out). The body's conductance is cached at its
+last reconcile or re-stamp, so the room's loop walks no slots.
+
+⭐ **An arrival or departure that exchanges heat is a breakpoint.** The
+place's `onContainableAdded` / `onContainableRemoved` bring the envelope
+current with the occupants it had DURING the gap (the arrival excluded,
+the departure still counted); `Herdbook.setHoused` does the same before
+the herd goes in or out. `analyze rooms` says it in words —
+`occupantWarmingK()` against the same room empty: *a little*, *markedly*,
+*a great deal*.
+
 ### ⭐⭐ The room integrates itself; bodies READ it
 
 `envelopeTemperatureLast()`, not `envelopeTemperatureSync()`. A body's

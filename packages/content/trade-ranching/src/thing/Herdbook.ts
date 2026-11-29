@@ -53,6 +53,11 @@ import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { MarkupAugmenter } from '@saxonberg/server/mud/api/mml';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
+import type { RoomHeatExchange, RoomHeatExchanging } from '@saxonberg/server/mud/lib/thermal/RoomHeatExchange';
+import { AppApi } from '@saxonberg/server/mud/api/app';
+import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
+import Species from '@saxonberg/server/mud/platform/idea/species/Species';
+import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import Tract from '@saxonberg/content-trade-farming/src/place/Tract';
 import HerdRegistry, {
   DEFAULT_FEMALE_FRACTION,
@@ -77,7 +82,7 @@ function grazingAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
 /** The registry singleton's identity path. */
 const HERD_REGISTRY_PATH = '/trade/ranching/idea/HerdRegistry';
 
-export default class Herdbook extends HerdbookBase {
+export default class Herdbook extends HerdbookBase implements RoomHeatExchanging {
   /**
    * ⭐ The book affords `draft` to whoever is in the room — the
    * content-affords-the-verb rule, and the reason the act is available
@@ -115,7 +120,59 @@ export default class Herdbook extends HerdbookBase {
     homeExtent: { persistent: true, authorable: true },
     grazing: { persistent: true, authorable: true },
     grazingField: { persistent: true, authorable: true },
+    housed: { persistent: true, authorable: true },
   };
+
+  /**
+   * ⭐ **Is the herd IN** — under the roof of the room this book is kept in
+   * (cast-in-winter D6)? A housed herd warms its byre; a herd turned out
+   * to grass warms nothing. Authored on a book whose herd winters in;
+   * turning out and bringing in are staged by `testharness herd` until
+   * ranching gives them a verb.
+   */
+  protected housed = false;
+
+  public isHoused(): boolean { return this.housed; }
+  /**
+   * Bring the herd in or turn it out. ⭐ The room is brought current FIRST,
+   * with the herd as it was (an occupancy edge, D5): the byre warmed for
+   * every hour the cattle were in it, not from whenever it is next read.
+   */
+  public setHoused(value: boolean): void {
+    const next = value === true;
+    if (next === this.housed) return;
+    const room = this.getContainer();
+    if (room && MixinApi.isAtmospheric(room)) room.reconcileEnvelope();
+    this.housed = next;
+  }
+
+  /**
+   * ⭐⭐ **A housed herd warms the room its book is kept in** (D6) — the
+   * room-heat protocol's fourth implementer: a fixed power, the herd's
+   * head times what one beast at maintenance gives off and does not lose
+   * by breathing (`thermal.herdWPerKg075 · m^0.75 · thermal.herdMaintenance`,
+   * less `thermal.insensibleShare`). Nothing while the herd is out.
+   */
+  public roomHeatExchange(): RoomHeatExchange {
+    if (!this.housed || !(this.tally > 0)) return { fixedW: 0, conductanceWperK: 0, anchorK: 0 };
+    const species = this.speciesPath ? StuffApi.findByTemplatePath(this.speciesPath) : null;
+    const massKg = species instanceof Species ? species.getAdultMass() : 0;
+    if (!(massKg > 0)) return { fixedW: 0, conductanceWperK: 0, anchorK: 0 };
+    // A setting read with its shipped value as the fallback before the
+    // settings are warm (a unit world) — `ThermalRegulation`'s `readDial`.
+    const dial = (key: string, fallback: number): number => {
+      try {
+        const n = Number.parseFloat(AppApi.setting(key) ?? '');
+        return Number.isFinite(n) ? n : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+    const perHeadW =
+      dial(AppSettingKeys.thermalHerdWPerKg075, 3.4) * Math.pow(massKg, 0.75) * dial(AppSettingKeys.thermalHerdMaintenance, 2) *
+      (1 - dial(AppSettingKeys.thermalInsensibleShare, 0.15));
+    return { fixedW: this.tally * perHeadW, conductanceWperK: 0, anchorK: 0 };
+  }
 
   /**
    * ⭐ The field the herd starts on — its path (cover build D8). Applied

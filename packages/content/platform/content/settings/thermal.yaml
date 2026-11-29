@@ -25,6 +25,14 @@ settings:
   - key: thermal.tissueCloMin
     value: "0.15"
 
+  # ⭐ A housed herd warms its byre (cast-in-winter D6): each head gives off
+  # its resting heat (Kleiber, W per kg^0.75) times what a fed, standing
+  # beast makes over rest — a cow about 700 W.
+  - key: thermal.herdWPerKg075
+    value: "3.4"
+  - key: thermal.herdMaintenance
+    value: "2"
+
   # ⭐ A firing whose dose-weighted burner completeness sat below this was
   # REDUCING (ceramics D3): a clay rung takes its reducing twin — the blue
   # brick, celadon. ⭐ The same number as `fire.air.flamingCompleteness`:
