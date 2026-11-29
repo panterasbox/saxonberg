@@ -374,7 +374,7 @@ owner, 2026-11-29): a **public front room** — the conduct code on the wall, th
 log, a report desk (`report` works anywhere; this is where you would *go*) — and a **constables' back room** (key with
 the seat: shifts, the queue, a quiet place). ⛔ **No lockup**: a hold never confines a body; confinement is only a
 sentence, served at the Compact's facility after a court (moderation § 14a). The floor's
-cloakroom rises inside the Assembly hall; the Post keeps its newsroom.
+Sergeant at Arms's office rises inside the Assembly hall (§ 8h); the Post keeps its newsroom.
 
 ## 8f. The guild hall (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
 
@@ -414,6 +414,22 @@ Editor in Chief's.**
 3. **On the Square** — the Post runs the public square, so its front page faces where every visitor arrives.
 4. **The story desk is a box, not a clerk** — NPCs hold only mechanical seats, and the floor stays empty until people sit
    at it ([journalism-slate](../society/journalism-slate.md) § *NPCs and players*).
+
+## 8h. The Sergeant at Arms's office (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+1. **Named for what it is** — a *cloakroom* is the legislators' room (the US House cloakrooms, where members wait for
+   votes and deal off the floor); the floor's deputies work for the **Sergeant at Arms**, who in the House and the
+   Commons keeps **an office beside the chamber**. Inside the Assembly hall, beside the floor, **rising with the hall**
+   when the first bill can be introduced — design only until then (§ 8d).
+2. **Two sides:** **at its door**, for anyone — the floor's rules of order, posted, and the floor's part of the unnamed
+   public log; **inside**, for the floor's deputies by a key that comes with the seat — the floor's queue (bill threads
+   needing attention), who is on shift, who is presiding.
+3. ⭐ **The mace** — the Sergeant at Arms keeps the chamber's symbol of authority. In the House it stands on its pedestal
+   while the House is in session; in the Commons the House cannot sit without the mace on the table. Here **the mace is on
+   its stand while the floor is sitting and down otherwise — derived from the floor's state, never authored**: § 4's
+   *ceremony* and § 3's windows test at once, readable from across the room.
+4. **No tip jar until there is a floor** — then with the open-matter guard ([moderation-slate](../society/moderation-slate.md)
+   § 25h).
 
 ## 9. Open
 

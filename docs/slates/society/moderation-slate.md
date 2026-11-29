@@ -1260,7 +1260,7 @@ original — **the wizards' hall**.
    | body | serves | its place |
    |---|---|---|
    | **the show's mods** (Bobalu Smallberries Productions) | the owner and the show | **the studio's green room**, Market Street — the key comes with a seat at the company; shows whether the show is live, each carrier's chat, the show's queue |
-   | **the floor's deputies** | the legislature | **a cloakroom inside the Assembly hall**, rising with it |
+   | **the floor's deputies** | the legislature | **the Sergeant at Arms's office inside the Assembly hall**, rising with it (renamed from *cloakroom* — a cloakroom is the legislators' room; saxonberg-city-slate § 8h) |
    | **the Post's moderators** | the paper and the public channels | **the newsroom** |
    | **the Constabulary** | the peace between players, and **the court** (it brings holds to court and carries out verdicts — § 14a) | ⭐ **a watch-house on Court Street, beside the Courthouse** |
    | **the moderators' guild** | the profession, across every body | **the guild hall** — opened by membership; on B Street (saxonberg-city-slate § 8f) |
@@ -1285,7 +1285,7 @@ jar for its own constituents. still pooled but segmented"*:
 |---|---|---|
 | the show's mods | the green room's, and *tip the mods* while watching | its viewers |
 | the Post's moderators | the newsroom's | the Post's readers and the public channels' users |
-| the floor's deputies | the cloakroom's (later) | the floor's members |
+| the floor's deputies | the Sergeant at Arms's office (later) | the floor's members |
 | ⛔ **the Constabulary** | **none** — the owner: *"I actually probably wouldn't let constables take tips"*: whoever enforces against you never takes money from anyone | — |
 
 Each is a pool — the staff's money, split by hours clocked on, anonymous to the team. ⚠ **On the other state pools
@@ -1310,7 +1310,7 @@ inside. so in that way they really frame the whole moderation economy."*
    | a guild | the moderators' guild (§ 25h) |
    | a school | courses at the university; the placement exam (§ 25f) |
    | employers | the Post · the Constabulary · the floor · the show |
-   | venues you see from the street | the newsroom · the watch-house · the Assembly's cloakroom · the studio's green room · the guild hall |
+   | venues you see from the street | the newsroom · the watch-house · the Sergeant at Arms's office · the studio's green room · the guild hall |
    | tools | the moderation verbs, the ladder deciding how far (§ 25e) |
    | reference | the help system — read when stuck |
 
