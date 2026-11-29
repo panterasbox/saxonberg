@@ -23,11 +23,11 @@
  * ⚠ Nothing on it is **awaited**: the sign-in and guest controls paint
  * whether `/api/front` and the press reads load, are empty, or are gone.
  * ⭐ Every block reads its own slice and renders `null` without it
- * (front-page-sources D28): the show tile and its host line (`show`),
- * *Coming up* (`events` + the show's next instant), the Play chamber's
- * *The world needs* (`needs`), the footer's operator links (`links`), and
- * *From the Office of the Prime Minister*, which fetches its own press
- * read. `?archive` shows every notice in place of the bands (D31).
+ * (front-page-sources D28): the masthead (`masthead`), the show tile and
+ * its host line (`show`), *Coming up* (`events` + the show's next
+ * instant), the footer's operator links (`links`), and *From the Office of
+ * the Prime Minister*, which fetches its own press read. The chambers
+ * carry no blocks: demand has its own design (demand-slate). `?archive` shows every notice in place of the bands (D31).
  *
  * The composition is **full-bleed horizontal bands** — hero (seal,
  * wordmark, headline and the sign-in column together), then chambers,
@@ -465,9 +465,9 @@ export const StartScreen: React.FC = () => {
               <FoldLeft>
                 <section aria-labelledby="fp-asks">
                   <FrontHeading id="fp-asks">What you&apos;re signing up for</FrontHeading>
-                  {/* ⚠ Make's and Fund's blocks have no source yet, so they
-                      are absent, never a sample; Play's is the world's needs
-                      (requirements § The front page). */}
+                  {/* ⚠ No chamber has a block: Make's and Fund's have no
+                      source yet, and Play's left with demand (demand-slate)
+                      — absent, never a sample. */}
                   <ChamberList data-testid="chambers">
                     {FRONT_CHAMBERS.map((c) => (
                       <ChamberRow key={c.n}>

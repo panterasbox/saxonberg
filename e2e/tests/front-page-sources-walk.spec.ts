@@ -136,7 +136,6 @@ test.describe('front-page sources, in a browser', () => {
       await expect(blocked.getByTestId('provider-google')).toBeVisible();
       await expect(blocked.getByTestId('guest-button')).toBeVisible();
       await expect(blocked.getByTestId('show-band')).toHaveCount(0);
-      await expect(blocked.getByTestId('world-needs')).toHaveCount(0);
       await blockedCtx.close();
 
       // ── 2–6: the page, answering ──
@@ -178,9 +177,6 @@ test.describe('front-page sources, in a browser', () => {
       const eastern = await cal.getByTestId('coming-up-row').filter({ hasText: EVENT }).innerText();
       expect(eastern).toMatch(/10 p\.m\.|10:00 PM|EST|EDT/);
       expect(await cal.getByTestId('coming-up-row').count()).toBeGreaterThanOrEqual(2);
-
-      // The Play block left with demand (D21r): it is never on the page.
-      await expect(v.getByTestId('world-needs')).toHaveCount(0);
 
       await expect(v.getByTestId('footer-discord')).toHaveAttribute('href', 'https://discord.gg/panterasbox');
       await expect(v.getByTestId('footer-privacy')).toHaveAttribute('href', 'https://example.org/privacy');
