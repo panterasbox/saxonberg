@@ -925,3 +925,175 @@ the record is how you find out.
 **The flavor gaps** — solid dishes tasting of their ingredients, heat changing flavor, the missing
 sensations, the pantry, a seasoning step — are their own build →
 [flavor-slate](../trades/flavor-slate.md). The mind build needs only the liking read, which ships.
+
+### M6 · ⭐ Constructs — what a robot needs (2026-11-29) **[PROPOSED — rulings open]**
+
+The first sentient construct with a job is **Steward 6, "Stew"**, the lounge kitchen's robot
+([daves-bar-slate](../world/daves-bar-slate.md) § *The kitchen and Steward 6*). The owner: *"I guess we need to talk
+about a robots hierarchy of needs. is socialization one of them because I would opt for now but I'm willing to talk
+about it."* The species ships: *Constructa metallica* — sentient, `diet: ~`, `circadianBand: aperiodic`,
+lifecycle `powered · unpowered · destroyed`, `reproductiveMode: manufactured`, a steel biped.
+
+#### The principle — no robot mind
+
+**One meter for every mind.** M1's equanimity meter does not fork for constructs. What differs is its **inputs**, and
+they are read through two things that already exist:
+
+- **the species row** — *what the body needs*: which body states throttle recovery, which restore it;
+- **the traits** — *what the mind wants*: how much company, work done well, novelty weigh for this person.
+
+So a robot is not a special case in the mind code; it is a species whose body declares different states, and a person
+whose traits are authored like anyone's. This is the [every-X-needs-exceptions](./sleep-slate.md) rule applied
+properly: the exception is **declared on the row**, never an `if construct` in the kernel.
+
+#### Stew's tiers, derived
+
+1. **Charge** — the body's fuel. Low charge **throttles recovery** the way hunger does (hangry is a throttle, not a
+   drain); empty is the lifecycle's `unpowered` — not death, not the dying clock. Recharging at the kitchen stand is his
+   rest, and his rest is set by his own charge (already decided).
+2. **The body's state** — the construct's equivalents of the animal list: **wear** (assembly's localized wear — joints
+   and servos worn by the miles he walks), **heat** (the thermal subsystem — a hot kitchen, a hard shift), **grime**
+   (cleanliness, shipped — a body is soilable). Each throttles recovery while it lasts, like cold or tiredness.
+3. **What restores him** — a full charge, a fresh part fitted, a clean chassis, and **work done well**, weighted by his
+   **diligence** trait. That last is his *liking* — the bar's liked drink, for a body with no diet. ⚠ Whether work
+   restores *anyone* with high diligence (not only constructs) is the same question; the answer should be yes.
+4. **Company** — weighted by **sociability**, exactly as for anyone. ⭐ **Stew's sociability is authored low**, so his
+   not socializing is *his personality*, not a robot rule — one trait value changes it, and another construct written
+   warm would seek company and be restored by it. This answers the owner's question: socialization is on the ladder, at
+   whatever weight the person's traits give it; for Stew, near zero, which is the owner's *"opt for now."*
+5. **Purpose and self** — what he saves his leftover pay for (a record for the jukebox, a tip in the bartenders' jar, a
+   better part) is the **NPC content pass's** — an NPC decides from who he is, in beats, never an authored schedule.
+
+#### What this asks of the mind build (the plan)
+
+- **The meter's inputs are rows, not a list in code.** M1 names hunger, thirst, cold, tiredness, pain, grime; the build
+  makes "which body states throttle recovery" a declaration a species (or its body plan) carries, so a construct row
+  lists charge, wear, heat, grime and no kernel file names a robot. ⚠ Census the exceptions first: constructs, the
+  shade (`undead`, no body), animals (no moral pack, a simpler mind?), and the aperiodic in sleep.
+- **Restorers are rows too.** "A liked meal restores" generalizes to "a liked *thing* restores": the liking read
+  already ships for food; the build gives it a second source (a fitted part, a charge topped up, work done well).
+- **Traits weight the social and purpose inputs for everyone** — sociability for company, diligence for work. No
+  species weights them; the person does.
+- **Readers unchanged.** Composure, starting/stopping, emotes, regard, substances (a construct has no substance input
+  unless content gives it one — a solvent, a bad firmware patch — which is content, not kernel).
+- **The first consumer is Stew.** The mind build's drive should include him: a long round lowers charge and adds wear,
+  his recovery slows, a charge and a part restore him, and nothing about him reads "robot" in the code.
+
+#### ⭐ The census — every body the meter must fit (2026-11-29)
+
+Taken from the shipped species rows (`species-and-names` and every trade pack), the three named bodies, and the
+absent-body decision. **Every row below is handled on its row or its body — no exception lives in kernel code.**
+
+| # | who | what the rows say today | proposed handling | altitude |
+|---|---|---|---|---|
+| 1 | **people** — the 17 `Homo` rows, players and Cast | `sentient`, a diet, a circadian band, `alive · dead · undead` | **the base case** — the meter as M1 specifies it | invariant |
+| 2 | **a ghoul** (*Homo ghulius*) — and any people with its own body limits | runs cool (`vitalProfile` core 296–312 K) | ⭐ **the precedent, already shipped**: cold's throttle reads the species' own comfort range, so a ghoul in the cold is at ease. Every body input reads its range off the row this way | invariant |
+| 3 | **a construct** (*Constructa metallica*, Stew) | `sentient`, `diet: ~`, aperiodic, `powered · unpowered · destroyed` | the row declares its body states — **charge, wear, heat, grime**; unpowered is not dying; see Stew's tiers above | grain |
+| 4 | **a shade** (`ShadeAvatar`, *Umbra*) — everyone between dying and re-embodying | `lifecycleStates: [undead]`, **but it `extends:` sapiens and does not override `diet` or `circadianBand`**, so it inherits a human's hunger and day | ⚠ **a finding**: the shade must declare **no body states at all** (it cannot eat, sleep or be cold). Its meter moves only on **mind** inputs: fear and shock spend, company restores — the wake, the people who come for you. Requirements verifies whether `requiresEmbodied` already keeps hunger off it | grain on the row |
+| 5 | **a circle body** (`SandboxAvatar`) — the same person in the holodeck | the same person, a sandboxed body | **one meter per person, not per body**: the person carries it into the circle, and the circle's body states feed it while you are there. ⚠ Open: does fear *inside* a circle spend the real meter? Lean: **yes, but only events** (a fright is real to the one who felt it); nothing the circle does to the *body* follows you out — that is the sandbox's taint rule | values (ruling 5) |
+| 6 | **an Extra** — a role (*the doorman*), not a person | no name, a role, no persistent identity | lean: **no meter**. An Extra is a role, and a role has no mind to keep steady; the brain reads its authored bounds. When an Extra is promoted to Cast (naming), it gets a meter from then on | grain |
+| 7 | **a pet or a working animal** — cat, hog, horse, mule, pit pony, canary | not `sentient`; the bond is regard × handling | lean: **the same meter, body half only** — body states throttle, fear spends, a liked feed and its keeper's company restore; **no traits and no moral input** (no person is acting). A spooked horse under a rider is composure, and that reads the meter | values (ruling 6) |
+| 8 | **a wild animal** — wolf, rat, cave-cricket, frog, the fish | not `sentient`; the `wary` brain | the same as 7: fear is already behavior's flee; the meter is what makes a cornered animal break. Lean: **yes, with no new content** — the wild animal's ladder is food, fear, rest | grain |
+| 9 | **a colony** — bees, silkworms in a tray | the colony is the animal; only the queen is an individual | **no meter** — a colony's state is the colony's (swarm, abscond, starve), already modeled | invariant |
+| 10 | **plants, fungi, yeast** | `diet: photosynthesis · saprotrophy · none` | **no meter** — no mind. ⚠ The meter needs the row to say *whether there is a mind*; `sentient` is not that flag (animals have minds and no sentience). Requirements names the declaration | invariant |
+| 11 | **an aperiodic body** — the sperm whale, the construct, every plant | `circadianBand: aperiodic` | ⚠ **a finding — aperiodic is not sleepless.** A whale has no daily rhythm and still sleeps. [sleep-slate](./sleep-slate.md)'s *"an aperiodic body feels none"* conflates the two: **whether a body sleeps** must be its own declaration, separate from the band. Stew does not sleep; the whale does | invariant |
+| 12 | **an absent player** — logged out or linkdead | decided 2026-09-30, not built: **absence is sleep** ([metabolism](../../subsystems/metabolism.md), absent-body-slate) | the meter follows: away is asleep, and sleep restores at the place's rest quality — bed beats rough. A construct player (if one is ever a pick) would be **powered down at a charger** the same way | grain |
+| 13 | **the dying, the unconscious, the broken** | the rescuable dying clock; the faint; the break | the meter does not move while unconscious (no events reach a mind that is out); a break cannot fire while dying. Lean: **the break and the dying clock never stack** | grain |
+| 14 | **the dead** — a corpse | the Thing branch; a corpse is matter | **no meter** — the person is a shade (row 4); the body is a thing | invariant |
+| 15 | **the animated** — a construct of the dead, a corpse moved by a binding | [afterlife-slate](../world/afterlife-slate.md): *"animated with nobody inside"* | **no meter** — nobody is inside. It is a machine of flesh, not a mind; fear cannot spend what is not there | invariant |
+
+**What the census asks of the build, in one line each:**
+
+- a row says **whether it has a mind** (rows 9, 10, 14, 15 say no) — not `sentient`;
+- a row says **which body states feed the meter, and their ranges** (rows 2, 3, 4 differ; the ghoul is the pattern);
+- a row says **whether its body sleeps**, apart from its circadian band (row 11);
+- a mind's **traits are optional** — animals have a meter and no traits (rows 7, 8); the trait-weighted inputs
+  (company, work done well) fall back to a species default;
+- the meter belongs to the **person, not the body** (rows 4, 5, 12) — one meter across the primary, shade and circle
+  bodies.
+
+#### A playable construct — the future ask (the owner, 2026-11-29)
+
+*"I do think a playable robot species would be something players might ask for if we can make it work and balance it
+against all the other organic species."* Not built, not a char-gen pick today. The feasibility sketch, so the mind build
+does not close the door:
+
+- ⭐ **Balance from physics, never from a stat.** No species is better; every advantage a construct has carries its
+  honest price, the way the arcane science prices magic. The census already makes most of the prices fall out:
+
+  | the construct does not… | …and pays instead |
+  |---|---|
+  | eat | **charge** — energy bought from the power utility or drawn from a spring. A person eats ~2,000 kcal ≈ 2.3 kWh a day, so the same physics sets the same daily cost: energy is energy, and constructs are the utility's customers as organics are the grocer's |
+  | sleep | the charge stand is its rest; ⚠ **logged out away from a charger, the battery runs down to `unpowered`** — the absent-body rule, priced by *where* you left |
+  | catch disease or get drunk | it also loses the bar's loop — no liked drink, no cope spiral; liking comes from work and parts |
+  | bleed | it **does not heal**: wear accrues and only **repair** clears it — parts and a skilled hand, a player trade with derived demand (Stew's aftermarket, at scale) |
+  | tire (wind, lean) | it is **heavy** (encumbrance; it sinks — the underwater rule refuses only the way up), **conducts** (electricity, the wet), **rusts** (decay on steel), and runs hot |
+
+- **Where it does not yet fit — the gaps to design, named not invented:**
+  - **char-gen's lineage** — father + mother → you; a construct is `manufactured`, so its lineage is a maker and a
+    model line. Needs its own intake.
+  - **magic** — can a construct cast? The arcane science has no answer for a made mind.
+  - **the afterlife** (ruling 4) — required before the first player construct.
+  - **pain or fault** (ruling 3) — decides whether a player construct feels its wounds as organics do.
+- ⭐ **Modules, not implants** (the owner: *"robots dont take implants the same way an organic does. they take modules
+  that are fitted into their frame"*). An organic **bears** an implant (a slot occupant on the body —
+  [aether-devices](../../subsystems/aether-devices.md)); a construct **is an assembly**, so an upgrade is a **module
+  fitted into its frame** with assembly's one verb `fit` — a part on its bill, joined, worn, repaired, salvaged
+  ([assembly](../../subsystems/assembly.md)). ⭐ **The frame's bays are the balance:** a frame has so many places a
+  module fits, so every module is a choice against another — the tuner, the mana cell, a better motor.
+- ✅ **The built-in phone — yes** (the owner: *"the builtin phone sounds great"*): a **tuner module**, always on,
+  drawing on the construct's own charge — priced in energy, worn and replaced like any part.
+- **The physical side — there are no strength or dexterity stats, so it lands as physics** (the owner: *"there's
+  probably implications for bodymass and strength and dex and other physical traits"*):
+  - **body mass is an authored row value**, not steel's density × a human's volume (that would be ~500 kg; a real biped
+    is a hollow frame). Mass decides carrying (capacity scales with mass), sinking, floors, mounts and a blow's weight
+    (fists are `massScaled`).
+  - **strength is the motors, and motors are parts.** An organic's strength is the `lean` margin, which **trains**; a
+    construct has no conditioning stock — ⭐ **organics improve by training, constructs by buying parts.** One
+    advancement is labor, the other is capital; the economy prices the upgrade, and a discontinued model's parts are
+    scarce.
+  - **dexterity is competence plus hands.** Fine work is the transcript's (a mind's evidence, learned like anyone's) and
+    the body plan's hands and grip; a construct learns a trade the same way an organic does.
+  - **the wind does not apply; heat does** — a hard shift heats the chassis instead of winding it, so the sustained
+    limit is cooling, not breath.
+- ⭐ **No casting — and it falls out of the arcane science, not a balance switch** (the owner: *"depending on where those
+  land, I would think removing the ability to cast from synthetics would be a really good way to balance them"*). The
+  law: *living things accumulate mana slowly from their surroundings* — that is where a caster's reserve comes from. A
+  construct is not living, so **it has no reserve and cannot cast**; the row simply omits `CasterMixin`. The same law
+  cuts both ways: a spell that works on a **living body** (healing, transformation) does nothing to a chassis — repair
+  is the only mend.
+  - ⭐ **The trickle — the owner's direction, 2026-11-29:** *"I've toyed with the idea of making all magic items draw a
+    tiny amount of mana just so you can't use anything at empty."* Derived honestly: mana moves only by contact, so the
+    user's hand closes the circuit — **the user's mana keys the working, the item's charge pays for it**. Kinds before
+    absolutes (lens 1): it applies to **held items a person works** (a wand, a rod, a ring), never to **fixtures on a
+    supply** (the sconce, the TPA terminal, Stew's oven and charger on the spring) — or a non-caster could not light a
+    room. A caster at empty can use nothing held: spending yourself out is out of magic, not only out of spells.
+  - ✅ **A construct works a held item through a mana-cell module** (ruling 7 — the owner: *"c is cool actually"*). No
+    reserve grows in a chassis, so a fitted **mana cell** — bought, kept charged, taking a bay — stands in for the
+    reserve and pays the trickle. A **fully charged** item works in a construct's hand only with a charged cell fitted.
+    Magic is something a construct **buys**, the same line as its strength. It still **runs on mana** freely (the spring,
+    `ManaPowered` the wall socket) — that is a supply, not a worked item.
+- **The mind build's only obligation now:** keep the meter's inputs on the row (the census), so a playable construct
+  is a species row, an intake and the gaps above — never a second mind.
+
+#### The open rulings (lens 4 — values; the owner's)
+
+1. **One meter, inputs through species and traits** — accept as the principle? *(lenses 1 and 2 favor it: one model to
+   learn, a new construct is rows.)*
+2. **Stew's tiers as derived above** — charge · body state · restorers (with work-done-well) · company by trait ·
+   purpose left to content.
+3. **Pain or fault** — does a construct *suffer* damage (pain spends and throttles, like ours), or only *register* it
+   (a fault that throttles but does not hurt)? A values question: it decides whether harming a robot is cruelty.
+4. ✅ **DEFERRED — the owner, 2026-11-29:** *"there's no player robots so we dont have to worry about afterlife yet."*
+   It becomes load-bearing the day a construct is a char-gen pick (below). Until then: **a destroyed sentient construct**
+   — the lifecycle has `destroyed`. Does it get the **afterlife** (the shade, the
+   `passage` floor — [afterlife-slate](../world/afterlife-slate.md) covers people and animated built bodies, not a
+   sentient machine dying), a **backup** (restore from a saved mind — which makes death cheap for exactly one species),
+   or an **ending**? No derivable answer; it must be decided anyway.
+5. **Fear inside a circle** (census row 5) — does a fright in the holodeck spend the real meter? Lean: yes for mind
+   events, never for the circle's body states.
+6. **Animals** (census rows 7–8) — do they carry the meter (body half, no traits, no moral input)? Lean: yes; a
+   spooked mount is composure.
+7. ✅ **Magic items in a construct's hands — through a mana-cell module** (the owner chose (c) over (a) never and
+   (b) its electric charge standing in, which would make charge mana). ⚠ The trickle itself is the owner's direction
+   for held items; confirm before the magic-items build makes it law.
