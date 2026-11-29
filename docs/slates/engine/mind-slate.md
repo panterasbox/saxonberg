@@ -1012,6 +1012,33 @@ absent-body decision. **Every row below is handled on its row or its body — no
 - the meter belongs to the **person, not the body** (rows 4, 5, 12) — one meter across the primary, shade and circle
   bodies.
 
+#### A playable construct — the future ask (the owner, 2026-11-29)
+
+*"I do think a playable robot species would be something players might ask for if we can make it work and balance it
+against all the other organic species."* Not built, not a char-gen pick today. The feasibility sketch, so the mind build
+does not close the door:
+
+- ⭐ **Balance from physics, never from a stat.** No species is better; every advantage a construct has carries its
+  honest price, the way the arcane science prices magic. The census already makes most of the prices fall out:
+
+  | the construct does not… | …and pays instead |
+  |---|---|
+  | eat | **charge** — energy bought from the power utility or drawn from a spring. A person eats ~2,000 kcal ≈ 2.3 kWh a day, so the same physics sets the same daily cost: energy is energy, and constructs are the utility's customers as organics are the grocer's |
+  | sleep | the charge stand is its rest; ⚠ **logged out away from a charger, the battery runs down to `unpowered`** — the absent-body rule, priced by *where* you left |
+  | catch disease or get drunk | it also loses the bar's loop — no liked drink, no cope spiral; liking comes from work and parts |
+  | bleed | it **does not heal**: wear accrues and only **repair** clears it — parts and a skilled hand, a player trade with derived demand (Stew's aftermarket, at scale) |
+  | tire (wind, lean) | it is **heavy** (encumbrance; it sinks — the underwater rule refuses only the way up), **conducts** (electricity, the wet), **rusts** (decay on steel), and runs hot |
+
+- **Where it does not yet fit — the gaps to design, named not invented:**
+  - **char-gen's lineage** — father + mother → you; a construct is `manufactured`, so its lineage is a maker and a
+    model line. Needs its own intake.
+  - **magic** — can a construct cast? The arcane science has no answer for a made mind.
+  - **the aether** — a built-in tuner (no phone) would be an advantage organics buy; needs its price.
+  - **the afterlife** (ruling 4) — required before the first player construct.
+  - **pain or fault** (ruling 3) — decides whether a player construct feels its wounds as organics do.
+- **The mind build's only obligation now:** keep the meter's inputs on the row (the census), so a playable construct
+  is a species row, an intake and the gaps above — never a second mind.
+
 #### The open rulings (lens 4 — values; the owner's)
 
 1. **One meter, inputs through species and traits** — accept as the principle? *(lenses 1 and 2 favor it: one model to
@@ -1020,7 +1047,9 @@ absent-body decision. **Every row below is handled on its row or its body — no
    purpose left to content.
 3. **Pain or fault** — does a construct *suffer* damage (pain spends and throttles, like ours), or only *register* it
    (a fault that throttles but does not hurt)? A values question: it decides whether harming a robot is cruelty.
-4. **A destroyed sentient construct** — the lifecycle has `destroyed`. Does it get the **afterlife** (the shade, the
+4. ✅ **DEFERRED — the owner, 2026-11-29:** *"there's no player robots so we dont have to worry about afterlife yet."*
+   It becomes load-bearing the day a construct is a char-gen pick (below). Until then: **a destroyed sentient construct**
+   — the lifecycle has `destroyed`. Does it get the **afterlife** (the shade, the
    `passage` floor — [afterlife-slate](../world/afterlife-slate.md) covers people and animated built bodies, not a
    sentient machine dying), a **backup** (restore from a saved mind — which makes death cheap for exactly one species),
    or an **ending**? No derivable answer; it must be decided anyway.
