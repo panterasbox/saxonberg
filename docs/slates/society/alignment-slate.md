@@ -16,6 +16,31 @@
 > needs reconciling with shipped consented PvP)
 > **Size:** a build
 
+## ⭐⭐⭐ Reconciled with the tropes architecture (owner, 2026-11-28) **[DECIDED — supersedes below where it disagrees]**
+
+Revisited after the [tropes build](../engine/tropes-slate.md) and the day's morality designs (the
+[lounge](../world/lounge-slate.md)'s abstract/concrete split, the [afterlife](../world/afterlife-slate.md),
+the [mind](../engine/mind-slate.md)'s scoped build). The model below is intact; **where it lives and what
+writes it** change:
+
+1. ⭐ **Alignment and its pantheon move out of the kernel into an optional pantheon pack.** The kernel
+   holds no moral opinion (the Nazi test): the Good ↔ Evil axis, the pantheon (Mitra ─ Pan ─ Moloch and
+   the demigods), and the cosmology's thesis (presence is good, capture is evil) are **one community's
+   reading**. ⭐ **"Players are never evil" (B2) becomes that pack's stance — the grain, not the engine's
+   law** — which is where § *Two asymmetric axes* already placed it (*"a villain game is buildable here,
+   against the grain"*). The political axis (Law ↔ Chaos, from the governance record) is closer to
+   measurement, but naming a position *Lawful* or *Chaotic* is a reading too, so it ships in the same pack.
+2. ⭐ **Alignment is one more thing tropes write.** The deed-tag registry and *"domain is authored at the
+   mint site"* (§ *Deed routing*) **retire**: acts record what changed, beats describe them, and **tropes
+   over beats write a person's affinity to each demigod**, as they write traits, regard and renown —
+   healing beats feed Eir, the hoarding pattern Mammon. The Aletheia/Mara column (*same energy, opposite
+   soul*) is **two tropes over the same beats**, told apart by what happened to the people involved. The
+   mirror stays reflection only — what a trope's telling already is.
+3. **The faith half** → [faith-slate](./faith-slate.md) § *Reconciled*: a faith is a moral pack you
+   **join**, scoped by membership as a lounge's morality is scoped by place.
+
+---
+
 *(Supersedes the preliminary alignment-religion-slate, retired
 2026-09-21 — its one remaining item, the DRG community-health design, is
 absorbed above.)*
