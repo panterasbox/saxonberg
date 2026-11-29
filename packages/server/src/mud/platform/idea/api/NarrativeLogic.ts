@@ -343,12 +343,13 @@ export class NarrativeLogic extends ApiLogic {
 
   private queueFor(chooser: string, occ: BeatOccurrence): Promise<void> {
     const run = (this.matching.get(chooser) ?? Promise.resolve()).then(() => this.matchNow([occ]));
-    const tail = run.catch(() => undefined);
-    this.matching.set(chooser, tail);
     // The last in line clears its key, so the map holds only people mid-reading.
-    void tail.then(() => {
-      if (this.matching.get(chooser) === tail) this.matching.delete(chooser);
-    });
+    const tail: Promise<void> = run
+      .catch(() => undefined)
+      .then(() => {
+        if (this.matching.get(chooser) === tail) this.matching.delete(chooser);
+      });
+    this.matching.set(chooser, tail);
     return run;
   }
 

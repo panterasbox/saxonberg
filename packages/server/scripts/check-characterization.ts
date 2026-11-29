@@ -18,8 +18,9 @@
  *     every durable beat arrives as its own saved row (`recorded`), and
  *     build 2's incident memory retires these;
  *   - and, as data, `verb: regard` dialogue effects in content rows —
- *     ceiling 16 (the lounge's 15 and Katie's 1, untouched until the cast's
- *     motives, tropes build 2).
+ *     ceiling 15 (the lounge's 14 and Katie's 1, untouched until the cast's
+ *     motives, tropes build 2; was 16 — the lounge lost one with Dave's
+ *     dialogue in the agents pass, re-pinned at the master merge).
  *
  * A ceiling may fall; it never rises without a caller audit
  * (docs/lint-family.md § ratchet lesson 4).
@@ -43,7 +44,7 @@ export const RENOWN_WRITE_CEILING = 0;
  *     handling; mechanics, not a reading) → stays.
  */
 export const REGARD_WRITE_CEILING = 2;
-export const REGARD_EFFECT_ROW_CEILING = 16;
+export const REGARD_EFFECT_ROW_CEILING = 15;
 /** The non-durable beat seats: Bonded, BeliefStore, DonationBank → tropes build 2. */
 export const NON_DURABLE_SEAT_CEILING = 3;
 
