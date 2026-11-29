@@ -58,6 +58,33 @@ An MCP tool carries a schema and a description, so every operation afforded to a
 7. **Until it exists**, an agent can drive the live client in a browser (the chrome-devtools MCP) — it works, but clicks a
    UI and is brittle.
 
+## 3a. ⭐⭐⭐ Players stay players — the agent policy (2026-11-29) **[DECIDED — the owner: *"yes to all"*]**
+
+The owner, on agents driving player characters: *"what's gonna be our policy on people using the mcp to just drive their
+player characters to do whatever … it's kind of like our policy on scripting except it's more than that because its
+intelligent"* — and then: *"if you're going to drive something with an LLM it should be an NPC you commission to work on
+your behalf. players should just stay players, I dont want to muddy that."*
+
+Standing rulings it extends: scripting's *a script is a tool you operate, not a deputy that replaces you*
+([scripting.md](../../subsystems/scripting.md)); the absent-body doctrine — *automate only the reflexive, never the
+strategic; strategy-by-proxy is faking*.
+
+1. **A player character is played by its person, never driven by an LLM** — no deputy, attended or not; no autonomous play.
+2. **The automaton stays words only** ([automata-slate](../engine/automata-slate.md) § 2–3: it watches your session and
+   advises; it never acts).
+3. ⭐ **LLM-driven work means commissioning an NPC** — an NPC you hire **acts as itself** (its own principal, its own
+   presence, never as you), **paid by you** in zorkmids through the shipped employment machinery (the *pay somebody* limb
+   [standing-instructions-slate](../engine/standing-instructions-slate.md) already preferred), **earning no standing**
+   (NPCs hold no voice), its LLM cost under [llm-economy-slate](./llm-economy-slate.md)'s NPC budget.
+4. **`run` is for operating, not playing** — testing what you built, and office administration (the owner's caretaker
+   acts, marked — the autopen precedent: still the officeholder's act). ⭐ **Enforced by the token's extent**: a creator's
+   `run` works only inside the extent the token is scoped to (your own parcel, where you test your content) and is refused
+   outside it; the owner's administration token is scoped to the root. *Don't play through the MCP* is mostly a scope, not
+   an honor rule.
+5. **Hidden automation is a conduct matter** — an agent clicking the client to play a character, the one case a scope
+   cannot catch: the conduct code's rule 8 ([moderation-slate](../society/moderation-slate.md) § 15).
+6. **What MCP acts earn** — authoring: labor; administration: marked as the officeholder's; play: there is none.
+
 ## 4. Open
 
 1. How the server holds a token, and where it may run (the owner's machine; beside the demo box).
