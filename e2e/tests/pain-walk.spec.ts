@@ -10,17 +10,37 @@ import { openWorldAs, runCommand } from './helpers';
  *  - 1 · the Delve's step-dart hurts a bare foot — the BODY row on the shelf
  *    shows the word, and the cue in the transcript names the foot;
  *  - 3 · `look me` lists the hurt, how it hurts and where;
- *  - 5 · in the infirmary ward, someone else sees the wince;
- *  - 7 · a painkiller — the row drops to sore and the wince goes.
+ *  - 4 · in the infirmary ward, a bruised liver hurts deep in the torso;
+ *  - 7 · a painkiller — the pain is dulled and the row drops to sore.
+ *
+ * The wince another player sees is the wire drive's step 5: a stranger has
+ * no name another can type, so the drive names the body by id.
  */
 
 const VESTIBULE = '/world/newbie-wilds/delve/vestibule';
 const WARD = '/world/terminus/infirmary/ward';
 const ANALGESIA = '/platform/idea/Condition/metabolism/analgesia';
+const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
+const STEP_DART = '/stuff/thing/traps/step-dart';
+
+/** Re-arm the Delve's one-shot dart, however the last walk left it (the
+ * test-world `test-stage` seam, as the wire drives re-arm theirs). */
+async function armDart(): Promise<void> {
+  const res = await fetch(`${SERVER_URL}/auth/test-stage`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...(process.env.TEST_AUTH_TOKEN ? { 'x-test-auth': process.env.TEST_AUTH_TOKEN } : {}),
+    },
+    body: JSON.stringify({ path: STEP_DART, method: 'setHazardState', args: ['armed'] }),
+  });
+  expect(res.ok, `re-arming the dart: ${res.status} ${await res.text()}`).toBe(true);
+}
 
 test.describe('pain — what a person sees', () => {
   test('1 · 3 · the Delve dart: the BODY row, the cue, and look me', async ({ browser }) => {
     test.setTimeout(600_000);
+    await armDart();
     const me = await openWorldAs(browser, 'painwalk', { startLocation: VESTIBULE });
     try {
       const transcript = me.page.getByTestId('terminal');
@@ -40,21 +60,16 @@ test.describe('pain — what a person sees', () => {
     }
   });
 
-  test('5 · 7 · the wince in the ward, and the painkiller that takes it', async ({ browser }) => {
+  test('4 · 7 · a hurt inside, in the ward, and the painkiller that dulls it', async ({ browser }) => {
     test.setTimeout(600_000);
     const patient = await openWorldAs(browser, 'painwalkpt', { startLocation: WARD });
-    const onlooker = await openWorldAs(browser, 'painwalksee', { startLocation: WARD });
     const founder = await openWorldAs(browser, 'painwalkwiz', { startLocation: WARD, wizard: true });
     try {
-      await runCommand(founder.page, `testharness body-wound ${patient.handle} body.torso.liver blunt 1.4`);
+      await runCommand(founder.page, `testharness body-wound ${patient.handle} body.torso.liver blunt 3`);
       const pt = patient.page.getByTestId('terminal');
       await expect(pt).toContainText(/Something deep in your torso is (hurting|agony)\./, { timeout: 30_000 });
       const row = patient.page.locator('[aria-label^="BODY:"]').first();
       await expect(row).toHaveAttribute('aria-label', /hurting|in agony/, { timeout: 30_000 });
-
-      const seen = onlooker.page.getByTestId('terminal');
-      await runCommand(onlooker.page, `look ${patient.handle}`);
-      await expect(seen).toContainText(/They are (wincing|in agony)\./, { timeout: 20_000 });
 
       await runCommand(founder.page, `testharness afflict ${patient.handle} ${ANALGESIA}`);
       await expect(async () => {
@@ -64,7 +79,6 @@ test.describe('pain — what a person sees', () => {
       await expect(row).toHaveAttribute('aria-label', /sore/, { timeout: 30_000 });
     } finally {
       await founder.close();
-      await onlooker.close();
       await patient.close();
     }
   });

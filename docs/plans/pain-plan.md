@@ -937,6 +937,60 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)* — the blocking drive's output and what it found;
-the walk's findings; the soak file's name for the lane
-(`pain.soak.dirty.wire.test.ts`).
+**Blocking drive** — `packages/wire/tests/pain.dirty.wire.test.ts`, owned
+world on port 2016, four runs (2026-11-29). **Final: 16 / 17 requirement
+steps green; step 9 (the splint) red on finding F1 — the owner's call.**
+
+⚠ **The drive stands in the `/world/testbed` scaffold**, not the Delve and
+the infirmary the requirements name: `lint:wire-content` refuses a new drive
+naming locality content (docs/testing.md § The scaffold). It stages what it
+consumes — the passage trap re-armed, wounds through each channel's own fold,
+the tea steeped from a handed pot and bark, the shop hearth lit by `light`.
+The content consumers are the **walk's**: `e2e/tests/pain-walk.spec.ts`,
+**2 / 2 green** in a browser — the Delve's step-dart on a bare foot (the BODY
+row word, the cue naming the foot, `look me`), and a hurt liver in the
+infirmary ward dulled by analgesia (cue, row hurting → sore).
+
+How each step is made: 1–3 player (the trap, in the dark) · 4 staged (a
+blunt blow to the liver **bruises** it — a rupture comes only through a
+fractured torso, whose own pain would be the worst hurt; a bruised liver is
+the internal injury with no wound in sight) · 5–6 player (others name the
+body by `#id`: a handle is not a name a stranger sees) · 7 player (`steep`,
+then `dose me with pot`) · 8 player · 9 staged — **F1** · 10 player (`light
+hearth`, `warm by hearth`) · 11 staged · 12 staged (alcohol dosed to band 3)
+· 13 measured: the two operations' real durations, 101 250 vs 81 000 ms =
+0.8 = 1.2 / 1.5 · 14 staged · 15 restart, a fresh body with a fracture · 16–17
+a clock jump of 6 h / 15 m.
+
+**What the drive found** — every one was fixed in this MR except F1:
+
+- **F1 (pre-existing, harm model — OWNER'S CALL).**
+  `response.blunt.fractureThreshold` (1.5) equals `COMPOUND_FRACTURE_SEVERITY`
+  (1.5), so **no blunt blow ever lands a fracture `splint` will take** (*"That
+  break is too bad for a splint. It wants surgery."*). Not changed here: it
+  moves the splint/surgery line, which is the harm model's, not pain's.
+- **F2 (pre-existing) — `Metabolic.introduceToxin`.** It added the dose to a
+  body whose metabolism clock was stale, so the next read integrated the gap
+  after the dose and cleared it; and it derived no condition until something
+  next reconciled metabolism (nothing incidental does). `dose` said *"You take
+  a dose"* and left nothing. Both fixed; unit-tested red-then-green.
+- **F3 (pre-existing) — analgesia's clearance** was 1.5 burden per game
+  **minute**: a dose of willow tea was gone in about a minute, before any
+  relief could be felt. Now 0.008/min (one dose holds its band ~2 game hours).
+  ⚠ `antibiosis` (1/min) and `anaesthesia` (3/min) look the same — not changed;
+  a finding for clinical-medicine.
+- **F4 (pre-existing) — `warm` bound only a thing itself burning**
+  (Combustible); a lit hearth, furnace or forge is a Burner and answered
+  *"won't burn"*. It takes either now (view + controller).
+- **F5 (pre-existing) — drinking a remedy reaches no band**: a drink's dose
+  is divided by body mass, so a pot of willow tea drunk moves the burden ~0.007
+  against a band at 1. Not changed (clinical-medicine's dose model); `dose` is
+  the remedy's verb and the drive uses it.
+- **F6 (staging tool) — `testharness afflict` on a store-raw toxin** (alcohol:
+  grams stored, bands read in BAC) landed at stage 0. It now doses in steps to
+  the asked-for stage.
+- **B2 caught one false green**: step 13 first passed on a refusal containing
+  the word *"operation"*; it now compares the engagements' durations.
+
+**Soak drive** — `packages/wire/tests/pain.soak.dirty.wire.test.ts`
+(`pnpm wire:soak pain`), for the soak lane after merge.

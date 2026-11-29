@@ -215,8 +215,8 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     expect(heard).toMatch(/The pain is dulled\./);
     expect(await painWord(patient)).toBe('sore');
     const after = plain(await (await medic.cmd(`assess ${await ref(patient)}`)).said());
-    expect(after, 'the bruise is still there').toMatch(/contusion/);
-    expect(before).toMatch(/contusion/);
+    expect(after, 'the bruise is still there').toMatch(/a bruise on body\.torso\.liver/);
+    expect(before).toMatch(/a bruise on body\.torso\.liver/);
   }, 240_000);
 
   it('8 · ⭐ the mask hides the sign — no wince now, though the organ is torn', async () => {
