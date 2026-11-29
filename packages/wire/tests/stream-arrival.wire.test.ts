@@ -62,10 +62,18 @@ interface Listing {
 }
 
 async function front(query = ''): Promise<{ show?: Listing }> {
-  const res = await fetch(`${SERVER_URL()}/api/front${query}`);
-  expect(res.status, `GET /api/front${query}`).toBe(200);
-  expect(res.headers.get('set-cookie'), 'the front read sets no cookie').toBeNull();
-  return (await res.json()) as { show?: Listing };
+  // ⚠ Every slice of the front read has a 1500 ms budget and is ABSENT
+  // past it (front-page-sources D28); the first reads of a world just
+  // restarted can overrun. Every call here expects a show, so ask again a
+  // few times before reading an absent one as the answer.
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`${SERVER_URL()}/api/front${query}`);
+    expect(res.status, `GET /api/front${query}`).toBe(200);
+    expect(res.headers.get('set-cookie'), 'the front read sets no cookie').toBeNull();
+    const body = (await res.json()) as { show?: Listing };
+    if (body.show || attempt >= 9) return body;
+    await new Promise((r) => setTimeout(r, 3_000));
+  }
 }
 
 /** The refusal reason a dispatch carried, if any. */
@@ -159,7 +167,7 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expectOk(await ada.cmd('rodney start'));
     expectOk(await ada.cmd('rodney live'));
     expect((await front()).show?.live).toBe(true);
-  }, 300_000);
+  }, 900_000);
 
   it('step 1 — a link names a program only where it has that feed', async () => {
     expect((await front(`?watch=${P1}&carrier=kick`)).show?.name).toBe(P1);
@@ -228,7 +236,7 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expect(back.session.connectionClientState()?.['cockpit.mode']).not.toBe('watch');
     const inv = await (await back.session.cmd('inventory')).said();
     for (const g of ['shirt', 'trousers', 'shoes']) expect(inv.toLowerCase()).toContain(g);
-  }, 300_000);
+  }, 900_000);
 
   it('step 7 — the instruments: the app, the phone off, the desk, the sign', async () => {
     const cHandle = uniqueHandle('sa-cal');
