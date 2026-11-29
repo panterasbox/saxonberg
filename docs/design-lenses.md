@@ -370,6 +370,9 @@ separate tests.
 
 *Does anything here contradict what the world has already said?*
 
+*And (2026-11-29): what does it make happen that the world can tell — and what can anyone see of it without being
+told?*
+
 ⭐⭐ **Immersion is a consistency property, not a richness one.** A novel
 is immersive because it does not contradict itself, not because of
 resolution — which is why being made of words costs us nothing here.
@@ -418,6 +421,8 @@ hands an author those dimensions; this test is what they owe.
 ### 3b · Participation — can the polity do something we did not want?
 
 *Are the roles real, and can filling one change how the world runs?*
+
+*And (2026-11-29): does it set up a situation and leave the outcome to players?*
 
 **Roleplay is not a feature you design.** It is what people do inside a
 world coherent enough to be lived in, so the question is never *"does
@@ -474,6 +479,9 @@ unreachable** — which is a stage with a ballot box on it.
 
 *How does it help the player make better choices — for themselves, and
 as a member of the community?*
+
+*And (2026-11-29): what moral reading could it carry, and does that reading live outside the kernel? Who is acting — a
+person, or something standing in for one?*
 
 Lens 1 is about **knowledge**. Lens 4 is about **values**. True, but it
 generates nothing on its own, so state the line as **decidability**:
@@ -715,6 +723,8 @@ replaces**.
 *What does this feature put into the economy, what does it take out, who
 pays for it, and did the demand exist before the feature did?*
 
+*And (2026-11-29): trace the demand to a root — and say which chamber it feeds: only one.*
+
 Every feature is a producer or a consumer or both, whether or not it
 was designed as one. A gym consumes an hour a person could have sold; a
 fitter body sells a longer shift; a body that trains eats differently,
@@ -769,6 +779,8 @@ and the butcher were waiting on.
 
 *When this feature decides something **about a person**, on what basis —
 and can they see it, argue with it, and get it changed?*
+
+*And (2026-11-29): what does it bind — a real person's standing, or a character's story?*
 
 ⭐⭐ **Split out of lens 6 on 2026-09-28.** It had ridden as that lens's
 fifth question since 2026-09-18, and the arrangement hid exactly the
@@ -870,7 +882,8 @@ A lens pass is short. Seven headings — 3 has two halves — a couple of
 sentences each, in the slate and again in the requirements doc. ⭐ Where
 an answer is a **recommendation rather than a rule**, say so: *grain*
 is a one-word annotation and it is the difference between a default and
-an imposition.
+an imposition. ⭐ **Answer twice** (2026-11-29): *the launch reality, and the long-term design* — what happens on day one,
+and the fuller machinery recorded for later (*light on process now*; the long-term answer named, never a stopgap).
 
 ```
 ### Lens pass
