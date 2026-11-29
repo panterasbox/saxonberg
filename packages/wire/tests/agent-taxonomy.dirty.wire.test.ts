@@ -115,6 +115,13 @@ async function beat(who: string): Promise<void> {
 }
 
 const worn = (who: string): Promise<string[]> => ev<string[]>(`${who}.getContents().map(g => g.getTemplatePath())`);
+/** Fire the seat's `idles` duty on `who` and return what the wizard heard (the gate's witness). */
+async function idleHeard(who: string): Promise<string> {
+  await ev(`${who}.fireBeat('/lib/behavior/idles') && 1`);
+  return wiz.listen(4_000, { sinceDrain: true });
+}
+const BELLOWS = /checks the bellows/;
+
 const lent = (who: string, brain = STOKES): Promise<boolean> =>
   ev<boolean>(`${who}.getBehaviors().some(b => b.brain === '${brain}')`);
 const onShift = (who: string, house = WORKS_HOUSE, parcel = TESTBED, s: Session = wiz): Promise<boolean> =>
@@ -157,6 +164,9 @@ suite('2 — the job comes from the seat', () => {
     await beat(byPath(SMITH));
     await beat(byPath(SMITH));
     expect(await lit(), 'she lit the forge').toBe(true);
+    // The forge is going, so `stokes` wants nothing: the beat goes to the
+    // seat's other duty, which a watcher hears.
+    expect(await idleHeard(byPath(SMITH)), 'on shift, the seat’s idle line').toMatch(BELLOWS);
   });
 });
 
@@ -169,6 +179,9 @@ suite('6 — off shift, no duties', () => {
     await beat(byPath(SMITH));
     await beat(byPath(SMITH));
     expect(await lit(), 'off shift, nobody lit it').toBe(false);
+    // ⭐ The seat's OWN gate: `idles` checks no shift, so only `while: shift`
+    // keeps its line unsaid now.
+    expect(await idleHeard(byPath(SMITH)), 'off shift, the seat’s duty is silent').not.toMatch(BELLOWS);
     await advanceTo(9);
     expect(await onShift(byPath(SMITH)), 'back on at 09:00').toBe(true);
   });

@@ -26,6 +26,16 @@ data:
       # ⭐ The job's standing work: on shift, keep the forge going.
       duties:
         - { brain: /lib/behavior/stokes, trigger: candidate }
+        # ⭐ The drive's witness of the SEAT's gate. `stokes` checks the shift
+        # itself, so it would stop off shift with or without the seat's
+        # `while: shift` — found by breaking the gate on purpose and watching
+        # step 6 stay green. `idles` checks nothing: off shift, only the
+        # seat's gate keeps this line from being said.
+        - brain: /lib/behavior/idles
+          trigger: candidate
+          config:
+            pool:
+              - { kind: free, value: "checks the bellows out of habit." }
       # ⭐ The job's kit: the house's jacket, worn while the seat is held.
       kit:
         - /stuff/thing/clothes/field-jacket

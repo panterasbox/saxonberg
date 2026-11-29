@@ -1695,4 +1695,41 @@ Read these first, in this order.
 
 ## Drive record
 
-*(appended at build time)*
+**Blocking drive:** `packages/wire/tests/agent-taxonomy.dirty.wire.test.ts`,
+an owned world on port 2013 against a dropped `saxonberg_build2`.
+**Soak drive:** `packages/wire/tests/agent-taxonomy.soak.dirty.wire.test.ts`
+(step 12, a week of shifts) — the soak lane's, after merge.
+
+What driving found (2026-11-28):
+
+1. ⚠ **A product defect, at boot**: the world would not start —
+   `reconcileSeats` read `this.behaviors.map`, and the cash-and-carry
+   clerk's row carries `behaviors: null`. Fixed (4b56be4b8) with a
+   regression test; `getBehaviors`' lent path had the same shape.
+2. **Three drive defects** (no product change): `eval` answers with the
+   target's name, so the drive reads one JSON value (`ev`); `--on` reaches
+   only what the wizard can, so targets are found by path/id in the
+   snippet; and a forge already fed to 8 kg made every `stokes` checkpoint
+   pass whatever happened — each stoking step douses the forge first and
+   asserts it is **lit** (or not).
+3. Step 6 moved to the rostered smith: an ad hoc hire has no roster slot,
+   so nothing ends her shift (the third-population rule, unchanged).
+4. ⭐ **B2 — each checkpoint made to fail once** (one run, three breaks):
+   `abstract: false` on the kind fixture → step 9 red; `floor` commented out
+   of the owner seat → the fight step red (*"expected office to be bar"*);
+   ⚠ `while: held` on the works duty → **step 6 stayed green**. `stokes`
+   checks the shift itself (C6 fault line 4), so it stops off shift with or
+   without the seat's gate. The works seat gained a second duty that checks
+   nothing (`idles`, a line a watcher hears), and step 6 now listens for
+   it: off shift only the seat's gate keeps it unsaid.
+
+   Re-broken with the witness in place (`while: held` on it): step 6
+   **red** (*"off shift, the seat's duty is silent … not to match
+   /checks the bellows/"*); restored.
+
+**Run results (fresh DB each):** final full run **14/14 green** in 15.4
+min — steps 1–4, 6–10, the three bar checks, and 11 (an owned-world
+restart: one holder, one jacket, the seat's work still lent). Every
+checkpoint has been seen red once (steps 9, the fight and 6 by deliberate
+breaks; 1–4 and 11 by the earlier honest failures above).
+
