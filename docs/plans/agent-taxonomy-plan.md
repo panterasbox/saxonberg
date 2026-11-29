@@ -1489,6 +1489,18 @@ bare `job apply` still applies. `lint:view-keys`, `lint:command-views` green.
 
 *Commit:* `test(agent-taxonomy): the drive; docs`.
 
+✅ **Code-complete; MR !695 opened ready (2026-11-28).** Docs (ed0462a7c):
+templates, employment, behavior, identity, lint-family, testing; slates:
+lounge, row-composition, api-normalization § 8, the new
+organization-employment-slate (its index line is the sweep's). Drive, soak
+twin and walk written (0822dc4a2). `lint:presentation` caught the
+head-bartender seat's two-word noun (`bartender` now). Drive steps that
+changed from the plan: step 5 is gone with W6; step 6 reads the hire off
+shift at the works (the brewing hand's half is covered by the unit tests);
+the bar steps assert the invariant *in the office exactly when on shift*
+over four sampled hours rather than a calendar day, because the drive
+cannot name the weekday without reading the calendar's internals.
+
 ## Reachability wiring
 
 | Capability | Verb | Affordance | Data | Load | Arg gate |
