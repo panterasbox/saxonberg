@@ -323,18 +323,32 @@ export class NarrativeLogic extends ApiLogic {
   }
 
   /**
-   * The beats waiting to be read, one at a time and in the order they came.
-   * ⚠ Matching reads the ledgers and then writes them (has this been told to
-   * this person? how often did this trope fire?), so two beats read at once
-   * both see "not yet" — five pets in a second were told twice (the tropes
-   * drive, step 12). Transient: a restart loses only the queue, never a row.
+   * The beats waiting to be read, per CHOOSER — one at a time for each person,
+   * in the order they came. ⚠ Matching reads the ledgers and then writes them
+   * (has this been told to this person? how often did this trope fire for
+   * them?), so two of one person's beats read at once both see "not yet" —
+   * five pets in a second were told twice (the tropes drive, step 12). Keyed
+   * by the beat's first role (the giver, the worker, the provider…): what a
+   * trope counts and keeps is the chooser's, and two people's beats share
+   * nothing a reading writes, so they need not wait on each other (a single
+   * world-wide line made every NPC's work a delay on a player's telling).
+   * Transient: a restart loses only the queue, never a row.
    */
-  private matching: Promise<void> = Promise.resolve();
+  private matching = new Map<string, Promise<void>>();
 
-  /** Queue `occurrences` behind every beat already waiting; resolves when they are read. */
-  private match(occurrences: readonly BeatOccurrence[]): Promise<void> {
-    const run = this.matching.then(() => this.matchNow(occurrences));
-    this.matching = run.catch(() => undefined);
+  /** Queue each occurrence behind its chooser's earlier beats; resolves when all are read. */
+  private async match(occurrences: readonly BeatOccurrence[]): Promise<void> {
+    await Promise.all(occurrences.map((occ) => this.queueFor(Object.values(occ.roles)[0] ?? '', occ)));
+  }
+
+  private queueFor(chooser: string, occ: BeatOccurrence): Promise<void> {
+    const run = (this.matching.get(chooser) ?? Promise.resolve()).then(() => this.matchNow([occ]));
+    const tail = run.catch(() => undefined);
+    this.matching.set(chooser, tail);
+    // The last in line clears its key, so the map holds only people mid-reading.
+    void tail.then(() => {
+      if (this.matching.get(chooser) === tail) this.matching.delete(chooser);
+    });
     return run;
   }
 

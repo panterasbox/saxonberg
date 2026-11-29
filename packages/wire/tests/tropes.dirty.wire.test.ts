@@ -70,6 +70,23 @@ async function chronicle(s: Session): Promise<string> {
   return (await (await s.cmd('chronicle')).said()).toLowerCase();
 }
 
+/**
+ * The chronicle once it tells `re` at least `atLeast` times — the matcher reads
+ * off the act's path, behind the chooser's earlier beats, so one read straight
+ * after the act can come too soon. Gives up after ~10 s and returns the last
+ * read (the assertion then says what was missing).
+ */
+async function told(s: Session, re: RegExp, atLeast = 1): Promise<string> {
+  const all = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+  let text = '';
+  for (let i = 0; i < 20; i++) {
+    text = await chronicle(s);
+    if ((text.match(all) ?? []).length >= atLeast) return text;
+    await s.listen(500);
+  }
+  return text;
+}
+
 const gifts = (text: string): number => (text.match(/asked nothing back/g) ?? []).length;
 
 beforeAll(async () => {
@@ -98,7 +115,7 @@ suite('tropes — a beat a player makes is read by the roster', () => {
     const before = gifts(await chronicle(giver));
     const id = await hand(giver, LAMP);
     expectOk(await giver.cmd(`give #${id} to ${receiverName}`));
-    expect(gifts(await chronicle(giver))).toBe(before + 1);
+    expect(gifts(await told(giver, GIFT, before + 1))).toBe(before + 1);
   });
 
   it('step 3 — `give … --lend` hands it over and keeps it yours: no gift', async () => {
@@ -145,7 +162,7 @@ suite('tropes — a fight is read by how it ended', () => {
     // and an incapacitation is not a yield.
     await fightUntil(victor, 'fight strike', 8, (h) => /real hurt|wound|reeling|batters|bruise|cut/.test(h));
     expectOk(await yielder.cmd('fight yield'));
-    expect(await chronicle(victor)).toMatch(/won a fair fight/);
+    expect(await told(victor, /won a fair fight/)).toMatch(/won a fair fight/);
   }, 300_000);
 });
 
@@ -172,7 +189,7 @@ suite('tropes — a killing in front of somebody', () => {
     expect(heard, 'the stand-in died').toMatch(/dies|is slain|put to death|lifeless|dead/);
     // The coup is a deferred stroke; give it its beat.
     await killer.listen(4_000);
-    expect(await chronicle(killer)).toMatch(/did not care who saw/);
+    expect(await told(killer, /did not care who saw/)).toMatch(/did not care who saw/);
   }, 600_000);
 });
 
@@ -217,7 +234,7 @@ suite('tropes — a word given on the board', () => {
     expectOk(await breaker.cmd(`job claim ${id}`));
     expect(await chronicle(breaker)).not.toMatch(/and broke it/);
     expectOk(await breaker.cmd(`job abandon ${id}`));
-    expect(await chronicle(breaker)).toMatch(/gave their word to .*, and broke it/);
+    expect(await told(breaker, /gave their word to .*, and broke it/)).toMatch(/gave their word to .*, and broke it/);
   }, 300_000);
 
   it('step 7 — claiming one and seeing it through is *The Word Kept*', async () => {
@@ -230,7 +247,7 @@ suite('tropes — a word given on the board', () => {
     expectOk(await keeper.cmd(EXITS.approach.plaza));
     await keeper.drainProse();
     expectOk(await keeper.cmd(`job complete ${id}`));
-    expect(await chronicle(keeper)).toMatch(/gave their word to .*, and kept it/);
+    expect(await told(keeper, /gave their word to .*, and kept it/)).toMatch(/gave their word to .*, and kept it/);
   }, 300_000);
 });
 
@@ -286,7 +303,7 @@ suite('tropes — work and care, with a kit and a body', () => {
     const drawn = (await (await walker.cmd('bleed into bag')).said()).toLowerCase();
     expect(drawn, `bleed said: ${drawn}`).toMatch(/begin|drawing|steady|blood/);
     expectOk(await walker.cmd(EXITS.plaza.approach));
-    expect(await chronicle(walker)).toMatch(/left a piece of work unfinished/);
+    expect(await told(walker, /left a piece of work unfinished/)).toMatch(/left a piece of work unfinished/);
   }, 180_000);
 
   it('step 11 — stitching a stranger\'s wound is *Tending the Stranger*', async () => {
@@ -295,7 +312,7 @@ suite('tropes — work and care, with a kit and a body', () => {
     expectOk(await stranger.cmd(`testharness body-wound #${id} body.torso edge 40`));
     const stitched = (await (await nurse.cmd(`suture #${id}`)).said()).toLowerCase();
     expect(stitched, `suture said: ${stitched}`).toMatch(/stitch/);
-    expect(await chronicle(nurse)).toMatch(/tended .*, a stranger to them/);
+    expect(await told(nurse, /tended .*, a stranger to them/)).toMatch(/tended .*, a stranger to them/);
   }, 180_000);
 });
 
@@ -314,6 +331,9 @@ suite('tropes — a kept animal', () => {
     await stage(CAT, 'setHandling', 1);
     await stage(CAT, 'setRegard', { $stuff: me }, 90);
     for (let i = 0; i < 5; i++) expectOk(await petter.cmd('pet cat'));
+    await told(petter, /was kind to/);
+    // …and only once: give any second telling its time to land before counting.
+    await petter.listen(2_000);
     expect((await chronicle(petter)).match(/was kind to/g) ?? []).toHaveLength(1);
   }, 180_000);
 });
@@ -331,6 +351,6 @@ suite('tropes — a restart loses nothing', () => {
     receiverName = await nameOf(receiver);
     expect(gifts(await chronicle(giver))).toBe(before);
     expectOk(await giver.cmd(`pay ${receiverName} 5`));
-    expect(gifts(await chronicle(giver))).toBe(before + 1);
+    expect(gifts(await told(giver, GIFT, before + 1))).toBe(before + 1);
   }, 1_200_000);
 });

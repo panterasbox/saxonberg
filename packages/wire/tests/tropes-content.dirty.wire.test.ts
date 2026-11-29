@@ -77,6 +77,23 @@ async function chronicle(s: Session): Promise<string> {
   return (await (await s.cmd('chronicle')).said()).toLowerCase();
 }
 
+/**
+ * The chronicle once it tells `re` at least `atLeast` times — the matcher reads
+ * off the act's path, behind the chooser's earlier beats, so one read straight
+ * after the act can come too soon. Gives up after ~10 s and returns the last
+ * read (the assertion then says what was missing).
+ */
+async function told(s: Session, re: RegExp, atLeast = 1): Promise<string> {
+  const all = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+  let text = '';
+  for (let i = 0; i < 20; i++) {
+    text = await chronicle(s);
+    if ((text.match(all) ?? []).length >= atLeast) return text;
+    await s.listen(500);
+  }
+  return text;
+}
+
 const lc = async (s: Session, text: string): Promise<string> => (await (await s.cmd(text)).said()).toLowerCase();
 
 /** Answer the dialogue wheel with the first line matching `want`. */
@@ -117,9 +134,10 @@ suite('tropes — blood given at the window', () => {
     await advanceWorldClock('5 minutes');
     await donor.listen(1_000);
     expectOk(await donor.cmd('donate bag'));
-    const told = await chronicle(donor);
-    expect(told).toMatch(/gave blood, and asked nothing for it/);
-    expect(told).toMatch(/gave blood when it was needed/);
+    await told(donor, /gave blood, and asked nothing for it/);
+    const text = await told(donor, /gave blood when it was needed/);
+    expect(text).toMatch(/gave blood, and asked nothing for it/);
+    expect(text).toMatch(/gave blood when it was needed/);
     // ⚠ `traits` names an axis only past the pronounced threshold (25), and one
     // gift writes 2 — so a single gift reads "still taking shape", as it did
     // before this build. The write's size is the matcher's unit test; the soak
@@ -142,7 +160,7 @@ suite('tropes — what you say to the clerk', () => {
     await choose(traveler, /lost my travel card/i);
     await choose(traveler, /didn't lose it/i);
     await choose(traveler, /Fair\. Thanks, Tootie/i);
-    expect(await chronicle(traveler)).toMatch(/owned up to/);
+    expect(await told(traveler, /owned up to/)).toMatch(/owned up to/);
 
     expectOk(await traveler.cmd('talk tootie'));
     await choose(traveler, /spare me the patter/i);
