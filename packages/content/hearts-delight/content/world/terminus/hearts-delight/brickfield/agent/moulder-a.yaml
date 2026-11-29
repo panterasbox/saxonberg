@@ -3,7 +3,7 @@
 # table and bears them off to the hacks. A moulder's band sets how many a
 # day comes to — the gang's two hands are a proficient and a novice.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive

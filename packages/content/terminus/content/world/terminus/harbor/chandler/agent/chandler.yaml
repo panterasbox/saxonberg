@@ -1,7 +1,7 @@
 # Marta Hobb, ship chandler — keeps the chandler's at the
 # corner of the Town Quay on the roster's day; sells what a ship uses up.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

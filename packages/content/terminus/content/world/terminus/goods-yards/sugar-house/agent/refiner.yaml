@@ -3,7 +3,7 @@
 # type: dissolve, temper, skim, light and stoke, heat, take it off at the
 # strike.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Ezra Candlish
   keywords: [refiner, boiler, ezra, candlish, apron]

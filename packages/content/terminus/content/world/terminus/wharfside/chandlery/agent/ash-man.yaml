@@ -2,7 +2,7 @@
 # calls at the town's hearths, rakes them out, pays for the ash at the
 # counter's own bid, and carries it back to be leached for soap.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

@@ -5,7 +5,7 @@
 # short, and racks onto the store's shelf whatever the carter leaves on the
 # receiving bench. The seat is the authority; every act is a literal verb.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Odell Rourke
   keywords: [warden, odell, rourke, ways, lamplighter]

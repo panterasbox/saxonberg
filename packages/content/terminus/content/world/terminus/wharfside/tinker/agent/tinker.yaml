@@ -2,7 +2,7 @@
 # is brought to him: iron well, wood and leather only well enough, and he
 # tells you which before he takes your money.
 class: /world/terminus/wharfside/agent/Tinker
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/tweed-jacket

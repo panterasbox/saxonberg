@@ -1,0 +1,27 @@
+# ⭐⭐ The PERSON kind — what every NPC person in the realm is, before they
+# are anyone in particular (agent-taxonomy D4).
+#
+# ABSTRACT: a kind, not a thing. Every person row extends it, and nothing
+# clones it — `clone /stuff/agent/person` is refused, because nobody in
+# the world is only a person (lint:instanceable invariants 17 and 18).
+#
+# It states exactly what every person shares and nothing a person would
+# want to differ on: plain clothes. Each piece carries an `as:`, which is
+# what lets a person's own row put boots in place of the shoes, add a
+# jacket, or take one off with `{ remove: shoes, why: … }`.
+#
+# ⚠ What it deliberately does NOT state: a description, a register or
+# keywords (every person says their own), `introduces` or a diligence (a
+# default most people would not want). A job's work and its clothes are
+# the SEAT's, not the person's (`positions[].duties` / `kit` on the house).
+# A body's needs (`fends`) arrive here with the cast-in-winter build.
+#
+# This replaced `/stuff/agent/costume/student`, a row named for an outfit
+# that 111 people of every trade extended.
+abstract: true
+class: /platform/agent/Extra
+data:
+  costume:
+    - { template: /stuff/thing/clothes/student-shirt, as: shirt }
+    - { template: /stuff/thing/clothes/student-trousers, as: trousers }
+    - { template: /stuff/thing/clothes/canvas-shoes, as: shoes }

@@ -3,7 +3,7 @@
 # waits on). Buys cocoons at the silk house, reels them at the basin,
 # throws and weaves the silk, and consigns the cloth to the general store.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Liss Orrin
   keywords: [reeler, liss, orrin, basin]

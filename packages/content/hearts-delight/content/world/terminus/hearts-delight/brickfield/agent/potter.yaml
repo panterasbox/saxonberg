@@ -4,7 +4,7 @@
 # to consign. She relines her own kiln with the brickfield's firebrick when
 # it wears thin (D20).
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive

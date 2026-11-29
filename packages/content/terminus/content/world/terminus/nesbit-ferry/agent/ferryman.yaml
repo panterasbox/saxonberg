@@ -2,7 +2,7 @@
 # below the confluence since his father did. Answers the bell; will not
 # cross at high water, and says so across the river.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

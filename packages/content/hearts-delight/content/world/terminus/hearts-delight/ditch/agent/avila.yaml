@@ -2,7 +2,7 @@
 # right is the youngest on the ditch, so her turns are at night and hers is
 # the turnout the rider padlocks first in a dry year.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

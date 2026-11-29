@@ -14,10 +14,10 @@
 # the co-op rather than to him. That is not a special case in the brain —
 # it is the chattel rule reading his shift.
 class: /platform/agent/Extra
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.

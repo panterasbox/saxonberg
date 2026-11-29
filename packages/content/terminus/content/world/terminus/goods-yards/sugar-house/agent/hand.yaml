@@ -1,6 +1,6 @@
 # The Sugar House's hand — minds the counter and carries.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Hester Wynn
   keywords: [hand, hester, wynn, sacking, counter]

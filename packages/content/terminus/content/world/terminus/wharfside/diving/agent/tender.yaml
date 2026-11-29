@@ -2,7 +2,7 @@
 # the quay and reads it: two tugs and she hauls; a line gone quiet in the
 # wrong way and she hauls anyway.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

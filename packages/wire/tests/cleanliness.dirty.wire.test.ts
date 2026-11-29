@@ -85,7 +85,7 @@ const BYRE = '/world/terminus/hearts-delight/dairy/place/byre';
 const CAMPUS_YARD = '/world/terminus/eternal/campus-farm/place/yard';
 
 const T = {
-  carcass: '/trade/cooking/agent/hanging-carcass',
+  carcass: '/trade/cooking/thing/hanging-carcass',
   apron: '/trade/tailoring/thing/apron',
   gloves: '/stuff/thing/clothes/work-gloves',
   shirt: '/trade/tailoring/thing/shirt',

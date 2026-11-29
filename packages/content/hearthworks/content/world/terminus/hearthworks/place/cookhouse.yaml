@@ -164,7 +164,7 @@ data:
     # ⚠ The carcass is a PROP, not cast, and the live drive is what said
     # so: `applyCast` refuses anything that is not `Behaved`, and a corpse
     # has no brain by construction. `cast:` is for things that ACT.
-    - /trade/cooking/agent/hanging-carcass
+    - /trade/cooking/thing/hanging-carcass
     # ⭐⭐ **Fuel, in reach of the fire.** The fire build made a burner's
     # fuel a BED somebody fills — before it, a `%` Reserve the row
     # authored once meant a forge arrived pre-fuelled and could never be

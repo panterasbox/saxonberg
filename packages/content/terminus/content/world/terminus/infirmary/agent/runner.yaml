@@ -3,7 +3,7 @@
 # carries a unit from the collection cold case to the ward fridge through
 # the honest door dance (west to the ward, open, put, close, back east).
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

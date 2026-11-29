@@ -13,6 +13,8 @@
 # own building (Walter, up the Row), and there is deliberately no beat
 # here that leads to one.
 class: /world/terminus/realty/agent/Realtor
+# ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
+extends: /stuff/agent/person
 data:
   # ⭐ The plat books fronted here (the scan sweep — named, never searched for).
   books:

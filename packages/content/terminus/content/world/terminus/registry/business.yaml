@@ -40,13 +40,13 @@ data:
       wageRate: 4
   rosterSlots:
     - positionKey: registrar
-      assignee: /world/terminus/registry/clerk
+      assignee: /world/terminus/registry/agent/clerk
       schedule: []
     - positionKey: magistrate
-      assignee: /world/terminus/registry/clerk
+      assignee: /world/terminus/registry/agent/clerk
       schedule: []
     - positionKey: gauger
-      assignee: /world/terminus/registry/clerk
+      assignee: /world/terminus/registry/agent/clerk
       schedule: []
   banksAt: goodkin
   operatingLocations:

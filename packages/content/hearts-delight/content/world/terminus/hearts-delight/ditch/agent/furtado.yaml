@@ -3,7 +3,7 @@
 # ditch is every morning before the heat. His turns are the company's rota;
 # nobody has to watch him take them.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

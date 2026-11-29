@@ -6,3 +6,30 @@
 - { row: /world/testbed/agent/kind-fixture, field: (row), change: added }
 - { row: /world/testbed/agent/kind-child-own, field: (row), change: added }
 - { row: /world/testbed/agent/kind-child-removes, field: (row), change: added }
+
+# W3 — the person kind replaces the student row (D4).
+- { row: /stuff/agent/costume/student, field: (row), change: removed }
+- { row: /stuff/agent/person, field: (row), change: added }
+# W3 — the fourteen who wore nothing gain the person kind's plain clothes (RC2).
+- { row: /world/terminus/infirmary/agent/nurse, field: costume, change: plain clothes }
+- { row: /world/testbed/agent/attendant, field: costume, change: plain clothes }
+- { row: /world/testbed/agent/clerk, field: costume, change: plain clothes }
+- { row: /world/testbed/agent/greeter, field: costume, change: plain clothes }
+- { row: /world/testbed/agent/host, field: costume, change: plain clothes }
+- { row: /world/testbed/agent/stand-in, field: costume, change: plain clothes }
+- { row: /world/testbed/agent/teller, field: costume, change: plain clothes }
+- { row: /world/terminus/university-avenue/agent/gus, field: costume, change: plain clothes }
+- { row: /world/newbie-wilds/agent/sellsword, field: costume, change: plain clothes }
+- { row: /world/terminus/eternal/duncan-hall/agent/katie, field: costume, change: plain clothes }
+- { row: /world/terminus/gazette/agent/editor, field: costume, change: plain clothes }
+- { row: /world/terminus/mayfield-row/agent/walter, field: costume, change: plain clothes }
+- { row: /world/terminus/realty/agent/ricky, field: costume, change: plain clothes }
+- { row: /world/terminus/terminal/agent/clerk, field: costume, change: plain clothes }
+# W3 — the misfiled rows move (D12). The carcass and the key ring leave
+# the agent branch (so leave the dump); the clerk moves under `agent/`.
+- { row: /trade/cooking/agent/hanging-carcass, field: (row), change: removed (now /trade/cooking/thing/hanging-carcass) }
+- { row: /world/terminus/eternal/duncan-hall/agent/master-ring, field: (row), change: removed (now …/duncan-hall/thing/master-ring) }
+- { row: /world/terminus/eternal/duncan-hall/agent/katie, field: props, change: the key ring's new path }
+- { row: /world/terminus/registry/clerk, field: (row), change: removed }
+- { row: /world/terminus/registry/agent/clerk, field: (row), change: added (the same row) }
+- { row: /world/terminus/registry/business, field: rosterSlots, change: the clerk's new path }

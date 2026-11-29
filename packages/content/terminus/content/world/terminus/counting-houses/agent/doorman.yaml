@@ -2,7 +2,7 @@
 # the Circle parlor, on shift, by the dress code below: the criterion is
 # on this row, and he says it out loud.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/greatcoat

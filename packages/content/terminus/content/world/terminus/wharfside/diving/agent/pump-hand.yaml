@@ -1,7 +1,7 @@
 # The pump hand (underwater C3/C5) — Dunny, who works the air pump on the
 # quay whenever a diver is down on its hose, and talks to it.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

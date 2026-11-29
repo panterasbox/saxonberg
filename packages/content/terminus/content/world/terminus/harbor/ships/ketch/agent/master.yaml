@@ -2,7 +2,7 @@
 # `master` seat, on her deck. Her voyages are not automated this build:
 # the drive lays her courses by appointing a player to the seat.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

@@ -4,7 +4,7 @@
 # so the glasshouse is capital a player works, not an automated faucet
 # (a producer brain is a deferred seam).
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

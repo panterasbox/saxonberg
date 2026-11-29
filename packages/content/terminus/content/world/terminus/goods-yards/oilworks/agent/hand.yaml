@@ -4,7 +4,7 @@
 # carrying casks to the cash-and-carry counter and consigning them AS the oil
 # works. The counter path is this config's, never the trade's.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Marn Hesk
   keywords: [hand, marn, hesk, cooper, oil, works]

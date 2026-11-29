@@ -6,7 +6,7 @@
 # She is right about the Westerlies; the old chart in the Hesper's hold
 # is not.
 class: /system/water/agent/Pilot
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

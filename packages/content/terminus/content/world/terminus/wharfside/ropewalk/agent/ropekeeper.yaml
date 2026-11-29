@@ -1,7 +1,7 @@
 # The ropekeeper (cordage D17) — the master of the walk, who lays rope and
 # sells it, and buys back what is sound.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

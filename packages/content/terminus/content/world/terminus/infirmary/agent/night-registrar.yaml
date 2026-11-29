@@ -3,7 +3,7 @@
 # never shouts a shortage at 3 a.m. (no room `say`), though the floor
 # still gets served and the ticker still gets the notice.
 class: /platform/agent/Extra
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/white-coat

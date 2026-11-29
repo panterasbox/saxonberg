@@ -205,7 +205,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
               rosterSlots: [
                 {
                   positionKey: "magistrate",
-                  assignee: "/world/terminus/registry/clerk",
+                  assignee: "/world/terminus/registry/agent/clerk",
                   schedule: [],
                 },
               ],
@@ -215,7 +215,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
       );
       const clerk = makeStuffAtPath(
         () => new NPC(),
-        "/world/terminus/registry/clerk"
+        "/world/terminus/registry/agent/clerk"
       );
       await expect(
         GovernmentApi.holdsSeat(clerk, "terminus-city", "magistrate")
@@ -245,7 +245,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
               rosterSlots: [
                 {
                   positionKey: "magistrate",
-                  assignee: "/world/terminus/registry/clerk",
+                  assignee: "/world/terminus/registry/agent/clerk",
                   schedule: [],
                 },
               ],
@@ -255,7 +255,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
       );
       const clerk = makeStuffAtPath(
         () => new NPC(),
-        "/world/terminus/registry/clerk"
+        "/world/terminus/registry/agent/clerk"
       );
       clerk.employments = [
         {
@@ -282,7 +282,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
             rosterSlots: [
               {
                 positionKey: "magistrate",
-                assignee: "/world/terminus/registry/clerk",
+                assignee: "/world/terminus/registry/agent/clerk",
                 schedule: [],
               },
             ],
@@ -293,7 +293,7 @@ describe("GovernmentApi / GovernmentLogic", () => {
     const views = await GovernmentApi.seatsOf("terminus-city");
     expect(views).toHaveLength(1);
     expect(views[0]!.seat.key).toBe("magistrate");
-    expect(views[0]!.holder).toBe("/world/terminus/registry/clerk");
+    expect(views[0]!.holder).toBe("/world/terminus/registry/agent/clerk");
     await expect(GovernmentApi.seatsOf("no-such-gov")).resolves.toEqual([]);
   });
 

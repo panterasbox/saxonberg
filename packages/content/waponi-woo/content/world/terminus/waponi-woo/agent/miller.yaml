@@ -1,5 +1,5 @@
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Old Tomas
   keywords: [miller, tomas, mule, mill]

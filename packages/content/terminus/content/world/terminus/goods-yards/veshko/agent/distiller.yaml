@@ -3,7 +3,7 @@
 # House consigns it there), mash it to a rum wash, ferment it in a vat,
 # run the still with a banded cut, bottle and consign the rum.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Tobias Marr
   keywords: [distiller, tobias, marr, beard, still]

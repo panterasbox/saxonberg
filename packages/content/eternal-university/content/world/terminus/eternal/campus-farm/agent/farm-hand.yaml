@@ -9,7 +9,7 @@
 # hungriest the same way. She sells nothing (`shelf: ''`) and draws
 # nothing (`drawEvery: 0`): the farm is the University's.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

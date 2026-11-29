@@ -1,7 +1,7 @@
 # The dive master (underwater C5) — Hob Morrow, who has been down in the
 # Kestrel more times than anybody living and sells the gear to do it.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

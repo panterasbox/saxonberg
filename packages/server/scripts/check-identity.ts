@@ -317,7 +317,7 @@ function main(): void {
     // A character is a row with a brain. ⚠ Census by BRAIN, never by
     // path: an earlier count used `*/agent/*` as a proxy for a kind and
     // swept in a corpse, a hog carcass and a key ring while MISSING
-    // Odile, whose row is `terminus/registry/clerk.yaml`.
+    // Odile, whose row was `terminus/registry/clerk.yaml` (now under `agent/`).
     if (!Array.isArray(row.data.behaviors)) continue;
     const classPath = typeof row.raw.class === 'string' ? row.raw.class : null;
     if (!classPath) continue;

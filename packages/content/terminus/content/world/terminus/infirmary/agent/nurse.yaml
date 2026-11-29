@@ -4,6 +4,8 @@
 # The physician (Aldis) is the intervention side — diagnosis, operations,
 # prescribing.
 class: /platform/agent/Cast
+# ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
+extends: /stuff/agent/person
 data:
   name: Mabley Crole
   keywords: [nurse, mabley, crole, brisk]

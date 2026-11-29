@@ -3,7 +3,7 @@
 # `painter` — that is what the word means to anyone (the owner); the boat's
 # bow line answers to "bow line".
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket
