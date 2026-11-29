@@ -198,8 +198,11 @@ untouched — any character, by play standing.
 - **The public face**: `CompactApi.publicFaceOf(playerId)` → `{ name,
   seat?, acting? }` — the account's Compact character's stored name, the
   first office in apparatus order it holds, and whether that seat is the
-  founder default. The front page's host line (client-shell.md § The front
-  door) is this, and nothing in it can carry a credential.
+  founder default; the show tile's host line uses its name only.
+  ⭐ `CompactApi.publicFaceOfOffice(officeKey)` answers the same shape for
+  whoever holds a SEAT, plus the holder's `avatar` (`PersonaMixin`, a media
+  key) — the front page's **masthead** is the Prime Minister's (client-shell.md
+  § The front door). Neither can carry a credential.
 - ⚠ **Deferred seams**: no character deletion ships — the act that adds it
   calls the same lock and relies on the first-character fallback; the
   ballot verb asks `CompactApi.isCompactCharacter` before

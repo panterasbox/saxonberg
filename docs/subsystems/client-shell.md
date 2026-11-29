@@ -1172,7 +1172,16 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
 1. **the host bar** — the Pantera's Box mark and *A Pantera's Box
    community ↗*;
 2. **identity** — the seal, SAXONBERG, and *"…you'd be joining before
-   1.0."*;
+   1.0."*; and at its right, ⭐ **the masthead**: the Prime Minister's seat
+   holder by name, *ACTING PRIME MINISTER* beneath in the page's gold small
+   caps while the seat is the founder default, and the holder's own avatar
+   image (`player avatar`, a media key on `PersonaMixin`) round beside it.
+   Not vanity (the owner, review 2026-11-29): a visitor from the stream sees
+   the name the founder broadcasts under — *you're in the right place* — and
+   the seat says *this isn't just a normal RPG* to someone who reads nothing
+   else. It reads the **seat** (`CompactApi.publicFaceOfOffice`), never the
+   featured show, so it is right whoever's program is on; modest in size,
+   wrapping under the tagline on a phone;
 3. **above the fold** — on the left, *What you're signing up for*: the
    three chambers (Make / Fund / Play) as sentences; on the right (≤360px),
    **sign-in** (the came-from line, the providers, the guest row and its
@@ -1198,23 +1207,23 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
    `https:` URL; nothing is set by default).
 
 ⭐ **The page's facts come from one anonymous read**, `GET /api/front`
-(`backend/FrontRoutes.ts`), which fans out to its slices — `show` (with
-its `host` line), `events` (two calendar reads, `PressApi.comingUp` and
+(`backend/FrontRoutes.ts`), which fans out to its slices — `masthead`
+(the seat holder's face), `show` (with its host's name), `events` (two calendar reads, `PressApi.comingUp` and
 `StreamApi.comingUp`, each absent alone and merged soonest first — W8),
 `links` — each under its own 4000 ms
 budget and each **absent alone** when it throws, overruns or is empty
 (front-page-sources D28; 4000 not 1500, D28b — nothing waits on the read,
 and 1500 ms dropped slices thirteen times in one session on a loaded box). Every row is projected onto a frozen wire type
-(`FrontShow`/`FrontHost`/`FrontEvent`/`FrontNeedRow`/`FrontLinks`, the
+(`FrontShow`/`FrontHost`/`FrontEvent`/`FrontLinks`, the
 `PublicReleaseRow` precedent), so nothing an Api adds later reaches the
 open internet; the non-show slices are memoized 15 s. Sign-in never waits
 on it. What each block shows:
 
 - **The host line** (on the show tile's byline): the show's host — the
   account whose home owns the program, else its runner — named by that
-  account's **Compact character** (governance.md), with beneath it the
-  first Compact seat that character holds, *Acting* while the seat is the
-  founder default. No credential (email, handle) is ever a label.
+  account's **Compact character** (governance.md), **the name only**: the
+  seat is the masthead's, never a caption under the show (review
+  2026-11-29). No credential (email, handle) is ever a label.
 - **The Play chamber's block** — *The world needs* — is **absent**: demand
   has its own design ([demand-slate](../slates/society/demand-slate.md)),
   like Make's and Fund's blocks.
