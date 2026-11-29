@@ -176,6 +176,36 @@ somehow."*
    absent* holds per line.
 3. **Saxonberg is its own content build**, parallel to builds 2–3 (§ 6b).
 
+## 6d. ⭐ Content demand — the Worldcrafting row (2026-11-29) **[DECIDED — the owner: *"yeah this will work. the line on your profile is a good addition"*]**
+
+The owner: *"we want to have a standing demand for content developers to do their worldcrafting … it's too early to
+actually staff that … but I absolutely want prospective content authors thinking about the kind of content they'd write
+for the game when it's ready … we're launching with very very little actual content, purposefully. But also that makes
+content demand outstrip every other demand in the game because it's what satisfies all the others … I dont actually
+want people to apply as content developers."*
+
+Within front-page-slate's rule (*no "coming soon" … every band is real or absent*), the row says only what is true now,
+with a **waiting state tied to a stated condition** (the Editor in Chief row's precedent):
+
+> **Worldcrafting** · *the world launches nearly empty, on purpose. Everything marked "imported today" is waiting for
+> someone to build it. Builders earn labor standing from how much players use what they make, and zorkmids by
+> commission. Parcels open once the foundations are in.*
+> **Read the design** · **I'd like to build**
+
+1. **The brief is derived** — every *Buying · … · imported today* line in Play (§ 6c) is content nobody has built: **the
+   imports are the content demand**, live and honest.
+2. **Pay is designed, not promised** — labor standing by draw through the standing cascade
+   ([standing-mint-slate](./standing-mint-slate.md)); zorkmids by commission (markets-slate: *content — standing by
+   default, zorkmids only by commission*).
+3. **The condition is real** — parcels open once energy-industry E1–E5 land
+   ([energy-industry-slate](../trades/energy-industry-slate.md) § 3).
+4. **Two actions, neither an application** — **Read the design** (the slates are public; the source is AGPL); **I'd
+   like to build** — a line on your profile, listed in a **worldcrafters** listing in the directory
+   ([directory-slate](./directory-slate.md)): interest, not an application — no form, no review, no seat; the list to
+   call on when parcels open.
+5. **No openings or seats until parcels open** — then the waiting state becomes the real thing (bounties, commissions or
+   contracts — the owner's call then).
+
 ## 7. Open
 
 1. **Household final demand.** Today's roots are the bar's staff (from this slate) and the grain
