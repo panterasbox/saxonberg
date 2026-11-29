@@ -30,6 +30,9 @@ data:
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
         - /stuff/thing/clothes/field-jacket
+      # ⭐ Where the seat's weather clothes hang (cast-in-winter D14): taken
+      # down when it is cold in the yard, hung back when it is not.
+      pegs: /world/terminus/hearts-delight/dairy/thing/coat-pegs
   rosterSlots:
     # ⭐ The dairywoman works her own byre (cast-in-winter W8, conflict 2):
     # until now she held no shift, so she never came on shift at all.
@@ -43,13 +46,6 @@ data:
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [5, 19] }
   banksAt: goodkin
-  # ⭐ What the dairy gives its hands (cast-in-winter W8): the byre to warm
-  # up in (its herd warms it), the byre's water butt, and the outdoor layers
-  # on its pegs.
-  amenities:
-    warmth: /world/terminus/hearts-delight/dairy/place/byre
-    water: /stuff/thing/fixture/water-butt
-    pegs: /world/terminus/hearts-delight/dairy/thing/coat-pegs
   operatingLocations:
     - /world/terminus/hearts-delight/dairy/place/yard
     - /world/terminus/hearts-delight/dairy/place/byre

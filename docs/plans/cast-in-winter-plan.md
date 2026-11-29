@@ -1364,6 +1364,21 @@ house's declaration; `rg "wearGarments|putOn" S/lib` shows one seating
 implementation. Each checkpoint is made to fail once (B2).
 Commit: `build(cast-in-winter W6): amenities on the house, fending in the deliberation`.
 
+> **Re-planned in review (owner, 2026-11-29): amenities are DERIVED.**
+> `Business` and `Locality` were two very different tiers carrying one key,
+> and a home could not say anything at all. Now a need is answered in the
+> places a hand may use, nearest claim first: work (the houses'
+> `operatingLocations`), home (`presence.offShift`) and the town's commons.
+> Each is matched by the protocol the fixtures already speak
+> (`WaterDrawable`, `PricedOffer`, the warmest air). The one declaration
+> left is `Locality.commons`, a town-tier fact: what in the town is
+> public. `pegs` moved to the seat (`positions[].pegs`), and `fire`/`fuel`
+> moved to the `stokes` duty's config on the seat. The `Amenities` value
+> and `lint:amenities` are deleted; `lint:commons` checks the commons and
+> the seat pegs. A cottage now answers its owner's needs with nothing
+> written. A hut still has to be one of its house's premises (the ice
+> company lists its shanty, last).
+
 ### W7 — Settling the unwatched (D15, D16) ✅ (re-planned)
 
 > **Re-planned in place.** D15's arithmetic settle (an event loop over the

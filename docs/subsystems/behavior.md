@@ -31,22 +31,29 @@ inherits it visibly and one who must not says `{ remove:
   wanted, a degree down → pressing, near the floor → critical); thirst
   and hunger off the reserves (< 50 / 30 / 15 %).
 - `NPC.seeTo(kind)` dresses first (`dress()`: shivering → the warmest piece
-  off the house's `amenities.pegs`; sweating in a borrowed piece → hang it
-  back), then goes where the discomfort is answered — the house's
-  `amenities`, else the town's (a `Locality`'s `amenities`, the commons) —
-  and uses it **by the verbs a player uses** (`drink from`, `buy`, `eat`,
-  `get`/`wear`/`remove`/`put`), so every record is the ordinary one.
+  off the pegs the hand's SEAT names, `positions[].pegs`; sweating in a
+  borrowed piece → hang it back), then goes where the discomfort is
+  answered and uses it **by the verbs a player uses** (`drink from`, `buy`,
+  `eat`, `get`/`wear`/`remove`/`put`), so every record is the ordinary one.
   Answered nowhere: the discomfort stands.
+- ⭐⭐ **Where is DERIVED, not declared** (review, 2026-11-29): `answerFor`
+  looks, nearest claim first, in the places the hand may use — its work
+  (each house's `operatingLocations`), its home (its presence's off-shift
+  place), and the town's **commons** (`Locality.commons`, the one
+  declaration: what in the town is public). Water is anything water is
+  drawn from (`WaterDrawable`), food a priced offer it can afford, warmth
+  the warmest of those places if it is a few degrees warmer than here. A
+  house or a home declares nothing; a second dairy, or a cottage, works by
+  what stands in it.
 - When nothing presses and it is away, `returnFromFending()` takes it back.
 - At shift end `leavingShift()` hangs up every borrowed piece
   (`NPC.seatKit` under `pegs:<path>`).
 
 `stokes` stays separate (`kind: work` — keeping the house fire is the
-house's work, not the hand's comfort), and since W6 tends only **its own
-house's** `amenities.fire` (fed `amenities.fuel`): the first-burner
-fallback and the brain's own `fire`/`fuel` config are retired, so a hand
-never feeds another house's fire from that house's fuel. See
-[amenities](./employment.md) and cast-in-winter D11–D14.
+house's work, not the hand's comfort). It tends only the fire **its seat's
+duty names** (`config: { fire, fuel }` on `positions[].duties`), in the room
+it stands in: the first-burner fallback is retired, so a hand never feeds
+another house's fire from that house's fuel. See cast-in-winter D11–D14.
 
 ## The model
 

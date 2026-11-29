@@ -32,14 +32,12 @@
  * Presence-gated (the default): a fire tended for nobody burns its
  * charcoal for nobody. It is lit when somebody is there to want it.
  *
- * ⭐ **Which fire, and what fuel, is the HOUSE's** (cast-in-winter D12,
- * exception 7): the house a hand is on shift for declares
- * `amenities.fire` (the burner's row) and, for a fire fed something not
- * tagged `fuel`, `amenities.fuel` (a word). A hand tends only its own
- * house's declared fire — never the first burner in a room it visits,
- * which would feed another house's fire from that house's fuel. A house
- * that declares no fire asks no tending. (The `fire`/`fuel` config this
- * brain used to take is retired: one place to name the house fire.)
+ * ⭐ **Which fire, and what fuel, the SEAT says** (cast-in-winter D12,
+ * exception 7): the duty's own config on the house's position — `fire`,
+ * the burner's row, and `fuel`, a word for a fire fed something not tagged
+ * `fuel`. A hand tends only that fire, in the room it stands in; never the
+ * first burner in a room it visits (which would feed another house's fire
+ * from that house's fuel). A duty that names no fire asks no tending.
  */
 
 import type { EngagementSlot } from '../activity/Engaged';
@@ -47,7 +45,6 @@ import type { BrainContext, BrainStatics } from './brain';
 import type { Stuff } from '../stuff/Stuff';
 import type { Burner } from '../fire/Burner';
 import { MixinApi } from '../../api/mixin';
-import { StuffApi } from '../../api/stuff';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import type { TaskKind } from './Urgency';
@@ -66,7 +63,7 @@ export const brain = class {
   static claims: readonly EngagementSlot[] = ['hands'];
 
   static urgency(ctx: BrainContext): Urgency {
-    const job = fireJob(ctx.host);
+    const job = fireJob(ctx.host, ctx.config);
     if (!job) return new Urgency('idle');
     return new Urgency(
       'wanted',
@@ -76,7 +73,7 @@ export const brain = class {
 
   static async act(ctx: BrainContext): Promise<void> {
     const host = ctx.host;
-    const job = fireJob(host);
+    const job = fireJob(host, ctx.config);
     if (!job) return;
     const { fire, fuel } = job;
     const fireStuff = fire as unknown as Stuff;
@@ -113,28 +110,19 @@ export const brain = class {
  * (with fuel in its bed or in reach) or lit and nearly out (with fuel in
  * reach).
  */
-function fireJob(host: Stuff): { fire: Burner; fuel: Stuff | null } | null {
-  if (!MixinApi.isEmployed(host) || !MixinApi.isContainable(host)) return null;
+function fireJob(host: Stuff, config: Record<string, unknown>): { fire: Burner; fuel: Stuff | null } | null {
+  const firePath = typeof config.fire === 'string' ? config.fire : null;
+  if (!firePath || !MixinApi.isContainable(host)) return null;
   const room = host.getContainer();
   if (!room || !MixinApi.isContainer(room)) return null;
   const here: Stuff[] = [...room.getContents()];
-  // The house fire of a house this hand is on shift for, standing here.
-  for (const e of host.getActiveEmployments()) {
-    if (!host.isOnShiftFor(e.organizationPath)) continue;
-    const house = StuffApi.findByTemplatePath(e.organizationPath);
-    if (!house || !MixinApi.isBusiness(house)) continue;
-    const amenities = house.getAmenities();
-    const firePath = amenities.get('fire');
-    if (!firePath) continue;
-    const fire = here.find((t): t is Stuff & Burner => MixinApi.isBurner(t) && t.getTemplatePath() === firePath);
-    if (!fire) continue;
-    const fuel = fuelIn(here, host, amenities.get('fuel') ?? undefined);
-    const low = fire.fuelRemaining() < LOW_FUEL_KG;
-    if (fire.isLit()) return low && fuel ? { fire, fuel } : null;
-    // Cold: worth the beat if it can be lit — fuel in the bed, or to hand.
-    return fire.fuelRemaining() > 0 || fuel ? { fire, fuel } : null;
-  }
-  return null;
+  const fire = here.find((t): t is Stuff & Burner => MixinApi.isBurner(t) && t.getTemplatePath() === firePath);
+  if (!fire) return null;
+  const fuel = fuelIn(here, host, typeof config.fuel === 'string' ? config.fuel : undefined);
+  const low = fire.fuelRemaining() < LOW_FUEL_KG;
+  if (fire.isLit()) return low && fuel ? { fire, fuel } : null;
+  // Cold: worth the beat if it can be lit — fuel in the bed, or to hand.
+  return fire.fuelRemaining() > 0 || fuel ? { fire, fuel } : null;
 }
 
 /** The first thing made to burn, loose in the room or carried by the hand. */

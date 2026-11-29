@@ -7,7 +7,6 @@
  * stubbed (`isFulfilling`), because that is the employment suite's claim.
  */
 import '../../../../test-bootstrap';
-import BusinessEntity from '../../../platform/idea/Business';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { brain as stokes } from '../stokes';
 import type { BrainContext } from '../brain';
@@ -84,20 +83,10 @@ beforeEach(() => {
   stampTemplatePathForTest(forge as unknown as Stuff, '/test/thing/forge');
   ContainmentApi.move(forge, room);
   ContainmentApi.move(hand, room);
-  // ⭐ The house says which fire is its own (cast-in-winter D12).
-  house({ fire: '/test/thing/forge' });
-  vi.spyOn(hand, 'getActiveEmployments').mockReturnValue([{ organizationPath: HOUSE } as never]);
-  vi.spyOn(hand, 'isOnShiftFor').mockReturnValue(true);
 });
 
-const HOUSE = '/test/idea/smithy';
-function house(amenities: Record<string, string>): void {
-  makeStuffAtPath(() => {
-    const b = new BusinessEntity();
-    b.setAmenities(amenities);
-    return b;
-  }, HOUSE);
-}
+/** ⭐ The seat's duty names its fire (cast-in-winter D12); the gate is the seat's `while: shift`. */
+const FORGE_DUTY = { fire: '/test/thing/forge' };
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
@@ -107,8 +96,8 @@ describe('stokes', () => {
   it('⭐ on shift at a cold forge with charcoal to hand: lays it in and lights it', async () => {
     ContainmentApi.move(lump(2, true), room);
     expect(forge.isLit()).toBe(false);
-    expect(stokes.urgency(ctx()).band).toBe('wanted');
-    await stokes.act(ctx());
+    expect(stokes.urgency(ctx(FORGE_DUTY)).band).toBe('wanted');
+    await stokes.act(ctx(FORGE_DUTY));
     expect(forge.fuelRemaining()).toBeCloseTo(2, 6);
     expect(forge.isLit()).toBe(true);
     expect(said.join(' ')).toMatch(/lays a basket of charcoal in/);
@@ -118,52 +107,39 @@ describe('stokes', () => {
   it('⛔ never feeds the house its own goods — a burnable thing that is not FUEL stays put', async () => {
     const handle = lump(2, false);
     ContainmentApi.move(handle, room);
-    expect(stokes.urgency(ctx()).band).toBe('idle');
-    await stokes.act(ctx());
+    expect(stokes.urgency(ctx(FORGE_DUTY)).band).toBe('idle');
+    await stokes.act(ctx(FORGE_DUTY));
     expect(forge.fuelRemaining()).toBe(0);
     expect(forge.isLit()).toBe(false);
     expect(handle.isDestroyed()).toBe(false);
   });
 
-  it('off shift, the fire is not hers to tend', async () => {
-    vi.spyOn(hand, 'isOnShiftFor').mockReturnValue(false);
-    ContainmentApi.move(lump(2, true), room);
-    expect(stokes.urgency(ctx()).band).toBe('idle');
-    await stokes.act(ctx());
-    expect(forge.isLit()).toBe(false);
-  });
+  // ⚠ Off shift is the SEAT's gate now (`while: shift`, agent-taxonomy D5):
+  // the duty is not lent, so the brain is never asked. The drive proves it.
 
   it('a lit forge with a full bed wants nothing; a failing one is fed from the hand\'s own pockets', async () => {
     ContainmentApi.move(lump(5, true), room);
-    await stokes.act(ctx());
+    await stokes.act(ctx(FORGE_DUTY));
     expect(forge.isLit()).toBe(true);
-    expect(stokes.urgency(ctx()).band).toBe('idle');
+    expect(stokes.urgency(ctx(FORGE_DUTY)).band).toBe('idle');
     // Burnt down to a scrap, with charcoal carried:
     (forge as unknown as { fuelBed: Record<string, number> }).fuelBed = Object.fromEntries(
       Object.keys((forge as unknown as { fuelBed: Record<string, number> }).fuelBed).map((k) => [k, 0.2]),
     );
     ContainmentApi.move(lump(2, true), hand);
-    expect(stokes.urgency(ctx()).band).toBe('wanted');
-    await stokes.act(ctx());
+    expect(stokes.urgency(ctx(FORGE_DUTY)).band).toBe('wanted');
+    await stokes.act(ctx(FORGE_DUTY));
     expect(forge.fuelRemaining()).toBeCloseTo(2.2, 6);
   });
 
-  it('⛔ a fire the house does not declare is not hers to feed (exception 7)', async () => {
-    StuffApi.clearAll();
-    room = makeStuff(() => new Room());
-    hand = makeStuff(() => new Hand());
-    forge = makeStuff(() => new Forge());
-    forge.setFuelCapacityKg(20);
-    ContainmentApi.move(forge, room);
-    ContainmentApi.move(hand, room);
-    house({});
-    vi.spyOn(hand, 'getActiveEmployments').mockReturnValue([{ organizationPath: HOUSE } as never]);
-    vi.spyOn(hand, 'isOnShiftFor').mockReturnValue(true);
+  it('⛔ a duty that names no fire tends none — never the first burner in the room (exception 7)', async () => {
     ContainmentApi.move(lump(2, true), room);
-    expect(stokes.urgency(ctx()).band).toBe('idle');
+    expect(stokes.urgency(ctx({})).band).toBe('idle');
+    await stokes.act(ctx({}));
+    expect(forge.isLit()).toBe(false);
   });
 
-  it('⭐ the house names its fire and its fuel: the potter keeps her drying stove on cordwood, and leaves the kiln and its charcoal be', async () => {
+  it('⭐ the seat names its fire and its fuel: the potter keeps her drying stove on cordwood, and leaves the kiln and its charcoal be', async () => {
     // The room's FIRST burner is the forge (the kiln); the stove comes second.
     const stove = makeStuff(() => new Forge());
     stove.setFuelCapacityKg(20);
@@ -175,12 +151,9 @@ describe('stokes', () => {
     const wood = lump(3, false);
     wood.setKeywords(['cordwood', 'wood']);
     ContainmentApi.move(wood, room);
-    (StuffApi.findByTemplatePath(HOUSE) as unknown as BusinessEntity).setAmenities({
-      fire: '/test/thing/drying-stove',
-      fuel: 'cordwood',
-    });
-    expect(stokes.urgency(ctx()).band).toBe('wanted');
-    await stokes.act(ctx());
+    const cfg = { fire: '/test/thing/drying-stove', fuel: 'cordwood' };
+    expect(stokes.urgency(ctx(cfg)).band).toBe('wanted');
+    await stokes.act(ctx(cfg));
     expect(stove.isLit()).toBe(true);
     expect(stove.fuelRemaining()).toBeCloseTo(3, 6);
     expect(forge.isLit()).toBe(false);

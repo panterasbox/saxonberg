@@ -17,7 +17,7 @@ data:
   _weatherPin:
     type: clear
     mode: alive
-  # ⭐ The mere's commons (cast-in-winter W8): the warming shanty, the only
-  # warm place in the hollow. No public water or food — a placeholder venue.
-  amenities:
-    warmth: /world/terminus/hollow-mere/place/shanty
+  # ⭐ What in the hollow is public (cast-in-winter W8): the warming shanty
+  # off the shore, the only warm place there is.
+  commons:
+    - /world/terminus/hollow-mere/place/shanty

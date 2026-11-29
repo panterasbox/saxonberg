@@ -217,6 +217,13 @@ export interface PositionData {
    * setting `employment.shiftEffort`.
    */
   effort?: number;
+  /**
+   * ⭐ **Where the seat's weather clothes hang** (cast-in-winter D14): the
+   * row of a kept container (coat pegs) of the house's garments, which a
+   * holder cold on shift takes down and hangs back. Beside `kit` (the
+   * seat's own clothes, worn while held). Absent = no pegs.
+   */
+  pegs?: string;
 }
 
 /** When a seat's duty runs: on shift (the default) or whenever the seat is held. */
@@ -272,6 +279,8 @@ export class Position {
     public readonly coveredBy?: SeatCover,
     /** How hard the seat works its holder, or undefined (= the setting). See {@link PositionData.effort}. */
     public readonly effort?: number,
+    /** Where the seat's weather clothes hang, or undefined. See {@link PositionData.pegs}. */
+    public readonly pegs?: string,
   ) {}
 
   /** Build a Position from an already-typed descriptor. */
@@ -293,6 +302,7 @@ export class Position {
       Position.coerceKit(data.kit),
       Position.coerceCover(data.coveredBy),
       Position.coerceEffort(data.effort),
+      typeof data.pegs === 'string' && data.pegs.trim() !== '' ? data.pegs.trim() : undefined,
     );
   }
 
@@ -337,6 +347,7 @@ export class Position {
       Position.coerceKit(data.kit),
       Position.coerceCover(data.coveredBy),
       Position.coerceEffort(data.effort),
+      typeof data.pegs === 'string' && data.pegs.trim() !== '' ? data.pegs.trim() : undefined,
     );
   }
 
@@ -578,6 +589,7 @@ export class Position {
         : {}),
       ...(this.coveredBy ? { coveredBy: this.coveredBy } : {}),
       ...(this.effort !== undefined ? { effort: this.effort } : {}),
+      ...(this.pegs ? { pegs: this.pegs } : {}),
     };
   }
 }

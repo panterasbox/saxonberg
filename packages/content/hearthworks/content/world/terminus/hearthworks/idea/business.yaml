@@ -42,6 +42,7 @@ data:
         # beat, so it outranks the idle business below.
         - brain: /lib/behavior/stokes
           trigger: candidate
+          config: { fire: /stuff/thing/Forge }
     - key: cook
       noun: cook
       label: minding the hearth
@@ -154,10 +155,6 @@ data:
     # is seen while it is shut, and the cook posts a supply job.
     - { category: ice, unit: count, level: 1, supplier: /world/terminus/hollow-mere/idea/ice-company, exemplar: /stuff/thing/ice-block }
   banksAt: goodkin
-  # ⭐ The house fire the smith keeps (cast-in-winter D12): the smithy's
-  # forge, a clone of the commons' Forge row.
-  amenities:
-    fire: /stuff/thing/Forge
   operatingLocations:
     - /world/terminus/hearthworks/place/smithy
     - /world/terminus/hearthworks/place/cookhouse

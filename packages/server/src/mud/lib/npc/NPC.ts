@@ -24,7 +24,6 @@ import { PropsMixin } from '../stuff/Props';
 import { BehavedMixin } from '../behavior/Behaved';
 import type { FieldMeta } from '../mixin';
 import { Presence, type PresenceData } from './Presence';
-import type { AmenityKey } from './Amenities';
 import { Urgency, URGENCY_BANDS } from '../behavior/Urgency';
 import { AddressApi } from '../../api/address';
 import { BankingApi } from '../../api/banking';
@@ -74,6 +73,9 @@ interface HeldSeat {
 export type Discomfort = 'cold' | 'thirst' | 'hunger';
 const DISCOMFORTS: readonly Discomfort[] = ['cold', 'thirst', 'hunger'];
 
+/** How much warmer than here a place must be to be worth going to for warmth, K. */
+const WARMER_BY_K = 3;
+
 /** The share of its purse a hand will spend on a meal (the `eats` brain's rule, folded in). */
 const SPEND_FRACTION = 0.25;
 
@@ -82,42 +84,6 @@ function keywordOf(thing: Stuff): string | null {
   if (!MixinApi.isPerceptible(thing)) return null;
   const words = thing.getKeywords();
   return words.length > 0 ? CommandLineApi.word(words[0]!) : null;
-}
-
-/**
- * An amenity entry, found: the standing thing or place at that path, or one
- * of that kind (a clone of that row) in the hand's place or the house's
- * premises. A warm PLACE loads on use.
- */
-async function locateAmenity(
-  entry: string,
-  here: (Stuff & Container) | null,
-  premises: readonly string[],
-  isPlace: boolean,
-): Promise<Stuff | null> {
-  // A warm place stands up on use (it may be nobody's but the hand's).
-  if (isPlace) return StuffApi.singleton<Stuff>(entry).catch(() => null);
-  let standing: Stuff | null = null;
-  try {
-    standing = StuffApi.findByTemplatePath(entry) ?? null;
-  } catch {
-    // @quiet ⚠ A kind with many clones (every byre's water butt) is ambiguous as a
-    // standing path: look for the one in this hand's place below.
-    standing = null;
-  }
-  if (standing) return standing;
-  const places: Stuff[] = [];
-  if (here) places.push(here);
-  for (const path of premises) {
-    const p = StuffApi.findByTemplatePath(path);
-    if (p) places.push(p);
-  }
-  for (const place of places) {
-    if (!MixinApi.isContainer(place)) continue;
-    const found = place.getContents().find((c) => c.getTemplatePath() === entry);
-    if (found) return found;
-  }
-  return null;
 }
 
 /** The conditions a body gets from neglect — what a role's fresh body sheds (D17). */
@@ -433,8 +399,7 @@ export class NPC extends NPCBase {
     const self = this as unknown as Stuff;
     if (!MixinApi.isMobile(self) || !MixinApi.isContainable(self) || !MixinApi.isCommandGiver(self)) return false;
     if (kind === 'cold' && (await this.dress())) return true;
-    const key: AmenityKey = kind === 'cold' ? 'warmth' : kind === 'thirst' ? 'water' : 'food';
-    const target = await this.amenity(key);
+    const target = await this.answerFor(kind);
     if (!target) return false;
     const place = target.isPlace() ? target : MixinApi.isContainable(target) ? target.getEnclosingPlace() : null;
     if (!place || !MixinApi.isContainer(place)) return false;
@@ -486,7 +451,7 @@ export class NPC extends NPCBase {
   public async dress(): Promise<boolean> {
     const self = this as unknown as Stuff;
     if (!MixinApi.isThermalRegulation(self) || !MixinApi.isCommandGiver(self) || !MixinApi.isContainer(self)) return false;
-    const pegs = await this.amenity('pegs');
+    const pegs = this.seatPegs();
     if (!pegs || !MixinApi.isContainer(pegs)) return false;
     const pegWord = keywordOf(pegs);
     if (!pegWord) return false;
@@ -567,30 +532,100 @@ export class NPC extends NPCBase {
   }
 
   /**
-   * ⭐ **Where an amenity is, for this hand** (D11): its houses first (each
-   * active employment's business), then the town its place is in (the
-   * commons). An entry names the standing thing or place at its path, or
-   * the one of that kind in the hand's place or the house's premises.
-   * Places load on use. Null when nothing answers.
+   * ⭐⭐ **The places this hand may use, nearest claim first** (D11): its
+   * work (each house's premises and the stations of its seats), its home
+   * (its presence's off-shift place, standing up on use), then the town's
+   * commons (`Locality.commons`, the places and fixtures that are public).
+   * Never a search of the world: only places the hand has a reason to use.
    */
-  public async amenity(key: AmenityKey): Promise<Stuff | null> {
+  private async entitledPlaces(): Promise<Stuff[]> {
     const self = this as unknown as Stuff;
-    const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
-    const tries: { entry: string; premises: string[] }[] = [];
+    const out: Stuff[] = [];
+    const add = (p: Stuff | null | undefined): void => {
+      if (p && MixinApi.isContainer(p) && !p.isThing() && !out.includes(p)) out.push(p);
+    };
+    const standing = (path: string): Stuff | null => {
+      try {
+        return StuffApi.findByTemplatePath(path) ?? null;
+      } catch {
+        // @quiet a path standing twice is no one place — skip it
+        return null;
+      }
+    };
     for (const e of this.getActiveEmployments()) {
       const house = StuffApi.findByTemplatePath(e.organizationPath);
       if (!house || !MixinApi.isBusiness(house)) continue;
-      const entry = house.getAmenities().get(key);
-      if (entry) tries.push({ entry, premises: [...house.getOperatingLocations()] });
+      for (const path of house.getOperatingLocations()) add(standing(path));
     }
-    if (here) {
-      const town = await AddressApi.resolveLocalityFor(here);
-      const entry = town?.getAmenities().get(key) ?? null;
-      if (entry) tries.push({ entry, premises: [] });
+    const home = this.getPresence().home();
+    if (home) add(await StuffApi.singleton<Stuff>(home).catch(() => null));
+    const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
+    const town = here ? await AddressApi.resolveLocalityFor(here) : null;
+    for (const path of town?.getCommons() ?? []) {
+      const thing = standing(path);
+      if (thing && thing.isThing()) add(MixinApi.isContainable(thing) ? thing.getEnclosingPlace() : null);
+      else add(thing ?? (await StuffApi.singleton<Stuff>(path).catch(() => null)));
     }
-    for (const { entry, premises } of tries) {
-      const found = await locateAmenity(entry, here, premises, key === 'warmth');
-      if (found) return found;
+    return out;
+  }
+
+  /**
+   * ⭐ **What answers a discomfort, for this hand** (D11, D13) — found in
+   * the places it may use, by what the fixtures already are: water from
+   * anything water is drawn from, food from a priced offer it can afford,
+   * warmth from the warmest of its places, if it is warmer than here by a
+   * few degrees. In a town's commons only what the town lists is public.
+   */
+  public async answerFor(kind: Discomfort): Promise<Stuff | null> {
+    const self = this as unknown as Stuff;
+    const places = await this.entitledPlaces();
+    const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
+    const here0 = here && places.includes(here) ? [here] : [];
+    const ordered = [...here0, ...places.filter((p) => p !== here)];
+    const town = here ? await AddressApi.resolveLocalityFor(here) : null;
+    const publicPaths = new Set(town?.getCommons() ?? []);
+    const workOrHome = new Set(places.filter((p) => !publicPaths.has(p.getTemplatePath() ?? '')));
+    const usable = (place: Stuff, thing: Stuff): boolean =>
+      workOrHome.has(place) || publicPaths.has(thing.getTemplatePath() ?? '') || publicPaths.has(place.getTemplatePath() ?? '');
+    if (kind === 'cold') {
+      const airOf = (p: Stuff): number | null => (MixinApi.isAtmospheric(p) ? p.envelopeTemperatureSync() : null);
+      const hereK = here ? airOf(here) : null;
+      let best: Stuff | null = null;
+      let bestK = (hereK ?? 0) + WARMER_BY_K;
+      for (const p of ordered) {
+        const k = airOf(p);
+        if (k !== null && k > bestK) {
+          best = p;
+          bestK = k;
+        }
+      }
+      return best;
+    }
+    for (const place of ordered) {
+      if (!MixinApi.isContainer(place)) continue;
+      for (const thing of place.getContents()) {
+        if (!usable(place, thing)) continue;
+        if (kind === 'thirst' && MixinApi.isWaterDrawable(thing)) return thing;
+        if (kind === 'hunger' && MixinApi.isPricedOffer(thing) && (await this.chooseFood(thing))) return thing;
+      }
+    }
+    return null;
+  }
+
+  /** The house's coat pegs for a seat this hand holds (D14), standing in its premises, or null. */
+  private seatPegs(): Stuff | null {
+    for (const e of this.getActiveEmployments()) {
+      const house = StuffApi.findByTemplatePath(e.organizationPath);
+      if (!house || !MixinApi.isOrganization(house)) continue;
+      for (const seat of house.seatsOf(this)) {
+        if (!seat.pegs) continue;
+        try {
+          const pegs = StuffApi.findByTemplatePath(seat.pegs);
+          if (pegs && MixinApi.isContainer(pegs)) return pegs;
+        } catch {
+          // @quiet the pegs row standing twice is no one peg board — none
+        }
+      }
     }
     return null;
   }

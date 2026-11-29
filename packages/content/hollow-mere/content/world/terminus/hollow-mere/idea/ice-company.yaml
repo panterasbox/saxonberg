@@ -46,9 +46,10 @@ data:
       effort: 2
       duties:
         # ⭐ A cutter come in to the shanty to warm up lights its brazier
-        # (cast-in-winter W8) — the house's fire, the house's cordwood.
+        # (cast-in-winter W8) — the seat names the fire and its cordwood.
         - brain: /lib/behavior/stokes
           trigger: candidate
+          config: { fire: /stuff/thing/brazier, fuel: cordwood }
         - brain: /trade/ice/behavior/harvests
           trigger: candidate
           while: held
@@ -90,12 +91,6 @@ data:
       schedule:
         - { days: [0, 1, 2, 3, 4, 5], hours: [7, 16], season: [fall, winter] }
   banksAt: goodkin
-  # ⭐ What the company gives its hands (cast-in-winter W8): the shanty off
-  # the shore to warm up in, its brazier, fed cordwood.
-  amenities:
-    warmth: /world/terminus/hollow-mere/place/shanty
-    fire: /stuff/thing/brazier
-    fuel: cordwood
   # ⭐ Off shift, the company's people go to its shed by their own hours
   # (persistence-model D15 — each hand's `frequents` the shed; the drive, run
   # 4: with nowhere to go, the winter crew stood on in the mere all summer —
@@ -109,3 +104,6 @@ data:
     - /world/terminus/hollow-mere/small-house/thing/stack
     - /world/terminus/hollow-mere/place/pool
     - /world/terminus/hollow-mere/shed/place/shed
+    # ⭐ The warming shanty is the company's (cast-in-winter W8): its hands
+    # warm up there. LAST — index 0 is where the house stands its people.
+    - /world/terminus/hollow-mere/place/shanty

@@ -1062,7 +1062,7 @@ the four neglect deaths — hypothermia, hyperthermia, starvation and
 dehydration — so the world's cast and its strays shivered and starved and
 never died. It is deleted, with its three call-site conditions: since
 cast-in-winter the cast is kept alive by the world (a heat budget, the
-houses' amenities and the towns' commons, `fends`), not by a rule. A body
+places a hand may use and the towns' commons, `fends`), not by a rule. A body
 nobody is playing that dies of neglect is reported once on its row's
 `content-error` channel (`errors`), naming the place (D16), and that is how
 the next gap in a post's supply is found.

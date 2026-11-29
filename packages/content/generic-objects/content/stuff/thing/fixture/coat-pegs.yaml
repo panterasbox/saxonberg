@@ -1,6 +1,6 @@
 # Coat pegs — a row of wooden pegs by the door, where a house hangs the
 # outdoor clothes its hands wear in the weather (cast-in-winter D14). A
-# house names them in `amenities.pegs`; a hand who is cold on shift takes
+# seat names them (`positions[].pegs`); a hand who is cold on shift takes
 # the warmest piece down and puts it on, and hangs it back when it is warm,
 # and at the end of the shift — so the next hand finds the pegs full.
 #

@@ -30,7 +30,6 @@
  * such hook because `BiomeApi` re-resolves on every read with no index.
  */
 
-import { Amenities, type AmenitiesData } from '../../lib/npc/Amenities';
 import type { LocalityKind } from '@saxonberg/types';
 import { SecurityApi } from '../../api/security';
 import { Idea } from '../../lib/stuff/Idea';
@@ -277,8 +276,8 @@ export default class Locality extends Idea {
     name: { persistent: true },
     _address: { persistent: true },
     _weatherPin: { persistent: true },
-    // ⭐ The town's commons — public water, food and warmth (cast-in-winter D11).
-    amenities: { persistent: true, authorable: true },
+    // ⭐ The town's commons — what in it is PUBLIC (cast-in-winter D11).
+    commons: { persistent: true, authorable: true },
     _climateLean: { persistent: true },
     _precipitationIntensity: { persistent: true, authorable: true },
     _governmentKey: { persistent: true },
@@ -580,17 +579,31 @@ export default class Locality extends Idea {
 
   // ---------- weather pin (Locality tier) ----------
 
-  /** ⭐ The authored commons, or null (cast-in-winter D11). */
-  public amenities: AmenitiesData | null = null;
+  /**
+   * ⭐ **What in this town is public** (cast-in-winter D11): the places and
+   * fixtures anybody may use — the market standpipe, the bread counter,
+   * the baths. A town-tier fact: whether a pump is the parish's is the
+   * town's to say. A hand whose work and home do not answer a need goes to
+   * the commons for it; nothing here says how much, or which need — the
+   * fixtures say that themselves.
+   */
+  public commons: string[] = [];
 
-  /** ⭐ What this town gives everyone — its commons (cast-in-winter D11). */
-  public getAmenities(): Amenities {
-    return new Amenities(this.amenities, 'town');
+  /** The public places and fixtures, as row paths. */
+  public getCommons(): readonly string[] {
+    return this.commons;
   }
 
-  /** The applier's setter: validated; a house-only key or a typo throws. */
-  public setAmenities(value: unknown): void {
-    this.amenities = value == null ? null : new Amenities(value, 'town').serialize();
+  /** The applier's setter: a list of row paths; anything else throws. */
+  public setCommons(value: unknown): void {
+    if (value == null) {
+      this.commons = [];
+      return;
+    }
+    if (!Array.isArray(value) || value.some((v) => typeof v !== 'string' || v.trim() === '')) {
+      throw new Error(`Locality.commons: expected a list of row paths, got ${JSON.stringify(value)}`);
+    }
+    this.commons = value.map((v: string) => v.trim());
   }
 
   public getWeatherPin(): WeatherPin | null {

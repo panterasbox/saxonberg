@@ -55,9 +55,8 @@ data:
   _publicLighting:
     fuelPerStreetNight: 2
     supply: /world/terminus/hearts-delight/public-works/thing/store
-  # ⭐ The valley's commons (cast-in-winter W8): in winter the warm place is
-  # the dairy's byre, warmed by its herd; the farm shelf sells food. No
-  # public water — a placeholder venue.
-  amenities:
-    warmth: /world/terminus/hearts-delight/dairy/place/byre
-    food: /world/terminus/hearts-delight/thing/farm-shelf
+  # ⭐ What in the valley is public (cast-in-winter W8): the farm shelf, and
+  # in winter the dairy's byre, which its herd keeps warm. ⚠ Placeholder.
+  commons:
+    - /world/terminus/hearts-delight/dairy/place/byre
+    - /world/terminus/hearts-delight/thing/farm-shelf
