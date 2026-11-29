@@ -3,7 +3,7 @@
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
-> bank branch · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
+> bank branch · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
 
@@ -184,6 +184,51 @@ passes it: the bar's statement shows each spend's amount and who made it, but a 
 4. ⭐ **The keeper's three-way match** — the list, the receipts and the goods, matched as she puts the
    stock away (the accountant's three-way match; lens 1). A mismatch is a story: a substitution, a short
    count, a pocketed bottle. Mara does it as part of putting away; a player keeper does the same.
+
+## 6d. ⭐ Market Street's prices (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+1. **One posted trade price per line, set on the shop's line.** Players never buy here (trade only) and
+   imports are free of money (§ 6), so the shop's posted price is the only number that matters today —
+   and it is the **import ceiling** a local producer will compete under later (markets-slate: *the import
+   price is a ceiling*). So it is a believable world price, not a balance knob. Each good is sold by one
+   shop, so there is no separate city list.
+2. **Calibrated to a 20–25% pour cost** (lens 1 — what a real bar aims for): a ~44 ml pour gives ~17
+   drinks a 750 ml bottle, so a 3z well drink wants a ~10z bottle and a 4z premium a ~18z one. **Whole
+   zorkmids force trade pack sizes** — a lime is worth less than 1z, so limes come by the bag, as a bar
+   buys them anyway.
+3. **The list:**
+
+| shop | line | pack | price |
+|---|---|---|---|
+| wine and spirits merchant | well spirit (gin, vodka, whiskey, rum, tequila) | 750 ml | 10z |
+| | premium spirit | 750 ml | 18z |
+| | orange liqueur, bitter liqueur, aperitivo | 750 ml | 14z |
+| | dry or sweet vermouth | 750 ml | 7z |
+| | bitters | 200 ml | 8z |
+| | house wine (red, white, sparkling) | 750 ml | 5z |
+| | premium wine | 750 ml | 8z |
+| | beer, by the keg | 20 L (~40 pints) | 30z |
+| greengrocer | limes, lemons | bag of 10 | 2z |
+| | oranges, grapefruit | bag of 4 | 2z |
+| | mint | bunch | 1z |
+| | cranberries | bag | 2z |
+| | olives, cocktail cherries | jar | 3z |
+| grocer | tonic, soda water, ginger beer | 1 L | 2z |
+| | cola, grapefruit soda | 2 L | 2z |
+| | orange or cranberry juice | 1 L | 2z |
+| | sugar | 1 kg | 1z |
+| | coffee | 500 g (~50 cups) | 6z |
+| | syrup | bottle | 3z |
+| | vinegar | bottle | 1z |
+| restaurant supply | tumbler, highball, pint glass | each | 2z |
+| | coupe, wine glass, flute, copper mug | each | 3z |
+
+   A typical week's list — a bottle or two of spirits, a bag of limes, a couple of mixers — is **20–30z**,
+   so the run's grant is capped near 30z.
+4. ⭐ **Kegs are delivered by the merchant, outside the run.** A 20 L keg weighs ~25 kg, more than a
+   newcomer carries through a hop, and every real beer distributor delivers. The merchant's delivery is
+   the NPC carter on a standing order; at this demand a keg lasts weeks. Beer leaves the player's list;
+   the taps the cellar is designed around stay.
 
 ## 7. Open
 
