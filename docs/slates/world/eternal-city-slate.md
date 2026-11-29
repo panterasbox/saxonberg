@@ -401,6 +401,8 @@ broadcast from that's not the lounge or the bar."*
   studio is simply where the owner stands to broadcast.
 - **Nothing fancy, and never a workplace** — the show's moderators work from anywhere, in channels
   (saxonberg-city-slate § 4).
+- **Operated by Bobalu Smallberries Productions** — the owner's company, which pays the show's mods
+  ([moderation-slate](../society/moderation-slate.md) § 25d); a private premises, not the state's.
 - ⛔ **The show's team is not on the homepage** — *"they report directly to me, not the game."* The
   homepage's shipped show tile (live · offline · next show) is unchanged.
 
