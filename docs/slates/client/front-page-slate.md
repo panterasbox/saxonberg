@@ -369,4 +369,5 @@ home in time; this instance stays at mud.panterasbox.com.
    ⭐ **Lean (2026-11-29): rank by money waiting** (price × unmet quantity), show demand **no player
    supplies** (import-filled included), each line saying what it pays. Build-4's `house-needs` filings
    (MR !686) were reverted as underdesigned — the house-files plumbing stays, what it files changes →
-   [demand-slate](../society/demand-slate.md).
+   [demand-slate](../society/demand-slate.md); the build order to a true line is its § 6b (gigs only, not
+   openings, for now).
