@@ -138,6 +138,31 @@ just mean we have the law. the code we'll see what needs what."*
    **commissioned construction** (structure-slate Phase 2), and ⚠ **a contract condition for content delivered** (the job
    board's conditions are a closed list — delivery, supply, watch).
 
+## 5c. ⭐⭐ Insuring the pipeline (2026-11-29) **[DECIDED — the owner: *"yes to all"*]**
+
+The owner: *"now we're talking risk management, some form of insurance might be loadbearing."* Built on
+[insurance-slate](./insurance-slate.md) (one policy shape — peril · interest · trigger · measure · pool; parametric claims
+as queries; the mutual as the grain; *surety replaces escrow*; insurance a transfer, the fire the sink; prevention priced).
+
+| risk in the pipeline | exposed | the cover | load-bearing |
+|---|---|---|---|
+| the half-built building burns (fire ships; pledgers' money is already materials) | pledgers | **builder's risk** — property cover during construction | ✅ once anything is built |
+| the builder walks away mid-project (draws cap the loss, but the venture never opens) | pledgers | **a completion (performance) bond** — a surety finishes or pays | ✅ for larger raises |
+| the finished building burns | shareholders | ordinary property cover | ✅ once ventures operate |
+| the operator's real life intervenes | shareholders | **absence cover** from a mutual | optional |
+| a bank lends time deposits and cannot repay | savers | **deposit insurance** | ❌ not yet — the demo's rate is the central bank's, nothing is lent |
+
+1. **Every building project's pro forma carries an insurance line — builder's risk** — required by the raise's law (real
+   construction budgets carry it as a soft cost), so pledgers' money that has become stone is covered while the walls go up.
+2. **A completion bond for raises above a size** — below it the draws and refunds suffice; above it a surety stands behind
+   the builder (*surety replaces escrow* where escrow alone leaves pledgers exposed). ⚖ **The size is the owner's to set** —
+   open.
+3. **Deposit insurance arrives with lending** — the day banks lend time deposits, with the lender-of-last-resort design.
+4. **Absence cover is optional** — offered by a mutual; a venture's charter may require it of its operator.
+5. **The law now, the insurers with construction** — none of this bears load in the demo (nothing built, nothing lent);
+   the insurance line and the bond rule enter the raise's received law now; the insurers themselves (the mutual, the
+   underwriter) are built with the pipeline's code (parcels, the bill of materials, commissioned construction).
+
 ## 5b. Where it is seen and done (2026-11-29) **[DECIDED — the owner: *"sure this works"*]**
 
 1. ⭐ **The café on the Square becomes the exchange's coffee house** — London's stock market began in Jonathan's
