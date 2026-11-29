@@ -1686,4 +1686,53 @@ Run once the plan was buildable, at the owner's request.
 
 ## Drive record
 
-*(appended at build time)*
+**Blocking drive green, 2026-11-28**, against a cold-booted world on port 2016 (`saxonberg_build3` dropped first):
+- `decomposition.wire.test.ts`: **5/5** (steps 2, 5b, 6b, 7, 10).
+- `decomposition-content.dirty.wire.test.ts`: **10/10** (steps 1, 3a–c, 4, 5, 6, 8, 9, 11).
+
+No soak drive: no step is a span.
+
+**B2 (each checkpoint can fail).** I took the hire pick's and the pitted bar's `decay:` off and ran both files. Exactly the checkpoints that read those rows went red (2, 5b, 3a, 3b, 3c, 4), and the rest stayed green. The rows were restored.
+
+**What the drive found.** Nothing in the decay model itself broke; every finding was outside it.
+
+1. ⭐ **The turf bank KEEPS.** Once a player takes the bog sword it is not laid again at the next boot. That makes the sword a find that exists once per world, which answers lens 6's economy worry. Risk 8 assumed restaged floor stock and was wrong. The row's comment now says so, and step 11 asserts it. (The claims rack, by contrast, is restaged at every boot.)
+2. ⚠ **PRE-EXISTING: the lost anchor duplicates across every restart** (1 → 2 → 3), while the heaving line beside it stays at one. I probed master's own row (class `Good`, no decay) and got 2 → 3, so it is not this build's. The anchor sinks to the bed as soon as it is laid, and the bed appears to keep it while the basin lays its prop again. It belongs to the underwater/persistence owners, so it goes in the MR as a finding.
+3. **No carried light in the shipped kit lights a place well enough at night to read a thing's detail by:**
+   - the gauze safety lamp "sheds little light", by design;
+   - the general store's lantern ships dry;
+   - a torch wants lighting;
+   - a glowcap is dim.
+
+   So the drive reads its looks by day, and in the drift it reads the pick's state back at the claims office.
+4. **The lost anchor's look is read staged** (condition word + marks via `eval`): putting a body on the harbor bed is the underwater drive's job, and a markup render from a parcel `eval` trips the sandbox on the bed's air. The sentence itself is pinned by the W2 unit tests.
+5. **Harness lessons, for the next drive:**
+   - `eval` prints `<name>: <value>`, and the weather can add a line of its own.
+   - `eval --on` takes a keyword.
+   - Use `hand`, not `clone`, for a row the committee holds no title over.
+   - Two hands only (a knife, a lamp, a pick), so each story gets its own character.
+   - Bare `hew` finds the drift's seam (its west way is a way, not a face).
+   - A dirty file needs a DB reset between runs: a driven face stays driven.
+
+**The walk — `e2e/tests/decomposition-walk.spec.ts`, 2/2 green.** It ran on a worktree stack: server :2016 in `AUTH_MODE=test`, client :5176, `CLIENT_URL` set in `.env` for the run and restored afterwards.
+
+At the claims office, it parsed and rendered:
+- an unnamed `brush` refusing, naming the wire brush;
+- `brush me:i:bar with me:i:brush` → *"The rust comes out of the pits in it, and the pits stay."*, and the bar then reads *pitted, the rust brushed out of it*;
+- the hire pick reading *"The haft has gone soft."*;
+- `analyze soundness … with … knife` → *"You press a rigging knife into it. The haft is soft."*;
+- `fit` → *"You fit a new haft to an old miner's pick, and take the old one back."*
+
+At the turf bank by day, the bog sword reads whole: a leather grip, no decay line.
+
+Walk lessons:
+- The world boots at midnight, so the walk moves the clock to morning first.
+- `look` prints to the terminal in this client, not to the card feed.
+- Hands are two (a glowcap takes one), and the rack's own tools make `me:i:` necessary.
+- Hire tools are handed, not taken: the rack restages only at a boot, and the drive proves the rack.
+
+**Steps as specified vs as run:**
+- 1 is staged (see 4).
+- 3 hews with bare `hew` and passes on the fourth blow's refusal (*"You would want a pick"*): three blows landed, then the punky haft gave way.
+- 9 splits the restart's checks across three characters: the miner's re-hafted pick, the brusher's scoured bar, the finder's bog sword. All three came back as they were.
+- 11 reads the dark bank at night, and by day that the taken sword is not back.
