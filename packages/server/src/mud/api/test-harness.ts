@@ -139,6 +139,17 @@ export class TestHarnessApi {
     return logic().pinWeather(scope, type, mode);
   }
 
+  /**
+   * Hold the outdoor AIR of the Locality covering `scope` at `airK`
+   * kelvin — the climate and the weather's deviation together — or
+   * release that hold with `null` (the kind pin stays). With no kind pinned
+   * the sky is held `clear` as well. Applied at once.
+   */
+  @TestOnly('In a test world, hold the air with `testharness air-pin <K> [--at <place>]`.')
+  public static pinAir(scope: string, airK: number | null): Promise<WeatherPinReport> {
+    return logic().pinAir(scope, airK);
+  }
+
   /** Release the pin {@link pinWeather} set; the procedural weather returns. */
   @TestOnly(
     'In a test world, release a pin with `testharness weather-unpin ' +

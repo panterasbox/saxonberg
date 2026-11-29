@@ -1118,7 +1118,15 @@ Checked at plan time against `CLAUDE.md` and the tree.
 Each ends at one commit and is landable alone. `pnpm test:near`, the touched
 packs' vitest and `lint:family` gate every wave.
 
-### W0 — Tools and the bench as a target
+### W0 — Tools and the bench as a target ✅
+
+> **Done.** `air-pin`/`air-unpin` shipped as an optional `airK` on the
+> Locality's `WeatherPin` (the climate + deviation folds answer the pinned
+> air), so no new pin store. Decided: `body`'s budget lines land with W1,
+> `presence` with W5 and `herd` with W2, where their data exists; the bench
+> re-pin moves into W1 (IREQ, anchor) and W3 (ensembles), because its shape
+> is the budget's API — writing it against the band first would be thrown
+> away.
 
 Goal: the staging tools exist and the bench states the published target.
 

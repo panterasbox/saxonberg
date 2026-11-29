@@ -30,6 +30,7 @@ import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/qu
 import {
   WEATHER_DEFAULTS,
   WEATHER_PROFILES,
+  DEFAULT_CLIMATE_SITE,
   type ClimateLean,
   type WeatherType,
 } from '../../lib/weather/WeatherType';
@@ -241,6 +242,24 @@ describe('WeatherApi.resolveWeatherFor — the coexistence resolve', () => {
     const r = await WeatherApi.resolveWeatherFor(room);
     expect(r.provenance).toBe('pin-frozen');
     expect(r.sample.type).toBe('storm');
+  });
+
+  it('⭐ an air pin holds the whole air at its kelvin, at any hour (cast-in-winter W0)', () => {
+    const moor = makeStuff(() => {
+      const l = new Locality();
+      l.setWeatherPin({ type: 'clear', mode: 'frozen', airK: 268 });
+      return l;
+    });
+    const room = skyRoom();
+    for (const at of [0, SUMMER, SUMMER + 9 * 3600]) {
+      const t = Quantity.of(at, 's');
+      expect(WeatherApi.temperatureAt(DEFAULT_CLIMATE_SITE, moor, t).rawValue()).toBeCloseTo(268, 6);
+      // The biome chain adds the deviation to the climate: the sum is the pin.
+      const sum =
+        WeatherApi.climateAt(DEFAULT_CLIMATE_SITE, t).rawValue() +
+        WeatherApi.deviatedFieldFor(room, moor, 'temperature', t, DEFAULT_CLIMATE_SITE).rawValue();
+      expect(sum).toBeCloseTo(268, 6);
+    }
   });
 
   it('a scope pin overrides a Locality pin within one room', async () => {
