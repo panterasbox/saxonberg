@@ -30,6 +30,7 @@
  * such hook because `BiomeApi` re-resolves on every read with no index.
  */
 
+import { Amenities, type AmenitiesData } from '../../lib/npc/Amenities';
 import type { LocalityKind } from '@saxonberg/types';
 import { SecurityApi } from '../../api/security';
 import { Idea } from '../../lib/stuff/Idea';
@@ -276,6 +277,8 @@ export default class Locality extends Idea {
     name: { persistent: true },
     _address: { persistent: true },
     _weatherPin: { persistent: true },
+    // ⭐ The town's commons — public water, food and warmth (cast-in-winter D11).
+    amenities: { persistent: true, authorable: true },
     _climateLean: { persistent: true },
     _precipitationIntensity: { persistent: true, authorable: true },
     _governmentKey: { persistent: true },
@@ -576,6 +579,19 @@ export default class Locality extends Idea {
   }
 
   // ---------- weather pin (Locality tier) ----------
+
+  /** ⭐ The authored commons, or null (cast-in-winter D11). */
+  public amenities: AmenitiesData | null = null;
+
+  /** ⭐ What this town gives everyone — its commons (cast-in-winter D11). */
+  public getAmenities(): Amenities {
+    return Amenities.parse(this.amenities, 'town');
+  }
+
+  /** The applier's setter: validated; a house-only key or a typo throws. */
+  public setAmenities(value: unknown): void {
+    this.amenities = value == null ? null : Amenities.parse(value, 'town').serialize();
+  }
 
   public getWeatherPin(): WeatherPin | null {
     return this._weatherPin;

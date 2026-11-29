@@ -331,6 +331,8 @@ export interface Employed {
   offShiftPlacement(): OffShiftPlacement;
   /** ⭐ A shift has just begun for this hand (cast-in-winter D17). */
   beginsShift(): void;
+  /** ⭐ The hand is about to leave the story at shift's end (cast-in-winter D14). */
+  leavingShift(): Promise<void>;
   /** The first still-active (not quit/fired) employment, or undefined. */
   getActiveEmployment(): Employment | undefined;
   /**
@@ -581,6 +583,14 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * @hook `NPC` overrides it: a role gets a fresh body.
      */
     public beginsShift(): void {}
+
+    /**
+     * The hand is about to leave the story at its shift's end — the house's
+     * pieces go back on the peg (cast-in-winter D14). No-op terminal.
+     *
+     * @hook `NPC` hangs up what it borrowed; chain `super`.
+     */
+    public async leavingShift(): Promise<void> {}
 
     public sustainedEffort(): number {
       const sup = (Base.prototype as { sustainedEffort?: () => number }).sustainedEffort;

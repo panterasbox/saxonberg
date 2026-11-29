@@ -31,6 +31,7 @@
  * host (a chain, a franchise) can compose it.
  */
 
+import { Amenities, type AmenitiesData } from '../../lib/npc/Amenities';
 import { Idea } from '../../lib/stuff/Idea';
 import type { MixinConstructor, FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
@@ -94,6 +95,8 @@ export interface BusinessTrade {
   getBanksAt(): string;
   /** The charters this business holds (`bank` — it may lend and present paper at the window). */
   getCharters(): readonly Charter[];
+  /** ⭐ What this house gives its hands — warmth, fire, water, food, pegs (cast-in-winter D11). */
+  getAmenities(): Amenities;
   /** Does it hold `charter`? */
   isChartered(charter: Charter): boolean;
   /** The wages it owes and could not pay (economic bootstrap D18), oldest first. */
@@ -184,8 +187,24 @@ export function BusinessMixin<
       banksAt: { persistent: true, authorable: true, authorPicker: 'Template', clock: false }, // a house is a record, not a thing in nowhere
       parLines: { persistent: true, authorable: true },
       charter: { persistent: true, authorable: true },
+      // ⭐ Where the house's hands are warmed, watered, fed and dressed
+      // (cast-in-winter D11).
+      amenities: { persistent: true, authorable: true },
       payrollArrears: { persistent: true },
     };
+
+    /** ⭐ The authored amenities, or null (cast-in-winter D11). */
+    public amenities: AmenitiesData | null = null;
+
+    /** ⭐ What this house gives its hands (cast-in-winter D11). */
+    public getAmenities(): Amenities {
+      return Amenities.parse(this.amenities, 'house');
+    }
+
+    /** The applier's setter: validated, a typo throws. */
+    public setAmenities(value: unknown): void {
+      this.amenities = value == null ? null : Amenities.parse(value, 'house').serialize();
+    }
 
     /**
      * ⭐ The charters this business holds (economic bootstrap D19) — a

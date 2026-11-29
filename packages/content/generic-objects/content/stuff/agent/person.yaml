@@ -14,7 +14,9 @@
 # keywords (every person says their own), `introduces` or a diligence (a
 # default most people would not want). A job's work and its clothes are
 # the SEAT's, not the person's (`positions[].duties` / `kit` on the house).
-# A body's needs (`fends`) arrive here with the cast-in-winter build.
+# ⭐ A body's needs (`fends`, cast-in-winter D12): declared here, so every
+# person looks after itself — cold, thirst, hunger — and a person who must
+# not says `{ remove: /lib/behavior/fends, why: … }` on their own row.
 #
 # This replaced `/stuff/agent/costume/student`, a row named for an outfit
 # that 111 people of every trade extended.
@@ -25,3 +27,5 @@ data:
     - { template: /stuff/thing/clothes/student-shirt, as: shirt }
     - { template: /stuff/thing/clothes/student-trousers, as: trousers }
     - { template: /stuff/thing/clothes/canvas-shoes, as: shoes }
+  behaviors:
+    - { brain: /lib/behavior/fends, trigger: candidate }

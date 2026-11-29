@@ -1311,7 +1311,27 @@ empty.
 `lint:idle-cadence` unchanged or lower.
 Commit: `build(cast-in-winter W5): fidelity follows attention`.
 
-### W6 — Amenities and fending (D11–D14)
+### W6 — Amenities and fending (D11–D14) ✅
+
+> **Done.** Decided in the build:
+> - `useAmenity` is **`forceCommand` of the player verbs**, `eats`' own
+>   shape: `drink from`, `buy`, `eat`, `get`/`wear`/`remove`/`put`. One
+>   effect on both paths, and every record the ordinary one, with no new
+>   model call. So `putOn` (N9a) **is not added**; `wear` is the seating.
+> - Moves are `teleport`, as the shift move is, not walked by
+>   `BrainMoves`.
+> - Thresholds are constants in `NPC`, not `fending.*` settings yet.
+> - The seat's **kit is unchanged** from the agents pass (worn while
+>   held). Pegs layer weather pieces on top, recorded in `seatKit` under
+>   `pegs:<path>`, and `leavingShift` hangs them back. R3's "kit on at shift
+>   start, off at shift end" is not built.
+> - **The tinker's `stokes` duty is removed:** his only fire was the
+>   smelter's, another house's (exception 7). This is a finding for the
+>   tinker's round.
+> - An amenity kind resolves by **exact template path** (a place's `props:`
+>   clone their row's path). There is no `extends` walk; none was needed.
+> - No `docs/subsystems/amenities.md`: the section lives in behavior.md,
+>   and the sweep may split it out.
 
 Files: `S/lib/npc/Amenities.ts`, `Business.ts`, `Locality.ts`,
 `S/lib/character/Character.ts` (`putOn`, cut from `wearGarments`), `NPC.ts`

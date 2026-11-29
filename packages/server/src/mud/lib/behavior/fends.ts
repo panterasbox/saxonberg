@@ -1,0 +1,55 @@
+/**
+ * `fends` brain — ⭐⭐ **a person looks after their own body** (cast-in-winter
+ * D12): cold, thirst and hunger as candidates in the one deliberation every
+ * NPC already has, weighed against its work by urgency.
+ *
+ * The brain decides nothing: `NPC.worstDiscomfort()` says which presses and
+ * how much, `NPC.seeTo(kind)` dresses for it and goes where it is answered
+ * (the house's amenities, else the town's commons) and uses it by the
+ * verbs a player uses, and `NPC.returnFromFending()` brings the body back to
+ * where it was called from once nothing presses. One act a beat.
+ *
+ * ⭐ Declared once, on the person kind (`/stuff/agent/person`), inherited by
+ * every person row and visible there; a person who must not fend says
+ * `{ remove: /lib/behavior/fends, why: … }` on their own row.
+ *
+ * Presence-gated (the default): an unwatched body is settled by arithmetic
+ * when somebody looks, not by a beat nobody sees.
+ */
+
+import type { EngagementSlot } from '../activity/Engaged';
+import type { BrainContext, BrainStatics } from './brain';
+import type { TaskKind } from './Urgency';
+import { Urgency } from './Urgency';
+import { NPC } from '../npc/NPC';
+
+export const brain = class {
+  static label = 'fends';
+  static kind: TaskKind = 'body';
+  static summary =
+    'Looks after its own body: dresses for the cold from the house pegs, ' +
+    'goes to the fire when chilled, drinks and eats where its house or ' +
+    'town provides, and goes back to its post.';
+  static consumes: readonly string[] = ['water', 'food', 'warmth'];
+  static claims: readonly EngagementSlot[] = ['body'];
+
+  static urgency(ctx: BrainContext): Urgency {
+    const host = ctx.host;
+    if (!(host instanceof NPC)) return new Urgency('idle');
+    const worst = host.worstDiscomfort();
+    if (worst) return worst.urgency;
+    // Nothing presses, and it is away from where it was: go back.
+    return host.isAwayFending() ? new Urgency('wanted', 'goes back to work') : new Urgency('idle');
+  }
+
+  static async act(ctx: BrainContext): Promise<void> {
+    const host = ctx.host;
+    if (!(host instanceof NPC)) return;
+    const worst = host.worstDiscomfort();
+    if (worst) {
+      await host.seeTo(worst.kind);
+      return;
+    }
+    await host.returnFromFending();
+  }
+} satisfies BrainStatics;

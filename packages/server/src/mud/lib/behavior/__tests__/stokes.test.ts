@@ -7,6 +7,7 @@
  * stubbed (`isFulfilling`), because that is the employment suite's claim.
  */
 import '../../../../test-bootstrap';
+import BusinessEntity from '../../../platform/idea/Business';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { brain as stokes } from '../stokes';
 import type { BrainContext } from '../brain';
@@ -22,7 +23,7 @@ import { MessageApi } from '../../../api/message';
 import { StuffApi } from '../../../api/stuff';
 import { Quantity } from '../../quantity';
 import { fuelMaterial } from '../../fire/__tests__/burner-fuel';
-import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { BrainMoves } from '../BrainMoves';
 
 class Room extends ContainerMixin(Idea) {
@@ -80,10 +81,23 @@ beforeEach(() => {
   forge.setFuelCapacityKg(20);
   // Banked, as the smithy's row authors it (a Burner defaults to lit).
   (forge as unknown as { lit: boolean }).lit = false;
+  stampTemplatePathForTest(forge as unknown as Stuff, '/test/thing/forge');
   ContainmentApi.move(forge, room);
   ContainmentApi.move(hand, room);
-  vi.spyOn(hand, 'isFulfilling').mockReturnValue(true);
+  // ⭐ The house says which fire is its own (cast-in-winter D12).
+  house({ fire: '/test/thing/forge' });
+  vi.spyOn(hand, 'getActiveEmployments').mockReturnValue([{ organizationPath: HOUSE } as never]);
+  vi.spyOn(hand, 'isOnShiftFor').mockReturnValue(true);
 });
+
+const HOUSE = '/test/idea/smithy';
+function house(amenities: Record<string, string>): void {
+  makeStuffAtPath(() => {
+    const b = new BusinessEntity();
+    b.setAmenities(amenities);
+    return b;
+  }, HOUSE);
+}
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
@@ -112,7 +126,7 @@ describe('stokes', () => {
   });
 
   it('off shift, the fire is not hers to tend', async () => {
-    vi.spyOn(hand, 'isFulfilling').mockReturnValue(false);
+    vi.spyOn(hand, 'isOnShiftFor').mockReturnValue(false);
     ContainmentApi.move(lump(2, true), room);
     expect(stokes.urgency(ctx()).band).toBe('idle');
     await stokes.act(ctx());
@@ -134,7 +148,22 @@ describe('stokes', () => {
     expect(forge.fuelRemaining()).toBeCloseTo(2.2, 6);
   });
 
-  it('⭐ told which fire and what fuel: the potter keeps her drying stove on cordwood, and leaves the kiln and its charcoal be', async () => {
+  it('⛔ a fire the house does not declare is not hers to feed (exception 7)', async () => {
+    StuffApi.clearAll();
+    room = makeStuff(() => new Room());
+    hand = makeStuff(() => new Hand());
+    forge = makeStuff(() => new Forge());
+    forge.setFuelCapacityKg(20);
+    ContainmentApi.move(forge, room);
+    ContainmentApi.move(hand, room);
+    house({});
+    vi.spyOn(hand, 'getActiveEmployments').mockReturnValue([{ organizationPath: HOUSE } as never]);
+    vi.spyOn(hand, 'isOnShiftFor').mockReturnValue(true);
+    ContainmentApi.move(lump(2, true), room);
+    expect(stokes.urgency(ctx()).band).toBe('idle');
+  });
+
+  it('⭐ the house names its fire and its fuel: the potter keeps her drying stove on cordwood, and leaves the kiln and its charcoal be', async () => {
     // The room's FIRST burner is the forge (the kiln); the stove comes second.
     const stove = makeStuff(() => new Forge());
     stove.setFuelCapacityKg(20);
@@ -146,9 +175,12 @@ describe('stokes', () => {
     const wood = lump(3, false);
     wood.setKeywords(['cordwood', 'wood']);
     ContainmentApi.move(wood, room);
-    const cfg = { fire: '/test/thing/drying-stove', fuel: 'cordwood' };
-    expect(stokes.urgency(ctx(cfg)).band).toBe('wanted');
-    await stokes.act(ctx(cfg));
+    (StuffApi.findByTemplatePath(HOUSE) as unknown as BusinessEntity).setAmenities({
+      fire: '/test/thing/drying-stove',
+      fuel: 'cordwood',
+    });
+    expect(stokes.urgency(ctx()).band).toBe('wanted');
+    await stokes.act(ctx());
     expect(stove.isLit()).toBe(true);
     expect(stove.fuelRemaining()).toBeCloseTo(3, 6);
     expect(forge.isLit()).toBe(false);

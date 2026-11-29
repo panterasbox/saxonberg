@@ -1100,6 +1100,8 @@ async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<st
     return answer.path;
   }
   if (here === null) return '';
+  // ⭐ The house's pieces back on the peg first (cast-in-winter D14).
+  if (MixinApi.isEmployed(actor)) await actor.leavingShift();
   // ⭐ Out of the narrative: the departure line, then null.
   MessageApi.scene(actor).topic('act.move').toPeers(Mml.compose`${Mml.actor(actor)} leaves.`).send();
   ContainmentApi.move(actor as Stuff & Containable, null);

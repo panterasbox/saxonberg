@@ -46,6 +46,10 @@ data:
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
   banksAt: testbed-bank
+  # ⭐ The house fire a hand on shift keeps (cast-in-winter D12): `stokes`
+  # tends this one and no other.
+  amenities:
+    fire: /world/testbed/thing/forge
   operatingLocations:
     - /world/testbed/place/works
   # Off shift the smith stays at the forge (her `presence: { offShift: here }`), so a drive can
