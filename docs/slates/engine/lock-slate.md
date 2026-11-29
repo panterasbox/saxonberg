@@ -607,3 +607,19 @@ differs is mechanism the locks build replaces.
 
 The water-supply drive's step 22 (picking or breaking a padlock) was left
 for this build.
+
+## § 9 · From the Exchange requirements **[2026-11-29]**
+
+- **The aether lock's record is your line at the Exchange**
+  ([the-exchange-requirements](../../requirements/the-exchange-requirements.md);
+  aether-devices-slate § 12.3). The Exchange build puts aether key credentials on the line; this
+  build makes the locks that read them.
+- ⚠ **Coverage.** locks-requirements says an aether lock *"needs coverage. Off grid or in a dead
+  zone it cannot be reached by mind."* aether-devices-slate § 1 decided the field has **no**
+  coverage and no signal strength; only a posted off-grid place is out of reach. Correct that line
+  when this build is planned.
+- **An aether fob — owed here.** The owner, 2026-11-29: *"we'll want to invent an aether key they
+  can carry without a phone. like a thumbdrive or something"*. It is for NPCs, who have no line,
+  and for the phoneless, at an aether lock. Whose line a fob shows, and how it is revoked, are
+  this build's to design.
+

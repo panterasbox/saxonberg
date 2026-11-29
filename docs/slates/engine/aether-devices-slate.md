@@ -725,3 +725,27 @@ explain itself then I'd rather it be magic that can run on any epoch."* It needs
   `tune-post`), a news app (`press`, `press-read`), `notify` and contacts inside Messages, the map
   (your own map document only, never the index).
 - **A computing / signals Discipline** (§ 12.7, lens 1).
+
+### 12.10 Reuse ledger for the plan — the Exchange build **[2026-11-29]**
+
+Requirements: [the-exchange-requirements](../../requirements/the-exchange-requirements.md). Every
+row is one the plan must account for.
+
+| concept | already does it | this build |
+|---|---|---|
+| an app | `App` (incorporeal Idea), its key the row's last segment; `BroadcastApp`, `WalletApp`, `CalendarApp`, `ForumsApp` | reuse — the class keeps declaring the app's verbs (§ 12.6) |
+| where apps live | `AetherHostMixin` on `Avatar`, `Phone`, `AetherImplant`: a persisted `installedApps` per host + `getHostedApps()` | ⭐ moves to the line; per-device and per-person lists retire (no migration) |
+| lending an app's verbs | `CommandLogic.lendHostedApps`, the held-never-silent refusal rows (`aether-off`, `aether-dead`, …) | generalize — the verbs come from the line, reached through any borne carrier; the refusal names the carrier |
+| the store | `AppStore` (`DocumentCatalogue`) via `TemplateApi.appStore()`, over `app-listing` documents a pack ships at `content/apps/<key>.yaml` | reuse; a listing gains a price and a license kind (free · owned · subscription) |
+| `apps` | `apps` / `apps install` / `apps uninstall` (`AppsListController`, `AppsInstallController`, `AppsUninstallController`), `[on <device>]` | reuse the verb; `on <device>` falls (§ 12.1: no verb takes a device) |
+| settling a purchase | the TPA's fare settle-then-ride; `BankingApi` conserved transfers; the corpo royalty off the top (a bank's Terms); the TPA's network fee (flat + %) | reuse the shapes for the split and the posted Terms |
+| a license with a term | the TPA travel credential's expiry; `ScheduleApi` | the plan decides; a lapse is a state read, renewal a settle |
+| credentials | `CredentialWalletMixin` (payment · travel · key records), `PaymentCredential`, the keychain `{keyway, technology}` entries | ⭐ the aether credentials move to the line; the physical `Key` and the house `PaymentCard` stay bearer instruments |
+| TPA clearance | `register` writes the hosted wallet's `travel` record; `teleport`'s `isRegistered` reads it | repoint at the line |
+| the travel card | `TravelCard` (`CredentialWalletMixin(Good)`), the instrument gate; Tootie's `procure card` | ⭐ becomes a carrier that shows its holder's line to a terminal; no battery |
+| a carrier | `Phone`, `AetherImplant`, `Headset`, innate `AetherMixin` (shades), `manifestsAs`, the battery and `SwitchableMixin` | reuse; the card joins as the thinnest carrier |
+| `which` | `which`'s "in" naming (*the rod in your right hand*) | ⭐ the "through" section for apps (§ 12.6) — not unified with "in" |
+| a system pack shaped like the TPA | the `tpa` pack: committee over its own extent, commercial banking, no staff | reuse the shape for the Exchange pack |
+| the works' state | none | ⭐ genuinely new: up or down; Messages never consults it (§ 12.5) |
+| NPC credentials | the house card dealt at hire (`issueHouseCardImpl`), wages via `payWage` | unchanged — NPCs hold no line |
+| Goodkin's app | the `bank` verbs at the counter (`statement`, `transfer`) | reuse — the app lends them away from the counter; cash verbs stay at the counter |
