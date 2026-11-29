@@ -40,7 +40,6 @@ async function armDart(): Promise<void> {
 test.describe('pain — what a person sees', () => {
   test('1 · 3 · the Delve dart: the BODY row, the cue, and look me', async ({ browser }) => {
     test.setTimeout(600_000);
-    await armDart();
     const me = await openWorldAs(browser, 'painwalk', { startLocation: VESTIBULE });
     try {
       const transcript = me.page.getByTestId('terminal');
@@ -49,7 +48,16 @@ test.describe('pain — what a person sees', () => {
       await expect(body).not.toHaveAttribute('aria-label', /sore|hurting|agony/);
       await runCommand(me.page, 'remove boots');
       await runCommand(me.page, 'go north');
-      await expect(transcript).toContainText(/Your (left|right) foot is (sore|hurting|agony)\./, { timeout: 30_000 });
+      // A one-shot dart an earlier walk sprang: back out, re-arm it (its row
+      // is loaded now the corridor is), and walk in again.
+      const cue = /Your (left|right) foot is (sore|hurting|agony)\./;
+      const fired = await expect(transcript).toContainText(cue, { timeout: 10_000 }).then(() => true, () => false);
+      if (!fired) {
+        await runCommand(me.page, 'go south');
+        await armDart();
+        await runCommand(me.page, 'go north');
+      }
+      await expect(transcript).toContainText(cue, { timeout: 30_000 });
       await expect(body).toHaveAttribute('aria-label', /sore|hurting|in agony/, { timeout: 30_000 });
       await runCommand(me.page, 'look me');
       await expect(transcript).toContainText(/You feel a (stabbing|stinging) pain in your (left|right) foot\./, {
