@@ -12,6 +12,13 @@ data:
       label: keeping the ropewalk
       wageRate: 4
       fulfills: [ropework]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⭐ She takes the jack's wheel for whoever lays (a ropewalk is a crew).
+        - brain: /trade/cordage/behavior/turns
+          trigger: candidate
+          while: held
     # ⭐ The crew-shaped hole: a hand at the jack's wheel so the layer walks
     # at full pace. One seat, open to a player (`job apply`); the keeper turns
     # it herself when nobody holds it.

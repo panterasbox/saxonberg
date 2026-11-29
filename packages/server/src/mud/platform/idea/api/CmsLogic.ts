@@ -126,7 +126,7 @@ function sourceCmsPath(abs: string): string {
  * **save-gate half** of brain-path validation (the other half is
  * resolution-time, in `BehavedMixin`): a typo'd or dangling brain path
  * is rejected at author time rather than silently no-op'ing at spawn.
- * No-op for templates without a `behaviors:` list.
+ * No-op for templates with neither a `behaviors:` list nor seat `duties:`.
  *
  * Additionally, for a dialogue-responder spec (the resolved brain's
  * `label` is `tree-dialogue`), structurally validate its `config` tree
@@ -138,8 +138,17 @@ function sourceCmsPath(abs: string): string {
 async function validateBehaviorPaths(
   data: Record<string, unknown>
 ): Promise<void> {
-  const behaviors = data.behaviors;
-  if (!Array.isArray(behaviors)) return;
+  // ⭐ A seat's duties are behavior specs too (agent-taxonomy D5): a typo
+  // in a house's `positions[].duties` is refused at save the same way.
+  const duties = Array.isArray(data.positions)
+    ? (data.positions as unknown[]).flatMap((p) =>
+        p && typeof p === 'object' && Array.isArray((p as { duties?: unknown }).duties)
+          ? ((p as { duties: unknown[] }).duties)
+          : [],
+      )
+    : [];
+  const behaviors = [...(Array.isArray(data.behaviors) ? data.behaviors : []), ...duties];
+  if (behaviors.length === 0) return;
   for (const entry of behaviors) {
     if (!entry || typeof entry !== 'object') continue;
     const brainPath = (entry as { brain?: unknown }).brain;
@@ -450,6 +459,16 @@ export class CmsLogic extends ApiLogic {
           class: tpl.class,
           ...(tpl.extends !== undefined ? { extends: tpl.extends } : {}),
           ...(tpl.chain.length > 0 ? { chain: [...tpl.chain] } : {}),
+          ...(tpl.isAbstract() ? { abstract: true as const } : {}),
+          // ⭐ A removal is part of what this row says about itself; the
+          // body (raw) carries the marker, this carries what it resolved to.
+          ...(Object.keys(tpl.removed).length > 0
+            ? {
+                removed: Object.fromEntries(
+                  Object.entries(tpl.removed).map(([f, list]) => [f, list.map((r) => ({ ...r }))]),
+                ),
+              }
+            : {}),
           // ⭐ In place of the dropped `hydratorClass`: what will actually
           // fill an instance of this row in. The old field looked like it
           // answered this and did not — it named a strategy, with one
@@ -638,6 +657,7 @@ export class CmsLogic extends ApiLogic {
     await TemplateApi.saveTemplate(path, {
       class: existing.own.class,
       extends: existing.extends,
+      abstract: existing.isAbstract(),
       data,
     });
 

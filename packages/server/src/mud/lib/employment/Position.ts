@@ -31,6 +31,8 @@ import { Money } from '../banking/Money';
 import { BankingApi } from '../../api/banking';
 import { CompetenceBand } from '../advancement/CompetenceBand';
 import type { LockType } from '../lock/Lock';
+import type { BehaviorSpec } from '../behavior/brain';
+import type { CostumeSpec } from '../stuff/Costumed';
 import type { CompetenceBandName } from '../advancement/CompetenceBand';
 
 /**
@@ -182,7 +184,45 @@ export interface PositionData {
    * venue). Absent = the seat says nothing about its holder.
    */
   onShiftStatus?: string;
+  /**
+   * ⭐⭐ **The job's standing work** (agent-taxonomy D5) — the behaviors an
+   * NPC holder runs BECAUSE they hold this seat, in the `behaviors:` shape
+   * plus `while`: `shift` (the default) runs only while the holder is on
+   * shift here, `held` while they hold the seat at all. Lent to the
+   * holder by `NPC.reconcileSeats`; a person whose own row states the same
+   * key (`as`, else the brain) does the job their own way. A player
+   * holder is not driven by them. Absent = the seat asks for no work.
+   */
+  duties?: readonly DutySpec[];
+  /**
+   * ⭐ **The job's kit** — garments an NPC holder wears while holding the
+   * seat, in the `costume:` shape. The house's, not the person's: titled
+   * to the house when put on, taken off when the seat is left.
+   */
+  kit?: readonly CostumeSpec[];
+  /**
+   * ⭐ Who stands in for this seat's `while: shift` duties when nobody
+   * holding it is on shift: `proprietor` — the house's own proprietor,
+   * while THEY are on shift here (Dave's Bar: the head bartender's
+   * inventory falls to Dave, and waits when he is off). Absent = nobody
+   * covers the seat's duties. Declared per seat, never implied: covering
+   * every seat by default would put every proprietor to every job.
+   */
+  coveredBy?: SeatCover;
 }
+
+/** When a seat's duty runs: on shift (the default) or whenever the seat is held. */
+export const DUTY_WHILE = ['shift', 'held'] as const;
+export type DutyWhile = (typeof DUTY_WHILE)[number];
+
+/** One duty: a behavior spec, plus when it runs. */
+export interface DutySpec extends BehaviorSpec {
+  while?: DutyWhile;
+}
+
+/** Who may stand in for a seat's duties. */
+export const SEAT_COVERS = ['proprietor'] as const;
+export type SeatCover = (typeof SEAT_COVERS)[number];
 
 /** One key a seat carries: the keyway it cuts and the lock technology it fits. */
 export interface SeatKey {
@@ -216,6 +256,12 @@ export class Position {
     public readonly keys: readonly SeatKey[] = [],
     /** The holder's status line while on shift. See {@link PositionData.onShiftStatus}. */
     public readonly onShiftStatus?: string,
+    /** The job's standing work. See {@link PositionData.duties}. */
+    public readonly duties: readonly DutySpec[] = [],
+    /** The job's kit. See {@link PositionData.kit}. */
+    public readonly kit: readonly CostumeSpec[] = [],
+    /** Who covers the seat's duties. See {@link PositionData.coveredBy}. */
+    public readonly coveredBy?: SeatCover,
   ) {}
 
   /** Build a Position from an already-typed descriptor. */
@@ -233,6 +279,9 @@ export class Position {
       data.noun,
       Position.coerceKeys(data.keys),
       data.onShiftStatus,
+      Position.coerceDuties(data.duties),
+      Position.coerceKit(data.kit),
+      Position.coerceCover(data.coveredBy),
     );
   }
 
@@ -273,7 +322,74 @@ export class Position {
       typeof data.onShiftStatus === 'string' && data.onShiftStatus.trim().length > 0
         ? data.onShiftStatus.trim()
         : undefined,
+      Position.coerceDuties(data.duties),
+      Position.coerceKit(data.kit),
+      Position.coerceCover(data.coveredBy),
     );
+  }
+
+  /**
+   * A seat's duties, coerced; a malformed entry THROWS (the `keys`
+   * precedent: a content typo is not a seat with no work).
+   */
+  private static coerceDuties(value: unknown): readonly DutySpec[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+      throw new Error(`Position.duties: expected a list of behavior specs, got ${typeof value}`);
+    }
+    return value.map((d, i) => {
+      const raw = (d ?? {}) as Partial<DutySpec> & Record<string, unknown>;
+      if (typeof raw.brain !== 'string' || raw.brain.length === 0) {
+        throw new Error(`Position.duties[${i}]: names no brain`);
+      }
+      if (typeof raw.trigger !== 'string' || raw.trigger.length === 0) {
+        throw new Error(`Position.duties[${i}] (${raw.brain}): names no trigger`);
+      }
+      if (raw.while !== undefined && !(DUTY_WHILE as readonly string[]).includes(raw.while)) {
+        throw new Error(
+          `Position.duties[${i}] (${raw.brain}): \`while: ${String(raw.while)}\` — ` +
+            `a duty runs while on \`shift\` or while the seat is \`held\``,
+        );
+      }
+      if (raw.config !== undefined && (typeof raw.config !== 'object' || Array.isArray(raw.config))) {
+        throw new Error(`Position.duties[${i}] (${raw.brain}): config is not a map`);
+      }
+      return {
+        brain: raw.brain,
+        trigger: raw.trigger,
+        ...(raw.config ? { config: raw.config as Record<string, unknown> } : {}),
+        ...(typeof raw.as === 'string' && raw.as.length > 0 ? { as: raw.as } : {}),
+        ...(raw.while ? { while: raw.while } : {}),
+      };
+    });
+  }
+
+  /** A seat's kit, coerced: a path, or `{ template, as? }`; anything else THROWS. */
+  private static coerceKit(value: unknown): readonly CostumeSpec[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+      throw new Error(`Position.kit: expected a list of garment paths, got ${typeof value}`);
+    }
+    return value.map((k, i) => {
+      if (typeof k === 'string' && k.length > 0) return k;
+      if (k && typeof k === 'object' && !Array.isArray(k)) {
+        const raw = k as { template?: unknown; as?: unknown };
+        const extra = Object.keys(k).filter((key) => key !== 'template' && key !== 'as');
+        if (typeof raw.template === 'string' && raw.template.length > 0 && extra.length === 0) {
+          return typeof raw.as === 'string' ? { template: raw.template, as: raw.as } : { template: raw.template };
+        }
+      }
+      throw new Error(`Position.kit[${i}]: expected a garment path or { template, as }, got ${JSON.stringify(k)}`);
+    });
+  }
+
+  /** Who covers the seat's duties, coerced; an unknown word THROWS. */
+  private static coerceCover(value: unknown): SeatCover | undefined {
+    if (value == null) return undefined;
+    if (typeof value === 'string' && (SEAT_COVERS as readonly string[]).includes(value)) {
+      return value as SeatCover;
+    }
+    throw new Error(`Position.coveredBy: '${String(value)}' — a seat is covered by its \`proprietor\` or not at all`);
   }
 
   /** The keys a seat issues, coerced; a malformed entry THROWS (a content typo is not a seat with no key). */
@@ -432,6 +548,13 @@ export class Position {
       ...(this.noun ? { noun: this.noun } : {}),
       ...(this.keys.length > 0 ? { keys: this.keys.map((k) => ({ ...k })) } : {}),
       ...(this.onShiftStatus ? { onShiftStatus: this.onShiftStatus } : {}),
+      ...(this.duties.length > 0
+        ? { duties: this.duties.map((d) => ({ ...d, ...(d.config ? { config: { ...d.config } } : {}) })) }
+        : {}),
+      ...(this.kit.length > 0
+        ? { kit: this.kit.map((k) => (typeof k === 'string' ? k : { ...k })) }
+        : {}),
+      ...(this.coveredBy ? { coveredBy: this.coveredBy } : {}),
     };
   }
 }

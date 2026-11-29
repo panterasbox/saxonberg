@@ -119,6 +119,8 @@ interface DomainFile {
   class?: string;
   /** The parent row's path, when this row states only what differs. */
   extends?: string;
+  /** ⭐ A kind: inherited, never cloned (top-level `abstract: true`). */
+  abstract?: true;
   data: Record<string, unknown>;
   /** Pack-relative file path, for diagnostics. */
   relFile: string;
@@ -1105,6 +1107,7 @@ function readContent(pack: ResolvedPack): PackContent {
       path: fileToTemplatePath(pack.contentRoot, file),
       class: typeof doc.class === 'string' ? doc.class : undefined,
       extends: typeof doc.extends === 'string' ? doc.extends : undefined,
+      ...(doc.abstract === true ? { abstract: true as const } : {}),
       data:
         doc.data && typeof doc.data === 'object' && !Array.isArray(doc.data)
           ? (doc.data as Record<string, unknown>)
@@ -1708,12 +1711,13 @@ interface DomainRow extends Record<string, unknown> {
   path: string;
   class?: string;
   extends?: string;
+  abstract?: true;
   data: Record<string, unknown>;
   sourcePack: string;
 }
 
 /**
- * The domain-kind preimage: `{class, extends, data}` only. Adding a
+ * The domain-kind preimage: `{class, extends, abstract, data}` only. Adding a
  * field to the row shape means deciding here whether it is content (in)
  * or bookkeeping (out) — `_id`, `path`, `sourcePack`, timestamps are out.
  * `JSON.stringify` drops `undefined`, so absent-vs-undefined normalizes
@@ -1742,6 +1746,7 @@ const domainStrategy: KindStrategy<DomainFile> = {
     };
     if (f.class) row.class = f.class;
     if (f.extends) row.extends = f.extends;
+    if (f.abstract) row.abstract = true;
     return row;
   },
   // `JSON.stringify` drops `undefined`, so adding `extends` changed no
@@ -1750,12 +1755,16 @@ const domainStrategy: KindStrategy<DomainFile> = {
     canonical({
       class: r.class ?? undefined,
       extends: r.extends ?? undefined,
+      // ⭐ Same trick: a row without `abstract` hashes as before, and a
+      // stored `null` (a save writes one) normalizes to absent.
+      abstract: r.abstract === true ? true : undefined,
       data: r.data ?? {},
     }),
   exportBody: (r) => {
     const out: Record<string, unknown> = {};
     if (r.class) out.class = r.class;
     if (r.extends) out.extends = r.extends;
+    if (r.abstract === true) out.abstract = true;
     out.data = r.data ?? {};
     return out;
   },

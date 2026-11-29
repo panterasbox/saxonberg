@@ -2,7 +2,7 @@
 # hires the boats people go down the Kestrel in, and the gear that keeps
 # them alive doing it.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

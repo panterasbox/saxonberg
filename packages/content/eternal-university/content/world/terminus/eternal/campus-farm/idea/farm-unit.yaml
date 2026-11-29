@@ -49,6 +49,25 @@ data:
       wageRate: 3
       purchases: false
       headcount: 1
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/farming/behavior/farms
+          trigger: candidate
+          while: held
+          config:
+            home: /world/terminus/eternal/campus-field/place/home-field
+            water:
+              room: /world/terminus/eternal/campus-farm/place/yard
+              from: trough
+              # She walks the one exit to the trough and back.
+              way: yard
+              back: field
+            shelf: ''
+            drawEvery: 0
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
   rosterSlots:
     - positionKey: hand
       assignee: /world/terminus/eternal/campus-farm/agent/farm-hand

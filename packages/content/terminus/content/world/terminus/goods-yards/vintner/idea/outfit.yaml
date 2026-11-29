@@ -22,6 +22,37 @@ data:
       wageRate: 3
       fulfills: [fermenting]
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # The producing beat (fermentation W4): work the press off the
+        # cellar book, tend the vats, bottle and consign the take. The W8
+        # switchover retired the floor-bottle faucet: every bottle on the
+        # counter is now a batch this beat made.
+        - brain: /lib/behavior/cellars
+          trigger: candidate
+          while: held
+          config:
+            home: /world/terminus/goods-yards/vintner/place/floor
+            counterRoom: /trade/distribution/place/cash-and-carry
+            crushes: [crush, white-crush]
+            compounds: [dry-vermouth, sweet-vermouth]
+            buys:
+              - { keyword: grapes, count: 2 }
+              - { keyword: spirit, count: 1 }
+              - { keyword: juniper, count: 1 }
+              - { keyword: sugar, count: 1 }
+            inputKeyword: grapes
+            inputMin: 6
+            batch: 4
+            buyEvery: 6
+            asks:
+              red: 11
+              white: 10
+              sparkling: 16
+              vinegar: 4
+              dry-vermouth: 12
+              sweet-vermouth: 12
   rosterSlots:
     - positionKey: hand
       assignee: /world/terminus/goods-yards/vintner/agent/hand

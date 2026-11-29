@@ -1,7 +1,7 @@
 # Tam Rooke, the woodhawk (the river build, D36): cuts the alder and the
 # ash along this reach and sells it by the length to the boats.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

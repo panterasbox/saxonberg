@@ -12,6 +12,7 @@ import { brain as enforces } from "../enforces";
 import { MixinApi } from "../../../api/mixin";
 import { CombatApi } from "../../../api/combat";
 import { DocumentApi } from "../../../api/document";
+import { StuffApi } from "../../../api/stuff";
 import type { Stuff } from "../../stuff/Stuff";
 import type { BrainContext } from "../brain";
 import { CombatLogic } from '../../../platform/idea/api/CombatLogic';
@@ -210,5 +211,44 @@ describe("enforces — the escalation ladder (a fight)", () => {
       "attack bully",
       "fight subdue",
     ]);
+  });
+});
+
+describe("enforces — `floor`: kept from the office (agent-taxonomy W5)", () => {
+  /** The host stands in the office; the floor is a separate room of fakes. */
+  function inTheOffice(floorOcc: FakeOcc[]): void {
+    (HOST as unknown as { getContainer: () => unknown }).getContainer = () => ({
+      getTemplatePath: () => "/test/office",
+      getContents: () => [HOST],
+    });
+    const floor = { getTemplatePath: () => "/test/bar", getContents: () => floorOcc.map(asStuff) };
+    vi.spyOn(StuffApi, "findByTemplatePath").mockImplementation((p: string) =>
+      (p === "/test/bar" ? floor : undefined) as never,
+    );
+  }
+
+  it("⭐ hears a fight next door, and comes out to the floor", async () => {
+    occ = [fake({ stuffId: "a", fighting: true }), fake({ stuffId: "b", fighting: true })];
+    inTheOffice(occ);
+    const c = ctx({ floor: "/test/bar", officeReturn: "south" });
+    expect(enforces.urgency(c).band).toBe("critical");
+    await enforces.act(c);
+    expect(forced).toEqual(["go south"]);
+    expect(c.say).not.toHaveBeenCalled(); // the shout is the next beat, in the room
+  });
+
+  it("does not see a blade through the wall", async () => {
+    occ = [fake({ stuffId: "rowdy", arms: ["knife"] })];
+    inTheOffice(occ);
+    const c = ctx({ floor: "/test/bar" });
+    expect(enforces.urgency(c).band).toBe("wanted");
+    await enforces.act(c);
+    expect(forced).toEqual([]);
+  });
+
+  it("without `floor`, the office is all he keeps", async () => {
+    occ = [fake({ stuffId: "a", fighting: true })];
+    inTheOffice(occ);
+    expect(enforces.urgency(ctx({})).band).toBe("wanted");
   });
 });

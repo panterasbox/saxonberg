@@ -1,10 +1,10 @@
 # Bram Hollis (no relation, he says) — Hollis Bottling's hand; dealt the
 # house card at hire, consigns the private-label rows AS Hollis Bottling.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
@@ -31,25 +31,6 @@ data:
   competence:
     - { discipline: distilling, asserting: novice }
   behaviors:
-    - brain: /trade/shopkeeping/behavior/consigns
-      trigger: candidate
-      config:
-        stock: /world/terminus/goods-yards/hollis/thing/stock
-        shelf: /world/terminus/counting-houses/distributor/thing/counter
-        # ⚠⚠ `board`, `crate` and `carriage` USED to sit here — the
-        # posting version of this beat, from before the hand could
-        # walk. `consigns` reads none of them, so they were three keys
-        # that looked like configuration and were configuration of
-        # nothing. Removed rather than left: a dead key in a row is the
-        # quietest lie a content tree can tell.
-        #
-        # ⚠ Retuned by logistics D11 all the same: twelve a beat, not six
-        # loose goods, because a walk to the counter and back is the same
-        # walk whatever the hand is carrying.
-        batch: 12
-        ask:
-          spirit:old-hollis: 10
-          spirit:hollis-cane: 10
     - brain: /lib/behavior/greets
       trigger: arrival
       config:

@@ -763,6 +763,10 @@ export interface EffectiveRow {
   chain: string[];
   /** Why the chain could not be resolved, when it could not. */
   error: string | null;
+  /** What THIS row removed from its ancestors, by field. */
+  removed?: Record<string, RemovalRecord[]>;
+  /** Malformed or dangling removal markers along the chain. */
+  removalProblems?: string[];
 }
 
 /**
@@ -814,41 +818,125 @@ export function isTemplateRelPath(rel: string, kindDirs: ReadonlySet<string>): b
   return !(parts.length > 1 && kindDirs.has(parts[0]!));
 }
 
-/** An entry's identity: `as`, else `template`, else the bare string. */
-function entryKey(entry: unknown): string {
+/**
+ * An entry's identity: `as`, else the entry's `keyProp` (the field's
+ * declared `entryKey`, default `template`), else the bare string.
+ */
+function entryKey(entry: unknown, keyProp: string = "template"): string {
   if (typeof entry === "string") return entry;
   if (entry && typeof entry === "object") {
-    const e = entry as { as?: unknown; template?: unknown };
+    const e = entry as Record<string, unknown>;
     if (typeof e.as === "string") return e.as;
-    if (typeof e.template === "string") return e.template;
+    if (typeof e[keyProp] === "string") return e[keyProp] as string;
   }
   return JSON.stringify(entry);
+}
+
+/** The removal marker `{ remove, why }` (templates.md § Inheritance). */
+export function isRemovalMarker(entry: unknown): entry is { remove: unknown; why?: unknown } {
+  return !!entry && typeof entry === "object" && !Array.isArray(entry) && "remove" in entry;
+}
+
+/** A removal one row made, as {@link effectiveRow} reports it. */
+export interface RemovalRecord {
+  key: string;
+  from: string;
+  why: string;
 }
 
 /**
  * The `by-entry` merge, mirroring `Template`'s: the parent's entries in
  * order, one the child names substituted in place (further parent
- * duplicates of that key dropped), then the child's new keys appended.
+ * duplicates of that key dropped), then the child's new keys appended; a
+ * child `{ remove, why }` drops every parent entry with that key.
+ *
+ * ⚠ The runtime's twin throws on a malformed marker; this one REPORTS it
+ * (`problems`), because a gate wants every finding rather than the first.
+ * `scripts/__tests__/pack-roots.extends.test.ts` holds the parity table.
  */
-function mergeEntryLists(parent: unknown[], child: unknown[]): unknown[] {
+export function mergeEntryLists(
+  parent: unknown[],
+  child: unknown[],
+  keyProp: string = "template",
+): { list: unknown[]; removed: Array<{ key: string; why: string }>; problems: string[] } {
+  const removed: Array<{ key: string; why: string }> = [];
+  const problems: string[] = [];
+  const removing = new Set<string>();
+  const entries: unknown[] = [];
+  for (const c of child) {
+    if (!isRemovalMarker(c)) {
+      entries.push(c);
+      continue;
+    }
+    const key = typeof c.remove === "string" ? c.remove : "";
+    const stray = Object.keys(c).filter((k) => k !== "remove" && k !== "why");
+    if (!key) problems.push("a removal names no entry");
+    else if (typeof c.why !== "string" || c.why.trim().length === 0) {
+      problems.push(`the removal of '${key}' gives no reason (why:)`);
+    } else if (stray.length) problems.push(`the removal of '${key}' carries ${stray.join(", ")}`);
+    else if (!parent.some((p) => entryKey(p, keyProp) === key)) {
+      problems.push(`removes '${key}', which no ancestor states`);
+    }
+    if (key) {
+      removing.add(key);
+      removed.push({ key, why: typeof c.why === "string" ? c.why : "" });
+    }
+  }
   const used = new Set<number>();
   const substituted = new Set<string>();
   const out: unknown[] = [];
   for (const p of parent) {
-    const key = entryKey(p);
+    const key = entryKey(p, keyProp);
+    if (removing.has(key)) continue;
     if (substituted.has(key)) continue;
-    const idx = child.findIndex((c, i) => !used.has(i) && entryKey(c) === key);
+    const idx = entries.findIndex((c, i) => !used.has(i) && entryKey(c, keyProp) === key);
     if (idx < 0) {
       out.push(p);
       continue;
     }
     used.add(idx);
     substituted.add(key);
-    out.push(child[idx]);
+    out.push(entries[idx]);
   }
-  child.forEach((c, i) => {
+  entries.forEach((c, i) => {
     if (!used.has(i)) out.push(c);
   });
+  return { list: out, removed, problems };
+}
+
+/**
+ * ⭐ Is the row at `path` ABSTRACT — a kind, inherited and never cloned
+ * (`abstract: true` at the top level, agent-taxonomy D3)? Never inherited:
+ * only the row's own statement counts. The gates that walk every agent
+ * row (identity, dossiers, census, kept animals) skip a kind through this
+ * one reader rather than four copies of the test.
+ */
+export function isAbstractRow(path: string, rows: ReadonlyMap<string, TemplateRow>): boolean {
+  return rows.get(path)?.raw.abstract === true;
+}
+
+/**
+ * ⭐ Everyone a roster puts in a seat that carries `duties` — the people
+ * whose job's brains live on the SEAT (agent-taxonomy W5). The gates that
+ * find characters "by brain" add this set, so a person whose only
+ * behaviors were their job is not dropped from the census when the work
+ * moves to the seat. Deliberately no wider: a person with no brain and no
+ * duty seat was never in those censuses, and widening them is another
+ * build's question.
+ */
+export function seatDutyHolders(idx: InheritanceIndex): Set<string> {
+  const out = new Set<string>();
+  for (const [path] of idx.rows) {
+    const eff = effectiveRow(path, idx.rows, idx.rules);
+    const positions = Array.isArray(eff.data.positions) ? (eff.data.positions as Array<Record<string, unknown>>) : [];
+    const slots = Array.isArray(eff.data.rosterSlots) ? (eff.data.rosterSlots as Array<Record<string, unknown>>) : [];
+    const dutySeats = new Set(
+      positions.filter((p) => Array.isArray(p?.duties) && (p.duties as unknown[]).length > 0).map((p) => p.key),
+    );
+    for (const sl of slots) {
+      if (dutySeats.has(sl.positionKey) && typeof sl.assignee === "string") out.add(sl.assignee);
+    }
+  }
   return out;
 }
 
@@ -970,17 +1058,30 @@ export function effectiveRow(
   // nobody had authored. A script that models inheritance has to model
   // the rules, or it invents findings.
   const rule = cls && rules ? rules(cls) : new Map<string, FieldRule>();
+  const ownOf = (r: Record<string, unknown>): Record<string, unknown> => {
+    const d = r.data;
+    return d && typeof d === "object" && !Array.isArray(d) ? (d as Record<string, unknown>) : {};
+  };
+  const removed: Record<string, RemovalRecord[]> = {};
+  const removalProblems: string[] = [];
+  const chainPaths = [path, ...chain];
   let data: Record<string, unknown> = {};
   for (let i = stack.length - 1; i >= 0; i--) {
     const r = stack[i]!;
-    const d = r.data;
-    const own =
-      d && typeof d === "object" && !Array.isArray(d)
-        ? (d as Record<string, unknown>)
-        : {};
+    const own = ownOf(r);
     const next: Record<string, unknown> = {};
     for (const key of new Set([...Object.keys(data), ...Object.keys(own)])) {
       const how = rule.get(key)?.inherit ?? "replace";
+      const keyProp = rule.get(key)?.entryKey ?? "template";
+      if (
+        how === "by-entry" &&
+        key in own &&
+        !(key in data) &&
+        Array.isArray(own[key]) &&
+        (own[key] as unknown[]).some(isRemovalMarker)
+      ) {
+        removalProblems.push(`${chainPaths[i]} · ${key}: a removal, but no ancestor states ${key}`);
+      }
       if (how === "never") {
         if (key in own) next[key] = own[key];
         continue;
@@ -1004,14 +1105,35 @@ export function effectiveRow(
         continue;
       }
       if (how === "by-entry" && Array.isArray(pv) && Array.isArray(cv)) {
-        next[key] = mergeEntryLists(pv, cv);
+        const m = mergeEntryLists(pv, cv, keyProp);
+        next[key] = m.list;
+        for (const p of m.problems) removalProblems.push(`${chainPaths[i]} · ${key}: ${p}`);
+        if (i === 0 && m.removed.length > 0) {
+          removed[key] = m.removed.map(({ key: k, why }) => ({
+            key: k,
+            why,
+            // The nearest ancestor whose own row states the entry
+            // (`chain[j]` is `stack[j + 1]`).
+            from:
+              chain.find((_anc, j) => {
+                const v = ownOf(stack[j + 1]!)[key];
+                return (
+                  Array.isArray(v) &&
+                  v.some((e) => !isRemovalMarker(e) && entryKey(e, keyProp) === k)
+                );
+              }) ?? "?",
+          }));
+        }
         continue;
       }
       next[key] = cv;
     }
     data = next;
   }
-  return { class: cls, data, chain, error: null };
+  const out: EffectiveRow = { class: cls, data, chain, error: null };
+  if (Object.keys(removed).length > 0) out.removed = removed;
+  if (removalProblems.length > 0) out.removalProblems = removalProblems;
+  return out;
 }
 
 /**
@@ -1056,6 +1178,8 @@ export function declaredFields(
 export interface FieldRule {
   /** The merge rule the field declares, or `undefined` for the default. */
   inherit?: 'replace' | 'by-key' | 'by-entry' | 'never';
+  /** A `by-entry` list's entry identity property (default `template`). */
+  entryKey?: string;
   /**
    * The `ref:` axis the field declares (`instance`, `identity:constituent`
    * …), or `undefined`. ⭐ What lets `lint:census` resolve a field by its
@@ -1151,6 +1275,12 @@ export function fieldMetaEntries(source: string): Map<string, FieldRule> {
     )) {
       const key = (im[1] ?? im[2])!;
       out.set(key, { ...out.get(key), inherit: im[3] as FieldRule['inherit'] });
+    }
+    for (const em of body.matchAll(
+      /(?:['"]([^'"]+)['"]|([A-Za-z_$][\w$]*))\s*:\s*\{[^{}]*\bentryKey:\s*['"]([A-Za-z_$][\w$]*)['"]/g,
+    )) {
+      const key = (em[1] ?? em[2])!;
+      out.set(key, { ...out.get(key), entryKey: em[3] });
     }
     for (const rm of body.matchAll(
       /(?:['"]([^'"]+)['"]|([A-Za-z_$][\w$]*))\s*:\s*\{[^{}]*\bref:\s*['"]([a-z:]+)['"]/g,

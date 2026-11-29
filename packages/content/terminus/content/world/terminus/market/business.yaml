@@ -25,6 +25,9 @@ data:
       noun: fishmonger
       label: keeping the fish stall
       wageRate: 4
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
   rosterSlots:
     - positionKey: monger
       assignee: /world/terminus/market/agent/fishmonger

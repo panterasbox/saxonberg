@@ -16,6 +16,14 @@ data:
       noun: physician
       label: keeping the infirmary
       wageRate: 6
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⚠ This spec carried NO `trigger:` and a spec-level `cadenceMs: 20000`
+        # that the engine never reads, so `_parseTrigger(undefined)` threw and
+        # the spec was skipped with a warning at every wire: nobody in this
+        # infirmary has ever been nursed. `lint:idle-cadence` found it.
+        - { brain: /trade/medicine/behavior/nurses, as: physician, trigger: candidate, while: held }
     # ⭐ The nurse seat (clinical-medicine D1). A nurse must be competent
     # in `nursing` to hold it — the hiring gate, in the merged employment
     # shape (`requires: {discipline, band}`). No `fulfills`: the medical
@@ -28,6 +36,14 @@ data:
       requires:
         discipline: nursing
         band: competent
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⚠ This spec carried NO `trigger:` and a spec-level `cadenceMs: 20000`
+        # that the engine never reads, so `_parseTrigger(undefined)` threw and
+        # the spec was skipped with a warning at every wire: nobody in this
+        # infirmary has ever been nursed. `lint:idle-cadence` found it.
+        - { brain: /trade/medicine/behavior/nurses, as: nurse, trigger: candidate, while: held }
     # ⭐ The health officer (water-supply D18): whoever reads a town's water
     # with the test kit and says which reach is making it ill. Vacant — a
     # seat the polity fills, and the kit on the ward's shelf is theirs to

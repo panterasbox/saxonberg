@@ -1,9 +1,9 @@
 # The smelterman — the last hand in the chain.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
@@ -31,18 +31,6 @@ data:
     - { disposition: patience, valence: 70 }
     - { disposition: diligence, valence: 65 }
   behaviors:
-    # ⭐ (ceramics D20) The keeper relines the house furnace when its lining
-    # has worn thin: buys firebrick at the store on the house's card and
-    # fits it — every step a verb a player could type.
-    - brain: /trade/ceramics/behavior/relines
-      trigger: candidate
-      config:
-        furnace: /trade/smelting/thing/furnace
-        counter: /world/terminus/rejection/thing/store-counter
-        # ⭐ What this worker knows of the world — an extent; every walk is
-        # planned within it and taken a `go` at a time (B107; it was a
-        # hand-written `ways:` list).
-        knows: /world/terminus/rejection
     - brain: /lib/behavior/idles
       trigger: candidate
       config:

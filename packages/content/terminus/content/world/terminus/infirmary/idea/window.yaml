@@ -17,8 +17,35 @@ data:
     kind: entity
     path: /world/terminus/infirmary/agent/registrar
   positions:
-    - { key: registrar, noun: registrar, label: keeping the blood window, wageRate: 5 }
-    - { key: night-registrar, noun: registrar, label: keeping the night window, wageRate: 4 }
+    - key: registrar
+      noun: registrar
+      label: keeping the blood window
+      wageRate: 5
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # `as:` — two seats of one house carry `banks`; one key each.
+        - brain: /trade/medicine/behavior/banks
+          as: day-window
+          trigger: candidate
+          config:
+            window: /world/terminus/infirmary/thing/blood-window
+    - key: night-registrar
+      noun: registrar
+      label: keeping the night window
+      wageRate: 4
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/medicine/behavior/banks
+          as: night-window
+          trigger: candidate
+          config:
+            window: /world/terminus/infirmary/thing/blood-window
+            quiet: true
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/white-coat
   rosterSlots:
     - positionKey: registrar
       assignee: /world/terminus/infirmary/agent/registrar

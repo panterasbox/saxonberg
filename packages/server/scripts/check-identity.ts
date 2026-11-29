@@ -104,6 +104,8 @@ import YAML from 'yaml';
 import { composesMixin, packSources,
   effectiveDoc,
   inheritanceIndex,
+  isAbstractRow,
+  seatDutyHolders,
   type InheritanceIndex,
 } from './pack-roots';
 
@@ -113,6 +115,11 @@ import { composesMixin, packSources,
 let _inheritIdx: InheritanceIndex | null = null;
 function inheritIdx(): InheritanceIndex {
   return (_inheritIdx ??= inheritanceIndex());
+}
+let _dutyHolders: Set<string> | null = null;
+/** People whose job's brains are on their seat (agent-taxonomy W5). */
+function dutyHolders(): Set<string> {
+  return (_dutyHolders ??= seatDutyHolders(inheritIdx()));
 }
 
 
@@ -153,6 +160,11 @@ function contentRows(): Row[] {
           continue; // a malformed row is another gate's finding
         }
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          continue;
+        }
+        // ⭐ A KIND (`abstract: true`) is nobody: it answers to no one and
+        // carries no dossier — the rows that extend it do (D3).
+        if (isAbstractRow('/' + relative(root, abs).replace(/\.yaml$/, ''), inheritIdx().rows)) {
           continue;
         }
         const raw = effectiveDoc(abs, parsed as Record<string, unknown>, inheritIdx());
@@ -295,7 +307,8 @@ export const NAMED_KEYS = [
 /** An organism row: it has a species, or it has a brain. */
 export const isOrganismRow = (row: Row): boolean =>
   typeof row.data._speciesPath === 'string' ||
-  Array.isArray(row.data.behaviors);
+  Array.isArray(row.data.behaviors) ||
+  dutyHolders().has(row.path);
 
 function main(): void {
   const report = process.argv.includes('--report');
@@ -311,8 +324,11 @@ function main(): void {
     // A character is a row with a brain. ⚠ Census by BRAIN, never by
     // path: an earlier count used `*/agent/*` as a proxy for a kind and
     // swept in a corpse, a hog carcass and a key ring while MISSING
-    // Odile, whose row is `terminus/registry/clerk.yaml`.
-    if (!Array.isArray(row.data.behaviors)) continue;
+    // Odile, whose row was `terminus/registry/clerk.yaml` (now under `agent/`).
+    // ⭐ …or a brain on their SEAT: a job's work lives on the seat now
+    // (agent-taxonomy W5), so a by-brain census alone would miss the
+    // people whose only behaviors were their job.
+    if (!Array.isArray(row.data.behaviors) && !dutyHolders().has(row.path)) continue;
     const classPath = typeof row.raw.class === 'string' ? row.raw.class : null;
     if (!classPath) continue;
 

@@ -11,6 +11,17 @@ data:
       noun: ferryman
       label: at the pole
       wageRate: 3
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/haulage/behavior/ferries
+          trigger: candidate
+          while: held
+          config:
+            landings: [/world/terminus/estuary/lower-towpath, /world/terminus/nesbit-ferry/landing]
+            bells: [/world/terminus/nesbit-ferry/thing/near-bell, /world/terminus/nesbit-ferry/thing/far-bell]
+            way: across
+            service: /world/terminus/nesbit-ferry/idea/service
   rosterSlots:
     - positionKey: ferryman
       assignee: /world/terminus/nesbit-ferry/agent/ferryman

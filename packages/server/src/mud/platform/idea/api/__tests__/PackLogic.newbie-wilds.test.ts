@@ -60,7 +60,7 @@ describe('the widened domain-kind walk', () => {
 
 describe('the newbie-wilds pack (real root, real class resolution)', () => {
   /**
-   * ⭐ Two of this pack's rows `extends:` the student costume, which
+   * ⭐ This pack's people `extends:` the person kind, which
    * `generic-objects` ships — and a parent row must be in the INSTALL
    * SET, not merely in the store, because packs reconcile in topological
    * order. The real boot installs both; so does this test. The parent is
@@ -70,9 +70,9 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
   const withParent = async (): Promise<PackReconcileResult> => {
     const parent = writePack('generic-objects', [
       {
-        rel: 'stuff/agent/costume/student.yaml',
+        rel: 'stuff/agent/person.yaml',
         class: '/platform/agent/Extra',
-        data: { shortDescription: 'student' },
+        data: {},
       },
     ]);
     // ⭐ The steading pond's watercourse (size and carrying W6) is a COMMONS

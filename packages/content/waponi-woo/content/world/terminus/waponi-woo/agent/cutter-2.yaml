@@ -1,5 +1,5 @@
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Rosa Delgado
   keywords: [cutter, cane-cutter, rosa, delgado]
@@ -20,11 +20,6 @@ data:
   props:
     - /trade/sugar/thing/cane-knife
   behaviors:
-    - brain: /trade/sugar/behavior/cuts
-      trigger: candidate
-      config:
-        to: [west, west]
-        back: [east, east]
     - brain: /lib/behavior/idles
       trigger: candidate
       config:

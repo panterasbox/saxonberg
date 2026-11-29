@@ -42,6 +42,7 @@ interface FakeRow {
   path: string;
   own: { class: string; data: Record<string, unknown> };
   extends: string | undefined;
+  isAbstract: () => boolean;
   delete: ReturnType<typeof vi.fn>;
 }
 
@@ -56,6 +57,7 @@ function row(path: string): FakeRow {
     path,
     own: { class: '/platform/idea/Idea', data: {} },
     extends: undefined,
+    isAbstract: () => false,
     delete: vi.fn(async () => {
       rows.delete(path);
     }),
