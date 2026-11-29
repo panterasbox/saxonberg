@@ -1,5 +1,13 @@
 # Comms
 
+> ⭐ **Since the Exchange build (MR !742):** `dm`, `reply`, `chat` and
+> `broadcast` are **Messages'** verbs (`MessagesApp`), on the person's line;
+> `CommsMixin` keeps what is the person's — the held lines, the cohorts,
+> reception — and reads the line's reach (`HasLineMixin.lineReach`): every
+> working carrier shows a message and spends a battery use; a refusal names
+> the carrier and the fix. Messages rides the field, so `dm` survives the
+> Exchange's works going down. See [exchange.md](./exchange.md).
+
 The communication substrate — how beings talk to each other, near
 and far. Comms is the integrating spine over two **honestly distinct
 transports**: an **acoustic** channel (you *hear* it — `say`,

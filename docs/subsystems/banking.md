@@ -1,5 +1,13 @@
 # Banking — the monetary substrate
 
+> ⭐ **Since the Exchange build (MR !742):** the payment credential an
+> account links into is on the person's LINE (the bank writes it directly);
+> and a bank's APP (`BankApp`, `bank: <key>`) lends `bank balance`,
+> `statement` and `transfer` for its bank from anywhere — cash stays at the
+> counter. `BankingApi.bankFor(word, counter)` decides which bank a `bank`
+> verb means (`at <bank>`; two apps and no name refuse `bank-which`). See
+> [exchange.md](./exchange.md).
+
 > **Status:** built on `feature/banking-build` (phases 1–5). This doc is the
 > source of truth for the banking substrate. Sections marked *(deferred)* name
 > parked seams.

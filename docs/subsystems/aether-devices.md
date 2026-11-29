@@ -5,6 +5,15 @@ it runs, the **battery** it runs on, and the **title** that makes it theirs.
 Built by the aether-devices build (2026-11); the design is
 [aether-devices-slate](../slates/engine/aether-devices-slate.md).
 
+> ⭐⭐ **Since the Exchange build (MR !742) apps live on a person's LINE, not
+> on a device.** A phone, the implant, the headset and the travel card are
+> *carriers* (`LineCarrierMixin`) that show the line; the one host of a
+> person's apps and aether credentials is their `AetherLine`, and `apps` is
+> the person's verb. Where this document describes a device hosting apps,
+> lending their verbs (`lendHostedApps`) or a person hosting their own wallet,
+> read [exchange.md](./exchange.md) — those are retired. The tuning rule, the
+> battery, held-never-silent and ownership-as-the-lock below are unchanged.
+
 ## The one job
 
 The aether exists so that chat, DMs and emotes work at a distance, and so
@@ -190,16 +199,13 @@ starting brand (lineage-slate).
 
 ## Deferred seams
 
-- ⭐ **An app's verbs on its `app-listing` document** (owner, 2026-11-24). `BroadcastApp`
-  is a class whose body is only `static commandContributions`, which `lint:data-ideas`
-  counts as metadata (its ceiling rose 13 → 14 for it). The fix: the listing declares
-  the verbs, `lendHostedApps` reads them from the hosted app's listing, and a
-  verbs-only app needs no class — `BroadcastApp` deletes and the ceiling falls back.
-- The wallet, calendar and forums as apps on a device; other apps bringing
-  verbs (a map, a camera) — `lendHostedApps` is the attach point.
-- The app store's economics and publishing — paid apps, who may publish,
-  withdrawal, device compatibility — on the `app-listing` document
-  ([aether-devices-slate](../slates/engine/aether-devices-slate.md)).
+- ~~An app's verbs on its `app-listing` document~~ — decided the other way by
+  aether-devices-slate § 12.6: an app's verbs are declared by its CLASS
+  (`MessagesApp`, `BankApp`, …). Retired by the Exchange build.
+- The app store's economics and publishing — shipped by the Exchange build
+  (paid listings, licenses, the split); player publishing, delisting and
+  device compatibility stay in
+  [aether-devices-slate](../slates/engine/aether-devices-slate.md) § 12.9.
 - An app that WITHDRAWS its verbs while its device cannot work (the owner:
   maybe for some apps, not now) — today every app keeps lending, and the
   device says why not.

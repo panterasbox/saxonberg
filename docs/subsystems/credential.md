@@ -1,5 +1,15 @@
 # Credential
 
+> ⭐ **Since the Exchange build (MR !742):** a person's aether credentials —
+> the payment link, TPA clearance, the keychain, and a fourth kind, `license`
+> — live on their LINE (`AetherLine`, a `CredentialWalletMixin` holder), not
+> on a `WalletApp` (which now holds nothing and only gives `pay`/`wallet`).
+> **Issuers write the line directly; presenting needs a carrier** — the line
+> joins `~person` only while a carrier shows it, and a reader a restricted
+> carrier shows it to names itself (`Charge.reader`). The `TravelCard` is a
+> carrier (`LineCarrierMixin`), not a holder. Bearer instruments — the NPC
+> `PaymentCard`, the brass `Key` — are unchanged. See [exchange.md](./exchange.md).
+
 The unified credential substrate: **one holder, many credentials-as-data.**
 Where the engine once grew a new mixin (plus an aether-app and a
 physical card) for every credential concept — `PaymentCredentialMixin`,

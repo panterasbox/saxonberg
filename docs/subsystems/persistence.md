@@ -1024,9 +1024,11 @@ orders the two paths differently: a **fresh signup** runs the born-with
 loadout first, then `capture`; a **returning login** runs `materialize`
 first, then re-runs the loadout **on top** — the snapshot carries the worn
 cranial implant (Container + Slotted slices), so loadout-first would
-double-occupy the slot, while the aether-hosted apps (comms / forums / the
-credential wallet) are deliberately session-scoped and *not* in the
-snapshot, so they must re-provision every login (the loadout's own
+double-occupy the slot, while the person's apps and aether credentials are
+*not* in the snapshot — since the Exchange build they are the person's LINE,
+whose record is the Exchange's `line` document (`/system/exchange/lines/<key>`,
+filed through the register transport; see [exchange.md](./exchange.md)), so
+the loadout re-opens the line every login and it restores from that record (the loadout's own
 occupancy + hosted-app guards make the re-run idempotent; ⚠ an implant
 the record left CARRIED is re-occupied, never re-cloned — that guard
 missing cloned a second implant every boot until 2026-10-18). Two restore
