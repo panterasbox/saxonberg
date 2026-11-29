@@ -5,6 +5,7 @@
  * patient, and hands it over. Credits `medicine easy`.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
 import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import { CompetenceBand } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
@@ -96,11 +97,9 @@ export default class PrescribeController extends CommandController<PrescribeMode
     if (MixinApi.isContainer(giver)) ContainmentApi.move(written, giver);
 
     if (MixinApi.isAdvancing(giver)) {
-      await giver.creditDeed({
-        discipline: 'medicine',
-        difficulty: 'easy',
-        outcome: 'success',
-      });
+      // ⭐ The act's own row names what it exercises (tropes D9).
+      const exercise = Exercise.from('/trade/medicine/operations/prescribe', (await ConditionApi.operations().ensure('/trade/medicine/operations/prescribe')).exercises);
+      if (exercise) await giver.recordExercise(exercise, { outcome: 'success', counterparty: patient ?? null });
     }
 
     MessageApi.scene(giver)

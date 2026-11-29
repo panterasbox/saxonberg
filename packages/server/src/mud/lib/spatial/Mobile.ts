@@ -30,6 +30,9 @@
  * contained is nonsensical.
  */
 
+import { SchedulerApi } from '../../api/scheduler';
+import type { ExerciseActivity } from '../activity/Engaged';
+import { Exercise } from '../advancement/Exercise';
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from './Container';
@@ -487,11 +490,23 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
       // ⭐ The host that enabled it hears of the crossing after the move and
       // its witnesses (cordage D11): a rope at the lip takes its wear here.
       const host = guard.host;
-      return LocomotionApi.engageAround(this, engaged, exit, async () => {
+      // The work under way HERE, read before the crossing — after it the body
+      // may stand in another scope (a sandbox circle), past a boundary.
+      const working = MixinApi.isEngaged(this)
+        ? this.getEngagements().filter((e) => (e as Partial<ExerciseActivity>).exercise instanceof Exercise)
+        : [];
+      const result = await LocomotionApi.engageAround(this, engaged, exit, async () => {
         const crossed = await crossExit(this, exit, mode);
         if (crossed.ok && host) await host.afterEnabledTraverse(this, exit.getDirection(), exit);
         return crossed;
       });
+      // ⭐ Work is done where it was begun (tropes D10): a worker who walks
+      // off leaves it — its preconditions changed by their own act, so the
+      // scheduler records it as walked away from. No work under way, nothing.
+      if (result.ok) {
+        for (const e of working) SchedulerApi.cancel(e, 'preconditions-changed');
+      }
+      return result;
     }
 
     /**

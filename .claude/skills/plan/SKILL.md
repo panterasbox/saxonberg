@@ -124,6 +124,59 @@ words *genuinely new* and what was searched to establish that. A hook
 with one implementer, or an Api with one concept in it, is a method in
 the wrong place (review question P1).
 
+## ⭐⭐⭐ The surface, by kind
+
+The code shape in one place, so review's opening questions are answered
+before the build (the owner, 2026-11-28: *"this is where we spend the
+most time fixing things in code review so I'm trying to figure out how
+we get ahead of this stuff in planning"*). One table per kind, every
+entry with its **host** and a **one-line reason it is not P1 (a new
+thing doing an old job), P12 (a new name for an existing call) or P13
+(a concept on the wrong host)**:
+
+- **Api statics** — each new static, with its signature, on which Api;
+  and any new Api (why no existing one owns the concept).
+- **Mixin methods** — each new method, on which mixin, and the host set
+  that mixin already has. Any new mixin, with its hosts.
+- **Protocols / interfaces** — who implements, who asks.
+- **Value classes** — what concept each one is, where it is built.
+- **Documents, kinds and catalogues** — and why a document, not an Idea.
+- **Fields, per host row/class** — and the share of hosts for which the
+  field is empty (the quiet form of P2).
+- **Retired** — every member, constant and dial deleted.
+- **The command layer** — one layer above the Standard Model, the CLI-MVC
+  surface: every verb, view (`*.yaml`), controller, option, argument,
+  affordance and dialogue effect the build adds or changes, and whether
+  the player sees the difference. Controllers stay IO (P5) — a row here
+  that has a controller deciding something is a finding, not a change.
+- ⚠ **Names** — every new name checked against the existing vocabulary
+  (subsystem docs, the command categories, other Apis) for a collision.
+
+## ⭐⭐⭐ Convergence and divergence
+
+The owner asks this of every plan before the build (2026-11-28: *"what's
+already here and are we making a new thing or should we be unifying on
+some common concept. or if we're converging somewhere are we really
+unifying or are we making a multiheaded beast"*). Not a lens: the lenses
+judge the product, and this judges the code — but when labor worldcrafts
+on the code, the code's shape **is** the product. Answer each:
+
+- **C1 — What already does this?** For every new thing, the shipped
+  concept it sits beside, found by reading the subsystem docs, not
+  recalled. (Memory: *look for the shipped convergence*.)
+- **C2 — Unifying, or adding a head?** Every *replaces X*: is X deleted
+  in this build? List every survivor — two doors to one job — with the
+  ratchet or build that retires it. A survivor with no retirement is a
+  multiheaded beast.
+- **C3 — Generic names.** Any name that only says "a state / record /
+  activity of a thing" — what already carries that shape?
+- **C4 — Look-alikes.** What will look like a sibling after this build
+  (two catalogues, two protocols, two effects)? Intended, or debt?
+- **C5 — Deliberate divergence.** Where the plan chooses NOT to unify,
+  the reason in one line.
+- **C6 — Fault lines.** Anything the Api pass should revisit, logged in
+  api-normalization-slate Part 8.
+
 ## Plan-level decisions
 
 The engineering decisions, numbered (D1, D2…) so waves and commits

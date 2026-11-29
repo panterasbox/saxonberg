@@ -35,6 +35,8 @@ import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { Difficulty, Outcome } from "./ActSignature";
 import type { FieldMeta } from "../mixin";
+import { NarrativeApi } from "../../api/narrative";
+import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 /**
  * The fields that compose one Transcript row. `discipline` / `difficulty`
@@ -52,9 +54,21 @@ export interface TranscriptEntryFields {
   tags?: string[];
   /** The minting archetype (claims only) — see the field doc. */
   archetype?: string;
+  /** ⭐ The act and its people (tropes D9–D11) — see the fields. */
+  actId?: string;
+  causeId?: string | null;
+  definition?: string;
+  counterparty?: string;
+  ending?: TranscriptEnding;
+  beat?: TranscriptBeat;
 }
 
-export default class TranscriptEntry extends Document {
+/** How the work ended, when it did not end in its outcome: `abandoned` (D10). */
+export type TranscriptEnding = "" | "abandoned";
+/** The beat a row is (tropes D11); `''` for a row from an un-moved site. */
+export type TranscriptBeat = "" | "attempt" | "aid";
+
+export default class TranscriptEntry extends Document implements BeatSource {
   static collectionName = Collections.Transcripts;
   static fieldMeta: FieldMeta = {
     owner: { persistent: true },
@@ -65,6 +79,12 @@ export default class TranscriptEntry extends Document {
     outcome: { persistent: true },
     tags: { persistent: true },
     archetype: { persistent: true },
+    actId: { persistent: true },
+    causeId: { persistent: true },
+    definition: { persistent: true },
+    counterparty: { persistent: true },
+    ending: { persistent: true },
+    beat: { persistent: true },
   };
 
   /** Durable owner key (the character's `templatePath`) — indexed. */
@@ -97,4 +117,60 @@ export default class TranscriptEntry extends Document {
    * seams is not possible afterwards at any price.
    */
   archetype = "";
+  /** ⭐ The act this row is evidence of (tropes D1); `''` for system work. */
+  actId = "";
+  /** The act {@link actId} follows from — for an `abandoned` row, the act that ended it. */
+  causeId: string | null = null;
+  /**
+   * ⭐ The definition the act used (tropes D9) — the recipe, joint, operation
+   * or host kind whose row named the Discipline. `''` from a site the sweep
+   * has not moved yet (a falling count, `lint:discipline-by-name`).
+   */
+  definition = "";
+  /** ⭐ Whom the work was on or for (tropes D11) — a patient; `''` for solitary work. */
+  counterparty = "";
+  /** ⭐ `abandoned` when the actor's own act ended the work (D10) — recorded, never credited. */
+  ending: TranscriptEnding = "";
+  /** The beat the row is (`attempt` / `aid`), from the definition (D11). */
+  beat: TranscriptBeat = "";
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
+  }
+
+  /**
+   * ⭐ What this row was, as a beat (tropes D13): work named by its
+   * definition is an `attempt` — or `aid` when the definition is care and
+   * there was somebody cared for. A row from a site the sweep has not
+   * moved (no `beat`), and a claim, are no beat.
+   */
+  occurrences(): BeatOccurrence[] {
+    if (this.kind !== "deed" || this.beat === "" || !this.owner) return [];
+    const aid = this.beat === "aid" && this.counterparty !== "";
+    return [Object.freeze({
+      beat: aid ? "aid" : "attempt",
+      roles: Object.freeze(
+        (aid
+          ? { helper: this.owner, helped: this.counterparty }
+          : this.counterparty
+            ? { worker: this.owner, for: this.counterparty }
+            : { worker: this.owner }) as Record<string, string>,
+      ),
+      params: Object.freeze({
+        definition: this.definition,
+        discipline: this.discipline,
+        difficulty: this.difficulty,
+        outcome: this.outcome,
+        ending: this.ending,
+        counterparty: this.counterparty,
+      }),
+      witnesses: [],
+      actId: this.actId,
+      causeId: this.causeId,
+      at: this.when ?? 0,
+      where: null,
+      durable: true,
+    })];
+  }
 }

@@ -31,6 +31,14 @@ export default class OperationCatalogue extends DocumentCatalogue<OperationDescr
     if (!key) throw new Error(`operation '${path}' has no leaf to be its word`);
     return buildDescriptor(data, key);
   }
+
+  /**
+   * ⭐ The rows the act `act` performs (tropes D9) — `operate` lists only
+   * its own, so a row written for `suture` is never an `operate` choice.
+   */
+  public async forAct(act: string): Promise<OperationDescriptor[]> {
+    return (await this.all()).filter((op) => op.act === act);
+  }
 }
 
 function stringArray(value: unknown): string[] {
@@ -88,6 +96,8 @@ function buildDescriptor(d: Record<string, unknown>, key: string): OperationDesc
     posture: d.posture === "any" ? "any" : "lying",
     difficulty:
       typeof d.difficulty === "string" ? d.difficulty : "formidable",
+    act: typeof d.act === "string" && d.act.length > 0 ? d.act : "operate",
+    exercises: { discipline: comp.discipline, difficulty: d.difficulty, beat: d.beat },
   };
 }
 

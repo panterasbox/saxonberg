@@ -13,7 +13,8 @@ import type { ShapePlan, ShapeRefusal, ShapeRequest } from "@saxonberg/server/mu
 import { FormingMixin } from "@saxonberg/server/mud/lib/craft/Forming";
 import type { FormClass } from "@saxonberg/server/mud/lib/craft/FormSpec";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
-import Gather, { GLASSWORK_TYPE } from "./Gather";
+import Gather from "./Gather";
+import type { FieldMeta } from "@saxonberg/server/mud/lib/mixin";
 
 /** Working a gather into its form, game-ms — and the effort of it. */
 const SHAPE_MS = 10_000;
@@ -42,8 +43,15 @@ export default class Blowpipe extends FormingMixin(ContainerMixin(Tool)) {
     return ["closed", "open"];
   }
 
+  static fieldMeta: FieldMeta = {
+    discipline: { authorable: true },
+  };
+
+  /** ⭐ The Discipline this pipe's forms are worked in — authored on its row (tropes D9). */
+  public discipline = "";
+
   protected override formingDiscipline(): string {
-    return GLASSWORK_TYPE;
+    return this.discipline;
   }
 
   /** ⭐ The gather on this pipe, or `null` — what `crack` and `reheat` work. */

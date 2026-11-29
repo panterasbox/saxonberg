@@ -1,0 +1,19 @@
+key: the-word-kept
+title: The Word Kept
+reference: ours
+# Someone took on a job and saw it done.
+cast:
+  promiser: { is: person }
+  promisee: {}
+plot:
+  - beat: promise
+    roles: { promiser: promiser, promisee: promisee }
+  - beat: keep
+    roles: { promiser: promiser, promisee: promisee }
+    same: [contractId]
+writes:
+  - { to: promiser, trait: constancy, valence: 1 }
+  - { to: promisee, regard: 3, of: promiser }
+telling:
+  text: "{{ promiser }} gave their word to {{ promisee }}, and kept it."
+repeat: { window: 2592000, falloff: 0.7, per: promisee }

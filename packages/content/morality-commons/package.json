@@ -1,0 +1,12 @@
+{
+  "name": "@saxonberg/content-morality-commons",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The commons roster — tropes and asserted beats, one community's readings of what people do.",
+  "type": "module",
+  "dependencies": {
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  }
+}

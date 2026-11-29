@@ -1,0 +1,19 @@
+key: pet-the-dog
+title: Pet the Dog
+reference: ours
+# Comfort given to a kept animal. (Was petting's flat regard bump.) Each
+# time smaller, per animal; told once per animal.
+cast:
+  provider: { is: person }
+  provided: { is: animal }
+plot:
+  - beat: provide
+    roles: { provider: provider, provided: provided }
+    where: { kind: comfort }
+writes:
+  - { to: provider, trait: warmth, valence: 1 }
+  - { to: provided, regard: 6, of: provider }
+telling:
+  text: "{{ provider }} was kind to {{ provided }}."
+  keep: once-per-other
+repeat: { window: 2592000, falloff: 0.7, per: provided }

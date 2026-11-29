@@ -34,6 +34,7 @@
  * pace; alone, they turn it themselves between walks, at half.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { TurnableMixin, type TurnOutcome, type TurnRefusal } from '@saxonberg/server/mud/lib/craft/Turnable';
 import { Grade } from '@saxonberg/server/mud/lib/craft/Grade';
@@ -51,6 +52,8 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import TextileStock from '@saxonberg/content-trade-textiles/src/thing/TextileStock';
+import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
+import type { ExerciseSource } from '@saxonberg/server/mud/lib/advancement/Exercise';
 
 const TWIST = ['trade/cordage/cmd/cordage/twist.yaml', 'platform/cmd/device/turn.yaml'];
 
@@ -155,6 +158,13 @@ export default class RopeJack extends TurnableMixin(Tool) {
     peers: TWIST,
   };
 
+  static fieldMeta: FieldMeta = {
+    exercises: { authorable: true },
+  };
+
+  /** ⭐ What laying rope at this jack exercises — authored on its row (tropes D9). */
+  public exercises: ExerciseSource | null = null;
+
   /** Who has the wheel (runtime; the wheel engagement's own link). */
   private _wheelHand: Stuff | null = null;
 
@@ -200,7 +210,10 @@ export default class RopeJack extends TurnableMixin(Tool) {
   /** The layer's evenness — their `ropework` band, credited. */
   private async evenness(actor: Stuff): Promise<number> {
     if (!MixinApi.isAdvancing(actor)) return EVENNESS.untrained;
-    const band = await actor.competenceBandFor('ropework').catch(() => 'untrained' as CompetenceBandName);
+    const discipline = (await this.exercise())?.lines[0]?.discipline;
+    const band = discipline
+      ? await actor.competenceBandFor(discipline).catch(() => 'untrained' as CompetenceBandName)
+      : ('untrained' as CompetenceBandName);
     return EVENNESS[band];
   }
 
@@ -292,7 +305,7 @@ export default class RopeJack extends TurnableMixin(Tool) {
         if (mark) strand.addMark(mark);
         strand.setLayEvenness(even);
         strand.setGrade(Grade.of(grade.getBand()));
-        this.credit(actor);
+        this.credit(actor).catch((err: unknown) => console.error('rope jack: the exercise was not recorded', err));
         this.deliver(actor, strand);
         return { ok: true, facts: { kind: 'strand', lengthM: round(length), mark } };
       },
@@ -334,7 +347,7 @@ export default class RopeJack extends TurnableMixin(Tool) {
         rope.setLayEvenness(layEven);
         rope.setGrade(Grade.of(grade.getBand()));
         for (const s of strands) StuffApi.destruct(s as unknown as Stuff);
-        this.credit(actor);
+        this.credit(actor).catch((err: unknown) => console.error('rope jack: the exercise was not recorded', err));
         this.deliver(actor, rope);
         return { ok: true, facts: { kind: 'rope', lengthM: round(length) } };
       },
@@ -342,13 +355,20 @@ export default class RopeJack extends TurnableMixin(Tool) {
   }
 
   /** Laying rope is ropework — for the layer, and for the hand at the wheel. */
-  private credit(actor: Stuff): void {
+  private async credit(actor: Stuff): Promise<void> {
+    const exercise = await this.exercise().catch(() => null);
+    if (!exercise) return;
     const hand = this.getWheelHand();
     for (const who of hand !== null && hand !== actor ? [actor, hand] : [actor]) {
       if (MixinApi.isAdvancing(who)) {
-        void who.creditSignature({ discipline: [{ discipline: 'ropework', difficulty: 'standard', outcome: 'success' }] }).catch(() => {});
+        void who.recordExercise(exercise, { outcome: 'success' }).catch(() => {});
       }
     }
+  }
+
+  /** What laying rope here exercises, from the jack's own row (tropes D9). */
+  private async exercise(): Promise<Exercise | null> {
+    return Exercise.from(this.getTemplatePath() ?? '', this.exercises);
   }
 
   /** Into the layer's hands, else where they stand. */

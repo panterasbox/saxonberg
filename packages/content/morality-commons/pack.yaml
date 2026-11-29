@@ -1,0 +1,9 @@
+id: morality-commons
+version: 0.1.0          # reserved; nothing reads/enforces it
+root: /morality
+description: >-
+  The commons roster — one community's readings of what people do: the
+  tropes that turn beats into characterization, and the beats only a person
+  can assert. Optional and load-bearing for nothing: no pack may require it
+  (the Nazi test, tropes slate § 3.10), and a world without it
+  characterizes nobody.

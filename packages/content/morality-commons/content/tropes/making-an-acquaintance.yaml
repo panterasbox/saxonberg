@@ -1,0 +1,13 @@
+key: making-an-acquaintance
+title: Making an Acquaintance
+reference: ours
+# Telling someone who you are. (Was the introduction's regard bump.)
+cast:
+  teller: {}
+  told: {}
+plot:
+  - beat: tell
+    roles: { teller: teller, told: told }
+    where: { what: identity }
+writes:
+  - { to: told, regard: 1, of: teller }

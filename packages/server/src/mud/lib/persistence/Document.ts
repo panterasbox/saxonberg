@@ -260,7 +260,16 @@ export class Document {
     const doc = this.toDocument();
     const savedId = await PersistApi.save(collection, doc);
     if (!this._id) this._id = savedId;
+    this.afterSave();
   }
+
+  /**
+   * @hook Called once this row has been written (`save`, never a batch).
+   * A no-op here; a ledger row that describes itself as beats overrides it
+   * to hand itself to the trope matcher (tropes — `NarrativeApi.recorded`).
+   * Must not throw and must not await: the save has already happened.
+   */
+  protected afterSave(): void {}
 
   /**
    * ⭐ This row as one write of a `PersistApi.saveMany` batch — what

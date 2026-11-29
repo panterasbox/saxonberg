@@ -1,0 +1,17 @@
+key: the-gift-blood
+title: The Gift of Blood
+reference: ours
+# A person gives their own blood to the bank. (Was the blood build's routine gift.)
+cast:
+  giver: { is: person }
+  receiver: {}
+plot:
+  - beat: give
+    roles: { giver: giver, receiver: receiver }
+    where: { what: blood }
+writes:
+  - { to: giver, trait: generosity, valence: 2 }
+  - { to: giver, renown: applaud, from: receiver }
+telling:
+  text: "{{ giver }} gave blood, and asked nothing for it."
+repeat: { window: 31536000, falloff: 0.85 }

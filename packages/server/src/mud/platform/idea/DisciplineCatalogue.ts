@@ -94,6 +94,14 @@ export default class DisciplineCatalogue extends DisciplineCatalogueBase {
   }
 
   /** The `requires` edge targets (Discipline keys) for `key`. */
+  /**
+   * Whether the dictionary has read its rows — a world always has; a bare
+   * test world's empty fixture knows nothing to check a name against.
+   */
+  public isWarm(): boolean {
+    return this.cache !== null && this.cache.size > 0;
+  }
+
   public getRequires(key: string): string[] {
     return [...(this.getDiscipline(key)?.requires ?? [])];
   }

@@ -1,0 +1,16 @@
+key: tending-the-stranger
+title: Tending the Stranger
+reference: ours
+# Care given to someone who did not know you.
+cast:
+  helper: { is: person }
+  helped: { strangerTo: helper }
+plot:
+  - beat: aid
+    roles: { helper: helper, helped: helped }
+writes:
+  - { to: helper, trait: compassion, valence: 2 }
+  - { to: helped, regard: 5, of: helper }
+telling:
+  text: "{{ helper }} tended {{ helped }}, a stranger to them."
+repeat: { window: 2592000, falloff: 0.5, per: helped }

@@ -24,7 +24,7 @@ import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
 import { Mml } from '../../../../api/mml';
 import { SpeciesApi } from '../../../../api/species';
-import { PET_REGARD, TOUCH_BAND } from '../../../../lib/husbandry/Bonded';
+import { TOUCH_BAND } from '../../../../lib/husbandry/Bonded';
 
 /** Diegetic world-action topic — an act, not speech. */
 const TOPIC = 'act.deed';
@@ -79,11 +79,8 @@ export default class PetController extends CommandController<PetModel> {
       return;
     }
 
-    animal.handle(0.5);
-    if (MixinApi.isBeliefStore(animal)) animal.adjustRegard(actor, PET_REGARD);
-    // ⭐ Being told to stay is released by being greeted: you came back,
-    // so it is off duty. Nobody should have to remember a release verb.
-    animal.setWaiting(false);
+    // ⭐ The animal is petted (tropes W4) — it decides what that does.
+    animal.pettedBy(actor);
 
     MessageApi.scene(actor)
       .topic(TOPIC)

@@ -1,0 +1,16 @@
+key: answering-the-call
+title: Answering the Call
+reference: ours
+# Blood given when the bank was SHORT of it — a gift that answered a need.
+cast:
+  giver: { is: person }
+  receiver: {}
+plot:
+  - beat: give
+    roles: { giver: giver, receiver: receiver }
+    where: { what: blood, receiverNeed: short }
+writes:
+  - { to: giver, trait: compassion, valence: 2 }
+telling:
+  text: "{{ giver }} gave blood when it was needed."
+repeat: { window: 31536000, falloff: 0.85 }

@@ -20,3 +20,5 @@ anaesthesia: none
 posture: any
 resolution: severance
 difficulty: moderate
+# ⭐ Husbandry, not care for a harm: `attempt` (tropes D11).
+beat: attempt

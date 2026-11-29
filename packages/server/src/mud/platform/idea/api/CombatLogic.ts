@@ -351,7 +351,10 @@ export class CombatLogic extends ApiLogic {
       session.opponentState(actor)?.combatant ??
       soleLiveFoe(session, actor);
     endWith(session, "yield", actor, opp);
-    if (opp) runResolutionConsumers(session, opp, actor, false, false);
+    if (opp) {
+      recordEnding(session, "yielded", actor, opp);
+      runResolutionConsumers(session, opp, actor, false, false);
+    }
     return true;
   }
 
@@ -5032,6 +5035,34 @@ function noteAttribution(fields: AccountabilityFields): void {
   AccountabilityApi.record(fields);
 }
 
+/**
+ * ⭐ How a fight ENDED, on the harm ledger (tropes D5/D13): a person
+ * yielding to a victor, or a victor declining the finishing stroke. The
+ * chooser is `initiator`, the other party `opponent`; the terms in force
+ * ride along. Skipped when either side has no durable identity.
+ */
+function recordEnding(
+  session: CombatSession,
+  kind: "yielded" | "spared",
+  chooser: Stuff,
+  other: Stuff,
+): void {
+  const chooserId = durableIdOf(chooser);
+  const otherId = durableIdOf(other);
+  if (!chooserId || !otherId) return;
+  const terms = session.getTerms();
+  noteAttribution({
+    kind,
+    sessionId: session.sessionId,
+    initiator: chooserId,
+    opponent: otherId,
+    lethality: terms.lethality,
+    stopCondition: terms.stopCondition,
+    consented: terms.consented,
+    sentient: safeIsSentient(other),
+  });
+}
+
 /** The opening rows: `opened` always; `violated` when lethal terms are
  * imposed on a non-consenting sentient (the standalone crime marker). */
 function recordOpening(
@@ -5335,6 +5366,7 @@ function abortCoup(
   // The stroke never fell — the victim is spared, the winner keeps the
   // (clean) duel win, and mercy is the recorded deed.
   CombatNarration.narrateCoupStayed(executioner, victim);
+  recordEnding(session, "spared", executioner, victim);
   runResolutionConsumers(session, executioner, victim, false, false);
 }
 
@@ -5512,9 +5544,9 @@ function partingShot(
 
 /**
  * The existing-substrate consumers a resolved fight feeds: a chronicle
- * deed for the victor (deed vs crime), and a regard nudge from every
- * witness (a clean duel win earns a little; an unlawful kill makes the
- * room recoil). Defensive throughout — a consumer failure never breaks a
+ * deed for the victor (deed vs crime). What onlookers think of it is a
+ * trope's reading of the harm ledger's rows and their witnesses (tropes
+ * W4 — *Murder in Plain Sight*, *The Fair Fight*). Defensive throughout — a consumer failure never breaks a
  * resolution. The global "X killed Y" presence relay is deferred (the
  * room-scoped death narration already announces it).
  */
@@ -5541,30 +5573,8 @@ function runResolutionConsumers(
   } catch {
     /* chronicle is best-effort */
   }
-  const delta = crime
-    ? dial(AppSettingKeys.combatRegardUnlawfulKill, -20)
-    : dial(AppSettingKeys.combatRegardDuelWin, 2);
-  for (const w of roomBelievers(victor, [victor, vanquished])) {
-    try {
-      if (MixinApi.isBeliefStore(w)) w.adjustRegard(victor, delta);
-    } catch {
-      /* skip a witness that can't hold regard */
-    }
-  }
 }
 
-/** The room's belief-capable witnesses, minus the named exclusions. */
-function roomBelievers(anchor: Stuff, exclude: Stuff[]): (Stuff & Sensor)[] {
-  if (!MixinApi.isContainable(anchor)) return [];
-  const room = anchor.getContainer();
-  if (!room || !MixinApi.isContainer(room)) return [];
-  const out: (Stuff & Sensor)[] = [];
-  for (const occ of room.getContents()) {
-    if (exclude.includes(occ)) continue;
-    if (MixinApi.isSensor(occ)) out.push(occ as Stuff & Sensor);
-  }
-  return out;
-}
 
 /** A readable label for a combatant (its presentation), or a fallback.
  * `getPresentation` is on the `Stuff` base, so every combatant has it. */

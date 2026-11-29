@@ -19,6 +19,7 @@
  * file holds only what a joint IS.
  */
 
+import type { Difficulty } from "../advancement/ActSignature";
 import type { CompetenceBandName } from "../advancement/CompetenceBand";
 
 /**
@@ -78,4 +79,9 @@ export interface JointDescriptor {
    * row's own `strength`/`reversible` are the defaults a glue overrides.
    */
   takes?: 'glue';
+  /**
+   * ⭐ How hard making it is, as evidence of its Discipline (tropes D9) —
+   * the act's authored default. `standard` unless the row says.
+   */
+  difficulty: Difficulty;
 }

@@ -12,6 +12,7 @@
  * wound open and worse. A competent op writes the follow-up date (D12).
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import { CompetenceBand } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
@@ -50,7 +51,7 @@ export default class OperateController extends CommandController<OperateModel> {
     if (!model.kit?.stuff) return this.refuse(context, { ok: false, reason: '/trade/medicine/reasons/no-kit' });
     // ⭐ The operation dictionary loads on first use (scan-sweep ruling 1):
     // one indexed read of the kind — nothing boots it.
-    const ops = await ConditionApi.operations().all();
+    const ops = await ConditionApi.operations().forAct('operate');
     const body = target as Stuff & Vitals;
     const kit = model.kit.stuff as Stuff;
     // The operation, named by its keywords through the one rule (naming
@@ -152,7 +153,9 @@ export default class OperateController extends CommandController<OperateModel> {
         }
       }
       if (MixinApi.isAdvancing(giver)) {
-        void giver.creditDeed({ discipline: 'medicine', difficulty: op.difficulty as Difficulty, outcome: 'success' });
+        // ⭐ The operation's own row names what it exercises (tropes D9).
+        const exercise = Exercise.from(`/trade/medicine/operations/${op.key}`, op.exercises);
+        if (exercise) void giver.recordExercise(exercise, { outcome: 'success', counterparty: target });
       }
       MessageApi.scene(giver)
         .topic(TOPIC)

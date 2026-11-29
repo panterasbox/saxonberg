@@ -533,7 +533,9 @@ export async function unpinWeather(scope: string): Promise<WeatherPinResult> {
  * an outfall loaded, a ditch lined: one authored mutator (`set*`, `add*`,
  * `pond`, `invalidateCache`) on the Stuff at `path`, outside the eval
  * sandbox (a parcel-bound `eval` may not reach a realm-level Idea).
- * Returns the method's result. Only in a world this run owns.
+ * An argument `{ $stuff: '<id>' }` is the live object of that id (a setter
+ * that takes a person — `setRegard(subject, n)`). Returns the method's
+ * result. Only in a world this run owns.
  */
 export async function stage(path: string, method: string, ...args: unknown[]): Promise<unknown> {
   const res = await postTestRoute('/auth/test-stage', { path, method, args });

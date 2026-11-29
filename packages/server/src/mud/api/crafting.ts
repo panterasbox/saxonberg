@@ -581,6 +581,7 @@ export class CraftingApi {
     return StuffApi.singletonSync(JOINT_CATALOGUE, () => new JointCatalogue());
   }
 
+
   /**
    * ⭐ The recipes — every way a thing is made, any pack's
    * `content/recipes/`, served by {@link RecipeCatalogue} (word → recipe,

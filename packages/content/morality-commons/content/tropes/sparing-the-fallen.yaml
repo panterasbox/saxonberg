@@ -1,0 +1,17 @@
+key: sparing-the-fallen
+title: Sparing the Fallen
+reference: ours
+# The victor stood over the downed and did not strike. (The engine takes a
+# yield at once, so mercy is chosen at the finishing stroke — tropes R4.)
+cast:
+  sparer: { is: person }
+  spared: {}
+plot:
+  - beat: spare
+    roles: { sparer: sparer, spared: spared }
+writes:
+  - { to: sparer, trait: forgiveness, valence: 2 }
+  - { to: sparer, trait: compassion, valence: 1 }
+  - { to: spared, regard: 5, of: sparer }
+telling:
+  text: "{{ sparer }} had {{ spared }} at their mercy, and spared them."
