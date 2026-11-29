@@ -3,7 +3,7 @@
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
-> bank branch (unstaffed machines; Goodkin's app) · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
+> bank branch (unstaffed machines; Goodkin's app) · the TPA gate (one big battery) · Dave's ticket and the runners' list · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
 
@@ -258,6 +258,54 @@ to make a phone app for it but I dont want it to come preloaded."*
 (open an account, deposit, pay by phone from then on) is a first errand that teaches the street, and the
 run's fee pays into an account; **no fees** in the demo (a 1z fee is steep against 3z drinks, and there
 is nothing yet to charge for).
+
+## 6f. ⭐ The TPA terminal, and how you first get here (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"I wanna keep this very simple for the demo. just make the battery big enough that we dont
+need to worry about it powering down and if its a problem maybe we'll make a new player job to swap out
+batteries for the TPA. you need to start thinking of these things in terms of like whats our long term
+vision for how we solve problems."*
+
+1. **Where and what it costs** — the terminal end of Market Street, beside the bank's machine lobby; 100 τ
+   a ride each way; out of the lounge free (Dave's line), back about 1z on the TPA's batteries, network
+   fee 0 ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*). The demo's network is two
+   nodes — the lounge and Eternal City; the placeholder city's terminal is off the board.
+2. **One big battery.** Eternal City has no mana source, so its gate runs on TPA cells, and a gate drains
+   standing ready (*absence is a cost*). The cell is sized so standby plus demo traffic never takes it
+   to grey — one number on the row. **Left: swapping the TPA's batteries as a player job** (the slate's
+   *maintenance round the Authority owes*). No technician, no rescue rule.
+3. **The machinery is ordinary** — the board and lights on Market Street's feeder from the intertie;
+   the hop is the magic.
+4. ⭐ **You arrive by Dave's ticket.** fast-travel-slate § *The ticket* already designed it: a paper ticket
+   for one named trip, consumed at boarding, no registration — and *a first trip registers the place*,
+   so a ticket buys an introduction, never ongoing access. ⭐ The owner's line it carries: *the big content
+   unlocks come from experiences, not just money* — the run is the experience that opens the city. This
+   answers that slate's open question 5 (*the starting ticket's issuer*): **Dave**, in person (§ 6g). The
+   ticket costs the house nothing — the hop out is free anyway.
+5. **The lounge is on everyone's floor** — the shipped born-with floor
+   ([fasttravel.md](../../subsystems/fasttravel.md) § *Unlock = scan-to-register*): *"the lounge is a
+   permanent backstop any rider can ride to provided there's a route and they can pay. everyone starts
+   with the lounge credential."* So Dave's ticket takes you out, your first trip registers Eternal City,
+   and both ends are yours.
+
+## 6g. ⭐⭐ Meeting Dave — the owner decides to trust you (2026-11-29) **[DECIDED — the owner: *"dave is long term content so figure it out for real"*]**
+
+A run hands a stranger a ~30z grant on the bar's account and a ticket out, so somebody has to decide to
+**trust a newcomer** — in a bar, the owner. Meeting Dave is that decision, not a tutorial gate, and it is
+personality-forward: Dave is bold (boldness +70), so he takes a chance on strangers; a cautious owner might
+not. Full venue detail: [daves-bar-slate](./daves-bar-slate.md) § *Meeting Dave*.
+
+1. **Dave's day** — his office through his working day (*doing the books*), out front 20–21, gone
+   overnight (he is a person; he sleeps). One more slot on the owner seat with its own station.
+2. **Asking for work** — a newcomer asks any bartender *"Looking for work?"*: if Dave is in, *"Dave handles
+   that. Hang on,"* and Dave comes out front (the office stays the earned sanctum behind its hidden door);
+   if he has gone home, *"Dave's gone home. He's in from noon."* The board reads *first run? ask for Dave*.
+3. **Dave takes you on** — `talk to dave`, the restored *Looking for work?* branch: he sizes you up, does
+   the bit, takes you on as **one of the house's runners**, and hands you **the ticket** himself: *"On the
+   house. Don't get lost."*
+4. **After that you are a regular runner** — claim runs from the board; the keeper hands the list and the
+   grant. The house keeps a short list of its runners (the call rule's *your regular*, for errands).
+   Abuse the trust and you are off it — regard, remembered, never walled.
 
 ## 7. Open
 

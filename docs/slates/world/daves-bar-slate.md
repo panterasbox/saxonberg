@@ -19,7 +19,8 @@
 > derived par, the staff's shift drink, the fridge, the market run as the first job; prices by the
 > bottle poured, `--premium`, `--tip`, wages at ~1z an hour)
 > · ⭐ **the off-shift stay** (§ *The off-shift stay*, 2026-11-29: the shiftie floor, round-by-round
-> from traits, regard, purse and body; visit nights as custom; the NPC content pass)
+> from traits, regard, purse and body; visit nights as custom; the NPC content pass) · ⭐ **meeting
+> Dave** (§ *Meeting Dave*: his day in the office, the ask, the runners' list, the ticket)
 > **Size:** a build
 
 Contributing slates (Dave's Bar is where they meet):
@@ -642,3 +643,25 @@ personality forward."*
 to figure out their exact dialogue and everything but this is all good for now"*): each bartender's
 exact traits (Augie's temperance among them), their dialogue at the stay, and the numbers behind each
 round's weighing.
+
+## ⭐⭐ Meeting Dave — his day, the ask, and the house's runners (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"you're going to have to meet dave at some point to take the job so we have to figure that
+out. dave is long term content so figure it out for real."* Why it matters and the run it opens:
+[eternal-city-slate](./eternal-city-slate.md) § 6g.
+
+- **What his row says:** he keeps to the back office behind the hidden door north (*the earned inner
+  sanctum*), is out front 20–21 on the unpaid owner seat, and is bold, settled and not humble. ⚠ Off his
+  hour the roster sends him *out* (off the map), contradicting his own description — fixed below.
+- **His day:** the office through his working day (*doing the books*), out front 20–21, gone overnight.
+  The roster's per-slot `station` carries it — a second slot on the owner seat, stationed in the office;
+  the exact hours are the NPC content pass's.
+- **The ask:** any bartender answers *"Looking for work?"* — fetching Dave out front if he is in, or
+  saying when he will be. The office is never opened for it.
+- ⭐ **The *Looking for work?* branch returns, for the errand only.** It was cut 2026-11-28 under *no player
+  staff until the NPCs work*; a run is a gig, not a seat, so it does not reopen hiring. Dave sizes you up,
+  takes you on as **one of the house's runners**, and hands you the Eternal City ticket: *"On the house.
+  Don't get lost."*
+- **The runners' list** — a short list the house keeps; a runner claims from the board thereafter. A
+  runner who pockets the goods is dropped (regard). Seats (the bar back) stay Dave's appointing
+  authority, decided when hiring opens.
