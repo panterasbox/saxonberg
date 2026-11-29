@@ -1,0 +1,10 @@
+# The oak chest, ten years in fresh-water silt (decomposition D7, D15):
+# no rot — the silt is starved of air — and soaked.
+# The decomposition drive clones it with the wizard `clone` (D17).
+unreachable: exemplar
+extends: /world/testbed/thing/decay/chest
+data:
+  shortDescription: silt chest
+  keywords: [chest, "silt chest"]
+  history:
+    - { in: /platform/decay-environments/fresh-water-silt, years: 10 }

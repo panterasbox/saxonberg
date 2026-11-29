@@ -1156,6 +1156,9 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // ⭐ A body plan's modules (`/species-and-names/body-modules/torso-quadruped`,
   // organism-biology D1) — each entry's `module` is a document path.
   modules: 'body-modules',
+  // ⭐ A durable row's history (decomposition D3, D5) — each stay's `in`
+  // is a decay-environment document; a rowless one fails the clone at mint.
+  history: 'decay-environments',
 };
 
 /** Every document path a pack ships under `contentDir`: its root + the dir + the file. */
@@ -1197,12 +1200,16 @@ function checkDocumentRefs(rows: Map<string, string>): number {
         // `{ member, name, … }` — its document path is the `member`.
         // ⭐ …and a body plan's module instance (organism-biology D1) is an
         // object `{ module, as, at, … }` — its document path is the `module`.
+        // ⭐ …and a history's stay (decomposition D3) is `{ in, years }` —
+        // its document path is the `in`.
         const path =
           entry !== null && typeof entry === 'object' && 'member' in entry
             ? (entry as { member: unknown }).member
             : entry !== null && typeof entry === 'object' && 'module' in entry
               ? (entry as { module: unknown }).module
-              : entry;
+              : entry !== null && typeof entry === 'object' && 'in' in entry
+                ? (entry as { in: unknown }).in
+                : entry;
         // A field name another family uses for a WORD (a maturation
         // profile's `mechanism: microbial`) is checked only where it holds
         // a path; a pump naming a bare word fails at its setter instead.

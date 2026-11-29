@@ -3,7 +3,7 @@
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
-> bank branch · the NPC float sweep · the run on the bar's account · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
+> bank branch (unstaffed machines; Goodkin's app) · the TPA gate (one big battery) · Dave's ticket and the runners' list · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
 
@@ -83,7 +83,7 @@ are the owner's to give):
   pays its posted price. The bar posts the run as goods + fare + a fee; a run too small to cover its
   fare is not worth posting, so the weekly cadence comes out of the arithmetic.
 - **A bank branch** — the house account, wages, players' wallets and cards. The bar banks at Goodkin
-  today (a corpo pack); its branch belongs here.
+  today (a corpo pack); its branch belongs here, unstaffed (§ 6e).
 
 ## 5. ⭐ Power: an intertie in a blind alley **[DECIDED]**
 
@@ -121,13 +121,191 @@ actually mean put back into the treasury."*
    but drinks at the bar because if they go to market street and buying things there they fuck with our
    economics."* A shop sells to a business account; a player's own wallet is turned away (*trade
    accounts only* — the shop's stated rule, content, not an engine wall). ⚠ So **the run buys on the
-   bar's account** — the shop bills the house, the player carries the goods and is paid the run's fee —
+   bar's account** — through a spending grant (§ 6b); the player carries the goods and is paid the run's fee —
    replacing logistics' buy-and-be-reimbursed for this run
    ([logistics.md](../../subsystems/logistics.md) § `restocks`).
 5. **The bank branch is open to everyone** — *"they should be able to bank though."*
 
 ⚠ This narrows markets-slate's *private NPC consumption is never a money flow*: the bar's staff do pay
 for their drinks from their wages — and the sweep returns what they keep.
+
+## 6b. ⭐⭐ The market run (2026-11-29) **[the grant, the fee and the receipts DECIDED; the steps a LEAN]**
+
+The first player job (daves-bar-slate § *Demand at the bar*), built almost entirely from shipped pieces:
+
+1. **The list** — on the review day Mara, as keeper, derives the shopping list (derived par minus on
+   hand), each line with its tier: *gin, well, 0.75 L*.
+2. **The posting** on the works board by the door: *Market run for Dave's Bar · 6 lines · Market Street
+   · pays 3z plus your fare home* (§ 6c). The fee and the fare go into escrow, as every gig's pay does.
+3. **The claim** — `job claim`; Mara hands over the list as a sheet of paper, and ⭐ **grants the runner
+   a capped spend on the bar's account**: the list's cost plus a small margin, *Market Street only*,
+   ending at turn-in ([spending-grants-slate](../society/spending-grants-slate.md)). It shows in the
+   runner's `wallet`.
+4. **Out** — walk to the lounge's terminal and hop to Eternal City; the mana for this leg costs nothing
+   (Dave posts 0 — fast-travel-slate § *Whose mana*).
+5. **The shops** — `buy` on the grant. The trade-only rule reads the account behind it, sees a business,
+   and sells; the purchase settles on the spot from the bar's account (no tab — credit-slate § *The
+   charge account*). Each shop hands back a **receipt** with the line items (§ 6c).
+6. **Judgment** — a sold-out line may be substituted within the line (another well gin, or the premium
+   if the cap allows): the small piece of real work NPCs are bad at.
+7. **Carrying** — a bottle or two, a bag of limes, by hand or in a bag; glass dropped breaks.
+8. **Back** — the hop home on the TPA's batteries, about 1z, paid out of pocket and refunded from escrow.
+9. **Turn-in** — the goods on the receiving bench, checked against the list by the shipped supply
+   condition (a quantity by category, so *0.75 L of gin* is satisfied however it arrives); the fee and
+   fare are paid, the grant ends, and Mara puts the stock away in the cellar — reconciling as she does
+   (§ 6c).
+
+**If it goes wrong:** goods bought on the bar's account are the bar's — keeping them is theft, possible
+and remembered; a short delivery pays for what arrived; a run nobody finishes in its window is covered
+by the NPC carter. **Genuinely new:** the list as paper, the receipt, substitution within a line, and the
+grant. Everything else ships — the board, escrow, the supply check, the carter.
+
+## 6c. ⭐ The run's fee and the receipts (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+**The fee: 1z per shop on the list, plus the fare home refunded.**
+- A run is about 5–10 real minutes — 1–2 game hours at the 12× clock; wage parity (1z an hour) puts it
+  near 2z, and the **NPC carter is the ceiling** (markets-slate: the bar never pays a player more than
+  the carter would cost for the same run). What runs actually differ by is **stops** — so the fee
+  counts them: a three-shop week pays **3z** (a well drink), a four-shop week **4z**.
+- **The formula is Mara's default; the keeper posts the fee** — a player keeper may pay more for a
+  reliable runner. Whole zorkmids, like every posted price.
+- **Paid at turn-in, from escrow.** A short delivery pays for the lines that arrived; **the fare is
+  refunded only on a turn-in**; a run the carter covers pays the player nothing.
+
+**Receipts — general retail paper, not the run's.** The test is *never decorate data*, and the receipt
+passes it: the bar's statement shows each spend's amount and who made it, but a bank leg carries no
+**line items** — only the shop knows it sold *0.75 L of Crowsfoot gin and 12 limes, 21z*.
+1. **Any sale can hand a receipt** — line items, prices, the account charged, who bought (a returned good
+   needs one later anyway).
+2. **The turn-in does not require receipts** — the engine checks the goods on the bench, so a lost
+   receipt never costs the runner the fee.
+3. **A substitution shows on its receipt** — *well gin sold out — Veshko Reserve, 1 L* — and explains
+   the statement without anyone asking.
+4. ⭐ **The keeper's three-way match** — the list, the receipts and the goods, matched as she puts the
+   stock away (the accountant's three-way match; lens 1). A mismatch is a story: a substitution, a short
+   count, a pocketed bottle. Mara does it as part of putting away; a player keeper does the same.
+
+## 6d. ⭐ Market Street's prices (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+1. **One posted trade price per line, set on the shop's line.** Players never buy here (trade only) and
+   imports are free of money (§ 6), so the shop's posted price is the only number that matters today —
+   and it is the **import ceiling** a local producer will compete under later (markets-slate: *the import
+   price is a ceiling*). So it is a believable world price, not a balance knob. Each good is sold by one
+   shop, so there is no separate city list.
+2. **Calibrated to a 20–25% pour cost** (lens 1 — what a real bar aims for): a ~44 ml pour gives ~17
+   drinks a 750 ml bottle, so a 3z well drink wants a ~10z bottle and a 4z premium a ~18z one. **Whole
+   zorkmids force trade pack sizes** — a lime is worth less than 1z, so limes come by the bag, as a bar
+   buys them anyway.
+3. **The list:**
+
+| shop | line | pack | price |
+|---|---|---|---|
+| wine and spirits merchant | well spirit (gin, vodka, whiskey, rum, tequila) | 750 ml | 10z |
+| | premium spirit | 750 ml | 18z |
+| | orange liqueur, bitter liqueur, aperitivo | 750 ml | 14z |
+| | dry or sweet vermouth | 750 ml | 7z |
+| | bitters | 200 ml | 8z |
+| | house wine (red, white, sparkling) | 750 ml | 5z |
+| | premium wine | 750 ml | 8z |
+| | beer, by the keg | 20 L (~40 pints) | 30z |
+| greengrocer | limes, lemons | bag of 10 | 2z |
+| | oranges, grapefruit | bag of 4 | 2z |
+| | mint | bunch | 1z |
+| | cranberries | bag | 2z |
+| | olives, cocktail cherries | jar | 3z |
+| grocer | tonic, soda water, ginger beer | 1 L | 2z |
+| | cola, grapefruit soda | 2 L | 2z |
+| | orange or cranberry juice | 1 L | 2z |
+| | sugar | 1 kg | 1z |
+| | coffee | 500 g (~50 cups) | 6z |
+| | syrup | bottle | 3z |
+| | vinegar | bottle | 1z |
+| restaurant supply | tumbler, highball, pint glass | each | 2z |
+| | coupe, wine glass, flute, copper mug | each | 3z |
+
+   A typical week's list — a bottle or two of spirits, a bag of limes, a couple of mixers — is **20–30z**,
+   so the run's grant is capped near 30z.
+4. ⭐ **Kegs are delivered by the merchant, outside the run.** A 20 L keg weighs ~25 kg, more than a
+   newcomer carries through a hop, and every real beer distributor delivers. The merchant's delivery is
+   the NPC carter on a standing order; at this demand a keg lasts weeks. Beer leaves the player's list;
+   the taps the cellar is designed around stay.
+
+## 6e. ⭐ The bank branch — machines, and the bank's own app (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+The owner: *"can we get away with an unstaffed bank for now? I do want online banking as well, we'll need
+to make a phone app for it but I dont want it to come preloaded."*
+
+1. **An unstaffed Goodkin branch of machines.** The shipped `bank` verbs need no teller on shift — the
+   counter does the work and its vault is already secured (`Bank.ts`: *the till is secured*), so the
+   branch opens with nobody in it: **an ATM wall in a small lobby** at the terminal end of Market Street.
+   At the machines: `bank open`, `deposit` and `withdraw` cash, `statement`, `transfer`, and **printing a
+   physical card against a grant** (instant-issue kiosks are real —
+   [spending-grants-slate](../society/spending-grants-slate.md) § 3). Open around the clock; no payroll and
+   no NPC money to sweep. The vault still takes its **opening float** of coin
+   ([banking.md](../../subsystems/banking.md), *the opening float*). Tellers come later as seats on the same
+   branch, when there is a reason to talk to a person (a loan officer once businesses borrow). Lending
+   ships and sits idle — *all credit is business credit*, and nobody in the demo keeps a business.
+2. **The bank publishes its own app — installed, not preloaded.** Goodkin's pack ships an `app-listing`
+   in the app store ([aether-devices.md](../../subsystems/aether-devices.md) § *Apps*); `apps install
+   goodkin` puts it on the phone. It adds the **statement and transfers from anywhere**; cash stays at the
+   machines, because coin needs hands. A second bank is a second app, rows only (lens 2). Installing it is
+   a small discovery — *I could do this from my phone* — which pairs with a newcomer's first deposit.
+3. **Grants stay on the preloaded wallet** (`wallet grant`) — a grant is spending authority, a payment
+   matter, and an NPC keeper (Mara granting a runner) needs no app. The wallet keeps paying, linked
+   accounts and the balance, as it ships.
+
+**Leans, not ruled:** newcomers keep arriving with the Arrival Note's 20z **as coin**, so the first visit
+(open an account, deposit, pay by phone from then on) is a first errand that teaches the street, and the
+run's fee pays into an account; **no fees** in the demo (a 1z fee is steep against 3z drinks, and there
+is nothing yet to charge for).
+
+## 6f. ⭐ The TPA terminal, and how you first get here (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"I wanna keep this very simple for the demo. just make the battery big enough that we dont
+need to worry about it powering down and if its a problem maybe we'll make a new player job to swap out
+batteries for the TPA. you need to start thinking of these things in terms of like whats our long term
+vision for how we solve problems."*
+
+1. **Where and what it costs** — the terminal end of Market Street, beside the bank's machine lobby; 100 τ
+   a ride each way; out of the lounge free (Dave's line), back about 1z on the TPA's batteries, network
+   fee 0 ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*). The demo's network is two
+   nodes — the lounge and Eternal City; the placeholder city's terminal is off the board.
+2. **One big battery.** Eternal City has no mana source, so its gate runs on TPA cells, and a gate drains
+   standing ready (*absence is a cost*). The cell is sized so standby plus demo traffic never takes it
+   to grey — one number on the row. **Left: swapping the TPA's batteries as a player job** (the slate's
+   *maintenance round the Authority owes*). No technician, no rescue rule.
+3. **The machinery is ordinary** — the board and lights on Market Street's feeder from the intertie;
+   the hop is the magic.
+4. ⭐ **You arrive by Dave's ticket.** fast-travel-slate § *The ticket* already designed it: a paper ticket
+   for one named trip, consumed at boarding, no registration — and *a first trip registers the place*,
+   so a ticket buys an introduction, never ongoing access. ⭐ The owner's line it carries: *the big content
+   unlocks come from experiences, not just money* — the run is the experience that opens the city. This
+   answers that slate's open question 5 (*the starting ticket's issuer*): **Dave**, in person (§ 6g). The
+   ticket costs the house nothing — the hop out is free anyway.
+5. **The lounge is on everyone's floor** — the shipped born-with floor
+   ([fasttravel.md](../../subsystems/fasttravel.md) § *Unlock = scan-to-register*): *"the lounge is a
+   permanent backstop any rider can ride to provided there's a route and they can pay. everyone starts
+   with the lounge credential."* So Dave's ticket takes you out, your first trip registers Eternal City,
+   and both ends are yours.
+
+## 6g. ⭐⭐ Meeting Dave — the owner decides to trust you (2026-11-29) **[DECIDED — the owner: *"dave is long term content so figure it out for real"*]**
+
+A run hands a stranger a ~30z grant on the bar's account and a ticket out, so somebody has to decide to
+**trust a newcomer** — in a bar, the owner. Meeting Dave is that decision, not a tutorial gate, and it is
+personality-forward: Dave is bold (boldness +70), so he takes a chance on strangers; a cautious owner might
+not. Full venue detail: [daves-bar-slate](./daves-bar-slate.md) § *Meeting Dave*.
+
+1. **Dave's day** — his office through his working day (*doing the books*), out front 20–21, gone
+   overnight (he is a person; he sleeps). One more slot on the owner seat with its own station.
+2. **Asking for work** — a newcomer asks any bartender *"Looking for work?"*: if Dave is in, *"Dave handles
+   that. Hang on,"* and Dave comes out front (the office stays the earned sanctum behind its hidden door);
+   if he has gone home, *"Dave's gone home. He's in from noon."* The board reads *first run? ask for Dave*.
+3. **Dave takes you on** — `talk to dave`, the restored *Looking for work?* branch: he sizes you up, does
+   the bit, takes you on as **one of the house's runners**, and hands you **the ticket** himself: *"On the
+   house. Don't get lost."*
+4. **After that you are a regular runner** — claim runs from the board; the keeper hands the list and the
+   grant. The house keeps a short list of its runners (the call rule's *your regular*, for errands).
+   Abuse the trust and you are off it — regard, remembered, never walled.
 
 ## 7. Open
 

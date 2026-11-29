@@ -119,6 +119,24 @@ export const BROADCAST_DESK = "/world/testbed/thing/broadcast-desk";
 export const ON_AIR_SIGN = "/world/testbed/thing/on-air-sign";
 /** The hut's window onto the plaza (passes light and sight, never a body). */
 export const HUT_WINDOW = "/world/testbed/thing/hut-window";
+/**
+ * ⭐ The decomposition twins (decomposition D17) — cloned by the drive,
+ * never standing in the world. One sword row and three histories (a peat
+ * bog, damp ground, a dry shelter) read three different states; a bar and
+ * its pitted twin read the rust's lost metal; a chest and its silt twin
+ * read the wet; a frost-spalled brick reads the frost ladder.
+ */
+export const DECAY = {
+  sword: "/world/testbed/thing/decay/sword",
+  swordBog: "/world/testbed/thing/decay/sword-bog",
+  swordDamp: "/world/testbed/thing/decay/sword-damp",
+  swordDry: "/world/testbed/thing/decay/sword-dry",
+  bar: "/world/testbed/thing/decay/bar",
+  barPitted: "/world/testbed/thing/decay/bar-pitted",
+  chest: "/world/testbed/thing/decay/chest",
+  chestSilt: "/world/testbed/thing/decay/chest-silt",
+  brickSpalled: "/world/testbed/thing/decay/brick-spalled",
+} as const;
 /** The hall's shelf (a Fitting) and the like things on it. */
 export const HALL_SHELF = "/world/testbed/thing/hall-shelf";
 export const NOTEBOOK = "/platform/thing/book";

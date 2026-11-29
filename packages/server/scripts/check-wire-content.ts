@@ -60,14 +60,19 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // agent-taxonomy: +1 (113 → 114, a test-only rise) — its drive checks the
 // BAR's designed change (Dave in the office, the head-bartender seat), and
 // the bar is the reference venue, not placeholder content.
-// → 116 (tropes build 1, 2026-11-29; a test-only ratchet, auto-approved):
+// decomposition W6: +1 (114 → 115, a test-only rise) —
+// `decomposition-content.dirty.wire.test.ts` reads the world's OWN converted
+// rows (the anchor on the harbor bed, the claims rack, the bog sword in the
+// turf bank, the Gannet Rock mooring ring); everything the scaffold can stand
+// in for is in its clean twin, `decomposition.wire.test.ts`.
+// → 117 (tropes build 1, 2026-11-29; a test-only ratchet, auto-approved):
 // `tropes-content` and `tropes.soak` drive steps whose SUBJECT is content — a
 // blood window (the scaffold has none, and test-fixtures may not depend on
 // trade-medicine), the terminal clerk's dialogue, the lounge as before
 // (requirements steps 1, 2, 13, 18, S1). Every tropes step that needs only a
 // kit and a body stands in the scaffold (`tropes.dirty`). Build 2's
 // content-drive list takes them.
-export const WIRE_CONTENT_CEILING = 116;
+export const WIRE_CONTENT_CEILING = 117;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

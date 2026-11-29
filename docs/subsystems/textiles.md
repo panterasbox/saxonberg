@@ -240,6 +240,13 @@ lives on the shared mixin.
 
 ## Dye, wash and fade
 
+⭐ **The sun law lives on `DyedMixin`** (decomposition, 2026-11-28):
+`sunDose(dayHours)` is one airing's dose and `sunBleachDose(dayHours)` the
+dye's over any span — `Garment.reconcileAiring` and a row's decay
+`history:` both read it, so a dyed thing fades by ONE law. A fiber has no
+fade rate of its own; an authored `fade` band is a bleach dose
+([decay.md](./decay.md)).
+
 `DyedMixin` (`lib/material/Dyed.ts`) stores the **application stack** —
 `[{dyestuff, mordant, strength, transmitR/G/B}]` — and a `fastness`,
 never a colour word. Overdyeing is arithmetic, fading is desaturation,

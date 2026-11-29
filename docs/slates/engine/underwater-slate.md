@@ -902,3 +902,14 @@ cenote of offerings, drowned gods, ordeal by water).
 3. The `Medium` row: a new idea kind, or columns on `Biome` (⚠ the biome may
    only say what the outside AIR is doing — which argues for its own row).
 4. Bed and foreshore ownership — the RGO pass's, with the governance lens.
+
+## ⚠ Finding — the lost anchor duplicates across every restart (decomposition drive, 2026-11-28)
+
+The Wharfside lost anchor sinks to the bed the moment the basin lays it
+(its `props:` entry), and a restart lays it AGAIN: one in a cold world, two
+after one restart, three after two — while the heaving line beside it stays
+at one. Probed on master's own row (class `Good`, no decay): 2 → 3, so it
+predates the decomposition build. The bed appears to keep the sunk anchor
+while the basin re-lays its prop. A titled good a delivery job names must
+exist once. (Probe: `StuffApi.findAllByTemplatePath` before and after
+`restartWorld()`; see the decomposition drive record, MR !690.)

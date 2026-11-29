@@ -1,0 +1,10 @@
+# The claims office's hire pinch bar (decomposition D12) — mining's bar,
+# off the rack where the hire tools go rusty. ⭐ It extends the kind and
+# states only what the damp did: pitted with rust through. A wire brush
+# takes the scale out of the pits; nothing puts back the metal.
+extends: /trade/mining/thing/pinch-bar
+data:
+  shortDescription: rusty pinch bar
+  keywords: [bar, pinch-bar, crowbar, pinch, rusty, hire]
+  decay:
+    whole: { corrosion: pitted }

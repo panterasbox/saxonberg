@@ -358,3 +358,12 @@ How each piece works:
 ⚠ **Rejected: skip the wiki install in test worlds.** Cheaper to build, but drives would run against
 a wiki that is not the real one, and every reset still rewrites the corpus.
 
+
+## ⚠ Finding — the platform pack cannot ship a wiki page (decomposition, 2026-11-28)
+
+A page under `platform/content/wiki/` reconciles before the platform pack's
+own `/platform/idea/WikiRegistry` row, so the pack fails at reconcile and
+every pack installed after it cascades (`PackLogic.test.ts`'s real-pack
+install went red). The decomposition build's `guide/decay` page ships from
+base-library instead. Either the platform pack reconciles its Idea rows
+before its wiki pages, or it never ships one.

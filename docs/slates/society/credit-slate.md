@@ -385,6 +385,18 @@ freezes the account, escheat reconciles the loans, recovers the Note and
 repossesses. **Whether that is the right place for it is a real question**
 and it is the first one a personal-credit design has to answer.
 
+## The charge account — a real tab, deferred (2026-11-29)
+
+Raised by the market run ([eternal-city-slate](../world/eternal-city-slate.md) § *The market run*):
+*put it on Dave's account*. A **charge account** — the shop hands over the goods now, bills the house,
+and is paid within a term — is real trade credit, and **nothing of it exists**: rung 0's *supplier
+terms* is consignment (the supplier keeps title until sale, nothing is owed until then), no account may
+go negative, and there is no invoice, statement, due date or late payment. The run uses a **spending
+grant** instead ([spending-grants-slate](./spending-grants-slate.md)) and settles on the spot. The
+charge account is its own rung when something needs it: the invoice and statement, the due date and
+what follows it, who a supplier extends credit to, and the house that cannot pay. The owner: *"yeah
+this is good."*
+
 ## The gaps, each with the seam it attaches to
 
 | gap | what exists to attach it to |

@@ -1,0 +1,5 @@
+title: Decay environment
+traits:
+  shipped: { dir: decay-environments }
+  catalogued: { by: /platform/idea/DecayEnvironmentCatalogue, load: per-path }
+  titled: { field: name }

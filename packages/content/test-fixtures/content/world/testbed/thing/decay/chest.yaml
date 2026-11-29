@@ -1,0 +1,12 @@
+# A plain oak chest, one piece (decomposition D17) — the twin
+# `chest-silt` is read against: waterlogged is heavier.
+# The decomposition drive clones it with the wizard `clone` (D17).
+unreachable: exemplar
+class: /platform/thing/Assembly
+data:
+  shortDescription: oak chest
+  keywords: [chest, "oak chest"]
+  register: indefinite
+  longDescription: A plain oak chest for the testbed.
+  _materialPath: /stuff/idea/material/wood/oak
+  mass: 20
