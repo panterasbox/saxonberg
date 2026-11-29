@@ -17,6 +17,64 @@
 > the cost of leaving
 > **Size:** a build, when it comes; most of it is content over shipped substrate
 
+> ⭐ **2026-11-28 → [faith-slate](./faith-slate.md) § *Reconciled*:** a faith is a moral pack you join
+> (tropes scoped to members); a schism forks the pack while title still decides the property (§ 3);
+> alignment and its pantheon are an optional pack ([alignment-slate](./alignment-slate.md) § *Reconciled*).
+
+## ⭐⭐⭐ After the reconciliation — doctrine is a pack, and the pen is the polity (owner, 2026-11-28) **[DECIDED]**
+
+Revisited after [faith-slate](./faith-slate.md) § *Reconciled* (a faith is a moral pack you join) and the
+day's [afterlife](../world/afterlife-slate.md), [mind](../engine/mind-slate.md),
+[bestiary](../world/bestiary-slate.md) and [surgery](../trades/surgery-specialty-slate.md) designs. §§ 1–9
+below stand; four things sharpen.
+
+### R1 · ⭐ Doctrine is the pack; each polity is who holds the pen
+
+Power is write access. A religion's doctrine is now a pack of tropes, so **"who changes doctrine" is "who
+can edit the pack"** — and § 1's three polities are three write-access arrangements:
+
+| polity | who holds the pen |
+|---|---|
+| episcopal | councils — few maintainers; changes slow |
+| presbyterian | assemblies — a change goes through a vote |
+| congregational | each congregation — its own copy, edited locally, easy to split |
+
+⭐ **The charter readout (§ 1) becomes literal** — read off the pack's maintainers (pack manifests carry
+them) and the institution's offices. Who holds the pen is visible: *structure derived, the vibe a claim*,
+made concrete — and the general lesson of reading any institution by how it decides.
+
+### R2 · Lineage and syncretism (answers open question 2)
+
+A reformed faith's pack **extends** its parent's — inheriting the tropes, overriding some (§ 5's
+tradition tree as the family tree). ⭐ **Syncretism**: a row extends one parent, but **a pack can depend on
+two traditions** — a syncretic faith's pack draws on both, each of its tropes extending one parent. The
+mixing is visible in the pack.
+
+### R3 · Sacraments are beats and records that other packs read
+
+Marriage is a witnessed promise (tropes see it kept or broken); naming, ordination and burial are records
+(burial ships as a deed on the dead person's own chronicle). ⭐ **Rites decide your afterlife** — the
+afterlife's death hook can read whether you were buried with the rite or given the last sacrament
+(Elpenor, unburied; Charon's coin). Validity is still recognition (§ 6): a sacrament counts where another
+institution accepts the office that performed it.
+
+### R4 · ⭐⭐ What a religion offers in this world — none of it a power granted by doctrine
+
+- **The afterlife** — a religion's pack can ship its own underworld or heaven, and the death hook can send
+  its dead there; *join us* means something.
+- **Coming back** — a temple sells reembodiment as a service (surgery S6, by a practitioner; the
+  [mortal-vessel-slate](../engine/mortal-vessel-slate.md)'s temple-or-clinic vendors). Where death is
+  recoverable, that is an economic engine.
+- **Belonging** — the congregation is company, which restores equanimity; ritual attendance is a gathering.
+- **Protection from the dead** — exorcists, wards and silver cut bindings; ⭐ **monster-hunting orders**
+  (Van Helsing, the Witcher schools, an inquisition) are religious institutions with a real job.
+- **The economy § 9 lists** — offerings as transfers; rites as buyers (the bar's wine, the bakery's bread,
+  the chandler's candles); pilgrimage as travel (the TPA, inns); relics as provenance; vowed labor against
+  waged; mortmain.
+
+The sincere church and the church run as a business share a shape until you read their leaders' chronicles
+(§ 2) — still the players' to decide.
+
 ## 0. The owner's frame
 
 *"What I want to explore here actually is not faith but religion and more
@@ -246,8 +304,7 @@ exit is what remains. The hardest lens-7 case this design can meet, and playable
 1. **The charter readout's verb** — `look` at the church, `analyze` its
    organization, or a reading row; and whether it reads every Organization from the
    start.
-2. **Syncretism** — what a tradition drawing on two parents does under
-   single-parent `extends:`.
+2. ✅ **Syncretism** — answered (R2): a pack depending on two traditions.
 3. **Who may establish** in a locality — the committee alone, or the residents.
 4. **Mortmain in general** — whether the undying-organization gap is fixed here or
    in the estate chain for everyone.

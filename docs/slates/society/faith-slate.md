@@ -19,6 +19,32 @@
 > people who hold you to it, a practice, a place, and the ability to make
 > a new one.**
 
+## ⭐⭐⭐ Reconciled — a faith is a moral pack you join (owner, 2026-11-28) **[DECIDED — supersedes below where it disagrees]**
+
+Revisited after the [tropes build](../engine/tropes-slate.md), with
+[alignment-slate](./alignment-slate.md) § *Reconciled*:
+
+1. ⭐⭐ **A faith is a moral pack you join.** A realm's or a lounge's morality is scoped by **place** (the
+   Pantera's Box Lounge chooses one — [lounge-slate](../world/lounge-slate.md)); **a faith's is scoped by
+   membership.** Its liturgy and transgressions are **tropes that apply to its members** — the deed tags
+   above (`treat-wound`, `attend-dying`, `harm-nonconsented`, `refuse-aid`, `ritual-attend`) are the
+   tropes build's **beats** (aid, harm, …) under another name, and the deed-tag registry retires with
+   alignment's.
+2. **Fidelity is the tropes' look-back** — `expressed = equilibrium + recent deviation`, still never
+   readable by anyone; the surprising-write narration (*"you'd not have done that a year ago"*) is a
+   trope's telling.
+3. **The congregation is the witnesses who notice** (Part 2 stands).
+4. **A schism is forking the pack** — and who holds title still decides the property
+   ([organized-religion-slate](./organized-religion-slate.md) § 3).
+5. ⚠ **Joined, not born into.** Part 2's *"you are born into one — lineage's gallery gives you a household
+   with a faith"* no longer has anything to attach to: the [lineage](./lineage-slate.md) demo is two
+   parents with **no household and no NPC relationships**. A faith is joined and left.
+6. **The ties, with no new rule:** a faith's dead can go to its afterlife — a second candidate for
+   [afterlife-slate](../world/afterlife-slate.md) open question 1 (the place where you died, or your
+   faith) · **dissonance spends equanimity** — guilt, through the moral pack
+   ([mind-slate](../engine/mind-slate.md) M1) · **a faith and a place can disagree** — a temperance faith
+   in a drinking lounge is a story, not a conflict in the code.
+
 See also: [tradition-slate](./tradition-slate.md) · [uncertainty.md](../../uncertainty.md)
 (why a god may not be the RNG) · [measurement.md](../../measurement.md)
 (**the reading rules — the hardest constraint here**) ·
