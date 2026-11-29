@@ -304,6 +304,11 @@ not** — for labor, unpaid work staging the world; for consumers, unpaid servic
 
 ### ⭐⭐⭐ The standing cascade — local labor through the parcel tree **[DECIDED in shape — the owner]**
 
+> ⭐⭐ **One act, one chamber (2026-11-29)** — generalizing the conflict rule: no act earns two kinds of standing,
+> because one act counted twice makes two chambers echo and undoes tally independence; and moderation splits by
+> the seat — **state** seats (in Compact-funded bodies) earn labor, **civilian** volunteers earn consumer —
+> [moderation-slate](./moderation-slate.md) § 25a.
+>
 > ⭐ **Applied to the press (2026-11-29):** a paper's writers are paid from their extent's node (default
 > authorship share — the Terminus Times from Terminus's, the Post from Saxonberg's); the Post's commons
 > stewardship is a separate arm's-length grant by the public channels' use — [journalism-slate](./journalism-slate.md)

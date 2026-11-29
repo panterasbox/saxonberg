@@ -115,7 +115,8 @@ demand becomes labor demand. Two lines change:
   - ⭐ **The moderator pool** is a submitted section of the Post's directory
     ([directory-slate](../society/directory-slate.md) § 3) — you join with `profile submit`, your
     profile is your application, and **each of the three offices appoints its moderators from the same
-    pool** (appointment-mode openings, § 6). One pool, three authorities: a candidate applies once.
+    pool** (appointment-mode openings, § 6). One pool, three authorities: a candidate applies once. ⭐ It feeds **state** seats only, which earn labor
+    standing ([moderation-slate](../society/moderation-slate.md) § 25a).
   - The earlier rows below (the jobs report's headline) become the full report behind this block.
 - **Make → the monthly jobs report's headline.** The Compact's press office publishes it monthly,
   generated from the record: openings per institution with the load beside each (open cases per

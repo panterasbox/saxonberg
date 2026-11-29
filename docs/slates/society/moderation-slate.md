@@ -984,7 +984,8 @@ need a court), so a zealous moderator's error costs minutes, never a person's pl
   (a month, six months, a year; shifts and panels served); **a permanent chronicle record of service**;
   **a verified profile line** (*Moderator, the Saxonberg Post*); **thanks on the show, by name**; **a seat
   at the table** on the conduct rules they enforce; **the ladder** to the three offices. **No leaderboards,
-  no points, no per-action reward.** Moderation and jury service fit the civic-service criterion
+  no points, no per-action reward.** ⚠ *Narrowed 2026-11-29 (§ 25a): only **civilian** moderation — and jury
+  service — is civic; a **state** seat's moderation is labor.* Moderation and jury service fit the civic-service criterion
   ([standing-mint-slate](./standing-mint-slate.md)), but only capital standing is minted for now — the
   service is **recorded**; the standing schedule decides later.
 - **The tools** so it is not a ball and chain: a triage queue with the case assembled (reported lines,
@@ -994,6 +995,38 @@ need a court), so a zealous moderator's error costs minutes, never a person's pl
   speed-camera doctrine); ⭐ **protecting moderators' heads** — slurs and flagged media hidden until
   clicked, a cap on the hardest material per shift, rotation, an easy *hand this one on*; visible shifts
   and queue depth; appeals never back to the moderator (§ 14).
+
+### 25a. ⭐⭐⭐ State and civilian moderators, and one act, one chamber (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+Raised designing the moderator pool, when § 25 (moderation *fits the civic-service criterion* — consumer
+standing) met journalism-slate's 11-29 ruling (moderation is labor). The owner: *"I think there's probably
+state moderators and civilian moderators, the former get paid in labor standing and the latter in consumer.
+I'd say both get paid in consumer but I dont like the idea of double dipping for the same act."*
+
+1. **One act, one chamber.** The chambers are three measures of one crowd, and a bill carries on two of
+   three because the tallies are meant to disagree usefully — tally independence is published for every
+   bill ([standing-mint-slate](./standing-mint-slate.md)). One act earning two kinds of standing pushes two
+   chambers the same way, so they echo and two-of-three loses its point; and an act paid twice is overpaid
+   against every other, so people pile into it (functional boundaries get gamed —
+   [compact-political-science](../../compact-political-science.md)). It generalizes the shipped rules:
+   never consumer and labor on the same content; never draw from your own.
+2. **State versus civilian, by the seat and who funds it:**
+
+   | | state moderator | civilian moderator |
+   |---|---|---|
+   | is | holds a **seat** in a body the Compact funds | moderates **without a seat** — a volunteer for a community's own space |
+   | e.g. | the Sergeant at Arms's floor deputies · the Constabulary's constables · a public moderator the Clerk assigns · the Post's moderators | a guild's channel, a player's forum, a club's chat |
+   | earns | **labor** — a job, and labor standing is the Compact's pay | **consumer** — unpaid service to a community, the giving-blood test |
+
+   *Standing is what the Compact gives where money does not*: labor for a job, civic for a selfless act.
+3. **The Post's moderators are state** — independent in direction, but their seats are funded by the Public
+   Channels Act's arm's-length grant ([journalism-slate](./journalism-slate.md) § *What the Post earns*). The
+   test is who pays for the seat, not who directs it (the BBC's shape).
+4. **The pool feeds state seats only** — floor deputies, constables, the Post's moderators, public moderators.
+   A community picks its own civilian moderators; no pool is needed.
+
+The same person may earn both over time from **different** acts (a constable who also gives blood); only the
+same act cannot count twice.
 
 ### ⭐ The host's slur filter — needed now
 
