@@ -21,7 +21,7 @@ export default class PressEditController extends PressControllerBase {
     const caps = PressEditController.lengthCaps();
     const patch: ReleasePatch = {};
 
-    const headline = (model.headline ?? '').trim();
+    const headline = PressEditController.headlineOf(model.headline);
     if (headline) {
       if (headline.length > caps.headline) {
         return this.fail(

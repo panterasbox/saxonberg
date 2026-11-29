@@ -20,7 +20,7 @@ export default class PressPostController extends PressControllerBase {
     model: ReleaseModel,
     context: CommandContext,
   ): Promise<void> {
-    const headline = (model.headline ?? '').trim();
+    const headline = PressPostController.headlineOf(model.headline);
     if (!headline) {
       return this.fail(context, 'headline required', 'headline-required');
     }

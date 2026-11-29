@@ -146,6 +146,16 @@ describe('the press controllers', () => {
     expect(output.join('\n')).toContain("Published release 'b-1'");
   });
 
+  it('⭐ a quoted headline publishes without its quotes — post and edit (the binder keeps a trailing slice verbatim)', async () => {
+    await run({ subcommand: 'post', as: PUBLISHER, headline: '"Walk notice x"' } as ReleaseModel);
+    expect(publish).toHaveBeenCalledWith(expect.objectContaining({ headline: 'Walk notice x' }));
+    await run({ subcommand: 'edit', id: 'b-1', headline: "'Revised'" } as ReleaseModel);
+    expect(edit).toHaveBeenCalledWith('b-1', { headline: 'Revised' });
+    // An interior quote is the headline's own.
+    await run({ subcommand: 'post', as: PUBLISHER, headline: 'Mayor says "no"' } as ReleaseModel);
+    expect(publish).toHaveBeenLastCalledWith(expect.objectContaining({ headline: 'Mayor says "no"' }));
+  });
+
   it('reads the overlaid body side-channel into the publish request', async () => {
     await run({
       as: PUBLISHER,

@@ -74,6 +74,23 @@ export abstract class PressControllerBase extends CommandController<ReleaseModel
       : null;
   }
 
+  /**
+   * ⭐ The headline as written, its quoting removed. The binder keeps a
+   * TRAILING greedy field's source slice verbatim — free text, where
+   * quotes are content (`say "no"`) — so `press post "Office hours" --as …`
+   * bound `"Office hours"`, quote marks and all, and the front page showed
+   * them (front-page-sources review). A headline is a title, not speech:
+   * one pair of matching quotes around the WHOLE of it is syntax (*treat
+   * this as one argument*), never part of the headline. An interior quote
+   * (`Mayor says "no"`) is kept.
+   */
+  protected static headlineOf(raw: string | undefined): string {
+    const text = (raw ?? '').trim();
+    const quoted = /^(["'])(.*)\1$/s.exec(text);
+    if (quoted && !quoted[2]!.includes(quoted[1]!)) return quoted[2]!.trim();
+    return text;
+  }
+
   /** Validate a kind token against the vocabulary; `null` = unknown. */
   protected static resolveKind(raw: string | undefined): ReleaseKind | null {
     const v = (raw ?? '').trim().toLowerCase();
