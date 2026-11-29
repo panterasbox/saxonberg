@@ -120,7 +120,8 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
 
   it('step 0 — a program filed, its feeds proven, featured, on air and off', async () => {
     expectOk(await ada.cmd(`program create ${P0} --title "The Cafe Hour"`));
-    expectOk(await ada.cmd(`program schedule ${P0} saturday 10:00 America/New_York`));
+    // Weekly from a past Saturday: the program's calendar (front-page-sources W8).
+    expectOk(await ada.cmd(`calendar add 2026-11-07 10:00 The Cafe Hour --zone America/New_York --every week --as /platform/programs/${P0}`));
     for (const c of ['twitch', 'kick', 'youtube']) expectOk(await ada.cmd(`program channel ${P0} ${c}`));
     const about = await (await ada.cmd(`program about ${P0}`)).said();
     expect(about).toContain('The Cafe Hour');
@@ -142,7 +143,7 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     let page = await front();
     expect(page.show?.name).toBe(P0);
     expect(page.show?.live).toBe(false);
-    expect(page.show?.schedule).toBe('Saturdays at 10:00 America/New_York');
+    expect(page.show?.schedule).toBe('Saturdays at 10:00 America/New_York, from 2026-11-07');
     expect(page.show?.nextShowAt).toBeGreaterThan(Date.now());
     expect(page.show?.feeds).toEqual({ twitch: ADA.twitch, kick: ADA.kick, youtube: ADA.youtube });
 

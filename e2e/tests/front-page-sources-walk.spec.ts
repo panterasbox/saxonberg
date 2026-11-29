@@ -97,12 +97,14 @@ test.describe('front-page sources, in a browser', () => {
         `house appoint me to communications-director at ${EXECUTIVE}`,
         // Quoted on purpose: the quotes are syntax, never the headline (review 11-28).
         `press post "${NOTICE}" --as ${EXECUTIVE} --kind notice`,
-        `press post ${EVENT} --as ${EXECUTIVE} --kind event --on ${nextTuesday()} --at 19:00 --zone America/Los_Angeles`,
+        // ⭐ W8: an event's date is an entry on the Office's calendar.
+        `calendar add ${nextTuesday()} 19:00 ${EVENT} --zone America/Los_Angeles --as ${EXECUTIVE}`,
         `press post ${REPOST} --as ${EXECUTIVE} --kind repost --source "the Terminus Gazette"`,
       ]) {
         await send(pen.page, line);
       }
-      // The host's program airs Saturdays; staged by its own runner.
+      // The host's program airs Saturdays — weekly on its calendar, from a
+      // past Saturday; staged by its own runner.
       const host = await mintSession({ handle: hostHandle, withCharacter: true, characters: 2 });
       const hostCtx = await browser.newContext({ storageState: host.state });
       const hp = await hostCtx.newPage();
@@ -114,7 +116,10 @@ test.describe('front-page sources, in a browser', () => {
         await hp.getByRole('button', { name: /^Enter as / }).first().click();
         await expect(hp.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 2_000 });
       }).toPass({ timeout: 30_000 });
-      await send(hp, `program schedule ${program} saturday 10:00 America/Los_Angeles`);
+      await send(
+        hp,
+        `calendar add 2026-11-07 10:00 The walk show ${tag} --zone America/Los_Angeles --every week --as /platform/programs/${program}`,
+      );
       await hostCtx.close();
       await expect.poll(async () => (await frontBody()).show?.host?.name, { timeout: 30_000 }).toBe(hostHandle);
 
@@ -171,7 +176,7 @@ test.describe('front-page sources, in a browser', () => {
       // The archive and back.
       await v.getByTestId('archive-link').click();
       await expect(v.getByTestId('archive')).toBeVisible({ timeout: 30_000 });
-      for (const h of [NOTICE, EVENT, REPOST]) {
+      for (const h of [NOTICE, REPOST]) {
         await expect(v.getByTestId('archive-notice').filter({ hasText: h })).toHaveCount(1);
       }
       await v.getByTestId('archive-back').click();

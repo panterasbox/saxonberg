@@ -62,7 +62,7 @@ test.describe('stream arrival, in a browser', () => {
       for (const line of [
         'apps install broadcast',
         `program create ${PROGRAM} --title "The Walk Hour"`,
-        `program schedule ${PROGRAM} saturday 10:00 America/New_York`,
+        `calendar add 2026-11-07 10:00 The Walk Hour --zone America/New_York --every week --as /platform/programs/${PROGRAM}`,
         `program channel ${PROGRAM} twitch`,
         `program run ${PROGRAM}`,
         'rodney start',

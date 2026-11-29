@@ -16,9 +16,10 @@
  *  6  instant · player — the holder cannot change faces while seated
  *     (`player compact`, and `play --compact` stays at the roster); the
  *     seat vacated, they can
- *  7  instant · player — a notice, a dated event, a repost and a
- *     members-only release; the public archive
- *  8  instant · player — a weekly slot; the calendar's two sources
+ *  7  instant · player — a notice, a repost and a members-only release;
+ *     the public archive; a dated event on the Office's CALENDAR (W8)
+ *  8  instant · player — the show weekly on the program's calendar;
+ *     *Coming up* merges the two calendars, soonest first
  *  9  short · staged — past the event it drops; the show rolls a week
  * 13  instant · staged — two footer links set, one not
  * 14  instant · staged — a restart reads everything back
@@ -40,7 +41,7 @@ import {
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
-  'publishes four releases under the Office of the Prime Minister — the ' +
+  'publishes three releases under the Office of the Prime Minister — the ' +
   "front page's one publisher, and nothing un-publishes a release from the " +
   'archive';
 
@@ -65,7 +66,7 @@ interface Host {
 }
 interface Front {
   show?: { name: string; schedule?: string; nextShowAt?: number; host?: Host };
-  events?: Array<{ headline: string; date: string; atMs?: number; source?: string }>;
+  events?: Array<{ headline: string; date: string; atMs?: number }>;
   links?: { discord?: string; publicRecord?: string; privacy?: string };
 }
 
@@ -177,9 +178,14 @@ const REPOST = `Rope prices steady ${tag}`;
 const MEMBERS = `Members only ${tag}`;
 const EVENT_ON = nextTuesday();
 const EVENT_AT = '19:00';
+/** The show's weekly entry: from a past Saturday, so the next is this week's. */
+const SHOW_FROM = '2026-11-07';
+const SHOW_LABEL = `The founder show ${tag}`;
 let eventMs = 0;
-/** The event's release id — retracted in afterAll, so a rerun's calendar is not full of old meetings. */
+/** The event's calendar entry id — removed in afterAll, so a rerun's calendar is not full of old meetings. */
 let eventId = '';
+/** The show's entry id on the program's calendar — removed in afterAll. */
+let showId = '';
 
 const record: string[] = [];
 const note = (line: string): void => {
@@ -205,11 +211,16 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
         await s?.cmd(`config ${k} ""`).catch(() => undefined);
       }
     }
-    // The calendar holds four: retract this run's event, as its writer.
+    // Coming up holds four: take this run's entries off, each by its writer.
     if (eventId && writer) {
       const pen = await Session.open(writer.handle, { startLocation: PLAZA }).catch(() => null);
-      await pen?.cmd(`press retract ${eventId}`).catch(() => undefined);
+      await pen?.cmd(`calendar delete ${eventId} --as ${EXECUTIVE}`).catch(() => undefined);
       pen?.close();
+    }
+    if (showId) {
+      for (const s of [founder0, founder1]) {
+        await s?.cmd(`calendar delete ${showId} --as /platform/programs/${PROGRAM}`).catch(() => undefined);
+      }
     }
     await founder0?.cmd(`office vacate ${PM}`).catch(() => undefined);
     await founder0?.cmd('player compact').catch(() => undefined);
@@ -323,22 +334,25 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     note('6 green: compact-seated while seated (player compact; play --compact stayed at the roster); accepted after vacate; host back to Acting Prime Minister');
   }, 180_000);
 
-  it('step 7 [instant · player] — the Office publishes a notice, an event and a repost; a members-only release is hidden; the archive', async () => {
+  it('step 7 [instant · player] — the Office publishes a notice and a repost, a members-only release is hidden, the archive; an event on its calendar', async () => {
     writer = await Session.open(uniqueHandle('fps-pen'), { startLocation: PLAZA, offices: [PM] });
     expectOk(await writer.cmd(`house appoint me to communications-director at ${EXECUTIVE}`));
     // ⭐ Quoted on purpose (review 11-28): the quotes are syntax, never the headline.
     const postedAtMs = Date.now();
     expectOk(await writer.cmd(`press post "${NOTICE}" --as ${EXECUTIVE} --kind notice`));
-    const posted = await writer.cmd(
-      `press post ${EVENT} --as ${EXECUTIVE} --kind event --on ${EVENT_ON} --at ${EVENT_AT} --zone ${ZONE}`
-    );
-    expectOk(posted);
-    eventId = /Published release '([^']+)'/.exec(plain(await posted.said()))?.[1] ?? '';
+    // ⭐ W8 — when an event HAPPENS is an entry on the Office's calendar,
+    // written by the same position that publishes for it.
+    const dated = await writer.cmd(`calendar add ${EVENT_ON} ${EVENT_AT} ${EVENT} --zone ${ZONE} --as ${EXECUTIVE}`);
+    expectOk(dated);
+    eventId = /\[([^\]]+)\]\s*$/.exec(plain(await dated.said()).trim())?.[1] ?? '';
+    expect(eventId, 'the entry says its id').not.toBe('');
     expectOk(await writer.cmd(`press post ${REPOST} --as ${EXECUTIVE} --kind repost --source "the Terminus Gazette"`));
     expectOk(await writer.cmd(`press post ${MEMBERS} --as ${EXECUTIVE} --visibility members`));
-    // A time with no zone is refused by its own row.
-    const noZone = await writer.cmd(`press post Zoneless ${tag} --as ${EXECUTIVE} --kind event --on ${EVENT_ON} --at 10:00`);
-    expect(reasonOf(noZone)).toBe('event-time-needs-zone');
+    // A time with no zone is refused by its own row; a stranger cannot write it.
+    const noZone = await writer.cmd(`calendar add ${EVENT_ON} 10:00 Zoneless ${tag} --as ${EXECUTIVE}`);
+    expect(reasonOf(noZone)).toBe('time-needs-zone');
+    const listed = plain(await writer.prose(`calendar --as ${EXECUTIVE}`));
+    expect(listed).toContain(EVENT);
     expectOk(await founder0.cmd(`office vacate ${PM}`));
 
     const room = JSON.parse(await anonymous('/api/press/releases')) as Array<{
@@ -358,14 +372,14 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     // The front page asks for its three.
     const three = JSON.parse(await anonymous('/api/press/releases?limit=3')) as unknown[];
     expect(three.length).toBeLessThanOrEqual(3);
-    for (const h of [NOTICE, EVENT, REPOST]) expect(heads, `press room: ${heads.join(' | ')}`).toContain(h);
+    for (const h of [NOTICE, REPOST]) expect(heads, `press room: ${heads.join(' | ')}`).toContain(h);
     expect(heads).not.toContain(MEMBERS);
     expect(room.every((r) => r.publisher === EXECUTIVE), 'one voice: every row is the Office').toBe(true);
     expect(room.find((r) => r.headline === REPOST)?.source).toBe('the Terminus Gazette');
 
     const archive = JSON.parse(await anonymous('/api/press/public?limit=20')) as Array<{ headline: string }>;
     const ah = archive.map((r) => r.headline);
-    for (const h of [NOTICE, EVENT, REPOST]) expect(ah).toContain(h);
+    for (const h of [NOTICE, REPOST]) expect(ah).toContain(h);
     expect(ah).not.toContain(MEMBERS);
 
     eventMs = instantOf(EVENT_ON, EVENT_AT, ZONE);
@@ -375,27 +389,32 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     expect(mine?.atMs).toBe(eventMs);
     expect(mine?.date).toBe(EVENT_ON);
     expect(ev.map((e) => e.headline)).not.toContain(NOTICE);
-    note(`7 green: room + archive hold the three, not the members-only; event at ${new Date(eventMs).toISOString()}`);
+    note(`7 green: room + archive hold the two, not the members-only; the calendar's event at ${new Date(eventMs).toISOString()}`);
   }, 240_000);
 
   let nextShowAt = 0;
 
-  it('step 8 [instant · player] — a weekly slot; the calendar has the event and the next Saturday, soonest first', async () => {
-    expectOk(await founder0.cmd(`program schedule ${PROGRAM} saturday 10:00 ${ZONE}`));
+  it('step 8 [instant · player] — the show weekly on its program\'s calendar; Coming up merges the two calendars, soonest first', async () => {
+    const weekly = await founder0.cmd(
+      `calendar add ${SHOW_FROM} 10:00 ${SHOW_LABEL} --zone ${ZONE} --every week --as /platform/programs/${PROGRAM}`,
+    );
+    expectOk(weekly);
+    showId = /\[([^\]]+)\]\s*$/.exec(plain(await weekly.said()).trim())?.[1] ?? '';
     const page = await front();
-    expect(page.show?.schedule).toBe(`Saturdays at 10:00 ${ZONE}`);
+    expect(page.show?.schedule).toBe(`Saturdays at 10:00 ${ZONE}, from ${SHOW_FROM}`);
     nextShowAt = page.show?.nextShowAt ?? 0;
     expect(nextShowAt).toBeGreaterThan(Date.now());
     expect(nextShowAt - Date.now()).toBeLessThanOrEqual(7 * 86_400_000);
     const p = partsIn(nextShowAt, ZONE);
     expect([p.dow, p.hh, p.mm]).toEqual(['Sat', 10, 0]);
-    // Soonest first, as the page merges them.
-    const merged = [
-      ...(page.events ?? []).filter((e) => e.headline === EVENT).map((e) => ({ what: e.headline, at: e.atMs ?? 0 })),
-      { what: 'show', at: nextShowAt },
-    ].sort((a, b) => a.at - b.at);
-    expect(merged.length).toBe(2);
-    note(`8 green: next show ${new Date(nextShowAt).toISOString()}; order ${merged.map((m) => m.what).join(' → ')}`);
+    // ⭐ The server merges the two calendars, soonest first: the Office's
+    // event and the program's show are both rows, the show at `nextShowAt`.
+    const rows = (page.events ?? []).filter((e) => e.headline === EVENT || e.headline === SHOW_LABEL);
+    expect(rows.map((e) => e.headline).sort(), JSON.stringify(page.events)).toEqual([EVENT, SHOW_LABEL].sort());
+    expect(rows.find((e) => e.headline === SHOW_LABEL)?.atMs).toBe(nextShowAt);
+    const ats = (page.events ?? []).map((e) => e.atMs ?? Date.parse(`${e.date}T00:00:00Z`));
+    expect(ats, 'soonest first').toEqual([...ats].sort((a, b) => a - b));
+    note(`8 green: next show ${new Date(nextShowAt).toISOString()}; order ${rows.map((m) => m.headline).join(' → ')}`);
   }, 120_000);
 
   it('step 9 [short · staged] — past the event it drops; past the slot the show rolls a week', async () => {
@@ -446,7 +465,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const listedAfter = plain(await founder0.prose('office list'));
     expect(listedAfter.replace(/\s+/g, ' ')).toBe(listedBefore.replace(/\s+/g, ' '));
     const archive = JSON.parse(await anonymous('/api/press/public?limit=20')) as Array<{ headline: string }>;
-    for (const h of [NOTICE, EVENT, REPOST]) expect(archive.map((r) => r.headline)).toContain(h);
+    for (const h of [NOTICE, REPOST]) expect(archive.map((r) => r.headline)).toContain(h);
     note(`14 green: ${JSON.stringify({ host: after.show?.host, events: after.events?.length, links: after.links })}`);
     void founderFirstId;
   }, 1_200_000);
