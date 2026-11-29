@@ -452,6 +452,13 @@ helping is everyone's.
 - **Reporting — open**: executive, the PM's office directly at launch; a named office when there is support staff to
   organize (nothing designs an operations department yet).
 
+## 8j. The café is the exchange's coffee house (2026-11-29) **[DECIDED — the owner]**
+
+The café on the Square — § 3's filler — becomes load-bearing: the coffee house where capital is watched (London's stock
+market began at Jonathan's Coffee-House, 1698): **the board of open raises**, **the Governor's rate**, **the money supply**
+(the Central Bank's public read, § 8d), **closed raises**. A live system, so it passes § 3's windows test
+([capital-allocation-slate](../society/capital-allocation-slate.md) § 5b).
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.

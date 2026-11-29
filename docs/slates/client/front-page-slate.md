@@ -372,6 +372,7 @@ home in time; this instance stays at mud.panterasbox.com.
    (MR !686) were reverted as underdesigned — the house-files plumbing stays, what it files changes →
    [demand-slate](../society/demand-slate.md); the build order to a true line is its § 6b (gigs only, not
    openings, for now), and the **Buying** lines — open supply gigs at the import price, *imported today*,
-   linking how each is made — its § 6c. ⭐ **Make gains a Worldcrafting row** (content demand, a waiting state until parcels open, *I'd like to build* as a
+   linking how each is made — its § 6c. ⭐ **Play gains a Raising line** (one open raise, real or absent; *raising · pledged · back*, never *invest*, never under
+   Fund — [capital-allocation-slate](../society/capital-allocation-slate.md) § 5b). ⭐ **Make gains a Worldcrafting row** (content demand, a waiting state until parcels open, *I'd like to build* as a
    profile listing — [demand-slate](../society/demand-slate.md) § 6d). ⛔ **The show's moderation team is never on the homepage** (the
    owner: *"they report directly to me, not the game"*); the Make block stays the three offices and the pool.

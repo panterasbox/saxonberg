@@ -91,6 +91,70 @@ deposit at the Governor's rate) · back (a builder's raise, in escrow until parc
    act, one chamber*; tipping-slate's *money cannot buy a chamber*); **real money never enters** (Art. VIII). Capital
    standing stays real-money only.
 
+## 5a. ⭐⭐⭐ From an idea to a building — the project pipeline (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"a person who has an idea for a larger project … needs a way to figure out how much they need to actually
+raise … the content developer wants the zorkmids like anyone else and they do deserve to be compensated, but the entire
+raise doesn't necessarily have to be used for the bounty … the state is also going to impose some cost … determined by the
+property value of the new parcel and then whatever improvements … you actually have to buy shit and erect the new content
+with it. this is the fiction being told in place of the content developer's labor … who does the parcel go to … we have to
+make sure all this is codified and well understood before we start capitalizing anything"* — and: *"when I say codified I
+just mean we have the law. the code we'll see what needs what."*
+
+1. **Two axes, as ruled 10-08** (parcel title is the code axis; the deed is the fiction's): **whoever maintains the code
+   sits on the parcel's code committee** (the content developer), and **the venture — the company the raise founded, not
+   the builder personally — holds the deed**, so the pledgers own a share of it. When developer and builder are the same
+   person, they are simply both.
+2. **The raise is a pro forma** — derived from rows and prices, never a guess (lens 1):
+
+   | line | real-world | here | paid to |
+   |---|---|---|---|
+   | land | acquisition | the parcel's price, set by the state from its **property value** | the state |
+   | hard costs | materials and construction labor | the **bill of materials** to erect it (structures-slate's bill of goods) at market prices, plus the builders' labor (structure-slate Phase 2's commissioned project) | suppliers; builders |
+   | soft costs | design fees, permits | ⭐ **the content developer's commission** (authoring is the design work) — one line, never the whole raise — plus the state's registration and permit fees | the developer; the state |
+   | contingency | 5–10% | the same | returned if unspent |
+   | working capital | opening stock, first payroll | what the venture needs to open its doors | the venture |
+
+3. ⭐ **Two tracks, one opening** — the developer's labor (outside the fiction: authoring, staging, making persistent what
+   keeps state) and the fiction's construction (materials bought, the building erected); **the content goes live when
+   both are done**. Stone arriving and walls rising are the fiction's telling of the developer's work.
+4. **Escrow released in draws** against milestones — land bought · materials bought · built · content live · working
+   capital last (a construction loan's draw schedule); **what is unspent returns to the pledgers** if the project fails.
+5. **Everyone's profit** — the developer: the commission, plus **labor standing by the content's draw** for as long as it is
+   used (the parcel's committee, the cascade); the pledgers: shares and dividends; the builder: founder's shares and running
+   it; builders and suppliers: wages and sales; the state: the land price and fees (taxes when there are taxes).
+6. **Upkeep** — the shell's fabric weathers (materials demand forever — structure-slate's *maintenance first*); the
+   committee maintains the code, and replaces a developer who leaves; the venture keeps its deed.
+7. **The conflict rule, as written** ([standing-mint-slate](./standing-mint-slate.md): *pen-holders' activity in their own
+   extent counts for nothing, either way*; draw is never for engaging your own content) — **nothing stops you building and
+   running your own place**: others' use earns you labor; your own activity there earns nothing; the venture's profits are
+   zorkmids, not a chamber. The owner, on a stricter separation: *"a lot of people want to build their own stuff, also
+   we're not working with a huge pool of people here and they're all volunteers."*
+8. ⭐ **A commission paid to yourself is a related-party line** — allowed, **disclosed on the pro forma**, seen by pledgers
+   before they pledge (real securities law requires disclosure of related-party transactions, not their prohibition).
+9. **The law first, the code as needed** — the pipeline is written as **received law** before any raise opens; which parts
+   need code is decided build by build. Prerequisites the code will meet in turn: parcels granted (energy-industry E1–E5),
+   **property valuation** (property-slate — `ParcelRecord` carries no value), **the bill of materials** (structures-slate),
+   **commissioned construction** (structure-slate Phase 2), and ⚠ **a contract condition for content delivered** (the job
+   board's conditions are a closed list — delivery, supply, watch).
+
+## 5b. Where it is seen and done (2026-11-29) **[DECIDED — the owner: *"sure this works"*]**
+
+1. ⭐ **The café on the Square becomes the exchange's coffee house** — London's stock market began in Jonathan's
+   Coffee-House (1698), Lloyd's insurance in Lloyd's Coffee House (1688). It shows **the board of open raises** (target,
+   progress, deadline), **the Governor's rate**, **the money supply** (the Central Bank's public read), and **closed raises**
+   (funded or refunded) — a live system on the Square, where every visitor arrives
+   ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8j).
+2. **Done through tools that exist** — a time deposit in Goodkin's banking app or at Market Street's machines; a raise
+   registered with the Registrar and shown on the builder's profile beside *I'd like to build*; `pledge <amount> to
+   <raise>` from anywhere, in escrow; holdings in the wallet. **No new app.**
+3. **The story is the Post's to tell** — a markets column, the first funded builder — the Post's call, independent; the
+   homepage's *Latest* carries whatever it publishes.
+4. ⭐ **The homepage: one Raising line under Play** — *Raising · The first distillery · 340 of 500 zorkmids pledged · closes
+   on a date* — real or absent, ranked with the rest of *the world needs*, linking to the raise. ⛔ **Never under Fund**
+   (Fund is real money; *invest* beside real money reads as a real-money pitch): the words are *raising*, *pledged*,
+   *back* — never *invest*. **The Governor's rate stays off the homepage** (it reads as a bank ad beside the sign-in).
+
 ## 6. Lens pass
 
 1. **Pedagogy** — dominant, and among the richest in the game: interest and maturity transformation (why bank runs happen),
