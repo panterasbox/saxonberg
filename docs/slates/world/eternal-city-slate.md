@@ -5,7 +5,8 @@
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only, self-service, importer labels) and the
 > bank branch (unstaffed machines; Goodkin's app) · the TPA gate (one big battery) · Dave's ticket and the runners' list · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
-> **Size:** a content build, after the power utility's intertie
+> **Size:** a content build, after the power utility's intertie — build 2 of the order in
+> [demand-slate](../society/demand-slate.md) § 6b
 
 Related: [daves-bar-slate](./daves-bar-slate.md) § *Demand at the bar* (the trace that admits
 everything here) · [markets-slate](../society/markets-slate.md) (imports at a ceiling, named
