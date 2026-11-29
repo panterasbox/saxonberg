@@ -370,4 +370,6 @@ home in time; this instance stays at mud.panterasbox.com.
    supplies** (import-filled included), each line saying what it pays. Build-4's `house-needs` filings
    (MR !686) were reverted as underdesigned — the house-files plumbing stays, what it files changes →
    [demand-slate](../society/demand-slate.md); the build order to a true line is its § 6b (gigs only, not
-   openings, for now).
+   openings, for now), and the **Buying** lines — open supply gigs at the import price, *imported today*,
+   linking how each is made — its § 6c. ⛔ **The show's moderation team is never on the homepage** (the
+   owner: *"they report directly to me, not the game"*); the Make block stays the three offices and the pool.
