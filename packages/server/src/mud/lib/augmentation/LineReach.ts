@@ -97,7 +97,7 @@ export class LineReach {
     if (b === null) return new Refusal('aether-none', { app: appName });
     return new Refusal(REFUSAL_ROWS[b.why], {
       app: appName,
-      carrier: b.carrier.handlePhrase().bare(),
+      carrier: this.nameOf(b.carrier),
       why: b.why,
     });
   }
@@ -157,8 +157,18 @@ export class LineReach {
     return out;
   }
 
+  /**
+   * What a player calls a carrier: its maker's brand (*Hollis Pal*, *Aevex
+   * Meridian*) when it carries one, else its handle (*implant*, *travel
+   * card*).
+   */
+  nameOf(c: Stuff & LineCarrier): string {
+    const brand = MixinApi.isBranded(c) ? c.getBrand() : null;
+    return brand?.name ? brand.name : c.handlePhrase().bare();
+  }
+
   private carrierName(c: Stuff & LineCarrier, viewer: Stuff): string {
-    const name = c.handlePhrase().bare();
+    const name = this.nameOf(c);
     const where = MixinApi.isContainable(c) ? c.whereFor(viewer) : '';
     // Borne by the viewer: *your X*; otherwise the thing's own name.
     return where === '' || where === "you're carrying" || where.startsWith('in your ') || where.startsWith('on your ')

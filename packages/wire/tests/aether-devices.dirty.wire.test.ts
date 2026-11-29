@@ -284,7 +284,7 @@ suite('aether devices', () => {
   it('9 · off: refused (switch phone on), held; on: it goes', async () => {
     const off = await say(A, 'switch phone off');
     expect(off).toMatch(/You switch .*phone off/i);
-    expect(await say(A, `dm ${nameB} while it was off`)).toMatch(/is off — `switch .*phone on`/);
+    expect(await say(A, `dm ${nameB} while it was off`)).toMatch(/your Hollis Pal is off — `switch Hollis Pal on`/);
     B.clearCaptures();
     const on = await say(A, 'switch phone on');
     expect(on, 'switched back on').toMatch(/You switch .*phone on/i);
@@ -307,7 +307,7 @@ suite('aether devices', () => {
     await stage(`#${await phoneId(A)}`, 'setChargeFraction', 0);
     await advanceWorldClock('2 seconds');
     const refused = await say(A, `dm ${nameB} on a dead phone`);
-    expect(refused).toMatch(/Messages can't reach your line: your .*phone is dead\. Charge it\./i);
+    expect(refused).toMatch(/Messages can't reach your line: your Hollis Pal is dead\. Charge it\./i);
     expect(await examine(A, 'phone')).toMatch(/battery is dead/);
     B.clearCaptures();
     await say(A, 'nod');

@@ -1554,6 +1554,15 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
             return outer;
           }
         }
+        // ⭐ A verb an app gives that is not on this person's line (the
+        // Exchange build): name the app and how to get it — `calendar`
+        // after `apps uninstall calendar` is not a word nobody knows.
+        const missing = line !== null ? await line.appGiving(parsed.verb) : null;
+        if (missing !== null) {
+          outer.verb = parsed.verb;
+          outer.refuse(new Refusal('app-not-installed', { app: missing.name, listing: missing.key }));
+          return outer;
+        }
         // Nothing here affords this verb. That IS an unknown verb from
         // the actor's position — a verb reaches you by being contributed
         // (`commandContributions`, `self` for one that should always be

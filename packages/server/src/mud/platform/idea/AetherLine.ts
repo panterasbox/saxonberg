@@ -54,6 +54,9 @@ function keyOf(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1);
 }
 
+/** What each listed App row gives — its name and its verbs — read once per row. */
+const APP_VERBS: Map<string, { name: string; verbs: readonly string[] }> = new Map();
+
 /** A game day, in game seconds — a subscription's term is counted in them. */
 const GAME_DAY_S = 86_400;
 
@@ -186,6 +189,33 @@ export default class AetherLine extends AetherLineBase {
         termDays: a.termDays,
         held: licenses?.stateOf(a.key, now) === 'held',
       }));
+  }
+
+  /**
+   * ⭐ The store app that gives `verb`, when this line does not run it — so
+   * a verb typed for an app you uninstalled (or never installed) names the
+   * app and how to get it, instead of *I don't understand*. `null` when no
+   * listed app gives it. Each listed row is read once (a clone, its verbs,
+   * destroyed), then remembered.
+   *
+   * @nothing no app the store lists gives that verb.
+   */
+  async appGiving(verb: string): Promise<{ name: string; key: string } | null> {
+    const installed = this.getInstalledApps();
+    for (const listing of await this.listings()) {
+      if (installed.includes(listing.path)) continue;
+      let known = APP_VERBS.get(listing.path);
+      if (known === undefined) {
+        const app = await StuffApi.clone<Stuff & AetherHosted>(listing.path).catch(() => null);
+        if (app === null) continue;
+        const verbs = CommandApi.collectSelfDefs(app.constructor).map((d) => d.getPrimaryVerb());
+        known = { name: app.getAppName(), verbs };
+        APP_VERBS.set(listing.path, known);
+        StuffApi.destruct(app);
+      }
+      if (known.verbs.includes(verb)) return { name: known.name, key: listing.key };
+    }
+    return null;
   }
 
   /** What `apps` prints. */

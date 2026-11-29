@@ -561,7 +561,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       if (!reach.ok()) {
         const b = reach.mostFixable();
         if (b === null || b.why === "not-borne") return { why: "none" };
-        return { why: b.why, carrier: b.carrier.handlePhrase().bare() };
+        return { why: b.why, carrier: reach.nameOf(b.carrier) };
       }
       return reach.line?.hasApp(MESSAGES) ? null : { why: "no-messages" };
     }

@@ -3017,7 +3017,7 @@ async function whichLine(
   const heading = through
     ? `Your line, ${through}`
     : blocked !== null
-      ? `Your line, through your ${blocked.handlePhrase().bare()}`
+      ? `Your line, through your ${reach!.nameOf(blocked)}`
       : 'Your line';
   const mark = reach?.mark() ?? null;
   return {
