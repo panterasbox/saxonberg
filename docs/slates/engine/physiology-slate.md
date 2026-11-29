@@ -20,7 +20,7 @@
 > **Left:** what seals a stump (§ The sealed stump) · per-individual stature (BMI itself shipped; stature is still
 > a **species** figure, so two bodies of one species cannot differ in
 > height — § Anthropometrics) ·
-> pain as a derived reader · the alarm-clock optimization over
+> pain's open seams (on use, neuropathic, chronic, referred; a region word; a bite's site; one shared crossing rule — § Part 4; the read itself shipped, MR !719) · the alarm-clock optimization over
 > `reconcileConditions` (today it is pure reconcile-on-read with no booked
 > next-interesting-time) · substances (the topical route, inhalation, the
 > liver clearance multiplier) · chems and meds as content · wound
@@ -264,34 +264,29 @@ materials-response covering fold. See
 
 ---
 
-## Part 4 — ⭐⭐ Pain is a READER, not an organ
+## Part 4 — ⭐⭐ Pain is a READER, not an organ — ✅ SHIPPED (pain build, MR !719)
 
-Tempting to model as a system; should be **derived** — trauma severity ×
-site × innervation × masking. Fits the house pattern, cheap to add.
+Shipped as a derived read: wounds and conditions that declare `pain`,
+through the nerve path, combined, under relief; felt on the BODY row and
+cued, seen as a wince, placed by a medic, paid on the table. The model and
+its rules: [harm.md § Pain](../../subsystems/harm.md).
 
-Not optional, though:
+**Still open here (the pain build's deferred seams):**
 
-> **Without pain, a painkiller has nothing to suppress, and "mask" is not
-> a verb we can implement.**
-
-### Reuse ledger for the plan — pain
-
-For the pain build ([pain-requirements](../../requirements/pain-requirements.md),
-2026-11-29). Every row is one the plan must account for.
-
-| concept | already doing it | reuse / generalize |
-|---|---|---|
-| the hurt itself | `Trauma {type, site, severity, dressed, …}` on Vitals; `TraumaType` | **read** — pain derives from live traumas; no stored pain |
-| per-type weight + character | none (the type is a code union) | **new data** on the wound types — a row, not a table in code |
-| a hurting condition | venom's `observableSigns: [pain]`; the squeeze's line | **generalize** — a condition row declares its pain |
-| whether a part can feel | `BodyPlan` `innervatedBy` nerve path; the function axis | **reuse** the nerve walk |
-| interior = regional | `BodyPlan.interiorChildrenOf`; assess's interior gate | **reuse** for the region a cue names |
-| relief | `analgesia.yaml` `relief`; `Vitals.analgesiaRelief()` (max) | **reuse**; alcohol's bands gain a `relief` |
-| the felt word + cue | exertion's ladders, `bodyState()`, `noteBodyState()` crossing cues | **extend** — a pain field on the same row and cue rules |
-| self look + others' sign | `look` self lines; `CONDITION_BAND_PHRASE`; `observableSigns`; `assess` banding | **extend** |
-| splint / dressing easing | `resolution: setting`, `dressed` on the trauma | **read** |
-| conscious operation | `CONSCIOUS_DURATION_SCALE` / `_EFFICACY_SCALE`; OperateController's binary analgesia | **replace** the binary with relief scaling |
-| unconscious feels nothing | sedation counts as unconscious; collapse | **read** |
+- **Pain on use, neuropathic, chronic, referred.** The nerve walk passes a
+  partly-cut nerve's pain whole; a limb that hurts more when used, a burning
+  nerve, a pain that outlives its wound, a pain felt elsewhere — each attaches
+  at the per-type `pain` entry or the nerve walk.
+- **A region word** — an interior wound is named by its nearest exterior
+  part (*"deep in your torso"*); the biped has no belly or chest, so a gut
+  cramp is *torso*. A `region` word on body modules would let it say *belly*.
+- **A bite's site on an affliction** — venom and wound sepsis hurt with no
+  place, because an affliction record carries no site. A stored site,
+  carried from the delivery, would let a bite hurt *at the bite*.
+- **One shared crossing rule** — the BODY row's breath and pain ladders
+  each restate the "speak once, only deeper than since recovery" rule.
+  Tiredness (the sleep build) is the third ladder: promote it to one value
+  object then.
 
 ---
 
