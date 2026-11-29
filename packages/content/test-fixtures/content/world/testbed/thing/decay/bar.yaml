@@ -1,0 +1,12 @@
+# A plain iron bar, one piece (decomposition D17) — the twin `bar-pitted`
+# is read against: rust costs metal.
+# The decomposition drive clones it with the wizard `clone` (D17).
+unreachable: exemplar
+class: /platform/thing/Assembly
+data:
+  shortDescription: iron bar
+  keywords: [bar, "iron bar"]
+  register: indefinite
+  longDescription: A plain bar of iron for the testbed.
+  _materialPath: /stuff/idea/material/element/iron
+  mass: 10

@@ -1,0 +1,4 @@
+# A floor is swept, not brushed (cleanliness B46): `sweep` takes a broom
+# to it.
+says: "A floor is swept, not brushed."
+topic: act.deed

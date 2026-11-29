@@ -1,7 +1,13 @@
 /**
- * DurableMixin — the **wear-state axis** of a physical object: a thing that
- * wears out with **use, not the clock** (economy Law 2: you dull the knife
- * by cutting, never by time on the wall).
+ * DurableMixin — **the condition axis**: worn by use, decayed by authored
+ * state, never by the clock (economy Law 2: you dull the knife by cutting,
+ * never by time on the wall).
+ *
+ * ⭐ Decay (decomposition D2) is a list of marks beside condition — rust,
+ * rot, mold, frost — each a CEILING the condition cannot be mended past
+ * while it stands; a pitted part has also lost metal (`getLostMass`, which
+ * `Tangible.getMass` subtracts). Marks are authored on a row (`decay:`) and
+ * written ONCE, at mint (the applier's phase 3); nothing advances them.
  *
  * Lives in `lib/material/` alongside the other physical-object axes — a made
  * thing has a *material* ({@link TangibleMixin}), a *form* ({@link
@@ -26,6 +32,11 @@ import type { Stuff } from '../stuff/Stuff';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
+import { GrammarApi } from '../../api/grammar';
+import { BrushableMixin, type Brushable, type BrushRefusal, type BrushResult } from '../cleanliness/Brushable';
+import { DecayLadder, DecayMark, ScourTally, type BrushOffer, type DecayMarkRecord, type ScourAnswer } from './DecayMark';
+import type { DecayStay } from './Degradation';
+import { MaterialApi } from '../../api/material';
 
 export interface Durable {
   /**
@@ -62,6 +73,55 @@ export interface Durable {
   recordMend(record: MendRecord): void;
   /** The condition as a word anyone can see (repair D10). */
   getConditionWord(): ConditionWord;
+  /**
+   * The decay marks on the whole (no `part`, or `'whole'`) or on a named
+   * part — copies; `[]` when it carries none (decomposition D2).
+   */
+  getDecayMarks(part?: string): DecayMarkRecord[];
+  /** Metal corrosion has cost it, kg — `Tangible.getMass` subtracts it (D4). */
+  getLostMass(): number;
+  /**
+   * ⭐ The condition no mend can bring the whole (or `part`) past while its
+   * decay stands, and what would lift it: `brush` (scale or mold comes off),
+   * `fit` (a new part), `none` (the pits stay). `cure` is `null` with no
+   * mark (D10).
+   */
+  decayCeiling(part?: string): DecayCeiling;
+  /**
+   * Seed field (`decay:` on a row, mint only — D3): `{ whole: { corrosion:
+   * pitted } }`. A thing of one piece takes only `whole`; a typed throw
+   * names the row, the part and what is wrong.
+   */
+  seedDecay(value: unknown): Promise<void>;
+  /**
+   * Seed field (`history:` on a row, mint only — D3, D7): ordered stays,
+   * `[{ in: /platform/decay-environments/peat-bog, years: 50 }]`, folded
+   * ONCE into marks on each part the row's `decay:` does not name, a fade
+   * on a dyed thing by the sun law, and the last stay's wet.
+   */
+  seedHistory(value: unknown): Promise<void>;
+  /**
+   * ⭐ Brush the decay off it (decomposition D9): a wire brush (`scouring`)
+   * clears a bloom or flaking scale and leaves pitting `scoured`; any brush
+   * takes mold off. The lost metal stays, and so do the pits. Refuses
+   * `needs-wire-brush` when scale stands and nothing scours, and
+   * `nothing-to-brush` when nothing would come off. `commit: false` says
+   * what WOULD happen and changes nothing.
+   */
+  scourDecay(tool: BrushOffer, opts?: { commit?: boolean }): ScourAnswer;
+}
+
+export type { ScourAnswer, ScourChange } from './DecayMark';
+
+/** A game year, in days (the calendar's 360). */
+const DAYS_PER_YEAR = 360;
+/** A last stay at least this wet leaves the thing wet (D15). */
+const WET_FROM_HISTORY = 0.2;
+
+/** What caps a mend, and what would lift it (decomposition D10). */
+export interface DecayCeiling {
+  ceiling: number;
+  cure: 'brush' | 'fit' | 'none' | null;
 }
 
 /**
@@ -135,12 +195,20 @@ function conditionWord(condition: number, broken: boolean): ConditionWord {
  * appraiser's: `analyze condition`.
  */
 function durableAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
-  const d = host as unknown as Partial<Durable>;
-  if (typeof d.getCondition !== 'function' || typeof d.getMends !== 'function') return text;
+  if (!MixinApi.isDurable(host)) return text;
   const sentences: string[] = [];
-  const word = conditionWord(d.getCondition!(), d.isBroken?.() ?? false);
-  if (word !== 'sound') sentences.push(`It is ${word}.`);
-  const mends = d.getMends!();
+  const word = conditionWord(host.getCondition(), host.isBroken());
+  // ⭐ The whole's decay is the condition word's CAUSE (decomposition D13):
+  // *It is badly worn: pitted with rust.* — or, when it is still sound
+  // (a bloom of tarnish caps nothing a look can tell), its own sentence.
+  const marks = wholeDecay(host);
+  if (word !== 'sound') {
+    const causes = marks.map((m) => m.mark.cause(m.product));
+    sentences.push(causes.length > 0 ? `It is ${word}: ${GrammarApi.joinList(causes)}.` : `It is ${word}.`);
+  } else if (marks.length > 0) {
+    sentences.push(`It ${GrammarApi.joinList(marks.map((m) => m.mark.phrase(m.product)))}.`);
+  }
+  const mends = host.getMends();
   const last = mends[mends.length - 1];
   if (last) {
     sentences.push(last.byName ? `It has been mended by ${last.byName}.` : 'It has been mended.');
@@ -150,15 +218,40 @@ function durableAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/** The whole's marks, each with the material's own word for its corrosion (rust · verdigris · tarnish). */
+function wholeDecay(host: Stuff & Durable): { mark: DecayMark; product: string }[] {
+  const marks = host.getDecayMarks('whole');
+  if (marks.length === 0) return [];
+  const material = MixinApi.isTangible(host) ? host.getMaterial() : null;
+  const product = material && MixinApi.hasDegradation(material) ? (material.productOf('corrosion') ?? '') : '';
+  return marks.map((r) => ({ mark: new DecayMark(r), product }));
+}
+
 export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class DurableMixin extends Base implements Durable {
+  // ⭐ A brush goes over it (`BrushableMixin`, decomposition D9): rust,
+  // verdigris, tarnish and mold come off a thing that wears.
+  // (Captured: Durable takes the loose constructor union, so its overrides
+  // reach the layer beneath through `Brushed.prototype`, not `super`.)
+  const Brushed = BrushableMixin(Base);
+  const beneath = Brushed.prototype as unknown as Brushable;
+  return class DurableMixin extends Brushed implements Durable {
     static _mixinName = 'DurableMixin';
 
     static markupAugmenters: MarkupAugmenter[] = [durableAugmenter];
 
     static fieldMeta: FieldMeta = {
+      // ⚠ The decay fields come BEFORE `condition`: a restore applies fields
+      // in declared order through `setCondition`, which clamps to the marks
+      // — so the restored marks must be in place first, or a seeded mark
+      // the player has since cleared would clamp the restored condition.
+      decayMarks: { persistent: true, runtimeState: true },
+      lostKg: { persistent: true, runtimeState: true },
       condition: { persistent: true, runtimeState: true },
       mends: { persistent: true, runtimeState: true },
+      // ⭐ The authored state (D3) — a seed: written once at mint, never
+      // persistent (the row's value is never state; the marks are).
+      decay: { authorable: true, seed: true },
+      history: { authorable: true, seed: true },
     };
 
     /**
@@ -169,8 +262,15 @@ export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     static captureSlice(host: Stuff): { fields: Record<string, unknown> } {
       if (MixinApi.isFaced(host) && !host.persistsCoats()) return { fields: {} };
-      const self = host as unknown as Durable & { mends: MendRecord[] };
-      return { fields: { condition: self.getWearCondition(), mends: self.mends.map((m) => ({ ...m })) } };
+      const self = host as unknown as Durable & { mends: MendRecord[]; lostKg: number };
+      return {
+        fields: {
+          decayMarks: self.getDecayMarks('whole'),
+          lostKg: self.lostKg,
+          condition: self.getWearCondition(),
+          mends: self.mends.map((m) => ({ ...m })),
+        },
+      };
     }
 
     /**
@@ -183,6 +283,12 @@ export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
      * persists with the host and needs no marshaller (repair D10).
      */
     public mends: MendRecord[] = [];
+
+    /** The whole's decay marks — plain records, persisted with the host (D2). */
+    public decayMarks: DecayMarkRecord[] = [];
+
+    /** Metal the whole's corrosion has cost, kg (D4). */
+    public lostKg = 0;
 
     protected get condition(): number {
       return this._condition;
@@ -203,7 +309,198 @@ export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     setCondition(value: number): void {
-      this.condition = value;
+      // ⭐ The ceiling holds while the mark stands (D2) — the one write-side clamp.
+      this.condition = Math.min(value, this.decayCeiling().ceiling);
+    }
+
+    getDecayMarks(part?: string): DecayMarkRecord[] {
+      if (part !== undefined && part !== 'whole') return [];
+      return this.decayMarks.map((m) => ({ ...m }));
+    }
+
+    getLostMass(): number {
+      return Number.isFinite(this.lostKg) && this.lostKg > 0 ? this.lostKg : 0;
+    }
+
+    decayCeiling(_part?: string): DecayCeiling {
+      const marks = this.decayMarks.map((r) => new DecayMark(r));
+      if (marks.length === 0) return { ceiling: 1, cure: null };
+      const ceiling = Math.min(...marks.map((m) => m.ceiling()));
+      const brushable = marks.some((m) => {
+        const c = m.clearedBy();
+        return c === 'scouring' || c === 'brushing';
+      });
+      return { ceiling, cure: brushable ? 'brush' : 'none' };
+    }
+
+    /**
+     * ⭐ The authored state, written once (D3). One piece takes only
+     * `whole`; an assembly's override takes its parts and hands `whole`
+     * here. The material decides what is legal (`marksFrom`); `fade` goes
+     * to the dye stack (D8) and keeps no mark.
+     */
+    async seedDecay(value: unknown): Promise<void> {
+      const host = this as unknown as Stuff;
+      const row = host.getTemplatePath() ?? host.constructor.name;
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+        throw new TypeError(`${row}: decay must be a map of part → { mechanism: band }`);
+      }
+      for (const key of Object.keys(value)) {
+        if (key !== 'whole') {
+          throw new RangeError(
+            `${row}: decay.${key} — a thing of one piece takes only 'whole'`,
+          );
+        }
+      }
+      const entry = (value as Record<string, unknown>).whole;
+      if (entry === undefined) return;
+      if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+        throw new TypeError(`${row}: decay.whole must be a map of mechanism → band`);
+      }
+      // ⭐ Fade is the DYE's (D8): it bleaches the host's stack by the band's
+      // dose and keeps no mark. Taken out before the material reads the rest.
+      const { fade, ...rest } = entry as Record<string, unknown>;
+      if (fade !== undefined) {
+        if (!MixinApi.isDyed(host)) {
+          throw new RangeError(`${row}: decay.whole — fade is a dyed thing's, and this is not dyed`);
+        }
+        const ladder = new DecayLadder('fade');
+        if (!ladder.hasBand(String(fade))) {
+          throw new RangeError(`${row}: decay.whole — '${String(fade)}' is not a band of fade (one of: ${ladder.bands().join(', ')})`);
+        }
+        host.bleach(ladder.mark(String(fade)).bleachDose() ?? 0);
+      }
+      if (Object.keys(rest).length === 0) return;
+      const material = MixinApi.isTangible(host) ? host.getMaterial() : null;
+      if (!material) throw new RangeError(`${row}: decay.whole — it has no material to decay`);
+      if (!MixinApi.hasDegradation(material)) {
+        throw new RangeError(
+          `${row}: decay.whole — ${material.getName() || 'its material'} does not break down`,
+        );
+      }
+      let marks: DecayMarkRecord[];
+      try {
+        marks = material.marksFrom(rest);
+      } catch (err) {
+        throw new RangeError(`${row}: decay.whole — ${material.getName() || 'its material'}: ${(err as Error).message}`);
+      }
+      this.markWhole(marks);
+    }
+
+    /**
+     * ⭐ Lay `marks` on the whole (D2, D4): they REPLACE what it had — an
+     * explicit `decay:` beats what a history derived, in either seed order
+     * — cap its condition, and cost a corroded whole its share of metal.
+     */
+    protected markWhole(marks: DecayMarkRecord[]): void {
+      const host = this as unknown as Stuff;
+      const replacing = this.decayMarks.length > 0;
+      const rawKg = MixinApi.isTangible(host) ? host.getDryMass().rawValue() + this.getLostMass() : 0;
+      this.decayMarks = marks;
+      const read = marks.map((r) => new DecayMark(r));
+      this.lostKg = rawKg * read.reduce((sum, m) => sum + m.lostShare(), 0);
+      const ceiling = read.length === 0 ? 1 : Math.min(...read.map((m) => m.ceiling()));
+      // At mint: a replaced set's cap goes with it.
+      this.condition = Math.min(replacing ? 1 : this._condition, ceiling);
+    }
+
+    async seedHistory(value: unknown): Promise<void> {
+      const host = this as unknown as Stuff;
+      const row = host.getTemplatePath() ?? host.constructor.name;
+      const stays = await this.staysFrom(value, row);
+      if (stays.length === 0) return;
+      await this.decayFromHistory(stays, row);
+      // ⭐ A dyed thing fades by the ONE sun law (D8) — the daylight its
+      // stays saw, at twelve hours a day.
+      if (MixinApi.isDyed(host)) {
+        const hours = stays.reduce((h, st) => h + st.environment.getSky() * st.years * DAYS_PER_YEAR * 12, 0);
+        if (hours > 0) host.bleach(host.sunBleachDose(hours));
+      }
+      // ⭐ Wet from where it last lay (D15): it dries by the shipped physics.
+      const last = stays[stays.length - 1]!.environment.getWetness();
+      if (last >= WET_FROM_HISTORY && MixinApi.isWet(host)) host.wet(last);
+    }
+
+    /**
+     * @hook What a history does to the marks: on one piece, the whole's —
+     * unless an explicit `decay:` already marked it. An assembly overrides
+     * it to fold each part by its own material.
+     */
+    protected async decayFromHistory(stays: readonly DecayStay[], _row: string): Promise<void> {
+      if (this.decayMarks.length > 0) return;
+      const host = this as unknown as Stuff;
+      const material = MixinApi.isTangible(host) ? host.getMaterial() : null;
+      if (!material || !MixinApi.hasDegradation(material)) return;
+      const marks = material.decayOver(stays);
+      if (marks.length > 0) this.markWhole(marks);
+    }
+
+    /**
+     * ⭐ `brush`'s decay half (decomposition D9): what a brush by `offer`
+     * would take — refused ahead of the work when scale stands and nothing
+     * scours, or nothing would come off; the most telling refusal of the
+     * thing's hosts wins, and none if any host can give something up.
+     *
+     * @nothing `null`: a brush may go over it.
+     */
+    brushRefusal(offer: BrushOffer): BrushRefusal | null {
+      const own = this.scourDecay(offer, { commit: false });
+      const under = beneath.brushRefusal.call(this, offer);
+      return own.ok ? null : beneath.strongerRefusal.call(this, { ok: false, reason: own.reason, facts: {} }, under);
+    }
+
+    /** `brush`'s decay half: the marks a brush by `offer` takes, added to what the rest gave up. */
+    brushDown(offer: BrushOffer, effort: number): BrushResult {
+      const out = beneath.brushDown.call(this, offer, effort);
+      const scour = this.scourDecay(offer);
+      if (scour.ok) {
+        return {
+          ...out,
+          cleared: [...out.cleared, ...scour.cleared],
+          scoured: [...out.scoured, ...scour.scoured],
+          wantsWireBrush: out.wantsWireBrush || scour.wantsWireBrush,
+        };
+      }
+      return { ...out, wantsWireBrush: out.wantsWireBrush || scour.reason === 'needs-wire-brush' };
+    }
+
+    scourDecay(tool: BrushOffer, opts: { commit?: boolean } = {}): ScourAnswer {
+      const tally = new ScourTally(tool);
+      const kept = tally.take(null, this.decayMarks, this.wholeProduct());
+      if (opts.commit !== false) this.decayMarks = kept;
+      return tally.answer();
+    }
+
+    /** The whole's material word for its corrosion. */
+    private wholeProduct(): string {
+      const host = this as unknown as Stuff;
+      const material = MixinApi.isTangible(host) ? host.getMaterial() : null;
+      return material && MixinApi.hasDegradation(material) ? (material.productOf('corrosion') ?? '') : '';
+    }
+
+    /** The authored stays, each environment loaded by its path; a typed throw names the row. */
+    private async staysFrom(value: unknown, row: string): Promise<DecayStay[]> {
+      if (!Array.isArray(value)) {
+        throw new TypeError(`${row}: history must be a list of stays ({ in: <environment>, years: <n> })`);
+      }
+      const out: DecayStay[] = [];
+      for (const [i, raw] of value.entries()) {
+        const stay = (raw ?? {}) as { in?: unknown; years?: unknown };
+        if (typeof stay.in !== 'string' || stay.in === '') {
+          throw new TypeError(`${row}: history[${i}] names no environment (in: /platform/decay-environments/<key>)`);
+        }
+        if (typeof stay.years !== 'number' || !Number.isFinite(stay.years) || stay.years <= 0) {
+          throw new RangeError(`${row}: history[${i}].years must be a number above 0`);
+        }
+        let environment;
+        try {
+          environment = await MaterialApi.decayEnvironments().ensure(stay.in);
+        } catch (err) {
+          throw new RangeError(`${row}: history[${i}] — no decay environment '${stay.in}' (${(err as Error).message})`);
+        }
+        out.push({ environment, years: stay.years });
+      }
+      return out;
     }
 
     wear(amount: number = WEAR_PER_USE, _channel?: Channel): void {

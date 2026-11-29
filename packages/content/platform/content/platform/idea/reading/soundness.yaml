@@ -1,0 +1,24 @@
+# soundness — press a blade into the wood and leather of a thing and feel
+# whether it is sound inside (decomposition D16).
+#
+# ⭐ The eye cannot tell punky from soft; a blade can. The eye rung NEEDS
+# its hand tool (`handTool: cutting` — a rigging knife, a stock knife, a
+# billhook): with none bound it names the route. The appraiser's band
+# unfolds how deep the rot goes; `eyeCeiling: proficient` — past that the
+# blade has told you all it can.
+class: /platform/idea/reading/SoundnessReading
+data:
+  channel: soundness
+  kind: fact
+  scope: [subject]
+  subjectRequires: [DurableMixin]
+  discipline: appraisal
+  instrument: ""
+  handTool: cutting
+  eyeCeiling: proficient
+  improves: >-
+    whether an old haft, a found chest or a hire tool will take the work
+    you mean to give it
+  stakes: >-
+    a pick whose haft looked only weathered and gives way on the third
+    blow; good money for a chest that is sound outside and rotten within

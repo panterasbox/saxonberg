@@ -1,0 +1,12 @@
+# damp-ground — ordinary soil, buried (decomposition D5).
+#
+# ⭐ The destroyer: wet enough to rot and rust, airy enough to feed both,
+# barely acid. A sword fifty years in it comes up pitted, its grip gone.
+name: damp ground
+description: Ordinary soil a little below the turf, damp and open to the air.
+wetness: 0.6
+oxygen: 0.7
+sky: 0
+pH: 6.2
+salinityPpt: 0
+temperatureC: 10

@@ -1,0 +1,14 @@
+# A brick spalled by frost (decomposition D17) — the frost ladder's one
+# reader outside a unit test: no world row is frost-decayed.
+# The decomposition drive clones it with the wizard `clone` (D17).
+unreachable: exemplar
+class: /platform/thing/Assembly
+data:
+  shortDescription: spalled brick
+  keywords: [brick, "spalled brick"]
+  register: indefinite
+  longDescription: A brick for the testbed.
+  _materialPath: /stuff/idea/material/ceramic/brick
+  mass: 3
+  decay:
+    whole: { frost: spalled }

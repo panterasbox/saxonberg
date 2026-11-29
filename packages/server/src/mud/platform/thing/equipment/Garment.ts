@@ -128,9 +128,6 @@ const FELT_ABOVE_K = 363;
 const AIRING_MAX_GAP_S = 10 * 24 * 3600;
 /** The daylight walk's step. */
 const AIRING_STEP_S = 2 * 3600;
-/** The sun's oxidiser dose per daylight hour on a line — a week of good
- * days whitens a stained shirt. */
-const SUN_DOSE_PER_HOUR = 0.012;
 /** The fume's dose per hour at unit share of the air. */
 const FUME_DOSE_PER_FRACTION_HOUR = 20;
 
@@ -405,7 +402,8 @@ export default class Garment extends GarmentBase {
       const m = MaterialApi.materials().peek(c.type);
       if (m?.hasTag('sulfur-fume')) fume += c.amount;
     }
-    const sunDose = Math.min(1, dayHours * SUN_DOSE_PER_HOUR);
+    // ⭐ The sun law is the dye's (`Dyed.sunDose`, decomposition D8).
+    const sunDose = this.sunDose(dayHours);
     const fumeDose = Math.min(1, fume * (gapS / 3600) * FUME_DOSE_PER_FRACTION_HOUR);
     if (sunDose <= 0 && fumeDose <= 0) return;
 

@@ -1,0 +1,12 @@
+# fresh-water-silt — the bed of a river or a lake (decomposition D5).
+#
+# ⭐ Wet through and starved of air: what lies in it comes out soaked and
+# sound. Cold, which helps.
+name: fresh-water silt
+description: The fine silt of a river bed, wet through and close.
+wetness: 1
+oxygen: 0.05
+sky: 0
+pH: 7
+salinityPpt: 0
+temperatureC: 6

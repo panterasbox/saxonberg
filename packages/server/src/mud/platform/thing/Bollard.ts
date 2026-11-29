@@ -22,11 +22,14 @@
 import Good from './Good';
 import Line from '../../lib/spatial/Line';
 import { PlacingMixin } from '../../lib/spatial/Placing';
+import { DurableMixin } from '../../lib/material/Durable';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Containable } from '../../lib/spatial/Containable';
 import type { VetoResult } from '../../lib/errors';
 
-export default class Bollard extends PlacingMixin(Good) {
+// ⭐ Durable (decomposition D1, D12): a post or a ring out in the weather
+// has a condition, and can be authored rusted — the mooring ring is.
+export default class Bollard extends DurableMixin(PlacingMixin(Good)) {
   constructor() {
     super();
     this.fixedInPlace = true;

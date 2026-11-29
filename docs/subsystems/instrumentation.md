@@ -278,6 +278,12 @@ names the air. See [pump.md](./pump.md).
 
 ## The repair build (2026-10-17)
 
+⭐ **`soundness`** (decomposition D16, `SoundnessReading`): the eye rung
+NEEDS its hand tool (`handTool: cutting`) — a blade pressed into the wood
+and leather of a thing tells soft from punky, which the eye cannot; with
+no blade bound it names the route ([decay.md](./decay.md)). And
+`condition` says decay as the condition word's cause.
+
 The `condition` channel (`ConditionReading`, eye rung only,
 `subjectRequires: [DurableMixin]`, discipline **`appraisal`** — its first
 code reader): competence resolves detail, never access. Every band reads

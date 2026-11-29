@@ -22,8 +22,8 @@ data:
   props:
     # ⭐ A farmstead is sold with a plough at the headland of its arable
     # ground (the campus field's precedent): too heavy to carry, used where
-    # it lies.
-    - /trade/farming/thing/plough
+    # it lies. ⭐ An OLD one, its share rusting (decomposition D12).
+    - /world/terminus/hearts-delight/farmstead/thing/old-plough
   # ⭐ The farmstead's plan: its ways, an ordinary place.
   # Its share of the holding's open ground.
   share: 0.3
