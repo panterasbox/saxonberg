@@ -179,6 +179,9 @@ set, and it **waits on NPC households and children**
 
 ## 8. ⛔⛔⛔ Players — never a coercive role **[DECIDED, values]**
 
+> ⭐ **The same rule for evil, 2026-11-28** → [alignment-slate](./alignment-slate.md) A6: a player never
+> holds a seat on the evil side, and the pack that defines evil refuses it.
+
 The founder's call, and the reason is **roleplay**: *"I just don't know that
 we want to give people a platform to roleplay slaveowners. It's like
 roleplaying Nazis — it's just obscene, and I'm not sure we can code or

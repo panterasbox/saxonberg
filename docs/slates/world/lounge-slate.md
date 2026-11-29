@@ -14,6 +14,49 @@
 > framing (evidence in, no rewards out) · emergent-personality Dave
 > **Size:** a build
 
+## ⭐⭐⭐ Abstract and concrete — the Lounge is amoral; the Pantera's Box Lounge chooses a morality (owner, 2026-11-28) **[DECIDED]**
+
+The owner: *"my preference would be to try and architect it so that 'The Lounge' is amoral but also
+abstract. You must decide on a morality system to implement it and thus that's what makes 'The
+Pantera's Box Lounge' what it is narratively."*
+
+- **The Lounge is abstract and amoral** — the backstop, depending on no moral pack (the tropes build's
+  rule that the backstop depends on no roster pack holds here).
+- **The Pantera's Box Lounge is the concrete one** — it names its brand (§ *The name*, below) **and
+  chooses its morality system**, which is what makes it this lounge narratively. Another operator ships
+  its own lounge with its own morality.
+- ⭐ **A concrete lounge whose moral pack is missing falls back to the abstract one** — the backstop
+  survives.
+- **Dave's Bar lives in the Pantera's Box Lounge**, so it can have morality
+  ([daves-bar-slate](./daves-bar-slate.md) § *What a drink is for*).
+
+### Who the regulars are, and the story
+
+- **The regulars**: new players without a home yet (passing through toward the dorms) · deliberately
+  social players — the lounge as a **third place** (§ *The furniture is conversation scaffolding*:
+  neutral ground, a leveler, conversation as the activity) · ⭐ **returning veterans as hosts** — people
+  come back to where they started, and with newcomers always arriving, knowing the ropes is a role that
+  never runs out · the stream audience (guests from Twitch; the show's watch party). **Not here**: the
+  governance crowd (Saxonberg's tavern) and the hunters (their lodges) — the lounge is where they all
+  **overlap without their hierarchies**.
+- ⭐⭐ **The story is belonging** — *Cheers*, where everybody knows your name — told by the regulars
+  themselves (the patrons are players; there are no NPC regulars, Dave's Bar slate): the newcomer who
+  became a regular, the regular who became the host, the feud at the corner table, the running joke,
+  the tab finally paid. And because it connects to nothing, **it is the one place the game's
+  hierarchies do not count** — a senator and a first-day guest share a pizza.
+
+### What keeps it fresh after a hundred sessions — people, never a content treadmill
+
+1. **Newcomers, constantly** — welcoming is renewable; every arrival is a new character in the regulars'
+   show, and a regular helping one is an aid beat (a host's reputation).
+2. **The screens** — the world's events live (a fight, a bill's countdown, the show), everyone arguing.
+3. **Rituals on a calendar** — the Saturday watch party, trivia, open mic, the jukebox, seasons.
+4. **The regulars' own running stories** — tabs, feuds, in-jokes, the table that is theirs, the usual;
+   the bar remembers, through staff memory and tropes.
+5. **A slow serial in the staff** — Dave's succession arc, and the cast's motives (tropes build 2).
+6. **The toys** — the pizza that shifts with who is in the room; the unrefereed parlor games.
+7. **The room itself** — the lounge buds and collapses with the crowd, so the mix differs each night.
+
 ## ⭐⭐ The name: the operator's brand, never "Saxonberg" **[DECIDED — the owner, 2026-11-08]**
 
 The owner: *"I want to call the lounge the 'Pantera's Box Lounge' and we want an easy way

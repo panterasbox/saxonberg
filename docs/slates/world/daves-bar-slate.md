@@ -36,6 +36,84 @@ venue), [time](../../subsystems/time.md) (the shift clock),
 
 ---
 
+## ⭐⭐⭐ What a drink is for — the answer to "why order at Dave's" (owner, 2026-11-28) **[DECIDED]**
+
+The owner: *"we don't really have a compelling reason to order a drink at dave's. roleplay and being
+cool is like my initial response to that, which is valid … but it's thin. … water and pizza are free to
+everyone, as is a warm, well lit place to sit around and chat in the lounge. so that's the floor."*
+Answers [bar-audition-slate](./bar-audition-slate.md) § 16 (*free water and free pizza meet every
+need*). Held in the sitting of the biome, bestiary, pharma, surgery and afterlife designs, with the
+tropes build ([tropes-slate](../engine/tropes-slate.md)) as a new asset every lens can use.
+
+### B1 · What libations offer
+
+- ⭐ **Pleasure is the need above the floor.** The floor feeds you; the bar pleases you. **A food or
+  drink you like restores equanimity** — the [mind-slate](../engine/mind-slate.md)'s one mental meter,
+  once built. Metabolism's liking model ships (per-note curves, a born offset, acquired taste,
+  aversions, poor craft as the curve past its peak — [metabolism.md](../../subsystems/metabolism.md)
+  § *Aroma, taste and the palate*) and has only lacked a consequence.
+- ⭐ **Your palate is your body's.** The born offset becomes **inherited taste loci** through
+  [lineage](../society/lineage-slate.md): bitterness sensitivity, the cilantro gene, lactase
+  persistence, the alcohol flush, a sweet tooth — plus acquired taste and aversions. **The first visit
+  is a tasting flight**: a few zorkmids, and you find out what your body likes; the bartender learns
+  your usual.
+- **Alcohol's real effects** are the [intoxication-slate](../engine/intoxication-slate.md)'s — a
+  specific impairment, never a blanket penalty: what it costs (attention, reactions, balance, fine
+  motor, speech, heat loss while feeling warm, dehydration, blackouts, sleep) and what it gives (Dutch
+  courage, social ease, dulled pain); tolerance's two halves; dependence as truthful need without the
+  hook. A drink is a trade-off chosen by people who know what it does.
+- **Magic in the glass** — the still keeps the mana ([mana pack](../engine/mana-economy-design-pack.md)
+  § 13d), so **spirits come out clean while beer and wine keep their charge**.
+
+### B2 · Traits — food and drink write character, never gate it
+
+In the Pantera's Box Lounge (B4) tropes read the bar's acts and write the axes appetite touches:
+**temperance** (past need, or restraint when it is on offer) · **curiosity** (the new thing, always or
+never) · **constancy** (the same usual for a hundred nights, or never the same twice) · **generosity**
+(rounds, tips, the tip for free water) · **sociability** (with people or alone) · **boldness** and
+**composure** (Dutch courage; the drunk who loses his temper). **Traits never decide what you may
+order** — a player chooses, and traits are what the choosing made. Lineage gives the starting traits
+and palate. The staff warm to compatible traits (the open *trait compatibility → regard* item). **What
+you do drunk is still you**: tropes read it, and if you black out you forgot while everyone who saw it
+did not.
+
+### B3 · ⭐ The decision matrix — the bar's design check
+
+| what's going on | what the bar offers | what it costs | what it does |
+|---|---|---|---|
+| just arrived, a few zorkmids | free water; a tip for it; a tasting flight | nothing, or a couple of coins | you learn your palate; **the tip is remembered** |
+| thirsty or hungry | water, pizza — the floor | nothing | the body's needs, met |
+| a bad session, feeling low | a drink or dish you like | a few coins | **restores equanimity** |
+| nervous about what's next | one drink, or a coffee | coins, and some sharpness | Dutch courage, or alertness — each a trade-off |
+| celebrating | a round for the table | more coins | generosity; the occasion marked |
+| mourning — a wake | the bottle shared | coins | the occasion; company |
+| meeting someone, a deal | the toast | a round | the deal marked |
+| want to be known here | the same thing, the same seat, the tip | steady coins | **you become a regular**; the bar remembers you |
+| work coming up | water or coffee | little | you stay sharp — not drinking is a choice |
+| dependent | the drink the body wants | coins, and health | truthful need, never pulling an absent body back; the bartender may notice |
+
+**The test: every row has a reason to spend a little, and none forces it.**
+
+### B4 · Dave's Bar sits apart from the game — and in the Pantera's Box Lounge
+
+- **Not a hunting lodge** (the owner) — hunting grounds get their own lodges and Saxonberg its own
+  tavern content. Dave's Bar obeys every physics and situates itself in relation to none of it;
+  **ambivalent to all of it, it can have an opinion on anything.**
+- **The one thing it serves is onboarding** — big yellow arrows from the lounge, along a path that runs
+  through the TPA, which goes everywhere else.
+- **It lives in the Pantera's Box Lounge, so it can have morality** (lounge-slate § *Abstract and
+  concrete*): rounds as give beats, a tab as a promise kept or broken (a basis for the retired
+  `TabMixin`), the regular as repeated exchange with one server, a confession to the bartender, a broken
+  chair as harm, ⭐ **the tip for free water as a give with nothing owed** — the cultural encouragement,
+  read as gracious by the lounge's chosen morality. An abstract lounge reads nothing.
+
+### B5 · Cooking's variety comes from the same palate
+
+Different bodies like different things, tastes are acquired, aversions form, craft is perceptible,
+liking restores equanimity — so a good cook sells mood, not calories; and out in the world, **regional
+cuisine comes from the biome and the anthrome** (what grows, what is foraged, what is in season) →
+[cooking-slate](../trades/cooking-slate.md).
+
 ## Why Dave's Bar — the integrating vehicle
 
 Most starting points exercise two or three systems; Dave's Bar lights up

@@ -16,6 +16,116 @@
 > needs reconciling with shipped consented PvP)
 > **Size:** a build
 
+## ⭐⭐⭐⭐ What alignment is — no evil people, sides, and evil as the Other (owner, 2026-11-28) **[DECIDED]**
+
+The owner, revisiting it: *"I'm still not sure what exactly alignment does or how it works in our
+engine. I just know I like morality and faction systems a lot in games and alignment is a generic rpg
+concept that a lot of people will recognize … I like the philosophy that players are all good and evil is
+just some 'other' that is only embodied by NPCs."* ⚠ A proposal in the same conversation that made
+players range from Good down to "unaligned" was **rejected** (*"you bent 'everyone is good' into some new
+axis … basically expressing the entire spectrum anyway"*); nothing here grades a player's goodness.
+
+### A1 · There are no evil people
+
+The owner: *"I don't really believe there are evil people. I think there's psychopaths and people without
+the same faculty but I'm reminded of that case of the guy sniping people … found to have a brain tumor."*
+(Charles Whitman, the University of Texas tower, 1966: his note asked for an autopsy; a tumor was found
+near the amygdala; the commission could not say it caused the shooting.)
+
+- **Every player is Good, as a human being — given, never earned, never lost.** Not a rating.
+- **Harm has causes** — illness, injury, desperation, being captured by something. The record shows the
+  harm truthfully; a brain injury changes the mind's state, never traits
+  ([surgery-specialty-slate](../trades/surgery-specialty-slate.md) S7, the Gage question;
+  [mind-slate](../engine/mind-slate.md) M4). **Judging a person is for people** — tropes, communities, the
+  polity — never the engine.
+
+### A2 · Evil is a force, and the moral read measures deeds, not people
+
+- **Evil is a force, not a kind of person** — Moloch (capture: the erasure of the line between a person and
+  a thing), Mammon (the hoard), Mara (the Feed). **Acts can feed a force without the person becoming
+  evil** — *you serve the god you feed*, the dark-god arc a gap you can see, never a fall.
+- The owner: *"at the root you're either reducing human suffering or you're not, and what else matters but
+  harm reduction and pleasure enhancement."* **The moral read asks of a deed: did it reduce harm and
+  enhance pleasure, or cause harm and capture?** Tropes read the beats (aid, harm, give, spare, kill) and
+  the pantheon pack writes which force each pattern feeds (§ *Reconciled* 2) — the private mirror, as
+  before.
+- **Evil is embodied only by NPC Others** — the concept humanity defines itself against: *"we need evil
+  as a concept to situate humanity in opposition to."*
+
+### A3 · Law ↔ Chaos is the alignment you say
+
+The owner: *"chaotic vs lawful we can and absolutely express, it's the core tension of the whole
+experiment."* Earned from the governance record and conduct (structure and process against liberty and
+conscience; both poles good). **"Yeah, I'm chaotic good"** is your measured position on Law ↔ Chaos plus
+the Good every player has; Neutral on that axis is Eir, the apolitical good. You may claim it; the record
+confirms it or not.
+
+### A4 · ⭐⭐ Alignment's job is sides
+
+The owner: *"we know we want to have combat besides hunting in the game. that means militias and militias
+mean sides and sides mean alignment."*
+
+- **Factions are the unit.** A faction declares its Law ↔ Chaos stance and the force it serves, if any.
+  Characters position themselves by whom they join and how they act; standing with a faction comes from
+  one's record with it; reception is soft (warmth and regard, never a locked door) — § *Factions* below.
+- **Combat reads allegiance** — friend or foe from faction, one more source for the shipped party seam
+  (`sideOf` / `areAllied`, [party.md](../../subsystems/party.md)).
+- **Two kinds of conflict** — **among good people, Law against Chaos** (the Compact's militias; consented,
+  creative PvP) · **humanity against the evil Other** (mostly PvE).
+- **Animals are neutral** (Pan): they feed no force, and dangerous is not evil — a wolf is an inhabitant.
+
+### A5 · The evil side is fully expressible — as NPC content with a narrative
+
+The owner: *"everything we have as agents of good, our goods and institutions and roles, all that shit can
+still be expressed on the evil side of the spectrum. you just need a narrative to explain it all. probably
+more than one."* An evil army with its smiths, quartermasters, priests, taxes and prisons. Default
+narratives, true to A1: **the captured society** (an institution serving the force, its people captured,
+not evil — redeemable; freeing them is a player's arc) · **the fiends** (beings that *are* the force —
+the bestiary's bindings, the pure Other) · **the mercenary** (neutral NPCs selling to any side). Packs may
+write others (a crusade become the thing it fought; a faith captured by its own institution).
+
+### A6 · ⛔⛔⛔ A player never holds a seat on the evil side **[DECIDED, values]**
+
+The owner: *"I don't want people roleplaying evil, that's the whole point. chaotic is fine but … this is
+the same conversation we were having about slavery in the game and I told you slavery should exist but I
+don't ever want players roleplaying slave owners."* The same shape as
+[unfree-labour-slate](./unfree-labour-slate.md) § 8:
+
+- **Never a member, soldier, priest, quartermaster or mercenary of an evil-side faction — and never
+  inducted as one of its captured** (unfree labour's *a player is never registered*). Players fight it,
+  survive it, and free people from it.
+- **The rule lives with the pack that defines evil** — the kernel holds no moral opinion and has no evil to
+  forbid; the pantheon pack, which writes evil into a world, also refuses players its seats (as the
+  unfree-labour design keeps registers authored-only).
+- **What stays:** Law ↔ Chaos fully free; the mirror still records what a player's acts feed (soft limits —
+  the engine never prevents an act); no player is ever labeled evil.
+
+## ⭐⭐⭐ Reconciled with the tropes architecture (owner, 2026-11-28) **[DECIDED — supersedes below where it disagrees]**
+
+Revisited after the [tropes build](../engine/tropes-slate.md) and the day's morality designs (the
+[lounge](../world/lounge-slate.md)'s abstract/concrete split, the [afterlife](../world/afterlife-slate.md),
+the [mind](../engine/mind-slate.md)'s scoped build). The model below is intact; **where it lives and what
+writes it** change:
+
+1. ⭐ **Alignment and its pantheon move out of the kernel into an optional pantheon pack.** The kernel
+   holds no moral opinion (the Nazi test): the Good ↔ Evil axis, the pantheon (Mitra ─ Pan ─ Moloch and
+   the demigods), and the cosmology's thesis (presence is good, capture is evil) are **one community's
+   reading**. ⭐ **"Players are never evil" (B2) becomes that pack's stance — the grain, not the engine's
+   law** — which is where § *Two asymmetric axes* already placed it (*"a villain game is buildable here,
+   against the grain"*). ⚠ Sharpened the same day (§ *What alignment is*, A6): within the pantheon pack,
+   **a player never holds a seat on the evil side.** The political axis (Law ↔ Chaos, from the governance record) is closer to
+   measurement, but naming a position *Lawful* or *Chaotic* is a reading too, so it ships in the same pack.
+2. ⭐ **Alignment is one more thing tropes write.** The deed-tag registry and *"domain is authored at the
+   mint site"* (§ *Deed routing*) **retire**: acts record what changed, beats describe them, and **tropes
+   over beats write a person's affinity to each demigod**, as they write traits, regard and renown —
+   healing beats feed Eir, the hoarding pattern Mammon. The Aletheia/Mara column (*same energy, opposite
+   soul*) is **two tropes over the same beats**, told apart by what happened to the people involved. The
+   mirror stays reflection only — what a trope's telling already is.
+3. **The faith half** → [faith-slate](./faith-slate.md) § *Reconciled*: a faith is a moral pack you
+   **join**, scoped by membership as a lounge's morality is scoped by place.
+
+---
+
 *(Supersedes the preliminary alignment-religion-slate, retired
 2026-09-21 — its one remaining item, the DRG community-health design, is
 absorbed above.)*
