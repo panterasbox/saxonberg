@@ -101,7 +101,7 @@ Everything else is reuse.
 - **A player can see where a verb comes from and how it reaches them.**
   - `which` lists your apps in their own section, headed by the carrier they come through
     (*Your line, through your Hollis Pal*).
-  - `which dm` answers *dm — Messages, on your line, through your Hollis Pal*.
+  - `which --verb dm` answers *dm — Messages, on your line, through your Hollis Pal*.
   - A refused app verb names the link that broke (*Messages can't reach your line: your Hollis Pal
     is dead. Charge it.*).
   - Chatting never shows any of this, except at most a tooltip on the message frame.
@@ -157,7 +157,7 @@ Everything else is reuse.
   `teleport` meets `TravelNode`. ⚠ The R3 test: carriers, apps and credentials would make sense
   with no Exchange at all, so they are kernel. The store and the lines are the Exchange's.
 - **Apps are listed by whoever ships them.** The platform pack ships Messages, Broadcast, Wallet,
-  Calendar and Forums. Goodkin's pack ships Goodkin's app. The TPA pack ships the travel card as a
+  Calendar and Forums. Goodkin's pack ships Goodkin's bank app (a corpo may publish; § Surface decisions). The TPA pack ships the travel card as a
   carrier.
 - **A second instance needs no code.** A second bank's app, a new carrier row, or a new
   credential kind an institution issues are all rows.
@@ -178,8 +178,12 @@ Everything else is reuse.
   - ⚠ **Vocabulary:** the TPA now says *line* for a mana supply line (*Hesk's line*, *the bar's
     line*). Both words stay — a telephone line and a power line are both real English — and prose
     always qualifies them: *your line at the Exchange*, *the bar's power line*.
-- **The wallet keychain.** Its key entries become aether credentials on your line. A physical
-  `Key` stays a bearer key, outside the Exchange (§ 12.3: possession is not identity).
+- **The wallet keychain.** Every lock that ships is a pin-tumbler lock, and issuing its key writes
+  **both** a brass `Key` and a matching keychain entry. The keychain entries move to your line
+  **as they are**, so no door behaves differently (the owner, 2026-11-29: *"whatever"*). ⚠ By
+  § 12.3 a pin-tumbler lock trusts the brass key, not the line, so these entries are a known
+  duplicate. The locks build retires them when it ships aether locks. The physical `Key` stays a
+  bearer key, outside the Exchange.
 - **NPCs.** No line and no phone. They pay with the physical house card dealt at hire, are paid
   wages through the bank, and emote in the room. An NPC can't use anything that needs a line;
   the fob (above) is how that changes.
@@ -240,11 +244,35 @@ Uninstalling Messages could. Calendar and Forums are preinstalled and removable.
 Their credentials are physical, which is outside the Exchange by § 12.3. The single authority is
 over aether credentials, and was never over bearer cards or brass keys.
 
+### Corpos publish apps; how they package them is theirs **[the owner, 2026-11-29]**
+
+This reverses aether-devices-slate § 12.2's *"corpos do not publish apps"*. The owner: *"it might
+be better if the corpo publishes a suite of different apps for different things and you install
+whatever apps from whatever corpos you patronize. it's more granular so there's more to manage,
+some people might prefer the app-per-corpo approach better I'm not sure. this is something I'd
+a/b test if I could."*
+
+- **A listing is one app; a publisher may list one or many.** One app per corpo, or a suite per
+  function, is the publisher's choice and never an engine rule, so both can be tried (lens 2,
+  enable authors rather than impose).
+- **What stays from § 12.2:** a corpo never curates or blocks the store, and never sits as a toll
+  on `dm`. Messages and the Wallet stay free and on every line.
+- **Two apps offering the same verb is solved with an option, not a new verb.** Each bank app
+  lends the `bank` verbs for its own bank. With one bank app installed, `bank statement` just
+  works. With two, the verb takes the bank (`bank statement at goodkin`); bare, it refuses and
+  names the banks you could mean. At a counter it means that counter's bank, as today.
+
 ### Goodkin's app **[eternal-city-slate § 6e, decided]**
 
-- It installs from the store and is not preloaded.
+- Goodkin publishes one bank app. It installs from the store and is not preloaded.
 - It lends `bank statement` and `bank transfer` from anywhere.
-- Cash stays at the counter, because coin needs hands.
+- Cash stays at the counter: `deposit` and `withdraw` away from it are refused as today
+  (*"There's no bank here"*).
+
+### No starter travel card **[the owner: *"how would you lose access to your phone before you leave the lounge? you can charge it for free"*]**
+
+A new player starts with the Hollis Pal only. The one stranding case left is a phone that dies far
+from any charger, and Tootie's free card covers it.
 
 ### No migration
 
@@ -300,8 +328,8 @@ made (`player` · `staged`).
    - **See:** Messages, Wallet, Calendar and Forums installed on your line, shown through your
      Hollis Pal; Broadcast and Goodkin's app listed in the store with their prices (free).
    - No device is named as the place an app lives.
-2. `instant · player` — **Where a verb comes from.** `which dm`, `which pay`, `which phone`,
-   then bare `which`.
+2. `instant · player` — **Where a verb comes from.** `which --verb dm`, `which --verb pay`,
+   `which phone`, then bare `which`.
    - **See:** *dm — Messages, on your line, through your Hollis Pal*.
    - `which phone` names what it is (`switch`) and what it carries (your line's apps) as two
      parts.
@@ -314,7 +342,9 @@ made (`player` · `staged`).
    - **See:** the price confirmed (free), the app installed.
    - `bank statement` and `bank transfer` now work away from the bank (a transfer to a second
      player lands on that player's statement).
-   - `deposit` away from the counter is refused, because cash needs hands.
+   - `deposit` away from the counter is refused, as today (*"There's no bank here"*).
+   - With a second test-only bank app installed too, a bare `bank statement` is refused, naming
+     both banks; `bank statement at goodkin` answers.
 5. `instant · staged` — **Buying an app.** With a test-only listing priced at 10z (owned), a
    funded player runs `apps install <it>`.
    - **See:** the confirmation names the price; on yes, the account falls by 10, and the
@@ -333,7 +363,7 @@ made (`player` · `staged`).
    store, carry both phones, and `dm` a second player.
    - **See:** the second player gets one message.
    - The sender's two screens both show the sent line (two carriers, both at once).
-   - Drop the Hollis Pal: everything still works through the Meridian. `which dm` now says
+   - Drop the Hollis Pal: everything still works through the Meridian. `which --verb dm` now says
      *through your Aevex Meridian*.
 8. `instant · player` — **A dead phone names the link.** Run the phone's battery flat (or switch
    it off) and type `calendar`.
@@ -349,18 +379,16 @@ made (`player` · `staged`).
     - **See:** the ride goes through.
     - Hand your travel card to a second player who never registered. They `teleport` to that
       stop and are refused as not registered (the card carried nothing).
-11. `instant · player` — **The phoneless still ride.** Drop your phone (or let it die), carry only
-    the travel card, and `teleport` home.
-    - **See:** the ride goes through, the card showing your line.
-    - With no card and no working phone, the ride is refused, naming the missing carrier.
-    - Tootie's `procure card` hands a new card back.
-12. `instant · player` — **Keys are on your line.** A player with a keychain entry from today's
-    world (the dorm room key) opens that door with no phone in hand, through any carrier they
-    bear. A brass key on the ring opens its door with no carrier at all. Both are listed by
-    `wallet`, each under its own authority.
+11. `instant · player` — **The phoneless still ride.** Run your phone flat away from a charger.
+    - **See:** `teleport` is refused, naming the missing carrier.
+    - At Tootie's window, `procure card` hands you a card, free.
+    - With only the card, `teleport` home goes through, the card showing your line.
+12. `instant · player` — **Keys still open their doors.** A player issued a dorm room key opens
+    that door exactly as today. `wallet` lists the keychain entry as on your line, and the brass
+    key stays a key in your pocket. After the restart (step 15), the keychain entry is still there.
 13. `instant · player` — **A guest and a shade.**
     - A guest's implant shows Messages; `dm` works and `apps` lists the guest's line.
-    - A shade, with no device, reaches its line by nature: `which dm` says so.
+    - A shade, with no device, reaches its line by nature: `which --verb dm` says so.
 14. `instant · player` — **NPCs untouched.** At Dave's bar the keeper's buying runs, paying by
     house card. A wage settles at a shift's end. Dave emotes in the room. None of them has a
     line.
@@ -396,7 +424,8 @@ made (`player` · `staged`).
 6. **A player can see where a verb comes from.** `which` and every refused app verb name the app
    and the carrier.
 7. **Goodkin's app is rows.** It installs from the store, lends statement and transfer anywhere,
-   and refuses cash away from the counter.
+   and refuses cash away from the counter. With two bank apps installed, the `bank` verbs ask which
+   bank.
 8. **NPCs are unchanged.** They hold no line; their buying, wages and emotes work as before.
 9. **A restart loses nothing.** Lines, licenses, credentials and lapses survive a restart, with
    nothing duplicated.
