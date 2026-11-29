@@ -1093,9 +1093,39 @@ standing … there's no labor standing earned. they're not working for the game 
 - **A production company** (a Business, the name the owner's) holds the show's mod seats and pays them **zorkmids**.
 - They earn **consumer standing** (positive engagement), never labor. Zorkmids are not a chamber, so *one act, one
   chamber* holds.
-- ⚠ **Gap — where the company's zorkmids come from.** No hand mint (the no-authored-faucet rule), and the firewall
-  (constitution Art. VIII) keeps the stream's real money from ever becoming zorkmids; the company needs in-game income of
-  its own. Named, not invented.
+- ✅ **Where the company's zorkmids come from** — closed the same day, § 25d.
+
+### 25d. ⭐⭐ Bobalu Smallberries Productions (2026-11-29) **[DECIDED — the owner]**
+
+1. **A Business owned by the owner's character** — its appointing authority — operating the studio on Market
+   Street ([eternal-city-slate](../world/eternal-city-slate.md) § 6l): the show *reports to the owner directly*
+   (§ 7r of separation-of-powers: the show's own committee). Seats: **the host** (the owner, unpaid, as owner);
+   **show moderators**, paid **about 1z an hour while clocked on** (the bartender scale; `clock on`/`clock off` pays
+   presence, never the roster); a producer later. The name is the owner's: **Bobalu Smallberries Productions**.
+2. **Its money:**
+
+   | source | verdict |
+   |---|---|
+   | the stream's real money (subs, bits) | ⛔ never — the firewall (Art. VIII); all real money goes to the Compact's budget |
+   | a hand mint, or a Governor's override | ⛔ not this — the override stays for genuine one-offs |
+   | ⭐ **a founding appropriation, by law** | ✅ **500 zorkmids**, paid by the treasury (below) |
+   | viewers' tips, as a pool (3) | ✅ positive engagement — consumer standing for the tippers |
+   | in-game sponsors, buying a mention with zorkmids | ✅ later — *presence, never physics* |
+
+   The owner: *"a single grant out of the CB is fine but we probably want a real law on the books and a grant from the
+   legislature … instead of me just going around everything."* The central bank only issues by its published rules (the
+   perpetual into the treasury; the window); the treasury holds it; **a law authorizes, the treasury pays**
+   (`treasury appropriate`), and the central bank never acts. The appropriation — *500 zorkmids from the treasury to
+   Bobalu Smallberries Productions, founding capital for the show's moderation* — is **received law**, with ⭐ **the
+   conflict declared on its face** (*enacted by the founder, who owns the recipient* — disclosure, the private bill's
+   discipline) and open to **the first legislature's review**: repealable, the unspent remainder recoverable
+   ([legal-code-slate](./legal-code-slate.md) § *received law*). Drafted as a document until legal-code ships.
+3. **Tips go to the mod team as a pool** — the owner: *"being able to tip the mods directly though is a cool idea"*. A
+   moderator tipped by the people they moderate looks bought (§ 25: *reward service, never actions*), so viewers tip
+   **the show's mod team** — a jar at the studio, or *tip the mods* while watching — **split by hours on shift** and
+   **anonymous to the team** (they see the pool, not who gave). The restaurant tip pool.
+4. Mods earn zorkmids and consumer standing, never labor (§ 25c).
+
 
 ### ⭐ The host's slur filter — needed now
 
