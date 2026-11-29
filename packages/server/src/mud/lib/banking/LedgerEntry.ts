@@ -24,6 +24,8 @@
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
+import { NarrativeApi } from "../../api/narrative";
+import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 /**
  * The transaction kind — the closed ledger vocabulary, runtime-validated
@@ -238,7 +240,7 @@ export interface LedgerEntryFields {
   realAt?: number;
 }
 
-export default class LedgerEntry extends Document {
+export default class LedgerEntry extends Document implements BeatSource {
   static collectionName = Collections.BankLedger;
   static fieldMeta: FieldMeta = {
     kind: { persistent: true },
@@ -253,6 +255,11 @@ export default class LedgerEntry extends Document {
     txId: { persistent: true },
     at: { persistent: true },
     realAt: { persistent: true },
+    actId: { persistent: true },
+    causeId: { persistent: true },
+    fromParty: { persistent: true },
+    toParty: { persistent: true },
+    heldBefore: { persistent: true },
   };
 
   /** The transaction kind. */
@@ -291,4 +298,69 @@ export default class LedgerEntry extends Document {
   at = 0;
   /** Real-time epoch MILLISECONDS — the wall clock. */
   realAt = 0;
+  /**
+   * ⭐ The act this leg is part of (tropes D1) — the choice's id, kept by a
+   * continuation; `''` for a named system's work with no act.
+   */
+  actId = "";
+  /** The act {@link actId} follows from, or `null` (tropes D1). */
+  causeId: string | null = null;
+  /**
+   * ⭐ WHO paid — the paying account's recorded owner (a person's identity
+   * path, or an institution's path), not the account (tropes D6). `''` for
+   * a sentinel or escrow leg.
+   */
+  fromParty = "";
+  /** WHO was paid — the receiving account's recorded owner (tropes D6). */
+  toParty = "";
+  /**
+   * What the paying account held just before this posting, minor units —
+   * with `amount`, the share of their means the payer spent (tropes D6).
+   * `0` for a sentinel-paid leg.
+   */
+  heldBefore = 0;
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
+  }
+
+  /**
+   * ⭐ What this leg was, as a beat (tropes D13): a `transfer` between two
+   * different people is a `give` (money — what they held before makes the
+   * share); a `sales` leg is an `exchange`. Every other leg — a wage, an
+   * escrow hold, a mint — is no beat.
+   */
+  occurrences(): BeatOccurrence[] {
+    if (!this.fromParty || !this.toParty || this.fromParty === this.toParty) return [];
+    const common = {
+      witnesses: [],
+      actId: this.actId,
+      causeId: this.causeId,
+      at: this.at,
+      where: this.locality,
+      durable: true,
+    };
+    if (this.category === "transfer") {
+      return [Object.freeze({
+        ...common,
+        beat: "give",
+        roles: Object.freeze({ giver: this.fromParty, receiver: this.toParty }),
+        params: Object.freeze({
+          what: "money",
+          amount: this.amount,
+          share: this.heldBefore > 0 ? this.amount / this.heldBefore : 0,
+        }),
+      })];
+    }
+    if (this.category === "sales") {
+      return [Object.freeze({
+        ...common,
+        beat: "exchange",
+        roles: Object.freeze({ seller: this.toParty, buyer: this.fromParty }),
+        params: Object.freeze({ what: "money", amount: this.amount }),
+      })];
+    }
+    return [];
+  }
 }

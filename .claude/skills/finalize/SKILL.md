@@ -183,10 +183,22 @@ line and nothing else (the plan holding the drive record is retired by § 4
 before the merge, so a record in the plan cannot be found at merge time):
 
 ```bash
-printf '%s %s %s drive %s walk %s\n' "$(tools/source-fingerprint)" \
-  "$(git rev-parse --short HEAD)" "$(date -Iseconds)" "<passed>/<total>" "<passed>/<total>" \
+printf '%s %s %s drive %s walk %s%s\n' "$(tools/source-fingerprint)" \
+  "$(git rev-parse --short HEAD)" "$(date -Iseconds)" "<steps driven>/<steps in script>" \
+  "<stations walked>/<stations>" "<waivers, or nothing>" \
   > .suite/drive-green
 ```
+
+⛔⛔ **The drive count is REQUIREMENT STEPS, not tests.** The denominator
+is the number of steps in the requirements doc's blocking drive, and a step
+counts only if a test drove it green. A wire file of 17 green tests that
+covers 15 of 18 steps is `drive 15/18`, never `17/17`. Every step not
+driven is listed by number at the end of the line with the owner's waiver
+quoted. `waived 8,14,15: "<the owner's words>"`. A step with no quoted
+waiver means the drive is not complete, whatever the reason it wasn't run.
+(Owner, 2026-11-29, MR !688: the record read `drive 17/17` with steps 8, 14 and 15
+never driven. The sweep said "every check passes", and `/merge` found the
+gap. *"Why did finalize say we were merge ready when we weren't?"*)
 
 Run it from a clean, pushed tree (the fingerprint is the committed tree).
 `.suite/` is ignored, so the record stays local to the worktree, as
@@ -195,6 +207,16 @@ Run it from a clean, pushed tree (the fingerprint is the committed tree).
 - **Record present.** Read it. Confirm every step of the script was
   actually run, and that anything it found was fixed rather than
   noted.
+- ⭐⭐ **A step you cannot drive is a question for the owner NOW, during
+  the sweep.** Do not leave it for `/merge` to find. When a step cannot be
+  driven (no staging can reach it, or it needs a tool the build doesn't
+  have), ask the owner in the sweep itself. Give the step, why it can't
+  run, what proves it instead (a unit test, by name), and what driving it
+  would take, with a time. Then ask: build it now, or waive it? Record
+  the answer on the drive line. ⛔ **Disclosing a gap is not a waiver.**
+  A reason in the MR description, a note in the plan or a parenthetical
+  on the record line is information, not consent. Only the owner's words,
+  quoted, waive a step.
 - **Record absent.** The build skipped its exit criterion. **Run the
   blocking drive now** (never the soak drive), before the sweep commit — and expect it to find things,
   because it always has.
@@ -386,8 +408,11 @@ after either, run what it staled — that is the sweep, not `/merge`'s job.
 ⛔⛔⛔ **Before you say "done", run `/merge`'s nine checks yourself**
 (`.claude/skills/merge/SKILL.md` § 1) — fetch master AGAIN (it moves while
 the suite runs), compare `.suite/green` with `tools/source-fingerprint`,
-confirm the walk and drive ran after the last source commit. If master moved
+confirm the walk and drive ran after the last source commit, and that the
+drive line reads N/N steps or quotes a waiver for every missing step. If master moved
 during the suite, catch up and re-verify now. Report the nine-check table.
+⛔ A step not driven and not waived is a **?** in that table, never a ✔ —
+so the sweep is not finished, and "every check passes" is a false sentence.
 **/finalize is finished only when `/merge` would merge without a question**
 (owner, 2026-11-24, MR !654: *"either the /merge is broken or /finalize is
 broken"* — /finalize was: it stopped after the suite while master moved under

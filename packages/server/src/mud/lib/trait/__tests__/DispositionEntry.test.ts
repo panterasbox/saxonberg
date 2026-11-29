@@ -30,6 +30,10 @@ describe("DispositionEntry", () => {
       // deviation claim, and `deviation = derived − baseline` is
       // uncomputable without knowing the baseline.
       "archetype",
+      // ⭐ The trope and act a deed row cites (tropes D18), and toward whom (D17).
+      "trope",
+      "actId",
+      "counterparty",
     ]);
   });
 

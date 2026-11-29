@@ -8,6 +8,8 @@
 > yields · the readers (§ 5) · the front page's line (§ 6) · household final demand beyond the bar's
 > staff and the two bread-eaters (§ 7)
 > **Size:** a build for the bar's trace; the readers and the front page are builds behind it
+> ⭐ **The build order to the homepage line is § 6b** — power utility → Market Street and the cellar → the bar
+> and the run → the page (the page may run in parallel).
 
 Related: [front-page-slate](../client/front-page-slate.md) (Play's *the world needs* line) ·
 [markets-slate](./markets-slate.md) (dealing as a bid on a line; imports at a ceiling; the price
@@ -114,6 +116,64 @@ Analysis over time needs the houses to keep a **dated series**, not the snapshot
 - **Rank by money waiting** (price × unmet quantity), longest-unmet breaking a tie — derivable, and
   it answers front-page-slate's open question 4. Each line: kind · what · where · **what it pays**.
   Empty → the band does not render.
+
+## 6b. ⭐⭐ The build order to the homepage line (2026-11-29) **[DECIDED — the owner: *"write up the build order"*]**
+
+Back to where the demand conversation began: the homepage's *the world needs* line. In the demo exactly one
+honest demand can sit on it — **the bar's market run**: *Market run for Dave's Bar · Market Street · pays 3z
+plus your fare*. Everything designed in [eternal-city-slate](../world/eternal-city-slate.md),
+[daves-bar-slate](../world/daves-bar-slate.md) § *Demand at the bar* onward, and
+[energy-industry-slate](../trades/energy-industry-slate.md) is what makes that line **true** — a real job a
+stranger could go and do.
+
+**The page part is small.** Read the open gigs off the job board (it ships), rank by pay (§ 6 — money
+waiting), render kind · what · where · pays, absent when empty. Build-4's open-gig read (a keyed index
+lookup, MR !686) is salvageable; its *house-needs* filings are not (§ 1). ⚠ **Gigs only, not openings, for
+now** — the bar's bartender seat has headcount 5 against 4 holders, so it already advertises an opening
+while Dave hires nobody: the page skips openings until hiring opens, **and** the headcount goes to 4.
+
+**The order:**
+
+| # | build | delivers | why it is on the path |
+|---|---|---|---|
+| **1** | **The power utility** — energy-industry E1–E5 | the grid reads source watts; load against capacity and shedding; metered kWh and the bill; import interties; several sources per feeder. ⭐ With it, **the hundredth-of-a-zorkmid storage sweep** ([currency-slate](./currency-slate.md) § *The hundredth*) — metered billing is the first thing that needs fractions | ruled first, so Market Street is born on a real intertie |
+| **2** | **Market Street and the cellar** — content | the street; four self-service trade-only shops with the price list and importer labels; the bank's machines; the TPA gate on one big battery; the intertie; the cellar's spring, walk-in cooler and mana converter, and the fridge that makes ice; the lounge repointed off the placeholder city | the place the run goes, and the cold storage the derived par assumes |
+| **3** | **The bar and the run** | prices by the bottle poured (`--premium`, `with <brand>`, `--tip`); wages ~1z an hour and the float sweep; draw tags and the derived par; the off-shift stay; Dave's day, the ask and the runners' list; **one-use tickets** ([fast-travel-slate](../engine/fast-travel-slate.md) § *The ticket*); **spending grants** ([spending-grants-slate](./spending-grants-slate.md)); the run itself (list, grant, receipts, fee per shop, the keeper's three-way match); **TPA fares priced by the supply's owner** (fast-travel-slate § *Whose mana*) | the run **is** the demand on the page |
+| **4** | **The homepage line** | the page part above, with **Buying** lines (§ 6c) | may be built any time, even in parallel — it only reads the board, and shows nothing until build 3 posts the first run (*every band is real or absent* — front-page-slate) |
+| **‖** | **Saxonberg** — the whole demo capital (content) | [saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8d: the buildings whose systems ship, the rest as empty lots that rise with the governance builds; the Post as a publisher, display sources, a government row, its own power; a third TPA stop | in parallel with builds 2–3 — it depends on neither the utility nor the bar (the owner: *"all of saxonberg is in it shows off the whole governance model"*) |
+
+**Not on the path:** the other readers (§ 5 — council, Gazette, reserve, `analyze demand`), the dated
+series, Goodkin's banking app, branding's register, energy-industry E6–E9, household final demand (§ 7.1).
+
+Each build starts with `/requirements` in a free build worktree; build 1's seed is energy-industry-slate
+E1–E5 with power-utility-slate as detail.
+
+## 6c. ⭐ Goods demand on the homepage — sell it to Dave instead of the import (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+The owner: *"the homepage play section … can report goods demand too not just employment demand … there's
+no way to craft any of it with the content we're standing up but the systems are all there to make your
+own gin and sell it to dave instead of going to market. it'd be nice if the homepage showed that off
+somehow."*
+
+1. **The bar posts its list as supply first.** On the review day the keeper posts each line of the shopping
+   list as an **open supply gig at the import price** — the shop's posted trade price, the ceiling
+   (markets-slate) — on the shipped board (`supply`: a quantity by category, *how you sourced it is your
+   business*). Whoever brings a line to the receiving bench is paid and **that line comes off the run**;
+   what nobody supplied by run day goes to Market Street on the run. **Import substitution** — every line
+   a player supplies replaces an import and keeps the money in the game; lens 1. The local-buy preference
+   is markets-slate's lever.
+2. **The homepage reads only the board** — **Gig** lines (the run) and **Buying** lines (the open supply
+   gigs), ranked by money waiting (each line's weekly value), each Buying line marked ***imported today***
+   and linking to the wiki page on how it is made (distilling, for gin):
+
+   > **Gig** · Market run for Dave's Bar · Market Street · pays 3z plus your fare
+   > **Buying** · Gin, about a litre a week · Dave's Bar · 10z a bottle · *imported today*
+
+   ⚠ **Demand, never a promise.** In the demo's content a newcomer cannot make gin (Market Street is trade
+   only; no producer sells grain or juniper), so the page states the demand (true) and links how it is made
+   (true) — never *"make your own and sell it to Dave"* as if a newcomer could today. *Every band real or
+   absent* holds per line.
+3. **Saxonberg is its own content build**, parallel to builds 2–3 (§ 6b).
 
 ## 7. Open
 

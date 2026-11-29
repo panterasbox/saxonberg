@@ -58,6 +58,11 @@ export interface Evidence {
   outcome: Outcome;
   /** Game-time seconds; evidence is folded in ascending order. */
   when: number | null;
+  /**
+   * ⭐ `abandoned` (tropes D10): the work was walked away from — RECORDED,
+   * never credited. The one mapping from rows to evidence drops it here.
+   */
+  ending?: string;
 }
 
 /** The internal estimate. `theta` never surfaces to a player view. */
@@ -117,7 +122,7 @@ export class Competence {
    * floor band.
    */
   public static derive(evidence: readonly Evidence[]): CompetenceEstimate {
-    const sorted = [...evidence].sort(
+    const sorted = evidence.filter((e) => e.ending !== "abandoned").sort(
       (a, b) => (a.when ?? 0) - (b.when ?? 0)
     );
     let pL = PRIOR;

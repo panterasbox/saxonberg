@@ -8,6 +8,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rememberOperationRows } from './operation-rows';
 import SetController from '../idea/cmd/medical/SetController';
 import OperateController from '../idea/cmd/medical/OperateController';
 import SurgicalKit from '../thing/SurgicalKit';
@@ -96,7 +97,7 @@ const OPS: OperationDescriptor[] = [
     anaesthesia: 'required',
     resolution: 'surgery',
     posture: 'lying',
-    difficulty: 'formidable',
+    difficulty: 'formidable', act: 'operate', exercises: {},
   },
 ];
 
@@ -117,6 +118,7 @@ const kit = (): MqlOneResult =>
   ({ stuff: makeStuff(() => new SurgicalKit()), raw: 'kit' } as unknown as MqlOneResult);
 
 beforeEach(() => {
+  rememberOperationRows();
   installV1QuantityMarshallers();
   note = vi.fn();
   refuse = vi.fn();

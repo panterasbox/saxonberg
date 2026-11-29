@@ -52,6 +52,12 @@
  * the shipped recognition / identification / regard trio).
  */
 
+import { Mml } from '../../api/mml';
+import { MudlogApi } from '../../api/mudlog';
+import { WorldClockApi } from '../../api/worldclock';
+import { ProxyApi } from '../../api/proxy';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { NarrativeApi } from '../../api/narrative';
 import { AVATAR_IDENTITY_PREFIX } from '../character/Estate';
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -296,6 +302,13 @@ export interface BeliefStore {
   clearRegard(subject: Stuff): void;
   regardsHeld(): ReadonlyMap<string, number>;
   learnIdentityOf(subject: Stuff, name: string | null): void;
+  /**
+   * ⭐ This listener heard `speaker` assert a beat (tropes D21) — a
+   * confession, a slight, a courtesy, named by a dialogue choice. Handed
+   * to the matcher as a non-durable occurrence; a beat no installed row
+   * defines is a stated skip (logged once per key), never a guess.
+   */
+  heardAssertion(speaker: Stuff, beat: string, degree: "slight" | "plain" | "great"): Promise<void>;
   recognizes(subject: Stuff): boolean;
   /**
    * ⭐ The name this viewer knows the person at `identityPath` by, or
@@ -454,6 +467,9 @@ const REGARD_MAX = 100;
 function clampRegard(value: number): number {
   return Math.max(REGARD_MIN, Math.min(REGARD_MAX, value));
 }
+
+/** Asserted beats already reported as undefined this process (logged once per key). */
+const UNDEFINED_BEATS_LOGGED = new Set<string>();
 
 export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
   // Declared-then-returned (the Meltable shape) so method decorators
@@ -780,6 +796,73 @@ export function BeliefStoreMixin<TBase extends MixinConstructor>(Base: TBase) {
       const referent = subject.getIdentityPath();
       if (!referent) return;
       this.know(RECOGNITION, referent, { knownAs: name });
+      // ⭐ Someone TOLD this listener who they are (tropes D13: `tell`) —
+      // only when a name is given and the one acting is the subject:
+      // recognition (`name: null`) and a namer naming an animal are not a
+      // telling.
+      const self = (this as unknown as Stuff).getIdentityPath();
+      const acting = ExecutionContextApi.getActor();
+      if (
+        name !== null &&
+        self &&
+        self !== referent &&
+        acting != null &&
+        ProxyApi.identityOf(acting) === ProxyApi.identityOf(subject)
+      ) {
+        const act = ExecutionContextApi.getCurrentAct();
+        NarrativeApi.occurred(
+          Object.freeze({
+            beat: "tell",
+            roles: Object.freeze({ teller: referent, told: self }),
+            params: Object.freeze({ what: "identity" }),
+            witnesses: [],
+            actId: act?.actId ?? "",
+            causeId: act?.causeId ?? null,
+            at: WorldClockApi.getNow().rawValue(),
+            where: null,
+            durable: false,
+          }),
+        ).catch((err: unknown) => console.error("narrative: a beat was not read", err));
+      }
+    }
+
+    /** See {@link BeliefStore.heardAssertion}. */
+    @Final
+    @Unshadowable
+    public async heardAssertion(
+      speaker: Stuff,
+      beat: string,
+      degree: "slight" | "plain" | "great",
+    ): Promise<void> {
+      const listener = (this as unknown as Stuff).getIdentityPath();
+      const speakerId = speaker.getIdentityPath();
+      if (!listener || !speakerId) return;
+      const rows = await NarrativeApi.beats().byWord(beat).catch(() => []);
+      if (rows.length === 0) {
+        // ⭐ A stated skip (P3): nothing is written, and an operator can see why.
+        if (!UNDEFINED_BEATS_LOGGED.has(beat)) {
+          UNDEFINED_BEATS_LOGGED.add(beat);
+          MudlogApi.info(
+            "narrative",
+            Mml.compose`asserted beat '${beat}' has no row — no morality pack installed`,
+          );
+        }
+        return;
+      }
+      const act = ExecutionContextApi.getCurrentAct();
+      await NarrativeApi.occurred(
+        Object.freeze({
+          beat,
+          roles: Object.freeze({ speaker: speakerId, listener }),
+          params: Object.freeze({ degree }),
+          witnesses: [],
+          actId: act?.actId ?? "",
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: null,
+          durable: false,
+        }),
+      );
     }
 
     public knownNameOf(identityPath: string): string | null {

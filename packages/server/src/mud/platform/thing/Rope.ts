@@ -42,6 +42,7 @@
  * is tied where a mooring line's is.
  */
 
+import { Exercise } from '../../lib/advancement/Exercise';
 import { SIZE_DEFAULTS } from '../../lib/spatial/Dimensions';
 import Line from '../../lib/spatial/Line';
 import LineEnd from './LineEnd';
@@ -794,8 +795,13 @@ export default class Rope extends CuttableMixin(
     const row = await CraftingApi.joints().ensure(KNOT_ROOT + key);
     let band: CompetenceBandName = 'untrained';
     if (MixinApi.isAdvancing(by)) {
-      band = await by.competenceBandFor('ropework').catch(() => 'untrained' as CompetenceBandName);
-      void by.creditSignature({ discipline: [{ discipline: 'ropework', difficulty: 'easy', outcome: 'success' }] }).catch(() => {});
+      if (row.competence) band = await by.competenceBandFor(row.competence.discipline).catch(() => 'untrained' as CompetenceBandName);
+      // ⭐ The knot's own row names what tying it exercises (tropes D9).
+      const exercise = Exercise.from(KNOT_ROOT + key, {
+        discipline: row.competence?.discipline,
+        difficulty: row.difficulty,
+      });
+      if (exercise) void by.recordExercise(exercise, { outcome: 'success' }).catch(() => {});
     }
     return {
       ok: true,
@@ -1122,8 +1128,12 @@ export default class Rope extends CuttableMixin(
     const row = await CraftingApi.joints().ensure(KNOT_ROOT + 'splice');
     let band: CompetenceBandName = 'untrained';
     if (MixinApi.isAdvancing(by)) {
-      band = await by.competenceBandFor('ropework').catch(() => 'untrained' as CompetenceBandName);
-      void by.creditSignature({ discipline: [{ discipline: 'ropework', difficulty: 'standard', outcome: 'success' }] }).catch(() => {});
+      if (row.competence) band = await by.competenceBandFor(row.competence.discipline).catch(() => 'untrained' as CompetenceBandName);
+      const exercise = Exercise.from(KNOT_ROOT + 'splice', {
+        discipline: row.competence?.discipline,
+        difficulty: row.difficulty,
+      });
+      if (exercise) void by.recordExercise(exercise, { outcome: 'success' }).catch(() => {});
     }
     return { strength: row.strength, dressing: DRESSING[band] };
   }

@@ -7,6 +7,8 @@
  * standard`.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
+import { ConditionApi } from '@saxonberg/server/mud/api/condition';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import { CompetenceBand } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
@@ -117,11 +119,9 @@ export default class SutureController extends CommandController<SutureModel> {
     }
 
     if (MixinApi.isAdvancing(giver)) {
-      await giver.creditDeed({
-        discipline: 'nursing',
-        difficulty: 'standard',
-        outcome: 'success',
-      });
+      // ⭐ The act's own row names what it exercises (tropes D9).
+      const exercise = Exercise.from('/trade/medicine/operations/suture', (await ConditionApi.operations().ensure('/trade/medicine/operations/suture')).exercises);
+      if (exercise) await giver.recordExercise(exercise, { outcome: 'success', counterparty: patient });
     }
 
     const who = self ? 'yourself' : patient.getPresentation();

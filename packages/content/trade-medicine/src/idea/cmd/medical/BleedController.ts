@@ -17,6 +17,8 @@
  * runs the effect immediately.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
+import { ConditionApi } from '@saxonberg/server/mud/api/condition';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -131,11 +133,11 @@ export default class BleedController extends CommandController<BleedModel> {
         );
       }
       if (MixinApi.isAdvancing(giver)) {
-        void giver.creditDeed({
-          discipline: 'nursing',
-          difficulty: 'standard',
-          outcome: 'success',
-        });
+        void (async () => {
+          // ⭐ The act's own row names what it exercises (tropes D9).
+          const exercise = Exercise.from('/trade/medicine/operations/bleed', (await ConditionApi.operations().ensure('/trade/medicine/operations/bleed')).exercises);
+          if (exercise) await giver.recordExercise(exercise, { outcome: 'success', counterparty: donor });
+        })().catch(() => {});
       }
       MessageApi.scene(giver)
         .topic(TOPIC)
@@ -154,12 +156,16 @@ export default class BleedController extends CommandController<BleedModel> {
       onComplete();
       return;
     }
+    // ⭐ The draw is work: walked away from, it is on the record (tropes D10).
+    const row = '/trade/medicine/operations/bleed';
     const step = new ManualBuildStep({
       actor: giver,
       slots: ['hands'],
       durationMs: BLOOD_DEFAULTS.DRAW_DURATION_S * 1000,
       onComplete,
       onAbort: () => {},
+      exercise: Exercise.from(row, (await ConditionApi.operations().ensure(row)).exercises),
+      exercisedOn: donor,
     });
     const result = SchedulerApi.start(step);
     if (result.ok && (result.status === 'started' || result.status === 'replaced')) {

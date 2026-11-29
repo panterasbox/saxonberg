@@ -807,6 +807,10 @@ requires it, to real authorities; **the case afterward**, the hold still subject
 
 ## 24. ⭐⭐⭐ The public channels, and launch moderation (2026-11-18)
 
+> ⭐ **2026-11-29:** the Post's stewardship of these channels is now law in draft — the *Public Channels Act*,
+> with the arm's-length funding rule as organic law — [journalism-slate](./journalism-slate.md) § *The law that
+> establishes it*.
+
 Talked through with the owner after § 23.
 
 ### Is there a gossip channel? No.
@@ -980,7 +984,9 @@ need a court), so a zealous moderator's error costs minutes, never a person's pl
   (a month, six months, a year; shifts and panels served); **a permanent chronicle record of service**;
   **a verified profile line** (*Moderator, the Saxonberg Post*); **thanks on the show, by name**; **a seat
   at the table** on the conduct rules they enforce; **the ladder** to the three offices. **No leaderboards,
-  no points, no per-action reward.** Moderation and jury service fit the civic-service criterion
+  no points, no per-action reward.** ⚠ *Narrowed 2026-11-29 (§ 25a): **civilian** moderation earns consumer
+  standing (positive engagement); a **state** seat's moderation is labor; the "civic-service criterion" named next was
+  struck the same day.* Moderation and jury service fit the civic-service criterion
   ([standing-mint-slate](./standing-mint-slate.md)), but only capital standing is minted for now — the
   service is **recorded**; the standing schedule decides later.
 - **The tools** so it is not a ball and chain: a triage queue with the case assembled (reported lines,
@@ -990,6 +996,224 @@ need a court), so a zealous moderator's error costs minutes, never a person's pl
   speed-camera doctrine); ⭐ **protecting moderators' heads** — slurs and flagged media hidden until
   clicked, a cap on the hardest material per shift, rotation, an easy *hand this one on*; visible shifts
   and queue depth; appeals never back to the moderator (§ 14).
+
+### 25a. ⭐⭐⭐ State and civilian moderators, and one act, one chamber (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+Raised designing the moderator pool, when § 25 (moderation *fits the civic-service criterion* — consumer
+standing) met journalism-slate's 11-29 ruling (moderation is labor). The owner: *"I think there's probably
+state moderators and civilian moderators, the former get paid in labor standing and the latter in consumer.
+I'd say both get paid in consumer but I dont like the idea of double dipping for the same act."*
+
+1. **One act, one chamber.** The chambers are three measures of one crowd, and a bill carries on two of
+   three because the tallies are meant to disagree usefully — tally independence is published for every
+   bill ([standing-mint-slate](./standing-mint-slate.md)). One act earning two kinds of standing pushes two
+   chambers the same way, so they echo and two-of-three loses its point; and an act paid twice is overpaid
+   against every other, so people pile into it (functional boundaries get gamed —
+   [compact-political-science](../../compact-political-science.md)). It generalizes the shipped rules:
+   never consumer and labor on the same content; never draw from your own.
+2. **State versus civilian, by the seat and who funds it:**
+
+   | | state moderator | civilian moderator |
+   |---|---|---|
+   | is | holds a **seat** in a body the Compact funds | moderates **without a seat** — a volunteer for a community's own space |
+   | e.g. | the Sergeant at Arms's floor deputies · the Constabulary's constables · a public moderator the Clerk assigns · the Post's moderators | a guild's channel, a player's forum, a club's chat |
+   | earns | **labor** — making and running the game, in a seat the Compact funds | **consumer** — positive engagement with the game, keeping their own community going |
+
+   ⚠ *Corrected the same day:* the chambers from basics — labor makes and runs the game, consumer rewards positive
+   engagement with it, capital enables both ([standing-mint-slate](./standing-mint-slate.md)); giving blood is one act,
+   not a test.
+3. **The Post's moderators are state** — independent in direction, but their seats are funded by the Public
+   Channels Act's arm's-length grant ([journalism-slate](./journalism-slate.md) § *What the Post earns*). The
+   test is who pays for the seat, not who directs it (the BBC's shape).
+4. **The pool feeds state seats only** — floor deputies, constables, the Post's moderators, public moderators.
+   A community picks its own civilian moderators; no pool is needed.
+
+The same person may earn both over time from **different** acts (a constable who also gives blood); only the
+same act cannot count twice.
+
+### 25b. ⭐⭐⭐ Moderators at launch — light on process (2026-11-29) **[DECIDED — the owner]**
+
+The owner, on a proposal to make the pool a self-declared, derived list nobody holds: *"if it's who gets to
+be a moderator, I'm going to be making those calls in the beginning in practice … long term I'll want to
+offload all that process to staff of different kinds but I'd rather we be light on process now so that
+future staff can create the processes that work for them. personally all I care about is having a short
+application people can fill out to mod and then I'll chat with them personally."* So the derived-pool
+proposal is dropped; the reality is:
+
+1. **A short application** — a few questions, filled out in the game; the homepage's *start here* sends you
+   to sign in and apply. The shipped job machinery carries it (`job apply` to one opening, *moderator*, the
+   answers attached — [employment.md](../../subsystems/employment.md)): authored questions, no new system.
+2. **The owner reads it and chats with the applicant personally.**
+3. **Yes makes them a moderator** — the general badge: a seat meaning only *accepted as a moderator*, on
+   their profile, appointed by the owner as caretaker. **The pool is simply the accepted moderators** — so it
+   is the owner's for now, as the one who appoints.
+4. **Deputizing is a second seat in a specific body**, which carries the tools and the reach:
+   - **the Post's moderators** — the owner appoints as caretaker until five are seated, and **they elect the
+     Editor in Chief from among themselves** ([journalism-slate](./journalism-slate.md) § *founding the Post*);
+   - **the Constabulary's constables** — under a **High Constable the owner picks**, most likely one of the
+     moderators; § 7r's floor confirmation waits for a floor, and the owner appoints as acting PM meanwhile;
+   - **the Sergeant at Arms and the floor deputies** — later, once at least one Speaker exists to appoint for
+     the legislature.
+5. **Everything past that is the staff's to invent** — no written procedures now.
+
+§ 25's fuller machinery (the Clerk assigning public moderators, tenure badges, the private mirror, reach
+thresholds) **stays the long-term design**, for the staff to adopt or replace.
+
+### 25c. ⭐⭐ The moderator application, and the show's own mods (2026-11-29) **[DECIDED — the owner]**
+
+**The badge is a group** (and rung 1 of the ladder, § 25e) — membership in *moderators* (the shipped group substrate,
+[grouping.md](../../subsystems/grouping.md)), nothing else. Tools come only from being deputized into a body (§ 25b).
+
+**The form asks nothing root can see** — the owner: *"dont ask anything I can look up myself. I have root I can see
+everything."* So no name, play history or hours. What only the applicant knows:
+
+1. **Which would you like to do?** (check all that apply) — ☐ moderate for **the Saxonberg Post** (its sections and
+   the public channels) · ☐ serve as a **constable**, under the High Constable · ☐ deputy on **the floor** of the
+   Compact (when it opens) · ☐ moderate **the show's chat**, working for Bobalu directly. (*"we're hiring them to a
+   general pool but I want to know which positions they're interested in"*.)
+2. **Have you moderated anywhere before?** Where, and for how long — *never* is fine.
+3. **Why do you want to?**
+4. **A scenario** — *two people are arguing in a public channel and it is turning personal; what do you do first?*
+5. **Anything else we should know?**
+6. **I confirm I am 18 or over** — yes/no (moderators see harassment and worse).
+7. **Off-platform handles** (Twitch, Discord, YouTube) — **optional**; the one thing root cannot see.
+
+One line says what the job is: *moderators keep conversations usable; they report, they don't punish — a constable acts
+on reports.*
+
+**The mechanism — the one new piece: appointment-mode openings** (named in front-page-slate § 6). Shipped `job apply`
+hires on the spot against a closed list of criteria ([employment.md](../../subsystems/employment.md)); here applying
+**files** the answers as a private document (readable by the applicant and the appointing authority — *transcripts are
+private unless presented*), **notifies** the owner, and waits; the owner chats, then appoints into the group, or declines
+with a note.
+
+**The show's mods** — the owner: *"my personal mods for the livestream which report to me directly. we'll have to stand
+up a business for Bobalu Smallberries productions or whatever to pay them out of but they just earn zorkmids and consumer
+standing … there's no labor standing earned. they're not working for the game they're working for me."*
+- **A production company** (a Business, the name the owner's) holds the show's mod seats and pays them **zorkmids**.
+- They earn **consumer standing** (positive engagement), never labor. Zorkmids are not a chamber, so *one act, one
+  chamber* holds.
+- ✅ **Where the company's zorkmids come from** — closed the same day, § 25d.
+
+### 25d. ⭐⭐ Bobalu Smallberries Productions (2026-11-29) **[DECIDED — the owner]**
+
+1. **A Business owned by the owner's character** — its appointing authority — operating the studio on Market
+   Street ([eternal-city-slate](../world/eternal-city-slate.md) § 6l): the show *reports to the owner directly*
+   (§ 7r of separation-of-powers: the show's own committee). Seats: **the host** (the owner, unpaid, as owner);
+   **show moderators**, paid **about 1z an hour while clocked on** (the bartender scale; `clock on`/`clock off` pays
+   presence, never the roster); a producer later. The name is the owner's: **Bobalu Smallberries Productions**.
+2. **Its money:**
+
+   | source | verdict |
+   |---|---|
+   | the stream's real money (subs, bits) | ⛔ never — the firewall (Art. VIII); all real money goes to the Compact's budget |
+   | a hand mint, or a Governor's override | ⛔ not this — the override stays for genuine one-offs |
+   | ⭐ **a founding appropriation, by law** | ✅ **500 zorkmids**, paid by the treasury (below) |
+   | viewers' tips, as a pool (3) | ✅ positive engagement — consumer standing for the tippers |
+   | in-game sponsors, buying a mention with zorkmids | ✅ later — *presence, never physics* |
+
+   The owner: *"a single grant out of the CB is fine but we probably want a real law on the books and a grant from the
+   legislature … instead of me just going around everything."* The central bank only issues by its published rules (the
+   perpetual into the treasury; the window); the treasury holds it; **a law authorizes, the treasury pays**
+   (`treasury appropriate`), and the central bank never acts. The appropriation — *500 zorkmids from the treasury to
+   Bobalu Smallberries Productions, founding capital for the show's moderation* — is **received law**, with ⭐ **the
+   conflict declared on its face** (*enacted by the founder, who owns the recipient* — disclosure, the private bill's
+   discipline) and open to **the first legislature's review**: repealable, the unspent remainder recoverable
+   ([legal-code-slate](./legal-code-slate.md) § *received law*). Drafted as a document until legal-code ships.
+3. **Tips go to the mod team as a pool** — the owner: *"being able to tip the mods directly though is a cool idea"*. A
+   moderator tipped by the people they moderate looks bought (§ 25: *reward service, never actions*), so viewers tip
+   **the show's mod team** — a jar at the studio, or *tip the mods* while watching — **split by hours on shift** and
+   **anonymous to the team** (they see the pool, not who gave). The restaurant tip pool.
+4. Mods earn zorkmids and consumer standing, never labor (§ 25c).
+
+#### The tip pool, designed (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+Built on the shipped tip jar ([employment.md](../../subsystems/employment.md) § *Tips*: `tip` puts cash in a jar,
+anonymous; `tip --eft` transfers to the on-shift server; the on-shift bartender `collect`s) — which pays **one
+person**. The pool is the new part.
+
+1. **The pool is the staff's money, never the house's** — the company holds a **tip-pool account for the team**; the
+   house takes no cut and cannot spend it, and it never touches the company's books (as the bar's tips never touch the
+   bar's). The US labor-law line: an employer may keep no part of a tip pool.
+2. **Split by hours clocked on, paid out after each show** — each mod's share is their clocked hours over the team's
+   for that show; money in hundredths makes it exact; `clock on`/`clock off` already record the hours.
+3. **Two ways to tip, both anonymous to the team** — **while watching**, anywhere: `tip <amount>` goes to the pool of
+   the show you are watching (the stream as context, as the on-shift server is at the bar); **in the studio**, cash into
+   its jar. The team sees the total and their share, never who gave; the ledger keeps the record (the owner sees it).
+4. **A tip policy on each seat — individual or pool.** The bar stays **individual** (tipping your bartender is normal,
+   and there is no conflict); the show's mods **pool**; a second venue chooses by a row (lens 2), as restaurants do.
+
+Tipping is positive engagement, so it earns the tipper consumer standing.
+
+
+### 25e. ⭐⭐⭐ Moderation is a ladder, not a flag (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+The owner: *"I actually think moderation is probably a progression not just a flag giving you access to more and more
+severe retributive tools as you earn your bona fides."* The precedent is **Stack Exchange's privilege ladder** — tools
+unlock with trust (flag → edit → close → delete → moderate) — right that **severity scales with demonstrated trust**,
+wrong for us in being **driven by a points score** (a gauge — measurement.md — and per-action reward, which § 25 rules
+out: *anything per ban breeds zeal*). Wikipedia's adminship is the other half: tools granted **by people, on a record**.
+
+1. **The ladder, by severity:**
+
+   | rung | tools | why there |
+   |---|---|---|
+   | **0 · anyone** | report | everyone can ask for help |
+   | **1 · moderator** (the badge, § 25c) | preside — a speaking queue, slow mode, splitting a thread, a report with context, a brief flood mute | nothing here removes anyone |
+   | **2 · junior constable** | short holds that **end themselves** — hide a message pending review, a short mute | reversible by design (§ 14a) |
+   | **3 · constable** | longer holds; ejecting from a Subject | real, but local and temporary |
+   | **4 · senior constable** | bans inside an extent, IP bans (*"I wanna make sure IP bans are available to moderators"*), the reserved list's first response | the most severe tools a moderator ever holds |
+   | ⛔ **never a moderator's** | sentences — anything permanent beyond holds | *the one who acts is not the one who judges*; sentences need a court |
+
+2. **Rank is personal; the seat sets the ceiling.** A rung is your **band in the `moderation` Discipline**
+   ([advancement.md](../../subsystems/advancement.md)) and follows you; **deputization** (§ 25b) chooses **which body**
+   you serve and gives reach in its extent, and what you can use there is **the lower of your band and that seat's
+   ceiling** — computed, nobody deciding it. A senior constable deputized as a Post moderator holds moderator tools
+   there; trust earned at the Post counts when the Constabulary deputizes you.
+3. ⭐ **The assessment is the promotion — one person, one act** (corrected 2026-11-29). The owner: *"I would resist
+   the impulse to try and instrument too much of this. I think assessment by another human is the best indicator we have
+   of someone's ability as a moderator"* — and *"if someone is assessing your skill manually then we dont also need
+   someone seating you manually. you just need one person doing one thing (me doing all of it right now)."*
+   - **A person's assessment sets the band** — recorded as evidence on the Transcript, the band deriving from it, as
+     advancement wants (*an output you observe*); the owner assesses now, later each body's head and an examiner.
+   - **Nothing is instrumented** — no holds, reports or bans counted toward a band (that is also what keeps zeal
+     unrewarded). The private mirror (§ 25) stays the moderator's own.
+   - **No separate rung seats** — the band is the rung; deputization only picks the body.
+   - ⛔ Corrects the first draft of this section, which said a rung is *a band someone confers* and is climbed *by
+     conferral*: a band is never set by hand, it derives from evidence — and here the evidence is an assessment.
+   - **Later: a moderators' placement exam at the university** — designed in § 25f.
+4. **Everyone has the verbs** — advancement retired verb conferral (*the verb is global and the outcome graduated*), so
+   lacking the band is a refusal that names what lifts it: *a hold that long needs moderation band 3*.
+5. **Lens 7** — an assessment judges a person: **criterion** the assessor's judgment, on the record; **appeal** an
+   assessment may be contested before the next level up, eventually a court; **lowering** a band is an assessment too,
+   recorded with its reason.
+
+**Lens pass (short):** 1 graduated trust, probation, earned authority — real institutional design · 2 rungs and seat
+ceilings are rows · 3a outside the fiction, nothing betrayed; 3b a real career ladder · 4 severity stays with trust, zeal
+unrewarded · 5 epoch-free · 6 no cost; it protects the moderated · 7 above. Rungs are bands; seat ceilings are rows.
+
+### 25f. ⭐⭐ The moderators' exam is a placement exam (2026-11-29) **[DECIDED — the owner]**
+
+The owner, correcting a draft that said the exam *never* sets the band: *"the answer to 'do exams promote you?' is
+'sometimes'. for one thing, there's different types of exams. for moderation, we're talking about an initial
+assessment not a final exam. the whole point is to assess and place you. a final exam is to credential you."* A
+**placement exam** (a diagnostic) assesses and places; a **final exam** credentials. Both are exams.
+
+1. **It assesses and places** — it sets your **initial `moderation` band** and maps **which parts** you are strong or
+   weak in (de-escalation, the conduct code, holds and appeals, reach and extents) — a diagnostic's real output, a
+   per-skill strengths map, never a single score. It is an issuer's exam over the Discipline's nodes
+   ([assessment-slate](./assessment-slate.md) §§ 3–4; the university as issuer).
+2. **Placement can place you only as high as the exam can test — up to band 2** (presiding, and holds that end
+   themselves). The owner: *"it depends on what the exam can actually test but whatever band 2 is fine."* Paper can
+   show readiness to preside and to hold briefly; it cannot show readiness to ban. **Above band 2, only a human's
+   assessment moves you** (§ 25e — *the assessment is the promotion*, now by a person or by placement).
+3. **Its items** — knowledge items, plus **situational judgment items** (a scenario, then rank the responses — the
+   format police and medical recruitment use), written by **moderators, as labor**: the people who know the job write
+   its test.
+4. **Optional to present** — the result is yours; transcripts are private unless presented, so an applicant **chooses**
+   to attach it to the application (§ 25c).
+5. **A final exam** (a moderation certificate) is a different, later thing — if the staff want one.
+6. **When** — the university is not in the demo; built when it arrives.
 
 ### ⭐ The host's slur filter — needed now
 

@@ -13,5 +13,3 @@ settings:
   - key: contract.postingExpiryDefaultGameHours
     value: "0"
 
-  - key: contract.breachRegardPenalty
-    value: "15"

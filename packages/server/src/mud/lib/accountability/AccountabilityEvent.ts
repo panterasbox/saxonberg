@@ -66,6 +66,8 @@ import type { Stuff } from '../stuff/Stuff';
 import { Collections } from '../persistence/Collections';
 import type { Lethality, StopCondition } from '../combat/CombatTerms';
 import type { FieldMeta } from '../mixin';
+import { NarrativeApi } from '../../api/narrative';
+import type { BeatOccurrence, BeatSource } from '../narrative/Beat';
 
 /**
  * The kind of attribution row. Closed vocabulary (five writers).
@@ -73,7 +75,20 @@ import type { FieldMeta } from '../mixin';
  * the water, deliberately (`course … --leaving-them`): a fact, not a harm —
  * it names the person left and is never terminal, so blame reads past it.
  */
-export type AccountabilityKind = 'opened' | 'violated' | 'death' | 'harm' | 'abandonment';
+/**
+ * What a row records. ⭐ `yielded` and `spared` (tropes D5) record how a
+ * fight ENDED — a person yielding, a victor declining the finishing stroke —
+ * so the ledger holds the fight's choices, not only its harm; `deriveBlame`
+ * reads only `death` / `harm`, so they never move blame.
+ */
+export type AccountabilityKind =
+  | 'opened'
+  | 'violated'
+  | 'death'
+  | 'harm'
+  | 'abandonment'
+  | 'yielded'
+  | 'spared';
 
 /**
  * The derived verdict of the accountability ledger for a victim — who is
@@ -186,7 +201,7 @@ export interface AccountabilityFields {
   realAt?: number;
 }
 
-export default class AccountabilityEvent extends Document {
+export default class AccountabilityEvent extends Document implements BeatSource {
   static collectionName = Collections.AccountabilityEvents;
 
   /**
@@ -286,8 +301,23 @@ export default class AccountabilityEvent extends Document {
     at: { persistent: true },
     realAt: { persistent: true, clock: false }, // real time, a record
     circleScope: { persistent: true },
+    actId: { persistent: true },
+    causeId: { persistent: true },
+    witnesses: { persistent: true },
   };
 
+  /** ⭐ The act this row is part of (tropes D1); `''` for system work. */
+  actId = '';
+  /** The act {@link actId} follows from, or `null`. */
+  causeId: string | null = null;
+  /**
+   * ⭐ Who SAW it (tropes D8) — identity paths of everyone in the harmer's
+   * place who perceived the harmer as the row was written (light and
+   * concealment decide it, the rule every surface uses), minus the row's
+   * own parties. Computed by the one writer, so a look-back after a
+   * restart reads the same audience. `[]` with no live harmer.
+   */
+  witnesses: string[] = [];
   kind: AccountabilityKind = 'opened';
   /** The producing session's id — indexed (a fight's whole chain). */
   sessionId = '';
@@ -386,5 +416,60 @@ export default class AccountabilityEvent extends Document {
       killerFor: crime ? (first.killerFor ?? '') : '',
       victimFor: first.victimFor ?? '',
     };
+  }
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
+  }
+
+  /**
+   * ⭐ What this row was, as a beat (tropes D13): a fight `opened` and a
+   * `harm` are `harm`; a `death` with a killer is a `kill`; `yielded`,
+   * `spared` and `abandonment` are `yield`, `spare` and `abandon`. A
+   * `violated` row is no beat. The row's `witnesses` ride along (D8).
+   */
+  occurrences(): BeatOccurrence[] {
+    const make = (beat: string, roles: Record<string, string>): BeatOccurrence =>
+      Object.freeze({
+        beat,
+        roles: Object.freeze(roles),
+        params: Object.freeze({
+          sessionId: this.sessionId,
+          consented: this.consented,
+          lethality: this.lethality,
+          sentient: this.sentient,
+        }),
+        witnesses: Object.freeze([...this.witnesses]),
+        actId: this.actId,
+        causeId: this.causeId,
+        at: this.at,
+        where: this.locality,
+        durable: true,
+      });
+    switch (this.kind) {
+      case 'opened':
+        return this.initiator && this.opponent
+          ? [make('harm', { harmer: this.initiator, harmed: this.opponent })]
+          : [];
+      case 'harm':
+        return this.killer && this.victim ? [make('harm', { harmer: this.killer, harmed: this.victim })] : [];
+      case 'death':
+        return this.killer && this.victim ? [make('kill', { killer: this.killer, killed: this.victim })] : [];
+      case 'yielded':
+        return this.initiator && this.opponent
+          ? [make('yield', { yielder: this.initiator, victor: this.opponent })]
+          : [];
+      case 'spared':
+        return this.initiator && this.opponent
+          ? [make('spare', { sparer: this.initiator, spared: this.opponent })]
+          : [];
+      case 'abandonment':
+        return this.initiator && this.opponent
+          ? [make('abandon', { abandoner: this.initiator, charge: this.opponent })]
+          : [];
+      default:
+        return [];
+    }
   }
 }

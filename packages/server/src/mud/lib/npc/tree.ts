@@ -131,6 +131,12 @@ export interface DialogueGuard {
 export type DialogueEffect =
   | { verb: "set-state"; key: string; value: string | number | boolean }
   | { verb: "regard"; delta: number }
+  /**
+   * ⭐ The player ASSERTS a beat (tropes D21) — *I confess*, a slight, a
+   * courtesy — the player as `speaker`, the NPC as `listener`. A roster's
+   * tropes read it; with no roster installed nothing characterizes.
+   */
+  | { verb: "assert"; beat: string; degree?: "slight" | "plain" | "great" }
   | { verb: "say"; line: string }
   | { verb: "emote"; emote: string }
   | { verb: "goto"; node: string }
@@ -153,6 +159,7 @@ export interface DomainDialogueEffect {
 export const EFFECT_VERBS = [
   "set-state",
   "regard",
+  "assert",
   "say",
   "emote",
   "goto",
@@ -341,6 +348,12 @@ export class DialogueTreeSchema {
       }
       if (verb === "regard" && typeof e.delta !== "number") {
         errors.push(`${at} regard requires a numeric 'delta'`);
+      }
+      if (verb === "assert") {
+        if (typeof e.beat !== "string" || e.beat === "") errors.push(`${at} assert requires a 'beat'`);
+        if (e.degree !== undefined && e.degree !== "slight" && e.degree !== "plain" && e.degree !== "great") {
+          errors.push(`${at} assert's 'degree' is slight, plain or great`);
+        }
       }
       if (verb === "say" && typeof e.line !== "string") {
         errors.push(`${at} say requires a string 'line'`);

@@ -1,0 +1,16 @@
+key: walking-off-the-job
+title: Walking Off the Job
+reference: ours
+# Starting a piece of work and walking away from it.
+cast:
+  worker: { is: person }
+plot:
+  - beat: attempt
+    roles: { worker: worker }
+    where: { ending: abandoned }
+writes:
+  - { to: worker, trait: patience, valence: -1 }
+  - { to: worker, trait: diligence, valence: -1 }
+telling:
+  text: "{{ worker }} left a piece of work unfinished."
+repeat: { window: 604800, falloff: 0.5 }

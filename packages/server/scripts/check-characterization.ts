@@ -1,0 +1,133 @@
+/**
+ * check-characterization — ⭐⭐ **only a trope characterizes** (tropes D24).
+ *
+ * Who a character IS — a trait, the regard others hold them in, their
+ * renown — changes in exactly one place: the trope matcher
+ * (`NarrativeLogic`), reading a row a roster pack ships. A number written
+ * into code beside an act decides in the kernel what is generous or cruel;
+ * this gate makes that unwriteable. Counts, across the kernel and every
+ * pack `src/` (tests excluded), by the TypeScript AST:
+ *
+ *   - `.imprintFromTrope(` outside `NarrativeLogic` — ceiling 0;
+ *   - `RenownApi.append(` outside `NarrativeLogic` / `RenownLogic` /
+ *     `TestHarnessLogic` — ceiling 0;
+ *   - `.adjustRegard(` / `.setRegard(` outside `NarrativeLogic` and the
+ *     belief store itself — ceiling 2, the two NAMED residuals (D27);
+ *   - files calling `NarrativeApi.occurred(` — the NON-durable beat seats
+ *     (a kept animal, a listener's memory, the blood bank) — ceiling 3;
+ *     every durable beat arrives as its own saved row (`recorded`), and
+ *     build 2's incident memory retires these;
+ *   - and, as data, `verb: regard` dialogue effects in content rows —
+ *     ceiling 15 (the lounge's 14 and Katie's 1, untouched until the cast's
+ *     motives, tropes build 2; was 16 — the lounge lost one with Dave's
+ *     dialogue in the agents pass, re-pinned at the master merge).
+ *
+ * A ceiling may fall; it never rises without a caller audit
+ * (docs/lint-family.md § ratchet lesson 4).
+ *
+ *   tsx scripts/check-characterization.ts --lint
+ */
+import { readFileSync } from 'fs';
+import { join, relative } from 'path';
+import ts from 'typescript';
+import { CONTENT, MUD, mudSourceFiles, parseTs, ratchet, walkYamlFiles } from './pack-roots';
+
+const REPO_ROOT = join(MUD, '../../../..');
+
+export const TRAIT_WRITE_CEILING = 0;
+export const RENOWN_WRITE_CEILING = 0;
+/**
+ * The two named regard residuals, and the build that retires each:
+ *   - lib/npc/DialogueConversation.ts — the `regard` dialogue effect (the
+ *     lounge cast and Katie) → tropes build 2, the cast's motives;
+ *   - lib/husbandry/Bonded.ts — the hand-fed bond (the bond IS regard ×
+ *     handling; mechanics, not a reading) → stays.
+ */
+export const REGARD_WRITE_CEILING = 2;
+export const REGARD_EFFECT_ROW_CEILING = 15;
+/** The non-durable beat seats: Bonded, BeliefStore, DonationBank → tropes build 2. */
+export const NON_DURABLE_SEAT_CEILING = 3;
+
+const MATCHER = 'packages/server/src/mud/platform/idea/api/NarrativeLogic.ts';
+const RENOWN_OWNERS = new Set([
+  MATCHER,
+  'packages/server/src/mud/platform/idea/api/RenownLogic.ts',
+  'packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts',
+]);
+const REGARD_OWNERS = new Set([MATCHER, 'packages/server/src/mud/lib/belief/BeliefStore.ts']);
+
+interface Site {
+  rel: string;
+  line: number;
+  what: string;
+}
+
+const seatFiles = new Set<string>();
+
+function census(): { traits: Site[]; renown: Site[]; regard: Site[] } {
+  const traits: Site[] = [];
+  const renown: Site[] = [];
+  const regard: Site[] = [];
+  for (const { file } of mudSourceFiles()) {
+    const rel = relative(REPO_ROOT, file);
+    const sf = parseTs(file);
+    const visit = (node: ts.Node): void => {
+      if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+        const name = node.expression.name.text;
+        const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+        if (name === 'imprintFromTrope' && rel !== MATCHER) traits.push({ rel, line, what: name });
+        if (
+          name === 'append' &&
+          ts.isIdentifier(node.expression.expression) &&
+          node.expression.expression.text === 'RenownApi' &&
+          !RENOWN_OWNERS.has(rel)
+        ) {
+          renown.push({ rel, line, what: 'RenownApi.append' });
+        }
+        if (
+          name === 'occurred' &&
+          ts.isIdentifier(node.expression.expression) &&
+          node.expression.expression.text === 'NarrativeApi'
+        ) {
+          seatFiles.add(rel);
+        }
+        if ((name === 'adjustRegard' || name === 'setRegard') && !REGARD_OWNERS.has(rel)) {
+          regard.push({ rel, line, what: name });
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sf);
+  }
+  return { traits, renown, regard };
+}
+
+/** `verb: regard` effects in content rows — the authored residual. */
+function regardRows(): Site[] {
+  const out: Site[] = [];
+  for (const file of walkYamlFiles(CONTENT)) {
+    const text = readFileSync(file, 'utf8');
+    text.split('\n').forEach((line, i) => {
+      if (/verb:\s*regard\b/.test(line)) out.push({ rel: relative(REPO_ROOT, file), line: i + 1, what: 'verb: regard' });
+    });
+  }
+  return out;
+}
+
+const fmt = (s: Site): string => `${s.rel}:${s.line}  ${s.what}`;
+const ADVICE =
+  '⭐ Only a trope characterizes: write the reading as a `trope` row a roster pack ships\n' +
+  '  (docs/subsystems/narrative.md), and hand the matcher the beat — never a number in code.';
+
+const { traits, renown, regard } = census();
+const rows = regardRows();
+const ok = [
+  ratchet('check-characterization', 'trait writes outside the matcher', traits.length, TRAIT_WRITE_CEILING, traits.map(fmt), ADVICE),
+  ratchet('check-characterization', 'renown writes outside the matcher and renown', renown.length, RENOWN_WRITE_CEILING, renown.map(fmt), ADVICE),
+  ratchet('check-characterization', 'regard writes outside the matcher (the named residuals)', regard.length, REGARD_WRITE_CEILING, regard.map(fmt), ADVICE),
+  ratchet('check-characterization', 'non-durable beat seats (files calling NarrativeApi.occurred)', seatFiles.size, NON_DURABLE_SEAT_CEILING, [...seatFiles].sort(),
+    '⭐ A durable beat arrives as its saved row (`BeatSource` + `afterSave` → `NarrativeApi.recorded`); give a new beat a ledger.'),
+  ratchet('check-characterization', '`verb: regard` dialogue effects in content', rows.length, REGARD_EFFECT_ROW_CEILING, rows.map(fmt),
+    "⭐ A dialogue choice ASSERTS a beat (`{ verb: assert, beat: honor, degree: plain }`); the roster's tropes read it."),
+].every(Boolean);
+if (!ok) process.exit(1);

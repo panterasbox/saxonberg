@@ -28,10 +28,8 @@ import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import DispositionEntry from './DispositionEntry';
 import type { DispositionEntryFields } from './DispositionEntry';
-import type {
-  ActSignature,
-  DispositionSubcheck,
-} from '../advancement/ActSignature';
+import { SecurityApi } from '../../api/security';
+import { SecurityError } from '../security/errors';
 import {
   TraitPosition,
   type AxisEstimate,
@@ -52,6 +50,26 @@ import {
 } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 
+/** One trait write as a trope makes it (tropes D18/D23). */
+export interface TropeTraitWrite {
+  /** The opposed-pair axis's durable `key` (e.g. `'patience'`). */
+  disposition: string;
+  /** Signed magnitude toward the axis's positive pole (already diminished, D17). */
+  valence: number;
+  /** The trope that made it — every trait row cites one. */
+  trope: string;
+  /** The act it reads. */
+  actId: string;
+  /** Toward whom, when the trope counts repetition per other (D17); `''` otherwise. */
+  counterparty: string;
+}
+
+/** A disposition delta, as a test seeds one (`_imprintForTesting`). */
+export interface DispositionSubcheck {
+  disposition: string;
+  valence: number;
+}
+
 /** Act-level context shared by every disposition row of one act. */
 export interface RecordOptions {
   kind?: 'deed' | 'claim';
@@ -70,14 +88,13 @@ export interface ClaimSeed {
 
 /** Public shape provided by DispositionedMixin. */
 export interface Dispositioned {
-  imprintSignature(
-    signature: ActSignature,
-    opts?: RecordOptions,
-  ): Promise<void>;
-  imprintDeed(
-    subcheck: DispositionSubcheck,
-    opts?: RecordOptions,
-  ): Promise<void>;
+  /**
+   * ⭐⭐ **The one door into the trait ledger** (tropes D23): a trope's
+   * write, citing the trope and the act it read. Only the trope matcher may
+   * call it — no hand-written trait write exists anywhere else
+   * (`lint:characterization` holds the count at 0).
+   */
+  imprintFromTrope(write: TropeTraitWrite): Promise<void>;
   dispositionEntries(disposition?: string): Promise<DispositionEntry[]>;
   traitPositions(): Promise<AxisEstimate[]>;
   traitPosition(disposition: string): Promise<AxisEstimate>;
@@ -155,6 +172,9 @@ async function buildAndSave(
   entry.valence = fields.valence;
   entry.tags = fields.tags ?? [];
   entry.archetype = fields.archetype ?? '';
+  entry.trope = fields.trope ?? '';
+  entry.actId = fields.actId ?? '';
+  entry.counterparty = fields.counterparty ?? '';
   await entry.save();
   // No live consumer to notify: trait position is deliberately absent
   // from the standing dashboard (see Avatar.subscribableFields).
@@ -168,30 +188,16 @@ async function buildAndSave(
  * absent/empty `dispositionValence` writes nothing (the neutral majority
  * of acts carry no valence).
  */
-async function imprintSignatureImpl(
+async function imprintImpl(
   owner: Stuff,
-  signature: ActSignature,
-  opts: RecordOptions,
+  fields: DispositionEntryFields,
 ): Promise<void> {
   if (!active()) return;
   const ownerId = ownerKey(owner);
   if (!ownerId) return;
-  const subs = signature.dispositionValence ?? [];
-  if (!subs.length) return;
-  // One shared act timestamp so every sub-check folds at the same point.
-  const when = opts.when ?? WorldClockApi.getNow().rawValue();
-  for (const sub of subs) {
-    await buildAndSave(ownerId, {
-      kind: opts.kind,
-      disposition: sub.disposition,
-      valence: sub.valence,
-      when,
-      tags: opts.tags,
-    });
-  }
+  await buildAndSave(ownerId, fields);
 }
 
-/** Map an owner's stored rows to the estimator's evidence shape. */
 function toEvidence(rows: readonly DispositionEntry[]): DispositionEvidence[] {
   return rows.map((r) => ({
     disposition: r.disposition,
@@ -252,32 +258,43 @@ export function DispositionedMixin<TBase extends MixinConstructor>(
      * act-level `kind` / `when` / `tags`. Sealed — the ledger is
      * append-only through the single build seam.
      */
-    @CallSecurity(SecurityPolicies.SelfOnly)
+    /** See {@link Dispositioned.imprintFromTrope}. */
+    @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/NarrativeLogic#NarrativeLogic'))
     @Final
     @Unshadowable
-    public async imprintSignature(
-      signature: ActSignature,
-      opts: RecordOptions = {},
-    ): Promise<void> {
-      return imprintSignatureImpl(this as unknown as Stuff, signature, opts);
+    public async imprintFromTrope(write: TropeTraitWrite): Promise<void> {
+      return imprintImpl(this as unknown as Stuff, {
+        kind: 'deed',
+        disposition: write.disposition,
+        valence: write.valence,
+        trope: write.trope,
+        actId: write.actId,
+        counterparty: write.counterparty,
+        tags: [`trope:${write.trope}`],
+      });
     }
 
     /**
-     * Convenience over {@link imprintSignature} for a single-axis world
-     * demonstration: forces `kind: 'deed'`.
+     * Test-only seam: seed a deed row as a trope would, with no trope —
+     * the evidence a trait test folds. Production writes only through
+     * {@link imprintFromTrope}. @internal
      */
-    @CallSecurity(SecurityPolicies.SelfOnly)
-    @Final
-    @Unshadowable
-    public async imprintDeed(
+    public async _imprintForTesting(
       subcheck: DispositionSubcheck,
       opts: RecordOptions = {},
     ): Promise<void> {
-      return imprintSignatureImpl(
-        this as unknown as Stuff,
-        { discipline: [], dispositionValence: [subcheck] },
-        { ...opts, kind: 'deed' },
-      );
+      // The process question (`@TestOnly`'s): a Stuff's method is reached
+      // through the proxy, too deep for a stack walk to find the spec.
+      if (!SecurityApi.isTestEnvironment()) {
+        throw new SecurityError('_imprintForTesting: a trait is written only by a trope (NarrativeApi)');
+      }
+      return imprintImpl(this as unknown as Stuff, {
+        kind: opts.kind ?? 'deed',
+        disposition: subcheck.disposition,
+        valence: subcheck.valence,
+        when: opts.when,
+        tags: opts.tags,
+      });
     }
 
     /**

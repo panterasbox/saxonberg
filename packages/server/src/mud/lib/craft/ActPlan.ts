@@ -41,6 +41,7 @@
  * what is there.
  */
 
+import type { Exercise } from "../advancement/Exercise";
 import type { AbortReason } from '@saxonberg/types';
 import type { Stuff } from '../stuff/Stuff';
 import type { EngagementSlot } from '../activity/Engaged';
@@ -121,6 +122,13 @@ export interface ActPlan<
    * compares against. Absent = the actor.
    */
   host?: Stuff;
+  /**
+   * ⭐ What the work exercises, from its definition (tropes D10) — so the
+   * step can record it if its actor walks away from it.
+   */
+  exercise?: Exercise | null;
+  /** Whom the work is on or for. */
+  exercisedOn?: Stuff | null;
 }
 
 /** Any plan — the constraint a generic consumer narrows from. */

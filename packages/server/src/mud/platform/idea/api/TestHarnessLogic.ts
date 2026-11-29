@@ -798,7 +798,17 @@ export class TestHarnessLogic extends ApiLogic {
     if (typeof fn !== 'function') {
       throw new Error(`testharness stage: '${path}' has no method '${method}'`);
     }
-    const result: unknown = await (fn as (...a: unknown[]) => unknown).apply(target, [...args]);
+    // ⭐ An argument `{ "$stuff": "<id>" }` is the live object of that id — a
+    // setter that takes a PERSON (`setRegard(subject, n)`) can be staged
+    // over the wire, which carries only JSON (tropes drive).
+    const resolved = args.map((a) => {
+      const id = a && typeof a === 'object' ? (a as { $stuff?: unknown }).$stuff : undefined;
+      if (typeof id !== 'string') return a;
+      const stuff = StuffApi.findById(id) ?? null;
+      if (stuff === null) throw new Error(`testharness stage: no live object '${id}' for an argument`);
+      return stuff;
+    });
+    const result: unknown = await (fn as (...a: unknown[]) => unknown).apply(target, resolved);
     return {
       path,
       method,

@@ -5,7 +5,8 @@
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only, self-service, importer labels) and the
 > bank branch (unstaffed machines; Goodkin's app) · the TPA gate (one big battery) · Dave's ticket and the runners' list · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
-> **Size:** a content build, after the power utility's intertie
+> **Size:** a content build, after the power utility's intertie — build 2 of the order in
+> [demand-slate](../society/demand-slate.md) § 6b
 
 Related: [daves-bar-slate](./daves-bar-slate.md) § *Demand at the bar* (the trace that admits
 everything here) · [markets-slate](../society/markets-slate.md) (imports at a ceiling, named
@@ -23,6 +24,23 @@ actually gonna be making this run I dont want them seeing any of that … for th
 putting on AWS you just get the bar, the lounge, and whatever content we decide we need to supply them
 economically. no university, no dorms, no onboarding, none of that yet … maybe call it eternal city for
 now, and it'll be the seed of a new terminus when we finally start making the actual city."*
+
+## 0b. ⭐ *Eternal City* is our name, never the game's (2026-11-29) **[DECIDED — the owner]**
+
+*"just call it all 'Market Street' it's only like 3 rooms isn't it? … I dont want the name 'Eternal City'
+anywhere in the content. like its fine for us to call it that but in the game it's just 'Market Street'
+and is just sort of its own thing a street in the middle of nothing"* — and, on the path: *"you can keep it
+named /world/eternal-city if it leaks thats fine I just dont want anything headlining the city name it's
+not important and it's all going away when we stand up Terminus for real."*
+
+- **Every street room is just *Market Street*** — no section names; the shops, the bank lobby and the dead
+  end open off it. (Supersedes § 3's sections and dead-end names.)
+- **Nothing in the content headlines a city** — the TPA board's destination is *Market Street*, labels read
+  *Imported by …, Market Street*, no room or line announces *Eternal City*. Around the street, nothing: its
+  ends lead nowhere, and it is its own thing, like the lounge.
+- **The pack and path keep the working name** (`eternal-city`, `/world/eternal-city`); a player seeing the
+  path is fine. The canon's *Terminus, the Eternal City* stays reserved for the real city, which replaces
+  all of this.
 
 ## 1. ⭐⭐ What it is **[DECIDED]**
 
@@ -57,7 +75,7 @@ wholesale-market-slate's, later.
 The shops close the bar's three supply gaps (vermouth, vinegar, glassware — the par sheet's
 no-producer lines). The counters are self-service for now (§ 6i).
 
-## 3. ⭐ Market Street **[DECIDED — the name and the shape; the layout is a lean]**
+## 3. ⭐ Market Street **[DECIDED — the name; the section layout below is superseded by § 0b: every street room is just *Market Street*]**
 
 The owner: *"the street can be called Market Street and probably has a few sections and dead ends."*
 One street off the TPA terminal, growing as the trace admits more. The proposed shape (section names
@@ -91,7 +109,8 @@ The owner, rejecting a stand-in substation as a dodge: *"we actually do want pla
 the same way they can import goods, that's just good for content authors (as we're seeing now)."* So
 Eternal City is **born importing power**: the blind alley holds the **intertie** where the up-country
 line enters, with a contracted capacity and a posted tariff; one feeder runs it down Market Street to
-the shops, the bank and the street lights. It waits on the power-utility build's first wave
+the shops, the bank and the street lights. It waits on the power-utility build's first wave — E1–E5 of
+[energy-industry-slate](../trades/energy-industry-slate.md), which must land before parcels are granted —
 ([power-utility-slate](../trades/power-utility-slate.md) § *Power is a good*), which comes first.
 When Terminus gets its dam, the dam is the source the same feeders plug into.
 
@@ -134,7 +153,9 @@ for their drinks from their wages — and the sweep returns what they keep.
 The first player job (daves-bar-slate § *Demand at the bar*), built almost entirely from shipped pieces:
 
 1. **The list** — on the review day Mara, as keeper, derives the shopping list (derived par minus on
-   hand), each line with its tier: *gin, well, 0.75 L*.
+   hand), each line with its tier: *gin, well, 0.75 L* — and posts each line first as an **open supply gig
+   at the import price**; what nobody supplies by run day is what the run buys
+   ([demand-slate](../society/demand-slate.md) § 6c).
 2. **The posting** on the works board by the door: *Market run for Dave's Bar · 6 lines · Market Street
    · pays 3z plus your fare home* (§ 6c). The fee and the fare go into escrow, as every gig's pay does.
 3. **The claim** — `job claim`; Mara hands over the list as a sheet of paper, and ⭐ **grants the runner
@@ -269,7 +290,7 @@ vision for how we solve problems."*
 1. **Where and what it costs** — the terminal end of Market Street, beside the bank's machine lobby; 100 τ
    a ride each way; out of the lounge free (Dave's line), back about 1z on the TPA's batteries, network
    fee 0 ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*). The demo's network is two
-   nodes — the lounge and Eternal City; the placeholder city's terminal is off the board.
+   nodes — the lounge and Market Street (the board's name for it, § 0b); the placeholder city's terminal is off the board.
 2. **One big battery.** Eternal City has no mana source, so its gate runs on TPA cells, and a gate drains
    standing ready (*absence is a cost*). The cell is sized so standby plus demo traffic never takes it
    to grey — one number on the row. **Left: swapping the TPA's batteries as a player job** (the slate's
@@ -320,17 +341,73 @@ content pass under it.
 1. **Self-service counters, open around the clock.** The attendant substrate's shipped `self-service`
    staffing policy (*a bounded machine, no human* — [attendant.md](../../subsystems/attendant.md)): look at
    the counter for the asks, pay on the grant; the trade-only check is the counter's own rule. Each shop is
-   still a **Business with an empty clerk seat**, so a clerk comes later as a player job with nothing
-   rebuilt. No wage line, no NPC money to sweep. (Corrects § 2's earlier *each has a clerk*.)
+   still a **Business** — with **no clerk seat** (§ 6j corrects the *empty clerk seat* first written
+   here), so a clerk comes later as one row with nothing rebuilt. No wage line, no NPC money to sweep. (Corrects § 2's earlier *each has a clerk*.)
 2. **The reset sweep restocks** the import lines to par, as shipped. With one buyer — the bar, a bottle
    or two a week — nothing sells out, so **substitution waits for more buyers** (players stocking venues
    of their own). No artificial sell-outs.
-3. **Labels name the importer** — *Imported by [the wine merchant], Market Street, Eternal City* — the
+3. **Labels name the importer** — *Imported by [the wine merchant], Market Street* — the
    real fact we have, as on real imported goods. The country of origin is added when the place-names
    conversation names the places (branding B8).
+
+## 6j. No clerks, because there is no clerk work (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+| a clerk's work | who does it here |
+|---|---|
+| restock the shelves | the reset sweep clones the import lines to par |
+| check a buyer is trade | the counter's own rule |
+| take payment | the self-service counter, on the grant |
+| receive deliveries | none — imports appear on the shelf |
+| advise | one buyer, a runner holding a list |
+
+By the vocations rule (*a vocation exists iff there is unmet demand* — [vocations.md](../../vocations.md))
+a clerk here would be a made-up job. ⚠ And an empty seat is not harmless: employment's help-wanted sign
+derives from headcount minus holders ([employment.md](../../subsystems/employment.md)), so it would
+**advertise a job with no work in it**. Market Street is temporary, and the first real job behind a counter
+is already the bar back.
+
+1. **No clerk seats on Market Street** — each shop stays a Business, so a seat later is one row.
+2. **Clerk work waits for what makes it real** — deliveries that arrive as crates to shelve; service
+   counters where the clerk does the work (the greengrocer weighing produce, the merchant judging grade);
+   enough buyers to need a till. Those belong to Terminus's real shops, designed from the bar back first.
+3. **Who owns the shops** — the shipped precedent: the Prime Minister's office appoints, like the
+   cash-and-carry, until anyone needs to. Owner: the Compact (§ 6k).
+
+## 6k. ⭐ State-owned — the shops and the utility belong to the Compact (2026-11-29) **[DECIDED — the owner]**
+
+*"as far as ownership goes, the shops and the utilities for now can all be owned by the state (the
+compact)."*
+
+- **The owner is the Compact**; the **Prime Minister's office appoints** (the cash-and-carry precedent).
+- **The money is simpler** — a state shop's takings are already the state's, so these businesses have
+  nothing to sweep back (§ 6's float sweep still covers the bar and its staff).
+- **The utility** — power-utility U6's municipal default, one level up: a **state utility** whose tariff is
+  a public price; the polity may franchise it or charter a co-op later
+  ([energy-industry-slate](../trades/energy-industry-slate.md) § 7.3, [power-utility-slate](../trades/power-utility-slate.md)
+  § *The municipal layer*).
+- **Lens 7 — public enterprises in public books.** The Compact's journal is kept by office
+  ([budget-slate](../platform/budget-slate.md)), so the shops' sales and the power billed are lines in it —
+  what signed-in players see (*the books stay inside*, front-page-slate).
+- **Not the bank** — the branch stays Goodkin's, a corpo bank on state ground.
+
+## 6l. The broadcast studio — a generic place to broadcast from (2026-11-29) **[DECIDED — the owner]**
+
+*"we're gonna need one other piece of content on market street and that's the broadcasting studio I run my
+livestream out of … just a generic broadcast studio is fine nothing fancy. I just need a location to
+broadcast from that's not the lounge or the bar."*
+
+- **A generic broadcast studio off Market Street** — the show's private premises on the state's street.
+  A stream is run by the body wherever it stands ([livestream.md](../../subsystems/livestream.md)), so the
+  studio is simply where the owner stands to broadcast.
+- **Nothing fancy, and never a workplace** — the show's moderators work from anywhere, in channels
+  (saxonberg-city-slate § 4).
+- **Operated by Bobalu Smallberries Productions** — the owner's company, which pays the show's mods
+  ([moderation-slate](../society/moderation-slate.md) § 25d); a private premises, not the state's.
+- ⛔ **The show's team is not on the homepage** — *"they report directly to me, not the game."* The
+  homepage's shipped show tile (live · offline · next show) is unchanged.
 
 ## 7. Open
 
 1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
    the city's own utility with no venue.
-3. **The section names** of Market Street, and the clerks' cast.
+3. The clerks' cast, if clerk work ever comes to Market Street (§ 6j).
