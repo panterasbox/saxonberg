@@ -425,12 +425,14 @@ doc-sweep checklist, retirement decisions, the commit.
 
 ### 6. Merge
 
-**Activity.** Merge the MR. Clear context. ⭐ **The build session merges
-its own MR** through `/merge` once `/finalize` ends and every check
-passes — the owner's standing go-ahead (2026-11-25). Any check failed
-or unverified goes to the owner, who alone may waive it. Sessions
-report status to each other and never merge, or ask to merge, a
-sibling's MR.
+**Activity.** Merge the MR. Clear context. ⛔⛔ **The owner runs
+`/merge`** — `/finalize` ends at a pushed, verified commit with the
+nine-check table, and the session stops there (owner, 2026-11-29:
+*"I need to run the /merge command myself"*; this revoked the 2026-11-25
+standing go-ahead for a session to merge its own MR). `/merge` re-runs
+every check fresh and merges only if all pass; any check failed or
+unverified goes to the owner, who alone may waive it. Sessions report
+status to each other and never merge, or ask to merge, a sibling's MR.
 
 > ⚠ **Merge on ORIGIN, through the GitLab tool — never the git CLI.**
 > Not a preference: a CLI merge does the join in a *worktree*, which
