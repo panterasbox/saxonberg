@@ -289,8 +289,9 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     const p1 = await open('painop1', WARD);
     const p2 = await open('painop2', WARD);
     for (const p of [p1, p2]) {
-      // The same bleeding cut on both, so only the relief differs.
-      await wound(p, 'body.arm.left', 'edge', 1.5);
+      // The same bleeding cut on both, so only the relief differs
+      // (bleed-control addresses a bleed of severity 2.5 or worse).
+      await wound(p, 'body.arm.left', 'edge', 3);
       await p.cmd('lie');
     }
     await afflict(p2, ANALGESIA);
@@ -322,11 +323,13 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
 
   it('15 · ⭐⭐ restart — the pain is still there, and the first read is silent', async () => {
     if (!isOwnedTestWorld()) return;
-    const handle = walker.handle;
-    // A wound that outlasts the restart (the trap's cut has knitted by now).
-    await wound(walker, 'body.arm.left', 'blunt', 5);
-    await walker.listen(1500);
-    const before = await painWord(walker);
+    // A fresh body with a wound that outlasts the restart and does not bleed
+    // (the trap's walker has been bleeding since step 1).
+    const r = await open('painrestart', WARD);
+    log('step 15 wound', await wound(r, 'body.arm.left', 'blunt', 5));
+    await doAndHear(r, 'assess');
+    const handle = r.handle;
+    const before = await painWord(r);
     expect(before, 'hurt before the restart').toBe('in agony');
     for (const s of opened) s.close();
     opened.length = 0;
@@ -334,13 +337,11 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     expect(stop?.killed ?? false).toBe(false);
     wiz = await Session.open('founder', { startLocation: WARD, wizard: true });
     opened.push(wiz);
-    walker = await Session.open(handle, { startLocation: PASSAGE });
-    opened.push(walker);
-    const arrival = walker.arrival();
-    // `assess`, not `look me`: the passage is dark, and a look is seen.
-    const heard = await doAndHear(walker, 'assess');
-    log('step 15 after restart', `${arrival} || ${heard}`);
-    expect(await painWord(walker)).toBe(before);
+    const back = await Session.open(handle, { startLocation: WARD });
+    opened.push(back);
+    const heard = await doAndHear(back, 'assess');
+    log('step 15 after restart', `${back.arrival()} || ${heard}`);
+    expect(await painWord(back)).toBe(before);
     expect(heard).toMatch(/You feel a sharp, deep pain in your left arm\./);
     expect(heard, 'the first read is silent').not.toMatch(/Your left arm is/);
   }, 600_000);
@@ -360,16 +361,20 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
 
   it('17 · relief wears off — the word climbs back, with no new line', async () => {
     const j = await open('painwear', WARD);
-    await wound(j, 'body.arm.left', 'edge', 2);
+    await wound(j, 'body.arm.left', 'blunt', 2); // a fracture — it does not bleed
     await afflict(j, ANALGESIA, 1);
-    await doAndHear(j, 'assess');
+    const during = await doAndHear(j, 'assess');
     const dulled = await painWord(j);
-    expect(dulled).toBe('sore');
+    expect(during).toMatch(/The pain is dulled\./);
     expectOk(await wiz.cmd('testharness clock-advance 15m'));
     const heard = await doAndHear(j, 'assess');
     log('step 17 heard', `${dulled} → ${heard}`);
     log('step 17 body', await bodyOf(j));
-    expect(await painWord(j), 'the word climbs back').toMatch(/hurting|in agony/);
-    expect(heard).not.toMatch(/The pain is dulled\.|is (hurting|agony)\./);
+    await conscious(j);
+    const after = await painWord(j);
+    expect(heard, 'the relief has gone').not.toMatch(/The pain is dulled\./);
+    expect(heard, 'no new crossing line').not.toMatch(/Your left arm is/);
+    expect(dulled, 'dulled: a fracture under tea').toBe('hurting');
+    expect(after, `the word climbs back: ${dulled} → ${after}`).toBe('in agony');
   }, 180_000);
 });

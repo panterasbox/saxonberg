@@ -1970,6 +1970,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       // Straight to the burden — the injected route skips digestion. The
       // burden entry is created on first exposure (the `absorbToxin` idiom).
       this.toxinBurdens[type] = (this.toxinBurdens[type] ?? 0) + amount;
+      // ⭐ …and it takes effect NOW: the condition is derived here, not at
+      // whatever next reconciles metabolism (nothing incidental does — the
+      // pain drive's dose of willow tea never appeared as a condition).
+      if (!this._reconciling) this.reconcileToxinConditions();
     }
 
     // ---------- inert seams (wired, return identity in v1) ----------

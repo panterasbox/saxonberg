@@ -118,4 +118,14 @@ describe("introduceToxin brings the body current first (pain drive finding)", ()
     sat(b); // the next read
     expect(b.toxinBurdens["analgesia"] ?? 0).toBeGreaterThan(1.9);
   });
+
+  it("…and the condition is there at once, before anything else reconciles", () => {
+    const b = makeStuff(() => new TestBody());
+    connect(b);
+    sat(b);
+    b.introduceToxin("analgesia", 2);
+    expect(
+      b.conditions.some((c) => c.kind === "affliction" && c.templatePath.endsWith("/analgesia")),
+    ).toBe(true);
+  });
 });
