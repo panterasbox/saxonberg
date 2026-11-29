@@ -43,6 +43,12 @@ simply doesn't happen. That is the whole reason this phase is a skill.
 
 ## What to do
 
+⭐ **Record the phase** — `echo plan > .build-phase` in the worktree you are working in. The status
+bars read it (`saxo-phase`: Claude's status line and tmux's window names), and `tools/hooks/` enforce
+two of its values (`suite` gates the full suite; `review` makes every push report and stop). The
+vocabulary: `requirements` · `plan` · `build` · `suite` · `review` · `finalize` · `merge`; no file is
+*none*, and a `design/` branch reads as *slate*.
+
 1. **Load the inputs.** The requirements doc, the seeding slate(s),
    and the subsystem docs the requirements cross-reference. Confirm
    the build's **kind** and **lead end** from the requirements

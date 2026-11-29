@@ -39,6 +39,10 @@ stretch what I'm going to conclude."*
 
 ## 1. Run every check, in order, each as its own step
 
+⭐ **Record the phase first** — `echo merge > .build-phase` (the status bars read it; the hooks ignore
+this value).
+
+
 Never batch the merge call with any of these: the result of each check
 decides whether the next step happens at all.
 
@@ -105,8 +109,8 @@ It never replaces the table.
 ## 3. After the merge
 
 - Confirm on GitLab: the state is merged, and quote the merge commit sha.
-- Set `.build-phase` back to `build` (or delete it) if the worktree is
-  done.
+- **Delete `.build-phase`** (`rm -f .build-phase`) — the bars then read *none* — unless the
+  worktree carries on with more work on the branch, in which case set the phase it is in.
 - Tell the sibling build sessions it landed (names they should grep for
   if anything was renamed or removed), and tell the soak lane the soak
   drive's file. Use SendMessage, by name.

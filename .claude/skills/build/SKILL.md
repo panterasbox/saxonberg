@@ -84,9 +84,11 @@ the tracked `.claude/settings.json`) reads the worktree's `.build-phase`:
 the full suite and `lint:family` are **refused** unless it says `suite`,
 and in `review` every `git push` is followed by an instruction to report
 and stop. Set it at exactly these moments — `echo <phase> > .build-phase`:
-`build` at Orient, `suite` when the MR opens (§ 4–5½), `review` the moment
+`build` at Orient (it replaces `plan`), `suite` when the MR opens (§ 4–5½), `review` the moment
 you report the MR (§ 6). Never set `suite` during review to get past the
 guard: that is the escape the owner built the hook to remove (2026-11-10).
+The status bars show the file too (`saxo-phase`); its full vocabulary is `requirements` · `plan` ·
+`build` · `suite` · `review` · `finalize` · `merge`.
 
 Then:
 
