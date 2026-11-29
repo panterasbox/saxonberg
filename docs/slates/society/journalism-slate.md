@@ -624,8 +624,10 @@ to give labor standing to Post moderators but not the editor. but it also seems 
 standing to moderators"* — and then *"if I start up the Terminus Times I have no such grant."*
 
 - **Standing follows what the act is, not where it is staged** ([standing-mint-slate](./standing-mint-slate.md)):
-  labor is unpaid work keeping the world for others — content, code, moderating real conduct; civic service
-  (consumer) is the giving-blood test; play paid in the fiction's money earns neither. So moderators **and**
+  labor is work making and running the game for others — content, code, moderating real conduct; consumer
+  standing rewards positive engagement with the game — playing it, including play paid in the fiction's money
+  (⚠ corrected 2026-11-29: this line first said *the giving-blood test* and *play earns neither*; the owner struck
+  the test — standing-mint-slate § *Civic service*). So moderators **and**
   the editor earn labor; neither earns consumer standing (the conflict rule). ⭐ Refined the same day: the Post's
   moderators are **state** moderators — their seats funded by the arm's-length grant — while a community's own
   volunteers are **civilian** and earn consumer standing; one act, one chamber ([moderation-slate](./moderation-slate.md) § 25a).

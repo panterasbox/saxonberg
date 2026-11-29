@@ -5,7 +5,7 @@
 > **Left:** published weights as readable content · the distributional
 > impact statement · rater agencies as a player institution · disclosure
 > regulation as passable law · the audit vocation · ⭐ (2026-11-18/19, Part 11) the line between the stocks —
-> in the fiction vs staging it · consumer spending · civic service as a criterion · the founder's weights as
+> in the fiction vs staging it · consumer spending · civic service (the criterion struck 2026-11-29 — consumer rewards positive engagement) · the founder's weights as
 > received law · the standing cascade down the parcel tree · the conflict rule · the Standing Act · (Part 12)
 > labor standing — the built draw faucet as the default, dependency credit, three tools with receipts, directed play
 > as patronage, consideration voids credit, tally independence published
@@ -296,11 +296,22 @@ earn standing. But that's exactly me putting my thumb on the scale."*
    repealable ([legal-code-slate](./legal-code-slate.md)): **the founder's first vote, never a hidden constant**.
 3. **The polity amends them.**
 
-⭐ **Written as a criterion, not a list** — an act earns civic standing when it has the five properties of giving blood:
+⛔ **Struck 2026-11-29 — the owner:** *"I dont know where you got that giving blood test. I never told you to do that. we
+made giving blood, and you decided to test every consumer standing faucet in the game against it. go back to basics.
+consumer standing rewards positive engagement with the game. the same way labor needs to keep doing their thing to keep
+going, the consumers need to use it all or labor has nothing to do. and capital enables all of it. this is the
+relationship between the chambers that everything else is built on. giving blood is just giving blood."* **Giving blood
+is one act that earns consumer standing, not a test for the chamber.** The paragraph below is struck, kept as history:
+
+~~⭐ **Written as a criterion, not a list** — an act earns civic standing when it has the five properties of giving blood:
 **universal demand** · **a personal cost no one else can pay for you** · **uncompensated** · **every giver equal** · **its
 only purpose relieving others**. Derivable and general: giving blood, jury duty, mentoring a newcomer in the lounge, free
 teaching, carrying the injured. ⭐ **It mirrors labor's logic exactly: standing is what the Compact gives where money does
-not** — for labor, unpaid work staging the world; for consumers, unpaid service to others in it.
+not** — for labor, unpaid work staging the world; for consumers, unpaid service to others in it.~~
+
+⭐⭐⭐ **The chambers, from basics:** **labor** makes and runs the game; **consumer** rewards **positive engagement** —
+using what labor makes (without it labor has nothing to do); **capital** enables both. Everything else is built on that
+relationship.
 
 ### ⭐⭐⭐ The standing cascade — local labor through the parcel tree **[DECIDED in shape — the owner]**
 
@@ -365,13 +376,13 @@ genuinely play are real use; organized fake visits are for auditors.
 | the injection formula and its metrics | C |
 | the apportionment menu | C |
 | the conflict rule | C, with a floor: it may be tightened, never removed |
-| the civic-service criterion and the founder's other weights | C — received law |
+| the founder's weights (giving blood among them — the criterion was struck 2026-11-29) | C — received law |
 | disputes | the court |
 
 ### Lens pass
 
 1. **Pedagogy** — fiscal federalism: **formula grants**, and the block-versus-categorical argument mapped onto the menu;
-   **injection by published formula**; **civic service as a derivable criterion**.
+   **injection by published formula**; ~~**civic service as a derivable criterion**~~ (struck 2026-11-29).
 2. **Expression** — each extent's apportionment model is an expression of how it governs; **the five-model menu**.
 3. **3a Immersion** — ⭐ **the standing cascade has no costume in the fiction** **[DECIDED — lens 3a]** — an honestly labeled
    out-of-fiction meter, as the compute allowance (*never give it a costume*); consumer acts happen in the fiction, the
@@ -395,7 +406,7 @@ genuinely play are real use; organized fake visits are for auditors.
 | injection | a published formula over use, durability and maintenance | 1 |
 | apportionment | a five-model menu; a sixth only by bill | 2 |
 | conflict of interest | pen-holders' activity in their own extent counts for nothing, either way | 7 |
-| civic service | a criterion of five properties; giving blood its first case | 1 |
+| civic service | ~~a criterion of five properties~~ struck 2026-11-29 — giving blood is one act earning consumer standing; the chamber rewards positive engagement | 1 |
 | the founder's weights | received law — published, repealable | 7 |
 | the pool | one labor pool per period, split by law | 6 |
 | costume | none — an honestly labeled meta meter | 3a |
