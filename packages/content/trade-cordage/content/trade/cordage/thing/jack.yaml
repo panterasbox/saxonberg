@@ -14,3 +14,8 @@ data:
   epoch: medieval
   mass: 120
   fixedInPlace: true
+  # ⭐ Laying rope at the jack exercises ropework (tropes D9) — for the layer
+  # and for the hand at the wheel.
+  exercises:
+    discipline: ropework
+    difficulty: standard

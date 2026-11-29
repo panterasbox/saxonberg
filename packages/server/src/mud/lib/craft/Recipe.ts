@@ -716,6 +716,11 @@ export class Recipe {
     };
   }
 
+  /** The document path this recipe was read from — the definition an act names (tropes D9). */
+  getPath(): string {
+    return this.path;
+  }
+
   getRecipeId(): string {
     return this.recipeId;
   }

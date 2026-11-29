@@ -23,7 +23,7 @@ import { MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
 const REPO_ROOT = join(MUD, "../../../..");
 
 /** Floating promises — measured 2026-11-18 (failure-model W4). */
-export const FLOATING_PROMISES_CEILING = 181; // soak defects (#134): Thermal.onMoved catches its restamp. Was 182 (navigation-server, call-security-performance: +3).
+export const FLOATING_PROMISES_CEILING = 179; // tropes W3: −2 (re-pinned; every new beat hand-off reports its rejection). // soak defects (#134): Thermal.onMoved catches its restamp. Was 182 (navigation-server, call-security-performance: +3).
 
 /** Is this call's rejection handled? */
 function handled(call: ts.CallExpression): boolean {

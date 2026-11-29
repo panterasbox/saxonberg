@@ -12,6 +12,7 @@
  * is the one playtest knob dressed as thermal physics, and it is a dial.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import { AlloyedMixin } from "@saxonberg/server/mud/lib/material/Alloyed";
 import { ThermalMixin } from "@saxonberg/server/mud/lib/thermal/Thermal";
@@ -32,6 +33,7 @@ import type { BeyondHandRefusal } from "@saxonberg/server/mud/lib/craft/Shapeabl
 import type { Containable } from "@saxonberg/server/mud/lib/spatial/Containable";
 import type { ActPlan, ActRefusal } from "@saxonberg/server/mud/lib/craft/ActPlan";
 import { WorldClockApi } from "@saxonberg/server/mud/api/worldclock";
+import type { ExerciseSource } from "@saxonberg/server/mud/lib/advancement/Exercise";
 
 /**
  * The worked form a gather is in: a fresh `gather`, a `bubble`, or the key of
@@ -115,6 +117,7 @@ export default class Gather extends GatherBase implements Formable {
   // `form: gather` and a fresh `dip` resets it.
   static fieldMeta: FieldMeta = {
     form: { persistent: true, authorable: true },
+    exercises: { authorable: true },
     formProduct: { persistent: true, runtimeState: true },
     formGrade: { persistent: true, runtimeState: true },
   };
@@ -126,6 +129,19 @@ export default class Gather extends GatherBase implements Formable {
 
   /** What the gather has been worked into so far. */
   public form: GatherForm = "gather";
+
+  /**
+   * ⭐ What working this gather exercises (tropes D9) — authored on the
+   * gather's own row, so it exists from the first dip: a gather that chills
+   * as a `gather` or a `bubble` and one later cracked off as a finished
+   * piece name the SAME definition (the row), at its authored difficulty.
+   */
+  public exercises: ExerciseSource | null = null;
+
+  /** The exercise of working this gather, from its own row — `null` if the row names none. */
+  private async exercise(): Promise<Exercise | null> {
+    return Exercise.from(this.getTemplatePath() ?? "", this.exercises);
+  }
 
   public getForm(): GatherForm {
     return this.form;
@@ -276,8 +292,9 @@ export default class Gather extends GatherBase implements Formable {
       /* missing cullet row: the moil is simply lost */
     }
     await StuffApi.destruct(self);
-    if (MixinApi.isAdvancing(by)) {
-      await by.creditDeed({ discipline: GLASSWORK_TYPE, difficulty: "standard", outcome: "success" });
+    const exercise = await this.exercise();
+    if (exercise && MixinApi.isAdvancing(by)) {
+      await by.recordExercise(exercise, { outcome: "success" });
     }
     return product;
   }
@@ -349,12 +366,9 @@ export default class Gather extends GatherBase implements Formable {
         .toSelf(Mml.compose`${Mml.fromMarkup(why)} The glass chills off the pipe as a lump of cullet — your fuel, not your glass, is what you have lost.`)
         .send();
     }
-    if (MixinApi.isAdvancing(actor)) {
-      await actor.creditDeed({
-        discipline: GLASSWORK_TYPE,
-        difficulty: "standard",
-        outcome: "failure",
-      });
+    const exercise = await this.exercise();
+    if (exercise && MixinApi.isAdvancing(actor)) {
+      await actor.recordExercise(exercise, { outcome: "failure" });
     }
   }
 }

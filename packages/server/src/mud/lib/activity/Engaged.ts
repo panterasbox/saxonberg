@@ -22,6 +22,8 @@
  * compose `EngagedMixin` without `AliasMixin` (NPCs, vehicles).
  */
 
+import type { Exercise } from "../advancement/Exercise";
+import type { Stuff } from '../stuff/Stuff';
 import type { MixinConstructor } from '../mixin';
 import type { Engagement } from '../../api/scheduler';
 import type { DefaultAliasEntry } from '../shell/Alias';
@@ -65,6 +67,18 @@ declare module '@saxonberg/types' {
 }
 
 export type EngagementSlot = 'body' | 'hands' | 'attention' | 'voice';
+
+/**
+ * ⭐ An engagement that IS WORK (tropes D10) — it says what it exercises
+ * (`exercise`, from its definition; `null` when the definition names no
+ * Discipline) and whom it is on or for (`exercisedOn`). Opt-in: a fight or
+ * a conversation is simply not one. The scheduler reads it at the
+ * engagement's end to record work its own actor walked away from.
+ */
+export interface ExerciseActivity {
+  readonly exercise: Exercise | null;
+  readonly exercisedOn?: Stuff | null;
+}
 
 export const ENGAGEMENT_SLOTS: readonly EngagementSlot[] = [
   'body',

@@ -4,7 +4,9 @@ key: splice
 label: spliced
 portability: hand
 instrument: ''
-competence: null
+# ⭐ Splicing is ropework (tropes D9), from the splice's own row.
+competence: { discipline: ropework, band: untrained }
+difficulty: standard
 reversible: never
 strength: 0.9
 structuralRecovery: 1.0

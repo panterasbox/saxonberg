@@ -1,0 +1,11 @@
+# Reading a corpse — the postmortem reading; how hard it is is measured from what remains to read.
+# ⭐ A row for an ACT, not a choice `operate` offers (tropes D9): `act: postmortem`
+# keeps it out of `operate`'s list. What it names is what the act exercises.
+key: postmortem
+label: postmortem
+act: postmortem
+competence:
+  discipline: forensics
+  band: untrained
+difficulty: standard
+beat: attempt

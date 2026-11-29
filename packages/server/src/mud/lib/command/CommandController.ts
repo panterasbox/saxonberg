@@ -302,6 +302,8 @@ export abstract class CommandController<
       onComplete: land,
       onAbort: plan.onAbort,
       host: plan.host,
+      exercise: plan.exercise ?? null,
+      exercisedOn: plan.exercisedOn ?? null,
     });
     // ⚠ Begun BEFORE the start: a step that completes synchronously runs
     // its completion inside `start`, and the claim must already be held

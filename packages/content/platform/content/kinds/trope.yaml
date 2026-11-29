@@ -1,0 +1,9 @@
+# ⭐ A trope (tropes D13–D19) — a reading of what people did: a cast, a plot
+# of beats, what it writes, how it is told. The kernel ships none; a roster
+# pack (`morality-commons`) ships them all.
+title: Trope
+traits:
+  shipped: { dir: tropes }
+  catalogued: { by: /platform/idea/TropeCatalogue, load: whole }
+  keyworded: { unique: true }
+  titled: { field: title }

@@ -1,0 +1,11 @@
+# Typing a body's blood — the act `test` performs.
+# ⭐ A row for an ACT, not a choice `operate` offers (tropes D9): `act: test`
+# keeps it out of `operate`'s list. What it names is what the act exercises.
+key: test
+label: test
+act: test
+competence:
+  discipline: nursing
+  band: untrained
+difficulty: easy
+beat: attempt

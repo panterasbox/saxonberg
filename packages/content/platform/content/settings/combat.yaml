@@ -132,15 +132,6 @@ settings:
   - key: combat.coupSeconds
     value: "6"
 
-  # Regard deltas a witnessed resolution writes. A clean, consented duel
-  # win earns the victor a little regard from onlookers; an unlawful kill
-  # (a non-consenting sentient put to death) makes witnesses recoil.
-  - key: combat.regard.duelWin
-    value: "2"
-
-  - key: combat.regard.unlawfulKill
-    value: "-20"
-
   # Cycle 2 — multi-party.
   # Focus-fire: each attacker beyond the first pressing a target erodes
   # that target's poise this much faster (2 attackers → 1.5x erosion), and

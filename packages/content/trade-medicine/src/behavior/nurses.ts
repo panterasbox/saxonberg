@@ -15,6 +15,8 @@
  * medic-judgment's; this brain never guesses a condition.
  */
 
+import { Exercise } from '@saxonberg/server/mud/lib/advancement/Exercise';
+import { ConditionApi } from '@saxonberg/server/mud/api/condition';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
@@ -239,10 +241,11 @@ export const brain = class NursesBrain {
       });
       await StuffApi.destruct(dressing as unknown as Stuff);
       if (MixinApi.isAdvancing(host)) {
-        await host.creditDeed({
-          discipline: NURSING,
-          difficulty: 'standard',
+        // ⭐ Dressing a wound credits from its own row (tropes D9).
+        const exercise = Exercise.from('/trade/medicine/operations/dress', (await ConditionApi.operations().ensure('/trade/medicine/operations/dress')).exercises);
+        if (exercise) await host.recordExercise(exercise, {
           outcome: CompetenceBand.rank(band) >= 2 ? 'success' : 'partial',
+          counterparty: patient as unknown as Stuff,
         });
       }
       return;

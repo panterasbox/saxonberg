@@ -8,6 +8,7 @@
  * being quietly turned into a single decaying "affection" number.
  */
 
+import { NarrativeApi } from '../../../api/narrative';
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
@@ -496,14 +497,20 @@ describe('⭐⭐ need paces the bond', () => {
     expect(a.regardFor(me)).toBe(gain);
   });
 
-  it('⚠ being made ill costs the same however hungry it was', async () => {
-    const a = animal();
+  it('⚠ being made ill is a reading, not the bond: no regard in code, a `provide` that sickened handed over (tropes D27)', async () => {
+    animal();
+    // A kept animal with an identity (the matcher names who was provided for).
+    const a = makeStuffAtPath(() => new Animal(), '/test/animal/dog', '/test/animal/dog');
     const me = person('/platform/agent/Avatar/me');
     withSatiation(a, 69);
     vi.spyOn(MixinApi, 'isContaminable').mockReturnValue(true as never);
     const bad = Object.assign(scrap(), { getPathogenLoads: () => ({ x: 1 }) });
+    const occurred = vi.spyOn(NarrativeApi, 'occurred').mockResolvedValue(undefined);
     await a.eatFood(bad, me);
-    expect(a.regardFor(me)).toBe(-25);
+    expect(a.regardFor(me)).toBe(0);
+    expect(occurred).toHaveBeenCalledWith(
+      expect.objectContaining({ beat: 'provide', params: expect.objectContaining({ kind: 'food', sickened: true }) }),
+    );
   });
 
   it('isHungry is below HUNGRY_SATIATION, and never for an animal with no reserve', () => {

@@ -127,8 +127,9 @@ kernel grew five small seams.
   dies for an empty purse. The DONOR is never paid (gift-only).
 - **The gift credit (D8/D9/D10)** — a PLAYER giving their OWN blood earns
   a chronicle deed, a disposition signature (generosity always, compassion
-  when the lot was short — the first live authored `dispositionValence`,
-  grafted onto `AdvancementMixin.creditSignature`), and a renown
+  when the lot was short — ⚠ since tropes build 1 a `give` beat the bank
+  hands the matcher, read by the roster's *The Gift of Blood* and
+  *Answering the Call*; see [narrative.md](./narrative.md)), and a renown
   `applaud` reaction folded by a scheduled recompute. An NPC's gift is
   plumbing; giving another's unit earns nothing.
 - **The readings (D15)** — `analyze blood` (the compatibility ladder,

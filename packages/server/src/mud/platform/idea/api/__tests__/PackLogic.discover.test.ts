@@ -129,7 +129,8 @@ describe('the shipped packs (real discovery, no install)', () => {
     // ⭐ 74 → 75: the water-supply build adds `trade-plumbing`.
     // ⭐ 75 → 76: test-world-lifecycle adds `test-fixtures` (test-only —
     // discovered here because a unit test is a test environment).
-    expect(ids).toHaveLength(76);
+    // ⭐ 76 → 77: tropes adds `morality-commons` (the optional roster — content only).
+    expect(ids).toHaveLength(77);
     // A house's plumbing names the trade's runs and lengths.
     expect(ids.indexOf('hinkley-hills')).toBeGreaterThan(ids.indexOf('trade-plumbing'));
     // The colorman's trade orders after the trades whose oil, lime and

@@ -303,3 +303,17 @@ who kept the foreshots is one, and the difference is a choice they made.
 notification to either party, and no penalty. ⭐ Side effect accepted with
 the change: the shipped staph/botulinum `intoxicate` populations are
 attributed now. They never were.
+
+## Tropes build 1 (2026-11) — who saw it, how it ended, the act
+
+Every row now stamps `actId` / `causeId` and **`witnesses`** — identity
+paths of the sensors in the harmer's place who perceived the harmer as the
+row was written (`AccountabilityLogic.record`, synchronous, before the
+save), minus the row's parties. Two new kinds record how a fight ENDED:
+`yielded` (a person yielding — chooser `initiator`, victor `opponent`) and
+`spared` (a victor declining the finishing stroke). `deriveBlame` reads only
+`death` / `harm`, so neither moves blame. The harm inflicter is resolved
+from **who is acting** (`getActor`), never the labor-plane author. Each row
+describes itself as beats (`occurrences()`) — see
+[narrative.md](./narrative.md). Combat's own witness-regard loop is gone;
+the roster's tropes read these rows.

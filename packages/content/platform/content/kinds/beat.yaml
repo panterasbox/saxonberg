@@ -1,0 +1,9 @@
+# ⭐ An asserted beat (tropes D21) — a beat a person SAYS happened, named by
+# a dialogue choice's `assert` effect. (The narrative beat — not a dialogue
+# node's `beat:` text, and not a behavior tick.)
+title: Asserted beat
+traits:
+  shipped: { dir: beats }
+  catalogued: { by: /platform/idea/BeatCatalogue, load: per-path }
+  keyworded: { unique: true }
+  titled: { field: title }

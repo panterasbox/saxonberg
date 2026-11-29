@@ -21,7 +21,8 @@
 
 import type { AbortReason } from "@saxonberg/types";
 import type { Stuff } from "../stuff/Stuff";
-import type { EngagementSlot, Engaged } from "../activity/Engaged";
+import type { EngagementSlot, Engaged, ExerciseActivity } from "../activity/Engaged";
+import type { Exercise } from "../advancement/Exercise";
 import type { DurativeActivity } from "../../api/scheduler";
 
 export const MANUAL_BUILD_STEP_TYPE = "manual-build-step" as const;
@@ -39,9 +40,13 @@ export interface ManualBuildStepOptions {
   host?: Stuff | null;
   /** Metabolic watts the step costs its actor (see `DurativeActivity.effortW`). */
   effortW?: number;
+  /** ⭐ What the step exercises, from its definition (tropes D10). */
+  exercise?: Exercise | null;
+  /** Whom the work is on or for. */
+  exercisedOn?: Stuff | null;
 }
 
-export class ManualBuildStep implements DurativeActivity {
+export class ManualBuildStep implements DurativeActivity, ExerciseActivity {
   engagementId = "";
   readonly type = MANUAL_BUILD_STEP_TYPE;
   readonly actor: Stuff & Engaged;
@@ -52,6 +57,8 @@ export class ManualBuildStep implements DurativeActivity {
   readonly duration: number;
   readonly replaceableBy: readonly string[] = [];
   readonly effortW?: number;
+  readonly exercise: Exercise | null;
+  readonly exercisedOn: Stuff | null;
 
   private readonly _onComplete: () => void;
   private readonly _onAbort: (reason: AbortReason) => void;
@@ -62,6 +69,8 @@ export class ManualBuildStep implements DurativeActivity {
     this.slots = new Set(opts.slots);
     this.duration = opts.durationMs;
     this.effortW = opts.effortW;
+    this.exercise = opts.exercise ?? null;
+    this.exercisedOn = opts.exercisedOn ?? null;
     this._onComplete = opts.onComplete;
     this._onAbort = opts.onAbort ?? ((): void => {});
     this._host = opts.host ?? opts.actor;

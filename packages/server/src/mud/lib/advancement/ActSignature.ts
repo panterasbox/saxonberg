@@ -10,16 +10,10 @@
  * the action; the Transcript records each {@link Subcheck} as its own
  * per-Discipline row.
  *
- * **One signature, two outputs.** The same authored signature that carries
- * the skill-Discipline sub-checks also carries a *disposition-valence*
- * channel (a lie is +Deceitful/−Honest; a generous tip +Generous/−Greedy)
- * — because traits are "competence for dispositions": the identical
- * derive-from-a-behavior-ledger architecture applied to character instead
- * of skill. **Lane 3 (this build) populates and consumes only the
- * `discipline` channel.** The {@link ActSignature.dispositionValence} field
- * is declared-but-unpopulated — lane 1's trait build grafts onto it
- * without reshaping the type. See npc-behavior-slate § *Traits are
- * competence for dispositions*.
+ * ⭐ **One output** (tropes D23): an act's signature names Discipline
+ * evidence only. What an act says about a CHARACTER is a trope's reading
+ * (`NarrativeApi`), never a valence authored beside the credit — the old
+ * "one signature, two outputs" channel is retired.
  */
 
 /**
@@ -68,23 +62,11 @@ export interface Subcheck {
 }
 
 /**
- * One disposition-valenced component of an act — the lane-1 trait channel.
- * **Defined but unused by lane 3.** Present so the signature shape is
- * stable across lanes; the trait build fills it in.
- */
-export interface DispositionSubcheck {
-  /** The opposed-pair axis key (e.g. `'honesty'`, `'generosity'`). */
-  disposition: string;
-  /** Signed magnitude toward one pole of the pair. */
-  valence: number;
-}
-
-/**
  * An authored act decomposed into its component sub-checks. `discipline`
- * is a *list* (one act, several Disciplines at several difficulties);
- * `dispositionValence` is the optional, lane-1-owned trait channel.
+ * is a *list* (one act, several Disciplines at several difficulties).
+ * ⚠ The legacy parameter of `creditSignature`, which falls with the
+ * `lint:discipline-by-name` sweep; new acts name an `Exercise`.
  */
 export interface ActSignature {
   discipline: Subcheck[];
-  dispositionValence?: DispositionSubcheck[];
 }

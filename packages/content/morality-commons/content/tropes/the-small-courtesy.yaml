@@ -1,0 +1,13 @@
+key: the-small-courtesy
+title: The Small Courtesy
+reference: ours
+# A nod, a "fair enough". (Was the clerk's +1 lines.)
+cast:
+  speaker: {}
+  listener: {}
+plot:
+  - beat: honor
+    roles: { speaker: speaker, listener: listener }
+    where: { degree: slight }
+writes:
+  - { to: listener, regard: 1, of: speaker }

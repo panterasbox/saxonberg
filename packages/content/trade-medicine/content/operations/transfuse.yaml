@@ -1,0 +1,11 @@
+# Running a unit of blood into a patient — the act `transfuse` performs.
+# ⭐ A row for an ACT, not a choice `operate` offers (tropes D9): `act: transfuse`
+# keeps it out of `operate`'s list. What it names is what the act exercises.
+key: transfuse
+label: transfuse
+act: transfuse
+competence:
+  discipline: nursing
+  band: untrained
+difficulty: standard
+beat: aid

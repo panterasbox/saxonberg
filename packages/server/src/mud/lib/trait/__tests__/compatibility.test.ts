@@ -69,32 +69,32 @@ describe("compatibilityWith", () => {
   it("is positive for aligned dispositions", async () => {
     const a = viewer();
     const b = viewer();
-    await withRootContext(a, 'imprint', () => a.imprintDeed({ disposition: "sociability", valence: 70 }));
-    await withRootContext(b, 'imprint', () => b.imprintDeed({ disposition: "sociability", valence: 70 }));
+    await withRootContext(a, 'imprint', () => a._imprintForTesting({ disposition: "sociability", valence: 70 }));
+    await withRootContext(b, 'imprint', () => b._imprintForTesting({ disposition: "sociability", valence: 70 }));
     expect(await a.compatibilityWith(b)).toBeGreaterThan(0);
   });
 
   it("is negative for opposed dispositions", async () => {
     const a = viewer();
     const b = viewer();
-    await withRootContext(a, 'imprint', () => a.imprintDeed({ disposition: "generosity", valence: 70 }));
-    await withRootContext(b, 'imprint', () => b.imprintDeed({ disposition: "generosity", valence: -70 }));
+    await withRootContext(a, 'imprint', () => a._imprintForTesting({ disposition: "generosity", valence: 70 }));
+    await withRootContext(b, 'imprint', () => b._imprintForTesting({ disposition: "generosity", valence: -70 }));
     expect(await a.compatibilityWith(b)).toBeLessThan(0);
   });
 
   it("is ~0 when there are no shared axes", async () => {
     const a = viewer();
     const b = viewer();
-    await withRootContext(a, 'imprint', () => a.imprintDeed({ disposition: "sociability", valence: 70 }));
-    await withRootContext(b, 'imprint', () => b.imprintDeed({ disposition: "honesty", valence: 70 }));
+    await withRootContext(a, 'imprint', () => a._imprintForTesting({ disposition: "sociability", valence: 70 }));
+    await withRootContext(b, 'imprint', () => b._imprintForTesting({ disposition: "honesty", valence: 70 }));
     expect(await a.compatibilityWith(b)).toBe(0);
   });
 
   it("is symmetric", async () => {
     const a = viewer();
     const b = viewer();
-    await withRootContext(a, 'imprint', () => a.imprintDeed({ disposition: "trust", valence: 50 }));
-    await withRootContext(b, 'imprint', () => b.imprintDeed({ disposition: "trust", valence: 30 }));
+    await withRootContext(a, 'imprint', () => a._imprintForTesting({ disposition: "trust", valence: 50 }));
+    await withRootContext(b, 'imprint', () => b._imprintForTesting({ disposition: "trust", valence: 30 }));
     expect(await a.compatibilityWith(b)).toBe(
       await b.compatibilityWith(a)
     );
@@ -105,8 +105,8 @@ describe("regardBaselineToward", () => {
   it("falls back to compatibility when no regard row exists", async () => {
     const a = viewer();
     const b = viewer();
-    await withRootContext(a, 'imprint', () => a.imprintDeed({ disposition: "sociability", valence: 70 }));
-    await withRootContext(b, 'imprint', () => b.imprintDeed({ disposition: "sociability", valence: 70 }));
+    await withRootContext(a, 'imprint', () => a._imprintForTesting({ disposition: "sociability", valence: 70 }));
+    await withRootContext(b, 'imprint', () => b._imprintForTesting({ disposition: "sociability", valence: 70 }));
     expect(await a.regardBaselineToward(b)).toBe(
       await a.compatibilityWith(b)
     );
@@ -115,8 +115,8 @@ describe("regardBaselineToward", () => {
   it("yields to a stored interaction-driven regard (even at 0)", async () => {
     const a = viewer();
     const b = viewer();
-    await withRootContext(a, 'imprint', () => a.imprintDeed({ disposition: "sociability", valence: 70 }));
-    await withRootContext(b, 'imprint', () => b.imprintDeed({ disposition: "sociability", valence: 70 }));
+    await withRootContext(a, 'imprint', () => a._imprintForTesting({ disposition: "sociability", valence: 70 }));
+    await withRootContext(b, 'imprint', () => b._imprintForTesting({ disposition: "sociability", valence: 70 }));
     a.setRegard(b, 12);
     expect(await a.regardBaselineToward(b)).toBe(12);
     a.setRegard(b, 0);
@@ -126,8 +126,8 @@ describe("regardBaselineToward", () => {
   it("writes nothing to belief on a fallthrough read", async () => {
     const a = viewer();
     const b = viewer();
-    await withRootContext(a, 'imprint', () => a.imprintDeed({ disposition: "honesty", valence: 40 }));
-    await withRootContext(b, 'imprint', () => b.imprintDeed({ disposition: "honesty", valence: 40 }));
+    await withRootContext(a, 'imprint', () => a._imprintForTesting({ disposition: "honesty", valence: 40 }));
+    await withRootContext(b, 'imprint', () => b._imprintForTesting({ disposition: "honesty", valence: 40 }));
     await a.regardBaselineToward(b);
     expect(a.regardsHeld().size).toBe(0);
   });

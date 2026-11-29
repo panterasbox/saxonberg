@@ -180,7 +180,7 @@ describe('IntroduceController', () => {
     expect(subject.describeFor(watcher)).toBe('a tall stranger');
   });
 
-  it('demo regard seam: a self-introduce warms in-earshot listeners toward the speaker', async () => {
+  it('a self-introduce is a `tell` each listener hears — no regard in code (tropes W4)', async () => {
     const room = makeStuff(() => new Room());
     const mara = makePerson('Mara', 'tall stranger');
     const listener = makePerson('Pat', 'a short person');
@@ -190,8 +190,8 @@ describe('IntroduceController', () => {
     const controller = makeStuff(() => new IntroduceController());
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(mara, room));
 
-    // Listener's regard toward Mara ticked up (the demo bump).
-    expect(listener.regardFor(mara)).toBeGreaterThan(0);
+    // What being told means is *Making an Acquaintance*'s reading — a roster's.
+    expect(listener.regardFor(mara)).toBe(0);
     // The introducee holds no self-regard (skipped in the loop).
     expect(mara.recall(REGARD, mara.getTemplatePath()!)).toBeNull();
   });

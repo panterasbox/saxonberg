@@ -1,0 +1,125 @@
+# Narrative — acts, beats and tropes
+
+The kernel's descriptive half of plot, and the one door characterization
+goes through. Every act records **who chose it, what it follows from, the
+people it touched and who saw it**. A small, versioned vocabulary of
+**beats** reads those records. **Tropes** — rows a roster pack ships — turn
+beats into trait, regard and renown writes, and are told in the chronicle.
+
+⭐⭐ **The kernel holds no moral opinion.** Everything up to and including
+the beat is descriptive. The trope is the first prescriptive unit, and
+every trope lives in a pack (`morality-commons` today) that **nothing may
+depend on** (`lint:tropes`). A world without a roster characterizes nobody,
+and every trade still runs. A different community may ship a different
+roster. (tropes slate § 1a, § 3.10 — the Nazi test.)
+
+Design: [tropes-slate](../slates/engine/tropes-slate.md). Build 1 shipped
+the primitives; build 2 (derived regard, motives, the author surfaces, the
+~90 remaining credit-by-name sites) is the slate's § 9.
+
+## The act
+
+- **Who is acting** — `ExecutionContextApi.getActor()`, never authorship
+  (`getActingAuthor` is the labor plane: who wrote code or content).
+- ⭐ **No work starts with nobody acting.** `runRoot` / `runRootGuarded`
+  take a required `acting` claim:
+  - `{ actor }` — a person or object;
+  - `{ system: '<name>' }` — engine work nobody in the world asked for
+    (⚠ a privilege: protective checks admit it, the compulsion gate skips
+    it, its schedules are omni);
+  - `{ boundary: '<name>' }` — something outside the fiction acting for no
+    in-world person (an anonymous CMS request, a login with no body yet, a
+    unit test): somebody, but neither an actor nor a system;
+  - `{ continuation }` — the act a deferred callback continues.
+  An empty claim throws. `ScheduleApi`, the scheduler and the world clock
+  refuse work armed with nobody acting; `propagateAttribution: false` severs
+  the act chain, never who is acting.
+- **The act** — `getCurrentAct()` → `{ actId, causeId }`. A typed command's
+  id is its act; a command inside another act has it as its cause; a brain's
+  turn is an act of its own (`runAsSelf(fn, { act: true })`). ⭐ **A
+  continuation is the same act**: `captureContinuation()` /
+  `runAsContinuation()` carry the actor, the act, its cause, the causing
+  command and the author, so an engagement finishing hours later is the end
+  of the act begun at the choice.
+- Every ledger row stamps `actId` / `causeId`: `bank_ledger`,
+  `chattel_events`, `contract_events`, `accountability_events`,
+  `transcripts`, `disposition_events`. The bank names **people**
+  (`fromParty`, `toParty`, `heldBefore`); a chattel transfer states its
+  **basis** (`unrequited` · `sale` + `txId` · `terms` · `restored`); a harm
+  row names its **witnesses** (who perceived the harmer, computed by its one
+  writer) and records `yielded` / `spared`.
+
+## The exercise record
+
+What an act exercises is named by its **definition** — the row the act
+already uses (a recipe, a joint, an operation, a host kind's `exercises:`),
+never a Discipline name in code. `Exercise.from(definition, source)` is the
+one place an `Exercise` is made; `AdvancementMixin.recordExercise` writes it
+with its outcome (a failure is credited), a measured difficulty, the
+counterparty (a patient), and `ending: 'abandoned'` for work its own actor
+walked away from — recorded, never credited (`Competence.derive` drops it).
+An engagement that is work implements `ExerciseActivity`; walking off ends
+it (`preconditions-changed`, inside the walker's act). See
+[advancement.md](./advancement.md).
+
+## Beats
+
+`lib/narrative/Beat.ts` — **public contract, versioned**
+(`BEAT_VOCABULARY_VERSION`, pinned by a test; the Standard Model's
+measurement surface). The detected beats:
+
+| beat | roles | from |
+|---|---|---|
+| `attempt` · `aid` | worker / helper · for / helped | a transcript row (its definition's beat) |
+| `give` · `exchange` | giver · receiver / seller · buyer | a bank `transfer` / `sales` leg; a chattel `unrequited` / `sale` transfer |
+| `harm` · `kill` · `yield` · `spare` · `abandon` | per the row | the harm ledger |
+| `promise` · `keep` · `break` | promiser · promisee | the contract ledger |
+| `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal; a listener's memory) |
+
+**Asserted** beats are `beat` documents (`confess`, `slight`, `honor`) a
+dialogue choice names: `{ verb: assert, beat: honor, degree: plain }`.
+
+⭐⭐ **How a beat reaches the matcher.** A durable beat enters ONLY as its
+saved row: `Document.save` calls a protected `afterSave()`; each `BeatSource`
+row overrides it to hand itself to `NarrativeApi.recorded(row)`, which
+re-reads the **stored** copy by id before reading its `occurrences()`. No
+caller list: a forged beat would have to be a real ledger row, and each
+ledger has its own chokepoint. A new ledger joins by implementing
+`BeatSource`. ⚠ The non-durable beats (`provide`, `tell`, asserted, the
+blood gift — whose shortage only the bank knows) enter by
+`NarrativeApi.occurred`, gated to their three seats and counted by
+`lint:characterization`; build 2's incident memory gives them a ledger.
+
+## Tropes
+
+A `trope` document: a `cast` (roles, optionally `is: person | animal |
+institution`, `strangerTo: <role>`), a `plot` of steps (the last non-`never`
+step closes it; `where:` with `+` — *this or above* — and `|` alternatives;
+`same:` / `within:` link steps from either side), `writes` (a trait to one
+role; regard to a role or `witnesses`, `of` another; renown `from` a role),
+a `telling` (Liquid over role names, never a number; `keep: every | once |
+once-per-other`) and `repeat` (diminishing by the trope's own trait rows).
+`TropeCatalogue.parse` refuses an earlier step on a beat no ledger keeps.
+
+The matcher (`NarrativeLogic`): closing step → bind → **look back by
+asking the ledgers** (nothing cached; a restart loses nothing) → cast →
+repetition → writes through the three existing doors citing trope and act
+(`DispositionedMixin.imprintFromTrope`, the only door into the trait
+ledger; `adjustRegard`, which cannot yet cite; `RenownApi.append`) → the
+telling in each person's chronicle, said aloud only when it runs against
+the grain. A failure never breaks the act; it is a diagnostic.
+
+## Gates
+
+`lint:characterization` (no trait/regard/renown write outside the matcher,
+two named regard residuals — the lounge's dialogue effect and the hand-fed
+bond; the non-durable seats), `lint:discipline-by-name` (the legacy
+credit-by-name count only falls; no Exercise names its Discipline in code),
+`lint:tropes` (every row parses; every assert names a shipped beat; nothing
+depends on the roster). See [lint-family.md](../lint-family.md).
+
+## History
+
+Built by the tropes build 1 (MR !688, 2026-11). The review moved durable
+beats from a caller allowlist to the row's own save (the owner: the list
+"seems unmaintainable long term").

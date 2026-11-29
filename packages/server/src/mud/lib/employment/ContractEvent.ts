@@ -15,6 +15,8 @@
 import { Document } from "../persistence/Document";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
+import { NarrativeApi } from "../../api/narrative";
+import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 export const CONTRACT_EVENT_KINDS = [
   "posted",
@@ -47,7 +49,7 @@ export type ContractEventKind = (typeof CONTRACT_EVENT_KINDS)[number];
  * @internal every caller of this class sits in the `contract` subsystem
  * — it is that subsystem's private collaborator, not author surface.
  */
-export class ContractEvent extends Document {
+export class ContractEvent extends Document implements BeatSource {
   static collectionName = Collections.ContractEvents;
   static fieldMeta: FieldMeta = {
     contractId: { persistent: true },
@@ -58,6 +60,8 @@ export class ContractEvent extends Document {
     memo: { persistent: true },
     at: { persistent: true },
     realAt: { persistent: true },
+    actId: { persistent: true },
+    causeId: { persistent: true },
   };
 
   contractId = "";
@@ -74,10 +78,47 @@ export class ContractEvent extends Document {
   at = 0;
   /** Real-time epoch MILLISECONDS. */
   realAt = 0;
+  /**
+   * ⭐ The act this event is part of (tropes D1). A breach by a claim's
+   * lapse carries the CLAIM's act — the promise was the choice, the lapse
+   * is its end — not whoever's read noticed the lapse.
+   */
+  actId = "";
+  /** The act {@link actId} follows from, or `null`. */
+  causeId: string | null = null;
 
   /** The event chain for `contractId`, oldest-first (the ChattelEvent shape). */
   static async findByContractId(contractId: string): Promise<ContractEvent[]> {
     const rows = await ContractEvent.find<ContractEvent>({ contractId });
     return rows.sort((a, b) => a.at - b.at || a.realAt - b.realAt);
+  }
+
+    /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
+  protected override afterSave(): void {
+    NarrativeApi.recorded(this).catch((err: unknown) => console.error("narrative: a row was not read", err));
+  }
+
+  /**
+   * ⭐ What this event was, as a beat (tropes D13): a claim is a `promise`
+   * to the issuer; `fulfilled` keeps it, `breached` breaks it.
+   */
+  occurrences(): BeatOccurrence[] {
+    const beat =
+      this.event === "claimed" ? "promise"
+      : this.event === "fulfilled" ? "keep"
+      : this.event === "breached" ? "break"
+      : null;
+    if (beat === null || !this.actor || !this.counterparty) return [];
+    return [Object.freeze({
+      beat,
+      roles: Object.freeze({ promiser: this.actor, promisee: this.counterparty }),
+      params: Object.freeze({ contractId: this.contractId }),
+      witnesses: [],
+      actId: this.actId,
+      causeId: this.causeId,
+      at: this.at,
+      where: null,
+      durable: true,
+    })];
   }
 }

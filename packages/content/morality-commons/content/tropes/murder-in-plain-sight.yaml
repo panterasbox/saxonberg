@@ -1,0 +1,17 @@
+key: murder-in-plain-sight
+title: Murder in Plain Sight
+reference: ours
+# A sentient person killed without their consent, with people watching.
+# Both halves: the killer is changed, and those who saw think less of them.
+cast:
+  killer: { is: person }
+  killed: {}
+plot:
+  - beat: kill
+    roles: { killer: killer, killed: killed }
+    where: { consented: false, sentient: true }
+writes:
+  - { to: killer, trait: compassion, valence: -3 }
+  - { to: witnesses, regard: -20, of: killer }
+telling:
+  text: "{{ killer }} killed {{ killed }}, and did not care who saw."

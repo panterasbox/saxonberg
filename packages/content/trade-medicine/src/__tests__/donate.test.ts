@@ -7,6 +7,7 @@
  * proven by the W2 graft test, and the full fold by the W6 drive.
  */
 
+import { NarrativeApi } from '@saxonberg/server/mud/api/narrative';
 import '@saxonberg/server/test-bootstrap';
 import { withHands } from '@saxonberg/server/mud/lib/slot/__tests__/carrying-fixture';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -113,30 +114,38 @@ async function runDonate(giver: Stuff, b: Stuff, w: BloodWindow): Promise<void> 
   );
 }
 
-describe('donate — the gift credit', () => {
-  it('⭐ a player giving their OWN blood earns a renown reaction', async () => {
+describe('donate — the gift is a beat (tropes D26)', () => {
+  it('⭐ giving their OWN blood hands the matcher a `give` of blood to the bank', async () => {
+    const occurred = vi.spyOn(NarrativeApi, 'occurred').mockResolvedValue(undefined);
     const giver = withHands(makeStuff(() => new TestPlayer()));
     stampTemplatePathForTest(giver, '/platform/agent/Avatar/donor-p');
     const w = windowWithVault();
     await runDonate(giver, bag(giver.getIdentityPath()!), w);
-    expect(RenownApi.append).toHaveBeenCalledWith(
-      expect.objectContaining({ subject: giver.getIdentityPath(), kind: 'reaction' }),
+    expect(occurred).toHaveBeenCalledWith(
+      expect.objectContaining({
+        beat: 'give',
+        roles: expect.objectContaining({ giver: giver.getIdentityPath() }),
+        params: expect.objectContaining({ what: 'blood' }),
+      }),
     );
+    expect(RenownApi.append).not.toHaveBeenCalled();
   });
 
-  it('an NPC giving earns nothing (plumbing)', async () => {
+  it('⭐ an NPC is characterized like anyone (D25): its gift is a beat too', async () => {
+    const occurred = vi.spyOn(NarrativeApi, 'occurred').mockResolvedValue(undefined);
     const giver = withHands(makeStuff(() => new TestNpc()));
     stampTemplatePathForTest(giver, '/platform/agent/Avatar/donor-npc');
     const w = windowWithVault();
     await runDonate(giver, bag(giver.getIdentityPath()!), w);
-    expect(RenownApi.append).not.toHaveBeenCalled();
+    expect(occurred).toHaveBeenCalledWith(expect.objectContaining({ beat: 'give' }));
   });
 
-  it("a player giving someone ELSE's unit earns nothing", async () => {
+  it("giving someone ELSE's unit is no gift of yours", async () => {
+    const occurred = vi.spyOn(NarrativeApi, 'occurred').mockResolvedValue(undefined);
     const giver = withHands(makeStuff(() => new TestPlayer()));
     stampTemplatePathForTest(giver, '/platform/agent/Avatar/donor-p2');
     const w = windowWithVault();
     await runDonate(giver, bag('/who/somebody-else'), w);
-    expect(RenownApi.append).not.toHaveBeenCalled();
+    expect(occurred).not.toHaveBeenCalledWith(expect.objectContaining({ beat: 'give' }));
   });
 });

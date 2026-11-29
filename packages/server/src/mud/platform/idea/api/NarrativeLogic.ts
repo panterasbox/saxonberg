@@ -1,0 +1,388 @@
+/**
+ * ⭐⭐⭐ **NarrativeLogic** — the trope matcher (tropes D15–D19), behind
+ * {@link NarrativeApi}. Mechanism only: it holds no reading. Every reading
+ * is a `trope` document a roster pack ships; with none installed the
+ * catalogue is empty and nothing characterizes anyone.
+ *
+ * Per occurrence (a beat a ledger writer or a kernel site hands over):
+ *  1. the tropes whose closing step is this beat;
+ *  2. bind the closing step's roles; check its `where`;
+ *  3. look back at the earlier steps by asking the LEDGERS (D16) — nothing
+ *     is cached, so a restart loses nothing; a `never` step blocks;
+ *  4. check the cast (person / animal / institution / a stranger);
+ *  5. diminish by the trope's own past trait rows (D17); write through the
+ *     three existing doors, citing trope and act (D18); keep the telling in
+ *     the chronicle, said aloud only when it runs against the grain (D19).
+ *
+ * A failure inside never breaks the act that fired it: it is recorded
+ * through `DiagnosticApi`.
+ *
+ * @internal
+ */
+import { ApiLogic } from '../../../lib/stuff/ApiLogic';
+import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
+import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { StuffApi } from '../../../api/stuff';
+import { MixinApi } from '../../../api/mixin';
+import { MessageApi } from '../../../api/message';
+import { ProseApi } from '../../../api/prose';
+import { RenownApi } from '../../../api/renown';
+import { ScheduleApi } from '../../../api/schedule';
+import { WorldClockApi } from '../../../api/worldclock';
+import { DiagnosticApi } from '../../../api/diagnostics';
+import { PersistApi } from '../../../api/persist';
+import type { Stuff } from '../../../lib/stuff/Stuff';
+import TranscriptEntry from '../../../lib/advancement/TranscriptEntry';
+import { ContractEvent } from '../../../lib/employment/ContractEvent';
+import AccountabilityEvent from '../../../lib/accountability/AccountabilityEvent';
+import DispositionEntry from '../../../lib/trait/DispositionEntry';
+import { TraitBand } from '../../../lib/trait/TraitBand';
+import { DIFFICULTIES, OUTCOMES } from '../../../lib/advancement/ActSignature';
+import type { BeatOccurrence, BeatParam, BeatSource } from '../../../lib/narrative/Beat';
+import type { Document } from '../../../lib/persistence/Document';
+import { WITNESSES_ROLE, type Trope, type TropeStep, type TropeWrite } from '../../../lib/narrative/Trope';
+import TropeCatalogue from '../TropeCatalogue';
+
+const NarrativeApiCallers = SecurityPolicies.FromModule('/api/narrative#NarrativeApi');
+
+/** A renown reaction is folded by a recompute a beat later (the blood gift's shape). */
+const RENOWN_FOLD_DELAY_MS = 50;
+
+/** The ordered vocabularies a `+` in a `where:` climbs. */
+const ORDERED: Readonly<Record<string, readonly string[]>> = {
+  difficulty: DIFFICULTIES,
+  outcome: OUTCOMES,
+};
+
+/** Who filled each cast role — identity paths. */
+type Binding = Record<string, string>;
+
+function tropes(): TropeCatalogue {
+  return StuffApi.singletonSync('/platform/idea/TropeCatalogue', () => new TropeCatalogue());
+}
+// (`NarrativeApi.tropes()` stands the same singleton at the same path.)
+
+/** Does the occurrence's param satisfy one `where:` value? */
+function holds(key: string, want: BeatParam, got: BeatParam | undefined): boolean {
+  if (got === undefined) return false;
+  if (typeof want === 'string') {
+    if (want.endsWith('+')) {
+      const order = ORDERED[key];
+      if (!order) return false;
+      return order.indexOf(String(got)) >= order.indexOf(want.slice(0, -1)) && order.indexOf(String(got)) >= 0;
+    }
+    if (want.includes('|')) return want.split('|').includes(String(got));
+  }
+  return String(got) === String(want);
+}
+
+/** Does `occ` satisfy `step`'s `where:`, and bind its roles consistently with `binding`? */
+function bindStep(step: TropeStep, occ: BeatOccurrence, binding: Binding): Binding | null {
+  if (occ.beat !== step.beat) return null;
+  for (const [k, v] of Object.entries(step.where)) {
+    if (!holds(k, v, occ.params[k])) return null;
+  }
+  const next: Binding = { ...binding };
+  for (const [beatRole, castRole] of Object.entries(step.roles)) {
+    const id = occ.roles[beatRole];
+    if (!id) return null;
+    if (next[castRole] !== undefined && next[castRole] !== id) return null;
+    next[castRole] = id;
+  }
+  return next;
+}
+
+/** The live body of an identity, or `null` (an institution, someone not loaded). */
+function bodyOf(id: string): Stuff | null {
+  if (!id) return null;
+  return StuffApi.findByIdentityPath(id)[0] ?? null;
+}
+
+/** The ledger rows an earlier step may be found in (D16) — read, never cached. */
+async function lookBackRows(
+  step: TropeStep,
+  close: BeatOccurrence,
+  binding: Binding,
+  same: readonly string[],
+): Promise<BeatOccurrence[]> {
+  let rows: Array<{ occurrences(): BeatOccurrence[] }> = [];
+  switch (step.beat) {
+    case 'attempt':
+    case 'aid': {
+      const ownerRole = step.roles[step.beat === 'aid' ? 'helper' : 'worker'];
+      const owner = ownerRole ? binding[ownerRole] : undefined;
+      if (!owner) return [];
+      const query: Record<string, unknown> = { owner };
+      if (same.includes('definition') && typeof close.params.definition === 'string') {
+        query.definition = close.params.definition;
+      }
+      rows = await TranscriptEntry.find<TranscriptEntry>(query);
+      break;
+    }
+    case 'promise': {
+      const id = close.params.contractId;
+      if (typeof id !== 'string' || !id) return [];
+      rows = await ContractEvent.findByContractId(id);
+      break;
+    }
+    case 'harm':
+    case 'yield': {
+      const id = close.params.sessionId;
+      if (typeof id !== 'string' || !id) return [];
+      rows = await AccountabilityEvent.find<AccountabilityEvent>({ sessionId: id });
+      break;
+    }
+    default:
+      return [];
+  }
+  return rows.flatMap((r) => r.occurrences());
+}
+
+/** Bind every earlier step; `null` when one is missing or a `never` one happened. */
+async function lookBack(trope: Trope, close: BeatOccurrence, binding: Binding, now: number): Promise<Binding | null> {
+  let bound = binding;
+  const closing = trope.closingStep();
+  for (const step of trope.earlierSteps()) {
+    // `same:` links two steps from either side; `within:` likewise.
+    const same = [...new Set([...step.same, ...closing.same])];
+    const within = step.within ?? closing.within;
+    const candidates = (await lookBackRows(step, close, bound, same)).filter(
+      (o) =>
+        o.actId !== close.actId &&
+        o.at <= now &&
+        (within === null || now - o.at <= within) &&
+        same.every((k) => String(o.params[k]) === String(close.params[k])),
+    );
+    let found: Binding | null = null;
+    for (const o of candidates) {
+      found = bindStep(step, o, bound);
+      if (found) break;
+    }
+    if (step.never) {
+      if (found) return null;
+      continue;
+    }
+    if (!found) return null;
+    bound = found;
+  }
+  return bound;
+}
+
+/** Is every cast condition met (D15 step 4)? */
+function castHolds(trope: Trope, binding: Binding): boolean {
+  for (const [role, cond] of Object.entries(trope.cast)) {
+    const id = binding[role];
+    if (id === undefined) continue;
+    const body = bodyOf(id);
+    if (cond.is === 'animal' && !(body && MixinApi.isBonded(body))) return false;
+    if (cond.is === 'person' && !(body && MixinApi.isPersona(body) && !MixinApi.isBonded(body))) return false;
+    if (cond.is === 'institution' && body && MixinApi.isPersona(body)) return false;
+    if (cond.strangerTo !== undefined) {
+      const other = bodyOf(binding[cond.strangerTo] ?? '');
+      if (body && other && MixinApi.isBeliefStore(body) && body.recognizes(other)) return false;
+    }
+  }
+  return true;
+}
+
+/** `falloff ^ n` over the trope's own trait rows in its window (D17). */
+async function repetitionFactor(trope: Trope, binding: Binding, now: number): Promise<number> {
+  const repeat = trope.repeat;
+  if (!repeat) return 1;
+  const chooserRole = trope.writes.find((w) => (w as { trait?: string }).trait !== undefined)?.to;
+  const chooser = chooserRole ? binding[chooserRole] : undefined;
+  if (!chooser) return 1;
+  const toward = repeat.per ? binding[repeat.per] ?? '' : null;
+  const rows = (await DispositionEntry.find<DispositionEntry>({ owner: chooser, trope: trope.key })).filter(
+    (r) => (r.when ?? 0) >= now - repeat.window && (toward === null || r.counterparty === toward),
+  );
+  const firings = new Set(rows.map((r) => r.actId)).size;
+  return repeat.falloff ** firings;
+}
+
+/** The telling's variables — the cast's role names, never a number (D19 rule 1). */
+function tellingVars(binding: Binding): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const [role, id] of Object.entries(binding)) {
+    vars[role] = bodyOf(id)?.getPresentation() ?? 'someone';
+  }
+  return vars;
+}
+
+/** The three kinds of write, told apart by their own fields (no member probe). */
+function traitWrite(w: TropeWrite): Extract<TropeWrite, { trait: string }> | null {
+  return typeof (w as { trait?: unknown }).trait === 'string' ? (w as Extract<TropeWrite, { trait: string }>) : null;
+}
+function regardWrite(w: TropeWrite): Extract<TropeWrite, { regard: number }> | null {
+  return typeof (w as { regard?: unknown }).regard === 'number' ? (w as Extract<TropeWrite, { regard: number }>) : null;
+}
+function renownWrite(w: TropeWrite): Extract<TropeWrite, { renown: string }> | null {
+  return typeof (w as { renown?: unknown }).renown === 'string' ? (w as Extract<TropeWrite, { renown: string }>) : null;
+}
+
+async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
+  const now = WorldClockApi.getNow().rawValue();
+  let binding = bindStep(trope.closingStep(), close, {});
+  if (!binding) return;
+  binding = await lookBack(trope, close, binding, now);
+  if (!binding || !castHolds(trope, binding)) return;
+  const factor = await repetitionFactor(trope, binding, now);
+  const perOther = trope.repeat?.per ? binding[trope.repeat.per] ?? '' : '';
+  let againstGrain: Stuff | null = null;
+
+  for (const write of trope.writes) {
+    const trait = traitWrite(write);
+    const regard = regardWrite(write);
+    const renown = renownWrite(write);
+    if (trait) {
+      const w = trait;
+      const body = bodyOf(binding[w.to] ?? '');
+      if (!body || !MixinApi.isDispositioned(body)) continue;
+      const valence = w.valence * factor;
+      const position = await body.traitPosition(w.trait);
+      if (position.band !== TraitBand.FLOOR && Math.sign(position.position) === -Math.sign(valence)) againstGrain = body;
+      await body.imprintFromTrope({
+        disposition: w.trait,
+        valence,
+        trope: trope.key,
+        actId: close.actId,
+        counterparty: perOther,
+      });
+    } else if (regard) {
+      const w = regard;
+      const subject = bodyOf(binding[w.of] ?? '');
+      if (!subject) continue;
+      const holders = w.to === WITNESSES_ROLE ? close.witnesses : [binding[w.to] ?? ''];
+      for (const id of holders) {
+        const holder = bodyOf(id);
+        if (holder && holder !== subject && MixinApi.isBeliefStore(holder)) holder.adjustRegard(subject, w.regard * factor);
+      }
+    } else if (renown) {
+      const w = renown;
+      const subject = binding[w.to];
+      if (!subject) continue;
+      await RenownApi.append({
+        subject,
+        source: binding[w.from] ?? subject,
+        kind: 'reaction',
+        signal: { emote: w.renown, trope: trope.key, actId: close.actId, tags: [`trope:${trope.key}`] },
+        locality: null,
+      });
+      ScheduleApi.schedule(RENOWN_FOLD_DELAY_MS, () => {
+        RenownApi.recompute().catch((err: unknown) => console.error('narrative: renown fold failed', err));
+      });
+    }
+  }
+
+  if (!trope.telling) return;
+  const vars = tellingVars(binding);
+  for (const [role, id] of Object.entries(binding)) {
+    const body = bodyOf(id);
+    if (!body || !MixinApi.isPersona(body) || MixinApi.isBonded(body)) continue;
+    const who = Object.entries(binding).filter(([r]) => r !== role).map(([, other]) => other);
+    const fields = { template: trope.telling.text, vars, who, where: close.where, tags: [`trope:${trope.key}`] };
+    if (trope.telling.keep === 'every') await body.recordDeed(fields);
+    else if (trope.telling.keep === 'once') await body.recordChronicleOnce(`trope:${trope.key}`, fields);
+    else await body.recordChronicleOnce(`trope:${trope.key}:${perOther || who.join(',')}`, fields);
+  }
+  // ⭐ Said aloud only when surprising (D19 rule 2): against the grain.
+  if (againstGrain && MixinApi.isSensor(againstGrain)) {
+    MessageApi.scene(againstGrain).topic('self.standing').toSelf(ProseApi.format(trope.telling.text, vars)).send();
+  }
+}
+
+@Unshadowable
+export class NarrativeLogic extends ApiLogic {
+  /** See {@link NarrativeApi.recorded}. */
+  @CallSecurity(NarrativeApiCallers)
+  public async recorded(row: BeatSource & Document): Promise<void> {
+    // Most rows are no beat (a wage leg, an escrow hold): nothing to read.
+    if (row.occurrences().length === 0 || !row._id) return;
+    if (!PersistApi.isConnected() && tropes().resident().length === 0) return;
+    // ⭐ The STORED row is the truth — never the object we were handed.
+    const cls = row.constructor as unknown as { findById(id: string): Promise<(BeatSource & Document) | null> };
+    const stored = await cls.findById(row._id);
+    if (!stored) {
+      void DiagnosticApi.record({
+        path: null,
+        channel: 'narrative',
+        severity: 'error',
+        message: `a ${row.constructor.name} handed to the matcher is not in its ledger (${row._id})`,
+      }).catch(() => undefined);
+      return;
+    }
+    await this.match(stored.occurrences());
+  }
+
+  /** See {@link NarrativeApi.occurred}. */
+  @CallSecurity(NarrativeApiCallers)
+  public async occurred(occurrences: readonly BeatOccurrence[]): Promise<void> {
+    // No store, no installed rows — no roster (a bare test world).
+    if (!PersistApi.isConnected() && tropes().resident().length === 0) return;
+    await this.match(occurrences);
+  }
+
+  /**
+   * The beats waiting to be read, per CHOOSER — one at a time for each person,
+   * in the order they came. ⚠ Matching reads the ledgers and then writes them
+   * (has this been told to this person? how often did this trope fire for
+   * them?), so two of one person's beats read at once both see "not yet" —
+   * five pets in a second were told twice (the tropes drive, step 12). Keyed
+   * by the beat's first role (the giver, the worker, the provider…): what a
+   * trope counts and keeps is the chooser's, and two people's beats share
+   * nothing a reading writes, so they need not wait on each other (a single
+   * world-wide line made every NPC's work a delay on a player's telling).
+   * Transient: a restart loses only the queue, never a row.
+   */
+  private matching = new Map<string, Promise<void>>();
+
+  /** Queue each occurrence behind its chooser's earlier beats; resolves when all are read. */
+  private async match(occurrences: readonly BeatOccurrence[]): Promise<void> {
+    await Promise.all(occurrences.map((occ) => this.queueFor(Object.values(occ.roles)[0] ?? '', occ)));
+  }
+
+  private queueFor(chooser: string, occ: BeatOccurrence): Promise<void> {
+    const run = (this.matching.get(chooser) ?? Promise.resolve()).then(() => this.matchNow([occ]));
+    // The last in line clears its key, so the map holds only people mid-reading.
+    const tail: Promise<void> = run
+      .catch(() => undefined)
+      .then(() => {
+        if (this.matching.get(chooser) === tail) this.matching.delete(chooser);
+      });
+    this.matching.set(chooser, tail);
+    return run;
+  }
+
+  /** Match each occurrence against the tropes that close on its beat. */
+  private async matchNow(occurrences: readonly BeatOccurrence[]): Promise<void> {
+    for (const occ of occurrences) {
+      let closing: readonly Trope[];
+      try {
+        closing = await tropes().closingOn(occ.beat);
+      } catch (err) {
+        // @quiet a roster that cannot be read is recorded; the act goes on.
+        void DiagnosticApi.record({
+          path: '/platform/idea/TropeCatalogue',
+          channel: 'narrative',
+          severity: 'error',
+          message: `the trope dictionary could not be read: ${(err as Error).message}`,
+        }).catch(() => undefined);
+        return;
+      }
+      for (const trope of closing) {
+        try {
+          await fire(trope, occ);
+        } catch (err) {
+          // @quiet the act that fired it must never break; the failure is recorded.
+          void DiagnosticApi.record({
+            path: `/morality/tropes/${trope.key}`,
+            channel: 'narrative',
+            severity: 'error',
+            message: `trope '${trope.key}' on '${occ.beat}' (act ${occ.actId}): ${(err as Error).message}`,
+          }).catch(() => undefined);
+        }
+      }
+    }
+  }
+
+}

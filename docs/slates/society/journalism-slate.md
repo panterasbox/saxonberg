@@ -589,6 +589,81 @@ So **the Post contracts the printing trade** (or someday owns a press), and prin
 jobbing printer prints handbills, posters and the Post's edition alike. Distribution is logistics; licensing
 the press is the polity's law; the clandestine press is the anonymous press room on paper.
 
+### ⭐⭐⭐ 2026-11-29 — founding the Post for launch **[DECIDED — the owner]**
+
+Held in the demand and Saxonberg design ([saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8d:
+the Post's newsroom opens at launch, once the Post exists — **no Post row exists today**).
+
+1. **Founded at launch as a real publisher, every seat open** — the seats above; NPCs only in mechanical
+   seats; it publishes nothing until people do.
+2. ⭐ **The cold start.** The lean (*the newsroom elects its editor*) has no newsroom on day one. So the
+   founder holds the appointing authority **as caretaker, for moderators only**, appointed from the one
+   moderator pool — never an editorial seat (the pool is the accepted moderators: a short application the
+   owner reads — [moderation-slate](./moderation-slate.md) § 25b). **When five moderators are seated, they elect the first Editor
+   in Chief from among themselves**, and the caretaker hold **ends**; the trigger is in the charter, public
+   and irrevocable, and the plaque in Saxonberg records the handoff. The owner: *"it's not actionable until
+   there's moderators to do the selection process and they'll probably elect from among their own."*
+   (Five is the default; the owner may change it.)
+3. **The charter confirms the lean** (§ *Who holds the appointing authority*, open question 1): independence
+   as its purpose, and the newsroom choosing every editor after the first.
+4. **No money at launch** — the seats earn labor standing (below); revenue (endowment, subscriptions,
+   advertising) comes later. The paper edition waits for printing content.
+5. **The homepage** — the Post headlines its independence and teases the editor (front-page-slate § 4b):
+   *The Saxonberg Post · an independent paper; its charter keeps it out of the government's hands; it runs the
+   public channels, and its moderators answer to the paper, not the state* · *Editor in Chief · chosen by the
+   Post's moderators from among themselves once there are five · now n* (then *voting*, then the name) ·
+   *Moderators · join the pool · start here*. The owner: *"I just wanna make sure the Post is mentioned
+   somewhere on the homepage to establish some kind of journalistic independence to moderation and to tease
+   the editor position."*
+
+### ⭐⭐⭐ What the Post earns, and why it is special only narrowly **[DECIDED — the owner]**
+
+The owner: *"moderation should earn Labor standing because it's labor for the game … should the Editor in
+Chief earn Labor standing for their job? its not working for the compact it's independent … it feels weird
+to give labor standing to Post moderators but not the editor. but it also seems weird to give consumer
+standing to moderators"* — and then *"if I start up the Terminus Times I have no such grant."*
+
+- **Standing follows what the act is, not where it is staged** ([standing-mint-slate](./standing-mint-slate.md)):
+  labor is work making and running the game for others — content, code, moderating real conduct; consumer
+  standing rewards positive engagement with the game — playing it, including play paid in the fiction's money
+  (⚠ corrected 2026-11-29: this line first said *the giving-blood test* and *play earns neither*; the owner struck
+  the test — standing-mint-slate § *Civic service*). So moderators **and**
+  the editor earn labor; neither earns consumer standing (the conflict rule). ⭐ Refined the same day: the Post's
+  moderators are **state** moderators — their seats funded by the arm's-length grant — while a community's own
+  volunteers are **civilian** and earn consumer standing; one act, one chamber ([moderation-slate](./moderation-slate.md) § 25a).
+- ⭐ **The Post is paid for one thing only: stewarding the public channels** (moderation § 24 — the commons) —
+  through the cascade, **at arm's length**: injected by the channels' **use**, never by judging content, the
+  Compact appointing nobody. The Post shares it among whoever does commons work (the moderators, the editor as
+  their lead) by its own model. **Its journalism gets no subsidy.** Real precedent: the BBC's public-service
+  remit; the US Public Broadcasting Act's funding by formula, insulated from political interference.
+- **All journalism earns alike.** A writer's labor standing comes from **their extent's node**: the Compact
+  injects at a node by its extent's use, and the node shares it by a model from the cascade's menu, by default
+  **authorship share** (each author the share their content drew). So Terminus Times writers are paid from
+  Terminus's node and Post writers from Saxonberg's — the owner: *"they'd have to get paid out of the terminus
+  committee pool … are writers at the paper really 'working' for terminus? I suppose they are creating content
+  like any other content creator making content within the city limits."* Under authorship share it is not
+  dilution: readers' use **adds** to the node's injection by what the writers added; only a fixed-pot model
+  would starve a paper, and that choice is the node's — a story, not a bug. A paper's releases live under its
+  publisher's feed in that extent. Plus the fiction's money for each paper's business.
+- **Stewardship follows the job** — the polity may charter the commons to another outlet (*not a monopoly*).
+- ⚠ **Gap:** draw today credits players *acting in a place*; whether reading a release counts needs checking
+  at requirements.
+- **The prison test, the same rule:** a conduct sentence from the root binds a real account — moderation,
+  labor, even in a diegetic cell; a town's lockup under its own law binds only a character — play, paid in
+  the fiction's money by that town.
+
+### ⭐⭐ The law that establishes it — three layers **[DECIDED — the owner: *"it needs to be law, not just code"*]**
+
+| layer | instrument | holds | real precedent |
+|---|---|---|---|
+| **the constitution** | **freedom of the press** joins Art. IX's *recommended* starter set — for the ratifying convention, not enacted by the founder ([draft-constitution](../../compact/governance/draft-constitution.md) Art. IX) | the press in general | the First Amendment |
+| **a statute — received law** | ⭐ ***the Public Channels Act***, in force since the founding, not enacted by vote ([legal-code-slate](./legal-code-slate.md) § *received law*) — repealable, and a young legislature's meaningful first act: **ordinary law** *the public channels are stewarded by the Saxonberg Post*; **organic law** (Art. X — a supermajority of the affected chamber) ***the arm's-length rule*** — the steward is funded through the cascade by the channels' use, never by judging content, and the Compact appoints nobody to it | the public steward and how it is paid | the Public Broadcasting Act 1967; the BBC's Charter and Agreement |
+| **a charter instrument** | ***the Post's charter*** (legal-code's *charter* — creates a legal person, self-executing), granted at founding | independence; the caretaker hold, moderators only; the five-moderator trigger; the newsroom choosing every editor after the first | the Scott Trust's deed |
+
+**The code implements all three and never replaces them** (*law == code, visible*). There is no statute
+engine yet (civics.md), so the Act and the charter are **drafted now as documents** and move into the law
+tree (`/compact/law/…`) as received law when legal-code ships.
+
 ### Open
 
 1. **The Post's appointing authority** — confirm the independence charter and the newsroom electing its

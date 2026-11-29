@@ -1,0 +1,11 @@
+# Writing a prescription for a patient — the act `prescribe` performs.
+# ⭐ A row for an ACT, not a choice `operate` offers (tropes D9): `act: prescribe`
+# keeps it out of `operate`'s list. What it names is what the act exercises.
+key: prescribe
+label: prescribe
+act: prescribe
+competence:
+  discipline: medicine
+  band: untrained
+difficulty: easy
+beat: aid

@@ -91,7 +91,10 @@ the unwarmed (unit-test / pre-boot) path.
 
 The Api OO sweep retired `TraitApi`/`TraitLogic`: the family lives ON
 `DispositionedMixin` (composed into `Character` beside `PersonaMixin`),
-P4-named per ledger — `imprintSignature` / `imprintDeed` /
+P4-named per ledger — ⭐ `imprintFromTrope` (the ONE write door since
+tropes build 1, gated to the trope matcher; every deed row cites its
+`trope`, `actId` and, for per-other repetition, `counterparty` — see
+[narrative.md](./narrative.md)) /
 `dispositionEntries` / `traitPositions` / `traitPosition` /
 `pronouncedTraits` / `compatibilityWith` / `regardBaselineToward` /
 `seedTraitClaims`. Writers are `SelfOnly`-gated and sealed (`@Final
@@ -189,6 +192,11 @@ drift-inertia (the normalized-position variant); full-surface
 disposition-valence authoring (only a starter set rides authored
 `ActSignature`s today); npc-dialogue voice-from-traits (consumes the
 readable trait-position).
+
+⚠ **Superseded (tropes build 1, 2026-11):** the valence channel, its graft
+and `imprintSignature`/`imprintDeed` are gone; the blood gift is a `give`
+beat the roster's *The Gift of Blood* / *Answering the Call* read. The
+history below is kept for the record.
 
 ⭐ **The channel is CONNECTED (blood-economy build, 2026-10-04).** For a
 year `dispositionValence` was *read-but-ignored* — it appeared in no
