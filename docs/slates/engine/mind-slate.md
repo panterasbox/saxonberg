@@ -1035,10 +1035,14 @@ does not close the door:
   - **magic** — can a construct cast? The arcane science has no answer for a made mind.
   - **the afterlife** (ruling 4) — required before the first player construct.
   - **pain or fault** (ruling 3) — decides whether a player construct feels its wounds as organics do.
-- ✅ **The built-in phone — yes** (the owner: *"the builtin phone sounds great"*). The shipped precedent is the
-  **implant** — a tuner the body bears, always on ([aether-devices](../../subsystems/aether-devices.md)). For a construct
-  the tuner is **a part in its assembly drawing on its own charge**, so it is priced in energy, and it wears and can be
-  repaired or replaced like any part.
+- ⭐ **Modules, not implants** (the owner: *"robots dont take implants the same way an organic does. they take modules
+  that are fitted into their frame"*). An organic **bears** an implant (a slot occupant on the body —
+  [aether-devices](../../subsystems/aether-devices.md)); a construct **is an assembly**, so an upgrade is a **module
+  fitted into its frame** with assembly's one verb `fit` — a part on its bill, joined, worn, repaired, salvaged
+  ([assembly](../../subsystems/assembly.md)). ⭐ **The frame's bays are the balance:** a frame has so many places a
+  module fits, so every module is a choice against another — the tuner, the mana cell, a better motor.
+- ✅ **The built-in phone — yes** (the owner: *"the builtin phone sounds great"*): a **tuner module**, always on,
+  drawing on the construct's own charge — priced in energy, worn and replaced like any part.
 - **The physical side — there are no strength or dexterity stats, so it lands as physics** (the owner: *"there's
   probably implications for bodymass and strength and dex and other physical traits"*):
   - **body mass is an authored row value**, not steel's density × a human's volume (that would be ~500 kg; a real biped
@@ -1058,9 +1062,17 @@ does not close the door:
   construct is not living, so **it has no reserve and cannot cast**; the row simply omits `CasterMixin`. The same law
   cuts both ways: a spell that works on a **living body** (healing, transformation) does nothing to a chassis — repair
   is the only mend.
-  - ⚠ **Soft limits, not immunity:** a construct can still **use a charged magic item** (the item carries its own
-    charge — using a thing is not casting) and can **run on mana** (Stew charges off the spring; `ManaPowered` is the
-    wall socket). Open: confirm items stay usable (ruling 7).
+  - ⭐ **The trickle — the owner's direction, 2026-11-29:** *"I've toyed with the idea of making all magic items draw a
+    tiny amount of mana just so you can't use anything at empty."* Derived honestly: mana moves only by contact, so the
+    user's hand closes the circuit — **the user's mana keys the working, the item's charge pays for it**. Kinds before
+    absolutes (lens 1): it applies to **held items a person works** (a wand, a rod, a ring), never to **fixtures on a
+    supply** (the sconce, the TPA terminal, Stew's oven and charger on the spring) — or a non-caster could not light a
+    room. A caster at empty can use nothing held: spending yourself out is out of magic, not only out of spells.
+  - ✅ **A construct works a held item through a mana-cell module** (ruling 7 — the owner: *"c is cool actually"*). No
+    reserve grows in a chassis, so a fitted **mana cell** — bought, kept charged, taking a bay — stands in for the
+    reserve and pays the trickle. A **fully charged** item works in a construct's hand only with a charged cell fitted.
+    Magic is something a construct **buys**, the same line as its strength. It still **runs on mana** freely (the spring,
+    `ManaPowered` the wall socket) — that is a supply, not a worked item.
 - **The mind build's only obligation now:** keep the meter's inputs on the row (the census), so a playable construct
   is a species row, an intake and the gaps above — never a second mind.
 
@@ -1082,5 +1094,6 @@ does not close the door:
    events, never for the circle's body states.
 6. **Animals** (census rows 7–8) — do they carry the meter (body half, no traits, no moral input)? Lean: yes; a
    spooked mount is composure.
-7. **Magic items in a construct's hands** — no reserve means no casting; can it still use a charged item? Lean: yes
-   (a tool is a tool; soft limits, never an immunity switch).
+7. ✅ **Magic items in a construct's hands — through a mana-cell module** (the owner chose (c) over (a) never and
+   (b) its electric charge standing in, which would make charge mana). ⚠ The trickle itself is the owner's direction
+   for held items; confirm before the magic-items build makes it law.
