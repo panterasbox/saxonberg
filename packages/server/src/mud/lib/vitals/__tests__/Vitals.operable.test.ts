@@ -24,6 +24,8 @@ import { Postures } from '../../slot/Postured';
 import type { OperationDescriptor } from '../Operation';
 import type { OperatingHand } from '../Vitals';
 import type { Trauma } from '../../../platform/idea/Condition';
+import Condition from '../../../platform/idea/Condition';
+import { StuffApi } from '../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { setFlatParts } from '../../species/__tests__/flat-body';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
@@ -176,5 +178,46 @@ describe('neutered — derived from the part, never authored', () => {
     const bull = beast(cattle(), 'male', 900);
     bull.severPart('body.torso.gonads'); // lost at 900 days, past matureAt 400
     expect(bull.getVariant().neutered).toBeUndefined();
+  });
+});
+
+describe('operable — the strain a patient puts on the table (pain D12)', () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    WorldClockApi._resetForTesting();
+    WorldClockApi._setNowProviderForTesting(() => 10_000_000_000);
+  });
+  afterEach(() => WorldClockApi._resetForTesting());
+
+  const seedRow = (path: string, signature: unknown[]): void => {
+    if (StuffApi.findByTemplatePath(path)) return;
+    makeStuffAtPath(() => {
+      const c = new Condition();
+      c.setSignature(signature as never);
+      return c;
+    }, path);
+  };
+  const bleeding = (): Creature => {
+    const bull = beast(cattle(), 'male', 900);
+    bull.afflict({ kind: 'trauma', type: 'laceration', site: 'body.leg.left', severity: 2, bleeding: true } as Trauma);
+    return bull;
+  };
+  const strainOf = (c: Creature): unknown => {
+    const a = c.operable(null, OPS, HAND);
+    return a.ok ? a.strain : a;
+  };
+
+  it('a conscious patient costs × 1.5 time and × 0.8 efficacy, eased by 1 − relief; under, nothing', () => {
+    seedRow('/platform/idea/Condition/test/strain-tea', [{ kind: 'analgesia', relief: 0.6 }]);
+    seedRow('/platform/idea/Condition/test/strain-under', [{ kind: 'sedation', atStage: 1 }]);
+    expect(strainOf(bleeding())).toEqual({ duration: 1.5, efficacy: 0.8 });
+    const eased = bleeding();
+    eased.afflict({ kind: 'affliction', templatePath: '/platform/idea/Condition/test/strain-tea', stage: 1, elapsed: 0 });
+    const s = strainOf(eased) as { duration: number; efficacy: number };
+    expect(s.duration).toBeCloseTo(1.2, 9);
+    expect(s.efficacy).toBeCloseTo(0.92, 9);
+    const under = bleeding();
+    under.afflict({ kind: 'affliction', templatePath: '/platform/idea/Condition/test/strain-under', stage: 1, elapsed: 0 });
+    expect(strainOf(under)).toEqual({ duration: 1, efficacy: 1 });
   });
 });

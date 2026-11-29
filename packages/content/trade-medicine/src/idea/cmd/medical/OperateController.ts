@@ -80,15 +80,14 @@ export default class OperateController extends CommandController<OperateModel> {
     // Compute the durative act.
     const rank = CompetenceBand.rank(band);
     const severity = match.wound?.severity ?? 3;
-    const analgesia = body.analgesiaRelief() > 0;
     const competenceScale = 1 + 0.25 * rank;
+    // ⭐ The patient's state is the body's to price (pain D12): a conscious
+    // patient flinches, eased by one minus their relief.
     const durationS =
       (op.baseDurationS * (1 + (0.5 * severity) / 3)) /
       competenceScale *
-      (conscious ? HARM_DEFAULTS.CONSCIOUS_DURATION_SCALE : 1) *
-      (analgesia ? 0.8 : 1);
-    const efficacy =
-      (0.4 + 0.15 * rank) * (conscious ? HARM_DEFAULTS.CONSCIOUS_EFFICACY_SCALE : 1);
+      match.strain.duration;
+    const efficacy = (0.4 + 0.15 * rank) * match.strain.efficacy;
 
     // The cut: debit half the blood cost now; the rest at completion.
     const bvNow = body.getVitalSign('bloodVolume').rawValue();
