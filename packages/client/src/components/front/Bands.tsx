@@ -474,7 +474,7 @@ export const MastheadSeat = styled.div`
   font-size: 11px;
   letter-spacing: 0.19em;
   text-transform: uppercase;
-  color: ${tokens.color.accent};
+  color: ${tokens.color.fgEmphasis};
 `;
 
 export const FoldBand = styled(FrontBand)`
