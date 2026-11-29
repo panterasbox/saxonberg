@@ -724,10 +724,11 @@ The lounge needs pizza (*"at the very least we want pizza so people can feed the
   (nothing about him is state) — the owner: *"sure whatever."*
 - **He does not socialize** — the owner: *"if he needs to charge yes but I dont really want stew hanging out with the
   regulars or the staff."* He works, and steps away only to charge; no off-shift stay, no visits.
-- **Open — a robot's hierarchy of needs.** The owner: *"I guess we need to talk about a robots hierarchy of needs. is
-  socialization one of them because I would opt for now but I'm willing to talk about it."* For now his needs are **charge**
-  and **upkeep** (parts); whether a sentient construct needs company — and what else sits on a robot's ladder — is a
-  conversation of its own.
+- **Open — a robot's hierarchy of needs → [mind-slate § M6](../engine/mind-slate.md).** The owner: *"I guess we need to
+  talk about a robots hierarchy of needs. is socialization one of them because I would opt for now but I'm willing to talk
+  about it."* For now his needs are **charge** and **upkeep** (parts). The proposal (no robot mind — one meter, read through
+  the species row and the traits; Stew's low company need is his personality, not a robot rule) and its open rulings
+  live in the mind slate, where the build that answers them will read them.
 
 ### The lens pass (2026-11-29)
 

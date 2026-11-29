@@ -925,3 +925,69 @@ the record is how you find out.
 **The flavor gaps** — solid dishes tasting of their ingredients, heat changing flavor, the missing
 sensations, the pantry, a seasoning step — are their own build →
 [flavor-slate](../trades/flavor-slate.md). The mind build needs only the liking read, which ships.
+
+### M6 · ⭐ Constructs — what a robot needs (2026-11-29) **[PROPOSED — rulings open]**
+
+The first sentient construct with a job is **Steward 6, "Stew"**, the lounge kitchen's robot
+([daves-bar-slate](../world/daves-bar-slate.md) § *The kitchen and Steward 6*). The owner: *"I guess we need to talk
+about a robots hierarchy of needs. is socialization one of them because I would opt for now but I'm willing to talk
+about it."* The species ships: *Constructa metallica* — sentient, `diet: ~`, `circadianBand: aperiodic`,
+lifecycle `powered · unpowered · destroyed`, `reproductiveMode: manufactured`, a steel biped.
+
+#### The principle — no robot mind
+
+**One meter for every mind.** M1's equanimity meter does not fork for constructs. What differs is its **inputs**, and
+they are read through two things that already exist:
+
+- **the species row** — *what the body needs*: which body states throttle recovery, which restore it;
+- **the traits** — *what the mind wants*: how much company, work done well, novelty weigh for this person.
+
+So a robot is not a special case in the mind code; it is a species whose body declares different states, and a person
+whose traits are authored like anyone's. This is the [every-X-needs-exceptions](./sleep-slate.md) rule applied
+properly: the exception is **declared on the row**, never an `if construct` in the kernel.
+
+#### Stew's tiers, derived
+
+1. **Charge** — the body's fuel. Low charge **throttles recovery** the way hunger does (hangry is a throttle, not a
+   drain); empty is the lifecycle's `unpowered` — not death, not the dying clock. Recharging at the kitchen stand is his
+   rest, and his rest is set by his own charge (already decided).
+2. **The body's state** — the construct's equivalents of the animal list: **wear** (assembly's localized wear — joints
+   and servos worn by the miles he walks), **heat** (the thermal subsystem — a hot kitchen, a hard shift), **grime**
+   (cleanliness, shipped — a body is soilable). Each throttles recovery while it lasts, like cold or tiredness.
+3. **What restores him** — a full charge, a fresh part fitted, a clean chassis, and **work done well**, weighted by his
+   **diligence** trait. That last is his *liking* — the bar's liked drink, for a body with no diet. ⚠ Whether work
+   restores *anyone* with high diligence (not only constructs) is the same question; the answer should be yes.
+4. **Company** — weighted by **sociability**, exactly as for anyone. ⭐ **Stew's sociability is authored low**, so his
+   not socializing is *his personality*, not a robot rule — one trait value changes it, and another construct written
+   warm would seek company and be restored by it. This answers the owner's question: socialization is on the ladder, at
+   whatever weight the person's traits give it; for Stew, near zero, which is the owner's *"opt for now."*
+5. **Purpose and self** — what he saves his leftover pay for (a record for the jukebox, a tip in the bartenders' jar, a
+   better part) is the **NPC content pass's** — an NPC decides from who he is, in beats, never an authored schedule.
+
+#### What this asks of the mind build (the plan)
+
+- **The meter's inputs are rows, not a list in code.** M1 names hunger, thirst, cold, tiredness, pain, grime; the build
+  makes "which body states throttle recovery" a declaration a species (or its body plan) carries, so a construct row
+  lists charge, wear, heat, grime and no kernel file names a robot. ⚠ Census the exceptions first: constructs, the
+  shade (`undead`, no body), animals (no moral pack, a simpler mind?), and the aperiodic in sleep.
+- **Restorers are rows too.** "A liked meal restores" generalizes to "a liked *thing* restores": the liking read
+  already ships for food; the build gives it a second source (a fitted part, a charge topped up, work done well).
+- **Traits weight the social and purpose inputs for everyone** — sociability for company, diligence for work. No
+  species weights them; the person does.
+- **Readers unchanged.** Composure, starting/stopping, emotes, regard, substances (a construct has no substance input
+  unless content gives it one — a solvent, a bad firmware patch — which is content, not kernel).
+- **The first consumer is Stew.** The mind build's drive should include him: a long round lowers charge and adds wear,
+  his recovery slows, a charge and a part restore him, and nothing about him reads "robot" in the code.
+
+#### The open rulings (lens 4 — values; the owner's)
+
+1. **One meter, inputs through species and traits** — accept as the principle? *(lenses 1 and 2 favor it: one model to
+   learn, a new construct is rows.)*
+2. **Stew's tiers as derived above** — charge · body state · restorers (with work-done-well) · company by trait ·
+   purpose left to content.
+3. **Pain or fault** — does a construct *suffer* damage (pain spends and throttles, like ours), or only *register* it
+   (a fault that throttles but does not hurt)? A values question: it decides whether harming a robot is cruelty.
+4. **A destroyed sentient construct** — the lifecycle has `destroyed`. Does it get the **afterlife** (the shade, the
+   `passage` floor — [afterlife-slate](../world/afterlife-slate.md) covers people and animated built bodies, not a
+   sentient machine dying), a **backup** (restore from a saved mind — which makes death cheap for exactly one species),
+   or an **ending**? No derivable answer; it must be decided anyway.
