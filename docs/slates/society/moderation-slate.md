@@ -1215,6 +1215,29 @@ assessment not a final exam. the whole point is to assess and place you. a final
 5. **A final exam** (a moderation certificate) is a different, later thing — if the staff want one.
 6. **When** — the university is not in the demo; built when it arrives.
 
+### 25g. ⭐⭐ The Constabulary at launch (2026-11-29) **[DECIDED — the owner: *"yes to all four, before the power utility"*]**
+
+What is designed stands — separation-of-powers § 7r (keeps the peace between players, never content; *keeps the
+peace and serves process*), § 14a here (holds are the executive's, sentences the court's; holds expire; court day on
+the weekly stream), § 23 (jurisdiction follows the extent; the reserved list goes to the root). At launch:
+
+1. **The owner is caretaker High Constable** until they pick one — most likely one of the moderators (*"the constable
+   is mine to appoint whoever I want but it'll most likely be one of the mods too"*). § 7r's floor confirmation waits
+   for a floor; the owner appoints as acting PM meanwhile.
+2. **Constables are deputized moderators** (§ 25b) on the ladder (§ 25e): the Constabulary's seats carry **the highest
+   ceiling, band 4**, so a constable uses what their band allows, up to bans and IP bans. **Reach is the root** — for its
+   jurisdiction only (reports with no local home, escalations from first-line teams, the reserved list); **holds only**;
+   sentences go to the owner on court day (a pool of one, the audience an advisory jury).
+3. ⚠ **Incompatible seats** (§ 7r): the High Constable, Sergeant at Arms, Editor in Chief and Clerk of the Court cannot
+   be one person — a moderator made High Constable who is later elected Editor in Chief chooses one.
+4. **No headquarters** — constables work from anywhere (saxonberg-city-slate § 3).
+5. ⭐⭐ **The go-live list (§ 19) is a prerequisite for the demo, built before the power utility** — none of it ships
+   (no mute, ban, report or log verb): the office and its committee holding the realm; delete · mute · eject · ban (with
+   the network ban); targeting by line, report and identity; durations that end themselves; the record, the offender's
+   notice and the unnamed public log; `report` and the appeal path; personal mute and block; the Twitch relay (retract
+   on deletion, *also on Twitch*, sanctions on external identities); the conduct code published; the host's slur filter.
+   Without it the moderators have no tools — and the demo is where the stream is invited in.
+
 ### ⭐ The host's slur filter — needed now
 
 The instance is on the public web today. **The host's floor** — the operator as host, a separate actor
