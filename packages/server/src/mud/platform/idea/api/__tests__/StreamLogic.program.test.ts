@@ -550,7 +550,7 @@ describe('the front page\'s program — frontListing (D14)', () => {
     faces = [];
     vi.spyOn(CompactApi, 'publicFaceOf').mockImplementation(async (id: string) => {
       faces.push(id);
-      return id === 'ada' ? { name: 'Ada', seat: 'Prime Minister', acting: true } : id === 'bo' ? { name: 'Bo' } : null;
+      return id === 'ada' ? { name: 'Ada' } : id === 'bo' ? { name: 'Bo' } : null;
     });
     vi.spyOn(AppApi, 'setting').mockImplementation(((k: string) =>
       k === 'stream.featuredProgram' ? featured : '') as never);
@@ -607,7 +607,7 @@ describe('the front page\'s program — frontListing (D14)', () => {
     featured = 'cafe-hour';
     const show = await StreamApi.frontListing();
     expect(faces).toEqual(['ada']);
-    expect(show?.host).toEqual({ name: 'Ada', seat: 'Prime Minister', acting: true });
+    expect(show?.host).toEqual({ name: 'Ada' });
     featured = 'other-show';
     expect((await StreamApi.frontListing())?.host).toEqual({ name: 'Bo' });
   });

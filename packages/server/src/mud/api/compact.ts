@@ -81,12 +81,13 @@ export interface CompactCharacterView {
 }
 
 /**
- * The public face of an account (D11): its Compact character's name and
- * the Compact seat that character holds, if any.
+ * A public face (D11): a Compact character's name — all an account's face
+ * ({@link CompactApi.publicFaceOf}) carries — and, for a seat's holder
+ * ({@link CompactApi.publicFaceOfOffice}), the seat, `acting` and the avatar.
  */
 export interface CompactPublicFace {
   name: string;
-  /** The display name of the first Compact office it holds, if any. */
+  /** The seat's display name (a seat holder's face only). */
   seat?: string;
   /** True while that seat rests on the founder default. */
   acting?: boolean;
@@ -228,14 +229,13 @@ export class CompactApi {
 
   /**
    * ⭐ The public face of the account behind `playerId` (D11): its Compact
-   * character's name, and the first Compact seat that character holds —
-   * `acting` while the seat rests on the founder default (no hand-off
-   * recorded). `null` when the account has no character. The show's host
-   * line reads this; nothing in it can carry an email or a handle.
+   * character's NAME, and nothing else. `null` when the account has no
+   * character. The show's host line reads this; nothing in it can carry an
+   * email or a handle. A seat's holder is {@link publicFaceOfOffice}.
    */
   public static async publicFaceOf(
     playerId: string
-  ): Promise<CompactPublicFace | null> {
+  ): Promise<Pick<CompactPublicFace, "name"> | null> {
     return logic().publicFaceOf(playerId);
   }
 

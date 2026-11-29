@@ -248,8 +248,8 @@ export class StreamApi {
    * (`stream.featuredProgram`), else null. So a link only ever selects
    * among programs' proven feeds, and the answer names the program the
    * client must use from then on. It carries the show's `host` line
-   * (front-page-sources D11, `CompactApi.publicFaceOf`) — a name and a
-   * seat, never a credential.
+   * (front-page-sources D11, `CompactApi.publicFaceOf`) — a name, never a
+   * credential.
    */
   static frontListing(
     watch?: string,

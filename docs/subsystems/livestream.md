@@ -228,9 +228,9 @@ unless a link named one (`?watch=<name>&carrier=<c>`). The answer carries
 the title, live flag, `schedule`/`nextShowAt`, the PROVEN feeds only, and
 ⭐ the **host line**: `Program.hostPlayerId()` (the player whose home owns
 it — `/home/<playerId>` exactly — else the runner, else none) →
-`CompactApi.publicFaceOf` → `{ name, seat?, acting? }`, the account's
-Compact character and its first Compact seat (governance.md § The Compact
-character). The tile prints the host, never `ownerName`; no credential is
+`CompactApi.publicFaceOf` → `{ name }`, the account's Compact
+character's name and nothing else — the seat is the masthead's
+(governance.md § The Compact character). The tile prints the host, never `ownerName`; no credential is
 in the shape. Nothing is shown when no program is named or featured.
 
 ## The client and the overlay

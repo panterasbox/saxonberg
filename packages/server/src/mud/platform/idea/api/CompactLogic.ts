@@ -271,31 +271,18 @@ async function assignOfficeImpl(
 
 /**
  * ⭐ D11 — the public face of the account behind `playerId`: its Compact
- * character's name and the first Compact seat (apparatus order — the Prime
- * Minister's first) that character holds, `acting` while that seat rests
- * on the founder default. `null` when the account has no character or its
- * character has no recorded name. ⛔ Nothing here can carry a credential.
+ * character's name, and only that (the show's host line). `null` when the
+ * account has no character or its character has no recorded name.
+ * ⛔ Nothing here can carry a credential.
  */
 async function publicFaceOfImpl(
   playerId: string
-): Promise<CompactPublicFace | null> {
+): Promise<Pick<CompactPublicFace, "name"> | null> {
   const account = await accountOfPlayer(playerId);
   const compact = account?.compactCharacterId() ?? null;
   if (compact === null) return null;
   const name = await characterName(compact);
   if (!name || name === compact) return null;
-  const reg = lookupOfficeRegistry();
-  if (reg) {
-    for (const office of OFFICE_APPARATUS) {
-      const held = await reg.holderOf(office.getKey());
-      if (held.kind === "unknown" || held.holderPlayerId !== compact) continue;
-      return {
-        name,
-        seat: office.getDisplayName(),
-        acting: held.kind === "founder",
-      };
-    }
-  }
   return { name };
 }
 
@@ -563,7 +550,9 @@ export class CompactLogic extends ApiLogic {
 
   /** See {@link CompactApi.publicFaceOf}. */
   @CallSecurity(CompactApiCallers)
-  public async publicFaceOf(playerId: string): Promise<CompactPublicFace | null> {
+  public async publicFaceOf(
+    playerId: string
+  ): Promise<Pick<CompactPublicFace, "name"> | null> {
     return publicFaceOfImpl(playerId);
   }
 

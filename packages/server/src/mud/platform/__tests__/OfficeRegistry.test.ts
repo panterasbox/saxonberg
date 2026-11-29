@@ -432,7 +432,7 @@ describe('OfficeRegistry', () => {
       });
     });
 
-    it('publicFaceOf: Acting on the default, the seat alone after a hand-off, nothing for another character', async () => {
+    it('publicFaceOf answers the name only; publicFaceOfOffice carries the seat, Acting on the default', async () => {
       process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
       installInMemoryStore();
       seedFounderWithTwo();
@@ -440,22 +440,21 @@ describe('OfficeRegistry', () => {
       vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) =>
         id === 'founder' ? 'Odile Marsh' : id === 'alice' ? 'Alice Fenn' : 'Alt Body',
       );
-      expect(await CompactApi.publicFaceOf('founder-alt')).toEqual({
+      // The account's face is its Compact character's name — no seat.
+      expect(await CompactApi.publicFaceOf('founder-alt')).toEqual({ name: 'Odile Marsh' });
+      expect(await CompactApi.publicFaceOfOffice('prime-minister')).toMatchObject({
         name: 'Odile Marsh',
         seat: 'Prime Minister',
         acting: true,
       });
       seedDoc('users', { playerIds: ['alice'] });
       seedDoc('office_holders', { officeKey: 'prime-minister', holderId: 'alice' });
-      expect(await CompactApi.publicFaceOf('alice')).toEqual({
+      expect(await CompactApi.publicFaceOf('alice')).toEqual({ name: 'Alice Fenn' });
+      expect(await CompactApi.publicFaceOfOffice('prime-minister')).toMatchObject({
         name: 'Alice Fenn',
         seat: 'Prime Minister',
         acting: false,
       });
-      // The founder still holds the other defaults, but not the PM's seat.
-      const founderFace = await CompactApi.publicFaceOf('founder');
-      expect(founderFace?.seat).not.toBe('Prime Minister');
-      expect(founderFace?.acting).toBe(true);
       // An account with no character has no face.
       expect(await CompactApi.publicFaceOf('nobody')).toBeNull();
     });

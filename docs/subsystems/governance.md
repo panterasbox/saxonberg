@@ -195,14 +195,15 @@ untouched — any character, by play standing.
   DEFAULT is no lock, it follows the designation. Also `compact-no-account`
   (a guest), `compact-not-yours`, `compact-unchanged`. The write restamps
   the account pointer on every live body of the account (D6).
-- **The public face**: `CompactApi.publicFaceOf(playerId)` → `{ name,
-  seat?, acting? }` — the account's Compact character's stored name, the
-  first office in apparatus order it holds, and whether that seat is the
-  founder default; the show tile's host line uses its name only.
-  ⭐ `CompactApi.publicFaceOfOffice(officeKey)` answers the same shape for
-  whoever holds a SEAT, plus the holder's `avatar` (`PersonaMixin`, a media
-  key) — the front page's **masthead** is the Prime Minister's (client-shell.md
-  § The front door). Neither can carry a credential.
+- **The public face**: `CompactApi.publicFaceOf(playerId)` → `{ name }` —
+  the account's Compact character's stored name, and nothing else; the
+  show tile's host line reads it.
+  ⭐ `CompactApi.publicFaceOfOffice(officeKey)` answers whoever holds a SEAT:
+  `{ name, seat, acting?, avatar? }` — the seat's display name, `acting`
+  while it rests on the founder default, and the holder's `avatar`
+  (`PersonaMixin`, a media key) — the front page's **masthead** is the Prime
+  Minister's (client-shell.md § The front door). Neither can carry a
+  credential.
 - ⚠ **Deferred seams**: no character deletion ships — the act that adds it
   calls the same lock and relies on the first-character fallback; the
   ballot verb compares `CompactApi.compactCharacterOf(...)` with the voter

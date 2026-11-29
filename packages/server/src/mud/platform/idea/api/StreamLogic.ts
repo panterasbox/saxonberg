@@ -627,11 +627,7 @@ export class StreamLogic extends ApiLogic {
     // names it. The in-game listing never computes it.
     const hostId = program.hostPlayerId();
     const face = hostId ? await CompactApi.publicFaceOf(hostId) : null;
-    if (face) {
-      show.host = { name: face.name };
-      if (face.seat) show.host.seat = face.seat;
-      if (face.acting) show.host.acting = true;
-    }
+    if (face) show.host = { name: face.name };
     return show;
   }
 
