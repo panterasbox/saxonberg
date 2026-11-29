@@ -183,3 +183,43 @@ describe('⛔ the hiring criterion vocabulary is CLOSED', () => {
     ).toThrow(/no keyway/);
   });
 });
+
+describe('Position — duties, kit, coveredBy (agent-taxonomy D5)', () => {
+  const base = { key: 'smith', label: 'working the forge', wageRate: 5 };
+
+  it('round-trips duties (with `while` and `as`), kit and cover', () => {
+    const data = {
+      ...base,
+      duties: [
+        { brain: '/lib/behavior/stokes', trigger: 'candidate' },
+        { brain: '/lib/behavior/cellars', trigger: 'candidate', as: 'cold-store', while: 'held' as const, config: { home: '/x' } },
+      ],
+      kit: ['/stuff/thing/clothes/field-jacket', { template: '/stuff/thing/clothes/blazer', as: 'jacket' }],
+      coveredBy: 'proprietor' as const,
+    };
+    const p = Position.fromData(data);
+    expect(p.serialize()).toEqual(data);
+    expect(Position.fromData(p.serialize()).serialize()).toEqual(data);
+  });
+
+  it('a seat with none of them serializes as before', () => {
+    expect(Position.fromData(base).serialize()).toEqual(base);
+  });
+
+  it('⚠ throws on a duty with no brain, no trigger, or an unknown `while`', () => {
+    expect(() => Position.fromData({ ...base, duties: [{ trigger: 'candidate' }] as never })).toThrow(/names no brain/);
+    expect(() => Position.fromData({ ...base, duties: [{ brain: '/b' }] as never })).toThrow(/names no trigger/);
+    expect(() =>
+      Position.fromData({ ...base, duties: [{ brain: '/b', trigger: 'candidate', while: 'always' }] as never }),
+    ).toThrow(/while: always/);
+  });
+
+  it('⚠ throws on a kit entry that is neither a path nor { template, as }', () => {
+    expect(() => Position.fromData({ ...base, kit: [{ template: '/j', count: 2 }] as never })).toThrow(/Position.kit\[0\]/);
+    expect(() => Position.fromData({ ...base, kit: [7] as never })).toThrow(/Position.kit\[0\]/);
+  });
+
+  it('⚠ throws on an unknown cover', () => {
+    expect(() => Position.fromData({ ...base, coveredBy: 'anyone' } as never)).toThrow(/coveredBy/);
+  });
+});

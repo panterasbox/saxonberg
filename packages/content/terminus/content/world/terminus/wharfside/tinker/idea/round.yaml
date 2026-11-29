@@ -23,6 +23,11 @@ data:
       wageRate: 3
       headcount: 1
       fulfills: [smithing, carpentry, tailoring, leatherwork]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /lib/behavior/stokes
+          trigger: candidate
   rosterSlots:
     - positionKey: tinker
       assignee: /world/terminus/wharfside/tinker/agent/tinker

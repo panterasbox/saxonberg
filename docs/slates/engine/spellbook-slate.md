@@ -241,6 +241,11 @@ in combat."*
 - ⭐ **Potions are pharmacology — the route decides the onset**: a **draught** (swallowed — slow;
   before or after), a **drop under the tongue** (fast, small), a **vapor** (inhaled — fastest;
   second wind), a **dart** (injected — immediate). A combat healing potion is a vapor or a drop.
+- ⭐ **A potion is any spell effect carried in a liquid** (the owner, 2026-11-28 — and *"even the
+  bulkable part could be negotiated"*); healing is one case among many. **A thrown vial gets no rule of
+  its own**: a splash reaches only the skin, and the route decides how much of the effect gets through
+  — usually little. *"It feels like a reach to do something that wands do better"*: ranged effects are
+  the wand's. → [pharma-slate](../trades/pharma-slate.md) § *How medicine works* (P3, the routes).
 
 ### 5d. Coatings
 

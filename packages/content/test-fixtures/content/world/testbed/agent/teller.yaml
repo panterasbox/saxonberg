@@ -3,6 +3,8 @@
 # as an `Extra` and with no costume from another pack).
 # ⚠ TEST-ONLY.
 class: /platform/agent/Extra
+# ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
+extends: /stuff/agent/person
 data:
   keywords: [teller, clerk, bank]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens

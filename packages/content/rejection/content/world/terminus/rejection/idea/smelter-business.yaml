@@ -21,10 +21,28 @@ data:
       noun: smelterman
       label: holding the furnace at heat
       wageRate: 6
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⭐ (ceramics D20) The keeper relines the house furnace when its lining
+        # has worn thin: buys firebrick at the store on the house's card and
+        # fits it — every step a verb a player could type.
+        - brain: /trade/ceramics/behavior/relines
+          trigger: candidate
+          config:
+            furnace: /trade/smelting/thing/furnace
+            counter: /world/terminus/rejection/thing/store-counter
+            # ⭐ What this worker knows of the world — an extent; every walk is
+            # planned within it and taken a `go` at a time (B107; it was a
+            # hand-written `ways:` list).
+            knows: /world/terminus/rejection
     - key: buyer
       noun: buyer
       label: weighing ore at the shed
       wageRate: 5
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/blazer
     # ⭐⭐ The ASSAYER — and this seat cost the build almost nothing,
     # which is the finding.
     #

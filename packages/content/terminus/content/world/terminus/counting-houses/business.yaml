@@ -42,15 +42,38 @@ data:
       noun: teller
       label: working the Goodkin counter
       wageRate: 5
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/blazer
     - key: officer
       noun: officer
       label: hosting the Goodkin Circle
       wageRate: 6
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/blazer
     # ⭐ The man on the arch (cleanliness D29) — he judges only on shift.
     - key: doorman
       noun: doorman
       label: on the Goodkin door
       wageRate: 3
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /lib/behavior/doorman
+          trigger: arrival
+          config:
+            greets:
+              - "Good day to you."
+            regardAdmits: 60
+            dressCode:
+              turnsAway:
+                - { outer: [apron, smock, overall, overalls], where: torso, say: "Not in your working clothes, if you please. The Circle is through here." }
+                - { soiledAbove: marked, say: "I'm afraid not in that state. There's a bathhouse off the market." }
+                - { bare: [torso], say: "Not like that. Put something on." }
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/greatcoat
   rosterSlots:
     - positionKey: teller
       assignee: /world/terminus/counting-houses/agent/teller

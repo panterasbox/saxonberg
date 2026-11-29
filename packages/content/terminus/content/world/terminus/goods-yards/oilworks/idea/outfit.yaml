@@ -17,6 +17,23 @@ data:
       label: running the oil works' floor
       wageRate: 3
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/shopkeeping/behavior/consigns
+          trigger: candidate
+          while: held
+          config:
+            stock: /world/terminus/goods-yards/oilworks/thing/stock
+            shelf: /world/terminus/counting-houses/distributor/thing/counter
+            # A cask is heavy — a few to a walk, not a dozen loose goods.
+            batch: 4
+            ask:
+              # ⭐ Priced so a night of an oil-lit town's lighting (6 L at ~2/L)
+              # costs about what envelope's calibrated 4 × 3 streets did (12):
+              # a 40 L cask at 80 is 2 credits the litre, and the demand
+              # survives as a market price rather than a constant.
+              fuel:lamp-oil: 80
   rosterSlots:
     - positionKey: hand
       assignee: /world/terminus/goods-yards/oilworks/agent/hand

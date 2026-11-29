@@ -5,6 +5,8 @@
 # `maintains` cadence (the landlord-shell upkeep the term owes) joins
 # him in the condition wave.
 class: /world/terminus/mayfield-row/agent/Walter
+# ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
+extends: /stuff/agent/person
 data:
   name: Walter
   keywords: [walter, house, manager, pencil, behind, ear]

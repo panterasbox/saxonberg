@@ -32,7 +32,10 @@ describe('the colorman and the house painter', () => {
 
   it('the house painter paints through the brain, with a brush and a pot', () => {
     const tam = rowsUnder(join(ROOT, 'wharfside/colorman/agent')).find((r) => r.data.name === 'Tam Rook')!;
-    expect((tam.data.behaviors as { brain: string }[]).map((b) => b.brain)).toContain('/trade/painting/behavior/paints');
+    // ⭐ Painting is the housepainter SEAT's work (agent-taxonomy W5).
+    const round = parse(readFileSync(join(ROOT, 'wharfside/colorman/idea/painters-round.yaml'), 'utf8')).data;
+    const seat = (round.positions as { key: string; duties?: { brain: string }[] }[]).find((p) => p.key === 'housepainter');
+    expect(seat?.duties?.map((b) => b.brain)).toContain('/trade/painting/behavior/paints');
     expect(tam.data.props).toEqual(expect.arrayContaining(['/trade/painting/thing/brush', '/trade/painting/thing/ochre-oil-paint']));
   });
 

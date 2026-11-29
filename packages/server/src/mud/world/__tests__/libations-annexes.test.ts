@@ -22,6 +22,7 @@ import {
   effectiveRow,
   inheritanceIndex,
 } from '../../../../scripts/pack-roots';
+import { dumpRows } from '../../../../scripts/resolved-rows';
 import { describe, it, expect , beforeEach } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, sep, relative } from 'node:path';
@@ -88,6 +89,12 @@ function walk(dir: string): string[] {
 
 /** Every template row every shipped pack carries (recipes excluded). */
 const INHERIT = inheritanceIndex();
+/**
+ * ⭐ Each person WITH their seats folded in (agent-taxonomy W5): a hand's
+ * `consigns` is their seat's duty now, and what this file asks is what
+ * the hand DOES — the row plus the job.
+ */
+const COMPOSED = dumpRows(INHERIT, { composeSeats: true });
 
 function allRows(): Row[] {
   const rows: Row[] = [];
@@ -107,7 +114,7 @@ function allRows(): Row[] {
       const path = '/' + rel.replace(/\.yaml$/, '');
       const eff = effectiveRow(path, INHERIT.rows, INHERIT.rules);
       if (eff.error || !eff.class) continue;
-      rows.push({ pack, path, class: eff.class, data: eff.data });
+      rows.push({ pack, path, class: eff.class, data: COMPOSED[path]?.data ?? eff.data });
     }
   }
   return rows;

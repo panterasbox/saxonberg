@@ -84,17 +84,17 @@ const MILL_FLOOR = YAML.parse(
     'utf8',
   ),
 ) as { data: Record<string, unknown> };
-const SPINNER = YAML.parse(
-  readFileSync(
-    fileURLToPath(
-      new URL(
-        '../../../../terminus/content/world/terminus/wharfside/mill/agent/spinner.yaml',
-        import.meta.url,
+/** The spinner's SEAT at the mill — where her `weaves` lives (agent-taxonomy W5). */
+const SPINNER_SEAT = (
+  YAML.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL('../../../../terminus/content/world/terminus/wharfside/mill/idea/outfit.yaml', import.meta.url),
       ),
+      'utf8',
     ),
-    'utf8',
-  ),
-) as { data: Record<string, unknown> };
+  ) as { data: { positions: Array<{ key: string; duties?: unknown[] }> } }
+).data.positions.find((p) => p.key === 'spinner')!;
 
 describe('the weaves beat is bounded and literal', () => {
   it('drives the literal verbs, and nothing else', () => {
@@ -202,7 +202,8 @@ describe('the mill has an input, and it is at the RAW end', () => {
 
 describe('the mill floor is wired', () => {
   it('the spinner MAKES and the weaver CARRIES', () => {
-    const behaviors = SPINNER.data.behaviors as Array<{
+    // ⭐ Weaving is the spinner SEAT's work (agent-taxonomy W5).
+    const behaviors = SPINNER_SEAT.duties as Array<{
       brain: string;
       trigger: string;
       config?: Record<string, unknown>;

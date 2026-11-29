@@ -63,7 +63,7 @@ const GOVERNMENT_SEEDS = [
   "stuff/idea/Government/eternal-university.yaml",
 ];
 
-const CLERK_PATH = "/world/terminus/registry/clerk";
+const CLERK_PATH = "/world/terminus/registry/agent/clerk";
 
 async function wireFromSeeds(): Promise<void> {
   makeStuffAtPath(() => new AddressRegistry(), "/platform/idea/AddressRegistry");
@@ -191,7 +191,7 @@ describe("the civics flagship (authored seeds, end-to-end)", () => {
   });
 
   it("the clerk's authored domicile resolves [city, realm]", async () => {
-    const clerkSeed = seedData("world/terminus/registry/clerk.yaml");
+    const clerkSeed = seedData("world/terminus/registry/agent/clerk.yaml");
     const clerk = makeStuffAtPath(() => {
       const n = new NPC();
       n.setDomicileAddress(String(clerkSeed._domicileAddress));

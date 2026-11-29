@@ -208,7 +208,9 @@ morgue is like.
    clinical-medicine's own Left already names **veterinary** as *a
    `health` Discipline branch, not a trade*, so the answer probably lives
    there.
-3. **Does butchery and autopsy share the act?** `ButcherController`
+3. ✅ **Answered 2026-11-28** ([surgery-specialty-slate](./surgery-specialty-slate.md) S4–S5): one way
+   of cutting a body, and whether it is alive is the difference; coroner or medical examiner is the
+   polity's; the cadaver supply is a story. — *Was:* **Does butchery and autopsy share the act?** `ButcherController`
    already opens bodies. Same act, different question asked — worth
    checking before a second opening mechanism is written.
 4. **What an opened body looks like to `look`** — the presentation

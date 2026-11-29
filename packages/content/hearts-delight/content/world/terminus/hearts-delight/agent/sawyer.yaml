@@ -7,10 +7,10 @@
 # She keeps the frame running and the stacks dated, and she can tell you
 # to the week how long a board has stood.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`).
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`).
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   lifecycleState: alive
   name: Tamsin Rook

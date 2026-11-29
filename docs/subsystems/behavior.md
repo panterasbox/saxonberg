@@ -722,6 +722,26 @@ later for free **because** brain resolution stays purely path-driven —
 no site hardcodes a brain's canonical path, and no registry assumes one
 path per brain-name.
 
+## Lent behaviors and the entry key (agent-taxonomy, 2026-11)
+
+- **`behaviors:` inherits entry by entry** (`inherit: 'by-entry'`,
+  `entryKey: 'brain'`): a child row keeps its parent's behaviors,
+  replaces one by listing the same brain (or `as`), and drops one with
+  `{ remove: <key>, why: <text> }` (templates.md § Inheritance).
+- **An entry's identity is `as`, else the brain** — in the merge AND on
+  the beat: two entries of one brain (the brewing hand's `cellars` for
+  the brewhouse and the cold store) are two wirings with two intentions,
+  and `Intention.key` names which. `fireBeat(name)` takes a key or a
+  brain path.
+- ⭐ **`lendBehaviors(source, lent)`** wires specs that are not the
+  host's own row — a seat's duties ([employment.md](employment.md)) —
+  through the same per-spec path as the row's, each under an optional
+  `gate` checked at the candidate list, the cadence fire and the witness
+  dispatch. Re-lending the same specs keeps the wirings (scratch state
+  survives a shift flip); an empty list takes them back. Nothing lent is
+  persisted. `getBehaviors()` is the row's own, then every lent spec —
+  so `canEvict`, `converse` and `calledToAt` see the job too.
+
 ## CMS save-gate validation
 
 References are validated at two points: at resolution time (the path
@@ -730,7 +750,8 @@ loads or `act` is skipped) and at the **save-gate**.
 parsing a content template — for every `behaviors[].brain` string it
 runs `StuffApi.resolveExport(path, 'brain')` and rejects the save with
 `CmsError('invalid')` if the brain doesn't resolve, so a typo'd or
-dangling brain path is caught at author time, not silently at spawn.
+dangling brain path is caught at author time, not silently at spawn. A house's
+`positions[].duties` are checked the same way (agent-taxonomy).
 
 ## Downstream seams
 

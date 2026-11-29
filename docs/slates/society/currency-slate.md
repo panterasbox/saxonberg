@@ -275,3 +275,32 @@ retired `sovereign`/`crown` names had never been seen by a player"*).
   of the store mechanism (coin lines per denomination, the audit as
   stocktake), claims kept in the sealed `bank_ledger`, never in receipt
   documents.
+
+## ⭐⭐ The hundredth — the zorkmid's scale (2026-11-29) **[DECIDED — the owner]**
+
+Held in the Eternal City design ([eternal-city-slate](../world/eternal-city-slate.md)), while pricing
+the bar at 3z a drink. The owner: *"I'm trying to work with like 1z = $1 abouts if I can and nothing
+costs less than a buck"* — and, on whether to inflate 10× or 100×, *"we need to decide that like today."*
+
+**Today** a minor unit IS a zorkmid (`Currency.renderMinor` prints `"3 zorkmids"`): whole integers, no
+subunit. That holds for posted prices and breaks for everything computed — a 5% tax on a 3z drink, the
+network fee's split, interest, a commission, a mana rate per τ, a stocking price at 3 × 1.5.
+
+1. **A zorkmid stays about a dollar; money is stored in hundredths of a zorkmid.** Inflating 100× is the
+   same arithmetic with the $1 feel lost; 10× is still lumpy. Lens 1 decides it — real money has a
+   subunit for exactly this.
+2. **Posted prices are whole zorkmids, by convention** — menus, fares, wages, shop prices. Anything
+   computed is exact to the hundredth, and a line shows a fraction only when it has one (*3 zorkmids*,
+   *2.15 zorkmids*).
+3. ⭐ **The hundredth is unnamed** — the owner: *"I chose zorkmid specifically because nethack only has
+   1 unit and it's my biggest inspiration. DF is another one but thats still 1 unit"* … *"I think we're
+   gonna need a name, but maybe it's something we can leave unnamed for launch and maybe culture will
+   name it."* It shows as decimals of a zorkmid (the US *mill*'s precedent: a unit in the arithmetic
+   that almost nobody names). When the community names it, the name can become official — perhaps by an
+   act of the Compact (lens 7).
+4. **Cash stays in whole zorkmids** — a cash total rounds to the nearest zorkmid, a card pays exact (the
+   no-penny practice of Canada and Australia); no subunit coin, no new coin mass. A lean the owner
+   accepted with the rest.
+5. **The cost is one sweep** — every authored amount × 100 and the renderer; no players, no data, no
+   migration. Today's prices (3z · 4z · 1z, 1z an hour, the 20z Arrival Note) are unchanged; only their
+   storage moves.

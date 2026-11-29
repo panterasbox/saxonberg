@@ -31,6 +31,17 @@ data:
       label: on his own ground at the fringe
       wageRate: 0
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/mining/behavior/delves
+          trigger: candidate
+          while: held
+          config:
+            home: /world/terminus/rejection/place/fringe-claim
+            shelf: /world/terminus/rejection/thing/assay-counter
+            ask: 6
+            batch: 3
   rosterSlots:
     - positionKey: hewer
       assignee: /world/terminus/rejection/agent/independent

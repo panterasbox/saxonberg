@@ -218,8 +218,11 @@ export abstract class Character extends CharacterBase {
    * other garment that would not go on (callers call it once; `costume`
    * holds a once-flag for exactly this).
    */
-  public async wearGarments(paths: readonly string[]): Promise<void> {
-    if (paths.length === 0) return;
+  public async wearGarments(paths: readonly string[]): Promise<Stuff[]> {
+    // ⭐ Returns what it PUT ON (agent-taxonomy N13) — a seat's kit is
+    // recorded by the garments it seated, not by a second lookup.
+    const worn: Stuff[] = [];
+    if (paths.length === 0) return worn;
     const { StuffApi } = await import('../../api/stuff');
     const { ContainmentApi } = await import('../../api/containment');
     const self = this as unknown as Stuff;
@@ -244,6 +247,7 @@ export abstract class Character extends CharacterBase {
         const slots = bodyPlanPath && MixinApi.isWearable(garment) ? garment.getSlotClaim(bodyPlanPath) : [];
         if (slots.length > 0 && MixinApi.isSlottable(garment)) this.seatInSlots(garment, slots);
         else ContainmentApi.move(garment, self as never);
+        worn.push(garment);
       } catch (err) {
         const reason = err instanceof Error ? err.message : String(err);
         if (garment) StuffApi.destruct(garment);
@@ -258,6 +262,7 @@ export abstract class Character extends CharacterBase {
         });
       }
     }
+    return worn;
   }
 
   public getDomicileAddress(): string | null {

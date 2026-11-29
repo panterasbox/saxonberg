@@ -439,6 +439,10 @@ Out of the biome design ([biome-normalization-slate](../tech-debt/biome-normaliz
 § *The design*) and the field's worldcrafting ([mana pack](../engine/mana-economy-design-pack.md)
 § 13i). § 13's three questions each become a part of the story.
 
+> **The dead, separately** → [afterlife-slate](./afterlife-slate.md) § 2: the **haunting** (this table's
+> specter, nobody inside) against the **unquiet dead** (a player bound); the undying hold the body before
+> death; a construct is never the people its parts came from.
+
 ### 18a. What pays for it decides where it lives
 
 | family | paid by | so it lives | the ground's story |

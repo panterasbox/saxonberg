@@ -238,11 +238,11 @@ describe('the content the switchover needed', () => {
   });
 
   it('⭐⭐ the carter is the RESERVE SUPPLY, and his rate is authored data', () => {
-    const carter = yamlAt('trade-haulage/content/trade/haulage/agent/carter.yaml');
-    const data = (carter.data ?? {}) as {
-      behaviors?: Array<{ brain: string; config?: Record<string, unknown> }>;
-    };
-    const hauls = (data.behaviors ?? []).find(
+    // ⭐ Hauling is the carter SEAT's work (agent-taxonomy W5).
+    const house = yamlAt('trade-haulage/content/trade/haulage/idea/carrier-business.yaml');
+    const seat = ((house.data as { positions?: Array<{ key: string; duties?: Array<{ brain: string; config?: Record<string, unknown> }> }> }).positions ?? [])
+      .find((p) => p.key === 'carter');
+    const hauls = (seat?.duties ?? []).find(
       (b) => b.brain === '/trade/haulage/behavior/hauls',
     );
     expect(hauls, 'the carter does not haul').toBeDefined();

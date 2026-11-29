@@ -1,7 +1,7 @@
 # Nell, the bath attendant (cleanliness D28) — kind, quick, and no
 # laundress: she boils whatever you give her to wash.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Nell
   keywords: [nell, attendant, bath-attendant]

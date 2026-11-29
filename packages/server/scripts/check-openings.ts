@@ -45,9 +45,14 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative } from 'path';
 import YAML from 'yaml';
 import { CONTENT,
+  classFileOf,
+  composesMixin,
   effectiveDoc,
+  effectiveRow,
   inheritanceIndex,
+  packSources,
   type InheritanceIndex,
+  type PackSource,
 } from './pack-roots';
 import { COMPETENCE_BANDS } from '../src/mud/lib/advancement/CompetenceBand';
 import { POSITION_REQUIREMENT_KEYS } from '../src/mud/lib/employment/Position';
@@ -58,6 +63,10 @@ import { POSITION_REQUIREMENT_KEYS } from '../src/mud/lib/employment/Position';
 let _inheritIdx: InheritanceIndex | null = null;
 function inheritIdx(): InheritanceIndex {
   return (_inheritIdx ??= inheritanceIndex());
+}
+let _sources: PackSource[] | null = null;
+function sources(): PackSource[] {
+  return (_sources ??= packSources());
 }
 
 
@@ -388,7 +397,90 @@ for (const row of rows) {
       }
     }
   }
+
+  checkSeatTerms(row, positions);
 }
+
+/**
+ * 6 — ⭐⭐ **a seat's standing work and kit are real, and only where a
+ * roster can deliver them** (agent-taxonomy D5). A duty is lent to an NPC
+ * only through an Employment, and only a Business's roster materializes
+ * one (RC3) — so `duties` / `kit` / `coveredBy` on a plain Organization's
+ * seat would never run, and that is refused rather than left dead. Every
+ * duty's brain resolves and declares a `summary`; `while` is `shift` or
+ * `held`; no two duties of one house share a key (one person may hold
+ * both seats); every kit entry is a garment row (`WearableMixin`) the
+ * house can title (`ChattelMixin`).
+ */
+function checkSeatTerms(row: Row, positions: Array<Record<string, unknown>>): void {
+  const cls = typeof row.doc.class === 'string' ? row.doc.class : '';
+  const business = cls !== '' && composesMixin(cls, 'BusinessMixin', sources());
+  const houseKeys = new Map<string, string>();
+  for (const p of positions) {
+    const key = String(p.key ?? '(no key)');
+    const has = (f: string): boolean => p[f] !== undefined && p[f] !== null;
+    if (!business && (has('duties') || has('kit') || has('coveredBy'))) {
+      say(
+        row,
+        `position '${key}' declares duties, kit or a cover, but ${cls} is ` +
+          `not a Business — a plain Organization's roster materializes no ` +
+          `employment, so nobody would ever do this work or wear this kit.`,
+      );
+      continue;
+    }
+    if (has('coveredBy') && p.coveredBy !== 'proprietor') {
+      say(row, `position '${key}': \`coveredBy\` is \`proprietor\` or absent`);
+    }
+    const duties = Array.isArray(p.duties) ? (p.duties as Array<Record<string, unknown>>) : [];
+    if (has('duties') && !Array.isArray(p.duties)) say(row, `position '${key}': \`duties\` must be a list`);
+    const seatKeys = new Set<string>();
+    for (const d of duties) {
+      const brain = typeof d.brain === 'string' ? d.brain : '';
+      const dkey = typeof d.as === 'string' ? d.as : brain;
+      if (!brain) {
+        say(row, `position '${key}': a duty names no brain`);
+        continue;
+      }
+      if (d.while !== undefined && d.while !== 'shift' && d.while !== 'held') {
+        say(row, `position '${key}': duty ${brain} — \`while: ${String(d.while)}\` is not \`shift\` or \`held\``);
+      }
+      const file = classFileOf(brain, sources());
+      if (!file || !existsSync(file)) {
+        say(row, `position '${key}': duty ${brain} resolves to no brain module`);
+      } else if (!/static\s+summary\s*=/.test(readFileSync(file, 'utf8'))) {
+        say(row, `position '${key}': duty ${brain} declares no \`summary\` — a seat's work must be sayable`);
+      }
+      if (seatKeys.has(dkey)) say(row, `position '${key}' lists the duty '${dkey}' twice — give each its own \`as:\``);
+      seatKeys.add(dkey);
+      const other = houseKeys.get(dkey);
+      if (other && other !== key) {
+        say(
+          row,
+          `positions '${other}' and '${key}' both carry the duty '${dkey}' — one ` +
+            `person may hold both seats, and the second would never run`,
+        );
+      }
+      houseKeys.set(dkey, key);
+    }
+    const kit = Array.isArray(p.kit) ? (p.kit as unknown[]) : [];
+    if (has('kit') && !Array.isArray(p.kit)) say(row, `position '${key}': \`kit\` must be a list`);
+    for (const k of kit) {
+      const path =
+        typeof k === 'string' ? k : k && typeof k === 'object' ? String((k as { template?: unknown }).template ?? '') : '';
+      const eff = path ? effectiveRow(path, inheritIdx().rows, inheritIdx().rules) : null;
+      if (!eff || eff.error || !eff.class) {
+        say(row, `position '${key}': kit '${path}' names no garment row`);
+        continue;
+      }
+      if (!composesMixin(eff.class, 'WearableMixin', sources())) {
+        say(row, `position '${key}': kit '${path}' (${eff.class}) cannot be worn`);
+      } else if (!composesMixin(eff.class, 'ChattelMixin', sources())) {
+        say(row, `position '${key}': kit '${path}' (${eff.class}) cannot be titled to the house`);
+      }
+    }
+  }
+}
+
 
 /**
  * 3 — ⭐ **every place a house operates is a PLACE** (the scan sweep). The

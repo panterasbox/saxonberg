@@ -3,7 +3,7 @@
 # House consigns it there), mash it to a rum wash, ferment it in a vat,
 # run the still with a banded cut, bottle and consign the rum.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Tobias Marr
   keywords: [distiller, tobias, marr, beard, still]
@@ -22,30 +22,6 @@ data:
     - { discipline: distilling, asserting: proficient }
     - { discipline: fermenting, asserting: competent }
   behaviors:
-    - brain: /lib/behavior/cellars
-      trigger: candidate
-      config:
-        home: /world/terminus/goods-yards/veshko/place/distillery
-        counterRoom: /trade/distribution/place/cash-and-carry
-        crushes: [light-rum-wash, dark-rum-wash]
-        buys:
-          - { keyword: molasses, count: 1 }
-        inputKeyword: molasses
-        inputMin: 1
-        vesselCategory: spirit-bottle
-        vesselKeyword: bottle
-        batch: 6
-        buyEvery: 5
-        distills:
-          chargeKeyword: vat
-          igniteKeyword: still
-          slopKeyword: slop
-          vesselKeyword: bottle
-          stepL: 0.4
-          startAfter: 1
-          takeUpTo: 0.16
-        asks:
-          rum: 10
     - brain: /lib/behavior/greets
       trigger: arrival
       config:

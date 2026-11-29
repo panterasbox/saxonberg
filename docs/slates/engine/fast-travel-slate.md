@@ -7,6 +7,8 @@
 > `scheduled`/`cycle` advance modes and the Terminus hub shipped) · terminals
 > that WEAR · the maintenance round the self-governing Authority now owes ·
 > disruption events / rerouting / sabotage (beyond a cut or closed line) ·
+> ⭐ **mana priced by the supply's owner, a flat network fee, whole-zorkmid parts** (§ *Whose mana*,
+> 2026-11-29 — replaces the supply-derived rate) ·
 > cross-restart credential durability (no body section here — the design is
 > fasttravel.md § Credential caveat (v1))
 > ⭐ **2026-11-17 direction** (§ *Carriers, tickets and mass*, at the end): carriers lease gates,
@@ -262,3 +264,48 @@ want to touch the network's reliability. Precision belongs to ad-hoc casting
 4. **The container classes and their rates.**
 5. **The starting ticket's issuer** and what it says on it.
 
+
+## ⭐⭐ Whose mana, and what a ride costs (2026-11-29) **[DECIDED — the owner]**
+
+Held in the Eternal City design ([eternal-city-slate](../world/eternal-city-slate.md)), when the
+lounge's terminal came to draw on the bar cellar's free node
+([daves-bar-slate](../world/daves-bar-slate.md) § *Demand at the bar*). Ruled in two passes the same
+day; ⚠ **the second reverses the first's point 3** (*"pay the TPA or find another supply … the
+economics of it aren't a factor"*), on the owner's second look: *"since locating the TPA terminals
+themselves is where the real authority and power lies, then whoever gets power to them should set the
+rate."* Rulings — *"yes to all four, network fee 0"*:
+
+1. **A ride's mana is set by the route alone** — how a terminal is fed never changes how much a ride
+   takes.
+2. ⭐ **Mana is priced by whoever owns the supply, at the rate they post, and paid to them.** The TPA
+   posts its own batteries' rate; the owner of any other battery or line posts theirs — *"maybe the TPA
+   usually charges 1z but for a particular terminal the mana supplier is charging 5z and gouging you."*
+   **Your own mana is free.** There is no market rate: each owner says what theirs costs, zero
+   included.
+3. **The TPA's flat network fee** — per route, independent of mana, 0 allowed — and the shipped
+   **arrival surcharge** stays the destination's. Three parts, each with one owner; the board shows one
+   total with the breakdown (*Market Street · 6z (mana 5z · Hesk's line · network 1z)*), so gouging is
+   visible and the polity can regulate it later (lens 7).
+4. **Posted parts are whole zorkmids, rounded up; a free part stays free** — the house convention
+   since money is stored in hundredths ([currency-slate](../society/currency-slate.md) § *The
+   hundredth*).
+5. **The balance is the route's τ against a reserve** (the shipped bands: 80 · 120 · 180 τ, refilling
+   in ~75–89 game minutes). At ~100 τ a hop a non-caster must pay, a low-band caster cannot cover it,
+   and a mid or high caster can but arrives empty — so 1z is worth paying, and a gouging supplier makes
+   a reserve worth spending. *"none of this works if the mana costs are so trivial that the player
+   always pays them itself."* The route's τ is the dial.
+6. **Physics is not economics** — a ride drawn through the bar's line still comes out of the node's one
+   rate, the same that runs the fridge.
+
+**The demo's prices:** Dave posts **0** for his line, so the hop out of the lounge costs nothing; the
+TPA's batteries charge about **1z per 100 τ**; the network fee is **0**. The hop back from Eternal City
+is about 1z. Prices sit at *1z ≈ $1, and nothing costs less than a buck* — today's shipped fares
+(*Gate A → crossroads 15 + 2*) are on the old scale and are re-priced with the content.
+
+⚠ **Against the shipped reform** ([fasttravel.md](../../subsystems/fasttravel.md)): the route `fee`
+(split to the TPA as `networkFee`) and the destination `surcharge` ship and stay. What changes: the
+mana charge's rate is **posted by the supply's owner** rather than derived from the supply mode
+(`manaRatePerTau()`: the line 0.002, cells 0.01 per τ, *"neither number was chosen"*), and it is
+**paid to that owner** rather than to the departure operator; a supply (bay cell, main, contact) carries
+its owner. AC13's *two gates, two prices* survives in a new form — by who supplies, at their price.
+Code work, unscheduled.

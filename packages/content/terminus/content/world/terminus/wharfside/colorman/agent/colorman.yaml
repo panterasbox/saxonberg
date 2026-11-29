@@ -1,6 +1,6 @@
 # Ira Pell, the colorman (paint D20).
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

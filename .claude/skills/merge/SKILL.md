@@ -1,17 +1,17 @@
 ---
 name: merge
-description: Merge the current build's MR — run by the build session itself when /finalize ends (the owner's standing go-ahead), or by the owner as /merge. Re-checks every pre-merge gate fresh (pushed, master current, the full suite green on this exact source, the drive and walk recorded, the MR mergeable), merges through the GitLab tool only if every check passes, and otherwise lists what is not verified and asks. Never merges on memory of an earlier "ready".
+description: Merge the current build's MR — run ONLY when the owner types /merge; never by a session on its own, and never at the end of /finalize. Re-checks every pre-merge gate fresh (pushed, master current, the full suite green on this exact source, the drive and walk recorded, the MR mergeable), merges through the GitLab tool only if every check passes, and otherwise lists what is not verified and asks. Never merges on memory of an earlier "ready".
 ---
 
 # Merge
 
-The build session runs this itself the moment `/finalize` ends, and
-whenever master moves under a finished build; the owner may also type
-`/merge`. ⭐ **The owner's standing go-ahead (2026-11-25): when every
-check passes, merge your own MR — do not wait for `/merge`, and do not
-wait for a sibling to tell you.** *"you shouldn't need build-2 to tell
-you to merge, it should just tell you it's done and you should know what
-to do next."*
+⛔⛔ **Only the owner starts this.** It runs when the owner types `/merge`
+and at no other time — not when `/finalize` ends, not when master moves
+under a finished build, not on a sibling's message. `/finalize` ends at a
+pushed, fully verified commit and hands back. (Owner, 2026-11-29, after a
+session merged !695 at the end of `/finalize`: *"wait you merged already?
+but I only told you to finalize … yes I need to run the /merge command
+myself."* That revoked the 2026-11-25 standing go-ahead.)
 **Running it means *merge if it is verified*. It does not mean *merge
 regardless*.** Nothing said earlier in the conversation counts as evidence
 here: every check below is run fresh, now, against the code that would
@@ -38,6 +38,10 @@ stretch what I'm going to conclude."*
   waits for a dedicated orchestrator agent, if it is ever needed.)
 
 ## 1. Run every check, in order, each as its own step
+
+⭐ **Record the phase first** — `echo merge > .build-phase` (the status bars read it; the hooks ignore
+this value).
+
 
 Never batch the merge call with any of these: the result of each check
 decides whether the next step happens at all.
@@ -94,9 +98,9 @@ endings:
 - **Anything ✗ or ?** Say **"Not ready — I have not merged."** List what
   failed or is unverified and what it would take to fix each one, with a
   time. Then ask: wait for the fix, or merge without it? Merge only on an
-  explicit answer to *that* question, naming the gaps. Neither the
-  standing go-ahead nor an earlier `/merge` is that answer — the
-  go-ahead covers a fully verified merge and nothing less.
+  explicit answer to *that* question, naming the gaps. An earlier
+  `/merge` is not that answer — it covers a fully verified merge and
+  nothing less.
 
 `tools/hooks/guard-merge` prompts the owner again at the merge call if
 `.suite/green` does not match. That prompt is a backstop for this skill.
@@ -105,8 +109,8 @@ It never replaces the table.
 ## 3. After the merge
 
 - Confirm on GitLab: the state is merged, and quote the merge commit sha.
-- Set `.build-phase` back to `build` (or delete it) if the worktree is
-  done.
+- **Delete `.build-phase`** (`rm -f .build-phase`) — the bars then read *none* — unless the
+  worktree carries on with more work on the branch, in which case set the phase it is in.
 - Tell the sibling build sessions it landed (names they should grep for
   if anything was renamed or removed), and tell the soak lane the soak
   drive's file. Use SendMessage, by name.
