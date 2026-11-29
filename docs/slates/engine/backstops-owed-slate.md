@@ -173,3 +173,26 @@ reuse it or generalize it. Every row must be accounted for in the plan.
 | the backstop | `Vitals.diesOfNeglect` (`lib/vitals/Vitals.ts:1649`), its 4 gates | **delete** |
 | null is timeless | nothing: thermal's `baseAmbientK` returns the setpoint for a null container; metabolism's `integratesLongAbsence` skip; spoilage/growth/maturation run on the clock wherever the thing is | **genuinely new as a rule**: one stamp on leaving the narrative and one rebase on re-entry for the held subtree, not per subsystem. The plan must find every derive-on-read clock |
 | act identity per turn | tropes (build-1, in flight) | coordinate: the needs turns carry it |
+
+## Note from the agents pass to cast-in-winter W6 (2026-11-28, MR !695)
+
+What the agents pass shipped that W6 builds on — read before planning W6:
+
+- **`fends` goes on the person kind** (`/stuff/agent/person`, abstract). Its
+  `behaviors:` merge by entry, so adding `fends` there reaches every person;
+  a person who should not fend says `{ remove: /lib/behavior/fends, why: … }`
+  on their own row (the reason is required and `cat` shows it).
+- **`stokes` and winter kit go on SEATS**: `positions[].duties` (`while:
+  shift` default, or `held`) and `positions[].kit`. ⚠ `stokes` checks the
+  shift itself; the drive needed an un-gated witness duty to prove the
+  seat's own gate (testbed works).
+- **One kit path, not two.** `NPC.reconcileSeats` puts a seat's kit on via
+  `wearGarments`, titles it to the house, and records it in `NPC.seatKit`
+  (chattel ids). W6's `dress()` / `hangUp()` over the house's pegs REPLACES
+  that call and that record (its `borrowed` list) — it must not add a
+  second. `Position.kit` stays the declaration.
+- `reconcileSeats` reads only a house that is already standing, and takes
+  nothing off while the NPC's records are not yet known (`employments ===
+  null`, a restore in progress).
+- The lounge's crew keep their rota; the head-bartender seat (Mara) carries
+  `restocks`, `coveredBy: proprietor` (Dave, while he is on shift).

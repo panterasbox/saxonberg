@@ -3,7 +3,7 @@
 # table and bears them off to the hacks. A moulder's band sets how many a
 # day comes to — the gang's two hands are a novice and a proficient.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive
@@ -20,15 +20,3 @@ data:
     - { discipline: brickmaking, asserting: novice }
   dispositions:
     - { disposition: diligence, valence: 55 }
-  behaviors:
-    - brain: /trade/ceramics/behavior/moulds
-      trigger: candidate
-      config:
-        shed: /world/terminus/hearts-delight/brickfield/place/moulding-shed
-        temper: /world/terminus/hearts-delight/brickfield/thing/temper-pit
-        hacks: /world/terminus/hearts-delight/brickfield/place/hacks
-        pit: /world/terminus/hearts-delight/brickfield/place/clay-pit
-        # ⭐ What this worker knows of the world — an extent; every walk is
-        # planned within it and taken a `go` at a time (B107; it was a
-        # hand-written `ways:` list).
-        knows: /world/terminus/hearts-delight/brickfield

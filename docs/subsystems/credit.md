@@ -372,6 +372,8 @@ credits nobody; the rule's act credits nobody.
   keeper's next `stall`. The closed sign covers the absent keeper's case.
 - **Pets, livestock, chattel lying in the world** — see the escheat.
 - **Rung 3, the debt market** — the auction slate's.
+- **The charge account** (a supplier's invoice on terms — a real tab) — designed as deferred,
+  [credit-slate](../slates/society/credit-slate.md) § *The charge account*.
 
 ## History — the estate is succession only (2026-11-24)
 

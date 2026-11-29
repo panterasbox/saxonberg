@@ -6,10 +6,10 @@
 # working and will not kill you; air will kill you and will warn you
 # first. Everything else follows from those two sentences.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.

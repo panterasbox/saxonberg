@@ -1,6 +1,6 @@
 # The Sugar House's hand — minds the counter and carries.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   name: Hester Wynn
   keywords: [hand, hester, wynn, sacking, counter]
@@ -18,23 +18,6 @@ data:
   competence:
     - { discipline: sugar-refining, asserting: novice }
   behaviors:
-    # ⭐ (sugar D9) The house's sugar and molasses go to the cash-and-carry
-    # the way every Terminus maker's goods do; the pantry no longer
-    # conjures a sack.
-    - brain: /trade/shopkeeping/behavior/consigns
-      trigger: candidate
-      config:
-        stock: /world/terminus/goods-yards/sugar-house/thing/stock
-        shelf: /world/terminus/counting-houses/distributor/thing/counter
-        batch: 6
-        # Only what the house MAKES — the raw sugar and lime on the floor
-        # are its feedstock, bought in to refine.
-        carries:
-          - /trade/cooking/thing/sugar-sack
-          - /trade/sugar/thing/molasses-cask
-        ask:
-          sugar:loose: 8
-          sugar:molasses: 5
     - brain: /lib/behavior/greets
       trigger: arrival
       config:

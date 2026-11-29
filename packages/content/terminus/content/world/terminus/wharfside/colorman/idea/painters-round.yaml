@@ -15,6 +15,12 @@ data:
       label: painting the town's fronts
       wageRate: 3
       fulfills: [painting]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/painting/behavior/paints
+          trigger: candidate
+          while: held
   rosterSlots:
     - positionKey: housepainter
       assignee: /world/terminus/wharfside/colorman/agent/housepainter

@@ -169,6 +169,14 @@ sets its close season wrong is making a discoverable mistake.
 
 ## ⭐ A wild population is a record that materializes on encounter
 
+> ⭐ **2026-11-28 → [the biome design](../tech-debt/biome-normalization-slate.md) § D12:** a biome (and
+> an anthrome beside it) NAMES species; how names become what you find — counts, stock and recovery,
+> the area a population covers, the owning pack, making an individual on encounter — is left open for
+> this design, with no lean. ⛔ The shipped fishing trade is not a precedent; it is rebuilt to match.
+> ⭐ **And one requirement** ([bestiary-slate](../world/bestiary-slate.md) § 18d): whatever population
+> model is chosen must let a shortage move a beast, a removed predator change its prey, and two beasts
+> compete for one supply — the quest arc is made of those links.
+
 The **third consumer** of a pattern this design family keeps producing: the herd
 is a herdbook (farmstead D20), a hive is that record with the individual end
 amputated (D34), and a wild population is the same shape again — **a population
@@ -184,6 +192,80 @@ gone looking for.
 model; a timer would be a distribution pretending to be a population.
 
 ---
+
+## ⭐⭐ The economy of a hunt — captured ahead of the design (owner, 2026-11-28)
+
+Captured before the hunting design conversation, out of the biome, mana and bestiary designs
+([bestiary-slate](../world/bestiary-slate.md) § 18). **Material for that conversation, not its
+answers.**
+
+### Four money flows
+
+Hunting must not be the efficient food source (below), so the money comes from:
+
+1. **Bounties** — paid by whoever bears the beast's cost. ⭐ A bounty is a **work contract** (clauses,
+   escrow, the board — [contract.md](../../subsystems/contract.md)) whose condition is verified against
+   **the recorded kill** (the tropes build records every act), never a trophy someone could have bought.
+2. **Parts** — charged parts to refiners and enchanters; hides, fur and bone to tanners, furriers,
+   taxidermists; bodies to butchery.
+3. **Services** — guiding, outfitting, investigation, rescue, the field guide and the death log.
+4. **Rights** — nodes follow parcel title, so a ground is somebody's: hunting rights, preserves,
+   access, and poaching as a real economic act.
+
+### ⭐ The arc is the economy
+
+Every link in a quest's causal chain (bestiary § 18d) is **somebody with money at stake** — the mine
+that drained the node pays a bounty on the wyrm; the village pays to close the mine; the grove's
+keepers pay to restore the node; refiners want the wyrm dead; the node's owner wants it intact.
+**Where a player cuts the chain decides who pays them** — choosing whom to work for is the quest's
+economic choice, and the tropes record whose side they took.
+
+### ⭐⭐ Who pays is a story — used in different measure
+
+The owner: *"taxes or a collection taken up from the town is a good one. so is the corpos. both tell
+different stories. and purely for parts is also a story … these all tell different stories so you'd
+use them in different measure."*
+
+- **In zorkmids:** the town (taxes or a collection — the purse says how desperate it is) · ⭐ a corpo
+  (protecting its operation, or covering up that its works made the beast) · a landowner or the crown
+  (a preserve, a royal forest, wardens and poachers) · a collector, noble or museum (the trophy, the
+  specimen) · a temple or order (destroy the abomination — or pay you *not* to kill the sacred beast) ·
+  a grieving family (revenge, from savings) · a farmers' mutual fund (the seed of insurance) · a
+  caravan or haulier (protection through a range; passes are trade routes) · a rival (a private bounty,
+  a race for one purse).
+- **In parts:** refiners and enchanters · the black market (a protected beast poached) · live capture
+  (menagerie, arena, a mount, a kept beast) · farming a captured bound beast for its charge (an ethics
+  the community argues — what tropes are for).
+- **Not paid:** glory (a first kill is a chronicle deed) · protecting your own · clearing a debt ·
+  knowledge sold later · breaking the tribute.
+- **A ground's author picks its mix**, as they pick its causes: a mining frontier is corpo money and
+  black-market charge; a farming valley a town collection and a mutual fund; a royal forest licenses
+  and poachers. ⚠ The owner: there are surely stories not yet listed.
+
+### The parts market is an ordinary goods market
+
+Authors may publish parts — charged ones included (the mana pack's *never write charge* rule is struck)
+— so a parts-only story competes with authored supply, as hides and iron do. ⭐ **Zorkmids are the one
+stable thing whatever authors publish**: money is conserved because fungibility and transfer are its
+story.
+
+### What the hunt grows
+
+- **The field is land value** — casters recover faster on charged ground, crops feel it, nodes can be
+  mined, beasts hunted; **the beasts are the land's risk and its yield**.
+- **Hunting and mining compete for one node** — drawing the seam down starves the beasts.
+- **The biome decides the beasts, so the trades a region grows**: a moor's wyrm grows refiners and
+  silversmiths; a town by a strong node becomes a frontier town (outfitters, inns, guides) and busts
+  when the seam is mined out ([settlement-model.md](../../settlement-model.md)'s resource town).
+- **The preparation is a supply chain**: silver from smelting and smithing; oils as a blade coating from
+  the apothecary or the still; some oils from other beasts, so one hunt supplies another.
+
+### ⚠ Open: where the money comes from
+
+Zorkmids are never minted, and today most institutions are staged — no NPC earns. A bounty needs a real
+account behind it. The owner named **the town (taxes or a collection)** and **the corpos** as the two
+first stories; how a staged town or corpo comes to hold the purse is for the hunting design (a values
+call — lens 4).
 
 ## What must not happen
 

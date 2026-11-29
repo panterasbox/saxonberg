@@ -525,6 +525,54 @@ which is predictable rather than right — two cooks in one kitchen wants a
 queue. That is arbitration and belongs to the crew substrate
 ([call-slate](../slates/society/call-slate.md)).
 
+### ⭐⭐ A seat's duties and kit — the job's standing work (agent-taxonomy, 2026-11)
+
+A `Position` carries what its holder DOES because they hold it, beside
+what it lets them do:
+
+```yaml
+positions:
+  - key: smith
+    fulfills: [smithing]
+    duties:                       # behavior specs, plus `while`
+      - { brain: /lib/behavior/stokes, trigger: candidate }          # while: shift (default)
+      - { brain: /lib/behavior/cellars, trigger: candidate, as: cold-store, while: held }
+    kit:                          # costume entries
+      - /stuff/thing/clothes/field-jacket
+    coveredBy: proprietor         # optional
+```
+
+- **`duties`** run on the holder's beat as if their own row listed them,
+  `while: shift` (the default) only while they are on shift *here*,
+  `while: held` whenever they hold the seat. A person whose own row
+  states the same key (`as`, else the brain) does the job their own way:
+  the seat's entry is not lent. Two duties of one house share no key —
+  one person may hold both seats (`lint:openings`).
+- **`kit`** is put on when an NPC takes the seat, titled to the HOUSE,
+  recorded by chattel id on the holder (`NPC.seatKit`, so a restart
+  neither doubles nor loses it), and taken off exactly at exit. Worn
+  while the seat is held, not only on shift.
+- **`coveredBy: proprietor`** — when nobody holding the seat is on
+  shift, the house's proprietor does its `while: shift` duties while
+  THEY are on shift here (Dave's Bar: Mara is head bartender and does
+  the inventory; on her days off Dave does it, and when both are off it
+  waits). Declared per seat, never implied: a default would put every
+  rostered proprietor to every job in their house. A covered seat's kit
+  is not put on.
+- ⭐ **One join**: `NPC.reconcileSeats` — the one class that is both
+  `Behaved` and `Employed` — reads `Organization.seatsOf(this)` (the
+  record's position plus every position the roster names them for,
+  since one record cannot say two seats) for each house that is
+  **standing**, and lends through `Behaved.lendBehaviors`. It runs at
+  `onCreate` and, scheduled and coalesced, on every employment change.
+  A record changes only when its house ticks, so a house that is not up
+  yet is simply read next time — never minted from here.
+- **A player holds a seat and is neither driven nor dressed by it**, by
+  construction (an Avatar is not an `NPC`).
+- Only a **Business** roster materializes an Employment, so `duties`,
+  `kit` and `coveredBy` on a plain Organization's seat are refused by
+  `lint:openings` rather than left dead.
+
 ### ⭐ A fulfilling hand MENDS (repair, 2026-10-17)
 
 `fulfills` is also what puts a person behind a priced SERVICE: `order
@@ -978,11 +1026,14 @@ is the shipped precedent (`.../distributor/thing/counter` *and*
 every `parLines[].supplier` must resolve to a house whose operating
 locations include a room something props a counter into.
 
-**The player path to the seat** is diegetic: Dave's tree-dialogue
-(*"Looking for work?"*) carries a `dispatch` effect that runs `house appoint
-$player to keeper at /world/lounge/idea/business` as Dave, guarded on
-`position:/world/lounge/idea/business eq false`
-([npc-dialogue.md](./npc-dialogue.md)). No wizard anywhere in the loop.
+**No player path to the seat — for now** (owner, 2026-11-28: *"I dont
+care about player staff at all until we figure out how to make NPCs
+work"*). The keeper seat became the **head-bartender** seat (Mara's; its
+`restocks` is the seat's duty, Dave covers it — § A seat's duties and
+kit), and Dave's *"Looking for work?"* branch, which ran `house appoint
+$player to keeper` as Dave, was removed by the agents pass. The
+`dispatch` dialogue effect it used is unchanged
+([npc-dialogue.md](./npc-dialogue.md)).
 
 ## Tips — the tip jar (`tip` / `collect`)
 
@@ -1289,6 +1340,7 @@ plan. Notable design→implementation shifts:
 > substrate ([press.md](./press.md)); the obvious next one is `Corpo`,
 > which cannot answer *who runs Veshko?* while positions live only on
 > Businesses.
+- **2026-11-28 — the agents pass** (MR !695): a seat carries `duties`, `kit` and `coveredBy`; `NPC.reconcileSeats` is the one join; 57 people's job work and 22 job garments moved from their rows to 46 houses' seats; the lounge's keeper seat became the head-bartender seat and Dave's hiring branch went.
 
 ## ⭐ The employee roster — a memo, never a warm
 

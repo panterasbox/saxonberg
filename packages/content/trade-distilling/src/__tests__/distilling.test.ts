@@ -325,8 +325,10 @@ describe('trade-distilling — the floor rows', () => {
   });
 
   it('every hand names the COUNTER as its host shelf and its own stock (the annex names the host)', () => {
-    for (const hand of yardRows('agent').filter((r) => r.file.endsWith('/hand.yaml'))) {
-      const spec = (hand.data.behaviors as Array<{ brain: string; config: Record<string, unknown> }>).find(
+    // ⭐ Consigning is each outfit's hand SEAT's work (agent-taxonomy W5).
+    for (const hand of yardRows('idea').filter((r) => r.file.endsWith('/outfit.yaml'))) {
+      const seat = (hand.data.positions as Array<{ key: string; duties?: unknown[] }>).find((p) => p.key === 'hand')!;
+      const spec = (seat.duties as Array<{ brain: string; config: Record<string, unknown> }>).find(
         (b) => b.brain === '/trade/shopkeeping/behavior/consigns',
       );
       expect(spec, hand.file).toBeDefined();

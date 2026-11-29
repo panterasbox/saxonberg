@@ -28,6 +28,39 @@ data:
       noun: carter
       label: on the road
       wageRate: 5
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⭐⭐ The reserve supply. Every beat he reads the works boards, and
+        # for any haul nobody has taken inside its window he does the work
+        # himself: to the origin, pick it up, journey to the destination,
+        # put it down, turn it in.
+        #
+        # ⚠ He never CLAIMS. The gigs are `--bounty` — no claim step, anyone
+        # may turn one in — so a player who gets there first is paid and the
+        # carter finds nothing, which is exactly what AC15e asks for and
+        # costs no coordination at all.
+        - brain: /trade/haulage/behavior/hauls
+          trigger: candidate
+          while: held
+          config:
+            boards:
+              - /trade/haulage/thing/works-board
+              # ⭐ The terminal hall's noticeboard (trades-and-labor D16). It
+              # is its own pool — a gig is posted to a board TEMPLATE path,
+              # and the nine propped works boards share one while the hall's
+              # is another. Without this line the cook's orders would sit
+              # until their window expired with nobody covering them, which
+              # is fine for a player-facing bounty and wrong for a supply
+              # chain that has to keep running unattended.
+              - /world/terminus/terminal/thing/job-board
+            lane: city
+            # ⚠ ONE. A haul is a long act; a carter doing four a beat would
+            # be teleporting in all but name.
+            batch: 1
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
   rosterSlots:
     - positionKey: dispatcher
       assignee: /trade/haulage/agent/dispatcher

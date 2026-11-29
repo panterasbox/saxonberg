@@ -14,7 +14,10 @@
 > a full room · the congener / hangover tuning (appraisal shipped as the
 > palate) · glass theft remembered + the glassware leak · the dartboard
 > · the player distillery that retires Veshko's floor · numeric tuning
-> · ⭐ **the cellar** (§ *The cellar and the room* below — 2026-11-01)
+> · ⭐ **the cellar** (§ *The cellar and the room* below — 2026-11-01) — now with the mana node
+> and its generator · ⭐ **the demand trace** (§ *Demand at the bar*, 2026-11-29: the draw tag, the
+> derived par, the staff's shift drink, the fridge, the market run as the first job; prices by the
+> bottle poured, `--premium`, `--tip`, wages at ~1z an hour)
 > **Size:** a build
 
 Contributing slates (Dave's Bar is where they meet):
@@ -35,6 +38,84 @@ venue), [time](../../subsystems/time.md) (the shift clock),
 [reserve](../../subsystems/reserve.md).
 
 ---
+
+## ⭐⭐⭐ What a drink is for — the answer to "why order at Dave's" (owner, 2026-11-28) **[DECIDED]**
+
+The owner: *"we don't really have a compelling reason to order a drink at dave's. roleplay and being
+cool is like my initial response to that, which is valid … but it's thin. … water and pizza are free to
+everyone, as is a warm, well lit place to sit around and chat in the lounge. so that's the floor."*
+Answers [bar-audition-slate](./bar-audition-slate.md) § 16 (*free water and free pizza meet every
+need*). Held in the sitting of the biome, bestiary, pharma, surgery and afterlife designs, with the
+tropes build ([tropes-slate](../engine/tropes-slate.md)) as a new asset every lens can use.
+
+### B1 · What libations offer
+
+- ⭐ **Pleasure is the need above the floor.** The floor feeds you; the bar pleases you. **A food or
+  drink you like restores equanimity** — the [mind-slate](../engine/mind-slate.md)'s one mental meter,
+  once built. Metabolism's liking model ships (per-note curves, a born offset, acquired taste,
+  aversions, poor craft as the curve past its peak — [metabolism.md](../../subsystems/metabolism.md)
+  § *Aroma, taste and the palate*) and has only lacked a consequence.
+- ⭐ **Your palate is your body's.** The born offset becomes **inherited taste loci** through
+  [lineage](../society/lineage-slate.md): bitterness sensitivity, the cilantro gene, lactase
+  persistence, the alcohol flush, a sweet tooth — plus acquired taste and aversions. **The first visit
+  is a tasting flight**: a few zorkmids, and you find out what your body likes; the bartender learns
+  your usual.
+- **Alcohol's real effects** are the [intoxication-slate](../engine/intoxication-slate.md)'s — a
+  specific impairment, never a blanket penalty: what it costs (attention, reactions, balance, fine
+  motor, speech, heat loss while feeling warm, dehydration, blackouts, sleep) and what it gives (Dutch
+  courage, social ease, dulled pain); tolerance's two halves; dependence as truthful need without the
+  hook. A drink is a trade-off chosen by people who know what it does.
+- **Magic in the glass** — the still keeps the mana ([mana pack](../engine/mana-economy-design-pack.md)
+  § 13d), so **spirits come out clean while beer and wine keep their charge**.
+
+### B2 · Traits — food and drink write character, never gate it
+
+In the Pantera's Box Lounge (B4) tropes read the bar's acts and write the axes appetite touches:
+**temperance** (past need, or restraint when it is on offer) · **curiosity** (the new thing, always or
+never) · **constancy** (the same usual for a hundred nights, or never the same twice) · **generosity**
+(rounds, tips, the tip for free water) · **sociability** (with people or alone) · **boldness** and
+**composure** (Dutch courage; the drunk who loses his temper). **Traits never decide what you may
+order** — a player chooses, and traits are what the choosing made. Lineage gives the starting traits
+and palate. The staff warm to compatible traits (the open *trait compatibility → regard* item). **What
+you do drunk is still you**: tropes read it, and if you black out you forgot while everyone who saw it
+did not.
+
+### B3 · ⭐ The decision matrix — the bar's design check
+
+| what's going on | what the bar offers | what it costs | what it does |
+|---|---|---|---|
+| just arrived, a few zorkmids | free water; a tip for it; a tasting flight | nothing, or a couple of coins | you learn your palate; **the tip is remembered** |
+| thirsty or hungry | water, pizza — the floor | nothing | the body's needs, met |
+| a bad session, feeling low | a drink or dish you like | a few coins | **restores equanimity** |
+| nervous about what's next | one drink, or a coffee | coins, and some sharpness | Dutch courage, or alertness — each a trade-off |
+| celebrating | a round for the table | more coins | generosity; the occasion marked |
+| mourning — a wake | the bottle shared | coins | the occasion; company |
+| meeting someone, a deal | the toast | a round | the deal marked |
+| want to be known here | the same thing, the same seat, the tip | steady coins | **you become a regular**; the bar remembers you |
+| work coming up | water or coffee | little | you stay sharp — not drinking is a choice |
+| dependent | the drink the body wants | coins, and health | truthful need, never pulling an absent body back; the bartender may notice |
+
+**The test: every row has a reason to spend a little, and none forces it.**
+
+### B4 · Dave's Bar sits apart from the game — and in the Pantera's Box Lounge
+
+- **Not a hunting lodge** (the owner) — hunting grounds get their own lodges and Saxonberg its own
+  tavern content. Dave's Bar obeys every physics and situates itself in relation to none of it;
+  **ambivalent to all of it, it can have an opinion on anything.**
+- **The one thing it serves is onboarding** — big yellow arrows from the lounge, along a path that runs
+  through the TPA, which goes everywhere else.
+- **It lives in the Pantera's Box Lounge, so it can have morality** (lounge-slate § *Abstract and
+  concrete*): rounds as give beats, a tab as a promise kept or broken (a basis for the retired
+  `TabMixin`), the regular as repeated exchange with one server, a confession to the bartender, a broken
+  chair as harm, ⭐ **the tip for free water as a give with nothing owed** — the cultural encouragement,
+  read as gracious by the lounge's chosen morality. An abstract lounge reads nothing.
+
+### B5 · Cooking's variety comes from the same palate
+
+Different bodies like different things, tastes are acquired, aversions form, craft is perceptible,
+liking restores equanimity — so a good cook sells mood, not calories; and out in the world, **regional
+cuisine comes from the biome and the anthrome** (what grows, what is foraged, what is in season) →
+[cooking-slate](../trades/cooking-slate.md).
 
 ## Why Dave's Bar — the integrating vehicle
 
@@ -398,3 +479,118 @@ unpaid `owner` seat and out back otherwise.
   stool (stools carry `bar` as a keyword). `put shaker on bar` resolved to
   the spoon without asking; the placement drive's step 3 fails on it.
 
+
+## ⭐⭐ Demand at the bar — the trace, the cellar's node, the first job (2026-11-29) **[DECIDED — the owner]**
+
+Held in the demand conversation ([demand-slate](../society/demand-slate.md)); the city that supplies
+it is [eternal-city-slate](./eternal-city-slate.md). Scope (the owner): *"right now I'm only focused on
+the bar's offerings and their supply chains plus whatever labor we need."* Pizza is out — undesigned.
+
+**Who drinks.** Players, at the menu price. **The four bartenders** (Mara, Remy, Sloane, Augie) —
+*"the staff order drinks with their earnings when they're off shift. They get one free shift drink."*
+Which drink is their palate's; whether they buy a second is their purse's (the `eats` rule — the purse
+chooses, nothing is written about the person). **Dave** — *"doesn't drink alcohol and if he has a soft
+drink he doesn't pay because he's the owner."* Nobody else drinks at the bar today.
+⚠ **Collision:** the house sends a hand *out* the moment a shift ends (`offShift: out`); the staff need
+a short stay at the bar between clocking off and leaving.
+
+**The draw tag.** Every draw off the rail is *sold* · *shift drink* · *owner* · *loss*; the trace reads
+what leaves the rail, not the till. The books read the shift drink as a labor cost and Dave's soda as
+the owner's draw. Rough week: ~19 shift-ends (19 free drinks plus a few bought), ~7 of Dave's sodas,
+plus players — about a litre of spirits across the bottles, a few litres of mixer, a couple dozen
+limes. *A bottle or two.*
+
+**⭐⭐ Prices, wages and ordering** (the owner, 2026-11-29 — *"every drink should be like 3-5
+zorkmids depending on if you get premium spirits or not. it doesn't vary by the mix it varies by the
+quality of the spirits you're using"*; *"let's make it 3z and 4z so 1z tip makes it 5z for a good
+drink"*; *"soft drinks are 1z"*; ordering, *"yes to all four, --premium is fine"*):
+
+| line | house | premium |
+|---|---|---|
+| any spirit drink | 3z | 4z |
+| pint | 3z | 4z |
+| glass of wine | 3z | 4z |
+| soft drink, coffee | 1z | — |
+
+- **The bottle poured sets the price** — a well bottle is a 3z drink, a premium bottle 4z, named or
+  not; naming the well brand still costs 3z. **Only the base spirit sets the tier** (a Negroni's gin;
+  the vermouth and Campari are the house's). Replaces the menu's flat per-recipe `prices` (3–12z),
+  which can only price by recipe — ⚠ pricing by the tier actually poured is new work.
+- **Asking for the good stuff:** the shipped rail rule already pours the well for an unnamed order and
+  honors `with <brand>` ([crafting.md](../../subsystems/crafting.md) § *The rail rule*); **`--premium`**
+  pours the best of the base spirit on the rail, for a guest who knows no brands.
+- **The menu shows both prices** (*Martini 3z · 4z premium*); `look` at the back-bar shows the bottles,
+  so brands are learned by looking. A brand the bar does not carry is **refused with what is on the
+  rail** — no silent swap.
+- **The tip:** a custom, never a charge — `order martini --tip 1` beside the shipped `tip`; it goes to
+  whoever made the drink, cash in the jar unless the card transfer is chosen.
+- **The shift drink belongs to the seat** — whoever clocks off a bartender seat, NPC or player, gets
+  one free drink, tagged *shift drink*; Dave's soda is tagged *owner*.
+- **Wages: about 1z per game-hour on shift** (today 4z), plus tips — enough to drink off shift (*"you
+  only need to pay them enough so they can drink off shift"*). The float is about one shift's pay;
+  above it is swept to the treasury ([eternal-city-slate](./eternal-city-slate.md) § 6).
+- **Cost of goods follows** — a drink takes ~50 ml, a fifteenth of a 750 ml bottle: a well bottle near
+  15z costs ~1z a drink, a premium near 20–25z keeps a margin at 4z. Market Street's import prices set
+  it. The Arrival Note's 20z buys four to six drinks.
+
+**The derived par** (demand-slate § 4) shrinks the list to one small weekly trip — today's par (6 L of
+gin, 60 L of ale, 48 limes) is massively over. ⭐ **Perishables set the cadence, not demand** — and
+**the menu is a bet on demand**: the slow movers mostly spoil. Wine by the glass stays mostly *loss*
+even cold, and the par will say so.
+
+**Refrigeration, not ice** (the owner: *"ice would add another economic input but refrigeration is
+easier"*). A `ColdStore` behind the bar (the energy pack's fridge with a freezer compartment) keeps
+the fresh lines through the week and **makes the ice** in its ice pan from the cistern's water — ice
+leaves the shopping list. The ice trade stays for venues with no power.
+
+**⭐ The cellar and the node.** The cellar (§ *The cellar and the room*, unminted — the lounge has the
+bar, the lounge and the office) holds the kegs, the overstock and **the node**: *"the mana is free and
+powered off of some natural mana source the whole bar/lounge area feeds off of."* The lounge is not in
+the city's dimension, so no grid reaches it: a **mana generator** off the node powers the fridge, the
+TVs and the lights. Free because the node is the site's (the mana pack's *nodes are Ricardian land*),
+but **bounded** — the node delivers at a rate, the generator converts at η 0.40
+([arcane-science.md](../../arcane-science.md) § *The price list*), and a draw above it browns the
+lounge out. The rate is sized for the lounge's load **and** the TPA terminal, which draws on the same
+node ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*).
+
+**⭐ The first player job: the market run.** *"the best labor we can have the player do is the part
+that's actually hard for the NPCs to automate which is going to market and getting the stock they
+need for the week/month/whatever … it's infrequent and probably just involves carrying a bottle or
+two."* One errand per review period, not a haul per line: on the day, the keeper's whole list goes up
+as one run — goods + the fare home + a fee. The carter still covers a run nobody takes. The bar back
+is the first job behind the bar, later.
+
+## ⭐⭐ The cellar, designed (2026-11-29) **[DECIDED — the owner: *"yes to all four, spring"*]**
+
+Builds on § *The cellar and the room* (one `down` from the bar; kegs feeding the taps through the pump's
+*a tap that reads its main*; one open bottle of each spirit on the back-bar, the rest below) and on
+§ *Demand at the bar* (the node and its generator; the keeper's three-way match as she puts away —
+[eternal-city-slate](./eternal-city-slate.md) § 6c).
+
+1. **The node is a spring** — mana welling up with water, and **the lounge's cistern is fed by it**: one
+   source for the free water and the free power. Its kind on the mana pack's node grid is flowing water
+   ([mana-economy-design-pack](../engine/mana-economy-design-pack.md)).
+2. **The cellar is a walk-in cooler** — the energy pack's shipped `ColdRoom`, not a naturally cool cellar
+   (a pocket dimension has no ground to keep it cool): kegs at serving temperature so the taps pour cold,
+   overstock produce, opened vermouth and wine. **Dry storage sits outside the cooler** — spirit
+   overstock, sugar, coffee, cases of glassware. The fridge behind the bar shrinks to working stock and
+   the freezer that makes the ice.
+3. **Locked, and the key comes with the seat.** The lounge is the one place everyone can always go; the
+   cellar is the bar's stockroom. Its door takes a key credential dealt with a bartender or keeper seat
+   (as the house card is) and withdrawn when the seat ends — so a player bar back gets it at hire. *Theft
+   is priced, not walled*: the door is the price.
+4. ⭐ **The shedding order** when the lounge draws more than the spring gives (power-utility-slate's
+   junior-first shedding): **the TVs** first, then **the lights**, then **the cooler and the fridge** (they
+   hold cold a while; stock warms slowly) — and **never the TPA terminal**: the lounge is where nobody is
+   stranded, so the way out always has power.
+5. **Sizing.** Power dominates, not rides: ~4 kWh of electricity a day at η 0.40 is ~36,000 τ of mana; ten
+   100 τ rides are ~1,000 τ. The spring's rate is set by the lounge's appliances with headroom. ⭐ **No new
+   physics** — the owner wondered about *"some extra physics or something akin to a mana transformer"*:
+   36,000 τ is ~36 MJ, a steady ~400 W, an ordinary household; it reads huge only beside a caster (*a full
+   reserve buys about a quarter of a banana* — [arcane-science.md](../../arcane-science.md)). A
+   transformer changes how energy is carried, not how much — it belongs to the mana economy's long-line
+   distribution if that ever exists. **Shown with SI prefixes**: the spring's output in **kτ** (the thaum
+   mirrors the kilojoule); a reserve stays 120 τ. Integer range is not a concern (~1.3 × 10⁷ τ a year
+   against 2⁵³).
+6. **Deliveries** — the merchant's carter brings kegs by TPA straight down to the cooler; the run's goods
+   land on the receiving bench in the bar and the keeper carries them down.

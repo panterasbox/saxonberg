@@ -1,0 +1,7 @@
+# Cloning an ABSTRACT row (agent-taxonomy D3): a kind is inherited by the
+# rows that extend it and never cloned itself — `/stuff/agent/person` is
+# what every person is, and nobody in the world is only that.
+facts:
+  row: text
+says: "{{ row }} is a kind, not a thing. Clone a row that extends it."
+topic: shell.error

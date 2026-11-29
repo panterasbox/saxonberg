@@ -92,7 +92,7 @@ describe("Dave's Bar — Business seed integrity", () => {
     expect(doc.data.operatingLocations).toContain(BAR);
   });
 
-  it('rosters the four staff and Dave (Sloane keeps the midnight-wrap window; Mara also keeps the bar; Dave holds the unpaid owner seat)', () => {
+  it('rosters the four staff and Dave (Sloane keeps the midnight-wrap window; Mara is also head bartender; Dave holds the unpaid owner seat)', () => {
     const doc = loadSeed();
     const assignees = [...new Set(doc.data.rosterSlots.map((s) => s.assignee))].sort();
     expect(assignees).toEqual([
@@ -102,16 +102,31 @@ describe("Dave's Bar — Business seed integrity", () => {
       '/world/lounge/agent/remy',
       '/world/lounge/agent/sloane',
     ]);
-    // The keeper seat — the one that BUYS for the house (`purchases`) —
-    // is Mara's on her tending window, unpaid.
-    const keeper = doc.data.positions.find((p) => p.key === 'keeper') as
-      | { purchases?: boolean; wageRate: number }
+    // ⭐ The head-bartender seat — the one that BUYS for the house
+    // (`purchases`) and does the inventory — is Mara's on her tending
+    // window, unpaid, and Dave covers it (owner, 2026-11-28).
+    const head = doc.data.positions.find((p) => p.key === 'head-bartender') as
+      | { purchases?: boolean; wageRate: number; coveredBy?: string; duties?: { brain: string }[] }
       | undefined;
-    expect(keeper?.purchases).toBe(true);
-    expect(keeper?.wageRate).toBe(0);
+    expect(head?.purchases).toBe(true);
+    expect(head?.wageRate).toBe(0);
+    expect(head?.coveredBy).toBe('proprietor');
+    expect(head?.duties?.map((d) => d.brain)).toEqual(['/lib/behavior/restocks']);
     expect(
-      doc.data.rosterSlots.filter((s) => s.positionKey === 'keeper').map((s) => s.assignee),
+      doc.data.rosterSlots.filter((s) => s.positionKey === 'head-bartender').map((s) => s.assignee),
     ).toEqual(['/world/lounge/agent/mara']);
+    expect(doc.data.positions.some((p) => p.key === 'keeper')).toBe(false);
+    // ⭐ The owner seat: in the office is on shift, and keeping order is its work.
+    const owner = doc.data.positions.find((p) => p.key === 'owner') as
+      | { duties?: { brain: string; config?: { floor?: string } }[] }
+      | undefined;
+    expect(owner?.duties?.[0]?.brain).toBe('/lib/behavior/enforces');
+    expect(owner?.duties?.[0]?.config?.floor).toBe('/world/lounge/place/bar');
+    const dave = doc.data.rosterSlots.find((s) => s.assignee.endsWith('dave')) as
+      | { station?: string; schedule: unknown[] }
+      | undefined;
+    expect(dave?.station).toBe('/world/lounge/place/office');
+    expect(dave?.schedule).toHaveLength(4);
     const sloane = doc.data.rosterSlots.find((s) =>
       s.assignee.endsWith('sloane'),
     );

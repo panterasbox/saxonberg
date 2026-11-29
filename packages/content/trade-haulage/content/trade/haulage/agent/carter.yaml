@@ -9,17 +9,15 @@
 # second implementation, so a background haul is visibly a job a player
 # could have taken and didn't.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
-  costume:
-    - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   lifecycleState: alive
   keywords: [carter, driver, teamster]
@@ -45,32 +43,6 @@ data:
     - { disposition: compassion, valence: 55 }
     - { disposition: diligence, valence: 60 }
   behaviors:
-    # ⭐⭐ The reserve supply. Every beat he reads the works boards, and
-    # for any haul nobody has taken inside its window he does the work
-    # himself: to the origin, pick it up, journey to the destination,
-    # put it down, turn it in.
-    #
-    # ⚠ He never CLAIMS. The gigs are `--bounty` — no claim step, anyone
-    # may turn one in — so a player who gets there first is paid and the
-    # carter finds nothing, which is exactly what AC15e asks for and
-    # costs no coordination at all.
-    - brain: /trade/haulage/behavior/hauls
-      trigger: candidate
-      config:
-        boards:
-          - /trade/haulage/thing/works-board
-          # ⭐ The terminal hall's noticeboard (trades-and-labor D16). It
-          # is its own pool — a gig is posted to a board TEMPLATE path,
-          # and the nine propped works boards share one while the hall's
-          # is another. Without this line the cook's orders would sit
-          # until their window expired with nobody covering them, which
-          # is fine for a player-facing bounty and wrong for a supply
-          # chain that has to keep running unattended.
-          - /world/terminus/terminal/thing/job-board
-        lane: city
-        # ⚠ ONE. A haul is a long act; a carter doing four a beat would
-        # be teleporting in all but name.
-        batch: 1
     - brain: /lib/behavior/idles
       trigger: candidate
       config:

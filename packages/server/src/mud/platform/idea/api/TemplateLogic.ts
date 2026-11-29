@@ -126,6 +126,7 @@ export class TemplateLogic extends ApiLogic {
     await this._save(dst, {
       class: tpl.own.class,
       extends: tpl.extends,
+      abstract: tpl.isAbstract(),
       data: tpl.own.data ?? {},
     });
     await tpl.delete();

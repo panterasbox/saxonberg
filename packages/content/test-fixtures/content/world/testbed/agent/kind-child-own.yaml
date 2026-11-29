@@ -1,0 +1,15 @@
+# A child of the kind fixture that lists a behavior of its own: it keeps the
+# kind's `idles` AND its own `random-chatter` (agent-taxonomy D1; drive
+# step 7). Placed nowhere; a drive clones it. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/kind-fixture
+data:
+  keywords: [kind-child-own, extra, person]
+  shortDescription: humming regular
+  register: indefinite
+  longDescription: |
+    Somebody who hums, and talks, in about equal measure.
+  behaviors:
+    - brain: /lib/behavior/random-chatter
+      trigger: candidate
+      config:
+        lines: ["Lovely weather for it."]

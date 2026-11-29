@@ -497,6 +497,8 @@ const FAUCETS: Record<string, string> = {
   cut: "a body module's carcass map (comesOffAs) — dressing out clones it",
   default: "an archetype fitting's fallback — materialized when the need is unmet",
   costume: "the garments an authored person has on",
+  // agent-taxonomy D5: a seat's kit is put on whoever holds it.
+  kit: "the garments a seat puts on its holder",
   seedTemplatePath: "what a crop drops; cloned at harvest",
   growsIntoPath: "what a seed becomes; cloned at germination",
   harvestTemplatePath: "what a plant yields; cloned at harvest",

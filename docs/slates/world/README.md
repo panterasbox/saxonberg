@@ -19,7 +19,7 @@ block, never this file. Back to [all slates](../README.md).
 | [festival](./festival-slate.md) | build | UNBUILT | the show (measured and judged classes, the schedule, the judge, the ribbon as a deed) · the showground that buds for the event's window · the festival row and who may declare one · the kit … |
 | [halletts](./halletts-slate.md) | build | UNBUILT | the Dial (the street) and its plat · Hallett's (the building) — the front window desk and the piano, the rest of the building · the lease from the Halletts · the show as the first broadcaster and its crew … |
 | [household-lifecycle](./household-lifecycle-slate.md) | build | UNBUILT | the household as ordinary content (a template row, unstamped) · the generator as an author · minting parents at char-gen with a residence · **un-gating the estate machine from `Avatar`** … |
-| [mountain](./mountain-slate.md) | build | UNBUILT | the horizon feature split out of `Structure` · the mountain as rising ground (elevation bands on the zone, the biome by altitude) · mountain weather (lapse rate, orographic rain, rain shadow) · the body at height (thin air, cold, altitude sickness) … |
+| [mountain](./mountain-slate.md) | build | UNBUILT | the Landform sibling and `Structure` made abstract (biome design D6 — replaces the horizon-feature split) · the slope bands derived from each biome's climate range and the mountain's named sequence (D5) · orographic rain and the rain shadow (one sequence per side) · the body at height (altitude sickness, acclimatization — § 4) … |
 | [museum](./museum-slate.md) | ? | UNBUILT | ⭐ the foundation (§ 0 — a museum is the world's knowledge given a floor plan) · ⭐ the exhibit document, exhibit kinds, the shell with warren galleries, travelling exhibitions (§ 0a) · generated room prose · the curator's seat and its pen … |
 | [newbie-wilds](./newbie-wilds-slate.md) | build | UNBUILT | the area zone + room map (threshold · crossroads hub · shared hunting woods · the wolfshead's lair … |
 | [performance](./performance-slate.md) | build | UNBUILT | the stage as a source the room hears (the performer's live stream; audio by default, video by the performer's choice) · the stage presentation (performer foregrounded, NPC chatter silenced, the audience murmuring) · the theater before, around and after · measurement in three layers (happened … |
@@ -34,16 +34,18 @@ block, never this file. Back to [all slates](../README.md).
 | [washer-at-the-ford](./washer-at-the-ford-slate.md) | tail | UNBUILT | whom she names (the dying now, or the recently dead) · the index of who is dying · how she says it. |
 | [worlds](./worlds-slate.md) | build | UNBUILT | bodies as biomes under a space root · re-parenting today's world under a home-planet biome · the radius inheritable, gravity derived from mass and radius · the celestial profile on the planet biome … |
 
-## Partial — substrate shipped, the remainder below (17)
+## Partial — substrate shipped, the remainder below (19)
 
 | slate | size | status | left |
 |---|---|---|---|
+| [afterlife](./afterlife-slate.md) | build | DESIGNED | the death hook (what this death becomes and where it goes, answered by the afterlife pack covering the place of death) · the shade's look taken from the person it was (today's row extends the human species) · the kernel naming no shade species by path · the forms of the dead as packs … |
 | [bathroom](./bathroom-slate.md) | build | PARTIAL | the washing/cleanliness state · the mirror self-recognition read · the interior lock as a consequence · the closed restroom archetype set + district skins … |
 | [campus-grounds](./campus-grounds-slate.md) | build | PARTIAL | the four labs (assay · fermentation · agronomy · medical) + the observatory … |
 | [cast-archetype](./cast-archetype-slate.md) | build | PARTIAL | the archetype rows themselves (closed `role` + `temperament` kinds, open entries; the ten temperaments + `counter`/`venue-staff`) · the lens-vs-seed dual compilation · the `requires` config gate + its lint (with `temperament: opaque` and the ungateable role) · standing as pointers (Change 2) … |
 | [daves-bar](./daves-bar-slate.md) | build | PARTIAL | the succession arc (Augie recognizes the heir; the house tablet is the clipboard) · tabs (`TabMixin` was RETIRED — zero credit until designed for real) + customer records (regular; 86'd exists only for the armed-patron rule) · the NPC task repertoire + the shift-change ritual (till · receipts … |
 | [dorm-warren](./dorm-warren-slate.md) | wave | PARTIAL | the bounded mixin-field editor + the dorm tier filter · the CMS-inspectable lesson rung · the roommate NPC half (the two expression-slots, the soul/roots field sources, its trait tracking) · hand-authored custom prose (+ the absorbed prose-on-owned-items seam: a `PROSE_FIELDS` allowlist over the spine, on a good) … |
 | [dossier](./dossier-slate.md) | tail | PARTIAL | Q2 the materialized trio (participation + influence still seed-and-fold; make `renownOf` derive) · Q3 a seeded condition's cause · Q4 dossiers for organizations · Q5 converging char-gen's claim seeding |
+| [eternal-city](./eternal-city-slate.md) | build | DESIGNED | the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the bank branch · the NPC float sweep … |
 | [eternal-university](./eternal-university-slate.md) | build | PARTIAL | the arrival gate · the Quad + the walkway spine (the EC road names) · Student Services (registrar + housing office) · the Health Center clinic … |
 | [hearth-and-larder-design-pack](./hearth-and-larder-design-pack.md) | wave | PARTIAL | the indoor room-ambient bump (a hearth that warms its room, named a follow-on in thermal.md) · the compost heap (`CompostingMixin`, `turn`) + its nitrogen loop into smallholding · the victualler vocation + the machine-devalues-the-craft story (Part 2). *(`restQuality` gains room temperature → moved to room-condition, 2026-09-21.)* |
 | [household-design-pack](./household-design-pack.md) | wave | PARTIAL | `ParcelApi.householdOf(extent)` — the domicile ∩ extent read · the gate made COLLECTIVE plus the leave-and-ascend-alone exit · household contract clauses over the derived condition read (a condition-band template in contract's closed vocabulary) · co-ownership as a managed group `ParcelOwner` (the owner kind ships; the household flow over it is undriven) … |
@@ -62,9 +64,10 @@ block, never this file. Back to [all slates](../README.md).
 |---|---|---|---|
 | [river](./river-slate.md) | build | BUILT | the river as a LINE (`km` from the mouth) · required source and mouth kinds · the `RiverWarren` and its stretch rooms · banks per side, seeded meanders, reachability as an attempt … |
 
-## ⚠ No readable status block — fix the block (2)
+## ⚠ No readable status block — fix the block (3)
 
 | slate | size | status | left |
 |---|---|---|---|
+| [bar-cast](./bar-cast-slate.md) | ? | ? | — |
 | [geography](./geography-slate.md) | ? | ? | — |
 | [place-names](./place-names-slate.md) | ? | ? | — |

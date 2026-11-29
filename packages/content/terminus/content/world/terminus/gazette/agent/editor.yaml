@@ -5,6 +5,8 @@
 # `boot:` entry, because a paper that prints with nobody reading it is
 # the point.
 class: /world/terminus/gazette/agent/Editor
+# ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
+extends: /stuff/agent/person
 data:
   name: Hesper Quill
   keywords: [editor, hesper, quill, ink-stained, notebook]

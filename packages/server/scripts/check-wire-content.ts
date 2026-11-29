@@ -57,7 +57,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // gate was not yet on master — the same case. It walks the lounge (the
 // backstop), the Delve's traps and levels and the bank's locked door; it is
 // build 2's to migrate with the other content drives.
-export const WIRE_CONTENT_CEILING = 113;
+// agent-taxonomy: +1 (113 → 114, a test-only rise) — its drive checks the
+// BAR's designed change (Dave in the office, the head-bartender seat), and
+// the bar is the reference venue, not placeholder content.
+export const WIRE_CONTENT_CEILING = 114;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

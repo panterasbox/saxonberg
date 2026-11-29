@@ -19,7 +19,7 @@
 # `clock on`, same wage, same swings, because the rig reads the room and
 # never asks who is behind the eyes.
 class: /platform/agent/Extra
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket

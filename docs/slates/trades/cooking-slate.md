@@ -83,6 +83,13 @@ bread *is* a material changing with heat — dough → bread → burnt — so:
   kill are a POPULATION dying, not the material changing, and their own
   doc forbids putting them on this integrator. They stay.
 
+> ⭐ **2026-11-28 → [daves-bar-slate](../world/daves-bar-slate.md) B5:** cooking's reason to vary is the
+> palate — bodies differ, tastes are acquired, aversions form, craft is perceptible, and liking restores
+> equanimity; regional cuisine comes from the biome and the anthrome.
+
+> ⭐ **2026-11-28 → [flavor-slate](./flavor-slate.md):** the audit — solid dishes taste only of their own
+> row, heat does not change flavor, missing sensations, a thin pantry, no seasoning step.
+
 ## Part 1 — The taxonomy (settled)
 
 > Shipped: the pack is `/trade/cooking`; the baker pack (`trade-milling` + `trade-baking`, `baking` `specializes: cooking`, staling in the baker's own `lib/`) → [spoilage.md § Staling](../../subsystems/spoilage.md). ⚠ **Butchery shipped in a different shape** — `butcher`/`dress` live in `trade-cooking`, not a trade of their own, afforded by a `ButcherBlock` that is `peers`-only and fixed, so *you cannot field-dress a boar in the woods* (the slate's "domestic rule" is contradicted); the corpse-is-not-a-recipe finding, the cuts inheriting the carcass's age and the `render-tallow` bootstrap all landed → [crafting.md § Verbs — `butcher`/`dress`](../../subsystems/crafting.md), [spoilage.md](../../subsystems/spoilage.md).

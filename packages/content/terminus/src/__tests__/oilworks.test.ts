@@ -74,8 +74,10 @@ describe('the oil works outfit', () => {
   });
 
   it("the hand consigns the oil to the cash-and-carry, priced by the cask's census key", () => {
-    const hand = doc(`${OILWORKS}/agent/hand.yaml`);
-    const behaviors = hand.data.behaviors as Array<{
+    // ⭐ Consigning is the hand SEAT's work (agent-taxonomy W5).
+    const outfit = doc(`${OILWORKS}/idea/outfit.yaml`);
+    const seat = (outfit.data.positions as Array<{ key: string; duties?: unknown[] }>).find((p) => p.key === 'hand');
+    const behaviors = seat!.duties as Array<{
       brain: string;
       config?: { stock?: string; shelf?: string; ask?: Record<string, number> };
     }>;

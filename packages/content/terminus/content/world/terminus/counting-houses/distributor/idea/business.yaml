@@ -16,6 +16,9 @@ data:
       noun: clerk
       label: working the cash-and-carry counter
       wageRate: 5
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/blazer
     - key: keeper
       noun: keeper
       label: keeping the cash-and-carry
