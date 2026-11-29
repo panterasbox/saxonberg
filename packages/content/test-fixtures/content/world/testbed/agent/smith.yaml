@@ -1,0 +1,19 @@
+# The testbed smith — the testbed works' `smith`, on a [8, 18) shift every
+# day (agent-taxonomy D14). ⭐ Her row says WHO she is and nothing about the
+# job: no `stokes`, no jacket. Both come from the seat she holds, which is
+# what the drive checks. ⚠ TEST-ONLY.
+class: /platform/agent/Extra
+extends: /stuff/agent/person
+data:
+  keywords: [smith, extra, person]
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  lifecycleState: alive
+  shortDescription: smith
+  register: indefinite
+  longDescription: |
+    A broad-shouldered smith with soot to the elbows.
+  # A seat that fulfils `smithing` is one only a smith can serve
+  # (lint:dossiers): the claim is who she is, not what the seat gives.
+  archetype: smith
+  competence:
+    - { discipline: smithing, asserting: competent }

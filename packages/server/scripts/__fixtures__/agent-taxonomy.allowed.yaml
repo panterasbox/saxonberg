@@ -33,3 +33,7 @@
 - { row: /world/terminus/registry/clerk, field: (row), change: removed }
 - { row: /world/terminus/registry/agent/clerk, field: (row), change: added (the same row) }
 - { row: /world/terminus/registry/business, field: rosterSlots, change: the clerk's new path }
+
+# W4 — the testbed works and its smith (test-fixtures, D14).
+- { row: /world/testbed/idea/works, field: (row), change: added }
+- { row: /world/testbed/agent/smith, field: (row), change: added }

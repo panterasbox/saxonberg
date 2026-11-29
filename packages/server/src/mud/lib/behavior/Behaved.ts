@@ -64,6 +64,7 @@ import {
   type BrainContext,
   type BrainStatics,
   type DialogueOpenResult,
+  type LentBehavior,
   type ParsedTrigger,
   type WitnessKind,
   WITNESS_TOPIC,
@@ -123,13 +124,25 @@ interface BehaviorWiring {
    * poller (exact interval).
    */
   ambient: boolean;
+  /** Who lent this wiring (a seat: `<house>#<position>`); absent = the host's own row. */
+  source?: string;
+  /** When a lent wiring may run; absent = always. See {@link LentBehavior}. */
+  gate?: () => boolean;
 }
 
 /**
  * Public shape contributed by BehavedMixin.
  */
 export interface Behaved {
+  /** What this host does: its own row's behaviors, then every lent one. */
   getBehaviors(): readonly BehaviorSpec[];
+  /**
+   * ⭐ Wire `lent` as `source`'s behaviors on this host, replacing what
+   * `source` lent before (an empty list takes it all back). Other wirings
+   * — the host's own, another source's — are untouched, so their scratch
+   * state and the current intention survive a hire (agent-taxonomy D7).
+   */
+  lendBehaviors(source: string, lent: readonly LentBehavior[]): Promise<void>;
   /**
    * ⭐ Where one of this host's brains calls it at `nowS` (`BrainStatics.callsAt`
    * — a visit window open), else `null` (persistence-model D15).
@@ -229,6 +242,8 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
 
     // ───────── runtime-only live wiring ─────────
     private _wiring: BehaviorWiring[] = [];
+    /** What each source has lent, by source — never persisted (D7). */
+    private _lent: Map<string, readonly LentBehavior[]> = new Map();
     /** Players currently in the room (movement delta baseline). */
     private _seenPlayers: Set<string> = new Set();
     private _behaviorsLive = false;
@@ -259,12 +274,52 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public getBehaviors(): readonly BehaviorSpec[] {
-      return this.behaviors;
+      if (this._lent.size === 0) return this.behaviors;
+      const out: BehaviorSpec[] = [...this.behaviors];
+      for (const lent of this._lent.values()) for (const l of lent) out.push(l.spec);
+      return out;
+    }
+
+    /** See {@link Behaved.lendBehaviors}. */
+    public async lendBehaviors(source: string, lent: readonly LentBehavior[]): Promise<void> {
+      const before = this._lent.get(source) ?? [];
+      const same =
+        before.length === lent.length &&
+        before.every((b, i) => JSON.stringify(b.spec) === JSON.stringify(lent[i]!.spec));
+      if (lent.length === 0) this._lent.delete(source);
+      else this._lent.set(source, [...lent]);
+      if (!this._behaviorsLive) return; // wired with the rest at `_wireBehaviors`
+      if (same) {
+        // ⭐ The same work, re-lent (every shift flip reconciles): keep the
+        // wirings and their scratch state, refresh only the gates.
+        const mine = this._wiring.filter((w) => w.source === source);
+        mine.forEach((w, i) => (w.gate = lent[i]?.gate));
+        return;
+      }
+      for (const w of this._wiring) {
+        if (w.source !== source) continue;
+        w.live = false;
+        if (w.handle) {
+          ScheduleApi.cancel(w.handle);
+          w.handle = undefined;
+        }
+      }
+      this._wiring = this._wiring.filter((w) => w.source !== source);
+      for (const l of lent) await this._wireSpec(l.spec, source, l.gate);
+      if (this._candidates().length) this._scheduleBeat();
+    }
+
+    /**
+     * May this wiring run now? A lent wiring asks its gate — a read of
+     * the host's own record (`isOnShiftFor`), which does not throw.
+     */
+    private _open(w: BehaviorWiring): boolean {
+      return w.gate ? w.gate() : true;
     }
 
     /** See {@link Behaved.calledToAt}. */
     public calledToAt(nowS: number): string | null {
-      for (const spec of this.behaviors) {
+      for (const spec of this.getBehaviors()) {
         // `callsAt` is a DECLARED optional static of the brain protocol.
         const brain = this._resolveBrain(spec.brain);
         if (brain === null || brain.callsAt === undefined) continue;
@@ -380,55 +435,68 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       this._seenPlayers = new Set(
         this._currentPlayers().map((p) => p.stuffId)
       );
-      for (const spec of this.behaviors ?? []) {
-        let parsed: ParsedTrigger;
-        try {
-          parsed = this._parseTrigger(spec.trigger);
-        } catch (e) {
-          this._warn(`bad trigger '${spec.trigger}': ${asMsg(e)}`);
-          continue;
-        }
-        // Warm the brain path (lazy reload). Unresolvable → skip the
-        // spec; the NPC still runs its other behaviors.
-        const warm = await StuffApi.resolveExport(spec.brain, BRAIN_EXPORT);
-        if (!warm) {
-          this._warn(`unresolvable brain '${spec.brain}' — skipping`);
-          continue;
-        }
-        // ⚠ A brain wired onto a host that cannot run it is a spec that
-        // does nothing, forever, with nothing anywhere to say so — the
-        // same shape as the five trigger-less specs `lint:idle-cadence`
-        // found. Fail at wire time like a bad trigger does.
-        const needs = (warm as BrainStatics).requires?.mixins ?? [];
-        const missing = needs.filter(
-          (m) => !MixinApi.hasMixin(this.constructor as never, m as never)
-        );
-        if (missing.length) {
-          this._warn(
-            `brain '${spec.brain}' requires ${missing.join(', ')}, which ` +
-              `this host does not compose — skipping`
-          );
-          continue;
-        }
-        const wiring: BehaviorWiring = {
-          spec,
-          parsed,
-          state: {},
-          live: true,
-          // Structural pacing flag off the brain statics (default ambient).
-          ambient: (warm as { ambient?: boolean }).ambient !== false,
-        };
-        this._wiring.push(wiring);
-        if (parsed.source === 'cadence') {
-          this._scheduleJittered(wiring, parsed.intervalMs);
-        }
-        // ⭐ A `candidate` wiring gets NO timer of its own — see below.
-        // Witness wirings need no schedule — handleMessage dispatches.
+      for (const spec of this.behaviors ?? []) await this._wireSpec(spec);
+      // ⭐ And whatever was lent before the host was wired (D7).
+      for (const [source, lent] of this._lent) {
+        for (const l of lent) await this._wireSpec(l.spec, source, l.gate);
       }
       // ⭐⭐ ONE beat for the whole agent, armed once, however many
       // candidates it has to choose between. This is the line that turns
       // N timers per NPC into one.
       if (this._candidates().length) this._scheduleBeat();
+    }
+
+    /** Wire ONE spec — the host's own, or one lent by `source` under `gate`. */
+    private async _wireSpec(
+      spec: BehaviorSpec,
+      source?: string,
+      gate?: () => boolean,
+    ): Promise<void> {
+      let parsed: ParsedTrigger;
+      try {
+        parsed = this._parseTrigger(spec.trigger);
+      } catch (e) {
+        this._warn(`bad trigger '${spec.trigger}': ${asMsg(e)}`);
+        return;
+      }
+      // Warm the brain path (lazy reload). Unresolvable → skip the
+      // spec; the NPC still runs its other behaviors.
+      const warm = await StuffApi.resolveExport(spec.brain, BRAIN_EXPORT);
+      if (!warm) {
+        this._warn(`unresolvable brain '${spec.brain}' — skipping`);
+        return;
+      }
+      // ⚠ A brain wired onto a host that cannot run it is a spec that
+      // does nothing, forever, with nothing anywhere to say so — the
+      // same shape as the five trigger-less specs `lint:idle-cadence`
+      // found. Fail at wire time like a bad trigger does.
+      const needs = (warm as BrainStatics).requires?.mixins ?? [];
+      const missing = needs.filter(
+        (m) => !MixinApi.hasMixin(this.constructor as never, m as never)
+      );
+      if (missing.length) {
+        this._warn(
+          `brain '${spec.brain}' requires ${missing.join(', ')}, which ` +
+            `this host does not compose — skipping`
+        );
+        return;
+      }
+      const wiring: BehaviorWiring = {
+        spec,
+        parsed,
+        state: {},
+        live: true,
+        // Structural pacing flag off the brain statics (default ambient).
+        ambient: (warm as { ambient?: boolean }).ambient !== false,
+        ...(source !== undefined ? { source } : {}),
+        ...(gate !== undefined ? { gate } : {}),
+      };
+      this._wiring.push(wiring);
+      if (parsed.source === 'cadence') {
+        this._scheduleJittered(wiring, parsed.intervalMs);
+      }
+      // ⭐ A `candidate` wiring gets NO timer of its own — see below.
+      // Witness wirings need no schedule — handleMessage dispatches.
     }
 
     private _teardownBehaviors(): void {
@@ -493,6 +561,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     private async _fireCadence(wiring: BehaviorWiring): Promise<void> {
+      if (!this._open(wiring)) return;
       const descriptor = this._resolveBrain(wiring.spec.brain);
       if (!descriptor) return;
       if (descriptor.presenceGated !== false && !this._hasAudience()) return;
@@ -505,7 +574,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     /** The live `candidate` wirings, in declaration order. */
     private _candidates(): BehaviorWiring[] {
       return this._wiring.filter(
-        (w) => w.live && w.parsed.source === 'candidate'
+        (w) => w.live && w.parsed.source === 'candidate' && this._open(w)
       );
     }
 
@@ -754,7 +823,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         this.requestBeat();
       }
       const witnesses = this._wiring.filter(
-        (w) => w.live && w.parsed.source === 'witness'
+        (w) => w.live && w.parsed.source === 'witness' && this._open(w)
       );
       if (!witnesses.length) return;
       const topic = frame.topic ?? '';

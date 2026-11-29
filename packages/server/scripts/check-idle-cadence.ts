@@ -158,6 +158,21 @@ function contentRows(): Row[] {
           inheritIdx(),
         );
         const data = (raw.data ?? {}) as Record<string, unknown>;
+        const here = '/' + relative(root, abs).replace(/\.yaml$/, '');
+        // ⭐ A seat's DUTIES are behaviors too (agent-taxonomy D5): charge
+        // each to whoever the roster puts in the seat, so moving a job's
+        // work from a person's row to their seat leaves the census where
+        // it was. A seat nobody is rostered to is charged to the house.
+        if (Array.isArray(data.positions)) {
+          seatDuties.push({
+            house: here,
+            file: relative(REPO_ROOT, abs),
+            positions: data.positions as Array<Record<string, unknown>>,
+            slots: Array.isArray(data.rosterSlots)
+              ? (data.rosterSlots as Array<Record<string, unknown>>)
+              : [],
+          });
+        }
         if (!Array.isArray(data.behaviors)) continue;
         const specs: Spec[] = [];
         for (const entry of data.behaviors as Record<string, unknown>[]) {
@@ -169,7 +184,7 @@ function contentRows(): Row[] {
         }
         if (!specs.length) continue;
         out.push({
-          path: '/' + relative(root, abs).replace(/\.yaml$/, ''),
+          path: here,
           file: relative(REPO_ROOT, abs),
           specs,
         });
@@ -177,8 +192,47 @@ function contentRows(): Row[] {
     };
     walk(root);
   }
+  const byPath = new Map(out.map((r) => [r.path, r]));
+  for (const house of seatDuties) {
+    for (const p of house.positions) {
+      const duties = Array.isArray(p?.duties) ? (p.duties as Record<string, unknown>[]) : [];
+      if (!duties.length) continue;
+      const specs: Spec[] = duties.map((d) => ({
+        brain: typeof d.brain === 'string' ? d.brain : '',
+        trigger: typeof d.trigger === 'string' ? d.trigger : '',
+      }));
+      const holders = [
+        ...new Set(
+          house.slots
+            .filter((sl) => sl.positionKey === p.key && typeof sl.assignee === 'string')
+            .map((sl) => sl.assignee as string),
+        ),
+      ];
+      if (!holders.length) {
+        out.push({ path: `${house.house}#${String(p.key)}`, file: house.file, specs });
+        continue;
+      }
+      for (const who of holders) {
+        const row = byPath.get(who);
+        if (row) row.specs.push(...specs);
+        else {
+          const added: Row = { path: who, file: house.file, specs: [...specs] };
+          out.push(added);
+          byPath.set(who, added);
+        }
+      }
+    }
+  }
   return out;
 }
+
+/** One house's seats, for charging their duties (see `contentRows`). */
+const seatDuties: Array<{
+  house: string;
+  file: string;
+  positions: Array<Record<string, unknown>>;
+  slots: Array<Record<string, unknown>>;
+}> = [];
 
 /**
  * The authored `behavior.beatNightlyMs`, if the settings row carries one.

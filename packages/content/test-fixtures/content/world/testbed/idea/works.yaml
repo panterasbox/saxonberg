@@ -1,0 +1,41 @@
+# The testbed works house — a second house of the forge kind, run on ROWS
+# ONLY (agent-taxonomy D14): its one seat, `smith`, carries its work
+# (`stokes`) and its kit (a field jacket) as data on the seat, so whoever
+# holds it does the job and wears the jacket with nothing on their own row.
+# The drive dismisses the smith, hires a stand-in into the seat, and watches
+# the forge. Its authority is the testbed committee (the venue's), so a
+# drive seated on it may `house dismiss` / `house appoint` here.
+# `startsShiftOnHire`: a hire is on shift at once. ⚠ TEST-ONLY.
+class: /platform/idea/Business
+data:
+  name: "the testbed works"
+  appointingAuthority:
+    kind: committee
+    parcel: /world/testbed
+  startsShiftOnHire: true
+  # Who comes over when somebody orders: one seat, so the rota.
+  call: rota
+  positions:
+    - key: smith
+      noun: smith
+      label: working the forge
+      wageRate: 5
+      headcount: 1
+      fulfills: [smithing]
+      onShiftStatus: at the forge
+      # ⭐ The job's standing work: on shift, keep the forge going.
+      duties:
+        - { brain: /lib/behavior/stokes, trigger: candidate }
+      # ⭐ The job's kit: the house's jacket, worn while the seat is held.
+      kit:
+        - /stuff/thing/clothes/field-jacket
+  rosterSlots:
+    - positionKey: smith
+      assignee: /world/testbed/agent/smith
+      station: /world/testbed/place/works
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
+  banksAt: testbed-bank
+  operatingLocations:
+    - /world/testbed/place/works
+  offShift: out

@@ -94,6 +94,18 @@ export interface BehaviorSpec {
 }
 
 /**
+ * ⭐ A behavior LENT to a host by something other than its own row — a
+ * seat's duty, lent to the person who holds it (agent-taxonomy D7). `gate`
+ * says when the wiring may run (a `while: shift` duty: while its holder is
+ * on shift there); a wiring with none always may. Lent specs are never
+ * persisted: the row's `behaviors` stay the row's.
+ */
+export interface LentBehavior {
+  spec: BehaviorSpec;
+  gate?: () => boolean;
+}
+
+/**
  * What a brain receives when a trigger fires. The host is the actor
  * (emission is `host.say(...)` etc. — the actor is the receiver, never
  * an argument); `config` is the spec's config; `state` is a per-(host,
