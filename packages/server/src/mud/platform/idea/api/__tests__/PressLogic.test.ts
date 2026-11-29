@@ -439,6 +439,40 @@ describe('PressApi.publicArchive — the anonymous archive (D15)', () => {
     expect((await PressApi.publicArchive({ before: 20 })).map((r) => r.releaseId)).toEqual(['a']);
   });
 
+  it('⭐ a page is full unless the archive is exhausted, however many rows the filters drop', async () => {
+    // 250 members-only releases newer than every public one: a fixed
+    // over-fetch would come back short (or empty) and stop the paging.
+    for (let i = 0; i < 250; i++) {
+      seed({ releaseId: `hidden-${String(i).padStart(3, '0')}`, publishedAtS: 100 + i, visibility: 'members' }, 'ooc');
+    }
+    expect((await PressApi.publicArchive({ limit: 2 })).map((r) => r.releaseId)).toEqual(['c', 'b']);
+    expect((await PressApi.publicArchive({ limit: 5 })).map((r) => r.releaseId)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('⭐ rows sharing a second are neither skipped nor repeated across pages', async () => {
+    for (const id of ['s1', 's2', 's3', 's4']) seed({ releaseId: id, publishedAtS: 60 }, 'ooc');
+    const seen: string[] = [];
+    let cursor: { before?: number; beforeId?: string } = {};
+    for (let page = 0; page < 10; page++) {
+      const rows = await PressApi.publicArchive({ ...cursor, limit: 2 });
+      seen.push(...rows.map((r) => r.releaseId));
+      const last = rows[rows.length - 1];
+      if (rows.length < 2 || !last) break;
+      cursor = { before: last.publishedAt, beforeId: last.releaseId };
+    }
+    expect(seen).toEqual(['s4', 's3', 's2', 's1', 'c', 'b', 'a']);
+  });
+
+  it('⭐ a read batch that cuts a second reads that second whole', async () => {
+    // 99 hidden newer rows, then four public rows in one second: the first
+    // batch of 100 holds only one of the four.
+    for (let i = 0; i < 99; i++) {
+      seed({ releaseId: `hidden-${String(i).padStart(3, '0')}`, publishedAtS: 100 + i, visibility: 'members' }, 'ooc');
+    }
+    for (const id of ['t1', 't2', 't3', 't4']) seed({ releaseId: id, publishedAtS: 60 }, 'ooc');
+    expect((await PressApi.publicArchive({ limit: 6 })).map((r) => r.releaseId)).toEqual(['t4', 't3', 't2', 't1', 'c', 'b']);
+  });
+
   it('placement: nothing when no front-page publisher stands', async () => {
     frontPage = '';
     expect(await PressApi.publicArchive({})).toEqual([]);

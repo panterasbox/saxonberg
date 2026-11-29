@@ -7,8 +7,11 @@
  * is the front page itself. No router is added.
  *
  * It pages the anonymous `GET /api/press/public` newest first: a page of
- * {@link PAGE} rows, then *Older notices →* with `before` = the last row's
- * `publishedAt`, offered only when a full page came back. The route serves
+ * {@link PAGE} rows, then *Older notices →* with the cursor `before` /
+ * `beforeId` = the last row's `publishedAt` / `releaseId` (rows sharing a
+ * second are ordered by id, so none is skipped). The server reads on until
+ * a page is full or its store is exhausted, so a short page is the end and
+ * *Older* is offered exactly when a full page came back. The route serves
  * exactly the front page's publishers' PUBLIC releases — a members-only
  * release cannot appear here because the route cannot return one.
  *
@@ -81,10 +84,16 @@ const More = styled.button`
 
 const noop = (): void => undefined;
 
-/** Read one page, older than `before` when given; `null` on any failure. */
-async function readPage(before: number | null, signal: AbortSignal): Promise<PublicReleaseRow[] | null> {
+/** The archive cursor: the last row a page showed. */
+type Cursor = Pick<PublicReleaseRow, "publishedAt" | "releaseId">;
+
+/** Read one page, older than `after` when given; `null` on any failure. */
+async function readPage(after: Cursor | null, signal: AbortSignal): Promise<PublicReleaseRow[] | null> {
   const q = new URLSearchParams({ limit: String(PAGE) });
-  if (before !== null) q.set("before", String(before));
+  if (after !== null) {
+    q.set("before", String(after.publishedAt));
+    q.set("beforeId", after.releaseId);
+  }
   try {
     // ⚠ NOT 'include' — the route reads no session (the press room's rule).
     const res = await fetch(`${SERVER_URL}/api/press/public?${q}`, { credentials: "omit", signal });
@@ -102,7 +111,7 @@ export function Archive(): JSX.Element {
   const [busy, setBusy] = React.useState(true);
   const abort = React.useRef<AbortController | null>(null);
 
-  const load = React.useCallback(async (before: number | null): Promise<void> => {
+  const load = React.useCallback(async (before: Cursor | null): Promise<void> => {
     const controller = new AbortController();
     abort.current = controller;
     setBusy(true);
@@ -144,7 +153,7 @@ export function Archive(): JSX.Element {
         </List>
       ) : null}
       {more && last ? (
-        <More type="button" disabled={busy} onClick={() => void load(last.publishedAt)} data-testid="archive-older">
+        <More type="button" disabled={busy} onClick={() => void load(last)} data-testid="archive-older">
           Older notices →
         </More>
       ) : null}

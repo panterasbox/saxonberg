@@ -9,7 +9,7 @@
  *   GET /api/press/releases?limit=                       (⭐ ANONYMOUS)
  *     → PressApi.pressRoom(limit) → PublicReleaseRow[]
  *
- *   GET /api/press/public?before=&limit=                 (⭐ ANONYMOUS)
+ *   GET /api/press/public?before=&beforeId=&limit=        (⭐ ANONYMOUS)
  *     → PressApi.publicArchive({...}) → PublicReleaseRow[]
  *
  * ⭐ The anonymous ARCHIVE (front-page-sources D15) is a third route, not
@@ -64,7 +64,7 @@ import { AuthMiddleware } from "../services/auth/AuthMiddleware";
 const REALMS: ReadonlySet<string> = new Set(RELEASE_REALMS);
 const KINDS: ReadonlySet<string> = new Set(RELEASE_KINDS);
 /** The only keys the anonymous archive reads; anything else is a 400. */
-const PUBLIC_ARCHIVE_KEYS: ReadonlySet<string> = new Set(["before", "limit"]);
+const PUBLIC_ARCHIVE_KEYS: ReadonlySet<string> = new Set(["before", "beforeId", "limit"]);
 
 /** Emit a uniform error body (the HelpRoutes precedent). */
 function sendError(res: Response, status: number, message: string): void {
@@ -161,6 +161,14 @@ export class PressRoutes {
           return;
         }
         query[key] = value;
+      }
+      const beforeId = req.query.beforeId;
+      if (beforeId !== undefined) {
+        if (typeof beforeId !== "string") {
+          sendError(res, 400, "beforeId must be a single string");
+          return;
+        }
+        query.beforeId = beforeId;
       }
       const rows: PublicReleaseRow[] = await PressApi.publicArchive(query);
       res.json(rows);

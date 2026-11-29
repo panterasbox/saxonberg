@@ -63,6 +63,11 @@ const ARCHIVE_MAX_LIMIT = 100;
  * a bounded multiple rather than an unbounded scan.
  */
 const ARCHIVE_OVERFETCH = 4;
+/**
+ * The anonymous archive's read batch: it keeps reading batches of this
+ * many until its page is full or the store has no more.
+ */
+const PUBLIC_ARCHIVE_BATCH = 100;
 
 /** How many rows *Coming up* shows (front-page-sources requirements). */
 const COMING_UP_DEFAULT_LIMIT = 4;
@@ -448,8 +453,16 @@ function publicRowOf(release: Release, publisher: Stuff & Publisher): PublicRele
  * ⭐ The anonymous archive (D15): the archive's ordered read over the
  * release card's `date`, narrowed by the press room's two independent
  * filters — placement (a front-page publisher), then permission (`public`
- * after the clamp) — and never a retracted release. Over-fetches a
- * bounded multiple of the page, as the archive does.
+ * after the clamp) — and never a retracted release.
+ *
+ * ⭐ The page contract: rows in `(publishedAt desc, releaseId desc)` order,
+ * strictly after the `(before, beforeId)` cursor, and a page SHORTER than
+ * `limit` means the archive has no more — so the reader offers *Older*
+ * exactly when a page came back full. The filters run after the ordered
+ * read, so it keeps reading batches until the page is full or the store is
+ * exhausted (never a fixed over-fetch that could stop early). A second's
+ * releases are read whole (`eq`) wherever a batch cuts one, so rows sharing
+ * a second are ordered by id and none is skipped or repeated.
  */
 async function publicArchiveImpl(query: PublicArchiveQuery): Promise<PublicReleaseRow[]> {
   const listed = await listedPublishersImpl();
@@ -458,21 +471,56 @@ async function publicArchiveImpl(query: PublicArchiveQuery): Promise<PublicRelea
     typeof query.limit === 'number' && query.limit > 0
       ? Math.min(Math.floor(query.limit), ARCHIVE_MAX_LIMIT)
       : ARCHIVE_DEFAULT_LIMIT;
-  const docs = await DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'date', {
-    ...(typeof query.before === 'number' ? { max: query.before - 1 } : {}),
-    order: 'desc',
-    limit: limit * ARCHIVE_OVERFETCH,
-  });
   const out: PublicReleaseRow[] = [];
-  for (const release of ownedReleases(docs)) {
-    if (release.isRetracted()) continue;
-    const publisher = listed.get(release.getPublisher());
-    if (!publisher) continue; // placement
-    if (release.getVisibility() !== 'public') continue; // permission
-    out.push(publicRowOf(release, publisher));
-    if (out.length >= limit) break;
+  /** Take releases in archive order; true once the page is full. */
+  const take = (releases: Release[]): boolean => {
+    const ordered = [...releases].sort(
+      (a, b) =>
+        b.getPublishedAt() - a.getPublishedAt() ||
+        (a.getReleaseId() < b.getReleaseId() ? 1 : a.getReleaseId() > b.getReleaseId() ? -1 : 0),
+    );
+    for (const release of ordered) {
+      if (!Release.publishedByOwner(release)) continue;
+      if (release.isRetracted()) continue;
+      const publisher = listed.get(release.getPublisher());
+      if (!publisher) continue; // placement
+      if (release.getVisibility() !== 'public') continue; // permission
+      out.push(publicRowOf(release, publisher));
+      if (out.length >= limit) return true;
+    }
+    return false;
+  };
+  const second = async (at: number): Promise<Release[]> =>
+    (await DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'date', { eq: at })).map((d) =>
+      Release.fromDocument(d),
+    );
+
+  let below: number | undefined = typeof query.before === 'number' ? query.before : undefined;
+  // The cursor's own second: the rows ordered after the cursor row.
+  if (below !== undefined && typeof query.beforeId === 'string' && query.beforeId.length > 0) {
+    const cursorId = query.beforeId;
+    if (take((await second(below)).filter((r) => r.getReleaseId() < cursorId))) return out;
   }
-  return out;
+  for (;;) {
+    const batch = (
+      await DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'date', {
+        ...(below !== undefined ? { below } : {}),
+        order: 'desc',
+        limit: PUBLIC_ARCHIVE_BATCH,
+      })
+    ).map((d) => Release.fromDocument(d));
+    const lastRelease = batch[batch.length - 1];
+    if (!lastRelease) return out;
+    if (batch.length < PUBLIC_ARCHIVE_BATCH) {
+      take(batch);
+      return out;
+    }
+    // A full batch may have cut its last second: read that second whole.
+    const lastAt = lastRelease.getPublishedAt();
+    if (take(batch.filter((r) => r.getPublishedAt() !== lastAt))) return out;
+    if (take(await second(lastAt))) return out;
+    below = lastAt;
+  }
 }
 
 /**

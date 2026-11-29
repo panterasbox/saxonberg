@@ -299,15 +299,17 @@ describe("GET /api/press/public — the anonymous archive (front-page-sources D1
     expect(Object.keys(res.body[0]).sort()).toEqual(FROZEN_KEYS);
   });
 
-  it("forwards before and limit as numbers", async () => {
+  it("forwards before and limit as numbers, and the cursor's beforeId as a string", async () => {
     const spy = vi.spyOn(PressApi, "publicArchive").mockResolvedValue([]);
     await request(makeApp()).get("/api/press/public?before=120&limit=5").expect(200);
     expect(spy).toHaveBeenCalledWith({ before: 120, limit: 5 });
+    await request(makeApp()).get("/api/press/public?before=120&beforeId=r-7&limit=5").expect(200);
+    expect(spy).toHaveBeenLastCalledWith({ before: 120, beforeId: "r-7", limit: 5 });
   });
 
   it("⚠ 400s an unknown key or a non-number, rather than ignoring it", async () => {
     const spy = vi.spyOn(PressApi, "publicArchive").mockResolvedValue([]);
-    for (const q of ["kind=event", "realm=ooc", "publisher=/compact/press", "before=soon"]) {
+    for (const q of ["kind=event", "realm=ooc", "publisher=/compact/press", "before=soon", "beforeId=a&beforeId=b"]) {
       const res = await request(makeApp()).get(`/api/press/public?${q}`);
       expect(res.status).toBe(400);
     }

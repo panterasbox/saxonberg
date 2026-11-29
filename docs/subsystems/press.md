@@ -342,10 +342,16 @@ the `press.frontPage` publishers (plus the featured program's).
    `?before=&limit=&realm=&kind=`, realm/kind validated (400 on a bad
    value), rows projected via `toRow`.
 3. ⭐ **The press room — `GET /api/press/releases`** (**anonymous**).
-4. ⭐ **The public archive — `GET /api/press/public?before=&limit=`**
-   (**anonymous**, front-page-sources D15): `publicArchive`, paged, newest
-   first; any other query key → 400; no cookie. Members-only releases
-   never appear. Its own route for the press room's own reason below: the
+4. ⭐ **The public archive — `GET /api/press/public?before=&beforeId=&limit=`**
+   (**anonymous**, front-page-sources D15): `publicArchive`, paged in
+   `(publishedAt desc, releaseId desc)` order strictly after the cursor
+   (the last row's `publishedAt` + `releaseId`, so rows sharing a second
+   are neither skipped nor repeated); any other query key → 400; no
+   cookie. Members-only releases never appear. ⭐ **A short page is the
+   end**: the filters run after the ordered read, so it reads batches of
+   100 by `date` (`below` the cursor — `$lt`) until the page is full or the
+   store is exhausted, and reads a second whole (`eq`) wherever a batch
+   cuts one — the front page's *Older* is offered exactly on a full page. Its own route for the press room's own reason below: the
    signed-in archive is untouched, and an anonymous contract is not a flag.
 
 ### ⭐ The anonymous press room

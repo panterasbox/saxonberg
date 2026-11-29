@@ -91,8 +91,17 @@ export interface ReleasePatch {
  * the placement and permission filters are not the caller's to choose.
  */
 export interface PublicArchiveQuery {
-  /** Only rows published strictly before this cursor (game seconds — a row's `publishedAt`). */
+  /**
+   * The cursor: the last row a page returned — its `publishedAt` (game
+   * seconds) — so only rows after it in the archive's order come back.
+   */
   before?: number;
+  /**
+   * …and its `releaseId`, which orders rows published in the same second
+   * (descending): with it, the rows of `before`'s own second that sort
+   * after it are returned; without it, none of that second's rows are.
+   */
+  beforeId?: string;
   /** Page size (clamped by the logic). */
   limit?: number;
 }

@@ -166,7 +166,7 @@ function release(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
 }
 
 describe("the archive (D15, D31)", () => {
-  it("pages /api/press/public with no credentials, newest first, older by `before`", async () => {
+  it("pages /api/press/public with no credentials, newest first, older by the `before`/`beforeId` cursor", async () => {
     const page1 = Array.from({ length: 20 }, (_, i) => release({ releaseId: `a${i}`, publishedAt: 2_000 - i }));
     const page2 = [release({ releaseId: "b0", headline: "The oldest", publishedAt: 10 })];
     const fetchMock = vi
@@ -182,7 +182,10 @@ describe("the archive (D15, D31)", () => {
     expect((fetchMock.mock.calls[0]![1] as RequestInit).credentials).toBe("omit");
     fireEvent.click(screen.getByTestId("archive-older"));
     await screen.findByText("The oldest");
+    // ⭐ The cursor is the last row: its second AND its id (rows sharing a
+    // second are ordered by id, so none is skipped).
     expect(String(fetchMock.mock.calls[1]![0])).toContain(`before=${2_000 - 19}`);
+    expect(String(fetchMock.mock.calls[1]![0])).toContain("beforeId=a19");
     // A short page is the end: no more paging offered.
     expect(screen.queryByTestId("archive-older")).toBeNull();
     expect(screen.getByTestId("archive-back").getAttribute("href")).toBe("/");

@@ -161,6 +161,7 @@ async function findByKeyImpl(
     const range: Record<string, unknown> = {};
     if (q.min !== undefined) range.$gte = q.min;
     if (q.max !== undefined) range.$lte = q.max;
+    if (q.below !== undefined) range.$lt = q.below;
     cond = Object.keys(range).length > 0 ? range : { $exists: true };
   }
   const query: Record<string, unknown> = { kind, [field]: cond };
