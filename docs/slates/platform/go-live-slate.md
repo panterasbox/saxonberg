@@ -75,3 +75,22 @@ clips are farmed from it, and the owner needs live controls to say where the cli
    want to talk about what trades they employ."* ⚠ **Gap:** no media-production Discipline exists (the roster has
    printing and papermaking, nothing for video) — which trade a clipper and an editor practise is its own
    conversation. They would sit in Bobalu Smallberries Productions, paid like the show mods.
+
+## 2. ⭐ Ticker content — its job is to bring people in (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"most of the content on screen right now should be geared toward getting people off twitch and into
+saxonberg. until the person does that we can't do anything else with them so really that's the main lens Im using to
+prioritize the ticker content."* So the ticker is ranked by **conversion**, not by source:
+
+1. **The ticker's job is the door.** A line earns its place by giving a watcher a reason to come in, or the way in.
+2. **What converts, roughly in order:**
+   - **proof there is somebody in there** — first arrivals (*"Welcome, X — straight from the stream!"*, shipped: the
+     payoff line, and the conversion we can count), players online, who is in the lounge;
+   - **something you can do inside that you cannot do from chat** — the open job (*"Market run for Dave's Bar · pays
+     3z"*), free pizza and the show on every screen in the lounge, the open offering, court day's jury;
+   - **the way in** — panterasbox.com and what happens when you arrive, riding with the lines above rather than as a
+     slogan on its own.
+3. **Everything else waits.** World news, the build, evergreen facts — the homepage sessions' sources are all relevant
+   and are not nailed down now; they fill in as they earn their place by the same lens.
+4. **Unchanged:** never repeat inside a window, never invent a line (*real or absent*), your own line
+   (`rodney ticker "<line>"`) and the presets (BRB, starting soon) stay.
