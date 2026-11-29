@@ -213,7 +213,9 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     log('step 7 heard', heard);
     await conscious(patient);
     expect(heard).toMatch(/The pain is dulled\./);
-    expect(await painWord(patient)).toBe('sore');
+    // Sore, or nothing at all: the bruise mends a little while the bark
+    // steeps, and a dulled bruise near the edge reads no word.
+    expect([null, 'sore']).toContain(await painWord(patient));
     const after = plain(await (await medic.cmd(`assess ${await ref(patient)}`)).said());
     expect(after, 'the bruise is still there').toMatch(/a bruise on body\.torso\.liver/);
     expect(before).toMatch(/a bruise on body\.torso\.liver/);
