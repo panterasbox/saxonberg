@@ -611,3 +611,39 @@ so anywhere.
 merge**: it is mechanical, it needs no boundary ruling, and every fix
 makes the live-authoring loop strictly better. The sizing question can
 keep waiting; this one has a right answer today.
+
+# Part 8 — convergence fault lines logged by builds
+
+A build's plan now carries a *Convergence and divergence* section; the fault
+lines it finds but does not resolve are listed here, one block per build, for
+the pass that normalizes the layer.
+
+## 8.1 Decomposition (MR !690, 2026-11-28) — [decay.md](../../subsystems/decay.md)
+
+1. **Two damage records beside wear** — `Flaw[]` on the body and decay marks
+   on the body and the part line, with two authoring mechanics (`flaws:`
+   persistent-authorable, `decay:` a mint seed). A flaw with a degree, or a
+   flaw on a line, would make them one.
+2. **Two material-declared rate laws** — `kinetics:` (temperature, live) and
+   `degradation:` (surroundings, folded once). The live exposure clock
+   decides whether surroundings become Kinetics' third rate law.
+3. **Three ways a thing's mass departs from its row** — the wet law (read
+   side), kinetics (write side, from `originMassKg`), decay's `lostKg` (read
+   side).
+4. **A thing's surroundings are answered four ways** — `Medium` tags,
+   `WaterChemistry`, `Exposure`, and now `decay-environment` rows. A live
+   clock needs ONE read (*what is this thing in, right now*) returning what
+   a `DecayEnvironment` holds.
+5. **Rot is answered twice for hides** — `Perishability` / `Freshness` and
+   `degradation.rot`.
+6. **Two probes for hidden damage** — `ring` and `analyze soundness`.
+7. **A corrosion product is a word**; verdigris is also a material row.
+8. **`unitMassOf` lives on `CraftingLogic`** and is read by a `lib/craft`
+   mixin through `CraftingApi` — *what a part weighs* is the assembly's own
+   fact.
+9. **`MaterialApi` hosts four catalogues that are not materials**
+   (`dirtKinds`, `cleansers`, `fabrics`, `decayEnvironments`).
+10. **Wording switches in `RepairController` and `OrderController`** gained
+    an arm each (`decayed`); a reason row should word a skipped part.
+11. ~~`brush` answered by two mixins with no protocol~~ — resolved in review:
+    `BrushableMixin`, each host overriding (decay.md § brush).

@@ -32,7 +32,7 @@
 import type { MixinConstructor } from '../mixin';
 import { Mixins } from '../mixin';
 import type { BrushOffer } from '../material/DecayMark';
-import type { ScourChange } from '../material/Durable';
+import type { ScourChange } from '../material/DecayMark';
 import { MixinApi } from '../../api/mixin';
 
 /** ⭐ Every reason a brushing is refused before it starts. */

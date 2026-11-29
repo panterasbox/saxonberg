@@ -60,8 +60,8 @@ import type { CommandContributions } from '../../api/command';
 import type { Stuff } from '../stuff/Stuff';
 import type { Tangible } from '../material/Tangible';
 import type { VetoResult } from '../errors';
-import type { Durable, DecayCeiling, MendRecord, ScourAnswer, ScourChange } from '../material/Durable';
-import { DecayMark, type BrushOffer, type DecayMarkRecord } from '../material/DecayMark';
+import type { Durable, DecayCeiling, MendRecord } from '../material/Durable';
+import { DecayMark, ScourTally, type BrushOffer, type DecayMarkRecord, type ScourAnswer } from '../material/DecayMark';
 import type { DecayStay } from '../material/Degradation';
 import type Material from '../material/Material';
 import { Construction } from '../material/Construction';
@@ -1485,27 +1485,20 @@ export function AssembledMixin<TBase extends MixinConstructor>(Base: TBase) {
      * go as the whole's do; its lost metal stays.
      */
     scourDecay(tool: BrushOffer, opts: { commit?: boolean } = {}): ScourAnswer {
-      const commit = opts.commit !== false;
-      const out = { cleared: [] as ScourChange[], scoured: [] as ScourChange[], wantsWireBrush: false };
-      const self = this as unknown as {
-        scourMarks(part: string | null, marks: readonly DecayMarkRecord[], product: string, tool: BrushOffer, o: typeof out): DecayMarkRecord[];
-        wholeProduct(): string;
-        decayMarks: DecayMarkRecord[];
-      };
+      const tally = new ScourTally(tool);
       for (const line of this.getParts()) {
         if (!line.decay || line.decay.length === 0) continue;
         const mat = materialAt(line.material);
         const product = mat && MixinApi.hasDegradation(mat) ? (mat.productOf('corrosion') ?? '') : '';
-        const kept = self.scourMarks(line.part, line.decay, product, tool, out);
-        if (commit) {
+        const kept = tally.take(line.part, line.decay, product);
+        if (opts.commit !== false) {
           const real = this.parts.find((l) => l.part === line.part);
           if (real) setOrDelete(real, 'decay', kept.length > 0 ? kept : undefined);
         }
       }
-      const whole = self.scourMarks(null, self.decayMarks, self.wholeProduct(), tool, out);
-      if (commit) self.decayMarks = whole;
-      // The one answer rule is Durable's.
-      return (this.constructor as unknown as { answerScour(o: typeof out): ScourAnswer }).answerScour(out);
+      // The whole is Durable's own record; it answers for itself.
+      tally.add((Base.prototype as unknown as Durable).scourDecay.call(this, tool, opts));
+      return tally.answer();
     }
 
     /**

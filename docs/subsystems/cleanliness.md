@@ -242,7 +242,10 @@ hygienic one.
   everything; on a scrubbed one the debris), `sweepsInto` (the heap row:
   sweepings, the byre's muck). Verbs: `sweep`, `strew`, `dispose`
   (into a midden), `brush` (the loose dirt out of any
-  thing — a coat, a cushion, a rug — dry, by each kind's `brushLifts`, B46)
+  thing — a coat, a cushion, a rug — dry, by each kind's `brushLifts`, B46;
+  ⭐ and the rust and mold off a durable thing — a wire brush, named, takes
+  scale; one protocol, `BrushableMixin`, each host answering for its own
+  record — [decay.md](./decay.md))
   — ⭐ each conferred by what PERFORMS it
   (B43): `SweepingTool` (broom, flue brush, clothes brush, carpet beater),
   `Litter` (rushes), `Heap`

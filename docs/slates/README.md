@@ -44,16 +44,16 @@ it; a slate that straddles two goes where its *first build* would land.
 
 <!-- BEGIN GENERATED — ./tools/slate-index -->
 
-**465 slates in 7 folders.** Open a folder: its
+**468 slates in 7 folders.** Open a folder: its
 README lists every slate in it by status, with size and what is left.
 
 | folder | what is in it | unbuilt | partial | done? | no block |
 |---|---|---|---|---|---|
-| [tech-debt/](./tech-debt/README.md) | refactors, sweeps, census-and-ratchet gates, performance, test tooling | 14 | 37 | 1 | 0 |
-| [engine/](./engine/README.md) | the world's systems: bodies, senses, combat, movement, physics, NPCs, the command language | 50 | 74 | 3 | 3 |
-| [trades/](./trades/README.md) | industries and their supply chains: what is made, from what, by whom | 28 | 57 | 4 | 0 |
+| [tech-debt/](./tech-debt/README.md) | refactors, sweeps, census-and-ratchet gates, performance, test tooling | 15 | 37 | 1 | 0 |
+| [engine/](./engine/README.md) | the world's systems: bodies, senses, combat, movement, physics, NPCs, the command language | 49 | 75 | 3 | 3 |
+| [trades/](./trades/README.md) | industries and their supply chains: what is made, from what, by whom | 29 | 57 | 4 | 0 |
 | [society/](./society/README.md) | governance, law, money, institutions, education, faith, standing | 42 | 32 | 0 | 0 |
-| [world/](./world/README.md) | places, peoples, creatures, lore and story content | 24 | 17 | 1 | 2 |
+| [world/](./world/README.md) | places, peoples, creatures, lore and story content | 24 | 18 | 1 | 2 |
 | [client/](./client/README.md) | the UI: cards, the shell, the map, rendering | 12 | 12 | 0 | 2 |
 | [platform/](./platform/README.md) | authoring tools, packs, hosting, integrations, the show and the business | 27 | 23 | 0 | 0 |
 

@@ -453,3 +453,82 @@ export class DecayMark {
     return this.phrase(product).replace(/^(is|has) /, "");
   }
 }
+
+/** One mark a brushing changed, by part (`null` = the whole). */
+export interface ScourChange {
+  part: string | null;
+  mechanism: string;
+  band: string;
+  /** The material's word for its corrosion (rust · verdigris · tarnish). */
+  product: string;
+}
+
+/** What a brushing did to a thing's decay, or why it would do nothing. */
+export type ScourAnswer =
+  | {
+      ok: true;
+      /** Marks that came off. */
+      cleared: ScourChange[];
+      /** Pitting brushed out, its pits left. */
+      scoured: ScourChange[];
+      /** Scale still stands that only a wire brush would take. */
+      wantsWireBrush: boolean;
+    }
+  | { ok: false; reason: 'needs-wire-brush' | 'nothing-to-brush'; facts: Record<string, unknown> };
+
+/**
+ * ⭐ One brushing's tally over every mark list a thing has (the whole's,
+ * each part's — decomposition D9): what came off, what was scoured, and
+ * whether scale a wire brush would take still stands; and the ONE rule for
+ * what that answers (`answer`). The decision per mark is the mark's own
+ * (`DecayMark.under`).
+ */
+export class ScourTally {
+  private readonly cleared: ScourChange[] = [];
+  private readonly scoured: ScourChange[] = [];
+  private wantsWireBrush = false;
+
+  public constructor(private readonly tool: BrushOffer) {}
+
+  /** Brush one list of marks: what stays of it (`part` null = the whole). */
+  public take(part: string | null, marks: readonly DecayMarkRecord[], product: string): DecayMarkRecord[] {
+    const kept: DecayMarkRecord[] = [];
+    for (const r of marks) {
+      const mark = new DecayMark(r);
+      const change = { part, mechanism: r.mechanism, band: r.band, product };
+      const outcome = mark.under(this.tool);
+      if (outcome === 'cleared') {
+        this.cleared.push(change);
+        continue;
+      }
+      if (outcome === 'scoured') {
+        this.scoured.push(change);
+        kept.push(mark.scouredRecord());
+        continue;
+      }
+      if (mark.wantsScouring()) this.wantsWireBrush = true;
+      kept.push(r);
+    }
+    return kept;
+  }
+
+  /** Fold in what another brushing of the same thing answered (its whole, say). */
+  public add(answer: ScourAnswer): void {
+    if (answer.ok) {
+      this.cleared.push(...answer.cleared);
+      this.scoured.push(...answer.scoured);
+      if (answer.wantsWireBrush) this.wantsWireBrush = true;
+    } else if (answer.reason === 'needs-wire-brush') {
+      this.wantsWireBrush = true;
+    }
+  }
+
+  /** ⭐ The answer: what came off, else the scale wants a wire brush, else nothing would. */
+  public answer(): ScourAnswer {
+    if (this.cleared.length > 0 || this.scoured.length > 0) {
+      return { ok: true, cleared: [...this.cleared], scoured: [...this.scoured], wantsWireBrush: this.wantsWireBrush };
+    }
+    if (this.wantsWireBrush) return { ok: false, reason: 'needs-wire-brush', facts: {} };
+    return { ok: false, reason: 'nothing-to-brush', facts: {} };
+  }
+}

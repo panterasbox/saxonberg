@@ -16,7 +16,7 @@ import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlManyResult, MqlOneResult } from '../../../../api/mql';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { BrushOffer } from '../../../../lib/material/DecayMark';
-import type { ScourChange } from '../../../../lib/material/Durable';
+import type { ScourChange } from '../../../../lib/material/DecayMark';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
 import { GrammarApi } from '../../../../api/grammar';

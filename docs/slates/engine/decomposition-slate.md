@@ -1,21 +1,15 @@
 # Decomposition slate — what time and weather do to things
 
-> **Status: UNBUILT** — parked from the underwater session and **designed
-> 2026-10-18** with the owner. Decay exists piecemeal →
-> [mortality.md](../../subsystems/mortality.md) (the corpse's postmortem
-> stages), [spoilage.md](../../subsystems/spoilage.md) (food's microbial
-> clock), [textiles.md](../../subsystems/textiles.md) (dye fade),
-> [holding.md](../../subsystems/holding.md) (the shell's weathering clock),
-> [materials-response.md](../../subsystems/materials-response.md) (corrosion
-> on contact), [maturation.md](../../subsystems/maturation.md) (retting,
-> bleaching, compost — decay used on purpose).
-> **Left:** ⭐ AUTHORED decay states in model-native terms — per part, by
-> mechanism — that behave, read, repair and continue · authored as a STATE
-> or as a HISTORY the physics derives once at creation · per-material
-> susceptibility per mechanism · the exposure clock kept as the rule (an
-> act starts it, shelter stops it — Law 2 intact) and built only where a
-> consumer needs it · decay as a second writer of assembly's per-part
-> condition, on maturation's reconcile machinery
+> **Status: PARTIAL** — designed 2026-10-18; ⭐ **authored decay SHIPPED**
+> with the decomposition build (MR !690, 2026-11-28) → the reference is
+> [decay.md](../../subsystems/decay.md): per-part marks by mechanism and
+> band, per-material susceptibility (`DegradationMixin`), named
+> `decay-environment` rows, a history folded ONCE at mint, the wire brush,
+> `analyze soundness`. What is left is the clock and what slows it.
+> **Left:** the live exposure clock (§ 1, § 4's remainder) · sealants and
+> coats that slow decay (§ 3) · organisms and abrasion (§ 2) · frost derived
+> from freeze–thaw · rubber perishing and polymer UV embrittlement · frost
+> spall replaced by `maintain` · the deferred seams of § 9
 > **Size:** a build
 >
 > ⭐ **The coat leg shipped with the paint build (MR !513):** every good's
@@ -84,17 +78,12 @@ and the exit is always *bring it in*.
 | ⭐ frost | porous wet stone, brick | freeze–thaw cycles while saturated | ✅ the freeze–thaw count (brickmaking § 2) |
 | ⭐ abrasion | anything | windblown sand, flowing water, foot traffic | the river's current, the weather |
 
-- ⭐ **Convergence: maturation already has this shape** — a closed mechanism
-  vocabulary (`microbial`, `photochemical`, `chemical`, `evaporative`),
-  profiles keyed on material tags, a reconcile integrating rates over
-  time-weighted environment windows (`lint:reconcile-chains`). Rot is
-  `microbial`, fade `photochemical`, corrosion `chemical`; only **frost** and
-  **abrasion** are new, physical mechanisms.
-- **Each material row declares its susceptibility per mechanism** — the
-  underwater § 10 immersion response generalised to every environment.
-- ⭐ **What decay writes is assembly's per-part CONDITION** — today written
-  only by use; decomposition is the second writer, only while exposed. A part
-  reaching failure fails through assembly's shipped path.
+- ✅ **Shipped (decomposition):** each material row declares its
+  susceptibility per mechanism (`degradation:`), and decay is a second
+  writer of assembly's per-part condition — [decay.md](../../subsystems/decay.md).
+  ⚠ *Superseded:* decay did NOT ride maturation's mechanisms or
+  `MaturationClock` (temperature only); it has its own closed vocabulary and
+  a closed-form fold — decay.md § History.
 
 ## 3. Slowing, reversing, reading **[DECIDED]**
 
@@ -103,50 +92,19 @@ and the exit is always *bring it in*.
   paint, varnish) cuts exposure to water and oxygen, and **the coating itself
   decays** (its own susceptibility): repainting and re-oiling are upkeep, and
   upkeep is somebody's income (the painter).
-- ⭐ **Burial cuts both ways, derived** — waterlogged anoxic ground
-  **preserves** (bog bodies, the *Vasa*'s silt, Roman shoes from wet pits);
-  damp airy ground **rots fast** — why a **fence post rots at the ground
-  line**, where moisture and oxygen meet.
-- **Material choice** — oak heartwood and cedar resist rot, bronze outlasts
-  iron, wool feeds moths and linen does not.
-- **Reversal by mechanism** — rust is **removed** (wire-brushed: abrasion as
-  remedy; the metal lost stays lost); rot is **cut out and replaced**
-  (assembly's part replacement, `repair`); fade is **re-dyed**; frost spall
-  is **replaced** (`maintain`).
-- **Read in words and bands, never a number** (holding's rule): rust bloom →
-  flaking → holed; rot soft to the knife — ⭐ the **probe test** (a blade
-  pressed into the wood) is a `Reading` row, competence telling punky from
-  sound; mould, fade, spalling. Per part — *"the haft has gone soft where it
-  meets the head."*
+- ✅ **Shipped (decomposition):** burial derived from a history (anoxic peat
+  preserves, damp airy ground rots), material choice as susceptibility rows,
+  reversal by mechanism (the wire brush; `fit`; re-dye) and reading in words
+  and bands, with the blade probe (`analyze soundness`) —
+  [decay.md](../../subsystems/decay.md). Frost spall replaced by `maintain`
+  is still open (§ 9).
 
 ## 4. ⭐⭐⭐ Authored decay — the build's main job **[DECIDED]**
 
-An authored decay state is written **in the model's own terms**, per part,
-so it behaves with no special-casing:
-
-- ⭐ **It behaves** — a rotten haft has low condition and **breaks under use**
-  (assembly's failure path); a rust-pitted blade is weaker
-  (materials-response); a waterlogged chest is heavy and its contents soaked
-  (the wet law).
-- **It reads** — the per-part prose of § 3.
-- **It repairs** — the tinker or the smith restores it; repair already reads
-  part condition.
-- **It continues** — if an exposure clock ever runs on it, it carries on from
-  the authored state.
-
-⭐⭐ **Two ways to author it, one result** (per-part condition):
-
-1. **Declare the STATE** — `rust: heavy` on the blade, `rot: through` on the
-   haft: a per-part mechanism and band, when the author knows exactly what
-   they want.
-2. ⭐⭐ **Declare the HISTORY and let the physics derive the state** —
-   *"fifty years in a peat bog"*, *"under salt water since the wreck"*. The
-   model integrates the materials' susceptibilities over that exposure
-   **once, at creation**: the bog sword's iron survives (anoxic, acidic peat
-   preserves) and its leather grip is tanned dark; the same sword fifty years
-   in a damp barrow is a rusted wreck with no grip. **The author writes the
-   story; the physics writes the state** — *derived, never authored* where an
-   author wants it, an override where they do not.
+✅ **Shipped (decomposition, MR !690):** both ways to author it — the STATE
+(`decay:`, by part) and the HISTORY the physics derives once at creation
+(`history:` over `decay-environment` rows) — behaving, reading and
+repairing through the shipped paths. See [decay.md](../../subsystems/decay.md).
 
 **The live exposure clock** stays **the rule** (§ 1) so the model is
 consistent and Law 2 safe, but it is **low priority**: built only where a
@@ -196,33 +154,53 @@ freeze–thaw count).
 
 ## 7. Open
 
-1. The authoring syntax for a history (`exposure: [{ for: 50y, in: bog }]`
-   against a named environment row).
-2. Whether frost and abrasion join maturation's closed mechanism vocabulary
-   or sit beside it as `physical`.
-3. Whether a non-assembly thing (a single-material object, a bill of one)
-   carries condition the same way — repair's *a monolith is an assembly of
-   one* says yes.
+1. ~~The authoring syntax for a history~~ — resolved: `history: [{ in, years }]`
+   over `decay-environment` documents (decay.md § Authoring).
+2. Whether frost and abrasion are derived by a driver beside decay's own
+   (decay's mechanism list is its own closed vocabulary now, not
+   maturation's — decay.md). Frost is authored only today.
+3. ~~Whether a single-material object carries condition the same way~~ —
+   resolved: `Durable` holds the whole's marks; a one-piece thing is an
+   `Assembly` with no bill (decay.md).
 
-## 8. Reuse ledger for the plan (2026-11-28, decomposition requirements)
+## 8. ~~Reuse ledger for the plan~~
 
-Every concept the build needs, with what already does it. Code survey of
-master at `eb8abed66`. Kernel paths are under `packages/server/src/mud`.
+Consumed by the decomposition build; what it reused, generalized and added
+is [decay.md](../../subsystems/decay.md).
 
-| concept | already does it | reuse / generalize / new |
-|---|---|---|
-| per-part condition and failure | `lib/craft/Assembled.ts`: `PartLine.condition` / `failed`, `wearLine` (the broken dial), `isBroken`, `failedLines` | **reuse**. Decay is a second writer of `condition`; a last band is `failed` |
-| the bill cannot author state | `BillPart` (`part, template, count, role, …`); a found thing reads the bill at defaults until `ensureParts()` | **generalize**. An authored per-part decay state, applied at materialization |
-| one-piece condition | `lib/material/Durable.ts` (`_condition`, mends); `isOnePiece()` | **generalize**. ⚠ Plain `Good` composes no `Durable`, so the lost anchor has no condition; host placement is the plan's question (P2) |
-| failure wording on look | `Assembled` `assemblyAugmenter` (failed lines, slack joints) | **extend**. Name a decayed-but-holding part |
-| reading condition by competence | `platform/idea/reading/ConditionReading.ts` + `reading/condition.yaml` (per part at proficient) | **reuse**. Add the mechanism word |
-| the probe | the `Reading` row ladder (58 rows) | **new row**, `soundness`, eye plus a held blade |
-| mending | `CraftingLogic.mendAssembly` (the repair ladder, `diagnose`), the one-piece mend | **reuse**. Rust loss is not condition and is never mended |
-| replacing a part | `fit` (failed members first) | **reuse**. Rot is cut out with `fit` |
-| rust removal | `brush` (cleaning, `cmd/inventory/brush.yaml`) | **extend**. A wire brush tool takes corrosion off; no new verb |
-| wet weight and soaking | `lib/wetness/Wet.ts`, `Tangible.getMass()` wet law, `Integrity` sodden | **reuse**. Authored wetness at creation |
-| material susceptibility | none. `Porosity.waterAbsorptionCapacity`, `Acidity.corrosiveTo` (the agent's side), `Coating.weatheringMPerGameYear` (coats only) | **new**. Per-mechanism susceptibility on material rows, on family parents via `extends:` |
-| integrating a rate over an environment | `lib/maturation/MaturationClock.ts` (host-agnostic), `MaturationMechanism` (closed five: `microbial · photochemical · chemical · evaporative · enzymatic`) | **reuse the clock** for the one-time history integration; corrosion is `chemical`, rot and mold are `microbial`, fade is `photochemical`; frost is authored only |
-| named environments | none. Biomes describe air, not burial | **new rows**: peat bog · salt water · fresh-water silt · damp ground · open air · dry shelter |
-| the weather on coats | `lib/material/Faced.ts` `reconcileWeather`, `bareWearPerDay` | **untouched**. No live clock in this build |
-| Law 2 | `lib/structure/__tests__/Structure.condition.test.ts:124`; `residence` `HoldingWarren.test.ts:830` | **stay green** |
+## 9. Deferred from the decomposition build (2026-11-28)
+
+The attach points it left, and where each belongs:
+
+- **The live exposure clock** — marks are plain records on an ordered band
+  ladder; a later reconcile advances a band from the authored state, and
+  `DecayEnvironment.driverFor` is the driver it would integrate. ⚠ It must
+  first decide whether surroundings become `Kinetics`' third rate law (two
+  material-declared rate laws sit side by side on the wood rows today).
+- **Sealants and coats** — `Faced` coats are untouched; a sealant becomes a
+  factor on the driver.
+- **Organisms, abrasion, and the modern mechanisms** — a new mechanism is a
+  ladder entry + a driver + a susceptibility key. ⚠ The lens pass (lens 5):
+  rubber perishing (ozone and oxidation cracking; the rubber pack has
+  shipped) and polymer UV embrittlement have no mechanism, so an
+  Engine-band author cannot author a perished tire.
+- **Frost derived** — `frost: {}` stands on the fired-body rows; it needs
+  `perYear` and a freeze–thaw driver ([brickmaking-slate](../trades/brickmaking-slate.md)).
+  ⚠ The vitrified bodies (porcelain, stoneware, clinker) author it falsely —
+  `lint:material-kinds` arm (c) refuses an empty `degradation`.
+- **Frost spall replaced by `maintain`.**
+- **A Weapon blade as the probe; an axe that wears when it fells** —
+  `handTool: cutting` reads Tool capabilities only; `fell` calls no `wear`.
+- **Family parent material rows** — `degradation` is `by-key`, so a parent
+  row can carry a family's figures the day the template taxonomy pass makes
+  one.
+- **Three staves of thirty rotted** — a mark is on the LINE (the set)
+  ([assembly-slate](../trades/assembly-slate.md)).
+- **Ruins, barrows, wrecks as places; the imprint a rotted thing leaves**
+  (*The Dig*) — [stratigraphy-and-finds-slate](../world/stratigraphy-and-finds-slate.md).
+  ⭐ A kept place already makes a find once per world (the turf bank's bog
+  sword).
+- **Patina, the bell's green lip, "dark from the peat"** — prose today
+  ([patina-design-pack](./patina-design-pack.md)).
+- **The convergence fault lines** the build logged for the Api pass —
+  [api-normalization-slate](../tech-debt/api-normalization-slate.md) Part 8.

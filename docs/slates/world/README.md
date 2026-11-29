@@ -19,7 +19,7 @@ block, never this file. Back to [all slates](../README.md).
 | [festival](./festival-slate.md) | build | UNBUILT | the show (measured and judged classes, the schedule, the judge, the ribbon as a deed) · the showground that buds for the event's window · the festival row and who may declare one · the kit … |
 | [halletts](./halletts-slate.md) | build | UNBUILT | the Dial (the street) and its plat · Hallett's (the building) — the front window desk and the piano, the rest of the building · the lease from the Halletts · the show as the first broadcaster and its crew … |
 | [household-lifecycle](./household-lifecycle-slate.md) | build | UNBUILT | the household as ordinary content (a template row, unstamped) · the generator as an author · minting parents at char-gen with a residence · **un-gating the estate machine from `Avatar`** … |
-| [mountain](./mountain-slate.md) | build | UNBUILT | the horizon feature split out of `Structure` · the mountain as rising ground (elevation bands on the zone, the biome by altitude) · mountain weather (lapse rate, orographic rain, rain shadow) · the body at height (thin air, cold, altitude sickness) … |
+| [mountain](./mountain-slate.md) | build | UNBUILT | the Landform sibling and `Structure` made abstract (biome design D6 — replaces the horizon-feature split) · the slope bands derived from each biome's climate range and the mountain's named sequence (D5) · orographic rain and the rain shadow (one sequence per side) · the body at height (altitude sickness, acclimatization — § 4) … |
 | [museum](./museum-slate.md) | ? | UNBUILT | ⭐ the foundation (§ 0 — a museum is the world's knowledge given a floor plan) · ⭐ the exhibit document, exhibit kinds, the shell with warren galleries, travelling exhibitions (§ 0a) · generated room prose · the curator's seat and its pen … |
 | [newbie-wilds](./newbie-wilds-slate.md) | build | UNBUILT | the area zone + room map (threshold · crossroads hub · shared hunting woods · the wolfshead's lair … |
 | [performance](./performance-slate.md) | build | UNBUILT | the stage as a source the room hears (the performer's live stream; audio by default, video by the performer's choice) · the stage presentation (performer foregrounded, NPC chatter silenced, the audience murmuring) · the theater before, around and after · measurement in three layers (happened … |
@@ -34,10 +34,11 @@ block, never this file. Back to [all slates](../README.md).
 | [washer-at-the-ford](./washer-at-the-ford-slate.md) | tail | UNBUILT | whom she names (the dying now, or the recently dead) · the index of who is dying · how she says it. |
 | [worlds](./worlds-slate.md) | build | UNBUILT | bodies as biomes under a space root · re-parenting today's world under a home-planet biome · the radius inheritable, gravity derived from mass and radius · the celestial profile on the planet biome … |
 
-## Partial — substrate shipped, the remainder below (17)
+## Partial — substrate shipped, the remainder below (18)
 
 | slate | size | status | left |
 |---|---|---|---|
+| [afterlife](./afterlife-slate.md) | build | DESIGNED | the death hook (what this death becomes and where it goes, answered by the afterlife pack covering the place of death) · the shade's look taken from the person it was (today's row extends the human species) · the kernel naming no shade species by path · the forms of the dead as packs … |
 | [bathroom](./bathroom-slate.md) | build | PARTIAL | the washing/cleanliness state · the mirror self-recognition read · the interior lock as a consequence · the closed restroom archetype set + district skins … |
 | [campus-grounds](./campus-grounds-slate.md) | build | PARTIAL | the four labs (assay · fermentation · agronomy · medical) + the observatory … |
 | [cast-archetype](./cast-archetype-slate.md) | build | PARTIAL | the archetype rows themselves (closed `role` + `temperament` kinds, open entries; the ten temperaments + `counter`/`venue-staff`) · the lens-vs-seed dual compilation · the `requires` config gate + its lint (with `temperament: opaque` and the ungateable role) · standing as pointers (Change 2) … |

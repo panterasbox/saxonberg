@@ -34,7 +34,7 @@ import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
 import { GrammarApi } from '../../api/grammar';
 import { BrushableMixin, type Brushable, type BrushRefusal, type BrushResult } from '../cleanliness/Brushable';
-import { DecayLadder, DecayMark, type BrushOffer, type DecayMarkRecord } from './DecayMark';
+import { DecayLadder, DecayMark, ScourTally, type BrushOffer, type DecayMarkRecord, type ScourAnswer } from './DecayMark';
 import type { DecayStay } from './Degradation';
 import { MaterialApi } from '../../api/material';
 
@@ -111,27 +111,7 @@ export interface Durable {
   scourDecay(tool: BrushOffer, opts?: { commit?: boolean }): ScourAnswer;
 }
 
-/** One mark a brushing changed, by part (`null` = the whole). */
-export interface ScourChange {
-  part: string | null;
-  mechanism: string;
-  band: string;
-  /** The material's word for its corrosion (rust · verdigris · tarnish). */
-  product: string;
-}
-
-/** What `scourDecay` did, or why it would do nothing. */
-export type ScourAnswer =
-  | {
-      ok: true;
-      /** Marks that came off. */
-      cleared: ScourChange[];
-      /** Pitting brushed out, its pits left. */
-      scoured: ScourChange[];
-      /** Scale still stands that only a wire brush would take. */
-      wantsWireBrush: boolean;
-    }
-  | { ok: false; reason: 'needs-wire-brush' | 'nothing-to-brush'; facts: Record<string, unknown> };
+export type { ScourAnswer, ScourChange } from './DecayMark';
 
 /** A game year, in days (the calendar's 360). */
 const DAYS_PER_YEAR = 360;
@@ -485,57 +465,17 @@ export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     scourDecay(tool: BrushOffer, opts: { commit?: boolean } = {}): ScourAnswer {
-      const commit = opts.commit !== false;
-      const out = { cleared: [] as ScourChange[], scoured: [] as ScourChange[], wantsWireBrush: false };
-      const kept = this.scourMarks(null, this.decayMarks, this.wholeProduct(), tool, out);
-      if (commit) this.decayMarks = kept;
-      return DurableMixin.answerScour(out);
-    }
-
-    /**
-     * ⭐ One mark list under a brush: what comes off, what is scoured, and
-     * whether scale a wire brush would take still stands. Shared by the
-     * whole and (in `Assembled`) every line.
-     */
-    protected scourMarks(
-      part: string | null,
-      marks: readonly DecayMarkRecord[],
-      product: string,
-      tool: BrushOffer,
-      out: { cleared: ScourChange[]; scoured: ScourChange[]; wantsWireBrush: boolean },
-    ): DecayMarkRecord[] {
-      const kept: DecayMarkRecord[] = [];
-      for (const r of marks) {
-        const mark = new DecayMark(r);
-        const change = { part, mechanism: r.mechanism, band: r.band, product };
-        const outcome = mark.under(tool);
-        if (outcome === 'cleared') {
-          out.cleared.push(change);
-          continue;
-        }
-        if (outcome === 'scoured') {
-          out.scoured.push(change);
-          kept.push(mark.scouredRecord());
-          continue;
-        }
-        if (mark.wantsScouring()) out.wantsWireBrush = true;
-        kept.push(r);
-      }
-      return kept;
+      const tally = new ScourTally(tool);
+      const kept = tally.take(null, this.decayMarks, this.wholeProduct());
+      if (opts.commit !== false) this.decayMarks = kept;
+      return tally.answer();
     }
 
     /** The whole's material word for its corrosion. */
-    protected wholeProduct(): string {
+    private wholeProduct(): string {
       const host = this as unknown as Stuff;
       const material = MixinApi.isTangible(host) ? host.getMaterial() : null;
       return material && MixinApi.hasDegradation(material) ? (material.productOf('corrosion') ?? '') : '';
-    }
-
-    /** The answer for what a brushing did (the model's refusal, never the verb's). */
-    protected static answerScour(out: { cleared: ScourChange[]; scoured: ScourChange[]; wantsWireBrush: boolean }): ScourAnswer {
-      if (out.cleared.length > 0 || out.scoured.length > 0) return { ok: true, ...out };
-      if (out.wantsWireBrush) return { ok: false, reason: 'needs-wire-brush', facts: {} };
-      return { ok: false, reason: 'nothing-to-brush', facts: {} };
     }
 
     /** The authored stays, each environment loaded by its path; a typed throw names the row. */

@@ -188,7 +188,11 @@ craft protocols with a null-or-refusing default (`lib/craft/`): `DipBathMixin`
 `TurnableMixin`, `ImpressibleMixin`, `HandWorkedMixin`, `StrikingDieMixin`.
 The controller-liquidity build added (each a verb's one act over several
 hosts): `HeatedMixin` (`lib/fire/`, `heat`), `WashableMixin` and
-`SweepableMixin` (`lib/cleanliness/`), `SampleableMixin` (`lib/instrument/`),
+`SweepableMixin` (`lib/cleanliness/`), `BrushableMixin` (`lib/cleanliness/`,
+`brush`, decomposition — ⭐ a protocol composed by TWO state mixins, each
+overriding and adding to `super`'s answer; a thing that is both composes
+it twice, so its default hands on to the layer beneath, read from the
+mixin registry — [decay.md](./decay.md)), `SampleableMixin` (`lib/instrument/`),
 `ReadableMixin` (`lib/description/`), `WaterDrawableMixin` (`lib/bulk/`,
 water in reach), `AnchoringMixin` (`lib/expanse/`) and `LaunchableMixin`
 (`lib/place/`); and in packs' `src/lib/`: `FellableMixin`
