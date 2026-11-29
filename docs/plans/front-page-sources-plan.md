@@ -984,7 +984,9 @@ where they conflict** (D16's wall-clock rule and D18's date-only end stand, now 
   (logout, the periodic save, the shutdown sweep) — no per-entry capture, recorded as the existing
   behavior, not a new one.
 
-**Verified:** typecheck types/server/client/wire/e2e clean; the new unit suites (`CalendarEntry`/
+**Verified** (after merging master at 482b58689): typecheck types/server/client/wire/e2e clean;
+`pnpm test:near` 656 files / 6513 tests green; client front tests 37 green; all 121 `lint:*` pass one by
+one; the new unit suites (`CalendarEntry`/
 `Agenda` — one-off, weekly, `on` start, the roll at the instant, DST both ways, D18; `Calendar` mixin —
 wall entries, no ping, the default slice round-trip; `PressLogic` — the publisher's calendar document,
 the press rule, every refusal, `comingUp`; `StreamLogic.program` — the program's calendar, refusals,
