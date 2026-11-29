@@ -1215,6 +1215,84 @@ assessment not a final exam. the whole point is to assess and place you. a final
 5. **A final exam** (a moderation certificate) is a different, later thing — if the staff want one.
 6. **When** — the university is not in the demo; built when it arrives.
 
+### 25g. ⭐⭐ The Constabulary at launch (2026-11-29) **[DECIDED — the owner: *"yes to all four, before the power utility"*]**
+
+What is designed stands — separation-of-powers § 7r (keeps the peace between players, never content; *keeps the
+peace and serves process*), § 14a here (holds are the executive's, sentences the court's; holds expire; court day on
+the weekly stream), § 23 (jurisdiction follows the extent; the reserved list goes to the root). At launch:
+
+1. **The owner is caretaker High Constable** until they pick one — most likely one of the moderators (*"the constable
+   is mine to appoint whoever I want but it'll most likely be one of the mods too"*). § 7r's floor confirmation waits
+   for a floor; the owner appoints as acting PM meanwhile.
+2. **Constables are deputized moderators** (§ 25b) on the ladder (§ 25e): the Constabulary's seats carry **the highest
+   ceiling, band 4**, so a constable uses what their band allows, up to bans and IP bans. **Reach is the root** — for its
+   jurisdiction only (reports with no local home, escalations from first-line teams, the reserved list); **holds only**;
+   sentences go to the owner on court day (a pool of one, the audience an advisory jury).
+3. ⚠ **Incompatible seats** (§ 7r): the High Constable, Sergeant at Arms, Editor in Chief and Clerk of the Court cannot
+   be one person — a moderator made High Constable who is later elected Editor in Chief chooses one.
+4. **A watch-house, not a headquarters** — constables still work from anywhere; their privileged place is § 25h's
+   watch-house on Court Street.
+5. ⭐⭐ **The go-live list (§ 19) is a prerequisite for the demo, built before the power utility** — none of it ships
+   (no mute, ban, report or log verb): the office and its committee holding the realm; delete · mute · eject · ban (with
+   the network ban); targeting by line, report and identity; durations that end themselves; the record, the offender's
+   notice and the unnamed public log; `report` and the appeal path; personal mute and block; the Twitch relay (retract
+   on deletion, *also on Twitch*, sanctions on external identities); the conduct code published; the host's slur filter.
+   Without it the moderators have no tools — and the demo is where the stream is invited in.
+
+### 25h. ⭐⭐ Places for the people who serve — the guild, and a room beside what each body serves (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"anyone who's working for the game I try to give them at least a privileged place in the game they can go
+to do their job away from the chaos of the lounge. like an officers club."* A place you **may** go — a privilege of
+serving — is what saxonberg-city-slate § 4 allows (ceremony, legibility, address); **no mechanic requires presence**.
+Precedents: legislatures' members-only rooms (the US House cloakrooms), press and officers' clubs, and the MUD
+original — **the wizards' hall**.
+
+1. ⭐ **The badge is membership in the moderators' guild** — the owner, on a *common room*: *"I think what you're
+   actually describing is a guild, a moderators guild."* The guild is the **profession**, separate from the bodies
+   that **deputize** (the employers) — the bar association beside the firms and courts. The guild gives membership
+   and a hall; a body gives a seat, reach and tools up to its ceiling. **Long-term direction:** the guild becomes the
+   standards body that assesses bands (assessment-slate § 4 — *it examines only what it has a master of*), its senior
+   members succeeding the owner, who assesses as caretaker until the guild governs itself; it writes its own charter
+   when it has members (light on process). NPCs are never voting or dues-paying members (the guilds rule).
+2. ⭐ **A room for each body, beside what it serves** — the owner: *"I like the rooms per body still, I just think
+   they need to be colocated with who they're serving"*:
+
+   | body | serves | its place |
+   |---|---|---|
+   | **the show's mods** (Bobalu Smallberries Productions) | the owner and the show | **the studio's green room**, Market Street — the key comes with a seat at the company; shows whether the show is live, each carrier's chat, the show's queue |
+   | **the floor's deputies** | the legislature | **a cloakroom inside the Assembly hall**, rising with it |
+   | **the Post's moderators** | the paper and the public channels | **the newsroom** |
+   | **the Constabulary** | the peace between players, and **the court** (it brings holds to court and carries out verdicts — § 14a) | ⭐ **a watch-house on Court Street, beside the Courthouse** |
+   | **the moderators' guild** | the profession, across every body | **the guild hall** — opened by membership |
+
+   **The Constabulary is a body, and historically it had a home**: England's parish constables served the court and
+   kept the peace with no police force; the night watch stood by in a **watch-house** — the police station's ancestor;
+   New York's High Constable led the constables and the watch beside the magistrates' courts. So § 25g's *no
+   headquarters* means *no presence required*, not *no home*. The watch-house **stands from day one** — its queue and
+   shifts are a live system once the go-live list lands (it passes the windows test) — beside the Courthouse lot,
+   which rises when the courts ship.
+3. **Each room opens by a key credential** that comes and goes with the seat or membership (the cellar's shape), and
+   **shows who is on shift and how deep that body's queue is** — never the private mirror.
+4. **Show mods may be guild members too** — the application's checklist includes the show's chat; they come in the
+   same door and get the guild hall, while employed by the owner, never deputized by the game.
+5. **Direction, not built now:** *anyone working for the game gets a privileged place to do it* — builders and coders
+   someday get **a builders' hall**, the wizards' hall proper.
+
+**Tips, segmented** (refining § 25d's pool) — the owner: *"I think each one of these different offices has its own tip
+jar for its own constituents. still pooled but segmented"*:
+
+| body | its jar | tipped by |
+|---|---|---|
+| the show's mods | the green room's, and *tip the mods* while watching | its viewers |
+| the Post's moderators | the newsroom's | the Post's readers and the public channels' users |
+| the floor's deputies | the cloakroom's (later) | the floor's members |
+| ⛔ **the Constabulary** | **none** — the owner: *"I actually probably wouldn't let constables take tips"*: whoever enforces against you never takes money from anyone | — |
+
+Each is a pool — the staff's money, split by hours clocked on, anonymous to the team. ⚠ **On the other state pools
+(the Post, the floor): you cannot tip a body while you have an open matter with it** — a hold on you, a report you
+filed, a case (the US federal gratuity statute bars even small gifts to officials *for or because of* an official
+act). The show is private, so the guard does not apply there.
+
 ### ⭐ The host's slur filter — needed now
 
 The instance is on the public web today. **The host's floor** — the operator as host, a separate actor

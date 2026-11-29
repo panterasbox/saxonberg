@@ -364,6 +364,14 @@ override` and `reserve retire`, each with a reason ([credit.md](../../subsystems
 ⚠ § 9.5's *"shipped card sources"* — no source exists for a tally, the money supply or the mod log
 (display.md also omits the shipped `document` kind).
 
+## 8e. The watch-house and the guild hall (2026-11-29) **[DECIDED — the owner]**
+
+Two places for the people who serve, from [moderation-slate](../society/moderation-slate.md) § 25h — privileges, never
+required (§ 4): **the Constabulary's watch-house on Court Street, beside the Courthouse** (standing from day one, the
+Courthouse lot rising later — Court Street now holds the court, the record and the constables who serve the court), and
+**the moderators' guild hall**. Both show who is on shift and how deep the queue is (the windows test). The floor's
+cloakroom rises inside the Assembly hall; the Post keeps its newsroom.
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.
