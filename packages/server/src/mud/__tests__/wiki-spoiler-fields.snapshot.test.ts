@@ -40,6 +40,14 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Front-page sources W0 (2026-11-28).**
+ *   - `User.compactPlayerId` — level 0, its `User` siblings' level: which
+ *     character an account takes part in the Compact through is that
+ *     account's public face by design, never discovery content. Whether
+ *     account-level fields should surface at all is a privacy question, not
+ *     a spoiler one (account-visibility-slate), and applies to every `User`
+ *     field alike.
+ *
  * **Matter-model overlaps W4 (2026-11-20).**
  *   - `ToxicityMixin.leaches` → `ExtractionMixin.leaches`, its level kept
  *     (1, name 0): the same field moved to the capability that says *what a

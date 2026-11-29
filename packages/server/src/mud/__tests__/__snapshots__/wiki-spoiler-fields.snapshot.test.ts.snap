@@ -1401,6 +1401,7 @@ TwitchProfile.rawProfile = 0
 TwitchProfile.refreshToken = 0
 TwitchProfile.scopes = 0
 TwitchProfile.twitchUserId = 0
+User.compactPlayerId = 0
 User.googleProfileId = 0
 User.kickProfileId = 0
 User.playerIds = 0
