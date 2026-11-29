@@ -27,6 +27,11 @@ ready for the user to merge.
 
 ### 0. Take stock
 
+⭐ **Record the phase** — `echo finalize > .build-phase`. The status bars read it. ⚠ The guard in
+`tools/hooks/` refuses the full suite and `lint:family` unless the file says `suite`, so set `suite`
+immediately before each such run (§ 1's `lint:family`, § 5's suite) and `finalize` again after it.
+
+
 - `git diff <target>...HEAD --stat` — see the full branch
   changeset.
 - `git log --oneline <target>..HEAD` — see the commit story.
