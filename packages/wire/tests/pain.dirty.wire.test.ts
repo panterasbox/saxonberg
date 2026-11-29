@@ -343,7 +343,10 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
     expect(await painWord(back)).toBe(before);
     expect(heard).toMatch(/You feel a sharp, deep pain in your left arm\./);
     expect(heard, 'the first read is silent').not.toMatch(/Your left arm is/);
-  }, 600_000);
+  // ⚠ Above the harness's boot budget (WIRE_BOOT_TIMEOUT, 900 s): a loaded
+  // machine reboots slowly, and a step limit under the budget fails a boot
+  // that would have come up (the sweep's drive, 2026-11-29).
+  }, 1_200_000);
 
   it('16 · ⭐ it eases — a small wound mends and the body says so once', async () => {
     const h = await open('painease', WARD);
