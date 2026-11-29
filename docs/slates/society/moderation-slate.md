@@ -423,6 +423,9 @@ heightened risk of a lot of bad shit that can fester in those communities."*
 > 6. **No spam, scams, flooding or ban evasion.** An alt used to dodge a sanction extends it.
 > 7. **Nothing illegal, and no sexual content involving minors, ever.** The legal floor; not
 >    amendable.
+> 8. **Play your own character.** Scripts and tools you operate are fine; nothing — an AI agent or a hidden
+>    script — plays a character for you. Want work done by an agent? Hire an NPC. *(Added 2026-11-29 —
+>    [game-mcp-slate](../platform/game-mcp-slate.md) § 3a.)*
 >
 > **What this code does not cover:** crime inside the fiction. Muggings, theft, burglary and fights
 > between characters outside the lounge are a matter for that place's law in the game, or for
