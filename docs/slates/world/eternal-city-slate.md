@@ -338,8 +338,8 @@ content pass under it.
 1. **Self-service counters, open around the clock.** The attendant substrate's shipped `self-service`
    staffing policy (*a bounded machine, no human* — [attendant.md](../../subsystems/attendant.md)): look at
    the counter for the asks, pay on the grant; the trade-only check is the counter's own rule. Each shop is
-   still a **Business with an empty clerk seat**, so a clerk comes later as a player job with nothing
-   rebuilt. No wage line, no NPC money to sweep. (Corrects § 2's earlier *each has a clerk*.)
+   still a **Business** — with **no clerk seat** (§ 6j corrects the *empty clerk seat* first written
+   here), so a clerk comes later as one row with nothing rebuilt. No wage line, no NPC money to sweep. (Corrects § 2's earlier *each has a clerk*.)
 2. **The reset sweep restocks** the import lines to par, as shipped. With one buyer — the bar, a bottle
    or two a week — nothing sells out, so **substitution waits for more buyers** (players stocking venues
    of their own). No artificial sell-outs.
@@ -347,8 +347,31 @@ content pass under it.
    real fact we have, as on real imported goods. The country of origin is added when the place-names
    conversation names the places (branding B8).
 
+## 6j. No clerks, because there is no clerk work (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+| a clerk's work | who does it here |
+|---|---|
+| restock the shelves | the reset sweep clones the import lines to par |
+| check a buyer is trade | the counter's own rule |
+| take payment | the self-service counter, on the grant |
+| receive deliveries | none — imports appear on the shelf |
+| advise | one buyer, a runner holding a list |
+
+By the vocations rule (*a vocation exists iff there is unmet demand* — [vocations.md](../../vocations.md))
+a clerk here would be a made-up job. ⚠ And an empty seat is not harmless: employment's help-wanted sign
+derives from headcount minus holders ([employment.md](../../subsystems/employment.md)), so it would
+**advertise a job with no work in it**. Market Street is temporary, and the first real job behind a counter
+is already the bar back.
+
+1. **No clerk seats on Market Street** — each shop stays a Business, so a seat later is one row.
+2. **Clerk work waits for what makes it real** — deliveries that arrive as crates to shelve; service
+   counters where the clerk does the work (the greengrocer weighing produce, the merchant judging grade);
+   enough buyers to need a till. Those belong to Terminus's real shops, designed from the bar back first.
+3. **Who owns the shops** — the shipped precedent: the Prime Minister's office appoints, like the
+   cash-and-carry, until anyone needs to.
+
 ## 7. Open
 
 1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
    the city's own utility with no venue.
-3. The clerks' cast (when the clerk seats fill).
+3. The clerks' cast, if clerk work ever comes to Market Street (§ 6j).
