@@ -52,7 +52,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wizardry](./wizardry-slate.md) | build | UNBUILT | ⭐ the **curriculum** → wizardry-curriculum-slate (§ 8a) · the seven Discipline rows + the noun extractor (rubric § 10) · the conferral logic · the band's disclosure rule … |
 | [wizardry-curriculum](./wizardry-curriculum-slate.md) | build | UNBUILT | the kind-of-content intake · the eight topics of W101 as lessons · the exemplar set (one per kind) · the detail-density mirror … |
 
-## Partial — substrate shipped, the remainder below (33)
+## Partial — substrate shipped, the remainder below (34)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -85,6 +85,7 @@ block, never this file. Back to [all slates](../README.md).
 | [psychology](./psychology-slate.md) | build | PARTIAL | the scoped disclosure grant · the therapist's file object · the psychology vocation + its Discipline · privilege and the conflict class … |
 | [reputation](./reputation-slate.md) | build | PARTIAL | susceptibility · the NPC↔NPC consumers · the substance economy's brand-trust · the notoriety/disguise counterweight (the wanted-profile, `getDisguise().covers`, mutable `distinctiveFeatures`) … |
 | [residence-ladder-design-pack](./residence-ladder-design-pack.md) | wave | PARTIAL | `propertyCondition` as a derived aggregate over room condition · Durable wear · spoilage — and its reconciliation with the shipped calendar shell clock · the smallholding + farm/ranch rungs' ascent gates … |
+| [spending-grants](./spending-grants-slate.md) | build | DESIGNED | the grant (from · to · cap · until … |
 | [standing-mint](./standing-mint-slate.md) | build | PARTIAL | published weights as readable content · the distributional impact statement · rater agencies as a player institution · disclosure regulation as passable law … |
 | [stewardship](./stewardship-slate.md) | build | PARTIAL | premises + utilities (the lease's money leg) · the allowance meter · the cascade + the zoning authority (who decides · the two checks … |
 | [tenancy-design-pack](./tenancy-design-pack.md) | wave | PARTIAL | the term-bounded attribution query over room-condition's attributed `(actor, target, extent)` events (the constraint itself is that pack's) · the check-in condition snapshot at `grantedAt` · the deposit as a contract escrow leg · the habitability claim … |

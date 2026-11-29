@@ -3,7 +3,7 @@
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
-> bank branch · the NPC float sweep · the run on the bar's account · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
+> bank branch · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
 
@@ -121,13 +121,114 @@ actually mean put back into the treasury."*
    but drinks at the bar because if they go to market street and buying things there they fuck with our
    economics."* A shop sells to a business account; a player's own wallet is turned away (*trade
    accounts only* — the shop's stated rule, content, not an engine wall). ⚠ So **the run buys on the
-   bar's account** — the shop bills the house, the player carries the goods and is paid the run's fee —
+   bar's account** — through a spending grant (§ 6b); the player carries the goods and is paid the run's fee —
    replacing logistics' buy-and-be-reimbursed for this run
    ([logistics.md](../../subsystems/logistics.md) § `restocks`).
 5. **The bank branch is open to everyone** — *"they should be able to bank though."*
 
 ⚠ This narrows markets-slate's *private NPC consumption is never a money flow*: the bar's staff do pay
 for their drinks from their wages — and the sweep returns what they keep.
+
+## 6b. ⭐⭐ The market run (2026-11-29) **[the grant, the fee and the receipts DECIDED; the steps a LEAN]**
+
+The first player job (daves-bar-slate § *Demand at the bar*), built almost entirely from shipped pieces:
+
+1. **The list** — on the review day Mara, as keeper, derives the shopping list (derived par minus on
+   hand), each line with its tier: *gin, well, 0.75 L*.
+2. **The posting** on the works board by the door: *Market run for Dave's Bar · 6 lines · Market Street
+   · pays 3z plus your fare home* (§ 6c). The fee and the fare go into escrow, as every gig's pay does.
+3. **The claim** — `job claim`; Mara hands over the list as a sheet of paper, and ⭐ **grants the runner
+   a capped spend on the bar's account**: the list's cost plus a small margin, *Market Street only*,
+   ending at turn-in ([spending-grants-slate](../society/spending-grants-slate.md)). It shows in the
+   runner's `wallet`.
+4. **Out** — walk to the lounge's terminal and hop to Eternal City; the mana for this leg costs nothing
+   (Dave posts 0 — fast-travel-slate § *Whose mana*).
+5. **The shops** — `buy` on the grant. The trade-only rule reads the account behind it, sees a business,
+   and sells; the purchase settles on the spot from the bar's account (no tab — credit-slate § *The
+   charge account*). Each shop hands back a **receipt** with the line items (§ 6c).
+6. **Judgment** — a sold-out line may be substituted within the line (another well gin, or the premium
+   if the cap allows): the small piece of real work NPCs are bad at.
+7. **Carrying** — a bottle or two, a bag of limes, by hand or in a bag; glass dropped breaks.
+8. **Back** — the hop home on the TPA's batteries, about 1z, paid out of pocket and refunded from escrow.
+9. **Turn-in** — the goods on the receiving bench, checked against the list by the shipped supply
+   condition (a quantity by category, so *0.75 L of gin* is satisfied however it arrives); the fee and
+   fare are paid, the grant ends, and Mara puts the stock away in the cellar — reconciling as she does
+   (§ 6c).
+
+**If it goes wrong:** goods bought on the bar's account are the bar's — keeping them is theft, possible
+and remembered; a short delivery pays for what arrived; a run nobody finishes in its window is covered
+by the NPC carter. **Genuinely new:** the list as paper, the receipt, substitution within a line, and the
+grant. Everything else ships — the board, escrow, the supply check, the carter.
+
+## 6c. ⭐ The run's fee and the receipts (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+**The fee: 1z per shop on the list, plus the fare home refunded.**
+- A run is about 5–10 real minutes — 1–2 game hours at the 12× clock; wage parity (1z an hour) puts it
+  near 2z, and the **NPC carter is the ceiling** (markets-slate: the bar never pays a player more than
+  the carter would cost for the same run). What runs actually differ by is **stops** — so the fee
+  counts them: a three-shop week pays **3z** (a well drink), a four-shop week **4z**.
+- **The formula is Mara's default; the keeper posts the fee** — a player keeper may pay more for a
+  reliable runner. Whole zorkmids, like every posted price.
+- **Paid at turn-in, from escrow.** A short delivery pays for the lines that arrived; **the fare is
+  refunded only on a turn-in**; a run the carter covers pays the player nothing.
+
+**Receipts — general retail paper, not the run's.** The test is *never decorate data*, and the receipt
+passes it: the bar's statement shows each spend's amount and who made it, but a bank leg carries no
+**line items** — only the shop knows it sold *0.75 L of Crowsfoot gin and 12 limes, 21z*.
+1. **Any sale can hand a receipt** — line items, prices, the account charged, who bought (a returned good
+   needs one later anyway).
+2. **The turn-in does not require receipts** — the engine checks the goods on the bench, so a lost
+   receipt never costs the runner the fee.
+3. **A substitution shows on its receipt** — *well gin sold out — Veshko Reserve, 1 L* — and explains
+   the statement without anyone asking.
+4. ⭐ **The keeper's three-way match** — the list, the receipts and the goods, matched as she puts the
+   stock away (the accountant's three-way match; lens 1). A mismatch is a story: a substitution, a short
+   count, a pocketed bottle. Mara does it as part of putting away; a player keeper does the same.
+
+## 6d. ⭐ Market Street's prices (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+1. **One posted trade price per line, set on the shop's line.** Players never buy here (trade only) and
+   imports are free of money (§ 6), so the shop's posted price is the only number that matters today —
+   and it is the **import ceiling** a local producer will compete under later (markets-slate: *the import
+   price is a ceiling*). So it is a believable world price, not a balance knob. Each good is sold by one
+   shop, so there is no separate city list.
+2. **Calibrated to a 20–25% pour cost** (lens 1 — what a real bar aims for): a ~44 ml pour gives ~17
+   drinks a 750 ml bottle, so a 3z well drink wants a ~10z bottle and a 4z premium a ~18z one. **Whole
+   zorkmids force trade pack sizes** — a lime is worth less than 1z, so limes come by the bag, as a bar
+   buys them anyway.
+3. **The list:**
+
+| shop | line | pack | price |
+|---|---|---|---|
+| wine and spirits merchant | well spirit (gin, vodka, whiskey, rum, tequila) | 750 ml | 10z |
+| | premium spirit | 750 ml | 18z |
+| | orange liqueur, bitter liqueur, aperitivo | 750 ml | 14z |
+| | dry or sweet vermouth | 750 ml | 7z |
+| | bitters | 200 ml | 8z |
+| | house wine (red, white, sparkling) | 750 ml | 5z |
+| | premium wine | 750 ml | 8z |
+| | beer, by the keg | 20 L (~40 pints) | 30z |
+| greengrocer | limes, lemons | bag of 10 | 2z |
+| | oranges, grapefruit | bag of 4 | 2z |
+| | mint | bunch | 1z |
+| | cranberries | bag | 2z |
+| | olives, cocktail cherries | jar | 3z |
+| grocer | tonic, soda water, ginger beer | 1 L | 2z |
+| | cola, grapefruit soda | 2 L | 2z |
+| | orange or cranberry juice | 1 L | 2z |
+| | sugar | 1 kg | 1z |
+| | coffee | 500 g (~50 cups) | 6z |
+| | syrup | bottle | 3z |
+| | vinegar | bottle | 1z |
+| restaurant supply | tumbler, highball, pint glass | each | 2z |
+| | coupe, wine glass, flute, copper mug | each | 3z |
+
+   A typical week's list — a bottle or two of spirits, a bag of limes, a couple of mixers — is **20–30z**,
+   so the run's grant is capped near 30z.
+4. ⭐ **Kegs are delivered by the merchant, outside the run.** A 20 L keg weighs ~25 kg, more than a
+   newcomer carries through a hop, and every real beer distributor delivers. The merchant's delivery is
+   the NPC carter on a standing order; at this demand a keg lasts weeks. Beer leaves the player's list;
+   the taps the cellar is designed around stay.
 
 ## 7. Open
 
