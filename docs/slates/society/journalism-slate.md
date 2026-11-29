@@ -625,7 +625,9 @@ standing to moderators"* — and then *"if I start up the Terminus Times I have 
 - **Standing follows what the act is, not where it is staged** ([standing-mint-slate](./standing-mint-slate.md)):
   labor is unpaid work keeping the world for others — content, code, moderating real conduct; civic service
   (consumer) is the giving-blood test; play paid in the fiction's money earns neither. So moderators **and**
-  the editor earn labor; neither earns consumer standing (the conflict rule).
+  the editor earn labor; neither earns consumer standing (the conflict rule). ⭐ Refined the same day: the Post's
+  moderators are **state** moderators — their seats funded by the arm's-length grant — while a community's own
+  volunteers are **civilian** and earn consumer standing; one act, one chamber ([moderation-slate](./moderation-slate.md) § 25a).
 - ⭐ **The Post is paid for one thing only: stewarding the public channels** (moderation § 24 — the commons) —
   through the cascade, **at arm's length**: injected by the channels' **use**, never by judging content, the
   Compact appointing nobody. The Post shares it among whoever does commons work (the moderators, the editor as
