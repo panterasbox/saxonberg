@@ -56,8 +56,13 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // (MR !640, `navigation.dirty.wire.test.ts`), written 2026-11-20 while this
 // gate was not yet on master — the same case. It walks the lounge (the
 // backstop), the Delve's traps and levels and the bank's locked door; it is
-// build 2's to migrate with the other content drives.
-export const WIRE_CONTENT_CEILING = 113;
+// build 2's to migrate with the other content drives. → 114 (decomposition
+// W6, a test-only move): `decomposition-content.dirty.wire.test.ts` reads
+// the world's OWN converted rows — the anchor on the harbor bed, the claims
+// rack, the bog sword in the turf bank, the Gannet Rock mooring ring — which
+// is what that half of the drive is for; everything the scaffold can stand
+// in for is in its clean twin, `decomposition.wire.test.ts`.
+export const WIRE_CONTENT_CEILING = 114;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
