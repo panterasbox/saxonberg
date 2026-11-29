@@ -120,6 +120,13 @@ discharges it today.
   order a household leaves for the iceman, and a real-world interface for
   this slate's *pay somebody* limb. The route is logistics-slate's.
 
+## From the agent policy (2026-11-29)
+
+*Players stay players* ([game-mcp-slate](../platform/game-mcp-slate.md) § 3a): no LLM ever drives a player character,
+and **LLM-driven work means commissioning an NPC** who acts as itself, paid by you — this slate's *pay somebody* limb,
+chosen. The first question (*may a player automate labor at all?*) stays open for scripts and standing orders; for
+intelligent agents the answer is *hire an NPC*.
+
 ## From the demand design (2026-11-29)
 
 [demand-slate](../society/demand-slate.md) § 3 adopts Nivalis Nights' **shopping list** — the derived
