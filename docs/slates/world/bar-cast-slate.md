@@ -1,0 +1,337 @@
+# The bar cast — a portrait of Dave's Bar's people
+
+> **Status: PARTIAL** — a portrait assembled 2026-11-28 from the cast's own rows
+> (the truth for what ships), [daves-bar-slate](./daves-bar-slate.md) (the
+> original design), the lounge, bar-audition, cast-archetype, content-craft and
+> a dozen other docs. **Left:** the fixes in § Contradictions, the staff's two
+> sets of clothes, and the head-bartender seat. § What the portrait answers holds
+> the owner's rulings of 2026-11-28.
+> **Size:** a design conversation, then content tails
+
+The owner (2026-11-28): *"most of these requirements you can reason through
+yourself probably once we have a good portrait of who these people are but I
+suspect that's scattered in a lot of different places right now."* This doc
+gathers it into one place. It quotes what exists, flags what contradicts, and
+derives what it can, marked as proposals.
+
+⭐ **The rows win.** Where a doc and a row disagree, the row is what ships;
+§ Contradictions lists every disagreement found.
+
+---
+
+## The house, in one paragraph
+
+Dave's Bar is the one corner of the game worked out in full detail
+([lounge-and-bar memory]; daves-bar-slate § Why). **Only the staff are NPCs;
+the patrons are players.** There are no NPC regulars, because they would be
+fake community. *"The NPC staff exist so the players can leave"*: a bar that
+is always tended lets players come and go without the place dying. **The bar
+does not revolve around the player.** The staff have a relationship web among
+themselves that runs whether anyone watches or not. A newcomer starts outside
+it, and presence buys legibility. **The warmth is the design**: the tell is
+that the bartenders drink there off shift. Friction is the gentle kind that
+families have, never feuds. **Leadership is the inventory clipboard.** It's
+assumed by whoever carries the unglamorous load, and recognized by everyone
+orienting to them. The lineage so far runs Dave → Augie → Mara → (the
+player?). The owner on the staff: *"I'm friends with all of them … I do have
+favorites or potential crushes"*, and *"their shift gets a certain sound or
+rhythm"* (bar-audition-slate).
+
+**The bar runs 24/7.** That's why there are four bartenders and an owner
+rather than Dave alone: which bartender you meet depends on when you live in
+the game.
+
+---
+
+## The week
+
+On shift (rows, `idea/business.yaml`; Dave's hours as agreed 2026-11-28 and
+planned in the agents pass). Days 0–4 are weekdays and 5–6 the weekend.
+
+| | 00–06 | 06–10 | 10–12 | 12–14 | 14–22 | 22–24 |
+|---|---|---|---|---|---|---|
+| **weekdays** | Sloane | Mara | Mara · *Dave* | Mara · Remy · *Dave* | Remy · *Dave* | Sloane · *Dave* |
+| **weekend** | Sloane | Augie | Augie · *Dave (Sat)* | Augie · *Dave (Sat)* | Augie · *Dave (Sat; Sun 14–20)* | Augie · *Dave (Sat)* |
+
+- Dave is in the office Monday–Saturday 10:00–01:00, leaving at 22:00 on two
+  weeknights (days 1 and 3), and on Sunday 14:00–20:00.
+- Mara also holds the **keeper** seat on her weekday shift.
+
+Off shift, each comes back as a regular (`frequents`, a stool at the bar):
+
+| who | visits |
+|---|---|
+| Mara | days 0 and 3, 19–22; day 5, 20–22 |
+| Remy | day 5, 19–22 |
+| Sloane | days 2 and 6, 19–22; day 4, 20–22 (on days 2 and 4 that runs straight into their 22:00 shift) |
+| Augie | days 1 and 4, 19–22 |
+
+The result is that most evenings one of the crew is at the end of the rail off
+shift. That's the warmth tell, and the reason for a fourth bartender
+(daves-bar-slate: Augie gives the core three days off).
+
+⚠ The owner, 2026-11-28: *"their life may revolve around the bar but it doesn't
+revolve around work. they have their own interests and hanging out at the bar
+off shift is one of them."* The rest of their off-shift lives is imagined, not
+built. Out of the story is honest for those hours until it is.
+
+---
+
+## Dave — the owner
+
+- **Who:** a washed-up actor ("third-billed" on the office playbill, "to the
+  only Bruce Willis who ever closed this house"). He drifted through odd jobs
+  and settled down to open his own bar: *"Mostly, it took."* A nod to EotL's
+  "Dave the Barkeep", an homage, not a remaster. Human.
+- **Now (owner, 2026-11-28):** a **workaholic** who **micromanages the staff
+  sometimes**, and is **aging, so decreasingly present**. His job is the
+  office: *"if dave's in the office then he's on shift. that's his job is to
+  sit in the office and make sure everything is in order."*
+- **Traits (row):** low ambition (−70; settled), high boldness (+70), low
+  humility (−70; the bit stays front and center).
+  - ⚠ The **workaholic** reading doesn't appear in his traits yet. Diligence
+    is absent, and low ambition reads "settled", not driven.
+  - ⚠ content-craft notes that nothing in his own file reads his traits.
+- **Competence:** bartending **expert**, mixology competent, business
+  administration competent.
+- **Voice:** the rehearsed charm up front, the settled institution-keeper
+  underneath ("the author explains, the narrator appraises, the character
+  means it": content-craft). Lines: *"Welcome to my bar."* · *"Hey! Break it
+  up — not in my house."* · *"No steel in my bar."* · *"That's it — you're
+  eighty-sixed. Out."* · *"The real me works in the back these days. You stop
+  pouring, eventually — you become the place instead."*
+- **At work:**
+  - keeps order (`enforces`: the shout, his hands, the office taser only
+    under real threat, the 86 list in the bar's own records);
+  - hires (the "Looking for work?" branch appoints you **keeper**);
+  - greets, introduces himself, idles (four lines; content-craft calls that
+    the EotL `set_chat_chance` trap).
+- **The office** (north, a concealed exit `search` finds): the playbill, a
+  red ledger (*"runs the place at a loss on purpose"*), an unlabeled bottle
+  "for old friends", and the clipboards ("DAVE, then AUGIE, then MARA").
+- **Relationships:** Augie is his peer and old friend, one of the few who
+  walks into the back office without knocking.
+- **Story threads in the docs:**
+  - the quest informant;
+  - "Dave dies; the understudy steps in";
+  - a sweat-equity partnership bringing Mara in;
+  - guilds that seat him or bargain with him;
+  - house games with Dave taking a rake;
+  - the owner: *"provided Dave is willing to go off-label (he is, by the
+    way…)"*.
+  - The owner on judging newcomers: *"first I wanna decide if Dave even judges
+    you initially"*. Decided: he doesn't judge you at the door.
+
+## Mara — the Anchor (weekday days; the keeper)
+
+- **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
+  than they speak and an iron-grey braid. *"Counted these bottles ten thousand
+  times."* The spine of the place.
+- **Traits:** diligence, patience, composure and temperance high (+70);
+  sociability low (−70). Five axes, and the slate says that's *why* she's
+  interesting.
+- **Competence:** bartending proficient, mixology proficient (promoting her to
+  expert was refused: it "would be rewriting a history"), business
+  administration competent.
+- **Voice:** sparse. *"What'll it be."* · *"Mm."* · *"It runs because someone
+  counts."*
+- **At work:** she tends bar, and as **keeper** runs `restocks`. She reads
+  the par sheet, posts carriage bounties for what's short, clears the
+  receiving bench onto the rail and buses the glasses. She holds the
+  clipboard, the bar's leadership by continuity. The slate makes her
+  accountable for the books at shift change.
+- **Relationships:** likes Sloane (compatible: reserved and temperate). She is
+  the current holder of the lineage Augie handed on.
+- ⚠ **A name collision:** "Mara" is also the cosmology's Chaotic Evil demon,
+  "patron of the Feed" (story-bible, alignment-slate, measurement.md's
+  "Mara/Aletheia property"). Nothing says whether that's intended.
+
+## Remy — the Connector (weekday swing, 12–22)
+
+- **Who:** a tiefling. All motion and warmth, a crooked grin under swept-back
+  horns, a tail that punctuates his stories. Knows everyone's name by the
+  second visit and their business by the third. The rumor mill, a harmless
+  gossip.
+- **Traits:** sociability and boldness high (+70); honesty low (−70).
+- **Competence:** bartending competent, mixology proficient (he knows the
+  Negroni; Sloane doesn't).
+- **Voice:** *"Hey hey — welcome in, friend!"* · *"I'm just saying, you didn't
+  hear it from me."* · *"Between us? Big doings with the corpo lot up the
+  avenue."*
+- **At work:** works the rail like a stage, holds court, and reacts to what
+  happens in the room (a wire test pins it). He offers to introduce a
+  newcomer around ("That's what I'm for").
+- **Relationships:** razzes Sloane. Sloane is the only one who can't help
+  adoring him.
+
+## Sloane — the Confessor (nights, 22–06; weekend small hours)
+
+- **Who:** attuned-born (Homo sensitivus), who seem to read the air itself.
+  Quiet at the dark end of the bar, watching the room over a glass they never
+  quite drink from. Secretive. They say little and see everything, and keep
+  the after-hours.
+- **Traits:** composure and compassion high (+70); sociability and honesty low
+  (−70).
+- **Competence:** bartending, mixology and awareness all competent.
+- **Voice:** *"...Hey. Sloane. Pull up if you like — I don't pry."* · *"I'm
+  listening. No charge for that one, and it doesn't leave this end of the
+  bar."* · *"Quiet keeps the confidences."*
+- **At work:** the night close. They don't introduce themselves (they're
+  secretive, so their row omits `introduces`). Wears a blazer.
+- **Relationships:** adores Remy despite themselves.
+- ⚠ **Pronouns:** the row says **they**. The species slate (lines 268 and 274)
+  and a wire test (`client-surface-content`, lines 20 and 87) say **she**.
+- ⚠ The lineage slate records a live bug: "Sloane's authored character fades
+  and never comes back" (the seeded claims).
+
+## Augie — the Veteran (weekends, 06–24)
+
+- **Who:** an old half-orc, grey at the temples, with hands like worn
+  saddle-leather. He pours like the bar is an old friend's kitchen.
+  Semi-retired: *"I only work the weekends now — semi-retired, they tell me."*
+  The bar's living history, told only to someone who's shown they love the
+  place.
+- **Traits:** generosity, patience, worldview and sociability high (+70).
+- **Competence:** bartending proficient, mixology competent.
+- **Voice:** *"No rush in here, friend."* · *"I ever tell you how Dave got this
+  bar?"* · *"Somebody always picks up the clipboard — nobody hands it to
+  you."*
+- **At work:** weekend cover. He used to do inventory, and is the **keeper of
+  the succession**: he recognizes the next person to pick up the clipboard.
+- **Relationships:** Dave's old friend; walks into the office without
+  knocking.
+
+---
+
+## What the portrait answers — the owner's rulings (2026-11-28) and what follows
+
+### 1. One person does inventory: the head bartender, or Dave
+> *"we only want one person doing inventory, the head bartender, or dave if
+> they're not around. we dont need multiple fallbacks."*
+
+Today there's a separate unpaid **keeper** seat: the house's buyer, whoever
+reads the par sheet and orders what's short. Mara holds it beside her
+bartending seat, and Dave's hiring branch offers it to players. ⇒ **The
+keeper seat goes.** A **head bartender** seat replaces it (the seat
+daves-bar-slate scoped): one holder, Mara, with inventory (`restocks`, the par
+sheet, the orders, the receiving bench) as its duty. When she isn't there,
+**Dave covers it**, and nobody else does. The clipboard lineage is this seat.
+
+### 2. Shift clothes and off-shift clothes, not a uniform
+> *"no uniform but they all have clothes they wear on their shift vs when
+> they're not working. without being sleazy about it, the women staff
+> especially because obviously the male gaze affects income."*
+
+Each of the staff owns two sets: **what they wear to work** and **what they
+wear off shift**. They change at the shift boundary, so a regular can tell at
+a glance whether Mara is working or visiting. What someone wears to work is a
+professional choice made knowing that tips depend on how the room sees you,
+and that weighs more on the women who work the rail. Written plainly and
+respectfully, never as display. ⇒ These are each person's **own** clothes, not
+the seat's kit (the seat carries no kit). Cast-in-winter's `dress()` (dressing
+from your own clothes) is the mechanism; the bar's sets are content for it.
+
+### 3. Professional, each in their own way, and the right way is morality
+> *"these people all have different personalities but they're all
+> professional and there are right and wrong ways to deal with these
+> things. this is where things start again intersecting the morality stuff
+> that build-1 is working on."*
+
+⇒ Personality shapes the **style** of keeping order (the readings below stand
+as style). **Whether a way of handling it is right or wrong is not this
+slate's, and not the engine's.** It's the prescriptive layer: tropes, and the
+morality read over the Standard Model (build-1; standard-model.md § the
+measurement contract). The bar supplies the acts honestly; the morality is
+written over them. Style, by person:
+
+- **Dave:** the same every time. The shout, his hands, the 86, the taser only
+  under real threat.
+- **Mara:** few words, early and final.
+- **Remy:** talks it down: a joke, a bluff, a round.
+- **Sloane:** sees it coming and takes the person aside at the dark end.
+- **Augie:** the round and the story that cools the room.
+
+### 4. No player staff for now
+> *"just get rid of hiring right now if it's getting in the way of things. I
+> dont care about player staff at all until we figure out how to make NPCs
+> work."*
+
+⇒ Dave's "Looking for work?" branch is removed, and the bar has no hiring path
+for players. The newcomer's bartending income is deferred with it (it was the
+backstop's "a shift tending bar"). It comes back when the NPCs work.
+
+### 5. Staff food and drink
+> *"staff get a free shift drink (but they dont drink on shift) and yeah they
+> eat pizza for free but sometimes order in or go out for food or eat at home
+> like anyone else."*
+
+⇒ The bar's amenities for its staff:
+- the **shift drink**, free, taken **after** the shift, never during it;
+- **pizza**, free (the lounge's, still to be built as a row);
+- water from the bar's own supply.
+
+Their other meals (ordering in, going out, eating at home) are their
+off-shift life, imagined and not built.
+
+### 6. The bar and the tables mean different things
+> *"everyone at the bar is there to be close to the bartender, off shift
+> staff just as much as anyone else. there's also people who have their
+> regular seat. sitting at a table gives you privacy or quiet or anything
+> else you might want being away from the bar. the bar's the centerpiece of
+> the room, the tables the outskirts."*
+
+⇒ **A stool means "I'm here for the bartender."** **A table means "I'm here
+for my own company, or for quiet."** Some people have **their seat**. So where
+an off-shift visitor sits is decided by **who is behind the bar** and **what
+they want tonight**:
+
+| visit | who's tending | where, and why |
+|---|---|---|
+| Mara, weekdays 0 and 3, 19–22 | Remy | **a table**: reserved and unsociable, and Remy's stage isn't her company |
+| Mara, day 5, 20–22 | Augie | **a stool**: her predecessor with the clipboard; she's there for him |
+| Remy, day 5, 19–22 | Augie | **a stool**, center of the rail: he's there for everyone |
+| Sloane, day 2 and day 4 evenings | Remy | **a stool at the dark end**: close to Remy, whom they adore, and to their own corner |
+| Sloane, day 6, 19–22 | Augie | **a table**: their quiet night off |
+| Augie, days 1 and 4, 19–22 | Remy | **his regular stool**: the old guard's seat |
+
+- **Regular seats:** Augie's stool, and Sloane's dark end of the bar (it's
+  already in their row's prose). Mara and Remy have none: Mara drifts, and
+  Remy sits wherever the talk is.
+- **The tables are implied, not modeled** (owner, 2026-11-28: *"the tables
+  are implied we dont model them. if we need to then we'll want to do it in an
+  auxillery room but the room is cluttered enough as it is"*). A visitor "at a
+  table" sits in the room, not on a stool, and their presence line says where
+  ("at a table by the wall"). The stools are the only modeled seats. If tables
+  ever need to be things, they go in an **auxiliary room** off the bar, never
+  in the bar itself.
+
+## Contradictions and stale claims (the rows win)
+
+| claim | where | current truth |
+|---|---|---|
+| Dave is "deliberately under-characterized" | lounge-slate 77–80 | stale: his row, the office and the bar give him a full past |
+| Dave has no roster slot; cover puts him behind the bar | his own row's comment; employment.md 1047 | stale: he holds the owner seat (agents pass: the office, long hours) |
+| Dave out front "for an hour of an evening" (20–21) | bar.yaml 192–194; daves-bar-slate 385 | superseded 2026-11-28: the office, Mon–Sat 10–01 |
+| "Dave never goes home" | lounge-slate 568 | that was the pie waiter, later corrected to nameless robots, which are unbuilt |
+| Dave "twelve years behind a dockside bar" | antecedents-slate 21 | not in his row |
+| Dave "master mixologist" | story-bible 1231 | row: mixology competent |
+| Dave "was a novice bartender"; "no way to state Dave is good" | identity.md 43; advancement.md 351 | stale: bartending expert |
+| "8-hour shifts, three by time of day" | daves-bar-slate 113 | Remy 12–22, Augie 06–24 |
+| "Dave → Augie → Mara" as succession **of the business** | employment.md 50 | the lineage is the clipboard; Augie "never" owned the place (bar.yaml 60) |
+| Sloane "she" | species-slate 268, 274; a wire test | row: they |
+| Offstage as the shifts' parking lot; `place/offstage` | office.yaml 2; specimens/places-ideas 134 | Offstage was axed (11-23) |
+| `converses` used by nobody | content-craft 1290 | Mara, Remy and Sloane use it |
+| Off-shift staff at a table | bar-audition-slate | rows sit them on a stool; ruled 2026-11-28: stool or table by who's tending and what they want (§ 6); tables are implied, never modeled in the bar |
+| "Stirred, since you didn't say." from Dave at 21:15 | client-surface mocks | outside his old hour; inside his new one |
+
+## Cross-references
+
+- The rows: `packages/content/saxonberg-lounge/content/world/lounge/agent/*.yaml`,
+  `idea/business.yaml`, `place/bar.yaml`, `place/office.yaml`.
+- Slates: daves-bar-slate (the original design), lounge-slate (§ Keeping order
+  at Dave's Bar, 2026-11-28), bar-audition-slate, cast-archetype-slate,
+  content-craft.md, trait.md, identity.md, employment.md.
+- In flight: the agents pass (`reqs/agent-taxonomy`: Dave's owner seat),
+  cast-in-winter (`fends`, the bar's amenities), tropes (build-1, the
+  narrative building blocks the decline arc and the staff's off-shift lives
+  will need).
