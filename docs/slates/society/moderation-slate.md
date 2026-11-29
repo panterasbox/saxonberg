@@ -1061,7 +1061,7 @@ thresholds) **stays the long-term design**, for the staff to adopt or replace.
 
 ### 25c. ⭐⭐ The moderator application, and the show's own mods (2026-11-29) **[DECIDED — the owner]**
 
-**The badge is a group** — membership in *moderators* (the shipped group substrate,
+**The badge is a group** (and rung 1 of the ladder, § 25e) — membership in *moderators* (the shipped group substrate,
 [grouping.md](../../subsystems/grouping.md)), nothing else. Tools come only from being deputized into a body (§ 25b).
 
 **The form asks nothing root can see** — the owner: *"dont ask anything I can look up myself. I have root I can see
@@ -1145,6 +1145,42 @@ person**. The pool is the new part.
 
 Tipping is positive engagement, so it earns the tipper consumer standing.
 
+
+### 25e. ⭐⭐⭐ Moderation is a ladder, not a flag (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+The owner: *"I actually think moderation is probably a progression not just a flag giving you access to more and more
+severe retributive tools as you earn your bona fides."* The precedent is **Stack Exchange's privilege ladder** — tools
+unlock with trust (flag → edit → close → delete → moderate) — right that **severity scales with demonstrated trust**,
+wrong for us in being **driven by a points score** (a gauge — measurement.md — and per-action reward, which § 25 rules
+out: *anything per ban breeds zeal*). Wikipedia's adminship is the other half: tools granted **by people, on a record**.
+
+1. **The ladder, by severity:**
+
+   | rung | tools | why there |
+   |---|---|---|
+   | **0 · anyone** | report | everyone can ask for help |
+   | **1 · moderator** (the badge, § 25c) | preside — a speaking queue, slow mode, splitting a thread, a report with context, a brief flood mute | nothing here removes anyone |
+   | **2 · junior constable** | short holds that **end themselves** — hide a message pending review, a short mute | reversible by design (§ 14a) |
+   | **3 · constable** | longer holds; ejecting from a Subject | real, but local and temporary |
+   | **4 · senior constable** | bans inside an extent, IP bans (*"I wanna make sure IP bans are available to moderators"*), the reserved list's first response | the most severe tools a moderator ever holds |
+   | ⛔ **never a moderator's** | sentences — anything permanent beyond holds | *the one who acts is not the one who judges*; sentences need a court |
+
+2. **Rank is personal; the seat sets the ceiling.** A rung is a **competence band in a moderation Discipline**
+   ([advancement.md](../../subsystems/advancement.md) — bands derived from the record, conferrals) and follows the
+   person; **deputization** (§ 25b) gives reach in one body's extent, up to **the lower of the rung and the seat's
+   ceiling** — the shipped hiring vocabulary already lets a seat require a band in a Discipline
+   ([employment.md](../../subsystems/employment.md), `{gigs, discipline, band}`). A senior constable deputized as a Post
+   moderator holds moderator tools there; trust earned at the Post counts when the Constabulary deputizes you.
+3. **Climbing is by conferral, never points.** A person grants each rung — the owner for now (§ 25b, light on
+   process), later each body's head. The record **informs, never promotes**: time served, shifts worked, how your holds
+   fared on review (the private mirror, § 25 — seen only by you and whoever confers). No score anywhere; nothing counted
+   per action.
+4. **Lens 7** — a rung judges a person: **criterion** the conferrer's judgment, on the record; **appeal** a rung may be
+   contested before the next level up, eventually a court; **revocation** is a conferral too, recorded with its reason.
+
+**Lens pass (short):** 1 graduated trust, probation, earned authority — real institutional design · 2 rungs and seat
+ceilings are rows · 3a outside the fiction, nothing betrayed; 3b a real career ladder · 4 severity stays with trust, zeal
+unrewarded · 5 epoch-free · 6 no cost; it protects the moderated · 7 above.
 
 ### ⭐ The host's slur filter — needed now
 
