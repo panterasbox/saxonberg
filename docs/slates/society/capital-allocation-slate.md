@@ -175,6 +175,57 @@ just mean we have the law. the code we'll see what needs what."*
 7. **Governance** — registration has a criterion and an appeal; fraud goes to court; disclosure is tier C; the firewalls
    are entrenched.
 
+## 6a. ⭐⭐ Finance is a trade (2026-11-29) **[DECIDED — the owner: *"this is all great"*]**
+
+The owner: *"we already have trade-banking but I'm not sure what's there and I dont know if financing is a different thing
+than banking."* ⚠ There is **no `trade-banking` pack** — banking is **kernel** (banking.md, credit.md; Goodkin a corpo bank
+on top) and must stay there: it is the money's conservation chokepoint. **Banking** holds deposits, makes payments, lends
+(debt); **finance** arranges capital for ventures — underwriting raises, trading shares, managing pools, verifying books.
+Finance sits **beside** banking, never eclipsing it.
+
+1. **The trade map** (recorded in the [vocations register](../../vocations.md) § *Finance*):
+
+   | every trade has | finance's |
+   |---|---|
+   | a Discipline, or a tree | `finance` ships (ISCED-F 0412) — branches below |
+   | a self-regulating body | ⭐ **the exchange** — a members' club historically: the New York Stock Exchange began as the **Buttonwood Agreement** (1792), 24 brokers agreeing on commissions; London's grew from the coffee house's jobbers |
+   | a school | courses at the university |
+   | employers | banks (Goodkin) · ventures (hiring accountants) · exchange members · the state (the Registrar) |
+   | venues | the coffee house on the Square · the bank's machines on Market Street · the Registrar's office · the Central Bank |
+   | tools | `pledge`, the raise, cap tables, the ledger, `house pnl` |
+   | paper | share certificates · passbooks · **the prospectus** (printing ships) |
+
+2. **The Discipline tree** — `finance` with **underwriting** (raising capital, the pro forma, disclosure) · **markets and
+   brokerage** (prices, the spread, liquidity) · **credit** (lending, assessing borrowers) · **asset management** (pools,
+   later); and **accounting** (ISCED-F 0411, *Accounting and taxation*) as a **sibling** Discipline, to add.
+3. **The vocations, against the register's five criteria:**
+
+   | vocation | unmet demand | gated | repeatable | paid, not minted | can fail |
+   |---|---|---|---|---|---|
+   | **promoter / underwriter** | builders who cannot assemble a pro forma | underwriting band | every raise | a **disclosed fee** from the raise | mispricing; a failed raise |
+   | **broker / jobber** | ⚠ none yet — needs shares that trade | markets band | every trade | the spread, or a commission | a bad price |
+   | **loan officer** | businesses needing credit | credit band | every loan | the bank's spread | defaults |
+   | **auditor** | shareholders needing the books verified | accounting | every year | the venture | a missed fraud |
+
+   ⚠ The register's ladder warning applies — the bottom (a counting-house clerk, a runner) is chores for wages.
+4. **The exchange is the trade's self-regulating body once shares trade**; until then the coffee house is a venue.
+5. **Finance is paid only by fees and spreads on real transactions** — never by the Governor's savings rate (a policy
+   lane for savers, not a wage — the register's criterion 4); a promoter's fee is disclosed.
+6. **The order** — in the demo builders run their own raises; **a `trade-finance` pack** (the promoter's and broker's work,
+   the paper, the coffee house's fixtures) **comes when shares start trading** — the broker's demand. The instruments stay
+   kernel substrate (they carry money).
+
+**Lens pass — finance as a trade:** 1 dominant — information asymmetry (why disclosure and auditors exist), the
+principal-agent problem (a promoter paid to raise is tempted to oversell), market microstructure (the jobber's spread),
+conflicts of interest (information barriers), ⭐ the **South Sea Bubble** (1720) and the **Bubble Act** that overcorrected
+— all able to happen here · 2 a second exchange, a new instrument, a private bank are rows · 3a the coffee house, the
+prospectus, later a ticker; 3b a ladder from clerk to partner, and a polity that may charter an exchange, ban short
+selling, or let a bubble run · 4 the promoter's temptation against honesty; fees against fairness · 5 the commenda → the
+coffee house → ticker tape → a phone brokerage · 6 produces matched capital and liquidity; consumes attention; paid by real
+deals; demand barely there in the demo, so the trade follows the instruments · 7 licensing promoters and brokers
+(criterion, appeal), fraud to the courts, the exchange's rules against the state's securities law, a promoter who also
+pledges.
+
 ## 7. Open
 
 1. The savings rate's opening level, and the term lengths.
