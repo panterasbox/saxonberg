@@ -369,8 +369,88 @@ override` and `reserve retire`, each with a reason ([credit.md](../../subsystems
 Two places for the people who serve, from [moderation-slate](../society/moderation-slate.md) § 25h — privileges, never
 required (§ 4): **the Constabulary's watch-house on Court Street, beside the Courthouse** (standing from day one, the
 Courthouse lot rising later — Court Street now holds the court, the record and the constables who serve the court), and
-**the moderators' guild hall**. Both show who is on shift and how deep the queue is (the windows test). The floor's
-cloakroom rises inside the Assembly hall; the Post keeps its newsroom.
+**the moderators' guild hall**. Both show who is on shift and how deep the queue is (the windows test). ⭐ **The watch-house has two rooms** (the
+owner, 2026-11-29): a **public front room** — the conduct code on the wall, the Constabulary's part of the unnamed public
+log, a report desk (`report` works anywhere; this is where you would *go*) — and a **constables' back room** (key with
+the seat: shifts, the queue, a quiet place). ⛔ **No lockup**: a hold never confines a body; confinement is only a
+sentence, served at the Compact's facility after a court (moderation § 14a). The floor's
+Sergeant at Arms's office rises inside the Assembly hall (§ 8h); the Post keeps its newsroom.
+
+## 8f. The guild hall (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+1. **On B Street, in one of the four leasable storefronts** — the guild is a private body (the profession, not the
+   state), so not on the civic axis; B Street is *commerce invited*. **The city grants the lease at no rent** for now
+   (the guild has no money — no dues, and NPCs never pay dues), ⚠ **authored as a grant**: shell leasing is not a
+   mechanic yet (title grants work; nothing lets a player lease a shop — § 8d's survey).
+2. **Four things, and nothing else until the members add them** (*light on process*):
+   - **the board** — every body's shifts and queue depth on one wall (the Post, the Constabulary, the floor once it
+     exists, the show if the owner wants it there): the profession's view of where help is needed — it passes § 3's
+     windows test;
+   - **the roll** — who the members are (membership is already visible on a profile — moderation-slate § 25); **no bands
+     on the wall** (the no-gauge rule);
+   - **the charter shelf** — the guild's charter, empty until the members write one;
+   - **a quiet room** — away from the lounge; the privilege itself.
+3. **Members only**, by a key credential that comes and goes with membership
+   ([moderation-slate](../society/moderation-slate.md) § 25h).
+
+## 8g. The newsroom (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+The watch-house's shape, with one rule on top: **what the windows test needs is ours to build; everything else is the
+Editor in Chief's.**
+
+1. **Two rooms:**
+
+   | room | who | what is in it |
+   |---|---|---|
+   | **the front room** | anyone | **the front page, live** (the press room); **the masthead** — the Editor in Chief's row (*waiting* → *voting* → a name) and the open seats; **the charter on the wall** — the independence the homepage claims, there to read; **the story desk** — leave a news tip, through the shipped anonymous press room ([press.md](../../subsystems/press.md)); **the moderators' tip jar**, with the open-matter guard ([moderation-slate](../society/moderation-slate.md) § 25h) |
+   | **the newsroom floor** | the Post's staff, by a key that comes with the seat | the public channels' queue and who is on shift; empty desks |
+
+   The front room makes the fourth estate **legible** — what the Post published, who runs it, what its charter
+   promises, where to bring a story. *Story desk* (news) and *tip jar* (money) are named apart on purpose.
+2. ⭐ **Everything beyond the windows is the Editor in Chief's to decorate** — furniture, layout, the walls, whether
+   there is a morgue or a press — **with title to the newsroom**: the Post holds it, so a new Editor in Chief's first act
+   can be redecorating (§ 7's *editable by those who hold it*). The owner: *"placeholder content for whoever comes along
+   as editor in chief to decide how they wanna decorate"* (§ 8c).
+3. **On the Square** — the Post runs the public square, so its front page faces where every visitor arrives.
+4. **The story desk is a box, not a clerk** — NPCs hold only mechanical seats, and the floor stays empty until people sit
+   at it ([journalism-slate](../society/journalism-slate.md) § *NPCs and players*).
+
+## 8h. The Sergeant at Arms's office (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+1. **Named for what it is** — a *cloakroom* is the legislators' room (the US House cloakrooms, where members wait for
+   votes and deal off the floor); the floor's deputies work for the **Sergeant at Arms**, who in the House and the
+   Commons keeps **an office beside the chamber**. Inside the Assembly hall, beside the floor, **rising with the hall**
+   when the first bill can be introduced — design only until then (§ 8d).
+2. **Two sides:** **at its door**, for anyone — the floor's rules of order, posted, and the floor's part of the unnamed
+   public log; **inside**, for the floor's deputies by a key that comes with the seat — the floor's queue (bill threads
+   needing attention), who is on shift, who is presiding.
+3. ⭐ **The mace** — the Sergeant at Arms keeps the chamber's symbol of authority. In the House it stands on its pedestal
+   while the House is in session; in the Commons the House cannot sit without the mace on the table. Here **the mace is on
+   its stand while the floor is sitting and down otherwise — derived from the floor's state, never authored**: § 4's
+   *ceremony* and § 3's windows test at once, readable from across the room.
+4. **No tip jar until there is a floor** — then with the open-matter guard ([moderation-slate](../society/moderation-slate.md)
+   § 25h).
+
+## 8i. The Help desk, and the Help subject (2026-11-29)
+
+**The Help subject is moderated by the Post — DECIDED** (the owner: *"help just gets moderated by the Post for now works
+for me. just create a Help subject and be done with it."*). Help is one of **the public channels the Post stewards**
+under the Public Channels Act ([journalism-slate](../society/journalism-slate.md) § *The law that establishes it*), so
+it is **moderated content-neutrally** — time, place and manner, never viewpoint (moderation-slate § 24's rule for Help
+stands; who carries it out is the Post). Moderation and help are different jobs: the Post keeps the channel usable; the
+helping is everyone's.
+
+**The desk itself — a lean** (the owner: *"I'm not exactly sure where that leaves a player-staffed helpdesk"*):
+
+- **The layers of help already designed or shipping** — the rulebook (`help`, the catalogue, the wiki reader: ships) ·
+  your own agent (the [automata-slate](../engine/automata-slate.md)'s tutor, budgeted) · teaching (onboarding through the
+  university) · other players answering in the Help subject (civilian — consumer standing).
+- **No player-staffed help office yet** — a desk with no queue is the clerk problem again (eternal-city-slate § 6j).
+- **The desk is the address of those layers, plus a way to reach a person** — when none of them can help (a bug, a
+  broken account, a strandedness the passage floor does not fix): at launch **the owner**, with root. *Nobody is ever
+  stranded* means a human at the end.
+- **Reporting — open**: executive, the PM's office directly at launch; a named office when there is support staff to
+  organize (nothing designs an operations department yet).
 
 ## 9. Open
 
