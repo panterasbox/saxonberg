@@ -1126,6 +1126,25 @@ standing … there's no labor standing earned. they're not working for the game 
    **anonymous to the team** (they see the pool, not who gave). The restaurant tip pool.
 4. Mods earn zorkmids and consumer standing, never labor (§ 25c).
 
+#### The tip pool, designed (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+Built on the shipped tip jar ([employment.md](../../subsystems/employment.md) § *Tips*: `tip` puts cash in a jar,
+anonymous; `tip --eft` transfers to the on-shift server; the on-shift bartender `collect`s) — which pays **one
+person**. The pool is the new part.
+
+1. **The pool is the staff's money, never the house's** — the company holds a **tip-pool account for the team**; the
+   house takes no cut and cannot spend it, and it never touches the company's books (as the bar's tips never touch the
+   bar's). The US labor-law line: an employer may keep no part of a tip pool.
+2. **Split by hours clocked on, paid out after each show** — each mod's share is their clocked hours over the team's
+   for that show; money in hundredths makes it exact; `clock on`/`clock off` already record the hours.
+3. **Two ways to tip, both anonymous to the team** — **while watching**, anywhere: `tip <amount>` goes to the pool of
+   the show you are watching (the stream as context, as the on-shift server is at the bar); **in the studio**, cash into
+   its jar. The team sees the total and their share, never who gave; the ledger keeps the record (the owner sees it).
+4. **A tip policy on each seat — individual or pool.** The bar stays **individual** (tipping your bartender is normal,
+   and there is no conflict); the show's mods **pool**; a second venue chooses by a row (lens 2), as restaurants do.
+
+Tipping is positive engagement, so it earns the tipper consumer standing.
+
 
 ### ⭐ The host's slur filter — needed now
 
