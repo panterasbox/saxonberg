@@ -1733,3 +1733,11 @@ restart: one holder, one jacket, the seat's work still lent). Every
 checkpoint has been seen red once (steps 9, the fight and 6 by deliberate
 breaks; 1–4 and 11 by the earlier honest failures above).
 
+**Browser walk:** `e2e/tests/agent-taxonomy-walk.spec.ts`, **2/2 green**
+(a server on 2013 with `CLIENT_URL` set to the walk's client on 5183 — the
+server's CORS reads it; without it the page never leaves sign-in). In the
+browser: `look smith` reads *"Wearing: a pair of sturdy trousers, a pair of
+canvas shoes, and a rugged field jacket"* (the shirt is under the jacket);
+`clone` of the testbed kind answers *"… is a kind, not a thing. Clone a row
+that extends it."*
+
