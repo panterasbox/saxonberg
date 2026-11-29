@@ -1,6 +1,9 @@
 # Tropes slate — the primitives of plot, and how content changes who you are
 
-> **Status: DESIGNED IN CONVERSATION, UNBUILT** (2026-11-24; rewritten the same day around the
+> **Status: BUILD 1 SHIPPED** (MR !688, 2026-11 — the act on every ledger, the exercise record,
+> the beats, the matcher, the `morality-commons` roster, the gates; see
+> [narrative.md](../../subsystems/narrative.md)). **Build 2 is the open design below** (§ 9).
+> Was: DESIGNED IN CONVERSATION, UNBUILT (2026-11-24; rewritten the same day around the
 > narrative frame, § 1). The owner: *"I actually really like where all this is going let's start
 > writing it up."*
 > **Ruled (§ 3):** one mechanism · credit named by the act's definition · the act is an incident ·
@@ -12,8 +15,7 @@
 > roster pack · the ratchet; roster § 6.
 > **Left:** refining the beats · the trope definition's final shape · the author surfaces (§ 5) ·
 > regard's derivation (§ 3.6) — build 2.
-> **Requirements:** [tropes-requirements](../../requirements/tropes-requirements.md) — build 1,
-> redrafted from this slate 2026-11-24.
+> **Requirements:** build 1's were retired at its sweep (the subsystem doc holds what shipped).
 > **Size:** a build, probably two.
 
 ## 0. The ask
@@ -595,6 +597,30 @@ Rulings for build 1:
 
 Motives and the lounge cast (§ 3.11) · the author surfaces (§ 5) · attended time as a cost (§ 3.8) · regard derived (§ 3.6) · the knowing
 beats, `befall`, `take`/`return`, `flee`, `protect` · the ~100-site credit sweep · collusion (§ 4b).
+
+### Build 2 — carried from build 1's plan (its deferred seams)
+
+- **Durable `provide`, `tell` and asserted beats** — their home is the incident memory derived
+  regard needs (§ 3.6). Until then they are the three non-durable seats `NarrativeApi.occurred`
+  admits (`BondedMixin`, `BeliefStoreMixin`, `DonationBankMixin`), counted by
+  `lint:characterization` (ceiling 3). The blood gift's shortage is a fact only the bank holds —
+  giving it a durable home is part of this.
+- **Regard that cites its act** — the matcher's `adjustRegard` call is the one to replace; the two
+  named residuals (the lounge's dialogue `regard` effect, the hand-fed bond) stay counted.
+- **Attended time as price** — `BeatOccurrence` has room for a price; nothing fills attention.
+- **The ~90 remaining credit-by-name sites** — `lint:discipline-by-name`'s falling ceiling; per-act
+  credit on host kinds (`exercises: { <act>: … }`) is the shape the sweep will need.
+- **`take` / `return` / `flee` / `protect` / `discover` / `befall`** — vocabulary entries only when
+  their facts exist (a version bump of `Beat.ts` each time).
+- **The author surfaces** — *could fire here*, *has fired here*, an `{ actId }` index on the
+  ledgers.
+- **A census gate for `getActingAuthor` used as an in-fiction actor** — 40 sites remain; build 1
+  fixed the three named defects only.
+- **Recipe builds as `ExerciseActivity`** — only bleed and transfuse opt in; walking off a craft
+  build records nothing until its planners carry their exercise (`ActPlan.exercise`).
+- **`occurred`'s `FromMixin` seats** admit any class composing those mixins — retired with the
+  seats themselves.
+- **The blocking drive's uncovered steps** (build 1 drove 3, 4, 16, 17) — see the MR for which.
 
 ## 10. Reuse ledger for the plan (survey 2026-11-24)
 

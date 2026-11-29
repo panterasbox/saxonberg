@@ -1224,7 +1224,7 @@ look. The store's own standup test is what said so.
 
 ### ⭐⭐ The tropes build's three — only a trope characterizes (2026-11)
 
-The tropes build (docs/plans/tropes-plan.md D24) moved every hand-written
+The tropes build (see [narrative.md](./subsystems/narrative.md)) moved every hand-written
 characterization onto trope rows a roster pack ships, and these three make
 the old way unwriteable.
 
