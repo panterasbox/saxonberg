@@ -56,8 +56,11 @@ app is needed — the wallet app is the home.
 - **On the phone — a named-holder credential.** Only that character can spend it; a stolen phone does not
   carry it. The realistic default.
 - **The physical card — a bearer instrument, as content.** Whoever holds it spends, up to the cap — a
-  dropped company card, a card handed to a stranger. A bank branch prints one against a grant (the
-  Eternal City branch's first real job).
+  dropped company card, a card handed to a stranger. A bank branch prints one against a grant — in
+  Eternal City an instant-issue machine in the unstaffed branch
+  ([eternal-city-slate](../world/eternal-city-slate.md) § 6e).
+- **Grants live on the preloaded wallet**, not the bank's installable app (§ 6e there): spending authority
+  is a payment matter, and an NPC keeper needs no app to grant a runner.
 
 A bearer instrument and a named-holder credential really do behave differently; lens 3a keeps the
 difference.
