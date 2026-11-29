@@ -154,6 +154,8 @@ import { CombatApi } from '../../api/combat';
 import { ScheduleApi } from '../../api/schedule';
 import type { ScheduleHandle } from '../../api/schedule';
 import { MessageApi } from '../../api/message';
+import { SubscriptionApi } from '../../api/subscription';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { Mml } from '../../api/mml';
 import { POSTURE_REST_BASE } from '../character/Posed';
 import { CLEAN_TIERS, type CleanTier } from '../cleanliness/Soilable';
@@ -3878,6 +3880,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (ExecutionContextApi.worldHeldStill) return;
       this.reconcileConditionsNow();
       this.noticeGripLost();
+      this.noticePain();
     }
 
     /**
@@ -3905,6 +3908,103 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (state !== 'conscious' && was !== false) {
         self.releaseHeld();
       }
+    }
+
+    // ---------- ⭐⭐ the pain notice (pain D8) — runtime only, never persisted ----------
+    /** The felt band last told to the body (`null` = not yet seeded this
+     * session: a restart's first read is silent). */
+    private _painNoted: PainBand | null = null;
+    /** The undulled band last noted — recovery is IT reaching `none`. */
+    private _painUndulled: PainBand = 'none';
+    /** The deepest felt band since the last recovery (an index). */
+    private _painDeepest = 0;
+    /** Relief was in force at the last notice. */
+    private _painRelieved = false;
+
+    /** The noted state, as one comparable key. */
+    private painKey(r: { undulled: PainBand; relief: number; read: PainRead }): string {
+      return `${r.read.band}|${r.undulled}|${r.relief > 0}`;
+    }
+
+    private seedPain(r: { undulled: PainBand; relief: number; read: PainRead }): void {
+      this._painNoted = r.read.band;
+      this._painUndulled = r.undulled;
+      this._painDeepest = PAIN_BANDS.indexOf(r.read.band);
+      this._painRelieved = r.relief > 0;
+    }
+
+    /**
+     * ⭐ Seed the notice before a change lands, so the change is what
+     * speaks (a body's first wound must not be its silent first read).
+     * Interactive bodies only — nobody else hears a cue.
+     */
+    private seedPainBeforeChange(): void {
+      if (this._painNoted !== null) return;
+      if (!MixinApi.isHasInteractive(this as unknown as Stuff)) return;
+      const r = this.painNow();
+      if (r.conscious) this.seedPain(r);
+    }
+
+    /**
+     * ⭐⭐ **The body tells you it hurts** (pain D8) — the BODY row's word
+     * and its cue, on the shipped notice-on-reconcile site, by the breath
+     * rules (`Exerting.noteBodyState`): the first read seeds silently; a
+     * felt band WORSE than any since recovery names the worst hurt's place
+     * once; relief taking hold says *"The pain is dulled."* once; the
+     * undulled pain reaching none says *"The pain has eased."* once and
+     * resets the mark. A band that falls only because of relief is not
+     * recovery — when it wears off the word climbs back silently. An
+     * unconscious body is told nothing and noted nothing.
+     */
+    private noticePain(): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isHasInteractive(self) || self.isDestroyed()) return;
+      if (this.conditions.length === 0 && (this._painNoted === null || this._painNoted === 'none') && this._painUndulled === 'none') {
+        if (this._painNoted === null) this._painNoted = 'none';
+        return;
+      }
+      const r = this.painNow();
+      if (!r.conscious) return;
+      if (this._painNoted === null) {
+        this.seedPain(r);
+        this.rescheduleNotify();
+        return;
+      }
+      const wasKey = `${this._painNoted}|${this._painUndulled}|${this._painRelieved}`;
+      if (this.painKey(r) === wasKey) return;
+      const felt = PAIN_BANDS.indexOf(r.read.band);
+      const was = PAIN_BANDS.indexOf(this._painNoted);
+      const relieved = r.relief > 0;
+      let line: string | null = null;
+      if (relieved && !this._painRelieved && r.undulled !== 'none') {
+        line = 'The pain is dulled.';
+      } else if (felt > was && felt > this._painDeepest) {
+        const worst = r.read.hurts[0];
+        const place = worst?.place ?? null;
+        line =
+          place === null
+            ? PAIN_SELF_WORD[r.read.band]
+            : worst?.deep === true
+              ? `Something deep in your ${place} ${PAIN_PLACE_WORD[r.read.band]}.`
+              : `Your ${place} ${PAIN_PLACE_WORD[r.read.band]}.`;
+      } else if (r.undulled === 'none' && this._painUndulled !== 'none') {
+        line = 'The pain has eased.';
+      }
+      if (felt > this._painDeepest) this._painDeepest = felt;
+      if (r.undulled === 'none') this._painDeepest = 0;
+      const wordChanged = r.read.band !== this._painNoted;
+      this._painNoted = r.read.band;
+      this._painUndulled = r.undulled;
+      this._painRelieved = relieved;
+      if (line && MixinApi.isSensor(self)) {
+        MessageApi.scene(self).topic('self.body').toSelf(Mml.compose`${line}`).send();
+      }
+      if (wordChanged) {
+        const subject = self.getIdentityPath();
+        if (subject) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
+      }
+      // The re-read follows the new state (hurt or medicated → booked).
+      this.rescheduleNotify();
     }
 
     private reconcileConditionsNow(): void {
@@ -4644,6 +4744,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         const path = author ? (author as Stuff).getTemplatePath?.() : null;
         if (path) condition.inflictedBy = path;
       }
+      // ⭐ Pain D8 — seed the notice first, so this change is what speaks.
+      this.seedPainBeforeChange();
       // Pure add this build — no onset()/tick() invocation, nothing ticks.
       this.conditions.push(condition);
       // D19 — a new condition may move the notify horizon (e.g. a sepsis
@@ -4853,17 +4955,24 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** See {@link Vitals.leaveWoundOpen}. */
     public leaveWoundOpen(wound: Trauma, worsenBy: number): void {
       if (!this.getConditions().includes(wound)) return;
+      this.seedPainBeforeChange();
       wound.severity += Math.max(0, worsenBy);
       wound.openSince = WorldClockApi.getNow().rawValue();
       wound.careQuality = undefined;
       wound.dressed = false;
+      // ⭐ Pain D8 — a wound left open hurts differently; book the read.
+      this.rescheduleNotify();
     }
 
     public applyTreatment(
       wound: Trauma,
       opts: TreatmentOpts,
     ): TreatmentResult {
+      this.seedPainBeforeChange();
       TRAUMA_BEHAVIOR[wound.type].resolve(this, wound);
+      // ⭐ Pain D8 — a set bone, a thawed hand: the read changes with no
+      // `afflict`, so book it here.
+      this.rescheduleNotify();
       wound.careQuality = Math.max(0, Math.min(1, opts.efficacy));
       if (opts.sutured === true) wound.sutured = true;
       // Dressing a wound resets its open-wound sepsis clock (D11).
@@ -5061,7 +5170,23 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const dying = this.conditions
         .filter((c): c is DyingRecord => c.kind === 'dying' && c.tickedAt !== undefined)
         .map((d) => Math.max(nowS, (d.tickedAt as number) + (d.windowSec - d.elapsed)));
-      const all = [...times, ...dying];
+      // ⭐⭐ Pain (pain D8). NOW when the read differs from what the body
+      // was last told (a wound, a dose, a splint or a thaw just landed);
+      // else a re-read every `PAIN_REREAD_SEC` while hurt or medicated — a
+      // SAMPLE, not a prediction (owner, 2026-11-29). Conscious bodies only:
+      // an unconscious one is told nothing, so a NOW would never settle.
+      const pain: number[] = [];
+      const told = MixinApi.isHasInteractive(this as unknown as Stuff);
+      if (told && (this.conditions.length > 0 || this._painUndulled !== 'none')) {
+        const r = this.painNow();
+        if (r.conscious) {
+          const noted = `${this._painNoted}|${this._painUndulled}|${this._painRelieved}`;
+          const unseen = this._painNoted === null ? r.undulled !== 'none' : this.painKey(r) !== noted;
+          if (unseen) pain.push(nowS);
+          else if (r.undulled !== 'none' || r.relief > 0) pain.push(nowS + HARM_DEFAULTS.PAIN_REREAD_SEC);
+        }
+      }
+      const all = [...times, ...dying, ...pain];
       return all.length === 0 ? null : Math.min(...all);
     }
 

@@ -2568,9 +2568,10 @@ export interface SelfFigureRecord {
    * hunger, thirst, and the build phrase the mirror prints. Re-resolved
    * when a band turns over, never every slice. No number ever rides
    * here: a meter would let a player stop at 51 % and never learn what
-   * winded feels like.
+   * winded feels like. ⭐ `pain` (`sore` · `hurting` · `in agony`) is
+   * present only when the body hurts (pain D9).
    */
-  bodyState?: { breath: string; hunger: string; thirst: string; build: string };
+  bodyState?: { breath: string; hunger: string; thirst: string; build: string; pain?: string };
   /**
    * ⭐ Whether you can reach past the room, as a WORD (aether-devices
    * D13): `tuned 80%` (a phone, its charge in tens), `tuned` (an implant,

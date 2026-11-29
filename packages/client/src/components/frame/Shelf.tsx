@@ -149,7 +149,7 @@ export const SHELF_CATALOGUE: readonly ShelfRow[] = [
   {
     id: "body",
     label: "BODY",
-    desc: "what your body is telling you — breath, hunger, thirst",
+    desc: "what your body is telling you — breath, hunger, thirst, pain",
     // ⭐ Live from the nutrition-and-fitness build: `bodyState` on the
     // self card, poked when a band turns over. Words, never a gauge.
     source: "live",
@@ -353,6 +353,8 @@ export function figureFor(
       const parts = [b.breath];
       if (b.hunger !== "full" && b.hunger !== "fed") parts.push(b.hunger);
       if (b.thirst !== "fine") parts.push(b.thirst);
+      // ⭐ Pain (pain D9) rides only while there is some.
+      if (b.pain) parts.push(b.pain);
       return { state: "live", value: parts.join(" · ") };
     }
     default:
