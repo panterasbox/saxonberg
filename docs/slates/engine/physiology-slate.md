@@ -274,6 +274,25 @@ Not optional, though:
 > **Without pain, a painkiller has nothing to suppress, and "mask" is not
 > a verb we can implement.**
 
+### Reuse ledger for the plan — pain
+
+For the pain build ([pain-requirements](../../requirements/pain-requirements.md),
+2026-11-29). Every row is one the plan must account for.
+
+| concept | already doing it | reuse / generalize |
+|---|---|---|
+| the hurt itself | `Trauma {type, site, severity, dressed, …}` on Vitals; `TraumaType` | **read** — pain derives from live traumas; no stored pain |
+| per-type weight + character | none (the type is a code union) | **new data** on the wound types — a row, not a table in code |
+| a hurting condition | venom's `observableSigns: [pain]`; the squeeze's line | **generalize** — a condition row declares its pain |
+| whether a part can feel | `BodyPlan` `innervatedBy` nerve path; the function axis | **reuse** the nerve walk |
+| interior = regional | `BodyPlan.interiorChildrenOf`; assess's interior gate | **reuse** for the region a cue names |
+| relief | `analgesia.yaml` `relief`; `Vitals.analgesiaRelief()` (max) | **reuse**; alcohol's bands gain a `relief` |
+| the felt word + cue | exertion's ladders, `bodyState()`, `noteBodyState()` crossing cues | **extend** — a pain field on the same row and cue rules |
+| self look + others' sign | `look` self lines; `CONDITION_BAND_PHRASE`; `observableSigns`; `assess` banding | **extend** |
+| splint / dressing easing | `resolution: setting`, `dressed` on the trauma | **read** |
+| conscious operation | `CONSCIOUS_DURATION_SCALE` / `_EFFICACY_SCALE`; OperateController's binary analgesia | **replace** the binary with relief scaling |
+| unconscious feels nothing | sedation counts as unconscious; collapse | **read** |
+
 ---
 
 ## Part 4b — Recovery time, and why armor is the balance (2026-08-02)
