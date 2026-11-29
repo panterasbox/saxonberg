@@ -100,26 +100,40 @@ CRUD goes through the inherited `Document` surface
 A row may name one parent. The child states only what differs; every
 value it does not state comes from the chain. The sentence the whole
 mechanism exists for is *"like that one, but different"* — a can of
-cola is a can, a dressed student is dressed like that student.
+cola is a can, and every person is a person before they are anybody.
 
-**The parent is an ORDINARY ROW.** There is no abstract-row concept, no
-`kind: fragment`, no parent namespace. A parent is a row somebody could
-clone, and mostly is one (an empty can, an empty crate).
+**A parent is an ordinary row, or a KIND.** Most parents are rows
+somebody could clone (an empty can, an empty crate). A row marked
+`abstract: true` at its top level — beside `class` and `extends`, and
+never inherited — is a **kind**: rows extend it and nothing clones it
+(agent-taxonomy, 2026-11).
 
-⚠ **One parent is person-shaped and is nobody** —
-`/stuff/agent/costume/student`, the mannequin the 45 dressed NPCs hang
-off. It carries the three base garments, each with an `as`, and each
-dressed row states only its variation: a field jacket, a blazer, a
-tweed jacket, a white coat — or, for the two who are armoured, boots
-`as: shoes`, which REPLACES the canvas ones rather than adding a second
-pair. Six outfits from one authored bundle.
+⭐ **The person kind, `/stuff/agent/person`** (generic-objects), is the
+one shipped kind: every NPC person row extends it. It states the three
+plain garments, each with an `as` (`shirt`, `trousers`, `shoes`), and
+nothing a person would want to differ on — a person's row adds a
+jacket, puts boots `as: shoes` in place of the canvas ones, or removes
+one. A job's work and its clothes are the SEAT's, not the person's
+([employment.md § A seat's duties and kit](employment.md)). It replaced
+`/stuff/agent/costume/student`, a row named for an outfit that 111
+people of every trade extended, which cloned into a nameless, bodiless
+`Extra` when anybody cloned it.
 
-⚠ Clone the parent itself and a nameless, bodiless `Extra` stands in
-the room.
-That is a known and accepted rough edge, left open deliberately: the
-honest fix is either an abstract-row concept or a narrower base class
-to hang it on, and **the base-class build decides that across the whole
-tree** rather than having it pre-decided here by one cohort.
+⭐ **A kind is refused at ONE site.** `StuffApi.#cloneInner` throws
+`Refusal('abstract-row', { row })` right after the template loads, so
+every mint — the `clone` verb, `singleton`, `props:`/`cast:` staging,
+`wearGarments`, ship seeds, the hard-coded mints — refuses; `clone`
+words it from `reasons/abstract-row.yaml` (*"… is a kind, not a thing.
+Clone a row that extends it."*). Statically, `lint:instanceable`
+invariant 17 refuses content that names a kind to mint (a designation
+entry, a seat's kit, a stock line, a roster assignee). The flag rides
+`cp`, `mv`, the CMS and a pack's row hash and export (a row without it
+hashes exactly as before); `cat` prints `abstract: true`.
+
+⭐ **The naming rule, for rows** (invariant 18): a kind is named for
+what its own header says it is — its leaf name appears as a word in its
+file's leading comment. `costume/student` said *outfit* nine times and
+*student* never.
 
 ### Resolved at READ time, never flattened
 
@@ -157,7 +171,7 @@ the inert-roster failure, arriving from a new direction.
 |---|---|---|
 | `replace` | the child's value wins whole; absent → the parent's | everything not below |
 | `by-key` | an object merged key by key, child wins per key | `Detailed.details` |
-| `by-entry` | a list merged by ENTRY IDENTITY | `props`, `cast`, `costume`, `adornments` |
+| `by-entry` | a list merged by ENTRY IDENTITY | `props`, `cast`, `costume`, `adornments`, `behaviors` |
 | `never` | the parent's value is not copied at all | `exits`, tpa `routes`, every `Biome` field |
 
 The field's **owner** declares the rule, so a pack's field and biome's
@@ -168,7 +182,11 @@ field names.
 nicety.** Append and replace are each right about half the time, and
 the wrong one fails silently — a doubled jacket, a missing pair of
 shoes. `as` makes the merge rule definable at all: an entry's key is
-`as` when stated, else `template`, else the bare string. The merged
+`as` when stated, else the field's **`entryKey`** property (declared on
+the field beside `inherit`; default `template`, and `behaviors` declares
+`brain`), else the bare string. So a child keeps its parent's behaviors
+and replaces one by listing the same brain; two entries of one brain in
+one list each need an `as` (invariant 16). The merged
 list is the parent's entries **in order**, one the child names
 substituted **in place** (further parent duplicates of that key
 dropped), then the child's new keys appended.
@@ -176,12 +194,25 @@ dropped), then the child's new keys appended.
 ⚠ Parent duplicates the child does *not* name are **preserved** — six
 same-path stool lines stay six until somebody writes `count`.
 
+⭐ **Removing one inherited entry**: a child's entry `{ remove: <key>,
+why: <text> }` drops every parent entry with that key and contributes
+nothing. `why` is required — the reason is on the row, where `cat`
+shows it (*"removed from <parent>: <field> <key> — <why>"*), the CMS
+read returns it and `rows:dump` records it (`Template.removed`, derived
+at materialize, never stored). A marker with no reason, a stray key,
+nothing to remove, or no ancestor stating the field throws at
+materialize and fails invariant 11 first. Every `by-entry` field
+accepts it (one algebra); a seat's `duties`/`kit` do not (they are not
+inherited lists). ⚠ The merge exists twice — `Template` and
+`scripts/pack-roots.ts` (the lint family's) — and
+`scripts/__tests__/merge-parity.test.ts` runs one table through both.
+
 ### A parent's class need not be the child's
 
-Cross-class parenting is legal and used: every dressed `Cast` row
-extends a row whose class is `Extra`, which is an honest authoring
-gesture (*these people are dressed like that one* says nothing about
-what kind of person they are). Requiring class-compatibility would
+Cross-class parenting is legal and used: every `Cast` row extends the
+person kind, whose class is `Extra` (the unnamed rung), which is an
+honest authoring gesture (*a person* says nothing about whether this one
+has a name). Requiring class-compatibility would
 forbid the build's best exemplar and is unenforceable at the edge,
 since a parent may state no class at all.
 
@@ -190,18 +221,6 @@ key the effective class does not declare, and under
 inheritance one junk key reaches every descendant instead of one row.
 That is what `check-instanceable-placement` invariant 12 censuses and
 ratchets — see [lint-family.md](../lint-family.md).
-
-⚠ **The tree's first ABSTRACT parent is a known rough edge.**
-`/stuff/agent/costume/student` is a costume bundle, not a thing: clone
-it and a nameless, bodiless `Extra` stands in the room wearing a
-student outfit. Inheritance was designed on the rule *a parent is an
-ordinary row*, from two exemplars that were objects a player can hold
-(an empty can, an empty crate); a bundle is not one. Accepted
-deliberately, because the honest fix is either an abstract-row concept
-or a narrower base class to hang it on, and that is decided across the
-whole tree by
-[base-class-narrowing-slate](../slates/tech-debt/base-class-narrowing-slate.md),
-not pre-decided by one cohort.
 
 ### The chain fails loudly
 

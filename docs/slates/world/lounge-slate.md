@@ -2304,9 +2304,14 @@ first item below; the rest is the bar's own next design.
   14:00–20:00. Keeping order (`enforces`) is the seat's duty, gated on shift,
   and interviewing staff happens only while he's on shift. *"Dave's a workaholic
   and he micromanages the staff sometimes but he's also aging so decreasingly
-  present."* The micromanaging is a floor check on his own row. ⭐ **The decline
-  over time is a narrative beat, not a schedule rule** (the narrative building
-  blocks, build-1).
+  present."* ⭐ **The decline over time is a narrative beat, not a schedule
+  rule** (the narrative building blocks, build-1). Shipped: the hours, the
+  office station, `enforces` on the owner seat (`while: shift`), and
+  `enforces`'s `floor` — from the office he hears a fight in the bar and comes
+  out; a blade he cannot see through the wall. ⚠ **Not shipped: the
+  micromanaging floor check.** No brain walks an on-shift hand out of their
+  station and back on a slow clock (`patrols` steps every beat; `frequents`
+  leaves an on-shift hand alone) — it is a brain this bar's design owes.
 - **The bartender is the first negotiator.** *"eventually I want the bartender
   to be the first negotiator and act independently from dave. dave can 86 people
   still but so can whoevers working the bar which is more commonplace."* The
@@ -2318,9 +2323,11 @@ first item below; the rest is the bar's own next design.
   reads from their own dispositions; Dave's handling is the baseline the others
   differ from.
 - **Dave does inventory when the head bartender is absent.** *"dave also needs to
-  know how to do inventory if the head bartender is absent."* ⚠ Today Mara holds
-  both a bartending seat and the **keeper** seat, and proprietor cover only fills
-  `fulfills` seats. Covering the keeper seat is the gap.
+  know how to do inventory if the head bartender is absent."* ✅ **Shipped by the
+  agents pass:** the keeper seat is the **head-bartender** seat (Mara's), its
+  `restocks` is the seat's duty, and `coveredBy: proprietor` hands it to Dave
+  while he is on shift and nobody holding it is. Dave's hiring branch is gone
+  (no player staff until the NPCs work).
 - **A bouncer, maybe, with a story.** *"maybe eventually we'll staff a bouncer
   but I'd hope that's not necessary and people just dont be dicks… why a bouncer
   works certain hours that have nothing to do with the day night cycle and

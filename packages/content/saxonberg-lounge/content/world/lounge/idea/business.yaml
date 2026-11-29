@@ -113,7 +113,9 @@ data:
     # off, inventory waits. There is no player path into it: no player
     # staff until the NPCs work (owner, 2026-11-28).
     - key: head-bartender
-      noun: head bartender
+      # One word for one holder (lint:presentation): she is a bartender;
+      # the seat's key and label say which.
+      noun: bartender
       label: keeping the bar's stock
       wageRate: 0
       headcount: 1

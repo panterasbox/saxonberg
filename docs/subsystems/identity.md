@@ -167,6 +167,15 @@ accident of the same species as *every NPC row is instanced exactly
 once*, and collapsing the axes on the strength of it would bake the
 accident into the type system.
 
+### ⭐ Both rungs are the PERSON kind (agent-taxonomy, 2026-11)
+
+Every NPC person row — `Cast`, `Extra` and the bespoke person classes —
+extends `/stuff/agent/person`, an ABSTRACT row (a kind; `clone` refuses
+it): plain clothes, each with an `as`, and nothing else. What a person
+does for a living is their SEAT's (`positions[].duties` / `kit`,
+[employment.md](employment.md)); their row says who they are. Avatars
+and animals are not the person kind.
+
 ### Promotion is an authoring act
 
 There is no runtime transition to build. Identity is a stamp and

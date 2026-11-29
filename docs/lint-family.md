@@ -385,10 +385,22 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
 
 ## Content, templates & vocabulary
 
-- **`lint:instanceable`** — **nothing instances `/lib/`.** Fifteen
+- **`lint:instanceable`** — **nothing instances `/lib/`.** Eighteen
   invariants over every template: no `class:` resolves under `/lib/`,
   no template path lives there, every `class:` resolves to a real
   module + export. No exemption list, by design.
+
+  ⭐ **16–18 (agent-taxonomy, 2026-11).** 16: one `behaviors` list names
+  each entry key (`as`, else the brain) once, so a child can say which
+  it replaces or removes; a removal marker that would not materialize
+  (no `why`, nothing to remove, no ancestor stating the field) fails 11.
+  17: nothing names an ABSTRACT row to mint — no designation entry,
+  seat kit, stock line or roster assignee. 18: the naming rule for rows
+  — a kind's leaf appears in its file's leading comment.
+  `lint:identity`, `lint:dossiers` and `lint:kept-animals` skip a kind
+  (`isAbstractRow`), and the two character censuses that select "by
+  brain" also count everyone a roster puts in a duty seat
+  (`seatDutyHolders`), since a job's brains live on its seat.
 
   ⛔ **Invariants 4, 5 and 6 RETIRED 2026-10-01 with the `hydratorClass`
   field.** They checked that the field resolved to a real row, that it
@@ -2337,7 +2349,11 @@ is the ice of. The only runtime trace was one boot-log warning. Found by
 the storage-and-ice drive, when Hollow Mere's pool cited `mere` with no
 `mere` detail and every walker went through ice the reach said would hold.
 
-**`lint:openings` — an opening judges a PERSON (ceiling 0).** Six arms:
+**`lint:openings` — an opening judges a PERSON (ceiling 0).** Seven arms
+(the seventh, agent-taxonomy 2026-11: a seat's `duties`/`kit`/`coveredBy`
+only on a Business, every duty's brain resolving and declaring a
+`summary`, `while` closed to `shift`/`held`, one duty key per house, every
+kit entry wearable and titleable). The first six:
 the `requires` vocabulary is closed to `{gigs, discipline, band}` (nothing
 may select on species, lineage, trait, renown or wealth); a band must be
 in the ladder and a discipline must key a shipped row; ⭐ a house that
