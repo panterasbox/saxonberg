@@ -262,7 +262,9 @@ want to touch the network's reliability. Precision belongs to ad-hoc casting
    or an interdimensional corpo leasing its terminal.
 3. **Gate leases:** what a station charges, and who may lease.
 4. **The container classes and their rates.**
-5. **The starting ticket's issuer** and what it says on it.
+5. **The starting ticket's issuer** and what it says on it. ⭐ *For the demo (2026-11-29): Dave, by hand,
+   when he takes you on as a runner — the ticket to Eternal City* ([eternal-city-slate](../world/eternal-city-slate.md)
+   § 6f–6g). Lounge → Terminus at intake remains the long-term shape.
 
 
 ## ⭐⭐ Whose mana, and what a ride costs (2026-11-29) **[DECIDED — the owner]**

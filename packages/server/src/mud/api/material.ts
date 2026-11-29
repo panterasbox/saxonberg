@@ -41,6 +41,7 @@ import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 import { TestOnly } from '../lib/security/decorators';
 import DirtCatalogue from '../platform/idea/DirtCatalogue';
+import DecayEnvironmentCatalogue from '../platform/idea/DecayEnvironmentCatalogue';
 import MaterialCatalogue from '../platform/idea/MaterialCatalogue';
 import CleanserCatalogue from '../platform/idea/CleanserCatalogue';
 import FabricCatalogue from '../platform/idea/FabricCatalogue';
@@ -168,6 +169,16 @@ export class MaterialApi {
    */
   public static dirtKinds(): DirtCatalogue {
     return StuffApi.singletonSync('/platform/idea/DirtCatalogue', () => new DirtCatalogue());
+  }
+
+  /**
+   * The `decay-environment` documents — the surroundings a row's
+   * `history:` says a thing stayed in (decomposition D5), served by
+   * {@link DecayEnvironmentCatalogue}. Named by path; the seed loads each
+   * stay's environment on use.
+   */
+  public static decayEnvironments(): DecayEnvironmentCatalogue {
+    return StuffApi.singletonSync('/platform/idea/DecayEnvironmentCatalogue', () => new DecayEnvironmentCatalogue());
   }
 
   /**

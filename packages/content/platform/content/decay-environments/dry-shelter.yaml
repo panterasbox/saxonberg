@@ -1,0 +1,11 @@
+# dry-shelter — indoors, under a roof (decomposition D5).
+#
+# ⭐ Dry air and no sky: what is kept here keeps. A bloom of rust at most.
+name: a dry shelter
+description: Indoors, under a sound roof, out of the damp.
+wetness: 0.03
+oxygen: 1
+sky: 0
+pH: 7
+salinityPpt: 0
+temperatureC: 12

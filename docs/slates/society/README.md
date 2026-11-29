@@ -52,7 +52,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wizardry](./wizardry-slate.md) | build | UNBUILT | ⭐ the **curriculum** → wizardry-curriculum-slate (§ 8a) · the seven Discipline rows + the noun extractor (rubric § 10) · the conferral logic · the band's disclosure rule … |
 | [wizardry-curriculum](./wizardry-curriculum-slate.md) | build | UNBUILT | the kind-of-content intake · the eight topics of W101 as lessons · the exemplar set (one per kind) · the detail-density mirror … |
 
-## Partial — substrate shipped, the remainder below (32)
+## Partial — substrate shipped, the remainder below (34)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -67,6 +67,7 @@ block, never this file. Back to [all slates](../README.md).
 | [corpos](./corpos-slate.md) | build | PARTIAL | the multipolar approval vector · competition + rival-tanking · sponsorship · approval→access gates … |
 | [credit](./credit-slate.md) | build | PARTIAL | ⭐⭐ risk — a rating, a bureau, risk-based pricing (Part 11) · ⚠ *the LABOR gap Part 11 named is closed — trades-and-labor shipped the openings, the criterion, the sign, `apply` and `clock on/off`, so an NPC house employing a player is a thing that happens now* · ⭐⭐ the secondary market (buying paper) · personal credit + guarantees … |
 | [currency](./currency-slate.md) | build | PARTIAL | a second issuer + who may authorize a mint, and whether one issuer mints every currency or each gets its own · opt-in acceptance lists / corpo scrip · the peg as a redeemable standing offer · the money-changer's mechanics (rate source, settlement, the `convert` seam) … |
+| [demand](./demand-slate.md) | build | DESIGNED | the draw tag on everything that leaves a rail · the derived par and the shopping list it yields · the readers (§ 5) · the front page's line (§ 6) … |
 | [development](./development-slate.md) | wave | PARTIAL | FAR + a cell-counted efficiency ratio (`lettable cells ÷ built cells`, not the area-based one that shipped) · the `subdivide` ceiling correction (only productive children draw — still unbuilt, `childAreaTotal` sums every child) · the hard extent cap on over-draw (density stays soft; contradicts today's shipped/tested "over-draw is inert" behavior — unresolved, see the compaction ledger) · unused capacity as a land-banking/legislative dial … |
 | [economy](./economy-slate.md) | build | PARTIAL | faucet/sink + inflation balance · the safe bilateral trade handshake · bespoke barter clearing + NPC stances as characterization · observer-relative quality verdicts … |
 | [executive](./executive-slate.md) | build | PARTIAL | the **executive log** (append-only; principal · authority invoked · act · authorization … |
@@ -84,6 +85,7 @@ block, never this file. Back to [all slates](../README.md).
 | [psychology](./psychology-slate.md) | build | PARTIAL | the scoped disclosure grant · the therapist's file object · the psychology vocation + its Discipline · privilege and the conflict class … |
 | [reputation](./reputation-slate.md) | build | PARTIAL | susceptibility · the NPC↔NPC consumers · the substance economy's brand-trust · the notoriety/disguise counterweight (the wanted-profile, `getDisguise().covers`, mutable `distinctiveFeatures`) … |
 | [residence-ladder-design-pack](./residence-ladder-design-pack.md) | wave | PARTIAL | `propertyCondition` as a derived aggregate over room condition · Durable wear · spoilage — and its reconciliation with the shipped calendar shell clock · the smallholding + farm/ranch rungs' ascent gates … |
+| [spending-grants](./spending-grants-slate.md) | build | DESIGNED | the grant (from · to · cap · until … |
 | [standing-mint](./standing-mint-slate.md) | build | PARTIAL | published weights as readable content · the distributional impact statement · rater agencies as a player institution · disclosure regulation as passable law … |
 | [stewardship](./stewardship-slate.md) | build | PARTIAL | premises + utilities (the lease's money leg) · the allowance meter · the cascade + the zoning authority (who decides · the two checks … |
 | [tenancy-design-pack](./tenancy-design-pack.md) | wave | PARTIAL | the term-bounded attribution query over room-condition's attributed `(actor, target, extent)` events (the constraint itself is that pack's) · the check-in condition snapshot at `grantedAt` · the deposit as a contract escrow leg · the habitability claim … |

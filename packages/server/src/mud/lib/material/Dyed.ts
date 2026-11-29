@@ -131,7 +131,29 @@ export interface Dyed {
    * `(1 − dose)`. Returns whether anything changed.
    */
   bleach(dose: number): boolean;
+  /**
+   * ⭐ The sun law (decomposition D8, moved from the garment's airing): the
+   * sun's oxidiser dose over `dayHours` of daylight on a line, saturating
+   * at 1 — what one airing does to stains and to the dye.
+   */
+  sunDose(dayHours: number): number;
+  /**
+   * The dose the sun lays on the DYE over `dayHours` of daylight, a span
+   * of any length: half of one airing's dose, compounding over every
+   * saturated airing a long span holds (a year in the open leaves next to
+   * no colour). The airing's own figure for any span it can integrate.
+   */
+  sunBleachDose(dayHours: number): number;
 }
+
+/**
+ * ⭐ The sun's oxidiser dose per daylight hour on a line — a week of good
+ * days whitens a stained shirt (the airing law; decomposition D8 moved it
+ * here from `Garment`, so a dyed thing fades by ONE law).
+ */
+const SUN_DOSE_PER_HOUR = 0.012;
+/** The share of one airing's sun dose that bleaches the dye stack. */
+const SUN_BLEACH_SHARE = 0.5;
 
 /** Dye dials with seeded-literal fallbacks (pre-warm / test safe). */
 const DYE_DEFAULTS = {
@@ -299,6 +321,19 @@ export function DyedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
      * about it forever after.
      */
     static markupAugmenters: MarkupAugmenter[] = [dyeColourAugmenter];
+
+    public sunDose(dayHours: number): number {
+      if (!(dayHours > 0)) return 0;
+      return Math.min(1, dayHours * SUN_DOSE_PER_HOUR);
+    }
+
+    public sunBleachDose(dayHours: number): number {
+      if (!(dayHours > 0)) return 0;
+      // n airings' worth of saturating sun; each strips SUN_BLEACH_SHARE.
+      const n = dayHours * SUN_DOSE_PER_HOUR;
+      if (n <= 1) return SUN_BLEACH_SHARE * n;
+      return 1 - Math.pow(1 - SUN_BLEACH_SHARE, n);
+    }
 
     public bleach(dose: number): boolean {
       const d = clamp01(dose);

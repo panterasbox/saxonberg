@@ -1,0 +1,12 @@
+# open-air — out in the weather (decomposition D5).
+#
+# ⭐ Rained on and dried by turns (the mean wetness is low), all the air
+# there is, and the whole of the sky: the one place a dyed thing fades.
+name: the open air
+description: Out in the weather, rained on and dried by turns.
+wetness: 0.3
+oxygen: 1
+sky: 1
+pH: 7
+salinityPpt: 0
+temperatureC: 10

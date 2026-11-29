@@ -15,9 +15,12 @@
 > palate) · glass theft remembered + the glassware leak · the dartboard
 > · the player distillery that retires Veshko's floor · numeric tuning
 > · ⭐ **the cellar** (§ *The cellar and the room* below — 2026-11-01) — now with the mana node
-> and its generator · ⭐ **the demand trace** (§ *Demand at the bar*, 2026-11-29: the draw tag, the
+> and its converter · ⭐ **the demand trace** (§ *Demand at the bar*, 2026-11-29: the draw tag, the
 > derived par, the staff's shift drink, the fridge, the market run as the first job; prices by the
 > bottle poured, `--premium`, `--tip`, wages at ~1z an hour)
+> · ⭐ **the off-shift stay** (§ *The off-shift stay*, 2026-11-29: the shiftie floor, round-by-round
+> from traits, regard, purse and body; visit nights as custom; the NPC content pass) · ⭐ **meeting
+> Dave** (§ *Meeting Dave*: his day in the office, the ask, the runners' list, the ticket)
 > **Size:** a build
 
 Contributing slates (Dave's Bar is where they meet):
@@ -492,7 +495,7 @@ Which drink is their palate's; whether they buy a second is their purse's (the `
 chooses, nothing is written about the person). **Dave** — *"doesn't drink alcohol and if he has a soft
 drink he doesn't pay because he's the owner."* Nobody else drinks at the bar today.
 ⚠ **Collision:** the house sends a hand *out* the moment a shift ends (`offShift: out`); the staff need
-a short stay at the bar between clocking off and leaving.
+a stay at the bar between clocking off and leaving — designed in § *The off-shift stay*.
 
 **The draw tag.** Every draw off the rail is *sold* · *shift drink* · *owner* · *loss*; the trace reads
 what leaves the rail, not the till. The books read the shift drink as a labor cost and Dave's soda as
@@ -546,9 +549,9 @@ leaves the shopping list. The ice trade stays for venues with no power.
 **⭐ The cellar and the node.** The cellar (§ *The cellar and the room*, unminted — the lounge has the
 bar, the lounge and the office) holds the kegs, the overstock and **the node**: *"the mana is free and
 powered off of some natural mana source the whole bar/lounge area feeds off of."* The lounge is not in
-the city's dimension, so no grid reaches it: a **mana generator** off the node powers the fridge, the
+the city's dimension, so no grid reaches it: a **mana converter** (renamed from *generator* — nothing makes mana; [energy-industry-slate](../trades/energy-industry-slate.md) § 6) off the node powers the fridge, the
 TVs and the lights. Free because the node is the site's (the mana pack's *nodes are Ricardian land*),
-but **bounded** — the node delivers at a rate, the generator converts at η 0.40
+but **bounded** — the node delivers at a rate, the converter turns it to electricity at η 0.40
 ([arcane-science.md](../../arcane-science.md) § *The price list*), and a draw above it browns the
 lounge out. The rate is sized for the lounge's load **and** the TPA terminal, which draws on the same
 node ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*).
@@ -559,3 +562,106 @@ need for the week/month/whatever … it's infrequent and probably just involves 
 two."* One errand per review period, not a haul per line: on the day, the keeper's whole list goes up
 as one run — goods + the fare home + a fee. The carter still covers a run nobody takes. The bar back
 is the first job behind the bar, later.
+
+## ⭐⭐ The cellar, designed (2026-11-29) **[DECIDED — the owner: *"yes to all four, spring"*]**
+
+Builds on § *The cellar and the room* (one `down` from the bar; kegs feeding the taps through the pump's
+*a tap that reads its main*; one open bottle of each spirit on the back-bar, the rest below) and on
+§ *Demand at the bar* (the node and its converter; the keeper's three-way match as she puts away —
+[eternal-city-slate](./eternal-city-slate.md) § 6c).
+
+1. **The node is a spring** — mana welling up with water, and **the lounge's cistern is fed by it**: one
+   source for the free water and the free power. Its kind on the mana pack's node grid is flowing water
+   ([mana-economy-design-pack](../engine/mana-economy-design-pack.md)).
+2. **The cellar is a walk-in cooler** — the energy pack's shipped `ColdRoom`, not a naturally cool cellar
+   (a pocket dimension has no ground to keep it cool): kegs at serving temperature so the taps pour cold,
+   overstock produce, opened vermouth and wine. **Dry storage sits outside the cooler** — spirit
+   overstock, sugar, coffee, cases of glassware. The fridge behind the bar shrinks to working stock and
+   the freezer that makes the ice.
+3. **Locked, and the key comes with the seat.** The lounge is the one place everyone can always go; the
+   cellar is the bar's stockroom. Its door takes a key credential dealt with a bartender or keeper seat
+   (as the house card is) and withdrawn when the seat ends — so a player bar back gets it at hire. *Theft
+   is priced, not walled*: the door is the price.
+4. ⭐ **The shedding order** when the lounge draws more than the spring gives (power-utility-slate's
+   junior-first shedding): **the TVs** first, then **the lights**, then **the cooler and the fridge** (they
+   hold cold a while; stock warms slowly) — and **never the TPA terminal**: the lounge is where nobody is
+   stranded, so the way out always has power.
+5. **Sizing.** Power dominates, not rides: ~4 kWh of electricity a day at η 0.40 is ~36,000 τ of mana; ten
+   100 τ rides are ~1,000 τ. The spring's rate is set by the lounge's appliances with headroom. ⭐ **No new
+   physics** — the owner wondered about *"some extra physics or something akin to a mana transformer"*:
+   36,000 τ is ~36 MJ, a steady ~400 W, an ordinary household; it reads huge only beside a caster (*a full
+   reserve buys about a quarter of a banana* — [arcane-science.md](../../arcane-science.md)). A
+   transformer changes how energy is carried, not how much — it belongs to the mana economy's long-line
+   distribution if that ever exists. **Shown with SI prefixes**: the spring's output in **kτ** (the thaum
+   mirrors the kilojoule); a reserve stays 120 τ. Integer range is not a concern (~1.3 × 10⁷ τ a year
+   against 2⁵³).
+6. **Deliveries** — the merchant's carter brings kegs by TPA straight down to the cooler; the run's goods
+   land on the receiving bench in the bar and the keeper carries them down.
+
+## ⭐⭐ The off-shift stay — NPC-driven, personality-forward (2026-11-29) **[DECIDED — the owner]**
+
+Resolves the collision § *Demand at the bar* named (a hand goes *out* the moment its shift ends). The
+owner, on a fixed length: *"maybe not everyone stays and drinks that long, they need to be different
+personalities … everyone at least stays long enough for their shiftie and they can stay as long as they
+want really up to maybe even till the end of the next shift"* — and on the round-by-round model below:
+*"this is exactly the right mentality we should be using to decide these things. NPC driven and
+personality forward."*
+
+1. **The bounds are the owner's; the length is the bartender's.** The **floor**: everyone stays for the
+   shiftie, poured by whoever is coming on (every shift end has someone incoming — Mara 14:00 → Remy;
+   Remy 22:00 → Sloane; Sloane 06:00 → Mara on weekdays, Augie on weekends; Augie 24:00 → Sloane). The
+   **ceiling**: the end of the next shift (Dave's never closes). The stay is read from the roster — a
+   moved shift moves the drink with it.
+2. ⭐ **Between them, each bartender decides one round at a time** — about an hour, *another, or head
+   out?* — from shipped reads, never an authored duration:
+
+   | what weighs in | where it comes from |
+   |---|---|
+   | how much they like a drink | the **temperance** trait ([trait.md](../../subsystems/trait.md)) |
+   | company worth staying for | **sociability**, and regard for whoever is in the room ([belief.md](../../subsystems/belief.md)) |
+   | whether they can afford it | the purse (the `eats` rule — the purse chooses) |
+   | how it is going | intoxication — an honest body reading, so the stop is the body's, not a script |
+   | how tired they are | they have just worked a shift ([exertion.md](../../subsystems/exertion.md)) |
+
+   What the shipped traits give: **Mara** (reserved, temperate) — the shiftie, maybe one more, gone;
+   **Remy** (gregarious) — stays while there is a room to talk to; **Sloane** (deeply reserved, off the
+   graveyard) — quick and quiet, and what she drinks at 06:00 is her palate's; **Augie** (generous,
+   patient, sociable; temperance unauthored, so neutral) — stays while there is someone to tell stories to,
+   and stands a round. ⭐ The wage balances itself: ~8z a shift is two more well drinks with the tip, so at
+   most a bartender drinks what the shift paid, and the purse decides whether they do.
+3. **Visit nights become custom.** On the shipped `frequents` windows a regular orders and pays like a
+   player — `order` from whoever is on, round by round the same way, with the customary 1z tip (tipping a
+   colleague well is real bar culture). Above a float, it is swept to the treasury.
+4. **Dave keeps his hour out front** (20–21), a soda tagged *owner*, never charged.
+5. **The roll call shows it** — *Mara, off shift, nursing a gin and tonic* — beside the shipped *Remy,
+   behind the bar*. The stay is where the handoff happens (*low on gin*), so the shift change becomes the
+   ritual § *NPC business & the shift-change ritual* wanted.
+6. **A player bartender gets the shiftie** (it belongs to the seat); whether they stay is theirs. Only NPCs
+   get the stay as a behavior.
+
+**Left for the NPC content pass** (the owner: *"we're gonna do a real content pass on all the NPCs later
+to figure out their exact dialogue and everything but this is all good for now"*): each bartender's
+exact traits (Augie's temperance among them), their dialogue at the stay, and the numbers behind each
+round's weighing.
+
+## ⭐⭐ Meeting Dave — his day, the ask, and the house's runners (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"you're going to have to meet dave at some point to take the job so we have to figure that
+out. dave is long term content so figure it out for real."* Why it matters and the run it opens:
+[eternal-city-slate](./eternal-city-slate.md) § 6g.
+
+- **What his row says:** he keeps to the back office behind the hidden door north (*the earned inner
+  sanctum*), is out front 20–21 on the unpaid owner seat, and is bold, settled and not humble. ⚠ Off his
+  hour the roster sends him *out* (off the map), contradicting his own description — fixed below.
+- **His day:** the office through his working day (*doing the books*), out front 20–21, gone overnight.
+  The roster's per-slot `station` carries it — a second slot on the owner seat, stationed in the office;
+  the exact hours are the NPC content pass's.
+- **The ask:** any bartender answers *"Looking for work?"* — fetching Dave out front if he is in, or
+  saying when he will be. The office is never opened for it.
+- ⭐ **The *Looking for work?* branch returns, for the errand only.** It was cut 2026-11-28 under *no player
+  staff until the NPCs work*; a run is a gig, not a seat, so it does not reopen hiring. Dave sizes you up,
+  takes you on as **one of the house's runners**, and hands you the Eternal City ticket: *"On the house.
+  Don't get lost."*
+- **The runners' list** — a short list the house keeps; a runner claims from the board thereafter. A
+  runner who pockets the goods is dropped (regard). Seats (the bar back) stay Dave's appointing
+  authority, decided when hiring opens.

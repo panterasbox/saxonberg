@@ -60,7 +60,12 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // agent-taxonomy: +1 (113 → 114, a test-only rise) — its drive checks the
 // BAR's designed change (Dave in the office, the head-bartender seat), and
 // the bar is the reference venue, not placeholder content.
-export const WIRE_CONTENT_CEILING = 114;
+// decomposition W6: +1 (114 → 115, a test-only rise) —
+// `decomposition-content.dirty.wire.test.ts` reads the world's OWN converted
+// rows (the anchor on the harbor bed, the claims rack, the bog sword in the
+// turf bank, the Gannet Rock mooring ring); everything the scaffold can stand
+// in for is in its clean twin, `decomposition.wire.test.ts`.
+export const WIRE_CONTENT_CEILING = 115;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

@@ -2,8 +2,8 @@
 
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
-> **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
-> bank branch · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
+> **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only, self-service, importer labels) and the
+> bank branch (unstaffed machines; Goodkin's app) · the TPA gate (one big battery) · Dave's ticket and the runners' list · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
 
@@ -23,6 +23,23 @@ actually gonna be making this run I dont want them seeing any of that … for th
 putting on AWS you just get the bar, the lounge, and whatever content we decide we need to supply them
 economically. no university, no dorms, no onboarding, none of that yet … maybe call it eternal city for
 now, and it'll be the seed of a new terminus when we finally start making the actual city."*
+
+## 0b. ⭐ *Eternal City* is our name, never the game's (2026-11-29) **[DECIDED — the owner]**
+
+*"just call it all 'Market Street' it's only like 3 rooms isn't it? … I dont want the name 'Eternal City'
+anywhere in the content. like its fine for us to call it that but in the game it's just 'Market Street'
+and is just sort of its own thing a street in the middle of nothing"* — and, on the path: *"you can keep it
+named /world/eternal-city if it leaks thats fine I just dont want anything headlining the city name it's
+not important and it's all going away when we stand up Terminus for real."*
+
+- **Every street room is just *Market Street*** — no section names; the shops, the bank lobby and the dead
+  end open off it. (Supersedes § 3's sections and dead-end names.)
+- **Nothing in the content headlines a city** — the TPA board's destination is *Market Street*, labels read
+  *Imported by …, Market Street*, no room or line announces *Eternal City*. Around the street, nothing: its
+  ends lead nowhere, and it is its own thing, like the lounge.
+- **The pack and path keep the working name** (`eternal-city`, `/world/eternal-city`); a player seeing the
+  path is fine. The canon's *Terminus, the Eternal City* stays reserved for the real city, which replaces
+  all of this.
 
 ## 1. ⭐⭐ What it is **[DECIDED]**
 
@@ -55,9 +72,9 @@ wholesale-market-slate's, later.
 | **a restaurant supply store** | **glassware** now; bar tools and equipment later | trade equipment (the owner: *"I've never heard of a bar supply store. I've heard of restaurant supply stores"*) |
 
 The shops close the bar's three supply gaps (vermouth, vinegar, glassware — the par sheet's
-no-producer lines). Each has a clerk; clerks earn wages and do not drink at the bar.
+no-producer lines). The counters are self-service for now (§ 6i).
 
-## 3. ⭐ Market Street **[DECIDED — the name and the shape; the layout is a lean]**
+## 3. ⭐ Market Street **[DECIDED — the name; the section layout below is superseded by § 0b: every street room is just *Market Street*]**
 
 The owner: *"the street can be called Market Street and probably has a few sections and dead ends."*
 One street off the TPA terminal, growing as the trace admits more. The proposed shape (section names
@@ -83,7 +100,7 @@ are the owner's to give):
   pays its posted price. The bar posts the run as goods + fare + a fee; a run too small to cover its
   fare is not worth posting, so the weekly cadence comes out of the arithmetic.
 - **A bank branch** — the house account, wages, players' wallets and cards. The bar banks at Goodkin
-  today (a corpo pack); its branch belongs here.
+  today (a corpo pack); its branch belongs here, unstaffed (§ 6e).
 
 ## 5. ⭐ Power: an intertie in a blind alley **[DECIDED]**
 
@@ -91,7 +108,8 @@ The owner, rejecting a stand-in substation as a dodge: *"we actually do want pla
 the same way they can import goods, that's just good for content authors (as we're seeing now)."* So
 Eternal City is **born importing power**: the blind alley holds the **intertie** where the up-country
 line enters, with a contracted capacity and a posted tariff; one feeder runs it down Market Street to
-the shops, the bank and the street lights. It waits on the power-utility build's first wave
+the shops, the bank and the street lights. It waits on the power-utility build's first wave — E1–E5 of
+[energy-industry-slate](../trades/energy-industry-slate.md), which must land before parcels are granted —
 ([power-utility-slate](../trades/power-utility-slate.md) § *Power is a good*), which comes first.
 When Terminus gets its dam, the dam is the source the same feeders plug into.
 
@@ -185,8 +203,192 @@ passes it: the bar's statement shows each spend's amount and who made it, but a 
    stock away (the accountant's three-way match; lens 1). A mismatch is a story: a substitution, a short
    count, a pocketed bottle. Mara does it as part of putting away; a player keeper does the same.
 
+## 6d. ⭐ Market Street's prices (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+1. **One posted trade price per line, set on the shop's line.** Players never buy here (trade only) and
+   imports are free of money (§ 6), so the shop's posted price is the only number that matters today —
+   and it is the **import ceiling** a local producer will compete under later (markets-slate: *the import
+   price is a ceiling*). So it is a believable world price, not a balance knob. Each good is sold by one
+   shop, so there is no separate city list.
+2. **Calibrated to a 20–25% pour cost** (lens 1 — what a real bar aims for): a ~44 ml pour gives ~17
+   drinks a 750 ml bottle, so a 3z well drink wants a ~10z bottle and a 4z premium a ~18z one. **Whole
+   zorkmids force trade pack sizes** — a lime is worth less than 1z, so limes come by the bag, as a bar
+   buys them anyway.
+3. **The list:**
+
+| shop | line | pack | price |
+|---|---|---|---|
+| wine and spirits merchant | well spirit (gin, vodka, whiskey, rum, tequila) | 750 ml | 10z |
+| | premium spirit | 750 ml | 18z |
+| | orange liqueur, bitter liqueur, aperitivo | 750 ml | 14z |
+| | dry or sweet vermouth | 750 ml | 7z |
+| | bitters | 200 ml | 8z |
+| | house wine (red, white, sparkling) | 750 ml | 5z |
+| | premium wine | 750 ml | 8z |
+| | beer, by the keg | 20 L (~40 pints) | 30z |
+| greengrocer | limes, lemons | bag of 10 | 2z |
+| | oranges, grapefruit | bag of 4 | 2z |
+| | mint | bunch | 1z |
+| | cranberries | bag | 2z |
+| | olives, cocktail cherries | jar | 3z |
+| grocer | tonic, soda water, ginger beer | 1 L | 2z |
+| | cola, grapefruit soda | 2 L | 2z |
+| | orange or cranberry juice | 1 L | 2z |
+| | sugar | 1 kg | 1z |
+| | coffee | 500 g (~50 cups) | 6z |
+| | syrup | bottle | 3z |
+| | vinegar | bottle | 1z |
+| restaurant supply | tumbler, highball, pint glass | each | 2z |
+| | coupe, wine glass, flute, copper mug | each | 3z |
+
+   A typical week's list — a bottle or two of spirits, a bag of limes, a couple of mixers — is **20–30z**,
+   so the run's grant is capped near 30z.
+4. ⭐ **Kegs are delivered by the merchant, outside the run.** A 20 L keg weighs ~25 kg, more than a
+   newcomer carries through a hop, and every real beer distributor delivers. The merchant's delivery is
+   the NPC carter on a standing order; at this demand a keg lasts weeks. Beer leaves the player's list;
+   the taps the cellar is designed around stay.
+
+## 6e. ⭐ The bank branch — machines, and the bank's own app (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+The owner: *"can we get away with an unstaffed bank for now? I do want online banking as well, we'll need
+to make a phone app for it but I dont want it to come preloaded."*
+
+1. **An unstaffed Goodkin branch of machines.** The shipped `bank` verbs need no teller on shift — the
+   counter does the work and its vault is already secured (`Bank.ts`: *the till is secured*), so the
+   branch opens with nobody in it: **an ATM wall in a small lobby** at the terminal end of Market Street.
+   At the machines: `bank open`, `deposit` and `withdraw` cash, `statement`, `transfer`, and **printing a
+   physical card against a grant** (instant-issue kiosks are real —
+   [spending-grants-slate](../society/spending-grants-slate.md) § 3). Open around the clock; no payroll and
+   no NPC money to sweep. The vault still takes its **opening float** of coin
+   ([banking.md](../../subsystems/banking.md), *the opening float*). Tellers come later as seats on the same
+   branch, when there is a reason to talk to a person (a loan officer once businesses borrow). Lending
+   ships and sits idle — *all credit is business credit*, and nobody in the demo keeps a business.
+2. **The bank publishes its own app — installed, not preloaded.** Goodkin's pack ships an `app-listing`
+   in the app store ([aether-devices.md](../../subsystems/aether-devices.md) § *Apps*); `apps install
+   goodkin` puts it on the phone. It adds the **statement and transfers from anywhere**; cash stays at the
+   machines, because coin needs hands. A second bank is a second app, rows only (lens 2). Installing it is
+   a small discovery — *I could do this from my phone* — which pairs with a newcomer's first deposit.
+3. **Grants stay on the preloaded wallet** (`wallet grant`) — a grant is spending authority, a payment
+   matter, and an NPC keeper (Mara granting a runner) needs no app. The wallet keeps paying, linked
+   accounts and the balance, as it ships.
+
+**Leans, not ruled:** newcomers keep arriving with the Arrival Note's 20z **as coin**, so the first visit
+(open an account, deposit, pay by phone from then on) is a first errand that teaches the street, and the
+run's fee pays into an account; **no fees** in the demo (a 1z fee is steep against 3z drinks, and there
+is nothing yet to charge for).
+
+## 6f. ⭐ The TPA terminal, and how you first get here (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"I wanna keep this very simple for the demo. just make the battery big enough that we dont
+need to worry about it powering down and if its a problem maybe we'll make a new player job to swap out
+batteries for the TPA. you need to start thinking of these things in terms of like whats our long term
+vision for how we solve problems."*
+
+1. **Where and what it costs** — the terminal end of Market Street, beside the bank's machine lobby; 100 τ
+   a ride each way; out of the lounge free (Dave's line), back about 1z on the TPA's batteries, network
+   fee 0 ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*). The demo's network is two
+   nodes — the lounge and Market Street (the board's name for it, § 0b); the placeholder city's terminal is off the board.
+2. **One big battery.** Eternal City has no mana source, so its gate runs on TPA cells, and a gate drains
+   standing ready (*absence is a cost*). The cell is sized so standby plus demo traffic never takes it
+   to grey — one number on the row. **Left: swapping the TPA's batteries as a player job** (the slate's
+   *maintenance round the Authority owes*). No technician, no rescue rule.
+3. **The machinery is ordinary** — the board and lights on Market Street's feeder from the intertie;
+   the hop is the magic.
+4. ⭐ **You arrive by Dave's ticket.** fast-travel-slate § *The ticket* already designed it: a paper ticket
+   for one named trip, consumed at boarding, no registration — and *a first trip registers the place*,
+   so a ticket buys an introduction, never ongoing access. ⭐ The owner's line it carries: *the big content
+   unlocks come from experiences, not just money* — the run is the experience that opens the city. This
+   answers that slate's open question 5 (*the starting ticket's issuer*): **Dave**, in person (§ 6g). The
+   ticket costs the house nothing — the hop out is free anyway.
+5. **The lounge is on everyone's floor** — the shipped born-with floor
+   ([fasttravel.md](../../subsystems/fasttravel.md) § *Unlock = scan-to-register*): *"the lounge is a
+   permanent backstop any rider can ride to provided there's a route and they can pay. everyone starts
+   with the lounge credential."* So Dave's ticket takes you out, your first trip registers Eternal City,
+   and both ends are yours.
+
+## 6g. ⭐⭐ Meeting Dave — the owner decides to trust you (2026-11-29) **[DECIDED — the owner: *"dave is long term content so figure it out for real"*]**
+
+A run hands a stranger a ~30z grant on the bar's account and a ticket out, so somebody has to decide to
+**trust a newcomer** — in a bar, the owner. Meeting Dave is that decision, not a tutorial gate, and it is
+personality-forward: Dave is bold (boldness +70), so he takes a chance on strangers; a cautious owner might
+not. Full venue detail: [daves-bar-slate](./daves-bar-slate.md) § *Meeting Dave*.
+
+1. **Dave's day** — his office through his working day (*doing the books*), out front 20–21, gone
+   overnight (he is a person; he sleeps). One more slot on the owner seat with its own station.
+2. **Asking for work** — a newcomer asks any bartender *"Looking for work?"*: if Dave is in, *"Dave handles
+   that. Hang on,"* and Dave comes out front (the office stays the earned sanctum behind its hidden door);
+   if he has gone home, *"Dave's gone home. He's in from noon."* The board reads *first run? ask for Dave*.
+3. **Dave takes you on** — `talk to dave`, the restored *Looking for work?* branch: he sizes you up, does
+   the bit, takes you on as **one of the house's runners**, and hands you **the ticket** himself: *"On the
+   house. Don't get lost."*
+4. **After that you are a regular runner** — claim runs from the board; the keeper hands the list and the
+   grant. The house keeps a short list of its runners (the call rule's *your regular*, for errands).
+   Abuse the trust and you are off it — regard, remembered, never walled.
+
+## 6h. The shops' brands wait on branding (2026-11-29)
+
+The wine and spirits merchant needs a well and a premium bottle per spirit for `with <brand>` and
+`--premium`. The owner paused it to design branding for the whole game —
+[branding-slate](../society/branding-slate.md) (a brand is identity only, its standing the history of
+its goods; anyone may own one; a register; most goods unbranded). The merchant's brands are named in the
+content pass under it.
+
+## 6i. The shops' counters, stock and labels (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+1. **Self-service counters, open around the clock.** The attendant substrate's shipped `self-service`
+   staffing policy (*a bounded machine, no human* — [attendant.md](../../subsystems/attendant.md)): look at
+   the counter for the asks, pay on the grant; the trade-only check is the counter's own rule. Each shop is
+   still a **Business** — with **no clerk seat** (§ 6j corrects the *empty clerk seat* first written
+   here), so a clerk comes later as one row with nothing rebuilt. No wage line, no NPC money to sweep. (Corrects § 2's earlier *each has a clerk*.)
+2. **The reset sweep restocks** the import lines to par, as shipped. With one buyer — the bar, a bottle
+   or two a week — nothing sells out, so **substitution waits for more buyers** (players stocking venues
+   of their own). No artificial sell-outs.
+3. **Labels name the importer** — *Imported by [the wine merchant], Market Street* — the
+   real fact we have, as on real imported goods. The country of origin is added when the place-names
+   conversation names the places (branding B8).
+
+## 6j. No clerks, because there is no clerk work (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+| a clerk's work | who does it here |
+|---|---|
+| restock the shelves | the reset sweep clones the import lines to par |
+| check a buyer is trade | the counter's own rule |
+| take payment | the self-service counter, on the grant |
+| receive deliveries | none — imports appear on the shelf |
+| advise | one buyer, a runner holding a list |
+
+By the vocations rule (*a vocation exists iff there is unmet demand* — [vocations.md](../../vocations.md))
+a clerk here would be a made-up job. ⚠ And an empty seat is not harmless: employment's help-wanted sign
+derives from headcount minus holders ([employment.md](../../subsystems/employment.md)), so it would
+**advertise a job with no work in it**. Market Street is temporary, and the first real job behind a counter
+is already the bar back.
+
+1. **No clerk seats on Market Street** — each shop stays a Business, so a seat later is one row.
+2. **Clerk work waits for what makes it real** — deliveries that arrive as crates to shelve; service
+   counters where the clerk does the work (the greengrocer weighing produce, the merchant judging grade);
+   enough buyers to need a till. Those belong to Terminus's real shops, designed from the bar back first.
+3. **Who owns the shops** — the shipped precedent: the Prime Minister's office appoints, like the
+   cash-and-carry, until anyone needs to. Owner: the Compact (§ 6k).
+
+## 6k. ⭐ State-owned — the shops and the utility belong to the Compact (2026-11-29) **[DECIDED — the owner]**
+
+*"as far as ownership goes, the shops and the utilities for now can all be owned by the state (the
+compact)."*
+
+- **The owner is the Compact**; the **Prime Minister's office appoints** (the cash-and-carry precedent).
+- **The money is simpler** — a state shop's takings are already the state's, so these businesses have
+  nothing to sweep back (§ 6's float sweep still covers the bar and its staff).
+- **The utility** — power-utility U6's municipal default, one level up: a **state utility** whose tariff is
+  a public price; the polity may franchise it or charter a co-op later
+  ([energy-industry-slate](../trades/energy-industry-slate.md) § 7.3, [power-utility-slate](../trades/power-utility-slate.md)
+  § *The municipal layer*).
+- **Lens 7 — public enterprises in public books.** The Compact's journal is kept by office
+  ([budget-slate](../platform/budget-slate.md)), so the shops' sales and the power billed are lines in it —
+  what signed-in players see (*the books stay inside*, front-page-slate).
+- **Not the bank** — the branch stays Goodkin's, a corpo bank on state ground.
+
 ## 7. Open
 
 1. **Who owns the utility** — power-utility-slate's office · corpo · co-op fork; the default here is
    the city's own utility with no venue.
-3. **The section names** of Market Street, and the clerks' cast.
+3. The clerks' cast, if clerk work ever comes to Market Street (§ 6j).
