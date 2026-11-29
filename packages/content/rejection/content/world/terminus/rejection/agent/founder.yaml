@@ -4,7 +4,7 @@
 # before he pours — which is the whole of what the founding discipline
 # buys: knowing in advance what the physics will do.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   lifecycleState: alive

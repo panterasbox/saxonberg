@@ -149,7 +149,7 @@ export function CostumedMixin<TBase extends MixinConstructor<Stuff>>(
       // method on the body rather than inlined here.
       await (
         this as unknown as {
-          wearGarments(paths: readonly string[]): Promise<void>;
+          wearGarments(paths: readonly string[]): Promise<unknown>;
         }
       ).wearGarments(paths);
       this._costumeWorn = true;

@@ -5,10 +5,10 @@
 # means the house card is dealt at hire, so each sale splits to the
 # mill's operating account.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  # ⭐ What this person has on comes from the parent row
-  # (`/stuff/agent/costume/student`). Until the envelope build no
+  # ⭐ What this person has on comes from the person kind
+  # (`/stuff/agent/person`). Until the envelope build no
   # NPC row could author clothing at all — every authored person in
   # the realm was naked, invisible only because every interior was
   # 21 °C by decree.
@@ -29,12 +29,3 @@ data:
   archetype: hand
   competence:
     - { discipline: textiles, asserting: competent }
-  behaviors:
-    - brain: /trade/shopkeeping/behavior/consigns
-      trigger: candidate
-      config:
-        stock: /world/terminus/wharfside/mill/thing/stock
-        shelf: /world/terminus/general-store/counter
-        batch: 2
-        ask:
-          cloth:linen: 40

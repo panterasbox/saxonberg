@@ -22,3 +22,8 @@ data:
     - /world/testbed/thing/basin
     - /world/testbed/thing/cistern
     - /world/testbed/thing/lamp
+    # The smith's fuel (agent-taxonomy D14): what `stokes` lays in the bed.
+    - { template: /trade/fuel/thing/charcoal, count: 2 }
+  # ⭐ The works' smith — her work and her jacket are the SEAT's.
+  cast:
+    - /world/testbed/agent/smith

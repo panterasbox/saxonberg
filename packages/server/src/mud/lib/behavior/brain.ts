@@ -85,6 +85,24 @@ export interface BehaviorSpec {
   trigger: string;
   /** Brain-specific configuration. Interpreted by the brain. */
   config?: Record<string, unknown>;
+  /**
+   * The entry's own name, when one host lists the same brain twice (the
+   * brewing hand's `cellars` for the brewhouse and the cold store). Its
+   * identity for inheritance and for the beat is `as`, else `brain`.
+   */
+  as?: string;
+}
+
+/**
+ * ⭐ A behavior LENT to a host by something other than its own row — a
+ * seat's duty, lent to the person who holds it (agent-taxonomy D7). `gate`
+ * says when the wiring may run (a `while: shift` duty: while its holder is
+ * on shift there); a wiring with none always may. Lent specs are never
+ * persisted: the row's `behaviors` stay the row's.
+ */
+export interface LentBehavior {
+  spec: BehaviorSpec;
+  gate?: () => boolean;
 }
 
 /**

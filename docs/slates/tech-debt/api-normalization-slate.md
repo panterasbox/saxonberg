@@ -647,3 +647,23 @@ the pass that normalizes the layer.
     an arm each (`decayed`); a reason row should word a skipped part.
 11. ~~`brush` answered by two mixins with no protocol~~ — resolved in review:
     `BrushableMixin`, each host overriding (decay.md § brush).
+
+## 8.2 The agents pass (agent-taxonomy, 2026-11-28)
+
+Found while building seat duties; logged here for the Api pass, not fixed:
+
+1. `Employment` holds ONE position per house; three people hold more
+   (Mara: bartender + head bartender; the registry clerk: three seats; the
+   Rejection buyer: two). `Organization.seatsOf` reads the roster to fill in
+   what the record cannot say.
+2. A plain `Organization`'s roster materializes no employment (Katie's,
+   Walter's and the Editor's work stays on their rows) —
+   [organization-employment-slate](organization-employment-slate.md).
+3. The inheritance merge is implemented twice (`Template` and
+   `scripts/pack-roots.ts`); a parity test holds them together.
+4. Eight brains check the shift themselves (`stokes`, `pots`, `sets`,
+   `moulds`, `relines`, `banks`, `supplies`, `doorman`); a seat's
+   `while: shift` now says it too.
+5. `Behaved` identified a wiring by brain path in `fireBeat`, the intention
+   and the beat period; the agents pass moved those to the entry key.
+

@@ -169,9 +169,10 @@ contributions anywhere in these chains (full scan of `static commandContribution
 ## 1 · Dave (Cast) — `packages/content/saxonberg-lounge/content/world/lounge/agent/dave.yaml`
 
 ### a. Row → class → mixins
-`class: /platform/agent/Cast`, `extends: /stuff/agent/costume/student`
-(`packages/content/generic-objects/content/stuff/agent/costume/student.yaml`,
-whose own class is `Extra` — Dave's `class` wins, `replace` rule).
+`class: /platform/agent/Cast`, `extends: /stuff/agent/person`
+(`packages/content/generic-objects/content/stuff/agent/person.yaml`, the
+abstract person kind, whose own class is `Extra` — Dave's `class` wins,
+`replace` rule; the student row it replaced was retired 2026-11-28).
 Effective: Agent(Tangible, Wet) + all Creature + Actor + Character + NPC (Behaved,
 Costumed, Props) + Named, Singleton, CastMixin.
 markupAugmenters: Wet, Organism, Attired, Vitals×2, Soilable, Visible, Combatant, Character.

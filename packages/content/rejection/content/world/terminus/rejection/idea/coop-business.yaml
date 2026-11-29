@@ -21,6 +21,20 @@ data:
       noun: miner
       label: on tutwork at the face
       wageRate: 5
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/mining/behavior/delves
+          trigger: candidate
+          while: held
+          config:
+            home: /world/terminus/rejection/ferrow/timbered-drift
+            shelf: /world/terminus/rejection/thing/assay-counter
+            ask: 9
+            batch: 3
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
     - key: onsetter
       noun: onsetter
       label: keeping the tally at the adit

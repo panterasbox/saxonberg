@@ -549,10 +549,11 @@ describe("general-store content integrity", () => {
     expect(slots.find((r) => r.positionKey === "keeper")?.assignee).toBe(
       "/world/terminus/general-store/agent/keeper",
     );
-    const keeper = load(STORE_DIR, "agent/keeper.yaml");
-    const beat = (keeper.data?.behaviors as { brain: string; config?: { counter?: string } }[]).find(
-      (b) => b.brain === "/trade/shopkeeping/behavior/stocks",
-    );
+    // ⭐ The beat is the keeper SEAT's work (agent-taxonomy W5), done by
+    // whoever holds it.
+    const seat = (business.data?.positions as { key: string; duties?: { brain: string; config?: { counter?: string } }[] }[])
+      .find((p) => p.key === "keeper");
+    const beat = seat?.duties?.find((b) => b.brain === "/trade/shopkeeping/behavior/stocks");
     expect(beat?.config?.counter).toBe("/world/terminus/general-store/counter");
   });
 

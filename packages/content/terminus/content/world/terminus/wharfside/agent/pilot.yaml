@@ -6,10 +6,8 @@
 # She is right about the Westerlies; the old chart in the Hesper's hold
 # is not.
 class: /system/water/agent/Pilot
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
-  costume:
-    - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   lifecycleState: alive
   name: Nell Abery
@@ -36,12 +34,3 @@ data:
     - { kind: band, path: /stuff/idea/WaterExpanse/greywater/the-race, name: the race, where: "across the haar, over the ledge — stand off it" }
   # ⭐ The harbor works' seat (underwater C4/C5): the pilot keeps the
   # city's work below the waterline posted on the harbor board.
-  behaviors:
-    - brain: /trade/diving/behavior/surveys
-      trigger: candidate
-      config:
-        board: /world/terminus/wharfside/thing/harbor-board
-        bank: /world/terminus/wharfside/bank
-        anchor: /world/terminus/wharfside/water/thing/lost-anchor
-        basin: /world/terminus/wharfside/water/place/basin
-        reward: 30
