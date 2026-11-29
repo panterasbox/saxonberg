@@ -807,6 +807,10 @@ requires it, to real authorities; **the case afterward**, the hold still subject
 
 ## 24. ⭐⭐⭐ The public channels, and launch moderation (2026-11-18)
 
+> ⭐ **2026-11-29:** the Post's stewardship of these channels is now law in draft — the *Public Channels Act*,
+> with the arm's-length funding rule as organic law — [journalism-slate](./journalism-slate.md) § *The law that
+> establishes it*.
+
 Talked through with the owner after § 23.
 
 ### Is there a gossip channel? No.

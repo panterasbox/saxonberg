@@ -119,6 +119,10 @@ relief for the executive and a truth about lawmaking.
 
 ## Shipping with laws on the books: model **received law**
 
+> ⭐ **The first received law, drafted 2026-11-29:** the *Public Channels Act* — the Saxonberg Post as the
+> public channels' steward (ordinary law) and the arm's-length funding rule (organic law) — plus the Post's
+> charter as a charter instrument ([journalism-slate](./journalism-slate.md) § *The law that establishes it*).
+
 Real legal institution, not a workaround: **reception statutes** are
 how every American state adopted English common law wholesale ("the
 common law of England as it stood on [date] is hereby adopted").
