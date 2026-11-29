@@ -1076,6 +1076,32 @@ does not close the door:
 - **The mind build's only obligation now:** keep the meter's inputs on the row (the census), so a playable construct
   is a species row, an intake and the gaps above — never a second mind.
 
+#### Robot design — what Stew's carve found (2026-11-29)
+
+The first robot carve ([daves-bar-slate](../world/daves-bar-slate.md) § *Stew's carve*) is robot design generally:
+
+- ⚠ **The construct species stands on the organic body.** `tutor-bot/mk-iv` points at `BodyPlan/biped`, built of
+  organic modules — so by shipped rules a robot breathes, can drown and has a nose. ⭐ **The fix is rows:** since
+  MR !652 a body *is* its body-module documents ([body.md](../../subsystems/body.md)), and senses, breathing, armor,
+  gait and what comes off all come from the modules. Construct modules — **a chassis, servos, a sensor head, a battery
+  bay, module bays** — make the differences fall out: no lungs (no breathing, no drowning), no nose (no smell), a steel
+  integument (armor), `comesOffAs` salvage. Wounds already work: a construct takes an edge wound with no bleed
+  (`Vitals`, a sign authored at zero).
+- ⭐ **The one new substrate: a *fitted* part.** The body's delta records a part `missing`; a construct needs a part
+  **fitted** — a module added into a bay at runtime, with its own wear and its own finish — which is how modules,
+  the tuner, the mana cell, motors and aftermarket replacements all land. ⚠ It belongs to the **body**, not
+  assembly: assembly composes on goods (tools, weapons, garments), and the bar slate's *"a body is an assembly
+  (shipped)"* was wrong (corrected).
+- **The model line is the species** — one row per line under a shared `constructa/metallica` parent; a revision is
+  a row.
+- **The archetype stamp is the factory profile** — a construct's personality baseline is its maker's; the dossier's
+  deviation is the person it became.
+- **Skills are never installed** (lens 1) — competence is evidence of practice; firmware is a claim.
+- **Senses come from fitted sensor modules** — a robot without an olfactory module cannot smell; one can be fitted.
+- **Gaps, named:** a **repair Discipline** (the `repair` verb ships, nobody is trained in mending a construct — a
+  future player job, the mechanic or roboticist) · a **construct agent kind** (the person kind assumes clothes and an
+  organic body) · two brains (**deliver**, **charge**).
+
 #### The open rulings (lens 4 — values; the owner's)
 
 1. **One meter, inputs through species and traits** — accept as the principle? *(lenses 1 and 2 favor it: one model to
