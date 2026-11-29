@@ -63,25 +63,94 @@ data:
       # call rule's rotation leg observable from a player's side, and what
       # the help-wanted sign derives from.
       headcount: 5
-    # The keeper — the seat that BUYS for the house. `purchases: true` is
-    # what lets its holder `wallet use house` (the operating account
-    # becomes the one they trade as) and run `house stock` / `house par`.
-    # Unpaid: Mara keeps the bar on her bartending wage; a player Dave
-    # appoints (his "looking for work?" branch) holds it the same way and
-    # `job quit`s the same way. No wizard anywhere in the loop.
-    # ⭐ The owner out front — no wage, serves nothing; the roster is what
-    # puts Dave in the bar for an hour of an evening and out back the rest
-    # of the time, and his status says what he is doing there.
+    # ⭐⭐ The owner (owner, 2026-11-28): *"if dave's in the office then he's
+    # on shift. that's his job is to sit in the office and make sure
+    # everything is in order."* No wage, serves nothing. On shift he is in
+    # the office north of the bar (the roster slot's station), and keeping
+    # order is the seat's work — a fight in the bar is heard through the
+    # wall and he comes out (`enforces`'s `floor`). Off shift he is out of
+    # the story. His hours are the roster's below; the hours shrinking as
+    # he ages is a narrative beat, not a schedule rule (lounge-slate).
     - key: owner
       noun: owner
-      label: keeping an eye on the room
+      label: in the office
       wageRate: 0
-      onShiftStatus: keeping an eye on the room
-    - key: keeper
-      noun: keeper
-      label: keeping the bar
+      onShiftStatus: in the office, going over the books
+      duties:
+        # Dave keeps his own house — moved from his row, config unchanged
+        # but for `floor`. A fight gets the shout, then his hands (subdue
+        # the one he believes started it), and — only under real threat —
+        # the office taser; a patron who walks in armed gets a warning,
+        # then the 86 and the door. Kernel-commons `enforces` (any
+        # barkeep reuses it); config binds it to this house.
+        # `while: shift` (the default): nobody keeps order when he is off —
+        # the bar's honest night.
+        - brain: /lib/behavior/enforces
+          trigger: candidate
+          config:
+            alertness: 5
+            shoutLine: "Hey! Break it up — not in my house."
+            warnLine: "No steel in my bar. Check it at the rack by the door, or step outside."
+            orderLine: "That's it — you're eighty-sixed. Out."
+            ejectDirection: south
+            officeDirection: north
+            officeReturn: south
+            taserKeyword: taser
+            # The bar he keeps from the office.
+            floor: /world/lounge/place/bar
+            # The 86 list lives in the bar's OWN records subtree — under the
+            # bar's operating location, so the venue-records carve-out
+            # (canWriteVenueRecord) authorizes Dave (the proprietor) to write
+            # it, while the wizard `lounge` group keeps the whole parcel.
+            recordsPath: /world/lounge/place/bar/records/eighty-six
+    # ⭐⭐ The head bartender (owner, 2026-11-28): *"we only want one person
+    # doing inventory, the head bartender, or dave if they're not around."*
+    # The seat that BUYS for the house: `purchases: true` is what lets its
+    # holder `wallet use house` and run `house stock` / `house par`.
+    # Unpaid — Mara is already paid as a bartender. Its work is the
+    # inventory, on shift; when nobody holding it is on shift, Dave covers
+    # it while HE is on shift (`coveredBy: proprietor`), and when both are
+    # off, inventory waits. There is no player path into it: no player
+    # staff until the NPCs work (owner, 2026-11-28).
+    - key: head-bartender
+      noun: head bartender
+      label: keeping the bar's stock
       wageRate: 0
+      headcount: 1
       purchases: true
+      coveredBy: proprietor
+      duties:
+        # The back loop — moved from Mara's row, config unchanged.
+        # The head bartender's back loop: on shift, read the par sheet from the rail,
+        # `wallet use house` and `job post` a carriage bounty for each short
+        # line that isn't already on the board, clear the receiving bench onto
+        # the rail, then bus the soiled glasses (`get`, `wash`, `put … in
+        # rack`). Every act is a literal verb a player could type; the seat is
+        # the authority. The config names only the bar's own fixtures — the
+        # supplier comes from each par line.
+        - brain: /lib/behavior/restocks
+          # ⚠ Retuned by logistics D11. She is ORDERING now, not shopping:
+          # a beat posts what is short and clears the bench, and the road
+          # decides when the goods actually come. Ordering faster than the
+          # road can answer would just pile up dockets.
+          trigger: candidate
+          config:
+            shelf: /trade/hospitality/thing/back-bar
+            rack: /trade/hospitality/thing/glass-rack
+            bin: /trade/hospitality/thing/ice-bin
+            # ⭐⭐ The D11 switchover. She POSTS the shortfall on the works
+            # board and RECEIVES what a hauler leaves on the bench; she does
+            # not go and get it, and there is no `teleport` left in the
+            # brain at all.
+            board: /trade/haulage/thing/works-board
+            bench: /trade/haulage/thing/receiving-bench
+            reward: 30
+            # ⚠ Goods PLUS carriage: the hauler buys at the distributor and
+            # is reimbursed on delivery, so the distributor is still paid and
+            # the consignors still see their resale. That makes this the
+            # labor market's SECOND rung — the producer leg needs no capital
+            # at all, and this one needs enough to front a load.
+
   # The roster — the single source of truth for who tends and when. The
   # schedules are lifted verbatim from what each NPC's `shifts` brain read
   # before this build (the brain now just reacts to the state this drives).
@@ -91,9 +160,10 @@ data:
       assignee: /world/lounge/agent/mara
       schedule:
         - { days: [0, 1, 2, 3, 4], hours: [6, 14] }
-    # Mara keeps the bar on the same window she tends it — the par sheet
-    # is hers to read (nobody stands in), the wage line stays honest (0).
-    - positionKey: keeper
+    # Mara is head bartender on the same window she tends it — the par
+    # sheet is hers to read; off her shift Dave covers it while he is on,
+    # and the wage line stays honest (0).
+    - positionKey: head-bartender
       assignee: /world/lounge/agent/mara
       schedule:
         - { days: [0, 1, 2, 3, 4], hours: [6, 14] }
@@ -123,10 +193,19 @@ data:
       schedule:
         # 6, not 10 — the other end of the weekend hole.
         - { days: [5, 6], hours: [6, 24] }
+    # ⭐ Dave's hours (owner, 2026-11-28): a workaholic who micromanages,
+    # and aging, so decreasingly present. In the office (his station) is on
+    # shift. Long days Mon/Wed/Fri/Sat 10–24 with the past-midnight tail;
+    # two weeknights (Tue/Thu) he calls it early at 22; Sunday short. The
+    # nights are FIXED, not drawn — randomness never decides an act.
     - positionKey: owner
       assignee: /world/lounge/agent/dave
+      station: /world/lounge/place/office
       schedule:
-        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [20, 21] }
+        - { days: [0, 2, 4, 5], hours: [10, 24] }
+        - { days: [1, 3], hours: [10, 22] }
+        - { days: [1, 3, 5, 6], hours: [0, 1] }
+        - { days: [6], hours: [14, 20] }
   # Where the house banks (an authored fact — Terms/fees follow it).
   # v1: Goodkin, the one real branch; a rival bank is one edit away.
   banksAt: goodkin
@@ -154,7 +233,7 @@ data:
   # ⚠⚠ **Retuned by the logistics build (D11), as part of the decision
   # rather than left to discovery.**
   #
-  # The rail used to be topped up by the keeper walking to the
+  # The rail used to be topped up by the head bartender walking to the
   # distributor and back inside one beat, with distance free. It is now
   # carried by somebody — a player, or the carrier's carter after the
   # gig's window — and the round trip is measured in game hours rather
@@ -173,7 +252,7 @@ data:
   #
   # ⭐⭐ …and `exemplar:` is what makes that true at literal zero, which
   # is the state a fresh realm boots into: the rail ships EMPTY on
-  # purpose, so with nothing to point at the keeper could order nothing
+  # purpose, so with nothing to point at the head bartender could order nothing
   # and **the bar could never open**. The exemplar names the kind
   # (`job post --of <kind>`), and naming it is the proprietor's job
   # anyway — *which* gin this bar stocks is a decision, not a lookup.

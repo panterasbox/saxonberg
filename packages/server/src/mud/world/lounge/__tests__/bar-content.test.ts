@@ -107,11 +107,14 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
     expect(lines?.find((l) => l.category === "ice")?.unit).toBe("kg");
   });
 
-  it("Mara runs the restocks brain, and its config names only fixtures in her OWN ROOM", () => {
-    const behaviors = loadLounge("agent/mara.yaml").data?.behaviors as
-      | { brain: string; config?: Record<string, unknown> }[]
+  it("the head-bartender seat runs the restocks brain, and its config names only fixtures in the bar", () => {
+    // ⭐ The inventory is the SEAT's work now (agent-taxonomy W5): Mara does
+    // it because she holds the seat, and Dave when he covers it.
+    const positions = loadLounge("idea/business.yaml").data?.positions as
+      | { key: string; duties?: { brain: string; config?: Record<string, unknown> }[] }[]
       | undefined;
-    const restocks = behaviors?.find((b) => b.brain === "/lib/behavior/restocks");
+    const head = positions?.find((p) => p.key === "head-bartender");
+    const restocks = head?.duties?.find((b) => b.brain === "/lib/behavior/restocks");
     // ⭐ Logistics D11 added three keys and took none away, and the
     // invariant this test exists for is unchanged and now stronger: the
     // config still names nothing outside the bar. The board she posts on
@@ -141,15 +144,14 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
   });
 });
 
-describe("Dave's Bar — the player path to the keeper seat", () => {
-  it("Dave's dialogue offers work only to somebody holding no position here, and appoints AS Dave", () => {
-    const behaviors = loadLounge("agent/dave.yaml").data?.behaviors as { brain: string; config: { nodes: Record<string, { choices?: { line: string; guard?: unknown[]; to?: string; effects?: { verb: string; command?: string }[] }[] }> } }[];
+describe("Dave's Bar — no player staff yet", () => {
+  it("⭐ Dave hires nobody: no work offered and no appointment anywhere in his tree (owner, 2026-11-28)", () => {
+    const behaviors = loadLounge("agent/dave.yaml").data?.behaviors as { brain: string; config: { nodes: Record<string, { choices?: { line: string; effects?: { verb: string; command?: string }[] }[] }> } }[];
     const tree = behaviors.find((b) => b.brain === "/lib/behavior/tree-dialogue")!.config;
-    const ask = tree.nodes.neutral!.choices!.find((c) => c.line === "Looking for work?");
-    expect(ask?.guard).toEqual([{ fact: "position:/world/lounge/idea/business", op: "eq", value: false }]);
-    const take = tree.nodes[ask!.to!]!.choices!.find((c) => c.effects?.some((e) => e.verb === "dispatch"));
-    const dispatch = take!.effects!.find((e) => e.verb === "dispatch")!;
-    expect(dispatch.command).toBe("house appoint $player to keeper at /world/lounge/idea/business");
+    const choices = Object.values(tree.nodes).flatMap((n) => n.choices ?? []);
+    expect(choices.some((c) => /work/i.test(c.line))).toBe(false);
+    expect(choices.some((c) => c.effects?.some((e) => /house appoint/.test(e.command ?? "")))).toBe(false);
+    expect(tree.nodes.work).toBeUndefined();
   });
 });
 

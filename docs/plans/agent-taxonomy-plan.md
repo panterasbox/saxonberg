@@ -1357,6 +1357,34 @@ Test fixtures: `/world/testbed/idea/works` and `/world/testbed/agent/smith`
 `getBehaviors()` and wears the kit; `rows:diff` clean for every shipped row.
 *Commit:* `feat(employment): a seat declares its standing work and its kit`.
 
+✅ **Done (7aed293b7).** Decisions the build made:
+- **D17 — `coveredBy: proprietor` is a declared seat field**, not a
+  generalized `reconcileCover`. The plan's generalization ("a seat that
+  declares duties" is covered) has no census: the ice keeper, the
+  brickmaster and other rostered proprietors would take up every unmanned
+  duty seat at their houses. Declared on the seat, it changes the bar and
+  nothing else. The proprietor is lent the seat's `while: shift` duties,
+  gated on *he* is on shift here **and** nobody holding the seat is
+  (`Organization.isSeatManned`); a covered seat's kit is not put on.
+- **The gate is `gate`, not `live`** (`LentBehavior.gate`): a wiring
+  already has a `live` flag meaning *still wired*.
+- **Re-lending identical specs keeps the wirings** and refreshes only the
+  gates, so a shift flip (every `_upsertEmployment` fires the setter) does
+  not reset a brain's scratch state.
+- `_setEmploymentStatus` notes only an **exit** (an `INACTIVE` status); a
+  shift flip needs nothing (the gate reads the record).
+- ⚠ **Found by the unit tests (R4 for real):** a restored NPC reconciles
+  before its records land, and the first draft dropped its kit record and
+  took the kit off. Records not known yet (`employments === null`) now take
+  nothing off.
+- `lint:idle-cadence` charges a seat's duties to the roster's holders
+  (census unchanged at 80 agents through W5); `lint:reachability` lists
+  `kit:` as a faucet; the CMS save gate validates `positions[].duties`;
+  `lint:openings` arm 6 holds the seat terms (proved red once by hand).
+- The testbed smith is a **Cast** (Hedda): `lint:dossiers` requires a
+  claim of whoever a `fulfills: [smithing]` seat puts to work, and only
+  the named rung carries a dossier.
+
 ### W5 — Move the work and the kit to the seats (D11.2–D11.7)
 
 Content only, pack by pack, one commit per pack or small group so a review
@@ -1380,6 +1408,52 @@ whose first `fulfills` position now has kit and whose proprietor is not on
 its roster, and record the list in the commit message (a covering proprietor
 will put that kit on).
 *Commit titles:* `refactor(<pack>): job work and kit move to the seats`.
+
+✅ **Done (two commits: the move, then the bar).** The move is a script
+over the tree (text surgery on each entry's source range, so comments
+travel with their entry and no file is reformatted): 57 rows' work and 22
+garments to 46 houses' seats. Every moved person **composes equal to the
+baseline** (`rows:diff --compose-seats`; 29 order notes). Decisions:
+- Two seats of one house carrying one brain get an `as:` each (the
+  infirmary's two blood windows `day-window`/`night-window`, the physician
+  and the nurse, the mill's `linen`/`silk` consigns) — `lint:openings`
+  refuses a shared key.
+- The two infirmary houses' flow-style seats were rewritten block-style
+  to take the new fields.
+- ⚠ **`lint:identity` and `lint:dossiers` found characters BY BRAIN**, so
+  the 21 people whose only behaviors were their job would have dropped out
+  of both censuses. They now also count everyone a roster puts in a duty
+  seat (`seatDutyHolders` in `pack-roots.ts`). A wider census (every row of
+  the person kind) surfaced three pre-existing gaps the gates had never
+  seen — the two Rejection roustabouts answer to nobody, the Wharfside
+  dyer has no dossier — left as found (placeholder venues) and named in
+  the MR.
+- Census (e)'s cover check: no house's first `fulfills` seat gained kit or
+  duties under a proprietor who is off its roster.
+
+**The bar** (by hand, per § The one designed venue change and § The bar's
+seats):
+- The owner seat: `in the office` / "in the office, going over the
+  books"; Dave's slot `station: /world/lounge/place/office` and his
+  authored hours; `enforces` on the seat, `while: shift`, config unchanged
+  but for one new key.
+- ⭐ **The W4 engineering question, answered: `enforces` gains `floor`.**
+  From the office he cannot SEE the bar (a blade is invisible through a
+  wall) but he HEARS a fight: with `floor` set and the host elsewhere, a
+  fight in that room is `critical` ("hears the fight through the wall and
+  comes out") and the act is `go <officeReturn>`; the ladder runs from the
+  next beat, in the room. Nothing else is read through the wall. The
+  Audible push was not usable — `urgency` is synchronous and reads room
+  state — so this is the plan's stated fallback, kept to fights only.
+- `keeper` → `head-bartender` (headcount 1, purchases, wage 0,
+  `coveredBy: proprietor`, `restocks` moved from Mara's row as found);
+  Mara's slot renamed.
+- Dave's hiring branch removed (both "Looking for work?" choices, the
+  `work` and `hired` nodes).
+- ⚠ **Not built: Dave's floor check.** No shipped brain moves an
+  on-shift hand out of their station and back on a slow clock (`patrols`
+  steps every beat; `frequents` leaves an on-shift hand alone), and the
+  plan says not to write one. It is a gap for the bar's own design pass.
 
 ### W6 — ~~Openings name the duties (D10)~~ **CUT (owner, 2026-11-28: no player staff yet; § The bar's seats and hiring)**
 

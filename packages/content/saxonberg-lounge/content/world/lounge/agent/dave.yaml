@@ -62,37 +62,6 @@ data:
     # learn who they are (the NPC half of the auto-introduce feature).
     - brain: /lib/behavior/introduces
       trigger: arrival
-    # Dave is the proprietor, not a rostered assignee — he covers the bar
-    # when no rostered bartender is on shift. The `covers` brain begins a
-    # transient, unpaid cover on the house's `fulfills` seat, so an
-    # `order` still finds a fulfiller. Shift scheduling lives on the
-    # Business roster now.
-    # ⚠ The `shifts` and `covers` specs used to sit here. Presence is a
-    # CONSEQUENCE of employment state, so the move belongs to the roster
-    # tick that owns the state — `offstage:` on the house, `station:` on
-    # the seat. See docs/subsystems/employment.md.
-    # Dave keeps his own house. On a slow cadence he watches the floor:
-    # a fight gets the shout, then his hands (subdue the one he believes
-    # started it), and — only under real threat — the office taser; a
-    # patron who walks in armed gets a warning, then the 86 and the door.
-    # Kernel-commons `enforces` brain (any barkeep reuses it); config binds
-    # it to this house's geography and records.
-    - brain: /lib/behavior/enforces
-      trigger: candidate
-      config:
-        alertness: 5
-        shoutLine: "Hey! Break it up — not in my house."
-        warnLine: "No steel in my bar. Check it at the rack by the door, or step outside."
-        orderLine: "That's it — you're eighty-sixed. Out."
-        ejectDirection: south
-        officeDirection: north
-        officeReturn: south
-        taserKeyword: taser
-        # The 86 list lives in the bar's OWN records subtree — under the
-        # bar's operating location, so the venue-records carve-out
-        # (canWriteVenueRecord) authorizes Dave (the proprietor) to write
-        # it, while the wizard `lounge` group keeps the whole parcel.
-        recordsPath: /world/lounge/place/bar/records/eighty-six
     - brain: /lib/behavior/idles
       trigger: candidate
       config:
@@ -127,10 +96,6 @@ data:
             choices:
               - { line: "What is the real you, Dave?", to: real }
               - { line: "How'd you end up running this place?", to: story }
-              - line: "Looking for work?"
-                guard:
-                  - { fact: "position:/world/lounge/idea/business", op: eq, value: false }
-                to: work
               - line: "Yippee-ki-yay, Dave."
                 to: warm
                 effects:
@@ -141,38 +106,9 @@ data:
             choices:
               - { line: "Do the Bruce Willis.", to: bit }
               - { line: "You own the place?", to: story }
-              # The player path to the seat. Shown only to somebody who
-              # holds no position here already.
-              - line: "Looking for work?"
-                guard:
-                  - { fact: "position:/world/lounge/idea/business", op: eq, value: false }
-                to: work
+              # ⚠ No "Looking for work?" (owner, 2026-11-28): no player
+              # staff until the NPCs work, so Dave hires nobody.
               - { line: "Just passing through.", to: done }
-          # Dave hires — the `dispatch` effect runs `house appoint` AS DAVE: he
-          # holds the bar's appointing authority (the entity edge in
-          # idea/business.yaml), so the validator passes for him and for
-          # nobody else. The keeper seat is what `wallet use house` and
-          # `house stock` read; `job quit` is the way out. No wizard anywhere.
-          work:
-            beat: >-
-              *sets the glass down* I could use a keeper. Somebody to read
-              the sheet, walk to the cash-and-carry, buy what we're short
-              and put it on the rail. It pays nothing and it's the most
-              important job in the building. Want it?
-            choices:
-              - line: "I'll take it."
-                to: hired
-                effects:
-                  - { verb: dispatch, command: "house appoint $player to keeper at /world/lounge/idea/business" }
-                  - { verb: regard, delta: 3 }
-              - { line: "Not for me, thanks.", to: done }
-          hired:
-            beat: >-
-              Good. Say `wallet use house` and the house account's yours
-              to spend — on the bar, mind. `house stock` on the tablet
-              shows what we're short. Don't make me regret it.
-            choices:
-              - { line: "I won't.", to: done }
           bit:
             beat: >-
               *drops into a gravelly drawl* "Yippee-ki-yay." ...Nah. I'm

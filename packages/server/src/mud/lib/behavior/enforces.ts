@@ -35,12 +35,20 @@
  *   officeReturn?: string,    // back to the floor (default 'south')
  *   taserKeyword?: string,    // the office weapon (default 'taser')
  *   recordsPath?: string,     // the venue's 86-list document
+ *   floor?: string,           // the room kept, when the host is not in it
  * }`
+ *
+ * ⭐ `floor` (agent-taxonomy W5, Dave's Bar): a proprietor whose post is the
+ * OFFICE keeps the bar next door. From the office he cannot see the floor —
+ * a blade on a patron is invisible through a wall — but he HEARS a fight,
+ * and comes out (`officeReturn`) to break it up. Nothing else is read
+ * through the wall. Absent = the host keeps the room it stands in.
  */
 
 import { MixinApi } from '../../api/mixin';
 import { CombatApi } from '../../api/combat';
 import { CommandApi } from '../../api/command';
+import { StuffApi } from '../../api/stuff';
 import { DocumentApi } from '../../api/document';
 import type { Stuff } from '../stuff/Stuff';
 import type { CommandGiver } from '../command/CommandGiver';
@@ -71,6 +79,21 @@ function str(v: unknown, dflt = ''): string {
 }
 function num(v: unknown, dflt: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
+}
+
+/** The kept floor's live room, when the host is somewhere else; else null. */
+function floorAway(host: Stuff, floor: string): Stuff | null {
+  if (!floor || !MixinApi.isContainable(host)) return null;
+  const here = host.getContainer();
+  if (here && here.getTemplatePath() === floor) return null;
+  const room = StuffApi.findByTemplatePath(floor);
+  return room && MixinApi.isContainer(room) ? room : null;
+}
+
+/** Is anybody in `room` in a fight? (What carries through a wall.) */
+function fightIn(room: Stuff): boolean {
+  if (!MixinApi.isContainer(room)) return false;
+  return room.getContents().some((o) => CombatApi.sessionFor(o as Stuff));
 }
 
 /** Occupants of the host's room, minus the host itself. */
@@ -183,6 +206,10 @@ export const brain = class {
     const host = ctx.host;
     if (!MixinApi.isCommandGiver(host)) return new Urgency("idle");
     const alertness = num(ctx.config.alertness, 4);
+    const away = floorAway(host, str(ctx.config.floor));
+    if (away && fightIn(away)) {
+      return new Urgency('critical', 'hears the fight through the wall and comes out');
+    }
     const occupants = occupantsAround(host);
     if (occupants.some((o) => CombatApi.sessionFor(o))) {
       return new Urgency('critical', 'is already moving toward the fight');
@@ -205,6 +232,14 @@ export const brain = class {
     if (!MixinApi.isCommandGiver(host)) return;
     const cfg = ctx.config;
     const alertness = num(cfg.alertness, 4);
+
+    // ⭐ Heard from the office: come out to the floor; the next beat, in
+    // the room, is the ladder's first rung.
+    const away = floorAway(host, str(cfg.floor));
+    if (away && fightIn(away)) {
+      await (host as unknown as CommandGiver).forceCommand(`go ${str(cfg.officeReturn, 'south')}`);
+      return;
+    }
 
     const occupants = occupantsAround(host);
     const fighters = occupants.filter((o) => CombatApi.sessionFor(o));
