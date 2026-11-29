@@ -35,6 +35,8 @@ data:
     # to milk (found by the browser walk). Take one with `get 1 pail`.
     - { template: /stuff/thing/vessel/pail, count: 3 }
     - /stuff/thing/fixture/water-butt
+    # ⭐ The dairy's outdoor layers (cast-in-winter W8).
+    - /world/terminus/hearts-delight/dairy/thing/coat-pegs
     # ⭐ A dairy kills its bull calves young — and a calf's vell is the
     # creamery's rennet (dairy D8). The block and the knife are why.
     - /trade/cooking/thing/butcher-block

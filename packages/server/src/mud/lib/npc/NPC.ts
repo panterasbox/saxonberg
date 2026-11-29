@@ -97,7 +97,14 @@ async function locateAmenity(
 ): Promise<Stuff | null> {
   // A warm place stands up on use (it may be nobody's but the hand's).
   if (isPlace) return StuffApi.singleton<Stuff>(entry).catch(() => null);
-  const standing = StuffApi.findByTemplatePath(entry);
+  let standing: Stuff | null = null;
+  try {
+    standing = StuffApi.findByTemplatePath(entry) ?? null;
+  } catch {
+    // ⚠ A kind with many clones (every byre's water butt) is ambiguous as a
+    // standing path: look for the one in this hand's place below.
+    standing = null;
+  }
   if (standing) return standing;
   const places: Stuff[] = [];
   if (here) places.push(here);
@@ -606,7 +613,8 @@ export class NPC extends NPCBase {
       const price = MixinApi.isPricedOffer(counter) ? counter.priceFor(path) : null;
       const word = keywordOf(item);
       if (price === null || !word || price > ceiling) continue;
-      if (!MixinApi.isTangible(item) || !item.getMaterial()?.hasTag('bread')) continue;
+      const m = MixinApi.isTangible(item) ? item.getMaterial() : null;
+      if (!m || !(m.hasTag('bread') || m.hasTag('food'))) continue;
       if (!best || price > best.price) best = { word, price };
     }
     return best?.word ?? null;

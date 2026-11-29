@@ -1,0 +1,32 @@
+# The warming hut — ⭐ ONE generic kind (cast-in-winter W8): an enclosed
+# timber hut with a brazier, coat pegs and a lamp, placed beside an
+# outdoor post that has no warm room within reach. Everything outside the
+# lounge and the bar is placeholder (owner framing, 2026-11-28), so no
+# venue designs its own: an instance `extends:` this, says where it
+# stands (coords, address, an exit to its post) and what its brazier
+# burns (its fuel props), and nothing else.
+#
+# ABSTRACT: a kind, not a place — nobody clones a hut that stands nowhere.
+abstract: true
+class: /platform/place/Locale
+data:
+  shortDescription: warming hut
+  keywords: [hut, shelter, "warming hut", shanty]
+  register: indefinite
+  longDescription: |
+    A board hut no bigger than a cart, tarred against the weather, with a brazier on a slab in the middle, a bench round three walls and a row of pegs by the door. It smells of smoke and wet wool, and it is warm.
+  # Tarred boards: not much of a wall, but a wall, and the brazier does the rest.
+  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
+  ambientSource: sky
+  ambientOpening: door
+  ambientIntensity: 60
+  ambientColorTemperature: 2700
+  props:
+    - /stuff/thing/brazier
+    - /stuff/thing/fixture/coat-pegs
+    - /stuff/thing/fixture/sconce-lamp
+  details:
+    bench:
+      keywords: [bench, seat]
+      description: |
+        A plank bench on three sides, polished by sitting, close enough to the brazier to steam a wet coat dry.

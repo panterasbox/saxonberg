@@ -19,3 +19,10 @@ data:
     costPerStreetNight: 0
     supplier: null
     supply: /system/energy/idea/GridCatalogue
+  # ⭐ The town's commons (cast-in-winter W8): public water at the market
+  # standpipe, bread at the market counter, and the warm baths of the
+  # bathhouse — where a hand whose house gives nothing goes, among players.
+  amenities:
+    water: /world/terminus/market/thing/standpipe
+    food: /world/terminus/market/thing/bread-counter
+    warmth: /world/terminus/market/bathhouse/place/baths

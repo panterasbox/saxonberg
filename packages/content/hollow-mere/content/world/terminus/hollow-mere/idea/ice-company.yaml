@@ -42,7 +42,13 @@ data:
       fulfills: [ice-harvesting]
       # ⭐ The job's standing work (agent-taxonomy W5): moved from the
       # holder's row as found; `while: held` where it ran regardless of shift.
+      # ⭐ Cutting ice is heavy work (cast-in-winter D3): three met.
+      effort: 2
       duties:
+        # ⭐ A cutter come in to the shanty to warm up lights its brazier
+        # (cast-in-winter W8) — the house's fire, the house's cordwood.
+        - brain: /lib/behavior/stokes
+          trigger: candidate
         - brain: /trade/ice/behavior/harvests
           trigger: candidate
           while: held
@@ -84,6 +90,12 @@ data:
       schedule:
         - { days: [0, 1, 2, 3, 4, 5], hours: [7, 16], season: [fall, winter] }
   banksAt: goodkin
+  # ⭐ What the company gives its hands (cast-in-winter W8): the shanty off
+  # the shore to warm up in, its brazier, fed cordwood.
+  amenities:
+    warmth: /world/terminus/hollow-mere/place/shanty
+    fire: /stuff/thing/brazier
+    fuel: cordwood
   # ⭐ Off shift, the company's people go to its shed by their own hours
   # (persistence-model D15 — each hand's `frequents` the shed; the drive, run
   # 4: with nowhere to go, the winter crew stood on in the mere all summer —

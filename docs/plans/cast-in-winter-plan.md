@@ -1399,7 +1399,40 @@ time of death and one diagnostic row exists; seven days is fewer than 500
 events.
 Commit: `build(cast-in-winter W7): an unwatched hand is settled honestly`.
 
-### W8 — Content
+### W8 — Content ✅ (the cheapest honest supply)
+
+> **Done, at the placeholder framing's floor.** Authored:
+> - **The Terminus commons**, on the `terminus`, `terminus-city` and
+>   `wharfside` localities: water at the market standpipe, bread at its
+>   counter, warmth in the **bathhouse baths** (an existing warm room, so no
+>   new place).
+> - **The Delight's commons:** warmth in the dairy byre (its herd warms
+>   it), food at the farm shelf.
+> - **The dairy:** warmth in the byre, water from the byre's butt, and the
+>   byre's own **coat pegs** stocked with two each of work jacket, wool cap,
+>   scarf, mittens and oilskin. **Hesper Vane gets her roster slot**
+>   (station: the byre).
+> - **Hollow Mere:** one **generic warming-hut kind**
+>   (`/stuff/place/warming-hut`, abstract, a `Locale`), placed once as the
+>   shanty off the shore. The ice company gives warmth (the shanty) and
+>   fire (its brazier, cordwood); the crew's seat gets `effort: 2` and a
+>   `stokes` duty; the mere's commons is the shanty.
+> - **Fires and the testbed:** the testbed, Hearthworks and pottery houses
+>   declare their fire (W6), and the testbed's commons are the cistern and
+>   the works.
+>
+> ⚠ **Not authored, and each a finding for the soak:** a hut beside every
+> one of the census's 36 outdoor slots; the `business/dairy` kind parent
+> (the second-instance proof; the drive proves a second house through the
+> testbed instead); byre enclosure and roof; Waponi Woo, Rejection, the
+> campus and the other localities' commons; the bar's staff amenities and
+> the shift drink (the pizza has no row); public water in the Delight and
+> at Hollow Mere. `lint:amenities` checks every entry resolves, but not
+> the plan's "every open-sky slot has warmth" rule. Expect reported
+> neglect deaths in soak at those posts. Each one names its place (D16),
+> and that is how the next supply gap is found.
+> - `lint:locations` now skips `abstract: true` rows, since a kind is
+>   never a place.
 
 ⛔ **Framing (owner, 2026-11-28): the bar is the reference venue.**
 Everything outside the lounge and Dave's Bar is placeholder, kept for test
