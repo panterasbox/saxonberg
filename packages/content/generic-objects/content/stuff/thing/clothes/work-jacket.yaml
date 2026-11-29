@@ -1,0 +1,15 @@
+# A work jacket — heavy woven wool, long-sleeved (cast-in-winter W3): the
+# outdoor trades' coat, close enough woven to break a wind.
+class: /platform/thing/equipment/Garment
+data:
+  shortDescription: wool work jacket
+  keywords: [jacket, "work jacket", wool, coat]
+  register: indefinite
+  longDescription: >
+    A short, heavy jacket of dark woven wool with deep pockets and leather at the cuffs.
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
+  _materialPath: /stuff/idea/material/textile/wool
+  constructionForm: /platform/fabrics/woven
+  gradeBand: fair
+  mass: 1.2

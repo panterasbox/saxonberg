@@ -450,6 +450,57 @@ describe('per-part thermal — the consumer `getSlotsCovering` never had', () =>
   });
 });
 
+describe('⭐ sleeves cover the arms (cast-in-winter W3)', () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    rememberFabric({ key: 'knit', layerBand: 0, loft: 0.45, weaveDensity: 0.35, drape: 0.8 });
+    standMaterials(TEST_TISSUES);
+  });
+  afterEach(() => {
+    forgetFabrics();
+    StuffApi.clearAll();
+  });
+
+  /** The biped's torso and arms, as the shipped plan has them since W3. */
+  function armedBody(): Creature {
+    const n = seq++;
+    const plan = makeStuff(() => new BodyPlan());
+    plan.setName(`arms-biped-${n}`);
+    plan.setBaseMass(70);
+    plan.setBaseStature(1.75);
+    plan.setSlots([
+      { name: 'torso', accepts: 'WearableMixin', capacity: 4, covers: ['body.torso'] },
+      { name: 'arms', accepts: 'WearableMixin', capacity: 4, covers: ['body.arm.left', 'body.arm.right'] },
+    ]);
+    const flesh = '/stuff/idea/material/tissue/flesh';
+    setFlatParts(plan, [
+      { key: 'body.torso', parent: null, tissues: [{ tissuePath: flesh, share: 0.7 }] },
+      { key: 'body.arm.left', parent: 'body.torso', tissues: [{ tissuePath: flesh, share: 0.15 }] },
+      { key: 'body.arm.right', parent: 'body.torso', tissues: [{ tissuePath: flesh, share: 0.15 }] },
+    ]);
+    planPath = `/stuff/idea/species/BodyPlan/arms-${n}`;
+    stampTemplatePathForTest(plan, planPath);
+    const species = makeStuff(() => new Species());
+    species.setBodyPlan(plan);
+    stampTemplatePathForTest(species, `/stuff/idea/species/test/arms-${n}`);
+    const body = makeStuff(() => new Creature());
+    body.setSpecies(species);
+    return body;
+  }
+
+  it('a sleeved jumper covers the arms; the same jumper without them does not', () => {
+    const sleeveless = armedBody();
+    sleeveless.occupyAll(garment(wool(), ['torso'], 0.6, fabricPath('knit')), ['torso']);
+    const sleeved = armedBody();
+    sleeved.occupyAll(garment(wool(), ['torso', 'arms'], 0.6, fabricPath('knit')), ['torso', 'arms']);
+    expect(sleeveless.insulationAt('body.arm.left').rawValue()).toBe(0);
+    expect(sleeved.insulationAt('body.arm.left').rawValue()).toBeGreaterThan(0);
+    // The reading rises by the arms' share — the same wool, spread over
+    // more skin, plus the still air a sleeve traps.
+    expect(sleeved.bodyInsulation().rawValue()).toBeGreaterThan(sleeveless.bodyInsulation().rawValue());
+  });
+});
+
 describe('windproofing — no `shell` role word', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();

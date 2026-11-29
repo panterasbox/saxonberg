@@ -1202,7 +1202,15 @@ empty by the closed form; removing them, it falls; a housed book of six
 warms it and a turned-out one does not.
 Commit: `build(cast-in-winter W2): people and animals warm the room`.
 
-### W3 — Sleeves and the winter catalogue (D19, D4 ensembles)
+### W3 — Sleeves and the winter catalogue (D19, D4 ensembles) ✅
+
+> **Done.** The biped has an `arms` slot; twelve sleeved rows claim it,
+> including five outside generic-objects: the tailored shirt and coat, the
+> hauberk, the gambeson and the diving dress. Seven new rows. There is no
+> neck part, so the **scarf claims `head`**. Decided: the **ASHRAE ensemble
+> check moves to the drive (step 13)**, which wears real rows in a real
+> world. `enclosedAir` is re-fitted there, because a unit test would need
+> every material row hand-copied.
 
 Files: the biped plan (and humanoid plans that copy its slots);
 `C/generic-objects/content/stuff/thing/clothes/`: edit `jumper`,

@@ -1,0 +1,17 @@
+# A scarf — a long knitted muffler wound round the neck and the lower face
+# (cast-in-winter W3). ⚠ The biped plan has no neck PART to cover, so the
+# scarf claims the head: what it keeps warm is the throat and jaw, which
+# the head's share of the skin stands in for.
+class: /platform/thing/equipment/Garment
+data:
+  shortDescription: wool scarf
+  keywords: [scarf, muffler, "wool scarf", wool, knit]
+  register: indefinite
+  longDescription: >
+    A long knitted muffler of brown wool, wide enough to wind twice and tuck in.
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": [head]
+  _materialPath: /stuff/idea/material/textile/wool
+  constructionForm: /platform/fabrics/knit
+  gradeBand: fair
+  mass: 0.15

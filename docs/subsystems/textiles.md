@@ -194,6 +194,25 @@ the windproofing term: [thermal.md](./thermal.md) § *Worn insulation*.
 
 ---
 
+### ⭐ Sleeves cover the arms (cast-in-winter W3)
+
+The arms are about 15 % of the skin, and until 2026-11-29 the biped plan
+had no slot covering them: every sleeve was decoration. The plan has an
+`arms` slot now (`covers: [body.arm.left, body.arm.right]`), and a sleeved
+garment claims `[torso, arms]` in one atomic multi-slot claim. The shirt,
+jumper, jackets, blazer, hoodie, white coat, greatcoat, tailored shirt and
+coat, hauberk, gambeson and diving dress were re-claimed. Since a
+garment's clo is its mass spread over the skin it covers, the sleeve
+does not add wool; it adds coverage, and the still air a covering traps
+(`textiles.clo.enclosedAir`) over the arms' share.
+
+The winter pieces a 1900 town had and the catalogue did not: a **wool
+cap**, a **scarf** (it claims `head`: the plan has no neck part), **wool
+socks**, **mittens**, an **oilskin** (`[torso, arms, legs]`, the shipped
+oilskin material — a shell, not warmth), a **work shirt** and a **work
+jacket** (woven wool, sleeved). Each is a material and a form; nothing
+authors a clo.
+
 ## Fit — two numbers and one stamp, and the lineage seam
 
 ```
