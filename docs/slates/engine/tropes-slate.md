@@ -513,6 +513,38 @@ names borrow TV Tropes' where players know them (§ 7), every definition is ours
 4. **Witnesses must be on the act** — today a fight's witnesses are computed and thrown away.
 5. **The ledgers name accounts, not people** — fixed by § 3.3.
 
+## 6a. Proposed additions from the demand and moderation designs (2026-11-29) **[PROPOSED — the owner: *"yeah write it down"*]**
+
+Suggested by content designed in [daves-bar-slate](../world/daves-bar-slate.md), [eternal-city-slate](../world/eternal-city-slate.md),
+[journalism-slate](../society/journalism-slate.md), [moderation-slate](../society/moderation-slate.md) and
+[tipping-slate](../society/tipping-slate.md). The beat vocabulary is closed public contract (§ 1): detected beats
+(`attempt · aid · give · exchange · harm · kill · yield · spare · promise · keep · break · abandon · provide · tell`)
+and asserted beats content ships (`confess · slight · honor`). A trope using only those is a **row** in
+`morality-commons`; one needing a new beat or cast test is a deliberate, versioned vocabulary change.
+
+**Existing beats only:**
+
+| trope | from | plot | writes |
+|---|---|---|---|
+| ⭐ **Standing a Round** | Augie's *stands a round*; the staff's off-shift stay | `give` to **three or more different people in one sitting** | generosity, and regard from each person served — a social act, distinct from *The Gift* |
+| ⭐ **The Stranger's Trust Kept** | Dave taking a chance on a newcomer runner | `promise` (claiming the run) then `keep` (turning it in), **the promisee a stranger to the promiser** | constancy for the runner, a larger regard from the one who took the chance |
+| **The Correction** | the Post's public editor | an asserted `confess` (*I got that wrong*) by an author about their own published piece | honesty — credibility as a track record |
+| **The Handoff** | the shift change the off-shift stay makes visible | `tell` from the outgoing bartender to the incoming one at a shift change | diligence — ⚠ *at a shift change* may need a small matcher condition |
+
+**Deliberately not:**
+- ⛔ **No trope for moderation acts** (a hold, a ban, a report) — writing character for enforcing is the *reward actions,
+  breeds zeal* problem moderation-slate § 25 rules out; moderators' character comes from how they treat people.
+- ⛔ **No trope that scales with how much you tip** — tipping already runs through *The Gift* (`give`), whose repeat rule
+  (per receiver per window, with falloff) matches tipping's *the act, not the amount* (tipping-slate § 3).
+
+**Open:** should a **customary** tip (the bar's 1z) count as *The Gift* at all — or is custom not generosity? Today it
+would count.
+
+**Needs a new beat — later:**
+- **Hand in the Till** — pocketing goods bought on someone else's account (the market run's grant): no beat for keeping
+  what you were trusted to deliver; today it reads as `abandon` (walking off the job), not theft.
+- **Showing the Ropes** — helping a newcomer in Help: needs a *newcomer* cast test (*a stranger* is not the same).
+
 ## 7. Reference material — TV Tropes and the older catalogs
 
 The owner: TV Tropes is reference material for our own catalog *"the way wikipedia is for other game
