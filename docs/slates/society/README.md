@@ -53,7 +53,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wizardry](./wizardry-slate.md) | build | UNBUILT | ⭐ the **curriculum** → wizardry-curriculum-slate (§ 8a) · the seven Discipline rows + the noun extractor (rubric § 10) · the conferral logic · the band's disclosure rule … |
 | [wizardry-curriculum](./wizardry-curriculum-slate.md) | build | UNBUILT | the kind-of-content intake · the eight topics of W101 as lessons · the exemplar set (one per kind) · the detail-density mirror … |
 
-## Partial — substrate shipped, the remainder below (35)
+## Partial — substrate shipped, the remainder below (36)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -91,4 +91,5 @@ block, never this file. Back to [all slates](../README.md).
 | [standing-mint](./standing-mint-slate.md) | build | PARTIAL | published weights as readable content · the distributional impact statement · rater agencies as a player institution · disclosure regulation as passable law … |
 | [stewardship](./stewardship-slate.md) | build | PARTIAL | premises + utilities (the lease's money leg) · the allowance meter · the cascade + the zoning authority (who decides · the two checks … |
 | [tenancy-design-pack](./tenancy-design-pack.md) | wave | PARTIAL | the term-bounded attribution query over room-condition's attributed `(actor, target, extent)` events (the constraint itself is that pack's) · the check-in condition snapshot at `grantedAt` · the deposit as a contract escrow leg · the habitability claim … |
+| [tipping](./tipping-slate.md) | build | DESIGNED | tipping anyone or any pool remotely · the jar as a view of a pool · anonymous or named · the catalog through the directory … |
 | [zoning](./zoning-slate.md) | build | PARTIAL | the emission/nuisance model over `signalAt` (minus the water relation) · the cap at the boundary · the LULU host problem · nonconforming use … |
