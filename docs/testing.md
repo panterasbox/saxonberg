@@ -1042,7 +1042,11 @@ platform drive:
   one zone and an annex: an outdoor plaza with a noticeboard and a greeter,
   a lit bank with an independent teller counter, a venue hall with three
   seats on three criteria, a shopfront that restocks to par, an unlit
-  cellar behind a locked door with a free side, a trap, a forge and basin,
+  cellar behind a locked door with a free side, a trap, a forge and basin
+  (the **works**, a second house of the forge kind run on rows alone: its
+  `smith` seat carries `stokes` and a field jacket, held by Hedda; the
+  kind fixture `/world/testbed/agent/kind-fixture` and its two children
+  prove inheritance and removal — agent-taxonomy),
   a low door, a window, a keyless gate, a climb, a named Building, two
   Localities. It is never consumed: drives use it and stage around it.
   ⚠ The pack is `testOnly: true` — it installs only in a test world

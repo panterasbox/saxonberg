@@ -17,6 +17,28 @@ data:
       fulfills: [sugar-refining]
       purchases: true
       headcount: 1
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/sugar/behavior/refines
+          trigger: candidate
+          while: held
+          config:
+            counter: /world/terminus/goods-yards/sugar-house/thing/stock
+            out: south
+            back: north
+        # ⭐ The keeper's beat (sugar W6): the par sheet read off the floor, the
+        # shortfall posted as a bounty — raw sugar from the island, lime from
+        # Rejection — and what a hauler lands on the bench put on the table.
+        # ⭐ What each line pays is on the par line itself (`rewardPerUnit`,
+        # the outfit), so she orders only what the house can fund.
+        - brain: /lib/behavior/restocks
+          trigger: candidate
+          while: held
+          config:
+            shelf: /stuff/thing/fixture/table
+            board: /trade/haulage/thing/works-board
+            bench: /trade/haulage/thing/receiving-bench
     - key: hand
       noun: hand
       label: carrying for the sugar house
@@ -24,6 +46,27 @@ data:
       # The hand consigns the house's sacks and casks AS the house, which
       # takes the house card — a purchasing seat (the annex suite holds it).
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⭐ (sugar D9) The house's sugar and molasses go to the cash-and-carry
+        # the way every Terminus maker's goods do; the pantry no longer
+        # conjures a sack.
+        - brain: /trade/shopkeeping/behavior/consigns
+          trigger: candidate
+          while: held
+          config:
+            stock: /world/terminus/goods-yards/sugar-house/thing/stock
+            shelf: /world/terminus/counting-houses/distributor/thing/counter
+            batch: 6
+            # Only what the house MAKES — the raw sugar and lime on the floor
+            # are its feedstock, bought in to refine.
+            carries:
+              - /trade/cooking/thing/sugar-sack
+              - /trade/sugar/thing/molasses-cask
+            ask:
+              sugar:loose: 8
+              sugar:molasses: 5
   rosterSlots:
     - positionKey: refiner
       assignee: /world/terminus/goods-yards/sugar-house/agent/refiner

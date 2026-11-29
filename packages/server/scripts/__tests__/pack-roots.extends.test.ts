@@ -182,3 +182,28 @@ describe('isTemplateRelPath', () => {
     expect(isTemplateRelPath('home.yaml', kinds)).toBe(true);
   });
 });
+
+describe('fieldMetaEntries — entryKey (agent-taxonomy D1)', () => {
+  it('reads a multi-line entry’s inherit rule and entry key', () => {
+    const src = `class X { static fieldMeta = {
+      // a comment
+      behaviors: {
+        persistent: true,
+        inherit: 'by-entry',
+        entryKey: 'brain',
+      },
+      costume: { persistent: true, inherit: 'by-entry' },
+    }; }`;
+    const m = fieldMetaEntries(src);
+    expect(m.get('behaviors')).toEqual({ inherit: 'by-entry', entryKey: 'brain' });
+    expect(m.get('costume')).toEqual({ inherit: 'by-entry' });
+  });
+
+  it('⭐ the shipped Behaved declaration reads as by-entry on brain', () => {
+    const idx = inheritanceIndex();
+    expect(idx.rules('/platform/agent/Cast').get('behaviors')).toMatchObject({
+      inherit: 'by-entry',
+      entryKey: 'brain',
+    });
+  });
+});

@@ -18,6 +18,36 @@ data:
       label: running Veshko's yard
       wageRate: 4
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/shopkeeping/behavior/consigns
+          trigger: candidate
+          while: held
+          config:
+            stock: /world/terminus/goods-yards/veshko/thing/stock
+            shelf: /world/terminus/counting-houses/distributor/thing/counter
+            # ⚠⚠ `board`, `crate` and `carriage` USED to sit here — the
+            # posting version of this beat, from before the hand could
+            # walk. `consigns` reads none of them, so they were three keys
+            # that looked like configuration and were configuration of
+            # nothing. Removed rather than left: a dead key in a row is the
+            # quietest lie a content tree can tell.
+            #
+            # ⚠ Retuned by logistics D11 all the same: twelve a beat, not six
+            # loose goods, because a walk to the counter and back is the same
+            # walk whatever the hand is carrying.
+            batch: 12
+            ask:
+              # Volk carries the mark and a premium over the same liquid
+              # unbranded — the whole Kirkland lesson in two numbers.
+              spirit:volk: 9
+              spirit:gin: 7
+              spirit:vodka: 6
+              spirit:whiskey: 7
+              spirit:rum-light: 7
+              spirit:rum-dark: 8
+              spirit:tequila: 8
     # ⭐ (sugar D8) The distiller — the yard's rum is MADE here now, from
     # the Sugar House's molasses, instead of conjured onto the pallet.
     - key: distiller
@@ -27,6 +57,34 @@ data:
       headcount: 1
       fulfills: [distilling, fermenting]
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /lib/behavior/cellars
+          trigger: candidate
+          while: held
+          config:
+            home: /world/terminus/goods-yards/veshko/place/distillery
+            counterRoom: /trade/distribution/place/cash-and-carry
+            crushes: [light-rum-wash, dark-rum-wash]
+            buys:
+              - { keyword: molasses, count: 1 }
+            inputKeyword: molasses
+            inputMin: 1
+            vesselCategory: spirit-bottle
+            vesselKeyword: bottle
+            batch: 6
+            buyEvery: 5
+            distills:
+              chargeKeyword: vat
+              igniteKeyword: still
+              slopKeyword: slop
+              vesselKeyword: bottle
+              stepL: 0.4
+              startAfter: 1
+              takeUpTo: 0.16
+            asks:
+              rum: 10
   rosterSlots:
     - positionKey: distiller
       assignee: /world/terminus/goods-yards/veshko/agent/distiller

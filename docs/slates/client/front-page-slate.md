@@ -366,6 +366,10 @@ home in time; this instance stays at mud.panterasbox.com.
 3. The Fund sentence's public wording after the lawyer's read.
 5. The journal's first accounts and the export's shape (budget-slate's open questions).
 4. The demand digest's ranking — which three of many entries the page shows (newest, largest, or a rotation).
+   ⭐ **Lean (2026-11-29): rank by money waiting** (price × unmet quantity), show demand **no player
+   supplies** (import-filled included), each line saying what it pays. Build-4's `house-needs` filings
+   (MR !686) were reverted as underdesigned — the house-files plumbing stays, what it files changes →
+   [demand-slate](../society/demand-slate.md).
 
 ## Reuse ledger for the plan
 

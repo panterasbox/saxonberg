@@ -27,6 +27,21 @@ data:
       label: working the forge
       wageRate: 5
       fulfills: [smithing]
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # Presence follows the roster: on shift at the post, off shift in the
+        # venue's offstage room (the lounge's precedent — one Offstage, two venues).
+        # ⚠ The `shifts` and `covers` specs used to sit here. Presence is a
+        # CONSEQUENCE of employment state, so the move belongs to the roster
+        # tick that owns the state — `offstage:` on the house, `station:` on
+        # the seat. See docs/subsystems/employment.md.
+        # ⭐ On shift she keeps the forge going from the smithy's charcoal —
+        # nothing else in the game ever lit it, so every metal mend she was
+        # paid for was refused (the repair build's browser walk). A `work`
+        # beat, so it outranks the idle business below.
+        - brain: /lib/behavior/stokes
+          trigger: candidate
     - key: cook
       noun: cook
       label: minding the hearth
@@ -39,6 +54,36 @@ data:
       # ⚠ It is the NPC's, not the kitchen hand's — a hand does not spend
       # the forge's money.
       purchases: true
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # Presence follows the roster: on shift at the post, off shift in the
+        # venue's offstage room (the lounge's precedent — one Offstage, two venues).
+        # ⚠ The `shifts` and `covers` specs used to sit here. Presence is a
+        # CONSEQUENCE of employment state, so the move belongs to the roster
+        # tick that owns the state — `offstage:` on the house, `station:` on
+        # the seat. See docs/subsystems/employment.md.
+        # ⭐ He ORDERS the shortfall and RECEIVES what a hauler leaves on the
+        # bench — he does not go and get it (logistics D11). Each short par
+        # line becomes a carriage bounty on the TERMINAL HALL's noticeboard,
+        # which is where a new arrival actually stands.
+        #
+        # ⚠ The cadence is 90 s, not the bar's 15 m: this board is the one a
+        # newcomer reads in their first session, and an empty board is a
+        # labor market that does not exist yet. It still orders no faster
+        # than the road can answer — the carter's beat is 4 m and the gig
+        # window is six game-hours.
+        - brain: /lib/behavior/restocks
+          trigger: candidate
+          while: held
+          config:
+            # The scrubbed table down the middle: where receipts land.
+            shelf: /stuff/thing/fixture/table
+            board: /world/terminus/terminal/thing/job-board
+            bench: /trade/haulage/thing/receiving-bench
+            # ⭐ Ice goes IN the icebox and the box is shut (storage-and-ice D21).
+            cold: /world/terminus/hearthworks/thing/stocked-icebox
+            reward: 30
     # ⭐⭐ **The seat that GRANTS something** (trades-and-labor D16). The
     # cookhouse keeps a menu, so `order` bites there — and a player on
     # shift in this seat is who the order is served by. Off shift, Odo

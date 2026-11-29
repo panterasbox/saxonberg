@@ -1,7 +1,7 @@
 # A washerwoman at the trough (cleanliness D27) — nobody's employee; she is
 # doing her own family's wash, which is what the trough is for.
 class: /platform/agent/Extra
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   keywords: [washerwoman, woman, neighbour]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens

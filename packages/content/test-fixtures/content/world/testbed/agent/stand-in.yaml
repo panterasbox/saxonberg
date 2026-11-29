@@ -3,6 +3,8 @@
 # harm, so the rostered NPCs are never killed (test-world-lifecycle D2, D3).
 # ⚠ TEST-ONLY.
 class: /platform/agent/Extra
+# ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
+extends: /stuff/agent/person
 data:
   keywords: [stand-in, extra, person]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens

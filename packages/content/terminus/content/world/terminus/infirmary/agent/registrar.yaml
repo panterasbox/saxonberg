@@ -4,7 +4,7 @@
 # carries the Decree in her dialogue. Crusty: she has written the slate
 # many times and does not much like being asked whose window this is.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/white-coat
@@ -29,10 +29,6 @@ data:
   competence:
     - { discipline: business-administration, asserting: competent }
   behaviors:
-    - brain: /trade/medicine/behavior/banks
-      trigger: candidate
-      config:
-        window: /world/terminus/infirmary/thing/blood-window
     - brain: /lib/behavior/tree-dialogue
       trigger: engage
       config:

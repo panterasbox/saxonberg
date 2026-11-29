@@ -1,51 +1,127 @@
-# Demand slate — what the world needs, and how anyone knows
+# Demand slate — what the world wants, traced to who wants it
 
-> **Status:** UNBUILT — opened 2026-11-29 when the front page's Play block was pulled out of the
-> front-page-sources build (MR !686) for its own design conversation (owner: *"pull it out, we'll
-> design demand separately"*).
-> **Left:** what counts as a need · seats held by NPCs · reading demand world-wide without loading
-> the world · whether a derived summary may persist · ranking, and what a stranger learns from it ·
-> the front page's Play block as its first consumer
-> **Size:** a build (economy-led; the front page is one reader of it)
+> **Status: DESIGNED in part** — held 2026-11-29 with the owner, after build-4's front-page demand
+> section (MR !686's `house-needs` filings) was reverted as underdesigned. The bar's half is decided
+> (§ 4, and [daves-bar-slate](../world/daves-bar-slate.md) § *Demand at the bar*); the general model
+> is a lean the owner called *"all good stuff"* before turning to the bar (§ 2, § 5, § 6).
+> **Left:** the draw tag on everything that leaves a rail · the derived par and the shopping list it
+> yields · the readers (§ 5) · the front page's line (§ 6) · household final demand beyond the bar's
+> staff and the two bread-eaters (§ 7)
+> **Size:** a build for the bar's trace; the readers and the front page are builds behind it
 
-Related: [front-page-slate § 3, § 6 item 3](../client/front-page-slate.md) (the owner's 2026-11-20
-decision that Play shows demand), [economy-slate](./economy-slate.md),
-[livelihood-slate](./livelihood-slate.md), [markets-slate](./markets-slate.md),
-[employment.md](../../subsystems/employment.md), [retail.md](../../subsystems/retail.md),
-[contract.md](../../subsystems/contract.md), [document-store.md § The verb test](../../subsystems/document-store.md).
+Related: [front-page-slate](../client/front-page-slate.md) (Play's *the world needs* line) ·
+[markets-slate](./markets-slate.md) (dealing as a bid on a line; imports at a ceiling; the price
+series) · [vocations.md § The demand audit](../../vocations.md) · [settlement-model.md](../../settlement-model.md)
+(the sixteen needs, met or imported) · [eternal-city-slate](../world/eternal-city-slate.md) (the
+first city admitted from a trace) · [power-utility-slate](../trades/power-utility-slate.md) (load is
+demand) · [standing-instructions-slate](../engine/standing-instructions-slate.md).
 
-## Why this is its own design
+## 0. The ask **[the owner]**
 
-The front page's Play chamber was meant to show *"what the world needs right now — the economy's
-unmet demand, derived, never written"* (front-page-slate § 3, the owner). Building it showed that
-**"need" is not yet defined anywhere in the economy**: employment knows `headcount − holders`, retail
-knows a line below `par`, the job board knows open gigs, but nothing says which of those is a
-*player's* opportunity, and nothing can read them across the world without loading it. Those are
-economy questions; the front page is just the first reader.
+*"In build-4 we had it working on the new home page which has a 'demand' section in the consumer part
+of the page. we're reverting it because the feature was underdesigned but I do want to model demand.
+so let's have the design conversation now for what the homepage needs and any other body that might
+need to analyze demand either routinely or real time."* And: *"I wanna talk about tracing demand … I
+wanna start real simple, probably with the bar, the one place I know actually is going to exist at
+launch and isn't placeholder, and work from there."*
 
-## What the pulled build did (for reference, not a decision)
+## 1. Why build-4's demand read wrong
 
-Git has it: `d550a9952` (W4), `035dbd0db`, `32d269c73` on `build/front-page-sources`. Each house
-filed a derived `house-needs` document on the hourly roster tick (its largest opening, its
-deepest-short `buys: true` line); the page ranked the filings with two index reads; never-visited
-houses were stood up four per game hour to file a first report; gigs were read live from
-`contracts`. The gig *naming* (`ContractRecord.namedActPhrase`, `TemplateApi.presentationOf`) stayed
-in !686 because the `job` board uses it.
+Each house filed its largest open seat and its most-short bought line; the page ranked them by
+per-mille shortfall. ⭐ **Keep the plumbing** — only a live house knows its own state, so the house
+files and the page reads an index (build-4's D21). What it filed was wrong three ways:
 
-## Open questions
+- **Authored targets, not wants.** A par and a headcount are typed numbers. A par line the hourly
+  reset sweep refills from nothing read as *the world needs rope* with nobody short of rope.
+- **No price, no buyer.** A want with no money behind it is a wish. The page could not say what the
+  work pays — the one thing a stranger wants to know.
+- **Percent short is the wrong rank.** A par of one, empty, outranked a bakery forty sacks short.
 
-1. **What counts as a need.** Is a `buys: true` line below par a need when the keeper restocks
-   itself from a supplier? The 11-20 slate said *"goods counters want and have no stock of"* —
-   narrower. Is a need *a thing a player could do something about right now*?
-2. **Seats held by NPCs.** Is an NPC-filled seat open to a player (displacement), or filled? Holders
-   are counted only from loaded characters today, so openings move across a restart.
-3. **Reading it world-wide.** Load on use, never search: a house's openings and a counter's stock
-   exist only on the live house. Options: a derived filing per house (the pulled shape), a filing
-   only by houses that have been live (never-visited houses absent until visited), a summary the
-   economy's own ticks keep, or something the record already holds.
-4. **Persisting derived state.** document-store.md says derivable state should not persist; the
-   pulled build argued the `location_graph` precedent. The owner's call.
-5. **Ranking and pedagogy.** One of each kind, largest first (the pulled lean, lens 1)? Newest?
-   A rotation? What should a stranger *learn* from three lines? (front-page-slate § 9 open 4.)
-6. **Beyond the front page.** Does the same read become an in-world surface (a board, the Gazette's
-   jobs column, the monthly jobs report — separation-of-powers-slate)?
+## 2. ⭐⭐ What demand is **[LEAN — the owner: *"this is all good stuff"*]**
+
+1. **Demand is a priced want** — what · how much · where · by when · at what price · whose money.
+   *Unmet* is the part nobody supplies at that price. One shape covers the sources: an opening is a
+   bid for labor at a wage, a buy line a bid on a good (markets-slate's *dealing*), a gig a bid in
+   escrow, a household's shopping a bid from its purse.
+2. **Final versus derived.** The roots are people consuming (NPC and player) and public spending
+   (markets-slate: *the legitimate consumer is public*); everything else derives through recipes —
+   the bakery wants flour because people want bread. A demand that traces to no root was fabricated,
+   so *never invent a need* ([vocations.md](../../vocations.md)) becomes **checkable**. Lens 1 decides
+   it: derived demand is economics a player can learn.
+3. **Five kinds at a premises** — **consumption** (what was used up) · **loss** (melt, spoilage,
+   breakage — physics nobody chose) · **buffer** (stock held against the road) · **utility** (power,
+   a standing draw, never an errand — [power-utility-slate](../trades/power-utility-slate.md)
+   § *Power is a good*) · **derived labor** (the run, the haul, the seat).
+
+## 3. ⭐ The shopping list — the Nivalis Nights shape **[LEAN]**
+
+The owner, from Nivalis Nights (the Cloudpunk developers' noodle-bar life sim): *"there's just a
+'shopping list' … whatever you need to keep stocked in the bar and the game buys it for you every day
+… I dunno if we want to remove all the shopping that seems like the fun part but I do like the idea of
+the shopping list."* What the game does (fan guides; the official guide was unreadable): the list is
+**a target minus what is on hand**, per venue (*Lean* 2 · *Normal* 5 · *Extra* 10); the menu drives it
+(beer on the menu puts wheat on the list); a **Recent Sales** mode sizes targets from meals sold in the
+last four game hours; the player shops until a manager arrives, who buys against a **daily restocking
+budget** at market stalls whose prices move.
+
+- **We already have the list and do not show it** — the par sheet is the target, and the `restocks`
+  beat already posts the shortfall, ordering only what the house can fund (Nivalis's budget).
+- ⭐ **The list states demand; it never buys.** Writing the list and filling it are different acts —
+  a player shops it, posts it, or the NPC covers the residual. Shopping stays the fun part; whether a
+  player may automate the buying is [standing-instructions-slate](../engine/standing-instructions-slate.md)'s
+  question, untouched.
+- ⭐ **Recent Sales is the fix for § 1** — a list sized from what was actually used traces to real
+  consumers instead of a typed number (§ 4).
+- **A building's upkeep is the same list** ([structures-slate](../engine/structures-slate.md)
+  § *Building materials, erection and upkeep* — its upkeep half is the repair build's W7, unshipped
+  per [painting.md](../../subsystems/painting.md)): wear and weather are the consumer, a real root.
+
+## 4. ⭐⭐ Traced at the bar **[DECIDED — the owner, 2026-11-29]**
+
+The decided half lives with the venue: [daves-bar-slate](../world/daves-bar-slate.md) § *Demand at
+the bar*. In short:
+
+- **Every draw off the rail is tagged** — *sold* · *shift drink* · *owner* · *loss* — and the trace
+  reads what **leaves the rail**, not the till: a comp uses stock and earns nothing. The owner:
+  *"yeah that's fine."*
+- **The par derives** — use rate × (lead time + review period) + a safety margin the keeper sets;
+  an authored number survives only as the seed for a house with no history. It retires the
+  logistics build's hand-doubled par (the road is in the formula).
+- **The shopping list = derived par − on hand**, each line knowing its kind (§ 2.3).
+- **No new demand store.** The trace reads existing records — the sales, the recipe rows, the gig
+  postings. ⚠ Verify at requirements whether a sale's ledger entry names the drink; if not, that is
+  the one field to add.
+
+## 5. Who reads demand **[LEAN]**
+
+| reader | cadence | to decide |
+|---|---|---|
+| the keeper at a counter | real time | what to stock, what to ask (stocking prices already scale with scarcity) |
+| a player selling | real time | what this house pays now — `look` at the counter shows its bids |
+| a town's council | routinely | which of the sixteen needs it imports; when to lower an import ceiling because players now supply it (markets-slate's levers) |
+| the Gazette | daily | the price series, published as press |
+| the reserve | routinely | how much money the economy needs |
+| the Compact's budget | routinely | where public spending goes — unmet roots first |
+| any player, as analyst | on demand | a `demand` channel on the reading ladder ([instrumentation.md](../../subsystems/instrumentation.md)): competence resolves the detail, never the access |
+| the designers | per build | the vocations register's demand audit, run from data |
+
+Analysis over time needs the houses to keep a **dated series**, not the snapshot build-4 filed.
+
+## 6. The front page **[LEAN]**
+
+- ⭐ **Show demand no player supplies** — including what the engine's import backstop is quietly
+  filling: that is the blacksmith-shaped hole a newcomer can take.
+- **Rank by money waiting** (price × unmet quantity), longest-unmet breaking a tie — derivable, and
+  it answers front-page-slate's open question 4. Each line: kind · what · where · **what it pays**.
+  Empty → the band does not render.
+
+## 7. Open
+
+1. **Household final demand.** Today's roots are the bar's staff (from this slate) and the grain
+   chain's two bread-eaters (`eats`, [behavior.md](../../subsystems/behavior.md)). A basket per
+   household is config on the same brain once the goods exist — the order against the front page and
+   the readers is undecided.
+2. **Free things** (the lounge's water) — real consumption at a price of zero; on the list, off any
+   money-waiting rank. (Pizza is undesigned and out of scope — the owner.)
+3. **Whether a seat's headcount ever derives from traffic**, or stays a decision (the bar's own
+   comment: *a decision and not a number*).

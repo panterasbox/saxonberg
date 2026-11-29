@@ -12,6 +12,24 @@ data:
       noun: dairyhand
       label: in the byre
       wageRate: 3
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        # ⭐ The fodderer (cover build D14): mows the hay meadow when it is
+        # ready, carries the bales up to the rick at the head of the pasture,
+        # and forks one into the trough when it stands empty. Words, never
+        # commands.
+        - brain: /trade/ranching/behavior/fodders
+          trigger: candidate
+          while: held
+          config:
+            meadow: [south]
+            home: [north]
+            store: rick
+            trough: trough
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
   rosterSlots:
     - positionKey: dairyhand
       assignee: /world/terminus/hearts-delight/agent/dairy-lad

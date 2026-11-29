@@ -111,6 +111,20 @@ export interface Organization {
   /** Every actor holding `positionKey` here (durable templatePaths). */
   holdersOf(positionKey: string): string[];
   /**
+   * ⭐ The seats `actor` holds HERE — the inverse of {@link holdersOf}:
+   * their active record's position, then every position this house's
+   * roster names them for (one person may hold two seats of one house,
+   * which one record cannot say), in position order. Empty when they have
+   * no active record here.
+   */
+  seatsOf(actor: Stuff & Employed): readonly Position[];
+  /**
+   * Is anybody who holds `positionKey` here on shift right now — a holder
+   * on record, or a roster assignee for the seat? The test a seat's
+   * cover reads (`coveredBy`).
+   */
+  isSeatManned(positionKey: string): boolean;
+  /**
    * Everyone with an employment record here, exits included (durable
    * identity paths). The roster read; `holdersOf` is the per-position one.
    */
@@ -711,6 +725,33 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
         this as unknown as OrganizationStuff,
         positionKey,
       );
+    }
+
+    /** See {@link Organization.seatsOf}. */
+    public seatsOf(actor: Stuff & Employed): readonly Position[] {
+      const here = this.getOrganizationPath();
+      const record = actor.getEmployment(here);
+      if (!record || EXITED_STATUSES.includes(record.status)) return [];
+      const who = actor.getIdentityPath() ?? '';
+      const keys = new Set<string>([record.positionKey]);
+      for (const a of this.getRosterAssignments()) {
+        if (a.assignee === who) keys.add(a.positionKey);
+      }
+      return this.getPositions().filter((p) => keys.has(p.key));
+    }
+
+    /** See {@link Organization.isSeatManned}. */
+    public isSeatManned(positionKey: string): boolean {
+      const here = this.getOrganizationPath();
+      const who = new Set<string>(this.holdersOf(positionKey));
+      for (const a of this.getRosterAssignments()) {
+        if (a.positionKey === positionKey) who.add(a.assignee);
+      }
+      for (const path of who) {
+        const holder = StuffApi.findByTemplatePath(path);
+        if (holder && MixinApi.isEmployed(holder) && holder.isOnShiftFor(here)) return true;
+      }
+      return false;
     }
 
     /** Everyone with an employment record here (durable identity paths). */

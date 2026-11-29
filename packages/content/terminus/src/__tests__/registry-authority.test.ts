@@ -107,10 +107,10 @@ describe('the Registry, as seeded', () => {
     // The civics seat reads (department, positionKey) off this chart —
     // porting the authority must not disturb who holds what.
     expect(biz.holdersOf('magistrate')).toEqual([
-      '/world/terminus/registry/clerk',
+      '/world/terminus/registry/agent/clerk',
     ]);
     expect(biz.holdersOf('registrar')).toEqual([
-      '/world/terminus/registry/clerk',
+      '/world/terminus/registry/agent/clerk',
     ]);
   });
 

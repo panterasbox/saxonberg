@@ -23,6 +23,8 @@
 # shows your formation + role; the interception mints her nothing (brain)
 # but yours would mint `command`.
 class: /platform/agent/Mercenary
+# ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
+extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive

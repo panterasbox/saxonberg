@@ -95,6 +95,8 @@ import { DEFAULT_BAND_THRESHOLDS } from '../src/mud/lib/standing/Band';
 import { composesMixin, packSources,
   effectiveDoc,
   inheritanceIndex,
+  isAbstractRow,
+  seatDutyHolders,
   type InheritanceIndex,
 } from './pack-roots';
 
@@ -104,6 +106,11 @@ import { composesMixin, packSources,
 let _inheritIdx: InheritanceIndex | null = null;
 function inheritIdx(): InheritanceIndex {
   return (_inheritIdx ??= inheritanceIndex());
+}
+let _dutyHolders: Set<string> | null = null;
+/** People whose job's brains are on their seat (agent-taxonomy W5). */
+function dutyHolders(): Set<string> {
+  return (_dutyHolders ??= seatDutyHolders(inheritIdx()));
 }
 
 
@@ -167,6 +174,11 @@ function contentRows(): Row[] {
           continue;
         }
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          continue;
+        }
+        // ⭐ A KIND (`abstract: true`) is nobody: it answers to no one and
+        // carries no dossier — the rows that extend it do (D3).
+        if (isAbstractRow('/' + relative(root, abs).replace(/\.yaml$/, ''), inheritIdx().rows)) {
           continue;
         }
         const raw = effectiveDoc(abs, parsed as Record<string, unknown>, inheritIdx());
@@ -269,7 +281,8 @@ function main(): void {
   const inventory: string[] = [];
 
   for (const row of rows) {
-    if (!Array.isArray(row.data.behaviors)) continue;
+    // A brain on their seat counts as theirs (agent-taxonomy W5).
+    if (!Array.isArray(row.data.behaviors) && !dutyHolders().has(row.path)) continue;
     const cls = typeof row.raw.class === 'string' ? row.raw.class : '';
     // The rung is `lint:identity`'s question; this gate only needs to
     // know a dossier when it sees one, plus which rows are eligible.

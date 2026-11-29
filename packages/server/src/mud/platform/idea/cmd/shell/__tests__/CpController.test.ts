@@ -45,6 +45,7 @@ function quiet(): void {
     path: '/stuff/thing/rag',
     own: { class: '/platform/thing/Thing', data: { name: 'rag' } },
     extends: undefined,
+    isAbstract: () => false,
   } as never);
 }
 
@@ -62,6 +63,7 @@ describe('cp (content tree)', () => {
     expect(write).toHaveBeenCalledWith('/rag', {
       class: '/platform/thing/Thing',
       extends: undefined,
+      abstract: false,
       data: { name: 'rag' },
     });
     expect(c.note).toHaveBeenCalledWith(

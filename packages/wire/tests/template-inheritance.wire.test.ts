@@ -229,7 +229,7 @@ suite('C2 — the costume cohort: six outfits from one bundle', () => {
     const said = await someoneDressed();
     expect(said, 'nobody from the cast is behind the bar').not.toBeNull();
     // ⭐ Not one of those five rows states a shirt or a pair of
-    // trousers. All of them extend `/stuff/agent/costume/student`.
+    // trousers. All of them extend the person kind (`/stuff/agent/person`).
     expect(said!, 'the parent’s shirt').toMatch(/shirt/);
     expect(said!, 'the parent’s trousers').toMatch(/trousers/);
     // ⚠ ONE shirt. Appending the parent's list rather than merging by

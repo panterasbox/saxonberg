@@ -1,7 +1,7 @@
 # Ottilie Marrow — the cobbler (repair D16). She mends what you walk in,
 # and she can tell you who mended it last, and how badly.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/tweed-jacket

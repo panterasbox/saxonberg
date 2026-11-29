@@ -1,7 +1,7 @@
 # The vatman (paper W2) — dips and lifts at the vat all day, and buys the
 # rags that come to the door. Knows paper by the light through it.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive

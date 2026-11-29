@@ -4,7 +4,7 @@
 # counter. Runs while the house is loaded (a visitor, or the mill reeler's
 # buying trip), not for an audience.
 class: /platform/agent/Cast
-extends: /stuff/agent/costume/student
+extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive
@@ -22,10 +22,3 @@ data:
     - { discipline: sericulture, asserting: competent }
   dispositions:
     - { disposition: diligence, valence: 60 }
-  behaviors:
-    - brain: /trade/sericulture/behavior/tends
-      trigger: candidate
-      config:
-        floor: /world/terminus/hearts-delight/silk-house/place/floor
-        walk: /world/terminus/hearts-delight/silk-house/place/walk
-        counter: /world/terminus/hearts-delight/silk-house/thing/counter

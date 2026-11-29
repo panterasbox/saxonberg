@@ -180,6 +180,12 @@ and dealing arrives here, with ice as its first row.
 
 ## ⭐⭐ The engine's backstop is imports — a ceiling, and maybe a sink
 
+> ⭐ **The first all-import city (2026-11-29):** [eternal-city-slate](../world/eternal-city-slate.md) —
+> every good on Market Street is an import with its origin on the label, sold through four specialty
+> shops, and its power arrives through an import intertie
+> ([power-utility-slate](../trades/power-utility-slate.md) § *Power is a good*). Its open question is
+> this section's: the reserve's faucet against the drain at the edge.
+
 The infirmary needs ice whether or not anyone sells it some, and the
 engine can always produce it. So player supply never decides *whether*
 the need is met — only **who supplies it and where the money goes**.

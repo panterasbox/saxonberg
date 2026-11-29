@@ -16,7 +16,24 @@ data:
     kind: committee
     parcel: /corpo/goodkin
   positions:
-    - { key: runner, noun: runner, label: running the collection, wageRate: 4 }
+    - key: runner
+      noun: runner
+      label: running the collection
+      wageRate: 4
+      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
+      # holder's row as found; `while: held` where it ran regardless of shift.
+      duties:
+        - brain: /trade/medicine/behavior/supplies
+          trigger: candidate
+          config:
+            window: /world/terminus/infirmary/thing/blood-window
+            unit: unit
+            fridge: fridge
+            out: west
+            back: east
+      # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
+      kit:
+        - /stuff/thing/clothes/field-jacket
   rosterSlots:
     - positionKey: runner
       assignee: /world/terminus/infirmary/agent/runner

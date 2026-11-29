@@ -4,7 +4,9 @@
 > [electricity.md](../../subsystems/electricity.md); the commodity-generic
 > supply ladder shipped for WATER only (`Conduit` + `SupplyState`) →
 > [watershed.md](../../subsystems/watershed.md)
-> **Left:** ⭐ **street lighting's missing goods leg** (see § below — the
+> **Left:** ⭐⭐ **power as a good, LEADING** (§ *Power is a good*, 2026-11-29 — import interties with
+> capacity and a posted tariff, source capacity, load shedding, metered billing; first, for Eternal
+> City) · ⭐ **street lighting's missing goods leg** (see § below — the
 > first demand case, and it is already live and calibrated) · the supply
 > reference on `Energized` fixtures · outage propagation + directional
 > network failure over exit edges · gas as the second conduit commodity ·
@@ -248,3 +250,31 @@ first consumer**, migrating gaslight → electric when the grid lands.
 Left as a line here rather than in a retired plan.
 
 - **A `FuelStore` that burns a gas, and the gas main.** The fire build reserved the word (`gas-lit` names a supply that burns a gas, not a lamp that happens to glow) and made coal gas a real product; nothing yet pipes it.
+
+## ⭐⭐⭐ Power is a good — imports, capacity, load and the bill (2026-11-29) **[DECIDED — the owner]**
+
+Held in the Eternal City design ([eternal-city-slate](../world/eternal-city-slate.md)). Asked whether
+the city could import power, the answer was **no**: a `Feeder` names a source whose `isGenerating()` is
+an on/off flag (the one shipped source is the water pack's Wharfside `ControlStructure`), no source has
+an output or a capacity, nothing bills. A stand-in substation was proposed and the owner called it a
+dodge: *"we actually do want places to import power the same way they can import goods, that's just
+good for content authors (as we're seeing now)."* Rulings — *"yes to all three"*:
+
+1. **Power is a metered good**, on the goods model ([demand-slate](../society/demand-slate.md)):
+   energy in kWh at a rate in kW · an appliance draws while it runs (a `ColdStore`'s capacity, a
+   lamp's wattage), summed on the meter over game time, reconciled on read · **sources** with a
+   capacity (a dam by head × flow, a fuel power house, the lounge's mana generator by node rate × 0.40)
+   · **storage** (the aether-devices battery and charger) · **load above capacity sheds**, junior
+   streets first — the shipped lamp-oil rule (`FuelStore` run dry) extended · **a meter and a bill**:
+   the premises meter exists; a utility bills the kWh at its tariff and pays the generator or the
+   import. Load is demand — the bar's *utility* line becomes real money.
+2. ⭐ **Import interties** — the power twin of a goods import: a point where a line enters from beyond
+   the map, with a **contracted capacity** (the ceiling) and a **posted price per kWh**. An author
+   writes *this place imports power* as a row, with no code.
+3. ⭐ **This build comes first**, so Eternal City launches on a real intertie (its blind alley); the
+   intertie and capacity lead the build, metered billing and shedding with them.
+
+⭐ **Ride the shipped convergence:** the commodity-generic supply ladder (`Conduit` + `SupplyState`)
+shipped for **water only** ([watershed.md](../../subsystems/watershed.md)) — sources, storage, rights,
+metered draws. Power rides it rather than growing a second model (lens 2). Who owns the utility stays
+§ *The municipal layer*'s fork; Eternal City defaults to the city's own utility with no venue.
