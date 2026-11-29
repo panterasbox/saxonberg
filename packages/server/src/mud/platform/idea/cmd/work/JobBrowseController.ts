@@ -34,9 +34,9 @@ export default class JobBrowseController extends JobControllerBase {
       }
       this.send(
         context,
-        Mml.compose`\nWanting carriage out of ${this.leafOf(originPath)}:\n${back
-          .map((gig) => this.describeGig(gig, giverKey))
-          .join("\n")}\n`,
+        Mml.compose`\nWanting carriage out of ${this.leafOf(originPath)}:\n${(
+          await Promise.all(back.map((gig) => this.describeGig(gig, giverKey)))
+        ).join("\n")}\n`,
       );
       return;
     }
@@ -49,15 +49,19 @@ export default class JobBrowseController extends JobControllerBase {
       );
       return;
     }
-    const lines = gigs.map((gig) => this.describeGig(gig, giverKey));
+    const lines = await Promise.all(gigs.map((gig) => this.describeGig(gig, giverKey)));
     this.send(
       context,
       Mml.compose`\nPosted work:\n${lines.join("\n")}\n`,
     );
     }
 
-  private describeGig(gig: ContractRecord, giverKey: string): string {
+  private async describeGig(gig: ContractRecord, giverKey: string): Promise<string> {
     const short = gig.contractId.slice(0, SHORT_ID_LEN);
+    // ⭐ One wording with the front page (D26c, lens 2): the rows' own names
+    // where they resolve; the board alone falls back to the leaf phrase, so
+    // every gig stays listed and claimable by its id.
+    const act = (await gig.namedActPhrase()) ?? gig.actPhrase();
     const mode =
       gig.claimMode === "open-bounty"
         ? "open bounty — reward held in escrow"
@@ -74,11 +78,11 @@ export default class JobBrowseController extends JobControllerBase {
       // have to be legible somewhere or a guard cannot tell whether they
       // are earning. This line is that somewhere.
       return (
-        `  [${short}] ${gig.actPhrase()} — ${this.watchProgress(gig)} ` +
+        `  [${short}] ${act} — ${this.watchProgress(gig)} ` +
         `— ${gig.rewardMinor} credits (${mode}${expiry})`
       );
     }
-    return `  [${short}] ${gig.actPhrase()} — ${gig.rewardMinor} credits (${mode}${expiry})`;
+    return `  [${short}] ${act} — ${gig.rewardMinor} credits (${mode}${expiry})`;
   }
 
   /** `3 of 8 hours stood` — game-hours served against the term. */

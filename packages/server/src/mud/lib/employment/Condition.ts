@@ -104,7 +104,16 @@ export type ConditionTemplate = (typeof CONDITION_TEMPLATES)[number];
  */
 export type ConditionItemRef =
   | { kind: "template"; path: string }
-  | { kind: "chattel"; chattelId: string }
+  | {
+      kind: "chattel";
+      chattelId: string;
+      /**
+       * The item's KIND, stamped at post (front-page-sources D26c) so the
+       * gig can name the one thing by its kind's name without loading it —
+       * the chattel registry records no kind. Absent on a gig posted before.
+       */
+      templatePath?: string;
+    }
   | { kind: "category"; category: string; unit: ParUnit }
   /**
    * ⭐ `identity` (underwater D17): **this one**, by who or what it is —

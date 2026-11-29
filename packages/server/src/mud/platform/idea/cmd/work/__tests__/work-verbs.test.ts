@@ -33,6 +33,7 @@ import { ContainerMixin } from "../../../../../lib/spatial/Container";
 import { ContainableMixin } from "../../../../../lib/spatial/Containable";
 import { PerceptibleMixin } from "../../../../../lib/description/Perceptible";
 import { ChattelMixin } from "../../../../../lib/chattel/Chattel";
+import { Template } from "../../../../../lib/stuff/Template";
 import { BulkableMixin } from "../../../../../lib/bulk/Bulkable";
 import { Quantity } from "../../../../../lib/quantity";
 import Spirit from "../../../material/Spirit";
@@ -259,6 +260,23 @@ describe("work verbs", () => {
     const id = await postGig({ condition: `deliver marked to ${DEST}` });
     const record = await ContractApi.contractById(id);
     expect(record?.clause?.condition.item.kind).toBe("chattel");
+    // ⭐ D26c: its KIND is stamped at post, so the gig can be named by it.
+    expect(record?.clause?.condition.item).toMatchObject({ templatePath: MARKED_CRATE });
+  });
+
+  it("⭐ D26c: the board says the rows' own names — one wording with the front page", async () => {
+    const rows: Record<string, Record<string, unknown>> = {
+      [CRATE]: { shortDescription: "tea crate", register: "indefinite" },
+      [DEST]: { shortDescription: "taproom", register: "definite" },
+    };
+    vi.spyOn(Template, "findByPath").mockImplementation((async (path: string) =>
+      path in rows ? ({ path, data: rows[path] } as unknown as Template) : null) as typeof Template.findByPath);
+    await postGig();
+    sent = [];
+    await asGiver(courier, () =>
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: undefined } as never, ctx$)))(ctx(courier)),
+    );
+    expect(sent.join("\n")).toContain("deliver a tea crate to the taproom");
   });
 
   it("⭐⭐ ONE of a kind is `supply 1` — `deliver` always means THAT one", async () => {

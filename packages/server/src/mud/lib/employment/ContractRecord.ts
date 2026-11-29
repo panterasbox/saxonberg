@@ -22,6 +22,9 @@ import { Collections } from "../persistence/Collections";
 import type { ClauseData } from "./Clause";
 import type { CreditTermsData, ContractKind } from "./CreditTerms";
 import type { FieldMeta } from "../mixin";
+import { Template } from "../stuff/Template";
+import { GrammarApi } from "../../api/grammar";
+import type { NounPhrase } from "../description/NounPhrase";
 
 /** The lifecycle vocabulary. */
 export const CONTRACT_STATES = [
@@ -217,6 +220,56 @@ export class ContractRecord extends Document {
       return `clean ${subject}`;
     }
     return `deliver ${what} to ${where}`;
+  }
+
+  /**
+   * ⭐ The gig's act in the world's own words — *deliver a block of raw
+   * sugar to the receiving bench*, *watch the gate*, *clean the hall* — or
+   * `null` when a word cannot be found (front-page-sources D26c). Each
+   * name is the named ROW's own presentation (`shortDescription` in its
+   * `register`, `extends:` resolved), read by path — load on use, nothing
+   * instanced, nothing searched. A one-item gig names the item by its
+   * KIND, as *the* one (the kind is stamped on the clause at post); a
+   * category gig by its category's words. ⚠ Never a key, a path or an id:
+   * a body bound by identity, a one-item gig posted before the kind was
+   * stamped, or a row with no `shortDescription` answers `null`, and the
+   * caller decides — the front page skips the gig, the board falls back to
+   * {@link actPhrase}.
+   */
+  async namedActPhrase(): Promise<string | null> {
+    const condition = this.clause?.condition;
+    if (!condition) return null;
+    const where = await ContractRecord.rowPhrase(condition.destinationPath);
+    if (!where) return null;
+    const place = where.definite();
+    if (condition.template === "watch") return `watch ${place}`;
+    const item = condition.item;
+    let what: string | null = null;
+    if (item.kind === "template") {
+      what = (await ContractRecord.rowPhrase(item.path))?.indefinite() ?? null;
+    } else if (item.kind === "chattel") {
+      const kind = item.templatePath ?? "";
+      what = kind ? ((await ContractRecord.rowPhrase(kind))?.definite() ?? null) : null;
+    } else if (item.kind === "category") {
+      what = item.category.replace(/[-_]+/g, " ").trim() || null;
+    }
+    if (what === null) return null;
+    if (condition.template === "clean") {
+      return item.kind === "template" && item.path === condition.destinationPath
+        ? `clean ${place}`
+        : `clean ${what} at ${place}`;
+    }
+    return `deliver ${what} to ${place}`;
+  }
+
+  /** A row's own name as a phrase (its `shortDescription` + `register`), or null. */
+  private static async rowPhrase(path: string): Promise<NounPhrase | null> {
+    if (path.length === 0) return null;
+    const row = await Template.findByPath(path);
+    const data = row?.data as { shortDescription?: unknown; register?: unknown } | undefined;
+    const stem = typeof data?.shortDescription === "string" ? data.shortDescription.trim() : "";
+    if (stem === "") return null;
+    return GrammarApi.phrase(stem, GrammarApi.isRegister(data?.register) ? data.register : "indefinite");
   }
 
   /** The current-state row for `contractId`, or null. */

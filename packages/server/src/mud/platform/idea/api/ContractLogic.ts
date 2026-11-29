@@ -992,7 +992,17 @@ async function topOpenGigImpl(): Promise<FrontNeedRow | null> {
       );
       continue;
     }
-    return { kind: "gig", what: record.actPhrase(), where };
+    // ⭐ Named, or not shown (D26c): a stranger never reads a key, a path or
+    // an id — `deliver raw-sugar-block to receiving-bench` was the board's
+    // leaf fallback, not a sentence.
+    const what = await record.namedActPhrase();
+    if (what === null) {
+      console.warn(
+        `ContractLogic: gig ${record.contractId}'s act names a row with no name — not shown`,
+      );
+      continue;
+    }
+    return { kind: "gig", what, where };
   }
   return null;
 }

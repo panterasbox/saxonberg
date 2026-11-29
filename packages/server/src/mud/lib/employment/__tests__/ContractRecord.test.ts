@@ -5,10 +5,11 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { ContractRecord } from "../ContractRecord";
 import { ContractEvent } from "../ContractEvent";
 import { Condition } from "../Condition";
+import { Template } from "../../stuff/Template";
 import {
   installBankingHarness,
   teardownBankingHarness,
@@ -214,5 +215,60 @@ describe("ContractRecord.actPhrase — the gig's act, the board's and the front 
       condition({ template: "clean", item: { kind: "template", path: "/obj/test/pot" }, destinationPath: "/world/test/hall" }).actPhrase(),
     ).toBe("clean pot at hall");
     expect(makeRecord({ clause: null }).actPhrase()).toBe("deliver somewhere to somewhere");
+  });
+});
+
+describe("ContractRecord.namedActPhrase — the rows' own names, or nothing (front-page-sources D26c)", () => {
+  const condition = (c: Record<string, unknown>) =>
+    makeRecord({ clause: { shape: "achieve", condition: c } } as unknown as Partial<ContractRecord>);
+  const rows: Record<string, Record<string, unknown>> = {
+    "/trade/sugar/thing/raw-sugar-block": { shortDescription: "block of raw sugar", register: "indefinite" },
+    "/trade/haulage/thing/receiving-bench": { shortDescription: "receiving bench", register: "definite" },
+    "/world/test/hall": { shortDescription: "great hall", register: "definite" },
+    "/world/test/plaza": { shortDescription: "Plaza Mayor", register: "proper" },
+  };
+
+  beforeEach(() => {
+    vi.spyOn(Template, "findByPath").mockImplementation((async (path: string) =>
+      path in rows ? ({ path, data: rows[path] } as unknown as Template) : null) as typeof Template.findByPath);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("⭐ the kind's and the place's presentation names — never a key", async () => {
+    expect(
+      await condition({
+        template: "delivery",
+        item: { kind: "template", path: "/trade/sugar/thing/raw-sugar-block" },
+        destinationPath: "/trade/haulage/thing/receiving-bench",
+      }).namedActPhrase(),
+    ).toBe("deliver a block of raw sugar to the receiving bench");
+    // A one-item gig: the kind stamped at post, named as THE one.
+    expect(
+      await condition({
+        template: "delivery",
+        item: { kind: "chattel", chattelId: "ch-dpM123456", templatePath: "/trade/sugar/thing/raw-sugar-block" },
+        destinationPath: "/world/test/plaza",
+      }).namedActPhrase(),
+    ).toBe("deliver the block of raw sugar to Plaza Mayor");
+    expect(
+      await condition({ template: "clean", item: { kind: "template", path: "/world/test/hall" }, destinationPath: "/world/test/hall" }).namedActPhrase(),
+    ).toBe("clean the great hall");
+    expect(
+      await condition({ template: "watch", item: { kind: "template", path: "/world/test/hall" }, destinationPath: "/world/test/hall", gameHours: 4 }).namedActPhrase(),
+    ).toBe("watch the great hall");
+    expect(
+      await condition({ template: "supply", item: { kind: "category", category: "spirit-bottle", unit: "count" }, destinationPath: "/world/test/hall", count: 6 }).namedActPhrase(),
+    ).toBe("deliver spirit bottle to the great hall");
+  });
+
+  it("null when any word is missing — an unnamed row, an unstamped one-item gig, a body, no clause", async () => {
+    const at = { destinationPath: "/world/test/hall", template: "delivery" };
+    expect(await condition({ ...at, item: { kind: "template", path: "/obj/unknown" } }).namedActPhrase()).toBeNull();
+    expect(await condition({ ...at, item: { kind: "chattel", chattelId: "ch-dpM123456" } }).namedActPhrase()).toBeNull();
+    expect(await condition({ ...at, item: { kind: "identity", identityPath: "/platform/agent/Avatar/x" } }).namedActPhrase()).toBeNull();
+    expect(
+      await condition({ template: "delivery", item: { kind: "template", path: "/trade/sugar/thing/raw-sugar-block" }, destinationPath: "/nowhere" }).namedActPhrase(),
+    ).toBeNull();
+    expect(await makeRecord({ clause: null }).namedActPhrase()).toBeNull();
   });
 });

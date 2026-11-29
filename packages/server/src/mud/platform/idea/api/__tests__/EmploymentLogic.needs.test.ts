@@ -34,6 +34,7 @@ import { StuffApi } from '../../../../api/stuff';
 import { Quantity } from '../../../../lib/quantity';
 import { HouseNeeds, HOUSE_NEEDS_KIND } from '../../../../lib/employment/HouseNeeds';
 import { ContractRecord } from '../../../../lib/employment/ContractRecord';
+import { Template } from '../../../../lib/stuff/Template';
 import BusinessEntity from '../../Business';
 import StockBase from '../../../../lib/retail/Stock';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
@@ -302,6 +303,15 @@ describe('ContractApi.topOpenGig — the one gig the front page names (D26)', ()
     })) as unknown as typeof NavigationApi.node);
     vi.spyOn(AddressApi, 'coveringLocalityOf').mockImplementation(((a: string) =>
       a === 'testbed' ? ({ getName: () => 'The Testbed' } as unknown as Locality) : null) as typeof AddressApi.coveringLocalityOf);
+    // ⭐ The rows' own names (D26c), read by path — nothing instanced.
+    const rows: Record<string, Record<string, unknown>> = {
+      '/platform/thing/rope': { shortDescription: 'coil of rope', register: 'indefinite' },
+      '/test/needs/place/yard': { shortDescription: 'yard', register: 'definite' },
+      '/test/needs/thing/gate': { shortDescription: 'east gate', register: 'definite' },
+      '/test/needs/thing/nameless': {},
+    };
+    vi.spyOn(Template, 'findByPath').mockImplementation((async (path: string) =>
+      path in rows ? ({ path, data: rows[path] } as unknown as Template) : null) as typeof Template.findByPath);
   });
 
   it('⭐ skips a lapsed posting; the highest reward, then the newest; the Locality\'s name', async () => {
@@ -313,7 +323,7 @@ describe('ContractApi.topOpenGig — the one gig the front page names (D26)', ()
       gig('small', { rewardMinor: 5, postedAt: 30 }),
     ]);
     const row = await ContractApi.topOpenGig();
-    expect(row).toEqual({ kind: 'gig', what: 'deliver rope to yard', where: 'The Testbed' });
+    expect(row).toEqual({ kind: 'gig', what: 'deliver a coil of rope to the yard', where: 'The Testbed' });
   });
 
   it('a gig whose place no Locality covers is skipped — never shown with a path', async () => {
@@ -321,7 +331,7 @@ describe('ContractApi.topOpenGig — the one gig the front page names (D26)', ()
       gig('nowhere', { rewardMinor: 99, origin: '/elsewhere/room' }),
       gig('here', { rewardMinor: 1, clause: { condition: { template: 'watch', item: { kind: 'template', path: '/test/needs/thing/gate' }, destinationPath: '/test/needs/thing/gate', gameHours: 4 } } } as Partial<ContractRecord>),
     ]);
-    expect(await ContractApi.topOpenGig()).toEqual({ kind: 'gig', what: 'watch gate', where: 'The Testbed' });
+    expect(await ContractApi.topOpenGig()).toEqual({ kind: 'gig', what: 'watch the east gate', where: 'The Testbed' });
   });
 
   it('⭐ a place with no address of its own reads its ZONE\'s (W7 drive: every testbed gig was skipped)', async () => {
@@ -333,7 +343,22 @@ describe('ContractApi.topOpenGig — the one gig the front page names (D26)', ()
         ? ({ lookupField: async () => 'testbed' } as unknown as SpatialZone)
         : null) as typeof ZoneApi.resolveZoneForPath);
     vi.spyOn(ContractRecord, 'findByKind').mockResolvedValue([gig('zoned', { rewardMinor: 9 })]);
-    expect(await ContractApi.topOpenGig()).toEqual({ kind: 'gig', what: 'deliver rope to yard', where: 'The Testbed' });
+    expect(await ContractApi.topOpenGig()).toEqual({ kind: 'gig', what: 'deliver a coil of rope to the yard', where: 'The Testbed' });
+  });
+
+  it('⭐ never a key, a path or an id (D26c): a gig whose words cannot be found is skipped and logged', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const deliver = (item: Record<string, unknown>, dest = '/test/needs/place/yard') =>
+      ({ clause: { condition: { template: 'delivery', item, destinationPath: dest } } }) as unknown as Partial<ContractRecord>;
+    vi.spyOn(ContractRecord, 'findByKind').mockResolvedValue([
+      gig('unnamed-row', { rewardMinor: 90, ...deliver({ kind: 'template', path: '/test/needs/thing/nameless' }) }),
+      gig('unnamed-place', { rewardMinor: 80, ...deliver({ kind: 'template', path: '/platform/thing/rope' }, '/test/needs/place/nowhere') }),
+      gig('old-chattel', { rewardMinor: 70, ...deliver({ kind: 'chattel', chattelId: 'ch-dpM123456' }) }),
+      gig('chattel', { rewardMinor: 60, ...deliver({ kind: 'chattel', chattelId: 'ch-xyz123456', templatePath: '/platform/thing/rope' }) }),
+    ]);
+    // A one-item gig names the item by its KIND, as the one.
+    expect(await ContractApi.topOpenGig()).toEqual({ kind: 'gig', what: 'deliver the coil of rope to the yard', where: 'The Testbed' });
+    expect(warn).toHaveBeenCalledTimes(3);
   });
 
   it('no open gig → null', async () => {
