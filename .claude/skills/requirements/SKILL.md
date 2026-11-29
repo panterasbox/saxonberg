@@ -135,18 +135,11 @@ Creative back-and-forth. Brainstorm shape, scope, edge cases,
 trade-offs. The user drives direction; you surface implications, prior
 art, and antipatterns that constrain choices.
 
-### 4. Run the seven lenses
+### 4. Run the lens pass
 
-Read `docs/design-lenses.md` and interrogate the scope against all
-seven: 1 pedagogy (which Disciplines, what is derivable) · 2 creative
-expression (ordinary case with no code; bespoke without breaking) ·
-3a immersion (the fiction cannot betray itself) and 3b participation
-(can the polity do something we did not want) · 4 values (the choice
-with no right answer) · 5 continuity (does the capability survive the
-epoch; who is holding the obsolete half) · 6 economy (what it produces
-and consumes, who pays, was the demand there first) · 7 governance
-(when it judges a person: the criterion, the appeal, the entrenchment
-tier).
+Run the **`lens-pass` skill** against the scope: it surveys what ships, reads `docs/design-lenses.md` fresh, writes the
+seven headings in the doc's format, and derives the rulings with their deciding lens. The rubric lives in the doc, never
+restated here.
 
 **Scorecard, not a gate** — 1 and 2 pick the winner at a fork, and
 when they do, ⭐ decide it and say which limb chose rather than asking.
