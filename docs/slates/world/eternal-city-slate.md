@@ -3,7 +3,7 @@
 > **Status: DESIGNED** — held 2026-11-29 with the owner, out of the demand conversation
 > ([demand-slate](../society/demand-slate.md)). Nothing is built.
 > **Left:** the `eternal-city` pack · Market Street and its sections · the four import shops (trade only) and the
-> bank branch · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
+> bank branch (unstaffed machines; Goodkin's app) · the NPC float sweep · the market run (the list, the grant, the fee per shop, receipts, the keeper's match, substitution) · the price list · keg delivery · the TPA terminal · the power intertie in a blind alley (waits on the power-utility
 > build's first wave) · the lounge repointed off the placeholder city
 > **Size:** a content build, after the power utility's intertie
 
@@ -83,7 +83,7 @@ are the owner's to give):
   pays its posted price. The bar posts the run as goods + fare + a fee; a run too small to cover its
   fare is not worth posting, so the weekly cadence comes out of the arithmetic.
 - **A bank branch** — the house account, wages, players' wallets and cards. The bar banks at Goodkin
-  today (a corpo pack); its branch belongs here.
+  today (a corpo pack); its branch belongs here, unstaffed (§ 6e).
 
 ## 5. ⭐ Power: an intertie in a blind alley **[DECIDED]**
 
@@ -229,6 +229,35 @@ passes it: the bar's statement shows each spend's amount and who made it, but a 
    newcomer carries through a hop, and every real beer distributor delivers. The merchant's delivery is
    the NPC carter on a standing order; at this demand a keg lasts weeks. Beer leaves the player's list;
    the taps the cellar is designed around stay.
+
+## 6e. ⭐ The bank branch — machines, and the bank's own app (2026-11-29) **[DECIDED — the owner: *"yes to all three"*]**
+
+The owner: *"can we get away with an unstaffed bank for now? I do want online banking as well, we'll need
+to make a phone app for it but I dont want it to come preloaded."*
+
+1. **An unstaffed Goodkin branch of machines.** The shipped `bank` verbs need no teller on shift — the
+   counter does the work and its vault is already secured (`Bank.ts`: *the till is secured*), so the
+   branch opens with nobody in it: **an ATM wall in a small lobby** at the terminal end of Market Street.
+   At the machines: `bank open`, `deposit` and `withdraw` cash, `statement`, `transfer`, and **printing a
+   physical card against a grant** (instant-issue kiosks are real —
+   [spending-grants-slate](../society/spending-grants-slate.md) § 3). Open around the clock; no payroll and
+   no NPC money to sweep. The vault still takes its **opening float** of coin
+   ([banking.md](../../subsystems/banking.md), *the opening float*). Tellers come later as seats on the same
+   branch, when there is a reason to talk to a person (a loan officer once businesses borrow). Lending
+   ships and sits idle — *all credit is business credit*, and nobody in the demo keeps a business.
+2. **The bank publishes its own app — installed, not preloaded.** Goodkin's pack ships an `app-listing`
+   in the app store ([aether-devices.md](../../subsystems/aether-devices.md) § *Apps*); `apps install
+   goodkin` puts it on the phone. It adds the **statement and transfers from anywhere**; cash stays at the
+   machines, because coin needs hands. A second bank is a second app, rows only (lens 2). Installing it is
+   a small discovery — *I could do this from my phone* — which pairs with a newcomer's first deposit.
+3. **Grants stay on the preloaded wallet** (`wallet grant`) — a grant is spending authority, a payment
+   matter, and an NPC keeper (Mara granting a runner) needs no app. The wallet keeps paying, linked
+   accounts and the balance, as it ships.
+
+**Leans, not ruled:** newcomers keep arriving with the Arrival Note's 20z **as coin**, so the first visit
+(open an account, deposit, pay by phone from then on) is a first errand that teaches the street, and the
+run's fee pays into an account; **no fees** in the demo (a 1z fee is steep against 3z drinks, and there
+is nothing yet to charge for).
 
 ## 7. Open
 
