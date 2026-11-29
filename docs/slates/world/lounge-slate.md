@@ -57,6 +57,29 @@ Pantera's Box Lounge' what it is narratively."*
 6. **The toys** — the pizza that shifts with who is in the room; the unrefereed parlor games.
 7. **The room itself** — the lounge buds and collapses with the crowd, so the mix differs each night.
 
+## ⭐⭐ The lounge for the demo — pizza, a screen, and rooms that bud (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"at the very least we want pizza so people can feed themselves and screens so people can watch a broadcast
+together."* The fuller designs below (the pizza-as-consensus toy, the contested remote, themed booths) stay for later.
+
+1. **Pizza — free, always there, nourishing** (*physics is available, never demanded*). Made in the bar's new kitchen and
+   **delivered room to room by Steward 6** ([daves-bar-slate](./daves-bar-slate.md) § *The kitchen and Steward 6*). A slice
+   is consumption **at a price of zero** in the demand trace — real demand, not money waiting. Bars put out free food
+   because people who eat stay and drink.
+2. **One screen in every room** (the shipped display subsystem, `watch <stream> on <screen>`), on the cellar's mana
+   converter, first to shed. **While the owner's show is live, it shows the show** — the watch party in every room — the
+   operator's lounge, the operator's broadcast: a content rule. Otherwise anyone may put something on; the tolerated remote
+   is the culture's. ⭐ **With nothing on, it falls back to an info screen** — the next show, from the calendar's sources —
+   which takes the place of a notice board (*"we dont need notice boards if we have screens"*).
+3. **The coffee machine goes** — coffee is the bar's, at 1z (the owner: *"get rid of the coffee machine"*); the content
+   build removes it from the lounge's description.
+4. **Rooms bud and are identical for now** — *"the eventual idea is for the lounge to spawn new rooms and each room has a
+   different character but right now identical rooms is fine."* ⭐ **Load balancing already ships**
+   ([location.md](../../subsystems/location.md) § *MultiLocation*): least-full `admitArrival` for logins and TPA arrivals
+   alike, a bud when every room is full, empty rooms reaped after a grace, never rebalancing a live crowd, tunable
+   thresholds — *an unproven UX bet* the demo will test. Each budded room is a clone with its own screen, served by Stew.
+   Characterful rooms are the themed booths below, later.
+
 ## ⭐⭐ The name: the operator's brand, never "Saxonberg" **[DECIDED — the owner, 2026-11-08]**
 
 The owner: *"I want to call the lounge the 'Pantera's Box Lounge' and we want an easy way
