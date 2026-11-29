@@ -15,7 +15,7 @@
 > palate) · glass theft remembered + the glassware leak · the dartboard
 > · the player distillery that retires Veshko's floor · numeric tuning
 > · ⭐ **the cellar** (§ *The cellar and the room* below — 2026-11-01) — now with the mana node
-> and its generator · ⭐ **the demand trace** (§ *Demand at the bar*, 2026-11-29: the draw tag, the
+> and its converter · ⭐ **the demand trace** (§ *Demand at the bar*, 2026-11-29: the draw tag, the
 > derived par, the staff's shift drink, the fridge, the market run as the first job; prices by the
 > bottle poured, `--premium`, `--tip`, wages at ~1z an hour)
 > · ⭐ **the off-shift stay** (§ *The off-shift stay*, 2026-11-29: the shiftie floor, round-by-round
@@ -549,9 +549,9 @@ leaves the shopping list. The ice trade stays for venues with no power.
 **⭐ The cellar and the node.** The cellar (§ *The cellar and the room*, unminted — the lounge has the
 bar, the lounge and the office) holds the kegs, the overstock and **the node**: *"the mana is free and
 powered off of some natural mana source the whole bar/lounge area feeds off of."* The lounge is not in
-the city's dimension, so no grid reaches it: a **mana generator** off the node powers the fridge, the
+the city's dimension, so no grid reaches it: a **mana converter** (renamed from *generator* — nothing makes mana; [energy-industry-slate](../trades/energy-industry-slate.md) § 6) off the node powers the fridge, the
 TVs and the lights. Free because the node is the site's (the mana pack's *nodes are Ricardian land*),
-but **bounded** — the node delivers at a rate, the generator converts at η 0.40
+but **bounded** — the node delivers at a rate, the converter turns it to electricity at η 0.40
 ([arcane-science.md](../../arcane-science.md) § *The price list*), and a draw above it browns the
 lounge out. The rate is sized for the lounge's load **and** the TPA terminal, which draws on the same
 node ([fast-travel-slate](../engine/fast-travel-slate.md) § *Whose mana*).
@@ -567,7 +567,7 @@ is the first job behind the bar, later.
 
 Builds on § *The cellar and the room* (one `down` from the bar; kegs feeding the taps through the pump's
 *a tap that reads its main*; one open bottle of each spirit on the back-bar, the rest below) and on
-§ *Demand at the bar* (the node and its generator; the keeper's three-way match as she puts away —
+§ *Demand at the bar* (the node and its converter; the keeper's three-way match as she puts away —
 [eternal-city-slate](./eternal-city-slate.md) § 6c).
 
 1. **The node is a spring** — mana welling up with water, and **the lounge's cistern is fed by it**: one

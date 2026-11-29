@@ -4,15 +4,17 @@
 > [electricity.md](../../subsystems/electricity.md); the commodity-generic
 > supply ladder shipped for WATER only (`Conduit` + `SupplyState`) →
 > [watershed.md](../../subsystems/watershed.md)
+> ⭐⭐⭐ **The umbrella is [energy-industry-slate](./energy-industry-slate.md)** (2026-11-29) — the one model
+> (sources · carriers · consumers · the industry) and the order (E1–E5 before parcels, as this slate's
+> build). ✅ Corrected there: the street-lighting goods leg (the `FuelStore`), hydro as content (the
+> aqueduct house) and the supply reference (`GridPowered`) all SHIP — struck from Left below.
 > **Left:** ⭐⭐ **power as a good, LEADING** (§ *Power is a good*, 2026-11-29 — import interties with
 > capacity and a posted tariff, source capacity, load shedding, metered billing; first, for Eternal
-> City) · ⭐ **street lighting's missing goods leg** (see § below — the
-> first demand case, and it is already live and calibrated) · the supply
-> reference on `Energized` fixtures · outage propagation + directional
+> City) · outage propagation + directional
 > network failure over exit edges · gas as the second conduit commodity ·
 > the kitchen as residential demand case · use-metered billing (Law 2) ·
-> the ownership fork (office vs corpo vs co-op) · hydro generation as
-> content · the lineman rotation
+> the ownership fork (office vs corpo vs co-op) ·
+> the lineman rotation
 > **Size:** a build
 
 **Captured 2026-07-28**, out of the demo-content requirements
@@ -263,7 +265,7 @@ good for content authors (as we're seeing now)."* Rulings — *"yes to all three
 1. **Power is a metered good**, on the goods model ([demand-slate](../society/demand-slate.md)):
    energy in kWh at a rate in kW · an appliance draws while it runs (a `ColdStore`'s capacity, a
    lamp's wattage), summed on the meter over game time, reconciled on read · **sources** with a
-   capacity (a dam by head × flow, a fuel power house, the lounge's mana generator by node rate × 0.40)
+   capacity (a dam by head × flow, a fuel power house, the lounge's mana converter by node rate × 0.40)
    · **storage** (the aether-devices battery and charger) · **load above capacity sheds**, junior
    streets first — the shipped lamp-oil rule (`FuelStore` run dry) extended · **a meter and a bill**:
    the premises meter exists; a utility bills the kWh at its tariff and pays the generator or the

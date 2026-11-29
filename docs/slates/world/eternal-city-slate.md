@@ -91,7 +91,8 @@ The owner, rejecting a stand-in substation as a dodge: *"we actually do want pla
 the same way they can import goods, that's just good for content authors (as we're seeing now)."* So
 Eternal City is **born importing power**: the blind alley holds the **intertie** where the up-country
 line enters, with a contracted capacity and a posted tariff; one feeder runs it down Market Street to
-the shops, the bank and the street lights. It waits on the power-utility build's first wave
+the shops, the bank and the street lights. It waits on the power-utility build's first wave — E1–E5 of
+[energy-industry-slate](../trades/energy-industry-slate.md), which must land before parcels are granted —
 ([power-utility-slate](../trades/power-utility-slate.md) § *Power is a good*), which comes first.
 When Terminus gets its dam, the dam is the source the same feeders plug into.
 
