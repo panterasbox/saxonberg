@@ -826,6 +826,22 @@ test route). Index files (`CLAUDE.md`, `roadmap.md`, `slates/README.md`) are lef
 drive and the operator note from D14.
 **Commit:** `test(front-page-sources): the drive, the walk and the docs`
 
+✅ **W7 done** (drive, walk, docs; the full suite is the owner's). The harness gained `characters`/
+`character` (TestHooks, TestAuthRoutes, `Session.open`/`openAtRoster`) and the purge returns a kept
+account's Compact character to its first. The drive is `.dirty.` (four permanent Office releases; the
+Play block is a world-wide ranking). It found three code defects and one fixture defect (drive record).
+Decided: D25b, D26b.
+
+- **D25b — (build) the testbed counter's rope is bought in, never imported.** An import line is cloned
+  back to par by the hourly reset sweep in the same game hour the roster tick files the house's needs,
+  so a bought line that is also imported is never seen short. The line names the bank as supplier (it
+  sells none); the shelf fills only from `sell`. *Chosen by:* P3 (a line that can never be short is a
+  silent no) + the shipped supplier source.
+- **D26b — (build) a gig's *where* reads its zone's address when its place has none.** A place's graph
+  node carries only its own `_address`; the address resolve's step 2 is the zone's field. Read through
+  `ZoneApi.resolveZoneForPath(origin).lookupField('address')` — no place loaded. *Chosen by:* the
+  address subsystem's own resolve order.
+
 ---
 
 ## Reachability wiring
@@ -1013,4 +1029,66 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)*
+`packages/wire/tests/front-page-sources.dirty.wire.test.ts` on an owned world (`WIRE_PORT=2019`, the
+worktree DB dropped first), 2026-11-28. Soak drive: `front-page-sources.soak.wire.test.ts` (written,
+not run — the soak lane's).
+
+**Run 1 — 3/14.** Defects found (each a commit on the MR, `fix(front-page-sources): three defects the
+drive found`):
+
+1. **`compact character <playerId>` refused every real id** (`no-such-name`) — `nameAmong` lower-cases
+   the typed words and a player id is mixed-case, so character select's *Make this my Compact
+   character* could never work. The unit test used lower-case ids. Keywords lower-cased; a mixed-case
+   test added.
+2. **Every testbed gig was skipped as uncovered** (`ContractLogic: gig … which no Locality covers`) —
+   D26b.
+3. **The Compact character's name was the given name alone when it was not resident** (`standing`'s
+   pointer read *shown on founder* for *founder Second*; the host line flipped across a restart) — one
+   full-name read in `CompactLogic`; `standing` and `profile` ask `CompactApi.compactCharacterOf`.
+4. **Fixture: the bought rope line was never short** — D25b.
+
+Drive-side corrections: `who` lists a stranger as *a human* (ids come from each character's own line);
+a quoted greedy headline keeps its quotes (finding below); `config` is the Prime Minister's, so after
+step 3 it is typed as the founder's second character.
+
+**B2 — each checkpoint broken once, on one boot:** 2 (the founder's email appended to the host name),
+5 (the hand-off refusal skipped), 9 (`/auth/test-front` ignoring `now`), 11 (the needs filing skipped),
+14 (`compactPlayerId` dropped from `User.fieldMeta`) — each went red (2, 5, 9, 11, 14 and their
+cascades 3, 6, 12, 13); reverted.
+
+**Final run (run 13, on the world booted fresh for it and reused once) — 14/14 green.** The host line
+named *founder* then *founder Second* (*Acting Prime Minister*), and after the hand-off *founder
+Second · Acting Speaker of the Producer House* (the founder's next default seat); the event dropped
+at +1 s and the show rolled from Dec 5 18:00 UTC to Dec 12; the Gig, Hiring (*deckhand · the
+Kittiwake's company* — a house nobody visited) and Buying (*rope · the testbed hall*) lines came
+back after a restart with nobody near; hire, claim and restock each moved its line; Discord and
+Privacy set, the public record not; a restart read everything back.
+
+Drive-side staging the reruns needed (the drive runs twice on one world): the founder's Compact
+character reset in `beforeAll`; the run's event retracted in `afterAll` (the calendar holds four);
+the counter's rope bought out first; the venue's till funded by a recorded `reserve override` (the
+purge retires the scaffold's takings); a fresh seller with empty hands; and the cold world's first
+front reads asked again until the slice answers.
+
+Findings, not fixed here:
+
+- **D25's stand-up cannot be driven.** A filed `house-needs` report cannot be deleted from a drive
+  (`filed: business` refuses the plain write: *you don't have permission to write that document*), and
+  `NavigationApi.attachedWithin` is outside the eval sandbox, so neither "no report → a report" nor
+  "every attached house reported" can be staged or read. Unit-tested; logged per house on the world
+  (`stood up '/world/terminus/woodyard/idea/yard' to file its first needs report`). On the fresh world
+  all 78 attached houses had reports within the first game hours.
+- **The Hiring row is unstable across a restart** when two houses tie: two ships' companies offered
+  the same deckhand openings and the row named *the Corrigan's company* before a restart and *the
+  Kittiwake's company* after. Holders are counted from live actors (Risk 9), so a company's openings
+  move when its crew is not loaded. Step 14 compares the Buying and Gig rows exactly and the Hiring
+  row's presence. → the labor-market slate (Risk 9).
+- **A chattel-bound gig reads *deliver a marked item (ch-dpM…) to approach*** on the front page — the
+  board's own phrase, chattel-id fragment included. → owner's eye.
+- **A quoted headline keeps its quotes** (`press post "Office hours" …` stores `"Office hours"`) —
+  pre-existing; the front page would show them. → press.
+- **Step 12's *with none left the block is absent*** is not assertable on a world with other houses
+  hiring (the testbed's lines drop; the world's deckhands remain).
+- After a restart the first `/api/front` reads can drop the show slice (over its 1500 ms budget on a
+  cold world) — by design (D28); step 14 asks again until it answers.
+
