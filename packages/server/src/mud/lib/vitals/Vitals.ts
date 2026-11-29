@@ -133,8 +133,20 @@ export interface OperatingHand {
 
 /** The operation a body will take, and what on it the operation is for. */
 export type OperableAnswer =
-  | { ok: true; op: OperationDescriptor; wound?: Trauma; partKey?: string }
+  | { ok: true; op: OperationDescriptor; wound?: Trauma; partKey?: string; strain: OperationStrain }
   | OperableRefusal;
+
+/**
+ * ⭐ **What the patient's state costs the operation** (pain D12) — the
+ * multipliers on its duration and efficacy. An unconscious patient is
+ * `{1, 1}`; a conscious one flinches, eased by one minus their relief:
+ * `duration = 1 + (CONSCIOUS_DURATION_SCALE − 1)(1 − relief)`,
+ * `efficacy = 1 − (1 − CONSCIOUS_EFFICACY_SCALE)(1 − relief)`.
+ */
+export interface OperationStrain {
+  duration: number;
+  efficacy: number;
+}
 import { MagicGrid } from '../magic/Grid';
 import { MaterialApi } from '../../api/material';
 import { MagicApi } from '../../api/magic';
@@ -252,6 +264,41 @@ export const CONDITION_BAND_PHRASE: Readonly<Record<ConditionBand, string>> = {
   dying: 'is dying',
   dead: 'is dead',
 };
+
+/**
+ * ⭐⭐ **The felt-pain ladder** (pain S1) — no word below the first band,
+ * then sore · hurting · in agony. Bands only on the surface: the scalar
+ * stays inside the body (the `functionAt` precedent).
+ */
+export const PAIN_BANDS = ['none', 'sore', 'hurting', 'agony'] as const;
+export type PainBand = (typeof PAIN_BANDS)[number];
+
+/** What anyone can SEE of a body's pain (pain S10): sore never shows. */
+export type PainSign = 'wincing' | 'agony';
+
+/** One thing that hurts, as the body names it (pain D1). */
+export interface Hurt {
+  /** The part named, as prose (*"left foot"*): the site, or — for an
+   * interior site — its nearest exterior ancestor (*"torso"*). `null` when
+   * a condition's row gives no place. */
+  place: string | null;
+  /** The source is interior: worded as a region, never the organ. */
+  deep: boolean;
+  /** How it hurts — a noun phrase: *"a stinging pain"*, *"a deep ache"*. */
+  character: string;
+  /** This source's own band, felt (after relief). */
+  band: PainBand;
+}
+
+/** The body's pain as it stands (pain D1) — derived on every call. */
+export interface PainRead {
+  /** The felt band, after relief. */
+  band: PainBand;
+  /** The sources at `sore` or above after relief, worst first. */
+  hurts: Hurt[];
+  /** Relief is in force over a pain that would otherwise be felt. */
+  dulled: boolean;
+}
 
 /** A second derived state below death; recoverable. */
 export type Consciousness = 'conscious' | 'unconscious' | 'dead';
@@ -1121,8 +1168,21 @@ export interface Vitals {
   }): { accepted: number; reaction: 0 | 1 | 2 };
   /** Is the body under anaesthesia (an active `sedation` effect)? (D10) */
   isSedated(): boolean;
-  /** Active pain relief `[0,1]` from analgesia (D10). */
+  /** Active pain relief `[0,1]` from analgesia (D10) — the strongest in
+   * force; an entry with `atStage` counts only at/above that stage. */
   analgesiaRelief(): number;
+  /**
+   * ⭐⭐ **What this body feels** (pain D1) — its wounds and the conditions
+   * that declare `pain`, each through its nerves, combined (the worst
+   * sets the band, the rest lift it at most half again), scaled by one
+   * minus the strongest relief. An unconscious body feels nothing. Read
+   * AS THE BODY STANDS — no reconcile (the `capacityAsStands` rule: a
+   * room's reading never integrates the viewer). Stores nothing.
+   */
+  feltPain(): PainRead;
+  /** ⭐ What anyone can see (pain S10) — `wincing` at hurting, `agony` in
+   * agony, else `null`. Under relief the sign goes with the feeling. */
+  painSign(): PainSign | null;
 
   // ---------- conditions — both kinds, one collection ----------
   getConditions(): readonly ActiveCondition[];
@@ -1361,6 +1421,50 @@ function shellAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/** The cue's verb phrase for a felt band, with a place (*"is hurting"*). */
+const PAIN_PLACE_WORD: Record<PainBand, string> = {
+  none: '',
+  sore: 'is sore',
+  hurting: 'is hurting',
+  agony: 'is agony',
+};
+/** …and with no place (*"You are hurting."*). */
+const PAIN_SELF_WORD: Record<PainBand, string> = {
+  none: '',
+  sore: 'You are sore.',
+  hurting: 'You are hurting.',
+  agony: 'You are in agony.',
+};
+/** Where a hurt is, as the tail of *"You feel a stinging pain …"*. */
+function hurtWhere(h: Hurt): string {
+  if (h.place === null) return '';
+  return h.deep ? ` somewhere deep in your ${h.place}` : ` in your ${h.place}`;
+}
+
+/**
+ * ⭐⭐ **Pain on `look`** (pain D10). Yourself: one line per hurt, with its
+ * character and place, then *"The pain is dulled."* under relief. Anyone
+ * else: the sign only — wincing or in agony; sore shows nothing. The long
+ * description is reached by looking, so the viewer's light is `look`'s
+ * question, not this one's.
+ */
+function painAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  if (!MixinApi.isVitals(host)) return text;
+  let line: string;
+  if (host === viewer) {
+    const read = host.feltPain();
+    const lines = read.hurts.map((h) => `You feel ${h.character}${hurtWhere(h)}.`);
+    if (read.dulled) lines.push('The pain is dulled.');
+    if (lines.length === 0) return text;
+    line = lines.join(' ');
+  } else {
+    const sign = host.painSign();
+    if (sign === null) return text;
+    line = sign === 'agony' ? 'They are in agony.' : 'They are wincing.';
+  }
+  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
 export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
   // A class DECLARATION, not an expression: legacy decorators are only
   // valid on declarations, and `adoptMaterialState` carries a security
@@ -1375,6 +1479,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       sensesAugmenter,
       scarsAugmenter,
       shellAugmenter,
+      painAugmenter,
     ];
 
     /**
@@ -2010,18 +2115,154 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /** ⭐ Pain relief from active analgesia (D10) — the max `relief` over
-     * active afflictions, `[0, 1]`. Read by `OperationEngagement` (the
-     * conscious penalties scale by `1 − relief`) and by `look`/`assess`. */
+     * active afflictions, `[0, 1]`; an entry with `atStage` counts only
+     * at/above it (pain D7 — alcohol's deeper bands). Read by
+     * {@link feltPain} and by {@link operable}'s strain. */
     public analgesiaRelief(): number {
       let relief = 0;
       for (const c of this.conditions) {
         if (c.kind !== 'affliction') continue;
         const row = ConditionApi.conditions().need(c.templatePath);
         for (const e of row?.getSignature() ?? []) {
-          if (e.kind === 'analgesia') relief = Math.max(relief, e.relief);
+          if (e.kind === 'analgesia' && c.stage >= (e.atStage ?? 0)) {
+            relief = Math.max(relief, e.relief);
+          }
         }
       }
-      return relief;
+      return Math.max(0, Math.min(1, relief));
+    }
+
+    // ---------- ⭐⭐ pain — a derived read (pain D1–D7) ----------
+
+    /** A felt total, banded. The epsilon is `bandOf`'s: round decimals
+     * are not round in binary. */
+    private painBandOf(x: number): PainBand {
+      const EPS = 1e-9;
+      const at = HARM_DEFAULTS.PAIN_BAND_AT;
+      if (x >= at.agony - EPS) return 'agony';
+      if (x >= at.hurting - EPS) return 'hurting';
+      if (x >= at.sore - EPS) return 'sore';
+      return 'none';
+    }
+
+    /**
+     * ⭐ **Can this part still feel?** (pain D4) — the NERVE path only: the
+     * part's `innervatedBy`, else its nearest ancestor's that authors one,
+     * recursively through each conduit's own supply. Sensation is lost when
+     * any conduit on that path passes nothing (`conduitFunction` 0 —
+     * missing, or wounded to severity 3). ⚠ Not `functionScalar`: that
+     * mixes in the blood supply, and a tourniquet does not stop a hand
+     * hurting. Partial damage passes pain whole (neuropathy is a non-goal).
+     */
+    private canFeel(
+      key: string,
+      parts: readonly BodyPart[],
+      interior: (k: string) => boolean,
+      visited: Set<string>,
+    ): boolean {
+      const find = (k: string | null): BodyPart | undefined =>
+        k === null ? undefined : parts.find((p) => p.key === k);
+      let at = find(key);
+      while (at && (at.innervatedBy?.length ?? 0) === 0) at = find(at.parent);
+      if (!at) return true;
+      return (at.innervatedBy ?? []).every((nerve) => {
+        if (visited.has(nerve)) return true;
+        visited.add(nerve);
+        // The nerve itself, and every conduit it runs on up the tree (the
+        // lower spine hangs off the upper: a high cut numbs the legs too).
+        for (let up = find(nerve); up && interior(up.key); up = find(up.parent)) {
+          if (this.conduitFunction(up.key) === 0) return false;
+        }
+        return this.canFeel(nerve, parts, interior, visited);
+      });
+    }
+
+    /**
+     * The whole pain read, undulled and felt, AS THE BODY STANDS. ⚠ Runs
+     * under `_reconcilingConditions` so the consciousness and capacity
+     * reads inside it never reconcile (the `noticeGripLost` rule). ⚠ Array
+     * methods, no game-time cursor: a pure read, never a progression arm
+     * (`lint:condition-arms`).
+     */
+    private painNow(): {
+      conscious: boolean;
+      relief: number;
+      undulled: PainBand;
+      read: PainRead;
+    } {
+      const none: PainRead = { band: 'none', hurts: [], dulled: false };
+      const was = this._reconcilingConditions;
+      this._reconcilingConditions = true;
+      try {
+        if (this.consciousnessRead() !== 'conscious') {
+          return { conscious: false, relief: 0, undulled: 'none', read: none };
+        }
+        const self = this as unknown as Stuff;
+        const body = MixinApi.isOrganism(self) ? self.getBody() : null;
+        const parts = body?.getParts() ?? [];
+        const feels = (key: string): boolean =>
+          body === null || this.canFeel(key, parts, (k) => body.isInterior(k), new Set());
+        const where = (key: string): { place: string | null; deep: boolean } => {
+          if (body === null || body.getPart(key) === null) return { place: null, deep: false };
+          let at = key;
+          let deep = false;
+          while (body.isInterior(at)) {
+            deep = true;
+            const parent = body.getPart(at)?.parent ?? null;
+            if (parent === null) break;
+            at = parent;
+          }
+          return { place: partPhrase(at), deep };
+        };
+        type Source = { raw: number; place: string | null; deep: boolean; character: string };
+        const sources: Source[] = [];
+        this.conditions.forEach((c) => {
+          if (c.kind === 'trauma') {
+            const e = TRAUMA_BEHAVIOR[c.type].signature?.find((x) => x.kind === 'pain');
+            if (!e || e.kind !== 'pain' || !feels(c.site)) return;
+            const weight = c.dressed === true && e.treated !== undefined ? e.treated : e.perSeverity;
+            const raw = c.severity * weight;
+            if (raw > 0) sources.push({ raw, ...where(c.site), character: e.character });
+          } else if (c.kind === 'affliction') {
+            const row = ConditionApi.conditions().need(c.templatePath);
+            (row?.getSignature() ?? []).forEach((e) => {
+              if (e.kind !== 'pain') return;
+              if (e.site !== undefined && body?.getPart(e.site) && !feels(e.site)) return;
+              const raw = intensityOf(c) * e.perSeverity;
+              const at = e.site !== undefined ? where(e.site) : { place: null, deep: false };
+              if (raw > 0) sources.push({ raw, ...at, character: e.character });
+            });
+          }
+        });
+        sources.sort((a, b) => b.raw - a.raw);
+        const worst = sources[0]?.raw ?? 0;
+        const others = sources.slice(1).reduce((sum, x) => sum + x.raw, 0);
+        const D = HARM_DEFAULTS;
+        const total = worst + Math.min(D.PAIN_OTHERS_CAP * worst, D.PAIN_OTHERS_SHARE * others);
+        const relief = this.analgesiaRelief();
+        const keep = 1 - relief;
+        const undulled = this.painBandOf(total);
+        const hurts: Hurt[] = sources
+          .map((x) => ({ place: x.place, deep: x.deep, character: x.character, band: this.painBandOf(x.raw * keep) }))
+          .filter((h) => h.band !== 'none');
+        return {
+          conscious: true,
+          relief,
+          undulled,
+          read: { band: this.painBandOf(total * keep), hurts, dulled: relief > 0 && undulled !== 'none' },
+        };
+      } finally {
+        this._reconcilingConditions = was;
+      }
+    }
+
+    public feltPain(): PainRead {
+      return this.painNow().read;
+    }
+
+    public painSign(): PainSign | null {
+      const band = this.feltPain().band;
+      return band === 'agony' ? 'agony' : band === 'hurting' ? 'wincing' : null;
     }
 
     // ---------- the material fork family ----------
@@ -3082,8 +3323,16 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         return no('unskilled', { label: op.label, band: op.competence.band });
       }
       if (!hand.capabilities.includes(op.instrument)) return no('wrong-kit', { label: op.label });
-      if (op.anaesthesia === 'required' && this.getConsciousness() === 'conscious') return no('needs-anaesthesia');
-      return { ok: true, ...match };
+      const conscious = this.getConsciousness() === 'conscious';
+      if (op.anaesthesia === 'required' && conscious) return no('needs-anaesthesia');
+      // ⭐ Pain D12 — the body decides what its state costs the table.
+      const D = HARM_DEFAULTS;
+      const keep = conscious ? 1 - this.analgesiaRelief() : 0;
+      const strain: OperationStrain = {
+        duration: 1 + (D.CONSCIOUS_DURATION_SCALE - 1) * keep,
+        efficacy: 1 - (1 - D.CONSCIOUS_EFFICACY_SCALE) * keep,
+      };
+      return { ok: true, ...match, strain };
     }
 
     /** Every operation in `ops` this body's state calls for, most urgent (worst wound) first. */
@@ -3288,6 +3537,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           case 'function':
           case 'expression':
           case 'convalescence':
+          // ⭐ `pain` is a read too — `feltPain` (pain D2).
+          case 'pain':
             break;
         }
       }

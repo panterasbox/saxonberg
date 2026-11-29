@@ -331,6 +331,66 @@ export const HARM_DEFAULTS = {
   CONSCIOUS_DURATION_SCALE: 1.5,
   /** ⭐ …and lands at this fraction of the efficacy (they flinch) (D7). */
   CONSCIOUS_EFFICACY_SCALE: 0.8,
+  /**
+   * ⭐⭐ **How much each kind of wound HURTS**, per unit of severity (the
+   * `FUNCTION_LOSS_PER_SEVERITY` twin; read through each behavior's
+   * `pain` signature entry). The constraints the numbers hold, each
+   * pinned by a unit test: a splintable fracture (below the compound
+   * line, 1.5) can read agony and set reads sore; a rupture at its
+   * threshold (1) reads hurting and under willow tea reads sore; frozen
+   * frostbite is numb and rewarmed it burns.
+   */
+  PAIN_PER_SEVERITY: {
+    burn: 1.5,
+    caustic: 1.5,
+    fracture: 2.0,
+    avulsion: 1.5,
+    rupture: 1.5,
+    laceration: 0.8,
+    puncture: 0.8,
+    'foreign-body': 0.8,
+    contusion: 0.4,
+    // ⭐ Numb while frozen — the cold kills the nerve's signal. It burns
+    // once it is rewarmed (the `treated` weight below).
+    frostbite: 0,
+  } as Record<string, number>,
+  /** Pain per unit of severity once the wound is treated (`dressed`):
+   * set, closed, bandaged — or, for frostbite, REWARMED (worse). A type
+   * absent here hurts the same treated or not. */
+  PAIN_TREATED_PER_SEVERITY: {
+    fracture: 0.5,
+    avulsion: 1.2,
+    rupture: 0.8,
+    laceration: 0.65,
+    puncture: 0.65,
+    frostbite: 1.5,
+  } as Record<string, number>,
+  /** How each kind of wound hurts — the phrase the body says. */
+  PAIN_CHARACTER: {
+    burn: 'a burning pain',
+    caustic: 'a burning pain',
+    fracture: 'a sharp, deep pain',
+    avulsion: 'a tearing pain',
+    rupture: 'a deep ache',
+    laceration: 'a stinging pain',
+    puncture: 'a stinging pain',
+    'foreign-body': 'a stabbing pain',
+    contusion: 'an ache',
+    frostbite: 'a burning pain',
+  } as Record<string, string>,
+  /** The felt-pain band edges: sore · hurting · agony. ⭐ In ratio
+   * 2.5 = 1 / (1 − 0.6), so willow tea's relief drops exactly one band. */
+  PAIN_BAND_AT: { sore: 0.4, hurting: 1.0, agony: 2.5 },
+  /** ⭐ The combine rule: the worst source sets the band; the others add
+   * this share of their sum… */
+  PAIN_OTHERS_SHARE: 0.2,
+  /** …capped at this fraction of the worst — many small hurts lift the
+   * band at most half again. */
+  PAIN_OTHERS_CAP: 0.5,
+  /** ⭐ The re-read cadence (game seconds) while a body is hurt or
+   * medicated — the slate's *injured / medicated → minutes* row. A
+   * sample, not a prediction (owner, 2026-11-29). */
+  PAIN_REREAD_SEC: 300,
   /** Natural (undressed) severity decay per game-second, per trauma family. */
   LACERATION_HEAL_PER_SEC: 0.003,
   CONTUSION_HEAL_PER_SEC: 0.02,
@@ -828,11 +888,38 @@ export type VitalEffect =
       /**
        * ⭐ **Analgesia** (clinical-medicine D10) — READ, never integrated.
        * How much pain this condition dulls, `[0, 1]`. Read by
-       * `OperationEngagement` (a conscious patient's penalties scale by
-       * `1 − relief`) and by `look`/`assess` (*"the pain is dulled"*).
+       * `Vitals.analgesiaRelief` — the strongest relief in force — which
+       * scales the felt pain (`Vitals.feltPain`, *"the pain is dulled"*)
+       * and a conscious patient's strain on the table (`Vitals.operable`).
        */
       kind: 'analgesia';
       relief: number;
+      /** Counts only at/above this stage (alcohol's deeper bands); absent
+       * → whenever the condition is present. Same field as `sedation`. */
+      atStage?: number;
+    }
+  | {
+      /**
+       * ⭐⭐ **How much this hurts** (pain) — READ, never integrated. Pain
+       * is a derived read (`Vitals.feltPain`): nothing stores it. The
+       * intensity is the wound's severity or the affliction's
+       * `intensityOf`, times `perSeverity`; a wound that has been
+       * `dressed` (set, rewarmed, closed, bandaged) reads `treated`
+       * instead when declared. Declared by every wound type in
+       * {@link TRAUMA_BEHAVIOR} (weights in `HARM_DEFAULTS.PAIN_*`) and by
+       * any `Condition` row that hurts — no code for a new one.
+       */
+      kind: 'pain';
+      /** Pain per unit of intensity. */
+      perSeverity: number;
+      /** Pain per unit of severity once the wound is treated (`dressed`).
+       * TRAUMA only — `lint:conditions` refuses it on a row. */
+      treated?: number;
+      /** How it hurts, a noun phrase: *"a stinging pain"*, *"a deep ache"*. */
+      character: string;
+      /** Where a CONDITION hurts, a `body.*` key; absent → no place. A
+       * wound's own site is its place, so a trauma never authors this. */
+      site?: string;
     }
   | {
       /**
@@ -936,6 +1023,21 @@ export interface TraumaBehavior {
 const noop = (): void => {};
 
 /**
+ * ⭐ A wound type's `pain` entry, read from the `HARM_DEFAULTS.PAIN_*`
+ * dials — every one of the ten types declares one (frostbite is 0 only
+ * while frozen).
+ */
+const painOf = (type: TraumaType): VitalEffect => {
+  const treated = HARM_DEFAULTS.PAIN_TREATED_PER_SEVERITY[type];
+  return {
+    kind: 'pain',
+    perSeverity: HARM_DEFAULTS.PAIN_PER_SEVERITY[type] ?? 0,
+    ...(treated !== undefined ? { treated } : {}),
+    character: HARM_DEFAULTS.PAIN_CHARACTER[type] ?? 'a pain',
+  };
+};
+
+/**
  * ⭐ **What care quality buys the treated heal rate** (D5) — a treatment
  * done well (careQuality 1) heals at the full treated rate; a poor one
  * (careQuality 0) at half. Absent care quality reads as a competent `1`.
@@ -1035,6 +1137,7 @@ export const LACERATION_BEHAVIOR: TraumaBehavior = {
   // and a gashed hand does start to lose its grip — but the thing that
   // kills you is the blood, not the loss of function. Low on purpose.
   signature: [
+    painOf('laceration'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.laceration!,
@@ -1112,6 +1215,7 @@ export const CONTUSION_BEHAVIOR: TraumaBehavior = {
   // ⭐ The sparring currency: you are a little slower the morning after a
   // beating. Small on purpose — the fee for a fight you walked away from.
   signature: [
+    painOf('contusion'),
     {
       kind: 'reserve',
       reserve: 'endurance',
@@ -1157,6 +1261,7 @@ export const FRACTURE_BEHAVIOR: TraumaBehavior = {
   // exactly on the `impaired` band edge (1 − 0.5 × 1.2 = 0.4) — the
   // boolean rule this replaced, preserved at its own threshold.
   signature: [
+    painOf('fracture'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.fracture!,
@@ -1190,6 +1295,7 @@ export const BURN_BEHAVIOR: TraumaBehavior = {
   // the burn itself owns. ⚠ A bloodless clade absorbs this silently
   // (D22) — a construct that takes a fire blow has a burn, and no weep.
   signature: [
+    painOf('burn'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.burn!,
@@ -1255,6 +1361,7 @@ export const AVULSION_BEHAVIOR: TraumaBehavior = {
   // part's function is zero twice over (the weight takes it there, and
   // `missing` floors it anyway).
   signature: [
+    painOf('avulsion'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.avulsion!,
@@ -1287,6 +1394,7 @@ export const PUNCTURE_BEHAVIOR: TraumaBehavior = {
   // A narrow deep wound — slightly worse for the part than a cut of the
   // same severity, because it goes further in.
   signature: [
+    painOf('puncture'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.puncture!,
@@ -1353,6 +1461,7 @@ export const RUPTURE_BEHAVIOR: TraumaBehavior = {
   },
   resolution: 'surgery',
   signature: [
+    painOf('rupture'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.rupture!,
@@ -1418,6 +1527,7 @@ export const FOREIGN_BODY_BEHAVIOR: TraumaBehavior = {
   },
   resolution: 'extraction',
   signature: [
+    painOf('foreign-body'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY['foreign-body']!,
@@ -1451,6 +1561,7 @@ export const FROSTBITE_BEHAVIOR: TraumaBehavior = {
   ),
   resolution: 'warmth',
   signature: [
+    painOf('frostbite'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.frostbite!,
@@ -1514,6 +1625,7 @@ export const CAUSTIC_BEHAVIOR: TraumaBehavior = {
   // sentence. The VERB is `rinse`; this is what the wound asks for.
   resolution: 'rinsing',
   signature: [
+    painOf('caustic'),
     {
       kind: 'function',
       lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.caustic!,

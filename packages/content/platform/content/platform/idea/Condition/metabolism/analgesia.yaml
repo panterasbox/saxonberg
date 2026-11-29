@@ -1,6 +1,6 @@
 # Analgesia — pain dulled (clinical-medicine D10). Folk medicine anyone
-# can brew (willow tea), so NOT prescription-only. Read by an operation's
-# conscious penalties (they scale by 1 − relief) and by look/assess.
+# can brew (willow tea), so NOT prescription-only. Scales the felt pain
+# and a conscious patient's strain on the table by 1 − relief.
 class: /platform/idea/Condition
 data:
   name: analgesia
