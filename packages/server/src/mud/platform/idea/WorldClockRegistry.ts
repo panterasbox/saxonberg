@@ -552,8 +552,11 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     for (;;) {
       if (this.paused) break;
       const deadline = this.currentGameSeconds() + FIRE_EPSILON_S;
+      // ⚠ A schedule HELD because its host is out of the story (cast-in-winter
+      // D7) is not due: counting it spun this loop until the guard tripped
+      // (the drive's "heartbeat did not settle").
       const anyDue = [...this.schedules.values()].some(
-        (s) => s.nextFireAtS !== null && s.nextFireAtS <= deadline,
+        (s) => s.nextFireAtS !== null && s.nextFireAtS <= deadline && !s.suspended,
       );
       if (!anyDue) break;
       // ⚠⚠ **Re-rooted under OMNI scope, and a live drive is what proved

@@ -19,6 +19,11 @@ data:
 
     A three-legged stool stands by the first stall, worn dark on the seat. By the door, a scrubbed block and a knife on a nail: a dairy's bull calves do not go out to grass.
   coords: { x: 1, y: -6, z: 0 }
+  # ⭐ What it is made of (cast-in-winter W8): whitewashed brick under a
+  # slate roof — so the heat its herd gives off stays in long enough to
+  # matter (the byre warms with its cattle, D6).
+  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
+  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
   # ⭐ Its own floor row: the stalls foul by the animal-day (cleanliness D20).
   floor: { template: /world/terminus/hearts-delight/dairy/thing/byre-floor }
   exits:
@@ -26,6 +31,7 @@ data:
       destination: /world/terminus/hearts-delight/dairy/place/yard
       media: [ground]
       edgeMinutes: 1
+      door: /world/terminus/hearts-delight/dairy/thing/byre-door
   props:
     - /world/terminus/hearts-delight/dairy/thing/dairy-book
     - /world/terminus/hearts-delight/dairy/thing/calf-register
@@ -56,4 +62,4 @@ data:
     door:
       keywords: [door, light]
       description: |
-        Wide, and propped open. All the light in here comes through it.
+        Wide, and shut in the winter to keep the herd's warmth in; propped open in the summer. Most of the light in here comes through it.

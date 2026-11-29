@@ -274,7 +274,10 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public getBehaviors(): readonly BehaviorSpec[] {
-      if (this._lent.size === 0) return this.behaviors;
+      // ⚠ A row with no behaviors of its own carries `null` here (the
+      // cash-and-carry clerk, agent-taxonomy); every reader iterates this,
+      // and since cast-in-winter every NPC is asked where it goes off shift.
+      if (this._lent.size === 0) return this.behaviors ?? [];
       const out: BehaviorSpec[] = [...(this.behaviors ?? [])];
       for (const lent of this._lent.values()) for (const l of lent) out.push(l.spec);
       return out;
