@@ -323,8 +323,12 @@ export const HARM_DEFAULTS = {
    * (D8) — `suture` refuses it *"a bandage will do"*. */
   SUTURE_MIN_SEVERITY: 1.0,
   /** ⭐ A fracture at/above this severity is COMPOUND (D7): `splint`
-   * refuses it and it wants surgical setting. */
-  COMPOUND_FRACTURE_SEVERITY: 1.5,
+   * refuses it and it wants surgical setting. ⚠ It must sit ABOVE the
+   * blunt fracture threshold (`response.blunt.fractureThreshold`, 1.5):
+   * a bone breaks before it is driven through the skin. It was 1.5 too, so
+   * every blunt break was compound and no splint ever set one (found by
+   * the pain drive; pinned by a test). */
+  COMPOUND_FRACTURE_SEVERITY: 2.5,
   /** ⭐ An aborted operation leaves the wound this much worse (D7). */
   OPERATION_ABORT_WORSEN: 0.5,
   /** ⭐ Operating on a CONSCIOUS patient takes this much longer (D7). */

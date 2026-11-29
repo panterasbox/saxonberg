@@ -939,7 +939,8 @@ Read first, in this order:
 
 **Blocking drive** — `packages/wire/tests/pain.dirty.wire.test.ts`, owned
 world on port 2016, four runs (2026-11-29). **Final: 16 / 17 requirement
-steps green; step 9 (the splint) red on finding F1 — the owner's call.**
+steps green; step 9 (the splint) red on finding F1 — fixed in review (owner:
+"fix the thing"), to be re-driven at `/finalize`.**
 
 ⚠ **The drive stands in the `/world/testbed` scaffold**, not the Delve and
 the infirmary the requirements name: `lint:wire-content` refuses a new drive
@@ -962,13 +963,16 @@ hearth`, `warm by hearth`) · 11 staged · 12 staged (alcohol dosed to band 3)
 0.8 = 1.2 / 1.5 · 14 staged · 15 restart, a fresh body with a fracture · 16–17
 a clock jump of 6 h / 15 m.
 
-**What the drive found** — every one was fixed in this MR except F1:
+**What the drive found** — fixed in this MR except F5 (clinical-medicine's dose model):
 
-- **F1 (pre-existing, harm model — OWNER'S CALL).**
+- **F1 (pre-existing, harm model) — FIXED in review on the owner's word.**
   `response.blunt.fractureThreshold` (1.5) equals `COMPOUND_FRACTURE_SEVERITY`
   (1.5), so **no blunt blow ever lands a fracture `splint` will take** (*"That
-  break is too bad for a splint. It wants surgery."*). Not changed here: it
-  moves the splint/surgery line, which is the harm model's, not pain's.
+  break is too bad for a splint. It wants surgery."*). The compound line
+  rose to 2.5 (and `compound-fracture`'s `minSeverity` with it): a bone breaks
+  before it is driven through the skin, so a closed break 1.5–2.5 is the
+  splint's. Lowering the break threshold instead would have changed how
+  often bones break in every fight. A unit test pins compound > break.
 - **F2 (pre-existing) — `Metabolic.introduceToxin`.** It added the dose to a
   body whose metabolism clock was stale, so the next read integrated the gap
   after the dose and cleared it; and it derived no condition until something

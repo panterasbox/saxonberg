@@ -229,9 +229,8 @@ suite('pain — the body tells you, others see it, relief dulls it', () => {
 
   it('9 · ⭐ a splint — agony down to sore', async () => {
     const c = await open('painsplint', WARD);
-    // ⚠ FINDING F1: `response.blunt.fractureThreshold` (1.5) equals
-    // `COMPOUND_FRACTURE_SEVERITY` (1.5) — no blunt blow lands a fracture
-    // `splint` will take. Staged at the threshold; the owner decides.
+    // A blunt break at the threshold (1.5) — a closed fracture a splint sets
+    // (F1: the compound line was 1.5 too, so none ever could; it is 2.5).
     log('step 9 wound', await wound(c, 'body.arm.left', 'blunt', 1.5));
     log('step 9 body', await bodyOf(c));
     await conscious(c);

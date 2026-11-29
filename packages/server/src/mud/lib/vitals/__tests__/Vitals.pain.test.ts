@@ -12,6 +12,9 @@
  */
 
 import '../../../../test-bootstrap';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import YAML from 'yaml';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import Species from '../../../platform/idea/species/Species';
@@ -303,5 +306,14 @@ describe('pain — the felt read', () => {
     sore.afflict(wound('contusion', 'body.arm.left', 1.5));
     expect(look(sore, other)).not.toMatch(/wincing|agony/);
     expect(look(sore, sore)).toContain('You feel an ache in your left arm.');
+  });
+  it('⭐ a blunt blow can break a bone a splint will set — the compound line is above the break line', () => {
+    // The shipped blunt fracture threshold, read from its settings row.
+    const rows = YAML.parse(
+      readFileSync(fileURLToPath(new URL('../../../../../../content/platform/content/settings/response.yaml', import.meta.url)), 'utf8'),
+    ).settings as { key: string; value: string }[];
+    const breaks = Number(rows.find((r) => r.key === 'response.blunt.fractureThreshold')?.value);
+    expect(breaks).toBeGreaterThan(0);
+    expect(HARM_DEFAULTS.COMPOUND_FRACTURE_SEVERITY).toBeGreaterThan(breaks);
   });
 });
