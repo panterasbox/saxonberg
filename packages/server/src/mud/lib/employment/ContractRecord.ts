@@ -195,9 +195,9 @@ export class ContractRecord extends Document {
   /**
    * ⭐ The gig's act in words — *deliver rope to plaza*, *watch gate*,
    * *clean hall* — from its one clause, with no reward, no claimant and no
-   * poster (front-page-sources S12). The board's line and the front page's
-   * *Gig* row both say it; moved here from `JobBrowseController` so the
-   * record owns its own clause's sentence.
+   * poster (front-page-sources S12). The `job` board's fallback line says
+   * it; moved here from `JobBrowseController` so the record owns its own
+   * clause's sentence.
    */
   actPhrase(): string {
     const condition = this.clause?.condition;
@@ -231,8 +231,7 @@ export class ContractRecord extends Document {
    * category gig by its category's words. ⚠ Never a key, a path or an id:
    * a body bound by identity, a one-item gig posted before the kind was
    * stamped, or a row with no `shortDescription` answers `null`, and the
-   * caller decides — the front page skips the gig, the board falls back to
-   * {@link actPhrase}.
+   * caller decides — the `job` board falls back to {@link actPhrase}.
    */
   async namedActPhrase(): Promise<string | null> {
     const condition = this.clause?.condition;

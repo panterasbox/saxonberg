@@ -58,9 +58,8 @@ export default class JobBrowseController extends JobControllerBase {
 
   private async describeGig(gig: ContractRecord, giverKey: string): Promise<string> {
     const short = gig.contractId.slice(0, SHORT_ID_LEN);
-    // ⭐ One wording with the front page (D26c, lens 2): the rows' own names
-    // where they resolve; the board alone falls back to the leaf phrase, so
-    // every gig stays listed and claimable by its id.
+    // ⭐ The rows' own names where they resolve (D26c, lens 2); else the
+    // leaf phrase, so every gig stays listed and claimable by its id.
     const act = (await gig.namedActPhrase()) ?? gig.actPhrase();
     const mode =
       gig.claimMode === "open-bounty"

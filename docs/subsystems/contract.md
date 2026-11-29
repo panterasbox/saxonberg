@@ -381,7 +381,7 @@ chattel ref at `job post`, `templatePath`, since the chattel registry records
 none), a category gig by its category's words. When a word cannot be found
 the method answers `null`.
 
-⭐ **One wording (lens 2).** `job`'s board line says the named phrase, and
+⭐ **The board's line (lens 2).** `job`'s board line says the named phrase, and
 falls back to `actPhrase()` (the rows' leaf keys — *deliver
 crate to bar*) when a name is missing, because every posted gig must stay
 listed and claimable by its id.

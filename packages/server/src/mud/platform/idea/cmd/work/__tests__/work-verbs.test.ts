@@ -264,7 +264,7 @@ describe("work verbs", () => {
     expect(record?.clause?.condition.item).toMatchObject({ templatePath: MARKED_CRATE });
   });
 
-  it("⭐ D26c: the board says the rows' own names — one wording with the front page", async () => {
+  it("⭐ D26c: the board says the rows' own names", async () => {
     const rows: Record<string, Record<string, unknown>> = {
       [CRATE]: { shortDescription: "tea crate", register: "indefinite" },
       [DEST]: { shortDescription: "taproom", register: "definite" },

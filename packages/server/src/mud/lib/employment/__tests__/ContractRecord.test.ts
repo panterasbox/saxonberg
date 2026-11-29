@@ -196,7 +196,7 @@ describe("⭐⭐ watch accrual — presence, not a verb", () => {
 });
 
 
-describe("ContractRecord.actPhrase — the gig's act, the board's and the front page's words (front-page-sources S12)", () => {
+describe("ContractRecord.actPhrase — the gig's act, the board's fallback words (front-page-sources S12)", () => {
   const condition = (c: Record<string, unknown>) =>
     makeRecord({ clause: { shape: "achieve", condition: c } } as unknown as Partial<ContractRecord>);
 

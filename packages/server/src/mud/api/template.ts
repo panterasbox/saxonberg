@@ -192,8 +192,8 @@ export class TemplateApi {
    * `register`, as a {@link NounPhrase} (`extends:` resolved) — or `null`
    * when there is no such row or it names nothing. Load on use: one row
    * read by path, nothing instanced. For a surface that must name a KIND
-   * or a place without standing it up (the front page's *The world needs*,
-   * the `job` board — front-page-sources D26c); never a key in its place.
+   * or a place without standing it up (the `job` board's gig lines —
+   * front-page-sources D26c); never a key in its place.
    */
   public static async presentationOf(path: string): Promise<NounPhrase | null> {
     return logic().presentationOf(path);
