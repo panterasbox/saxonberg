@@ -393,6 +393,28 @@ cloakroom rises inside the Assembly hall; the Post keeps its newsroom.
 3. **Members only**, by a key credential that comes and goes with membership
    ([moderation-slate](../society/moderation-slate.md) § 25h).
 
+## 8g. The newsroom (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+The watch-house's shape, with one rule on top: **what the windows test needs is ours to build; everything else is the
+Editor in Chief's.**
+
+1. **Two rooms:**
+
+   | room | who | what is in it |
+   |---|---|---|
+   | **the front room** | anyone | **the front page, live** (the press room); **the masthead** — the Editor in Chief's row (*waiting* → *voting* → a name) and the open seats; **the charter on the wall** — the independence the homepage claims, there to read; **the story desk** — leave a news tip, through the shipped anonymous press room ([press.md](../../subsystems/press.md)); **the moderators' tip jar**, with the open-matter guard ([moderation-slate](../society/moderation-slate.md) § 25h) |
+   | **the newsroom floor** | the Post's staff, by a key that comes with the seat | the public channels' queue and who is on shift; empty desks |
+
+   The front room makes the fourth estate **legible** — what the Post published, who runs it, what its charter
+   promises, where to bring a story. *Story desk* (news) and *tip jar* (money) are named apart on purpose.
+2. ⭐ **Everything beyond the windows is the Editor in Chief's to decorate** — furniture, layout, the walls, whether
+   there is a morgue or a press — **with title to the newsroom**: the Post holds it, so a new Editor in Chief's first act
+   can be redecorating (§ 7's *editable by those who hold it*). The owner: *"placeholder content for whoever comes along
+   as editor in chief to decide how they wanna decorate"* (§ 8c).
+3. **On the Square** — the Post runs the public square, so its front page faces where every visitor arrives.
+4. **The story desk is a box, not a clerk** — NPCs hold only mechanical seats, and the floor stays empty until people sit
+   at it ([journalism-slate](../society/journalism-slate.md) § *NPCs and players*).
+
 ## 9. Open
 
 1. **TPA access policy** — instinct: maximally open; the capital being reachable is the point.
