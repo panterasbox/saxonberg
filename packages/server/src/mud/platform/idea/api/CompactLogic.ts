@@ -543,16 +543,6 @@ export class CompactLogic extends ApiLogic {
     return compactCharacterOfImpl(subject);
   }
 
-  /** See {@link CompactApi.isCompactCharacter}. */
-  @CallSecurity(CompactApiCallers)
-  public async isCompactCharacter(subject: Stuff | null): Promise<boolean> {
-    if (subject === null) return false;
-    const playerId = playerIdOfQuick(subject);
-    if (playerId === null) return false;
-    const user = await accountOf(subject);
-    return user !== null && user.compactCharacterId() === playerId;
-  }
-
   /** See {@link CompactApi.designateCompactCharacter}. */
   @CallSecurity(CompactApiCallers)
   public async designateCompactCharacter(

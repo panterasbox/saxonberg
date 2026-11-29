@@ -342,16 +342,6 @@ export class CompactApi {
   }
 
   /**
-   * Is `subject` (a body) its account's Compact character? The question a
-   * ballot verb asks before it casts the account's vote (D5). Fails closed.
-   */
-  public static async isCompactCharacter(
-    subject: Stuff | null
-  ): Promise<boolean> {
-    return logic().isCompactCharacter(subject);
-  }
-
-  /**
    * Narrow-entry mutation: make `playerId` the Compact character of the
    * acting account. Refuses a guest (`compact-no-account`), a character
    * not on the account (`compact-not-yours`), no change

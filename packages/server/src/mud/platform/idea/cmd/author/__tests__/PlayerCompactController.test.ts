@@ -217,7 +217,7 @@ describe('player compact (the Compact character, in the game)', () => {
     const user = await account(['p1', 'p2']);
     const second = body('p2', user);
     expect(await CompactApi.compactCharacterOf(second)).toEqual({ playerId: 'p1', name: 'Odile Marsh' });
-    expect(await CompactApi.isCompactCharacter(second)).toBe(false);
+    expect((await CompactApi.compactCharacterOf(second))?.playerId).not.toBe('p2');
   });
 
   it('makes the character giving it the Compact character, saved, and the payload carries the id', async () => {
@@ -226,7 +226,7 @@ describe('player compact (the Compact character, in the game)', () => {
     const ctx = await playerCompact(second);
     expect(refusedWith(ctx)).toBeUndefined();
     expect(user.compactCharacterId()).toBe('p2');
-    expect(await CompactApi.isCompactCharacter(second)).toBe(true);
+    expect((await CompactApi.compactCharacterOf(second))?.playerId).toBe('p2');
     expect(payloadsSent()).toContainEqual({ compactPlayerId: 'p2' });
     expect(textSent()).toMatch(/Tamsin Reed is your Compact character now/);
     // Saved to the account's own row.
@@ -245,7 +245,7 @@ describe('player compact (the Compact character, in the game)', () => {
     );
     await playerCompact(second);
     expect(user.compactCharacterId()).toBe('p2');
-    expect(await CompactApi.isCompactCharacter(first)).toBe(false);
+    expect((await CompactApi.compactCharacterOf(first))?.playerId).toBe('p2');
   });
 
   it('refuses no change', async () => {

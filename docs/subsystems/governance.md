@@ -205,8 +205,8 @@ untouched — any character, by play standing.
   § The front door). Neither can carry a credential.
 - ⚠ **Deferred seams**: no character deletion ships — the act that adds it
   calls the same lock and relies on the first-character fallback; the
-  ballot verb asks `CompactApi.isCompactCharacter` before
-  `ConvictionApi.hold`.
+  ballot verb compares `CompactApi.compactCharacterOf(...)` with the voter
+  before `ConvictionApi.hold`.
 
 ## The Api / Logic surface
 
