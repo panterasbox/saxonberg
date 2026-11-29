@@ -92,6 +92,36 @@ the owner when W6 starts.
 13. **A sandbox copy** resolves amenities inside its own circle scope and
     never draws on the real town's supply.
 
+### Reconciled with what the agents pass shipped (build start, 2026-11-29)
+
+!695 merged as `ee346a4f5`. Read against the code it left:
+
+- **R1 — `fends` is a row line, not code.** It goes in `behaviors:` on
+  `/stuff/agent/person` (abstract; `behaviors` merge by entry, keyed by
+  `brain`). Every person inherits it; a person who must not fend states
+  `{ remove: /lib/behavior/fends, why: … }`. D12's "`NPC.onCreate` adds the
+  spec" is void.
+- **R2 — `stokes` is a seat duty.** It is declared in `positions[].duties` on
+  the house (`while: shift` is the default gate, lent by
+  `NPC.reconcileSeats`). D12's retirement of its `fire`/`fuel` config stands:
+  it reads `amenities.fire`/`fuel` of the house whose seat lent it (the
+  lending source names the house), and the first-burner fallback is deleted
+  (exception 7). Its own shift check is now redundant with the lend gate and
+  goes.
+- **R3 — one kit path.** `Position.kit` stays the declaration of a seat's
+  work clothes. `NPC.seatKit` (chattel ids by `<house>#<position>`) is the
+  one record of the house's pieces on a body: D14's `borrowed` is **not**
+  added; `seatKit` carries what `borrowed` would have (weather layers off a
+  peg are recorded under the same source). `reconcileSeats`' step 3
+  (`wearGarments` at take-up, destruct at release) is replaced by
+  `dress()`/`hangUp()`: kit goes on at shift start and back on the house's
+  pegs at shift end. A house with no pegs keeps today's behavior for its kit
+  (minted on take-up, destructed on release), so no house loses its kit.
+- **R4 — `Costumed` stays** as the person's own clothes (the row's
+  `costume:`), as D14 says. The student parent is gone; the person kind's
+  plain clothes are what a newcomer-to-the-cold Cast wears.
+- **R5 — `Business.offShift` is still there**, so W5's deletion stands.
+
 ## Requirements conflicts
 
 Planning found these. None is absorbed silently; each states the plan default.
