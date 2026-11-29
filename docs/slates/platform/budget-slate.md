@@ -212,6 +212,14 @@ Equity:Founder                       what the founder puts in personally
   filled; until then the accounts are by function, and every seat they would belong to is the
   founder's.
 
+## Driving the books (2026-11-29) **[DECIDED — the owner: *"yes to all"*]**
+
+The owner will manage the budget by driving Claude: *"I'm gonna wanna manage the budget myself through just driving a
+claude agent."* **No MCP is needed for the books** — the journal is a file in the repo, so a Claude Code session edits it
+and merges it (*the books get code review*). A small **`books` skill** in `.claude/skills/` — knowing the chart of
+accounts and the journal's format — makes it reliable: *book the AWS invoice*, *open a proposal for a bigger server*,
+*close it when the spend starts*. In-game acts go through the game MCP ([game-mcp-slate](./game-mcp-slate.md)).
+
 ## Lens pass
 
 1. **Pedagogy** — ⭐ better than expected. Real double-entry in a real
