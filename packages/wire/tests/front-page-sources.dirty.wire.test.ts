@@ -9,12 +9,13 @@
  *  2  instant · staged — the founder, two characters, no hand-off: the
  *     host line is the FIRST character, *Acting Prime Minister*; no
  *     credential in any anonymous body or in `office list`
- *  3  instant · player — at character select, `compact character <id>`
- *     moves the host line to the second character
+ *  3  instant · player — at character select, `play <id> --compact`
+ *     moves the host line to the second character; `player show` says so
  *  4  instant · player — `standing` on each of the two characters
  *  5  instant · player — a hand-off to a non-Compact character refused;
  *     to the Compact character accepted; *Acting Prime Minister* gone
- *  6  instant · player — the holder cannot change faces while seated; the
+ *  6  instant · player — the holder cannot change faces while seated
+ *     (`player compact`, and `play --compact` stays at the roster); the
  *     seat vacated, they can
  *  7  instant · player — a notice, a dated event, a repost and a
  *     members-only release; the public archive
@@ -217,13 +218,11 @@ const note = (line: string): void => {
 
 suite('front-page sources — the host, the voice, the calendar, the needs, the footer', () => {
   beforeAll(async () => {
-    // Rerunnable: a run that died before its afterAll may have left the
-    // founder's second character as the Compact one. Put the first back.
-    const at = await Session.openAtRoster('founder', { characters: 2 });
-    const first = String(at.session.rosterCharacters()[0]?.playerId ?? '');
-    await at.session.cmd(`compact character ${first}`);
-    at.session.close();
     founder0 = await Session.open('founder', { startLocation: PLAZA, characters: 2, streamer: true });
+    // Rerunnable: a run that died before its afterAll may have left the
+    // founder's second character as the Compact one. Put the first back
+    // (refused `compact-unchanged` when it already is — either is fine).
+    await founder0.cmd('player compact');
     expectOk(await founder0.cmd(`config stream.featuredProgram ${PROGRAM}`));
   }, 300_000);
 
@@ -243,12 +242,7 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
       pen?.close();
     }
     await founder0?.cmd(`office vacate ${PM}`).catch(() => undefined);
-    const f = await Session.openAtRoster('founder', { characters: 2 }).catch(() => null);
-    if (f) {
-      const first = String(f.session.rosterCharacters()[0]?.playerId ?? '');
-      if (first) await f.session.cmd(`compact character ${first}`).catch(() => undefined);
-      f.session.close();
-    }
+    await founder0?.cmd('player compact').catch(() => undefined);
     founder0?.close();
     founder1?.close();
     writer?.close();
@@ -289,14 +283,15 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
   }, 120_000);
 
   it('step 3 [instant · player] — at character select, the second character becomes the Compact character', async () => {
+    // The card's "Play as my Compact character" sends this line (D3b).
     const at = await Session.openAtRoster('founder', { characters: 2 });
-    const chose = await at.session.cmd(`compact character ${founderSecondId}`);
-    expectOk(chose);
+    await at.session.play(founderSecondId, ' --compact');
     at.session.close();
     const host = (await front()).show?.host;
     expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
-    // Bare `compact` in the game says the same.
-    expect(plain(await founder0.prose('compact'))).toContain(FOUNDER_SECOND);
+    // `player show` in the game says the same, on the other character.
+    const shown = plain(await founder0.prose('player show'));
+    expect(shown, shown).toMatch(new RegExp(`no — ${FOUNDER_SECOND} is your Compact character`));
     note(`3 green: host ${JSON.stringify(host)}`);
   }, 120_000);
 
@@ -340,17 +335,23 @@ suite('front-page sources — the host, the voice, the calendar, the needs, the 
   }, 240_000);
 
   it('step 6 [instant · player] — the holder cannot change faces while seated; once vacated, can', async () => {
+    // In the game: the other character asks to be the one.
+    const locked = await holder1.cmd('player compact');
+    expect(reasonOf(locked), JSON.stringify(locked.notes)).toBe('compact-seated');
+    // At character select: refused, told why, and still at the roster.
     const altPlayer = await Session.openAtRoster(holderHandle, { characters: 2 });
     const altId = String(altPlayer.session.rosterCharacters()[1]?.playerId);
-    const locked = await holder0.cmd(`compact character ${altId}`);
-    expect(reasonOf(locked), JSON.stringify(locked.notes)).toBe('compact-seated');
-    expectOk(await founder0.cmd(`office vacate ${PM}`));
-    expectOk(await holder0.cmd(`compact character ${altId}`));
+    const atRoster = await altPlayer.session.cmd(`play ${altId} --compact`);
+    expect(reasonOf(atRoster), JSON.stringify(atRoster.notes)).toBe('compact-seated');
+    const stillThere = await altPlayer.session.cmd('look');
+    expect(JSON.stringify(stillThere.notes), 'still at the roster').toContain('unknown-verb');
     altPlayer.session.close();
+    expectOk(await founder0.cmd(`office vacate ${PM}`));
+    expectOk(await holder1.cmd('player compact'));
     expect((await front()).show?.host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     holder0.close();
     holder1.close();
-    note('6 green: compact-seated while seated; accepted after vacate; host back to Acting Prime Minister');
+    note('6 green: compact-seated while seated (player compact; play --compact stayed at the roster); accepted after vacate; host back to Acting Prime Minister');
   }, 180_000);
 
   it('step 7 [instant · player] — the Office publishes a notice, an event and a repost; a members-only release is hidden; the archive', async () => {

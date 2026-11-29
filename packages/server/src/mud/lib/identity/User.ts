@@ -101,9 +101,9 @@ export class User extends Document implements IUser {
 
   /**
    * The character this account takes part in the Compact through, as the
-   * player chose it with `compact character` — or unset, which means the
-   * first character. Read it through {@link compactCharacterId}, never
-   * directly: a stored id that is no longer one of `playerIds` is not an
+   * player chose it with `player compact` (or `play <id> --compact`) — or
+   * unset, which means the first character. Read it through
+   * {@link compactCharacterId}, never directly: a stored id that is no longer one of `playerIds` is not an
    * answer (front-page-sources D1).
    */
   compactPlayerId?: string;

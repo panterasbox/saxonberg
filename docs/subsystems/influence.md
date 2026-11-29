@@ -136,7 +136,8 @@ that is how the seam knows which host is the face. ⛔ Another player's view
 of a non-Compact character says NOTHING about where the figure lives — the
 link between an account's characters stays closed. At character select the
 roster payload carries `compactPlayerId`: the figures render on that card,
-the others say where they are and offer *Make this my Compact character*.
+the others say where they are and offer *Play as my Compact character*
+(`play <id> --compact`).
 
 #### ⚠⚠ Unresolved is a first-class outcome
 

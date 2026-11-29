@@ -171,7 +171,7 @@ Verified by opening the file, at `e203d1052`. Paths are from the repo root.
 |---|---|---|
 | S1 | `User.compactPlayerId` (field) + `User.compactCharacterId()` (method) | row 1 — **genuinely new**: searched `User`, `users.yaml`, `Avatar`, `AccountScoped`; nothing designates a character |
 | S2 | `CompactApi` statics `compactCharacterOf` · `isCompactCharacter` · `designateCompactCharacter` · `publicFaceOf` (+ `CompactLogic` impls) | rows 1–2 — methods on the existing meta-institution facade; no new Api |
-| S3 | the `compact` command view + `CompactController` / `CompactCharacterController` | row 1 — genuinely new verb (searched every pack's `cmd/`: no `compact` view) |
+| S3 | ⛔ D3b: no new verb — the `player compact` subcommand (`PlayerCompactController`) + `play --compact` (`PlayController`) | row 1 rejected in review: the act folds into `player` (who your character is) and `play` (entering) |
 | S4 | `ConvictionApi.positionsOf(subject)` (+ `Position` finder) | genuinely new read on the existing Api; the seven statics have none by subject |
 | S5 | `OfficeHolderResult` / `OfficeRosterRow` reshaped: the founder kind carries `holderPlayerId \| null`; **`founderLabel` deleted** from the type, the registry, `CompactApi`, `CompactLogic` | row 2 — generalize, the specific one gone |
 | S6 | `AccountSubjects.compact` + `standingForHost` returning a three-way `HostStanding` | row 1 — "only its display host changes"; one seam, three callers |
@@ -196,7 +196,7 @@ no new hook, no new module category, no new exported helper function.** One new 
 |---|---|---|---|---|---|---|
 | S1 | n/a (no command) | a field on the account's own record, written by one act and queried by the account — state, not vocabulary | none | none | `User` = "owns character slots" — which slot is the account's face is that | the default (first character) is stated in `compact`'s help and shown at character select |
 | S2 | n/a | n/a | callers ask the facade; nobody tests a giver's class | no existing call answers any of the four | `CompactApi` = "the single meta-institution facade" | `designate` refuses with a reason, never substitutes |
-| S3 | the view's help states the default, both locks and both places it is typed | n/a | one controller for `Login` and an embodied body — it asks the facade for the acting account | `office assign` seats; nothing designates | category `governance` beside `office` | bare `compact` only reads |
+| S3 | the view's help states the default, both locks and both places it is typed | n/a | one controller for `Login` and an embodied body — it asks the facade for the acting account | `office assign` seats; nothing designates | category `governance` beside `office` | `player show` only reads (D3b) |
 | S4 | n/a | n/a | none | `positionOf` is one row by full key; this is all rows by subject | conviction's own Api | read only |
 | S5 | `office list` prints a character or *the founder* — help updated | n/a | the three-kind union is unchanged; one field renamed | removes a label, adds none | the registry = "who holds an office" | the founder default resolving to a character is printed as *(by default)* |
 | S6 | `standing`'s help says where Make and Fund are shown | n/a | every caller switches on the same closed union — that is the union's purpose, not a destination test | replaces the old return, does not sit beside it | `AccountScoped` = "the account seam for account-level standing" | the *elsewhere* arm replaces a silent omission |
@@ -226,12 +226,26 @@ no new hook, no new module category, no new exported helper function.** One new 
   D1's fallback. "Refused while seated or with a vote open" is `CompactLogic`'s lock (D4), the same
   function the change refusal uses; the future delete act calls it. Nothing is stubbed. → Deferred
   seams.
-- **D3 — the verb is `compact`, category `governance`.** Bare `compact` prints your account's
+- **D3 — ⛔ superseded by D3b.** ~~the verb is `compact`, category `governance`.~~ Bare `compact` prints your account's
   Compact character and what it carries. `compact character <character>` designates; `<character>`
   is a `string` matched against **your own account's** characters by playerId, then by name
   (case-insensitive, exact) — never MQL (an offline character is not runtime stuff). Contributed to
   an embodied body from `Persona.ts` beside `office.yaml`, and to `Login` beside `play.yaml`, so
   character select and the game type the same command. Lens 2: one command a player learns once.
+- **D3b — no new verb: `player compact` in game, `play --compact` at character select (owner,
+  review 2026-11-29). Supersedes D3 and D6a.** The owner refused minting `compact` just to choose a
+  face. In the game, `player compact` (`/platform/idea/cmd/author/PlayerCompactController`, a
+  subcommand of the `player` view beside `name`/`pronouns`, no argument) makes the character giving
+  it the Compact character; `player show` adds a line saying whether this is the one and what that
+  means (bare `player` is the framework's *requires a subcommand*, listing `compact`). At character
+  select, `play <id> --compact` (an option on `play.yaml`, `PlayController`) designates FIRST and
+  enters only if it stands — a refusal is worded by its row and the player stays at the roster, the
+  `--watch` pattern; `compact-unchanged` there is not a refusal (the state asked for holds), so it
+  enters. The card's control sends `play <id> --compact`, relabeled *Play as my Compact character*.
+  Neither verb names a character by words, so `CompactApi.ownCharacterNamed` is deleted (D6a's
+  binder); `designateCompactCharacter` is gated `AnyOf` those two controllers. The `compact` view,
+  `CompactController`, `CompactCharacterController` and their rows are deleted, and neither
+  `Persona` nor `Login` contributes a `compact` view. The logic did not move (CompactLogic/User).
 - **D4 — the lock.** `designateCompactCharacter` refuses when the **current** Compact character
   (a) is the *explicit* holder of any office (an `office_holders` row) → `compact-seated` with the
   office's name, or (b) holds any conviction position (`ConvictionApi.positionsOf(identityPath)`
@@ -252,7 +266,7 @@ no new hook, no new module category, no new exported helper function.** One new 
   payload `{ compactPlayerId }`; the client stores it. No controller asks whether the giver is a
   `Login`.
 
-- **D6a — (build) the words are named by the one rule, not a hand compare.** `lint:hand-matchers`
+- **D6a — ⛔ superseded by D3b (no words to name).** (build) the words are named by the one rule, not a hand compare. `lint:hand-matchers`
   refused D3's "playerId, then exact name" match. The binder is now `CompactApi.ownCharacterNamed
   (subject, words)` → `GrammarApi.nameAmong` over the account's own characters (keywords: name,
   id), named in the controller with `this.named` (so a tie prompts and an unknown word is
@@ -326,8 +340,8 @@ no new hook, no new module category, no new exported helper function.** One new 
   only in `selfDigest` — the owner's own card — and `ProfileControllerBase` prints the sentence;
   a stranger's card never composes a digest, so it cannot carry it. On character select the
   account's Make/Fund meters left the header band and render in the Compact character's detail
-  (`compact-figures`); every other detail says where they are and carries *Make this my Compact
-  character* (`compact-elsewhere`), which sends `compact character <playerId>`; the Compact card's
+  (`compact-figures`); every other detail says where they are and carries *Play as my Compact
+  character* (`compact-elsewhere`; D3b — was *Make this my…*), which sends `play <playerId> --compact`; the Compact card's
   roster row wears a `COMPACT` flag. The client stores `compactPlayerId` from the roster frame and
   from any `shell.result` frame whose payload carries one (the designation's answer).
   *Chosen by:* D13 + the nearest pattern (the roster's honest-state figures).
@@ -498,7 +512,7 @@ No field lands on `Thing`, `Location`, `Agent`, `Avatar` or any base class.
 - **Person keys** — every key is a `playerId` or an identity path; nothing keys on
   `getTemplatePath()` (`lint:person-keys`, `lint:lineage-keys`).
 - **Wizard axis** — no `isWizard` anywhere in this build.
-- **One view, one word** — one new view (`compact`); `program schedule` and `press post` change
+- **One view, one word** — no new view (D3b: `player compact` and `play --compact`); `program schedule` and `press post` change
   arguments, not words. Subcommand `character` is one word (`lint:subcommand-words`).
 - **American English** — *program*, *color*, *center* in every new name and row.
 - **P3 refuse / skip / throw** — every refusal is a reason row (D4, D10, D17, D19). Skips, each
@@ -608,8 +622,8 @@ client `components/CharacterSelect.tsx`, `store/index.ts`, `services/websocket.t
 the designation payload), and the shelf row that reads `makeStanding`.
 **Acceptance:** unit tests on the three-way answer; `standing` on each of two characters; the self
 profile; another player's profile of the non-Compact character carries no pointer; character select
-renders the figures on the Compact card and a *Make this my Compact character* control on the others
-that sends `compact character <playerId>` (client test).
+renders the figures on the Compact card and a *Play as my Compact character* control on the others
+that sends `play <playerId> --compact` (client test; D3b).
 **Commit:** `feat(standing): Make and Fund are shown on the Compact character`
 
 ✅ **W2 done.** `AccountSubjects.compact` (`{ subject, playerId }`, filled by
@@ -901,8 +915,8 @@ Each reproduced by a unit test first (B2). Decided: D14b, D26c, D28b, D14c, D14d
 
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
-| choose a Compact character | `compact character <character>` (view `platform/cmd/governance/compact.yaml`) | `Persona.ts` contributions (every embodied body) **and** `Login.commandContributions.self`; the character-select control sends the same line | `users.compactPlayerId` | the `User` is already in hand on the session's `Interactive` | `character`: `type: string, required: true` — ⚠ a required arg with no default fails closed and silent; the controller test dispatches the line with and without it |
-| read it | bare `compact`; `standing`; character select | same | derived (D1) | same | none |
+| choose a Compact character | `player compact` (view `platform/cmd/author/player.yaml`) · `play <id> --compact` (view `platform/cmd/charactergen/play.yaml`) — D3b | the `player` view (every body, `Avatar`) · `play` (`Login`); the character-select control sends `play <id> --compact` | `users.compactPlayerId` | the `User` is already in hand on the session's `Interactive` | `character`: `type: string, required: true` — ⚠ a required arg with no default fails closed and silent; the controller test dispatches the line with and without it |
+| read it | `player show`; `standing`; character select | same | derived (D1) | same | none |
 | hand-off refusal | `office assign` (shipped) | shipped | `office_holders` | `User.find({ playerIds })` | shipped |
 | the host line | none (anonymous read) | `/api/front` → `show.host` | program document + `office_holders` + `users` | the program by `stream.featuredProgram` (shipped); the founder by credential | n/a |
 | dated events | `press post --on --at --zone` | `press` is afforded as shipped (publishing position) | release document, card key `eventAt` | `findByKey` under the stocked publisher's `feedPath` | options are `type: string`, validated by `WallTime`; each bad value has a reason row |
@@ -952,7 +966,7 @@ the Prime Minister's seat vacated, `stream.featuredProgram` and the three `front
 |---|---|---|---|
 | 1 | page complete with reads stalled | instant · staged | `/api/front` with one slice forced to throw (route test covers the budget); the walk covers the paint |
 | 2 | founder, two characters, no hand-off → *first · Acting Prime Minister*; no credential | instant · staged | `Session.open('founder', { characters: 2, streamer: true })`, feature the program; assert `show.host`; assert `founder@e2e.local` is in no anonymous body (`/api/front`, `/api/press/releases`, `/api/press/public`) |
-| 3 | choose the second at character select | instant · player | a roster session sends `compact character <id>`; `/api/front` names the second |
+| 3 | choose the second at character select | instant · player | a roster session sends `play <id> --compact` (D3b); `/api/front` names the second; `player show` on the first says so |
 | 4 | `standing` on each | instant · player | two sessions, `character: 0` and `1` |
 | 5 | hand-off refused then accepted; *Acting* gone; `office list` | instant · player | a second account with `characters: 2`; reason `office-needs-compact-character`; `show.host` has no seat (the founder no longer holds it) |
 | 6 | holder cannot change while seated; after vacate, can | instant · player | reason `compact-seated`; `office vacate`; accepted |

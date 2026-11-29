@@ -638,8 +638,9 @@ function AccountMeters({ account }: { account: AccountStandingPayload }) {
 /**
  * ⭐ The Compact section of a character's detail (front-page-sources D13).
  * On the account's Compact character: the account's Make and Fund. On any
- * other: where they are, and the one control that moves them — which
- * sends the same `compact character` line the game takes.
+ * other: where they are, and the one control that moves them — it enters
+ * as this character and makes it the Compact character first
+ * (`play <id> --compact`, D3b; in the game the same act is `player compact`).
  */
 function CompactSection({
   entry,
@@ -665,7 +666,7 @@ function CompactSection({
     );
   }
   const compact = roster.find((r) => r.playerId === compactPlayerId);
-  const cmd = `compact character ${entry.playerId}`;
+  const cmd = `play ${entry.playerId} --compact`;
   return (
     <div data-testid="compact-elsewhere">
       <SectionLabel>Make and Fund</SectionLabel>
@@ -678,7 +679,7 @@ function CompactSection({
           data-testid={`roster-compact-${entry.playerId}`}
           onClick={() => onSendCommand(cmd)}
         >
-          Make this my Compact character
+          Play as my Compact character
         </CompactAction>
         <SendsAs>sends as {cmd}</SendsAs>
       </EnterBlock>

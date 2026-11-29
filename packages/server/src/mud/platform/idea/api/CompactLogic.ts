@@ -22,7 +22,6 @@ import { Refusal } from "../../../lib/errors";
 import { ConvictionApi } from "../../../api/conviction";
 import { PersistableApi } from "../../../api/persistable";
 import { Mixins } from "../../../lib/mixin";
-import { GrammarApi, type NameAnswer } from "../../../api/grammar";
 import { OFFICE_APPARATUS } from "../../../lib/governance/Office";
 import type {
   OfficeHolderResult,
@@ -118,7 +117,7 @@ async function accountOfPlayer(playerId: string): Promise<User | null> {
 
 /** A character's name: its body's while it is here, else its record's. */
 /**
- * A character's FULL name — what the roster card, `compact`, `standing` and
+ * A character's FULL name — what the roster card, `player`, `standing` and
  * the front page's host line all print. ⚠ Live or not, the same words: the
  * stored given name alone (`storedNameOf`) left an offline Compact
  * character as *Odile* where a resident one read *Odile Marsh* (W7 drive).
@@ -164,30 +163,6 @@ async function compactLockOf(playerId: string): Promise<Refusal | null> {
   const open = await ConvictionApi.positionsOf(identityPathOf(playerId));
   if (open.length > 0) return new Refusal("compact-vote-open", { name });
   return null;
-}
-
-/**
- * ⭐ The account's character the player's words name, by the one naming
- * rule (`GrammarApi.nameAmong`): its name, or its id. Only the account's
- * own characters are entries — an offline character is not runtime stuff,
- * so this is never MQL (D3). A session with no account is refused
- * `compact-no-account` (a reason, never a bare null).
- */
-async function ownCharacterNamedImpl(
-  subject: Stuff,
-  words: string
-): Promise<NameAnswer<string> | Refusal> {
-  const user = await accountOf(subject);
-  if (!user || user.playerIds.length === 0) return new Refusal("compact-no-account", {});
-  const entries = [];
-  for (const id of user.playerIds) {
-    const name = await characterName(id);
-    // ⚠ Both keywords LOWER-CASED: `nameAmong` lower-cases the typed words,
-    // and a player id is mixed-case — a raw id never matched, so character
-    // select's `compact character <playerId>` was refused (W7 drive).
-    entries.push({ value: id, keywords: [name.toLowerCase(), id.toLowerCase()], title: name });
-  }
-  return GrammarApi.nameAmong(words, entries);
 }
 
 /**
@@ -543,15 +518,6 @@ export class CompactLogic extends ApiLogic {
     if (playerId === null) return false;
     const user = await accountOf(subject);
     return user !== null && user.compactCharacterId() === playerId;
-  }
-
-  /** See {@link CompactApi.ownCharacterNamed}. */
-  @CallSecurity(CompactApiCallers)
-  public async ownCharacterNamed(
-    subject: Stuff,
-    words: string
-  ): Promise<NameAnswer<string> | Refusal> {
-    return ownCharacterNamedImpl(subject, words);
   }
 
   /** See {@link CompactApi.designateCompactCharacter}. */

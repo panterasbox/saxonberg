@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
-import { openWorldAs, runCommand, uniqueHandle, mintSession } from './helpers';
+import { openWorldAs, runCommand, uniqueHandle, mintSession, commandInput } from './helpers';
 
 /**
  * ⭐⭐ The front-page-sources walk — what a stranger SEES of the facts the
@@ -16,8 +16,9 @@ import { openWorldAs, runCommand, uniqueHandle, mintSession } from './helpers';
  *   6  the footer: Discord and Privacy set, the public record not
  *   7  phone width: no horizontal scroll; sign-in, the show, the chambers
  *      with the Play block, then the notices and the calendar
- *   8  character select: the figures on the Compact card; *Make this my
- *      Compact character* moves them; the front page names the new one
+ *   8  character select: the figures on the Compact card; *Play as my
+ *      Compact character* enters as that one and makes it the Compact
+ *      character (`play <id> --compact`); the front page names the new one
  */
 
 const CLIENT_URL = process.env.E2E_CLIENT_URL ?? 'http://localhost:5173';
@@ -218,9 +219,11 @@ test.describe('front-page sources, in a browser', () => {
       await expect(s.getByTestId(`roster-compact-flag-${firstId}`)).toBeVisible();
       await cards.nth(1).click();
       await expect(s.getByTestId('compact-elsewhere')).toBeVisible();
-      await s.getByTestId(`roster-compact-${secondId}`).click();
-      await expect(s.getByTestId('compact-figures')).toBeVisible({ timeout: 30_000 });
-      await expect(s.getByTestId(`roster-compact-flag-${secondId}`)).toBeVisible();
+      const compactButton = s.getByTestId(`roster-compact-${secondId}`);
+      await expect(compactButton).toHaveText('Play as my Compact character');
+      await compactButton.click();
+      // It enters the world as that character (D3b): the cockpit's input.
+      await expect(commandInput(s)).toBeVisible({ timeout: 30_000 });
       await selCtx.close();
       await expect.poll(async () => (await frontBody()).show?.host?.name, { timeout: 30_000 }).toBe(`${hostHandle} Second`);
       const again = await visitor(browser);

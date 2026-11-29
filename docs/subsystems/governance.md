@@ -179,12 +179,15 @@ untouched — any character, by play standing.
   `playerIds`, else the first character, else none. An account that never
   chose has its first; a stale id can never strand one; nothing is
   migrated (D1).
-- **Chosen** with `compact character <character>` (`governance/compact.yaml`,
-  afforded to every body from `Persona` and to the pre-world `Login`, so
-  character select and the game type the same line; the screen's *Make this
-  my Compact character* sends it). Named among the account's OWN characters
-  by `GrammarApi.nameAmong` (`CompactApi.ownCharacterNamed`), never MQL —
-  an offline character is no runtime Stuff. Bare `compact` reads.
+- **Chosen** with no verb of its own (D3b — the owner refused a new verb):
+  in the game, `player compact` (`PlayerCompactController`) makes the
+  character you are playing the Compact character; at character select,
+  `play <id> --compact` (`PlayController`) makes it the Compact character
+  and then enters — a refused designation is told and the player stays at
+  the roster (already-the-one is no refusal there: it enters). The card's
+  *Play as my Compact character* sends that line. Neither names a
+  character by words: the giver, or the roster's id. `player show` says
+  whether this character is the one, with a line on what that means.
 - **The lock** (`CompactApi.designateCompactCharacter`): refused while the
   current Compact character is the EXPLICIT holder of an office
   (`compact-seated`, naming it) or holds any conviction position

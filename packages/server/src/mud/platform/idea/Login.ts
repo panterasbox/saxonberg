@@ -140,10 +140,9 @@ export default class Login extends LoginBase {
   static commandContributions: CommandContributions = {
     self: [
       "platform/cmd/charactergen/embody.yaml",
+      // ⭐ `play <id> --compact` also chooses the Compact character at
+      // character select; in the game it is `player compact` (D3b).
       "platform/cmd/charactergen/play.yaml",
-      // ⭐ The Compact character is chosen at character select as well as in
-      // the game — one command, learned once (front-page-sources D3).
-      "platform/cmd/governance/compact.yaml",
     ],
     peers: [],
     environment: [],

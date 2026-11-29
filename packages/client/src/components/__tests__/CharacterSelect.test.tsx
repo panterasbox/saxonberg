@@ -265,7 +265,7 @@ describe('CharacterSelect', () => {
       expect(screen.queryByTestId('roster-compact-flag-p2')).toBeNull();
     });
 
-    it('says where the figures are on another card, and its control sends compact character', () => {
+    it('says where the figures are on another card, and its control sends play --compact', () => {
       seed(two(), { make: 'rising' }, 'p1');
       const send = renderSelect();
       act(() => screen.getByTestId('roster-card-p2').click());
@@ -273,7 +273,8 @@ describe('CharacterSelect', () => {
       const elsewhere = screen.getByTestId('compact-elsewhere');
       expect(elsewhere.textContent).toMatch(/shown on Maren Vask, your Compact character/);
       act(() => screen.getByTestId('roster-compact-p2').click());
-      expect(send).toHaveBeenCalledWith('compact character p2');
+      expect(send).toHaveBeenCalledWith('play p2 --compact');
+      expect(screen.getByTestId('roster-compact-p2').textContent).toBe('Play as my Compact character');
     });
 
     it('moves the figures when the answer names a new Compact character', () => {

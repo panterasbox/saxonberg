@@ -1,4 +1,4 @@
-# `compact character <name>` naming the character that already is the
+# `player compact` from the character that already is the
 # account's Compact character (front-page-sources D4).
 facts:
   name: text

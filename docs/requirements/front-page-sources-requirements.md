@@ -124,7 +124,10 @@ operator can set.
 
 ### The Compact character
 - **One per account, always** — the account's first character by default; the player can choose
-  another from character select or in the game.
+  another from character select (entering as it: *Play as my Compact character*) or in the game (the
+  character they are playing). ⭐ No verb of its own (owner, review 2026-11-29): it is a fact about
+  *who your character is* and a way to *enter* — the player's own settings and the play act carry it,
+  and the player's settings say whether this character is the one.
 - **It may not change** while it holds a Compact seat or has a vote open (no switching faces to dodge
   accountability); the refusal says which.
 - **What it carries:** the account's labor and capital standing (displayed there, not on the other
@@ -212,8 +215,9 @@ Tags: pace · assertion.
 2. *instant · staged* — The founder account has two characters and has handed off no seat; the
    featured program is the founder's. The show tile reads *<first character's name> · Acting Prime
    Minister*. Nowhere on the page or in the HTML is the founder's email or handle.
-3. *instant · player* — Signed in as the founder, at character select, they choose their second
-   character as their Compact character. The front page now names the second character.
+3. *instant · player* — Signed in as the founder, at character select, they enter as their second
+   character, making it their Compact character (*Play as my Compact character*). The front page now
+   names the second character; the first character's own settings say the second is the one.
 4. *instant · player* — In the game, `standing` on the Compact character shows labor and capital; on
    the other character it shows play standing and says the account's figures are on the Compact
    character.
@@ -222,7 +226,9 @@ Tags: pace · assertion.
    player's Compact character: accepted. The front page's host line drops *Acting Prime Minister* (the
    founder no longer holds it); `office list` names the new holder.
 6. *instant · player* — The new holder tries to change their Compact character: refused while they hold
-   the seat. The seat reverts to the founder; the change is now accepted.
+   the seat — in the game from their other character, and at character select, where they are told why
+   and stay at the roster rather than entering. The seat reverts to the founder; the change is now
+   accepted.
 7. *instant · player* — The Office of the Prime Minister publishes a notice and an `event` release dated
    next Tuesday, and reposts a Gazette notice. The front page shows *From the Office of the Prime
    Minister* with all three (the repost with *— from the Terminus Gazette*); a members-only release is

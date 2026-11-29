@@ -250,8 +250,8 @@ class WebSocketClient {
       }
       useStore.getState().setCharGenState(payload as CharGenStatePayload);
     });
-    // ⭐ The answer to `compact` / `compact character` carries the account's
-    // Compact character, so character select moves its figures with no
+    // ⭐ The answer to `player compact` / `play <id> --compact` carries the
+    // account's Compact character, so the client moves its figures with no
     // second read (front-page-sources D6). The prose still reaches the
     // catch-all like any other result.
     this.onTopic("shell.result", (frame) => {

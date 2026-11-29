@@ -660,7 +660,7 @@ interface StoreState
   /**
    * The account's **Compact character** — the one character it takes part
    * in the Compact through, whose card carries the account's figures. From
-   * the roster frame, and moved by the answer to `compact character`.
+   * the roster frame, and moved by the answer to `play <id> --compact`.
    * Absent until the server names one.
    */
   compactPlayerId?: string;
@@ -671,7 +671,7 @@ interface StoreState
     accountName?: string,
     compactPlayerId?: string,
   ) => void;
-  /** The server's answer to `compact` / `compact character`. */
+  /** The server's answer to `player compact` / `play <id> --compact`. */
   setCompactPlayerId: (compactPlayerId: string) => void;
   /**
    * The current char-gen step state, from the most recent

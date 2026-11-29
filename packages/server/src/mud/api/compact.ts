@@ -41,7 +41,6 @@ import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
 import { AccessApi } from "./access";
 import type { Refusal } from "../lib/errors";
-import type { NameAnswer } from "./grammar";
 
 export type { OfficeHolderResult, OfficeRosterRow, OfficeAssignResult };
 
@@ -311,7 +310,8 @@ export class CompactApi {
   // Every account takes part in the Compact through ONE character: it
   // shows the account's labor and capital standing, casts the account's
   // vote, and alone may hold a Compact office. The first character by
-  // default; `compact character` chooses another.
+  // default; `player compact` (or `play <id> --compact` at character
+  // select) chooses another.
 
   /**
    * The Compact character of `subject`'s account — `subject` being a body
@@ -336,30 +336,21 @@ export class CompactApi {
   }
 
   /**
-   * Which of `subject`'s account's own characters the player's words name
-   * — by name or by id, through the one naming rule — for the
-   * `compact character` verb to bind. A session with no account behind
-   * it is refused `compact-no-account`.
-   */
-  public static async ownCharacterNamed(
-    subject: Stuff,
-    words: string
-  ): Promise<NameAnswer<string> | Refusal> {
-    return logic().ownCharacterNamed(subject, words);
-  }
-
-  /**
    * Narrow-entry mutation: make `playerId` the Compact character of the
    * acting account. Refuses a guest (`compact-no-account`), a character
    * not on the account (`compact-not-yours`), no change
    * (`compact-unchanged`), and — the lock — a current Compact character
    * that holds a handed-off Compact seat (`compact-seated`) or an open vote
-   * (`compact-vote-open`). Gated to the `compact character` verb's
-   * controller.
+   * (`compact-vote-open`). Gated to the two verbs that choose it:
+   * `player compact` in the game and `play <id> --compact` at character
+   * select (front-page-sources D3b).
    */
   @CallSecurity(
-    SecurityPolicies.FromModule(
-      "/platform/idea/cmd/governance/CompactCharacterController"
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule(
+        "/platform/idea/cmd/author/PlayerCompactController"
+      ),
+      SecurityPolicies.FromModule("/platform/idea/cmd/charactergen/PlayController")
     )
   )
   public static async designateCompactCharacter(
