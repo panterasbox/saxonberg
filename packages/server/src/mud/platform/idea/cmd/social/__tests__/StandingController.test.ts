@@ -14,7 +14,7 @@ import StandingController from '../StandingController';
 import { ConsumerApi } from '../../../../../api/consumer';
 import { RenownApi } from '../../../../../api/renown';
 import { InfluenceApi } from '../../../../../api/influence';
-import { PlayerApi } from '../../../../../api/player';
+import { CompactApi } from '../../../../../api/compact';
 import { Band } from '../../../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../../../lib/standing/InfluenceStanding';
 import { MessageApi } from '../../../../../api/message';
@@ -138,7 +138,7 @@ describe('StandingController render', () => {
       subject: '/platform/agent/Avatar/first',
       playerId: 'first',
     });
-    vi.spyOn(PlayerApi, 'storedNameOf').mockResolvedValue('Odile Marsh');
+    vi.spyOn(CompactApi, 'compactCharacterOf').mockResolvedValue({ playerId: 'first', name: 'Odile Marsh' });
 
     const actor = makeStuffAtPath(() => new Actor(), '/platform/agent/Avatar/second');
     const ctrl = makeStuff(() => new StandingController());

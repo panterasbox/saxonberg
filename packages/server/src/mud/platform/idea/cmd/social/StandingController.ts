@@ -23,8 +23,8 @@ import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { ConsumerApi } from '../../../../api/consumer';
 import { RenownApi } from '../../../../api/renown';
+import { CompactApi } from '../../../../api/compact';
 import { InfluenceApi } from '../../../../api/influence';
-import { PlayerApi } from '../../../../api/player';
 
 /** Identity-family self readout — reuse, don't invent a topic. */
 const TOPIC = 'act.deed';
@@ -81,7 +81,7 @@ export default class StandingController extends CommandController<CommandModel> 
         : makeStanding.at === 'compact-character'
           ? [
               `Make and Fund are your account's — they are shown on ${
-                (await PlayerApi.storedNameOf(makeStanding.playerId)) ??
+                (await CompactApi.compactCharacterOf(actor))?.name ??
                 'your Compact character'
               }, your Compact character.`,
             ]

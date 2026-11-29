@@ -20,6 +20,8 @@ import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
 import { User } from "../../../lib/identity/User";
 import { Refusal } from "../../../lib/errors";
 import { ConvictionApi } from "../../../api/conviction";
+import { PersistableApi } from "../../../api/persistable";
+import { Mixins } from "../../../lib/mixin";
 import { GrammarApi, type NameAnswer } from "../../../api/grammar";
 import { OFFICE_APPARATUS } from "../../../lib/governance/Office";
 import type {
@@ -115,10 +117,19 @@ async function accountOfPlayer(playerId: string): Promise<User | null> {
 }
 
 /** A character's name: its body's while it is here, else its record's. */
+/**
+ * A character's FULL name — what the roster card, `compact`, `standing` and
+ * the front page's host line all print. ⚠ Live or not, the same words: the
+ * stored given name alone (`storedNameOf`) left an offline Compact
+ * character as *Odile* where a resident one read *Odile Marsh* (W7 drive).
+ */
 async function characterName(playerId: string): Promise<string> {
   const live = PlayerApi.findAvatarByPlayerId(playerId);
   if (live) return live.getFullName();
-  return (await PlayerApi.storedNameOf(playerId)) ?? playerId;
+  const given = await PlayerApi.storedNameOf(playerId);
+  if (given === null) return playerId;
+  const surname = await PersistableApi.storedField(identityPathOf(playerId), Mixins.Named, "surname");
+  return typeof surname === "string" && surname ? `${given} ${surname}` : given;
 }
 
 /** The durable subject key a character's standing and positions are under. */
@@ -171,7 +182,10 @@ async function ownCharacterNamedImpl(
   const entries = [];
   for (const id of user.playerIds) {
     const name = await characterName(id);
-    entries.push({ value: id, keywords: [name.toLowerCase(), id], title: name });
+    // ⚠ Both keywords LOWER-CASED: `nameAmong` lower-cases the typed words,
+    // and a player id is mixed-case — a raw id never matched, so character
+    // select's `compact character <playerId>` was refused (W7 drive).
+    entries.push({ value: id, keywords: [name.toLowerCase(), id.toLowerCase()], title: name });
   }
   return GrammarApi.nameAmong(words, entries);
 }
@@ -293,11 +307,8 @@ async function publicFaceOfImpl(
   const account = await accountOfPlayer(playerId);
   const compact = account?.compactCharacterId() ?? null;
   if (compact === null) return null;
-  const live = PlayerApi.findAvatarByPlayerId(compact);
-  const name = live
-    ? live.getFullName()
-    : await PlayerApi.storedNameOf(compact);
-  if (!name) return null;
+  const name = await characterName(compact);
+  if (!name || name === compact) return null;
   const reg = lookupOfficeRegistry();
   if (reg) {
     for (const office of OFFICE_APPARATUS) {

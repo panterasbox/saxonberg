@@ -204,6 +204,14 @@ describe('compact (the Compact character)', () => {
     expect(user.compactCharacterId()).toBe('p1');
   });
 
+  it('⭐ designates by a MIXED-CASE id, as character select sends it (W7 drive)', async () => {
+    const user = await account(['Ab3XyZ', 'Qr7MnP']);
+    const first = body('Ab3XyZ', user);
+    const ctx = await run(first, { subcommand: 'character', character: 'Qr7MnP' } as CommandModel);
+    expect(refusedWith(ctx)).toBeUndefined();
+    expect(user.compactCharacterId()).toBe('Qr7MnP');
+  });
+
   it('works from a Login at character select', async () => {
     const user = await account(['p1', 'p2']);
     const interactive = makeStuff(() => new Interactive('sock-1', 'sess-1', user));

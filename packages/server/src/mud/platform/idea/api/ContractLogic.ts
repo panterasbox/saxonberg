@@ -56,6 +56,7 @@ import { DocumentApi } from "../../../api/document";
 import { GrammarApi } from "../../../api/grammar";
 import { NavigationApi } from "../../../api/navigation";
 import { AddressApi } from "../../../api/address";
+import { ZoneApi } from "../../../api/zone";
 import type { FrontNeedRow } from "@saxonberg/types";
 import type { Bank } from "../../../lib/banking/Bank";
 import type { Container } from "../../../lib/spatial/Container";
@@ -974,7 +975,15 @@ async function topOpenGigImpl(): Promise<FrontNeedRow | null> {
     .sort((a, b) => b.rewardMinor - a.rewardMinor || b.postedAt - a.postedAt);
   for (const record of open) {
     const node = record.origin ? await NavigationApi.node(record.origin) : null;
-    const address = node?.toGraphNode().address ?? null;
+    // ⚠ A place's graph node carries only its OWN `_address`; almost every
+    // place inherits its address from its zone (the address resolve's step
+    // 2). Read the zone's field when the node has none — no place is loaded
+    // (W7 drive: every testbed gig was skipped as uncovered).
+    let address: string | null = node?.toGraphNode().address || null;
+    if (address === null && record.origin) {
+      const zone = await ZoneApi.resolveZoneForPath(record.origin);
+      address = (await zone?.lookupField<string>("address")) || null;
+    }
     const locality = address ? AddressApi.coveringLocalityOf(address) : null;
     const where = locality?.getName().trim() ?? "";
     if (where === "") {

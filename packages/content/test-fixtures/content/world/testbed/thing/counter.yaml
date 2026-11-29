@@ -1,7 +1,8 @@
 # The shop counter — a Stock fixture (test-world-lifecycle D2; the general
-# store's counter is the exemplar). Two import lines (no `from:`) of the
-# platform's own goods, so the sweep restocks them to par from nothing and
-# the pack needs no other pack's rows. Self-service: the shop sells with or
+# store's counter is the exemplar). Two lines of the platform's own goods,
+# so the pack needs no other pack's rows: notebooks an import line (no
+# `from:`) the sweep restocks to par from nothing, rope a line the house
+# buys in. Self-service: the shop sells with or
 # without the attendant at it. ⚠ TEST-ONLY.
 class: /trade/shopkeeping/thing/Stock
 data:
@@ -17,10 +18,14 @@ data:
   businessPath: /world/testbed/idea/venue
   stockLines:
     - { itemTemplatePath: /platform/thing/book, par: 3 }
-    # ⭐ The house also BUYS rope (front-page-sources W4): a counter below
-    # par on a line it buys is the front page's *Buying* line, so a drive
-    # buys one and the venue's needs report names it.
-    - { itemTemplatePath: /platform/thing/rope, par: 2, buys: true }
+    # ⭐ The house BUYS rope (front-page-sources W4): a counter below par on
+    # a line it buys is the front page's *Buying* line. ⚠ Supplied, never
+    # imported (W7 drive): an import line is cloned back to par by the
+    # hourly reset sweep — the same hour the roster tick files the house's
+    # needs — so it was never seen short. The bank sells no rope, so the
+    # shelf fills only from what players `sell`; it starts short, and a
+    # drive restocks it by selling.
+    - { itemTemplatePath: /platform/thing/rope, par: 2, buys: true, from: { supplier: /world/testbed/idea/bank-business } }
   prices:
     /platform/thing/book: 2
     /platform/thing/rope: 3

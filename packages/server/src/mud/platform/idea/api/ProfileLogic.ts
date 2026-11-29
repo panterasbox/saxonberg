@@ -12,6 +12,7 @@ import { MixinApi } from '../../../api/mixin';
 import { ConnectionApi } from '../../../api/connection';
 import { RenownApi } from '../../../api/renown';
 import { InfluenceApi } from '../../../api/influence';
+import { CompactApi } from '../../../api/compact';
 import { ShellApi } from '../../../api/shell';
 import { SocialApi } from '../../../api/social';
 import type { PresenceStatus } from '@saxonberg/types';
@@ -324,7 +325,7 @@ export class ProfileLogic extends ApiLogic {
     const make = InfluenceApi.standingForHost(target, 'producer');
     const shownOn =
       make.at === 'compact-character'
-        ? await PlayerApi.storedNameOf(make.playerId)
+        ? ((await CompactApi.compactCharacterOf(target))?.name ?? null)
         : null;
     const digest: ProfileDigest = {
       renown: Band.fromScalar(RenownApi.renownOf(subjectId)).name,

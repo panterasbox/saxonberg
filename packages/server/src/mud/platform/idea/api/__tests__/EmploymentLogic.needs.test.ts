@@ -26,6 +26,8 @@ import { ContractApi } from '../../../../api/contract';
 import { DocumentApi } from '../../../../api/document';
 import { NavigationApi } from '../../../../api/navigation';
 import { AddressApi } from '../../../../api/address';
+import { ZoneApi } from '../../../../api/zone';
+import type { SpatialZone } from '../../../../lib/zone/SpatialZone';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { BankingApi } from '../../../../api/banking';
 import { StuffApi } from '../../../../api/stuff';
@@ -320,6 +322,18 @@ describe('ContractApi.topOpenGig — the one gig the front page names (D26)', ()
       gig('here', { rewardMinor: 1, clause: { condition: { template: 'watch', item: { kind: 'template', path: '/test/needs/thing/gate' }, destinationPath: '/test/needs/thing/gate', gameHours: 4 } } } as Partial<ContractRecord>),
     ]);
     expect(await ContractApi.topOpenGig()).toEqual({ kind: 'gig', what: 'watch gate', where: 'The Testbed' });
+  });
+
+  it('⭐ a place with no address of its own reads its ZONE\'s (W7 drive: every testbed gig was skipped)', async () => {
+    vi.spyOn(NavigationApi, 'node').mockImplementation((async () => ({
+      toGraphNode: () => ({ address: '' }),
+    })) as unknown as typeof NavigationApi.node);
+    vi.spyOn(ZoneApi, 'resolveZoneForPath').mockImplementation((async (path: string) =>
+      path.startsWith('/test/needs')
+        ? ({ lookupField: async () => 'testbed' } as unknown as SpatialZone)
+        : null) as typeof ZoneApi.resolveZoneForPath);
+    vi.spyOn(ContractRecord, 'findByKind').mockResolvedValue([gig('zoned', { rewardMinor: 9 })]);
+    expect(await ContractApi.topOpenGig()).toEqual({ kind: 'gig', what: 'deliver rope to yard', where: 'The Testbed' });
   });
 
   it('no open gig → null', async () => {

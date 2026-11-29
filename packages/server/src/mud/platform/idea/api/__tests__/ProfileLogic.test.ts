@@ -20,6 +20,7 @@ let statusNow = 'active';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { MixinApi } from '../../../../api/mixin';
 import { PlayerApi } from '../../../../api/player';
+import { CompactApi } from '../../../../api/compact';
 import { RenownApi } from '../../../../api/renown';
 import { InfluenceApi } from '../../../../api/influence';
 import { ConnectionApi } from '../../../../api/connection';
@@ -253,7 +254,7 @@ describe('ProfileLogic.composeRow — country always, status gated', () => {
       subject: '/platform/agent/Avatar/first',
       playerId: 'first',
     });
-    vi.spyOn(PlayerApi, 'storedNameOf').mockResolvedValue('Odile Marsh');
+    vi.spyOn(CompactApi, 'compactCharacterOf').mockResolvedValue({ playerId: 'first', name: 'Odile Marsh' });
     const me = makeTarget();
     const mine = await composer.composeCard(me, me);
     expect(mine.digest?.influence?.make).toBeUndefined();
