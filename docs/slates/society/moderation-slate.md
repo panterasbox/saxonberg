@@ -1293,6 +1293,54 @@ Each is a pool — the staff's money, split by hours clocked on, anonymous to th
 filed, a case (the US federal gratuity statute bars even small gifts to officials *for or because of* an official
 act). The show is private, so the guard does not apply there.
 
+### 25i. ⭐⭐⭐ Moderation is a trade (2026-11-29) **[DECIDED — the owner: *"yes to all four"*]**
+
+The owner: *"these different venues are actually going to be really important early on even if no one uses them
+because they really help describe the different types of moderation and that it's not just one thing here … we can
+publish some docs on how mods operate and even test for it in an exam, but no one reads that stuff unless they're stuck
+… what they know from what they see every day is these buildings as they walk around the game, even if they never go
+inside. so in that way they really frame the whole moderation economy."*
+
+1. **Moderation is a trade** — recorded in the [vocations register](../../vocations.md) § *Moderation*, examined like
+   every other:
+
+   | every trade has | moderation's |
+   |---|---|
+   | a Discipline, or a tree | `moderation` and its branches (2) |
+   | a guild | the moderators' guild (§ 25h) |
+   | a school | courses at the university; the placement exam (§ 25f) |
+   | employers | the Post · the Constabulary · the floor · the show |
+   | venues you see from the street | the newsroom · the watch-house · the Assembly's cloakroom · the studio's green room · the guild hall |
+   | tools | the moderation verbs, the ladder deciding how far (§ 25e) |
+   | reference | the help system — read when stuck |
+
+2. ⭐ **A Discipline tree — different institutions need different mods:**
+
+   | node | practised by | the real skill |
+   |---|---|---|
+   | **moderation** (root) | everyone | presiding — keeping a conversation usable, de-escalating, reporting with context |
+   | ↳ **parliamentary procedure** | the floor's deputies | Robert's Rules — recognition, the order of business, points of order |
+   | ↳ **editorial standards** | the Post's moderators | curation and fairness — a public editor's ethics |
+   | ↳ **peacekeeping and process** | constables | the lightest measure that stops the harm; holds; bringing matters to court |
+   | ↳ **community moderation** | the show's mods | live chat culture across carriers |
+
+   *A parent's standing derives from its children* ([assessment-slate](./assessment-slate.md) § 3): the `moderation` band
+   is the overall picture, and **each body's seats read their own node** (refining § 25e — the Constabulary's seats read
+   *peacekeeping and process*, the floor's *parliamentary procedure*). One profession, distinct specialties.
+3. **The venues are the trade's face** — built early because they explain the trade whether or not anyone goes in: five
+   houses on the streets say moderation is five jobs before a door opens (lens 1 by legibility, with no instruction).
+4. ⚠ **Two constables** — the Constabulary's constables moderate real conduct (labor); policing-slate's town constable
+   is the fiction's police (play) — by § *What the Post earns*'s test (what an act binds). The register says so.
+
+**Lens pass — moderation as an economy:** 1 five real disciplines, derivable from practice and taught; the separation of
+powers visible in buildings · 2 every body, seat, ceiling, venue and node is a row — a guild's own channel, a corpo's
+private constables, a new realm's floor are more rows · 3a the buildings make it a world, not an admin panel; 3b a real
+career (apply, placed, deputized, assessed up), and a second guild possible · 4 the lightest measure against the fastest;
+zeal never rewarded; constables take no tips · 5 a Wheel-epoch watch-house and a Signal-epoch feed answer the same
+commands · 6 produces usable conversation and peace; consumes time, attention and moderators' heads (§ 25's
+protections); paid in labor standing (state seats), zorkmids (the show), tips by body; the demand was there first and
+scales with reach · 7 every judgment has a criterion, an appeal and a tier.
+
 ### ⭐ The host's slur filter — needed now
 
 The instance is on the public web today. **The host's floor** — the operator as host, a separate actor
