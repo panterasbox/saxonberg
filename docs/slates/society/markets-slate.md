@@ -86,6 +86,10 @@ faucet with no reason) or taken from players (fake demand). So
 **private NPC consumption is never a money flow** — an NPC household
 eats cloned bread for free and nothing is lost.
 
+> ⚠ **Narrowed for the demo (2026-11-29):** Dave's Bar's staff pay for their drinks from their wages,
+> and every NPC account's money above a working float is swept back to the treasury —
+> [eternal-city-slate](../world/eternal-city-slate.md) § 6.
+
 ## ⭐⭐ The legitimate consumer is public: spending is the faucet
 
 Institutions consume real things for real reasons, and their money comes

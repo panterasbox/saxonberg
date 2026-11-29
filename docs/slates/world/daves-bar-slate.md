@@ -16,7 +16,8 @@
 > · the player distillery that retires Veshko's floor · numeric tuning
 > · ⭐ **the cellar** (§ *The cellar and the room* below — 2026-11-01) — now with the mana node
 > and its generator · ⭐ **the demand trace** (§ *Demand at the bar*, 2026-11-29: the draw tag, the
-> derived par, the staff's shift drink, the fridge, the market run as the first job)
+> derived par, the staff's shift drink, the fridge, the market run as the first job; prices by the
+> bottle poured, `--premium`, `--tip`, wages at ~1z an hour)
 > **Size:** a build
 
 Contributing slates (Dave's Bar is where they meet):
@@ -498,6 +499,39 @@ what leaves the rail, not the till. The books read the shift drink as a labor co
 the owner's draw. Rough week: ~19 shift-ends (19 free drinks plus a few bought), ~7 of Dave's sodas,
 plus players — about a litre of spirits across the bottles, a few litres of mixer, a couple dozen
 limes. *A bottle or two.*
+
+**⭐⭐ Prices, wages and ordering** (the owner, 2026-11-29 — *"every drink should be like 3-5
+zorkmids depending on if you get premium spirits or not. it doesn't vary by the mix it varies by the
+quality of the spirits you're using"*; *"let's make it 3z and 4z so 1z tip makes it 5z for a good
+drink"*; *"soft drinks are 1z"*; ordering, *"yes to all four, --premium is fine"*):
+
+| line | house | premium |
+|---|---|---|
+| any spirit drink | 3z | 4z |
+| pint | 3z | 4z |
+| glass of wine | 3z | 4z |
+| soft drink, coffee | 1z | — |
+
+- **The bottle poured sets the price** — a well bottle is a 3z drink, a premium bottle 4z, named or
+  not; naming the well brand still costs 3z. **Only the base spirit sets the tier** (a Negroni's gin;
+  the vermouth and Campari are the house's). Replaces the menu's flat per-recipe `prices` (3–12z),
+  which can only price by recipe — ⚠ pricing by the tier actually poured is new work.
+- **Asking for the good stuff:** the shipped rail rule already pours the well for an unnamed order and
+  honors `with <brand>` ([crafting.md](../../subsystems/crafting.md) § *The rail rule*); **`--premium`**
+  pours the best of the base spirit on the rail, for a guest who knows no brands.
+- **The menu shows both prices** (*Martini 3z · 4z premium*); `look` at the back-bar shows the bottles,
+  so brands are learned by looking. A brand the bar does not carry is **refused with what is on the
+  rail** — no silent swap.
+- **The tip:** a custom, never a charge — `order martini --tip 1` beside the shipped `tip`; it goes to
+  whoever made the drink, cash in the jar unless the card transfer is chosen.
+- **The shift drink belongs to the seat** — whoever clocks off a bartender seat, NPC or player, gets
+  one free drink, tagged *shift drink*; Dave's soda is tagged *owner*.
+- **Wages: about 1z per game-hour on shift** (today 4z), plus tips — enough to drink off shift (*"you
+  only need to pay them enough so they can drink off shift"*). The float is about one shift's pay;
+  above it is swept to the treasury ([eternal-city-slate](./eternal-city-slate.md) § 6).
+- **Cost of goods follows** — a drink takes ~50 ml, a fifteenth of a 750 ml bottle: a well bottle near
+  15z costs ~1z a drink, a premium near 20–25z keeps a margin at 4z. Market Street's import prices set
+  it. The Arrival Note's 20z buys four to six drinks.
 
 **The derived par** (demand-slate § 4) shrinks the list to one small weekly trip — today's par (6 L of
 gin, 60 L of ale, 48 limes) is massively over. ⭐ **Perishables set the cadence, not demand** — and
