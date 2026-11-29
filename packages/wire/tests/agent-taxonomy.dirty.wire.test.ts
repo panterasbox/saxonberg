@@ -61,13 +61,28 @@ const LOUNGE_HOUSE = '/world/lounge/idea/business';
 let wiz: Session;
 let founder: Session;
 
-/** Run `code` against `target` in `parcel`; the said result, trimmed. */
-async function stage(target: string, code: string, parcel = TESTBED, s: Session = wiz): Promise<string> {
-  const r = await s.cmd(`eval --parcel ${parcel} --on ${target} return ${code}`);
-  const said = (await r.said()).trim();
-  expect(r.status, `eval --on ${target}: ${JSON.stringify(r.notes)} ${said}`).toBe('ok');
-  return said;
+/**
+ * Run a reading/staging EXPRESSION in `parcel` and hand back its JSON value
+ * (controller-liquidity's `ev`). ⚠ One expression — the command line splits
+ * on `;` and pipes on `||`. Targets are found by path or id inside the
+ * snippet (`StuffApi.findByTemplatePath`), because `--on` reaches only what
+ * the wizard can reach from where they stand.
+ */
+async function ev<T = unknown>(expr: string, parcel = TESTBED, s: Session = wiz): Promise<T> {
+  const r = await s.cmd(`eval --parcel ${parcel} JSON.stringify(${expr})`);
+  let said = (await r.said()).trim();
+  const VALUE = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m;
+  for (let i = 0; i < 8 && !VALUE.test(said) && !/\berror:|sandbox boundary denied/i.test(said); i++) {
+    said += `\n${await s.listen(1_000)}`;
+  }
+  expect(said, `eval threw: ${expr}`).not.toMatch(/\berror:|sandbox boundary denied/i);
+  const m = VALUE.exec(said);
+  expect(m, `eval answered no value: ${said.slice(-400)}`).toBeTruthy();
+  return JSON.parse(JSON.parse(m![1]!) as string) as T;
 }
+
+const byPath = (p: string): string => `StuffApi.findByTemplatePath('${p}')`;
+const byId = (id: string): string => `StuffApi.findById('${id}')`;
 
 /** The game hour now (0–23), from `testharness clock`. */
 async function hour(): Promise<number> {
@@ -84,16 +99,26 @@ async function advanceTo(h: number): Promise<void> {
   await advanceWorldClock(`${by}h`);
 }
 
-/** The charcoal in the works forge's bed, kg. */
-async function fuel(): Promise<number> {
-  return Number(await stage('forge', 'this.fuelRemaining().toFixed(3)'));
+const FORGE = byPath('/world/testbed/thing/forge');
+/** Put the works forge out — the state `stokes` answers (it lights a cold bed). */
+async function douse(): Promise<void> {
+  await ev(`${FORGE}.douse() && 1`);
+  expect(await lit(), 'the forge is out').toBe(false);
 }
+/** Is the works forge burning? ⭐ The signal that can fail: a doused forge is lit only by a hand. */
+const lit = (): Promise<boolean> => ev<boolean>(`${FORGE}.isLit()`);
 
-/** Fire one deliberation beat on the works' smith-seat holder. */
-async function beat(keyword: string): Promise<void> {
-  await stage(keyword, `this.fireBeat('${STOKES}')`);
+/** Fire one deliberation beat on `who` (an expression). */
+async function beat(who: string): Promise<void> {
+  await ev(`${who}.fireBeat('${STOKES}') && 1`);
   await new Promise((r) => setTimeout(r, 1_500));
 }
+
+const worn = (who: string): Promise<string[]> => ev<string[]>(`${who}.getContents().map(g => g.getTemplatePath())`);
+const lent = (who: string, brain = STOKES): Promise<boolean> =>
+  ev<boolean>(`${who}.getBehaviors().some(b => b.brain === '${brain}')`);
+const onShift = (who: string, house = WORKS_HOUSE, parcel = TESTBED, s: Session = wiz): Promise<boolean> =>
+  ev<boolean>(`${who}.isOnShiftFor('${house}')`, parcel, s);
 
 beforeAll(async () => {
   wiz = await standIn(WORKS, 'at-wiz', { wizard: true, committees: [TESTBED] });
@@ -108,49 +133,59 @@ afterAll(() => {
 
 suite('1 — nobody looks different', () => {
   it('⭐ the testbed smith wears the person kind’s plain clothes AND her seat’s jacket', async () => {
-    const worn = await wiz.prose('look smith');
-    expect(worn, worn).toMatch(/shirt/i);
-    expect(worn, worn).toMatch(/trousers/i);
-    expect(worn, worn).toMatch(/jacket/i);
-    // ONE shirt: the person kind merged by entry, not appended.
-    expect((worn.match(/shirt/gi) ?? []).length, worn).toBe(1);
+    const look = await wiz.prose('look smith');
+    // The jacket is outermost, so `look` lists it and not the shirt under it.
+    expect(look, look).toMatch(/Wearing:.*trousers.*shoes.*field jacket/is);
+    const on = await worn(byPath(SMITH));
+    // ONE of each: the person kind merged by entry, not appended.
+    expect(on.filter((p) => p.endsWith('/student-shirt')), on.join()).toHaveLength(1);
+    expect(on.filter((p) => p === JACKET), on.join()).toHaveLength(1);
   });
 
   it('a testbed Extra that wore nothing is dressed now (RC2)', async () => {
-    const said = await stage('smith', `this.getContainer().getContents().length`);
-    expect(Number(said)).toBeGreaterThan(0);
-    const attendant = await wiz.prose(`eval --parcel ${TESTBED} --on attendant return this.getContents().map(g => g.getTemplatePath()).join(',')`);
-    expect(attendant).toMatch(/student-shirt/);
+    const on = await worn(byPath('/world/testbed/agent/attendant'));
+    expect(on.join(), 'the attendant').toMatch(/student-shirt/);
   });
 });
 
 suite('2 — the job comes from the seat', () => {
   it('⭐ her row lists no `stokes`; she does it anyway, because the seat does', async () => {
-    const row = await wiz.prose(`cat ${SMITH}`);
-    expect(row).not.toContain(STOKES);
-    expect(await stage('smith', `this.getBehaviors().some(b => b.brain === '${STOKES}')`)).toBe('true');
-    expect(await stage('smith', `this.isOnShiftFor('${WORKS_HOUSE}')`)).toBe('true');
-    const before = await fuel();
-    await beat('smith');
-    await beat('smith');
-    expect(await fuel(), 'the forge was fed').toBeGreaterThan(before);
+    expect(await wiz.prose(`cat ${SMITH}`)).not.toContain(STOKES);
+    expect(await lent(byPath(SMITH))).toBe(true);
+    expect(await onShift(byPath(SMITH))).toBe(true);
+    await douse();
+    await beat(byPath(SMITH));
+    await beat(byPath(SMITH));
+    expect(await lit(), 'she lit the forge').toBe(true);
+  });
+});
+
+suite('6 — off shift, no duties', () => {
+  it('⭐ after 18:00 she still holds the seat — and its work — but does not stoke', async () => {
+    await advanceTo(19);
+    expect(await onShift(byPath(SMITH))).toBe(false);
+    expect(await lent(byPath(SMITH)), 'still lent: the GATE is what stops it').toBe(true);
+    await douse();
+    await beat(byPath(SMITH));
+    await beat(byPath(SMITH));
+    expect(await lit(), 'off shift, nobody lit it').toBe(false);
+    await advanceTo(9);
+    expect(await onShift(byPath(SMITH)), 'back on at 09:00').toBe(true);
   });
 });
 
 let hireId = '';
 
 suite('4 then 3 — a vacancy takes its duties; a new hire does the job', () => {
-  it('⭐ 4: dismissed, the smith is lent nothing and the forge goes unfed', async () => {
+  it('⭐ 4: dismissed, the smith is lent nothing, her jacket comes off, and the forge goes unfed', async () => {
     expectOk(await wiz.cmd(`house dismiss smith at ${WORKS_HOUSE}`));
-    await new Promise((r) => setTimeout(r, 1_500)); // the reconcile is scheduled
-    expect(await stage('smith', `this.getBehaviors().some(b => b.brain === '${STOKES}')`)).toBe('false');
-    // Her jacket was the house's: it came off with the seat.
-    const worn = await stage('smith', `this.getContents().map(g => g.getTemplatePath()).join(',')`);
-    expect(worn).not.toContain(JACKET);
-    const before = await fuel();
-    await beat('smith');
-    await beat('smith');
-    expect(await fuel(), 'nobody fed the forge').toBeLessThanOrEqual(before);
+    await new Promise((r) => setTimeout(r, 2_000)); // the reconcile is scheduled
+    expect(await lent(byPath(SMITH))).toBe(false);
+    expect(await worn(byPath(SMITH))).not.toContain(JACKET);
+    await douse();
+    await beat(byPath(SMITH));
+    await beat(byPath(SMITH));
+    expect(await lit(), 'nobody lit the forge').toBe(false);
   });
 
   it('⭐ 3: a fresh stand-in, appointed, is on shift, feeds the forge and wears the jacket', async () => {
@@ -158,47 +193,35 @@ suite('4 then 3 — a vacancy takes its duties; a new hire does the job', () => 
     hireId = /→ [^(]*\(([^)]+)\)/.exec(said)?.[1] ?? '';
     expect(hireId, said).not.toBe('');
     expectOk(await wiz.cmd(`house appoint #${hireId} to smith at ${WORKS_HOUSE}`));
-    await new Promise((r) => setTimeout(r, 2_000));
-    expect(await stage(`#${hireId}`, `this.isOnShiftFor('${WORKS_HOUSE}')`)).toBe('true');
-    expect(await stage(`#${hireId}`, `this.getBehaviors().some(b => b.brain === '${STOKES}')`)).toBe('true');
-    const worn = await stage(`#${hireId}`, `this.getContents().map(g => g.getTemplatePath()).join(',')`);
-    expect(worn).toContain(JACKET);
-    // The stand-in's own row says nothing about smithing.
+    await new Promise((r) => setTimeout(r, 2_500));
+    expect(await onShift(byId(hireId))).toBe(true);
+    expect(await lent(byId(hireId))).toBe(true);
+    expect(await worn(byId(hireId))).toContain(JACKET);
     expect(await wiz.prose('cat /world/testbed/agent/stand-in')).not.toContain(STOKES);
-    const before = await fuel();
-    await beat(`#${hireId}`);
-    await beat(`#${hireId}`);
-    expect(await fuel(), 'the new hire fed the forge').toBeGreaterThan(before);
-  });
-});
-
-suite('6 — off shift, no duties', () => {
-  it('⭐ after 18:00 the hire still holds the seat but does not stoke', async () => {
-    await advanceTo(19);
-    expect(await stage(`#${hireId}`, `this.isOnShiftFor('${WORKS_HOUSE}')`)).toBe('false');
-    expect(await stage(`#${hireId}`, `this.getBehaviors().some(b => b.brain === '${STOKES}')`)).toBe('true');
-    const before = await fuel();
-    await beat(`#${hireId}`);
-    await beat(`#${hireId}`);
-    expect(await fuel(), 'off shift, nobody fed it').toBeLessThanOrEqual(before);
+    await douse();
+    await beat(byId(hireId));
+    await beat(byId(hireId));
+    expect(await lit(), 'the new hire lit the forge').toBe(true);
   });
 });
 
 suite('7, 8 — a parent’s behavior survives; a removal is visible', () => {
-  it('⭐ 7: the child keeps the kind’s `idles` beside its own `random-chatter`', async () => {
-    const said = await (await wiz.cmd('clone /world/testbed/agent/kind-child-own --here')).said();
+  async function cloneHere(path: string): Promise<string> {
+    const said = await (await wiz.cmd(`clone ${path} --here`)).said();
     const id = /→ [^(]*\(([^)]+)\)/.exec(said)?.[1] ?? '';
     expect(id, said).not.toBe('');
-    const brains = await stage(`#${id}`, `this.getBehaviors().map(b => b.brain).join(',')`);
+    return id;
+  }
+  it('⭐ 7: the child keeps the kind’s `idles` beside its own `random-chatter`', async () => {
+    const id = await cloneHere('/world/testbed/agent/kind-child-own');
+    const brains = await ev<string[]>(`${byId(id)}.getBehaviors().map(b => b.brain)`);
     expect(brains).toContain('/lib/behavior/idles');
     expect(brains).toContain('/lib/behavior/random-chatter');
   });
 
   it('⭐ 8: the removing child has no `idles`, and `cat` says what went, from where, and why', async () => {
-    const said = await (await wiz.cmd('clone /world/testbed/agent/kind-child-removes --here')).said();
-    const id = /→ [^(]*\(([^)]+)\)/.exec(said)?.[1] ?? '';
-    expect(id, said).not.toBe('');
-    expect(await stage(`#${id}`, `this.getBehaviors().map(b => b.brain).join(',')`)).not.toContain('idles');
+    const id = await cloneHere('/world/testbed/agent/kind-child-removes');
+    expect(await ev<string[]>(`${byId(id)}.getBehaviors().map(b => b.brain)`)).not.toContain('/lib/behavior/idles');
     const cat = await wiz.prose('cat /world/testbed/agent/kind-child-removes');
     expect(cat).toContain('removed from /world/testbed/agent/kind-fixture');
     expect(cat).toContain('keeps their tunes to themselves');
@@ -206,9 +229,14 @@ suite('7, 8 — a parent’s behavior survives; a removal is visible', () => {
 });
 
 suite('9, 10 — a kind cannot be cloned; no student is left', () => {
-  it('⭐ 9: cloning the person kind (and the test kind) is refused with the line, and nothing appears', async () => {
-    for (const kind of ['/stuff/agent/person', '/world/testbed/agent/kind-fixture']) {
-      const r = await wiz.cmd(`clone ${kind} --here`);
+  it('⭐ 9: cloning a kind is refused with the line, and nothing appears', async () => {
+    // The testbed's own kind, by a wizard who holds the testbed; the person
+    // kind, by the founder, who holds the commons (`clone` checks title first).
+    for (const [who, kind] of [
+      [wiz, '/world/testbed/agent/kind-fixture'],
+      [founder, '/stuff/agent/person'],
+    ] as const) {
+      const r = await who.cmd(`clone ${kind} --here`);
       const said = await r.said();
       expect(said, said).toMatch(/is a kind, not a thing/);
       expect(r.status).not.toBe('ok');
@@ -224,16 +252,11 @@ suite('9, 10 — a kind cannot be cloned; no student is left', () => {
 });
 
 suite('B — the bar: Dave keeps it from the office, on his hours', () => {
-  async function dave(code: string): Promise<string> {
-    return stage('dave', code, '/world/lounge', founder);
-  }
-  /** Where Dave is and whether he is on shift — or null when he is out of the story. */
-  async function daveNow(): Promise<{ at: string; on: boolean } | null> {
-    const r = await founder.cmd(`eval --parcel /world/lounge --on dave return this.getContainer()?.getTemplatePath() + '|' + this.isOnShiftFor('${LOUNGE_HOUSE}')`);
-    const said = (await r.said()).trim();
-    if (r.status !== 'ok') return null; // not loaded: out of the story
-    const [at, on] = said.split('|');
-    return { at: at ?? '', on: on === 'true' };
+  const DAVE = byPath('/world/lounge/agent/dave');
+  const lounge = <T>(expr: string): Promise<T> => ev<T>(expr, '/world/lounge', founder);
+  /** Where Dave is and whether he is on shift — `at` is null when he is out of the story. */
+  async function daveNow(): Promise<{ at: string | null; on: boolean }> {
+    return lounge(`(${DAVE} ? { at: ${DAVE}.getContainer() ? ${DAVE}.getContainer().getTemplatePath() : null, on: ${DAVE}.isOnShiftFor('${LOUNGE_HOUSE}') } : { at: null, on: false })`);
   }
 
   it('⭐ at every hour sampled, Dave is in the office exactly when he is on shift', async () => {
@@ -241,39 +264,43 @@ suite('B — the bar: Dave keeps it from the office, on his hours', () => {
     for (const h of [11, 15, 21, 3]) {
       await advanceTo(h);
       const now = await daveNow();
-      if (now?.on) {
+      if (now.on) {
         sawOn = true;
         expect(now.at, `${h}:00 on shift`).toBe(OFFICE);
-      } else if (now) {
+      } else {
         expect([OFFICE, BAR], `${h}:00 off shift, he is not on the premises`).not.toContain(now.at);
       }
     }
     expect(sawOn, 'Dave was never on shift at 11, 15, 21 or 3').toBe(true);
   });
 
-  it('⭐ the owner seat lends him `enforces` with the bar as his floor, and the head-bartender seat is covered by him', async () => {
+  it('⭐ the owner seat lends him `enforces` with the bar as his floor, and he carries the head bartender’s `restocks` as cover', async () => {
     await advanceTo(11);
-    const brains = await dave(`this.getBehaviors().map(b => b.brain + ':' + ((b.config ?? {}).floor ?? '')).join(',')`);
+    const brains = await lounge<string[]>(`${DAVE}.getBehaviors().map(b => b.brain + ':' + ((b.config ? b.config.floor : '') ?? ''))`);
     expect(brains).toContain(`/lib/behavior/enforces:${BAR}`);
-    // Mara holds the head-bartender seat; Dave carries its `restocks` as cover.
-    expect(brains).toContain('/lib/behavior/restocks');
-    expect(await stage('dave', `this.getContainer().getTemplatePath()`, '/world/lounge', founder)).toBe(OFFICE);
+    expect(brains.some((b) => b.startsWith('/lib/behavior/restocks'))).toBe(true);
+    // ⭐ And Mara, who holds the seat, carries it as her own.
+    expect(await lounge<boolean>(`${byPath('/world/lounge/agent/mara')}.getBehaviors().some(b => b.brain === '/lib/behavior/restocks')`)).toBe(true);
   });
 
   it('⭐ a fight in the bar brings him out of the office', async () => {
     await advanceTo(11);
+    const now = await daveNow();
+    expect(now.on && now.at === OFFICE, 'Dave is on, in the office').toBe(true);
+    // Two patrons, one swinging at the other: nothing to clone (the founder
+    // holds no title over the testbed's rows).
     const a = await standIn(BAR, 'at-brawl-a');
+    const b = await standIn(BAR, 'at-brawl-b');
     try {
-      const said = await (await founder.cmd('clone /world/testbed/agent/stand-in --here')).said();
-      const id = /→ [^(]*\(([^)]+)\)/.exec(said)?.[1] ?? '';
-      expect(id, said).not.toBe('');
-      await a.cmd(`attack #${id}`);
-      await dave(`this.fireBeat('/lib/behavior/enforces')`);
+      const me = (await b.queryOne('me', ['displayName'])) as { stuffId: string };
+      expect((await a.cmd(`attack #${me.stuffId}`)).status, 'the fight starts').toBe('ok');
+      await lounge(`${DAVE}.fireBeat('/lib/behavior/enforces') && 1`);
       await new Promise((r) => setTimeout(r, 3_000));
-      expect(await dave(`this.getContainer().getTemplatePath()`)).toBe(BAR);
+      expect((await daveNow()).at, 'he came out to the floor').toBe(BAR);
       await a.cmd('fight break');
     } finally {
       a.close();
+      b.close();
     }
   });
 });
@@ -283,9 +310,19 @@ suite('11 — restart: the kit is not doubled and the work goes on', () => {
     await advanceTo(9);
     await restartWorld();
     wiz.close();
+    founder.close();
     wiz = await standIn(WORKS, 'at-wiz2', { wizard: true, committees: [TESTBED] });
-    const worn = await stage(`#${hireId}`, `this.getContents().map(g => g.getTemplatePath()).join(',')`);
-    expect(worn.split(',').filter((p) => p === JACKET), worn).toHaveLength(1);
-    expect(await stage(`#${hireId}`, `this.getBehaviors().some(b => b.brain === '${STOKES}')`)).toBe('true');
+    founder = await Session.open('founder', { startLocation: BAR, committees: ['/world/lounge'] });
+    // ⭐ By the seat, not by an id: a restart re-mints the instance. Whoever
+    // stands in the works holding an employment there — and how many of the
+    // seat's jackets each of them wears.
+    const jackets = await ev<number[]>(
+      `${byPath(WORKS)}.getContents().filter(o => o.getEmployment && o.getEmployment('${WORKS_HOUSE}') && ['quit', 'fired', 'vacated'].indexOf(o.getEmployment('${WORKS_HOUSE}').status) < 0).map(o => o.getContents().filter(g => g.getTemplatePath() === '${JACKET}').length)`,
+    );
+    expect(jackets, 'one holder, one jacket').toEqual([1]);
+    const holderLent = await ev<boolean[]>(
+      `${byPath(WORKS)}.getContents().filter(o => o.getEmployment && o.getEmployment('${WORKS_HOUSE}') && ['quit', 'fired', 'vacated'].indexOf(o.getEmployment('${WORKS_HOUSE}').status) < 0).map(o => o.getBehaviors().some(b => b.brain === '${STOKES}'))`,
+    );
+    expect(holderLent).toEqual([true]);
   });
 });
