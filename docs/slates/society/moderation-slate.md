@@ -1165,22 +1165,35 @@ out: *anything per ban breeds zeal*). Wikipedia's adminship is the other half: t
    | **4 · senior constable** | bans inside an extent, IP bans (*"I wanna make sure IP bans are available to moderators"*), the reserved list's first response | the most severe tools a moderator ever holds |
    | ⛔ **never a moderator's** | sentences — anything permanent beyond holds | *the one who acts is not the one who judges*; sentences need a court |
 
-2. **Rank is personal; the seat sets the ceiling.** A rung is a **competence band in a moderation Discipline**
-   ([advancement.md](../../subsystems/advancement.md) — bands derived from the record, conferrals) and follows the
-   person; **deputization** (§ 25b) gives reach in one body's extent, up to **the lower of the rung and the seat's
-   ceiling** — the shipped hiring vocabulary already lets a seat require a band in a Discipline
-   ([employment.md](../../subsystems/employment.md), `{gigs, discipline, band}`). A senior constable deputized as a Post
-   moderator holds moderator tools there; trust earned at the Post counts when the Constabulary deputizes you.
-3. **Climbing is by conferral, never points.** A person grants each rung — the owner for now (§ 25b, light on
-   process), later each body's head. The record **informs, never promotes**: time served, shifts worked, how your holds
-   fared on review (the private mirror, § 25 — seen only by you and whoever confers). No score anywhere; nothing counted
-   per action.
-4. **Lens 7** — a rung judges a person: **criterion** the conferrer's judgment, on the record; **appeal** a rung may be
-   contested before the next level up, eventually a court; **revocation** is a conferral too, recorded with its reason.
+2. **Rank is personal; the seat sets the ceiling.** A rung is your **band in the `moderation` Discipline**
+   ([advancement.md](../../subsystems/advancement.md)) and follows you; **deputization** (§ 25b) chooses **which body**
+   you serve and gives reach in its extent, and what you can use there is **the lower of your band and that seat's
+   ceiling** — computed, nobody deciding it. A senior constable deputized as a Post moderator holds moderator tools
+   there; trust earned at the Post counts when the Constabulary deputizes you.
+3. ⭐ **The assessment is the promotion — one person, one act** (corrected 2026-11-29). The owner: *"I would resist
+   the impulse to try and instrument too much of this. I think assessment by another human is the best indicator we have
+   of someone's ability as a moderator"* — and *"if someone is assessing your skill manually then we dont also need
+   someone seating you manually. you just need one person doing one thing (me doing all of it right now)."*
+   - **A person's assessment sets the band** — recorded as evidence on the Transcript, the band deriving from it, as
+     advancement wants (*an output you observe*); the owner assesses now, later each body's head and an examiner.
+   - **Nothing is instrumented** — no holds, reports or bans counted toward a band (that is also what keeps zeal
+     unrewarded). The private mirror (§ 25) stays the moderator's own.
+   - **No separate rung seats** — the band is the rung; deputization only picks the body.
+   - ⛔ Corrects the first draft of this section, which said a rung is *a band someone confers* and is climbed *by
+     conferral*: a band is never set by hand, it derives from evidence — and here the evidence is an assessment.
+   - **Later: a moderators' exam at the university** — the university teaches and examines (*the university only
+     teaches*); the result is a credential, and since **transcripts are private unless presented**, an applicant
+     **chooses** to attach it to the application, as an initial assessment. When the university is in the world (not
+     the demo).
+4. **Everyone has the verbs** — advancement retired verb conferral (*the verb is global and the outcome graduated*), so
+   lacking the band is a refusal that names what lifts it: *a hold that long needs moderation band 3*.
+5. **Lens 7** — an assessment judges a person: **criterion** the assessor's judgment, on the record; **appeal** an
+   assessment may be contested before the next level up, eventually a court; **lowering** a band is an assessment too,
+   recorded with its reason.
 
 **Lens pass (short):** 1 graduated trust, probation, earned authority — real institutional design · 2 rungs and seat
 ceilings are rows · 3a outside the fiction, nothing betrayed; 3b a real career ladder · 4 severity stays with trust, zeal
-unrewarded · 5 epoch-free · 6 no cost; it protects the moderated · 7 above.
+unrewarded · 5 epoch-free · 6 no cost; it protects the moderated · 7 above. Rungs are bands; seat ceilings are rows.
 
 ### ⭐ The host's slur filter — needed now
 
