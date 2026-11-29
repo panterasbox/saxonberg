@@ -47,3 +47,31 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
   `treasury appropriate` replaced it).
 - broadcast-ready-slate's *Left* still names `streamChannels`, the `streamers` gate and `stream channel kick`, and its
   rehearsal names the `BROADCAST_TOKEN` changeover — retired by stream arrival (MR !655).
+
+## 1. ⭐ Clips and VODs (2026-11-29) **[DECIDED — the owner, and lens 2 where marked]**
+
+With no viewers at launch, the stream's value is its VODs, and *"no ones going to watch a 2 hour vod"* — so the
+clips are farmed from it, and the owner needs live controls to say where the clippable content is.
+
+1. **A mark looks back.** You notice a moment after it happened, so one press marks a **window** — about 60 s before
+   the press to 15 s after.
+2. **`rodney mark [label]` — one act, two buttons** (lens 2 decided; the owner: *"whatever you think I need"*):
+   - **mark** — a moment worth clipping; the label is optional and rarely used. Whether it is a long clip or a Short
+     is decided in post, not with a third button.
+   - **cut** — a different kind: something to remove from the VOD (a slip, something on screen that should not be).
+   Each records the stream-relative and local-recording time, drops a **Twitch stream marker** (so the VOD carries
+   it), and tags the current segment.
+3. **Signals mark moments with nobody pressing** — chat-rate spikes and in-game **reaction spikes** (the feed already
+   carries reaction deltas). Ranked below a human mark.
+4. **`/showpost` reads all of it** — the owner's marks, the signals, the chapter log, any Twitch clips viewers made —
+   into a **ranked cut list** with timecodes for Descript, and the Shorts candidates.
+5. **Later, the audience marks** — `clip` from inside the game, or a command in Twitch chat. Marks from several people
+   in one window are a **hotspot**, a stronger signal than one.
+6. ⭐ **A viewer's mark earns consumer standing only when the clip is harvested** — the owner: *"oh yes consumer
+   standing for sure but maybe only if the clip is actually harvested so people dont just clipspam."* An unharvested
+   mark earns nothing but still counts as a signal. The act, not the amount: one credit per harvested clip per
+   viewer. **[LEAN]** A cap on marks per viewer per show, so a mark stays a judgment.
+7. **Clipping and editing are later jobs** — the owner: *"clipping and an editor could definitely be later jobs. we'd
+   want to talk about what trades they employ."* ⚠ **Gap:** no media-production Discipline exists (the roster has
+   printing and papermaking, nothing for video) — which trade a clipper and an editor practise is its own
+   conversation. They would sit in Bobalu Smallberries Productions, paid like the show mods.
