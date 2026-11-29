@@ -1278,7 +1278,7 @@ original — **the wizards' hall**.
 5. **Direction, not built now:** *anyone working for the game gets a privileged place to do it* — builders and coders
    someday get **a builders' hall**, the wizards' hall proper.
 
-**Tips, segmented** (refining § 25d's pool) — the owner: *"I think each one of these different offices has its own tip
+**Tips, segmented** (refining § 25d's pool; the general system is [tipping-slate](./tipping-slate.md)) — the owner: *"I think each one of these different offices has its own tip
 jar for its own constituents. still pooled but segmented"*:
 
 | body | its jar | tipped by |
