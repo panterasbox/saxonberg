@@ -9,9 +9,10 @@
 # peat's colour on it, and the wet. It claims no chemistry the model does
 # not hold — the stain is description, not a state.
 #
-# ⚠ Floor stock on a staged place: it is back after every restart, and the
-# one a player took is theirs. A find that exists once per world is the
-# finds slate's rule, not this build's.
+# ⭐ The turf bank KEEPS ("what is left in this place stays as it was
+# left"): once somebody takes the sword it is theirs, and it is not laid
+# again at the next boot — a find that exists once per world (the drive
+# reads it after a restart).
 extends: /stuff/thing/arms/sword
 data:
   shortDescription: peat-dark sword
