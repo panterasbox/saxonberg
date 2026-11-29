@@ -57,8 +57,13 @@ import { PROGRAM_NAME_RE } from "../mud/lib/livestream/Program";
 const ALLOWED_KEYS: ReadonlySet<string> = new Set(["watch", "carrier"]);
 const CARRIERS: ReadonlySet<string> = new Set(PROGRAM_CARRIERS);
 
-/** Each read's own budget (D28): past it, the slice is absent. */
-const SLICE_BUDGET_MS = 1500;
+/**
+ * Each read's own budget (D28): past it, the slice is absent. ⚠ 4000 ms,
+ * not the first cut's 1500 (D28b): nothing waits on this read — sign-in
+ * paints without it — and on a loaded box against Atlas 1500 ms dropped a
+ * slice thirteen times in one session, so blocks blinked out.
+ */
+const SLICE_BUDGET_MS = 4000;
 /** How long a non-show read's answer is reused across visitors (D28). */
 const MEMO_MS = 15_000;
 /** The calendar's length — the client merges the show in and keeps four. */

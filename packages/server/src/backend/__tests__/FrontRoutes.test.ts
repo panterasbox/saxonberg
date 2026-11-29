@@ -150,6 +150,19 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     expect((await request(app).get("/api/front")).body).toEqual({ show: SHOW });
   });
 
+  it("⭐ a slow read inside its 4000 ms budget still answers (D28b)", async () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    vi.setSystemTime((clock += 60_000));
+    vi.spyOn(PressApi, "upcomingEvents").mockImplementation(
+      () => new Promise((resolve) => setTimeout(() => resolve([EVENT]), 3000)),
+    );
+    const pending = FrontRoutes.answer({}, { nowMs: clock, memo: false });
+    await vi.advanceTimersByTimeAsync(3100);
+    const body = await pending;
+    expect(body.events).toHaveLength(1);
+  });
+
   it("a read over its budget is absent; the others answer", async () => {
     vi.useRealTimers();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
@@ -157,7 +170,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     const warn = quiet();
     vi.spyOn(PressApi, "upcomingEvents").mockImplementation(() => new Promise(() => {}));
     const pending = FrontRoutes.answer({}, { nowMs: clock, memo: false });
-    await vi.advanceTimersByTimeAsync(1600);
+    await vi.advanceTimersByTimeAsync(4100);
     const body = await pending;
     expect(body.events).toBeUndefined();
     expect(body.show).toEqual(SHOW);
