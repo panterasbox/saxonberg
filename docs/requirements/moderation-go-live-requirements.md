@@ -275,7 +275,8 @@ place above it. Each step: pace · assertion.
 11. *instant · staged* — Move the 10-minute mute's end into the past: Iffy speaks in Help again — nothing lifted it.
     `--extend` on a live act and `--lift` on another each add an entry; the originals are unchanged in the log.
 12. *instant · player* — The founder mutes Iffy realm-wide `--emote-only` for an hour. Iffy: `wave` works; `dance
-    happily` works; `dance` with a manner outside the vocabulary, `say`, `dm` and free-form `emote` are refused. Bea's
+    happily` works; `dance` with a manner outside the vocabulary, `say`, `dm`, free-form `emote` and a forum post
+    are refused. Bea's
     `dance` with any manner still works.
 13. *instant · player* — The founder `delete`s one of Iffy's lines by gutter number: Bea and Cal, who saw it, now see
     *removed by a moderator*; the log records it.
@@ -315,6 +316,8 @@ No new place is built, so there is no light step.
 
 ## Acceptance criteria
 
+- A mute covers what others read as well as speech — forum posts, press releases, profile and status lines — never
+  a person's private writes.
 - A seat holder can mute, emote-only, eject, ban (character, account, network) and delete, targeting by line, report or
   name, in one command each.
 - Every act appears in the public log within the same minute, naming the seat and rule, never the offender.
