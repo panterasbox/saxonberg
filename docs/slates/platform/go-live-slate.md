@@ -348,11 +348,15 @@ broadcast*.
    panterasbox.com."*
 4. **No end-of-show post** — the owner: *"no thats just spam."*
 
-## 11. Title and category sync (2026-11-29) **[DESIGNING — soon after go-live]**
+## 11. Title and category sync (2026-11-29) **[DECIDED — the owner]**
 
-`program retitle` pushes title and category to Twitch, YouTube and Kick; optionally `rodney segment` retitles per segment
-(*"Saxonberg — The Fork: should robots feel pain?"*), which shows in browse listings mid-stream. Open: per segment, or
-one title per show.
+1. **`program retitle` pushes the title and category to Twitch, YouTube and Kick** in one act.
+2. **The title follows the segment** — the owner: *"yes"* — `rodney next` retitles (*"Saxonberg — The Fork: should
+   robots feel pain?"*), a show setting that can be switched off.
+3. **Every title leads with the brand** — *"Saxonberg — …"* (the owner: *"yes"*).
+4. **Category: Software and Game Development** — the owner: *"eventually if I build a regular audience we'll probably
+   move to Just Chatting. there's more browsers … but you can only compete at a certain baseline of viewership so S&GD is
+   a better onramp."* The category is a program setting, so the move is one change when the audience is there.
 
 ## 12. Polls (2026-11-29) **[DESIGNING — on the go-live path, because the jury needs them]**
 
