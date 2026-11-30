@@ -1365,6 +1365,39 @@ A broadcaster's own staff — **its constables** over its program's chat (in the
 Twitch, YouTube and Kick, the carriers' tools granted to the seats, § 24) and optional moderators. The
 first is the owner's show at **Hallett's** ([halletts-slate](../world/halletts-slate.md)).
 
+## 26. ⭐⭐ Reuse ledger for the plan — build 0, the go-live list (2026-11-29)
+
+Surveyed at requirements ([moderation-go-live-requirements](../../requirements/moderation-go-live-requirements.md)).
+Every row is one the plan must account for: reuse, generalize, or say why it is genuinely new.
+
+| need | already doing the job (shipped) | build 0 |
+|---|---|---|
+| the seat that holds the realm | `OFFICE_APPARATUS`'s five seats, founder default by credential ([governance.md](../../subsystems/governance.md)); the PM-owned `soul` committee in the platform pack | **generalize**: a sixth seat, the High Constable, and its committee, the Constabulary (§ 25g) |
+| what a seat grants | `fulfills` / `purchases` as data on a seat ([employment.md](../../subsystems/employment.md) § Capability grant) | **generalize**: the four moderation grants and the ban's target levels, same shape |
+| how far a seat reaches | extents, `heldExtents`, longest-prefix ownership ([access.md](../../subsystems/access.md)) | **reuse** — a sanction sits at a node and never past its issuer's extent |
+| a self-mute of a channel | `chat mute` / `unmute` ([chat.md](../../subsystems/chat.md)) | **reuse** the delivery gate it already has; moderation's mute imposes on the speaker instead |
+| personal mute of a person | `notify` rules + the reserved `foes` list ([social-graph.md](../../subsystems/social-graph.md)) — presence only; `silent` never drops speech; the message restyle is unwired | **generalize**: `ignore` drops their speech for you (§ 2, § 11) |
+| the line → its speaker | speech frames carry `speaker`; the gutter number → command → speaker ring (`react --msg`); the long-press line menu | **reuse** for targeting by line and for `report`; the menu gains Report / Moderate |
+| evidence | the frame store — owner-only, and its rows keep no speaker ([record-layer.md](../../subsystems/record-layer.md)) | **genuinely new**: a report copies the delivered lines at filing (consent, § 13) |
+| an append-only log precedent | `ForumEvent` ([forums.md](../../subsystems/forums.md)); the accountability ledger | **reuse the shape** for the moderation record; the public log is a read of it |
+| real-time "until", derived on read | parcel lease grants (`expiresAt`, no expiry job — `ParcelRecord`) | **reuse the pattern**: active iff now < until |
+| a place you cannot enter | the traversal's `canEnter` veto ([locomotion.md](../../subsystems/locomotion.md)) | **reuse** for the place ban |
+| ending a session | nothing — only shutdown closes sockets | **genuinely new**: eject from the realm, the account ban at login |
+| the client's address | captured at the handshake onto the live connection, never saved; `originOf` exposes country only ([connection-origin-slate](../platform/connection-origin-slate.md)) | **generalize**: kept raw, operator-only, at signup and last sign-in (the owner, 2026-11-29) |
+| name rules | char-gen's form rules and its five-word reserved list (`EmbodyController`) | **generalize** into the host's slur filter, applied on every shared surface |
+| typed emote slots | `stuff` · `free` ([emotes.md](../../subsystems/emotes.md)); `enum` dropped on purpose for this build | **revive `enum`** + the expression-policy gate (emotes-slate § Moderation) |
+| the manner vocabulary | drafted (go-live § 4, db55ed925) | **reuse** as the emote-only enum |
+| throttling | the relay's outbound token bucket; the presence limiter | **generalize** into automod's flood slowdown |
+| the relay | EventSub `channel.chat.message` only; `message_id` dropped; `RelaySpeaker` has no platform id; `tune` posts as the linked user ([streaming.md](../../subsystems/streaming.md)) | **generalize**: delete and ban events, keep the ids, a moderator scope |
+| a public read | the anonymous front-page reads and the press room ([press.md](../../subsystems/press.md)) | **reuse** the anonymous route shape for the conduct code and the public log; releases are editable, so the log is **not** a release |
+| the conduct code's home | the `/compact` content tree (organizations only today) | **reuse** — a document there |
+| retiring Global and Chat | the pack reconcile archives a removed subject | **reuse** |
+| ⚠ in flight | build/the-exchange moves `dm` / `reply` / `chat` into the Messages app | every gate sits on whichever path lands first |
+
+**Genuinely new:** the sanction (on a person, at a node, with a real-time duration) and its record · the grant vocabulary ·
+ending a session · the network ban's stored address · `report`'s evidence copy · the slur filter · automod · the
+expression-policy gate.
+
 ## Cross-references
 
 - [prison-slate](./prison-slate.md) — reversed guardrail; the prison conversation.
