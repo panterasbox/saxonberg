@@ -171,6 +171,29 @@ nothing is built.
 5. **[LEAN — open]** Past the slur list, automod **flags** rather than hides — a machine hiding speech is censorship by
    default, and with no moderators yet a hidden line waits on the operator.
 
+6. ⭐ **Emote-only mode — a way to moderate someone without silencing them** (2026-11-29, the owner: *"one lever I
+   never saw you mention anywhere in this session is an emote only mode. it has to be a little fancier than just a flag
+   given our emote framework but it's another way to moderate someone without banning them"*). Designed already in
+   [emotes-slate § Moderation](../engine/emotes-slate.md) and now on the go-live list:
+   - **The guarantee is structural, not a word list.** A per-actor, per-channel **expression policy** at its strict level
+     admits only emote slots that carry no user text — author grammar, resolved entity names, and a closed **`enum`**
+     manner vocabulary — and refuses every **`free`** slot: `say` and `tell`, free-form `emote`, a catalog emote's
+     free adverb. Every byte that reaches another player came from authored grammar, a curated list or a name. The
+     `enum` slot kind (dropped when emotes shipped, because moderation was deferred) is revived for it.
+   - **It is the lightest hold** (§ 14a's *lightest measure that stops the harm*) — **lighter than a mute**: the person
+     can still wave, laugh and point. Lens 2: an option on the existing verb rather than a fifth tool —
+     **`mute <who> --emote-only`**, with the same targeting, scope (one channel, one place, the realm) and durations
+     that end themselves.
+   - **Channel-wide too** — the circuit breaker (item 1) may drop a channel into emote-only instead of slow mode while
+     someone looks, as Twitch's emote-only chat does.
+   - **The leak it leaves is names** — a slur as a pet's or a character's name surfaces through an entity slot; the
+     host's filter on every name (§ 25) closes it.
+   - **Needs:** the expression-policy gate every expression verb consults, the `enum` slot kind, and an authored manner
+     vocabulary.
+7. ✅ **The leans in this section, § 1, § 3 and § 9 accepted** (the owner, 2026-11-29: *"yeah"*): automod flags rather
+   than hides past the slur list · new-account limits for the first hour · a few clip marks per viewer per show · alerts
+   the same size whatever the amount · the show purse pays giveaways, small (about 5–10z — the door, not the prize).
+
 ## 5. Hiring moderators (2026-11-29) **[DECIDED — the owner: *"your recommendations here are fine"*]**
 
 Built on [moderation-slate § 25c–g](../society/moderation-slate.md) (the form, the private filing, the group badge,
@@ -411,7 +434,7 @@ What this slate puts on the path, grouped for builds; the order slots into
 
 | group | contents | sections |
 |---|---|---|
-| **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides | § 4; moderation-slate § 19 |
+| **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides, **emote-only mode** (the expression-policy gate, the `enum` slot) | § 4; moderation-slate § 19 |
 | **Staffing** | `applications`, hire / onboard / fire, probation on the calendar, the **placement exam** (an exam document, the `moderation` Discipline) | § 5, § 5a |
 | **Court** | the `cases` docket, the automatic clerk, written statements, `case decide`, lapsing, **polls** for the jury | § 6, § 12 |
 | **The floor** | one floor of bills, per-house tallies with Speaker certification, the veto rule, the first election (the Speaker of the Capital House) | § 14; separation-of-powers § 7q |
