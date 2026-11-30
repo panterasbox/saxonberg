@@ -43,7 +43,7 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 
 ## Stale docs found by the survey
 
-- [banking.md](../../subsystems/banking.md) still describes `reserve mint`; it is gone (`reserve override` and
+- ✅ [banking.md](../../subsystems/banking.md) described `reserve mint` — fixed 2026-11-29 (`reserve override` and
   `treasury appropriate` replaced it).
 - broadcast-ready-slate's *Left* still names `streamChannels`, the `streamers` gate and `stream channel kick`, and its
   rehearsal names the `BROADCAST_TOKEN` changeover — retired by stream arrival (MR !655).
