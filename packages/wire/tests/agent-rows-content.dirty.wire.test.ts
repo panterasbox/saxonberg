@@ -9,7 +9,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, isOwnedTestWorld, restartWorld } from '../src/harness';
+import { Session, advanceWorldClock, declareFile, isOwnedTestWorld, restartWorld } from '../src/harness';
 
 export const DIRTY_REASON =
   'restarts an owned world (step 10); the look-throughs themselves read and change nothing';
@@ -61,8 +61,19 @@ const byPath = (p: string): string => `StuffApi.findByTemplatePath('${p}')`;
 const at = (place: string, handle: string, committees: string[]): Promise<Session> =>
   Session.open(handle, { startLocation: place, wizard: true, committees });
 
+/** Advance the clock to the next `h`:00 — the animals are looked at by daylight. */
+async function advanceTo(h: number): Promise<void> {
+  const m = /(\d\d):\d\d/.exec(await founder.prose('testharness clock'));
+  if (!m) throw new Error('clock unreadable');
+  const by = (h - Number(m[1]) + 24) % 24 || 24;
+  await advanceWorldClock(`${by}h`);
+}
+
 beforeAll(async () => {
   founder = await Session.open('founder', { startLocation: BAR, wizard: true, committees: [LOUNGE] });
+  // ⭐ Noon: the mule's yard and the frog's pool are outdoors, and at night
+  // `look` there reads "pitch dark" — a true answer, and not this drive's.
+  await advanceTo(12);
 }, 300_000);
 
 afterAll(() => founder?.close());
@@ -98,7 +109,7 @@ suite('1 — the bar reads as before', () => {
 });
 
 suite('2 — working people work as before (content)', () => {
-  it('⭐ the dairywoman wears her own field jacket, once, and is alive', async () => {
+  it('⭐ the dairywoman wears ONE field jacket — her seat’s — and is alive', async () => {
     const s = await at(`${DELIGHT}/dairy/place/yard`, 'ar-delight', [DELIGHT]);
     try {
       const on = await ev<string[]>(`${byPath(DAIRYWOMAN)}.getContents().map(g => g.getTemplatePath())`, DELIGHT, s);
@@ -147,5 +158,5 @@ suite('10 — restart (content)', () => {
     } finally {
       s.close();
     }
-  });
+  }, 2_000_000); // ⚠ a restart under load outlasted 300 s on the first drive
 });

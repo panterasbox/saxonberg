@@ -286,5 +286,5 @@ suite('10 — restart', () => {
     const pell = counts['/world/testbed/agent/kind-only-person']!;
     for (const w of pell.worn) expect(w, 'Pell dressed, nothing doubled').toBe(3);
     console.log(`step 10 — kept after restart: ${JSON.stringify(counts)}`);
-  });
+  }, 2_000_000); // ⚠ a restart under load outlasted 300 s on the first drive
 });
