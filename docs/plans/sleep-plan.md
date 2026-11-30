@@ -938,6 +938,38 @@ read asleep and `look` shows it. **Commit:**
 
 ### W4 — sleep pressure (D7, D8; S6, S7)
 
+> ✅ **W4–W6 done** — one commit, `c6d0cf038`. Build notes:
+> - **B7 · pain keeps its own notice.** `FeltLadder` carries breath and
+>   sleepiness (breath's tests unchanged). Pain's recovery is the
+>   *undulled* band reaching none, under relief, which is a second axis
+>   the ladder does not model; folding it in would have meant editing
+>   pain's shipped tests (R15). It stays a C2 survivor, to retire when a
+>   ladder gains a relief axis (mind build).
+> - **B8 · `restRead()` sits on `VitalsMixin`, not `Creature`.** Both
+>   readers (metabolism's recovery and Vitals' convalescence) must reach
+>   it, and Vitals cannot import Creature. It returns the host too, so
+>   convalescence reads the surface's clinical factor from the same read.
+> - **B9 · the night's sweat is deposited in `Metabolic`** (a private
+>   `sweatTheNight()` after the reconcile), through the same producer call
+>   `exert` uses (`soilBodyPart(trunk, SWEAT, …, 'inner')`). No counter
+>   has to cross mixins.
+> - **B10 · a carried bedroll refuses through the folded gate**
+>   (`Slotted.canOccupy` Part 0.6), with the same words; there is no new
+>   `carried-seat` reason, since that would have widened three
+>   controllers' wording switches.
+> - **B11 · refill scales by posture × rest read** against
+>   `sleep.referenceQuality` 2 (the shipped bed, lying). Pinned: 8 h in the
+>   bed fills from 0, 8 h on the floor fills less than 60. Drain is
+>   3.704 %/h with the rest phase at ×1.25: weary at 16 h from dawn, 0 at
+>   24 h. Each slice reads its own hour (`_sliceAtS`).
+> - **B12 · the testbed bed is a standalone `Chair` row** (the shipped
+>   bed's numbers), so it keeps the testbed's rule that every row sits
+>   over a kernel class.
+> - **B13 · W6:** the grace callback flips `sessionActive` false and
+>   emits `PlayerLoggedOut` before the retire (a linkdead body's session
+>   is "live", and `retireSignedOutBody` bails on a live session). The
+>   seed is a new settings file, `settings/connection.yaml`.
+
 - `lib/reserve/Reserved.ts` (the key constant only — **not** in
   `defaultBiological()`); `lib/character/Avatar.ts` installs it.
 - `lib/metabolism/Metabolic.ts`: `restSleep`, `sleepThrottle`; the slice.

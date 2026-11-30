@@ -1,0 +1,192 @@
+# Sleep
+
+> **Status:** shipped by the sleep build (`build/sleep`). The night itself
+> (logout as a night, the floor, the player's far-past guard retired) is W7
+> and rides cast-in-winter's clock walk; until it lands, § The night
+> describes the design and the code bills nothing at a return.
+
+Sleep is three things: a **state of consciousness** (the body is taken,
+the mind is not), a **pressure** the played body feels in words, and
+**logout as a night**. A dropped connection is held for a window, then
+becomes a sign-out.
+
+## Asleep — a state of consciousness
+
+`Consciousness` is `conscious · asleep · unconscious · dead`. Asleep is
+**stored as an affliction**: the platform row
+`/platform/idea/Condition/dormancy/asleep` declares the effect kind
+`sleep` (the `sedation` precedent: a state of consciousness authored as a
+condition), so it persists with `conditions`, books the alarm, shows to
+`assess`, and a sleeping draught is one day a row. `consciousnessRead()`
+returns `asleep` **last before `conscious`**, so the answer is always the
+deepest true one: a sleeper who bleeds out, or is sedated, reads
+unconscious.
+
+`Vitals.isSleeping()` is the raw record (no reconcile), read by the
+night's slices; `getConsciousness()` is the answer.
+
+The audit of every reader (D2). Four sites changed from *not conscious* to
+*unconscious or dead*, and the rest already gave the honest answer:
+
+| site | asleep |
+|---|---|
+| `Vitals.painNow` | **feels pain** (the row still speaks) |
+| `Vitals.operable`, `OperateController` | **counts as awake**: the knife wakes, anaesthesia is still needed |
+| `Vitals.noticeGripLost` | **keeps its grip** |
+| `requiresConscious` | refused, worded *"You are asleep."* |
+| locomotion landing, blood draw, `searchRefusal`, ears clearing, `isManned`, `HaulOut.isHelpless`, the phone's `canReadAScreen` | not conscious, as shipped |
+| `CombatLogic` downed (`=== 'unconscious'`) | not downed |
+
+`Species.sleeps` (default true) says whether a kind of body sleeps; the
+construct row (`tutor-bot/mk-iv`) says false: no pressure, `sleep` answers
+*"You do not sleep."*, and its time away is out of time.
+
+## The verbs, and the body taken
+
+`sleep` and `wake [target]` (category `posture`) are afforded by
+`VitalsMixin` and run through IO-only controllers over
+`Vitals.fallAsleep()` / `Vitals.wake(cause, by?)`. `sleep` is refused
+standing or mounted (*"Lie down first."*; sitting is allowed and rests at
+the posture base 0.6), already asleep, or by a body that does not sleep.
+`wake` relieves every affliction declaring `sleep` and narrates its cause:
+`self` (*You wake.*), `shaken` (*{by} shakes you awake.*), `name`
+(*Someone says your name, and you wake.*), `harm` (*You wake, hurt.*),
+`return` (silent; the night's line speaks). A sleeper cannot shake anyone.
+
+**The body is taken by validators the view shows.** `requiresAwake`
+refuses a sleeper and nobody else, so the perception and posture verbs that
+carry it keep working for a dying player. `lint:command-views`' fourth half
+requires every view to list `requiresConscious` or `requiresAwake` unless
+its category (`shell`, `author`, `system`, `stream`, `charactergen`) or its
+verb (`SLEEP_MIND_VERBS`, each with its reason) exempts it. A verb added
+later cannot silently work asleep.
+
+**The room unseen.** In `SensorMixin.filterMessage`, a sleeper receives its
+own cues and its commands' answers (`audience:actor`) and the aether's
+messages (`AETHER_MODALITIES` on `AETHER_MESSAGE_TOPICS`, both from
+`lib/message/Aether.ts`). Everything else is dropped unqueued: the room's
+talk and emotes, and any world notice over the aether. **Its own name**,
+said at speaking volume (`sleep.wakeNameDb`, 60 dB: *say*, not *whisper*)
+as a whole word, wakes it, and that line passes. A name is `NamedMixin`'s,
+so a player and a Cast member can be called awake; an animal cannot.
+**Harm** wakes at `afflict()`'s one door (a trauma or a shock; a poison
+does not).
+
+Others see it: *"They are asleep."* on `look`, and the person card's
+*Now: asleep on the bed* (`Posed.currentRest`).
+
+## The aether asleep
+
+Receiving was already right: a phone (`manifestsAs: read`) holds what comes
+in while `canReadAScreen()` is false, and an implant, a worn headset or a
+shade's attunement (`known`) delivers. Sending gains the half: asleep
+through a `read` host, `sendRefusal()` answers `asleep` and the line is held
+(*"Your phone is in your hand, and you are asleep."*). Waking re-checks the
+hold (`noticeTuning()` from `wake`), so held lines flush when the eyes come
+back. ⚠ Only asleep: an unconscious body can still `dm` from a phone, a
+shipped hole this build recorded and left alone.
+
+## Sleep pressure
+
+The `sleep` reserve (`SLEEP_RESERVE_KEY`), 100 = fully slept, theme
+`biological`, no floor effect, is installed on the **played body only**
+(`Avatar`'s constructor, and if absent on restore). The Cast and every
+animal carry none, so they have no word and no throttle; a body that does
+not sleep carries no word either. Their sleep is npc-behavior's.
+
+Metabolism's eleventh slice step, `restSleep`:
+
+- **awake** it drains `sleep.drainPctPerH` (3.704) × the circadian factor:
+  `sleep.activeFactor` (1) in the species' active phase,
+  `sleep.restFactor` (1.25) in its rest phase, by the calendar hour (day
+  06–18; cathemeral, aperiodic, unset, or a slice over an hour: 1). Each
+  slice reads its own hour;
+- **asleep** it refills `sleep.refillPctPerH` (12.5) × posture base ×
+  `restRead().quality` / `sleep.referenceQuality` (2, the shipped bed lying).
+
+Pinned constraints: a diurnal body up from dawn is weary at 16 h and at 0
+by 24 h; 8 h in the bed refills it from 0; 8 h on the floor less than 60.
+
+The words are `drowsy` (< 70) · `weary` (< 40) · `exhausted` (< 10), the
+BODY row's fifth word (`BodyState.sleepiness`, absent when it says
+nothing), with `asleep` shown first. The cue says each worsening once and
+*"You feel rested."* once, by `FeltLadder`, the one speak-once rule
+(breath uses it too; pain keeps its own notice because its recovery runs on
+a second axis, relief).
+
+**Exhaustion slows recovery and nothing else (S7).** `coupledRecovery`'s
+gain is multiplied by `sleepThrottle()`: 1, `sleep.wearyRecovery` 0.75,
+`sleep.exhaustedRecovery` 0.5. No verb refuses and nothing harms.
+
+## How well you rest — one read
+
+`Vitals.restRead(): { quality, reasons, host }`, `quality = surface × worn
+× heat`:
+
+- **surface**: the occupied host's `restQualityAsKept()` (soiling already
+  priced), else 1.0 with reason `ground` when not standing; `soiled` when the
+  host or its floor reads soiled or worse;
+- **worn** (derived, never a flag): a `plate` layer → `sleep.rigidComfort`
+  0.5; else worn mass over `sleep.heavyWornKg` 8 → `sleep.heavyComfort`
+  0.7 (the mail hauberk's 10 kg does, a greatcoat's 3.5 does not), reason
+  `armor`; a wet or soaked layer → `sleep.wetComfort` 0.6, reason `wet`;
+- **heat**: the heat budget's regime (W7). Until then, 1.
+
+Metabolism's `currentRestQuality()` and `convalescenceFactor()` both read
+it, so a patient in plate convalesces worse too. A posture host on a body (a
+carried bedroll) refuses its posture slot, through the same gate a folded
+chair uses (`Slotted.canOccupy`).
+
+## The night's sweat
+
+The game-seconds slept across a reconcile sweat the innermost layer at the
+trunk (`soilBodyPart(trunk, SWEAT, …, 'inner')`, the producer `exert` uses)
+at `sleep.sweatLoadPerH` 0.02, and `sleep.bedShare` 0.7 of it onto a bed
+that keeps dirt. One night marks a clean shirt and about four unwashed
+nights soil a bed (pinned against `SOIL_DEFAULTS`). The dorm `Bed` composes
+`SoilableMixin` for it. A nightshirt worn to bed takes it, and the packed
+shirt stays clean.
+
+## A dropped connection
+
+A drop is held for `connection.dropGraceMs` (seeded in
+`settings/connection.yaml`; two real hours, the length of a livestream; a
+missing seed is the default, never 0). Through the window the body stands
+**held, exactly as linkdead bodies always have** (the freeze is bounded,
+not retired). A return finds the same body (`markSessionStarted` and
+`claimForLogin` cancel the window). When the window ends with the body still
+linkdead, the drop becomes a sign-out: `PlayerLoggedOut`, then the sign-out
+path whole, its holds rechecked (fighting, dying, in water, carried,
+parked: the body stays).
+
+`Avatar.leftAtS` is the game second a live session last had the body. It
+is an **accessor**: *now* while connected, so every capture path records it
+(the shutdown sweep does not go through `save()`); the drop's moment after
+`onLinkdead` stamps it.
+
+## The night (W7)
+
+Designed, not yet built: at the return `Avatar.onRestored` bills the gap
+since `leftAtS` as at most one night (8 game hours) asleep where the body
+lies, the time past it as basal drain to a floor (hungry, thirsty, never
+dying), and tells how the night went. At the leaving, the held window of a
+drop is wound out of the body's clocks. The player's far-past guard retires
+with it. See `docs/plans/sleep-plan.md` § D11–D14.
+
+## Goods
+
+The **bedroll** (`/stuff/thing/gear/bedroll`): a `FoldingChair` row, sold
+rolled, not fixed in place, restQuality 1.4, warmth 3. The **nightshirt**
+(`/stuff/thing/clothes/nightshirt`): loose linen, an inner layer. Both are
+sold at the general store beside the bed (12 and 6). The shipped bed, the
+dorm bed and the infirmary cot gain `warmth: 5`. The testbed hall has a bed
+(`/world/testbed/thing/bed`), and `testharness soil <thing> <kind>
+<amount>` stages a soiled one.
+
+## Deferred
+
+NPC sleep off stage (npc-behavior); the far-past guard on every body but a
+player's (thermal-slate's one reconcile shape); a body that stays when its
+player drops (absent-body-slate); a sleeping draught, sleep that
+consolidates learning (pharma-slate, wellbeing-slate); loud noise that
+wakes, stealth against a sleeper (physiology-slate 7d).
