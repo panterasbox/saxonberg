@@ -248,3 +248,62 @@ advisory jury, always public, reversal rates in the log).
 6. **A show-night Stream Deck page** — mark and cut (§ 1), next, away and back, three or four ticker presets, and the
    **panic button** (standby, hide chat, mute at once).
 7. **The whiteboard comes later** — the owner: *"later."*
+
+## 8. ⭐⭐ Beta capital standing — minted from day one (2026-11-29) **[PROPOSED — the owner asked for the terms]**
+
+The owner: *"I wanna start minting capital standing right away to get the floor running and everything associated with
+it. it's the first standing award I can actually be confident about because its plain dollar for standing conversion
+there's no qualitative judgement to make. that said, I don't know if I can guarantee that the capital standing you earn
+now will retain its voting strength past the beta and into a real 1.0 go live with a ratified constitution. I suspect
+we'll want to purge everything when that happens but I can't say for sure. I definitely wouldn't want to rule it out.
+So you figure out the way we can mint capital standing under terms people will accept."*
+
+⚠ **This reopens [giving-slate](../society/giving-slate.md)'s 11-08 ruling** (*no offering until incorporation; no
+promise that pre-offering gifts count later*). The proposal reconciles it rather than overturning it: the 11-08 worry was
+a **backdoor offering** — a promise about the future with no entity behind it. Beta standing makes **no promise about
+1.0 at all**, so it is not an offering; the offering proper still waits for incorporation.
+
+### The terms
+
+1. ⭐ **Promise only what we can keep.** Three things are certain and are promised; one is not and is said not to be:
+   - **Your gift is recorded permanently** — who gave, how much (at net), when, on which broadcast.
+   - **It counts now** — beta capital standing votes on the Capital House floor during the beta, the first election
+     included.
+   - **You keep the credit forever** — a permanent **founding supporter** mark in your chronicle (a deed, not a vote),
+     which no reset touches.
+   - **Whether it counts after 1.0 is decided at ratification** — possibly in full, possibly discounted, possibly not
+     at all. *"Not at all"* is said plainly, up front.
+2. ⭐ **A reset is a weight, never a deletion** (lens 5 decided: standing is derived on read). Every beta mint is
+   stamped with its **era** (`beta`). At 1.0 the ratifying body sets the era's weight — 1, a fraction, or 0 — and every
+   reading re-derives; nothing is rewritten, and the history the founding mark rests on survives any choice. So *"purge
+   everything"* is one number, and so is *"keep it"*.
+3. **The conversion is plain** — dollars at net (after the platform's cut) to capital standing at **one posted rate**
+   for the beta, no discovered price, no pools: the simplest honest version of *plain dollar for standing*. ⚠ The
+   offering's two pools and rate locks are post-incorporation machinery; a rate lock in beta would be a promise
+   past 1.0, which is exactly what is not being made.
+4. **Only during a live broadcast** (the 2026-11-29 ruling carries): off-air money is income and mints nothing.
+5. **The concave curve per patron per month still applies** — a big giver earns meaningfully less than proportionally,
+   so one wallet cannot buy the floor.
+6. **The founder majority holds** (matched-plus-one, held to 1.0) — so beta standing gives a real voice and a real vote,
+   and cannot take the platform.
+7. **Linked accounts only** — unlinked support is held until linked (giving-slate), and counts for the broadcast it was
+   given in.
+8. **Said everywhere in the same words** — the terms page, the alert, the ticker line and every ledger line: *"Beta
+   capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and your
+   founding-supporter mark are permanent."* A term that is not posted does not exist.
+9. ⚠ **Before the first dollar, confirm the terms with a lawyer** — standing tied to money is the one place a plain
+   reading should be checked: no financial return, not property, not transferable, and may be reset.
+
+### What it needs
+
+The capital faucet (build 0b) with the **era stamp** on every mint, the **founding supporter** chronicle deed, the
+posted terms page, and the floor it votes on. It moves build 0b's own trigger from *incorporation* to *the first live
+broadcast*.
+
+## 9. Giving back (2026-11-29) **[DESIGNING]**
+
+- **Zorkmids and standing are what people want** — the owner: *"it really depends on where demand is which we know
+  standing and zorkmids are always in demand."* Goods and other prizes follow demand later.
+- **A show purse** — Bobalu Smallberries Productions' account; winners are paid from it, so a giveaway is not new money.
+- **The claim word** — explained, awaiting the owner.
+- **A consumer-standing reserve** — held (standing-mint-slate Open 4).
