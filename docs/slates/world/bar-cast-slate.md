@@ -429,6 +429,18 @@ rather than says, and speaks only to someone he knows; no quips (the bit stays e
 | *Dave stands at the end of the bar, arms folded, and watches the room for a while.* | nothing — his resting state |
 | *Dave picks a crumpled napkin off the bar, looks at it, and pockets it rather than make it anyone's problem.* | litter on the bar (cleanliness) |
 
+**A slow night** (accepted) — he does less, and slower; one person at the bar gets a longer stop-by (the introduction's
+listening, given room):
+
+| the act | it needs |
+|---|---|
+| *Dave stands by the door for a while, looking out at nothing in particular.* | the room nearly empty |
+| *Dave runs a finger along the bar top, checks it, and seems satisfied.* | nothing |
+| *Dave reads the old neon sign behind the bar as if he'd never seen it.* | nothing — rare |
+| *Dave hums two bars of something with a doo-wop shuffle, and stops when he notices.* | nobody close by — rare |
+| *Dave takes a stool out from under the bar, looks at it, and puts it back without sitting.* | nobody seated |
+| "Quiet one." *(to the bartender, low)* | a bartender on, the room empty |
+
 #### Dave — what is left (2026-11-29)
 
 Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
