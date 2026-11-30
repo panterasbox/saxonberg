@@ -362,7 +362,7 @@ in the test scaffold; a bed, a bedroll and a nightshirt are handed or placed.
 14. **A soiled bed rests worse** — `staged`. A bed soiled by nights: the next
     night is poorer than in a clean one.
 15. **The floor of a long absence** — `short · staged` (the staged twin of
-    soak S1). Away two game days in a row of day-long jumps: you wake hungry
+    soak S1). Away three game days in day-long jumps (from a full stomach, hunger takes about 62 game hours): you wake hungry
     and thirsty, not starving or parched.
 16. **A night never kills** — `short · staged`. Lie down with an open, bleeding
     cut and sign out; return eight hours later: alive, not dying.
