@@ -280,7 +280,7 @@ export function EmotePicker({
             entry.slots.map((slot) => (
               <SlotInput
                 key={slot.name}
-                $free={slot.kind === "free"}
+                $free={slot.kind !== "stuff"}
                 data-slot={slot.name}
                 data-slot-kind={slot.kind}
                 placeholder={`<${slot.name}>`}

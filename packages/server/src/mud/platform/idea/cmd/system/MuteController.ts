@@ -5,7 +5,9 @@
  * Input and output only: it binds the way in (`--msg <#>` — a gutter
  * number this screen resolves to the line's command — or a name typed),
  * the node (`--in` / `--at` / `--realm`), the length and the rule, and
- * hands them to `ModerationApi.act`; with `--entry <#>` it hands the
+ * the lighter forms (`--emote-only`; `--everyone` with `--emote-only` or
+ * `--slow <seconds>` for the node itself), and hands them to
+ * `ModerationApi.act`; with `--entry <#>` it hands the
  * change to `ModerationApi.amend`. Who may act, where, for how long, and
  * whether a length is cut to the backstop are the record's to decide; a
  * refusal is passed on unread and its row words it.
@@ -29,6 +31,9 @@ interface MuteModel extends CommandModel {
   rule?: string;
   extend?: string;
   lift?: boolean;
+  emoteOnly?: boolean;
+  everyone?: boolean;
+  slow?: string;
 }
 
 export default class MuteController extends CommandController<MuteModel> {
@@ -50,8 +55,12 @@ export default class MuteController extends CommandController<MuteModel> {
       commandId = context.interactive?.resolveGutter(Number(model.msg)) ?? null;
       if (commandId === null) return this.refuse(context, new Refusal('moderation-no-such-line', {}));
     }
+    // `--slow` is a node's mode, so it is always `--everyone`.
+    const slow = model.slow !== undefined;
     const answer = await ModerationApi.act({
-      act: 'mute',
+      act: slow ? 'slow' : model.emoteOnly === true ? 'emote-only' : 'mute',
+      ...(model.everyone === true || slow ? { everyone: true } : {}),
+      ...(slow ? { slowSeconds: Number(model.slow) } : {}),
       ...(model.who !== undefined ? { who: model.who } : {}),
       ...(commandId !== null ? { line: { commandId } } : {}),
       ...(model.realm === true ? { node: 'realm' } : {}),
@@ -60,8 +69,17 @@ export default class MuteController extends CommandController<MuteModel> {
       ...(model.duration !== undefined ? { duration: model.duration } : {}),
       ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
     });
-    const whom = answer instanceof Refusal ? '' : answer.name ?? 'them';
-    return this.report(context, answer, `You mute ${whom}`);
+    if (answer instanceof Refusal) return this.refuse(context, answer);
+    const whom = answer.name ?? 'them';
+    const head =
+      answer.act === 'slow'
+        ? 'You slow it down for everyone there'
+        : answer.act === 'emote-only'
+          ? answer.name === null
+            ? 'You hold everyone there to emotes'
+            : `You hold ${whom} to emotes`
+          : `You mute ${whom}`;
+    return this.report(context, answer, head);
   }
 
   /** The record's answer, in the seat's own words — or its refusal, passed on. */

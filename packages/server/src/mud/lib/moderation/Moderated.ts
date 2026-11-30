@@ -17,8 +17,8 @@
  * ordinary mixin narrowing — not a guard — and every host of this mixin
  * can be sanctioned.
  *
- * In order, the question asks (W1 builds the second; the others land with
- * their waves): the host's filter → **the subject's acts in force that
+ * In order, the question asks (W1 built the second, W2 the third; the
+ * others land with their waves): the host's filter → **the subject's acts in force that
  * cover where the expression lands** (a mute refuses everything; an
  * emote-only hold refuses any typed text and any free slot) → the node's
  * mode → automod.
@@ -117,7 +117,8 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
     /**
      * See {@link Moderated.expressionRefusal}.
      *
-     * @nothing no act in force covers where the expression lands: it goes.
+     * @nothing no act in force covers where the expression lands, and the
+     * node's mode admits it: it goes.
      */
     expressionRefusal(expr: Expression): Refusal | null {
       const key = this.moderationSubject().key;
@@ -143,7 +144,8 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
             continue;
         }
       }
-      return null;
+      // The node's own mode: emote-only, or slow (D15, W2).
+      return ModerationApi.modeRefusal(key, node.key(), expr.text !== null || expr.freeSlots.length > 0, expr.where);
     }
 
     async owedNotices(): Promise<Mml[]> {

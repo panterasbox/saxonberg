@@ -76,6 +76,8 @@ export interface ModerationEventFields {
   change?: { lift?: true; until?: number | null; rule?: number } | null;
   /** A `resolve` row's outcome. */
   resolution?: 'release' | 'dismiss' | 'false-positive' | null;
+  /** A slow `mode` row: the seconds each person waits between lines at its node. */
+  slowSeconds?: number | null;
 }
 
 export default class ModerationEvent extends Document {
@@ -102,6 +104,7 @@ export default class ModerationEvent extends Document {
     twitch: { persistent: true },
     change: { persistent: true },
     resolution: { persistent: true },
+    slowSeconds: { persistent: true },
   };
 
   n = 0;
@@ -125,4 +128,5 @@ export default class ModerationEvent extends Document {
   twitch: { called: boolean; ok: boolean } | null = null;
   change: { lift?: true; until?: number | null; rule?: number } | null = null;
   resolution: 'release' | 'dismiss' | 'false-positive' | null = null;
+  slowSeconds: number | null = null;
 }

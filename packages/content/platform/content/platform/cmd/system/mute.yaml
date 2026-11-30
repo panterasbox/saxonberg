@@ -38,6 +38,21 @@ help: |
   `mute --entry <#> --extend <length>` adds to it, `--for <length>` gives
   it a new length from when it began, `--lift` ends it now.
 
+  **Lighter.** `--emote-only` holds them to emotes instead: catalog
+  emotes still work (`wave`, `dance`), and a manner must be a word from
+  the manner vocabulary (`dance happily` works; `dance` with any other
+  words is refused). Everything they would type — speech, channel posts,
+  DMs, free-form `emote`, forum posts — is refused. Same targeting, same
+  lengths, same record.
+
+  **Everyone at a node.** `--everyone` acts on the place or channel itself,
+  for everyone there — and only lightly, never a full mute:
+  `--everyone --emote-only` holds it to emotes, and `--slow <seconds>`
+  (which is always `--everyone`) lets each person one line per so many
+  seconds there. Name where with `--in`, `--at` or `--realm`, or `--msg
+  <#>` for where a line landed; never a name. Nobody is exempt, seats
+  included. End it like any act: `mute --entry <#> --lift`.
+
   The person is told at once, and again when they next log in: what was
   done, which rule, which seat, until when, and how to appeal. While a
   mute holds, every line they would say there is refused with that
@@ -55,6 +70,12 @@ examples:
     note: Add half an hour to entry 7
   - cmd: mute --entry 7 --lift
     note: End entry 7 now
+  - cmd: mute iffy --realm --emote-only --for 1h
+    note: Hold Iffy to emotes everywhere for an hour
+  - cmd: mute --in help --everyone --emote-only --for 30m
+    note: Hold the Help channel to emotes, for everyone, for half an hour
+  - cmd: mute --in help --slow 30
+    note: Let each person in Help say one line per 30 seconds, for the default 10 minutes
 options:
   msg:
     short: m
@@ -96,6 +117,18 @@ options:
     type: boolean
     field: lift
     description: "With --entry: end the act now."
+  emote-only:
+    type: boolean
+    field: emoteOnly
+    description: "The lightest hold: catalog emotes still work, with a manner from the manner vocabulary; typed words do not."
+  everyone:
+    type: boolean
+    field: everyone
+    description: "Act on the place or channel itself, for everyone there: with --emote-only, or --slow."
+  slow:
+    type: string
+    field: slow
+    description: "Slow the place or channel: each person one line per this many seconds (1–3600). Always --everyone."
 args:
   - name: who
     type: string

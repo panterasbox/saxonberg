@@ -475,3 +475,94 @@ describe('W1 — the admission question', () => {
     expect(await iffy.owedNotices()).toHaveLength(1);
   });
 });
+
+/* ─────────────────────────── W2 — emote-only and node modes ───────── */
+
+describe('W2 — a node held to emotes, or slowed, for everyone there', () => {
+  let iffy: Body;
+  let bea: Body;
+  let room: Place;
+
+  beforeEach(async () => {
+    room = makeStuffAtPath(() => new Place(), ROOM);
+    iffy = makeStuffAtPath(() => new Body(), '/test/agent/iffy-body');
+    ContainmentApi.move(iffy, room);
+    bea = makeStuffAtPath(() => new Body(), '/test/agent/bea-body');
+    bea.account = 'bea';
+    ContainmentApi.move(bea, room);
+    // Load on use: the first warm loads the node modes.
+    await ModerationApi.warm('account:bea');
+  });
+
+  const typed = (who: Body, node = HELP) =>
+    who.expressionRefusal({ kind: 'speech', node, where: 'Help', text: 'hi', freeSlots: [], private: false });
+  const authored = (who: Body, node = HELP) =>
+    who.expressionRefusal({ kind: 'emote', node, text: null, freeSlots: [], private: false });
+
+  it('⭐ `--everyone --emote-only` holds every speaker there to emotes — and nowhere else', async () => {
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'emote-only', everyone: true, node: HELP.key(), duration: '30m' }),
+    )) as ActDone;
+    expect(done.ok).toBe(true);
+    expect(done.name).toBeNull();
+    const row = col('moderation_events').at(-1)!;
+    expect(row).toMatchObject({ kind: 'mode', act: 'emote-only', subjectKey: null, node: HELP.key() });
+    for (const who of [iffy, bea]) {
+      expect(typed(who)?.reason).toBe('moderation-node-emote-only');
+      expect(typed(who)?.facts).toEqual({ where: 'Help' });
+      expect(authored(who)).toBeNull();
+      expect(who.expressionRefusal({ kind: 'emote', node: HELP, text: null, freeSlots: ['manner'], private: false })?.reason)
+        .toBe('moderation-node-emote-only');
+    }
+    expect(typed(bea, new ModerationNode(`place:${ROOM}`))).toBeNull();
+    // The public log carries the mode, never a person.
+    const log = await ModerationApi.history('public');
+    expect(log[0]!.line).toBe('the High Constable put a channel in emote-only uncited for 30 minutes');
+  });
+
+  it('⭐ `--slow` lets each person one line per wait, and says how long is left', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'slow', slowSeconds: 30, node: HELP.key(), duration: '10m' }));
+    expect(typed(iffy)).toBeNull();
+    const second = typed(iffy);
+    expect(second?.reason).toBe('moderation-node-slow');
+    expect(second?.facts).toEqual({ where: 'Help', seconds: 30 });
+    // Each person has their own wait.
+    expect(typed(bea)).toBeNull();
+    await ModerationApi.setClockOffsetForTest(31_000);
+    expect(typed(iffy)).toBeNull();
+  });
+
+  it('a mode is lifted by `--entry <#> --lift`, which appends', async () => {
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'emote-only', everyone: true, node: 'realm', duration: '1h' }),
+    )) as ActDone;
+    expect(typed(bea, new ModerationNode(`place:${ROOM}`))?.reason).toBe('moderation-node-emote-only');
+    const lifted = await as(founder, () => ModerationApi.amend(done.entry, { lift: true }));
+    expect((lifted as ActDone).ok).toBe(true);
+    expect(typed(bea, new ModerationNode(`place:${ROOM}`))).toBeNull();
+  });
+
+  it('lens 2: a node is never muted outright, never names a person, and its wait is 1–3600 seconds', async () => {
+    const mute = await as(founder, () => ModerationApi.act({ act: 'mute', everyone: true, node: HELP.key() }));
+    expect((mute as Refusal).reason).toBe('moderation-mode-needs-kind');
+    const named = await as(founder, () =>
+      ModerationApi.act({ act: 'emote-only', everyone: true, who: 'Iffy', node: HELP.key() }),
+    );
+    expect((named as Refusal).reason).toBe('moderation-mode-not-a-person');
+    for (const slowSeconds of [0, 1.5, 3601]) {
+      const bad = await as(founder, () => ModerationApi.act({ act: 'slow', slowSeconds, node: HELP.key() }));
+      expect((bad as Refusal).reason).toBe('moderation-bad-slow');
+    }
+    const nowhere = await as(founder, () => ModerationApi.act({ act: 'slow', slowSeconds: 5 }));
+    expect((nowhere as Refusal).reason).toBe('moderation-needs-node');
+    const unseated = await as(nobody, () => ModerationApi.act({ act: 'slow', slowSeconds: 5, node: HELP.key() }));
+    expect((unseated as Refusal).reason).toBe('moderation-not-seated');
+  });
+
+  it('a person held to emotes still passes a node mode that admits authored bytes', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'emote-only', subject, node: 'realm', duration: '1h' }));
+    expect(authored(iffy)).toBeNull();
+    expect(typed(iffy)?.reason).toBe('moderation-emote-only');
+    expect(typed(bea)).toBeNull();
+  });
+});

@@ -10,6 +10,10 @@
  *     enters, or an external chatter first speaks — and rewritten by every
  *     act and amendment. Nothing is scheduled to lift anything: a
  *     `Sanction` is evaluated against the clock at every read;
+ *   - **node modes** — a place or channel put in emote-only or slowed (the
+ *     record's `mode` rows), loaded once on first use and rewritten by
+ *     every mode act or amendment; and, for a slow mode, **when each
+ *     person last spoke there** (not a record: the wait is seconds long);
  *   - **the next entry number**, seeded from the record's highest `n`;
  *   - **the moderation clock's offset** — zero in play; the test world's
  *     sanction clock moves it so a ten-minute mute can be seen to end (and
@@ -45,6 +49,10 @@ export default class ModerationRegistry extends Idea {
 
   /* ─── state ─── */
   private sanctions: Map<string, Sanction[]> = new Map();
+  /** null until loaded from the record. */
+  private modes: Sanction[] | null = null;
+  /** `<mode entry>|<subject key>` → when that person last spoke under it (moderation ms). */
+  private lastLines: Map<string, number> = new Map();
   private nextEntry: number | null = null;
   /** null until first read: the test world seeds it from its setting. */
   private clockOffsetMs: number | null = null;
@@ -59,6 +67,30 @@ export default class ModerationRegistry extends Idea {
   @CallSecurity(ModerationLogicCallers)
   public setSanctions(subjectKey: string, list: readonly Sanction[]): void {
     this.sanctions.set(subjectKey, [...list]);
+  }
+
+  /** The node modes, or null when they have not been loaded. */
+  @CallSecurity(ModerationLogicCallers)
+  public nodeModes(): readonly Sanction[] | null {
+    return this.modes;
+  }
+
+  /** Replace the node modes (the load, or the rewrite after a mode act). */
+  @CallSecurity(ModerationLogicCallers)
+  public setNodeModes(list: readonly Sanction[]): void {
+    this.modes = [...list];
+  }
+
+  /** When `subjectKey` last spoke under slow mode `entry`, or null. */
+  @CallSecurity(ModerationLogicCallers)
+  public lastLineUnder(entry: number, subjectKey: string): number | null {
+    return this.lastLines.get(`${entry}|${subjectKey}`) ?? null;
+  }
+
+  /** Note that `subjectKey` spoke under slow mode `entry` at `at`. */
+  @CallSecurity(ModerationLogicCallers)
+  public noteLineUnder(entry: number, subjectKey: string, at: number): void {
+    this.lastLines.set(`${entry}|${subjectKey}`, at);
   }
 
   /** Has the entry counter been seeded from the record? */

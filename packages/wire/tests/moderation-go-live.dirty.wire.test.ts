@@ -11,6 +11,10 @@
  *   cited; a second act left uncited), step 11 (the sanction clock moved
  *   past the end frees the line with nothing written; `--extend` and
  *   `--lift` each append).
+ * - **W2** — step 12 (a realm-wide `--emote-only` hold: catalog emotes and a
+ *   manner from the vocabulary pass; an outside manner, `say`, `dm`, a
+ *   free-form `emote` and a forum post are refused; Bea's manners stay
+ *   free).
  *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
@@ -77,6 +81,7 @@ let founder: Session;
 let iffy: Session;
 let bea: Session;
 let iffyName = '';
+let beaName = '';
 const record: string[] = [];
 const note = (line: string): void => {
   record.push(line);
@@ -85,12 +90,13 @@ const note = (line: string): void => {
 /** Entries this run must end: lifted in afterAll so a rerun starts clean. */
 const live: number[] = [];
 
-suite('moderation go-live — the gate and mute (W1)', () => {
+suite('moderation go-live — the gate, mute and emote-only (W1–W2)', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('mgl-iffy');
     iffy = await Session.open(iffyName, { startLocation: PLAZA });
-    bea = await Session.open(uniqueHandle('mgl-bea'), { startLocation: PLAZA });
+    beaName = uniqueHandle('mgl-bea');
+    bea = await Session.open(beaName, { startLocation: PLAZA });
     for (const s of [founder, iffy, bea]) await s.cmd('chat join help');
     await founder.cmd('testharness sanction-clock clear');
   }, 300_000);
@@ -191,4 +197,48 @@ suite('moderation go-live — the gate and mute (W1)', () => {
     expect(extend.text, extend.text).toMatch(/for 1 hour 30 minutes|for 90 minutes|under rule 6 for/);
     note(`11 green: Help free after the clock moved; extend ${entryOf(extend.text)}, lift ${entryOf(lift.text)}`);
   }, 120_000);
+
+  it('step 12 [instant · player] — realm-wide emote-only for an hour: emotes and listed manners pass; every typed byte is refused; Bea is free', async () => {
+    // Step 10's plaza mute still holds; end it, so what refuses below is the
+    // emote-only hold alone.
+    expectOk(await founder.cmd(`mute --entry ${byLine} --lift`));
+    live.splice(live.indexOf(byLine), 1);
+    const board = `mglb${Date.now().toString(36)}`;
+    expectOk(await iffy.cmd(`forum make ${board}`));
+
+    const act = await say(founder, `mute ${iffyName} --realm --emote-only --for 1h`);
+    expectOk(act.r);
+    expect(act.text, act.text).toMatch(/the High Constable held someone to emotes in the realm uncited for 1 hour/);
+    live.push(entryOf(act.text));
+
+    const wave = await say(iffy, 'wave');
+    expectOk(wave.r);
+    expect(wave.text, wave.text).toMatch(/You wave/);
+    const happily = await say(iffy, 'dance happily');
+    expectOk(happily.r);
+    expect(happily.text, happily.text).toMatch(/You dance happily/);
+
+    const refusedLines = [
+      'dance like nobody is watching',
+      'say can you hear me',
+      `dm ${beaName} psst`,
+      'emote waves wildly',
+      `forum post ${board} a post nobody should read`,
+    ];
+    for (const line of refusedLines) {
+      const r = await say(iffy, line);
+      expect(reasonOf(r.r), `${line}: ${JSON.stringify(r.r.notes)}`).toBe('moderation-emote-only');
+      expect(r.text, r.text).toMatch(/You are held to emotes in the realm by the High Constable/);
+    }
+    await bea.listen(800).catch(() => '');
+    const heard = squash(bea.allFrames().map((f) => String(f.body ?? '')).join(' '));
+    for (const leak of ['nobody is watching', 'can you hear me', 'psst', 'waves wildly']) {
+      expect(heard, heard).not.toContain(leak);
+    }
+
+    const beaDance = await say(bea, 'dance like nobody is watching');
+    expectOk(beaDance.r);
+    expect(beaDance.text, beaDance.text).toMatch(/You dance like nobody is watching/);
+    note('12 green: wave + dance happily passed; outside manner, say, dm, emote, forum post refused; Bea free');
+  }, 180_000);
 });

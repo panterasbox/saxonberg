@@ -42,7 +42,18 @@ export type { ModerationGrant } from '../lib/moderation/Sanction';
 
 /** What `act` is asked to do. */
 export interface ActRequest {
-  act: Exclude<ModerationAct, 'slow'>;
+  /**
+   * The act. `slow` is a node's mode only (one line each per
+   * `slowSeconds`); with `everyone`, `emote-only` is too.
+   */
+  act: ModerationAct;
+  /**
+   * The node itself, for everyone there (`--everyone`): with `emote-only`
+   * or `slow`, never a person. A line may still name the node.
+   */
+  everyone?: boolean;
+  /** A slow mode's wait between one person's lines (1–3600 seconds). */
+  slowSeconds?: number;
   /** Who, already resolved. One of `subject`, `who` or `line` names the person. */
   subject?: ModerationSubject;
   /** Who, as typed (`iffy`, `twitch:<login>`) — resolved off accounts, never belief (D4). */
@@ -217,6 +228,18 @@ export class ModerationApi {
   /** A warmed subject's acts in force now, on the moderation clock. */
   public static activeSanctions(subjectKey: string): readonly Sanction[] {
     return logic().activeSanctions(subjectKey);
+  }
+
+  /**
+   * ⭐ The node's say on one expression (D2's third question): a node in
+   * emote-only refuses `typed` words; a slowed node refuses a person's line
+   * inside its wait — and starts the wait again for a line it admits.
+   * `where` is the producer's words for the node, for the refusal.
+   *
+   * @nothing no node mode in force covers the node, or the line is admitted.
+   */
+  public static modeRefusal(subjectKey: string, nodeKey: string, typed: boolean, where?: string): Refusal | null {
+    return logic().modeRefusal(subjectKey, nodeKey, typed, where);
   }
 
   /** `10m` · `2h` · `7d` · `2w` → ms; `permanent`; null when it is not a length. */

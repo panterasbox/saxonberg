@@ -9,6 +9,11 @@
  * a clock at every read — nothing is scheduled to lift anything
  * (moderation-go-live D3): a mute ends because its `until` passed.
  *
+ * ⭐ **A node's mode is a sanction on everyone there** (moderation-go-live
+ * W2): a `mode` row — a place or channel put in emote-only, or slowed — is
+ * folded the same way, has no subject, and covers every speaker at its
+ * node. `isMode()` tells the two apart.
+ *
  * ⭐ **Holds and sentences** (moderation-slate § 14a). Every act is classed
  * when it is recorded: a *hold* ends itself and never outlives the
  * backstop; a *sentence* is entered only by the operator as judge. The
@@ -124,7 +129,8 @@ const DID: Record<ModerationAct, string> = {
 };
 
 /** The notice's reason row per act (the place ban vs the realm ban differ). */
-function noticeReason(act: ModerationAct, node: ModerationNode): string {
+function noticeReason(act: ModerationAct, node: ModerationNode, mode: boolean): string {
+  if (mode) return act === 'slow' ? 'moderation-node-slow' : 'moderation-node-emote-only';
   switch (act) {
     case 'mute':
       return 'moderation-muted';
@@ -149,19 +155,23 @@ export class Sanction {
   private readonly _at: number;
   private readonly _class: SanctionClass;
   private readonly _seat: ModerationSeatRef | null;
+  private readonly _mode: boolean;
+  private readonly _slowSeconds: number | null;
   private _until: number | null;
   private _rule: number | null;
   private _lifted = false;
 
   /**
    * Fold an act row with the amendment rows that refer to it, in entry
-   * order. ⚠ Throws when `act` is not an `act` row — folding anything else
-   * is a defect in the caller.
+   * order. ⚠ Throws when `act` is not an `act` or `mode` row — folding
+   * anything else is a defect in the caller.
    */
   constructor(act: ModerationEventFields, amendments: readonly ModerationEventFields[] = []) {
-    if (act.kind !== 'act' || !act.act) {
+    if ((act.kind !== 'act' && act.kind !== 'mode') || !act.act) {
       throw new Error(`Sanction: entry ${act.n} is a '${act.kind}' row, not an act`);
     }
+    this._mode = act.kind === 'mode';
+    this._slowSeconds = act.slowSeconds ?? null;
     this._entry = act.n;
     this._act = act.act;
     this._subjectKey = act.subjectKey ?? '';
@@ -233,6 +243,16 @@ export class Sanction {
     return this._rule;
   }
 
+  /** A node's mode (everyone there), not an act on one person. */
+  isMode(): boolean {
+    return this._mode;
+  }
+
+  /** A slow mode's wait between one person's lines, in seconds; null for anything else. */
+  slowSeconds(): number | null {
+    return this._slowSeconds;
+  }
+
   seat(): ModerationSeatRef | null {
     return this._seat;
   }
@@ -279,9 +299,18 @@ export class Sanction {
    */
   noticeFor(now: number, where: string = this._node.label()): Refusal {
     const until = this._until;
+    // A node's mode tells the speaker about the place, not about them.
+    if (this._mode) {
+      return this._act === 'slow'
+        ? new Refusal(noticeReason(this._act, this._node, true), {
+            where,
+            seconds: this._slowSeconds ?? 1,
+          })
+        : new Refusal(noticeReason(this._act, this._node, true), { where });
+    }
     const left =
       until === null ? 'permanently' : `for ${spanWords(Math.max(1000, until - now))} more`;
-    return new Refusal(noticeReason(this._act, this._node), {
+    return new Refusal(noticeReason(this._act, this._node, false), {
       entry: this._entry,
       seat: this.seatLabel(),
       rule: ruleWords(this._rule),
@@ -300,8 +329,20 @@ export class Sanction {
     const span =
       this._until === null ? 'permanently' : `for ${spanWords(Math.max(0, this._until - this._at))}`;
     const once = !this.isRestriction();
+    const cite = `under ${ruleWords(this._rule)}`.replace('under uncited', 'uncited');
+    if (this._mode) {
+      const lifted = this._lifted ? ' (lifted)' : '';
+      const what =
+        this._act === 'slow'
+          ? `slowed ${where} to one line each per ${spanWords((this._slowSeconds ?? 1) * 1000)}`
+          : `put ${where} in emote-only`;
+      return `${this.seatLabel()} ${what} ${cite} ${span}${lifted}`;
+    }
     const object = this._act === 'delete' ? '' : ' someone';
-    const head = `${this.seatLabel()} ${DID[this._act]}${object} in ${where}`;
+    const head =
+      this._act === 'emote-only'
+        ? `${this.seatLabel()} held someone to emotes in ${where}`
+        : `${this.seatLabel()} ${DID[this._act]}${object} in ${where}`;
     const cited = `under ${ruleWords(this._rule)}`.replace('under uncited', 'uncited');
     const tail = this._lifted ? ' (lifted)' : '';
     return once ? `${head}, ${cited}${tail}` : `${head} ${cited} ${span}${tail}`;

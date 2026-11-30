@@ -259,10 +259,9 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
       // is not — those are the free slots an emote-only hold refuses.
       const actor = this as unknown as Stuff;
       if (MixinApi.isModerated(actor)) {
-        const fills = opts?.fills ?? {};
-        const freeSlots = Object.keys(fills).filter(
-          (slot) => emote.grammar.slots[slot]?.kind === 'free' && (fills[slot] ?? '').trim() !== '',
-        );
+        // A `free` fill, or an open enum's fill from outside its list
+        // (D15) — a manner from the vocabulary is authored bytes.
+        const freeSlots = emote.freeSlotsOf(opts?.fills ?? {});
         const refused = actor.expressionRefusal({ kind: 'emote', text: null, freeSlots, private: false });
         if (refused) throw refused;
       }

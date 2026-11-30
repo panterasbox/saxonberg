@@ -26,7 +26,7 @@ export interface ReactCommandInput {
   /** The canonical emote verb. */
   verb: string;
   /** Declared slots, in declaration order — the order they bind in. */
-  slots?: readonly { name: string; kind: "stuff" | "free" }[];
+  slots?: readonly { name: string; kind: "stuff" | "free" | "enum" }[];
   /** Values the player supplied; blank/absent entries are omitted. */
   values?: SlotValues;
   /** True when the viewer has already reacted with this verb, which
@@ -45,7 +45,7 @@ export interface ReactCommandInput {
  * `stuff` slot that will not resolve, so omitting `<at>` and supplying
  * `<manner>` still binds correctly (`wave happily` → the free text
  * fails to resolve as a target, the binder moves on, `manner` takes it).
- * A `free` slot accepts anything, so the same omission there would bind
+ * A `free` (or `enum`) slot accepts anything, so the same omission there would bind
  * the later value into the earlier slot instead — the command stops at
  * the gap rather than composing something that means something else.
  * In practice free slots are declared last, so the stop is unreachable.
@@ -56,7 +56,7 @@ export function composeReactCommand(input: ReactCommandInput): string {
   for (const slot of slots) {
     const raw = (values[slot.name] ?? "").trim();
     if (raw === "") {
-      if (slot.kind === "free") break;
+      if (slot.kind !== "stuff") break;
       continue;
     }
     parts.push(raw);

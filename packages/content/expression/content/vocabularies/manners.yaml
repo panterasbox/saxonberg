@@ -1,0 +1,43 @@
+# ⚠ DRAFT for the owner to edit (moderation-go-live W2, go-live-slate § 4.6).
+#
+# The manner vocabulary: the words an emote's `manner` slot takes as
+# AUTHORED bytes. Anyone may still type any manner (the slot is `open`);
+# a person held to emotes (`mute --emote-only`, or a place or channel put in
+# emote-only) may use only these. Each reads after the emote's verb —
+# "Iffy dances happily", "Bea bows deeply", "Cal thinks carefully quietly"
+# — so every word is an adverb that fits all seven emotes that take one
+# (bow, cry, dance, ponder, sigh, think, yawn).
+#
+# Add, cut or reword freely: nothing else names a word here.
+title: Manners
+words:
+  - happily
+  - sadly
+  - gleefully
+  - joyfully
+  - wearily
+  - sleepily
+  - quietly
+  - loudly
+  - softly
+  - slowly
+  - quickly
+  - gracefully
+  - clumsily
+  - wildly
+  - gently
+  - deeply
+  - heavily
+  - shyly
+  - proudly
+  - nervously
+  - calmly
+  - warmly
+  - politely
+  - solemnly
+  - playfully
+  - dramatically
+  - awkwardly
+  - thoughtfully
+  - wistfully
+  - hopefully

@@ -8,6 +8,8 @@ grammar:
       kind: stuff
       optional: true
     manner:
-      kind: free
+      kind: enum
+      vocabulary: /expression/vocabularies/manners
+      open: true
       optional: true
   template: '{{ actor }} dance{{ s }}{% if manner %} {{ manner }}{% endif %}{% if target %} with {{ target }}{% endif %}.'

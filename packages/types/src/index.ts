@@ -3069,10 +3069,15 @@ export interface WhichSubscriptionParams {
  */
 export interface EmoteSlotSpec {
   name: string;
-  kind: 'stuff' | 'free';
+  kind: 'stuff' | 'free' | 'enum';
   required: boolean;
   /** MQL resolution scope for a `stuff` slot; absent for `free`. */
   scope?: string;
+  /**
+   * An `enum` slot that also takes words outside its list (the manner
+   * vocabulary): typed like a free slot. Absent on a closed list.
+   */
+  open?: true;
 }
 
 /**

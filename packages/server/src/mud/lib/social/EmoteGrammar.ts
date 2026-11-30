@@ -4,7 +4,12 @@
  *
  * Authors describe each emote with a single Liquid template plus a slot
  * map. Slots are typed: `stuff` slots resolve via MQL to a Stuff ref,
- * `free` slots accept arbitrary text. At dispatch time
+ * `free` slots accept arbitrary text, and `enum` slots take a word from a
+ * closed list — inline `values`, or a `vocabulary` document read by path
+ * (the manner vocabulary, `/expression/vocabularies/manners`). An `open`
+ * enum also takes any other words, which are then the person's own: the
+ * FREE fills an emote-only hold refuses (moderation-go-live D15). At
+ * dispatch time
  * `EmoteGrammarRunner.bind` walks the speaker's tokens against the slot
  * declarations; `EmoteGrammarRunner.render` produces per-audience prose
  * by pre-binding `actor` / `target` / `s` / `es` / `ies` differently for
@@ -24,12 +29,13 @@ import type { CommandGiver } from '../command/CommandGiver';
 import type { Emote } from './Emote';
 
 /**
- * Slot kind vocabulary. The slate's `literal` and `enum` kinds were
- * dropped:
- *   - `literal` is redundant with the template text the author writes.
- *   - `enum` was the moderation foundation, and moderation is deferred.
+ * Slot kind vocabulary. The slate's `literal` kind was dropped — it is
+ * redundant with the template text the author writes. ⭐ `enum` is the
+ * moderation foundation (moderation-go-live N11): a fill from its list is
+ * authored bytes, which is what lets a person held to emotes keep dancing
+ * *happily* and never *anything they type*.
  */
-export type SlotKind = 'stuff' | 'free';
+export type SlotKind = 'stuff' | 'free' | 'enum';
 
 export interface EmoteSlot {
   kind: SlotKind;
@@ -40,6 +46,19 @@ export interface EmoteSlot {
    * a finer scope when desired.
    */
   scope?: string;
+  /**
+   * For `enum` slots: the path of an `emote-vocabulary` document whose
+   * `words` the slot takes (read by path, kept by the `SoulCatalogue`).
+   */
+  vocabulary?: string;
+  /** For `enum` slots: words taken inline, beside (or instead of) a vocabulary. */
+  values?: string[];
+  /**
+   * For `enum` slots: also take words outside the list. They bind like a
+   * `free` fill and are reported as free — an emote-only hold refuses
+   * them; nobody else notices the difference.
+   */
+  open?: boolean;
 }
 
 export interface EmoteGrammar {
@@ -59,6 +78,12 @@ export interface EmoteGrammar {
 export interface BoundEmote {
   target: Stuff | null;
   fills: Record<string, string>;
+  /**
+   * The slots filled with the person's own words: every `free` fill, and
+   * an `open` enum's fill from outside its list (D15). An emote-only hold
+   * refuses an emote with any.
+   */
+  freeSlots: string[];
 }
 
 export type Audience = 'self' | 'peer' | 'target';
@@ -134,7 +159,7 @@ export class EmoteGrammarRunner {
           );
         }
       } else {
-        // `free` slot: greedy if last, single token otherwise.
+        // `free` and `enum` slots: greedy if last, single token otherwise.
         if (isLastSlot(i)) {
           fills[name] = tokens.slice(cursor).join(' ');
           cursor = tokens.length;
@@ -142,9 +167,15 @@ export class EmoteGrammarRunner {
           fills[name] = tokens[cursor]!;
           cursor++;
         }
+        // A closed enum takes only its own words.
+        if (spec.kind === 'enum' && spec.open !== true && !emote.slotAdmits(name, fills[name]!)) {
+          throw new EmoteBindError(
+            `'${fills[name]}' is not a ${name} '${emote.verb}' takes.`,
+          );
+        }
       }
     }
-    return { target, fills };
+    return { target, fills, freeSlots: emote.freeSlotsOf(fills) };
   }
 
   /**
@@ -155,7 +186,7 @@ export class EmoteGrammarRunner {
    * fragments emit verbatim while raw strings (slot fills) get the
    * five-entity escape.
    */
-  public render(bound: BoundEmote, audience: Audience, actor: Stuff): Mml {
+  public render(bound: Omit<BoundEmote, 'freeSlots'>, audience: Audience, actor: Stuff): Mml {
     const ctx = buildRenderContext(this.emote, bound, audience, actor);
     return ProseApi.format(this.emote.grammar.template, ctx);
   }
@@ -170,7 +201,7 @@ export class EmoteBindError extends Error {
 
 function buildRenderContext(
   emote: Emote,
-  bound: BoundEmote,
+  bound: Omit<BoundEmote, 'freeSlots'>,
   audience: Audience,
   actor: Stuff,
 ): Record<string, unknown> {

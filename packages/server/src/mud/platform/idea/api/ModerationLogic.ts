@@ -209,13 +209,16 @@ async function reachOf(grant: ModerationGrant): Promise<ModerationNode[]> {
   return extents.map((e) => new ModerationNode(`place:${e}`));
 }
 
-/** The grant an act needs: `emote-only` is a mute; `slow` is the automod's. */
-function grantedAs(act: ModerationAct): GrantableAct | null {
+/**
+ * The grant an act needs: `emote-only` and `slow` are lighter mutes — a
+ * seat that may mute may hold someone (or a whole node) to emotes, slow a
+ * node, and lift the automod's slow hold.
+ */
+function grantedAs(act: ModerationAct): GrantableAct {
   switch (act) {
     case 'emote-only':
-      return 'mute';
     case 'slow':
-      return null;
+      return 'mute';
     default:
       return act;
   }
@@ -235,7 +238,7 @@ async function coveringGrant(
   if (grants.length === 0) return new Refusal('moderation-not-seated', { act });
   const needed = grantedAs(act);
   for (const g of grants) {
-    if (needed === null || !g.acts.includes(needed)) continue;
+    if (!g.acts.includes(needed)) continue;
     if (act === 'ban' && level !== null && !g.levels.includes(level)) continue;
     for (const r of await reachOf(g)) {
       if (r.covers(node)) return g;
@@ -290,11 +293,67 @@ async function foldActs(acts: readonly ModerationEvent[]): Promise<Sanction[]> {
   return acts.map((a) => new Sanction(a, amendments));
 }
 
-/** ⭐ Load a subject's acts from the record into the cache (D3). */
+/**
+ * ⭐ Load a subject's acts from the record into the cache (D3) — and, the
+ * first time anyone is warmed, the node modes, which every speaker's
+ * question reads.
+ */
 async function warmImpl(subjectKey: string): Promise<void> {
   if (!PersistApi.isConnected()) return;
+  if (registry().nodeModes() === null) await loadModes();
   const acts = await ModerationEvent.find<ModerationEvent>({ subjectKey, kind: 'act' });
   registry().setSanctions(subjectKey, await foldActs(acts));
+}
+
+/**
+ * Load the node modes from the record. ⚠ Every mode row is read, lapsed
+ * ones included — they fall out at the read, on the clock — which is fine
+ * while modes are few; an index-backed `until` read is the later fix.
+ */
+async function loadModes(): Promise<void> {
+  const rows = await ModerationEvent.find<ModerationEvent>({ kind: 'mode' });
+  registry().setNodeModes(await foldActs(rows));
+}
+
+/**
+ * ⭐ The node's say (D2, the third question; D15): a node put in emote-only
+ * refuses any typed byte; a slowed node refuses a person's next line until
+ * its wait has passed, and notes the line it lets through. Nobody is
+ * exempt — a seat lifts a mode with `--entry <#> --lift`.
+ *
+ * @nothing no mode in force covers where the expression lands, or it admits it.
+ */
+function modeRefusalImpl(subjectKey: string, nodeKey: string, typed: boolean, where?: string): Refusal | null {
+  const modes = registry().nodeModes();
+  if (modes === null || modes.length === 0) return null;
+  const node = new ModerationNode(nodeKey);
+  const at = now();
+  const reg = registry();
+  for (const mode of modes) {
+    if (!mode.isActiveAt(at) || !mode.covers(node)) continue;
+    const words = mode.node().equals(node) && where ? where : mode.node().label();
+    if (mode.act() === 'emote-only') {
+      if (typed) return mode.noticeFor(at, words);
+      continue;
+    }
+    if (mode.act() === 'slow') {
+      const waitMs = (mode.slowSeconds() ?? 0) * SECOND;
+      const last = reg.lastLineUnder(mode.entry(), subjectKey);
+      if (last !== null && at - last < waitMs) {
+        return new Refusal('moderation-node-slow', {
+          where: words,
+          seconds: Math.max(1, Math.ceil((waitMs - (at - last)) / SECOND)),
+        });
+      }
+    }
+  }
+  // Admitted: every slow mode it passed starts its wait again.
+  for (const mode of modes) {
+    if (mode.act() === 'slow' && mode.isActiveAt(at) && mode.covers(node)) {
+      reg.noteLineUnder(mode.entry(), subjectKey, at);
+    }
+  }
+  return null;
 }
 
 /* ─────────────────────────── the conduct code ─────────────────────── */
@@ -546,6 +605,7 @@ async function refreshSubject(subjectKey: string | null): Promise<void> {
 async function actImpl(request: ActRequest): Promise<ActAnswer> {
   const actor = requireActingPerson('act');
   requireRecord('act');
+  if (request.everyone === true || request.act === 'slow') return modeActImpl(actor, request);
   const act = request.act;
   const level: BanLevel | null = act === 'ban' ? (request.level ?? 'character') : null;
   const aimed = await aimOf(request);
@@ -626,6 +686,84 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
   };
 }
 
+/**
+ * ⭐ Put a node — a place, a channel, the realm — in a mode, for everyone
+ * there (moderation-go-live W2): emote-only, or slow (one line each per so
+ * many seconds). The same grant as a mute, the same reach, the same holds
+ * and sentences; recorded as a `mode` row, which the node's every speaker
+ * reads. Where is never guessed: it is named, or it is where a line landed.
+ * Lens 2 — *never narrow everyone to restrain one*: a node is never muted
+ * outright, only held to emotes or slowed.
+ */
+async function modeActImpl(actor: Stuff, request: ActRequest): Promise<ActAnswer> {
+  const act = request.act;
+  if (act !== 'emote-only' && act !== 'slow') return new Refusal('moderation-mode-needs-kind', {});
+  if (request.who !== undefined || request.subject !== undefined) {
+    return new Refusal('moderation-mode-not-a-person', {});
+  }
+  let slowSeconds: number | null = null;
+  if (act === 'slow') {
+    const n = Number(request.slowSeconds);
+    if (!Number.isInteger(n) || n < 1 || n > 3600) {
+      return new Refusal('moderation-bad-slow', { seconds: String(request.slowSeconds ?? '') });
+    }
+    slowSeconds = n;
+  }
+  // A line names only the node here — where it landed — never a person.
+  const aimed = await aimOf({ ...request, who: undefined });
+  const lineNode = aimed instanceof Refusal ? null : aimed.lineNode;
+  if (request.line?.commandId && lineNode === null) return new Refusal('moderation-no-such-line', {});
+  const node = await nodeOfRequest(request, actor, lineNode);
+  if (node instanceof Refusal) return node;
+  const grant = await coveringGrant(actor, act, null, node);
+  if (grant instanceof Refusal) return grant;
+  const noRule = await ruleRefusal(request.rule);
+  if (noRule) return noRule;
+
+  const at = now();
+  let span: number | 'permanent';
+  if (request.duration !== undefined && request.duration !== null) {
+    const parsed = parseDurationImpl(request.duration);
+    if (parsed === null) return new Refusal('moderation-bad-duration', { duration: request.duration });
+    span = parsed;
+  } else {
+    span = defaultSpan(act, null) ?? FALLBACK.defaultMute;
+  }
+  const classed = classify(at, span, null, await mayJudge(actor));
+  if (classed instanceof Refusal) return classed;
+
+  const row = await append({
+    at,
+    kind: 'mode',
+    act,
+    subjectKey: null,
+    node: node.key(),
+    until: classed.until,
+    class: classed.class,
+    seat: { organization: grant.organization, position: grant.position, label: grant.label },
+    actorPlayerId: actorIdOf(actor),
+    rule: request.rule ?? null,
+    note: request.note ?? null,
+    line: request.line ?? null,
+    slowSeconds,
+  });
+  await loadModes();
+  const sanction = new Sanction(row);
+  const where = await whereOf(node);
+  return {
+    ok: true,
+    entry: row.n,
+    act,
+    class: classed.class,
+    until: classed.until,
+    clamped: classed.clamped,
+    seat: grant.label,
+    node: node.key(),
+    name: null,
+    publicLine: sanction.publicLine(where),
+  };
+}
+
 /* ─────────────────────────── amend ────────────────────────────────── */
 
 /**
@@ -639,7 +777,7 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
   const actor = requireActingPerson('amend');
   requireRecord('amend');
   const row = await entryRow(entry);
-  if (row === null || row.kind !== 'act' || row.act === null) {
+  if (row === null || (row.kind !== 'act' && row.kind !== 'mode') || row.act === null) {
     return new Refusal('moderation-no-such-entry', { entry });
   }
   const node = new ModerationNode(row.node ?? 'realm');
@@ -696,10 +834,13 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
     actorPlayerId: actorIdOf(actor),
     change: out,
   });
-  await refreshSubject(row.subjectKey);
+  if (row.kind === 'mode') await loadModes();
+  else await refreshSubject(row.subjectKey);
   const folded = (await foldActs([row]))[0]!;
   const where = await whereOf(node);
-  if (folded.isRestriction() && (out.until !== undefined || out.lift)) await noticeNow(folded, where);
+  if (!folded.isMode() && folded.isRestriction() && (out.until !== undefined || out.lift)) {
+    await noticeNow(folded, where);
+  }
   return {
     ok: true,
     entry: amendRow.n,
@@ -747,7 +888,7 @@ async function historyImpl(view: HistoryView, page: number): Promise<LogRow[]> {
   const skip = Math.max(0, Math.trunc(page)) * PAGE_SIZE;
   const opts = { sort: { at: -1 as const }, limit: PAGE_SIZE, skip };
   if (view === 'public') {
-    const acts = await ModerationEvent.find<ModerationEvent>({ kind: 'act' }, opts);
+    const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: ['act', 'mode'] } }, opts);
     return logRowsOf(await foldActs(acts));
   }
   const actor = requireActingPerson('history');
@@ -761,7 +902,7 @@ async function historyImpl(view: HistoryView, page: number): Promise<LogRow[]> {
   const reaches: ModerationNode[] = [];
   for (const g of await grantsOf(actor)) reaches.push(...(await reachOf(g)));
   if (reaches.length === 0) return [];
-  const acts = await ModerationEvent.find<ModerationEvent>({ kind: 'act' }, { sort: { at: -1 } });
+  const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: ['act', 'mode'] } }, { sort: { at: -1 } });
   const inReach = acts.filter((a) => {
     const node = new ModerationNode(a.node ?? 'realm');
     return reaches.some((r) => r.covers(node));
@@ -864,6 +1005,12 @@ export class ModerationLogic extends ApiLogic {
   public activeSanctions(subjectKey: string): readonly Sanction[] {
     const at = now();
     return (registry().sanctionsOf(subjectKey) ?? []).filter((s) => s.isActiveAt(at));
+  }
+
+  /** See {@link ModerationApi.modeRefusal}. */
+  @CallSecurity(ModerationApiCallers)
+  public modeRefusal(subjectKey: string, nodeKey: string, typed: boolean, where?: string): Refusal | null {
+    return modeRefusalImpl(subjectKey, nodeKey, typed, where);
   }
 
   /** See {@link ModerationApi.parseDuration}. */
