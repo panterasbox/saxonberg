@@ -122,6 +122,51 @@ built. Out of the story is honest for those hours until it is.
   - The owner on judging newcomers: *"first I wanna decide if Dave even judges
     you initially"*. Decided: he doesn't judge you at the door.
 
+### ⭐ Dave, carved (2026-11-29) **[DECIDED — the owner; supersedes the portrait above where they differ]**
+
+The owner: *"we don't even know what his office is like … its all up in the air but during this session we want to
+commit to real content."* Two inspirations, carried over or mutated: **EotL's Dave the Barkeep** — himself descended
+from the wisecracking detective-agency lead of a 1980s TV comedy, a character who now gets by doing impressions of the
+actor who played him — and **the owner of the founder's old neighborhood bar** (a real, private person: only traits
+are recorded here).
+
+**The bar first.** ⭐ *"It's attached to the lounge, the entry point for every new player ever created. But it's also
+not the lounge … you can exit out into the rest of the game and never step foot into the bar. Going through the door is
+a choice. Maybe the first meaningful choice the player makes in the game. That's what makes Dave's Bar Dave's Bar."*
+A **neighborhood bar** at the front door of the game. So **Dave never recruits** — no barker, no host calling you in —
+and his first words to you acknowledge that you chose to come.
+
+**Who runs a place like that** — a man who already had his moment and built a place for other people instead of
+chasing another:
+
+1. ⭐ **He stands, and he never takes the bar.** He splits his time between the office and the floor; on the floor he
+   never sits and is never behind the bar except to deal with the bartender. **He does not tend bar and never steps on
+   the bartender's authority — whoever is behind the bar is in charge.** He does what managers do: touches tables,
+   talks with the people he knows, keeps an eye on the place. He *was* the bartender for years (*"Kept the rail
+   himself"*), so bartending expert stays true — he stopped pouring. His idles are **acts** — checking a table,
+   straightening a stool, a word with somebody, watching the door — not a quip bank.
+2. ⭐ **Strict standards, free personalities.** The staff are themselves; how the bar runs is his. He teaches how he
+   likes things done and drills good habits — the micromanager reading, made exact — and the clipboard lineage
+   (DAVE, then AUGIE, then MARA) is his teaching: he trained Augie, Augie trained Mara.
+3. **Proper and well mannered** — the rehearsed charm out front is stagecraft, manners learned on a set and never
+   dropped. ⛔ **No real-world nationality at the front door** — the owner: *"I dont really want anything like the
+   concept of an 'American' or 'Englishman' anywhere near the front door of the game. we can leverage real world
+   culture in content I just dont want to do it here."*
+4. **He does not drink** — never seen to at his own bar, where the staff drink off shift; the one man set apart from
+   the house's warmth, by choice, unexplained.
+5. **Keeping order: he backs the bartender.** The 86 is the bartender's call; he steps in when asked or when it is
+   beyond them (supersedes *"the shout, his hands, the 86"* as his first move).
+6. ⭐ **His money is his own — residuals** (the owner: *"I like the residuals actually"*). The old show still pays a
+   trickle, and he spends it keeping the place open: *"runs the place at a loss on purpose."* A has-been paying for a
+   home for other people. ⚠ For the economy: the residuals must be a **real ledger line** with a payer (conservation —
+   money never appears from nowhere); the mechanism under it is the business grant, the label and the payer's name are
+   the fiction's. Which account pays is for the bar's build.
+7. ⭐ **Dave is forever** — the owner: *"dave is forever content he's not going anywhere."* Aging is texture, never an
+   arc: **struck** — *"Dave dies; the understudy steps in"* and *"decreasingly present"*.
+8. **He hires everyone personally** (the owner) — every staff member and every runner met Dave first.
+9. **Traits:** ambition −70 (settled), boldness +70, humility −70 (the bit stays front), and **added: diligence +70**
+   (the workaholic — not climbing, keeping) and **trust −40** (he checks a clipboard he does not need to check).
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
