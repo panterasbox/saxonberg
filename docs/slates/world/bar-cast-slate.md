@@ -404,6 +404,33 @@ right now at least from his own needs perspective."*
 
 Late at night any warmth adds: *"Long night?"*
 
+#### His look (2026-11-29) **[DRAFT — the owner: *"as far as a check in point, this is good. it's not comprehensive though"*]**
+
+> *A man in his sixties who has never once been seen sitting down in his own bar. Pressed shirt, sleeves turned back
+> exactly twice, a dish towel over one shoulder he no longer needs. Grey at the temples, an easy grin he keeps mostly put
+> away, and the posture of someone who learned to stand on a set and never unlearned it. He watches the room the way
+> other people listen to music.*
+
+Supersedes the row's description (which leads with the impression).
+
+#### Dave — what is left (2026-11-29)
+
+Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
+office, the first bar, the deep layer, the tree's shape and its hub openings, his need, the work spoke, a first look.
+**Still to do:**
+
+- **His look, comprehensively** — his clothes and gear (the staff's *two sets of clothes* is open above), what `look`
+  shows at each distance, what changes on a busy night.
+- **The rest of his tree** — the shared spokes in his voice (the house rules; the lounge and the world; each of the
+  staff, drafted above and parked until the staff are designed together), his goodbyes by warmth, what he says when he
+  is not out front.
+- **His idles out front, as acts** — walking the floor, the tables, the door, a word with someone — and their banks per
+  situation (a slow night, a busy one, after trouble, a regular back).
+- **His routine** — the owner: *"a lot of little conversations not one big one"*: when he is in the office, when out
+  front, what he does in each.
+- **The row itself** — the dossier (the prologue rewritten for *After Hours*, the first bar and the residuals), the
+  traits, the behaviors (introduce during the stay, not on arrival).
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
