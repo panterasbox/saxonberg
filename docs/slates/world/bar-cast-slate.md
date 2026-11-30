@@ -572,6 +572,22 @@ back … then run the same failure test for any of our other situations."*
    On a slow afternoon he is mostly in the office, on a busy evening mostly on the floor, and never long in one without
    checking on the other.
 
+#### His clothes and gear (2026-11-29) **[DECIDED — the owner: *"the rest of this is fine"*]**
+
+One set — he is never seen off shift (he leaves at the 22:30 handover and does not come back as a patron):
+
+| piece | why |
+|---|---|
+| a pressed collared shirt, sleeves turned back exactly twice | his standards |
+| dark trousers with a crease | proper, never fussy |
+| ⭐ good leather shoes, resoled more than once | he stands all day and never sits — the one thing he spends on, old because he keeps them |
+| a dish towel over one shoulder | the bartender he was; he no longer needs it |
+| ⭐ a wristwatch | his day is shift changes, so he checks it before every handover — a real watch telling real time (the shipped timekeeping display) |
+| a coat on a hook in the back office | for coming and going, never worn in the bar |
+
+⚠ New rows for the build: a dress shirt, pressed trousers, leather shoes, the towel, the watch (what ships is student
+and field kit).
+
 #### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner: *"if we could make this actually work it'd be a great way to incorporate different mechanics into the bar experience"*]**
 
 The owner: *"he very very rarely buys anyone a drink on the house. it does happen, but it's a rare event usually
@@ -714,8 +730,10 @@ sheet, the orders, the receiving bench) as its duty. When she isn't there,
 > especially because obviously the male gaze affects income."*
 
 Each of the staff owns two sets: **what they wear to work** and **what they
-wear off shift**. They change at the shift boundary, so a regular can tell at
-a glance whether Mara is working or visiting. What someone wears to work is a
+wear off shift**. ⚠ *Corrected 2026-11-29 — the owner: "the staff dont change after their shift that's dumb. they
+just might put on a jacket or something to cover up if they're a woman that sort of thing. but full costume change is
+dumb."* **Nobody changes at the shift boundary.** Staying on after a shift, they keep their work clothes and at most
+add a layer — a jacket to cover up; on a night off they come in what they wear off shift. What someone wears to work is a
 professional choice made knowing that tips depend on how the room sees you,
 and that weighs more on the women who work the rail. Written plainly and
 respectfully, never as display. ⇒ These are each person's **own** clothes, not
