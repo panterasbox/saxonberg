@@ -780,6 +780,35 @@ emotes converted; `mute --emote-only`, `--everyone`, `--slow <seconds>`. Decided
 
 ### W3 — `delete`
 
+✅ **done (49c065edd)** — ⚠ **drive step 13 written, NOT run** (no world boots this phase; run it with steps 9–12 on
+WIRE_PORT 2019 — it adds a fourth session, Cal). `delete <#>` + `DeleteController` (+ `--entry <#> --rule <n>` to
+cite); `act: delete` requires a line (`moderation-delete-needs-line`, also for an NPC's or unknown line) and, once
+recorded, `retractLine` in `ModerationLogic`: `RecordApi.retract({commandId}, body)` → `ChannelCatalogue.retractLine`
+→ a `line-retracted` envelope to every Interactive → `Events.LineRetracted` (BroadcastFeed → every overlay). The body is
+`<em>removed by a moderator</em>`. Decided here, not in the plan:
+- ⚠ **Four subcommands renamed** (the W1 `chat hush` precedent, owner may veto): a flat `delete` made `calendar`,
+  `group`, `soul` and `wiki delete` four more different-act pairs over `lint:subcommand-words`' ceiling of 49. Now
+  **`calendar strike`**, **`group disband`** (as `party`/`chat disband`), **`soul retire`**, **`wiki archive` /
+  `wiki unarchive`** (the pair kept symmetric). Controllers unchanged; help, docs, client `WIKI_ACTS`, one wire test
+  updated. The alternative is a stated ceiling rise to 53.
+- `RecordApi.retract(key, body)` takes the replacement body (the plan's signature had none); gated
+  `FromModule(ModerationLogic)`; rewrites the pending buffer too, then `find` on the new partial index
+  `{commandId: 1}` (`$exists`) + one keyed `saveMany` (`{owner, seq}`, `insert: false`) — `PersistApi` has no
+  `updateMany`, and an `_id`-form batch would need ObjectId conversion the keyed form avoids. `StoredFrameRecord`
+  gained `commandId?` (the backfill carries it, so a reconnect matches a later retraction).
+- **Every frame the command composed is replaced**, not only communicative topics (the speaker's own echo too) — the
+  same rule in the record, the ring and the client. The ring drops the frame's `payload`; the client drops `relay`.
+- Client: one store action `retractLine` (terminal and phone read the same `frames` buffer); `appendMissing` now takes
+  the record's body for a buffered line whose stored body differs (a removal while you were away). `Frame.relayId` +
+  `MessageFrame.meta.relayId` and the envelope's `relayId` are typed and matched client-side; **the server stamps no
+  `relayId` yet** — W8 adds it to relay frames, the stored row and `RetractKey`.
+- Fixed W0's public line: `DID.delete` read *removed a line from in Help*; now *removed a line in Help, under rule 2*.
+  A W0 test that recorded a line-less `delete` now uses `eject`. Reactions on a removed line are not cleared (the act
+  ring keeps it until its TTL) — cosmetic, left.
+- Verified: server, client, wire tsc clean; `test:near` 694 files / 6925 tests green; all 124 `lint:*` but `family`
+  green; schema-docs test green. Nothing new in substrate beyond N15 (the reason row, the view, the controller
+  and the harness `connectionBackfill()` read are the wave's ordinary surface).
+
 *Decisions:* D13.
 - `RecordApi.retract`, the `player_frames` field and index, `ChannelCatalogue` history replacement,
   `LineRetractedEnvelope` in `packages/types`, `Events.LineRetracted`, `BroadcastFeed` forwarding, the client's
