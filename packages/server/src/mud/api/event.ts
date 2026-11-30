@@ -390,6 +390,12 @@ export class EventApi {
       // open policy (the RelayMessage precedent). The logic gate on
       // DiagnosticLogic is the real write restriction.
       [Events.Diagnostic]: EventApi.emittableBy(),
+      // Open emit — `ModerationLogic`'s `delete` is the one emitter, after
+      // the record layer and the channel history are rewritten; naming it
+      // would import the logic singleton here and form the load cycle the
+      // `Diagnostic` entry describes. The record's own seat check is the
+      // real gate; the event carries only a line key and what it now reads.
+      [Events.LineRetracted]: EventApi.emittableBy(),
       // Open emit — `ContractLogic`'s settle path is the only emitter,
       // and naming it here would import the logic singleton into this
       // module and form a load cycle (event → contract → ContractLogic →

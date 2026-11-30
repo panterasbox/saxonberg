@@ -27,7 +27,9 @@ subcommands:
       - name: name
         type: string
         required: true
-  delete:
+  # `disband`, as `party disband` and `chat disband` — `delete` is the
+  # moderator's removal of a line (lint:subcommand-words).
+  disband:
     controller: /platform/idea/cmd/social/GroupDeleteController
     description: "Disband a group (owner-only)"
     help: |

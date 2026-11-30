@@ -67,6 +67,8 @@ import type { EvictionContext } from '../../lib/stuff/Stuff';
 
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 import { AccessApi } from '../../api/access';
+import { CallSecurity } from '../../lib/security/decorators';
+import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 /** Fallback when app-settings is unread (pre-warm / tests); the seeded
  * `chat.historyCap` is authoritative at runtime. */
 const DEFAULT_HISTORY_CAP = 200;
@@ -573,6 +575,36 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     }
     ring.push(frame);
     if (ring.length > historyCap()) ring.shift();
+  }
+
+  /**
+   * ⭐ Retract a line from every history ring (moderation-go-live D13):
+   * each frame the command composed reads `body` from now on, so a reader
+   * opening the channel's history sees *removed by a moderator* in its
+   * place — replaced, never removed. Returns how many frames changed.
+   * Only the moderation record calls it (a `delete` is recorded first).
+   */
+  @CallSecurity(
+    SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+  )
+  public retractLine(commandId: string, body: string): number {
+    if (!commandId) return 0;
+    let n = 0;
+    for (const [channelId, ring] of this.history) {
+      if (!ring.some((f) => f.meta?.commandId === commandId)) continue;
+      this.history.set(
+        channelId,
+        ring.map((f) => {
+          if (f.meta?.commandId !== commandId) return f;
+          n++;
+          // The payload carries the line's text for structured readers;
+          // a retracted line keeps none of it.
+          const { payload: _dropped, ...rest } = f;
+          return { ...rest, body };
+        }),
+      );
+    }
+    return n;
   }
 
   /**

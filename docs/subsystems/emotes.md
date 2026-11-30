@@ -392,7 +392,7 @@ verbs. When the access slate lands the gate moves mechanically to
 parse paths are tried. `soul edit <verb> <field> <newvalue>`
 updates one of `template` / `grammar` / `searchTerms` / `tags` /
 `emoji` / `echo` and re-saves through `SoulApi.edit` (which both
-persists and re-indexes the cache). `soul delete` drops from cache
+persists and re-indexes the cache). `soul retire` drops from cache
 and the store (`DocumentApi.delete`); `soul show` prints the record;
 `soul search <term>` lists every emote a word finds (by verb, tag, or
 search term); `soul list` enumerates

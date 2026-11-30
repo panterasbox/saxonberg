@@ -1,5 +1,5 @@
 /**
- * WikiUndeleteController — `wiki undelete <page>`: restore a deleted page (over {@link WikiControllerBase}).
+ * WikiUndeleteController — `wiki unarchive <page>`: restore a deleted page (over {@link WikiControllerBase}).
  */
 
 import type { CommandContext } from '../../../../api/command';

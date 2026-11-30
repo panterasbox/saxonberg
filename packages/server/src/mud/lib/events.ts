@@ -54,6 +54,8 @@ export const Events = {
   /** A player's body arrived in the world for the first time (broadcast-ready D7). */
   PlayerFirstArrival: 'player.firstArrival',
   RelayMessage: 'stream.relayMessage',
+  /** A line was retracted — a moderator's `delete` (moderation-go-live D13). */
+  LineRetracted: 'moderation.lineRetracted',
   Diagnostic: 'diagnostic.recorded',
 } as const;
 
@@ -147,6 +149,23 @@ export interface EventPayloads {
    * nothing.
    */
   [Events.Diagnostic]: DiagnosticEvent;
+  /**
+   * A line was retracted (moderation-go-live D13), fired once per retraction
+   * by the moderation record after the record layer, the channel history
+   * and every connected surface were told. The backend `BroadcastFeed`
+   * forwards it to the overlays so a removed line leaves the stream too.
+   */
+  [Events.LineRetracted]: LineRetractedEvent;
+}
+
+/** Payload of {@link Events.LineRetracted}. */
+export interface LineRetractedEvent {
+  /** The command that composed the line — a game line. */
+  commandId?: string;
+  /** The platform's id for a relayed line. */
+  relayId?: string;
+  /** What the line now reads (MML). */
+  body: string;
 }
 
 /** Payload of {@link Events.RelayMessage}. */

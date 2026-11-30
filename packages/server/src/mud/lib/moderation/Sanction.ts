@@ -120,7 +120,7 @@ function ruleWords(rule: number | null): string {
 
 /** The past tense the public log uses. */
 const DID: Record<ModerationAct, string> = {
-  delete: 'removed a line from',
+  delete: 'removed a line',
   mute: 'muted',
   'emote-only': 'held to emotes',
   eject: 'ejected',

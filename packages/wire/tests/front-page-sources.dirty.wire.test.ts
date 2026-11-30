@@ -220,12 +220,12 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     // Coming up holds four: take this run's entries off, each by its writer.
     if (eventId && writer) {
       const pen = await Session.open(writer.handle, { startLocation: PLAZA }).catch(() => null);
-      await pen?.cmd(`calendar delete ${eventId} --as ${EXECUTIVE}`).catch(() => undefined);
+      await pen?.cmd(`calendar strike ${eventId} --as ${EXECUTIVE}`).catch(() => undefined);
       pen?.close();
     }
     if (showId) {
       for (const s of [founder0, founder1]) {
-        await s?.cmd(`calendar delete ${showId} --as /platform/programs/${PROGRAM}`).catch(() => undefined);
+        await s?.cmd(`calendar strike ${showId} --as /platform/programs/${PROGRAM}`).catch(() => undefined);
       }
     }
     await founder0?.cmd(`office vacate ${PM}`).catch(() => undefined);

@@ -38,7 +38,7 @@ export interface CalendarModel extends CommandModel {
   words?: string;
   zone?: string;
   every?: CalendarRepeat;
-  /** `calendar delete`'s entry id. */
+  /** `calendar strike`'s entry id. */
   id?: string;
 }
 
@@ -99,7 +99,7 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
   /**
    * One entry as a line: a game entry on the world's calendar
    * (`DefaultCalendar.formatDate`, never a raw second count), a wall entry
-   * in its own zone; its id in brackets, so `calendar delete` can name it.
+   * in its own zone; its id in brackets, so `calendar strike` can name it.
    */
   protected entryLine(entry: CalendarEntry, nowMs: number, nowS: number): string {
     const label = Mml.escape(entry.getLabel());

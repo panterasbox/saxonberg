@@ -142,6 +142,12 @@ export interface MessageFrame<T = unknown> {
      * gives.
      */
     feeds?: FeedDestination[];
+    /**
+     * The relayed line's own id on its platform (a Twitch `message_id`),
+     * on a relay frame only — what a platform delete retracts by
+     * (moderation-go-live D13). Absent on every game frame.
+     */
+    relayId?: string;
   };
 }
 
@@ -3552,6 +3558,26 @@ export interface RelayChatEnvelope {
   text: string;
 }
 
+/**
+ * ⭐ A line was **retracted** (moderation-go-live D13): a moderator's
+ * `delete`, or the platform's own delete of a relayed line. Sent to every
+ * connected surface and to every overlay; a surface replaces each line it
+ * holds whose `meta.commandId` (or relay id) matches with `body` — the
+ * line is replaced, never silently removed. The record layer and the
+ * channel history are rewritten the same way, so a reconnect's backfill
+ * already carries the replacement.
+ */
+export interface LineRetractedEnvelope {
+  type: 'line-retracted';
+  frameId: number;
+  /** The command that composed the line — a game line. */
+  commandId?: string;
+  /** The platform's id for a relayed line. */
+  relayId?: string;
+  /** What the line now reads: *removed by a moderator*. MML. */
+  body: string;
+}
+
 export type Envelope =
   | DispatchResponseEnvelope
   | ActivityUpdateEnvelope
@@ -3575,7 +3601,8 @@ export type Envelope =
   | CardTouchedEnvelope
   | CardClosedEnvelope
   | CardPinnedEnvelope
-  | CardArrangedEnvelope;
+  | CardArrangedEnvelope
+  | LineRetractedEnvelope;
 
 /**
  * Envelope shape pre-`frameId`-stamp. Producers build this; the
@@ -3604,7 +3631,8 @@ export type EnvelopeTemplate =
   | Omit<CardTouchedEnvelope, 'frameId'>
   | Omit<CardClosedEnvelope, 'frameId'>
   | Omit<CardPinnedEnvelope, 'frameId'>
-  | Omit<CardArrangedEnvelope, 'frameId'>;
+  | Omit<CardArrangedEnvelope, 'frameId'>
+  | Omit<LineRetractedEnvelope, 'frameId'>;
 
 // ============================================================================
 // Identity Types (Persistent Objects)
@@ -4687,6 +4715,13 @@ export interface StoredFrameRecord {
   tags?: string[];
   /** `meta.timestamp` of the delivered frame. */
   at: number;
+  /**
+   * The command that composed the frame (`meta.commandId`), when one did
+   * — the key a moderator's `delete` retracts by, so a line removed while
+   * you were away comes back from the record already replaced, and one
+   * removed while you are connected is found in your buffer.
+   */
+  commandId?: string;
   /**
    * Per-owner monotonic order key.
    *

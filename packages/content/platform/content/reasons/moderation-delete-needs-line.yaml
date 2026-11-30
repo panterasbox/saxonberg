@@ -1,0 +1,7 @@
+# `delete` aimed at no line it can act on: no gutter number, one that is
+# not a recent line on your screen, or an NPC's (an NPC has no account).
+# The line ring is the reaction layer's, five minutes deep (D4); an older
+# line is reached by report, whose evidence is copied (D14).
+facts: {}
+says: "That line can't be removed — `delete` takes the gutter number of a recent player's line on your screen."
+topic: shell.error

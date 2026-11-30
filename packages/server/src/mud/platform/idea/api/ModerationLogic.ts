@@ -20,6 +20,11 @@ import { ReactionApi } from '../../../api/reaction';
 import { ChatApi } from '../../../api/chat';
 import { MessageApi } from '../../../api/message';
 import { CommandApi } from '../../../api/command';
+import { RecordApi } from '../../../api/record';
+import { ConnectionApi } from '../../../api/connection';
+import { EventApi } from '../../../api/event';
+import { Events } from '../../../lib/events';
+import { Mml } from '../../../api/mml';
 import { Channel } from '../../../lib/social/Channel';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import ModerationEvent, {
@@ -543,6 +548,24 @@ async function noticeNow(sanction: Sanction, where: string): Promise<void> {
   for (const body of bodies) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
 }
 
+/**
+ * ⭐ Retract a line everywhere it was delivered (D13): every owner's stored
+ * copy, every channel history ring, every connected surface, and — through
+ * the event — every overlay. The line is REPLACED with *removed by a
+ * moderator*, never silently removed: a reader can always tell that
+ * something was taken out, and by whom (a moderator; the log says which
+ * seat).
+ */
+async function retractLine(commandId: string): Promise<void> {
+  const body = Mml.em('removed by a moderator').toString();
+  await RecordApi.retract({ commandId }, body);
+  (await ChatApi.catalogue()).retractLine(commandId, body);
+  for (const interactive of ConnectionApi.getAllInteractives()) {
+    interactive.sendEnvelope({ type: 'line-retracted', commandId, body });
+  }
+  EventApi.emit(Events.LineRetracted, { commandId, body });
+}
+
 /* ─────────────────────────── act ──────────────────────────────────── */
 
 interface Classed {
@@ -608,8 +631,14 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
   if (request.everyone === true || request.act === 'slow') return modeActImpl(actor, request);
   const act = request.act;
   const level: BanLevel | null = act === 'ban' ? (request.level ?? 'character') : null;
+  // A delete acts on a line and on nothing else: by name it is refused.
+  if (act === 'delete' && !request.line?.commandId) return new Refusal('moderation-delete-needs-line', {});
   const aimed = await aimOf(request);
-  if (aimed instanceof Refusal) return aimed;
+  if (aimed instanceof Refusal) {
+    return act === 'delete' && aimed.reason === 'moderation-no-such-line'
+      ? new Refusal('moderation-delete-needs-line', {})
+      : aimed;
+  }
   // An account or network ban is realm-wide by what it is.
   const resolvedNode =
     level === 'account' || level === 'network'
@@ -669,6 +698,7 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
     refers: request.refers ?? null,
   });
   await refreshSubject(subject?.key ?? null);
+  if (act === 'delete' && request.line?.commandId) await retractLine(request.line.commandId);
   const sanction = new Sanction(row);
   const where = await whereOf(node);
   if (sanction.isRestriction()) await noticeNow(sanction, where);

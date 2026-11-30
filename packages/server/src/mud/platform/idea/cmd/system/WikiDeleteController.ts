@@ -1,5 +1,5 @@
 /**
- * WikiDeleteController — `wiki delete <page>`: soft-delete; revisions untouched (over {@link WikiControllerBase}).
+ * WikiDeleteController — `wiki archive <page>`: soft-delete; revisions untouched (over {@link WikiControllerBase}).
  */
 
 import type { CommandContext } from '../../../../api/command';

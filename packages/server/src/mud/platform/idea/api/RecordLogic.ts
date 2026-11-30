@@ -100,7 +100,19 @@ function toRecord(raw: Record<string, unknown>): StoredFrameRecord {
     ...(Array.isArray(raw.tags) ? { tags: raw.tags as string[] } : {}),
     at: Number(raw.at ?? 0),
     seq: Number(raw.seq ?? 0),
+    ...(typeof raw.commandId === 'string' && raw.commandId !== ''
+      ? { commandId: raw.commandId }
+      : {}),
   };
+}
+
+/**
+ * What a retraction names (moderation-go-live D13): the command that
+ * composed a line. One key type; the relay's platform id joins it when
+ * relayed frames carry one (W8).
+ */
+export interface RetractKey {
+  readonly commandId: string;
 }
 
 /**
@@ -245,6 +257,7 @@ export class RecordLogic extends ApiLogic {
       ...(frame.tags && frame.tags.length ? { tags: [...frame.tags] } : {}),
       at: frame.meta?.timestamp ?? now,
       seq,
+      ...(frame.meta?.commandId ? { commandId: frame.meta.commandId } : {}),
     });
     this.startWriter();
   }
@@ -336,6 +349,53 @@ export class RecordLogic extends ApiLogic {
         );
       },
     );
+  }
+
+  /* ─── retract ─── */
+
+  /**
+   * See {@link RecordApi.retract}. Every owner's copy of the line — the
+   * rows still in the write buffer and the stored ones — reads `body`
+   * from now on. ⚠ A **write across owners**, never a read: nothing is
+   * returned, so the owner-only read invariant is untouched.
+   *
+   * Two round trips (find the rows on the partial `commandId` index,
+   * then one batch of keyed partial updates) rather than an
+   * `updateMany`, which `PersistApi` does not offer; the batch form is
+   * the store's one bulk write.
+   */
+  @CallSecurity(RecordApiCallers)
+  public async retract(key: RetractKey, body: string): Promise<number> {
+    if (!key.commandId) return 0;
+    let n = 0;
+    for (const row of this.buffer) {
+      if (row.commandId !== key.commandId) continue;
+      row.body = body;
+      n++;
+    }
+    if (!connected()) return n;
+    try {
+      const rows = await PersistApi.find(Collections.PlayerFrames, {
+        commandId: key.commandId,
+      });
+      // Keyed by `{owner, seq}` — one row per owner per sequence number —
+      // as a partial update that never inserts.
+      const writes = rows.map((r) => ({
+        doc: { owner: r.owner, seq: r.seq, body } as Record<string, unknown>,
+        key: ['owner', 'seq'] as const,
+        insert: false,
+      }));
+      if (writes.length > 0) {
+        await PersistApi.saveMany(Collections.PlayerFrames, writes);
+      }
+      n += writes.length;
+    } catch (err) {
+      // Loud: a retraction that did not reach the store would come back
+      // on the next reconnect's backfill.
+      console.error('[record] retraction write failed', err);
+      throw err;
+    }
+    return n;
   }
 
   /* ─── read ─── */

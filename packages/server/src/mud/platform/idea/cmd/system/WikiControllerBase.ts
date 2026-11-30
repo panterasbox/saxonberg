@@ -119,7 +119,7 @@ export abstract class WikiControllerBase extends CommandController<WikiModel> {
       await registry.deletePage(hit.page);
       this.send(
         context,
-        Mml.compose`\nDeleted '${hit.page.getTitle()}'. Its revisions are untouched; \`wiki undelete\` restores it.\n`,
+        Mml.compose`\nDeleted '${hit.page.getTitle()}'. Its revisions are untouched; \`wiki unarchive\` restores it.\n`,
       );
     } else {
       await registry.undeletePage(hit.page);

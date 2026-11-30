@@ -15,6 +15,10 @@
  *   manner from the vocabulary pass; an outside manner, `say`, `dm`, a
  *   free-form `emote` and a forum post are refused; Bea's manners stay
  *   free).
+ * - **W3** — step 13 (the founder `delete`s one of Iffy's lines by gutter
+ *   number: Bea and Cal, who saw it, get the retraction live; Cal signs out
+ *   and back in and the record's backfill carries the replacement; the log
+ *   records it).
  *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
@@ -80,8 +84,10 @@ function entryOf(text: string): number {
 let founder: Session;
 let iffy: Session;
 let bea: Session;
+let cal: Session;
 let iffyName = '';
 let beaName = '';
+let calName = '';
 const record: string[] = [];
 const note = (line: string): void => {
   record.push(line);
@@ -90,13 +96,15 @@ const note = (line: string): void => {
 /** Entries this run must end: lifted in afterAll so a rerun starts clean. */
 const live: number[] = [];
 
-suite('moderation go-live — the gate, mute and emote-only (W1–W2)', () => {
+suite('moderation go-live — the gate, mute, emote-only and delete (W1–W3)', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('mgl-iffy');
     iffy = await Session.open(iffyName, { startLocation: PLAZA });
     beaName = uniqueHandle('mgl-bea');
     bea = await Session.open(beaName, { startLocation: PLAZA });
+    calName = uniqueHandle('mgl-cal');
+    cal = await Session.open(calName, { startLocation: PLAZA });
     for (const s of [founder, iffy, bea]) await s.cmd('chat join help');
     await founder.cmd('testharness sanction-clock clear');
   }, 300_000);
@@ -104,7 +112,7 @@ suite('moderation go-live — the gate, mute and emote-only (W1–W2)', () => {
   afterAll(async () => {
     for (const n of live) await founder?.cmd(`mute --entry ${n} --lift`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
-    for (const s of [founder, iffy, bea]) s?.close();
+    for (const s of [founder, iffy, bea, cal]) s?.close();
     console.log(`\n── moderation-go-live drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -240,5 +248,57 @@ suite('moderation go-live — the gate, mute and emote-only (W1–W2)', () => {
     expectOk(beaDance.r);
     expect(beaDance.text, beaDance.text).toMatch(/You dance like nobody is watching/);
     note('12 green: wave + dance happily passed; outside manner, say, dm, emote, forum post refused; Bea free');
+  }, 180_000);
+
+  it('step 13 [instant · player] — a line deleted by gutter number reads *removed by a moderator* for Bea and Cal, live and after a reconnect; the log records it', async () => {
+    // Step 12's realm hold still stands; end it so Iffy can speak.
+    const hold = live.pop();
+    if (hold !== undefined) expectOk(await founder.cmd(`mute --entry ${hold} --lift`));
+
+    for (const s of [founder, bea, cal]) s.clearCaptures();
+    expectOk(await iffy.cmd('say a line that has to go'));
+    await founder.listen(1_000).catch(() => '');
+    const seen = founder
+      .framesOf('speech.vocal')
+      .find((f) => String(f.body ?? '').includes('a line that has to go'));
+    const gutter = seen?.meta?.frameId;
+    const commandId = seen?.meta?.commandId;
+    expect(gutter, "the line has a gutter number on the founder's screen").toBeTypeOf('number');
+    expect(commandId, 'the line carries its command').toBeTypeOf('string');
+    for (const w of [bea, cal]) {
+      await w.listen(800).catch(() => '');
+      expect(bodies(w, 'speech.vocal'), bodies(w, 'speech.vocal')).toContain('a line that has to go');
+    }
+
+    const act = await say(founder, `delete ${gutter} --rule 2`);
+    expectOk(act.r);
+    expect(act.text, act.text).toMatch(/You remove the line for everyone who saw it/);
+    expect(act.text, act.text).toMatch(/the High Constable removed a line in .+, under rule 2/);
+    expect(act.text.split('Entry ')[1] ?? '', act.text).not.toContain(iffyName);
+    const entry = entryOf(act.text);
+
+    // Live: each witness is told which line, and what it reads now.
+    for (const w of [bea, cal]) {
+      const env = await w.awaitEnvelope<{ commandId?: string; body: string }>(
+        'line-retracted',
+        (e) => e.commandId === commandId,
+      );
+      expect(plain(env.body)).toBe('removed by a moderator');
+    }
+
+    // After a reconnect: the record's backfill already carries the replacement.
+    cal.close();
+    cal = await Session.open(calName, { startLocation: PLAZA });
+    const back = cal.connectionBackfill().filter((f) => f.commandId === commandId);
+    expect(back.length, JSON.stringify(cal.connectionBackfill().slice(-5))).toBeGreaterThan(0);
+    for (const f of back) expect(plain(f.body)).toBe('removed by a moderator');
+    expect(
+      cal.connectionBackfill().some((f) => f.body.includes('a line that has to go')),
+      'no copy of the words survives in the record',
+    ).toBe(false);
+
+    // The log: the entry's public line above (seat, rule, no person); the
+    // `reports log` read is W5's, and step 1 reads it there.
+    note(`13 green: entry ${entry}; Bea and Cal told live; Cal's backfill replaced`);
   }, 180_000);
 });

@@ -4,7 +4,7 @@ category: system
 # <page>` (the fallthrough) reads, so the verb-level controller is the read's.
 controller: /platform/idea/cmd/system/WikiReadController
 opens_card: wiki
-description: "Read and write the world's encyclopedia (create / edit / history / rollback / move / delete / protect)"
+description: "Read and write the world's encyclopedia (create / edit / history / rollback / move / archive / protect)"
 help: |
   The wiki is the community-maintained encyclopedia of the world's
   nouns — materials, biomes, species, places — plus lore, guides and
@@ -237,17 +237,19 @@ subcommands:
       - name: slug
         type: string
         required: true
-  delete:
+  # `archive` / `unarchive`, not `delete` / `undelete` — `delete` is the
+  # moderator's removal of a line (lint:subcommand-words).
+  archive:
     controller: /platform/idea/cmd/system/WikiDeleteController
     description: "Soft-delete a page (moderators; reversible)"
     help: |
       Stop a page resolving for readers. Moderators still see it, its
-      revisions are untouched, and `wiki undelete` brings it back.
+      revisions are untouched, and `wiki unarchive` brings it back.
     args:
       - name: page
         type: string
         required: true
-  undelete:
+  unarchive:
     controller: /platform/idea/cmd/system/WikiUndeleteController
     description: "Restore a soft-deleted page (moderators)"
     args:

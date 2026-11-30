@@ -29,9 +29,9 @@ help: |
   *back on January 2nd, weekly* is one entry. These are real-world dates,
   not the game's clock; they do not ping.
 
-  `calendar delete <id>` takes an entry off.
+  `calendar strike <id>` takes an entry off.
 
-  With `--as`, `add` and `delete` change that holder's calendar, and the
+  With `--as`, `add` and `strike` change that holder's calendar, and the
   holder decides who may: an organization's is written by whoever holds
   one of its publishing positions (the same rule as `press post --as`),
   a program's by whoever holds its owner's pen.
@@ -81,11 +81,12 @@ subcommands:
         values: [week]
         field: every
         description: "Repeat it: every week on that weekday, from that date"
-  # `delete`, not `remove`: `remove` is the flat verb for taking off what
-  # you wear (lint:subcommand-words — one word, one act).
-  delete:
+  # `strike`, not `remove` or `delete`: `remove` is the flat verb for
+  # taking off what you wear, and `delete` the moderator's removal of a
+  # line (lint:subcommand-words — one word, one act).
+  strike:
     controller: /platform/idea/cmd/social/CalendarDeleteController
-    description: "Take an entry off a calendar by its id (`calendar delete 3f9a2c1b`)"
+    description: "Take an entry off a calendar by its id (`calendar strike 3f9a2c1b`)"
     args:
       - name: id
         type: string

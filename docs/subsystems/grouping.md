@@ -341,7 +341,7 @@ controllers-are-io D9):
 
 ```
 group make <name>
-group delete <name>
+group disband <name>
 group rename <old> <new>
 group add <name> <target>
 group remove <name> <playerId>

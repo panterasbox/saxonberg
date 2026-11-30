@@ -145,7 +145,7 @@ export function helpDoc(topic: HelpTopic, word: string): TooltipDoc {
  * topic and stay terms.
  */
 const WIKI_ACTS = new Set([
-  "create", "edit", "history", "diff", "rollback", "move", "delete", "undelete",
+  "create", "edit", "history", "diff", "rollback", "move", "archive", "unarchive",
   "purge", "protect", "preview", "links", "wanted", "orphans", "dangling", "list", "spoiler",
 ]);
 const HELP_ACTS = new Set(["search"]);

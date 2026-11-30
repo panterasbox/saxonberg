@@ -23,6 +23,12 @@ invariants:
     circle was genuinely delivered and genuinely read, and reverting your
     own scrollback out from under you is the one thing a record of what
     you were told must never do.
+  - >-
+    A row carries `commandId` when a command composed the frame. A
+    moderator's `delete` rewrites the `body` of every row with that id
+    across ALL owners (`RecordApi.retract`) — a write that crosses owners,
+    never a read: it returns no row, and the line is replaced with
+    *removed by a moderator*, never deleted.
 sandbox:
   verb: "pass"
   mark: true
@@ -42,3 +48,9 @@ indexes:
       text search uses it: a bare `{body:'text'}` would scan every player's
       frames and filter afterwards, which on the highest-volume collection
       in the system is the difference between a query and a crawl.
+  - keys: { commandId: 1 }
+    partialFilterExpression: { commandId: { $exists: true } }
+    why: |
+      The retraction (moderation-go-live D13): a `delete` finds every
+      owner's copy of one line by the command that composed it. Partial,
+      because most frames are composed outside a command and carry no id.

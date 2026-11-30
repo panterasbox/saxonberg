@@ -321,3 +321,24 @@ describe('owner-only', () => {
     expect(hits[0]!.excerpt).toContain('anvil');
   });
 });
+
+describe('the retraction key (moderation-go-live D13)', () => {
+  it('keeps the composing command on the row, and returns it on the read', async () => {
+    const avatar = makeAvatar('p1');
+    const f = frame('Iffy says, "zorp"');
+    f.meta.commandId = 'cmd-7';
+    deliver(avatar, f);
+    deliver(avatar, frame('a bell rings'));
+    await RecordApi.flush();
+    expect(storedFor('p1').map((r) => r.commandId)).toEqual(['cmd-7', undefined]);
+    const seen = await recentAs(avatar);
+    expect(seen[0]!.commandId).toBe('cmd-7');
+    expect(seen[1]!.commandId).toBeUndefined();
+  });
+
+  it('⚠ the one cross-owner write is the moderation record\'s alone', async () => {
+    await expect(
+      (async () => RecordApi.retract({ commandId: 'cmd-7' }, 'gone'))(),
+    ).rejects.toThrow(/denied/);
+  });
+});

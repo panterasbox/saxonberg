@@ -654,6 +654,17 @@ export class Session {
     return payload?.clientState ?? null;
   }
 
+  /**
+   * The record layer's backfill that rode the last connection frame — the
+   * frames the server remembers delivering to this player, oldest first.
+   */
+  connectionBackfill(): Array<{ id: string; topic: string; body: string; commandId?: string }> {
+    const payload = this.established?.payload as
+      | { frameBackfill?: Array<{ id: string; topic: string; body: string; commandId?: string }> }
+      | undefined;
+    return payload?.frameBackfill ?? [];
+  }
+
   private receive(raw: string): void {
     this.lastFrameAt = Date.now();
     for (const frame of splitFrames(raw)) {

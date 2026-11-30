@@ -33,6 +33,7 @@ import type {
   ControlResultEnvelope,
   ReactionDeltaEnvelope,
   RelayChatEnvelope,
+  LineRetractedEnvelope,
   StreamPanelRow,
   StreamBuild,
   Envelope,
@@ -41,7 +42,7 @@ import type {
 import { Backend } from './Backend';
 import { EventApi } from '../mud/api/event';
 import { Events } from '../mud/lib/events';
-import type { RelayMessageEvent } from '../mud/lib/events';
+import type { LineRetractedEvent, RelayMessageEvent } from '../mud/lib/events';
 import { StreamApi } from '../mud/api/stream';
 import { PlayerApi } from '../mud/api/player';
 import { SocialApi } from '../mud/api/social';
@@ -241,6 +242,18 @@ export class BroadcastFeed {
     // OWN channel it is — a viewer's unrelated tune never matches.
     EventApi.on<RelayMessageEvent>(Events.RelayMessage, (payload) => {
       this.pushRelayChat(payload);
+    });
+    // A retracted line (moderation-go-live D13) leaves every overlay: the
+    // envelope names only the line's key and what it now reads, so it is
+    // as public as the reaction deltas above.
+    EventApi.on<LineRetractedEvent>(Events.LineRetracted, (payload) => {
+      const envelope: Omit<LineRetractedEnvelope, 'frameId'> = {
+        type: 'line-retracted',
+        ...(payload.commandId !== undefined ? { commandId: payload.commandId } : {}),
+        ...(payload.relayId !== undefined ? { relayId: payload.relayId } : {}),
+        body: payload.body,
+      };
+      for (const socketId of this.connections.keys()) this.send(socketId, envelope);
     });
     this.subscribed = true;
   }

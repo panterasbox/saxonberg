@@ -1,5 +1,5 @@
 /**
- * SoulDeleteController — `soul delete <verb>`: drop an emote from the catalogue (over {@link SoulControllerBase}).
+ * SoulDeleteController — `soul retire <verb>`: drop an emote from the catalogue (over {@link SoulControllerBase}).
  */
 
 import type { CommandContext } from '../../../../api/command';

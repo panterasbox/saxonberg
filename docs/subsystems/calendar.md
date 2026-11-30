@@ -100,7 +100,7 @@ stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
 - `calendar add <date> [<time>] <what> [--zone <iana>] [--every week]` — a
   wall entry. A time needs `--zone`. Game-clock entries stay code-written
   (medicine); there is no game-date parser.
-- `calendar delete <id>`.
+- `calendar strike <id>`.
 - `--as <path>` (verb-scoped) — whose calendar: an organization by its
   path (`/compact/executive`) → `PressApi.calendarOf` / `amendCalendar`; a
   program by its record's (`/platform/programs/<name>`) →

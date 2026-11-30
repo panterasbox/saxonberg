@@ -43,6 +43,10 @@ import { ContainmentApi } from '../containment';
 import { ReactionApi } from '../reaction';
 import { CommandApi } from '../command';
 import { Mml } from '../mml';
+import { ConnectionApi } from '../connection';
+import { ChatApi } from '../chat';
+import { EventApi } from '../event';
+import { Events } from '../../lib/events';
 import type { User } from '../../lib/identity/User';
 import type { MessageFrame } from '@saxonberg/types';
 
@@ -281,7 +285,7 @@ describe('act — holds and sentences', () => {
 
   it('entries number on from the record', async () => {
     const a = (await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm' }))) as ActDone;
-    const b = (await as(founder, () => ModerationApi.act({ act: 'delete', node: 'channel:x' }))) as ActDone;
+    const b = (await as(founder, () => ModerationApi.act({ act: 'eject', node: 'channel:x' }))) as ActDone;
     expect(b.entry).toBe(a.entry + 1);
   });
 });
@@ -564,5 +568,80 @@ describe('W2 — a node held to emotes, or slowed, for everyone there', () => {
     expect(authored(iffy)).toBeNull();
     expect(typed(iffy)?.reason).toBe('moderation-emote-only');
     expect(typed(bea)).toBeNull();
+  });
+});
+
+describe('W3 — delete: a line is retracted everywhere it was delivered', () => {
+  let iffy: Body;
+  let room: Place;
+  let sent: unknown[];
+  let ringRetract: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    room = makeStuffAtPath(() => new Place(), ROOM);
+    iffy = makeStuffAtPath(() => new Body(), '/test/agent/iffy-body');
+    iffy.setName('Iffy');
+    ContainmentApi.move(iffy, room);
+    sent = [];
+    ringRetract = vi.fn(() => 1);
+    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([
+      { sendEnvelope: (e: unknown) => sent.push(e) },
+      { sendEnvelope: (e: unknown) => sent.push(e) },
+    ] as never);
+    vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ retractLine: ringRetract } as never);
+    // Two witnesses' stored copies of the line, and one unrelated line.
+    col('player_frames').push(
+      { _id: 'p1', owner: 'bea-1', seq: 1, id: 'f1', topic: 'speech.vocal', body: "Iffy says, 'zorp'", commandId: 'cmd-del' },
+      { _id: 'p2', owner: 'cal-1', seq: 1, id: 'f1', topic: 'speech.vocal', body: "Iffy says, 'zorp'", commandId: 'cmd-del' },
+      { _id: 'p3', owner: 'cal-1', seq: 2, id: 'f2', topic: 'speech.vocal', body: "Bea says, 'hi'", commandId: 'cmd-other' },
+    );
+  });
+
+  it('⭐ every stored copy, every ring and every surface reads *removed by a moderator*; the act is logged', async () => {
+    ReactionApi.noteReactableAct({ commandId: 'cmd-del', subject: iffy, scope: `location:${room.stuffId}` });
+    const emit = vi.spyOn(EventApi, 'emit');
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'delete', line: { commandId: 'cmd-del' }, rule: 2 }),
+    )) as ActDone;
+    expect(done.ok).toBe(true);
+    expect(done.act).toBe('delete');
+    expect(done.node).toBe(`place:${ROOM}`);
+    expect(done.publicLine).toMatch(/^the High Constable removed a line in .+, under rule 2$/);
+    const frames = col('player_frames');
+    expect(frames.filter((r) => r.commandId === 'cmd-del').map((r) => r.body)).toEqual([
+      '<em>removed by a moderator</em>',
+      '<em>removed by a moderator</em>',
+    ]);
+    // Replaced, never removed — and nothing else touched; owners intact.
+    expect(frames).toHaveLength(3);
+    expect(frames.find((r) => r._id === 'p2')?.owner).toBe('cal-1');
+    expect(frames.find((r) => r._id === 'p3')?.body).toBe("Bea says, 'hi'");
+    expect(ringRetract).toHaveBeenCalledWith('cmd-del', '<em>removed by a moderator</em>');
+    expect(sent).toEqual([
+      { type: 'line-retracted', commandId: 'cmd-del', body: '<em>removed by a moderator</em>' },
+      { type: 'line-retracted', commandId: 'cmd-del', body: '<em>removed by a moderator</em>' },
+    ]);
+    expect(emit).toHaveBeenCalledWith(Events.LineRetracted, {
+      commandId: 'cmd-del',
+      body: '<em>removed by a moderator</em>',
+    });
+    const log = (await ModerationApi.history('public', 0)) as LogRow[];
+    expect(log[0]?.act).toBe('delete');
+  });
+
+  it('a delete names a line and nothing else; an unknown or NPC line is refused with nothing retracted', async () => {
+    const byName = await as(founder, () => ModerationApi.act({ act: 'delete', who: 'Iffy', place: 'here' }));
+    expect((byName as Refusal).reason).toBe('moderation-delete-needs-line');
+    const unknown = await as(founder, () => ModerationApi.act({ act: 'delete', line: { commandId: 'nope' } }));
+    expect((unknown as Refusal).reason).toBe('moderation-delete-needs-line');
+    expect(sent).toEqual([]);
+    expect(col('player_frames').every((r) => !String(r.body).includes('removed'))).toBe(true);
+  });
+
+  it('a seat with no delete grant may not delete', async () => {
+    ReactionApi.noteReactableAct({ commandId: 'cmd-del', subject: iffy, scope: `location:${room.stuffId}` });
+    const refused = await as(nobody, () => ModerationApi.act({ act: 'delete', line: { commandId: 'cmd-del' } }));
+    expect(refused).toBeInstanceOf(Refusal);
+    expect(sent).toEqual([]);
   });
 });
