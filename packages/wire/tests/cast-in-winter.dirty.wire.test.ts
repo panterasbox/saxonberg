@@ -66,11 +66,18 @@ beforeAll(async () => {
     const r = await s.cmd(`testharness air-pin ${DAWN_K} --at ${at}`);
     expect(r.status, await r.said()).toBe('ok');
   }
+  // ⚠ Staged: the testbed's houses have no takings, so across this file's
+  // staged days (step 9 alone jumps three) the smith and the clerk went
+  // unpaid long enough to QUIT — and a hand who has quit neither comes back
+  // on shift (step 7) nor wears the seat's kit (step 14). This drive is
+  // about warmth, not wages: hold the stand open, restored at the end.
+  expect((await wiz.cmd('config employment.unpaidStandGameDays 60')).status).toBe('ok');
   await advanceTo(9);
 }, 300_000);
 
 afterAll(async () => {
   await wiz?.cmd(`testharness air-unpin --at ${WORKS}`).catch(() => undefined);
+  await wiz?.cmd('config employment.unpaidStandGameDays 3').catch(() => undefined);
   wiz?.close();
   dairy?.close();
 });
@@ -137,12 +144,16 @@ suite('7 and 7a — off shift, out of the story, out of time', () => {
     // The testbed clerk: a day shift that ends, presence by default.
     const att = byPath('/world/testbed/agent/clerk');
     await advanceTo(17);
-    const satBefore = await ev<number>(`${att}.reserves.satiation.currentValue`);
+    // ⚠ Reconcile-on-read: the raw stock is only as current as the body's
+    // last reconcile (a day stale here, once), so bring it current first —
+    // or the first read after her return bills every unread in-story hour.
+    const sat = (): Promise<number> => ev<number>(`(${att}.reconcileMetabolism(), ${att}.reserves.satiation.currentValue)`);
+    const satBefore = await sat();
     await advanceTo(19);
     expect(await ev<boolean>(`${att}.isOutOfStory()`), 'off shift: nowhere').toBe(true);
     await advanceTo(9);
     expect(await ev<boolean>(`${att}.isOutOfStory()`), 'back on shift').toBe(false);
-    const satAfter = await ev<number>(`${att}.reserves.satiation.currentValue`);
+    const satAfter = await sat();
     // Two hours in the story before she left, none while she was away.
     expect(satAfter, `satiation ${satBefore} → ${satAfter}`).toBeGreaterThan(satBefore - 10);
   });
