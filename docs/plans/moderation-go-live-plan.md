@@ -546,6 +546,16 @@ seat; `ModerationLogic` walks `getEmployments()` itself (plus the ex officio leg
 and the line menu's refresh asks `ModerationApi.moderates(bodyId)` (gated: a body asks about itself). `EmployedMixin`
 and `EmploymentLogic` carry nothing moderation-specific.
 
+**D24 — Retraction reaches the line's holders; the relay owns its overlay event** *(the owner, 2026-11-30, in !755
+review: "I have to question Events.LineRetracted. It might be fine but a lot of times you reach for global events when
+something more local would work.")*. A game line never reached an overlay, so its overlay emit was dead, and both
+paths told every connected screen when the holders are knowable. Now `RecordApi.retract` returns `{count, owners}` and a
+`mod delete` sends `line-retracted` only to those owners' screens (no event). A Twitch delete or clear is the relay's:
+`StreamRelay.retractRelayed` rewrites its ring, tells the tuned players' screens and emits `Events.RelayRetracted`
+(channel + relay ids) — the mirror of `deliver`'s `RelayMessage` — which `BroadcastFeed` scopes to the owning channel's
+overlays exactly as it scopes relay chat. `Events.LineRetracted` is deleted. Supersedes N15's event and § W3's
+"every Interactive / every overlay".
+
 **D18 — The names of the drive and the walk.** `packages/wire/tests/moderation-go-live.dirty.wire.test.ts`
 (dirty: it leaves record rows and archived subjects), `packages/wire/tests/moderation-go-live.soak.dirty.wire.test.ts`,
 `e2e/tests/moderation-go-live-walk.spec.ts`.

@@ -122,6 +122,17 @@ export interface RetractKey {
 }
 
 /**
+ * What a retraction changed (moderation-go-live D24): how many rows now
+ * read the replacement, and the distinct owners (playerIds) whose copy
+ * changed. The owner set goes only to the moderation record, to address
+ * those holders' screens — it is never a frame and never a read.
+ */
+export interface RetractResult {
+  readonly count: number;
+  readonly owners: string[];
+}
+
+/**
  * A plain-text excerpt around the first matched term.
  *
  * `recall` output is **quoted**, not re-rendered: an excerpt is
@@ -363,8 +374,10 @@ export class RecordLogic extends ApiLogic {
   /**
    * See {@link RecordApi.retract}. Every owner's copy of the line — the
    * rows still in the write buffer and the stored ones — reads `body`
-   * from now on. ⚠ A **write across owners**, never a read: nothing is
-   * returned, so the owner-only read invariant is untouched.
+   * from now on. ⚠ A **write across owners**, never a read: no frame is
+   * returned, so the owner-only read invariant is untouched. The owners
+   * whose copy changed come back (D24) so the moderation record can tell
+   * exactly those holders' screens.
    *
    * Two round trips (find the rows on the partial `commandId` index,
    * then one batch of keyed partial updates) rather than an
@@ -372,19 +385,21 @@ export class RecordLogic extends ApiLogic {
    * the store's one bulk write.
    */
   @CallSecurity(RecordApiCallers)
-  public async retract(key: RetractKey, body: string): Promise<number> {
+  public async retract(key: RetractKey, body: string): Promise<RetractResult> {
     const commandId = key.commandId ?? '';
     const relayIds = !commandId && key.relayIds ? new Set(key.relayIds.filter((id) => id !== '')) : null;
-    if (relayIds === null ? !commandId : relayIds.size === 0) return 0;
+    if (relayIds === null ? !commandId : relayIds.size === 0) return { count: 0, owners: [] };
     const hit = (row: { commandId?: string; relayId?: string }): boolean =>
       relayIds === null ? row.commandId === commandId : row.relayId !== undefined && relayIds.has(row.relayId);
     let n = 0;
+    const owners = new Set<string>();
     for (const row of this.buffer) {
       if (!hit(row)) continue;
       row.body = body;
+      owners.add(row.owner);
       n++;
     }
-    if (!connected()) return n;
+    if (!connected()) return { count: n, owners: [...owners] };
     try {
       const rows = await PersistApi.find(
         Collections.PlayerFrames,
@@ -400,6 +415,7 @@ export class RecordLogic extends ApiLogic {
       if (writes.length > 0) {
         await PersistApi.saveMany(Collections.PlayerFrames, writes);
       }
+      for (const r of rows) if (typeof r.owner === 'string') owners.add(r.owner);
       n += writes.length;
     } catch (err) {
       // Loud: a retraction that did not reach the store would come back
@@ -407,7 +423,7 @@ export class RecordLogic extends ApiLogic {
       console.error('[record] retraction write failed', err);
       throw err;
     }
-    return n;
+    return { count: n, owners: [...owners] };
   }
 
   /* ─── read ─── */

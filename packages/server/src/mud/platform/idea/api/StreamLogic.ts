@@ -352,8 +352,11 @@ export class StreamLogic extends ApiLogic {
         ? [`${service}:${r.messageId}`]
         : relay.relayIdsBy(service, r.channelKey, r.chatterId);
     if (relayIds.length === 0) return 0;
+    // The stored copies first, so a screen told below that reconnects
+    // backfills the replacement; then the relay tells the live side (D24).
+    const n = await ModerationApi.retractRelayed(relayIds);
     relay.retractRelayed(service, r.channelKey, relayIds, Mml.em('removed by a moderator').toString());
-    return ModerationApi.retractRelayed(relayIds);
+    return n;
   }
 
   /**

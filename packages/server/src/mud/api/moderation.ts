@@ -591,7 +591,7 @@ export class ModerationApi {
   /**
    * ⭐ Relayed lines the PLATFORM removed (D10) — its delete, or its ban
    * clearing a chatter: each is replaced with *removed by a moderator* in
-   * every tuned player's record and on every surface and overlay. Written
+   * every tuned player's record (the relay tells the live screens and overlays). Written
    * to no moderation record (the act was the platform's).
    */
   @CallSecurity(FromStreamLogic)

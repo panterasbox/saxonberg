@@ -175,6 +175,36 @@ describe('BroadcastFeed — one feed per streamer', () => {
     expect(of('b1', 'relay-chat')).toHaveLength(0);
   });
 
+  it("⭐ retracts a relayed line on the owning channel's overlays only, one envelope per line (D24)", async () => {
+    const feed = BroadcastFeed.get();
+    channels.pa = { twitch: 'Owner' };
+    channels.pb = { twitch: 'second' };
+    await feed.addConnection('a1', 'pa');
+    await feed.addConnection('b1', 'pb');
+    EventApi.emit(Events.RelayRetracted, {
+      service: 'twitch',
+      channelKey: 'k1',
+      channelHandle: 'owner',
+      relayIds: ['twitch:m-1', 'twitch:m-2'],
+      body: '<em>removed by a moderator</em>',
+    });
+    // The same handle on another service is a different channel.
+    EventApi.emit(Events.RelayRetracted, {
+      service: 'youtube',
+      channelKey: 'y1',
+      channelHandle: 'owner',
+      relayIds: ['youtube:x'],
+      body: '<em>removed by a moderator</em>',
+    });
+    await flush();
+    expect(of('a1', 'line-retracted').map((s) => s.envelope)).toEqual([
+      expect.objectContaining({ type: 'line-retracted', relayId: 'twitch:m-1', body: '<em>removed by a moderator</em>' }),
+      expect.objectContaining({ type: 'line-retracted', relayId: 'twitch:m-2' }),
+    ]);
+    expect(of('a1', 'line-retracted')[0]!.envelope).not.toHaveProperty('commandId');
+    expect(of('b1', 'line-retracted')).toHaveLength(0);
+  });
+
   it('puts a first arrival on every overlay, tagged when it came from the stream', async () => {
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');

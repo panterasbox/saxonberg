@@ -228,5 +228,46 @@ describe('StreamRelay (pure-mutator, in-memory)', () => {
     ]);
     expect(ring[0]!.payload).toBeUndefined();
   });
-});
 
+  it('⭐ a retraction tells the tuned players\' screens and emits RelayRetracted with its channel — the mirror of deliver (D24)', () => {
+    relay.addTuned('p1', 'twitch', 'b1', 'TwitchDev');
+    relay.addTuned(relay.overlaySentinelFor('p9'), 'twitch', 'b1', 'TwitchDev');
+    const tuned: unknown[] = [];
+    const screen = { sendEnvelope: (e: unknown) => tuned.push(e) };
+    const asked: string[] = [];
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) => {
+      asked.push(id);
+      return id === 'p1' ? { getInteractives: () => new Set([screen]) } : undefined;
+    }) as never);
+    const emitted: Array<[string, unknown]> = [];
+    vi.spyOn(EventApi, 'emit').mockImplementation((n: string, p: unknown) => {
+      emitted.push([n, p]);
+      return undefined as never;
+    });
+    relay.retractRelayed('twitch', 'b1', ['twitch:1', 'twitch:2'], '<em>removed by a moderator</em>');
+    // The overlay sentinel is never a player; only the tuned player's screens hear it.
+    expect(asked).toEqual(['p1']);
+    expect(tuned).toEqual([
+      { type: 'line-retracted', relayId: 'twitch:1', body: '<em>removed by a moderator</em>' },
+      { type: 'line-retracted', relayId: 'twitch:2', body: '<em>removed by a moderator</em>' },
+    ]);
+    expect(emitted).toEqual([
+      [
+        Events.RelayRetracted,
+        {
+          service: 'twitch',
+          channelKey: 'b1',
+          channelHandle: 'twitchdev',
+          relayIds: ['twitch:1', 'twitch:2'],
+          body: '<em>removed by a moderator</em>',
+        },
+      ],
+    ]);
+  });
+
+  it('a retraction on a channel nobody holds open tells nobody', () => {
+    const emit = vi.spyOn(EventApi, 'emit').mockReturnValue(undefined as never);
+    expect(relay.retractRelayed('twitch', 'nowhere', ['twitch:1'], 'x')).toBe(0);
+    expect(emit).not.toHaveBeenCalled();
+  });
+});

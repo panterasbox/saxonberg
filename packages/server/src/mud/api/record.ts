@@ -56,13 +56,14 @@ import { AppSettingKeys } from '../lib/config/AppSettings';
 import {
   RecordLogic,
   type RetractKey,
+  type RetractResult,
   type WipeReport,
 } from '../platform/idea/api/RecordLogic';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
-export type { WipeReport, WipeLine, RetractKey } from '../platform/idea/api/RecordLogic';
+export type { WipeReport, WipeLine, RetractKey, RetractResult } from '../platform/idea/api/RecordLogic';
 
 /** A day. The reset is nightly by name and by default. */
 const DEFAULT_RESET_MS = 24 * 60 * 60 * 1000;
@@ -195,11 +196,13 @@ export class RecordApi {
    * platform removed (D10), of the frames carrying those platform ids —
    * reads `body` from now on —
    * so the next backfill already carries *removed by a moderator*.
-   * Returns how many rows were rewritten.
+   * Returns how many rows were rewritten and the distinct owners whose
+   * copy changed.
    *
    * ⚠ **The one call on this face that crosses owners, and it is a
    * WRITE.** The owner-only invariant is about reading: this returns no
-   * frame, names no owner, and is callable only by the moderation record
+   * frame, and the owner set goes only to the moderation record, to
+   * address the holders' screens (D24) — it is callable only by the moderation record
    * (a `delete` act is recorded before it runs). Retracting is replacing,
    * never removing — a line that vanished would leave the reader unable to
    * tell that something was taken out.
@@ -207,7 +210,7 @@ export class RecordApi {
   @CallSecurity(
     SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
   )
-  public static async retract(key: RetractKey, body: string): Promise<number> {
+  public static async retract(key: RetractKey, body: string): Promise<RetractResult> {
     return logic().retract(key, body);
   }
 

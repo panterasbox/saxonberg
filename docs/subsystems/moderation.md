@@ -181,9 +181,12 @@ operator's script, `tsx scripts/moderation-addresses.ts <name>`, run on the box
 that command composed is replaced by *removed by a moderator*:
 `RecordApi.retract` rewrites stored `player_frames` (the partial index on
 `commandId`) and the pending buffer; `ChannelCatalogue.retractLine` rewrites
-history; a `line-retracted` envelope goes to every Interactive and
-`Events.LineRetracted` to every overlay. A reconnect's backfill carries the
-replacement. See [record-layer.md](./record-layer.md).
+history; `retract` returns the owners whose copy changed, and a
+`line-retracted` envelope goes to **those holders' screens only** — a
+non-holder is told nothing, and no overlay is told (a game line never
+reaches one). No event is emitted. A reconnect's backfill carries the
+replacement. A Twitch delete is the relay's, not this record's: see
+[streaming.md](./streaming.md). See [record-layer.md](./record-layer.md).
 
 ## Reports, the queue and appeals
 

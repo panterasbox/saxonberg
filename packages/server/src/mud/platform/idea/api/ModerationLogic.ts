@@ -26,8 +26,6 @@ import { MessageApi } from '../../../api/message';
 import { CommandApi } from '../../../api/command';
 import { RecordApi } from '../../../api/record';
 import { ConnectionApi } from '../../../api/connection';
-import { EventApi } from '../../../api/event';
-import { Events } from '../../../lib/events';
 import { Mml } from '../../../api/mml';
 import { Channel } from '../../../lib/social/Channel';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -1150,20 +1148,24 @@ async function noticeNow(sanction: Sanction, where: string): Promise<void> {
 
 /**
  * ⭐ Retract a line everywhere it was delivered (D13): every owner's stored
- * copy, every channel history ring, every connected surface, and — through
- * the event — every overlay. The line is REPLACED with *removed by a
- * moderator*, never silently removed: a reader can always tell that
- * something was taken out, and by whom (a moderator; the log says which
- * seat).
+ * copy, every channel history ring, and the screens of exactly the people
+ * who hold it (D24 — the owners whose copy the record rewrote). A game line
+ * never reaches an overlay, so no overlay is told. The line is REPLACED
+ * with *removed by a moderator*, never silently removed: a reader can
+ * always tell that something was taken out, and by whom (a moderator; the
+ * log says which seat).
  */
 async function retractLine(commandId: string): Promise<void> {
   const body = Mml.em('removed by a moderator').toString();
-  await RecordApi.retract({ commandId }, body);
+  const { owners } = await RecordApi.retract({ commandId }, body);
   (await ChatApi.catalogue()).retractLine(commandId, body);
-  for (const interactive of ConnectionApi.getAllInteractives()) {
-    interactive.sendEnvelope({ type: 'line-retracted', commandId, body });
+  for (const playerId of owners) {
+    const holder = PlayerApi.findAvatarByPlayerId(playerId);
+    // getInteractives() is undefined on an avatar mid-teardown.
+    for (const interactive of holder?.getInteractives() ?? []) {
+      interactive.sendEnvelope({ type: 'line-retracted', commandId, body });
+    }
   }
-  EventApi.emit(Events.LineRetracted, { commandId, body });
 }
 
 /* ─────────────────────────── eject, ban: the body's side ───────────── */
@@ -2428,22 +2430,16 @@ async function admitExternalImpl(ask: ExternalAsk): Promise<Refusal | null> {
 
 /**
  * ⭐ Relayed lines the platform removed (D10): replaced with *removed by a
- * moderator* in every owner's stored copy, on every connected surface and,
- * through the event, every overlay — the same three places a `delete`
- * reaches (D13). The relay's own history ring is the relay's to rewrite.
+ * moderator* in every owner's stored copy. The live side is the relay's
+ * (D24): `StreamRelay.retractRelayed` rewrites its history ring, tells the
+ * tuned players' screens and emits `Events.RelayRetracted` for the owning
+ * channel's overlays — the mirror of `deliver`.
  */
 async function retractRelayedImpl(relayIds: readonly string[]): Promise<number> {
   const ids = [...new Set(relayIds.filter((id) => id !== ''))];
   if (ids.length === 0) return 0;
   const body = Mml.em('removed by a moderator').toString();
-  const n = await RecordApi.retract({ relayIds: ids }, body);
-  for (const relayId of ids) {
-    for (const interactive of ConnectionApi.getAllInteractives()) {
-      interactive.sendEnvelope({ type: 'line-retracted', relayId, body });
-    }
-    EventApi.emit(Events.LineRetracted, { relayId, body });
-  }
-  return n;
+  return (await RecordApi.retract({ relayIds: ids }, body)).count;
 }
 
 /** What entering an act on Twitch takes — never leaves this module (it holds a token). */

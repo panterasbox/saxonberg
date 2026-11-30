@@ -17,10 +17,12 @@
  * This singleton is **pure mudlib state**: no backend import. Its mutators
  * (`addTuned` / `removeTuned` / `dropPlayer`) return the presence **edges**
  * (0->1 / 1->0); the Api bridge (`StreamLogic`) reads those edges and drives
- * the per-platform backend reader's subscribe/unsubscribe. The one seam to
- * the backend is `deliver`, which emits `Events.RelayMessage` per delivered
+ * the per-platform backend reader's subscribe/unsubscribe. The seams to
+ * the backend are `deliver`, which emits `Events.RelayMessage` per delivered
  * line (via `EventApi.emit`) so the `BroadcastFeed` can forward the overlay
- * owner's own chat — the relay never imports `backend/`.
+ * owner's own chat, and its mirror `retractRelayed`, which emits
+ * `Events.RelayRetracted` when the platform removes lines — the relay
+ * never imports `backend/`.
  *
  * Delivery reuses the lone `MessageApi.sendMessage` chokepoint with a
  * hand-built frame on the relay's own `world.<service>.message` topic and a
@@ -402,27 +404,51 @@ export default class StreamRelay extends StreamRelayBase {
   }
 
   /**
-   * Replace every history frame whose `meta.relayId` is one of `relayIds`
-   * with `body` — the line is replaced, never removed, and keeps none of
-   * its text (the payload goes). Returns how many changed.
+   * ⭐ Retract relayed lines the platform removed (moderation-go-live D10,
+   * D24) — the mirror of `deliver`, reaching the same places: every
+   * history frame whose `meta.relayId` is one of `relayIds` is replaced
+   * with `body` (never removed, and keeping none of its text — the payload
+   * goes); each tuned player's screens get a `line-retracted` per id; and
+   * `Events.RelayRetracted` carries the channel to the backend, which
+   * tells only that channel's overlays. Returns how many ring frames
+   * changed. A channel nobody holds open has no ring, no tuned player and
+   * no overlay, so nothing is told.
    */
   public retractRelayed(service: Service, key: string, relayIds: readonly string[], body: string): number {
-    if (relayIds.length === 0) return 0;
-    const wanted = new Set(relayIds);
+    const ids = [...new Set(relayIds.filter((id) => id !== ''))];
+    if (ids.length === 0) return 0;
     const composite = StreamRelay.channelKey(service, key);
+    const entry = this.channels.get(composite);
+    if (!entry) return 0;
+    const wanted = new Set(ids);
     const ring = this.history.get(composite);
-    if (!ring) return 0;
     let n = 0;
-    this.history.set(
-      composite,
-      ring.map((f) => {
-        const id = f.meta?.relayId;
-        if (!id || !wanted.has(id)) return f;
-        n++;
-        const { payload: _dropped, ...rest } = f;
-        return { ...rest, body };
-      }),
-    );
+    if (ring) {
+      this.history.set(
+        composite,
+        ring.map((f) => {
+          const id = f.meta?.relayId;
+          if (!id || !wanted.has(id)) return f;
+          n++;
+          const { payload: _dropped, ...rest } = f;
+          return { ...rest, body };
+        }),
+      );
+    }
+    for (const playerId of this.whoTuned(service, key)) {
+      const avatar = PlayerApi.findAvatarByPlayerId(playerId);
+      // Offline, or mid-teardown (getInteractives() is undefined then).
+      for (const interactive of avatar?.getInteractives() ?? []) {
+        for (const relayId of ids) interactive.sendEnvelope({ type: 'line-retracted', relayId, body });
+      }
+    }
+    EventApi.emit(Events.RelayRetracted, {
+      service,
+      channelKey: key,
+      channelHandle: entry.handle,
+      relayIds: ids,
+      body,
+    });
     return n;
   }
 

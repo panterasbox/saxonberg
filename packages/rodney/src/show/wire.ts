@@ -107,15 +107,16 @@ export interface RelayChatEnvelope {
 }
 
 /**
- * ⭐ A line was retracted (moderation-go-live D10, D13): a moderator's
- * `delete` in the game, or the platform's own delete or ban. The overlay
- * replaces the line whose `relayId` matches — it is never silently dropped.
+ * ⭐ A relayed line was retracted (moderation-go-live D10, D24): the
+ * platform's own delete or ban. Only the overlays of the channel that
+ * carried the line are told. The overlay replaces the line whose `relayId`
+ * matches — it is never silently dropped. (A game line never reaches an
+ * overlay, so its retraction never does either.)
  */
 export interface LineRetractedEnvelope {
   type: 'line-retracted';
   frameId: number;
-  commandId?: string;
-  relayId?: string;
+  relayId: string;
   /** What the line now reads, as MML; the overlay shows it as plain words. */
   body: string;
 }

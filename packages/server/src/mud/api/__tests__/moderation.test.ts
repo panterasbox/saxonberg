@@ -615,6 +615,7 @@ describe('W3 — delete: a line is retracted everywhere it was delivered', () =>
   let iffy: Body;
   let room: Place;
   let sent: unknown[];
+  let elsewhere: unknown[];
   let ringRetract: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -623,11 +624,18 @@ describe('W3 — delete: a line is retracted everywhere it was delivered', () =>
     iffy.setName('Iffy');
     ContainmentApi.move(iffy, room);
     sent = [];
+    elsewhere = [];
     ringRetract = vi.fn(() => 1);
-    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([
-      { sendEnvelope: (e: unknown) => sent.push(e) },
-      { sendEnvelope: (e: unknown) => sent.push(e) },
-    ] as never);
+    // Two holders of the line (Bea with two screens, Cal with one) and Dan,
+    // who never heard it — every one of them is online.
+    const screen = (into: unknown[]) => ({ sendEnvelope: (e: unknown) => into.push(e) });
+    const bodies: Record<string, { getInteractives(): Set<unknown> }> = {
+      'bea-1': { getInteractives: () => new Set([screen(sent), screen(sent)]) },
+      'cal-1': { getInteractives: () => new Set([screen(sent)]) },
+      'dan-1': { getInteractives: () => new Set([screen(elsewhere)]) },
+    };
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) => bodies[id]) as never);
+    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([screen(elsewhere)] as never);
     vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ retractLine: ringRetract } as never);
     // Two witnesses' stored copies of the line, and one unrelated line.
     col('player_frames').push(
@@ -637,7 +645,7 @@ describe('W3 — delete: a line is retracted everywhere it was delivered', () =>
     );
   });
 
-  it('⭐ every stored copy, every ring and every surface reads *removed by a moderator*; the act is logged', async () => {
+  it('⭐ every stored copy, every ring and every holder\'s screen reads *removed by a moderator*; the act is logged', async () => {
     ReactionApi.noteReactableAct({ commandId: 'cmd-del', subject: iffy, scope: `location:${room.stuffId}` });
     const emit = vi.spyOn(EventApi, 'emit');
     const done = (await as(founder, () =>
@@ -657,14 +665,12 @@ describe('W3 — delete: a line is retracted everywhere it was delivered', () =>
     expect(frames.find((r) => r._id === 'p2')?.owner).toBe('cal-1');
     expect(frames.find((r) => r._id === 'p3')?.body).toBe("Bea says, 'hi'");
     expect(ringRetract).toHaveBeenCalledWith('cmd-del', '<em>removed by a moderator</em>');
-    expect(sent).toEqual([
-      { type: 'line-retracted', commandId: 'cmd-del', body: '<em>removed by a moderator</em>' },
-      { type: 'line-retracted', commandId: 'cmd-del', body: '<em>removed by a moderator</em>' },
-    ]);
-    expect(emit).toHaveBeenCalledWith(Events.LineRetracted, {
-      commandId: 'cmd-del',
-      body: '<em>removed by a moderator</em>',
-    });
+    // ⭐ D24: exactly the holders' screens — three, across two people — and
+    // nobody else's; a game line never reaches an overlay, so no event.
+    const line = { type: 'line-retracted', commandId: 'cmd-del', body: '<em>removed by a moderator</em>' };
+    expect(sent).toEqual([line, line, line]);
+    expect(elsewhere).toEqual([]);
+    expect(emit).not.toHaveBeenCalledWith(Events.RelayRetracted, expect.anything());
     const log = (await ModerationApi.history('public', 0)) as LogRow[];
     expect(log[0]?.act).toBe('delete');
   });
@@ -1259,12 +1265,20 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
     expect((r as Refusal).reason).toBe('moderation-no-such-person');
   });
 
-  it('⭐ a platform retraction rewrites every stored copy and tells every surface and overlay — and writes no entry', async () => {
+  it('⭐ a platform retraction rewrites every stored copy; the relay tells its tuned screens and its channel — and writes no entry', async () => {
     const sent: unknown[] = [];
-    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([{ sendEnvelope: (e: unknown) => sent.push(e) }] as never);
+    const elsewhere: unknown[] = [];
+    // Bea is tuned to the channel; Cal holds an old copy but is not tuned now.
+    const screen = (into: unknown[]) => ({ sendEnvelope: (e: unknown) => into.push(e) });
+    const holders: Record<string, { getInteractives(): Set<unknown> }> = {
+      'bea-1': { getInteractives: () => new Set([screen(sent)]) },
+      'cal-1': { getInteractives: () => new Set([screen(elsewhere)]) },
+    };
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) => holders[id]) as never);
+    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([screen(elsewhere)] as never);
     const emitted: unknown[] = [];
     vi.spyOn(EventApi, 'emit').mockImplementation(((name: string, p: unknown) => {
-      if (name === Events.LineRetracted) emitted.push(p);
+      if (name === Events.RelayRetracted) emitted.push(p);
     }) as never);
     col('player_frames').push(
       { _id: 'r1', owner: 'bea-1', seq: 1, id: 'f1', topic: 'speech.relay', body: 'zorp', relayId: 'twitch:m-1' },
@@ -1273,14 +1287,23 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
     );
     // Only the relay's intake may ask (StreamLogic), so it is driven through it.
     const relay = makeStuffAtPath(() => new StreamRelay(), '/platform/idea/StreamRelay');
-    void relay;
+    relay.addTuned('bea-1', 'twitch', 'b-1', 'bobalu');
     const n = await StreamApi.retractInbound('twitch', { kind: 'message', channelKey: 'b-1', messageId: 'm-1' });
     expect(n).toBe(2);
     const bodies = col('player_frames').map((r) => r.body);
     expect(bodies.filter((b) => String(b).includes('removed by a moderator'))).toHaveLength(2);
     expect(bodies).toContain('kept');
-    expect(sent).toEqual([expect.objectContaining({ type: 'line-retracted', relayId: 'twitch:m-1' })]);
-    expect(emitted).toEqual([expect.objectContaining({ relayId: 'twitch:m-1' })]);
+    expect(sent).toEqual([{ type: 'line-retracted', relayId: 'twitch:m-1', body: '<em>removed by a moderator</em>' }]);
+    expect(elsewhere).toEqual([]);
+    expect(emitted).toEqual([
+      {
+        service: 'twitch',
+        channelKey: 'b-1',
+        channelHandle: 'bobalu',
+        relayIds: ['twitch:m-1'],
+        body: '<em>removed by a moderator</em>',
+      },
+    ]);
     expect(col('moderation_events')).toHaveLength(0);
   });
 

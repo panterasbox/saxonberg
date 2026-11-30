@@ -170,7 +170,9 @@ composed** is replaced, the speaker's own echo included. It rewrites the
 pending buffer, then finds rows by the partial indexes on `commandId` and
 `relayId` and writes them back keyed `{owner, seq}`. ⚠ The owner-only
 invariant is about **reads**; this is a write across owners and the schema
-doc says so. `StoredFrameRecord` carries `commandId?` and `relayId?`, and the
+doc says so. It returns `{count, owners}` — no frame — and the owner set
+goes only to the moderation record, which tells exactly those holders'
+screens (a `mod delete`). `StoredFrameRecord` carries `commandId?` and `relayId?`, and the
 backfill carries both, so a reconnect matches a later retraction and the
 client's `appendMissing` takes the record's body for a line whose stored body
 differs. See [moderation.md](./moderation.md).

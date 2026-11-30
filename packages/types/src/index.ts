@@ -3610,11 +3610,13 @@ export interface RelayChatEnvelope {
 }
 
 /**
- * ⭐ A line was **retracted** (moderation-go-live D13): a moderator's
- * `delete`, or the platform's own delete of a relayed line. Sent to every
- * connected surface and to every overlay; a surface replaces each line it
- * holds whose `meta.commandId` (or relay id) matches with `body` — the
- * line is replaced, never silently removed. The record layer and the
+ * ⭐ A line was **retracted** (moderation-go-live D13, D24): a moderator's
+ * `delete`, or the platform's own delete of a relayed line. A game line's
+ * retraction (`commandId`) goes only to the screens of the players who hold
+ * it; a relayed line's (`relayId`) to the screens tuned to its channel and
+ * that channel's own overlays. A surface replaces each line it holds whose
+ * `meta.commandId` (or relay id) matches with `body` — the line is
+ * replaced, never silently removed. The record layer and the
  * channel history are rewritten the same way, so a reconnect's backfill
  * already carries the replacement.
  */
