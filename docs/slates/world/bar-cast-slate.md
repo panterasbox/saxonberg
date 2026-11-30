@@ -506,6 +506,46 @@ reads Stew's real state (his rounds, his wear — the joint that clicks is one o
 | *Dave tells Stew, as he goes by:* "Thank you, Stew." | Stew back from a round |
 | *Dave watches Stew walk the length of the bar and frowns at the joint that clicks.* | Stew's wear high |
 
+#### Failure modes (2026-11-29) **[DECIDED — the owner, and lens 2 where marked]**
+
+The owner: *"what happens if dave introduces himself to the customer but the customer doesn't introduce themselves
+back … then run the same failure test for any of our other situations."*
+
+1. ⭐ **When Dave introduces himself, you are asked to answer** — the owner: *"we want our dialogue system … to actually
+   prompt: introduce yourself back, or no with your anonymity setting making one or the other the default. this way it's
+   clear what's happening here … given dave's prominence it should be really explicit to teach the player the
+   mechanic."* A two-way prompt — **introduce yourself** / **don't** — whose default follows the shipped
+   `social.autoIntroduce` setting (on → introduce; off → don't). Whether every introduction in the game prompts this
+   way is open; Dave's does, because he teaches it.
+2. **If you decline:** *"Fair enough."* — no second ask, no remark; it is mildly rude and costs a little regard, earned
+   back over visits. He recognizes your face (belief) and greets you with *"Hello."* and a nod; to his staff you are your
+   drink (*"the gin and tonic at the end"*). **No nickname** (the owner: *"no nickname"*). It resolves if you `introduce`
+   yourself later, or someone uses your name in front of him.
+3. **Dave can be hurt** — the owner: *"dave can be hurt but the taser stops most fights before they start."* Forever
+   content is not invulnerable. ⚠ The taser is today a prop in the back office (*"the office round trip costs him the
+   floor"*); for it to stop fights *before they start* it wants to be where trouble can see it — its place is for the
+   bar's build.
+4. **Following him into the back office:** the owner — *"the bartender will block your way before you get there."* The
+   staff door is staff-only and the bartender stands in the way (⚠ a blocking act at a way, for the build).
+5. **The rest (lens 2 — each degrades in character, never by a rescue rule):**
+
+   | situation | failure | what happens |
+   |---|---|---|
+   | greeting | disguised, or a new name | he greets whom he recognizes — disguise defeats him honestly; a name he has not heard is not used |
+   | greeting | he is busy or in the office | no greeting — it is *if he is out front* |
+   | introduction | you leave first | he tries next visit |
+   | introduction | you never order | after a while he comes over anyway and points you to the bartender: *"Mara will look after you."* |
+   | introduction | you talk forever | he listens until another need pulls him — *"Forgive me, I'm needed."* (his urgencies, not a timer) |
+   | staff asides | the bartender does not fix it | he mentions it twice, then lets it go |
+   | the bit | you keep asking | once per conversation; *"I said once."* — no penalty |
+   | the three stories | you have heard all three | *"That's all the stories I've got. Ask Augie, he has more."* |
+   | the runner | you decline | he does not ask you again that visit |
+   | the runner | nobody runs | the bar really runs out — *"We're out of limes."* — and the shortage is the homepage's demand |
+   | the advice comp | wrong advice | he thanks you and does not act on it; no comp, no penalty |
+   | the advice comp | farming it | one comp per problem; a fixed problem is gone |
+   | the usual | out of stock | *"Not tonight, I'm afraid."* |
+   | leaving | mid-conversation at closing | *"Forgive me, it's late."* |
+
 #### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner: *"if we could make this actually work it'd be a great way to incorporate different mechanics into the bar experience"*]**
 
 The owner: *"he very very rarely buys anyone a drink on the house. it does happen, but it's a rare event usually
