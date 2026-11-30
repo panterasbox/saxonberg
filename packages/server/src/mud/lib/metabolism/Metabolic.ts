@@ -489,6 +489,8 @@ export interface Metabolic {
   reconcileMetabolism(): void;
   /** Basal food and water past a night, down to a floor (sleep D11). */
   drainFallow(sec: number, floorPct: number): void;
+  /** The starvation and dehydration dwell cleared (sleep D11). */
+  clearNeglectDwell(): void;
   /** Derived blood-alcohol concentration (Widmark) from the ethanol burden. */
   getBAC(): Quantity<"g/dL">;
   /** Last-eaten material name — for vomit prose (read surface). */
@@ -1254,6 +1256,16 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * resting rate, down to `floorPct` and never below — and nothing else
      * (no recovery, no slow stock). One caller: `Avatar`'s wake reconcile.
      */
+    /** ⭐ A night's floor clears the neglect dwell (sleep D11): a body raised
+     * to the floor starts its hunger and thirst clocks again from zero. */
+    public clearNeglectDwell(): void {
+      for (const effect of Object.keys(LETHAL_SEC)) {
+        const path = CONDITION_PATHS[effect];
+        const record = path ? this.findAffliction(path) : undefined;
+        if (record) record.elapsed = 0;
+      }
+    }
+
     public drainFallow(sec: number, floorPct: number): void {
       if (!(sec > 0)) return;
       const self = this as unknown as MetabolicHost;

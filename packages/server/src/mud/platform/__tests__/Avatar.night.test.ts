@@ -33,7 +33,10 @@ interface Night {
   _nightLine: string | null;
 }
 
-function body(opts: { sleeps?: boolean } = {}): Avatar & Night {
+/** The test's seam onto the wake reconcile's private members. */
+const n = (a: Avatar): Night => a as unknown as Night;
+
+function body(opts: { sleeps?: boolean } = {}): Avatar {
   const a = makeStuff(() => new Avatar());
   (a as unknown as { playerId: string }).playerId = `night-${seq}`;
   const species = makeStuff(() => new Species());
@@ -42,7 +45,7 @@ function body(opts: { sleeps?: boolean } = {}): Avatar & Night {
   a.setSpecies(species);
   a.setLifecycleState('alive');
   a.reconcileMetabolism(); // first touch seeds the stamp
-  return a as unknown as Avatar & Night;
+  return a;
 }
 
 const pct = (a: Avatar, key: string): number => a.getReserve(key)!.current.rawValue();
@@ -68,31 +71,31 @@ describe('logout is a night', () => {
 
   it('under the blip the body resumes exactly as saved — awake, told nothing', () => {
     const a = body();
-    a._leftAtS = now;
+    n(a)._leftAtS = now;
     now += 1800;
-    a.wakeFromAbsence();
+    n(a).wakeFromAbsence();
     expect(a.isSleeping()).toBe(false);
-    expect(a._nightLine).toBeNull();
+    expect(n(a)._nightLine).toBeNull();
   });
 
   it('an 8-hour absence is a night: lying down, the sleep refilled, told how it went', () => {
     const a = body();
     a.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(-80, '%'));
-    a._leftAtS = now;
+    n(a)._leftAtS = now;
     now += 8 * HOUR;
-    a.wakeFromAbsence();
+    n(a).wakeFromAbsence();
     expect(a.getPosture()).toBe('lie');
     expect(a.isSleeping()).toBe(false); // woken at the return
     expect(pct(a, SLEEP_RESERVE_KEY)).toBeGreaterThan(60); // the floor rests at quality 1
-    expect(a._nightLine).toMatch(/You slept badly — on the ground/);
-    expect(a._leftAtS).toBe(now);
+    expect(n(a)._nightLine).toMatch(/You slept badly — on the ground/);
+    expect(n(a)._leftAtS).toBe(now);
   });
 
   it('thirty days away: exactly the floor, one night, alive and not dying', () => {
     const a = body();
-    a._leftAtS = now;
+    n(a)._leftAtS = now;
     now += 30 * 24 * HOUR;
-    a.wakeFromAbsence();
+    n(a).wakeFromAbsence();
     expect(pct(a, 'satiation')).toBeCloseTo(15, 0);
     expect(pct(a, 'hydration')).toBeCloseTo(15, 0);
     expect(a.getConsciousness()).toBe('conscious');
@@ -102,9 +105,9 @@ describe('logout is a night', () => {
   it('a parched body and a night: not dying, the dwell cleared', () => {
     const a = body();
     a.adjustReserve('hydration', Quantity.of(-100, '%'));
-    a._leftAtS = now;
+    n(a)._leftAtS = now;
     now += 10 * HOUR;
-    a.wakeFromAbsence();
+    n(a).wakeFromAbsence();
     expect(a.isDying()).toBe(false);
     expect(pct(a, 'hydration')).toBeGreaterThanOrEqual(14.9);
     const dwell = a.getConditions().find((c) => c.kind === 'affliction' && c.templatePath === TemplatePaths.metabolismDehydration);
@@ -114,9 +117,9 @@ describe('logout is a night', () => {
   it('a body that does not sleep is out of time: its clocks shift, nothing is billed', () => {
     const a = body({ sleeps: false });
     const sat = pct(a, 'satiation');
-    a._leftAtS = now;
+    n(a)._leftAtS = now;
     now += 3 * 24 * HOUR;
-    a.wakeFromAbsence();
+    n(a).wakeFromAbsence();
     expect(a.isSleeping()).toBe(false);
     a.reconcileMetabolism();
     expect(pct(a, 'satiation')).toBeCloseTo(sat, 1);
@@ -125,11 +128,11 @@ describe('logout is a night', () => {
   it('a drop: the held window is wound out at the leaving, and the night counts from the drop', () => {
     const a = body();
     a.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(-80, '%'));
-    a._leftAtS = now; // the drop
+    n(a)._leftAtS = now; // the drop
     now += 24 * HOUR; // two real hours held: the window ends, the body retires
-    a.settleToLeaving();
+    n(a).settleToLeaving();
     now += 10 * 60; // back ten minutes after the retire
-    a.wakeFromAbsence();
+    n(a).wakeFromAbsence();
     // A full night's refill (8 h at the floor's quality), not ten minutes'.
     expect(pct(a, SLEEP_RESERVE_KEY)).toBeGreaterThan(60);
   });

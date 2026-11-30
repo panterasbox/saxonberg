@@ -604,12 +604,7 @@ export default abstract class Avatar extends AvatarBase {
         this.adjustReserve(key, Quantity.of(floorPct - r.current.rawValue(), '%'));
       }
     }
-    for (const c of this.getConditions()) {
-      if (c.kind !== 'affliction') continue;
-      if (c.templatePath === TemplatePaths.metabolismStarvation || c.templatePath === TemplatePaths.metabolismDehydration) {
-        c.elapsed = 0;
-      }
-    }
+    this.clearNeglectDwell();
     const blood = this.getVitalBand('bloodVolume');
     const least = blood.baseline * avatarDial(AppSettingKeys.sleepNightBloodFrac, 0.75);
     if (this.getVitalSign('bloodVolume').rawValue() < least) {

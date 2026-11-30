@@ -188,30 +188,25 @@ for the `WorldClock` time-source cut from encumbrance.
 Absence freezes the clock with **zero connection-layer work** — metabolism
 reads presence only:
 
-⚠⚠ **DECIDED 2026-09-30, NOT YET BUILT — the linkdead freeze is going.**
-Logout becomes **sleep**, not a frozen state machine: *freeze is an
-exception, sleep is a mechanism*, and a body that stands in a tavern for
-three days without hungering is not a body. Absence will get a **grace
-window** (a router blip costs nothing), then turn in for the night at
-whatever `restQuality` × `warmth` the place affords — **bed > campfire >
-rough** — which prices *where* you disconnected rather than forbidding it.
-⭐ The far-past guard survives and becomes honest: a month away is a month
-**asleep**. ⚠ *"Never tax absence"* is retired as a doctrine in favour of
-*absence has a diegetic mechanism with a price*. See
-[absent-body-slate](../slates/engine/absent-body-slate.md) § *the DIRECTION*.
-**Until that builds, the shipped behaviour is as follows.**
+⭐ **Logout is a night** (the sleep build — [sleep.md](./sleep.md)). The
+2026-09-30 decision shipped in this shape: absence has a diegetic mechanism
+with a price, and the freeze is bounded rather than gone.
 
 - **Linkdead** — when the host `isHasInteractive` and `isLinkdead()`, the
-  reconcile re-stamps and integrates nothing (the body lingers in-world but
-  doesn't tick); reconnect resumes as left.
+  reconcile re-stamps and integrates nothing (the body is held in-world).
+  ⭐ Bounded: a dropped connection is held for `connection.dropGraceMs` (two
+  real hours), then the drop becomes a sign-out, billed from the drop.
 - **Logout** — the avatar leaves the world; its metabolic state rides the
-  existing Avatar save/restore. A **far-past guard**
-  (`MAX_REASONABLE_GAP_SEC`) drops any gap longer than a plausible
-  continuous session, so a relog accrues nothing.
+  Avatar save/restore. At the return, `Avatar.wakeFromAbsence` bills the gap
+  as **at most one night asleep** where the body lies (the rest read prices
+  *where* you signed out: the bed, what you wear, the heat). The time past
+  the night is basal food and water down to a floor (`drainFallow`, 15 %:
+  hungry and thirsty, never starving). A return within an hour is no night.
+- ⛔ **There is no far-past guard on a player's body** any more (sleep D14):
+  the night bounds the gap. A present body lives every gap it is in.
 
-There is **no sleeping player body and no away-recovery** — recovery only
-accrues while present and at rest. (Diegetic sleep is a future NPC
-behavior over the same posture × `restQuality` rest path.)
+Recovery accrues while present and at rest, and across the night a return
+bills (`restSleep`, the eleventh slice step, refills the `sleep` reserve).
 
 ## Rates — what the shipped defaults actually mean
 

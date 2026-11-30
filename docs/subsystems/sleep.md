@@ -1,9 +1,6 @@
 # Sleep
 
-> **Status:** shipped by the sleep build (`build/sleep`). The night itself
-> (logout as a night, the floor, the player's far-past guard retired) is W7
-> and rides cast-in-winter's clock walk; until it lands, § The night
-> describes the design and the code bills nothing at a return.
+> **Status:** shipped by the sleep build (`build/sleep`).
 
 Sleep is three things: a **state of consciousness** (the body is taken,
 the mind is not), a **pressure** the played body feels in words, and
@@ -130,7 +127,11 @@ gain is multiplied by `sleepThrottle()`: 1, `sleep.wearyRecovery` 0.75,
   0.5; else worn mass over `sleep.heavyWornKg` 8 → `sleep.heavyComfort`
   0.7 (the mail hauberk's 10 kg does, a greatcoat's 3.5 does not), reason
   `armor`; a wet or soaked layer → `sleep.wetComfort` 0.6, reason `wet`;
-- **heat**: the heat budget's regime (W7). Until then, 1.
+- **heat** (a sleeper only): the heat budget's regime where it lies (a
+  bed's `warmth` is already in its air): `shiver` → `sleep.shiverRest` 0.7,
+  `losing` → 0.4, reason `cold`; `sweat` → 0.8, `overheating` → 0.6, reason
+  `hot`. Awake, recovery and convalescence read surface × worn as they
+  always did. The read is cached once per metabolism reconcile.
 
 Metabolism's `currentRestQuality()` and `convalescenceFactor()` both read
 it, so a patient in plate convalesces worse too. A posture host on a body (a
@@ -141,7 +142,7 @@ chair uses (`Slotted.canOccupy`).
 
 The game-seconds slept across a reconcile sweat the innermost layer at the
 trunk (`soilBodyPart(trunk, SWEAT, …, 'inner')`, the producer `exert` uses)
-at `sleep.sweatLoadPerH` 0.02, and `sleep.bedShare` 0.7 of it onto a bed
+at `sleep.sweatLoadPerH` 0.02 (doubled in a sweating regime), and `sleep.bedShare` 0.7 of it onto a bed
 that keeps dirt. One night marks a clean shirt and about four unwashed
 nights soil a bed (pinned against `SOIL_DEFAULTS`). The dorm `Bed` composes
 `SoilableMixin` for it. A nightshirt worn to bed takes it, and the packed
@@ -164,14 +165,63 @@ is an **accessor**: *now* while connected, so every capture path records it
 (the shutdown sweep does not go through `save()`); the drop's moment after
 `onLinkdead` stamps it.
 
-## The night (W7)
+## The night
 
-Designed, not yet built: at the return `Avatar.onRestored` bills the gap
-since `leftAtS` as at most one night (8 game hours) asleep where the body
-lies, the time past it as basal drain to a floor (hungry, thirsty, never
-dying), and tells how the night went. At the leaving, the held window of a
-drop is wound out of the body's clocks. The player's far-past guard retires
-with it. See `docs/plans/sleep-plan.md` § D11–D14.
+**Logout is a night**, billed at the return, once, by the shipped clocks
+(`Avatar.wakeFromAbsence`, in `onRestored`). `G` is the game time since
+`leftAtS`:
+
+1. `G` under `sleep.blipSec` (1 game hour; a restart, since the clock
+   stands still while the server is down, or a quick relog): the body
+   resumes exactly as saved. A logged-in sleeper is still asleep after a
+   restart.
+2. A body that does not sleep: every clock it holds shifts by `G` (out of
+   time), and nothing is billed.
+3. Otherwise it turns in where it was: a standing or mounted body lies down,
+   and an asleep record is put on silently. Its clocks are shifted by `G −
+   N`, `N = min(G, sleep.nightSec)` (8 game hours), so each clock integrates
+   at most one night, asleep, where it lies (`mendedAt` is not shifted, so a
+   wound mends across the whole gap). Inside the night `isLinkdead()`
+   answers false (a just-materialized body has no socket yet), and
+   `beginDying` records the cause rather than opening the arc.
+   - The time past the night costs basal food and water down to
+     `sleep.nightFloorPct` 15 (`Metabolic.drainFallow`).
+   - Then the floor is settled: satiation and hydration at least 15
+     (hungry and thirsty, never starving or parched), blood volume at
+     least `sleep.nightBloodFrac` 0.75 of baseline (weak, not going under),
+     a survivable core, and the starvation and dehydration dwell cleared.
+     A held death the floor cannot settle is reported through
+     `DiagnosticApi` (`content-error`), and the body lives.
+   - The body wakes, and how the night went (`restRead()`, at or above
+     `sleep.goodNight` 1.5: *"You slept well."*; else *"You slept badly —
+     on the ground, in your armor, cold…"*) is told when the session starts
+     (fresh login), after the arrival.
+
+The character-select screen materializes every character, so the clocks
+are billed at the restore and `leftAtS` moves to that moment; a character
+only shown there hears nothing.
+
+**At the leaving** (`retireSignedOutBody`, after its holds), the record is
+settled to the moment the session left: one reconcile (the body is
+linkdead, so the freeze restamps every cursor to now), then a drop's held
+window is wound back out of its clocks (`leftAtS − now`). The night
+therefore counts from the drop, and the window is never billed.
+
+Clock shifts go through `Stuff.shiftOwnClocks(deltaS)`, the one per-node
+primitive (declared `clock: 's'` fields, then `rebaseClocks`), which
+cast-in-winter's *out of the story* walk also uses. `leftAtS` declares
+`clock: false`: it is the anchor the night is billed from.
+
+**The floor is absence's, not sleep's.** A logged-in sleeper lives in real
+time with no floor: hunger, cold and an open wound run as they do awake.
+Present, the player can `wake` and act.
+
+**The player's far-past guard is retired.** Metabolism's, thermal
+regulation's and wetness's guards are deleted. The eight that remain
+(Vitals harm, shock and affliction; Respiration ×3; Caster; passive
+Thermal) keep their rule for every body but a player's, and retire with
+thermal-slate's one reconcile shape. The linkdead freeze stays, bounded by
+the drop window.
 
 ## Goods
 

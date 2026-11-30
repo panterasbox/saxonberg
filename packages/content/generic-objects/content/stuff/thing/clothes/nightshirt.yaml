@@ -7,7 +7,7 @@
 class: /platform/thing/equipment/Garment
 data:
   shortDescription: linen nightshirt
-  keywords: [nightshirt, nightgown, linen]
+  keywords: [nightshirt, nightgown, linen, "linen nightshirt"]
   register: indefinite
   longDescription: >
     A long, loose shirt of soft linen, cut to the knee and generous in the
