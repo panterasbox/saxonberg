@@ -975,6 +975,12 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     founder.close();
     founder = await Session.open('founder', { startLocation: PLAZA, linked: { twitch: 'founder_mod' } });
     await twitch('mods', { twitchUserId: 'e2e:founder', channels: [hostLogin] });
+    // ⚠ The seat's mod status is remembered `moderation.twitch.modCacheS`
+    // (300 s): step 20's mute already asked Twitch about the founder — not
+    // yet a staged mod — and remembered *no*. The Prime Minister drops the
+    // memory for this step; afterAll hands the shipped value back.
+    configured.set('moderation.twitch.modCacheS', '300');
+    expectOk(await founder.cmd('config moderation.twitch.modCacheS 0'));
 
     const asked = founder.awaitPrompt(20_000);
     const pending = founder.cmd(`mute twitch:${tessLogin} --in twitch:${hostLogin} --for 10m --rule 2`);
