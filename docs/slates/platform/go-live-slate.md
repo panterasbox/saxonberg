@@ -396,7 +396,13 @@ need to reconcile the stream related events with that."*
    (a harvested clip, a moderator's shift, a tip, a jury vote) needs its beat named then. ⚠ One to settle then: a
    harvested clip is also **authorship** (the provenance ledger — the labor plane), so whether it is consumer or labor
    is part of that conversation.
-4. **Open:** the first election's trigger — **N members and X capital standing** (§ 7q left both open).
+4. ⭐ **The first election waits for a working polity, and the owner judges when** — the owner: *"it's very hard to say
+   right now. it depends on how engaged people are so how quickly capital flows in and how many people but also like how
+   engaged they are to reach some critical mass of engagement to have a working polity. without that the floor is just
+   theater."* So no N and X now: the owner sets the trigger by hand and posts it publicly when it is set.
+   **What to watch** (a small read the owner can look at, generated from the record): capital in per broadcast, linked
+   members, ⭐ **poll turnout** (§ 12 — the one engagement signal that exists before the floor does), and members who
+   come back week over week. Numbers can become law once the floor exists to pass them.
 
 ## The go-live build list (2026-11-29)
 
