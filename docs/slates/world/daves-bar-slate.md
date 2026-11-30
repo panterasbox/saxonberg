@@ -665,3 +665,118 @@ out. dave is long term content so figure it out for real."* Why it matters and t
 - **The runners' list** — a short list the house keeps; a runner claims from the board thereafter. A
   runner who pockets the goods is dropped (regard). Seats (the bar back) stay Dave's appointing
   authority, decided when hiring opens.
+
+## ⭐⭐ The kitchen and Steward 6 (2026-11-29) **[DECIDED — the owner, except where marked]**
+
+The lounge needs pizza (*"at the very least we want pizza so people can feed themselves"*), and nothing cooks it today.
+
+### The kitchen
+
+- **A small kitchen at the back of the bar — the bar's last room.** The owner: *"I'm generally against adding new rooms to
+  the bar and we already added a cellar but I do think a small kitchen in back is fine."*
+- **A back door, barred — a fixture, not a way.** *"it also gives a fictional back door if we ever wanted to receive
+  deliveries … at least its there if we ever want it."* By *out of the story is null*, it is an object you can see that
+  stays barred; if deliveries ever come through it, it becomes a real way to a real place.
+- **No pass** — the owner: *"no ones gonna go get their pie we need to take it out to them."* The lounge is many rooms,
+  most not beside the bar.
+- **What a kitchen needs** — cold storage (the cellar's walk-in and the fridge, shipped) · a prep counter · dishes (the
+  dinnerware pool and `wash`, shipped) · dirt (the cleanliness subsystem — the robot cleans) · fire (an oven is a real fire
+  risk, and fire spreads — one reason the kitchen is its own room) · a bin for scraps.
+- **[LEAN] A mana oven fired straight from the spring.** The shipped oven is clay and wood-fired (4 kW, 20 kg of fuel), and
+  wood would be another import on every run; electric heating is not built (the energy survey). The arcane science's price
+  list delivers mana as **heat at η 0.85** — the cheapest thing energy can do, twice the electrical 0.40 — so the oven draws
+  the node directly, free, joining the spring's budget beside the fridge and the TVs, shed with the cooling.
+- **[LEAN] The pizza's supply chain** — dough (flour, water, salt, yeast), sauce (tomatoes) and cheese: **no pizza content
+  exists** anywhere, so new Market Street lines (the grocer, the greengrocer), the bar's par and the run, and a pizza recipe
+  in the cooking or baking pack.
+
+### Steward 6 — "Stew"
+
+- **The name: Steward 6.** The owner wanted *"a namebanky kind of sound to give it that procgen sense while still being
+  expressive enough to earn a nickname … find the best possible name for what he does and where he works."* *Steward* is a
+  real service title (a ship's, a club's — the one who looks after a place and its people) that reads as a product line;
+  *6* is a plain revision (and raises what happened to the other five). ⭐ **The regulars' nickname writes itself: Stew** —
+  a food word, warm, his. It does not change. (Runners-up: Courtesy 400, Hostmaster 3000.)
+- ⭐ **The brand: aevex**, the corpo of *synthetics*, whose neon sign already hangs in the lounge
+  ([branding-slate](../society/branding-slate.md): a brand is identity only; *presence, never physics*). **Steward 6 is a
+  discontinued aevex model** — aevex sells the future and abandons last year's, so he ended up in a pocket-dimension bar
+  owned by a man who used to be somebody: two has-beens, one establishment. His chassis carries the lowercase aevex mark.
+- **A Cast tutor-bot** — the species ships (*Constructa metallica*: sentient, no diet, aperiodic, *powered* or
+  *unpowered*). The owner: *"Cast tho not an Extra"* — a person with a name, while reading like one off a factory floor.
+- **Employed and paid like the staff** (~1z an hour working) — sentient, so never unpaid (the unfree-labour rule's
+  shadow); the owner: *"I dont mind paying him."*
+- **He delivers** — walking his own **rounds** to occupied lounge rooms with no pie (or an empty one), through the real
+  exits and the hub, so people see him go by; and `order pizza` from any room sends him (the shipped call rule). He also
+  bakes, buses and washes. lounge-slate already named him: *the robot last mile*.
+- ⭐ **Recharging is his rest** — a battery (the shipped battery substrate) recharged at a stand in the kitchen off the
+  spring, free: he works until low, steps away, comes back — **24/7 less charging, set by his own charge**, never authored
+  hours. His shifts are clocked by those cycles.
+- ⭐ **Wear is what his wage is for** — his joints and servos wear with the miles he walks. ⚠ *Corrected 2026-11-29:*
+  a body is **not** an assembly today (assembly composes on tools, weapons and garments); a construct's fitted parts
+  are a new body delta — see the carve below and [mind-slate § M6](../engine/mind-slate.md). ⭐ **aevex no longer makes parts for the Steward line**, so his replacements are
+  **aftermarket** — from Market Street's restaurant supply, or salvaged. What he does with anything left over is the NPC
+  content pass's (a record for the jukebox, a tip into the bartenders' jar, savings).
+- **The named exception** — anything applied to every agent needs exceptions: **sleep** (sleep pressure must read the
+  species — aperiodic feels none), **hunger** (no diet, no hunger), **exertion** (wind and lean are animal biology; his are
+  charge and wear) — recorded in [sleep-slate](../engine/sleep-slate.md) so the mind sequence designs for him.
+- **Players may call him what they like** (a personal nickname, shown only to them — whether the shipped belief or contacts
+  systems already carry personal labels is for requirements; pets' *naming as the promotion* is the precedent).
+- **Tips: individual** — he is the only kitchen staff, so a jar in the kitchen and `tip Stew`; no open-matter guard
+  (nothing about him is state) — the owner: *"sure whatever."*
+- **He does not socialize** — the owner: *"if he needs to charge yes but I dont really want stew hanging out with the
+  regulars or the staff."* He works, and steps away only to charge; no off-shift stay, no visits.
+- **Open — a robot's hierarchy of needs → [mind-slate § M6](../engine/mind-slate.md).** The owner: *"I guess we need to
+  talk about a robots hierarchy of needs. is socialization one of them because I would opt for now but I'm willing to talk
+  about it."* For now his needs are **charge** and **upkeep** (parts). The proposal (no robot mind — one meter, read through
+  the species row and the traits; Stew's low company need is his personality, not a robot rule) and its open rulings
+  live in the mind slate, where the build that answers them will read them.
+
+### ⭐ Stew's carve — first pass (2026-11-29) **[ACCEPTED for now — the owner: *"it's good for now"*; open questions held for the lounge-NPC deep dive]**
+
+The standard staff carve (the shape of Dave, Remy, Mara, Sloane and Augie's rows, and Gus's staging outline), with
+what changes because he is a machine marked ⚙. The robot substrate it needs is in
+[mind-slate § M6](../engine/mind-slate.md) *Robot design — what the carve found*.
+
+- **Premise** — a discontinued aevex Steward in a has-been's bar (above).
+- **Row** — a `Cast`, `register: proper`, name *Steward 6*, keywords `stew · steward · robot`, pronouns *he* (a player
+  calling him *it* is that player's own label), `lifecycleState: powered`. ⚙ Species: **one row per model line** under
+  a shared parent — `constructa/metallica/steward` beside `tutor-bot` (template inheritance), his revision a row. ⚙ He
+  does **not** extend `/stuff/agent/person` as-is — that kind costumes every row in student clothes; he wears an
+  **apron** (clothing composes on any creature, and it keeps grime off the chassis).
+- **Traits** — diligence +70 (work done well is his *liking*) · sociability −70 (ruled) · candor +70 · patience +70.
+  ⚙ **The archetype stamp `steward` is aevex's factory personality profile**; his dossier's drift from it is who he
+  became after the factory — for a construct, *deviation from baseline* is literal.
+- **Dossier** — prologue: built a Steward, served somewhere grand, the line discontinued, landed at Dave's. Competence:
+  baking · cooking · hospitality-catering, competent. Renown: familiar. ⚙ **Skills are never installed (lens 1
+  decided):** competence is evidence of practice, so his factory training is a *claim* like anyone's and a lived record
+  outweighs it — and no player construct ever buys a skill module (strength and mana cells, yes; skill, never).
+- **Look** — the lowercase aevex mark, the apron, ⚙ **aftermarket parts in a finish that does not match** — a
+  replaced arm is his history, readable by `look` with nothing authored (needs the fitted-part delta).
+- **His things** — the charging stand, the kitchen, the order slips, his tip jar, a box of spare parts.
+- **Voice** — precise, a service register, never *beep boop*. ⚙ **The bit:** a factory greeting or aevex tagline from
+  firmware nobody updates, which he cannot quite stop saying — Dave's Bruce Willis in chrome: two has-beens, two
+  rehearsed bits.
+- **Routine and behaviors** — rounds, bake, bus, wash, charge, paced by charge. No `introduces`/`greets` (he does not
+  socialize; at most he acknowledges an order); a few kitchen idles; a short `tree-dialogue` (answers, never chats;
+  a high-regard node says something about the other five). ⚙ Two new brains: **deliver** (rounds + `order pizza`)
+  and **charge** (rest by charge) — his urgency comes from charge as an organic's comes from hunger.
+- **Senses** — ⚙ no smell or taste module: **a cook who cannot taste**, cooking by instrument (a probe, a timer — the
+  instrumentation ladder). An aftermarket olfactory module is a purpose seed for the NPC content pass.
+- **The note under the joke** — a sentient worker made and abandoned by his maker, planned obsolescence; the game has
+  already said he is a person (paid; the butcher refuses him).
+- **Held for the deep dive:** what happened to Steward 1–5 · the bit's actual line · memory (the shipped belief
+  substrate like anyone, or perfect recall — lean: like anyone) · where he served before Dave's.
+
+### The lens pass (2026-11-29)
+
+Run on the kitchen, Steward 6 and the demo lounge before compaction: **1** thin by design — the lounge teaches through its
+machinery (the loss leader, planned obsolescence and the aftermarket, power against energy, heat at 0.85 against
+electricity at 0.40) · **2** players make the screens and Stew's nicknames theirs; the pizza and rooms fixed for now ·
+**3a** Stew's rounds (`provide` beats), eating, the show on every screen, rooms budding — all visible; a barred door and an
+aperiodic machine contradict nothing · **3b** the remote, the room's nickname, the watch party's culture left to players ·
+**4** kindness to Stew fits shipped tropes (*Pet the Dog*, *The Gift*); Stew acts as himself; his hours are a values call,
+ruled above · **5** the mana oven on any rung that allows magic; screens fine outside the fiction · **6** pizza is final
+consumption at zero (flour, cheese, tomatoes imported on the run); Stew's parts are derived demand from wear; the spring is
+free; eating and watching feed the consumer chamber; Stew earns no standing · **7** characters only — except the shared
+screen, where a real stream reaches a room: ⭐ **the Constabulary moderates the lounge** (the owner: *"the constabulary
+does like anything that happens in a specific location that's outside anyones jurisdiction"*).
