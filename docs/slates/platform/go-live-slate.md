@@ -203,3 +203,28 @@ be better suited to … this is a placement exam and an initial assessment so it
 7. **What it needs that does not ship:** an **exam** as a document (each item: stem, options, answer, part, rung, job),
    taken through the shipped prompt choice substrate, the result filed as a private document; and the **`moderation`
    Discipline** the band is a band of (named unplaced earlier).
+
+## 6. Court — the owner as sole judge and clerk, asynchronous by default (2026-11-29) **[DECIDED — the owner]**
+
+Built on [moderation-slate § 14a](../society/moderation-slate.md) (holds vs sentences, holds that expire, pleas, the
+advisory jury, always public, reversal rates in the log).
+
+1. ⭐ **Cases are resolved asynchronously** — the owner: *"I kinda want most court cases at this point to be resolved
+   asynchronously. sync trials need to be designed and I'd wait until we have real civic and criminal courts that's
+   not just me running everything."* **Live trials are deferred** to the real courts.
+2. **The docket — `cases`** — each case with its hold, the rule cited, the evidence (the logged lines and their
+   surroundings), the proposed sentence and a status (open · plea offered · pleaded · contested · decided · lapsed),
+   sorted by when each hold lapses so nothing expires unseen.
+3. **The clerk's work is automatic** — on filing, the accused gets a notice (the rule, the evidence, the proposed
+   sentence) and one act to **accept** (the plea) or **contest**. ⭐ **Contesting files a written statement** — the
+   accused's side, in their own words, on the record. A no-show is judged on the record.
+4. **The judge decides on the record, on or off stream** — the owner: *"yes."* A case that plainly should not wait is
+   settled when the judge gets to it.
+5. **The verdict, one act** — `case decide <id> uphold | lift | vary <sentence>`: the hold becomes the sentence or is
+   lifted, the record is written, the verdict goes to the ticker by handle, and a lift or a change counts against the
+   moderator's reversal rate.
+6. **The advisory jury is linked accounts only** — the owner: *"linked only."* A vote needs a Saxonberg account (a
+   reason to make one — the conversion lens). Its vote is recorded as advice. Needs polls (§ 12).
+7. **Court Day on the stream becomes a reading, not a trial** — the rotating slot shows contested cases, their
+   statements and the jury's advice, and the judge's decisions; no live testimony.
+8. **Lapsing is automatic** — a hold past its backstop with no decision lapses, and that is logged too.
