@@ -350,3 +350,18 @@ plan should reuse it or generalize it.
 | the archetype label | Cast row `archetype:` string, stamped on seeded claims (`platform/agent/Cast.ts` ~148/217/258; identity.md) | reuse unchanged; backing it is cast-archetype-slate's |
 | misfiled rows | `trade/cooking/agent/hanging-carcass` (Corpse), `duncan-hall/agent/master-ring` (Key), the registry clerk outside `agent/` | move to the honest branch |
 | verifying no visible change | none | **build once**: a resolved-row diff (effective class + data after inheritance, before vs after) whose only differences are the plan's per-row table |
+
+## Reuse ledger for the plan (agent rows: dedupe and guardrails, 2026-11-30)
+
+For [agent-rows-requirements](../../requirements/agent-rows-requirements.md). Each row is one the plan must account for.
+
+| concept | what already does it | reuse / generalize / new |
+|---|---|---|
+| a kind every creature extends | `/stuff/agent/person` (abstract, `abstract: true`, invariant 17) | **reuse**: the animal and fish kinds are rows of the same shape |
+| proving a refactor changed nothing | `rows:dump` / `rows:diff` (`scripts/resolved-rows.ts`, the agents pass) | **reuse**: empty diff = the acceptance for every deletion |
+| the merge rule per field | `FieldMetaEntry.inherit` (replace · by-key · by-entry · never) | **generalize**: the same fieldMeta entry gains the per-individual declaration; no second registry |
+| the lint family's view of a row's effective data | `scripts/pack-roots.ts` merge (parity-tested against `Template`) | **reuse**: both new gates read effective rows through it, never a third merge |
+| an orphan data key | `lint:instanceable` invariant 12 | **reuse its walk**: the dead-line gate is the same per-row, per-key walk asking a different question (is it equal to what the row would get?) |
+| a field's engine default | the class's own field initializer | **genuinely new to read statically**: the plan must say how the gate learns a default (the `register` default `'indefinite'` is the first case) without instancing |
+| census, then ratchet | `lint:object-verbs` and the ceilings in `docs/lint-family.md` | **reuse the pattern**: the missing-parent census is a ceiling that may fall, never rise |
+| job clothes and work | a seat's `kit` / `duties` (employment) | **reuse; nothing moves**: the placeholder field jackets stay on the person rows (non-goal) |
