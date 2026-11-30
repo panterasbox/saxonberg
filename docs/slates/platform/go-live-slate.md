@@ -249,7 +249,7 @@ advisory jury, always public, reversal rates in the log).
    **panic button** (standby, hide chat, mute at once).
 7. **The whiteboard comes later** — the owner: *"later."*
 
-## 8. ⭐⭐ Beta capital standing — minted from day one (2026-11-29) **[PROPOSED — the owner asked for the terms]**
+## 8. ⭐⭐ Beta capital standing — minted from day one (2026-11-29) **[DECIDED — the owner: *"the terms on the standing thing are fine"*]**
 
 The owner: *"I wanna start minting capital standing right away to get the floor running and everything associated with
 it. it's the first standing award I can actually be confident about because its plain dollar for standing conversion
@@ -312,3 +312,53 @@ broadcast*.
   you into the game to hopefully make the claim for you"* ([watch-slate](../client/watch-slate.md)'s Twitch
   extension). So the claim rides with whatever carries a watcher in, and typing it is the fallback.
 - **A consumer-standing reserve** — held (standing-mint-slate Open 4).
+
+### 8a. The goal bar (2026-11-29) **[DECIDED — the owner]**
+
+- **A conversion goal at launch** — the owner: *"conversion goal is good"* — new Saxonberg characters from the stream
+  this month (*"12 of 25"*), counted from first arrivals (shipped).
+- ⭐ **Goal bars are lower-third panels** — the owner: *"we can have different goal bars that rotate through like
+  anything else in the lower third."* Each goal is a panel document in the rotation (a conversion goal, the beta
+  standing given this broadcast, the offering's pool once round 1 opens, a dev milestone), so goals rotate like the
+  rest and a new goal needs no code. Every goal is *real or absent*.
+
+## 10. Go-live notifications (2026-11-29) **[DESIGNING — soon after go-live]**
+
+`rodney live` posts the announcement (Discord by webhook; Bluesky, X, Mastodon as the owner uses them), worded from the
+program's title and the night's rundown (the cold open's hook); a schedule post the day before from `program schedule`.
+Open: which networks.
+
+## 11. Title and category sync (2026-11-29) **[DESIGNING — soon after go-live]**
+
+`program retitle` pushes title and category to Twitch, YouTube and Kick; optionally `rodney segment` retitles per segment
+(*"Saxonberg — The Fork: should robots feel pain?"*), which shows in browse listings mid-stream. Open: per segment, or
+one title per show.
+
+## 12. Polls (2026-11-29) **[DESIGNING — on the go-live path, because the jury needs them]**
+
+One in-game `poll "<question>" <options…>`; **linked accounts vote** (the jury's rule, § 6); shown on the overlay and
+recorded. The court's advisory jury is a poll whose result is recorded as advice. **[LEAN]** Unlinked chat sees the poll
+with a *link to vote* line.
+
+## 13. The Twitch extension — the door inside the player (2026-11-29) **[CANDIDATE — the owner raised it]**
+
+[watch-slate](../client/watch-slate.md)'s Twitch extension (a clickable overlay or panel inside the Twitch player, live
+state pushed to every viewer) is the door that would **make the claim for you** (§ 9), carry polls and the jury, and
+link an account in one click. YouTube degrades to native polls, Kick to chat. Placement on the go-live list: open.
+
+## The go-live build list (2026-11-29)
+
+What this slate puts on the path, grouped for builds; the order slots into
+[demand-slate § 6b](../society/demand-slate.md) beside builds 0 and 0b:
+
+| group | contents | sections |
+|---|---|---|
+| **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides | § 4; moderation-slate § 19 |
+| **Staffing** | `applications`, hire / onboard / fire, probation on the calendar, the **placement exam** (an exam document, the `moderation` Discipline) | § 5, § 5a |
+| **Court** | the `cases` docket, the automatic clerk, written statements, `case decide`, lapsing, **polls** for the jury | § 6, § 12 |
+| **Capital faucet** (build 0b) | **beta capital standing** — era-stamped mints during broadcasts, the founding-supporter deed, the posted terms page; the platform event subscriptions it needs | § 8; giving-slate |
+| **The broadcast** | `rodney mark`/`cut`, signals, the ranked cut list; the ticker by conversion, `rodney ticker`, presets; alerts by link tier (presets, the interrupt, the queue); goal panels; the money and community panels on the real feed | § 1, § 2, § 3, § 8a |
+| **Show night** | the `rundown` document, `rodney agenda load`, `rodney next` as the chapter button, assets in the media store, the Stream Deck page and panic button | § 7 |
+| **The MCP** | personal access tokens → the MCP → prep through it | § 7; game-mcp-slate |
+| **Soon after** | notifications, title sync, (polls if not already), the Twitch extension | § 10, § 11, § 13 |
+| **Later** | the whiteboard, raids, clipper and editor jobs (a media trade), live trials, a consumer-standing reserve | § 1, § 6, § 7, § 9 |

@@ -145,6 +145,8 @@ while Dave hires nobody: the page skips openings until hiring opens, **and** the
 | **4** | **The homepage line** | the page part above, with **Buying** lines (§ 6c) | may be built any time, even in parallel — it only reads the board, and shows nothing until build 3 posts the first run (*every band is real or absent* — front-page-slate) |
 | **‖** | **Saxonberg** — the whole demo capital (content) | [saxonberg-city-slate](../world/saxonberg-city-slate.md) § 8d: the buildings whose systems ship, the rest as empty lots that rise with the governance builds; the Post as a publisher, display sources, a government row, its own power; a third TPA stop | in parallel with builds 2–3 — it depends on neither the utility nor the bar (the owner: *"all of saxonberg is in it shows off the whole governance model"*) |
 
+⭐ **Going live** ([go-live-slate](../platform/go-live-slate.md), 2026-11-29) adds its groups beside builds 0 and 0b — staffing, court, the broadcast, show night and the MCP; ⚠ it moves build 0b's trigger to the **first live broadcast** (beta capital standing).
+
 **Not on the path:** the other readers (§ 5 — council, Gazette, reserve, `analyze demand`), the dated
 series, Goodkin's banking app, branding's register, energy-industry E6–E9, household final demand (§ 7.1).
 
