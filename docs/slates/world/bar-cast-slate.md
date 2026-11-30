@@ -339,6 +339,19 @@ position, conversation state; effects `regard`, `say`, `emote`, `goto`, `end`, `
    the shipped `state:` is per-conversation only. A small engine piece for the build.
 8. **About 25–30 nodes**, in the format his row already uses.
 
+#### The talk tree — content (2026-11-29) **[lines DRAFT; accepted piece by piece]**
+
+**The hub's opening, by warmth** — accepted (the owner: *"these are fine"*):
+
+| warmth | Dave opens |
+|---|---|
+| stranger | "Hello, Iffy. What can I do for you?" |
+| known | "Hello, Iffy. Everything alright?" |
+| regular | "Hello, Iffy." *He stops what he's doing.* "Good to see you. What's on your mind?" |
+| old friend | "Hello, Iffy." *A real smile, not the old one.* "Pull up a stool. I'll stand." |
+
+Late at night any warmth adds: *"Long night?"*
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
