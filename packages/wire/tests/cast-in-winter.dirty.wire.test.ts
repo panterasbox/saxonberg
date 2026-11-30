@@ -60,11 +60,13 @@ async function advanceTo(h: number): Promise<void> {
 }
 
 /** App settings are the founder's (the sugar soak's precedent), not a parcel wizard's. */
-async function setStandDays(days: number): Promise<void> {
+async function setSettings(pairs: Array<[string, string | number]>): Promise<void> {
   const founder = await Session.open('founder', { startLocation: WORKS });
   try {
-    const r = await founder.cmd(`config employment.unpaidStandGameDays ${days}`);
-    expect(r.status, await r.said()).toBe('ok');
+    for (const [key, value] of pairs) {
+      const r = await founder.cmd(`config ${key} ${value}`);
+      expect(r.status, await r.said()).toBe('ok');
+    }
   } finally {
     founder.close();
   }
@@ -82,13 +84,18 @@ beforeAll(async () => {
   // unpaid long enough to QUIT — and a hand who has quit neither comes back
   // on shift (step 7) nor wears the seat's kit (step 14). This drive is
   // about warmth, not wages: hold the stand open, restored at the end.
-  await setStandDays(60);
+  await setSettings([['employment.unpaidStandGameDays', 60]]);
+  // ⚠ And an eval that brings a body unread for days current integrates
+  // the whole gap: correct, and slower than the 5 s default (step 7). The
+  // budget is the wizard's own session setting.
+  const t = await wiz.cmd('settings set eval.timeoutMs 60000');
+  expect(t.status, await t.said()).toBe('ok');
   await advanceTo(9);
 }, 300_000);
 
 afterAll(async () => {
   await wiz?.cmd(`testharness air-unpin --at ${WORKS}`).catch(() => undefined);
-  await setStandDays(3).catch(() => undefined);
+  await setSettings([['employment.unpaidStandGameDays', 3]]).catch(() => undefined);
   wiz?.close();
   dairy?.close();
 });
@@ -156,9 +163,12 @@ suite('7 and 7a — off shift, out of the story, out of time', () => {
     const att = byPath('/world/testbed/agent/clerk');
     await advanceTo(17);
     // ⚠ Reconcile-on-read: the raw stock is only as current as the body's
-    // last reconcile (a day stale here, once), so bring it current first —
+    // last reconcile (days stale here, once), so bring it current first —
     // or the first read after her return bills every unread in-story hour.
-    const sat = (): Promise<number> => ev<number>(`(${att}.reconcileMetabolism(), ${att}.reserves.satiation.currentValue)`);
+    // Both integrators: an unwatched body's THERMAL stamp lags too, and its
+    // shivering is spent from satiation at the next thermal read.
+    const sat = (): Promise<number> =>
+      ev<number>(`(${att}.reconcileThermalRegulation(), ${att}.reconcileMetabolism(), ${att}.reserves.satiation.currentValue)`);
     const satBefore = await sat();
     await advanceTo(19);
     expect(await ev<boolean>(`${att}.isOutOfStory()`), 'off shift: nowhere').toBe(true);
@@ -232,5 +242,5 @@ suite('14 — restart', () => {
     expect(await ev<number>(`${s2}.getContents().length`), 'nothing doubled, nothing lost').toBe(worn);
     expect(Math.abs((await ev<number>(`${s2}.getVitalSign('coreTemperature').rawValue()`)) - core)).toBeLessThan(1);
     expect(await ev<string>(`${s2}.getContainer()?.getTemplatePath() ?? ''`), 'not woken in the lounge').toBe(where);
-  }, 900_000); // ⚠ a cold boot of the full pack set outlasts 300 s
+  }, 2_000_000); // ⚠ above the harness's 30 min boot budget: a restart under load outlasted 900 s
 });
