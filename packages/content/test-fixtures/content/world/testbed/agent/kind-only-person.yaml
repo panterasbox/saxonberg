@@ -1,0 +1,19 @@
+# A person from the kind alone (agent-rows drive step 5): it extends the
+# person kind and states only who this one is — the named rung, a name,
+# pronouns, a species, its words and the smallest dossier a named person
+# carries. Its clothes, its being alive and its body's needs (`fends`) are
+# the kind's. Placed nowhere; a drive clones it. ⚠ TEST-ONLY.
+class: /platform/agent/Cast
+extends: /stuff/agent/person
+data:
+  name: Pell
+  pronouns: they
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus
+  keywords: [pell, gnome, person]
+  shortDescription: wiry gnome in a borrowed shirt
+  longDescription: |
+    A wiry gnome who looks as though they have just arrived and are not
+    yet sure from where.
+  archetype: hand
+  prologue:
+    - "Came in on the morning coach and has not left the square since."
