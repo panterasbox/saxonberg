@@ -952,6 +952,13 @@ export interface Vitals {
    * lies or sits on, what it wears, and the heat. Not posture — each
    * reader scales by its own posture base. */
   restRead(): RestRead;
+  /** ⭐ Hold the rest read for a span (sleep): a metabolism reconcile reads it
+   * once for all its slices; a night slept off stage holds the bed it slept
+   * in elsewhere. `null` releases it. The heat budget, the clothes and their
+   * wetness are not per-minute reads. */
+  holdRest(read: RestRead | null): void;
+  /** Is a rest read held right now? */
+  isRestHeld(): boolean;
   /** Is an asleep record active (no reconcile; a deeper state may also hold)? */
   isSleeping(): boolean;
   /** Does this body's species sleep at all (`Species.sleeps`, default true)? */
@@ -2185,7 +2192,20 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     // ---------- ⭐ sleep (sleep D3) ----------
 
+    /** The rest read held for a span (a reconcile's slices, a night slept
+     * elsewhere) — runtime only. */
+    private _restHeld: RestRead | null = null;
+
+    public holdRest(read: RestRead | null): void {
+      this._restHeld = read;
+    }
+
+    public isRestHeld(): boolean {
+      return this._restHeld !== null;
+    }
+
     public restRead(): RestRead {
+      if (this._restHeld !== null) return this._restHeld;
       const self = this as unknown as Stuff;
       const reasons: RestReason[] = [];
       // The surface: the host occupied, as kept; else the ground.

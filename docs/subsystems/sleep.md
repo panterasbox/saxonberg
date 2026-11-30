@@ -180,10 +180,17 @@ call it:
   body sleeps where it lay;
 - **an NPC back from off stage** (`onReturnedToStory`, the hook
   cast-in-winter's walk calls after moving its clocks): the time out of the
-  story is its night, slept `elsewhere`, in a bed of its own
-  (`sleep.referenceQuality`), and it wakes standing where it came back.
+  story is its night. Its clocks are already out of time (no hunger, no
+  clock), so the night adds only the sleep: one step of a full night's
+  refill in a bed of its own (`Metabolic.sleepOffStage`), and it stands
+  where it came back. ⚠ One step, not a night of slices: every NPC back on
+  shift in a clock jump pays it (the finalize drive wedged a world on 480
+  slices each).
 
-The night, for a gap `G`:
+The rest read is **held** for a span (`Vitals.holdRest`): a metabolism
+reconcile reads it once for all its slices, never once a minute.
+
+The player's night, for a gap `G`:
 
 1. `G` under `sleep.blipSec` (1 game hour; a restart, since the clock
    stands still while the server is down, or a quick relog): the body

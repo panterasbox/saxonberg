@@ -482,8 +482,8 @@ export interface Metabolic {
   drainFallow(sec: number, floorPct: number): void;
   /** The starvation and dehydration dwell cleared (sleep D11). */
   clearNeglectDwell(): void;
-  /** Bill the rest a night off stage slept at (sleep), or `null` to clear it. */
-  setRestElsewhere(quality: number | null): void;
+  /** One step: the sleep a night off stage gives (sleep). */
+  sleepOffStage(sec: number): void;
   /** Derived blood-alcohol concentration (Widmark) from the ethanol burden. */
   getBAC(): Quantity<"g/dL">;
   /** Last-eaten material name — for vomit prose (read surface). */
@@ -774,6 +774,14 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (elapsed < D.STEP_SEC) return;
 
       this._reconciling = true;
+      // ⭐ The rest read once for the whole reconcile, held for every slice
+      // and every read the slices make (convalescence included) — unless a
+      // night already holds one (sleep; found by the finalize drive: per
+      // slice it was the heat budget, the clothes and their wetness, 480
+      // times a night, for every NPC back on shift).
+      const vitals = MixinApi.isVitals(self) ? self : null;
+      const holding = vitals !== null && !vitals.isRestHeld();
+      if (holding) vitals.holdRest(vitals.restRead());
       try {
         let remaining = elapsed;
         let steps = 0;
@@ -796,7 +804,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.metabolicClockStamp = nowS;
       } finally {
         this._reconciling = false;
-        this._restQuality = null;
+        if (holding) vitals.holdRest(null);
       }
       this.sweatTheNight();
       this.onMetabolismReconciled();
@@ -1249,6 +1257,24 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * resting rate, down to `floorPct` and never below — and nothing else
      * (no recovery, no slow stock). One caller: `Avatar`'s wake reconcile.
      */
+    /**
+     * ⭐ **A night slept off stage** (sleep, review of !756): an NPC's time out
+     * of the story is out of time (cast-in-winter D7: no hunger, no clock),
+     * so the only thing its night adds is the sleep. One step: the refill a
+     * night of `sec` (at most one night) gives lying in a bed of its own
+     * (`sleep.referenceQuality`, so the rate is the full one). No-op without
+     * the reserve, or for a body that does not sleep.
+     */
+    public sleepOffStage(sec: number): void {
+      const self = this as unknown as MetabolicHost;
+      if (!self.hasReserve(SLEEP_RESERVE_KEY)) return;
+      const me = this as unknown as Stuff;
+      if (MixinApi.isVitals(me) && !me.doesSleep()) return;
+      const hours = Math.min(sec, dial(AppSettingKeys.sleepNightSec, 28_800)) / 3600;
+      const gain = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * hours;
+      if (gain > 0) self.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(gain, '%'));
+    }
+
     /** ⭐ A night's floor clears the neglect dwell (sleep D11): a body raised
      * to the floor starts its hunger and thirst clocks again from zero. */
     public clearNeglectDwell(): void {
@@ -2149,26 +2175,9 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
     protected currentRestQuality(): number {
       // ⭐ The body's one rest read (sleep D9): the surface it rests on, what
       // it wears and the heat. A body standing on nothing reads the ground.
-      // Read once per reconcile (the heat budget is not a per-slice read).
-      if (this._restElsewhere !== null) return this._restElsewhere;
-      if (this._restQuality !== null) return this._restQuality;
+      // Held once per reconcile (see reconcileMetabolism).
       const self = this as unknown as Stuff;
-      const q = MixinApi.isVitals(self) ? self.restRead().quality : 1.0;
-      if (this._reconciling) this._restQuality = q;
-      return q;
-    }
-
-    /** The rest read, held for one reconcile's slices (runtime only). */
-    private _restQuality: number | null = null;
-
-    /** The rest a night slept off stage is billed at (runtime only, sleep). */
-    private _restElsewhere: number | null = null;
-
-    /** ⭐ Bill the next reconcile's rest at `quality` — a night slept off
-     * stage, in a bed of its own (sleep: an NPC's off-stage night) — or
-     * `null` to read where the body is again. */
-    public setRestElsewhere(quality: number | null): void {
-      this._restElsewhere = quality;
+      return MixinApi.isVitals(self) ? self.restRead().quality : 1.0;
     }
   };
 }

@@ -366,14 +366,16 @@ export abstract class Character extends CharacterBase {
   /**
    * ⭐ An NPC back from off stage slept there (owner, review of !756): its
    * time out of the story is its night. Cast-in-winter's walk has already
-   * moved its clocks by the whole time away (out of time); the night winds
-   * one night back and sleeps it, somewhere with a bed.
+   * moved its clocks by the whole time away (out of time: no hunger, no
+   * clock), so the night adds only the sleep: one step of a full night's
+   * refill, in a bed of its own. One step, not a night of slices: every NPC
+   * back on shift in a clock jump pays it (found by the finalize drive).
    *
    * @hook Invoked by `ContainmentLogic` when a body comes back into the story.
    */
   public override onReturnedToStory(awayS: number): void {
     super.onReturnedToStory(awayS);
-    this.sleepThroughAbsence(awayS, { clocksAt: 'now', elsewhere: true });
+    if (awayS > this.sleepBlipSec()) this.sleepOffStage(awayS);
   }
 
   /** Runtime: inside the night's reconcile (sleep D11). Protected FIELD, not a
@@ -414,16 +416,11 @@ export abstract class Character extends CharacterBase {
    *     nothing settled it. The body wakes.
    *
    * `clocksAt` says where its clocks stand: `'leaving'` (a player's record,
-   * wound to the moment it left) or `'now'` (cast-in-winter's walk already
-   * moved them by the gap). `elsewhere`: it slept off stage, in a bed of its
-   * own (`sleep.referenceQuality`), and wakes where it stands — not lying
-   * down where it came back. `mendedAt` is never moved: a wound mends across
-   * the whole gap.
+   * wound to the moment it left) or `'now'` (already moved by the gap).
+   * `mendedAt` is never moved: a wound mends across the whole gap. An NPC's
+   * night off stage is not this (see {@link onReturnedToStory}).
    */
-  public sleepThroughAbsence(
-    gapS: number,
-    opts: { clocksAt: 'leaving' | 'now'; elsewhere?: boolean },
-  ): NightReport | null {
+  public sleepThroughAbsence(gapS: number, opts: { clocksAt: 'leaving' | 'now' }): NightReport | null {
     if (!(gapS > this.sleepBlipSec())) return null;
     const night = Math.min(gapS, characterDial(AppSettingKeys.sleepNightSec, 28_800));
     if (!this.doesSleep()) {
@@ -431,10 +428,7 @@ export abstract class Character extends CharacterBase {
       return null;
     }
     const posture = this.getPosture();
-    if (opts.elsewhere) {
-      this.setPosture(Postures.Lie);
-      this.setRestElsewhere(characterDial(AppSettingKeys.sleepReferenceQuality, 2));
-    } else if (posture === Postures.Stand || posture === Postures.Mounted) {
+    if (posture === Postures.Stand || posture === Postures.Mounted) {
       // Turn in, as of when it left: a standing or mounted body lies down.
       this.vacatePostureBearingSlots();
       this.setPosture(Postures.Lie);
@@ -454,8 +448,8 @@ export abstract class Character extends CharacterBase {
       this.drainFallow(gapS - night, floor);
       this.settleTheFloor(floor);
       const rest = this.restRead();
-      const quality = opts.elsewhere ? characterDial(AppSettingKeys.sleepReferenceQuality, 2) : rest.quality;
-      const reasons = opts.elsewhere ? [] : rest.reasons;
+      const quality = rest.quality;
+      const reasons = rest.reasons;
       report = {
         sleptS: night,
         quality,
@@ -466,10 +460,6 @@ export abstract class Character extends CharacterBase {
       };
     } finally {
       this._inNight = false;
-      if (opts.elsewhere) {
-        this.setRestElsewhere(null);
-        this.setPosture(posture);
-      }
     }
     this.wake('return');
     return report;
