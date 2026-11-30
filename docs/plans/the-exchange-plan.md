@@ -1017,4 +1017,31 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)*
+*(build time, 2026-11-29 — in progress; the drive is not yet green end to end)*
+
+**Scaffold file** (`the-exchange.wire.test.ts`), best run (drive 7): steps **1, 2, 3, 6, 7, 8, 9, 15 pass**.
+- Step 5 bought, licensed and reinstalled free; its leg check failed only because the
+  publisher (the testbed works) also pays wages. It now reads the sale's own ledger rows;
+  not yet re-run.
+- Step 13 (the shade): ⚠ **finding, appears pre-existing and outside this build.** A
+  player killed by `testharness body-kill` with a live session ends up on a body that
+  reads *a human … in good flesh*, with no `which` and no aether by nature. That is the
+  shade mint's fork (`ConditionLogic.mintShadeFrom` → `forkRuntimeState`), not the line.
+  The guest half is unit-proved (the harness has no guest login).
+
+**Content file** (`aether-devices.dirty.wire.test.ts`): not yet green.
+- ⚠ **Pre-existing, found here.** Every name-addressed step (`dm Bophone`, `wave Bophone`
+  across rooms) had been failing on master since the naming overhaul (11-23). `dm`
+  reaches `~here` (the room's surface, not its people) and `~contacts` (people you keep),
+  and this drive had not been run since. A and B now keep each other.
+- ⚠ **Pre-existing, already reported to employment.** Tootie is not at her window (her
+  shift call puts her on the Wharfside embankment), so X10 and X11 hand the travel card
+  instead of `procure card`.
+- The last two runs did not get through `beforeAll`. The first boot timed out at 840 s;
+  the second world answered, then went silent on its first `look` (the NPC job-posting
+  churn, under load).
+
+**Walk** (`e2e/tests/the-exchange-walk.spec.ts`): written, not yet run.
+
+**Full suite:** 17,075 passed, 1 failed. The failure was the field snapshot (`ridesField`
+on `App`), fixed and committed; two master merges since mean the suite runs again.
