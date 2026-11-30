@@ -272,6 +272,32 @@ want to keep the Bruce Willis connection."*
    sanctum* and his talk tree's *"There's a door north most folks never notice. Earn it."* — the tree's deepest layer
    is redrafted with the talk tree.
 
+#### The first Dave's Bar — read from the EotL source (2026-11-29) **[DECIDED — the owner: *"yes to both"*]**
+
+Read at `eotl/mudlib/zone/null/eternal/lounge/` (`bar.c`, `barkeep.c`, `lounge.c`; later copies under `new/` and
+`NEW/`), beside this checkout:
+
+- **The first Dave's Bar was north of the EotL player lounge**, *"located just above downtown Eternal City"*; a circular
+  staircase led down from the lounge into the city. The same shape as ours — start in the lounge, the bar a door off
+  it, the way to the world elsewhere — so *going through the door is a choice* was true then too.
+- ⭐ **It was dry** — *"Dave's is a purely dry establishment, so if you're looking to get drunk, look elsewhere"*; the
+  neon sign listed sodas in recyclable aluminum cans at 250 coins. **It was safe** — aggressive monsters were destroyed
+  on entry, a backstop even then.
+- **Dave the Barkeep** — from the cancelled show; odd jobs, *"most notably Bruce Willis impersonations"*; settled in the
+  Eternal City to open his own bar. His idles: cleaning glasses, a knowing wink, sniffing the air, singing a doo-wop
+  line (a later copy whistles idly while cleaning glasses). When he was out: *"Sorry, Dave's not here to take your
+  order right now."*
+
+**What it decides:**
+
+1. ⭐ **Dave did not leave the Eternal City — the lounge moved, and the bar came with it.** Dave's Bar has always been
+   the bar north of the player lounge; when the lounge left the city for its own pocket dimension, the bar went too.
+   (Literally true of the two games.)
+2. **The non-drinker has a root:** the first Dave's Bar was dry. The new one pours; the man still does not.
+3. ⭐ **The relic behind the bar is the original neon sign** — *"Welcome to Dave's Bar! Our fine selection of strictly
+   non-alcoholic beverages…"* — hung beside the playbill: the old bar's menu, kept.
+4. **The doo-wop in the bit is canon** — he sang in the original.
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
