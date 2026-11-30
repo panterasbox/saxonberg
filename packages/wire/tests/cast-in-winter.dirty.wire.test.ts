@@ -8,7 +8,7 @@
  * drive's (`cast-in-winter.soak.dirty.wire.test.ts`), never this file's.
  */
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, standIn, advanceWorldClock, stage } from '../src/harness';
+import { Session, declareFile, standIn, advanceWorldClock, stage, restartWorld } from '../src/harness';
 
 export const DIRTY_REASON =
   'pins the testbed and Delight air at a winter dawn, turns the Delight herd out and back, ' +
@@ -18,7 +18,7 @@ declareFile({
   file: 'cast-in-winter.dirty.wire.test.ts',
   packs: [
     'platform', 'test-fixtures', 'generic-objects', 'trade-fuel', 'trade-ranching',
-    'hearts-delight', 'world-seed', 'terminus',
+    'hearts-delight', 'world-seed', 'terminus', 'hollow-mere',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -70,7 +70,7 @@ beforeAll(async () => {
 }, 300_000);
 
 afterAll(async () => {
-  for (const [s, at] of [[wiz, WORKS], [dairy, BYRE]] as const) await s?.cmd(`testharness air-unpin --at ${at}`).catch(() => undefined);
+  await wiz?.cmd(`testharness air-unpin --at ${WORKS}`).catch(() => undefined);
   wiz?.close();
   dairy?.close();
 });
@@ -148,12 +148,27 @@ suite('7 and 7a — off shift, out of the story, out of time', () => {
   });
 });
 
-// ⚠ Step 9 (a post that cannot keep you) is NOT driven here: staging a body
-// past its reserves needs a reserve edit the eval sandbox refuses, and a
-// test Cast posted with no supply is a fixture this build has not authored.
-// The death itself is proved by `Metabolic.cascade.test.ts` (a body nobody
-// answers for starves) and the report by D16's code path — the owner's
-// call at the sweep: build the fixture, or waive.
+suite('9 — a post that cannot keep you', () => {
+  it('⭐ a stray with no work, no home and no commons dies of neglect where it stands, and it is reported', async () => {
+    const STRAY = byPath('/world/testbed/agent/stray');
+    const FIELD = '/world/testbed/place/bare-field';
+    // The annex is its own Locality with no commons; pin a hard winter night there.
+    const r = await wiz.cmd(`testharness air-pin 248 --at ${FIELD}`);
+    expect(r.status, await r.said()).toBe('ok');
+    let band = '';
+    for (let i = 0; i < 6 && band !== 'dead'; i++) {
+      await advanceWorldClock('12h');
+      await ev(`(${STRAY}.reconcileThermalRegulation(), ${STRAY}.reconcileMetabolism(), 1)`);
+      band = await ev<string>(`${STRAY}.getConditionBand()`);
+    }
+    await wiz.cmd(`testharness air-unpin --at ${FIELD}`);
+    expect(['dead', 'dying'], `the stray is ${band}`).toContain(band);
+    // ⭐ Where it stood: nothing moved it, nothing spared it.
+    expect(await ev<string>(`${STRAY}.getContainer()?.getTemplatePath() ?? ''`)).toBe(FIELD);
+    const errors = await wiz.prose('errors');
+    expect(errors).toMatch(/died of (hypothermia|dehydration|starvation)/);
+  });
+});
 
 suite('10 — sleeves count', () => {
   it('⭐ a jumper covers the arms', async () => {
@@ -161,5 +176,37 @@ suite('10 — sleeves count', () => {
       `StuffApi.findByTemplatePath('/stuff/idea/species/BodyPlan/biped')?.getSlots().find(s => s.name === 'arms')?.covers ?? []`,
     );
     expect(covers).toEqual(['body.arm.left', 'body.arm.right']);
+  });
+});
+
+suite('15 — light', () => {
+  it('⭐ the new warming shanty can be seen in at night', async () => {
+    const shanty = await standIn('/world/terminus/hollow-mere/place/shanty', 'ciw-light');
+    try {
+      await advanceTo(23);
+      const look = await shanty.prose('look');
+      expect(look).not.toMatch(/pitch dark/i);
+      expect(look).toMatch(/warming shanty|brazier|pegs/i);
+    } finally {
+      shanty.close();
+    }
+  });
+});
+
+suite('14 — restart', () => {
+  it('⭐ a restart mid-shift reads back the body, the clothes and the place', async () => {
+    const smith = byPath(SMITH);
+    await advanceTo(10);
+    const worn = await ev<number>(`${smith}.getContents().length`);
+    const core = await ev<number>(`${smith}.getVitalSign('coreTemperature').rawValue()`);
+    const where = await ev<string>(`${smith}.getContainer()?.getTemplatePath() ?? ''`);
+    wiz.close();
+    dairy.close();
+    await restartWorld();
+    wiz = await standIn(WORKS, 'ciw-wiz2', { wizard: true, committees: [TESTBED] });
+    const s2 = byPath(SMITH);
+    expect(await ev<number>(`${s2}.getContents().length`), 'nothing doubled, nothing lost').toBe(worn);
+    expect(Math.abs((await ev<number>(`${s2}.getVitalSign('coreTemperature').rawValue()`)) - core)).toBeLessThan(1);
+    expect(await ev<string>(`${s2}.getContainer()?.getTemplatePath() ?? ''`), 'not woken in the lounge').toBe(where);
   });
 });
