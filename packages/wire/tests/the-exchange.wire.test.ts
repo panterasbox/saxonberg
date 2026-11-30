@@ -99,8 +99,11 @@ async function founderEval(expr: string, parcel: string = TESTBED): Promise<stri
 async function legs(): Promise<{ publisher: number; exchange: number; maker: number }> {
   // ⭐ By owner key, off the ledger alone — an eval is bound to the parcel it
   // names, and a business's or a corpo's accounts touch nothing in the world.
+  // Only the SALES' legs (memo `app: …`): the publisher also pays wages.
   const held = (owner: string): string =>
-    `(await BankingApi.accountIdsOf('${owner}')).reduce((n, id) => n + BankingApi.balanceOf(id).minor, 0)`;
+    `(await Promise.all((await BankingApi.accountIdsOf('${owner}')).map(async (id) => ` +
+    `(await BankingApi.entriesFor(id)).filter((e) => e.toAccount === id && String(e.memo).startsWith('app: '))` +
+    `.reduce((n, e) => n + e.amount, 0)))).reduce((a, b) => a + b, 0)`;
   const [publisher, exchange, makerBal] = (
     await founderEval(`[${held(PUBLISHER)}, ${held(EXCHANGE)}, ${held('corpo:hollis')}].join(',')`)
   )
@@ -137,7 +140,8 @@ async function confirming(s: Session, line: string, answer: 'yes' | 'no'): Promi
       if (!p || done) continue;
       const id = p.payload?.promptId ?? p.promptId;
       if (!id) continue;
-      asked = squash(JSON.stringify(p));
+      // The question is the FIRST prompt; what follows is its dismissal.
+      if (!asked) asked = squash(JSON.stringify(p));
       s.answerPrompt(id, answer);
     }
   })();
@@ -241,8 +245,11 @@ suite('the Exchange — scaffold', () => {
     const before = await legs();
     expect(await say(A, 'apps install testbed-plus --yes')).toMatch(/You subscribe to Plus for 10z/);
     expect(await balanceOf(A)).toBe(80);
-    // Empty the account, then stage the term's end.
-    await say(A, 'bank withdraw 80');
+    // Empty the account into B's (opened here), then stage the term's end.
+    B.close();
+    B = await Session.open(B.handle, { startLocation: BANK });
+    await say(B, 'bank open');
+    console.log('6 transfer:', await say(A, `bank transfer 80 to #${bId}`));
     expect(await balanceOf(A)).toBe(0);
     await stage(`#${await lineIdOf()}`, 'setLicenseTerm', 'testbed-plus', 0);
     const lapsed = await say(A, 'program');

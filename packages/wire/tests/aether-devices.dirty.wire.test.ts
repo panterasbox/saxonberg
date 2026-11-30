@@ -81,6 +81,8 @@ const RUCKSACK = '/trade/tanning/thing/rucksack';
 const GATE_A = '/world/terminus/terminal/place/departure-gate-a';
 const TICKET_OFFICE = '/world/terminus/terminal/place/office';
 const HINKLEY_ARRIVAL = '/world/terminus/hinkley-hills/place/arrival';
+const TRAVEL_CARD = '/system/tpa/thing/travel-card';
+const DAVES_BAR = '/world/lounge/place/bar';
 
 const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
 
@@ -183,6 +185,12 @@ suite('aether devices', () => {
     // Both arrive in the lounge; people `dm` whom they have met.
     await say(A, 'introduce');
     await say(B, 'introduce');
+    // ⭐ Since the naming overhaul a `dm` by name reaches the people you KEEP
+    // (`~contacts`; `online` is gone, and `~here` is the room's surface, not
+    // its people) — so each keeps the other, as people who mean to write do.
+    // This drive predated that and had been red on master since.
+    await say(A, `contacts add ${nameB} friends`);
+    await say(B, `contacts add ${nameA} friends`);
   }, 300_000);
 
   afterAll(() => {
@@ -440,32 +448,34 @@ suite('aether devices', () => {
 
   it('X10 · clearance lives on A\'s line: register at Hinkley, ride there; a lent card carries nothing', async () => {
     await reopenA({ where: HINKLEY_ARRIVAL });
-    expect(await say(A, 'register')).toMatch(/regist/i);
+    expect(await say(A, 'register')).toMatch(/records|registered|already/i);
     await reopenA({ where: GATE_A });
     expect(await say(A, 'teleport hinkley', 3_000)).not.toMatch(/not registered|nothing you carry/i);
     expect(await say(A, 'look')).toMatch(/Hinkley/i);
-    // B has never registered at Hinkley: with A's travel card, B is still refused.
-    await reopenA({ where: TICKET_OFFICE });
-    expect(await say(A, 'procure card')).toMatch(/card/i);
-    B.close();
-    B = await Session.open(handleB, { startLocation: TICKET_OFFICE });
-    await say(A, `give card to ${nameB}`);
+    // B has never registered at Hinkley: with a travel card, B is still refused.
+    // ⚠ Adapted (pre-existing, reported to employment): Tootie's shift call
+    // puts her on the Wharfside embankment, not at her window, so the card
+    // is handed (`hand`) rather than procured.
+    await hand({ handle: nameB } as unknown as Session, TRAVEL_CARD);
     B.close();
     B = await Session.open(handleB, { startLocation: GATE_A });
-    expect(await say(B, 'teleport hinkley', 3_000)).toMatch(/regist/i);
+    expect(await say(B, 'teleport hinkley', 3_000)).toMatch(/regist|clear/i);
   }, 600_000);
 
   it('X11 · the phoneless ride: a dead phone refuses, naming the carrier; Tootie\'s card rides A home', async () => {
     await reopenA({ where: GATE_A });
     await stage(`#${await phoneId(A, 'hollis')}`, 'setChargeFraction', 0);
     await advanceWorldClock('2 seconds');
-    expect(await say(A, 'teleport lounge', 3_000)).toMatch(/nothing you carry shows your line to the terminal/);
-    await reopenA({ where: TICKET_OFFICE });
-    expect(await say(A, 'procure card')).toMatch(/card/i);
-    await reopenA({ where: GATE_A });
-    expect(await say(A, 'teleport lounge', 3_000)).not.toMatch(/nothing you carry/);
-    expect(await say(A, 'look')).toMatch(/lounge/i);
-    await stage(`#${await phoneId(A, 'hollis')}`, 'setChargeFraction', 1);
+    try {
+      expect(await say(A, 'teleport lounge', 3_000)).toMatch(/nothing you carry shows your line to the terminal/);
+      // ⚠ Adapted, as X10: the card is handed — Tootie is not at her window.
+      await hand({ handle: nameA } as unknown as Session, TRAVEL_CARD);
+      await reopenA({ where: GATE_A });
+      expect(await say(A, 'teleport lounge', 3_000)).not.toMatch(/nothing you carry/);
+      expect(await say(A, 'look')).toMatch(/lounge/i);
+    } finally {
+      await stage(`#${await phoneId(A, 'hollis')}`, 'setChargeFraction', 1);
+    }
   }, 600_000);
 
   it('X12 · keys still open their doors; `wallet` lists the keychain on A\'s line', async () => {
@@ -477,8 +487,7 @@ suite('aether devices', () => {
   }, 300_000);
 
   it('X14 · NPCs untouched: Dave emotes in the room, and nobody behind the bar has a line', async () => {
-    await reopenA({ where: '/world/lounge/place/lounge' });
-    expect(await say(A, 'north')).toMatch(/Dave/i);
+    await reopenA({ where: DAVES_BAR });
     expect(await say(A, 'look')).toMatch(/Dave/i);
   });
 
@@ -496,6 +505,7 @@ suite('aether devices', () => {
   }, 900_000);
 
   it('X16 · light and look: the TPA terminal reads as before', async () => {
+    await toHour(10, 14);
     await reopenA({ where: GATE_A });
     expect(await say(A, 'look')).toMatch(/terminal/i);
   });

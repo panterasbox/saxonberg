@@ -3232,7 +3232,7 @@ function collectAugmentConferralNames(stuff: Stuff): Set<string> {
   // containment chokepoint, so the body's recency stack is the record of
   // what it bears — an array scan, no walk of the carried tree. ⚠ A carried
   // augment with no `environment` verb is invisible here; every device
-  // today is an aether host and affords `apps`.
+  // today switches (`switch`) and is a good (`ring`), so each is on it.
   if (MixinApi.isCommandGiver(stuff)) {
     let carried: readonly Stuff[] = [];
     try {
