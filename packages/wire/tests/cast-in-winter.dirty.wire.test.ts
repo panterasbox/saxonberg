@@ -59,6 +59,17 @@ async function advanceTo(h: number): Promise<void> {
   await advanceWorldClock(`${by}h`);
 }
 
+/** App settings are the founder's (the sugar soak's precedent), not a parcel wizard's. */
+async function setStandDays(days: number): Promise<void> {
+  const founder = await Session.open('founder', { startLocation: WORKS });
+  try {
+    const r = await founder.cmd(`config employment.unpaidStandGameDays ${days}`);
+    expect(r.status, await r.said()).toBe('ok');
+  } finally {
+    founder.close();
+  }
+}
+
 beforeAll(async () => {
   wiz = await standIn(WORKS, 'ciw-wiz', { wizard: true, committees: [TESTBED] });
   dairy = await standIn(BYRE, 'ciw-dairy', { wizard: true, committees: [DELIGHT] });
@@ -71,13 +82,13 @@ beforeAll(async () => {
   // unpaid long enough to QUIT — and a hand who has quit neither comes back
   // on shift (step 7) nor wears the seat's kit (step 14). This drive is
   // about warmth, not wages: hold the stand open, restored at the end.
-  expect((await wiz.cmd('config employment.unpaidStandGameDays 60')).status).toBe('ok');
+  await setStandDays(60);
   await advanceTo(9);
 }, 300_000);
 
 afterAll(async () => {
   await wiz?.cmd(`testharness air-unpin --at ${WORKS}`).catch(() => undefined);
-  await wiz?.cmd('config employment.unpaidStandGameDays 3').catch(() => undefined);
+  await setStandDays(3).catch(() => undefined);
   wiz?.close();
   dairy?.close();
 });
