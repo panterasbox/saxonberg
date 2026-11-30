@@ -1,0 +1,891 @@
+# Moderation go-live — implementation plan
+
+Build 0 of the go-live order: the realm's enforcement seat, the four tools (delete · mute · eject · ban) with
+emote-only as the lightest hold, the append-only record read three ways, `report` / `reports` / `appeal`, personal
+`ignore` and `block`, the host's slur filter, automod, the Twitch relay's moderation half, the conduct code, and the
+retirement of Global and Chat. It executes
+[moderation-go-live-requirements.md](../requirements/moderation-go-live-requirements.md) (closed scope).
+**Kind:** feature. **Leads from:** kernel; the first consumer is the Constabulary's own seats over Help, places,
+accounts and the relay, all exercised by the drive.
+
+Reuse ledger: [moderation-slate § 26](../slates/society/moderation-slate.md). Every row is accounted for in
+*New substrate* and *Convergence* below.
+
+⚠ **Read "Risks & opens § For the owner's eye" before `/build`.** Eleven places where the requirements were silent
+or collide with shipped doctrine are closed here with a default and listed there.
+
+## Grounding
+
+Verified by opening the file, 2026-11-29, on `build/moderation-go-live` @ 564edc109.
+
+**Governance**
+
+- `packages/server/src/mud/lib/governance/Office.ts` — `OFFICE_APPARATUS` holds **eight** offices, not five
+  (`prime-minister`, three speakers, `central-bank-governor`, `minister-of-finance`, `minister-of-trade`,
+  `registrar-of-corporations`). `governance.md` still says five. `OfficeBranch = 'executive' | 'legislative'`.
+  The High Constable is the ninth.
+- `packages/server/src/mud/api/compact.ts` — `holdsOffice`, `isFounder`, `officeRoster`, `publicFaceOfOffice`,
+  `assignOfficeForTest` (`@TestOnly`). Logic at `platform/idea/api/CompactLogic.ts`.
+- Seat-held bodies are **Organization rows**: `packages/content/platform/content/compact/{executive,trade,treasury,press}.yaml`,
+  `class: /platform/idea/Organization`, `appointingAuthority: { kind: office, office: … }`, `positions: […]`.
+  A managed group owned by an office also exists (`soul`, `packages/content/platform/pack.yaml:26`).
+- `packages/server/src/mud/lib/employment/Position.ts` — *what a seat grants is data on the seat* (`fulfills`,
+  `purchases`). `EmployedMixin` (`lib/employment/Employed.ts:385`) composes on `Character`
+  (`lib/character/Character.ts:119`) and has `getEmployments()` (sync), `isFulfilling()`, `buysFor()` (async).
+- ⚠ Doctrine in force: *holding an organization's appointing authority does not let you do a position's work*
+  (`house appoint` help, `packages/content/platform/content/platform/cmd/banking/house.yaml:78`; press.md § 2),
+  and *nobody sits on every committee, not the founder* (governance.md). `house appoint <person> to <position> at
+  <organization>` is the shipped way to fill a chart.
+- `ParcelApi.extentsHeldBy(admits)` (`api/parcel.ts:138`) lists extents by holder; `AccessApi.heldExtents`.
+- AppSettings carry an entrenchment tier per key (`lib/config/AppSettings.ts`; app-settings.md § The tiers);
+  `config` is the Prime Minister's verb.
+
+**Speech — where it is produced and where it is delivered**
+
+- `lib/message/Vocal.ts` — `say` / `whisper` / `shout` return `VocalResult`, share one private send
+  (`:199`), note the act at `:231` (`ReactionApi.noteReactableAct`).
+- `lib/social/Soul.ts` — `emote(emote, opts)` `:256`, `emoteFree(text, …)` `:270`, act noted `:380`;
+  `sharesPlaceWith(other)` `:357`.
+- `platform/idea/ChannelCatalogue.ts` — `postToChannel` `:337` is the one fan-out for persistent channels;
+  `audienceFor` `:309`; a 200-frame in-memory history ring per channel. Ad-hoc (group-DM) posts are composed
+  inline in `platform/idea/cmd/social/ChatPostController.ts`.
+- `lib/comms/Comms.ts` — `tell(target | targets, text, opts)` composes `speech.comms` frames (`:280–360`);
+  composed only on `Avatar`. It notes **no** reactable act.
+- `platform/idea/cmd/social/DmController.ts` + `packages/content/platform/content/platform/cmd/social/dm.yaml` —
+  the `target` arg is `type: objects`, **`scope: ["~here", "~contacts"]`**, `cardinality {min 1, max 10}`,
+  `onShortage: error`. `~contacts` (`api/mql/relations.ts:89`) resolves kept people through `avatarOfPlayer`, so a
+  name you do not keep — or keep but who is not in the world — fails at the binder with the cardinality shortage
+  note (`CommandApi.applyCardinalityPolicy`, `api/command.ts:2093`: `controller-rejected:insufficient`). **That is
+  the shipped "stranger" outcome**; there is no stranger reason row.
+- `platform/idea/api/StreamLogic.ts` — `post` `:250` (tune out, `relay.tryAcquireSend` `:277`) and
+  `dispatchInbound(service, n)` `:305` (the one intake for Twitch, YouTube and Kick → `StreamRelay.deliver`).
+- `lib/message/Sensor.ts` — `onMessage` → `filterMessage` (drop/transform) → `handleMessage`.
+  `lib/character/Avatar.ts:1611` overrides `filterMessage` (`holdIfUnreachable`); `:1621` `handleMessage` is the
+  record layer's one producer (`RecordApi.record`). `MessageApi.isCommunicative(topic)` exists.
+- Free-text command views (`greedy: true`) in the social/stream categories: `say shout whisper hail emote react chat
+  dm reply broadcast forum status name calendar soul tune-post program rodney`. `HailController` and
+  `CallController` compose their own scenes.
+
+**The line and its speaker**
+
+- `platform/idea/ReactionRegistry.ts` — `acts: Map<commandId, {subjectId, scope, …}>` (TTL 5 min),
+  per-Interactive gutter ring of 256 `{frameId, commandId}`; `actInfo(commandId)`, `resolveGutter(interactive,
+  frameId)`. Reached through `ReactionApi` (`api/reaction.ts`). `react --msg <#>` is the precedent
+  (`…/cmd/social/react.yaml`).
+- `packages/client/src/components/phone/LinePressMenu.tsx` — the long-press menu (`LineAction[]`).
+- Record layer (`api/record.ts`): `record`, `recent(limit)`, `backfill`, `recall` — **no read takes an owner**;
+  rows keep body + tags, no speaker (`schema/player_frames.yaml`).
+
+**Emotes**
+
+- `lib/social/EmoteGrammar.ts:30` — `SlotKind = 'stuff' | 'free'`; the header records that `enum` was dropped
+  because moderation was deferred. `EmoteGrammarRunner` is bound to its emote (`bind`, `render`).
+- Emotes are documents (`packages/content/platform/content/kinds/emote.yaml`, catalogued by `SoulCatalogue`); the
+  roster is the `expression` pack (`packages/content/expression/content/emotes/`, 34 rows; e.g. `dance.yaml` has
+  `manner: { kind: free, optional: true }`). No emote is named `mute`, `ban`, `block`, `ignore`, `report`,
+  `delete`, `eject`, `appeal`.
+- The manner vocabulary is **not yet written**: go-live-slate § 4.6 (commit db55ed925) only records that about
+  thirty manners are to be drafted for the owner to edit.
+
+**Attention and privacy**
+
+- `lib/social/Contacts.ts` — `addContact`, `removeContact`, `contactsByLabel`, `allContacts`; `friends` and
+  `foes` are reserved lists that stand even empty (`:299–303`). Entries are `{kind:'avatar', playerId}` or NPC paths.
+- `lib/social/NotifyPolicy.ts` / `NotifyRule.ts` — `onMessage: 'full' | 'summary' | 'silent'`;
+  `styleMessageFrom` is built and unwired; `resolveNotifyRule` is async (`GroupApi.isMember`).
+
+**Accounts, sessions, places**
+
+- `lib/identity/User.ts` — `playerIds`, `compactPlayerId`, linked profile ids, `ANONYMOUS_PREFIX = 'anon:'`.
+- `backend/Application.ts` — `handleUserConnect` `:237–300` (guest principal `:258`; `interactive.recordOrigin(clientIp, …)`
+  `:285`), `findOrCreateUserFromProvider(provider, profile)` `:408` (called from `backend/Backend.ts:346` with no
+  request in hand). `services/websocket/WebSocketService.ts:217` derives the client IP (first `X-Forwarded-For` hop).
+- `platform/idea/Interactive.ts:189` — `origin {ip, country}`, in memory only. `ConnectionApi.originOf` → country.
+- `backend/Backend.ts:450` — `closeAllConnections()` only; no per-user close. There is no `quit` verb; a dropped
+  socket runs `Avatar`'s sign-out retirement, which **holds** a body that is acting, fighting, dying, in water or
+  carried (`lib/character/Avatar.ts:1890`).
+- `platform/idea/Login.ts` — a command giver with a verb allowlist (`embody`, `play`; `:143`), `enter()` `:186`.
+- `lib/spatial/Mobile.ts` — `traverse` steps (`:425–450`): step 2 is the mover's own `beforeTraverse(via)`
+  (`callTraverseHook`, `:474`; `Combatant.ts:628` is the one implementer and chains inner ones); step 6 is the
+  destination's optional `canEnter` (`lib/boundary/Exitable.ts:213`, called at `Mobile.ts:1052`).
+- `platform/idea/cmd/charactergen/EmbodyController.ts:127` — `NAME_DENYLIST` (five reserved words) + `NAME_RE`.
+
+**The relay**
+
+- `backend/TwitchRelayReader.ts` — subscribes `channel.chat.message` only (`:172`), drops every other
+  notification (`:59`), and `normalize` (`:210`) drops `message_id`. `backend/TwitchClient.ts` takes an injected
+  transport and has a test-only factory (`:261`).
+- `RelaySpeaker` (`packages/types/src/index.ts:6165`) — `in-game | external | external-linked`, no platform user id.
+- `platform/idea/StreamRelay.ts` — `deliver` `:323`, a history ring, `tryAcquireSend` (a private token bucket,
+  `:292–312`), the overlay sentinel. `services/auth/AuthRoutes.ts:392` — `GET /auth/twitch/reauth?scope=<allowed>`,
+  the incremental-scope flow.
+
+**Content, docs, tests**
+
+- `packages/content/platform/content/subjects/{help,global,chat}.yaml`; a vanished subject file **archives** the
+  Subject and its Channel (chat.md `:495`, content-packs.md `:327`).
+- Document kinds are declarations (`<root>/kinds/<kind>.yaml`); a pack's kind rows land at `root + dir/leaf`.
+  Pack roots nest (`/world`, `/world/terminus`, `/world/terminus/eternal`).
+- Refusal reasons are rows: `packages/content/platform/content/reasons/<code>.yaml` (`says:`, `facts:`, `topic:`).
+- Collections: one doc per collection in `packages/server/src/schema/` (49 files; e.g. `forum_events.yaml`),
+  tables generated by `pnpm gen:schema`.
+- `backend/FrontRoutes.ts:111` — `GET /api/front`, anonymous. `packages/client/src/components/StartScreen.tsx:582–592`
+  — the footer's Discord and Privacy links.
+- Staging that ships (testing.md § Staging): `Session.open(handle, {offices, committees, characters, parcels, …})`,
+  `backend/TestHooks.ts` (`/auth/test-*`), `testharness` (`…/cmd/system/testharness.yaml`, `testOnly: true`),
+  `eval`, `restartWorld()`, the scaffold at `/world/testbed`. ⚠ `testharness body-kill` on a live player is
+  reported broken by build-1; nothing here uses it.
+- No top-level view or `defaultAliases:` uses `mute`, `eject`, `ban`, `delete`, `report`, `reports`, `appeal`,
+  `ignore` or `block` (grep over every pack's `content/`). `delete` exists only as a subcommand (`calendar delete`,
+  `soul delete`, `group delete`).
+
+**In flight** — `origin/build/the-exchange` (16 commits ahead of master) rewrites `lib/comms/Comms.ts`
+(−169 +158) and moves the `dm` / `reply` / `chat` / `broadcast` **views** onto `MessagesApp`
+(`the-exchange-plan` D3, W2). It does not touch `DmController`'s body, `ChannelCatalogue`, `ChatPostController`,
+`Vocal`, `Soul` or `Sensor`. `tell`, `receptionRefusal` and `holdIfUnreachable` survive on `CommsMixin`.
+
+## ⭐⭐ New substrate
+
+| # | thing | ledger row | why |
+|---|---|---|---|
+| N1 | Office `high-constable` (one more `OFFICE_APPARATUS` entry) | *the seat that holds the realm* — generalize | data in the existing constant |
+| N2 | Organization row `/compact/constabulary` | same row | a row; the `executive` / `trade` shape |
+| N3 | `Position.moderates` (grant data) + `Position.exOfficio` | *what a seat grants* — generalize | two fields on the existing value class |
+| N4 | `EmployedMixin.moderationGrants()` | same row | one read beside `isFulfilling` / `buysFor` |
+| N5 | collection `moderation_events` + `ModerationEvent` Document | *an append-only log precedent* — reuse the shape | **genuinely new store** (D1); `forum_events`, `accountability_events` are the shape |
+| N6 | collection `account_addresses` + `AccountAddress` Document | *the client's address* — generalize | **genuinely new** (D7): searched `User`, `Interactive.origin`, `ConnectionLogic` — nothing persists an address |
+| N7 | `ModerationApi` + `ModerationLogic` | genuinely new | no Api owns sanctions: searched `AccessApi` (title, not conduct), `SocialApi` (attention), `CompactApi` (seats), `AccountabilityApi` (in-fiction harm) |
+| N8 | `ModerationRegistry` (state singleton) | genuinely new | the live cache, node modes, buckets and held lines need one state home; `ReactionRegistry` is the shape |
+| N9 | `ModeratedMixin` on `Avatar` | *the sanction* — genuinely new | the object face of N7 (D2); verbs live on objects |
+| N10 | value classes `Sanction`, `ModerationNode`, `HostFilter`, `TokenBucket` | `TokenBucket`: *throttling* — generalize (StreamRelay's private bucket moves into it); the rest genuinely new | one concept each |
+| N11 | `SlotKind 'enum'` + `EmoteSlot.vocabulary` / `open` | *typed emote slots* — revive | the slate's own design |
+| N12 | document kind `emote-vocabulary`, row `manners` | *the manner vocabulary* — reuse | P10: a list nothing writes is a document |
+| N13 | pack `conduct` (root `/compact/conduct`), kind `conduct-code`, row `current` | *the conduct code's home* — reuse the tree | content only |
+| N14 | `ConnectionApi.endSessions(userId, notice)` | *ending a session* — genuinely new | searched `ConnectionManager`, `Backend`: only `closeAllConnections` |
+| N15 | envelope `line-retracted`, `RecordApi.retract(key)`, event `Events.LineRetracted` | genuinely new | no chat line can be removed today; one primitive serves `delete` and the Twitch retraction |
+| N16 | `ContactsMixin` reserved lists `ignored`, `blocked` + `ignores()` / `blocks()` | *personal mute of a person* — generalize | two more reserved lists beside `friends` / `foes` (D9) |
+| N17 | `RelaySpeaker.externalId`, `NormalizedInbound.messageId` | *the relay* — generalize | two fields |
+| N18 | `backend/ModerationRoutes.ts` (`/api/conduct`, `/api/moderation/log`) | *a public read* — reuse the route shape | the `FrontRoutes` category |
+| N19 | staging: the sanction clock offset, Twitch staging route | owed tools | Test & gate strategy |
+
+Not new, deliberately: no new hook (the mover's `beforeTraverse` and `filterMessage` are shipped), no deny-wins
+`can()` (D11), no new lint gate, no boot entry, no new module category.
+
+## ⭐⭐⭐ The surface, by kind
+
+### Api statics
+
+New Api `ModerationApi` (`api/moderation.ts`, ends `SecurityApi.decorateApiClass`), forwarding to `ModerationLogic`
+(`platform/idea/api/ModerationLogic.ts`, template `/platform/idea/api/moderation`). No static takes a world object
+first (`lint:object-verbs`): the acting seat comes from execution context (`AccessApi.requireActor` pattern).
+
+| static | signature | not P1 / P12 / P13 |
+|---|---|---|
+| `act` | `(request: ActRequest): Promise<ActAnswer>` — delete · mute · emote-only · eject · ban; target by subject, line or report; node; duration; rule | orchestration across the record, the offender's bodies, sessions and the relay — an Api's job; no existing call sanctions anyone |
+| `amend` | `(entry: number, change: {lift?: true; until?: number; rule?: number}): Promise<ActAnswer>` | appends; never an edit |
+| `file` | `(kind: 'report' \| 'appeal', request): Promise<FileAnswer>` | reports and appeals are entries in the same record |
+| `resolve` | `(entry: number, how: 'release' \| 'dismiss' \| 'false-positive'): Promise<ActAnswer>` | the automod overrides and a report's handling |
+| `queue` | `(): Promise<QueueRow[]>` — open reports, flags, appeals inside the actor's reach | a read of the record |
+| `history` | `(view: 'public' \| 'mine' \| 'reach', page): Promise<LogRow[]>` | the three reads; `public` is callable with no actor |
+| `conduct` | `(): Promise<ConductCode>` | reads the one document by path |
+| `resolveSubject` | `(words: string): Promise<ModerationSubject \| Refusal>` | D4; reads accounts, never belief |
+| `hostFilterRefusal` | `(text: string): Refusal \| null` — sync | pure text check for the sites that are not expression (names, list names, profile lines) |
+| `admitExternal` | `(service, externalId, node, text): Promise<Refusal \| null>` | an external chatter has no body to ask |
+| `signupRefusal` | `(address: string \| undefined): Promise<Refusal \| null>` | the backend's question at account creation and guest entry |
+| `noteAddress` | `(userId, when: 'signup' \| 'signin', address): Promise<void>` | the only write of N6 |
+| `warm` | `(subjectKey: string): Promise<void>` | load on use (D3) |
+| `tune` | `(key: string, value: string): Promise<ActAnswer>` | bounded threshold change, logged |
+| `setClockOffsetForTest` | `(ms: number): Promise<void>` — `@TestOnly` | N19 |
+
+Additions to existing Apis:
+
+| static | on | reason |
+|---|---|---|
+| `ConnectionApi.endSessions(userId: string, notice: Mml): Promise<number>` | `api/connection.ts` | sessions are `ConnectionApi`'s concept |
+| `RecordApi.retract(key: RetractKey): Promise<void>` | `api/record.ts` | the frame store is `RecordApi`'s; an owner-less **write**, no read is added |
+| `ReactionApi.actsBy(subjectId): string[]` *(only if `delete` by person is needed — it is not; omit)* | — | listed to say it is **not** added |
+
+### Mixin methods
+
+| method | mixin (hosts today) | reason |
+|---|---|---|
+| `moderationGrants(): Promise<ModerationGrant[]>` | `EmployedMixin` (every `Character`) | the header sentence is *what a job lets you do*; siblings `isFulfilling`, `buysFor`. Async because an ex-officio seat asks `CompactApi.holdsOffice` |
+| `ignores(speaker: Stuff): boolean`, `blocks(sender: Stuff): boolean` | `ContactsMixin` (`Character`) | reads two of the person's own lists; sync |
+| `expressionRefusal(expr: Expression): Refusal \| null` | **new** `ModeratedMixin` (`Avatar` only) | D2 |
+| `beforeTraverse(via: Exit): TraversalGuard` | `ModeratedMixin` | the mover's say (step 2); chains the inner one as `Combatant` does |
+| `moderationSubject(): ModerationSubject` | `ModeratedMixin` | account, or guest principal |
+| `owedNotices(): Mml[]` | `ModeratedMixin` | what the login prints |
+
+`Expression` = `{ kind: 'speech' | 'emote', node: ModerationNode, text: string | null, freeSlots: string[], private: boolean }`
+— `text` null and `freeSlots` empty means every byte is authored.
+
+### Protocols / interfaces
+
+None new. `beforeTraverse` (Mobile's optional mover hook) gains its second implementer; `filterMessage` gains one
+line in `Avatar`'s override.
+
+### Value classes
+
+| class | file | concept | built |
+|---|---|---|---|
+| `Sanction` | `lib/moderation/Sanction.ts` | one act folded with its amendments: `isActiveAt(now)`, `until`, `classOf()` (hold · sentence), `covers(node)`, `noticeFor()`, `publicLine()`; `Sanction.parseDuration('10m' \| '7d' \| 'permanent')` | by `ModerationLogic` from `ModerationEvent` rows |
+| `ModerationNode` | `lib/moderation/ModerationNode.ts` | where an expression lands: `realm` · `place:<path>` · `channel:<subject id>` · `relay:<service>:<channel key>`; `covers(other)`, `label()`, `ModerationNode.of(stuff \| channel \| relay ref)` | at every admission and act |
+| `HostFilter` | `lib/moderation/HostFilter.ts` | the host's list and its matcher: fold (NFKC, zero-width and combining stripped, look-alike and leet folds), whole-token compare, joined single-letter runs; never a substring | once, lazily, from the operator's file |
+| `TokenBucket` | `lib/moderation/TokenBucket.ts` | a refill bucket (`tryTake(now)`, `waitMs(now)`) | by `ModerationRegistry` and `StreamRelay` |
+
+`ModerationSubject`, `ModerationGrant`, `ActRequest`, `ActAnswer`, `LogRow` are types exported from
+`api/moderation.ts` / `lib/moderation/Sanction.ts`.
+
+### Documents, kinds and catalogues
+
+| thing | where | why a document, not an Idea |
+|---|---|---|
+| kind `conduct-code` | `packages/content/conduct/content/kinds/conduct-code.yaml` (`shipped: {dir: code}`, `titled`, `paper`) | nothing writes it at runtime; read by path |
+| row `current` | `packages/content/conduct/content/code/current.yaml` → `/compact/conduct/code/current` | `{version, preamble, rules: [{number, title, text, added?}], notCovered, enforcement}` — § 15 draft v0, eight rules |
+| kind `emote-vocabulary` | `packages/content/platform/content/kinds/emote-vocabulary.yaml` (`shipped: {dir: vocabularies}`) | a word list; P10 |
+| row `manners` | `packages/content/expression/content/vocabularies/manners.yaml` → `/expression/vocabularies/manners` | `{words: [...]}` — about thirty, drafted in W2 for the owner to edit |
+| reason rows | `packages/content/platform/content/reasons/` — listed in W0 | refusals are rows |
+| settings | `packages/content/platform/content/settings/moderation.yaml` | dials |
+
+Collections (a record that grows with actions fails document-store rubric 2):
+
+- `packages/server/src/schema/moderation_events.yaml` — owner `ModerationEvent`
+  (`/lib/moderation/ModerationEvent`), subsystem `moderation.md`, `sandbox: refuse`, `reset: keep`, invariants
+  *append-only* and *no row holds an address*. Fields: `n` (the entry number people type), `at` (real ms), `kind`
+  (`act · amend · report · flag · appeal · resolve · mode`), `act` (`delete · mute · emote-only · eject · ban ·
+  slow`), `subjectKey` (`account:<userId>` · `guest:<playerId>` · `twitch:<id>` · `youtube:<id>` · `kick:<id>`),
+  `playerId` (the character acted on, for the notice and a character ban), `level`, `node`, `until` (ms, or null for
+  permanent), `class`, `seat` (`{organization, position, label}` or `{automod: <check>}`), `actorPlayerId` (never
+  public), `rule`, `refers` (the entry amended, reported about or appealed), `note`, `evidence[]`
+  (`{at, topic, tags, body}`), `line` (`{commandId}` or `{relayId}`), `held` (`{commandText}`), `twitch`
+  (`{called, ok}`). Indexes, each with its why: `{n: 1}` unique; `{subjectKey: 1, at: -1}` (an account's active
+  restrictions and its own entries); `{node: 1, at: -1}` (history inside a reach); `{kind: 1, at: -1}` (the queue
+  and the public log); `{refers: 1}` (an entry's amendments).
+- `packages/server/src/schema/account_addresses.yaml` — owner `AccountAddress`
+  (`/lib/moderation/AccountAddress`), `sandbox: refuse`, `reset: keep`, invariant *read by `ModerationLogic` only;
+  no Api returns a row*. Rows `{userId, kind: 'signup' | 'signin' | 'ban', address, at, entry?}`; indexes
+  `{userId: 1, kind: 1}` and `{address: 1, kind: 1}`.
+- `packages/server/src/schema/player_frames.yaml` — add field `commandId` to the stored row if absent (build
+  verifies `StoredFrameRecord`) and a sparse index `{commandId: 1}` (why: the retraction's `updateMany`).
+
+### Fields, per host row / class
+
+| field | host | empty on |
+|---|---|---|
+| `moderates?: {acts: ModerationAct[], levels: BanLevel[]}` | `PositionData` | every shipped position but the Constabulary's two. Honest: a grant is the exception, exactly as `purchases` is |
+| `exOfficio?: boolean` | `PositionData` | all but one. It says *the organization's appointing authority holds this chair* |
+| `_restrictions: Sanction[]` (runtime, not persistent) | `ModeratedMixin` | most bodies, most of the time — a cache of the record, and every player body can be sanctioned |
+| reserved lists `ignored`, `blocked` | `ContactsMixin._contacts` | empty until used; `friends` / `foes` precedent |
+| `kind: 'enum'`, `vocabulary?: string`, `values?: string[]`, `open?: boolean` | `EmoteSlot` | 27 of 34 emotes have no manner slot and are untouched |
+| `externalId?: string` | `RelaySpeaker` external variants | never (set for every relayed line) |
+| `meta.relayId?: string` | relay `MessageFrame`s | game frames |
+| `moderates: boolean` | the client-state subscription source's row for *you* (subscription.md) | false for nearly everyone |
+
+### Retired
+
+- `packages/content/platform/content/subjects/global.yaml`, `chat.yaml` (archive-never-reap keeps the history).
+- `StreamRelay`'s private `Bucket` type and `consume` (replaced by `TokenBucket`); `PresenceRelay`'s limiter too
+  **if** it is the same refill shape — the build reads it and either converts it or records why not.
+- The comment in `EmoteGrammar.ts:26–28` that `enum` was dropped; the *"real moderation deferred"* header in
+  `EmbodyController.ts:126`.
+- Any code or test naming the `Global` / `Chat` channels (B4 grep across `packages/`).
+
+### The command layer
+
+All nine views in `packages/content/platform/content/platform/cmd/system/` (`category: system` — out of the
+fiction, like `committee`), controllers in `packages/server/src/mud/platform/idea/cmd/system/`. Afforded
+universally on `lib/character/Persona.ts` beside `office` (the public-roster precedent); `appeal` is also on
+`Login`'s allowlist. Controllers bind, call one `ModerationApi` static or one object method, and
+`this.refuse(context, answer)`; none decides.
+
+| verb | args and options | player sees |
+|---|---|---|
+| `mute [who]` | `who` (string, optional). `--msg <#>` · `--report <#>` · `--entry <#>` pick the way in. `--in <channel>` · `--at <place>` · `--realm` name the node. `--for <duration>` · `--rule <n>` · `--emote-only` · `--everyone` (the node itself, with `--emote-only` or `--slow <seconds>`) · `--extend <duration>` · `--lift` · `--twitch` | new verb |
+| `eject [who]` | same targeting and node options; no duration | new verb |
+| `ban [who]` | same, plus `--character` (default) · `--account` · `--network` · `--yes` (skip the evidence confirmation) | new verb; prompts with the evidence |
+| `delete <#>` | the gutter number; `--rule <n>` | new verb |
+| `report [who]` | `--msg <#>` · `--rule <n>` · `--note <text>` | new verb |
+| `reports` | bare: the queue in your reach. Subcommands `show <#>` · `release <#>` · `dismiss <#>` (`--false-positive`) · `tune <key> <value>` · `log` (the public log; anyone) · `mine` (your own entries; anyone) | new verb |
+| `appeal <#>` | `--note <text>` | new verb; also at the login screen |
+| `ignore <who>` | `--msg <#>` · `--lift` | new verb |
+| `block <who>` | `--msg <#>` · `--lift` | new verb |
+
+Changed: `dm`, `reply`, `chat`, `say`, `shout`, `whisper`, `emote`, catalog emotes, `react`, `broadcast`,
+`tune-post` gain refusals (no view change); `embody`, `name`, `contacts`, `group make`, `chat make`, `status` gain
+the host-filter refusal; `play` is refused for a banned character; `help conduct` reads the code;
+`testharness` gains `sanction-clock <duration>`. The long-press menu gains **Report** (everyone) and **Moderate**
+(when `moderates`).
+
+Defaults a player can read in `help` (P9, P15): `--for` defaults to `moderation.default.mute` (10m), a character
+ban to 1d, a network ban to 7d; an account ban has no default and asks for `--for`. With `--msg` or `--report` the
+node defaults to where that line landed. By name the node must be given, except `ban --account` / `--network`
+(the realm).
+
+### ⚠ Names
+
+- `mute` vs `chat mute` — a subcommand of another verb; different act (yours vs imposed), kept apart on purpose
+  (§ 2's three families). `help mute` says so in its first line.
+- `delete` — no top-level collision; subcommands only.
+- `block` — no emote, no verb; `Sealable`/boundary code uses "block" in prose only.
+- `report` / `reports` — two views, one word each, different audiences; `reports` is the noun whose subcommands are
+  its transactions (the `house appoint` rule).
+- `ModeratedMixin` — an `-ed` participle like `EmployedMixin`, `PosturedMixin`; no existing `Moderat*` class
+  (`grep -ril moderat src/mud` finds prose only).
+- `Sanction` — unused; `AccountabilityApi` speaks of *harm* and *blame*, never sanction.
+- `ModerationNode` — not `Extent` (that is title) and not `Scope` (reactions, MQL, sandbox all use it).
+- `exOfficio` — the plain term for a chair held by virtue of an office.
+- Collections `moderation_events`, `account_addresses` — the `*_events` family; no `mod_*` abbreviation.
+
+## ⭐⭐⭐ Convergence and divergence
+
+- **C1 — what already does this.** Seats and grants: `Organization` + `Position` (reused). Reach: parcel title via
+  `ParcelApi.extentsHeldBy` (reused) plus one setting for the realm. The append-only log: the `*_events` family.
+  Real-time expiry derived on read: the parcel lease grant. Line → speaker: `ReactionRegistry`. A place refusing a
+  mover: `Mobile.traverse`. Lists of people: `ContactsMixin`. Dropping a delivery: `filterMessage`. Refusal words:
+  reason rows. Public anonymous read: `FrontRoutes`. Throttle: `StreamRelay`'s bucket. Slot typing:
+  `EmoteGrammar`.
+- **C2 — unifying or adding a head.** `TokenBucket` **replaces** `StreamRelay`'s private bucket in this build
+  (deleted, W6). `enum` joins `stuff` / `free` in one vocabulary; the seven manner slots are converted in W2, none
+  left on a parallel path. `EmbodyController`'s `NAME_DENYLIST` **survives**: it is the reserved-word guard
+  (impersonation), a different job from the slur list; both run in the same validation function. `chat mute`
+  survives as attention on a channel; `ignore` is attention on a person. No survivor does one job twice.
+- **C3 — generic names.** `ModerationEvent` is "a record of a thing", deliberately in the `*_events` family whose
+  shape it shares. `Sanction` is the specific one. No `ModerationState`, no `Restriction` class.
+- **C4 — look-alikes.** (a) `ModerationRegistry` beside `ReactionRegistry`: both hold rings keyed by command; the
+  moderation one reads the reaction one rather than keeping its own act ring. (b) `accountability_events` (who
+  harmed whom **in the fiction**, derive-on-read blame) beside `moderation_events` (out of the fiction): intended —
+  A15, the record never feeds the fiction. (c) `ignored` / `blocked` beside `foes`: intended; `foes` is a display
+  lens the player curates, the other two change delivery.
+- **C5 — deliberate divergence.** `ignore` does **not** ride `NotifyRule.onMessage`: that resolution is async and
+  group-shaped, and a delivery gate must be sync on the receiver; ignore is a membership test on the person's own
+  list (D9). The place ban does **not** use the destination's `canEnter`: a ban is a fact about the mover, and a
+  `canEnter` on every place to ask about one person is the base-class mistake (D6). The moderation grant is **not**
+  shift-bound like `isFulfilling`: it is out of the fiction and runs on real time.
+- **C6 — fault lines** for api-normalization-slate Part 8: `CompactApi` (seats) / `AccessApi` (title) /
+  `ModerationApi` (conduct) now each answer a "may this person…" question; the Api pass should decide whether
+  authority reads converge. `SocialApi`'s `styleMessageFrom` stays unwired beside a wired `ignores()`.
+
+## Plan-level decisions
+
+**D1 — The record is a collection.** `moderation_events`, with its schema doc and `pnpm gen:schema`. It grows with
+actions, is queried by offender, node and kind, and concurrent appends to one document fork (document-store rubric
+1 and 2). `reset: keep` — a nightly reset must never lift a ban.
+
+**D2 — One admission question, asked by the speaker of itself.** Every producer asks
+`speaker.expressionRefusal(expr)` when `MixinApi.isModerated(speaker)`, at the point the expression is composed:
+`Vocal`'s shared send, `Soul.emote` / `emoteFree`, `ChannelCatalogue.postToChannel`, the ad-hoc post in
+`ChatPostController` (moved into a `ChannelCatalogue.postAdHoc` so the fan-out and its gate sit together),
+`CommsMixin.tell`, `StreamLogic.post`, and the scene composers in `BroadcastController`, `HailController`,
+`CallController` (the build reads each; one that composes player text to another person gets the question, one
+that does not is listed in the drive record as examined). `ModeratedMixin` composes on `Avatar` only: an NPC has
+no account and is never sanctioned, so the producers' `isModerated` narrowing is the ordinary mixin narrowing, not
+a guard. In order, `expressionRefusal` asks: the host filter (unless `expr.private` and one recipient) → the
+subject's active sanctions covering `expr.node` (mute refuses everything; emote-only refuses `text` and any
+`freeSlots`) → the node's mode (slow, emote-only) → automod (flood, repeats, new-account limits). An external
+chatter has no body, so the relay intake calls `ModerationApi.admitExternal`, which runs the same private
+`ModerationLogic.admit(subjectKey, expr)`.
+*Why not per verb:* nine controllers deciding is P5; a rule added later would miss one.
+*Why not `Scene.send`:* a scene does not know which bytes the player typed.
+
+**D3 — Active sanctions are cached per subject and loaded on use.** `ModerationRegistry` (created lazily by
+`StuffApi.singleton`, no boot entry) holds `subjectKey → Sanction[]`. `Avatar.enter` awaits
+`ModerationApi.warm(subjectKey)`; the relay intake awaits it for an external id the first time it speaks; every
+`act` / `amend` rewrites the entry for that subject and restamps `_restrictions` on each live body of the account
+(the `designateCompactCharacter` restamp precedent). `isActiveAt(now)` is evaluated at every read; nothing is
+scheduled to lift anything.
+
+**D4 — Targeting is bespoke, and MQL is not involved.** `who` is `type: string`. `ModerationLogic.resolveSubject`
+reads, in order: `twitch:<login>` / `kick:<login>` (a linked profile → that account, else the external id); a
+character name (the lookup `embody` already uses for uniqueness — the build names it) → its account. It calls
+nothing in `BeliefStore`, `introduce` or `PerceptionApi`, and its answers name the person by the words typed.
+MQL finds runtime Stuff in perception; a realm-wide account lookup is neither. By line: `--msg <#>` →
+`ReactionApi` gutter → `actInfo` → the speaker's body → its subject (relay lines: the frame's `relayId` and
+`RelaySpeaker.externalId`). By report: the entry's `subjectKey`. A non-realm reach resolves a name only among
+people standing in, or with a reactable act in, one of its nodes.
+
+**D5 — Who may act: a seat's grant, inside its reach; and the operator as judge.**
+`actor.moderationGrants()` returns one `ModerationGrant` per non-exited employment whose position carries
+`moderates`, plus each `exOfficio` position of an organization whose appointing authority the actor holds
+(`CompactApi.holdsOffice` for an office authority). A grant's reach is: `realm` when its organization is the one
+named by setting `moderation.realmOrganization` (Tier B, default `/compact/constabulary`), else `place:<extent>`
+for each extent `ParcelApi.extentsHeldBy` lists for that organization. An act is refused unless some grant lists
+the act (and the ban level) and its reach `covers` the node. The realm is named **to** the Constabulary by a
+setting rather than declared **by** it, so no row's author can grant themselves the realm.
+*Holds and sentences:* `permanent`, `--account` and `--network` are refused (`moderation-needs-judge`) unless
+`CompactApi.isFounder(actor)` — the pool-of-one judiciary (Art. XI), asked in one method,
+`ModerationLogic.mayJudge`, which the Court build replaces with its judge seat. For anyone else every act is a
+**hold**, its end clamped to `now + moderation.holdBackstop` (14d), and the answer says it was clamped. For the
+judge, an act over `moderation.sentenceOver` (1d), or at account or network level, or permanent, is recorded
+`class: sentence` and its lines read *reviewed by the operator*; otherwise it is a hold.
+
+**D6 — The place ban is the mover's refusal.** `ModeratedMixin.beforeTraverse(via)` refuses when an active ban
+covers `ModerationNode.of(via's destination path)`. The ledger names `canEnter`; that hook is the destination's,
+and a ban is about one person. ⚠ An exit whose destination path is not known before resolution
+(`DeferredDestinationExit`) is asked again in `ModeratedMixin` after resolution only if the build finds the path
+unavailable at step 2 — record which.
+
+**D7 — Addresses live in their own collection and no Api returns one.** `backend/Application.ts` calls
+`ModerationApi.noteAddress(userId, 'signup' | 'signin', ip)` at account creation and at each connect. A network
+ban copies the offender's current rows into `kind: 'ban'` rows carrying the entry number. At account creation
+`ModerationApi.signupRefusal(ip)` finds `ban` rows for that address and refuses while any of their entries is
+active. Existing accounts are never asked. **The operator's read is a script** —
+`packages/server/scripts/moderation-addresses.ts <character name>` run on the box with the database credentials —
+so "no seat holder ever sees an address" holds because no in-game surface exists, not because one is gated.
+`findOrCreateUserFromProvider` gains a `clientIp` parameter threaded from the OAuth callback request.
+
+**D8 — Ending a session.** `ConnectionApi.endSessions(userId, notice)` sends the notice to each of the account's
+Interactives and closes their sockets (`Backend` gains a per-socket close beside `closeAllConnections`). The
+bodies then take the ordinary sign-out retirement, **holds included** — a body in a fight stays until it resolves,
+as for any dropped socket. An account-banned login is **not** disconnected at the door: `Login.enter` shows the
+notice, stands up no roster, and affords only `appeal` — which is what lets step 18 happen.
+
+**D9 — `ignore` and `block` are two reserved contact lists.** `ignore <who>` adds to `ignored`, `block <who>` to
+`blocked`, through `addContact`; `--lift` removes. Entries stay playerId-keyed (durable identifiers, contacts.md);
+matching widens through the **speaker's own** account (`speaker.getUser()?.playerIds`), so an alt does not evade
+and nothing about another account is stored on yours. `Avatar.filterMessage` drops a communicative frame whose
+speaker (`ReactionApi.actInfo(meta.commandId)`, else `payload.speaker`) the receiver `ignores`. `CommsMixin.tell`,
+a remote `Soul.emote` and the ad-hoc cohort builder ask each addressee `blocks(sender)`.
+⭐ **The blocked sender's outcome is the binder's own shortage outcome**, produced by the same emitter: the model
+answers *unreachable*, and the controller re-emits through `CommandApi.applyCardinalityPolicy` with that target
+removed — so `dm bea …` from a blocked Cal is byte-identical to `dm bea …` when Bea is kept but not in the world.
+A unit test compares the two envelopes whole.
+
+**D10 — Twitch.** The reader adds the delete and clear-user-messages chat subscriptions beside
+`channel.chat.message` and keeps `message_id`; a delete retracts by `relayId`, a clear retracts every relayed line
+of that `externalId`. *Also on Twitch* is the `--twitch` option, and the confirmation offers it, **only** when the
+actor's linked Twitch account moderates the program's channel (a Helix read with the actor's own token, cached on
+`ModerationRegistry` for `moderation.twitch.modCacheS`) and the subject is linked or external. The ban is a Helix
+call with the actor's token, so Twitch's own mod log names who made it; the entry records `twitch: {called, ok}`.
+Two scopes join the allowed list of `/auth/twitch/reauth`. ⚠ Subscription names and scopes are from memory of
+Twitch's API, not from a file in this repo — W8 verifies them against Twitch's reference before coding.
+
+**D11 — No deny-wins `can()`.** access-slate's deny composition is a lean for *access*. A mute is not a denied
+`AccessApi.can`; it is a refusal the speaker's own mixin gives. Nothing here needs it.
+
+**D12 — The slur list is a file the operator points at.** `HOST_FILTER_FILE` (env; SSM in deployment), one entry
+per line, read once on first use by `ModerationLogic` through `SourceTreeApi` if it reads absolute paths, else
+`fs` inside the logic singleton (`platform/idea/api/**` may import outside `src/mud/`). Unset: one warning at
+first use and nothing is filtered (the `FOUNDER_GOOGLE_EMAIL` contract). No verb reads or writes it. ⛔ No slur is
+committed: tests and the drive point the variable at a fixture of invented tokens
+(`packages/wire/fixtures/host-filter.txt`: `zorp`, …; the Scunthorpe case is `Scunzorpe`).
+
+**D13 — Delete is a retraction.** `delete <#>` → the line's `commandId` → an `act: delete` entry → frames with
+that id are replaced by *removed by a moderator* in the channel history ring and in every owner's stored frames
+(`RecordApi.retract`), `line-retracted` goes to every connected Interactive (the client swaps lines whose
+`meta.commandId` or `meta.relayId` matches), and `Events.LineRetracted` lets `BroadcastFeed` tell overlays.
+
+**D14 — A report's evidence.** At filing, in the reporter's own acting context, `RecordApi.recent()` (owner-derived)
+is read and up to `moderation.report.evidenceLines` (20) rows sharing the reported line's node tag, ending at that
+line, are **copied** into the entry. Nothing else is ever read. The entry stores the reporter as `actorPlayerId`,
+which no read returns to the subject. `reports` in a reach lists `report`, `flag` and `appeal` entries with no
+later `resolve` referring to them.
+
+**D15 — Emote-only is structural.** `Soul.emote` passes `freeSlots` = the names of bound slots whose kind is
+`free`, or `enum` with `open: true` and a fill outside the vocabulary. Under an emote-only sanction or node mode
+`expressionRefusal` refuses when `text !== null` or `freeSlots` is not empty. A fill inside the vocabulary is
+authored bytes. The vocabulary document is read by path the first time a slot names it and kept by
+`SoulCatalogue`.
+
+**D16 — Automod.** In `ModerationLogic.admit`, state on `ModerationRegistry`: a `TokenBucket` per
+(subject, node) and a last-lines ring for repeats → a slowed line is refused `automod-slow` (seconds to wait),
+its command text kept in a `flag` entry (`held`), and a self-ending `slow` hold recorded by seat
+`automod: flood`; a first-hour account (`User` `createdAt`) uses the smaller bucket and is refused a line
+containing a link; a per-node rate and a new-account rate over threshold write a `mode` entry (`slow`, or
+`emote-only` when `moderation.automod.breaker.mode` says) plus a flag; three host-filter refusals inside the
+window write a flag. `reports release <#>` re-runs a held line as its speaker if they are in the world;
+`dismiss --false-positive` records it; `mute --entry <#> --lift` ends an automod hold or mode; `reports tune`
+writes a `moderation.automod.*` setting inside `…min` / `…max` and logs it. Nothing is hidden except by the host
+filter and the flood hold.
+
+**D17 — Act now, cite after.** An act with no `--rule` is recorded with `rule: null` and reads *uncited*.
+`<verb> --entry <#> --rule <n>` appends a citation while `now − at ≤ moderation.citeWindow` (10m) and is refused
+after. A rule number must exist in the conduct document.
+
+**D18 — The names of the drive and the walk.** `packages/wire/tests/moderation-go-live.dirty.wire.test.ts`
+(dirty: it leaves record rows and archived subjects), `packages/wire/tests/moderation-go-live.soak.dirty.wire.test.ts`,
+`e2e/tests/moderation-go-live-walk.spec.ts`.
+
+## ⭐⭐ Host placement
+
+| thing | host | what composing it claims | tests |
+|---|---|---|---|
+| `ModeratedMixin` | `lib/character/Avatar` (the abstract root of every player body) | every player body answers for an account, or for a guest principal | no guard: producers narrow with `MixinApi.isModerated`; every host can be sanctioned, so no host answers a permanent "no" |
+| `moderates`, `exOfficio` | `Position` | a seat may carry a moderation grant | empty on almost every position — the same honest exception as `purchases`; no read exists off the position |
+| `moderationGrants()` | `EmployedMixin` (`Character`: avatars and NPCs) | anyone employed may hold a granting seat | an NPC constable returns a grant and can never use it (verbs are Persona's). Quiet-no risk accepted: the read is on the mixin that owns employments, and moving it would need a second walk of them |
+| `ignores` / `blocks` | `ContactsMixin` (`Character`) | anyone who keeps lists may keep these two | NPCs keep empty lists today for `friends` too |
+| ban check | the **mover** (`ModeratedMixin.beforeTraverse`) | nothing about places | the alternative put a question about one person on every place (D6) |
+| active sanctions cache | `ModerationRegistry`, mirrored on the body | — | the record is the truth; both are caches |
+| node modes (slow, emote-only) | `ModerationRegistry`, keyed by node | nothing on `Channel` or `Location` | a field on every channel and every place would be empty on all but one |
+| address rows | their own collection | nothing on `User` (which rides every live body as `getUser()`) | keeps the raw address off any Stuff a script can reach |
+| the realm's enforcer | a setting | nothing on `Organization` | a row cannot claim the realm |
+| `enum` slot | `EmoteSlot` | an emote slot may be a closed pick | unused on 27 emotes; a kind, not a field every slot carries |
+
+No guard re-narrows a host anywhere in this plan. If the build finds itself writing `if (!isAvatar…) return` inside
+`ModeratedMixin`, or a `canEnter` on a base place, that is a finding to write down, not code.
+
+## Convention conformance
+
+- `props:` / `cast:` — no place is built. Locations, not rooms — nodes are `place:<path>`.
+- Paths — kernel classes at `lib/moderation/` (inherited substrate: the mixin, value classes, the two Documents'
+  classes sit beside `lib/forum/ForumEvent`'s precedent), `platform/idea/ModerationRegistry.ts`,
+  `platform/idea/api/ModerationLogic.ts`, `api/moderation.ts`, controllers `platform/idea/cmd/system/`. The
+  `conduct` pack is content only at `/compact/conduct`; it claims that extent for `/compact/executive`.
+- Module scope declares — the registry is created on first use; the filter loads lazily.
+- Import boundary — only `api/moderation.ts` and `ModerationLogic` touch the backend (`ConnectionManager`,
+  `TwitchRelayReader`) or `process.env`.
+- New kernel mixin → `Mixins.Moderated` in `lib/mixin.ts` + `MixinApi.isModerated`.
+- Collections named through `Collections.ModerationEvents` / `Collections.AccountAddresses` after `gen:schema`.
+- **P3** — every refusal is a reason row; an unknown entry number, rule or name is a refusal; a missing registry
+  or an `act` with no acting context throws. The unset filter file warns once.
+- **P4** — no pack code; the kernel names no pack path except through the setting and the conduct document path
+  (`moderation.conductPath`).
+- **P5** — nine controllers, none with a condition beyond "did the model refuse".
+- **P6** — the record and addresses are collections; ignore/block ride the body's snapshot as contacts do; caches,
+  buckets and modes' in-memory copies are rebuilt from the record.
+- **P7** — no boot entry; subjects warm at `enter` / first relay line; the vocabulary and the conduct code are read
+  by path.
+- **P8** — § Names.
+- Gates this build must pass: `lint:family` whole, and by name `lint:schema`, `lint:object-verbs`,
+  `lint:one-word`, `lint:command-views`, `lint:view-keys`, `lint:mixin-names`, `lint:mixin-clusters`,
+  `lint:module-scope`, `lint:imports`, `lint:instanceable`, `lint:data-ideas`, `lint:document-kinds`,
+  `lint:untitled`, `lint:wizard-axis` (no `isWizard` anywhere here), `lint:wire-content`, `lint:test-bootstrap`.
+  No ceiling rises are planned; a rise is a stop-and-record.
+
+### P9–P14, per item
+
+| item | P9 predictable | P10 document | P11 no branching caller | P12 no synonym | P13 right host | P14 nothing invisible |
+|---|---|---|---|---|---|---|
+| N1 office | `office list` shows it | n/a (code constant, the apparatus rule) | ✓ | ✓ | ✓ | ✓ |
+| N2 constabulary row | `house appoint … at` help | a row | ✓ | ✓ | ✓ | ✓ |
+| N3 `moderates` / `exOfficio` | named in `help mute` | data on the seat | ✓ | ✓ beside `fulfills` | `Position` = what a job lets you do | ex-officio is stated on the row, never inferred |
+| N4 `moderationGrants` | — | — | callers ask one read | ✓ | `EmployedMixin` | ✓ |
+| N5 record | `reports log` / `mine` show it | fails rubric 2 → collection | ✓ | ✓ | — | append-only |
+| N6 addresses | `help ban` says a network ban acts on an address nobody is shown | collection, by D7 | ✓ | ✓ | — | never displayed, said so |
+| N7 Api | — | — | `act` decides by node inside; no caller branches on node kind | ✓ | — | ✓ |
+| N8 registry | — | state, not metadata | ✓ | reads `ReactionRegistry`, no second act ring | — | ✓ |
+| N9 `ModeratedMixin` | every refusal names the entry, rule, seat and end | — | producers ask one question | ✓ | header: *a player body answers for its account under moderation* | a refusal is told; nothing is dropped silently |
+| N10 value classes | — | — | `ModerationNode.covers` is the only coverage rule | `TokenBucket` replaces, does not join | — | ✓ |
+| N11 `enum` slot | `soul show <emote>` lists the slot kind | — | the runner decides by slot kind | ✓ | `EmoteSlot` | an out-of-vocabulary fill under emote-only is refused, not dropped |
+| N12 vocabulary | readable by path | ✓ document | ✓ | ✓ | — | ✓ |
+| N13 conduct code | `help conduct`, the web | ✓ document | ✓ | ✓ | — | ✓ |
+| N14 `endSessions` | the notice says the session is ending and why | — | ✓ | ✓ | `ConnectionApi` | holds are kept and said |
+| N15 retraction | the line reads *removed by a moderator* | — | one key type, three forms | ✓ | `RecordApi` owns the store | never silent: the line is replaced, not removed |
+| N16 ignore / block lists | `contacts` shows both lists | data on the person | ✓ | `ignore` calls `addContact`; the verb is the owner's ruling | `ContactsMixin` | ⚠ ignore is silent **to the other person by design** (§ 2); the ignorer sees their list |
+| N17 relay ids | — | — | ✓ | ✓ | — | ✓ |
+| N18 routes | — | — | ✓ | ✓ | backend routes | ✓ |
+| N19 staging | `testharness` help | — | ✓ | ✓ | — | test world only |
+| each verb | its view states every option, default and prompt | — | — | one word, one act | controllers are IO | defaults are in `help`; by-name with no node is refused, never guessed |
+
+**P15** — every fork is an option: the way in (`--msg` / `--report` / `--entry`), the node, the level, the
+duration, emote-only, also-on-Twitch, skipping the confirmation. The defaults are listed for the owner in Risks.
+
+## Waves
+
+Each wave ends at a commit with `pnpm test:near`, the lint family and (from W1) the wire drive's finished steps
+green. `pnpm test` runs once, at code-complete.
+
+### W0 — The seat, the record, the code (nothing wired)
+
+*Decisions:* D1, D5, D12 (the class only).
+- `Office.ts`: `high-constable`, `High Constable`, `executive`, `founder-established`.
+- `packages/content/platform/content/compact/constabulary.yaml`: `appointingAuthority {kind: office, office:
+  high-constable}`; positions `high-constable` (`noun: High Constable`, `exOfficio: true`,
+  `moderates: {acts: [delete, mute, eject, ban], levels: [character, account, network]}`) and `constable`
+  (`reportsTo: high-constable`, the same grant); `realm: ooc`, `visibility: public`, `wageRate: 0`.
+- `Position.ts`: the two fields, `fromData` validation (unknown act or level throws).
+  `Employed.ts`: `moderationGrants()`.
+- `schema/moderation_events.yaml`, `schema/account_addresses.yaml`, `pnpm gen:schema`;
+  `lib/moderation/{ModerationEvent,AccountAddress,Sanction,ModerationNode,HostFilter,TokenBucket}.ts`.
+- `api/moderation.ts`, `platform/idea/api/ModerationLogic.ts`, `platform/idea/ModerationRegistry.ts` + its row
+  `packages/content/platform/content/platform/idea/ModerationRegistry.yaml`: `act` (record only), `amend`,
+  `history`, `conduct`, `resolveSubject`, `warm`, `setClockOffsetForTest`.
+- `packages/content/platform/content/settings/moderation.yaml`: `moderation.realmOrganization`, `.conductPath`,
+  `.holdBackstop`, `.sentenceOver`, `.citeWindow`, `.default.mute`, `.default.ban`, `.default.network`,
+  `.report.evidenceLines`, the `.automod.*` keys with `…min` / `…max`, `.twitch.modCacheS`; each with its tier in
+  `lib/config/AppSettings.ts`.
+- New pack `packages/content/conduct/` (`pack.yaml`: `id: conduct`, `root: /compact/conduct`, `maintainers` and
+  title to `/compact/executive`), its kind and `content/code/current.yaml` (§ 15 draft v0, verbatim). Add the pack
+  to the deployment manifest; `pnpm install`.
+- Reason rows: `moderation-not-seated`, `-out-of-reach`, `-needs-judge`, `-needs-node`, `-no-such-entry`,
+  `-no-such-rule`, `-no-such-person`, `-cite-window-closed`, `-muted`, `-emote-only`, `-banned-here`,
+  `-banned`, `-node-slow`, `-node-emote-only`, `host-filter`, `automod-slow`, `automod-new-account-link`,
+  `appeal-not-yours`, `appeal-filed`, `report-filed`. Topic: a server-voice topic (the build picks the shipped one
+  `config` and `office` refusals use); never a world topic.
+- *Acceptance:* unit — `Sanction` (active/lapsed, lift, extend, shorten, clamp, hold vs sentence for judge and
+  non-judge), `ModerationNode.covers`, `HostFilter` (whole word, spaced, symbol-split, look-alike, the Scunthorpe
+  case, empty list), `TokenBucket`; `moderationGrants()` for an appointed constable, the office holder
+  (ex officio), a handed-off office, nobody; `office list` shows nine.
+- *Commit:* `feat(moderation): W0 the High Constable, the Constabulary, the record and the conduct code`.
+
+### W1 — The gate and `mute`
+
+*Decisions:* D2, D3, D4, D5, D17.
+- `lib/moderation/Moderated.ts`; compose on `Avatar`; `Mixins.Moderated`; `Avatar.enter` warms and prints
+  `owedNotices()`.
+- The admission question at every producer in D2 (`Expression` built there). `ChannelCatalogue.postAdHoc`.
+- `mute.yaml` + `MuteController`; afford on `Persona`. `ModerationApi.act` for `mute`: grant and reach check,
+  hold/sentence, record, cache rewrite, restamp, the offender's notice now.
+- `testharness sanction-clock <duration>` (adds to a real-time offset stored in `world_state`, read by
+  `ModerationLogic.now()`; test world only) and `/auth/test-moderation-clock`.
+- *Acceptance (drive 9 less the report, 10, 11):* a 10-minute mute in Help refuses the next line there with the
+  notice and leaves `say` in a room free; uncited then cited; a second left uncited; the clock moved past the end
+  frees the line with no entry written; `--extend` and `--lift` append.
+- *Commit:* `feat(moderation): W1 the expression gate and mute`.
+- ⚠ Rebase point with the-exchange: `Comms.ts` (`tell`). The gate is three lines at the top of `tell`; whoever
+  merges second re-applies it. Nothing here depends on which class affords `dm`.
+
+### W2 — Emote-only
+
+*Decisions:* D15.
+- `EmoteGrammar.ts`: `enum`, `vocabulary`, `values`, `open`; `bind` reports free fills.
+  `kinds/emote-vocabulary.yaml`; `expression/content/vocabularies/manners.yaml` (the draft list, marked for the
+  owner's edit); the seven emotes with a free `manner` become `{kind: enum, vocabulary:
+  /expression/vocabularies/manners, open: true, optional: true}` (B4: grep every `kind: free` under
+  `packages/content`).
+- `--emote-only`, `--everyone`, `--slow` on `mute`; node modes on the registry, written as `mode` entries.
+- *Acceptance (drive 12):* as written; plus a unit test that a target named with a filtered word cannot surface
+  (names are filtered in W6 — this test lands there).
+- *Commit:* `feat(moderation): W2 emote-only — the enum slot and the manner vocabulary`.
+
+### W3 — `delete`
+
+*Decisions:* D13.
+- `RecordApi.retract`, the `player_frames` field and index, `ChannelCatalogue` history replacement,
+  `LineRetractedEnvelope` in `packages/types`, `Events.LineRetracted`, `BroadcastFeed` forwarding, the client's
+  swap (the terminal's line store and the phone view), `delete.yaml` + `DeleteController`.
+- *Acceptance (drive 13):* two witnesses see the replacement live and after reconnect (backfill).
+- *Commit:* `feat(moderation): W3 delete — a line is retracted everywhere it was delivered`.
+
+### W4 — `eject`, `ban`, sessions, addresses
+
+*Decisions:* D6, D7, D8.
+- `eject`: from a place → `ContainmentApi.move` to the first enclosing place that the body's own
+  `beforeTraverse`-equivalent check admits, walking outward (`getEnclosingPlace` chain), the default start location
+  only if none does; from a channel → the Subject subscription set not-followed; `--realm` →
+  `ConnectionApi.endSessions`.
+- `ban`: levels, the evidence confirmation (`PromptApi.confirm` with character age, account age, prior entries in
+  reach; `--yes` skips), `ModeratedMixin.beforeTraverse`, an eject at the moment a place ban lands if they are
+  inside, `Login.enter` and `PlayController` refusals, the notice at the login screen, `appeal` on `Login`'s
+  allowlist (the verb itself lands in W5; until then the notice names it).
+- `noteAddress` / `signupRefusal` in `backend/Application.ts` (account creation **and** the guest mint),
+  `clientIp` threaded from the OAuth callback; `packages/server/scripts/moderation-addresses.ts`.
+- *Acceptance (drive 14–17):* as written; a unit test that no `ModerationApi` return type contains an address
+  (type-level: `AccountAddress` is not exported from the Api module).
+- *Commit:* `feat(moderation): W4 eject, ban at three levels, session end and the network ban`.
+
+### W5 — `report`, `reports`, `appeal`, the public log, the conduct code's doors
+
+*Decisions:* D14.
+- `report.yaml`, `reports.yaml` (+ `show`, `dismiss`, `log`, `mine`), `appeal.yaml` and controllers; `--report`
+  targeting on the act verbs; an appeal of an act whose `actorPlayerId` belongs to the judge's account is labeled
+  *awaiting a second reviewer* and can be resolved by nobody in this build.
+- `backend/ModerationRoutes.ts`: `GET /api/conduct`, `GET /api/moderation/log?before=&limit=` (anonymous, the
+  `FrontRoutes` shape, registered where it is). Client: a public conduct page and log page, the footer link in
+  `StartScreen.tsx` beside Discord and Privacy. `help conduct` from the document (a harvest source in
+  `HelpCatalogue`, or a paper read if the harvest does not admit a second kind — record which).
+- *Acceptance (drive 1, 8, 9, 18):* as written.
+- *Commit:* `feat(moderation): W5 reports, appeals, the public log and the conduct code`.
+
+### W6 — The host filter and automod
+
+*Decisions:* D12, D16.
+- The filter file load; the filter in `expressionRefusal`; `hostFilterRefusal` in `EmbodyController`'s name
+  validation, `NameController`, the contacts and group list-name writes, `chat make`, the profile / status line
+  writes, and `StreamLogic.dispatchInbound`.
+- Buckets, repeats, first-hour limits, the breaker, flags, held lines; `reports release`, `reports tune`;
+  `StreamRelay` moves to `TokenBucket`.
+- *Acceptance (drive 4–7, 22):* as written, with the fixture list.
+- *Commit:* `feat(moderation): W6 the host's filter and automod`.
+
+### W7 — `ignore`, `block`
+
+*Decisions:* D9.
+- Reserved lists, `ignores` / `blocks`, `Avatar.filterMessage`, the three block sites, the two verbs.
+- *Acceptance (drive 19, with Cal first keeping Bea: `contacts add bea friends`):* as written; the envelope
+  equality test of D9.
+- *Commit:* `feat(moderation): W7 ignore and block`.
+
+### W8 — The relay
+
+*Decisions:* D10.
+- `TwitchRelayReader` subscriptions and `normalize`; `RelaySpeaker.externalId`; `meta.relayId`; retraction by
+  message and by chatter; sanctions on `twitch:<id>` at `relay:twitch:<channel>`; `StreamLogic.post` asks the
+  speaker; `--twitch`, the mod check, the Helix call, the reauth scopes.
+- Staging: `/auth/test-twitch` (inject a notification into `TwitchClient`'s handler; answer the mod read and
+  record the ban call) over the client's injected transport.
+- *Acceptance (drive 20, 21, 23):* as written.
+- *Commit:* `feat(moderation): W8 the relay — retraction, external sanctions, also on Twitch`.
+
+### W9 — Global and Chat retired; the line menu
+
+- Delete the two subject files; B4 grep for `Global` / `Chat` channel names in server, client, wire and e2e.
+- `LinePressMenu.tsx`: **Report** (rule picker from `/api/conduct`, a note → `report --msg …`), **Moderate** when
+  `moderates` (prefills `mute --msg <#> `); the `moderates` flag on the client-state source.
+- *Acceptance (drive 3):* `chat list` shows Help only; a second boot does not resurrect them.
+- *Commit:* `feat(moderation): W9 Global and Chat retired; Report and Moderate on the line`.
+
+### W10 — Gates, the drive, the walk, the docs
+
+- The wire drive complete, including the restart (step 24); B2 (each checkpoint failed once on purpose); the soak
+  file; the e2e walk; `pnpm test` once.
+- `docs/subsystems/moderation.md` (new); touch-ups in governance.md (nine offices), chat.md, comms.md, emotes.md,
+  social-graph.md, record-layer.md, streaming.md, connection.md, employment.md, deployment.md
+  (`HOST_FILTER_FILE`, the address script). Index lines are left to the sweep.
+- *Commit:* `feat(moderation): W10 the drive, the walk and the subsystem doc`.
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| the seat | `office list`, `house appoint` | shipped | `Office.ts`, `constabulary.yaml` | the organization is read when a grant is asked (the employment's own path; the ex-officio leg reads the organization named by `moderation.realmOrganization`) | — |
+| mute · eject · ban · delete | the four views | `Persona` | `moderation_events` | registry on first use; subject at `enter` | `who` optional string; refused with `moderation-needs-node` / `-no-such-person`, never silent |
+| emote-only | `mute --emote-only` | same | `manners` document | read by path when a slot names it | `open: true` keeps everyone else's manners free |
+| the place ban | walking | — | the body's `_restrictions` | restamped at act, warmed at `enter` | `beforeTraverse` is found by `callTraverseHook` by name — a unit test crosses an exit |
+| report · appeal | views | `Persona`; `appeal` also `Login` | the record | — | `--rule` must exist in the conduct document |
+| reports | view + subcommands | `Persona` | the record | — | `log` and `mine` open to all; the rest need a grant |
+| ignore · block | views | `Persona` | contacts on the body's snapshot | with the body | — |
+| host filter | — | every producer + six write sites | `HOST_FILTER_FILE` | lazily, first use | unset warns once |
+| automod | `reports …`, `mute --entry … --lift` | `Persona` | settings | registry | `tune` bounded by `…min` / `…max` |
+| the public log, the code | `reports log`, `help conduct`, two routes | footer link | the record; the document | by path | — |
+| the relay | `--twitch`; no verb for intake | — | reader subscriptions | the reader's own presence edge | the offer needs the mod read |
+| session end | `eject --realm`, `ban --account` | — | — | — | — |
+| staging | `testharness sanction-clock` | test world | `world_state` | — | refused outside a test world |
+
+## Acceptance-criteria coverage
+
+| criterion | waves | drive steps |
+|---|---|---|
+| mute, emote-only, eject, ban ×3, delete — by line, report, name, one command each | W1–W5 | 9, 10, 12–17 |
+| every act in the public log, seat and rule, never the offender | W0, W5 | 1, 9, 10 |
+| the sanctioned see what, rule, seat, until, how to appeal — at once and at login | W1, W4 | 9, 15 |
+| every act ends itself; a non-operator's never outlives two weeks | W0, W1, W4 | 11, 16; soak |
+| a report carries exactly the delivered lines; the reported never learn who | W5 | 8 |
+| ignore never delivers; block reads as a stranger | W7 | 19 |
+| listed slurs never reach a player or the overlay; a containing word passes | W6 | 4, 20 |
+| emote-only: no byte of free text reaches anyone | W1, W2 | 12 |
+| a Twitch-deleted line disappears from game and overlay | W3, W8 | 20 |
+| no seat holder sees an address; no existing account is locked out | W4 | 17 |
+| Global and Chat gone, Help stays | W9 | 3 |
+| after a restart everything is as it was | all | 24 |
+
+Drive steps to waves: 1 → W5 · 2 → W0 · 3 → W9 · 4–7 → W6 · 8 → W5 · 9 → W1+W5 · 10–11 → W1 · 12 → W2 ·
+13 → W3 · 14–17 → W4 · 18 → W5 · 19 → W7 · 20–21 → W8 · 22 → W6 · 23 → W8 · 24 → W10. Nothing unmapped.
+
+## Test & gate strategy
+
+**Unit** (beside the source, `test-bootstrap` where the runtime is touched): the value classes; grants; the
+hold/sentence table; `admit` in its order; the block envelope equality; retraction of stored frames; the
+signup refusal against active, lapsed and lifted bans and for an existing account; the public log's projection
+(a property test: no `subjectKey`, `playerId`, `actorPlayerId`, `note`, `evidence` or address in any `LogRow`).
+
+**Only the drive can prove:** delivery across real sockets (ignore, retraction, the notice), login refusal,
+session end, the restart, the web routes signed out, the relay end to end.
+
+| step | pace | staged twin and tool |
+|---|---|---|
+| 1–10, 12–15, 18, 19 | instant · player | — (setup: the founder session is opened with `{offices: ['high-constable']}` unneeded — the founder default holds it; Bea, Cal, Iffy by `standIn`; step 19 begins with Cal's `contacts add`) |
+| 11 | instant · staged | `testharness sanction-clock 11m` |
+| 16 | instant · staged | the second seat: the founder's `house appoint <second> to constable at /compact/constabulary`; the backstop read off the entry |
+| 17 | instant · staged | a second test account created through `/auth/test` with a forged `X-Forwarded-For` equal to Iffy's (test world only — `TestHooks` passes the header's value as `clientIp`); the operator's read is the script, run by the test |
+| 20, 21, 23 | instant · staged | `/auth/test-twitch` |
+| 22 | instant · staged | the founder, as Prime Minister, lowers the breaker thresholds with `config`; several `standIn` sessions post |
+| 24 | staged | `restartWorld()` — the clock offset persists in `world_state`, so the lapsed mute stays lapsed |
+
+All 24 are the **blocking drive**. The **soak drive** (`moderation-go-live.soak.dirty.wire.test.ts`) lets a short
+real ban and a hold past a shortened backstop end with no offset — settings dialed to seconds, real waiting — the
+lane's proof that nothing but the wall clock ends an act.
+
+**Tools this build owes:** the sanction clock offset (verb + route), `/auth/test-twitch`, the `clientIp` pass-through
+in `TestHooks`, the host-filter fixture. Nothing uses `testharness body-kill`.
+
+`pnpm test` at code-complete and at `/finalize` only; between, `test:near` + `lint:family` + the wire file.
+
+## Risks & opens
+
+**For the owner's eye — closed here with a default; say if any is wrong before `/build`:**
+
+1. **Nine offices, not six.** The requirements call the High Constable the sixth; eight ship. No effect on scope.
+2. **How the High Constable comes to hold the tools.** Shipped doctrine says an appointing authority does not do a
+   position's work and the founder sits on no committee; the drive has *the High Constable* muting. The plan adds
+   `exOfficio` so the Constabulary's head chair is the office's own (D5). The alternative is no new field: the
+   owner runs `house appoint me to constable …` once and the log reads *a constable*.
+3. **"The operator as judge" is the founder credential** (`isFounder`), in one method. There is no judge seat and
+   no operator identity in the game otherwise.
+4. **Holds and sentences for a non-operator:** a long duration is **clamped** to two weeks (step 16), while
+   `--account`, `--network` and `permanent` are **refused**. The requirements' sentence line (*anything over a
+   day*) read literally would refuse the three-week mute that step 16 expects to be recorded.
+5. **A banned account stays at the login screen** with the notice and `appeal`, rather than being disconnected —
+   otherwise step 18 cannot happen.
+6. **Guests.** A network ban that blocks only new accounts leaves the anonymous guest door open to the same
+   person. The plan refuses a guest mint from a banned address. The requirements say *new accounts*.
+7. **"Public places."** No shipped predicate says a place is public; the filter covers `say` / `shout` / `emote`
+   in every place and exempts only a one-to-one DM. A group DM is filtered.
+8. **Reading the code and the log in the game** has no verb in the requirements' table. The plan uses
+   `help conduct`, `reports log` and `reports mine`, and puts the automod overrides under `reports`
+   (`release`, `dismiss`, `tune`).
+9. **Emote-only and durable text.** The gate covers speech (the D2 list). `forum` posts, `press`, `write` on
+   paper, `label`, `status` and `calendar` are not speech and are not gated; under a literal reading of *no byte
+   of free text reaches anyone* a muted person can still post to a forum. Not in the requirements' verb list;
+   named here rather than widened.
+10. **"An account handle"** has no referent but a linked Twitch or Kick login; names resolve by character name or
+    `twitch:<login>` / `kick:<login>`.
+11. **Defaults** (P15): by-name acts require a node; `--for` defaults are 10m (mute), 1d (character ban), 7d
+    (network); an account ban asks for `--for`; `ban` confirms unless `--yes`. `ignore` and `block` follow the
+    person across their characters.
+
+**Engineering risks**
+
+- **the-exchange** — conflict in `lib/comms/Comms.ts` and in `Avatar.ts`'s composition line; `DmController.test`
+  changed there. Whichever lands second re-applies a three-line gate. If it lands first, `MessagesApp` affords
+  `dm`; nothing in D2 or D9 moves.
+- **Twitch names and scopes** are unverified against a source (D10). If the mod read needs a scope Twitch does not
+  grant incrementally, fall back to attempting the ban and reading the refusal; record it.
+- **Ways into a place that are not `traverse`** — `goto`, the TPA ride, a login that restores into a banned place.
+  W4 censuses callers of `ContainmentApi.move` with a player body as the item; the login restore uses the eject
+  walk. A hole found there is fixed at the mover, not by a place hook.
+- **The act ring's five-minute TTL** bounds targeting and `delete` by gutter number. Older lines are reached by
+  report (evidence is copied) or by name. If the owner wants longer, it is `ReactionRegistry`'s one constant.
+- **`RecordApi.retract` is an `updateMany` across owners** — a write, not a read; the owner-only invariant is
+  about reads and the schema doc must say so in words.
+- **The sign-out holds** mean an ejected fighter's body lingers until the fight ends. Stated in the notice.
+- **A conduct pack under `/compact`** — the platform pack already claims `/compact`. Nested claims ship elsewhere
+  (`/world` ⊃ `/world/terminus`); if the installer objects, the document moves into the platform pack and
+  `moderation.conductPath` changes. Stop and record; do not add an installer exception.
+- **`HelpCatalogue` harvesting a second kind** may not be a one-line change; the fallback is the paper read.
+- If a wave needs a new `eslint-disable`, a new module category or a ratchet rise: stop, record, and route around.
+
+## Deferred seams
+
+- **The ladder and bands** → Staffing: `Position.moderates` gains nothing; a band ceiling is a second read beside
+  the grant check in `ModerationLogic`.
+- **The Court** → `mayJudge` is the one method a judge seat replaces; appeals are already entries with a state the
+  docket can read.
+- **Prison** → a fifth `act` value; the character ban is its stand-in.
+- **Bouncers and channel moderators** → rows: a Business position with `moderates`; reach already derives from
+  title. A Subject-role carrier is the one piece not built (moderation-slate § 4) and stays there.
+- **Ghost accounts, the raid dial, YouTube and Kick moderation, LLM triage, house rules, the re-entry ladder for
+  login** → moderation-slate §§ 9, 10, 20, 23, 25, unchanged.
+- **Comms trust tiers** → comms-slate; `blocks()` is where a tier would also answer.
+- **The audit rail** (access-slate § Audit) → not this record; untouched.
+
+## Critical files
+
+1. `docs/requirements/moderation-go-live-requirements.md`; `docs/slates/society/moderation-slate.md` §§ 2–15, 14a, 26.
+2. `packages/server/src/mud/lib/employment/{Position,Employed,Organization}.ts`;
+   `packages/content/platform/content/compact/executive.yaml`.
+3. `packages/server/src/mud/lib/governance/Office.ts`; `api/compact.ts`.
+4. `packages/server/src/mud/lib/message/{Vocal,Sensor}.ts`; `lib/social/{Soul,EmoteGrammar,Contacts}.ts`;
+   `lib/comms/Comms.ts`; `platform/idea/ChannelCatalogue.ts`; `platform/idea/cmd/social/{DmController,ChatPostController}.ts`.
+5. `packages/server/src/mud/lib/character/Avatar.ts` (`:1611–1670`, `:1876–1975`); `platform/idea/Login.ts`.
+6. `packages/server/src/mud/platform/idea/ReactionRegistry.ts`; `api/reaction.ts`; `api/record.ts`.
+7. `packages/server/src/mud/lib/spatial/Mobile.ts` (`:425–480`, `:1040–1060`); `lib/combat/Combatant.ts:620–640`.
+8. `packages/server/src/backend/{Application,Backend,TwitchRelayReader,TwitchClient,FrontRoutes,TestHooks}.ts`;
+   `platform/idea/api/StreamLogic.ts`; `platform/idea/StreamRelay.ts`.
+9. `packages/server/src/schema/forum_events.yaml` (the schema-doc shape); `docs/subsystems/document-store.md`
+   § *When a collection should be a document instead*.
+10. `docs/testing.md` § Staging and § The scaffold; `packages/wire/src/harness/scaffold.ts`.
+11. `git show origin/build/the-exchange:docs/plans/the-exchange-plan.md` (D3, W2).
+
+## Drive record
+
+*(appended at build time)*
