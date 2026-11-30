@@ -25,6 +25,11 @@ data:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
   lifecycleState: alive
+  # ⭐ He answers to the co-op (lint:identity — a sentient Extra must
+  # answer to someone): Rejection's one standing body of working men, the
+  # pool a hand waits in between outfits. NOT its roster — he is unhired
+  # until somebody `house appoint`s him onto a bore crew, which is the point.
+  institution: /world/terminus/rejection/idea/coop-business
   keywords: [roustabout, hand, driller, tall]
   shortDescription: tall roustabout
   register: indefinite
