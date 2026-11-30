@@ -256,7 +256,8 @@ every species'. The pressure and the night are still `Character`'s. Later,
 both move down to `Creature`, so any organism that sleeps does so
 implicitly, by its rows, with `sleeps: false` as the opt-out. A hunter
 waiting for its prey to sleep then emerges without being authored. It lands
-with the brain that makes an animal lie down (npc-behavior), never before.
+with the brain that makes an animal lie down, never before. See
+[organism-sleep-slate](../slates/engine/organism-sleep-slate.md).
 
 
 NPC sleep off stage (npc-behavior); the far-past guard on every body but a

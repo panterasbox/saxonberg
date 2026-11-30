@@ -1352,7 +1352,7 @@ reimplement cast-in-winter's walk.
   !756):** pressure and the night move from `Character` to `Creature`,
   driven by `circadianBand`, with `Species.sleeps: false` as the switch. A
   hunter waiting for its prey to sleep emerges from that; it lands with the
-  brain that sleeps → npc-behavior-slate.
+  brain that sleeps → [organism-sleep-slate](../slates/engine/organism-sleep-slate.md).
 
 - **NPCs could sleep while they are off stage** (owner, 2026-11-29).
   cast-in-winter makes off shift *out of the story*, so an NPC's sleep can
