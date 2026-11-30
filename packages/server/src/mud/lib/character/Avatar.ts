@@ -1030,6 +1030,11 @@ export default abstract class Avatar extends AvatarBase {
     await this.refreshGroups().catch((err: unknown) =>
       console.warn(`Avatar.enter: could not read the groups of ${this.getIdentityPath() ?? '?'}`, err),
     );
+    // ⭐ The line menu's Moderate item (moderation-go-live W9): in the
+    // welcome snapshot, so the first long press already knows.
+    await this.refreshModerates().catch((err: unknown) =>
+      console.warn(`Avatar.enter: could not read the moderation grants of ${this.getIdentityPath() ?? '?'}`, err),
+    );
     const payload = await this.buildWelcomePayload(interactive);
     this.sendWelcome(payload, opts.firstArrival === true);
     // Force a sense so the player perceives where they are across every
@@ -1166,6 +1171,20 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /** Mint the once-ever first-arrival deed. */
+  /**
+   * ⭐ Project whether this person holds a seat that may moderate onto the
+   * `moderates` client-state key (moderation-go-live W9) — the line menu's
+   * **Moderate** item. Read at entry and pushed again when a hire lands;
+   * a dismissal shows at the next entry (the item is a hint: the act is
+   * gated on the seat again, and refuses with `moderation-not-seated`).
+   */
+  public async refreshModerates(): Promise<void> {
+    const moderates = (await this.moderationGrants()).length > 0;
+    if (this.getClientState<boolean>('moderates') === moderates) return;
+    this.setClientState('moderates', moderates);
+    this.pushClientStateUpdate('moderates', moderates);
+  }
+
   private async recordFirstArrival(
     startingLocation: NonNullable<ReturnType<Avatar['getContainer']>>,
   ): Promise<void> {

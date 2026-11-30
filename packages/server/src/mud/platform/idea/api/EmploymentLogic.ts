@@ -515,6 +515,9 @@ async function hireImpl(
   if (record) {
     await issueHouseCardImpl(organization, actor, positionKey);
     await startWorkForHiredNpcImpl(organization, actor, positionKey);
+    // ⭐ A seat with a moderation grant lights the line menu's Moderate
+    // item now, not at the next sign-in (moderation-go-live W9).
+    if (PlayerApi.isAvatarStuff(actor)) await actor.refreshModerates();
   }
   return record;
 }

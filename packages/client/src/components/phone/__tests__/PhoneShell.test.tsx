@@ -72,6 +72,7 @@ describe("PhoneShell", () => {
       ["Reply", "chat gossip "],
       ["Tell", "tell ada "],
       ["Look", "look #ada-1"],
+      ["Report", "report --msg 7 …"],
     ]);
   });
 

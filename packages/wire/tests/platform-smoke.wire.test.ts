@@ -131,7 +131,9 @@ suite('the shipped world answers', () => {
     expect(landing, `config said ${JSON.stringify(config)}`).toBeTruthy();
     expectOk(await founder.cmd(`cat ${landing}`));
     const chat = await founder.prose('chat list');
-    expect(chat).toMatch(/Global/i);
+    // Help is the one standing channel (Global and Chat retired, moderation go-live).
+    expect(chat).toMatch(/\bHelp\b/);
+    expect(chat).not.toMatch(/\bGlobal\b/);
   });
 
   it('opens a wiki-starter page', async () => {

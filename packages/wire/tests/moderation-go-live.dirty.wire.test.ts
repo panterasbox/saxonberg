@@ -66,6 +66,11 @@
  *   is refused.
  *   ⚠ Written, NOT run in W8 (no world boots in this phase).
  *
+ * - **W9** — step 3 (`chat list` shows Help and neither Global nor Chat;
+ *   neither answers `chat join`). That they stay gone after a second boot
+ *   is step 24's restart (W10).
+ *   ⚠ Written, NOT run in W9 (no world boots in this phase).
+ *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
  *
@@ -276,6 +281,24 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     note(`1 green: 8 rules on the web and in \`help conduct\`; the log read anonymously (${rows.length} row(s))`);
   }, 60_000);
 
+
+  it('step 3 [instant · player] — `chat list`: Help is there; Global and Chat are gone', async () => {
+    await founder.drainProse();
+    const text = plain(await (await founder.cmd('chat list')).said());
+    const listed = text
+      .split('\n')
+      .map((l) => /^\s*(\S.*?)\s+\[/.exec(l)?.[1]?.toLowerCase())
+      .filter((n): n is string => !!n);
+    expect(listed, text).toContain('help');
+    expect(listed, text).not.toContain('global');
+    expect(listed, text).not.toContain('chat');
+    // Retired is archived, never reaped: neither name answers a join.
+    for (const gone of ['global', 'chat']) {
+      const join = await say(founder, `chat join ${gone}`, 300);
+      expect(join.text, join.text).toMatch(new RegExp(`No channel '${gone}'`, 'i'));
+    }
+    note('3 green: `chat list` shows Help; Global and Chat are gone and refuse a join (the restart is step 24)');
+  }, 60_000);
 
   /* ───────────── W6 — the host's filter and automod (steps 4–7) ───────────── */
 
