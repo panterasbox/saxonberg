@@ -930,6 +930,62 @@ Decided here, not in the plan:
 
 ### W6 — The host filter and automod
 
+✅ **done (7f40b4ac6)** — ⚠ **drive steps 4–7 and 22 written, NOT run** (no world boots this phase). The host's filter
+(`HOST_FILTER_FILE`, read once by `ModerationLogic` with `fs`; unset warns once per process; unreadable errors once and
+filters nothing) as step 1 of `expressionRefusal` (a 1:1 DM exempt; an emote's free fills read too) and at the name
+sites; automod as step 4; `reports <#> --release`, `reports --tune <dial> --to <n|setting>`; overrides in the logs;
+`StreamRelay` on `TokenBucket`. Decided here, not in the plan:
+- ⚠ **Renamed: no `reports release` / `reports tune` subcommands** — both words are flat verbs (fishing's `release`,
+  the stream's `tune`), so they are OPTIONS on the bare form (P15): `reports <#> --release` and `reports --tune <dial>
+  --to <n>` (the dial with or without `moderation.automod.`; `--to setting` hands it back). Help text in `reports.yaml`.
+  No ceiling moved.
+- **Tunes live in the RECORD, not AppSettings:** a `tune` row (new `ModerationEvent` kind + field `setting {key, from,
+  to}`), loaded with the modes on first warm; a dial reads tune → setting → shipped value. `AppApi.setSetting` writes
+  only as the Prime Minister (tier B), so a constable could never tune through it; `config` still sets the base. Who may
+  tune: a grant that may mute and reaches the realm (automod is realm-wide).
+- **Two Api statics beyond the plan:** `automodRefusal(nodeKey, subject, ask)` (gated `FromTheSpeakerItself` — a body
+  asks only about its own subject; nodeKey first because `lint:object-verbs` reads `ModerationSubject` as a world
+  object) and `tune`'s answer is `TuneAnswer`, not `ActAnswer`. `hostFilterRefusal(text)` stays pure (counts nothing);
+  a refusal at a speaker is counted by `automodRefusal(…, {filtered: true})`. `admitExternal` is still W8's.
+- **A flood** (bucket empty, or the same folded line said `repeats` times in the window) is refused `automod-slow`
+  and writes, off the line's path (fire-and-forget, one in flight per subject×node): a `slow` **act** on the person at
+  the node (seat `{automod: 'flood'}`, `moderation.automod.slowHold`) then a `flag` that `refers` to it and holds the
+  command text (`CommandContext.commandText`). The slow hold refuses only at its node (W0's "refuses no line by itself"
+  is reversed). A **release** runs the held command as its speaker through the new `ModeratedMixin.releaseHeld` (gated
+  to `ModerationLogic`; `executeCommand` from the body's own method, so the compulsion gate does not fire), past automod
+  once (a one-line pass on the registry), and ⚠ **does not close the flag** — the same flag is then dismissed or marked a
+  false positive (requirements step 6 does both); a second release is refused (`moderation-already-released`).
+- **The breaker** never trips on `realm` (DMs, forums); trips once per node while no mode stands there; its slow mode
+  spaces each person to `ceil(60 / flood.perMinute)` s (no new setting); it stands until a seat lifts it, at most the
+  backstop. "New accounts" for the breaker = distinct first-hour subjects speaking at the node in the window.
+- **Account age is real time** (`User.createdAt`); buckets, rings and holds run on the moderation clock.
+  `TokenBucket` now restarts its refill from a clock that moved BACK (the sanction clock cleared) instead of freezing.
+- **Logs:** public and reach logs now carry the overrides of automod — release, false positive, dismissal of an
+  automod flag, tune — as `LogRow.act` values; a report's dismissal is not public. A page can hold slightly under 50
+  rows (dismissals of reports are filtered after the page is read).
+- Name sites given `hostFilterRefusal`: `embody name` (the whole name, so a word spaced across given and surname is
+  caught), `name`, `contacts add`/`rename` labels, `group make`/`rename`, `chat make`/`rename`, `forum make` (the
+  name; its description already asked the full question), trade-farming's `mark` (field names). Through
+  `expressionRefusal` already: status, forum/press/wiki text, program titles, the on-air topic. Examined, no writer of a
+  shared name: `berth` (names an existing ship/quay), profile `bio` (no writer); ships take minted names (no verb
+  names one — the only `register` is the TPA terminal's, which names nothing). `StreamLogic.dispatchInbound` drops a relayed line the filter refuses before `deliver` (the overlay never sees
+  it).
+- **PresenceRelay's limiter is NOT converted:** it is a last-emit-within-window debounce
+  (`SocialLogic` `PRESENCE_RATE_WINDOW_MS`), not a refill bucket — the slow-mode `lastLineUnder` shape.
+- **Staging:** `Session.open(…, {accountAgeS})` → `/auth/test-login` `accountAgeS` → `TestHooks` sets `createdAt`
+  (step 7's older Bea). The wire world sets `HOST_FILTER_FILE` to `packages/wire/fixtures/host-filter.txt`
+  (`zorp`, `blicket`, `quazzle`; `Scunzorpe` the Scunthorpe case). ⚠ **The crowd harness** raises five automod dials with
+  the founder's `config` around its speech phases and puts them back — thirty people speaking that fast IS a flood by
+  the shipped dials. Other wire files that speak fast from fresh (first-hour) accounts may now be slowed — W10's full
+  run is where that shows; the drive itself tunes the first-hour dials after step 6 and hands them back in `afterAll`.
+- Reason rows: `automod-slow` reworded (it serves the trip and the hold), `moderation-nothing-held`,
+  `moderation-already-released`, `moderation-tune-unknown`, `moderation-tune-out-of-bounds`.
+- Verified: server, wire and trade-farming tsc clean; `test:near` 706 files / 7029 tests green; moderation unit 67
+  (13 new) + TokenBucket + HostFilter + ModerationRoutes green; trade-farming vitest 148 green; schema-docs 15 green;
+  all 124 `lint:*` but `family` green (hand-matchers, duck-typing, silent-catch, object-verbs failed once on this wave
+  and were fixed — no ceiling moved). The release's real `executeCommand` path, the embody/contacts/chat name refusals
+  and the relay drop are proved only by the drive (unrun).
+
 *Decisions:* D12, D16.
 - The filter file load; the filter in `expressionRefusal`; `hostFilterRefusal` in `EmbodyController`'s name
   validation, `NameController`, the contacts and group list-name writes, `chat make`, the profile / status line
