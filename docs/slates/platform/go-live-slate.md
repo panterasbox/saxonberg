@@ -228,3 +228,23 @@ advisory jury, always public, reversal rates in the log).
 7. **Court Day on the stream becomes a reading, not a trial** — the rotating slot shows contested cases, their
    statements and the jury's advice, and the judge's decisions; no live testimony.
 8. **Lapsing is automatic** — a hold past its backstop with no decision lapses, and that is logged too.
+
+## 7. The night before (2026-11-29) **[DECIDED — the owner, and lens 2 where marked]**
+
+1. **The rundown is an in-game document** (a `rundown` document) — its segments each with a title, three cue beats,
+   the lower-third text, the chapter title and its assets; `/showprep` writes it, and the repo's `docs/shows/DATE.md`
+   stays as the record. **Public** (the owner: *"sure"*) — the segments, titles and lower-third text; the cue beats
+   and case cards are prep notes and stay the host's.
+2. **`rodney agenda load <date>`** fills the agenda, the lower-third chapter titles and the asset list from it — the
+   rundown *is* the run of show.
+3. **The chapter button is `rodney next`, widened** (lens 2: one verb per act) — it also logs the timestamp, updates
+   the lower third, drops a Twitch stream marker and appends to the chapter log, which `/showpost` turns into YouTube
+   chapters.
+4. **The MCP is the prep agent's hands** — the rundown, ticker presets and panel text written into the game through
+   it. Order by dependency: **personal access tokens → the MCP → prep through it**; until then the rundown lands by the
+   ordinary document path.
+5. **The assets live in the in-game media store** (the owner: *"whatever works"*) — versioned with everything else,
+   written through the MCP; Rodney reads them from there.
+6. **A show-night Stream Deck page** — mark and cut (§ 1), next, away and back, three or four ticker presets, and the
+   **panic button** (standby, hide chat, mute at once).
+7. **The whiteboard comes later** — the owner: *"later."*
