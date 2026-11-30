@@ -2372,10 +2372,17 @@ async function twitchIdOf(subject: ModerationSubject | null): Promise<string | n
   return profile?.twitchUserId || null;
 }
 
-/** The acting seat's own linked Twitch profile, or null. */
+/**
+ * The acting seat's own linked Twitch profile, or null. Read off the
+ * STORED account, never the body's copy: a body keeps the `User` it entered
+ * with, so a Twitch account linked since (a reauth, a sign-in that linked
+ * it) was invisible until the body was evicted — found by the W10 drive.
+ */
 async function twitchProfileOf(actor: Stuff): Promise<TwitchProfile | null> {
   if (!PlayerApi.isAvatarStuff(actor) || !PersistApi.isConnected()) return null;
-  const profileId = actor.getUser()?.twitchProfileId;
+  const userId = actor.getUser()?._id;
+  if (!userId) return null;
+  const profileId = (await User.findById<User>(String(userId)))?.twitchProfileId;
   if (!profileId) return null;
   return (await TwitchProfile.findById<TwitchProfile>(profileId)) ?? null;
 }

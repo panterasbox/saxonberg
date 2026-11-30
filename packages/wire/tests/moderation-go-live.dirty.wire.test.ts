@@ -136,6 +136,19 @@ function entryOf(text: string): number {
   return Number(n);
 }
 
+/**
+ * A person as MQL names them by identity (`#<stuffId>`): to a stranger a
+ * person is "a human", and a test handle is no keyword a binder matches —
+ * the tropes drive's convention.
+ */
+async function idOf(s: Session): Promise<string> {
+  const me = await s.query('me', { fields: 'ref' });
+  return `#${String((me[0] as { stuffId?: unknown } | undefined)?.stuffId ?? '')}`;
+}
+
+/** An identity nobody in the world has: the stranger every block must read as. */
+const nobodyId = (): string => `#nobody${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
 /** The server package, where the operator's address script runs (with the world's own `.env`). */
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'server');
 /** The testbed's building — the bank, the hall and the shop (scaffold.ts). */
@@ -155,6 +168,7 @@ let dee: Session | undefined;
 let iffyName = '';
 let beaName = '';
 let calName = '';
+let beaId = '';
 const record: string[] = [];
 const note = (line: string): void => {
   record.push(line);
@@ -248,6 +262,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // They meet in the plaza: a `dm` or `contacts add` by name finds only a
     // person you know (identity.md) — a stranger is "not found".
     for (const s of [iffy, bea, cal]) expectOk(await s.cmd('introduce'));
+    beaId = await idOf(bea);
     await founder.cmd('testharness sanction-clock clear');
   }, 300_000);
 
@@ -331,7 +346,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'speech.channel'), 'a word that contains it passes').toContain('Scunzorpe');
 
-    const listName = await say(iffy, `contacts add ${beaName} zorp`);
+    const listName = await say(iffy, `contacts add ${beaId} zorp`);
     expect(reasonOf(listName.r), JSON.stringify(listName.r.notes)).toBe('host-filter');
     await expect(
       Session.embody(uniqueHandle('mgl-zorp'), { name: 'Zorp' }),
@@ -339,7 +354,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     ).rejects.toThrow(/isn't allowed in shared spaces/);
 
     bea.clearCaptures();
-    expectOk(await iffy.cmd(`dm ${beaName} zorp, between us`));
+    expectOk(await iffy.cmd(`dm ${beaId} zorp, between us`));
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'speech.comms'), 'a one-to-one DM is exempt').toContain('zorp, between us');
     note('4 green: refused in Help plain, spaced and look-alike; Scunzorpe delivered; refused as a name and a list name; the 1:1 DM delivered');
@@ -583,7 +598,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const refusedLines = [
       'dance like nobody is watching',
       'say can you hear me',
-      `dm ${beaName} psst`,
+      `dm ${beaId} psst`,
       'emote waves wildly',
       `forum post ${board} a post nobody should read`,
     ];
@@ -746,7 +761,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // Iffy is signed out: the name resolves off the stored record.
     const act = await say(founder, `ban ${iffyName} --network --yes`);
     expectOk(act.r);
-    expect(act.text, act.text).toMatch(/the High Constable banned someone in the realm uncited for 7 days/);
+    expect(act.text, act.text).toMatch(/the High Constable banned someone in the realm uncited for (7 days|1 week)/);
     expect(act.text, act.text).toMatch(/Recorded as a sentence/);
     expect(act.text, '⛔ no seat sees an address').not.toContain(IFFY_ADDR);
     live.push(entryOf(act.text));
@@ -794,9 +809,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const d = dee!;
     const escape = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // A name nobody in the world answers to: the stranger every block must read as.
-    const nobody = uniqueHandle('mgl-nobody');
+    const nobody = nobodyId();
     // Cal keeps Bea — so a dm by name finds her from anywhere.
-    expectOk((await say(cal, `contacts add ${beaName} friends`)).r);
+    expectOk((await say(cal, `contacts add ${beaId} friends`)).r);
 
     // Control: beside her, Bea hears Cal.
     for (const s of [bea, cal, d]) s.clearCaptures();
@@ -829,7 +844,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // Control from elsewhere: Cal's emote reaches Bea across the world.
     expectOk(await cal.cmd(EXITS.plaza.approach));
     bea.clearCaptures();
-    expectOk(await cal.cmd(`hug ${beaName}`));
+    expectOk(await cal.cmd(`hug ${beaId}`));
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'act.emote'), 'a remote hug arrives before any block').toMatch(/hugs you/);
 
@@ -841,7 +856,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // A remote emote: exactly what an emote at nobody does; nothing reaches her.
     bea.clearCaptures();
     const hugNobody = await say(cal, `hug ${nobody}`);
-    const hugBea = await say(cal, `hug ${beaName}`);
+    const hugBea = await say(cal, `hug ${beaId}`);
     expect(hugBea.text, 'the emote at Bea reads as one at nobody').toBe(hugNobody.text);
     expect(JSON.stringify(hugBea.r.notes)).toBe(JSON.stringify(hugNobody.r.notes));
     await bea.listen(1_000).catch(() => '');
@@ -851,16 +866,16 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // A dm: the binder's stranger outcome, word for word.
     bea.clearCaptures();
     const dmNobody = await say(cal, `dm ${nobody} are you there`);
-    const dmBea = await say(cal, `dm ${beaName} are you there`);
+    const dmBea = await say(cal, `dm ${beaId} are you there`);
     expect(reasonOf(dmNobody.r), JSON.stringify(dmNobody.r.notes)).toBe('validator-failed');
     expect(JSON.stringify(dmBea.r.notes), 'the same notes').toBe(JSON.stringify(dmNobody.r.notes));
     expect(dmBea.text, 'the same words').toBe(dmNobody.text);
 
     // A group DM: it goes on without her, read as though she were not there.
     for (const s of [bea, d]) s.clearCaptures();
-    const deeName = d.handle;
-    const groupNobody = await say(cal, `dm ${nobody},${deeName} hello all`);
-    const groupBea = await say(cal, `dm ${beaName},${deeName} hello all`);
+    const deeId = await idOf(d);
+    const groupNobody = await say(cal, `dm ${nobody},${deeId} hello all`);
+    const groupBea = await say(cal, `dm ${beaId},${deeId} hello all`);
     expectOk(groupBea.r);
     expect(groupBea.text, 'the same as a group with someone not in the world').toBe(groupNobody.text);
     await d.listen(1_000).catch(() => '');
@@ -1108,6 +1123,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     bea = await Session.open(beaName, { startLocation: PLAZA, accountAgeS: 86_400 });
     cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
     for (const s of [founder, bea, cal]) await s.cmd('chat join help');
+    beaId = await idOf(bea);
 
     // The record and the public log read back.
     const afterLog = (await (await fetch(`${SERVER_URL()}/api/moderation/log`)).json()) as Array<{ entry: number }>;
@@ -1142,9 +1158,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(await cal.cmd('say after the restart'));
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'speech.vocal'), 'the ignore held').not.toContain('after the restart');
-    const nobody = uniqueHandle('mgl-nobody2');
+    const nobody = nobodyId();
     const dmNobody = await say(cal, `dm ${nobody} still there`);
-    const dmBea = await say(cal, `dm ${beaName} still there`);
+    const dmBea = await say(cal, `dm ${beaId} still there`);
     expect(dmBea.text, 'the block held').toBe(dmNobody.text);
     expectOk((await say(bea, `ignore ${calName} --lift`)).r);
     expectOk((await say(bea, `block ${calName} --lift`)).r);

@@ -1295,7 +1295,11 @@ describe('W8 — the relay: external chatters, platform retractions, also on Twi
       bans = [];
       mod = 'bobalu';
       vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s === founder) as never);
-      (founder as unknown as { getUser: () => unknown }).getUser = () => ({ twitchProfileId: 'tp-founder' });
+      // ⭐ The body's copy of the account predates the link (W10's drive):
+      // the seat's Twitch is read off the STORED account.
+      (founder as unknown as { getUser: () => unknown }).getUser = () => ({ _id: 'u-founder' });
+      vi.spyOn(UserDoc, 'findById').mockImplementation((async (id: string) =>
+        id === 'u-founder' ? { twitchProfileId: 'tp-founder' } : { twitchProfileId: 'tp-linked' }) as never);
       vi.spyOn(TwitchProfile, 'findById').mockResolvedValue({ twitchUserId: 'mod-1' } as never);
       vi.spyOn(TwitchClient, 'get').mockReturnValue({
         tokenFor: async () => 'mod-tok',
