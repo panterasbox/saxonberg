@@ -1,0 +1,5 @@
+# A first-hour account posting a link (D16).
+facts:
+  window: text
+says: "New accounts can't post links for their first {{ window }}."
+topic: shell.error

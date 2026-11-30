@@ -1,0 +1,10 @@
+# The notice for a place or channel ban — told when the way in is refused.
+facts:
+  entry: number
+  seat: text
+  rule: text
+  until: text
+  where: text
+  seconds: number
+says: "You are banned from {{ where }} by {{ seat }} ({{ rule }}), {{ until }}. To appeal, type `appeal {{ entry }}`."
+topic: shell.error

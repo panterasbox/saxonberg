@@ -1,0 +1,7 @@
+# An appeal filed (moderation-slate § 14): never decided by the seat that
+# acted; at launch every appeal awaits a second reviewer.
+facts:
+  entry: number
+  appeal: number
+says: "Your appeal of entry {{ entry }} is filed as entry {{ appeal }}, awaiting a second reviewer. It will not be decided by the seat that acted."
+topic: system

@@ -1,0 +1,11 @@
+# ⭐ The notice (moderation-slate § 12): what, which rule, which seat, until
+# when, and how to appeal — on the spot and at the next login.
+facts:
+  entry: number
+  seat: text
+  rule: text
+  until: text
+  where: text
+  seconds: number
+says: "You are muted in {{ where }} by {{ seat }} ({{ rule }}), {{ until }}. To appeal, type `appeal {{ entry }}`."
+topic: shell.error

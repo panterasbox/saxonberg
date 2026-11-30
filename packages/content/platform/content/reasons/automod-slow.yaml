@@ -1,0 +1,11 @@
+# Automod's flood hold (D16): a self-ending slow hold — the line is kept for
+# a seat holder to release.
+facts:
+  entry: number
+  seat: text
+  rule: text
+  until: text
+  where: text
+  seconds: number
+says: "You're sending lines too fast in {{ where }}. Wait {{ seconds }} seconds; your last line was held for a moderator to look at."
+topic: shell.error

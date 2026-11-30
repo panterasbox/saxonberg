@@ -1,0 +1,307 @@
+/**
+ * Sanction — **one moderation act folded with its amendments**, and the
+ * vocabularies the moderation record speaks.
+ *
+ * The record (`moderation_events`) is append-only: an act is one row and
+ * every later change to it — a lift, a new end, a citation — is another row
+ * that `refers` to it. A `Sanction` is the read of the two together: what
+ * the act is NOW. It is derived, never stored, and it is evaluated against
+ * a clock at every read — nothing is scheduled to lift anything
+ * (moderation-go-live D3): a mute ends because its `until` passed.
+ *
+ * ⭐ **Holds and sentences** (moderation-slate § 14a). Every act is classed
+ * when it is recorded: a *hold* ends itself and never outlives the
+ * backstop; a *sentence* is entered only by the operator as judge. The
+ * class is a fact of the row, read here.
+ *
+ * Module category: a named value object (with the subsystem's closed
+ * vocabularies). Built by `ModerationLogic` from record rows.
+ */
+
+import { Refusal } from '../errors';
+import { ModerationNode } from './ModerationNode';
+import type { ModerationEventFields, ModerationSeatRef } from './ModerationEvent';
+
+/**
+ * ⛔ What a moderation act can be. Closed by design: every word is a
+ * mechanism the kernel implements (the mute is the speaker's own refusal,
+ * the eject is a walk, the ban is the mover's refusal), so a word a pack
+ * added would do nothing. `emote-only` is the lightest mute and `slow` is
+ * the automod's self-ending hold; neither is granted separately.
+ */
+export const MODERATION_ACTS = ['delete', 'mute', 'emote-only', 'eject', 'ban', 'slow'] as const;
+export type ModerationAct = (typeof MODERATION_ACTS)[number];
+
+/**
+ * ⛔ The acts a seat may be granted (`Position.moderates.acts`). `mute`
+ * grants `emote-only` too — the lighter hold of the same act.
+ */
+export const GRANTABLE_ACTS = ['delete', 'mute', 'eject', 'ban'] as const;
+export type GrantableAct = (typeof GRANTABLE_ACTS)[number];
+
+/**
+ * ⛔ The levels a ban acts at, chosen by what it costs the offender
+ * (moderation-slate § 8): one character, the whole account, or the
+ * account and any new account from its address.
+ */
+export const BAN_LEVELS = ['character', 'account', 'network'] as const;
+export type BanLevel = (typeof BAN_LEVELS)[number];
+
+/** A hold ends itself; a sentence is entered only by the operator as judge. */
+export type SanctionClass = 'hold' | 'sentence';
+
+/**
+ * Who an act is about: an account (`account:<userId>`), a guest principal
+ * (`guest:<playerId>`) or an external chatter (`twitch:<id>` …), plus the
+ * character it was aimed at, and the words the actor typed for them.
+ */
+export interface ModerationSubject {
+  key: string;
+  playerId: string | null;
+  /** The name as typed or as the line showed it — never a belief read. */
+  name: string;
+}
+
+/** One seat's moderation grant, as `EmployedMixin.moderationGrants()` reads it. */
+export interface ModerationGrant {
+  /** The organization's path. */
+  organization: string;
+  /** The position's key. */
+  position: string;
+  /** What the log calls the seat: the position's noun, else its label. */
+  label: string;
+  acts: readonly GrantableAct[];
+  levels: readonly BanLevel[];
+  /** True when held by virtue of the organization's appointing authority. */
+  exOfficio: boolean;
+}
+
+/** The acts that restrict a person while they stand (the rest happen once). */
+const RESTRICTIONS: ReadonlySet<ModerationAct> = new Set(['mute', 'emote-only', 'ban', 'slow']);
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
+
+/** "10 minutes", "1 day", "2 weeks" — the largest whole unit that fits. */
+function spanWords(ms: number): string {
+  const units: Array<[number, string]> = [
+    [WEEK, 'week'],
+    [DAY, 'day'],
+    [HOUR, 'hour'],
+    [MINUTE, 'minute'],
+    [1000, 'second'],
+  ];
+  for (const [size, word] of units) {
+    if (ms >= size && ms % size === 0) {
+      const n = ms / size;
+      return `${n} ${word}${n === 1 ? '' : 's'}`;
+    }
+  }
+  for (const [size, word] of units) {
+    if (ms >= size) {
+      const n = Math.round(ms / size);
+      return `${n} ${word}${n === 1 ? '' : 's'}`;
+    }
+  }
+  return 'a moment';
+}
+
+/** A rule as the log and the notice say it. */
+function ruleWords(rule: number | null): string {
+  return rule === null ? 'uncited' : `rule ${rule}`;
+}
+
+/** The past tense the public log uses. */
+const DID: Record<ModerationAct, string> = {
+  delete: 'removed a line from',
+  mute: 'muted',
+  'emote-only': 'held to emotes',
+  eject: 'ejected',
+  ban: 'banned',
+  slow: 'slowed',
+};
+
+/** The notice's reason row per act (the place ban vs the realm ban differ). */
+function noticeReason(act: ModerationAct, node: ModerationNode): string {
+  switch (act) {
+    case 'mute':
+      return 'moderation-muted';
+    case 'emote-only':
+      return 'moderation-emote-only';
+    case 'slow':
+      return 'automod-slow';
+    case 'ban':
+      return node.kind() === 'realm' ? 'moderation-banned' : 'moderation-banned-here';
+    default:
+      return 'moderation-muted';
+  }
+}
+
+export class Sanction {
+  private readonly _entry: number;
+  private readonly _act: ModerationAct;
+  private readonly _subjectKey: string;
+  private readonly _playerId: string | null;
+  private readonly _level: BanLevel | null;
+  private readonly _node: ModerationNode;
+  private readonly _at: number;
+  private readonly _class: SanctionClass;
+  private readonly _seat: ModerationSeatRef | null;
+  private _until: number | null;
+  private _rule: number | null;
+  private _lifted = false;
+
+  /**
+   * Fold an act row with the amendment rows that refer to it, in entry
+   * order. ⚠ Throws when `act` is not an `act` row — folding anything else
+   * is a defect in the caller.
+   */
+  constructor(act: ModerationEventFields, amendments: readonly ModerationEventFields[] = []) {
+    if (act.kind !== 'act' || !act.act) {
+      throw new Error(`Sanction: entry ${act.n} is a '${act.kind}' row, not an act`);
+    }
+    this._entry = act.n;
+    this._act = act.act;
+    this._subjectKey = act.subjectKey ?? '';
+    this._playerId = act.playerId ?? null;
+    this._level = act.level ?? null;
+    this._node = new ModerationNode(act.node ?? 'realm');
+    this._at = act.at;
+    this._class = act.class ?? 'hold';
+    this._seat = act.seat ?? null;
+    this._until = act.until ?? null;
+    this._rule = act.rule ?? null;
+    const own = amendments
+      .filter((a) => a.kind === 'amend' && a.refers === act.n)
+      .slice()
+      .sort((a, b) => a.n - b.n);
+    for (const a of own) {
+      const change = a.change ?? {};
+      if (change.lift) this._lifted = true;
+      if (change.until !== undefined) this._until = change.until;
+      if (change.rule !== undefined) this._rule = change.rule;
+    }
+  }
+
+  entry(): number {
+    return this._entry;
+  }
+
+  act(): ModerationAct {
+    return this._act;
+  }
+
+  subjectKey(): string {
+    return this._subjectKey;
+  }
+
+  /** The character the act was aimed at, or null for an external chatter. */
+  playerId(): string | null {
+    return this._playerId;
+  }
+
+  level(): BanLevel | null {
+    return this._level;
+  }
+
+  node(): ModerationNode {
+    return this._node;
+  }
+
+  /** When it was recorded (real ms). */
+  at(): number {
+    return this._at;
+  }
+
+  /** When it ends (real ms), or null when permanent. */
+  until(): number | null {
+    return this._until;
+  }
+
+  isPermanent(): boolean {
+    return this._until === null;
+  }
+
+  isLifted(): boolean {
+    return this._lifted;
+  }
+
+  /** The rule it cites, or null — *uncited*. */
+  rule(): number | null {
+    return this._rule;
+  }
+
+  seat(): ModerationSeatRef | null {
+    return this._seat;
+  }
+
+  /** What the seat is called in a notice and the log. */
+  seatLabel(): string {
+    const seat = this._seat;
+    if (seat === null) return 'a moderator';
+    if ('automod' in seat) return 'automod';
+    return seat.label;
+  }
+
+  /** Hold or sentence — fixed when the act was recorded. */
+  classOf(): SanctionClass {
+    return this._class;
+  }
+
+  /**
+   * Does this act restrict the person while it stands? A mute, an
+   * emote-only hold, a ban and a slow hold do; a delete and an eject happen
+   * once and are done.
+   */
+  isRestriction(): boolean {
+    return RESTRICTIONS.has(this._act);
+  }
+
+  /** ⭐ In force at `now` (real ms): a restriction, not lifted, not yet ended. */
+  isActiveAt(now: number): boolean {
+    if (!this.isRestriction() || this._lifted) return false;
+    return this._until === null || now < this._until;
+  }
+
+  /** Does this act's node cover `node`? */
+  covers(node: ModerationNode): boolean {
+    return this._node.covers(node);
+  }
+
+  /**
+   * ⭐ What the person is told — on the spot, and at the next login: what
+   * was done, which rule, which seat, until when, and the entry to appeal.
+   * A refusal, because that is what it is when they next try.
+   */
+  noticeFor(now: number, where: string = this._node.label()): Refusal {
+    const until = this._until;
+    const left =
+      until === null ? 'permanently' : `for ${spanWords(Math.max(1000, until - now))} more`;
+    return new Refusal(noticeReason(this._act, this._node), {
+      entry: this._entry,
+      seat: this.seatLabel(),
+      rule: ruleWords(this._rule),
+      until: left,
+      where,
+      seconds: until === null ? 0 : Math.max(1, Math.ceil((until - now) / 1000)),
+    });
+  }
+
+  /**
+   * ⭐ The public log's line — seat, act, node, rule and duration, and
+   * never the person: *the High Constable muted someone in Help under rule
+   * 2 for 10 minutes*.
+   */
+  publicLine(where: string = this._node.label()): string {
+    const span =
+      this._until === null ? 'permanently' : `for ${spanWords(Math.max(0, this._until - this._at))}`;
+    const once = !this.isRestriction();
+    const object = this._act === 'delete' ? '' : ' someone';
+    const head = `${this.seatLabel()} ${DID[this._act]}${object} in ${where}`;
+    const cited = `under ${ruleWords(this._rule)}`.replace('under uncited', 'uncited');
+    const tail = this._lifted ? ' (lifted)' : '';
+    return once ? `${head}, ${cited}${tail}` : `${head} ${cited} ${span}${tail}`;
+  }
+}

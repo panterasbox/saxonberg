@@ -1,0 +1,7 @@
+# A sentence — permanent, an account or network ban — asked of a seat that is
+# not the judge (D5; moderation-slate § 14a). The executive holds; the court
+# sentences.
+facts:
+  what: text
+says: "Only the operator, as judge, may enter {{ what }}. A seat holder's act is a hold: give it a length of two weeks or less."
+topic: shell.error

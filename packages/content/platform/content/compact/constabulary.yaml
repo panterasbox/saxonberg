@@ -1,0 +1,45 @@
+# The Constabulary — the realm's enforcement body (moderation-go-live
+# N2; moderation-slate § 25g). Its appointing authority is the High
+# Constable's OFFICE, so staff follows the seat: a handover moves who may
+# appoint constables with no roster touched (the `executive` shape).
+#
+# ⭐ Its REACH is the realm, and that is not said here. The setting
+# `moderation.realmOrganization` names this organization TO the realm, so
+# no row's author can grant themselves the realm by writing one (D5). Any
+# other organization whose seats moderate reaches only the extents it
+# holds title over.
+#
+# ⭐ `exOfficio` (the owner's ruling, D5): the head chair is the office's
+# own. Everywhere else *the appointing authority appoints; the position
+# acts* — this is the one declared exception, stated on the row and never
+# inferred, so the log reads *the High Constable*. A constable is
+# appointed with `house appoint <person> to constable at
+# /compact/constabulary`.
+#
+# Realm `ooc`: out of the fiction — moderation never feeds the world.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: office
+    office: high-constable
+  positions:
+    - key: high-constable
+      noun: High Constable
+      label: holding the realm as High Constable
+      wageRate: 0
+      exOfficio: true
+      moderates:
+        acts: [delete, mute, eject, ban]
+        levels: [character, account, network]
+    - key: constable
+      noun: constable
+      label: keeping the peace as a constable
+      wageRate: 0
+      reportsTo: high-constable
+      moderates:
+        acts: [delete, mute, eject, ban]
+        levels: [character, account, network]
+  rosterSlots: []
+  label: "the Constabulary"
+  realm: ooc
+  visibility: public

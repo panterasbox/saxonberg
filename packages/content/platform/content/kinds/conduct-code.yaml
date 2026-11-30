@@ -1,0 +1,30 @@
+title: Conduct code
+traits:
+  # ⭐ One text, every place we gather (moderation-slate § 15): the game,
+  # Discord, Twitch and YouTube carry the same rules under the same numbers.
+  # Read by PATH (`moderation.conductPath`), never by key; rule numbers are
+  # never reused, so an old log entry always points at the rule it cited.
+  paper:
+    template: |-
+      {{ title }} — {{ status }}
+
+      {{ applies }}
+
+      {{ preamble }}
+      {% for r in rules %}
+      {{ r.number }}. {{ r.title }} {{ r.text }}{% endfor %}
+
+      What this code does not cover: {{ notCovered }}
+
+      How it's enforced: {{ enforcement }}
+  shipped: { dir: conduct }
+  titled: { field: title }
+fields:
+  title: { type: string, required: true }
+  version: { type: string, required: true }
+  status: { type: string, required: true }
+  applies: { type: string, required: true }
+  preamble: { type: string, required: true }
+  rules: { type: list, required: true }
+  notCovered: { type: string, required: true }
+  enforcement: { type: string, required: true }

@@ -1,0 +1,5 @@
+# ⭐ The host's slur filter (moderation-slate § 25): a plain refusal, nothing
+# more. The host is a separate actor with its own floor; no seat holder can
+# change the list.
+says: "That word isn't allowed in shared spaces on this server."
+topic: shell.error

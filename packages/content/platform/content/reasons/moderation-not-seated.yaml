@@ -1,0 +1,6 @@
+# A moderation verb from someone whose seats grant no moderation act at all
+# (moderation-go-live D5): the grant is the seat's, never the person's.
+facts:
+  act: text
+says: "You hold no seat that may {{ act }} anyone."
+topic: shell.error

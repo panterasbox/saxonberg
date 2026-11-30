@@ -1,0 +1,7 @@
+# A seat that grants the act, but not here: no grant's reach covers the node,
+# or none grants this act or ban level (D5).
+facts:
+  act: text
+  where: text
+says: "None of your seats may {{ act }} in {{ where }}."
+topic: shell.error
