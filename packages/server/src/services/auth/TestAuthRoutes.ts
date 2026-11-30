@@ -3,7 +3,8 @@
  *
  * Mounts `POST /auth/test-login`, which establishes a real Passport
  * session for a deterministic synthetic user, skipping Google OAuth —
- * and ⭐ `POST /auth/test-clock`, which moves world-time.
+ * ⭐ `POST /auth/test-clock`, which moves world-time, and
+ * `GET /auth/test-front?now=`, the front page's read at a staged instant.
  * This is the seam that lets browser E2E tests (Playwright) get past
  * the login screen without automating a real Google flow.
  *
@@ -35,8 +36,9 @@
 
 import type { Express, Request, Response } from 'express';
 import type { Application } from '../../backend/Application';
-import { TestHooks, type TestLinkedAccounts } from '../../backend/TestHooks';
+import { TestHooks, type TestLinkedAccounts, type TestCast } from '../../backend/TestHooks';
 import { AuthRoutes } from './AuthRoutes';
+import { FrontRoutes } from '../../backend/FrontRoutes';
 
 const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
 
@@ -66,6 +68,8 @@ export class TestAuthRoutes {
             offices?: unknown;
             streamer?: unknown;
             linked?: unknown;
+            characters?: unknown;
+            character?: unknown;
           }
         | undefined;
       const handle = String(body?.handle ?? 'default');
@@ -124,6 +128,27 @@ export class TestAuthRoutes {
         if (typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v)) linked[k] = v;
       }
 
+      // ⭐ A second character (front-page-sources W7): how many the account
+      // has, and which one this login's options apply to and plays.
+      // Up to four characters, so an index is 0–3 and a count 1–4.
+      const MAX_CHARACTERS = 4;
+      const inRange = (v: unknown, lo: number, hi: number): v is number =>
+        typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+      const count = (v: unknown): v is number => inRange(v, 1, MAX_CHARACTERS);
+      const index = (v: unknown): v is number => inRange(v, 0, MAX_CHARACTERS - 1);
+      if (body?.characters !== undefined && !count(body.characters)) {
+        res.status(400).json({ error: `characters must be 1–${MAX_CHARACTERS}` });
+        return;
+      }
+      if (body?.character !== undefined && !index(body.character)) {
+        res.status(400).json({ error: `character must be an index 0–${MAX_CHARACTERS - 1}` });
+        return;
+      }
+      const cast: TestCast = {
+        ...(count(body?.characters) ? { characters: body.characters } : {}),
+        ...(index(body?.character) ? { character: body.character } : {}),
+      };
+
       void TestHooks.authenticate(
         application,
         handle,
@@ -163,7 +188,8 @@ export class TestAuthRoutes {
         // ⭐ A broadcaster (stream arrival A2): a program named for the
         // handle, created and run by the character — typed, not granted.
         body?.streamer === true,
-        linked
+        linked,
+        cast
       );
     });
 
@@ -252,6 +278,28 @@ export class TestAuthRoutes {
             .status(500)
             .json({ error: err instanceof Error ? err.message : String(err) });
         });
+    });
+
+    // ⭐ The front page at a staged instant (front-page-sources D30).
+    // The calendar and the next show are WALL time, which no clock route
+    // moves, so a drive asks for the same anonymous body computed at
+    // `now` (epoch ms) — the real route's own fan-out, with no memo. Same
+    // mount gate and token check as its siblings; every other key is the
+    // real route's to judge.
+    app.get('/auth/test-front', async (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const { now, ...rest } = req.query as Record<string, unknown>;
+      const nowMs = typeof now === 'string' ? Number(now) : NaN;
+      if (!Number.isFinite(nowMs)) {
+        res.status(400).json({ error: 'now must be epoch milliseconds' });
+        return;
+      }
+      const query = FrontRoutes.parseQuery(rest, res);
+      if (!query) return;
+      res.json(await FrontRoutes.answer(query, { nowMs, memo: false }));
     });
 
     // ⭐ The weather pin. `type` present → pin; absent or null → unpin.

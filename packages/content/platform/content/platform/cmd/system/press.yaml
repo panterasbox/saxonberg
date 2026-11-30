@@ -42,6 +42,10 @@ help: |
   `1h30m`, `90 minutes`); without one it never expires. A bare
   number is refused — a duration names its unit.
 
+  A release dates nothing: when an event HAPPENS is an entry on the
+  publisher's calendar — `calendar add <date> [<time>] <what> --as
+  <publisher>` — and the front page's *Coming up* reads those.
+
   `press edit <id> …` revises an existing release; `press
   retract <id>` soft-deletes it (the document stays in the archive
   but drops out of the live window).

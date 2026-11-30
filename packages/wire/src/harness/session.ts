@@ -227,6 +227,16 @@ export interface SessionOptions {
   streamer?: boolean;
   /** Synthetic linked carrier accounts on the test user (stream arrival A-12). */
   linked?: { twitch?: string; kick?: string; youtube?: string };
+  /**
+   * How many characters the account has (front-page-sources W7): up to this
+   * many are provisioned, the second named `<handle> Second`.
+   */
+  characters?: number;
+  /**
+   * Which of them (by index, the roster's order) this login's other options
+   * apply to and the session plays. Default 0.
+   */
+  character?: number;
 }
 
 async function login(
@@ -256,6 +266,8 @@ async function login(
       ...(opts.offices?.length ? { offices: opts.offices } : {}),
       ...(opts.streamer ? { streamer: true } : {}),
       ...(opts.linked ? { linked: opts.linked } : {}),
+      ...(opts.characters !== undefined ? { characters: opts.characters } : {}),
+      ...(opts.character !== undefined ? { character: opts.character } : {}),
     }),
   });
   let res: Response | null = null;
@@ -378,7 +390,7 @@ export class Session {
     });
     s.ws.on('message', (data) => s.receive(String(data)));
 
-    const playerId = await s.awaitRoster();
+    const playerId = await s.awaitRoster(opts.character ?? 0);
     await s.enterWorld(playerId);
     s.proseFrames.length = 0;
     return s;
@@ -426,7 +438,8 @@ export class Session {
       });
     });
     s.ws.on('message', (data) => s.receive(String(data)));
-    const playerId = await s.awaitRoster();
+    const playerId = await s.awaitRoster(opts.character ?? 0);
+    s.cookie = cookie;
     return { session: s, playerId };
   }
 
@@ -864,14 +877,14 @@ export class Session {
     for (const w of pending) w();
   }
 
-  /** Wait for the roster frame and return the first character's id. */
-  private async awaitRoster(): Promise<string> {
+  /** Wait for the roster frame and return the `index`th character's id. */
+  private async awaitRoster(index = 0): Promise<string> {
     const deadline = Date.now() + FRAME_TIMEOUT_MS;
     for (;;) {
       for (const frame of this.identity) {
         const chars = (frame.payload as { characters?: { playerId?: string }[] })
           ?.characters;
-        const id = chars?.[0]?.playerId;
+        const id = chars?.[index]?.playerId;
         if (id) return id;
       }
       if (Date.now() > deadline) {

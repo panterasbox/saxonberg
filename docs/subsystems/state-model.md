@@ -105,6 +105,10 @@ Under the unified model it earned no keep — its state was entirely
 pointers to other records. Its responsibilities dissolve into:
 
 - "Which characters does this user own?" → `user.playerIds`
+- "Which one does it take part in the Compact through?" →
+  `user.compactCharacterId()` — the persisted `compactPlayerId` while it is
+  still one of `playerIds`, else the first (governance.md § The Compact
+  character)
 - Character state → the Avatar's persistence-spine snapshot
 
 The id is **still called `playerId`**. It represents "one of a user's

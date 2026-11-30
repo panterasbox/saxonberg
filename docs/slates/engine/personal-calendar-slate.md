@@ -8,10 +8,21 @@
 > read, and ⚠ `assess` never leaking a future date
 > ([calendar.md](../../subsystems/calendar.md)). This slate holds the full
 > design still to build.
-> **Left:** the full feature — recurring events, per-event reminders/snooze,
-> shared/other-people's calendars, the **carried physical-device / paper
-> alternative** (the RP manifestation), rich author tooling, and the
-> write-authorisation rule (who may put a date on whose calendar).
+> ⭐ **Shipped since (front-page-sources W8, MR !686, 2026-11-29): the one
+> calendar.** Entries carry a clock (`game` | `wall`) and an optional weekly
+> repeat starting on its date; a publishing organization and a program each
+> keep the same calendar (open questions 3–4, in part; 6 answered per
+> holder — the body's snapshot, the organization's `calendar` document, the
+> program's own record); `calendar add|delete|--as` writes wall entries, the
+> holder deciding who may (an organization's publishing position, a
+> program's pen). See [calendar.md](../../subsystems/calendar.md).
+> **Left:** per-event reminders/snooze, and any ping for a WALL entry (there
+> is no wall-clock scheduler); repeats other than weekly, and recurring
+> GAME entries; a player writing a game-clock date (no game-date parser);
+> other PEOPLE's calendars (an NPC's, a secretary keeping another's) and
+> write-authorisation onto a person's calendar beyond your own; the
+> **carried physical-device / paper alternative** (the RP manifestation);
+> rich author tooling.
 > **Size:** a build (the thin slice rides clinical-medicine).
 
 Captured out of the clinical-medicine requirements (2026-09-24): the

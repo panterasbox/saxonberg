@@ -12,8 +12,8 @@ category: author
 description: "Manage your player character settings"
 help: |
   Adjust the basics of who your character is. Use the subcommands
-  to set your name, choose your pronouns, or review what's
-  currently set. ⚠ `me` is NOT an alias for this verb — it belongs to `score`.
+  to set your name, choose your pronouns, make this character your
+  Compact character, or review what's currently set. ⚠ `me` is NOT an alias for this verb — it belongs to `score`.
 validators:
   - /lib/command/validators/requiresAvatar
 subcommands:
@@ -50,9 +50,65 @@ subcommands:
         type: string
         required: true
 
+  avatar:
+    controller: /platform/idea/cmd/author/PlayerAvatarController
+    description: "Set the image that stands for you out of the fiction"
+    help: |
+      Choose the image that stands for this character wherever you are
+      shown outside the story — the front page's masthead first. It is
+      your own mark, not a picture of how your character looks in the
+      world (that is what others see when they look at you).
+
+      Name an image we host by its media key, such as
+      `avatar/bobalu-smallberries.png`. A web address from somewhere else
+      is refused: the front page shows only images we host, so a visitor
+      is never sent to a site a player chose. `--clear` removes it.
+    examples:
+      - cmd: player avatar avatar/bobalu-smallberries.png
+        note: Use that hosted image as your avatar
+      - cmd: player avatar --clear
+        note: Remove your avatar
+    args:
+      - name: key
+        type: string
+        required: false
+    options:
+      clear:
+        type: boolean
+        field: clear
+        description: "Remove your avatar image"
+
+  compact:
+    controller: /platform/idea/cmd/author/PlayerCompactController
+    description: "Make this character your Compact character"
+    help: |
+      Every account takes part in the Compact — the real institution
+      that governs this platform — through exactly one of its
+      characters: its Compact character. That character shows your
+      account's Make and Fund standing (the labor and capital every one
+      of your characters earns toward), casts your account's one vote,
+      and is the only one of your characters that may be handed a
+      Compact office. Your other characters keep their own play
+      standing, and other players are never told they are yours.
+
+      Your Compact character is your first character until you choose
+      another. `player compact` makes the character you are playing it;
+      at the character-select screen, `play <id> --compact` enters as
+      that character and makes it your Compact character first.
+      `player show` says whether this character is the one.
+
+      It cannot change while your Compact character holds a Compact
+      office that was handed to it, or while it has a vote open: you
+      cannot switch faces to step out from under a seat or a vote. The
+      refusal says which.
+    examples:
+      - cmd: player compact
+        note: Take part in the Compact as this character from now on
+
   show:
     controller: /platform/idea/cmd/author/PlayerShowController
     description: "Show your current player settings"
     help: |
-      Print your character's current settings — name and pronouns —
-      so you can check what's set before changing anything.
+      Print your character's current settings — name, pronouns, and
+      whether this is your Compact character — so you can check
+      what's set before changing anything.

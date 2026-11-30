@@ -12,9 +12,11 @@
 # outlet, no seeded demo release, no synthetic floor.
 #
 # Realm `world`: unlike the Compact, this is a body inside the fiction.
-# Visibility `members`: the executive's default reach is the membership,
-# not the open internet. Anything it wants read by an anonymous visitor is
-# a deliberate act, and the front-page setting is a separate switch again.
+# Visibility `public` (front-page-sources D14): the Office is the front
+# page's one voice, so its default reach is the open internet — a release
+# meant for members only says `--visibility members`, and the anonymous
+# reads never carry it. Being on the front page is still a separate switch
+# (`press.frontPage`): placement is not permission.
 class: /platform/idea/Organization
 data:
   appointingAuthority:
@@ -35,7 +37,7 @@ data:
   rosterSlots: []
   label: "the Office of the Prime Minister"
   realm: world
-  visibility: members
+  visibility: public
   feedPath: /compact/executive/feed
   publishingPositions:
     - communications-director

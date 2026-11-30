@@ -1,0 +1,11 @@
+# A publishing organization's calendar (front-page-sources W8 C1a): the
+# one calendar's entries — `{ id, label, source, addedAtS, clock: wall, on,
+# at?, zone?, every? }` — kept at `<organization>/calendar`, owned by the
+# organization. ⭐ An Organization is a template singleton with no runtime
+# store of its own, so the calendar it keeps is a document beside it (the
+# release's own pattern); a body keeps its calendar in its snapshot and a
+# program inside its own record. Written only by its transport
+# (`DocumentApi.saveCalendar`, behind `press post --as`'s rule).
+title: Calendar
+traits:
+  filed: calendar

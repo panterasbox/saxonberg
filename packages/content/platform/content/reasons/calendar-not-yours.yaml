@@ -1,0 +1,7 @@
+# Writing an organization's calendar without one of its publishing
+# positions (W8 C3) — the same rule as `press post --as`: the position
+# publishes, the appointing authority appoints.
+facts:
+  holder: text
+says: "You hold none of {{ holder }}'s publishing positions, so its calendar is not yours to change."
+topic: act.deed

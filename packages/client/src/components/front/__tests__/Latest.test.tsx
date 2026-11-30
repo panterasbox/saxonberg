@@ -1,25 +1,20 @@
 /**
- * Latest — the three terminal states, over a stubbed fetch.
+ * Latest — *From the Office of the Prime Minister* (front-page-sources
+ * D14), over a stubbed fetch.
  *
- * The states are the whole contract: **rows**, an **honest empty line**,
- * or **nothing at all**. A visitor must never see an error string or a
- * hanging spinner on the app's front door — the sign-in controls are what
- * they came for, and a broken press room must not compete with them.
+ * The contract is **rows or nothing**: an empty list, a failure and a
+ * malformed body all render nothing — *"No notices yet"* is not shipped.
+ * Each row is a date and a headline, a repost adds *— from <source>*, and
+ * there is no per-item publisher label: the Office is the one voice.
  *
  * ⚠ The `credentials: 'omit'` assertion is not pedantry. Every other
  * client fetch uses `'include'`, so the failure mode is somebody copying
  * the surrounding idiom and quietly sending session cookies to a route
  * whose entire contract is that it reads none.
- *
- * ⚠ The collapse tests **fake layout**. jsdom performs none, so
- * `scrollHeight` and `clientHeight` are both 0 and every body would
- * measure as fitting. Each case stubs the pair explicitly — which is the
- * only way to assert the rule that matters: *having a body is not the
- * same as having something to expand.*
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { Latest } from "../Latest";
 import type { PublicReleaseRow } from "@saxonberg/types";
 
@@ -33,21 +28,9 @@ function row(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
     headline: "Something happened",
     body: "",
     publishedAt: 1_700_000,
-    publishedOn: "Twoday, 20 Teliminus 1 16:13",
     pinned: false,
     ...overrides,
   };
-}
-
-/**
- * Force the next-rendered bodies to report an overflowing (or fitting)
- * clamp. Restored by `vi.restoreAllMocks` in `afterEach`.
- */
-function stubClamp(overflows: boolean): void {
-  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(40);
-  vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(
-    overflows ? 120 : 40,
-  );
 }
 
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -70,32 +53,58 @@ function respond(body: unknown, ok = true): void {
 }
 
 describe("Latest", () => {
-  it("renders the rows it is given", async () => {
+  it("renders each row as a date and a headline, under the Office's heading, with the archive link", async () => {
     respond([
-      row({ releaseId: "a", headline: "First" }),
-      row({ releaseId: "b", headline: "Second", pinned: true }),
+      row({ releaseId: "a", headline: "First", publishedAtMs: Date.UTC(2026, 10, 28, 12, 0) }),
+      row({ releaseId: "b", headline: "Second" }),
     ]);
     render(<Latest />);
     expect(await screen.findByText("First")).toBeTruthy();
-    expect(screen.getByText("Second")).toBeTruthy();
-    // The publisher is the speaker, and it is attributed.
-    expect(screen.getAllByText("the Compact")).toHaveLength(2);
+    expect(screen.getByText("From the Office of the Prime Minister")).toBeTruthy();
+    const notices = screen.getAllByTestId("notice");
+    expect(notices).toHaveLength(2);
+    // ⭐ D14b: a wall date in the reader's words, never the game calendar.
+    expect(notices[0]!.textContent).toContain("Nov 28");
+    expect(notices[0]!.textContent).not.toMatch(/Teliminus|Arienle|day,/);
+    // A release published before the stamp existed shows no date at all.
+    expect(notices[1]!.querySelector('[data-testid="notice-date"]')).toBeNull();
+    // One voice: no per-item publisher label.
+    expect(screen.queryByText("the Compact")).toBeNull();
+    expect(screen.getByTestId("archive-link").getAttribute("href")).toBe("?archive");
   });
 
-  it("shows a repost's source line", async () => {
+  it("⭐ shows the newest THREE, in the press room's order (pinned first), and asks for three", async () => {
     respond([
-      row({ kind: "repost", source: "/compact/executive" }),
+      row({ releaseId: "p", headline: "Pinned", pinned: true }),
+      row({ releaseId: "a", headline: "Newest" }),
+      row({ releaseId: "b", headline: "Older" }),
+      row({ releaseId: "c", headline: "Oldest" }),
+      row({ releaseId: "d", headline: "Ancient" }),
     ]);
     render(<Latest />);
-    expect(await screen.findByText("via /compact/executive")).toBeTruthy();
+    await screen.findByText("Pinned");
+    const notices = screen.getAllByTestId("notice");
+    expect(notices.map((n) => n.textContent)).toEqual([
+      expect.stringContaining("Pinned"),
+      expect.stringContaining("Newest"),
+      expect.stringContaining("Older"),
+    ]);
+    expect(String(fetchMock.mock.calls[0]![0])).toContain("/api/press/releases?limit=3");
+    expect(screen.getByTestId("archive-link")).toBeTruthy();
   });
 
-  it("says so honestly when there is nothing published", async () => {
-    respond([]);
+  it("a repost carries one line, — from <the original publisher>", async () => {
+    respond([row({ kind: "repost", source: "the Terminus Gazette" })]);
     render(<Latest />);
-    expect(
-      await screen.findByText("Nothing has been published yet."),
-    ).toBeTruthy();
+    expect((await screen.findByTestId("notice-source")).textContent).toBe(" — from the Terminus Gazette");
+  });
+
+  it("⭐ empty renders NOTHING — no 'No notices yet'", async () => {
+    respond([]);
+    const { container } = render(<Latest />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(container.innerHTML).toBe("");
   });
 
   it("renders NOTHING when the server is down — no error, no spinner", async () => {
@@ -142,50 +151,8 @@ describe("Latest", () => {
   });
 
   it("marks a pinned release in words, not by styling alone", async () => {
-    respond([
-      row({ releaseId: "a", headline: "Stuck", pinned: true }),
-      row({ releaseId: "b", headline: "Ordinary", pinned: false }),
-    ]);
+    respond([row({ releaseId: "p", headline: "Pinned one", pinned: true })]);
     render(<Latest />);
-    await screen.findByText("Stuck");
-    // A pinned release sorts above newer ones, so the fact has to be
-    // legible — an accent rail alone reads as inconsistent styling.
-    expect(screen.getAllByText("Pinned")).toHaveLength(1);
-  });
-
-  it("⚠ offers NO expand control when the body already fits", async () => {
-    stubClamp(false);
-    respond([row({ body: "Two lines at most." })]);
-    render(<Latest />);
-    await screen.findByText("Something happened");
-    // The body is shown in full...
-    expect(screen.getByText("Two lines at most.")).toBeTruthy();
-    // ...and there is nothing to reveal, so nothing claims otherwise.
-    expect(screen.queryByText(/^More/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /Read more/ })).toBeNull();
-  });
-
-  it("offers one when the body genuinely overflows, and expands on click", async () => {
-    stubClamp(true);
-    respond([row({ body: "A long body that runs past the clamp." })]);
-    render(<Latest />);
-    const more = await screen.findByRole("button", { name: /Read more/ });
-    expect(more.getAttribute("aria-expanded")).toBe("false");
-
-    fireEvent.click(more);
-
-    const less = screen.getByRole("button", { name: /Collapse/ });
-    expect(less.getAttribute("aria-expanded")).toBe("true");
-    expect(less.textContent).toMatch(/^Less/);
-  });
-
-  it("⚠ the MORE affordance is a real control, not a label", async () => {
-    // It said "MORE" while being a <span>: the one element that announced
-    // itself as a control was the one element that wasn't one.
-    stubClamp(true);
-    respond([row({ body: "A long body that runs past the clamp." })]);
-    render(<Latest />);
-    const more = await screen.findByRole("button", { name: /Read more/ });
-    expect(more.tagName).toBe("BUTTON");
+    expect((await screen.findByTestId("notice")).textContent).toMatch(/Pinned/);
   });
 });

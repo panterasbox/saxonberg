@@ -14,6 +14,15 @@
  *   Saxonberg.*;
  * - **off air** → the `@` tile and the next show, or *Offline* alone.
  *
+ * ⭐ The byline is the HOST line (front-page-sources D11): the `@` avatar —
+ * the brand glyph, `docs/design/brand/bobalu/at-avatar.svg`, drawn here
+ * rect for rect (D32: compared, identical) — ringed red while live; the
+ * host's Compact character by name — the name only: the seat is the
+ * masthead's (Latest), never a caption under the show.
+ * No host → no name and no seat (a program's owner caption is not a
+ * host line). Nothing in it can be a credential: the wire row has no
+ * field for one.
+ *
  * The whole tile is absent when the answer carries no `show`.
  */
 
@@ -23,6 +32,7 @@ import { useStore } from "../../store";
 import { arrival } from "../../services/arrival";
 import { PlayerDock } from "../embed/PlayerDock";
 import { tokens } from "../ui";
+import { formatShowTime } from "../../lib/stream/showTime";
 
 const Section = styled.section`
   width: 100%;
@@ -142,7 +152,11 @@ export function ShowTile(): JSX.Element | null {
   ) : (
     <Thumb data-testid="show-offline">
       <PixelAt size={72} glow />
-      <span>{show.nextShow ? `Offline · next show ${show.nextShow}` : "Offline"}</span>
+      <span>
+        {show.nextShowAt !== undefined
+          ? `Offline · next show ${formatShowTime(show.nextShowAt)}`
+          : "Offline"}
+      </span>
     </Thumb>
   );
   return (
@@ -154,7 +168,7 @@ export function ShowTile(): JSX.Element | null {
         </Avatar>
         <div style={{ minWidth: 0 }}>
           <Title id="fp-show">{show.title}</Title>
-          {show.ownerName ? <Owner>{show.ownerName}</Owner> : null}
+          {show.host ? <Owner data-testid="show-host">{show.host.name}</Owner> : null}
         </div>
       </Byline>
       <TileAction>

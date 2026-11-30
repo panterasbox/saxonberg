@@ -44,6 +44,29 @@ a place (`isPlace()`) is `wide`, an agent (`isAgent()`) is `tall`,
 anything else `square`. No `MediaAsset` change — the generator is not
 asked for a shape.
 
+## ⭐ A player's own mark: `PersonaMixin.avatarImage`
+
+Distinct from an illustration (front-page-sources, owner review
+2026-11-29). An **illustration** is how a thing LOOKS in the world —
+perceived, in the fiction, on `VisibleMixin`. An **avatar image** is the
+mark a player CHOSE to stand for their character out of the fiction (the
+founder's is the NetHack `@`), so it lives with the self you author and
+claim: `PersonaMixin.avatarImage` beside `bio` (`lib/character/Persona.ts`),
+set with `player avatar <key>` / `--clear`.
+
+- **A media key, never a URL**, by the same rule as illustrations — and
+  for a second reason: the front page shows it to anonymous visitors, so a
+  URL a player names would send every visitor to that player's host. The
+  setter refuses (`avatar-not-a-key`) anything but plain path segments
+  ending in an image extension — no scheme, no host, no `..`.
+- **Keys live under `avatar/`** in `panterasbox-media`
+  (`avatar/bobalu-smallberries.png` is the founder's, from
+  `docs/design/brand/bobalu/`). Uploading is by hand today; a player upload
+  path is not built.
+- **Read without loading the character**: the masthead's
+  `CompactApi.publicFaceOfOffice` takes the live body's value, else the
+  stored field (`PersistableApi.storedField`).
+
 ## The wire: it rides the existing projection
 
 `illustration` is one entry in `DETAIL_FIELDS`
