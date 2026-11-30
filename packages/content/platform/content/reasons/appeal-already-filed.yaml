@@ -1,0 +1,6 @@
+# `appeal <#>` a second time: one open appeal per act (moderation-go-live W5).
+facts:
+  entry: number
+  appeal: number
+says: "Entry {{ entry }} is already appealed, as entry {{ appeal }}; it awaits a second reviewer."
+topic: shell.error

@@ -28,6 +28,14 @@
  *   from Iffy's address and lets Cal, already in good standing there, in —
  *   the address on no seat's screen, and on the operator's script.
  *
+ * - **W5** — step 1 (the conduct code and the public log on the web,
+ *   anonymous, and `help conduct` in the game), step 8 (Bea reports Iffy's
+ *   line in Help by gutter number: filed, and nothing more; the founder's
+ *   `reports <#>` carries the line; Iffy hears nothing), step 9 now FROM
+ *   the report (`mute --report <#>`), step 18 (Iffy appeals the account ban
+ *   from the sign-in screen: filed, awaiting a second reviewer, in the
+ *   founder's queue).
+ *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
  *
@@ -41,7 +49,7 @@ import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawnSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, EXITS } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, EXITS, SERVER_URL } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -119,7 +127,7 @@ const note = (line: string): void => {
 /** Entries this run must end: lifted in afterAll so a rerun starts clean. */
 const live: number[] = [];
 
-suite('moderation go-live — the gate, mute, emote-only, delete, eject and ban (W1–W4)', () => {
+suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, report and appeal (W1–W5)', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('mgl-iffy');
@@ -139,11 +147,65 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject and ban 
     console.log(`\n── moderation-go-live drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
+  it('step 1 [instant · player] — signed out, the conduct code and the public log read on the web; `help conduct` reads the same code', async () => {
+    const code = await fetch(`${SERVER_URL()}/api/conduct`, { credentials: 'omit' });
+    expect(code.status).toBe(200);
+    expect(code.headers.get('set-cookie')).toBeNull();
+    const body = (await code.json()) as { title: string; rules: Array<{ number: number; title: string }> };
+    expect(body.title).toBe('Saxonberg Conduct Code');
+    expect(body.rules.map((r) => r.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+
+    const log = await fetch(`${SERVER_URL()}/api/moderation/log`, { credentials: 'omit' });
+    expect(log.status).toBe(200);
+    const rows = (await log.json()) as Array<Record<string, unknown>>;
+    expect(Array.isArray(rows)).toBe(true);
+    // A fresh world's log is empty; a reused one carries earlier runs' acts
+    // — either way, no row carries a person.
+    for (const r of rows) expect(Object.keys(r).sort()).toEqual(['act', 'at', 'class', 'entry', 'lifted', 'line', 'rule', 'seat', 'until', 'where']);
+
+    const help = await say(founder, 'help conduct', 1_000);
+    expect(help.text, help.text).toMatch(/Go after ideas, not people/);
+    expect(help.text, help.text).toMatch(/Play your own character/);
+    note(`1 green: 8 rules on the web and in \`help conduct\`; the log read anonymously (${rows.length} row(s))`);
+  }, 60_000);
+
+  let report = 0;
+
+  it('step 8 [instant · player] — Bea reports Iffy\'s line in Help: filed, and nothing more; the founder\'s queue carries the delivered line; Iffy is told nothing', async () => {
+    for (const s of [iffy, bea]) s.clearCaptures();
+    expectOk(await iffy.cmd('chat help you are a clown and everyone knows it'));
+    await bea.listen(1_000).catch(() => '');
+    const seen = bea
+      .framesOf('speech.channel')
+      .find((f) => String(f.body ?? '').includes('you are a clown'));
+    const gutter = seen?.meta?.frameId;
+    expect(gutter, "the line has a gutter number on Bea's screen").toBeTypeOf('number');
+
+    const filed = await say(bea, `report --msg ${gutter} --rule 2 --note "not the first time"`);
+    expectOk(filed.r);
+    expect(filed.text, filed.text).toMatch(/Your report is filed \(entry (\d+)\)\. Thank you\./);
+    report = Number(/entry (\d+)/.exec(filed.text)![1]);
+
+    const queue = await say(founder, 'reports');
+    expect(queue.text, queue.text).toMatch(new RegExp(`#${report} · .+ · report · about .+ · in Help · rule 2`));
+    const one = await say(founder, `reports ${report}`);
+    expect(one.text, one.text).toMatch(/Delivered to the reporter:/);
+    expect(one.text, one.text).toMatch(/you are a clown and everyone knows it/);
+    expect(one.text, one.text).toMatch(/Note: not the first time/);
+    expect(one.text, '⛔ the queue never names who reported').not.toContain(beaName);
+
+    await iffy.listen(800).catch(() => '');
+    const iffyHeard = squash(iffy.allFrames().map((f) => String(f.body ?? '')).join(' '));
+    expect(iffyHeard, iffyHeard).not.toMatch(/report/i);
+    expect(iffyHeard).not.toContain(beaName);
+    note(`8 green: report ${report} filed by gutter number; the founder's queue carries the line; Iffy told nothing`);
+  }, 120_000);
+
   let helpMute = 0;
 
-  it('step 9 [instant · player] — a 10-minute mute in Help refuses Iffy there with the notice; a room stays free; the line names nobody', async () => {
+  it('step 9 [instant · player] — from the report: a 10-minute mute in Help refuses Iffy there with the notice; a room stays free; the line names nobody', async () => {
     iffy.clearCaptures();
-    const act = await say(founder, `mute ${iffyName} --in help --for 10m --rule 2`);
+    const act = await say(founder, `mute --report ${report} --for 10m --rule 2`);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/the High Constable muted someone in Help under rule 2 for 10 minutes/);
     // ⛔ The public line never names the offender (only the seat's own head does).
@@ -167,7 +229,10 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject and ban 
     expectOk(await iffy.cmd('say the room still hears me'));
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'speech.vocal'), bodies(bea, 'speech.vocal')).toContain('the room still hears me');
-    note(`9 green (less the report): entry ${helpMute}; refused in Help with the notice; the plaza heard Iffy`);
+    // The report is answered: it has left the queue.
+    const queue = await say(founder, 'reports');
+    expect(queue.text, queue.text).not.toMatch(new RegExp(`#${report} · `));
+    note(`9 green (from report ${report}): entry ${helpMute}; refused in Help with the notice; the plaza heard Iffy`);
   }, 120_000);
 
   let byLine = 0;
@@ -355,6 +420,8 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject and ban 
     note(`14 green: ejected to the plaza and walked back; ban ${entryOf(ban.text)} put Iffy out and refused the hall`);
   }, 180_000);
 
+  let accountBan = 0;
+
   it('step 15 [instant · player] — an account ban for 3 days is confirmed on the evidence, recorded a sentence, ends Iffy\'s session, and holds the account at the door', async () => {
     // The place ban from step 14 is not the subject here.
     const placeBan = live.pop();
@@ -376,6 +443,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject and ban 
     expect(text, text).toMatch(/the High Constable banned someone in the realm under rule 2 for 3 days/);
     expect(text, text).toMatch(/Recorded as a sentence — reviewed by the operator/);
     live.push(entryOf(text));
+    accountBan = entryOf(text);
 
     // The session ends (a moment after the notice).
     await new Promise((res) => setTimeout(res, 2_000));
@@ -432,4 +500,25 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject and ban 
     expect(read.stdout, read.stdout).toMatch(new RegExp(`ban: ${IFFY_ADDR.replace(/\./g, '\\.')} .+held by entry ${entryOf(act.text)}`));
     note(`17 green: entry ${entryOf(act.text)}; a new account refused at signup; Cal in; the script alone shows the address`);
   }, 240_000);
+
+  it('step 18 [instant · player] — Iffy appeals the account ban from the sign-in screen: filed, awaiting a second reviewer; it shows in the founder\'s queue', async () => {
+    expect(accountBan, 'step 15 recorded the account ban').toBeGreaterThan(0);
+    const door = await Session.openAtDoor(iffyName, { forwardedFor: IFFY_ADDR });
+    await door.listen(2_000).catch(() => '');
+    const filed = await say(door, `appeal ${accountBan} --note "it was a quote"`, 1_000);
+    expectOk(filed.r);
+    expect(filed.text, filed.text).toMatch(
+      new RegExp(`Your appeal of entry ${accountBan} is filed as entry (\\d+), awaiting a second reviewer`),
+    );
+    const appeal = Number(new RegExp(`filed as entry (\\d+)`).exec(filed.text)![1]);
+    door.close();
+
+    const queue = await say(founder, 'reports');
+    expect(queue.text, queue.text).toMatch(
+      new RegExp(`#${appeal} · .+ · appeal · .+ · of entry ${accountBan} · awaiting a second reviewer`),
+    );
+    const dismissed = await say(founder, `reports dismiss ${appeal}`);
+    expect(reasonOf(dismissed.r), JSON.stringify(dismissed.r.notes)).toBe('moderation-appeal-awaits-review');
+    note(`18 green: appeal ${appeal} of entry ${accountBan} filed at the door; queued, awaiting a second reviewer; no seat may dismiss it`);
+  }, 120_000);
 });

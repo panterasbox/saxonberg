@@ -24,7 +24,9 @@ import { AppApi } from '../app';
 import { CompactApi } from '../compact';
 import { DocumentApi } from '../document';
 import { ExecutionContextApi } from '../execution-context';
-import { ModerationApi, type ActDone, type LogRow } from '../moderation';
+import { ModerationApi, type ActDone, type FileDone, type LogRow, type QueueRow } from '../moderation';
+import { RecordApi } from '../record';
+import { MessageApi } from '../message';
 import { Refusal } from '../../lib/errors';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
@@ -91,6 +93,9 @@ function matches(doc: Doc, query: Record<string, unknown>): boolean {
     const got = at(doc, k);
     if (v && typeof v === 'object' && '$in' in (v as object)) {
       return ((v as { $in: unknown[] }).$in).includes(got);
+    }
+    if (v && typeof v === 'object' && '$lt' in (v as object)) {
+      return typeof got === 'number' && got < (v as { $lt: number }).$lt;
     }
     if (v && typeof v === 'object' && '$regex' in (v as object)) {
       const r = v as { $regex: string; $options?: string };
@@ -752,7 +757,8 @@ describe('W4 — eject and ban: where the body goes, who may come in', () => {
     ContainmentApi.move(iffy, lounge);
     await as(founder, () => ModerationApi.act({ act: 'ban', subject, place: BUILDING, duration: '1h' }));
     ContainmentApi.move(iffy, hall); // a teleport, a ride, a restore
-    await ModerationApi.enforcePlaceBan(iffy.stuffId);
+    // ⭐ Gated (W5): a body asks about itself, as its own `onMoved` does.
+    await as(iffy, () => ModerationApi.enforcePlaceBan(iffy.stuffId));
     expect(iffy.getContainer()).toBe(lounge);
   });
 
@@ -815,6 +821,142 @@ describe('W4 — eject and ban: where the body goes, who may come in', () => {
     col('holder_snapshots').push({ scope: '/platform/agent/Avatar/off-2', owner: 'x', state: { NamedMixin: { fields: { name: 'Quill' } } } });
     expect(((await ModerationApi.resolveSubject('Quill')) as Refusal).reason).toBe('moderation-ambiguous-name');
     expect(((await ModerationApi.resolveSubject('nobody-at-all')) as Refusal).reason).toBe('moderation-no-such-person');
+  });
+});
+
+
+describe('W5 — report, the queue, appeal, and the gated doors', () => {
+  let iffy: Body;
+  let bea: Body;
+  let room: Place;
+
+  /** Bea's own delivered frames, oldest first — what `RecordApi.recent` derives from who is acting. */
+  const beaFrames = [
+    { id: 'a', seq: 1, at: 1, topic: 'speech.vocal', body: "Cal says, 'in the room'", commandId: 'cmd-room' },
+    { id: 'b', seq: 2, at: 2, topic: 'speech.channel', tags: ['channel:Help'], body: '[Help] Iffy: first', commandId: 'cmd-1' },
+    { id: 'c', seq: 3, at: 3, topic: 'speech.channel', tags: ['channel:Help'], body: '[Help] Iffy: zorp you', commandId: 'cmd-r' },
+    { id: 'd', seq: 4, at: 4, topic: 'speech.channel', tags: ['channel:Help'], body: '[Help] Bea: after', commandId: 'cmd-after' },
+  ];
+
+  beforeEach(() => {
+    room = makeStuffAtPath(() => new Place(), ROOM);
+    iffy = makeStuffAtPath(() => new Body(), '/test/agent/iffy-body');
+    iffy.setName('Iffy');
+    ContainmentApi.move(iffy, room);
+    bea = makeStuffAtPath(() => new Body(), '/test/agent/bea-body');
+    bea.account = 'bea';
+    bea.setName('Bea');
+    ContainmentApi.move(bea, room);
+    vi.spyOn(RecordApi, 'recent').mockResolvedValue(beaFrames as never);
+    vi.spyOn(MessageApi, 'isCommunicative').mockImplementation((t: string) => t.startsWith('speech.'));
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) =>
+      id === iffy.getPlayerId() ? iffy : id === bea.getPlayerId() ? bea : undefined) as never);
+    ReactionApi.noteReactableAct({ commandId: 'cmd-r', subject: iffy, scope: 'channel:help-id' });
+  });
+
+  async function beaReports(): Promise<FileDone> {
+    return (await as(bea, () =>
+      ModerationApi.file('report', { line: { commandId: 'cmd-r' }, rule: 2, note: 'not okay' }),
+    )) as FileDone;
+  }
+
+  it('⭐ a report copies the lines its reporter was delivered, ending at the reported one, where it landed', async () => {
+    const filed = await beaReports();
+    expect(filed).toMatchObject({ ok: true, kind: 'report', evidence: 2 });
+    const row = col('moderation_events').find((r) => r.n === filed.entry)!;
+    expect(row).toMatchObject({ kind: 'report', subjectKey: 'account:iffy', node: 'channel:help-id', actorPlayerId: '/test/agent/bea-body', rule: 2 });
+    // The Help lines up to the reported one — not the room's, not the later one.
+    expect((row.evidence as Array<{ body: string }>).map((e) => e.body)).toEqual(['[Help] Iffy: first', '[Help] Iffy: zorp you']);
+  });
+
+  it('⭐ the queue shows it, with the line attached — and never who filed it; the reported person sees nothing of it', async () => {
+    const filed = await beaReports();
+    const queue = (await as(founder, () => ModerationApi.queue())) as QueueRow[];
+    expect(queue.map((q) => [q.entry, q.kind, q.about, q.where, q.rule, q.open])).toEqual([
+      [filed.entry, 'report', 'Iffy', 'a channel', 2, true],
+    ]);
+    expect(queue[0]!.evidence.map((e) => e.body)).toContain('[Help] Iffy: zorp you');
+    expect(JSON.stringify(queue)).not.toMatch(/bea-1|account:bea|bea-body/);
+    expect(await as(iffy, () => ModerationApi.history('mine'))).toEqual([]);
+    const refused = await as(nobody, () => ModerationApi.queue());
+    expect((refused as Refusal).reason).toBe('moderation-not-seated');
+  });
+
+  it('a report names someone, and cites a rule that exists', async () => {
+    expect(((await as(bea, () => ModerationApi.file('report', {}))) as Refusal).reason).toBe('moderation-needs-person');
+    const bad = await as(bea, () => ModerationApi.file('report', { line: { commandId: 'cmd-r' }, rule: 99 }));
+    expect((bad as Refusal).reason).toBe('moderation-no-such-rule');
+  });
+
+  it('⭐ mute --report: the person and the node are the report\'s, and the report leaves the queue', async () => {
+    const filed = await beaReports();
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'mute', report: filed.entry, duration: '10m', rule: 2 }),
+    )) as ActDone;
+    expect(done.ok).toBe(true);
+    expect(done.node).toBe('channel:help-id');
+    expect(col('moderation_events').find((r) => r.n === done.entry)).toMatchObject({ subjectKey: 'account:iffy', refers: filed.entry });
+    expect(await as(founder, () => ModerationApi.queue())).toEqual([]);
+    // The one entry still reads, answered.
+    const one = (await as(founder, () => ModerationApi.queue({ entry: filed.entry }))) as QueueRow[];
+    expect(one[0]!.open).toBe(false);
+    const notAReport = await as(founder, () => ModerationApi.act({ act: 'mute', report: done.entry }));
+    expect((notAReport as Refusal).reason).toBe('moderation-no-such-entry');
+  });
+
+  it('delete --report removes the line the report names', async () => {
+    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([]);
+    vi.spyOn(ChatApi, 'catalogue').mockResolvedValue({ retractLine: vi.fn(() => 0) } as never);
+    const filed = await beaReports();
+    const done = (await as(founder, () => ModerationApi.act({ act: 'delete', report: filed.entry }))) as ActDone;
+    expect(done).toMatchObject({ ok: true, act: 'delete', node: 'channel:help-id' });
+    expect(col('moderation_events').find((r) => r.n === done.entry)?.line).toEqual({ commandId: 'cmd-r' });
+  });
+
+  it('⭐ reports dismiss closes a report; an appeal is never dismissed', async () => {
+    const filed = await beaReports();
+    const closed = await as(founder, () => ModerationApi.resolve(filed.entry, 'dismiss'));
+    expect(closed).toMatchObject({ ok: true, refers: filed.entry, resolution: 'dismiss' });
+    expect(await as(founder, () => ModerationApi.queue())).toEqual([]);
+    expect(((await as(founder, () => ModerationApi.resolve(filed.entry, 'dismiss'))) as Refusal).reason).toBe('moderation-no-such-entry');
+  });
+
+  it('⭐ an appeal: of your own act only, once, awaiting a second reviewer — in the queue, and no seat may dismiss it', async () => {
+    const act = (await as(founder, () =>
+      ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '1h', rule: 2 }),
+    )) as ActDone;
+    const notYours = await as(bea, () => ModerationApi.file('appeal', { entry: act.entry }));
+    expect((notYours as Refusal).reason).toBe('appeal-not-yours');
+    const filed = (await as(iffy, () => ModerationApi.file('appeal', { entry: act.entry, note: 'a quote' }))) as FileDone;
+    expect(filed).toMatchObject({ ok: true, kind: 'appeal', refers: act.entry });
+    const again = await as(iffy, () => ModerationApi.file('appeal', { entry: act.entry }));
+    expect((again as Refusal).reason).toBe('appeal-already-filed');
+    const queue = (await as(founder, () => ModerationApi.queue())) as QueueRow[];
+    expect(queue[0]).toMatchObject({ entry: filed.entry, kind: 'appeal', refers: act.entry, awaiting: 'a second reviewer', note: 'a quote' });
+    expect(queue[0]!.appealed).toMatch(/the High Constable muted someone in the realm under rule 2/);
+    const dismissed = await as(founder, () => ModerationApi.resolve(filed.entry, 'dismiss'));
+    expect((dismissed as Refusal).reason).toBe('moderation-appeal-awaits-review');
+    expect(((await as(iffy, () => ModerationApi.file('appeal', { entry: 9999 }))) as Refusal).reason).toBe('moderation-no-such-entry');
+  });
+
+  it('the public log pages by entry number, newest first', async () => {
+    const a = (await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '1h' }))) as ActDone;
+    const b = (await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '2h' }))) as ActDone;
+    expect((await ModerationApi.history('public', 0, b.entry)).map((r) => r.entry)).toEqual([a.entry]);
+  });
+
+  it('⛔ the address write and the guest door are the network boundary\'s; a body asks the place ban only about itself', async () => {
+    await expect(as(founder, async () => ModerationApi.noteAddress('iffy', 'signin', '203.0.113.9'))).rejects.toThrow();
+    await expect(as(founder, async () => ModerationApi.signupRefusal('203.0.113.9'))).rejects.toThrow();
+    await expect(as(bea, async () => ModerationApi.enforcePlaceBan(iffy.stuffId))).rejects.toThrow();
+    // The boundary itself (no frame below it) may.
+    await expect(ModerationApi.noteAddress('iffy', 'signin', '203.0.113.9')).resolves.toBeUndefined();
+    // …and the root frame `Backend` plants: a class the mud loader never stamped.
+    class Backend {}
+    await expect(
+      ExecutionContextApi.runRoot(Backend, 'findOrCreateUserFromProvider', () => ModerationApi.signupRefusal('203.0.113.9'), { acting: { system: 'auth' } }),
+    ).resolves.toBeNull();
+    await expect(as(iffy, () => ModerationApi.enforcePlaceBan(iffy.stuffId))).resolves.toBeUndefined();
   });
 });
 

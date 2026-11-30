@@ -1,0 +1,34 @@
+verbs: [appeal]
+category: system
+controller: /platform/idea/cmd/system/AppealController
+description: "Ask for a moderation act on you to be reviewed"
+help: |
+  `appeal <#>` asks for review of a moderation act on your account — the
+  entry number the notice gave you ("To appeal, type `appeal 14`"), or
+  one `reports mine` lists. It works at the sign-in screen too, where an
+  account ban leaves you.
+
+  `--note "<text>"` says why, in your words.
+
+  An appeal is **never decided by the seat that acted.** At launch every
+  act is the operator's own, so every appeal is labeled *awaiting a
+  second reviewer* and waits for one — a court, or a second judge. It
+  does not lift the act meanwhile: the act still ends on its own when its
+  time is up.
+
+  One appeal per act. You may appeal only an act on your own account.
+examples:
+  - cmd: appeal 14 --note "that line was a quote from the film"
+    note: Appeal entry 14, saying why
+  - cmd: appeal 14
+    note: Appeal entry 14
+options:
+  note:
+    short: n
+    type: string
+    field: note
+    description: "Why, in your words — quote it: --note \"...\""
+args:
+  - name: entry
+    type: string
+    required: true

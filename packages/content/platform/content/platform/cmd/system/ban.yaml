@@ -10,7 +10,9 @@ help: |
   the Constabulary, or the High Constable, whose chair the office holds ex
   officio.
 
-  Name the person by line (`--msg <#>`) or by name (`ban <name>` — a
+  Name the person by report (`--report <#>`, an entry in your queue —
+  `reports`; it holds where the reported line landed, and the report
+  leaves the queue), by line (`--msg <#>`) or by name (`ban <name>` — a
   character, in the world or not; or `twitch:<login>` / `kick:<login>`
   for a linked account). Two characters of one name are refused: name one
   by a line instead.
@@ -64,6 +66,10 @@ examples:
   - cmd: ban --entry 9 --lift
     note: End ban entry 9 now
 options:
+  report:
+    type: string
+    field: report
+    description: "Ban the person report <#> is about; it holds where the reported line landed unless you say where. The report leaves the queue."
   msg:
     short: m
     type: string

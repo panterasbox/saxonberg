@@ -29,8 +29,11 @@ describe('⭐ Login affords exactly the pre-world verb set', () => {
    * (controller-liquidity W16). Same affordance, same mixin, same reach
    * before a body — only the word moved.
    */
-  it('the self bucket is embody, play, cockpit (+ its client-… verbs) and prompt — and nothing else', () => {
+  // ⭐ `appeal` (moderation-go-live W5): an account ban leaves its person at
+  // this screen with the notice, and the appeal is filed from here (D8).
+  it('the self bucket is embody, play, appeal, cockpit (+ its client-… verbs) and prompt — and nothing else', () => {
     expect(selfVerbs()).toEqual([
+      'appeal',
       'client-card',
       'client-layout',
       'client-shelf',

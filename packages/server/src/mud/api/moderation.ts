@@ -26,7 +26,11 @@ import { fileURLToPath } from 'url';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
-import { TestOnly } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { ModuleApi } from './module';
+import { Mixins } from '../lib/mixin';
+import type { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal } from '../lib/errors';
 import { ModerationLogic } from '../platform/idea/api/ModerationLogic';
 import type {
@@ -80,6 +84,13 @@ export interface ActRequest {
   line?: { commandId?: string; relayId?: string } | null;
   /** The entry this act answers (a report), when the way in was one. */
   refers?: number | null;
+  /**
+   * ⭐ The way in by REPORT (`--report <#>`): the person the report is
+   * about, the line it names (a `delete` removes that line) and, absent a
+   * named node, where it landed. The act refers to the report, which
+   * leaves the queue.
+   */
+  report?: number;
 }
 
 /** A recorded act or amendment. */
@@ -138,6 +149,77 @@ export interface AmendChange {
   span?: string;
 }
 
+/** What `file` is asked to file. */
+export interface FileRequest {
+  /**
+   * A report: who, by name as typed (D4), or the line (`--msg`), resolved
+   * on the reporter's own screen. An appeal: the entry appealed.
+   */
+  who?: string;
+  line?: { commandId: string } | null;
+  /** An appeal's entry — an act on the filer's own account. */
+  entry?: number;
+  /** The conduct code rule the report cites. */
+  rule?: number | null;
+  note?: string | null;
+}
+
+/** A report or appeal filed. */
+export interface FileDone {
+  ok: true;
+  kind: 'report' | 'appeal';
+  /** The entry just written. */
+  entry: number;
+  /** For a report: how many delivered lines were copied as its evidence. */
+  evidence: number;
+  /** For an appeal: the act appealed. */
+  refers: number | null;
+}
+
+export type FileAnswer = FileDone | Refusal;
+
+/** How a seat handles a report or a flag (`resolve`). */
+export type Resolution = 'dismiss' | 'false-positive';
+
+/** A resolution recorded. */
+export interface ResolveDone {
+  ok: true;
+  /** The entry just written. */
+  entry: number;
+  /** The report or flag it closes. */
+  refers: number;
+  resolution: Resolution;
+}
+
+export type ResolveAnswer = ResolveDone | Refusal;
+
+/**
+ * ⭐ One row of the queue a seat works — a report, a flag or an appeal
+ * inside its reach. ⛔ It never names who filed a report.
+ */
+export interface QueueRow {
+  entry: number;
+  at: number;
+  kind: 'report' | 'flag' | 'appeal';
+  /** Who it is about, by the name their character carries (or `someone`). */
+  about: string;
+  /** Where it landed, in words. */
+  where: string;
+  rule: number | null;
+  /** The filer's note (a report, an appeal) or the check's (a flag). */
+  note: string | null;
+  /** The entry it is about (an appeal's act), or null. */
+  refers: number | null;
+  /** For an appeal: the public line of the act appealed. */
+  appealed: string | null;
+  /** ⭐ An appeal awaits a second reviewer — no seat in this build decides one. */
+  awaiting: string | null;
+  /** True until an act or a resolution refers to it (an appeal stays open). */
+  open: boolean;
+  /** The lines its reporter was delivered, copied at filing. */
+  evidence: Array<{ at: number; topic: string; body: string }>;
+}
+
 /** The three reads of the record. */
 export type HistoryView = 'public' | 'mine' | 'reach';
 
@@ -181,6 +263,32 @@ export interface ConductCode {
   enforcement: string;
 }
 
+/**
+ * ⭐ The network boundary (moderation-go-live W5): the caller is the root
+ * of the stack, or a class the mud loader never stamped — which is only
+ * ever `Backend`, as the target of the root frame it plants at the network
+ * → Application edge (`runRoot(Backend, …)`). Only the framework, the Api
+ * tier and `backend/` may plant a frame at all (the frame-mutator
+ * allowlist, call-security.md), and every frame mud code pushes has a
+ * Stuff or a stamped class as its target — so nothing in the world, no
+ * controller, script or eval, can stand here.
+ */
+const FromNetworkBoundary = SecurityPolicies.Custom(
+  (caller) => caller === null || (typeof caller === 'function' && ModuleApi.lookup(caller) === null),
+  'FromNetworkBoundary',
+);
+
+/** The sign-in screen asks it of a guest's address (the guest door, D7). */
+const FromLogin = SecurityPolicies.FromModule('/platform/idea/Login');
+
+/**
+ * A body asks about ITSELF: the caller composes `ModeratedMixin` and the
+ * id it names is its own (`Avatar.enter`, the `onMoved` witness).
+ */
+const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+  where: (caller, _target, _method, args) => (caller as Stuff).stuffId === args[0],
+});
+
 const LOGIC_PATH = '/platform/idea/api/moderation';
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL('../platform/idea/api/ModerationLogic', import.meta.url),
@@ -223,8 +331,39 @@ export class ModerationApi {
    * `reach` (the acts inside the acting seat's reach). Newest first, fifty
    * to a page.
    */
-  public static history(view: HistoryView, page = 0): Promise<LogRow[]> {
-    return logic().history(view, page);
+  public static history(view: HistoryView, page = 0, before?: number): Promise<LogRow[]> {
+    return logic().history(view, page, before);
+  }
+
+  /**
+   * ⭐ File a report or an appeal (D14). A report copies, from the
+   * reporter's OWN delivered frames, up to `moderation.report.evidenceLines`
+   * lines ending at the reported line — their consent to disclose; nothing
+   * undelivered is ever evidence — and records the reporter, whom no read
+   * returns. An appeal is of an act on the filer's own account (a body, or
+   * at the sign-in screen the account itself) and awaits a second reviewer.
+   */
+  public static file(kind: 'report' | 'appeal', request: FileRequest): Promise<FileAnswer> {
+    return logic().file(kind, request);
+  }
+
+  /**
+   * The queue a seat works: the reports, flags and appeals inside its
+   * reach that no act or resolution has answered, newest first. With
+   * `entry`, that one entry — open or not — when it is in reach.
+   */
+  public static queue(opts: { entry?: number } = {}): Promise<QueueRow[] | Refusal> {
+    return logic().queue(opts);
+  }
+
+  /**
+   * Close a report or a flag without an act: `dismiss`, or
+   * `false-positive` (an automod flag that was wrong). Appended, never an
+   * edit. ⛔ An appeal is refused: it is never decided by a seat that
+   * acted, and in this build no seat decides one.
+   */
+  public static resolve(entry: number, how: Resolution): Promise<ResolveAnswer> {
+    return logic().resolve(entry, how);
   }
 
   /** The conduct code, read by path (`moderation.conductPath`), or null before it is installed. */
@@ -268,6 +407,7 @@ export class ModerationApi {
    * came to stand where a ban holds it — by any way but a walk, which its
    * own `beforeTraverse` refused — is put out again, told why.
    */
+  @CallSecurity(FromTheBodyItself)
   public static enforcePlaceBan(bodyId: string): Promise<void> {
     return logic().enforcePlaceBan(bodyId);
   }
@@ -277,6 +417,7 @@ export class ModerationApi {
    * from (D7) — the only write of `account_addresses`. ⛔ No read of it is
    * an Api: the operator's read is a script.
    */
+  @CallSecurity(FromNetworkBoundary)
   public static noteAddress(userId: string, when: 'signup' | 'signin', address: string | undefined): Promise<void> {
     return logic().noteAddress(userId, when, address);
   }
@@ -288,6 +429,7 @@ export class ModerationApi {
    *
    * @nothing no address, or no ban in force holds it.
    */
+  @CallSecurity(SecurityPolicies.AnyOf(FromNetworkBoundary, FromLogin))
   public static signupRefusal(address: string | undefined): Promise<Refusal | null> {
     return logic().signupRefusal(address);
   }

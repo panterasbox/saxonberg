@@ -190,6 +190,12 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/system/delete.yaml',
         'platform/cmd/system/eject.yaml',
         'platform/cmd/system/ban.yaml',
+        // ⭐ The record's other doors (W5): anyone may `report` and
+        // `appeal`; `reports` is the queue for a seat, and `reports log`
+        // / `reports mine` for anyone.
+        'platform/cmd/system/report.yaml',
+        'platform/cmd/system/reports.yaml',
+        'platform/cmd/system/appeal.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

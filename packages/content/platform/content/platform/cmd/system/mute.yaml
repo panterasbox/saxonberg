@@ -17,6 +17,9 @@ help: |
 
   - **by line** — `mute --msg <#>`, the number in the gutter beside one of
     their recent lines on your screen. It holds where that line was said.
+  - **by report** — `mute --report <#>`, an entry in your queue
+    (`reports`): the person it is about, where the reported line landed.
+    The report leaves the queue.
   - **by name** — `mute <name>` (a character's name, or `twitch:<login>`
     / `kick:<login>` for a linked account), and say where:
     `--in <channel>`, `--at <place>` (a path, or `here`) or `--realm`.
@@ -77,6 +80,10 @@ examples:
   - cmd: mute --in help --slow 30
     note: Let each person in Help say one line per 30 seconds, for the default 10 minutes
 options:
+  report:
+    type: string
+    field: report
+    description: "Mute the person report <#> is about; it holds where the reported line landed unless you say where. The report leaves the queue."
   msg:
     short: m
     type: string

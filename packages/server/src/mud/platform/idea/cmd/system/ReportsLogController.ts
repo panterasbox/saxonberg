@@ -1,0 +1,50 @@
+/**
+ * ReportsLogController — `reports log` and `reports mine` — the record
+ * read the public's way (every act, naming the seat and never the person)
+ * or your own way (the acts on your account), newest first
+ * (moderation-go-live W5). Open to anyone.
+ *
+ * Input and output only: one `ModerationApi.history` read, laid out. The
+ * subcommand chooses the view; the projection — what a row may carry — is
+ * the record's.
+ */
+
+import { CommandController } from '../../../../lib/command/CommandController';
+import type { CommandContext, CommandModel } from '../../../../api/command';
+import { MessageApi } from '../../../../api/message';
+import { Mml } from '../../../../api/mml';
+import { ModerationApi } from '../../../../api/moderation';
+
+interface LogModel extends CommandModel {
+  before?: number;
+}
+
+export default class ReportsLogController extends CommandController<LogModel> {
+  /** Which read this subcommand is. */
+  protected view(): 'public' | 'mine' {
+    return 'public';
+  }
+
+  async execute(model: LogModel, context: CommandContext): Promise<void> {
+    const view = this.view();
+    // `--before <#>`: the entries older than one already shown.
+    const rows = await ModerationApi.history(view, 0, model.before);
+    const lines: string[] = [];
+    if (rows.length === 0) {
+      lines.push(view === 'mine' ? 'Nothing in the record is about you.' : 'The moderation log is empty.');
+    } else {
+      lines.push(
+        view === 'mine'
+          ? 'The acts on your account, newest first — `appeal <#>` to ask for review; `--before <#>` for older:'
+          : 'The moderation log, newest first — `--before <#>` for older:',
+      );
+      for (const r of rows) {
+        lines.push(`#${r.entry} · ${new Date(r.at).toISOString().slice(0, 16).replace('T', ' ')} · ${r.line}`);
+      }
+    }
+    MessageApi.scene(context.commandGiver)
+      .topic('shell.result')
+      .toSelf(Mml.text(`\n${lines.join('\n')}\n`))
+      .send();
+  }
+}

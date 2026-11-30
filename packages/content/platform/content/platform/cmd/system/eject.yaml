@@ -11,7 +11,9 @@ help: |
   Constabulary, or the High Constable, whose chair the office holds ex
   officio. The place, channel or realm must be inside the seat's reach.
 
-  Name the person by line (`--msg <#>`, the gutter number of one of their
+  Name the person by report (`--report <#>`, an entry in your queue —
+  `reports`; it holds where the reported line landed, and the report
+  leaves the queue), by line (`--msg <#>`, the gutter number of one of their
   recent lines on your screen — the eject is from where that line was
   said) or by name (`eject <name>`, a character's name, or
   `twitch:<login>` / `kick:<login>` for a linked account), and say where:
@@ -41,6 +43,10 @@ examples:
   - cmd: eject iffy --realm --rule 5
     note: End Iffy's session, under rule 5
 options:
+  report:
+    type: string
+    field: report
+    description: "Put out the person report <#> is about, from where the reported line landed unless you say where. The report leaves the queue."
   msg:
     short: m
     type: string

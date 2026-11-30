@@ -13,7 +13,7 @@
  *
  * Login is a real `CommandGiver` (so char-gen runs on the genuine
  * command pipeline — the player meets our CLI from keystroke one) with
- * a tight verb allowlist (`embody`/`play`), and a `Sensor` (so the
+ * a tight verb allowlist (`embody`/`play`, and `appeal`), and a `Sensor` (so the
  * de-emphasized char-gen terminal shows system/narration frames). It is
  * locationless by design; the dispatch location-guard was relaxed to
  * allow incorporeal givers (see CommandGiver.executeCommand).
@@ -145,6 +145,10 @@ export default class Login extends LoginBase {
       // ⭐ `play <id> --compact` also chooses the Compact character at
       // character select; in the game it is `player compact` (D3b).
       "platform/cmd/charactergen/play.yaml",
+      // ⭐ An account ban leaves its person here, with the notice and only
+      // this verb (moderation-go-live D8): the appeal is filed from the
+      // sign-in screen, as the account.
+      "platform/cmd/system/appeal.yaml",
     ],
     peers: [],
     environment: [],

@@ -20,6 +20,7 @@ import { Refusal } from '../../../../lib/errors';
 interface EjectModel extends CommandModel {
   who?: string;
   msg?: string;
+  report?: string;
   entry?: string;
   channel?: string;
   place?: string;
@@ -45,6 +46,7 @@ export default class EjectController extends CommandController<EjectModel> {
       act: 'eject',
       ...(model.who !== undefined ? { who: model.who } : {}),
       ...(commandId !== null ? { line: { commandId } } : {}),
+      ...(model.report !== undefined ? { report: Number(model.report) } : {}),
       ...(model.realm === true ? { node: 'realm' } : {}),
       ...(model.channel !== undefined ? { channel: model.channel } : {}),
       ...(model.place !== undefined ? { place: model.place } : {}),

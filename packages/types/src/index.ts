@@ -331,6 +331,55 @@ export interface PublicReleaseRow {
 }
 
 /**
+ * ⭐ One row of the PUBLIC moderation log (moderation-go-live W5) — what
+ * `GET /api/moderation/log` serves, anonymous. A standalone frozen row (the
+ * {@link PublicReleaseRow} precedent): the seat, the act, where, the rule
+ * and how long — ⛔ never the person acted on, never who acted, never a
+ * note, evidence or address.
+ */
+export interface PublicModerationRow {
+  /** The entry number (the cursor: `?before=<entry>`). */
+  entry: number;
+  /** When it was recorded, epoch ms. */
+  at: number;
+  /** `delete · mute · emote-only · eject · ban · slow`. */
+  act: string;
+  /** The seat's words (`the High Constable`). */
+  seat: string;
+  /** The conduct code rule cited, or null — *uncited*. */
+  rule: number | null;
+  /** Where, in words (`Help`, `the realm`). */
+  where: string;
+  /** When it ends, epoch ms; null when permanent. */
+  until: number | null;
+  /** `hold` ends itself; `sentence` was entered by the operator as judge. */
+  class: "hold" | "sentence";
+  lifted: boolean;
+  /** The sentence the log reads. */
+  line: string;
+}
+
+/** One rule of the conduct code, as served publicly. Numbers are never reused. */
+export interface PublicConductRule {
+  number: number;
+  title: string;
+  text: string;
+  retired?: true;
+}
+
+/** ⭐ The conduct code (`GET /api/conduct`, anonymous) — the canonical text. */
+export interface PublicConductCode {
+  title: string;
+  version: string;
+  status: string;
+  applies: string;
+  preamble: string;
+  rules: PublicConductRule[];
+  notCovered: string;
+  enforcement: string;
+}
+
+/**
  * ⭐ One row on the front page's *Coming up* (front-page-sources W8 C5) —
  * the next occurrence of one calendar entry, from the calendars of the
  * front page's publishers and of the featured program, still ahead. A

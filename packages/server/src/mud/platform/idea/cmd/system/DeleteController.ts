@@ -20,6 +20,7 @@ import { Refusal } from '../../../../lib/errors';
 
 interface DeleteModel extends CommandModel {
   line?: string;
+  report?: string;
   rule?: string;
   entry?: string;
 }
@@ -33,16 +34,19 @@ export default class DeleteController extends CommandController<DeleteModel> {
       if (answer instanceof Refusal) return this.refuse(context, answer);
       return this.say(context, `Entry ${answer.entry}: ${answer.publicLine}.`);
     }
+    // By report: the line the report names (the record resolves it).
+    const report = model.report !== undefined ? Number(model.report) : null;
     const commandId =
       model.line !== undefined
         ? (context.interactive?.resolveGutter(Number(model.line)) ?? null)
         : null;
-    if (commandId === null) {
+    if (commandId === null && report === null) {
       return this.refuse(context, new Refusal('moderation-delete-needs-line', {}));
     }
     const answer = await ModerationApi.act({
       act: 'delete',
-      line: { commandId },
+      ...(commandId !== null ? { line: { commandId } } : {}),
+      ...(report !== null ? { report } : {}),
       ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
     });
     if (answer instanceof Refusal) return this.refuse(context, answer);

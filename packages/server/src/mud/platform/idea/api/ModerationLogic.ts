@@ -28,6 +28,7 @@ import { Mml } from '../../../api/mml';
 import { Channel } from '../../../lib/social/Channel';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import ModerationEvent, {
+  type ModerationEvidence,
   type ModerationEventFields,
   type ModerationSeatRef,
 } from '../../../lib/moderation/ModerationEvent';
@@ -60,6 +61,11 @@ import type {
   AmendChange,
   BanEvidence,
   ConductCode,
+  FileAnswer,
+  FileRequest,
+  QueueRow,
+  Resolution,
+  ResolveAnswer,
   ConductRule,
   HistoryView,
   LogRow,
@@ -204,6 +210,34 @@ function actorIdOf(actor: Stuff): string {
 /** The moderation subject key of a live body: its account, else its guest principal (the body's own read). */
 function subjectKeyOfBody(body: Stuff): string | null {
   return MixinApi.isModerated(body) ? body.moderationSubject().key : null;
+}
+
+/**
+ * ⭐ Who the acting person answers as (W5): a body, its own subject; at the
+ * sign-in screen — a `Login`, which has no body — the account the session
+ * signed in as. A guest's sign-in screen, and anything else, answers as
+ * nobody.
+ */
+function subjectOfActor(actor: Stuff): ModerationSubject | null {
+  if (MixinApi.isModerated(actor)) return actor.moderationSubject();
+  if (MixinApi.isHasInteractive(actor)) {
+    for (const interactive of actor.getInteractives()) {
+      const user = interactive.getUser();
+      const userId = String(user._id ?? '');
+      if (user.anonymous || userId === '') return null;
+      return { key: `account:${userId}`, playerId: null, name: '' };
+    }
+  }
+  return null;
+}
+
+/** The name a character carries now — its body's, else its stored record's — or `someone`. */
+async function nameOf(playerId: string | null): Promise<string> {
+  if (playerId === null) return 'someone';
+  const body = PlayerApi.findAvatarByPlayerId(playerId);
+  if (body && MixinApi.isNamed(body) && body.getName() !== '') return body.getName();
+  if (!PersistApi.isConnected()) return 'someone';
+  return (await PlayerApi.storedNameOf(playerId).catch(() => null)) ?? 'someone';
 }
 
 async function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
@@ -913,9 +947,12 @@ async function evidenceFor(actor: Stuff, subject: ModerationSubject): Promise<Ba
  * runs first, so a seat that may not enter the ban is told so and is
  * never shown a prompt.
  */
-async function evidenceImpl(request: ActRequest): Promise<BanEvidence | Refusal> {
+async function evidenceImpl(asked: ActRequest): Promise<BanEvidence | Refusal> {
   const actor = requireActingPerson('evidence');
   requireRecord('evidence');
+  const expanded = await withReport(asked, true);
+  if (expanded instanceof Refusal) return expanded;
+  const { request, reportNode } = expanded;
   const level: BanLevel = request.level ?? 'character';
   const aimed = await aimOf(request);
   if (aimed instanceof Refusal) return aimed;
@@ -923,7 +960,7 @@ async function evidenceImpl(request: ActRequest): Promise<BanEvidence | Refusal>
   const node =
     level === 'account' || level === 'network'
       ? new ModerationNode('realm')
-      : await nodeOfRequest(request, actor, aimed.lineNode);
+      : await nodeOfRequest(request, actor, aimed.lineNode ?? reportNode);
   if (node instanceof Refusal) return node;
   const grant = await coveringGrant(actor, 'ban', level, node);
   if (grant instanceof Refusal) return grant;
@@ -994,10 +1031,13 @@ async function refreshSubject(subjectKey: string | null): Promise<void> {
  * actor is who is acting; the seat is the first grant that lists the act
  * and reaches the node.
  */
-async function actImpl(request: ActRequest): Promise<ActAnswer> {
+async function actImpl(asked: ActRequest): Promise<ActAnswer> {
   const actor = requireActingPerson('act');
   requireRecord('act');
-  if (request.everyone === true || request.act === 'slow') return modeActImpl(actor, request);
+  if (asked.everyone === true || asked.act === 'slow') return modeActImpl(actor, asked);
+  const expanded = await withReport(asked, true);
+  if (expanded instanceof Refusal) return expanded;
+  const { request, reportNode } = expanded;
   const act = request.act;
   const level: BanLevel | null = act === 'ban' ? (request.level ?? 'character') : null;
   // A delete acts on a line and on nothing else: by name it is refused.
@@ -1012,7 +1052,7 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
   const resolvedNode =
     level === 'account' || level === 'network'
       ? new ModerationNode('realm')
-      : await nodeOfRequest(request, actor, aimed.lineNode);
+      : await nodeOfRequest(request, actor, aimed.lineNode ?? reportNode);
   if (resolvedNode instanceof Refusal) return resolvedNode;
   const node = resolvedNode;
   const once = act === 'delete' || act === 'eject';
@@ -1100,7 +1140,10 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
  * Lens 2 — *never narrow everyone to restrain one*: a node is never muted
  * outright, only held to emotes or slowed.
  */
-async function modeActImpl(actor: Stuff, request: ActRequest): Promise<ActAnswer> {
+async function modeActImpl(actor: Stuff, asked: ActRequest): Promise<ActAnswer> {
+  const expanded = await withReport(asked, false);
+  if (expanded instanceof Refusal) return expanded;
+  const { request, reportNode } = expanded;
   const act = request.act;
   if (act !== 'emote-only' && act !== 'slow') return new Refusal('moderation-mode-needs-kind', {});
   if (request.who !== undefined || request.subject !== undefined) {
@@ -1116,7 +1159,7 @@ async function modeActImpl(actor: Stuff, request: ActRequest): Promise<ActAnswer
   }
   // A line names only the node here — where it landed — never a person.
   const aimed = await aimOf({ ...request, who: undefined });
-  const lineNode = aimed instanceof Refusal ? null : aimed.lineNode;
+  const lineNode = (aimed instanceof Refusal ? null : aimed.lineNode) ?? reportNode;
   if (request.line?.commandId && lineNode === null) return new Refusal('moderation-no-such-line', {});
   const node = await nodeOfRequest(request, actor, lineNode);
   if (node instanceof Refusal) return node;
@@ -1150,6 +1193,7 @@ async function modeActImpl(actor: Stuff, request: ActRequest): Promise<ActAnswer
     rule: request.rule ?? null,
     note: request.note ?? null,
     line: request.line ?? null,
+    refers: request.refers ?? null,
     slowSeconds,
   });
   await loadModes();
@@ -1288,26 +1332,29 @@ async function logRowsOf(sanctions: readonly Sanction[]): Promise<LogRow[]> {
   return Promise.all(sanctions.map(logRowOf));
 }
 
-async function historyImpl(view: HistoryView, page: number): Promise<LogRow[]> {
+async function historyImpl(view: HistoryView, page: number, before?: number): Promise<LogRow[]> {
   if (!PersistApi.isConnected()) return [];
   const skip = Math.max(0, Math.trunc(page)) * PAGE_SIZE;
   const opts = { sort: { at: -1 as const }, limit: PAGE_SIZE, skip };
+  // ⭐ A cursor that does not drift (the web log): entries older than one
+  // already shown — a page number moves under a reader as entries land.
+  const older = before !== undefined && Number.isInteger(before) ? { n: { $lt: before } } : {};
   if (view === 'public') {
-    const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: ['act', 'mode'] } }, opts);
+    const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: ['act', 'mode'] }, ...older }, opts);
     return logRowsOf(await foldActs(acts));
   }
   const actor = requireActingPerson('history');
   if (view === 'mine') {
-    const key = subjectKeyOfBody(actor);
+    const key = subjectOfActor(actor)?.key ?? null;
     if (key === null) return [];
-    const acts = await ModerationEvent.find<ModerationEvent>({ subjectKey: key, kind: 'act' }, opts);
+    const acts = await ModerationEvent.find<ModerationEvent>({ subjectKey: key, kind: 'act', ...older }, opts);
     return logRowsOf(await foldActs(acts));
   }
   // `reach`: every act whose node a grant of the actor's covers.
   const reaches: ModerationNode[] = [];
   for (const g of await grantsOf(actor)) reaches.push(...(await reachOf(g)));
   if (reaches.length === 0) return [];
-  const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: ['act', 'mode'] } }, { sort: { at: -1 } });
+  const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: ['act', 'mode'] }, ...older }, { sort: { at: -1 } });
   const inReach = acts.filter((a) => {
     const node = new ModerationNode(a.node ?? 'realm');
     return reaches.some((r) => r.covers(node));
@@ -1390,6 +1437,273 @@ async function storedSubjectNamed(typed: string): Promise<ModerationSubject | Re
   return { key: `account:${userId}`, playerId, name: typed };
 }
 
+/* ─────────────────────────── reports and appeals (W5, D14) ────────── */
+
+/** The kinds of entry the queue holds. */
+const QUEUED: ReadonlySet<string> = new Set(['report', 'flag', 'appeal']);
+
+/** How many delivered lines a report copies (the setting; 20 shipped). */
+function evidenceLimit(): number {
+  const n = Math.trunc(Number(settingOr(AppSettingKeys.moderationReportEvidenceLines, '20')));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 100) : 20;
+}
+
+/** A frame's channel tag (`channel:<name>`), or null for a line said in a place. */
+function channelTagOf(tags: readonly string[] | undefined): string | null {
+  return tags?.find((t) => t.startsWith('channel:')) ?? null;
+}
+
+/**
+ * ⭐ A report's evidence (D14): read, in the REPORTER's own acting context,
+ * from the reporter's own delivered frames (`RecordApi.recent` derives its
+ * owner from who is acting — no other person's record can be read here),
+ * and COPIED into the entry. By line: the lines ending at the reported one
+ * that landed where it did — the same channel, or (said in a place) the
+ * other speech of places. By name: the reporter's last speech, anywhere.
+ * Nothing undelivered is ever evidence; a line not in the record leaves
+ * the report with what there is.
+ */
+async function evidenceFrom(commandId: string | null): Promise<ModerationEvidence[]> {
+  const rows = await RecordApi.recent(300);
+  const limit = evidenceLimit();
+  const speech = (topic: string): boolean => MessageApi.isCommunicative(topic);
+  let picked: typeof rows;
+  if (commandId !== null) {
+    let idx = -1;
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i]!.commandId === commandId) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx < 0) return [];
+    const reported = rows[idx]!;
+    const tag = channelTagOf(reported.tags);
+    picked = rows
+      .slice(0, idx + 1)
+      .filter((r) =>
+        r === reported ||
+        (tag !== null ? (r.tags ?? []).includes(tag) : channelTagOf(r.tags) === null && speech(r.topic)),
+      );
+  } else {
+    picked = rows.filter((r) => speech(r.topic) || channelTagOf(r.tags) !== null);
+  }
+  return picked.slice(-limit).map((r) => ({ at: r.at, topic: r.topic, tags: [...(r.tags ?? [])], body: r.body }));
+}
+
+/**
+ * ⭐ File a report (D14): who, by a line on the reporter's own screen or by
+ * name; the rule must exist; the lines the reporter was delivered are
+ * copied in. The reporter is recorded as `actorPlayerId`, which no read
+ * returns — not to the person reported, and not to a seat.
+ */
+async function reportImpl(request: FileRequest): Promise<FileAnswer> {
+  const actor = requireActingPerson('file');
+  requireRecord('file');
+  const noRule = await ruleRefusal(request.rule);
+  if (noRule) return noRule;
+  const commandId = request.line?.commandId ?? null;
+  let subject: ModerationSubject | null = null;
+  let node: ModerationNode | null = null;
+  if (commandId !== null) {
+    const aimed = await aimOf({ act: 'mute', line: { commandId } });
+    if (aimed instanceof Refusal) return aimed;
+    subject = aimed.subject;
+    node = aimed.lineNode;
+  } else if (request.who !== undefined && request.who.trim() !== '') {
+    const found = await resolveSubjectImpl(request.who);
+    if (found instanceof Refusal) return found;
+    subject = found;
+  }
+  if (subject === null) return new Refusal('moderation-needs-person', { act: 'report' });
+  const evidence = await evidenceFrom(commandId);
+  const row = await append({
+    kind: 'report',
+    subjectKey: subject.key,
+    playerId: subject.playerId,
+    // A report by name has no line to say where: the realm's seats read it.
+    node: (node ?? new ModerationNode('realm')).key(),
+    actorPlayerId: actorIdOf(actor),
+    rule: request.rule ?? null,
+    note: request.note ?? null,
+    evidence,
+    line: commandId !== null ? { commandId } : null,
+  });
+  return { ok: true, kind: 'report', entry: row.n, evidence: evidence.length, refers: null };
+}
+
+/**
+ * ⭐ File an appeal (moderation-slate § 14): of an act on the filer's OWN
+ * account — from a body, or from the sign-in screen an account ban leaves
+ * them at. One open appeal per act. It awaits a second reviewer: no seat
+ * in this build decides one (the Court build adds the seat that does).
+ */
+async function appealImpl(request: FileRequest): Promise<FileAnswer> {
+  const actor = requireActingPerson('file');
+  requireRecord('file');
+  const entry = Number(request.entry);
+  if (!Number.isInteger(entry) || entry < 1) return new Refusal('moderation-no-such-entry', { entry: String(request.entry ?? '') });
+  const row = await entryRow(entry);
+  if (row === null || row.kind !== 'act') return new Refusal('moderation-no-such-entry', { entry });
+  const subject = subjectOfActor(actor);
+  if (subject === null || row.subjectKey !== subject.key) return new Refusal('appeal-not-yours', { entry });
+  const earlier = await ModerationEvent.find<ModerationEvent>({ kind: 'appeal', refers: entry });
+  if (earlier[0]) return new Refusal('appeal-already-filed', { entry, appeal: earlier[0].n });
+  const appeal = await append({
+    kind: 'appeal',
+    refers: entry,
+    subjectKey: subject.key,
+    playerId: subject.playerId ?? row.playerId,
+    node: row.node,
+    actorPlayerId: subject.playerId ?? actorIdOf(actor),
+    note: request.note ?? null,
+  });
+  return { ok: true, kind: 'appeal', entry: appeal.n, evidence: 0, refers: entry };
+}
+
+/** Every reach of the acting seat's grants (empty: no seat that moderates). */
+async function reachesOf(actor: Stuff): Promise<ModerationNode[]> {
+  const out: ModerationNode[] = [];
+  for (const g of await grantsOf(actor)) out.push(...(await reachOf(g)));
+  return out;
+}
+
+/** The entries an act or a resolution has answered, of these. */
+async function answeredOf(ns: readonly number[]): Promise<Set<number>> {
+  if (ns.length === 0) return new Set();
+  const rows = await ModerationEvent.find<ModerationEvent>({
+    kind: { $in: ['act', 'resolve'] },
+    refers: { $in: [...ns] },
+  });
+  return new Set(rows.map((r) => r.refers).filter((n): n is number => typeof n === 'number'));
+}
+
+/** One queue row, in a seat's words — never naming who filed a report. */
+async function queueRowOf(row: ModerationEvent, open: boolean): Promise<QueueRow> {
+  const node = new ModerationNode(row.node ?? 'realm');
+  let appealed: string | null = null;
+  if (row.kind === 'appeal' && row.refers !== null) {
+    const act = await entryRow(row.refers);
+    if (act && (act.kind === 'act' || act.kind === 'mode') && act.act) {
+      appealed = (await foldActs([act]))[0]!.publicLine(await whereOf(new ModerationNode(act.node ?? 'realm')));
+    }
+  }
+  return {
+    entry: row.n,
+    at: row.at,
+    kind: row.kind as QueueRow['kind'],
+    about: await nameOf(row.playerId),
+    where: await whereOf(node),
+    rule: row.rule,
+    note: row.note,
+    refers: row.kind === 'appeal' ? row.refers : null,
+    appealed,
+    // ⭐ Honest about who decides: never the seat that acted, and in this
+    // build nobody — the Court build, or a second judge.
+    awaiting: row.kind === 'appeal' ? 'a second reviewer' : null,
+    open: row.kind === 'appeal' ? true : open,
+    evidence: (row.evidence ?? []).map((e) => ({ at: e.at, topic: e.topic, body: e.body })),
+  };
+}
+
+/**
+ * ⭐ The queue (D14): the reports, flags and appeals inside the acting
+ * seat's reach that no act (`--report <#>`) and no resolution has answered
+ * — or, by number, one entry in reach, answered or not.
+ */
+async function queueImpl(opts: { entry?: number }): Promise<QueueRow[] | Refusal> {
+  const actor = requireActingPerson('queue');
+  requireRecord('queue');
+  const reaches = await reachesOf(actor);
+  if (reaches.length === 0) return new Refusal('moderation-not-seated', { act: 'answer reports about' });
+  const inReach = (row: ModerationEvent): boolean =>
+    reaches.some((r) => r.covers(new ModerationNode(row.node ?? 'realm')));
+  if (opts.entry !== undefined) {
+    const row = await entryRow(opts.entry);
+    if (row === null || !QUEUED.has(row.kind) || !inReach(row)) {
+      return new Refusal('moderation-no-such-entry', { entry: opts.entry });
+    }
+    const answered = await answeredOf([row.n]);
+    return [await queueRowOf(row, !answered.has(row.n))];
+  }
+  const rows = (
+    await ModerationEvent.find<ModerationEvent>({ kind: { $in: [...QUEUED] } }, { sort: { at: -1 } })
+  ).filter(inReach);
+  const answered = await answeredOf(rows.map((r) => r.n));
+  const open = rows.filter((r) => r.kind === 'appeal' || !answered.has(r.n));
+  return Promise.all(open.slice(0, PAGE_SIZE).map((r) => queueRowOf(r, true)));
+}
+
+/**
+ * Close a report or a flag without an act — appended, never an edit. The
+ * seat must reach where it landed. ⛔ An appeal is refused: it is decided
+ * by a second reviewer, never by a seat that may have acted, and in this
+ * build there is no such seat.
+ */
+async function resolveImpl(entry: number, how: Resolution): Promise<ResolveAnswer> {
+  const actor = requireActingPerson('resolve');
+  requireRecord('resolve');
+  const row = await entryRow(entry);
+  if (row !== null && row.kind === 'appeal') return new Refusal('moderation-appeal-awaits-review', { entry });
+  if (row === null || (row.kind !== 'report' && row.kind !== 'flag')) {
+    return new Refusal('moderation-no-such-entry', { entry });
+  }
+  if ((await answeredOf([entry])).has(entry)) return new Refusal('moderation-no-such-entry', { entry });
+  const node = new ModerationNode(row.node ?? 'realm');
+  const grants = await grantsOf(actor);
+  if (grants.length === 0) return new Refusal('moderation-not-seated', { act: 'answer reports about' });
+  let seat: ModerationGrant | null = null;
+  for (const g of grants) {
+    if ((await reachOf(g)).some((r) => r.covers(node))) {
+      seat = g;
+      break;
+    }
+  }
+  if (seat === null) return new Refusal('moderation-out-of-reach', { act: 'answer reports', where: await whereOf(node) });
+  const done = await append({
+    kind: 'resolve',
+    refers: entry,
+    resolution: how,
+    subjectKey: row.subjectKey,
+    node: row.node,
+    seat: { organization: seat.organization, position: seat.position, label: seat.label },
+    actorPlayerId: actorIdOf(actor),
+  });
+  return { ok: true, entry: done.n, refers: entry, resolution: how };
+}
+
+/**
+ * ⭐ The way in by report (`--report <#>`): the person the report is about,
+ * the line it names and the node it landed at become the act's, and the
+ * act refers to the report (which leaves the queue). A node's mode takes
+ * only the node — never a person.
+ */
+async function withReport(
+  request: ActRequest,
+  person: boolean,
+): Promise<{ request: ActRequest; reportNode: ModerationNode | null } | Refusal> {
+  if (request.report === undefined) return { request, reportNode: null };
+  const row = await entryRow(request.report);
+  if (row === null || (row.kind !== 'report' && row.kind !== 'flag')) {
+    return new Refusal('moderation-no-such-entry', { entry: request.report });
+  }
+  const named = request.subject !== undefined || (request.who !== undefined && request.who.trim() !== '');
+  const subject: ModerationSubject | null =
+    person && !named && row.subjectKey
+      ? { key: row.subjectKey, playerId: row.playerId, name: await nameOf(row.playerId) }
+      : null;
+  const line = request.line ?? (row.line?.commandId ? { commandId: row.line.commandId } : null);
+  return {
+    request: {
+      ...request,
+      ...(subject !== null ? { subject } : {}),
+      ...(line !== null ? { line } : {}),
+      refers: request.refers ?? row.n,
+    },
+    reportNode: row.node ? new ModerationNode(row.node) : null,
+  };
+}
+
 /**
  * The hot-reloadable moderation logic: the record's one writer, the
  * holds-and-sentences rule, the grant-and-reach check, the three reads and
@@ -1412,8 +1726,26 @@ export class ModerationLogic extends ApiLogic {
 
   /** See {@link ModerationApi.history}. */
   @CallSecurity(ModerationApiCallers)
-  public history(view: HistoryView, page: number): Promise<LogRow[]> {
-    return historyImpl(view, page);
+  public history(view: HistoryView, page: number, before?: number): Promise<LogRow[]> {
+    return historyImpl(view, page, before);
+  }
+
+  /** See {@link ModerationApi.file}. */
+  @CallSecurity(ModerationApiCallers)
+  public file(kind: 'report' | 'appeal', request: FileRequest): Promise<FileAnswer> {
+    return kind === 'report' ? reportImpl(request) : appealImpl(request);
+  }
+
+  /** See {@link ModerationApi.queue}. */
+  @CallSecurity(ModerationApiCallers)
+  public queue(opts: { entry?: number }): Promise<QueueRow[] | Refusal> {
+    return queueImpl(opts);
+  }
+
+  /** See {@link ModerationApi.resolve}. */
+  @CallSecurity(ModerationApiCallers)
+  public resolve(entry: number, how: Resolution): Promise<ResolveAnswer> {
+    return resolveImpl(entry, how);
   }
 
   /** See {@link ModerationApi.conduct}. */

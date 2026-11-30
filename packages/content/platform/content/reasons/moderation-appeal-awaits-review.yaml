@@ -1,0 +1,7 @@
+# `reports dismiss <#>` on an appeal (moderation-slate § 14): an appeal is
+# never decided by a seat that may have acted, and in this build no seat
+# decides one — it waits for the Court build, or a second judge.
+facts:
+  entry: number
+says: "Entry {{ entry }} is an appeal: it awaits a second reviewer, and no seat may dismiss it."
+topic: shell.error

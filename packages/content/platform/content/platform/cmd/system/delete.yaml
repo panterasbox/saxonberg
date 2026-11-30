@@ -19,7 +19,9 @@ help: |
   stream overlay showing it is told too.
 
   The gutter number works for a recent line only (about five minutes).
-  An older line is reached by `report`, which keeps a copy as evidence.
+  An older line is reached by `report`, which keeps a copy as evidence:
+  `delete --report <#>` removes the line a report names, and the report
+  leaves the queue.
   An NPC's line cannot be removed: it has no account behind it.
 
   `--rule <n>` cites the conduct code (`help conduct`). Act now, cite
@@ -36,6 +38,10 @@ examples:
   - cmd: delete --entry 31 --rule 2
     note: Cite rule 2 on entry 31 (within the cite window)
 options:
+  report:
+    type: string
+    field: report
+    description: "Remove the line report <#> names, for everyone who saw it. The report leaves the queue."
   rule:
     short: r
     type: string
