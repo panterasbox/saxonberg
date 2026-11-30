@@ -1,0 +1,6 @@
+# `reports <#> --release` on an entry that holds no line — only automod's
+# flood flag keeps the line it slowed.
+facts:
+  entry: number
+says: "Entry {{ entry }} holds no line to release — only an automod slowdown keeps the line it held."
+topic: shell.error

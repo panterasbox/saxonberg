@@ -30,6 +30,7 @@ import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { ModuleApi } from './module';
 import { Mixins } from '../lib/mixin';
+import { MixinApi } from './mixin';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal } from '../lib/errors';
 import { ModerationLogic } from '../platform/idea/api/ModerationLogic';
@@ -178,8 +179,12 @@ export interface FileDone {
 
 export type FileAnswer = FileDone | Refusal;
 
-/** How a seat handles a report or a flag (`resolve`). */
-export type Resolution = 'dismiss' | 'false-positive';
+/**
+ * How a seat handles a report or a flag (`resolve`): close it, call an
+ * automod flag a false positive, or release the line an automod flood flag
+ * held (it runs again as its speaker).
+ */
+export type Resolution = 'dismiss' | 'false-positive' | 'release';
 
 /** A resolution recorded. */
 export interface ResolveDone {
@@ -189,9 +194,45 @@ export interface ResolveDone {
   /** The report or flag it closes. */
   refers: number;
   resolution: Resolution;
+  /** For a release: whether the line ran again (its speaker was in the world). */
+  rerun?: boolean;
 }
 
 export type ResolveAnswer = ResolveDone | Refusal;
+
+/**
+ * ⭐ What automod is told about one expression (D16), by the body that is
+ * making it — the parts it reads and nothing else.
+ */
+export interface AutomodAsk {
+  /** The bytes typed, or null when every byte is authored (links and repeats read these). */
+  text: string | null;
+  /** When the account was made (real ms), or null when there is no account record. */
+  accountCreatedAt: number | null;
+  /** The producer's words for where it lands, for the refusal. */
+  where?: string;
+  /**
+   * The host's filter refused this line: count it toward the
+   * repeated-attempts flag, and ask nothing else.
+   */
+  filtered?: boolean;
+}
+
+/** A dial tuned (`tune`). */
+export interface TuneDone {
+  ok: true;
+  /** The `tune` entry written. */
+  entry: number;
+  /** The dial, without its `moderation.automod.` prefix. */
+  key: string;
+  from: string;
+  /** What it reads now. */
+  to: string;
+  /** True when it was handed back to its setting. */
+  toSetting: boolean;
+}
+
+export type TuneAnswer = TuneDone | Refusal;
 
 /**
  * ⭐ One row of the queue a seat works — a report, a flag or an appeal
@@ -216,6 +257,8 @@ export interface QueueRow {
   awaiting: string | null;
   /** True until an act or a resolution refers to it (an appeal stays open). */
   open: boolean;
+  /** For an automod flood flag: the command the person typed, held for a seat to release. */
+  held: string | null;
   /** The lines its reporter was delivered, copied at filing. */
   evidence: Array<{ at: number; topic: string; body: string }>;
 }
@@ -231,7 +274,8 @@ export type HistoryView = 'public' | 'mine' | 'reach';
 export interface LogRow {
   entry: number;
   at: number;
-  act: ModerationAct;
+  /** The act — or an override of automod: a release, a false positive, a dismissal, a tune. */
+  act: ModerationAct | Resolution | 'tune';
   seat: string;
   rule: number | null;
   node: string;
@@ -287,6 +331,18 @@ const FromLogin = SecurityPolicies.FromModule('/platform/idea/Login');
  */
 const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
   where: (caller, _target, _method, args) => (caller as Stuff).stuffId === args[0],
+});
+
+/**
+ * A body asks about ITS OWN line: the caller composes `ModeratedMixin` and
+ * the subject it names is the one it answers for — so nobody can run up
+ * another person's flood count or filter flags.
+ */
+const FromTheSpeakerItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+  where: (caller, _target, _method, args) =>
+    MixinApi.isModerated(caller as Stuff) &&
+    (caller as Stuff & { moderationSubject(): ModerationSubject }).moderationSubject().key ===
+      (args[1] as ModerationSubject | undefined)?.key,
 });
 
 const LOGIC_PATH = '/platform/idea/api/moderation';
@@ -357,9 +413,10 @@ export class ModerationApi {
   }
 
   /**
-   * Close a report or a flag without an act: `dismiss`, or
-   * `false-positive` (an automod flag that was wrong). Appended, never an
-   * edit. ⛔ An appeal is refused: it is never decided by a seat that
+   * Close a report or a flag without an act: `dismiss`, `false-positive`
+   * (an automod flag that was wrong), or `release` (an automod flood flag's
+   * held line runs again as its speaker, past automod once, if they are in
+   * the world). Appended, never an edit. ⛔ An appeal is refused: it is never decided by a seat that
    * acted, and in this build no seat decides one.
    */
   public static resolve(entry: number, how: Resolution): Promise<ResolveAnswer> {
@@ -454,6 +511,46 @@ export class ModerationApi {
    */
   public static modeRefusal(subjectKey: string, nodeKey: string, typed: boolean, where?: string): Refusal | null {
     return logic().modeRefusal(subjectKey, nodeKey, typed, where);
+  }
+
+  /**
+   * ⭐ The host's filter (D12; moderation-slate § 25): does `text` say one
+   * of the host's words — whole words and their common evasions (spacing,
+   * symbols, look-alike letters), never a word that merely contains one?
+   * The plain refusal, else null. Pure: it counts nothing. The list is the
+   * operator's file (`HOST_FILTER_FILE`); no verb reads or writes it and no
+   * seat can change it.
+   *
+   * @nothing it says none of the host's words, or the operator set no list.
+   */
+  public static hostFilterRefusal(text: string): Refusal | null {
+    return logic().hostFilterRefusal(text);
+  }
+
+  /**
+   * ⭐ Automod's say on one of the speaker's OWN lines at `nodeKey` (D2's fourth
+   * question; D16): a slow hold in force, a first-hour account's link, a
+   * burst or the same line again — slowed, the line kept for a seat to
+   * release — and, for a line it admits, the node's circuit breaker.
+   * Everything else automod notices is flagged, never hidden. With
+   * `filtered`, the host's filter refused the line and it is only counted
+   * (three inside the window write a flag).
+   *
+   * @nothing the line is admitted.
+   */
+  @CallSecurity(FromTheSpeakerItself)
+  public static automodRefusal(nodeKey: string, subject: ModerationSubject, ask: AutomodAsk): Refusal | null {
+    return logic().automodRefusal(nodeKey, subject, ask);
+  }
+
+  /**
+   * ⭐ Move one of automod's numeric dials inside its bounds
+   * (`moderation.automod.bounds`) — a logged `tune` entry the dial reads
+   * from then on, over the setting; `setting` as the value hands it back. A
+   * seat whose grant may mute and reaches the realm.
+   */
+  public static tune(key: string, value: string): Promise<TuneAnswer> {
+    return logic().tune(key, value);
   }
 
   /** `10m` · `2h` · `7d` · `2w` → ms; `permanent`; null when it is not a length. */

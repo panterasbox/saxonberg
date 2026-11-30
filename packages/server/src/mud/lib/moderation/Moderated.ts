@@ -17,11 +17,12 @@
  * ordinary mixin narrowing — not a guard — and every host of this mixin
  * can be sanctioned.
  *
- * In order, the question asks (W1 built the second, W2 the third; the
- * others land with their waves): the host's filter → **the subject's acts in force that
- * cover where the expression lands** (a mute refuses everything; an
- * emote-only hold refuses any typed text and any free slot) → the node's
- * mode → automod.
+ * In order, the question asks: the host's filter (W6; a one-to-one DM is
+ * exempt) → **the subject's acts in force that cover where the expression
+ * lands** (a mute refuses everything; an emote-only hold refuses any typed
+ * text and any free slot) → the node's mode (W2) → automod (W6: a slow
+ * hold, a first-hour link, a flood; the circuit breaker counts what it
+ * admits).
  *
  * ⭐ **The record is the truth, and the live cache is the registry's.**
  * The body keeps no copy of its sanctions: it reads its account's warmed
@@ -48,6 +49,12 @@ import { StuffApi } from '../../api/stuff';
 import { Mml } from '../../api/mml';
 import { CommandApi } from '../../api/command';
 import { ModerationApi } from '../../api/moderation';
+import { MessageApi } from '../../api/message';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+
+/** Only the moderation logic releases a held line (with the text the record kept). */
+const FromModerationLogic = SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic');
 
 /**
  * ⭐ One expression, as its producer composed it — what moderation needs
@@ -68,6 +75,8 @@ export interface Expression {
   text: string | null;
   /** The slots filled with the person's own words (an emote's manner). */
   freeSlots: readonly string[];
+  /** What those free slots were filled with — the host's filter reads these words too. */
+  fills?: readonly string[];
   /** One person, privately — a one-to-one DM (the host filter exempts it). */
   private: boolean;
 }
@@ -110,10 +119,19 @@ export interface Moderated {
    * cannot be*, so it is asked wherever the body comes to stand.
    */
   onMoved(from: (Stuff & Container) | null, to: (Stuff & Container) | null): void;
+  /**
+   * ⭐ A line automod held, released by a seat (`reports <#> --release`):
+   * the command this person typed runs again as their own — their words,
+   * their body, nothing changed. Only the moderation logic may ask it, and
+   * only with the text the record kept.
+   */
+  releaseHeld(commandText: string): Promise<void>;
 }
 
 export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class ModeratedMixin extends Base implements Moderated {
+  // Declared-then-returned (the Posed shape) so `releaseHeld` may carry its
+  // gate — a class EXPRESSION cannot carry a method decorator.
+  class ModeratedMixin extends Base implements Moderated {
     static _mixinName = 'ModeratedMixin';
 
     moderationSubject(): ModerationSubject {
@@ -138,9 +156,22 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * node's mode admits it: it goes.
      */
     expressionRefusal(expr: Expression): Refusal | null {
-      const key = this.moderationSubject().key;
+      const subject = this.moderationSubject();
+      const key = subject.key;
       const node = expr.node ?? this.standingNode();
       const now = ModerationApi.now();
+      // 1. The host's filter (D12) — every shared surface; a one-to-one DM
+      // is exempt. Its refusals count toward automod's flag.
+      if (!expr.private) {
+        for (const words of [expr.text, ...(expr.fills ?? [])]) {
+          if (words === null || words === undefined) continue;
+          const filtered = ModerationApi.hostFilterRefusal(words);
+          if (filtered === null) continue;
+          ModerationApi.automodRefusal(node.key(), subject, { text: null, accountCreatedAt: null, filtered: true });
+          return filtered;
+        }
+      }
+      // 2. The acts in force on the account that cover where it lands.
       for (const sanction of ModerationApi.activeSanctions(key)) {
         if (!sanction.covers(node)) continue;
         // The words for where the act holds: the producer's, when the act
@@ -167,8 +198,39 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
             continue;
         }
       }
-      // The node's own mode: emote-only, or slow (D15, W2).
-      return ModerationApi.modeRefusal(key, node.key(), expr.text !== null || expr.freeSlots.length > 0, expr.where);
+      // 3. The node's own mode: emote-only, or slow (D15, W2).
+      const mode = ModerationApi.modeRefusal(key, node.key(), expr.text !== null || expr.freeSlots.length > 0, expr.where);
+      if (mode !== null) return mode;
+      // 4. Automod (D16): a slow hold, a first-hour link, a flood; the breaker counts what it admits.
+      return ModerationApi.automodRefusal(node.key(), subject, {
+        text: expr.text,
+        accountCreatedAt: this.accountCreatedAt(),
+        ...(expr.where !== undefined ? { where: expr.where } : {}),
+      });
+    }
+
+    /** See {@link Moderated.releaseHeld}. Run as this body's own command, so nothing compels it. */
+    @CallSecurity(FromModerationLogic)
+    async releaseHeld(commandText: string): Promise<void> {
+      const self = this as unknown as Stuff;
+      MessageApi.scene(self)
+        .topic('session.notice')
+        .toSelf(Mml.compose`A moderator released the line automod held: ${commandText}`)
+        .send();
+      if (MixinApi.isCommandGiver(self)) await self.executeCommand(commandText);
+    }
+
+    /**
+     * When the account was made (real ms) — automod's first hour — or null
+     * when the body carries no account record (an NPC never asks; a unit
+     * world's body may have none).
+     */
+    private accountCreatedAt(): number | null {
+      const user = (this as unknown as ModeratedHost).getUser() as (User & { createdAt?: Date | string }) | undefined;
+      const made = user?.createdAt;
+      if (made === undefined || made === null) return null;
+      const ms = new Date(made).getTime();
+      return Number.isFinite(ms) ? ms : null;
     }
 
     async owedNotices(): Promise<Mml[]> {
@@ -263,5 +325,6 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
       const path = place ? (place.getIdentityPath() ?? place.getTemplatePath()) : null;
       return path && path.startsWith('/') ? new ModerationNode(`place:${path}`) : new ModerationNode('realm');
     }
-  };
+  }
+  return ModeratedMixin;
 }

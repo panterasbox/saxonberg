@@ -56,6 +56,11 @@ help: |
   <#>` for where a line landed; never a name. Nobody is exempt, seats
   included. End it like any act: `mute --entry <#> --lift`.
 
+  **Automod's acts** end the same way: `mute --entry <#> --lift` ends an
+  automod slowdown on a person early, or a circuit breaker's slow mode or
+  emote-only on a place or channel (`reports` shows the flag naming the
+  entry).
+
   The person is told at once, and again when they next log in: what was
   done, which rule, which seat, until when, and how to appeal. While a
   mute holds, every line they would say there is refused with that

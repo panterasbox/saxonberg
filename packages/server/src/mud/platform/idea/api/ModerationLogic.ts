@@ -42,6 +42,9 @@ import {
   type SanctionClass,
 } from '../../../lib/moderation/Sanction';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
+import { HostFilter } from '../../../lib/moderation/HostFilter';
+import { TokenBucket } from '../../../lib/moderation/TokenBucket';
+import { readFileSync } from 'fs';
 import { User } from '../../../lib/identity/User';
 import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
 import { KickProfile } from '../../../lib/identity/KickProfile';
@@ -69,6 +72,8 @@ import type {
   ConductRule,
   HistoryView,
   LogRow,
+  AutomodAsk,
+  TuneAnswer,
 } from '../../../api/moderation';
 
 const ModerationApiCallers = SecurityPolicies.FromModule('/api/moderation#ModerationApi');
@@ -350,6 +355,7 @@ async function foldActs(acts: readonly ModerationEvent[]): Promise<Sanction[]> {
 async function warmImpl(subjectKey: string): Promise<void> {
   if (!PersistApi.isConnected()) return;
   if (registry().nodeModes() === null) await loadModes();
+  if (registry().tunedDials() === null) await loadTunes();
   const acts = await ModerationEvent.find<ModerationEvent>({ subjectKey, kind: 'act' });
   registry().setSanctions(subjectKey, await foldActs(acts));
 }
@@ -403,6 +409,438 @@ function modeRefusalImpl(subjectKey: string, nodeKey: string, typed: boolean, wh
     }
   }
   return null;
+}
+
+/* ─────────────────────────── the host's filter (D12) ──────────────── */
+
+/** The unset-file warning is said once per process, not once per registry. */
+let hostFilterUnsetWarned = false;
+
+/**
+ * ⭐ The host's list, read ONCE from the file the operator points at
+ * (`HOST_FILTER_FILE`; SSM in deployment). Unset: one warning and nothing
+ * is filtered — the `FOUNDER_GOOGLE_EMAIL` contract. Set but unreadable:
+ * one loud error and nothing is filtered (a missing list is the
+ * operator's to fix, and refusing every line would be a backstop). No
+ * verb reads or writes it; no seat can change it.
+ */
+function hostFilter(): HostFilter {
+  const reg = registry();
+  const held = reg.hostFilter();
+  if (held !== null) return held;
+  const file = (process.env.HOST_FILTER_FILE ?? '').trim();
+  let entries: string[] = [];
+  if (file === '') {
+    if (!hostFilterUnsetWarned) {
+      hostFilterUnsetWarned = true;
+      console.warn('ModerationLogic: HOST_FILTER_FILE is not set — the host filter refuses nothing.');
+    }
+  } else {
+    try {
+      entries = readFileSync(file, 'utf8').split(/\r?\n/);
+    } catch (err) {
+      // @quiet the operator's file is unreadable: said loudly, once, and the
+      // filter refuses nothing — refusing every line would be a backstop.
+      console.error(`ModerationLogic: HOST_FILTER_FILE ${file} could not be read — the host filter refuses nothing:`, err);
+    }
+  }
+  const filter = new HostFilter(entries);
+  reg.setHostFilter(filter);
+  return filter;
+}
+
+/**
+ * ⭐ Does `text` say one of the host's words? The plain refusal, else null.
+ * Pure: it counts nothing (`automodRefusal` with `filtered` does).
+ *
+ * @nothing the text says none of the host's words (or there is no list).
+ */
+function hostFilterRefusalImpl(text: string): Refusal | null {
+  return hostFilter().refuses(String(text ?? '')) ? new Refusal('host-filter', {}) : null;
+}
+
+/* ─────────────────────────── automod's dials (D16) ────────────────── */
+
+/** The shipped values, when a dial is unseeded and untuned. */
+const DIAL_FALLBACK: Readonly<Record<string, number>> = {
+  [AppSettingKeys.moderationAutomodFloodBurst]: 5,
+  [AppSettingKeys.moderationAutomodFloodPerMinute]: 12,
+  [AppSettingKeys.moderationAutomodNewAccountBurst]: 3,
+  [AppSettingKeys.moderationAutomodNewAccountPerMinute]: 4,
+  [AppSettingKeys.moderationAutomodRepeats]: 3,
+  [AppSettingKeys.moderationAutomodBreakerNodePerMinute]: 60,
+  [AppSettingKeys.moderationAutomodBreakerNewAccountsPerMinute]: 20,
+  [AppSettingKeys.moderationAutomodHostFilterFlags]: 3,
+};
+
+/**
+ * ⭐ A numeric automod dial: what a seat TUNED it to (the latest `tune`
+ * entry), else the setting (the Prime Minister's `config`), else the
+ * shipped value. A tune is the record's, so it survives a restart and is
+ * in the log; `reports --tune <key> --to setting` hands the dial back.
+ */
+function dial(key: string): number {
+  const tuned = registry().tunedDials()?.get(key);
+  const raw = tuned ?? settingOr(key, '');
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : (DIAL_FALLBACK[key] ?? 1);
+}
+
+/** The bounds `tune` moves each dial within (`moderation.automod.bounds`), by key. */
+function tuneBounds(): Map<string, [number, number]> {
+  const out = new Map<string, [number, number]>();
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(settingOr(AppSettingKeys.moderationAutomodBounds, '{}'));
+  } catch (err) {
+    // @quiet a malformed bounds setting is the operator's to fix: said
+    // loudly, and no dial can be tuned until it is.
+    console.error('ModerationLogic: moderation.automod.bounds is not JSON — no dial can be tuned:', err);
+    return out;
+  }
+  for (const [key, pair] of Object.entries((parsed ?? {}) as Record<string, unknown>)) {
+    if (Array.isArray(pair) && pair.length === 2 && pair.every((v) => Number.isFinite(Number(v)))) {
+      out.set(key, [Number(pair[0]), Number(pair[1])]);
+    }
+  }
+  return out;
+}
+
+/** Load the tuned dials from the record: the latest `tune` row per key wins. */
+async function loadTunes(): Promise<void> {
+  const rows = await ModerationEvent.find<ModerationEvent>({ kind: 'tune' }, { sort: { n: 1 } });
+  const dials = new Map<string, string>();
+  for (const r of rows) {
+    if (!r.setting) continue;
+    if (r.setting.to === null) dials.delete(r.setting.key);
+    else dials.set(r.setting.key, r.setting.to);
+  }
+  registry().setTunedDials(dials);
+}
+
+/* ─────────────────────────── automod (D16) ────────────────────────── */
+
+/** A link, as automod reads one: a scheme, `www.`, or a bare domain on a common suffix. */
+const LINK = /\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|gg|tv|ly|me|co|xyz|ru|app|dev|link|info|biz)\b/i;
+
+/** A line folded for the repeats count: case, spacing and punctuation do not make it new. */
+function sameness(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+/** Drop the stamps older than `since` from a ring kept in time order. */
+function prune(ring: number[], since: number): void {
+  let drop = 0;
+  while (drop < ring.length && ring[drop]! < since) drop++;
+  if (drop > 0) ring.splice(0, drop);
+}
+
+/** The counting window (`moderation.automod.window`, 1m shipped), in ms. */
+function automodWindow(): number {
+  return durationSetting(AppSettingKeys.moderationAutomodWindow, MINUTE);
+}
+
+/** A per-minute dial scaled to the counting window. */
+function perWindow(perMinute: number): number {
+  return Math.max(1, Math.round((perMinute * automodWindow()) / MINUTE));
+}
+
+/**
+ * ⭐ Automod's say on one expression (D2's fourth question; D16), after the
+ * filter, the person's acts and the node's mode have admitted it. Nothing
+ * is hidden but the host filter's words and a flood: everything else
+ * automod notices it FLAGS for a seat to look at.
+ *
+ * In order: a released line passes once → a slow hold in force at the node
+ * → a first-hour account's link → the person's refill bucket at the node
+ * (smaller in the first hour) and their repeats → (admitted) the node's
+ * circuit breaker counts it.
+ *
+ * With `filtered`, the host's filter refused the line: it is counted
+ * toward the repeated-attempts flag and nothing else is asked.
+ *
+ * @nothing the line is admitted (or, `filtered`, only counted).
+ */
+function automodRefusalImpl(subject: ModerationSubject, nodeKey: string, ask: AutomodAsk): Refusal | null {
+  const reg = registry();
+  const at = now();
+  const node = new ModerationNode(nodeKey);
+  const words = ask.where ?? node.label();
+  if (ask.filtered === true) {
+    noteFiltered(subject, node, at);
+    return null;
+  }
+  if (reg.takePass(subject.key)) return null;
+  for (const s of activeOf(subject.key)) {
+    if (s.act() === 'slow' && !s.isMode() && s.covers(node)) {
+      return s.noticeFor(at, s.node().equals(node) ? words : s.node().label());
+    }
+  }
+  const newWindow = durationSetting(AppSettingKeys.moderationAutomodNewAccountWindow, HOUR);
+  // Account age is real time (an account is as old as it is; the sanction
+  // clock moves acts, not birthdays).
+  const isNew = ask.accountCreatedAt !== null && Date.now() - ask.accountCreatedAt < newWindow;
+  if (isNew && ask.text !== null && LINK.test(ask.text)) {
+    return new Refusal('automod-new-account-link', { window: spanText(newWindow) });
+  }
+  const burst = Math.trunc(dial(isNew ? AppSettingKeys.moderationAutomodNewAccountBurst : AppSettingKeys.moderationAutomodFloodBurst));
+  const perMinute = dial(isNew ? AppSettingKeys.moderationAutomodNewAccountPerMinute : AppSettingKeys.moderationAutomodFloodPerMinute);
+  const here = `${subject.key}|${nodeKey}`;
+  const bucket = reg.bucket(`${here}|${burst}/${perMinute}`, () => new TokenBucket(Math.max(1, burst), perMinute / 60, at));
+  let flood: 'burst' | 'repeats' | null = bucket.tryTake(at) ? null : 'burst';
+  if (flood === null && ask.text !== null && ask.text.trim() !== '') {
+    const said = reg.said(here);
+    const since = at - automodWindow();
+    while (said.length > 0 && said[0]!.at < since) said.shift();
+    const folded = sameness(ask.text);
+    const before = said.filter((l) => l.text === folded).length;
+    said.push({ at, text: folded });
+    if (said.length > 50) said.shift();
+    if (before >= Math.trunc(dial(AppSettingKeys.moderationAutomodRepeats))) flood = 'repeats';
+  }
+  if (flood !== null) {
+    const holdMs = durationSetting(AppSettingKeys.moderationAutomodSlowHold, MINUTE);
+    tripFlood(subject, node, at, holdMs, flood);
+    return new Refusal('automod-slow', {
+      entry: 0,
+      seat: 'automod',
+      rule: 'uncited',
+      until: `for ${spanText(holdMs)}`,
+      where: words,
+      seconds: Math.max(1, Math.ceil(holdMs / SECOND)),
+    });
+  }
+  noteForBreaker(subject, node, at, isNew);
+  return null;
+}
+
+/** An automod entry's seat: the check that made it, never a person. */
+function automodSeat(check: string): ModerationSeatRef {
+  return { automod: check };
+}
+
+/** Write a trip off the line's path — a refusal is sync; the record is not. */
+function writeTrip(key: string, what: string, write: () => Promise<void>): void {
+  const reg = registry();
+  if (!PersistApi.isConnected() || !reg.beginTrip(key)) return;
+  void write()
+    .catch((err: unknown) => console.error(`ModerationLogic: automod could not record ${what}:`, err))
+    .finally(() => reg.endTrip(key));
+}
+
+/**
+ * ⭐ A flood (a burst, or the same line again and again): a self-ending
+ * `slow` hold on the person at the node, by seat *automod*, and a `flag`
+ * keeping the command they typed — a seat may release it (`reports <#>
+ * --release`) or mark the slowdown a false positive.
+ */
+function tripFlood(subject: ModerationSubject, node: ModerationNode, at: number, holdMs: number, why: 'burst' | 'repeats'): void {
+  const commandText = ExecutionContextApi.getCurrentCommandContext()?.commandText ?? null;
+  writeTrip(`flood|${subject.key}|${node.key()}`, 'a flood hold', async () => {
+    const hold = await append({
+      at,
+      kind: 'act',
+      act: 'slow',
+      subjectKey: subject.key,
+      playerId: subject.playerId,
+      node: node.key(),
+      until: at + holdMs,
+      class: 'hold',
+      seat: automodSeat('flood'),
+      rule: null,
+      note: why === 'burst' ? 'a burst of lines' : 'the same line, again and again',
+    });
+    await append({
+      at,
+      kind: 'flag',
+      subjectKey: subject.key,
+      playerId: subject.playerId,
+      node: node.key(),
+      seat: automodSeat('flood'),
+      refers: hold.n,
+      note: `automod slowed them (${why === 'burst' ? 'a burst of lines' : 'repeats'}) — entry ${hold.n}`,
+      held: commandText !== null ? { commandText } : null,
+    });
+    await refreshSubject(subject.key);
+  });
+}
+
+/**
+ * The host's filter refused one of this person's lines: inside the
+ * window, the `hostFilterFlags`-th refusal writes a flag (and the count
+ * starts again). The words are never kept.
+ */
+function noteFiltered(subject: ModerationSubject, node: ModerationNode, at: number): void {
+  const ring = registry().stamps(`filtered|${subject.key}`);
+  prune(ring, at - automodWindow());
+  ring.push(at);
+  if (ring.length < Math.trunc(dial(AppSettingKeys.moderationAutomodHostFilterFlags))) return;
+  const count = ring.length;
+  ring.length = 0;
+  writeTrip(`filtered|${subject.key}`, 'a host-filter flag', async () => {
+    await append({
+      at,
+      kind: 'flag',
+      subjectKey: subject.key,
+      playerId: subject.playerId,
+      node: node.key(),
+      seat: automodSeat('host-filter'),
+      note: `the host's filter refused ${count} of their lines inside ${spanText(automodWindow())}`,
+    });
+  });
+}
+
+/**
+ * ⭐ The circuit breaker: an admitted line counts toward its node's rate,
+ * and a first-hour account toward the node's newcomers. Over either dial
+ * inside the window, the node drops into the breaker's mode (slow, or
+ * emote-only when `moderation.automod.breaker.mode` says) until a seat
+ * ends it, and a flag says why. Never the realm — a breaker narrows a
+ * place or a channel, not everyone everywhere (lens 2).
+ */
+function noteForBreaker(subject: ModerationSubject, node: ModerationNode, at: number, isNew: boolean): void {
+  if (node.kind() === 'realm') return;
+  const reg = registry();
+  const since = at - automodWindow();
+  const lines = reg.stamps(`node|${node.key()}`);
+  prune(lines, since);
+  lines.push(at);
+  const newcomers = reg.newcomers(node.key());
+  for (const [k, seen] of newcomers) if (seen < since) newcomers.delete(k);
+  if (isNew) newcomers.set(subject.key, at);
+  const overRate = lines.length > perWindow(dial(AppSettingKeys.moderationAutomodBreakerNodePerMinute));
+  const overNew = newcomers.size > perWindow(dial(AppSettingKeys.moderationAutomodBreakerNewAccountsPerMinute));
+  if (!overRate && !overNew) return;
+  // Already in a mode here: nothing more to trip.
+  if ((reg.nodeModes() ?? []).some((m) => m.isActiveAt(at) && m.node().equals(node))) return;
+  const why = overRate
+    ? `${lines.length} lines inside ${spanText(automodWindow())}`
+    : `${newcomers.size} first-hour accounts inside ${spanText(automodWindow())}`;
+  lines.length = 0;
+  newcomers.clear();
+  const act: ModerationAct =
+    settingOr(AppSettingKeys.moderationAutomodBreakerMode, 'slow') === 'emote-only' ? 'emote-only' : 'slow';
+  // A breaker's slow mode spaces each person to the flood dial's own rate.
+  const slowSeconds =
+    act === 'slow'
+      ? Math.min(3600, Math.max(1, Math.ceil(60 / dial(AppSettingKeys.moderationAutomodFloodPerMinute))))
+      : null;
+  const backstop = durationSetting(AppSettingKeys.moderationHoldBackstop, FALLBACK.holdBackstop);
+  writeTrip(`breaker|${node.key()}`, 'a circuit breaker', async () => {
+    const mode = await append({
+      at,
+      kind: 'mode',
+      act,
+      subjectKey: null,
+      node: node.key(),
+      // It stands while someone looks: a seat ends it (`mute --entry <#>
+      // --lift`); the backstop is the latest it could stand.
+      until: at + backstop,
+      class: 'hold',
+      seat: automodSeat('breaker'),
+      rule: null,
+      slowSeconds,
+      note: why,
+    });
+    await append({
+      at,
+      kind: 'flag',
+      subjectKey: null,
+      node: node.key(),
+      seat: automodSeat('breaker'),
+      refers: mode.n,
+      note: `the circuit breaker: ${why} — the node is in ${act === 'slow' ? `slow mode (${slowSeconds}s)` : 'emote-only'}, entry ${mode.n}; end it with \`mute --entry ${mode.n} --lift\``,
+    });
+    await loadModes();
+  });
+}
+
+/* ─────────────────────────── tune (D16) ───────────────────────────── */
+
+/** The prefix every tunable dial shares; a seat may type the dial without it. */
+const AUTOMOD_PREFIX = 'moderation.automod.';
+
+/**
+ * ⭐ A seat moves one of automod's numeric dials inside its bounds — a
+ * `tune` entry, in the log, and the dial reads it from then on (over the
+ * setting). `setting` as the value hands the dial back to the setting.
+ * Automod is realm-wide, so the seat must reach the realm with a grant that
+ * may mute.
+ */
+async function tuneImpl(key: string, value: string): Promise<TuneAnswer> {
+  const actor = requireActingPerson('tune');
+  requireRecord('tune');
+  const typed = String(key ?? '').trim();
+  const full = typed.startsWith(AUTOMOD_PREFIX) ? typed : `${AUTOMOD_PREFIX}${typed}`;
+  const bounds = tuneBounds();
+  const range = bounds.get(full);
+  if (!range) {
+    return new Refusal('moderation-tune-unknown', {
+      key: typed,
+      keys: [...bounds.keys()].map((k) => k.slice(AUTOMOD_PREFIX.length)).join(', '),
+    });
+  }
+  const grant = await coveringGrant(actor, 'mute', null, new ModerationNode('realm'));
+  if (grant instanceof Refusal) return grant;
+  const raw = String(value ?? '').trim();
+  let to: string | null;
+  if (raw === 'setting') {
+    to = null;
+  } else {
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < range[0] || n > range[1]) {
+      return new Refusal('moderation-tune-out-of-bounds', {
+        key: full.slice(AUTOMOD_PREFIX.length),
+        value: String(value ?? ''),
+        min: range[0],
+        max: range[1],
+      });
+    }
+    to = String(n);
+  }
+  if (registry().tunedDials() === null) await loadTunes();
+  const from = String(dial(full));
+  const row = await append({
+    kind: 'tune',
+    node: 'realm',
+    seat: { organization: grant.organization, position: grant.position, label: grant.label },
+    actorPlayerId: actorIdOf(actor),
+    setting: { key: full, from, to },
+  });
+  await loadTunes();
+  return {
+    ok: true,
+    entry: row.n,
+    key: full.slice(AUTOMOD_PREFIX.length),
+    from,
+    to: String(dial(full)),
+    toSetting: to === null,
+  };
+}
+
+/* ─────────────────────────── release (D16) ────────────────────────── */
+
+/**
+ * ⭐ A held line released: the command the person typed is run again AS
+ * THEM, past automod once — if they are in the world. Their own words,
+ * their own body; nothing about the line is changed.
+ *
+ * @nothing nothing to re-run: the flag holds no line, or its speaker is not in the world.
+ */
+async function rerunHeld(row: ModerationEvent): Promise<boolean> {
+  const text = row.held?.commandText;
+  if (!text || row.playerId === null || row.subjectKey === null) return false;
+  const body = PlayerApi.findAvatarByPlayerId(row.playerId);
+  if (!body || !MixinApi.isModerated(body)) return false;
+  registry().grantPass(row.subjectKey);
+  try {
+    await body.releaseHeld(text);
+  } finally {
+    // A pass the line never used (refused before automod was asked) is
+    // not left for the person's next line.
+    registry().takePass(row.subjectKey);
+  }
+  return true;
 }
 
 /* ─────────────────────────── the conduct code ─────────────────────── */
@@ -1332,6 +1770,83 @@ async function logRowsOf(sanctions: readonly Sanction[]): Promise<LogRow[]> {
   return Promise.all(sanctions.map(logRowOf));
 }
 
+/** A seat's words from an entry's seat (an automod check reads `automod`). */
+function seatWords(seat: ModerationSeatRef | null): string {
+  if (seat === null) return 'a moderator';
+  return automodCheckOf(seat) !== null ? 'automod' : (seat as { label: string }).label;
+}
+
+/**
+ * The automod check an entry's seat names, or null for a seat held by a
+ * person. (A stored union, read by its discriminating field.)
+ *
+ * @nothing a person's seat: no automod check made the entry.
+ */
+function automodCheckOf(seat: ModerationSeatRef | null): string | null {
+  return (seat as { automod?: string } | null)?.automod ?? null;
+}
+
+/** What an automod flag was about, in the log's words. */
+const FLAG_WORDS: Readonly<Record<string, string>> = {
+  flood: 'an automod slowdown',
+  breaker: 'an automod circuit breaker',
+  'host-filter': "an automod flag on the host's filter",
+};
+
+/**
+ * ⭐ An OVERRIDE in the log (D16; requirements § Automod: *each is a logged
+ * act*): a seat releasing a held line, marking an automod flag a false
+ * positive or dismissing it, or tuning a dial. Same projection as an act —
+ * the seat, the node, never the person. A report's dismissal is not here:
+ * a report is not public, so neither is its handling.
+ *
+ * @nothing the row is the handling of a report, not of automod.
+ */
+async function overrideRowOf(row: ModerationEvent, flags: ReadonlyMap<number, ModerationEvent>): Promise<LogRow | null> {
+  const seat = seatWords(row.seat);
+  const base = { entry: row.n, at: row.at, seat, rule: null, until: null, class: 'hold' as const, lifted: false };
+  if (row.kind === 'tune' && row.setting) {
+    const dialName = row.setting.key.startsWith(AUTOMOD_PREFIX) ? row.setting.key.slice(AUTOMOD_PREFIX.length) : row.setting.key;
+    const to = row.setting.to === null ? 'back to its setting' : `to ${row.setting.to}`;
+    return { ...base, act: 'tune', node: 'the realm', line: `${seat} tuned automod's ${dialName} from ${row.setting.from} ${to}` };
+  }
+  const flag = row.refers !== null ? flags.get(row.refers) : undefined;
+  if (row.kind !== 'resolve' || !flag || !row.resolution) return null;
+  const where = await whereOf(new ModerationNode(row.node ?? 'realm'));
+  const check = automodCheckOf(flag.seat) ?? '';
+  const what = FLAG_WORDS[check] ?? 'an automod flag';
+  const line =
+    row.resolution === 'release'
+      ? `${seat} released a line automod held in ${where}`
+      : row.resolution === 'false-positive'
+        ? `${seat} marked ${what} in ${where} a false positive`
+        : `${seat} dismissed ${what} in ${where}`;
+  return { ...base, act: row.resolution, node: where, line };
+}
+
+/**
+ * Rows of the record as the log reads them: acts and modes folded with
+ * their amendments, overrides of automod in their own words, newest first.
+ */
+async function logOf(rows: readonly ModerationEvent[]): Promise<LogRow[]> {
+  const acts = rows.filter((r) => r.kind === 'act' || r.kind === 'mode');
+  const folded = new Map((await logRowsOf(await foldActs(acts))).map((r) => [r.entry, r]));
+  const refersTo = [...new Set(rows.filter((r) => r.kind === 'resolve' && r.refers !== null).map((r) => r.refers!))];
+  const flags = new Map<number, ModerationEvent>();
+  if (refersTo.length > 0) {
+    for (const f of await ModerationEvent.find<ModerationEvent>({ n: { $in: refersTo }, kind: 'flag' })) flags.set(f.n, f);
+  }
+  const out: LogRow[] = [];
+  for (const r of rows) {
+    const shown = folded.get(r.n) ?? (r.kind === 'resolve' || r.kind === 'tune' ? await overrideRowOf(r, flags) : null);
+    if (shown) out.push(shown);
+  }
+  return out;
+}
+
+/** The kinds of entry a log reads: acts, modes, and the overrides of automod. */
+const LOGGED: readonly string[] = ['act', 'mode', 'resolve', 'tune'];
+
 async function historyImpl(view: HistoryView, page: number, before?: number): Promise<LogRow[]> {
   if (!PersistApi.isConnected()) return [];
   const skip = Math.max(0, Math.trunc(page)) * PAGE_SIZE;
@@ -1340,8 +1855,8 @@ async function historyImpl(view: HistoryView, page: number, before?: number): Pr
   // already shown — a page number moves under a reader as entries land.
   const older = before !== undefined && Number.isInteger(before) ? { n: { $lt: before } } : {};
   if (view === 'public') {
-    const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: ['act', 'mode'] }, ...older }, opts);
-    return logRowsOf(await foldActs(acts));
+    const rows = await ModerationEvent.find<ModerationEvent>({ kind: { $in: [...LOGGED] }, ...older }, opts);
+    return logOf(rows);
   }
   const actor = requireActingPerson('history');
   if (view === 'mine') {
@@ -1354,12 +1869,12 @@ async function historyImpl(view: HistoryView, page: number, before?: number): Pr
   const reaches: ModerationNode[] = [];
   for (const g of await grantsOf(actor)) reaches.push(...(await reachOf(g)));
   if (reaches.length === 0) return [];
-  const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: ['act', 'mode'] }, ...older }, { sort: { at: -1 } });
+  const acts = await ModerationEvent.find<ModerationEvent>({ kind: { $in: [...LOGGED] }, ...older }, { sort: { at: -1 } });
   const inReach = acts.filter((a) => {
     const node = new ModerationNode(a.node ?? 'realm');
     return reaches.some((r) => r.covers(node));
   });
-  return logRowsOf(await foldActs(inReach.slice(skip, skip + PAGE_SIZE)));
+  return logOf(inReach.slice(skip, skip + PAGE_SIZE));
 }
 
 /* ─────────────────────────── targeting ────────────────────────────── */
@@ -1568,14 +2083,23 @@ async function reachesOf(actor: Stuff): Promise<ModerationNode[]> {
   return out;
 }
 
-/** The entries an act or a resolution has answered, of these. */
+/**
+ * The entries an act or a resolution has answered, of these. ⚠ A RELEASE
+ * answers nothing: it is about the held line, not the flag — the flag
+ * stays open until a seat dismisses it or marks it a false positive.
+ */
 async function answeredOf(ns: readonly number[]): Promise<Set<number>> {
   if (ns.length === 0) return new Set();
   const rows = await ModerationEvent.find<ModerationEvent>({
     kind: { $in: ['act', 'resolve'] },
     refers: { $in: [...ns] },
   });
-  return new Set(rows.map((r) => r.refers).filter((n): n is number => typeof n === 'number'));
+  return new Set(
+    rows
+      .filter((r) => !(r.kind === 'resolve' && r.resolution === 'release'))
+      .map((r) => r.refers)
+      .filter((n): n is number => typeof n === 'number'),
+  );
 }
 
 /** One queue row, in a seat's words — never naming who filed a report. */
@@ -1602,6 +2126,7 @@ async function queueRowOf(row: ModerationEvent, open: boolean): Promise<QueueRow
     // build nobody — the Court build, or a second judge.
     awaiting: row.kind === 'appeal' ? 'a second reviewer' : null,
     open: row.kind === 'appeal' ? true : open,
+    held: row.held?.commandText ?? null,
     evidence: (row.evidence ?? []).map((e) => ({ at: e.at, topic: e.topic, body: e.body })),
   };
 }
@@ -1635,8 +2160,10 @@ async function queueImpl(opts: { entry?: number }): Promise<QueueRow[] | Refusal
 }
 
 /**
- * Close a report or a flag without an act — appended, never an edit. The
- * seat must reach where it landed. ⛔ An appeal is refused: it is decided
+ * Close a report or a flag without an act — appended, never an edit:
+ * dismissed, a false positive, or (an automod flood flag) its held line
+ * released and run again as its speaker. The seat must reach where it
+ * landed. ⛔ An appeal is refused: it is decided
  * by a second reviewer, never by a seat that may have acted, and in this
  * build there is no such seat.
  */
@@ -1647,6 +2174,13 @@ async function resolveImpl(entry: number, how: Resolution): Promise<ResolveAnswe
   if (row !== null && row.kind === 'appeal') return new Refusal('moderation-appeal-awaits-review', { entry });
   if (row === null || (row.kind !== 'report' && row.kind !== 'flag')) {
     return new Refusal('moderation-no-such-entry', { entry });
+  }
+  // Only automod's flood flag holds a line to release.
+  if (how === 'release') {
+    if (!row.held?.commandText) return new Refusal('moderation-nothing-held', { entry });
+    // A held line runs again once.
+    const earlier = await ModerationEvent.find<ModerationEvent>({ kind: 'resolve', refers: entry, resolution: 'release' });
+    if (earlier[0]) return new Refusal('moderation-already-released', { entry, release: earlier[0].n });
   }
   if ((await answeredOf([entry])).has(entry)) return new Refusal('moderation-no-such-entry', { entry });
   const node = new ModerationNode(row.node ?? 'realm');
@@ -1669,7 +2203,9 @@ async function resolveImpl(entry: number, how: Resolution): Promise<ResolveAnswe
     seat: { organization: seat.organization, position: seat.position, label: seat.label },
     actorPlayerId: actorIdOf(actor),
   });
-  return { ok: true, entry: done.n, refers: entry, resolution: how };
+  // A released line runs again as its speaker — if they are in the world.
+  const rerun = how === 'release' ? await rerunHeld(row) : false;
+  return { ok: true, entry: done.n, refers: entry, resolution: how, ...(how === 'release' ? { rerun } : {}) };
 }
 
 /**
@@ -1825,5 +2361,23 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public setClockOffset(ms: number): Promise<{ persisted: boolean }> {
     return setClockOffsetImpl(ms);
+  }
+
+  /** See {@link ModerationApi.hostFilterRefusal}. */
+  @CallSecurity(ModerationApiCallers)
+  public hostFilterRefusal(text: string): Refusal | null {
+    return hostFilterRefusalImpl(text);
+  }
+
+  /** See {@link ModerationApi.automodRefusal}. */
+  @CallSecurity(ModerationApiCallers)
+  public automodRefusal(nodeKey: string, subject: ModerationSubject, ask: AutomodAsk): Refusal | null {
+    return automodRefusalImpl(subject, nodeKey, ask);
+  }
+
+  /** See {@link ModerationApi.tune}. */
+  @CallSecurity(ModerationApiCallers)
+  public tune(key: string, value: string): Promise<TuneAnswer> {
+    return tuneImpl(key, value);
   }
 }

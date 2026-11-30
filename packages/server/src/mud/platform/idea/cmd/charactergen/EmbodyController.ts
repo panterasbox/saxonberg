@@ -28,6 +28,7 @@ import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
 import { StuffApi } from "../../../../api/stuff";
 import { AppApi } from "../../../../api/app";
+import { ModerationApi } from "../../../../api/moderation";
 import { Currency, BankingApi, Money } from "../../../../api/banking";
 import { ConnectionApi } from "../../../../api/connection";
 import { MixinApi } from "../../../../api/mixin";
@@ -122,7 +123,10 @@ interface CharGenConfig {
   startingKit?: StartingKitEntry[];
 }
 
-// ---- Name validation (inline; real moderation deferred) -----------
+// ---- Name validation ----------------------------------------------
+// Two guards, two jobs (moderation-go-live C2): the reserved words below
+// keep a character from impersonating the server; the host's filter
+// (`ModerationApi.hostFilterRefusal`) keeps the host's words out of a name.
 
 const NAME_DENYLIST = ["admin", "system", "moderator", "null", "root"];
 const NAME_RE = /^\p{L}+(?:[-'\p{L}]*\p{L})?$/u;
@@ -351,6 +355,11 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
       const trimmed = v.trim();
       if (trimmed === "" || trimmed.toLowerCase() === "reroll")
         return undefined;
+      // The host's filter reads the whole name, so a word spaced across
+      // given name and surname is read as the word it spells.
+      if (ModerationApi.hostFilterRefusal(trimmed) !== null) {
+        return "That word isn't allowed in shared spaces on this server.";
+      }
       const parts = trimmed.split(/\s+/);
       const givenErr = validateNameToken(parts[0]!, "Given name");
       if (givenErr) return givenErr;

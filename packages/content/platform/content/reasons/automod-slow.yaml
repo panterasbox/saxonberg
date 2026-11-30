@@ -1,5 +1,6 @@
-# Automod's flood hold (D16): a self-ending slow hold — the line is kept for
-# a seat holder to release.
+# Automod's flood hold (D16): a burst, or the same line again and again,
+# slows the person at that node for a self-ending hold. The line that
+# tripped it is kept for a seat holder to release (`reports <#> --release`).
 facts:
   entry: number
   seat: text
@@ -7,5 +8,5 @@ facts:
   until: text
   where: text
   seconds: number
-says: "You're sending lines too fast in {{ where }}. Wait {{ seconds }} seconds; your last line was held for a moderator to look at."
+says: "Automod has slowed you in {{ where }}: you were sending lines too fast. You can speak there again in {{ seconds }} seconds; the line that tripped it is kept for a moderator to look at."
 topic: shell.error

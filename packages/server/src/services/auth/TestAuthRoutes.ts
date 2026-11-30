@@ -72,6 +72,7 @@ export class TestAuthRoutes {
             linked?: unknown;
             characters?: unknown;
             character?: unknown;
+            accountAgeS?: unknown;
           }
         | undefined;
       const handle = String(body?.handle ?? 'default');
@@ -146,9 +147,16 @@ export class TestAuthRoutes {
         res.status(400).json({ error: `character must be an index 0–${MAX_CHARACTERS - 1}` });
         return;
       }
+      // How old the account is, in seconds (moderation W6: automod's first hour).
+      const ageOk = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 10 * 365 * 86_400;
+      if (body?.accountAgeS !== undefined && !ageOk(body.accountAgeS)) {
+        res.status(400).json({ error: 'accountAgeS must be a number of seconds, 0 to ten years' });
+        return;
+      }
       const cast: TestCast = {
         ...(count(body?.characters) ? { characters: body.characters } : {}),
         ...(index(body?.character) ? { character: body.character } : {}),
+        ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),
       };
 
       void TestHooks.authenticate(

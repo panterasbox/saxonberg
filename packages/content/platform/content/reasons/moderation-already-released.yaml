@@ -1,0 +1,7 @@
+# `reports <#> --release` on a flag whose held line already ran again — a
+# held line is released once.
+facts:
+  entry: number
+  release: number
+says: "The line held under entry {{ entry }} was already released (entry {{ release }})."
+topic: shell.error

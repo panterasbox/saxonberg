@@ -21,6 +21,8 @@ describe('TokenBucket', () => {
     const b = new TokenBucket(1, 1, 10_000);
     expect(b.tryTake(10_000)).toBe(true);
     expect(b.tryTake(5_000)).toBe(false);
+    // …and refills again from where the clock now reads, not from its old reading.
+    expect(b.tryTake(6_000)).toBe(true);
   });
 
   it('a bucket that can let nothing through is a misconfiguration', () => {

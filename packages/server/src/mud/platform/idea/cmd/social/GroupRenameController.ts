@@ -4,6 +4,7 @@
 
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
+import { ModerationApi } from '../../../../api/moderation';
 import { GroupControllerBase, type GroupModel } from './GroupControllerBase';
 
 export default class GroupRenameController extends GroupControllerBase {
@@ -15,6 +16,9 @@ export default class GroupRenameController extends GroupControllerBase {
     if (!oldName || !newName) {
       return this.fail(context, 'old and new names required', 'name-required');
     }
+    // A group's name is the host filter's too (D12).
+    const filtered = ModerationApi.hostFilterRefusal(newName);
+    if (filtered !== null) return this.refuse(context, filtered);
     const g = await this.findGroupByName(oldName);
     if (!g) return this.fail(context, `No group '${oldName}'.`, 'no-such-group');
     // The owner rule and the unique name are the group's (C71).

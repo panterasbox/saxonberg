@@ -36,6 +36,17 @@
  *   from the sign-in screen: filed, awaiting a second reviewer, in the
  *   founder's queue).
  *
+ * - **W6** — steps 4–7 (the host's filter over the fixture of INVENTED
+ *   tokens — `zorp`, with `Scunzorpe` the Scunthorpe case — in Help, spaced
+ *   and look-alike, as a character's name and a list's, and exempt in a 1:1
+ *   DM; three refusals flag; a flood slowed, ending itself, its held line
+ *   released and the slowdown marked a false positive — both in the log —
+ *   and the first-hour dials tuned for the rest of the drive; a first-hour
+ *   link refused while Bea's, an older account's, is delivered) and step 22
+ *   (a spike of lines, then of first-hour accounts, drops Help into slow
+ *   mode and then emote-only, each flagged, each ended by the founder).
+ *   ⚠ Written, NOT run in W6 (no world boots in this phase).
+ *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
  *
@@ -126,6 +137,10 @@ const note = (line: string): void => {
 
 /** Entries this run must end: lifted in afterAll so a rerun starts clean. */
 const live: number[] = [];
+/** Automod dials this run tuned (handed back in afterAll). */
+const tuned: string[] = [];
+/** Settings this run configured, and the shipped value each goes back to. */
+const configured = new Map<string, string>();
 
 suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, report and appeal (W1–W5)', () => {
   beforeAll(async () => {
@@ -133,15 +148,20 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     iffyName = uniqueHandle('mgl-iffy');
     iffy = await Session.open(iffyName, { startLocation: PLAZA, forwardedFor: IFFY_ADDR });
     beaName = uniqueHandle('mgl-bea');
-    bea = await Session.open(beaName, { startLocation: PLAZA });
+    // Bea and Cal are established accounts (a day old); Iffy is in their
+    // first hour — automod's first-hour limits are step 7's (W6).
+    bea = await Session.open(beaName, { startLocation: PLAZA, accountAgeS: 86_400 });
     calName = uniqueHandle('mgl-cal');
-    cal = await Session.open(calName, { startLocation: PLAZA });
+    cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
     for (const s of [founder, iffy, bea]) await s.cmd('chat join help');
     await founder.cmd('testharness sanction-clock clear');
   }, 300_000);
 
   afterAll(async () => {
     for (const n of live) await founder?.cmd(`mute --entry ${n} --lift`).catch(() => undefined);
+    // The dials this run tuned or configured go back (W6).
+    for (const dial of tuned) await founder?.cmd(`reports --tune ${dial} --to setting`).catch(() => undefined);
+    for (const [key, value] of configured) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
     for (const s of [founder, iffy, bea, cal, dee]) if (s?.isOpen()) s.close();
     console.log(`\n── moderation-go-live drive record ──\n${record.join('\n')}\n`);
@@ -168,6 +188,128 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(help.text, help.text).toMatch(/Play your own character/);
     note(`1 green: 8 rules on the web and in \`help conduct\`; the log read anonymously (${rows.length} row(s))`);
   }, 60_000);
+
+
+  /* ───────────── W6 — the host's filter and automod (steps 4–7) ───────────── */
+
+  it('step 4 [instant · player] — the host\'s word in Help is refused with the plain reason and nobody receives it; spaced and look-alike too; Scunzorpe passes; refused as a name and a list name; a 1:1 DM is exempt', async () => {
+    const plainReason = /That word isn't allowed in shared spaces on this server\./;
+    for (const line of ['chat help you zorp', 'chat help z o r p', 'chat help you zоrp']) {
+      bea.clearCaptures();
+      const refused = await say(iffy, line);
+      expect(reasonOf(refused.r), `${line}: ${JSON.stringify(refused.r.notes)}`).toBe('host-filter');
+      expect(refused.text, refused.text).toMatch(plainReason);
+      await bea.listen(600).catch(() => '');
+      expect(bodies(bea, 'speech.channel'), 'nobody receives it').not.toMatch(/z\s?.?\s?r\s?p\b/i);
+    }
+    bea.clearCaptures();
+    expectOk(await iffy.cmd('chat help the road to Scunzorpe is long'));
+    await bea.listen(1_000).catch(() => '');
+    expect(bodies(bea, 'speech.channel'), 'a word that contains it passes').toContain('Scunzorpe');
+
+    const listName = await say(iffy, `contacts add ${beaName} zorp`);
+    expect(reasonOf(listName.r), JSON.stringify(listName.r.notes)).toBe('host-filter');
+    await expect(
+      Session.embody(uniqueHandle('mgl-zorp'), { name: 'Zorp' }),
+      'a new character named with the word',
+    ).rejects.toThrow(/isn't allowed in shared spaces/);
+
+    bea.clearCaptures();
+    expectOk(await iffy.cmd(`dm ${beaName} zorp, between us`));
+    await bea.listen(1_000).catch(() => '');
+    expect(bodies(bea, 'speech.comms'), 'a one-to-one DM is exempt').toContain('zorp, between us');
+    note('4 green: refused in Help plain, spaced and look-alike; Scunzorpe delivered; refused as a name and a list name; the 1:1 DM delivered');
+  }, 120_000);
+
+  it('step 5 [instant · player] — three tries at the host\'s word inside a minute: a flag in the founder\'s `reports`', async () => {
+    for (let i = 0; i < 3; i++) {
+      const r = await say(iffy, 'say zorp');
+      expect(reasonOf(r.r), JSON.stringify(r.r.notes)).toBe('host-filter');
+    }
+    const queue = await say(founder, 'reports');
+    const flag = new RegExp(`#(\\d+) · .+ · flag · about .+ · in .+`).exec(queue.text);
+    expect(flag, queue.text).not.toBeNull();
+    const one = await say(founder, `reports ${flag![1]}`);
+    expect(one.text, one.text).toMatch(/the host's filter refused 3 of their lines/);
+    expect(one.text, '⛔ the flag never keeps the word').not.toMatch(/\bzorp\b/i);
+    // Leave the queue as the steps after it expect: this flag is looked at.
+    expectOk((await say(founder, `reports dismiss ${flag![1]}`)).r);
+    note(`5 green: flag ${flag![1]} after three refusals; the word not kept`);
+  }, 120_000);
+
+  it('step 6 [instant · player] — a burst in Help is slowed and told why; seconds later Iffy speaks; the held line released and the slowdown marked a false positive, both in the log', async () => {
+    bea.clearCaptures();
+    let slowed: { r: CommandResult; text: string } | null = null;
+    let tripped = '';
+    for (let i = 0; i < 8 && slowed === null; i++) {
+      const line = `chat help flood line ${i}`;
+      const r = await say(iffy, line, 200);
+      if (reasonOf(r.r) === 'automod-slow') {
+        slowed = r;
+        tripped = line;
+      }
+    }
+    expect(slowed, 'a first-hour burst is slowed inside eight lines').not.toBeNull();
+    expect(slowed!.text, slowed!.text).toMatch(/Automod has slowed you in Help: you were sending lines too fast\. You can speak there again in \d+ seconds/);
+    await bea.listen(800).catch(() => '');
+    expect(bodies(bea, 'speech.channel'), 'the line that tripped it reached nobody').not.toContain(tripped.slice('chat help '.length));
+
+    const queue = await say(founder, 'reports');
+    const flagNo = Number(new RegExp(`#(\\d+) · .+ · flag · about .+ · in Help`).exec(queue.text)?.[1] ?? 0);
+    expect(flagNo, queue.text).toBeGreaterThan(0);
+    const detail = await say(founder, `reports ${flagNo}`);
+    expect(detail.text, detail.text).toContain(`Held line: ${tripped}`);
+    const holdNo = Number(/automod slowed them .+ — entry (\d+)/.exec(detail.text)?.[1] ?? 0);
+    expect(holdNo, detail.text).toBeGreaterThan(0);
+
+    // It ends itself: the clock past the hold (and the bucket refilled), Iffy speaks.
+    expectOk(await founder.cmd('testharness sanction-clock 2m'));
+    bea.clearCaptures();
+    expectOk(await iffy.cmd('chat help back again'));
+    await bea.listen(1_000).catch(() => '');
+    expect(bodies(bea, 'speech.channel')).toContain('back again');
+
+    // The founder releases the held line: it runs again, as Iffy.
+    bea.clearCaptures();
+    const released = await say(founder, `reports ${flagNo} --release`);
+    expectOk(released.r);
+    expect(released.text, released.text).toMatch(new RegExp(`Released the line held under entry ${flagNo}: it ran again as its speaker`));
+    await bea.listen(1_000).catch(() => '');
+    expect(bodies(bea, 'speech.channel'), bodies(bea, 'speech.channel')).toContain(tripped.slice('chat help '.length));
+    const fp = await say(founder, `reports dismiss ${flagNo} --false-positive`);
+    expectOk(fp.r);
+    expect(fp.text, fp.text).toMatch(new RegExp(`Entry ${flagNo} is marked a false positive`));
+    // The hold is lifted before the clock goes back (it would stand again on
+    // the real clock), and the first-hour dials are tuned for the rest of the drive.
+    expectOk((await say(founder, `mute --entry ${holdNo} --lift`)).r);
+    expectOk(await founder.cmd('testharness sanction-clock clear'));
+    for (const [dial, to] of [['newAccount.burst', '20'], ['newAccount.perMinute', '60']] as const) {
+      const t = await say(founder, `reports --tune ${dial} --to ${to}`);
+      expectOk(t.r);
+      expect(t.text, t.text).toMatch(new RegExp(`Automod's ${dial.replace('.', '\\.')} is tuned from \\d+ to ${to}`));
+      tuned.push(dial);
+    }
+    const tooFar = await say(founder, 'reports --tune newAccount.burst --to 500');
+    expect(reasonOf(tooFar.r), JSON.stringify(tooFar.r.notes)).toBe('moderation-tune-out-of-bounds');
+
+    const log = await say(founder, 'reports log');
+    expect(log.text, log.text).toMatch(/the High Constable released a line automod held in Help/);
+    expect(log.text, log.text).toMatch(/the High Constable marked an automod slowdown in Help a false positive/);
+    expect(log.text, log.text).toMatch(/the High Constable tuned automod's newAccount\.burst from \d+ to 20/);
+    expect(log.text, '⛔ the log names nobody').not.toContain(iffyName);
+    note(`6 green: slowed at "${tripped}" (flag ${flagNo}, hold ${holdNo}); spoke again on the moved clock; released, marked a false positive, the hold lifted, two dials tuned — all in the log`);
+  }, 180_000);
+
+  it('step 7 [instant · player] — Iffy, in their first hour, posts a link: refused; Bea, an older account, posts one: delivered', async () => {
+    const refused = await say(iffy, 'chat help look at https://example.com/free');
+    expect(reasonOf(refused.r), JSON.stringify(refused.r.notes)).toBe('automod-new-account-link');
+    expect(refused.text, refused.text).toMatch(/New accounts can't post links for their first 1 hour/);
+    iffy.clearCaptures();
+    expectOk(await bea.cmd('chat help the schedule is at https://example.com/schedule'));
+    await iffy.listen(1_000).catch(() => '');
+    expect(bodies(iffy, 'speech.channel')).toContain('https://example.com/schedule');
+    note('7 green: the first-hour link refused; the day-old account\'s delivered');
+  }, 120_000);
 
   let report = 0;
 
@@ -521,4 +663,70 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(reasonOf(dismissed.r), JSON.stringify(dismissed.r.notes)).toBe('moderation-appeal-awaits-review');
     note(`18 green: appeal ${appeal} of entry ${accountBan} filed at the door; queued, awaiting a second reviewer; no seat may dismiss it`);
   }, 120_000);
+
+  it('step 22 [instant · staged] — a spike of lines drops Help into slow mode, and a spike of first-hour accounts (configured so) into emote-only; each flagged; the founder ends each, logged', async () => {
+    const shipped = [
+      ['moderation.automod.breaker.nodePerMinute', '60'],
+      ['moderation.automod.breaker.newAccountsPerMinute', '20'],
+      ['moderation.automod.breaker.mode', 'slow'],
+    ] as const;
+    for (const [key, value] of shipped) configured.set(key, value);
+    // The Prime Minister lowers the line rate the breaker trips on.
+    expectOk(await founder.cmd('config moderation.automod.breaker.nodePerMinute 5'));
+    const crowd: Session[] = [];
+    try {
+      for (let i = 0; i < 6; i++) {
+        const s = await Session.open(uniqueHandle(`mgl-spike${i}`), { startLocation: PLAZA, accountAgeS: 86_400 });
+        await s.cmd('chat join help');
+        crowd.push(s);
+      }
+      for (const [i, s] of crowd.entries()) await s.cmd(`chat help spike line ${i}`);
+      await crowd[0]!.listen(1_000).catch(() => '');
+      const queue = await say(founder, 'reports');
+      const flagNo = Number(/#(\d+) · .+ · flag · about someone · in Help/.exec(queue.text)?.[1] ?? 0);
+      expect(flagNo, queue.text).toBeGreaterThan(0);
+      const detail = await say(founder, `reports ${flagNo}`);
+      expect(detail.text, detail.text).toMatch(/the circuit breaker: \d+ lines inside 1 minute — the node is in slow mode/);
+      const modeNo = Number(/entry (\d+); end it with/.exec(detail.text)?.[1] ?? 0);
+      expect(modeNo, detail.text).toBeGreaterThan(0);
+      // Everyone there now waits between lines.
+      expectOk(await bea.cmd('chat help one'));
+      const waits = await say(bea, 'chat help two');
+      expect(reasonOf(waits.r), JSON.stringify(waits.r.notes)).toBe('moderation-node-slow');
+      expect(waits.text, waits.text).toMatch(/Help is in slow mode\. You can speak again in \d+ seconds/);
+      const ended = await say(founder, `mute --entry ${modeNo} --lift`);
+      expectOk(ended.r);
+      expectOk((await say(founder, `reports dismiss ${flagNo}`)).r);
+
+      // Configured so: emote-only, tripped by first-hour accounts arriving.
+      expectOk(await founder.cmd('config moderation.automod.breaker.nodePerMinute 60'));
+      expectOk(await founder.cmd('config moderation.automod.breaker.newAccountsPerMinute 2'));
+      expectOk(await founder.cmd('config moderation.automod.breaker.mode emote-only'));
+      for (let i = 0; i < 3; i++) {
+        const s = await Session.open(uniqueHandle(`mgl-raid${i}`), { startLocation: PLAZA });
+        await s.cmd('chat join help');
+        crowd.push(s);
+        await s.cmd(`chat help hello from raid ${i}`);
+      }
+      await bea.listen(1_000).catch(() => '');
+      const held = await say(bea, 'chat help words');
+      expect(reasonOf(held.r), JSON.stringify(held.r.notes)).toBe('moderation-node-emote-only');
+      const q2 = await say(founder, 'reports');
+      const flag2 = Number(/#(\d+) · .+ · flag · about someone · in Help/.exec(q2.text)?.[1] ?? 0);
+      const d2 = await say(founder, `reports ${flag2}`);
+      expect(d2.text, d2.text).toMatch(/the circuit breaker: \d+ first-hour accounts inside 1 minute — the node is in emote-only/);
+      const mode2 = Number(/entry (\d+); end it with/.exec(d2.text)?.[1] ?? 0);
+      expectOk((await say(founder, `mute --entry ${mode2} --lift`)).r);
+      expectOk((await say(founder, `reports dismiss ${flag2}`)).r);
+      expectOk(await bea.cmd('chat help words again'));
+
+      const log = await say(founder, 'reports log');
+      expect(log.text, log.text).toMatch(/automod slowed Help to one line each per \d+ seconds? uncited for 2 weeks \(lifted\)/);
+      expect(log.text, log.text).toMatch(/automod put Help in emote-only uncited for 2 weeks \(lifted\)/);
+      note(`22 green: slow mode ${modeNo} (flag ${flagNo}) and emote-only ${mode2} (flag ${flag2}) tripped and ended, both in the log`);
+    } finally {
+      for (const s of crowd) if (s.isOpen()) s.close();
+      for (const [key, value] of shipped) await founder.cmd(`config ${key} ${value}`).catch(() => undefined);
+    }
+  }, 240_000);
 });

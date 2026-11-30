@@ -10,8 +10,10 @@ purpose: |
   an eject, a ban or a deleted line is an `act` row; a lift, a new end or a
   late citation is an `amend` row that `refers` to it; a report, an
   automod flag and an appeal are entries too, and so is the handling of
-  one (`resolve`) and a node's slow or emote-only mode (`mode`). `n` is the
-  entry number people type.
+  one (`resolve` — dismissed, a false positive, a held line released) and a
+  node's slow or emote-only mode (`mode`), and a seat moving one of
+  automod's dials inside its bounds (`tune`). `n` is the entry number
+  people type.
 
   It is read three ways: the public log (seat, rule, node, act and
   duration — never the person), the person's own entries, and the history

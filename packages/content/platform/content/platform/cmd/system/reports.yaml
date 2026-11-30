@@ -20,6 +20,19 @@ help: |
   `reports dismiss <#>` closes a report or flag without an act;
   `--false-positive` says an automod flag was wrong.
 
+  **Automod** — it hides nothing but the host's words and a flood, and
+  flags the rest here. A flood (a burst, or the same line again and again)
+  slows the person where they said it for `moderation.automod.slowHold`
+  (1m) and keeps the line that tripped it: `reports <#> --release` runs
+  that line again as its speaker, past automod once, if they are in the
+  world. `mute --entry <#> --lift` ends an automod slowdown early, and ends
+  a circuit breaker's slow mode or emote-only on a channel or place.
+  `reports --tune <dial> --to <n>` moves one of automod's numeric dials
+  inside its bounds (`moderation.automod.bounds`) — everywhere, so it
+  needs a seat that reaches the realm; `--to setting` hands the dial back
+  to the Prime Minister's setting. Every release, false positive,
+  dismissal of a flag and tune is in the public log.
+
   ⚠ **An appeal is never decided by the seat that acted.** At launch no
   seat may decide one: each waits, labeled *awaiting a second reviewer*,
   and `reports dismiss` refuses it.
@@ -36,6 +49,18 @@ options:
     type: number
     field: before
     description: "With log or mine: the fifty entries older than entry <#>."
+  release:
+    type: boolean
+    field: release
+    description: "With <#>: run the line automod held as its speaker, past automod once (if they are in the world). Logged."
+  tune:
+    type: string
+    field: tune
+    description: "One of automod's dials (flood.burst, flood.perMinute, newAccount.burst, newAccount.perMinute, repeats, breaker.nodePerMinute, breaker.newAccountsPerMinute, hostFilterFlags), with --to. Logged."
+  to:
+    type: string
+    field: to
+    description: "With --tune: the dial's new value, a whole number inside its bounds — or `setting` to hand it back to its setting."
 args:
   - name: entry
     type: string
@@ -66,6 +91,10 @@ examples:
     note: Entry 14, with the lines its reporter was delivered
   - cmd: reports dismiss 14
     note: Close report 14 without an act
+  - cmd: reports 15 --release
+    note: Run the line automod held under flag 15 as its speaker
+  - cmd: reports --tune flood.burst --to 8
+    note: Let everyone a burst of eight lines before automod slows them
   - cmd: reports log
     note: The public log
   - cmd: reports mine

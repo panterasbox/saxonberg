@@ -16,6 +16,9 @@
 
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { Idea } from '../../lib/stuff/Idea';
 import { EmployedMixin } from '../../lib/employment/Employed';
 import Organization from '../../platform/idea/Organization';
@@ -371,8 +374,10 @@ class Body extends ModeratedMixin(VocalMixin(SensorMixin(ContainableMixin(NamedM
   public received: MessageFrame[] = [];
   public account = 'iffy';
   public character = '1';
+  /** When the account was made — absent: no record (automod reads it as established). */
+  public created: Date | undefined = undefined;
   public getUser(): User | undefined {
-    return { _id: this.account } as unknown as User;
+    return { _id: this.account, ...(this.created ? { createdAt: this.created } : {}) } as unknown as User;
   }
   public getPlayerId(): string {
     return `${this.account}-${this.character}`;
@@ -957,6 +962,237 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
       ExecutionContextApi.runRoot(Backend, 'findOrCreateUserFromProvider', () => ModerationApi.signupRefusal('203.0.113.9'), { acting: { system: 'auth' } }),
     ).resolves.toBeNull();
     await expect(as(iffy, () => ModerationApi.enforcePlaceBan(iffy.stuffId))).resolves.toBeUndefined();
+  });
+});
+
+/* ─────────────────────────── W6 — the host's filter and automod ───── */
+
+describe('W6 — the host\'s filter and automod', () => {
+  let iffy: Body;
+  let bea: Body;
+  let room: Place;
+  let dir: string;
+  const settings = new Map<string, string>();
+
+  /** Let the fire-and-forget trip writes land. */
+  const settle = async (): Promise<void> => {
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
+  };
+  const typed = (who: Body, text: string, node = HELP) =>
+    who.expressionRefusal({ kind: 'speech', node, where: 'Help', text, freeSlots: [], private: false });
+  const kinds = () => col('moderation_events').map((r) => `${r.kind}:${String(r.act ?? r.resolution ?? '')}`);
+
+  beforeEach(async () => {
+    // ⛔ Invented tokens only — no real slur is ever committed (D12).
+    dir = mkdtempSync(join(tmpdir(), 'host-filter-'));
+    writeFileSync(join(dir, 'list.txt'), '# invented\nzorp\nblicket\n');
+    process.env.HOST_FILTER_FILE = join(dir, 'list.txt');
+    settings.clear();
+    settings.set('moderation.realmOrganization', REALM_ORG);
+    settings.set(
+      'moderation.automod.bounds',
+      JSON.stringify({ 'moderation.automod.flood.burst': [1, 50], 'moderation.automod.breaker.nodePerMinute': [2, 1000] }),
+    );
+    vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) => settings.get(key)) as never);
+    room = makeStuffAtPath(() => new Place(), ROOM);
+    iffy = makeStuffAtPath(() => new Body(), '/test/agent/iffy-body');
+    iffy.setName('Iffy');
+    ContainmentApi.move(iffy, room);
+    bea = makeStuffAtPath(() => new Body(), '/test/agent/bea-body');
+    bea.account = 'bea';
+    bea.setName('Bea');
+    ContainmentApi.move(bea, room);
+    await ModerationApi.warm('account:iffy');
+  });
+
+  afterEach(() => {
+    delete process.env.HOST_FILTER_FILE;
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("⭐ a listed word is refused with the plain reason and nobody receives it; a word containing it passes", () => {
+    expect(() => iffy.say('you zorp')).toThrow(Refusal);
+    expect(bea.received).toHaveLength(0);
+    expect(typed(iffy, 'you zorp')?.reason).toBe('host-filter');
+    expect(typed(iffy, 'z o r p')?.reason).toBe('host-filter');
+    expect(typed(iffy, 'zоrp')?.reason).toBe('host-filter'); // a Cyrillic о
+    expect(typed(iffy, 'the road to Scunzorpe')).toBeNull();
+    iffy.say('the road to Scunzorpe');
+    expect(bea.received.map((f) => f.body).join()).toContain('Scunzorpe');
+  });
+
+  it('⭐ a one-to-one DM is exempt; a group DM is not', () => {
+    const ask = (priv: boolean) =>
+      iffy.expressionRefusal({ kind: 'speech', node: new ModerationNode('realm'), text: 'zorp', freeSlots: [], private: priv });
+    expect(ask(true)).toBeNull();
+    expect(ask(false)?.reason).toBe('host-filter');
+  });
+
+  it("an emote's free fill is read too — a filtered word cannot surface in a manner (the W2 test)", () => {
+    const r = iffy.expressionRefusal({ kind: 'emote', node: HELP, text: null, freeSlots: ['manner'], fills: ['zorpishly blicket'], private: false });
+    expect(r?.reason).toBe('host-filter');
+    // A name is refused at its site by the same pure question.
+    expect(ModerationApi.hostFilterRefusal('Blicket')?.reason).toBe('host-filter');
+    expect(ModerationApi.hostFilterRefusal('Blicketson')).toBeNull();
+  });
+
+  it('⭐ three refusals inside the window write a flag (never the words) — and the pure check counts nothing', async () => {
+    ModerationApi.hostFilterRefusal('zorp');
+    ModerationApi.hostFilterRefusal('zorp');
+    ModerationApi.hostFilterRefusal('zorp');
+    await settle();
+    expect(col('moderation_events')).toHaveLength(0);
+    for (let i = 0; i < 3; i++) typed(iffy, 'zorp');
+    await settle();
+    const flags = col('moderation_events').filter((r) => r.kind === 'flag');
+    expect(flags).toHaveLength(1);
+    expect(flags[0]).toMatchObject({ subjectKey: 'account:iffy', seat: { automod: 'host-filter' } });
+    expect(JSON.stringify(flags[0])).not.toContain('zorp');
+    const queue = (await as(founder, () => ModerationApi.queue())) as QueueRow[];
+    expect(queue.map((q) => q.kind)).toEqual(['flag']);
+  });
+
+  it("⛔ nobody may run up another person's automod count", async () => {
+    await expect(as(bea, async () => ModerationApi.automodRefusal(HELP.key(), iffy.moderationSubject(), { text: 'x', accountCreatedAt: null }))).rejects.toThrow();
+  });
+
+  it('⭐ a burst is slowed and told why; a hold is written with a flag keeping the line; it ends itself', async () => {
+    for (let i = 0; i < 5; i++) expect(typed(iffy, `line ${i}`)).toBeNull();
+    const slowed = typed(iffy, 'line 5');
+    expect(slowed?.reason).toBe('automod-slow');
+    expect(slowed?.facts).toMatchObject({ where: 'Help', seconds: 60 });
+    await settle();
+    expect(kinds()).toEqual(['act:slow', 'flag:']);
+    const [hold, flag] = col('moderation_events');
+    expect(hold).toMatchObject({ seat: { automod: 'flood' }, class: 'hold', node: HELP.key(), subjectKey: 'account:iffy' });
+    expect(flag).toMatchObject({ refers: hold!.n, seat: { automod: 'flood' } });
+    // The hold refuses at its node only — the room is free.
+    expect(typed(iffy, 'again')?.reason).toBe('automod-slow');
+    expect(typed(iffy, 'in the room', new ModerationNode(`place:${ROOM}`))).toBeNull();
+    // Bea is not slowed by Iffy's burst.
+    expect(typed(bea, 'hi')).toBeNull();
+    // It ends itself: nothing lifts it.
+    await ModerationApi.setClockOffsetForTest(61_000);
+    expect(typed(iffy, 'later')).toBeNull();
+  });
+
+  it('the same line again and again is slowed too', async () => {
+    for (let i = 0; i < 3; i++) expect(typed(iffy, 'BUY NOW!!')).toBeNull();
+    expect(typed(iffy, 'buy now')?.reason).toBe('automod-slow');
+    await settle();
+    expect(col('moderation_events').find((r) => r.kind === 'act')).toMatchObject({ act: 'slow', note: 'the same line, again and again' });
+  });
+
+  it('⭐ a first-hour account may not post a link and has the smaller bucket; an older one may', async () => {
+    iffy.created = new Date();
+    bea.created = new Date(Date.now() - 2 * 60 * MIN);
+    expect(typed(iffy, 'see https://example.test/x')?.reason).toBe('automod-new-account-link');
+    expect(typed(iffy, 'see www.example.com')?.reason).toBe('automod-new-account-link');
+    expect(typed(bea, 'see https://example.test/x')).toBeNull();
+    for (let i = 0; i < 3; i++) expect(typed(iffy, `plain ${i}`)).toBeNull();
+    expect(typed(iffy, 'plain 3')?.reason).toBe('automod-slow');
+    await settle();
+  });
+
+  it('⭐ a seat releases a held line (it runs again as its speaker) and marks the slowdown a false positive — both in the log', async () => {
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) =>
+      id === iffy.getPlayerId() ? iffy : undefined) as never);
+    for (let i = 0; i < 6; i++) typed(iffy, `burst ${i}`);
+    await settle();
+    const flag = col('moderation_events').find((r) => r.kind === 'flag')!;
+    // A unit world has no command context: the flag holds no line, so there is nothing to release.
+    const nothing = await as(founder, () => ModerationApi.resolve(flag.n as number, 'release'));
+    expect((nothing as Refusal).reason).toBe('moderation-nothing-held');
+    flag.held = { commandText: 'chat help burst 5' };
+    const released = await as(founder, () => ModerationApi.resolve(flag.n as number, 'release'));
+    expect(released).toMatchObject({ ok: true, resolution: 'release', rerun: true });
+    expect(iffy.received.map((f) => String(f.body)).join()).toContain('released the line automod held');
+    // A held line runs again once.
+    const again = await as(founder, () => ModerationApi.resolve(flag.n as number, 'release'));
+    expect((again as Refusal).reason).toBe('moderation-already-released');
+    // A release answers the LINE, not the flag: it is still open, and the
+    // same slowdown is then marked a false positive, which closes it.
+    const open = (await as(founder, () => ModerationApi.queue())) as QueueRow[];
+    expect(open.map((q) => q.entry)).toContain(flag.n);
+    const fp = await as(founder, () => ModerationApi.resolve(flag.n as number, 'false-positive'));
+    expect(fp).toMatchObject({ ok: true, resolution: 'false-positive' });
+    const closed = (await as(founder, () => ModerationApi.queue())) as QueueRow[];
+    expect(closed.map((q) => q.entry)).not.toContain(flag.n);
+    const log = (await ModerationApi.history('public')).map((r) => r.line);
+    expect(log).toContain('the High Constable released a line automod held in a channel');
+    expect(log).toContain('the High Constable marked an automod slowdown in a channel a false positive');
+    expect(log.join()).not.toContain('Iffy');
+  });
+
+  it('⭐ `mute --entry <#> --lift` ends an automod hold early', async () => {
+    for (let i = 0; i < 6; i++) typed(iffy, `burst ${i}`);
+    await settle();
+    const hold = col('moderation_events').find((r) => r.kind === 'act')!;
+    expect(typed(iffy, 'still?')?.reason).toBe('automod-slow');
+    const lifted = await as(founder, () => ModerationApi.amend(hold.n as number, { lift: true }));
+    expect((lifted as ActDone).ok).toBe(true);
+    // The bucket is still empty for a moment after a burst — so ask past it.
+    await ModerationApi.setClockOffsetForTest(10_000);
+    expect(typed(iffy, 'free')).toBeNull();
+  });
+
+  it("⭐ a spike trips the node's circuit breaker into slow mode, with a flag; a seat ends it", async () => {
+    settings.set('moderation.automod.breaker.nodePerMinute', '4');
+    const speakers = [0, 1, 2, 3, 4].map((i) => {
+      const b = makeStuffAtPath(() => new Body(), `/test/agent/crowd-${i}`);
+      b.account = `crowd-${i}`;
+      ContainmentApi.move(b, room);
+      return b;
+    });
+    for (const b of speakers) expect(typed(b, 'hey')).toBeNull();
+    await settle();
+    const mode = col('moderation_events').find((r) => r.kind === 'mode')!;
+    expect(mode).toMatchObject({ act: 'slow', node: HELP.key(), seat: { automod: 'breaker' }, slowSeconds: 5 });
+    expect(col('moderation_events').find((r) => r.kind === 'flag')).toMatchObject({ refers: mode.n });
+    // Everyone there now waits between lines — the first line passes, the next waits.
+    expect(typed(bea, 'one')).toBeNull();
+    expect(typed(bea, 'two')?.reason).toBe('moderation-node-slow');
+    await as(founder, () => ModerationApi.amend(mode.n as number, { lift: true }));
+    expect(typed(bea, 'three')).toBeNull();
+    // A breaker never narrows the realm.
+    settings.set('moderation.automod.breaker.nodePerMinute', '1');
+    const before = kinds().length;
+    for (const b of speakers) b.expressionRefusal({ kind: 'speech', node: new ModerationNode('realm'), text: 'dm', freeSlots: [], private: true });
+    await settle();
+    expect(kinds().length).toBe(before);
+  });
+
+  it('⭐ a first-hour crowd trips the breaker too (configured so, emote-only)', async () => {
+    settings.set('moderation.automod.breaker.newAccountsPerMinute', '2');
+    settings.set('moderation.automod.breaker.mode', 'emote-only');
+    for (let i = 0; i < 3; i++) {
+      const b = makeStuffAtPath(() => new Body(), `/test/agent/new-${i}`);
+      b.account = `new-${i}`;
+      b.created = new Date();
+      ContainmentApi.move(b, room);
+      expect(typed(b, 'hello')).toBeNull();
+    }
+    await settle();
+    expect(col('moderation_events').find((r) => r.kind === 'mode')).toMatchObject({ act: 'emote-only', seat: { automod: 'breaker' } });
+    expect(typed(bea, 'words')?.reason).toBe('moderation-node-emote-only');
+  });
+
+  it('⭐ a seat tunes a dial inside its bounds — logged, read over the setting, handed back with `setting`', async () => {
+    const r = async (actor: Stuff, key: string, value: string): Promise<string> =>
+      ((await as(actor, () => ModerationApi.tune(key, value))) as Refusal).reason;
+    expect(await r(founder, 'flood.burst', '99')).toBe('moderation-tune-out-of-bounds');
+    expect(await r(founder, 'slowHold', '5')).toBe('moderation-tune-unknown');
+    expect(await r(nobody, 'flood.burst', '8')).toBe('moderation-not-seated');
+    const done = await as(founder, () => ModerationApi.tune('flood.burst', '2'));
+    expect(done).toMatchObject({ ok: true, key: 'flood.burst', from: '5', to: '2', toSetting: false });
+    expect(typed(iffy, 'a')).toBeNull();
+    expect(typed(iffy, 'b')).toBeNull();
+    expect(typed(iffy, 'c')?.reason).toBe('automod-slow');
+    const back = await as(founder, () => ModerationApi.tune('moderation.automod.flood.burst', 'setting'));
+    expect(back).toMatchObject({ ok: true, to: '5', toSetting: true });
+    const log = (await ModerationApi.history('public')).map((x) => x.line);
+    expect(log).toContain("the High Constable tuned automod's flood.burst from 5 to 2");
+    expect(log).toContain("the High Constable tuned automod's flood.burst from 2 back to its setting");
   });
 });
 

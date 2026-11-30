@@ -35,6 +35,7 @@ import type {
 } from '../../../api/forums';
 import { AccessApi } from '../../../api/access';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
+import { ModerationApi } from '../../../api/moderation';
 
 const ForumsApiCallers = SecurityPolicies.FromModule('/api/forums#ForumsApi');
 /** The F2 actor face (SubjectSubscriber hosts) forwards here as the actor. */
@@ -123,6 +124,9 @@ export class ForumsLogic extends ApiLogic {
     // public method and this sugar route through the off-class
     // `buildBoard` helper, the ChatLogic precedent.
     const { description, organizer, ...subjectOpts } = opts;
+    // A forum's name is read by everyone: the host's filter (D12).
+    const filtered = ModerationApi.hostFilterRefusal(name);
+    if (filtered !== null) throw filtered;
     if (description) refuseIfModerated(creator, description);
     const subject = await SubjectApi.makeSubject(creator, name, subjectOpts);
     const board = await buildBoard(subject, { description, organizer });

@@ -6,6 +6,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { MessageApi } from '../../../api/message';
+import { ModerationApi } from '../../../api/moderation';
 import { Mml } from '../../../api/mml';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
@@ -316,6 +317,10 @@ export class StreamLogic extends ApiLogic {
     if (relay.isEcho(n.senderUserId, n.text)) return;
     const channel = relay.channelByKey(service, n.channelKey);
     if (!channel) return; // nobody tuned in to this channel
+    // ⭐ The host's filter, before the line reaches anyone — the overlay
+    // included (D12). An external chatter has no body to tell; the line is
+    // simply not relayed.
+    if (ModerationApi.hostFilterRefusal(n.text) !== null) return;
     const speaker = await resolveSpeaker(service, n.senderUserId, n.senderDisplay);
     relay.deliver(service, n.channelKey, channel.handle, speaker, n.text, false);
   }

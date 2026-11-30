@@ -15,6 +15,14 @@
  *     every mode act or amendment; and, for a slow mode, **when each
  *     person last spoke there** (not a record: the wait is seconds long);
  *   - **the next entry number**, seeded from the record's highest `n`;
+ *   - **automod's working state** (W6, D16) — not records either, all
+ *     seconds-to-minutes long: a refill bucket per person per node, the
+ *     lines each person said lately (for repeats), the times a node was
+ *     spoken in and which first-hour accounts spoke there (the circuit
+ *     breaker), the host filter's recent refusals per person, the one-line
+ *     pass a released line runs on, and which trips are being written;
+ *     plus the dials a seat tuned (`tune` rows, loaded with the modes);
+ *   - **the host's filter**, read once from the operator's file;
  *   - **the moderation clock's offset** — zero in play; the test world's
  *     sanction clock moves it so a ten-minute mute can be seen to end (and
  *     keeps it in the setting `moderation.testClockOffset`, read back here
@@ -32,6 +40,8 @@ import { CallSecurity } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 import type { Sanction } from '../../lib/moderation/Sanction';
+import type { HostFilter } from '../../lib/moderation/HostFilter';
+import type { TokenBucket } from '../../lib/moderation/TokenBucket';
 
 const ModerationLogicCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
@@ -56,6 +66,22 @@ export default class ModerationRegistry extends Idea {
   private nextEntry: number | null = null;
   /** null until first read: the test world seeds it from its setting. */
   private clockOffsetMs: number | null = null;
+  /** null until first use: the operator's list, read once. */
+  private filter: HostFilter | null = null;
+  /** `<subject>|<node>|<burst>/<perMinute>` → its refill bucket. */
+  private buckets: Map<string, TokenBucket> = new Map();
+  /** A named ring of timestamps (a node's lines, a person's filter refusals). */
+  private stampRings: Map<string, number[]> = new Map();
+  /** `<subject>|<node>` → the lines said there lately. */
+  private saidRings: Map<string, Array<{ at: number; text: string }>> = new Map();
+  /** node key → first-hour subjects that spoke there, and when. */
+  private newcomerMaps: Map<string, Map<string, number>> = new Map();
+  /** Subjects whose next line passes automod once (a released line). */
+  private passes: Set<string> = new Set();
+  /** Trips being written (a hold, a breaker), so one burst writes one. */
+  private pending: Set<string> = new Set();
+  /** null until loaded: automod dials a seat tuned, by setting key. */
+  private tuned: Map<string, string> | null = null;
 
   /** A subject's folded acts, or null when it has not been warmed. */
   @CallSecurity(ModerationLogicCallers)
@@ -128,5 +154,96 @@ export default class ModerationRegistry extends Idea {
   @CallSecurity(ModerationLogicCallers)
   public setClockOffset(ms: number): void {
     this.clockOffsetMs = Math.trunc(ms);
+  }
+
+  /** The host's filter, or null before it is read. */
+  @CallSecurity(ModerationLogicCallers)
+  public hostFilter(): HostFilter | null {
+    return this.filter;
+  }
+
+  @CallSecurity(ModerationLogicCallers)
+  public setHostFilter(filter: HostFilter): void {
+    this.filter = filter;
+  }
+
+  /** The bucket under `key`, made by `make` the first time. */
+  @CallSecurity(ModerationLogicCallers)
+  public bucket(key: string, make: () => TokenBucket): TokenBucket {
+    let b = this.buckets.get(key);
+    if (!b) {
+      b = make();
+      this.buckets.set(key, b);
+    }
+    return b;
+  }
+
+  /** The timestamp ring under `key` (the logic prunes and pushes it). */
+  @CallSecurity(ModerationLogicCallers)
+  public stamps(key: string): number[] {
+    let ring = this.stampRings.get(key);
+    if (!ring) {
+      ring = [];
+      this.stampRings.set(key, ring);
+    }
+    return ring;
+  }
+
+  /** The lines a person said lately at a node (the logic prunes and pushes it). */
+  @CallSecurity(ModerationLogicCallers)
+  public said(key: string): Array<{ at: number; text: string }> {
+    let ring = this.saidRings.get(key);
+    if (!ring) {
+      ring = [];
+      this.saidRings.set(key, ring);
+    }
+    return ring;
+  }
+
+  /** The first-hour subjects that spoke at a node lately, and when. */
+  @CallSecurity(ModerationLogicCallers)
+  public newcomers(nodeKey: string): Map<string, number> {
+    let m = this.newcomerMaps.get(nodeKey);
+    if (!m) {
+      m = new Map();
+      this.newcomerMaps.set(nodeKey, m);
+    }
+    return m;
+  }
+
+  /** Let `subjectKey`'s next line pass automod once (a released line). */
+  @CallSecurity(ModerationLogicCallers)
+  public grantPass(subjectKey: string): void {
+    this.passes.add(subjectKey);
+  }
+
+  /** Take the one-line pass, if there is one. */
+  @CallSecurity(ModerationLogicCallers)
+  public takePass(subjectKey: string): boolean {
+    return this.passes.delete(subjectKey);
+  }
+
+  /** Begin writing a trip under `key`; false when one is already being written. */
+  @CallSecurity(ModerationLogicCallers)
+  public beginTrip(key: string): boolean {
+    if (this.pending.has(key)) return false;
+    this.pending.add(key);
+    return true;
+  }
+
+  @CallSecurity(ModerationLogicCallers)
+  public endTrip(key: string): void {
+    this.pending.delete(key);
+  }
+
+  /** The tuned dials, or null before they are loaded from the record. */
+  @CallSecurity(ModerationLogicCallers)
+  public tunedDials(): ReadonlyMap<string, string> | null {
+    return this.tuned;
+  }
+
+  @CallSecurity(ModerationLogicCallers)
+  public setTunedDials(dials: ReadonlyMap<string, string>): void {
+    this.tuned = new Map(dials);
   }
 }

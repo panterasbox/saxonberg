@@ -262,7 +262,9 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
         // A `free` fill, or an open enum's fill from outside its list
         // (D15) — a manner from the vocabulary is authored bytes.
         const freeSlots = emote.freeSlotsOf(opts?.fills ?? {});
-        const refused = actor.expressionRefusal({ kind: 'emote', text: null, freeSlots, private: false });
+        // The words in those slots are the person's own: the host's filter reads them.
+        const fills = freeSlots.map((slot) => opts?.fills?.[slot] ?? '');
+        const refused = actor.expressionRefusal({ kind: 'emote', text: null, freeSlots, fills, private: false });
         if (refused) throw refused;
       }
       this.sendEmoteScenes(

@@ -7,7 +7,7 @@
  * ⭐ **Append-only.** A lift, an extension, a shortening and a citation
  * are new rows (`kind: 'amend'`) that `refers` to the act they change; a
  * report, an automod flag, an appeal and the handling of one are rows
- * too. Nothing here is ever edited. `n` is the entry number a person
+ * too, and so is a seat tuning one of automod's dials (`tune`). Nothing here is ever edited. `n` is the entry number a person
  * types (`appeal 14`, `mute --entry 14 --lift`).
  *
  * ⚠⚠ **Out of the fiction (A15).** Nothing in the world reads this
@@ -33,7 +33,8 @@ export type ModerationEventKind =
   | 'flag'
   | 'appeal'
   | 'resolve'
-  | 'mode';
+  | 'mode'
+  | 'tune';
 
 /**
  * The seat an entry was made from: a position at an organization (with
@@ -78,6 +79,11 @@ export interface ModerationEventFields {
   resolution?: 'release' | 'dismiss' | 'false-positive' | null;
   /** A slow `mode` row: the seconds each person waits between lines at its node. */
   slowSeconds?: number | null;
+  /**
+   * A `tune` row: the automod dial a seat moved, from what to what (`to`
+   * null: back to the setting).
+   */
+  setting?: { key: string; from: string; to: string | null } | null;
 }
 
 export default class ModerationEvent extends Document {
@@ -105,6 +111,7 @@ export default class ModerationEvent extends Document {
     change: { persistent: true },
     resolution: { persistent: true },
     slowSeconds: { persistent: true },
+    setting: { persistent: true },
   };
 
   n = 0;
@@ -129,4 +136,5 @@ export default class ModerationEvent extends Document {
   change: { lift?: true; until?: number | null; rule?: number } | null = null;
   resolution: 'release' | 'dismiss' | 'false-positive' | null = null;
   slowSeconds: number | null = null;
+  setting: { key: string; from: string; to: string | null } | null = null;
 }

@@ -18,6 +18,12 @@ export interface TestLinkedAccounts {
 export interface TestCast {
   characters?: number;
   character?: number;
+  /**
+   * ⭐ How old the account is, in seconds (moderation-go-live W6): automod
+   * limits an account for its first hour, and a drive needs an older one
+   * beside a new one. Absent: the account is as old as it is.
+   */
+  accountAgeS?: number;
 }
 
 /**
@@ -175,6 +181,7 @@ export class TestHooks {
           // can stage, since a real Twitch / Kick / YouTube grant is a
           // provider round trip.
           await TestHooks.#linkAccounts(id, handle, linked);
+          if (cast.accountAgeS !== undefined) await TestHooks.#ageAccount(id, cast.accountAgeS);
           // Optionally provision a ready character so in-world E2E tests
           // skip char-gen. char-gen specs omit this (0 chars → intake).
           if (withCharacter) {
@@ -200,6 +207,18 @@ export class TestHooks {
       console.error('TestHooks: error in authenticate:', error);
       done(error);
     }
+  }
+
+  /**
+   * TEST-ONLY: make the account `ageS` seconds old (moderation-go-live W6) —
+   * its `createdAt`, the one stamp automod's first hour and a ban's evidence
+   * read. Real time: the sanction clock moves acts, not birthdays.
+   */
+  static async #ageAccount(userId: string, ageS: number): Promise<void> {
+    const user = await User.findById<User>(userId);
+    if (!user) return;
+    user.createdAt = new Date(Date.now() - ageS * 1000);
+    await user.save();
   }
 
   /**

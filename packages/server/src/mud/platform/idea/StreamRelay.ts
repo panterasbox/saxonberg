@@ -36,6 +36,7 @@ import { PlayerApi } from '../../api/player';
 import { EventApi } from '../../api/event';
 import { Events } from '../../lib/events';
 import { Mml } from '../../api/mml';
+import { TokenBucket } from '../../lib/moderation/TokenBucket';
 import type {
   MessageFrame,
   RelaySpeaker,
@@ -52,11 +53,6 @@ const PLAYER_BURST = 5; // tokens
 const PLAYER_REFILL_PER_SEC = 1;
 const GLOBAL_BURST = 20;
 const GLOBAL_REFILL_PER_SEC = 10;
-
-interface Bucket {
-  tokens: number;
-  last: number;
-}
 
 interface ChannelEntry {
   service: Service;
@@ -103,8 +99,8 @@ export default class StreamRelay extends StreamRelayBase {
 
   private history = new Map<string, MessageFrame[]>();
   private echoTags = new Map<string, number>();
-  private playerBuckets = new Map<string, Bucket>();
-  private globalBucket: Bucket = { tokens: GLOBAL_BURST, last: Date.now() };
+  private playerBuckets = new Map<string, TokenBucket>();
+  private globalBucket = new TokenBucket(GLOBAL_BURST, GLOBAL_REFILL_PER_SEC, Date.now());
 
   /** Composite table key for a `(service, key)` channel. */
   private static channelKey(service: Service, key: string): string {
@@ -288,27 +284,21 @@ export default class StreamRelay extends StreamRelayBase {
 
   // ---- throttle (per-player + global token buckets) ----------------------
 
-  /** Acquire a send slot; false = throttled (shaped, not thrown). */
+  /**
+   * Acquire a send slot; false = throttled (shaped, not thrown). The global
+   * bucket is asked first, so a throttled player still spends a global slot
+   * — the shape the relay has always had. Both are `TokenBucket`s
+   * (moderation-go-live W6: the private bucket this class kept is gone).
+   */
   public tryAcquireSend(playerId: string): boolean {
-    if (!this.consume(this.globalBucket, GLOBAL_BURST, GLOBAL_REFILL_PER_SEC)) {
-      return false;
-    }
+    const now = Date.now();
+    if (!this.globalBucket.tryTake(now)) return false;
     let bucket = this.playerBuckets.get(playerId);
     if (!bucket) {
-      bucket = { tokens: PLAYER_BURST, last: Date.now() };
+      bucket = new TokenBucket(PLAYER_BURST, PLAYER_REFILL_PER_SEC, now);
       this.playerBuckets.set(playerId, bucket);
     }
-    return this.consume(bucket, PLAYER_BURST, PLAYER_REFILL_PER_SEC);
-  }
-
-  private consume(bucket: Bucket, burst: number, refillPerSec: number): boolean {
-    const now = Date.now();
-    const elapsed = (now - bucket.last) / 1000;
-    bucket.tokens = Math.min(burst, bucket.tokens + elapsed * refillPerSec);
-    bucket.last = now;
-    if (bucket.tokens < 1) return false;
-    bucket.tokens -= 1;
-    return true;
+    return bucket.tryTake(now);
   }
 
   // ---- delivery (inbound + outbound mirror share this) -------------------

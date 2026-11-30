@@ -245,6 +245,13 @@ export interface SessionOptions {
    * Test world only.
    */
   forwardedFor?: string;
+  /**
+   * ⭐ How old the account is, in seconds (moderation-go-live W6): automod
+   * limits an account in its first hour (a smaller burst, no links), so a
+   * drive that needs an established account says so. Absent: as old as it
+   * is — a test account made now is a first-hour account. Test world only.
+   */
+  accountAgeS?: number;
 }
 
 /** The forged proxy header a session sends, if any. */
@@ -282,6 +289,7 @@ async function login(
       ...(opts.linked ? { linked: opts.linked } : {}),
       ...(opts.characters !== undefined ? { characters: opts.characters } : {}),
       ...(opts.character !== undefined ? { character: opts.character } : {}),
+      ...(opts.accountAgeS !== undefined ? { accountAgeS: opts.accountAgeS } : {}),
     }),
   });
   let res: Response | null = null;

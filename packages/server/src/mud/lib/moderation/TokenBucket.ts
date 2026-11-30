@@ -2,9 +2,9 @@
  * TokenBucket — a refill bucket: `burst` tokens, refilled at `refillPerSec`,
  * one token per thing let through.
  *
- * The throttle shape the platform already uses in two places (the stream
- * relay's per-player and global send buckets, and the automod's flood
- * check), named once. A bucket is plain state and takes the clock as an
+ * The throttle shape the platform uses in two places — the stream relay's
+ * per-player and global send buckets (`StreamRelay`, moved onto this class
+ * in moderation-go-live W6) and automod's flood check — named once. A bucket is plain state and takes the clock as an
  * argument, so the automod can read it on the moderation clock and a test
  * can drive it without waiting.
  *
@@ -31,10 +31,15 @@ export class TokenBucket {
     this._last = now;
   }
 
+  /**
+   * ⚠ A clock that moved BACK (the test world's sanction clock cleared)
+   * refills nothing and restarts the refill from `now` — rather than
+   * leaving the bucket frozen until the clock passes its old reading.
+   */
   private refill(now: number): void {
     const elapsed = Math.max(0, now - this._last) / 1000;
     this._tokens = Math.min(this._burst, this._tokens + elapsed * this._refillPerSec);
-    this._last = Math.max(this._last, now);
+    this._last = now;
   }
 
   /** Take one token at `now`; false when the bucket is empty (shaped, never thrown). */

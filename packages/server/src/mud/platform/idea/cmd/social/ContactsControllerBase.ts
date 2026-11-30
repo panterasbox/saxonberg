@@ -34,6 +34,7 @@ import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
 import type { MqlOneResult } from '../../../../api/mql';
 import { Mml } from '../../../../api/mml';
+import { ModerationApi } from '../../../../api/moderation';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Contacts } from '../../../../lib/social/Contacts';
 import { Template } from '../../../../lib/stuff/Template';
@@ -73,6 +74,12 @@ export abstract class ContactsControllerBase extends CommandController<ContactsM
     const label = (model.label ?? '').trim();
     if (!label) {
       ContactsControllerBase.fail(context, 'label required', 'label-required');
+      return null;
+    }
+    // A list's name is the host filter's too (D12).
+    const filtered = ModerationApi.hostFilterRefusal(label);
+    if (filtered !== null) {
+      context.refuse(filtered);
       return null;
     }
     return label;
