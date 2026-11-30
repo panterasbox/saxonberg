@@ -1,0 +1,5 @@
+# `ignore` / `block` with neither a name nor a line (`--msg <#>`).
+facts:
+  verb: text
+says: "{{ verb }} whom? Name them (`{{ verb }} <name>`) or point at a line (`{{ verb }} --msg <#>`)."
+topic: shell.error

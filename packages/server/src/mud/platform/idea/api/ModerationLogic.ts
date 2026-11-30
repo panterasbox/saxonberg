@@ -946,18 +946,30 @@ interface Aimed {
   lineNode: ModerationNode | null;
 }
 
+/**
+ * Who said a line (by its command), as moderation knows a person: the
+ * speaker's account. An NPC's line, or one the act ring no longer holds,
+ * names nobody moderation can act on.
+ */
+function subjectOfLineImpl(commandId: string): ModerationSubject | Refusal {
+  const info = ReactionApi.actInfo(commandId);
+  const speaker = info ? StuffApi.findById(info.subjectId) : undefined;
+  // An NPC's line names nobody moderation can act on: it has no account.
+  if (!info || !speaker || !MixinApi.isModerated(speaker)) {
+    return new Refusal('moderation-no-such-line', {});
+  }
+  return speaker.moderationSubject();
+}
+
 /** Who an act is about: already resolved, a line's speaker, or a name as typed (D4). */
 async function aimOf(request: ActRequest): Promise<Aimed | Refusal> {
   if (request.subject !== undefined) return { subject: request.subject, lineNode: null };
   const commandId = request.line?.commandId;
   if (commandId) {
-    const info = ReactionApi.actInfo(commandId);
-    const speaker = info ? StuffApi.findById(info.subjectId) : undefined;
-    // An NPC's line names nobody moderation can act on: it has no account.
-    if (!info || !speaker || !MixinApi.isModerated(speaker)) {
-      return new Refusal('moderation-no-such-line', {});
-    }
-    return { subject: speaker.moderationSubject(), lineNode: await nodeOfScope(info.scope) };
+    const subject = subjectOfLineImpl(commandId);
+    if (subject instanceof Refusal) return subject;
+    const info = ReactionApi.actInfo(commandId)!;
+    return { subject, lineNode: await nodeOfScope(info.scope) };
   }
   if (request.who !== undefined && request.who.trim() !== '') {
     const subject = await resolveSubjectImpl(request.who);
@@ -2294,6 +2306,12 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public resolveSubject(words: string): Promise<ModerationSubject | Refusal> {
     return resolveSubjectImpl(words);
+  }
+
+  /** See {@link ModerationApi.subjectOfLine}. */
+  @CallSecurity(ModerationApiCallers)
+  public subjectOfLine(commandId: string): ModerationSubject | Refusal {
+    return subjectOfLineImpl(commandId);
   }
 
   /** See {@link ModerationApi.warm}. */

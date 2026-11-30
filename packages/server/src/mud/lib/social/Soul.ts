@@ -364,6 +364,10 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
         // The sender's half of "a tuner at both ends". Skip, not refuse:
         // an untuned actor here is an NPC (players are refused upstream).
         if (!MixinApi.isActive(actor, 'AetherMixin')) return;
+        // ⭐ Never to someone elsewhere who blocks the actor (moderation-go-
+        // live D9). The binder already treats them as not in the world; this
+        // is the model's own floor for a caller that bound the target itself.
+        if (MixinApi.isContacts(target) && target.blocks(actor)) return;
         MessageApi.scene(actor)
           .topic('act.emote')
           .modality('emotive-esp')

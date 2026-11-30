@@ -1,0 +1,5 @@
+# `ignore <who> --lift` took them off your ignored list.
+facts:
+  name: text
+says: "You no longer ignore {{ name }}."
+topic: system

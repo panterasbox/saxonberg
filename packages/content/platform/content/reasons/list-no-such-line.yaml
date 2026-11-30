@@ -1,0 +1,6 @@
+# `ignore` / `block` aimed by line (`--msg <#>`) at a line that names no
+# person: not a recent line on your screen, or not a player's (an NPC has
+# no account). The line-to-speaker ring is the reaction layer's.
+facts: {}
+says: "That line can't be traced to a person — it is not a recent player's line on your screen. Name them instead."
+topic: shell.error

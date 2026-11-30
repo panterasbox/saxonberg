@@ -116,6 +116,12 @@ export class EmoteGrammarRunner {
    * `wave happily` (no target, manner is "happily") works against
    * the same grammar as `wave iffy` (target, no manner).
    */
+  /** Does `target`, standing somewhere else, block `speaker` (D9)? */
+  private static closedTo(speaker: Stuff, target: Stuff): boolean {
+    if (!MixinApi.isContacts(target) || !target.blocks(speaker)) return false;
+    return !(MixinApi.isSoul(speaker) && speaker.sharesPlaceWith(target));
+  }
+
   public bind(tokens: string[], speaker: Stuff): BoundEmote {
     const emote = this.emote;
     if (!MixinApi.isCommandGiver(speaker)) {
@@ -146,9 +152,14 @@ export class EmoteGrammarRunner {
           commandGiver: giver,
           scope,
         });
-        if (result.stuff) {
-          fills[name] = result.stuff.getPresentation();
-          if (!target) target = result.stuff;
+        // ⭐ Someone elsewhere who blocks the speaker is not found
+        // (moderation-go-live D9): the emote binds exactly as though they
+        // were not in the world. In the room, the room carries it.
+        const found =
+          result.stuff && !EmoteGrammarRunner.closedTo(speaker, result.stuff) ? result.stuff : null;
+        if (found) {
+          fills[name] = found.getPresentation();
+          if (!target) target = found;
           cursor++;
         } else if (spec.optional) {
           // Skip-on-mismatch: leave the cursor; next slot may consume it.

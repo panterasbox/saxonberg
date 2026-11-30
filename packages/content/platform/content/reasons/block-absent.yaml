@@ -1,0 +1,5 @@
+# `block <who> --lift` for someone not on your blocked list.
+facts:
+  name: text
+says: "You weren't blocking {{ name }}."
+topic: system

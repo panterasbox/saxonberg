@@ -47,6 +47,13 @@
  *   mode and then emote-only, each flagged, each ended by the founder).
  *   ⚠ Written, NOT run in W6 (no world boots in this phase).
  *
+ * - **W7** — step 19 (Cal first keeps Bea — `contacts add <bea> friends`;
+ *   Bea ignores Cal: his `say` beside her never reaches her, his own echo is
+ *   unchanged and Dee still hears him; Bea blocks Cal: a `dm`, an emote
+ *   from elsewhere and a group DM each read, word for word, as the same act
+ *   at a name nobody in the world has — and none reaches Bea).
+ *   ⚠ Written, NOT run in W7 (no world boots in this phase).
+ *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
  *
@@ -663,6 +670,89 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(reasonOf(dismissed.r), JSON.stringify(dismissed.r.notes)).toBe('moderation-appeal-awaits-review');
     note(`18 green: appeal ${appeal} of entry ${accountBan} filed at the door; queued, awaiting a second reviewer; no seat may dismiss it`);
   }, 120_000);
+
+  it('step 19 [instant · player] — Bea ignores Cal: his say never reaches her, he sees nothing different, Dee still hears him; Bea blocks Cal: his dm reads exactly as a stranger\'s, his emote from elsewhere and his group DM reach everyone but her', async () => {
+    expect(dee, 'step 16 opened Dee').toBeDefined();
+    const d = dee!;
+    const escape = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // A name nobody in the world answers to: the stranger every block must read as.
+    const nobody = uniqueHandle('mgl-nobody');
+    // Cal keeps Bea — so a dm by name finds her from anywhere.
+    expectOk((await say(cal, `contacts add ${beaName} friends`)).r);
+
+    // Control: beside her, Bea hears Cal.
+    for (const s of [bea, cal, d]) s.clearCaptures();
+    const before = await say(cal, 'say heard by everyone here');
+    expectOk(before.r);
+    await bea.listen(800).catch(() => '');
+    expect(bodies(bea, 'speech.vocal'), 'Bea and Cal stand together').toContain('heard by everyone here');
+
+    // Ignore: nothing he says reaches her; he is not told; Dee still hears him.
+    const ignored = await say(bea, `ignore ${calName}`);
+    expectOk(ignored.r);
+    expect(ignored.text, ignored.text).toMatch(
+      new RegExp(`You ignore ${escape(calName)}\\. Nothing they say reaches you now, and they are not told\\.`, 'i'),
+    );
+    for (const s of [bea, cal, d]) s.clearCaptures();
+    const after = await say(cal, 'say heard by only some here');
+    expectOk(after.r);
+    expect(reasonOf(after.r)).toBeNull();
+    expect(
+      after.text.replace('only some', 'everyone'),
+      'Cal sees nothing different',
+    ).toBe(before.text);
+    await bea.listen(800).catch(() => '');
+    await d.listen(800).catch(() => '');
+    expect(bodies(d, 'speech.vocal'), 'Dee still hears Cal').toContain('heard by only some here');
+    expect(bodies(bea, 'speech.vocal'), 'Bea never receives it').not.toContain('heard by only some here');
+    expect(bea.framesOf('speech.vocal').length + bea.framesOf('act.emote').length, 'not even a trace').toBe(0);
+    expectOk((await say(bea, `ignore ${calName} --lift`)).r);
+
+    // Control from elsewhere: Cal's emote reaches Bea across the world.
+    expectOk(await cal.cmd(EXITS.plaza.approach));
+    bea.clearCaptures();
+    expectOk(await cal.cmd(`hug ${beaName}`));
+    await bea.listen(1_000).catch(() => '');
+    expect(bodies(bea, 'act.emote'), 'a remote hug arrives before any block').toMatch(/hugs you/);
+
+    // Block.
+    const blocked = await say(bea, `block ${calName}`);
+    expectOk(blocked.r);
+    expect(blocked.text, blocked.text).toMatch(new RegExp(`You block ${escape(calName)}\\.`, 'i'));
+
+    // A remote emote: exactly what an emote at nobody does; nothing reaches her.
+    bea.clearCaptures();
+    const hugNobody = await say(cal, `hug ${nobody}`);
+    const hugBea = await say(cal, `hug ${beaName}`);
+    expect(hugBea.text, 'the emote at Bea reads as one at nobody').toBe(hugNobody.text);
+    expect(JSON.stringify(hugBea.r.notes)).toBe(JSON.stringify(hugNobody.r.notes));
+    await bea.listen(1_000).catch(() => '');
+    expect(bea.framesOf('act.emote').length, 'no emote from Cal reaches Bea').toBe(0);
+    expectOk(await cal.cmd(EXITS.approach.plaza));
+
+    // A dm: the binder's stranger outcome, word for word.
+    bea.clearCaptures();
+    const dmNobody = await say(cal, `dm ${nobody} are you there`);
+    const dmBea = await say(cal, `dm ${beaName} are you there`);
+    expect(reasonOf(dmNobody.r), JSON.stringify(dmNobody.r.notes)).toBe('validator-failed');
+    expect(JSON.stringify(dmBea.r.notes), 'the same notes').toBe(JSON.stringify(dmNobody.r.notes));
+    expect(dmBea.text, 'the same words').toBe(dmNobody.text);
+
+    // A group DM: it goes on without her, read as though she were not there.
+    for (const s of [bea, d]) s.clearCaptures();
+    const deeName = d.handle;
+    const groupNobody = await say(cal, `dm ${nobody},${deeName} hello all`);
+    const groupBea = await say(cal, `dm ${beaName},${deeName} hello all`);
+    expectOk(groupBea.r);
+    expect(groupBea.text, 'the same as a group with someone not in the world').toBe(groupNobody.text);
+    await d.listen(1_000).catch(() => '');
+    await bea.listen(1_000).catch(() => '');
+    expect(d.framesOf('speech.comms').length, 'Dee gets both').toBe(2);
+    expect(bea.framesOf('speech.comms').length, 'no DM from Cal reaches Bea').toBe(0);
+
+    expectOk((await say(bea, `block ${calName} --lift`)).r);
+    note('19 green: ignore drops Cal\'s say for Bea only (Dee hears; Cal\'s echo unchanged); block reads as a stranger — dm, remote hug and group dm byte-identical to one at nobody');
+  }, 180_000);
 
   it('step 22 [instant · staged] — a spike of lines drops Help into slow mode, and a spike of first-hour accounts (configured so) into emote-only; each flagged; the founder ends each, logged', async () => {
     const shipped = [

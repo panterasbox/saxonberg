@@ -61,7 +61,7 @@ import { AetherMixin } from "../message/Aether";
 import { AetherHostMixin } from "../augmentation/AetherHost";
 import { CommsMixin } from "../comms/Comms";
 import { ModeratedMixin } from "../moderation/Moderated";
-import { ContactsMixin } from "../social/Contacts";
+import { ContactsMixin, IGNORED_LIST } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
 import { CalendarMixin } from "../calendar/Calendar";
@@ -1630,10 +1630,35 @@ export default abstract class Avatar extends AvatarBase {
    * can be. Every producer (a dm, a channel line, a remote emote, a forum
    * notice) is covered without being touched. Everything else falls
    * through to the sense gate unchanged.
+   *
+   * ⭐ Ignore goes first (moderation-go-live D9): a line from someone on
+   * your `ignored` list is dropped before anything else asks about it — so
+   * it is never held, never recorded, never delivered — and nobody is told.
    */
   protected override filterMessage(frame: MessageFrame): MessageFrame | null {
+    if (this.ignoresSpeakerOf(frame)) return null;
     if (this.holdIfUnreachable(frame)) return null;
     return super.filterMessage(frame);
+  }
+
+  /**
+   * Is this a communicative frame (speech, a channel line, a DM, an emote)
+   * from somebody this person ignores? The speaker is the act's (the
+   * reaction layer's line → speaker), else the frame's own `speaker` ref;
+   * a line that names nobody — an anonymous channel post — names nobody
+   * here either, so ignoring can never unmask one.
+   */
+  private ignoresSpeakerOf(frame: MessageFrame): boolean {
+    if (this.contactsByLabel(IGNORED_LIST).length === 0) return false;
+    if (frame.tags?.includes("audience:actor")) return false;
+    if (!MessageApi.isCommunicative(frame.topic)) return false;
+    const commandId = frame.meta?.commandId;
+    const act = commandId !== undefined ? ReactionApi.actInfo(commandId) : null;
+    const ref = (frame.payload as { speaker?: { stuffId?: unknown } } | undefined)?.speaker;
+    const speakerId = act?.subjectId ?? (typeof ref?.stuffId === "string" ? ref.stuffId : null);
+    if (speakerId === null) return false;
+    const speaker = StuffApi.findById(speakerId);
+    return speaker !== undefined && this.ignores(speaker);
   }
 
   /**

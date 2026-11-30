@@ -246,9 +246,14 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   }
 
   public openAdHoc(creator: Stuff, members: Iterable<Stuff>): AdHocChannel {
+    // ⭐ A group DM is an invitation: nobody who blocks its maker is put in
+    // it (moderation-go-live D9) — asked of each person, and never said.
+    const invited = [...members].filter(
+      (m) => m === creator || !MixinApi.isContacts(m) || !m.blocks(creator),
+    );
     const ad = new AdHocChannel({
       createdBy: avatarPlayerIdOf(creator),
-      members,
+      members: invited,
     });
     this.byHandle.set(ad.handle, ad);
     return ad;

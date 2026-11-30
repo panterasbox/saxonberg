@@ -196,6 +196,10 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/system/report.yaml',
         'platform/cmd/system/reports.yaml',
         'platform/cmd/system/appeal.yaml',
+        // ⭐ Your own attention and privacy (W7, D9): `ignore` and
+        // `block` keep two of your contact lists — anyone's, in no log.
+        'platform/cmd/system/ignore.yaml',
+        'platform/cmd/system/block.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

@@ -1,0 +1,5 @@
+# `ignore <who>` landed (moderation-go-live D9): their speech stops reaching you; they are never told.
+facts:
+  name: text
+says: "You ignore {{ name }}. Nothing they say reaches you now, and they are not told."
+topic: system

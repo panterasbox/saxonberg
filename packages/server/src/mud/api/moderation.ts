@@ -438,6 +438,16 @@ export class ModerationApi {
   }
 
   /**
+   * Who said the line a command composed (its `commandId`, read off the
+   * gutter of the screen it was delivered to): the speaker's account. A
+   * line the act ring no longer holds, or an NPC's, is refused
+   * (`moderation-no-such-line`). Reads the reaction layer, never belief.
+   */
+  public static subjectOfLine(commandId: string): ModerationSubject | Refusal {
+    return logic().subjectOfLine(commandId);
+  }
+
+  /**
    * ⭐ The evidence a ban is confirmed on (D20), BEFORE it lands: every
    * check `act` would refuse on — who, where, the grant, the judge — runs
    * first, so a seat that may not enter the ban is refused and never asked

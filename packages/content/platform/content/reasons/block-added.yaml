@@ -1,0 +1,5 @@
+# `block <who>` landed (moderation-go-live D9): their DMs, remote emotes and group DMs stop reaching you, read to them as not here.
+facts:
+  name: text
+says: "You block {{ name }}. Their DMs, emotes from elsewhere and group DMs no longer reach you; to them you read as not here."
+topic: system

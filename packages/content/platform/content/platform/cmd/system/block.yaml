@@ -1,0 +1,50 @@
+verbs: [block]
+category: system
+controller: /platform/idea/cmd/system/BlockController
+description: "Stop someone reaching you privately — to them you read as not there (anyone)"
+help: |
+  `block` is your own privacy, not a moderation act: it is in no log.
+
+  Once you block someone, they cannot reach you past the room: their DMs,
+  their emotes from somewhere else, and their group DMs do not reach you —
+  a group DM they start goes to everyone else in it, without you. To them
+  it reads exactly as though you were not in the world: the same answer,
+  word for word, as a DM to somebody who is signed out. They are never
+  told they are blocked.
+
+  It does not stop their speech beside you in a room — the room carries
+  what is said in it. To stop that reaching you, `ignore` them too.
+
+  It follows the person, not the character: every character of their
+  account answers for it.
+
+  Name them one of two ways:
+
+  - **by name** — `block <name>` (a character's name, or
+    `twitch:<login>` / `kick:<login>` for a linked account);
+  - **by line** — `block --msg <#>`, the number in the gutter beside one
+    of their recent lines on your screen.
+
+  `--lift` unblocks them. The list is yours, kept with your other contact
+  lists: `contacts show blocked` reads it back.
+examples:
+  - cmd: block iffy
+    note: Stop Iffy's DMs and remote emotes reaching you
+  - cmd: block --msg 14
+    note: Block whoever said line 14
+  - cmd: block iffy --lift
+    note: Unblock Iffy
+options:
+  msg:
+    short: m
+    type: string
+    field: msg
+    description: "The gutter number of one of their recent lines on your screen."
+  lift:
+    type: boolean
+    field: lift
+    description: "Unblock them."
+args:
+  - name: who
+    type: string
+    required: false
