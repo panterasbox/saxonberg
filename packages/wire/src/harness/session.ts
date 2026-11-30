@@ -298,7 +298,12 @@ async function login(
       res = await send();
     } catch (err) {
       const code = (err as { cause?: { code?: string } }).cause?.code;
-      if (attempt >= 2 || code !== 'UND_ERR_HEADERS_TIMEOUT') throw err;
+      // ⚠ `UND_ERR_SOCKET` ("other side closed"): undici reused a keep-alive
+      // socket the server had just closed (its keepAliveTimeout ran out while
+      // the drive did something else for longer — moderation-go-live's step 18
+      // follows a 15 s operator script). The request never reached the
+      // server, so sending it again is safe.
+      if (attempt >= 2 || (code !== 'UND_ERR_HEADERS_TIMEOUT' && code !== 'UND_ERR_SOCKET')) throw err;
     }
   }
   if (!res.ok) {
