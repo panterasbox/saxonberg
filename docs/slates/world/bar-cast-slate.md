@@ -413,6 +413,22 @@ Late at night any warmth adds: *"Long night?"*
 
 Supersedes the row's description (which leads with the impression).
 
+#### His idles out front — acts that read the room (2026-11-29) **[DECIDED — the owner; lines DRAFT]**
+
+Every idle is an act, and each fires **only when its fact is true**; he never repeats one back to back; he mostly does
+rather than says, and speaks only to someone he knows; no quips (the bit stays earned).
+
+**Walking the floor — an ordinary night** (accepted):
+
+| the act | it needs |
+|---|---|
+| *Dave makes a slow circuit of the room, a hand trailing along the backs of the stools.* | nothing — the default |
+| *Dave stops beside Iffy for a moment.* "Everything alright here?" | a seated patron he knows, not yet checked on this visit |
+| *Dave straightens a stool someone left pulled out.* | a stool out of place |
+| *Dave glances toward the door as it opens, and nods to Gus.* | someone he knows arriving |
+| *Dave stands at the end of the bar, arms folded, and watches the room for a while.* | nothing — his resting state |
+| *Dave picks a crumpled napkin off the bar, looks at it, and pockets it rather than make it anyone's problem.* | litter on the bar (cleanliness) |
+
 #### Dave — what is left (2026-11-29)
 
 Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
