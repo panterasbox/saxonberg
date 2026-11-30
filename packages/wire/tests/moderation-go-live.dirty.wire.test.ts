@@ -366,7 +366,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       expect(reasonOf(r.r), JSON.stringify(r.r.notes)).toBe('host-filter');
     }
     const queue = await say(founder, 'reports');
-    const flag = new RegExp(`#(\\d+) · .+ · flag · about .+ · in .+`).exec(queue.text);
+    const flag = new RegExp(`#(\\d+) · [^#]*? · flag · about [^#]*? · in `).exec(queue.text);
     expect(flag, queue.text).not.toBeNull();
     const one = await say(founder, `reports ${flag![1]}`);
     expect(one.text, one.text).toMatch(/the host's filter refused 3 of their lines/);
@@ -394,7 +394,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(bodies(bea, 'speech.channel'), 'the line that tripped it reached nobody').not.toContain(tripped.slice('chat help '.length));
 
     const queue = await say(founder, 'reports');
-    const flagNo = Number(new RegExp(`#(\\d+) · .+ · flag · about .+ · in Help`).exec(queue.text)?.[1] ?? 0);
+    const flagNo = Number(new RegExp(`#(\\d+) · [^#]*? · flag · about [^#]*? · in Help`).exec(queue.text)?.[1] ?? 0);
     expect(flagNo, queue.text).toBeGreaterThan(0);
     const detail = await say(founder, `reports ${flagNo}`);
     expect(detail.text, detail.text).toContain(`Held line: ${tripped}`);
@@ -468,7 +468,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     report = Number(/entry (\d+)/.exec(filed.text)![1]);
 
     const queue = await say(founder, 'reports');
-    expect(queue.text, queue.text).toMatch(new RegExp(`#${report} · .+ · report · about .+ · in Help · rule 2`));
+    expect(queue.text, queue.text).toMatch(new RegExp(`#${report} · [^#]*? · report · about [^#]*? · in Help · rule 2`));
     const one = await say(founder, `reports ${report}`);
     expect(one.text, one.text).toMatch(/Delivered to the reporter:/);
     expect(one.text, one.text).toMatch(/you are a clown and everyone knows it/);
@@ -797,7 +797,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     const queue = await say(founder, 'reports');
     expect(queue.text, queue.text).toMatch(
-      new RegExp(`#${appeal} · .+ · appeal · .+ · of entry ${accountBan} · awaiting a second reviewer`),
+      new RegExp(`#${appeal} · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`),
     );
     const dismissed = await say(founder, `reports dismiss ${appeal}`);
     expect(reasonOf(dismissed.r), JSON.stringify(dismissed.r.notes)).toBe('moderation-appeal-awaits-review');
@@ -1032,7 +1032,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       for (const [i, s] of crowd.entries()) await s.cmd(`chat help spike line ${i}`);
       await crowd[0]!.listen(1_000).catch(() => '');
       const queue = await say(founder, 'reports');
-      const flagNo = Number(/#(\d+) · .+ · flag · about someone · in Help/.exec(queue.text)?.[1] ?? 0);
+      const flagNo = Number(/#(\d+) · [^#]*? · flag · about someone · in Help/.exec(queue.text)?.[1] ?? 0);
       expect(flagNo, queue.text).toBeGreaterThan(0);
       const detail = await say(founder, `reports ${flagNo}`);
       expect(detail.text, detail.text).toMatch(/the circuit breaker: \d+ lines inside 1 minute — the node is in slow mode/);
@@ -1061,7 +1061,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       const held = await say(bea, 'chat help words');
       expect(reasonOf(held.r), JSON.stringify(held.r.notes)).toBe('moderation-node-emote-only');
       const q2 = await say(founder, 'reports');
-      const flag2 = Number(/#(\d+) · .+ · flag · about someone · in Help/.exec(q2.text)?.[1] ?? 0);
+      const flag2 = Number(/#(\d+) · [^#]*? · flag · about someone · in Help/.exec(q2.text)?.[1] ?? 0);
       const d2 = await say(founder, `reports ${flag2}`);
       expect(d2.text, d2.text).toMatch(/the circuit breaker: \d+ first-hour accounts inside 1 minute — the node is in emote-only/);
       const mode2 = Number(/entry (\d+); end it with/.exec(d2.text)?.[1] ?? 0);
@@ -1116,7 +1116,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     const beforeQueue = (await say(founder, 'reports')).text;
     const beforeLog = (await (await fetch(`${SERVER_URL()}/api/moderation/log`)).json()) as Array<{ entry: number }>;
-    const appealRow = new RegExp(`#(\\d+) · .+ · appeal · .+ · of entry ${accountBan} · awaiting a second reviewer`).exec(beforeQueue);
+    const appealRow = new RegExp(`#(\\d+) · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`).exec(beforeQueue);
     expect(appealRow, beforeQueue).not.toBeNull();
 
     for (const s of [founder, iffy, bea, cal, dee, host, tess]) if (s?.isOpen()) s.close();
@@ -1137,7 +1137,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const afterQueue = await say(founder, 'reports');
     expect(afterQueue.text, afterQueue.text).toMatch(new RegExp(`#${openReport} · `));
     expect(afterQueue.text, afterQueue.text).toMatch(
-      new RegExp(`#${appealRow![1]} · .+ · appeal · .+ · of entry ${accountBan} · awaiting a second reviewer`),
+      new RegExp(`#${appealRow![1]} · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`),
     );
 
     // Global and Chat stay retired across a second boot.
