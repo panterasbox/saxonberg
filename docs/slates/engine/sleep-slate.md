@@ -86,6 +86,30 @@ circadian band ([mind-slate](./mind-slate.md) § M6, the census row 11).
 Hunger and exertion need the same exception (no diet; charge and wear in place of wind and lean). Design them in, rather
 than discover them.
 
+## Reuse ledger for the plan — sleep
+
+For the sleep build ([sleep-requirements](../../requirements/sleep-requirements.md),
+2026-11-29). Every row is one the plan must account for.
+
+| concept | already doing it | reuse / generalize |
+|---|---|---|
+| in bed vs on the floor | `Postured` + `Posed`, `Postures.Lie`, the posture-bearing slot; `lie`/`stand` | **reuse** — lying is the posture sleep needs |
+| how good a resting place is | `Postured.restQualityAsKept()` (surface × soil × floor soil); `Chair.getRestQuality` (the mattress wear part) | **extend** — worn comfort and the night's heat join it |
+| a body's consciousness | `Vitals.consciousnessRead()` → `conscious · unconscious · dead`; `requiresConscious` | **generalize** — asleep is a state on the same axis, not a flag beside it |
+| healing at rest | `convalescenceFactor()` (posture × rest × surface convalescence × carer); wound `mend` on `mendedAt` already integrates the whole away gap | **reuse** — the night's healing is this |
+| recovery at rest | metabolism coupled recovery (endurance from satiation + hydration × posture × rest) | **reuse** |
+| the away gap | `MAX_REASONABLE_GAP_SEC` guards in Metabolic, Vitals, Condition, Thermal, ThermalRegulation, Respiration, Caster, Wet; `integratesLongAbsence` / `billsTheGap` (narrowed by cast-in-winter to *every body but a player's*) | **replace** for the player's body — one wake reconcile, bounded; not ten guards taught about sleep |
+| a dropped connection | `connection.md` — linkdead freezes, sign-out destructs and restores; `signOutHold`; bed re-occupied on restore (`restingOnPath`) | **extend** — a grace window, then the absent body turns in |
+| a felt word + its cue | the BODY row (`bodyState`: breath · hunger · thirst · pain), Exerting's and Vitals' crossing cues | **extend** — the third ladder: promote the shared crossing rule (physiology Part 4 seam) |
+| the night's heat | `ThermalRegulation` (cast-in-winter: ISO 11079 budget, clo per part, the 3× rest ceiling); `Postured.getWarmth` (only campfire and tub author it) | **read**; beds gain `warmth` |
+| what you wore | the covering stack, `clo`, garment construction (textiles.md) | **derive** worn comfort — no sleepwear flag |
+| the night's sweat | exertion's `soilBodyPart(…, 'inner')`; `SoilableMixin` on the bed's linen; soil-kept rest | **reuse** — a night is a producer |
+| who sleeps, and when | `Species.circadianBand` (no consumer); `denning` / `torpor` conditions | **read** the band; a `sleeps` declaration is **new data** |
+| the mind's channel asleep | aether tuners: phone (held), implant / headset (worn), by nature (shade) — `aether-devices.md` | **read** — a held tuner needs the body, the others the brain |
+| what wakes a sleeper | perception's per-viewer gates; stealth contests; the `Audible` push | **reuse** as a threshold, not a new sense |
+| others see a sleeper | presence forms; `markupAugmenters` (pain's sign is the precedent) | **extend** |
+| an NPC deciding to sleep | the deliberation beat (`behavior.md`), rosters (`employment.md`) | **leave** — pressure is exposed, acting on it is npc-behavior's |
+
 ## Related
 
 - [physiology-slate](./physiology-slate.md) Part 7d — in bed (posture) vs
