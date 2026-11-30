@@ -1326,6 +1326,12 @@ See [persistence.md § Collections](./docs/subsystems/persistence.md).
   bootstrap-special Apis (`ExecutionContextApi`, `ModuleApi`,
   `SecurityApi`, `ProxyApi`) deliberately don't self-decorate — see
   [docs/subsystems/call-security.md](./docs/subsystems/call-security.md).
+- **A content row states only what is its own**: extend a kind, never
+  copy a neighbor row's lines, and choose the per-individual fields (name,
+  species, words, dossier) for each one. `lint:row-repeats` enforces it;
+  the rule is [templates.md § A row states only what is its
+  own](./docs/subsystems/templates.md), and the bar's staff rows are the
+  reference.
 - The `Mixins` constants object is the single source of truth for
   **kernel** mixin names. Add new kernel mixins there — `lint:mixin-names`
   refuses one that is missing. ⚠ A **capability pack's** mixin does NOT

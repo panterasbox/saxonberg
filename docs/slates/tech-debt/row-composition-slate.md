@@ -365,3 +365,15 @@ For [agent-rows-requirements](../../requirements/agent-rows-requirements.md). Ea
 | a field's engine default | the class's own field initializer | **genuinely new to read statically**: the plan must say how the gate learns a default (the `register` default `'indefinite'` is the first case) without instancing |
 | census, then ratchet | `lint:object-verbs` and the ceilings in `docs/lint-family.md` | **reuse the pattern**: the missing-parent census is a ceiling that may fall, never rise |
 | job clothes and work | a seat's `kit` / `duties` (employment) | **reuse; nothing moves**: the placeholder field jackets stay on the person rows (non-goal) |
+
+## What the agent-rows build left (2026-11-30)
+
+The agent-rows build shipped `lint:row-repeats` (dead lines at zero tree-wide; pasted lines armed for `agent`), the `individual` and `omitDefault` field declarations, and the animal and fish kinds ([templates.md § A row states only what is its own](../../subsystems/templates.md)). What it deliberately left:
+
+- **Arming `thing`, `idea` and `place`.** Each pass declares its per-individual fields (measurements, coordinates and addresses are the candidates) and replaces its `null` ceiling in `PASTED_CEILINGS`. Measured after the build: thing 4,052 lines in 380 clusters, idea 4,655 in 544, place 982 in 89 — mostly coincident measurements (`mass` alone is 73 clusters).
+- **1,086 other default-restating lines** across 182 fields (`gradeBand: fair` 104, `lifespanMin: 0` 84, `closure: liquidTight` 80 lead). Each is its field owner's decision to add `omitDefault`; a state-bearing field (`quantity` is birth-only, `lit` is runtime state) must not.
+- **Dead sub-keys inside `by-key` objects** (`details`). Arm D reports top-level keys only.
+- **The agent findings left standing** (agent pasted lines 68): the 25 field jackets and the tweed and blazer costumes (placeholder), `introduces` on 12 rows, `presence: { offShift: here }` on 5, and `lifecycleState: alive` on the three platform player-body rows, which extend no kind because the platform pack depends on nothing. Real content either varies them or earns a kind.
+- **The person kind's garments** are still named `student-shirt` and `student-trousers`.
+- **`HerdRegistry.draft`'s `setLifecycleState('alive')`** is redundant now that livestock extends the animal kind; harmless, left in code.
+- **Gates that read a raw row.** `lint:presentation` checks only what a row itself authors, so a child that pins a `primaryKeyword` while inheriting its `keywords` would read as a false finding. Not hit today; fold it through `effectiveDoc` when it is.

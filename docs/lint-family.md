@@ -466,6 +466,47 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   gate cheerfully reported that file as minting nothing. **A stripper
   that over-strips is a gate that passes** — the failure mode this
   family exists to prevent, produced by the gate itself.
+- ⭐ **`lint:row-repeats`** — **a row states only what is its own**
+  (agent-rows, 2026-11-30; the rule is [templates.md § A row states only
+  what is its own](subsystems/templates.md)). Two arms over every
+  template row, both through `effectiveRow`:
+
+  - **Arm D — dead lines, at zero with no ceiling.** A row's `class:`
+    equal to its parent's effective class; a data key whose removal
+    leaves the effective row unchanged (recomputed through the merge, so
+    the gate cannot disagree with it: a `never` field is never dead
+    against a parent, and a `by-entry` list restating exactly its
+    parent's entries is); or a value equal to the engine default of a
+    field that declares `omitDefault` (the class's literal initializer —
+    `Visible.register`'s `indefinite` today). Top-level keys only. It
+    began as a census of **1,412** (1,179 `register: indefinite`, 108
+    restated classes, 125 restated parent values) and
+    `lint:row-repeats --fix` deleted them all, proven by an empty
+    `rows:diff` under `rows:dump --fold-defaults`.
+  - **Arm P — pasted lines, a ratchet per branch.** One
+    `(field, canonical value)` stated in the OWN data of three or more
+    rows of one branch (the effective class's `agent` · `thing` · `idea`
+    · `place` segment), skipping fields declared `individual` or
+    `inherit: 'never'`. Counted in **lines**, so a 26th field jacket
+    raises it. ⚠ Armed for `agent` only; `thing`, `idea` and `place`
+    print *measured, not armed* (4,098 · 4,666 · 993 lines at the
+    census) because their per-individual fields — measurements,
+    coordinates, addresses — are not declared yet, and armed they would
+    fail an author for writing `mass: 0.35` on a third row. Each later
+    pass declares its fields and replaces its `null`.
+
+  Modes: `--fix` (whole-line text edits, each file re-parsed and required
+  to equal the old parse minus the cut keys, or it throws and writes
+  nothing; it prints every cut beside a comment for a human to read) and
+  `--also <dir>` (plants `<dir>`'s yaml as rows, path = path under
+  `<dir>`), which is how the drive proves the gate fires without writing
+  into the tree. Seen to fail at W0: one planted row restating
+  `class: /platform/agent/Extra` and `register: indefinite` took arm D
+  from 1,412 to 1,414; three planted rows sharing a new `behaviors` block
+  and an institution took agent from 219 to 225, the planted cluster
+  named. ⭐ The `individual` declaration is what keeps placeholder
+  repetition (ninety-six `homo sapiens`) from reading as a missing kind.
+
 - **`lint:census`** — every template-path-valued field in every shipped
   row resolves to a real row, and `clone()`'s `asTemplatePath` channel
   stays retired. A path naming no row cannot be edited, addressed or

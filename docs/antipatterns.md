@@ -6962,3 +6962,22 @@ joint's or an operation's `competence` + `difficulty`, a host kind's
 `exercises:`) and `actor.recordExercise(Exercise.from(path, row), {
 outcome })`. A failure is credited too. `lint:discipline-by-name` holds the
 legacy count falling. See [advancement.md](./subsystems/advancement.md).
+
+## Copying a Neighbor Row's Lines
+
+**Don't:** start a new NPC, animal or thing by pasting a neighbor's row and
+editing the name. The copy carries every line the neighbor never needed —
+its `register: indefinite` (the engine default), its `lifecycleState: alive`
+(the kind's), a `class:` equal to its parent's — and teaches the next
+author to copy them too. Before the agent-rows build, **1,196** rows stated
+`register: indefinite` and **148** agent rows stated `lifecycleState:
+alive`; ninety-six people were `homo sapiens` because test content stood up
+one species everywhere, and that repetition read like a pattern.
+
+**Do:** extend the kind (`/stuff/agent/person`, `/stuff/agent/animal`, or a
+kind under them), state only what differs, and choose the per-individual
+fields — name, species, words, the dossier — for this one. A value you are
+about to write on a third row belongs on a parent. `lint:row-repeats`
+refuses a dead line (arm D, at zero; `--fix` deletes it) and counts pasted
+lines on the agent branch (arm P, a ratchet). See
+[templates.md § A row states only what is its own](./subsystems/templates.md).
