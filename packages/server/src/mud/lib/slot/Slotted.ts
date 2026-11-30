@@ -503,7 +503,23 @@ export function SlottedMixin<TBase extends MixinConstructor<Stuff>>(
       ) {
         return false;
       }
+      // Part 0.6 — carried gate (sleep D16). Nobody sits or lies on what
+      // they are carrying: a posture-bearing slot on a host that is on a
+      // body (held, worn, packed) refuses, exactly as a folded one does —
+      // a bedroll is unrolled on the ground, not slept on in your arms.
+      if ((spec.postures?.length ?? 0) > 0 && this.isOnABody()) return false;
       return this.fitsSlotSpec(candidate, slot);
+    }
+
+    /** Is this host carried — somewhere up its containment, a body? */
+    private isOnABody(): boolean {
+      const self = this as unknown as Stuff;
+      let at: Stuff | null = MixinApi.isContainable(self) ? (self.getContainer() as Stuff | null) : null;
+      for (let i = 0; at !== null && i < 16; i++) {
+        if (at.isAgent()) return true;
+        at = MixinApi.isContainable(at) ? (at.getContainer() as Stuff | null) : null;
+      }
+      return false;
     }
 
     /**

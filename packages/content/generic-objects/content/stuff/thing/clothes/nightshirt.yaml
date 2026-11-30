@@ -1,0 +1,20 @@
+# The nightshirt (sleep S15) — loose linen worn to bed. It is the INNER
+# layer a night's sweat reaches (sleep D10: the night sweats the innermost
+# worn layer at the trunk), so the day's shirt, packed, comes out of the
+# morning clean. A shirt slept in is a sweated shirt tomorrow; a nightshirt
+# changed and washed is the laundress's linen round. Loose and light, so it
+# rests you no worse than nothing.
+class: /platform/thing/equipment/Garment
+data:
+  shortDescription: linen nightshirt
+  keywords: [nightshirt, nightgown, linen]
+  register: indefinite
+  longDescription: >
+    A long, loose shirt of soft linen, cut to the knee and generous in the
+    sleeve — nothing to sleep in but itself.
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": [torso]
+  _materialPath: /stuff/idea/material/textile/linen
+  constructionForm: /platform/fabrics/woven
+  gradeBand: fair
+  mass: 0.3

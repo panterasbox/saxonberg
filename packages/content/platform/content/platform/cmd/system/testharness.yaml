@@ -39,6 +39,9 @@ help: |
   (or `--at <place>`) — `0` for none, `clear` to inherit again. What is
   no longer pressed into an open container leaves it at once.
 
+  `testharness soil <thing> <kind> <amount>` deposits dirt (`sweat`, or a
+  `/platform/dirt/…` path) on a thing that keeps it — a bed slept in.
+
   `testharness afflict <body> <condition path> [stage]` puts a body — a
   person by name, an animal by its words — under a condition: one with a
   toxin behind it (anaesthesia) is dosed to its top band, so it takes them
@@ -167,6 +170,21 @@ subcommands:
       - name: amount
         type: string
         required: false
+  soil:
+    controller: /platform/idea/cmd/system/TestHarnessSoilController
+    description: "Soil a thing that keeps dirt: `soil <thing> <kind> <amount>` — a kind is a word (sweat) or a /platform/dirt path"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable"]
+        requires: SoilableMixin
+      - name: kind
+        type: string
+        required: true
+      - name: amount
+        type: string
+        required: true
   body:
     controller: /platform/idea/cmd/system/TestHarnessBodyController
     description: "Read a body: `body <body> [perceiving <other>]` — stage, sex, names, conditions, core, capacities, lost parts"

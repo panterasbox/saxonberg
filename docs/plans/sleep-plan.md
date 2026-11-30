@@ -858,6 +858,29 @@ Record each answer in § Risks.
 
 ### W1 — asleep (D1, D2, D3, D15; S1, S13, S14)
 
+> ✅ **W1–W3 done** — one commit, `11b0b8f73`. ⚠ It carries the **W0
+> message by mistake** (a stale message file); the classifier refused
+> the amend's force-push, so it stands. Its real content is W1–W3 as
+> below. Build notes:
+> - **B3 · the sleeper hears aether *messages*, not only DMs**: the D5
+>   rule passes an aether-modality frame on any of comms' message topics
+>   (`speech.comms` · `speech.channel` · `act.emote` — an emote at a
+>   distance is the aether too), one list now exported beside
+>   `AETHER_MODALITIES` from `lib/message/Aether.ts` (the attunement
+>   module), not a new file.
+> - **B4 · the name** is read through `NamedMixin` — so it wakes a
+>   player and a Cast member; an animal has no name to be called by.
+> - **B5 · the mind's list** (lint:command-views' fourth half) is
+>   longer than D4's: `charactergen` joins the exempt categories, and
+>   `broadcast`, `notify`, `subject`, `soul`, `spells`, `map`, `route`,
+>   `house`, `office`, `government`, `title` join the verbs — records,
+>   lists and institutions you run through an app, each with its reason
+>   in the script. 85 views gained `requiresAwake`.
+> - **B6 · waking re-checks the comms hold** (`noticeTuning()` from
+>   `wake`), so a phone's held lines flush when the eyes come back.
+> - Two refusal rows say *you*: `not-asleep` takes `self`, and
+>   `shaker-asleep` reads *"You are in no state to wake anyone."*
+
 - `platform/idea/Condition.ts`: the `sleep` union member.
   `packages/server/scripts/check-conditions.ts`: the kind.
 - `…/Condition/dormancy/asleep.yaml`; `denning.yaml`'s sign renamed

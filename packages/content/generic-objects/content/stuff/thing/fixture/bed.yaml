@@ -20,6 +20,9 @@ data:
   # every other condition read, and it needs the condition model this build
   # does not ship. A four-poster is simply better than a cot.
   restQuality: 2.0
+  # ⭐ The blankets (sleep D9): kelvin added to the air a body lying here
+  # reads — a quilt is the night's heat.
+  warmth: 5
   # A fixture by encumbrance (the anvil rule) as well as by title.
   mass: 80
   staticSlots:

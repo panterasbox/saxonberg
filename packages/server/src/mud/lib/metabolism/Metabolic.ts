@@ -30,13 +30,14 @@
  * `docs/subsystems/metabolism.md`.
  */
 
+import { DirtKinds } from '../cleanliness/DirtKind';
 import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { CommandContributions } from "../../api/command";
 import type { Stuff } from "../stuff/Stuff";
 import { Quantity } from "../quantity";
 import type { Unit } from "../quantity";
 import type { Reserved } from "../reserve/Reserved";
-import { Reserve } from "../reserve/Reserved";
+import { Reserve, SLEEP_RESERVE_KEY } from "../reserve/Reserved";
 import type { Vitals } from "../vitals/Vitals";
 import type { Organism } from "../species/Organism";
 import type { Posed } from "../character/Posed";
@@ -784,6 +785,9 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
         let steps = 0;
         while (remaining > 0 && steps < D.MAX_STEPS) {
           const slice = Math.min(D.STEP_SEC, remaining);
+          // The slice's own game-second, for a read that depends on the
+          // hour (sleep D7's circadian factor) across a long gap.
+          this._sliceAtS = this.metabolicClockStamp + (elapsed - remaining);
           this.integrateSlice(slice);
           remaining -= slice;
           steps++;
@@ -792,12 +796,14 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
         // long gaps are steady-state-dominated so the error is bounded
         // and conservative. (Pre-empted by the far-past guard in
         // practice.)
+        this._sliceAtS = null;
         if (remaining > 0) this.integrateSlice(remaining);
         this.reconcileCascade(elapsed);
         this.metabolicClockStamp = nowS;
       } finally {
         this._reconciling = false;
       }
+      this.sweatTheNight();
       this.onMetabolismReconciled();
     }
 
@@ -861,6 +867,108 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.decayTolerance(stepMin);
       this.drainMicronutrients(stepMin);
       this.regrowMarrow(stepMin);
+      this.restSleep(stepMin);
+    }
+
+    /**
+     * Step 11 — ⭐ **sleep pressure** (sleep D7). The played body's `sleep`
+     * reserve drains while it is awake — faster in its species' rest phase —
+     * and refills while it sleeps, at a rate scaled by how well it rests
+     * (posture × the rest read) against the shipped bed, lying. No-op on a
+     * host lacking the reserve (every Cast member and animal), and for a
+     * species that does not sleep. Rides THIS clock, like every slow stock.
+     */
+    protected restSleep(stepMin: number): void {
+      const self = this as unknown as MetabolicHost;
+      if (!self.hasReserve(SLEEP_RESERVE_KEY)) return;
+      const me = this as unknown as Stuff;
+      if (MixinApi.isVitals(me) && !me.doesSleep()) return;
+      const hours = stepMin / 60;
+      let delta: number;
+      if (MixinApi.isVitals(me) && me.isSleeping()) {
+        const D = METABOLIC_DEFAULTS;
+        const base = D.POSTURE_BASE[self.getPosture()] ?? D.POSTURE_BASE.stand!;
+        const reference = dial(AppSettingKeys.sleepReferenceQuality, 2) || 1;
+        delta = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * hours * (base * this.currentRestQuality()) / reference;
+        this._sleptSec += stepMin * 60;
+      } else {
+        delta = -dial(AppSettingKeys.sleepDrainPctPerH, 3.704) * hours * this.circadianDrain(stepMin);
+      }
+      if (delta !== 0) self.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(delta, '%'));
+    }
+
+    /** The game-second the slice being integrated starts at — runtime only
+     * (`null` outside a reconcile's sliced loop). */
+    private _sliceAtS: number | null = null;
+
+    /** Game-seconds slept since the last reconcile's sweat — runtime
+     * only; the night's sweat reads it (sleep D10). */
+    private _sleptSec = 0;
+
+    /**
+     * ⭐ **The night's sweat** (sleep D10) — the hours slept across the
+     * last reconcile deposit sweat into the innermost layer at the trunk
+     * (the producer `exert` uses: `soilBodyPart(trunk, SWEAT, …, 'inner')`)
+     * and a share of it on the bed, when the bed keeps dirt. Logged in or
+     * out, the same slices run, so the same sweat lands. One night marks a
+     * clean shirt; about four unwashed nights soil a bed.
+     */
+    private sweatTheNight(): void {
+      const sec = this._sleptSec;
+      this._sleptSec = 0;
+      if (sec <= 0) return;
+      const self = this as unknown as Stuff;
+      const load = (sec / 3600) * dial(AppSettingKeys.sleepSweatLoadPerH, 0.02) * this._nightSweatFactor;
+      if (load <= 0) return;
+      if (MixinApi.isHygienic(self)) {
+        const trunk = self.trunkSite();
+        if (trunk) self.soilBodyPart(trunk, DirtKinds.SWEAT, load, null, 'inner');
+      }
+      const host = MixinApi.isVitals(self) ? self.restRead().host : null;
+      if (host && MixinApi.isSoilable(host)) {
+        host.soil(DirtKinds.SWEAT, load * dial(AppSettingKeys.sleepBedShare, 0.7), null);
+      }
+    }
+
+    /** The night's sweat multiplier — 1, or doubled in a sweating heat
+     * regime (set by the wake reconcile, W7). Runtime only. */
+    private _nightSweatFactor = 1;
+
+    /**
+     * The drain's circadian factor for a slice (sleep D7): the species'
+     * active phase costs `activeFactor`, its rest phase `restFactor`, read
+     * off the calendar hour (day 06–18). Cathemeral, aperiodic and unset
+     * bodies — and a slice longer than an hour — read 1.
+     */
+    private circadianDrain(stepMin: number): number {
+      if (stepMin > 60) return 1;
+      const me = this as unknown as Stuff;
+      const band = MixinApi.isOrganism(me) ? (me.getSpecies()?.getCircadianBand() ?? '') : '';
+      const dayActive = band === 'diurnal' ? true : band === 'nocturnal' ? false : null;
+      if (dayActive === null) return 1;
+      const nowS = this._sliceAtS ?? this.metabolicNowSeconds();
+      if (nowS === null) return 1;
+      const hour = (((nowS % 86_400) + 86_400) % 86_400) / 3600;
+      const day = hour >= 6 && hour < 18;
+      return day === dayActive
+        ? dial(AppSettingKeys.sleepActiveFactor, 1)
+        : dial(AppSettingKeys.sleepRestFactor, 1.25);
+    }
+
+    /**
+     * ⭐ Exhaustion slows recovery and nothing else (sleep S7): the coupled-
+     * recovery gain is multiplied by 1 above *weary*, `wearyRecovery` at
+     * weary and `exhaustedRecovery` at exhausted. 1 with no reserve.
+     */
+    protected sleepThrottle(): number {
+      const self = this as unknown as MetabolicHost;
+      if (!self.hasReserve(SLEEP_RESERVE_KEY)) return 1;
+      const me = this as unknown as Stuff;
+      if (MixinApi.isVitals(me) && !me.doesSleep()) return 1;
+      const pct = this.reserveCurrent(SLEEP_RESERVE_KEY);
+      if (pct < dial(AppSettingKeys.sleepExhaustedPct, 10)) return dial(AppSettingKeys.sleepExhaustedRecovery, 0.5);
+      if (pct < dial(AppSettingKeys.sleepWearyPct, 40)) return dial(AppSettingKeys.sleepWearyRecovery, 0.75);
+      return 1;
     }
 
     /**
@@ -1291,6 +1399,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
 
       const restQuality = this.currentRestQuality();
       const spo2 = this.spo2Throttle();
+      const sleep = this.sleepThrottle();
 
       // Tank state is read once and decremented locally, so consumers
       // later in the list see what earlier ones left them — within one
@@ -1306,7 +1415,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
           Math.min(1, hydration / D.RECOVERY_HYDRATION_THROTTLE_PCT),
         );
         let gain =
-          consumer.maxPerMin * stepMin * base * restQuality * throttle * spo2;
+          consumer.maxPerMin * stepMin * base * restQuality * throttle * spo2 * sleep;
         if (gain <= 0) continue;
 
         // Don't recover what the body can't hold. Capacity is read off
@@ -2037,27 +2146,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * Creature reads the default.
      */
     protected currentRestQuality(): number {
+      // ⭐ The body's one rest read (sleep D9): the surface it rests on, what
+      // it wears and the heat. A body standing on nothing reads the ground.
       const self = this as unknown as Stuff;
-      if (!MixinApi.isSlottable(self)) return 1.0;
-      // ⭐⭐ The body already RECORDS where it rests, so ask it before
-      // going looking. This chain runs constantly:
-      //
-      //   getConditionBand → getReserves → reconcileMetabolism
-      //   → integrateSlice → coupledRecovery → currentRestQuality
-      //   → getOccupiedHost
-      //
-      // and a live drive once found the server pinned at a core with
-      // five of five debugger pauses in it, because `getOccupiedHost()`
-      // was a world-wide read of every `Slotted` host. ⭐ It is now the
-      // candidate's own back-reference (`Slottable._occupancy`), so the
-      // inverse lookup costs a map read — but the short-circuit stays:
-      // an actor resting on nothing is the overwhelming common case
-      // (standing is the default posture) and `getRestingOnPath()`
-      // answers it in one field read without touching the map at all.
-      if (MixinApi.isPosed(self) && !self.getRestingOnPath()) return 1.0;
-      const host = self.getOccupiedHost();
-      if (host && MixinApi.isPostured(host)) return host.restQualityAsKept();
-      return 1.0;
+      return MixinApi.isVitals(self) ? self.restRead().quality : 1.0;
     }
   };
 }

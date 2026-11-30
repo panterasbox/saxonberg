@@ -603,6 +603,9 @@ export const AppSettingKeys = {
   sandboxSweeperIntervalMs: "sandbox.sweeper.intervalMs",
   /** Sandbox — linkdead reconnect grace inside a circle, in ms. */
   sandboxSessionGraceMs: "sandbox.session.graceMs",
+  /** ⭐ Connection — how long a dropped connection's body is held, real ms,
+   * before the drop becomes a sign-out (sleep D13). Two hours: a livestream. */
+  connectionDropGraceMs: "connection.dropGraceMs",
   /** Eviction — `observe` (log only) | `enforce` (actually cull). */
   residencyEvictionMode: "residency.eviction.mode",
   /**
@@ -2590,6 +2593,38 @@ export const AppSettingKeys = {
   /** Sleep — the acoustic dB at or above which a sleeper's own name, said
    * aloud as a whole word, wakes it (60 = `say`; a whisper does not). */
   sleepWakeNameDb: "sleep.wakeNameDb",
+  /** Sleep — sweat load a sleeper deposits per game hour on its innermost layer at the trunk (8 h marks a clean shirt). */
+  sleepSweatLoadPerH: "sleep.sweatLoadPerH",
+  /** Sleep — the share of the night's sweat that lands on the bed, when it keeps dirt (about four nights soil it). */
+  sleepBedShare: "sleep.bedShare",
+  /** Sleep — the rest read's factor sleeping in rigid armor (a `plate` layer). */
+  sleepRigidComfort: "sleep.rigidComfort",
+  /** Sleep — worn mass (kg) over which what you wear rests heavy (mail's 10 kg does; a greatcoat's 3.5 does not). */
+  sleepHeavyWornKg: "sleep.heavyWornKg",
+  /** Sleep — the rest read's factor sleeping in heavy gear. */
+  sleepHeavyComfort: "sleep.heavyComfort",
+  /** Sleep — the rest read's factor sleeping in a wet or soaked layer. */
+  sleepWetComfort: "sleep.wetComfort",
+  /** Sleep — reserve `%` a waking body spends per game hour at a circadian factor of 1 (24 h awake from full reaches 0 with the day/night factors). */
+  sleepDrainPctPerH: "sleep.drainPctPerH",
+  /** Sleep — the drain's factor in a species' ACTIVE phase (day for the diurnal, night for the nocturnal). */
+  sleepActiveFactor: "sleep.activeFactor",
+  /** Sleep — the drain's factor in a species' REST phase: being up when your body would sleep costs more. */
+  sleepRestFactor: "sleep.restFactor",
+  /** Sleep — reserve `%` a sleeper regains per game hour lying at the reference rest quality (a full night in 8 h). */
+  sleepRefillPctPerH: "sleep.refillPctPerH",
+  /** Sleep — the rest quality (posture × surface × what you wear × heat) at which the refill runs at its full rate: the shipped bed, lying. */
+  sleepReferenceQuality: "sleep.referenceQuality",
+  /** Sleep — under this reserve `%` the BODY row says *drowsy*. */
+  sleepDrowsyPct: "sleep.drowsyPct",
+  /** Sleep — under this reserve `%` the BODY row says *weary* (16 h awake from dawn). */
+  sleepWearyPct: "sleep.wearyPct",
+  /** Sleep — under this reserve `%` the BODY row says *exhausted*. */
+  sleepExhaustedPct: "sleep.exhaustedPct",
+  /** Sleep — the coupled-recovery multiplier while *weary* (S7: exhaustion slows recovery and nothing else). */
+  sleepWearyRecovery: "sleep.wearyRecovery",
+  /** Sleep — the coupled-recovery multiplier while *exhausted*. */
+  sleepExhaustedRecovery: "sleep.exhaustedRecovery",
   /** Exertion — endurance `%` a projected step may not leave the body
    * under; the double-shift refusal. */
   exertionExhaustionFloorPct: "exertion.exhaustionFloorPct",
@@ -2802,6 +2837,7 @@ export const AppSettingTiers: Readonly<
   pressFrontPage: "B",
   sandboxSweeperIntervalMs: "B",
   sandboxSessionGraceMs: "B",
+  connectionDropGraceMs: "B",
   residencyEvictionMode: "B",
   worldResetPolicy: "B",
   recordFrameWindow: "B",
@@ -3330,6 +3366,22 @@ export const AppSettingTiers: Readonly<
   exertionPaceFloorPct: "B",
   exertionFreshPct: "B",
   sleepWakeNameDb: "B",
+  sleepSweatLoadPerH: "B",
+  sleepBedShare: "B",
+  sleepRigidComfort: "B",
+  sleepHeavyWornKg: "B",
+  sleepHeavyComfort: "B",
+  sleepWetComfort: "B",
+  sleepDrainPctPerH: "B",
+  sleepActiveFactor: "B",
+  sleepRestFactor: "B",
+  sleepRefillPctPerH: "B",
+  sleepReferenceQuality: "B",
+  sleepDrowsyPct: "B",
+  sleepWearyPct: "B",
+  sleepExhaustedPct: "B",
+  sleepWearyRecovery: "B",
+  sleepExhaustedRecovery: "B",
   exertionExhaustionFloorPct: "B",
   exertionEfficiency: "B",
   exertionCombatExchangeW: "B",

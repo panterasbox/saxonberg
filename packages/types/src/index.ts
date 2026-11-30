@@ -2595,7 +2595,17 @@ export interface SelfFigureRecord {
    * winded feels like. ⭐ `pain` (`sore` · `hurting` · `in agony`) is
    * present only when the body hurts (pain D9).
    */
-  bodyState?: { breath: string; hunger: string; thirst: string; build: string; pain?: string };
+  bodyState?: {
+    breath: string;
+    hunger: string;
+    thirst: string;
+    build: string;
+    pain?: string;
+    /** ⭐ How much the body asks for sleep (sleep D8): drowsy · weary · exhausted. */
+    sleepiness?: string;
+    /** ⭐ The body is asleep (sleep D8) — shown first on the row. */
+    asleep?: boolean;
+  };
   /**
    * ⭐ Whether you can reach past the room, as a WORD (aether-devices
    * D13): `tuned 80%` (a phone, its charge in tens), `tuned` (an implant,

@@ -47,6 +47,8 @@
  * inside one session. See docs/subsystems/exertion.md.
  */
 
+import { FeltLadder } from '../creature/FeltLadder';
+import { SLEEP_RESERVE_KEY } from '../reserve/Reserved';
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Reserved } from '../reserve/Reserved';
@@ -133,6 +135,11 @@ export interface Exerting {
    */
   breathBand(): BreathBand;
   /**
+   * ⭐ How much the body asks for sleep, as a BAND (sleep D8) — `none`
+   * without the `sleep` reserve, or for a body that does not sleep.
+   */
+  sleepinessBand(): SleepinessBand;
+  /**
    * The three bands the reserves answer for — breath, hunger, thirst —
    * as words. What the shelf's BODY row renders (the build phrase joins
    * it on `Creature`). Never a number.
@@ -167,11 +174,29 @@ export type HungerBand = (typeof HUNGER_BANDS)[number];
 export const THIRST_BANDS = ['fine', 'thirsty', 'parched'] as const;
 export type ThirstBand = (typeof THIRST_BANDS)[number];
 
+/**
+ * ⭐ How much the body asks for sleep (sleep D8) — the BODY row's fifth
+ * word, read off the played body's `sleep` reserve. `none` says nothing.
+ */
+export const SLEEPINESS_BANDS = ['none', 'drowsy', 'weary', 'exhausted'] as const;
+export type SleepinessBand = (typeof SLEEPINESS_BANDS)[number];
+
+/** The cue on a sleepiness crossing (sleep D8) — once per worsening. */
+const SLEEPINESS_CUE: Readonly<Partial<Record<SleepinessBand, string>>> = {
+  drowsy: 'You are drowsy.',
+  weary: 'You are weary.',
+  exhausted: 'You are exhausted.',
+};
+const SLEEPINESS_BACK = 'You feel rested.';
+
 /** The reserve bands as words — the shelf's BODY row. */
 export interface BodyState {
   breath: BreathBand;
   hunger: HungerBand;
   thirst: ThirstBand;
+  /** Present only when it says something (sleep S6) — and only on a body
+   * that carries the `sleep` reserve and sleeps. */
+  sleepiness?: Exclude<SleepinessBand, 'none'>;
 }
 
 /**
@@ -385,10 +410,10 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
       return mass * dial(AppSettingKeys.bodyPeakWPerKg, 12) * this.leanMargin();
     }
 
-    /** The last bands noted — runtime only, so the first note is silent. */
-    private _notedBreath: BreathBand | null = null;
-    /** The deepest breath band since you last had it back (runtime; a cue debounce). */
-    private _deepestBreath = -1;
+    /** The breath cue's crossings — runtime only, so the first note is silent. */
+    private _breathLadder = new FeltLadder(BREATH_BANDS, 'winded');
+    /** The sleepiness cue's crossings (sleep D8) — runtime only. */
+    private _sleepinessLadder = new FeltLadder(SLEEPINESS_BANDS, 'drowsy');
     private _notedBodyState: string | null = null;
 
     public breathBand(): BreathBand {
@@ -401,6 +426,20 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (pct < dial(AppSettingKeys.exertionPaceFloorPct, 50)) return 'winded';
       if (pct < dial(AppSettingKeys.exertionFreshPct, 70)) return 'tired';
       return 'fresh';
+    }
+
+    public sleepinessBand(): SleepinessBand {
+      const self = this as unknown as ExertingHost;
+      const r = self.getReserve(SLEEP_RESERVE_KEY);
+      if (!r) return 'none';
+      const me = this as unknown as Stuff;
+      if (MixinApi.isVitals(me) && !me.doesSleep()) return 'none';
+      const cap = r.capacity.rawValue();
+      const pct = cap > 0 ? (r.current.rawValue() / cap) * 100 : 0;
+      if (pct < dial(AppSettingKeys.sleepExhaustedPct, 10)) return 'exhausted';
+      if (pct < dial(AppSettingKeys.sleepWearyPct, 40)) return 'weary';
+      if (pct < dial(AppSettingKeys.sleepDrowsyPct, 70)) return 'drowsy';
+      return 'none';
     }
 
     public bodyState(): BodyState {
@@ -420,53 +459,45 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const hyd = pct('hydration');
       const thirst: ThirstBand =
         hyd === null || hyd >= 30 ? 'fine' : hyd > 0 ? 'thirsty' : 'parched';
-      return { breath: this.breathBand(), hunger, thirst };
+      const sleepiness = this.sleepinessBand();
+      return { breath: this.breathBand(), hunger, thirst, ...(sleepiness !== 'none' ? { sleepiness } : {}) };
     }
 
     public noteBodyState(): void {
       const self = this as unknown as Stuff;
       if (self.isDestroyed()) return;
       const breath = this.breathBand();
+      const sleepiness = this.sleepinessBand();
       const state = JSON.stringify(this.bodyState());
       // The first read of a session seeds silently; only a CHANGE speaks.
-      if (this._notedBreath !== null && breath !== this._notedBreath) {
-        const was = BREATH_BANDS.indexOf(this._notedBreath);
-        const now = BREATH_BANDS.indexOf(breath);
-        const winded = BREATH_BANDS.indexOf('winded');
-        // Going DOWN names the band you have reached; coming back up says
-        // so once, when you are no longer short of breath. Spent → winded
-        // is still short of breath and says nothing.
-        // ⭐ …and only DEEPER than you have been since you last got it
-        // back (found by the underwater browser walk: a swimmer treading
-        // at the edge of spent heard "You're spent." on every beat, as the
-        // beat's own rest lifted them to winded and the next stroke put
-        // them back).
-        const line =
-          now > was
-            ? now > this._deepestBreath
-              ? (BREATH_CUE[breath] ?? null)
-              : null
-            : was >= winded && now < winded
-              ? BREATH_BACK
-              : null;
-        if (now > this._deepestBreath) this._deepestBreath = now;
-        if (now < winded) this._deepestBreath = now;
-        if (line) {
-          try {
-            MessageApi.scene(self)
-              .topic('self.body')
-              .toSelf(Mml.compose`${line}`)
-              .send();
-          } catch {
-            // a bare body (no Sensor) has no cue surface; the state still notes
-          }
+      // Going DOWN names the band you have reached — and only DEEPER than
+      // you have been since you last got it back (found by the underwater
+      // browser walk: a swimmer treading at the edge of spent heard
+      // "You're spent." on every beat); coming back up says so once.
+      // Spent → winded is still short of breath and says nothing. The rule
+      // is the shared ladder's (`FeltLadder`), and sleepiness speaks by it
+      // too (sleep D8).
+      const lines: string[] = [];
+      const b = this._breathLadder.note(breath);
+      if (b === 'worse' && BREATH_CUE[breath]) lines.push(BREATH_CUE[breath]!);
+      if (b === 'recovered') lines.push(BREATH_BACK);
+      const z = this._sleepinessLadder.note(sleepiness);
+      if (z === 'worse' && SLEEPINESS_CUE[sleepiness]) lines.push(SLEEPINESS_CUE[sleepiness]!);
+      if (z === 'recovered') lines.push(SLEEPINESS_BACK);
+      for (const line of lines) {
+        try {
+          MessageApi.scene(self)
+            .topic('self.body')
+            .toSelf(Mml.compose`${line}`)
+            .send();
+        } catch {
+          // @quiet a bare body (no Sensor) has no cue surface; the state still notes
         }
       }
       if (this._notedBodyState !== null && state !== this._notedBodyState) {
         const subject = self.getIdentityPath();
         if (subject) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
       }
-      this._notedBreath = breath;
       this._notedBodyState = state;
     }
 

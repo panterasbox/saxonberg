@@ -228,6 +228,14 @@ export interface GravityReport {
   readonly now: number;
 }
 
+/** What `testharness soil` did (sleep D17). */
+export interface SoilReport {
+  readonly thing: string;
+  readonly kind: string;
+  /** The thing's soil band after the deposit. */
+  readonly band: string;
+}
+
 /** What `testharness afflict` did (size and carrying drive 15). */
 export interface AfflictReport {
   readonly character: string;
@@ -729,6 +737,17 @@ export class TestHarnessLogic extends ApiLogic {
    * instance, a `/`-path for a template's live instance, else a resident
    * character's name.
    */
+  /** See {@link TestHarnessApi.soil}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async soil(handle: string, kindWord: string, amount: number): Promise<SoilReport> {
+    if (!(Number.isFinite(amount) && amount > 0)) throw new Error(`testharness soil: an amount is a positive load (got ${amount})`);
+    const thing = await this.bodyByHandle(handle, 'soil');
+    if (!MixinApi.isSoilable(thing)) throw new Error(`testharness soil: '${thing.getPresentation()}' keeps no dirt`);
+    const kind = kindWord.startsWith('/') ? kindWord : `/platform/dirt/${kindWord}`;
+    thing.soil(kind, amount, null);
+    return { thing: thing.getPresentation(), kind, band: thing.soilBand() };
+  }
+
   private async bodyByHandle(handle: string, verb: string): Promise<Stuff> {
     if (handle.startsWith('#')) {
       const hit = StuffApi.findById(handle.slice(1));

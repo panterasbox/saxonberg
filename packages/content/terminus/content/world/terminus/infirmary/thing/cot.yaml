@@ -28,4 +28,7 @@ data:
       # cot un-liable — the convalescence demo depends on lying on it.
       postures: [lie, sit]
   restQuality: 1.5
+  # ⭐ The blankets (sleep D9): kelvin added to the air a body lying here
+  # reads — a quilt is the night's heat.
+  warmth: 5
   convalescence: 2.0
