@@ -219,6 +219,29 @@ a bit of a nag."*
 6. **Draft:** *(to Remy, low)* "Glasses on the end, Remy." · "There's a ring on the bar by the taps." · "Limes, before
    the rush." · *(passing again)* "Still the glasses."
 
+#### The bit (2026-11-29) **[DECIDED — the owner: *"sure this is better"*; lines DRAFT]**
+
+The owner: *"die hard is maybe my least favorite bruce willis performance … yippeekiyay is a terrible line. But I do
+want to keep the Bruce Willis connection."*
+
+1. ⛔ **Struck:** *Yippee-ki-yay*, the gravelly drawl, and anything from the action films.
+2. ⭐ **The bit is the 1980s TV-comedy Willis** — the smirk, the patter, and ⭐ **breaking the fourth wall**: the lead's
+   signature was turning to the camera mid-scene. In a game that is livestreamed every week, Dave doing the bit means
+   *Dave turning, just slightly, toward a camera nobody else in the room can see* — literally true on stream, a wink at
+   the reader off it. An homage that only works here.
+3. **Made of style, never quoted lines:** the smirk (one eyebrow, the half-grin) · a rapid, pleased-with-himself patter
+   that goes nowhere · the glance at the camera that is not there · a hummed bar of doo-wop (the era's Willis sang).
+4. **Earned, never ambient:** when asked (*"Do the Bruce Willis"* stays the player's line in his tree — the name is
+   there for those who get it), and rarely as an idle on a good night (a busy room, a regular in).
+5. **The lore stays buried** — a man who *was* the character, doing an impression of the actor who played him; the
+   playbill is where a player pieces it together.
+6. **Drafts:**
+   - *Dave's face rearranges itself into a smirk you've seen on old television. "Well, well, well," he says, to nobody,
+     and then — briefly, unmistakably — to someone just past your shoulder who isn't there. Then it's gone.* "Retired."
+   - *Dave hums two bars of something with a doo-wop shuffle, catches himself, and straightens a glass that didn't need
+     it.*
+   - *(asked)* "I don't do that anymore." *A pause. The eyebrow goes up all on its own.* "…Once."
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
