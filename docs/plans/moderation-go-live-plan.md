@@ -459,8 +459,9 @@ of that `externalId`. *Also on Twitch* is the `--twitch` option, and the confirm
 actor's linked Twitch account moderates the program's channel (a Helix read with the actor's own token, cached on
 `ModerationRegistry` for `moderation.twitch.modCacheS`) and the subject is linked or external. The ban is a Helix
 call with the actor's token, so Twitch's own mod log names who made it; the entry records `twitch: {called, ok}`.
-Two scopes join the allowed list of `/auth/twitch/reauth`. ⚠ Subscription names and scopes are from memory of
-Twitch's API, not from a file in this repo — W8 verifies them against Twitch's reference before coding.
+Two scopes join the allowed list of `/auth/twitch/reauth`. ✅ *Verified in W8 against Twitch's reference (see W8's
+note): the subscriptions need no new reader scope; the two scopes are `user:read:moderated_channels` and
+`moderator:manage:banned_users`, both grantable through the shipped incremental re-consent.*
 
 **D11 — No deny-wins `can()`.** access-slate's deny composition is a lean for *access*. A mute is not a denied
 `AccessApi.can`; it is a refusal the speaker's own mixin gives. Nothing here needs it.
@@ -1036,6 +1037,55 @@ site that reaches a person past the room. Decided here, not in the plan:
 - *Commit:* `feat(moderation): W7 ignore and block`.
 
 ### W8 — The relay
+
+✅ **done (55f70eff7)** — ⚠ **drive steps 20, 21, 23 written, NOT run** (no world boots this phase).
+**Verified 2026-11-30 against dev.twitch.tv** (fetched): EventSub
+[chat reference](https://dev.twitch.tv/docs/eventsub/reference/chat) — `channel.chat.message`,
+`channel.chat.message_delete` (`message_id`, `target_user_id`), `channel.chat.clear_user_messages` (`target_user_id`, no
+message id), all version `1`, condition `{broadcaster_user_id, user_id}`, scope `user:read:chat` only — the reader's, so
+**no new reader scope**. Helix [moderation reference](https://dev.twitch.tv/docs/api/reference/moderation): *Ban User*
+`POST https://api.twitch.tv/helix/moderation/bans?broadcaster_id=&moderator_id=`, body `{data: {user_id, duration?,
+reason?}}` (no duration = ban; 1–1,209,600 s = timeout), scope `moderator:manage:banned_users`, token user must be
+`moderator_id`, 403 = not a mod, 400 = already banned; *Get Moderated Channels* `GET
+https://api.twitch.tv/helix/moderation/channels?user_id=` (paged), scope `user:read:moderated_channels`, token user must
+be `user_id` — **the mod read, with the seat's OWN token**; *Get Moderators* (`moderation:read`) needs the BROADCASTER's
+token, so it was not used. Both scopes are grantable incrementally through the shipped `/auth/twitch/reauth` (which now
+takes several, space-separated) — the plan's fallback (attempt the ban, read the refusal) was **not needed**; a 401 on the
+mod read means *not offered*. Decided here, not in the plan:
+- **The retraction is `StreamApi.retractInbound`** (the reader's down-call beside `dispatchInbound`) → the relay ring
+  rewrite (`StreamRelay.retractRelayed`; by chatter: `relayIdsBy` over the ring's `externalId`s — lines older than the
+  200-line ring are not found by a clear) → `ModerationApi.retractRelayed` (record, surfaces, overlay event; gated
+  `FromModule(StreamLogic)`). **No moderation entry** for a platform's own delete/ban — the act was Twitch's.
+  `RetractKey` is `{commandId?, relayIds?}`; `player_frames` gained `relayId` + a partial index. `relayId` is
+  service-prefixed (`twitch:<message id>`); a `tune` post's mirror carries Helix's sent `message_id` too.
+- **`admitExternal(ask)`** (gated `FromModule(StreamLogic)`) asks for every relay service: filter → acts covering
+  `relay:<service>:<key>` (a mute, emote-only or a non-place ban refuses: every byte is typed) → mode → automod. The
+  subject is the **linked account** when the chatter's profile is linked (online or not), else `<service>:<id>`. It
+  remembers an unlinked chatter's login → id on the registry (in memory, capped 5000, re-learned as they speak; **not
+  findable by login after a restart until they speak**), which `resolveSubject('twitch:<login>')` falls back to.
+- **Naming a relay chat:** `--in twitch:<channel login>` (no new option; resolved through `StreamApi.resolveTarget`).
+  `--msg <#>` does **not** reach relay lines (they are not reactable acts and have no gutter entry) — by login only.
+- **Also on Twitch:** `ModerationApi.twitchOffer(request)` (every check `act` makes, then the plan); `ActRequest.twitch`;
+  only `mute` and `ban`. The channel is the act's relay node, else the featured program's Twitch feed. The mod read is
+  cached on the registry per `<twitch user>|<channel>` for `moderation.twitch.modCacheS`. The controllers ask with
+  `promptConfirm` (default no; no screen = no); `--twitch` answers yes, and is refused (`moderation-not-twitch-mod`, a new
+  reason row) when not offered. Length: the act's span (≤ 2 weeks) as a timeout; a permanent ban is a Twitch ban; a
+  permanent mute a 2-week timeout. Helix is called BEFORE the entry is appended, so the row holds `twitch {called, ok}`;
+  a Helix refusal does not refuse the game act. `TwitchClient.moderates` returns the channel's login (for the question).
+- **Staging:** `backend/TwitchStaging.ts` (new backend file, the test seam N19) + `TwitchClient.setTransportForTest`
+  (refuses outside `AUTH_MODE=test`) + `TestHooks.stageTwitch` + `POST /auth/test-twitch {op: install | say | delete |
+  clear | mods | calls | state}`. `install` sets `TWITCH_READER_USER_ID=e2e:reader` (and a process `TOKEN_ENC_KEY` only
+  if unset) at runtime, so other wire files keep the unconfigured relay. Channels are `e2e-chan:<login>`.
+- **The overlay (rodney)** handles `line-retracted` by `relayId` (replaces the text, never drops the line);
+  `RelayChatEnvelope.relayId`. The client's backfill carries `relayId`.
+- Census — producers of relayed lines: `dispatchInbound` (Twitch, YouTube, Kick — all now asked), the `tune` post's
+  mirror (the speaker already asked, W1). Retractions: Twitch only (YouTube/Kick deletes are moderation-slate § 20).
+  ⚠ Ignore of a linked relay speaker (W7's gap) and `chat history`-style replay of the relay ring are untouched.
+- Verified: server, client, wire, rodney tsc clean; `test:near` 711 files / 7071 tests green; moderation unit 74 (7 new),
+  TwitchClient 13 (4 new), TwitchRelayReader 4 (new), StreamRelay 11 (2 new), record.store 17, BroadcastFeed 9 green;
+  schema-docs 15 green; all `lint:*` but `family` green (duck-typing +3 and act-nulls +7 failed once on this wave and were
+  fixed — no ceiling moved). The real socket path (EventSub frame → reader → relay → overlay), the prompt and the reauth
+  route are proved only by the drive (unrun).
 
 *Decisions:* D10.
 - `TwitchRelayReader` subscriptions and `normalize`; `RelaySpeaker.externalId`; `meta.relayId`; retraction by
