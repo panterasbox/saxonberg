@@ -469,6 +469,18 @@ the only time he addresses the whole room:
 
 Every line naming the bartender uses the bartender on shift's own name and pronoun (Sloane is *they*).
 
+**A regular comes back** (accepted) — after the greeting, through the visit. *The usual* needs the bar to know your
+usual, derived from what you have ordered (the shipped record of what you have eaten and drunk); introducing patrons to
+each other is the bar's warmth doing its work, without making it about him:
+
+| the act | it needs |
+|---|---|
+| *Dave catches Iffy's eye across the room and gives a small nod: still here, glad you are.* | a regular in the room, already greeted |
+| "Been a while, Iffy." *He leaves it there; it isn't a question.* | a regular back after a long absence |
+| *Dave tells the bartender, low:* "Iffy's usual." *Then, to Iffy:* "If you're having it." | a regular whose usual the bar knows, just seated |
+| *Dave stops by Iffy, says nothing for a moment, and then:* "Good night for it." | a regular who is in often, a quiet moment |
+| *Dave introduces Iffy to someone new at the bar:* "Iffy's been coming in longer than most. Ask them anything." | a regular and a newcomer side by side, both met |
+
 #### Dave — what is left (2026-11-29)
 
 Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
