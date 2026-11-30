@@ -1530,7 +1530,7 @@ function sleepDial(key: string, fallback: number): number {
  */
 function sleepAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   if (host === viewer || !MixinApi.isVitals(host)) return text;
-  if (host.getConsciousness() !== 'asleep') return text;
+  if (!host.isSleeping() || host.getConsciousness() !== 'asleep') return text;
   const line = 'They are asleep.';
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
@@ -2328,15 +2328,6 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (MixinApi.isMetabolic(self)) self.reconcileMetabolism();
     }
 
-    /**
-     * Does the far-past guard still drop a long gap on this body? Every body
-     * but a player's (sleep D14): a player's absence is bounded by the night
-     * its return bills (`Avatar.wakeFromAbsence`). Retires with the guards
-     * (thermal-slate's one reconcile shape).
-     */
-    private guardsAbsence(): boolean {
-      return !MixinApi.isHasInteractive(this as unknown as Stuff);
-    }
 
     /** Repaint this body's BODY row (its live subscription). */
     private pokeBodyRow(): void {
@@ -4409,10 +4400,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           } else {
             const elapsed = nowS - t.tickedAt;
             t.tickedAt = nowS;
-            // Integrate only a real, bounded interval; a far-past gap means
-            // absence, and absence never bleeds you.
-            // ⭐ A player's body bills its whole gap (sleep D14): the night bounds it.
-            if (elapsed > 0 && (elapsed <= HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC || !this.guardsAbsence())) {
+            // ⭐ Every body bills its whole gap (sleep D14): a player's absence
+            // is bounded by the night its return bills; an NPC off stage is out
+            // of time (cast-in-winter D7); in the story, a gap is time lived.
+            if (elapsed > 0) {
               // ⚠ The intensity is the severity the wound had **during**
               // the interval, not after the tick healed it — read post-mend
               // (below), a wound that cleared in the same slice would
@@ -4521,11 +4512,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
             s.tickedAt = nowS;
             continue;
           }
-          // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
-          if (elapsed > HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC && this.guardsAbsence()) {
-            s.tickedAt = nowS;
-            continue;
-          }
+          // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
           s.tickedAt = nowS;
           // A live circuit (a flooded cell, a downed line) re-probes as
           // current-carrying and self-sustains; a discrete contact (a
@@ -4618,8 +4605,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           }
           const elapsed = nowS - a.tickedAt;
           a.tickedAt = nowS;
-          // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
-          if (elapsed <= 0 || (elapsed > HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC && this.guardsAbsence())) {
+          // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
+          if (elapsed <= 0) {
             continue;
           }
           this.progressAffliction(a, elapsed, nowS);

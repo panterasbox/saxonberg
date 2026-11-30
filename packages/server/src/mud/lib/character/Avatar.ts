@@ -450,7 +450,7 @@ export default abstract class Avatar extends AvatarBase {
   /** ⚠ A just-materialized body has no socket yet (W0 probe 10): inside the
    * night it is not linkdead, or the freeze would hold its own night. */
   public override isLinkdead(): boolean {
-    return this.isInNight() ? false : super.isLinkdead();
+    return this._inNight ? false : super.isLinkdead();
   }
 
   /**

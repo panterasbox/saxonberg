@@ -1451,6 +1451,22 @@ Read first, in this order:
   on-stage NPC's sleep), never before it: a need without the means is the P2
   failure R1 was avoiding.
 
+- **R-3 (owner, !756): the eight surviving far-past guards are deleted,
+  and every `isHasInteractive` exemption with them.** D14's player
+  exemption was a re-narrowing read at eight sites. Their job was gone: a
+  player's absence is bounded by the night, an NPC off stage is out of time
+  (cast-in-winter), and a body in the story lived its gap. Every body now
+  integrates its whole gap (Vitals harm, shock, affliction; Respiration ×3;
+  Caster; passive Thermal). Tests that pinned a dropped gap were rewritten
+  to the new rule, each stating old and new. The linkdead freeze stays.
+  ⚠ Not removed: the `MAX_REASONABLE_GAP_SEC` constants, which tests still
+  name as a length; they are dead dials for the sweep.
+- **The first full suite** (on `5d60b144d`) found four things, all fixed
+  here: the clothing census (+ the nightshirt) and the store's class list
+  (+ `FoldingChair`); the new reads crashing on a vitals body with no
+  lifecycle (the sleep checks now read the `isSleeping()` record first);
+  and the composition panel's snapshot (+ `leftAtS`, `sleeps`).
+
 ## Drive record
 
 **First drive, before W7** (2026-11-30, `d0cf1b0c4`, the night's steps 11,

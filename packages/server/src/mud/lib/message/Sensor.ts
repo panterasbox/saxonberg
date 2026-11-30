@@ -114,7 +114,7 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
       // everything else is dropped, unqueued. Its own name said aloud — at
       // speaking volume, as a whole word — wakes it, and the line passes.
       const self = this as unknown as Stuff;
-      if (MixinApi.isVitals(self) && self.getConsciousness() === 'asleep') {
+      if (MixinApi.isVitals(self) && self.isSleeping() && self.getConsciousness() === 'asleep') {
         if (!frame.tags?.includes('audience:actor')) {
           const modality = frame.meta?.modality;
           const aether =

@@ -242,6 +242,7 @@ describe('asleep — the mind is open, a phone is not (sleep D6)', () => {
     const isVitals = MixinApi.isVitals.bind(MixinApi);
     vi.spyOn(MixinApi, 'isVitals').mockImplementation(((o: Stuff) => o === (p as unknown as Stuff) || isVitals(o)) as never);
     (p as unknown as { getConsciousness(): string }).getConsciousness = () => 'asleep';
+    (p as unknown as { isSleeping(): boolean }).isSleeping = () => true;
   }
 
   it('through a worn tuner that needs no eyes (known), a sleeper sends', async () => {

@@ -230,12 +230,10 @@ cast-in-winter's *out of the story* walk also uses. `leftAtS` declares
 time with no floor: hunger, cold and an open wound run as they do awake.
 Present, the player can `wake` and act.
 
-**The player's far-past guard is retired.** Metabolism's, thermal
-regulation's and wetness's guards are deleted. The eight that remain
-(Vitals harm, shock and affliction; Respiration ×3; Caster; passive
-Thermal) keep their rule for every body but a player's, and retire with
-thermal-slate's one reconcile shape. The linkdead freeze stays, bounded by
-the drop window.
+**The far-past guard is retired, for every body.** No clock drops a long
+gap any more: a player's absence is bounded by the night its return bills,
+an NPC off stage is out of time (cast-in-winter), and a body in the story
+lived its gap. The linkdead freeze stays, bounded by the drop window.
 
 ## Goods
 

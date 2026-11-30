@@ -173,7 +173,11 @@ describe('VitalsMixin — the in-host infection arm', () => {
       return { body, rec };
     };
 
+    // ⚠ Each body lives its own four hours from its own start: with no
+    // far-past guard (sleep D14) a body made first and read later would bill
+    // the wait while the other lived.
     const healthy = mk();
+    live(healthy.body, 4 * HOUR);
     const hurt = mk();
     // ⚠ Blood loss, not a wound: a fracture HEALS over the span this test
     // walks, so by the time the infection arm read the band the body was
@@ -190,7 +194,6 @@ describe('VitalsMixin — the in-host infection arm', () => {
     );
     expect(hurt.body.getConditionBand()).not.toBe('healthy');
 
-    live(healthy.body, 4 * HOUR);
     live(hurt.body, 4 * HOUR);
     expect(healthy.rec.pathogenLoad!).toBeLessThan(hurt.rec.pathogenLoad!);
   });
@@ -219,14 +222,16 @@ describe('VitalsMixin — the in-host infection arm', () => {
     ).toHaveLength(0);
   });
 
-  it('⚠ absence never costs you — the far-past gap integrates nothing', () => {
-    // Parity with every other arm but the dying clock. Being away is not a
-    // way to get sicker.
+  // ⭐ Rule changed (sleep D14): this was "absence never costs you — the
+  // far-past gap integrates nothing". A player's absence is bounded by the
+  // night its return bills; an NPC off stage is out of time; a body in the
+  // story that nobody read lived the gap, and an infection runs across it.
+  it('a long unread gap in the story is lived: the infection moves (sleep D14)', () => {
     const { body, record } = infected(0.2, 0);
     body.getConditions();
-    setNow(4000 * HOUR); // one enormous bound — the guard's whole purpose
+    setNow(4000 * HOUR);
     body.getConditions();
-    expect(record.pathogenLoad!).toBeCloseTo(0.2, 6);
+    expect(record.pathogenLoad!).not.toBeCloseTo(0.2, 6);
   });
 
   // ---- the ProgressionSpec fill ----

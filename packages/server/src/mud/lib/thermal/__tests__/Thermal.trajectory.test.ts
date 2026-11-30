@@ -197,7 +197,9 @@ describe("the temperature trajectory contract", () => {
     expect(got).toBeLessThan(constantAir);
   });
 
-  it("a regulated body DROPS a gap longer than the far-past guard", () => {
+  // ⭐ Rule changed (sleep D14): this was "a regulated body DROPS a gap longer
+  // than the far-past guard". A body that lived the gap integrates it.
+  it("a regulated body integrates a long gap too (sleep D14)", () => {
     const body = makeStuff(() => {
       const b = new Body();
       b.setStampedTemperatureK(310);
@@ -206,10 +208,10 @@ describe("the temperature trajectory contract", () => {
     });
     body.reconcileThermal(); // seed
     body.setStampedTemperatureK(310);
-    advanceGameSeconds(5 * 3600); // > the 4h guard
+    advanceGameSeconds(5 * 3600);
     body.reconcileThermal();
-    // A living body does not "cool" across an absence — temp unchanged.
-    expect(body.getTemperature().rawValue()).toBeCloseTo(310, 1);
+    // It cooled toward the air across the gap, as plain matter does.
+    expect(body.getTemperature().rawValue()).toBeLessThan(309);
   });
 
   it("plain matter INTEGRATES a gap longer than the guard", () => {

@@ -957,7 +957,7 @@ export default class LookController extends CommandController<LookModel> {
       else if (posture && posture !== Postures.Stand) parts.push(posture);
     }
     // ⭐ Asleep where no bed says it (sleep S5) — on the floor, in a chair.
-    if (MixinApi.isVitals(target) && target.getConsciousness() === 'asleep' && !parts.some((p) => p.startsWith('asleep'))) {
+    if (MixinApi.isVitals(target) && target.isSleeping() && target.getConsciousness() === 'asleep' && !parts.some((p) => p.startsWith('asleep'))) {
       parts.push('asleep');
     }
     if (MixinApi.isEngaged(target)) {

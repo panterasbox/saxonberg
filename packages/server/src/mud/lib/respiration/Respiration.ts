@@ -934,11 +934,7 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.respirationClockStamp = nowS;
         return;
       }
-      // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
-      if (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC && !MixinApi.isHasInteractive(this as unknown as Stuff)) {
-        this.respirationClockStamp = nowS;
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
       this.respirationClockStamp = nowS;
 
       // ⭐ Under water the hold IS the store, and it is silent: nobody
@@ -1037,11 +1033,7 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.respirationClockStamp = nowS;
         return;
       }
-      // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
-      if (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC && !MixinApi.isHasInteractive(this as unknown as Stuff)) {
-        this.respirationClockStamp = nowS;
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
       this.respirationClockStamp = nowS;
 
       const baseline = host.getVitalBand('spo2').baseline;
@@ -1115,8 +1107,8 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         return;
       }
       const elapsed = nowS - this.respirationClockStamp;
-      // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
-      if (elapsed <= 0 || (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC && !MixinApi.isHasInteractive(this as unknown as Stuff))) {
+      // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
+      if (elapsed <= 0) {
         this.respirationClockStamp = nowS;
         return;
       }

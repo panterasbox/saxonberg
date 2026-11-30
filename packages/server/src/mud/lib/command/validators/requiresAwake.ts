@@ -21,6 +21,9 @@ import { MixinApi } from "../../../api/mixin";
 const validator: CommandValidator = (context) => {
   const giver = context.commandGiver;
   if (!MixinApi.isVitals(giver)) return undefined;
+  // The record first (cheap, and safe on any vitals host); then the answer,
+  // so a sleeper who is also under reads as unconscious, not asleep.
+  if (!giver.isSleeping()) return undefined;
   return giver.getConsciousness() === "asleep" ? "You are asleep." : undefined;
 };
 

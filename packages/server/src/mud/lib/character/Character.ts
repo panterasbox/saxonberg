@@ -376,15 +376,12 @@ export abstract class Character extends CharacterBase {
     this.sleepThroughAbsence(awayS, { clocksAt: 'now', elsewhere: true });
   }
 
-  /** Runtime: inside the night's reconcile (sleep D11). */
-  private _inNight = false;
+  /** Runtime: inside the night's reconcile (sleep D11). Protected FIELD, not a
+   * method: `Avatar.isLinkdead` reads it, and a method call there crosses the
+   * sandbox boundary on a circle body. */
+  protected _inNight = false;
   /** Runtime: the death causes the night held off (sleep D11, S9). */
   private _nightHeld: string[] = [];
-
-  /** Is this body inside the night's reconcile right now? */
-  protected isInNight(): boolean {
-    return this._inNight;
-  }
 
   /** Inside the night, a death is recorded and not opened (sleep S9): the
    * floor settles it, or it is reported. An absence never kills. */

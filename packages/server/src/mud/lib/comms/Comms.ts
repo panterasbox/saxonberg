@@ -556,7 +556,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       const me = this as unknown as Stuff;
       if (
         now.host.getManifestsAs() === "read" &&
-        MixinApi.isVitals(me) && me.getConsciousness() === "asleep"
+        MixinApi.isVitals(me) && me.isSleeping() && me.getConsciousness() === "asleep"
       ) {
         return "asleep";
       }
