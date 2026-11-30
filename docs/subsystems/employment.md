@@ -609,6 +609,18 @@ outlived this build for one consumer, the shade, and was retired by
 aether-devices: every shade is the shade species and takes `AetherMixin`
 from its `innateMixins`. See [augmentation.md](./augmentation.md).
 
+### The moderation grant — `moderates` and `exOfficio`
+
+A third seat grant (moderation go-live): `Position.moderates: {acts,
+levels}` (acts from `delete · mute · eject · ban`, levels from `character ·
+account · network`; an unknown value throws in `fromData`), read by
+`EmployedMixin.moderationGrants()` (logic in `EmploymentLogic`).
+`Position.exOfficio: true` makes a chair the **office's own**: whoever holds
+the organization's appointing office holds the chair, with no `house
+appoint` — the Constabulary's `high-constable` chair. A grant's reach is the
+realm for the realm organization, else the extents its organization holds.
+See [moderation.md](./moderation.md).
+
 ## ⭐⭐ The opening, the criterion, and the sign
 
 An **opening** is `headcount − holders`, **derived, never stored** — so

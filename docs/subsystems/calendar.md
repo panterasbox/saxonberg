@@ -142,5 +142,5 @@ patient). ⚠ **`assess` stays present-state only** — never a future date.
 Shipped by the clinical-medicine build (W4, plan D12). Made the one
 calendar by front-page-sources W8 (MR !686; its plan retired at the sweep,
 W8): the clock and the weekly repeat, the organization's and the
-program's calendars, `calendar add|delete|--as`; the release event date,
+program's calendars, `calendar add|strike|--as` (`strike` was `delete` until moderation go-live freed the word); the release event date,
 the program slot and `program schedule` retired.

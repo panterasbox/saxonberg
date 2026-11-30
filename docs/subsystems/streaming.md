@@ -315,6 +315,30 @@ rate (relay lines per minute over five minutes) and who is online, they go
 to the streamer's controls card only (`stream.state`), never to the feed.
 The poll stops itself off air.
 
+## Moderation of relayed chat
+
+Inbound relay lines are asked `ModerationApi.admitExternal` (gated to
+`StreamLogic`) before delivery: the host's filter, acts at
+`relay:<service>:<channel>`, node modes, automod. A linked chatter's subject
+is their account; an unlinked one is `<service>:<id>` (the login → id map is
+in memory, re-learned as they speak). A dropped line never reaches the
+overlay. A `tune` post asks its speaker's own question first.
+
+**Twitch retractions:** the reader also subscribes `channel.chat.message_delete`
+and `channel.chat.clear_user_messages` (scope `user:read:chat` — the reader's
+own, nothing new) and hands them to `StreamApi.retractInbound` → the relay
+ring (`StreamRelay.retractRelayed`; a clear finds the chatter's lines still in
+the 200-line ring) → `ModerationApi.retractRelayed` (record, surfaces, the
+overlay's `line-retracted` by `relayId`). No moderation entry is written —
+the act was Twitch's. YouTube and Kick deletes are not wired.
+
+**Also on Twitch:** `mute`/`ban --twitch` times out or bans through Helix
+when the seat's own token (`user:read:moderated_channels`,
+`moderator:manage:banned_users`, granted through `/auth/twitch/reauth`) reads
+them as a mod of the channel; the game act stands whatever Helix answers. The
+test seam is `backend/TwitchStaging.ts` + `POST /auth/test-twitch`
+(`AUTH_MODE=test` only). See [moderation.md](./moderation.md).
+
 ## Presence-gating, invariants
 
 - A channel's backend read exists only while ≥1 player (or the overlay

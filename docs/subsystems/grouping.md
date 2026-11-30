@@ -194,7 +194,7 @@ and developer-cache warm path to find well-known groups (`'lounge'`,
 
 The provider holds a `Map<id, Set<listener>>` for change notifications.
 The `fireChange(id)` method is called by the `group` controllers after every
-CRUD mutation (`make` / `delete` / `rename` / `add` / `remove` /
+CRUD mutation (`make` / `disband` / `rename` / `add` / `remove` /
 `role`).
 
 ### MQL (`source: 'mql'`)
@@ -320,7 +320,7 @@ Api stays thin) — dispatching on `kind`:
 
 Consequence: handing the seat (`office assign`) hands every group the
 office owns, with **no data migration** — the Group row is never
-rewritten. The `group` controllers' four ownership gates (`delete`, `rename`,
+rewritten. The `group` controllers' four ownership gates (`disband`, `rename`,
 `role` owner-only; `add`, `remove` owner-or-admin) route through it, and
 `group show` renders an office owner as
 `the office of prime-minister (held by <holder>)`.
@@ -352,7 +352,7 @@ group list
 
 Every mutation that touches a Group fires
 `GroupRegistry.managed().fireChange(g._id)` so subscribed consumers
-update. The verbs gate on ownership (`delete`, `rename`, `role`) or
+update. The verbs gate on ownership (`disband`, `rename`, `role`) or
 owner-or-admin (`add`, `remove`) by reading the Group's role of the
 acting Avatar's playerId.
 

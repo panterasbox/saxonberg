@@ -377,7 +377,7 @@ paths run inline in the router.
 
 ## The `soul` authoring suite
 
-The author surface is `soul make / edit / delete / disable / enable /
+The author surface is `soul make / edit / retire / disable / enable /
 show / list / search`, **one controller per subcommand** over
 `SoulControllerBase` (`platform/idea/cmd/social/Soul<Sub>Controller.ts`;
 bare `soul` is `SoulListController` — controllers-are-io D9) — the mutations gated by title over the soul
@@ -474,7 +474,7 @@ in **declaration order**, which is the order `EmoteGrammarRunner.bind`
 consumes tokens in. `required` is derived from the author's `optional`
 flag rather than restated. `soul list` / `show` / `search` are open to
 anyone since content-packs wave 3; the mutations (`make` / `edit` /
-`delete` / `disable` / `enable`) are **title**: each mutating controller asks
+`retire` / `disable` / `enable`) are **title**: each mutating controller asks
 `SoulControllerBase.refuseUnlessCommittee`, which checks
 `AccessApi.canAtPath(giver, 'write-document', <the existing row's path,
 else the mint branch>)` — the soul committee's extent, so a non-member's

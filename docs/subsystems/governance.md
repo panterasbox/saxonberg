@@ -454,6 +454,17 @@ other's keys (app-settings.md § The tiers). The Prime Minister holds
 Committees are title holders, players only — `lint:committees-are-players`
 holds the count at zero. See [credit.md](./credit.md).
 
+## The High Constable (moderation go-live, 2026-11)
+
+The ninth office, `high-constable` (`executive`, `founder-established`;
+the founder holds it as caretaker by default). It is the appointing
+authority of the Constabulary (`/compact/constabulary`, `realm: ooc`), whose
+head chair is held **ex officio** by the office holder and whose `constable`
+chairs it fills with `house appoint`. Both chairs carry a moderation grant.
+The office does not judge: a sentence (permanent, account, network) is the
+operator's, asked in one place. See [moderation.md](./moderation.md) and
+[employment.md](./employment.md) § The moderation grant.
+
 ## History
 
 - The build first enforced the founder gate on `assign`/`vacate`

@@ -160,6 +160,21 @@ Indexes: `{owner: 1, seq: -1}` serves the backfill read, the `recall`
 scan **and** the eviction delete; `{owner: 1, body: 'text'}` is the
 search index.
 
+## Retraction — the one write across owners
+
+`RecordApi.retract(key, body)` (gated `FromModule` to `ModerationLogic`; a Twitch
+retraction reaches it through `ModerationApi.retractRelayed`) replaces the body of every stored frame a moderation
+`delete` — or a Twitch delete or clear — retracted, with *removed by a
+moderator*. `key` is `{commandId?, relayIds?}`: **every frame the command
+composed** is replaced, the speaker's own echo included. It rewrites the
+pending buffer, then finds rows by the partial indexes on `commandId` and
+`relayId` and writes them back keyed `{owner, seq}`. ⚠ The owner-only
+invariant is about **reads**; this is a write across owners and the schema
+doc says so. `StoredFrameRecord` carries `commandId?` and `relayId?`, and the
+backfill carries both, so a reconnect matches a later retraction and the
+client's `appendMissing` takes the record's body for a line whose stored body
+differs. See [moderation.md](./moderation.md).
+
 ## `recall`
 
 **One verb, a scope argument, three corpora.** Scope is a named argument

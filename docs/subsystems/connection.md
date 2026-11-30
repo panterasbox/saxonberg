@@ -1053,6 +1053,21 @@ lives further down, on the Apis Application calls into.
 See [call-security.md](./call-security.md) for the broader policy
 taxonomy and how `FrameKind`/`runRoot` plant frames.
 
+## Ending sessions and the door (moderation)
+
+`ConnectionApi.endSessions(userId, notice)` sends the notice to each of the
+account's live Interactives and ends them — used by `eject --realm` and by an
+account ban. **The door:** `Login.enter` asks
+`ModerationApi.entryRefusal(subjectKey, playerId)`; a banned account stays at
+the sign-in screen with the notice (what, rule, seat, until, how to appeal),
+**no roster is stood up**, `embody` and `play` are refused, and `appeal` is
+on Login's allowlist. A sanction still running is printed again at
+`Avatar.enter` (`owedNotices()`). Addresses are noted at sign-up and sign-in
+from the OAuth callback's `clientIp` (the strategies are
+`passReqToCallback`); a sign-up or guest mint from a network-banned address is
+refused (`done(null, false)` → `/?auth=failure`). See
+[moderation.md](./moderation.md).
+
 ## Things This Subsystem MUST NOT Regress
 
 - **Multiplexing.** Multiple Interactives → one Avatar; same
