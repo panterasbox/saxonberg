@@ -44,11 +44,21 @@ import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { User } from '../../../lib/identity/User';
 import { TwitchProfile } from '../../../lib/identity/TwitchProfile';
 import { KickProfile } from '../../../lib/identity/KickProfile';
+import AccountAddress, { type AccountAddressKind } from '../../../lib/moderation/AccountAddress';
+import { PersistedRecord } from '../../../lib/persistence/PersistedRecord';
+import ChronicleEntry from '../../../lib/chronicle/ChronicleEntry';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
+import { Mixins } from '../../../lib/mixin';
+import { ContainmentApi } from '../../../api/containment';
+import type { Container } from '../../../lib/spatial/Container';
+import type { Containable } from '../../../lib/spatial/Containable';
 import ModerationRegistry from '../ModerationRegistry';
+import { Traversal } from '../../../lib/place/Traversal';
 import type {
   ActAnswer,
   ActRequest,
   AmendChange,
+  BanEvidence,
   ConductCode,
   ConductRule,
   HistoryView,
@@ -566,6 +576,365 @@ async function retractLine(commandId: string): Promise<void> {
   EventApi.emit(Events.LineRetracted, { commandId, body });
 }
 
+/* ─────────────────────────── eject, ban: the body's side ───────────── */
+
+/** The userId an `account:` subject names, or null (an external chatter). */
+function userIdOf(subjectKey: string): string | null {
+  return subjectKey.startsWith('account:') ? subjectKey.slice('account:'.length) : null;
+}
+
+/** The place node a live body stands at, or null (a body in no place). */
+function standingNodeOf(body: Stuff): ModerationNode | null {
+  return placeNodeOf(body);
+}
+
+/**
+ * ⭐ Does an act in force bar `body` from standing at `node`? The place ban
+ * (D6) — the same question the body's own `beforeTraverse` asks.
+ */
+function barredAt(body: Stuff, node: ModerationNode): boolean {
+  if (!MixinApi.isModerated(body)) return false;
+  const subject = body.moderationSubject();
+  return activeOf(subject.key).some(
+    (s) => s.act() === 'ban' && s.node().kind() === 'place' && s.covers(node) && s.holdsCharacter(subject.playerId),
+  );
+}
+
+/** A warmed subject's acts in force now. */
+function activeOf(subjectKey: string): Sanction[] {
+  const at = now();
+  return (registry().sanctionsOf(subjectKey) ?? []).filter((s) => s.isActiveAt(at));
+}
+
+/** How far the walk out looks before it falls back to the default start. */
+const WALK_LIMIT = 40;
+
+/**
+ * ⭐ Where an ejected body goes (moderation-slate § 9; requirements § Where
+ * an ejected body goes): **out**, along the ways out of where it stands,
+ * to the nearest place outside `from` that admits it — never the lounge
+ * first. The first place reached by the ways (breadth first, in each
+ * place's own order of ways) that `from` does not cover and that no ban
+ * bars them from wins; only when none is found does the body go to the
+ * default start (the lounge).
+ *
+ * ⚠ Re-planned at W4: the plan said walk the `getEnclosingPlace` chain, but
+ * a Location is a container and never a containable — rooms do not nest —
+ * so the place "above" a room is the one its ways lead out to. A way's
+ * own lock does not hold a body being put out (a bouncer opens the door).
+ *
+ * @nothing nothing outside `from` admits the body and the default start is
+ * barred too: it stays where it is (said in the log line by the caller).
+ */
+async function wayOut(body: Stuff, from: ModerationNode): Promise<(Stuff & Container) | null> {
+  const start = MixinApi.isContainable(body) ? body.getEnclosingPlace() : null;
+  if (start !== null && MixinApi.isExitable(start)) {
+    // The walk below is synchronous over what is standing: stand up the
+    // places one way out first, so the street outside the door is there.
+    for (const exit of start.getExits().values()) await exit.resolveDestination().catch(() => null);
+  }
+  const admits = (place: Stuff & Container): boolean => {
+    const node = placeNodeOf(place);
+    return place !== start && node !== null && !from.covers(node) && !barredAt(body, node);
+  };
+  if (start !== null) {
+    const walk = new Traversal<Stuff & Container, null, void>({
+      order: 'breadth-first',
+      keyOf: (node) => node.stuffId,
+      neighbours: (node) =>
+        MixinApi.isExitable(node)
+          ? node.getObviousNeighbours({ through: 'all' }).map(({ dest }) => ({ node: dest }))
+          : [],
+      bound: { nodes: WALK_LIMIT },
+      enter: (node) => (admits(node) ? 'halt' : undefined),
+      fold: () => null,
+    });
+    const found = walk.walk(start, { carry: undefined, depth: 0 }).halted;
+    if (found) return found;
+  }
+  const fallback = settingOr(AppSettingKeys.defaultStartLocation, '');
+  if (fallback === '') return null;
+  const { container } = await ContainmentApi.resolveLanding(fallback);
+  const node = placeNodeOf(container);
+  return node !== null && barredAt(body, node) ? null : container;
+}
+
+/**
+ * Put one body out of `from`, told why: the walk out, the move, a line to
+ * the room it leaves. Returns what the new place is called, or null when it
+ * stayed (nowhere admitted it).
+ */
+async function putOut(body: Stuff, from: ModerationNode, notice: Mml | null): Promise<string | null> {
+  if (!MixinApi.isContainable(body)) return null;
+  const to = await wayOut(body, from);
+  if (to === null) {
+    console.warn(`ModerationLogic: nowhere outside ${from.key()} admits ${body.stuffId}; it stays`);
+    return null;
+  }
+  MessageApi.scene(body).topic('act.move').toPeers(Mml.compose`${Mml.actor(body)} is shown out.`).send();
+  ContainmentApi.move(body as Stuff & Containable, to);
+  MessageApi.scene(body).topic('act.move').toPeers(Mml.compose`${Mml.actor(body)} arrives.`).send();
+  if (notice !== null) MessageApi.scene(body).topic('session.notice').toSelf(notice).send();
+  return to.getPresentation();
+}
+
+/** A reason row worded, for a notice (or a plain fallback when the row is missing). */
+async function worded(reason: string, facts: Record<string, unknown>, fallback: string): Promise<Mml> {
+  const w = await CommandApi.wordReason(reason, facts as never);
+  return w ? w.line : Mml.text(fallback);
+}
+
+/**
+ * End every session of the subject's account, with `notice` (D8). A guest's
+ * principal is its ephemeral account. The bodies take the ordinary
+ * sign-out retirement — holds included.
+ */
+async function endSessionsOf(subjectKey: string, notice: Mml): Promise<number> {
+  const userId = userIdOf(subjectKey);
+  return userId === null ? 0 : ConnectionApi.endSessions(userId, notice);
+}
+
+/**
+ * ⭐ What an eject or a ban DOES, the moment it is recorded (D6, D8;
+ * requirements § Where an ejected body goes): out of a place → walk out;
+ * out of a channel → no longer following it; out of the realm → the session
+ * ends. A place ban puts out a body already inside; a realm ban ends the
+ * session of the body it holds.
+ */
+async function enforce(sanction: Sanction, where: string): Promise<void> {
+  const act = sanction.act();
+  if (act !== 'eject' && act !== 'ban') return;
+  const node = sanction.node();
+  const key = sanction.subjectKey();
+  const bodies = liveBodiesOf(key).filter(
+    (b) => act === 'eject' || (MixinApi.isModerated(b) && sanction.holdsCharacter(b.moderationSubject().playerId)),
+  );
+  if (bodies.length === 0) return;
+  const facts = { seat: sanction.seatLabel(), rule: sanction.rule() === null ? 'uncited' : `rule ${sanction.rule()}`, where };
+  switch (node.kind()) {
+    case 'place': {
+      // A ban's notice was already given (`noticeNow`); an eject's is this.
+      const notice = act === 'ban' ? null : await worded('moderation-ejected', facts, `You are put out of ${where}.`);
+      for (const body of bodies) {
+        const at = standingNodeOf(body);
+        if (at !== null && node.covers(at)) await putOut(body, node, notice);
+      }
+      return;
+    }
+    case 'channel': {
+      const channel = PersistApi.isConnected()
+        ? await Channel.findById<Channel>(node.target()).catch(() => null)
+        : null;
+      if (!channel) return;
+      const notice = await worded('moderation-ejected', facts, `You are put out of ${where}.`);
+      for (const body of bodies) {
+        if (!MixinApi.isSubjectSubscriber(body)) continue;
+        await body.updateChannelSubscription(channel, { tunedIn: false });
+        MessageApi.scene(body).topic('session.notice').toSelf(notice).send();
+      }
+      return;
+    }
+    case 'realm': {
+      const notice =
+        act === 'ban'
+          ? await worded(sanction.noticeFor(now()).reason, sanction.noticeFor(now()).facts, 'You are banned.')
+          : await worded('moderation-session-ended', facts, 'Your session is ending.');
+      await endSessionsOf(key, notice);
+      return;
+    }
+    default:
+      return;
+  }
+}
+
+/**
+ * ⭐ The arrival side of the place ban (W4 census): a body that came to
+ * stand where a ban holds — by any way but a walk, which `beforeTraverse`
+ * refused — is put out again, told why.
+ */
+async function enforcePlaceBanImpl(bodyId: string): Promise<void> {
+  // By the body's own id: a player may stand in two bodies (the field body
+  // parked while a wire body walks a circle), and it is THIS one that moved.
+  const body = StuffApi.findById(bodyId);
+  if (!body || !MixinApi.isModerated(body)) return;
+  const subject = body.moderationSubject();
+  // Nothing about where the body stands is read unless a place ban holds
+  // the account at all — the common case asks the cache and stops.
+  if (!activeOf(subject.key).some((s) => s.act() === 'ban' && s.node().kind() === 'place')) return;
+  const at = standingNodeOf(body);
+  if (at === null) return;
+  const ban = activeOf(subject.key).find(
+    (s) => s.act() === 'ban' && s.node().kind() === 'place' && s.covers(at) && s.holdsCharacter(subject.playerId),
+  );
+  if (!ban) return;
+  const where = await whereOf(ban.node());
+  const n = ban.noticeFor(now(), where);
+  const notice = (await CommandApi.wordReason(n.reason, n.facts))?.line ?? null;
+  await putOut(body, ban.node(), notice);
+}
+
+/* ─────────────────────────── the door: login and play ─────────────── */
+
+/**
+ * ⭐ May this account (and, at `play`, this character) come in? An account
+ * or network ban at the realm refuses the account at the door — the
+ * notice, no roster, only `appeal` (D8); a character's realm ban refuses
+ * that character's `play`.
+ *
+ * @nothing no realm ban in force holds the account or the character.
+ */
+async function entryRefusalImpl(subjectKey: string, playerId: string | null): Promise<Refusal | null> {
+  await warmImpl(subjectKey);
+  const at = now();
+  for (const s of activeOf(subjectKey)) {
+    if (s.act() !== 'ban' || s.node().kind() !== 'realm') continue;
+    if (playerId === null && s.level() === 'character') continue;
+    if (!s.holdsCharacter(playerId)) continue;
+    return s.noticeFor(at);
+  }
+  return null;
+}
+
+/* ─────────────────────────── addresses (D7) ───────────────────────── */
+
+/**
+ * ⭐ The only write of `account_addresses`: the address an account signed
+ * up from (once) and the one it last signed in from (one row, replaced).
+ * ⛔ Nothing returns a row.
+ */
+async function noteAddressImpl(userId: string, when: 'signup' | 'signin', address: string | undefined): Promise<void> {
+  if (!PersistApi.isConnected() || !userId || !address) return;
+  const kind: AccountAddressKind = when;
+  const existing = await AccountAddress.find<AccountAddress>({ userId, kind });
+  if (kind === 'signup' && existing.length > 0) return;
+  const row = existing[0] ?? new AccountAddress();
+  row.userId = userId;
+  row.kind = kind;
+  row.address = address;
+  row.at = Date.now();
+  await row.save();
+}
+
+/**
+ * ⭐ A network ban holds the offender's addresses: their rows are copied to
+ * `ban` rows carrying the entry number. The seat never sees them.
+ */
+async function holdAddresses(subjectKey: string, entry: number): Promise<void> {
+  const userId = userIdOf(subjectKey);
+  if (userId === null) return;
+  const seen = new Set<string>();
+  for (const row of await AccountAddress.find<AccountAddress>({ userId, kind: { $in: ['signup', 'signin'] } })) {
+    if (row.address === '' || seen.has(row.address)) continue;
+    seen.add(row.address);
+    const held = new AccountAddress();
+    held.userId = userId;
+    held.kind = 'ban';
+    held.address = row.address;
+    held.at = Date.now();
+    held.entry = entry;
+    await held.save();
+  }
+}
+
+/**
+ * ⭐ May a NEW account (or a guest) be made from this address? Refused while
+ * a network ban holding the address is in force — never asked of an
+ * account that already exists (D7).
+ *
+ * @nothing no address, no record, or no ban in force holds the address.
+ */
+async function signupRefusalImpl(address: string | undefined): Promise<Refusal | null> {
+  if (!address || !PersistApi.isConnected()) return null;
+  const rows = await AccountAddress.find<AccountAddress>({ address, kind: 'ban' });
+  const entries = [...new Set(rows.map((r) => r.entry).filter((e): e is number => typeof e === 'number'))];
+  if (entries.length === 0) return null;
+  const acts = await ModerationEvent.find<ModerationEvent>({ n: { $in: entries }, kind: 'act' });
+  const at = now();
+  for (const s of await foldActs(acts)) {
+    if (s.isActiveAt(at)) {
+      return new Refusal('moderation-signup-refused', { until: s.until() === null ? 'permanently' : `until ${new Date(s.until()!).toUTCString()}` });
+    }
+  }
+  return null;
+}
+
+/* ─────────────────────────── a ban's evidence (D20) ───────────────── */
+
+/** "3 days", "2 hours" — an age, coarse. */
+function ageWords(ms: number): string {
+  return ms < MINUTE ? 'under a minute' : spanText(ms);
+}
+
+/**
+ * ⭐ What a seat is shown before (an account or network ban) or with (a
+ * character or place ban) the act: how old the character and the account
+ * are, and how many acts on the account the seat's reach already holds.
+ * Never an address, never who reported.
+ */
+async function evidenceFor(actor: Stuff, subject: ModerationSubject): Promise<BanEvidence> {
+  let accountAge: string | null = null;
+  const userId = userIdOf(subject.key);
+  if (userId !== null && PersistApi.isConnected()) {
+    const user = await User.findById<User>(userId).catch(() => null);
+    if (user?.createdAt) accountAge = ageWords(Date.now() - new Date(user.createdAt).getTime());
+  }
+  let characterAge: string | null = null;
+  if (subject.playerId !== null && PersistApi.isConnected()) {
+    // The founding deed `embody` writes — the one real-time mark of a
+    // character's making. A character made any other way has none.
+    const deeds = await ChronicleEntry.find<ChronicleEntry>({
+      owner: `${AVATAR_IDENTITY_PREFIX}${subject.playerId}`,
+      tags: 'embody',
+    }).catch(() => []);
+    const made = deeds[0]?.createdAt;
+    if (made) characterAge = ageWords(Date.now() - new Date(made).getTime());
+  }
+  const reaches: ModerationNode[] = [];
+  for (const g of await grantsOf(actor)) reaches.push(...(await reachOf(g)));
+  const prior = PersistApi.isConnected()
+    ? (await ModerationEvent.find<ModerationEvent>({ subjectKey: subject.key, kind: 'act' })).filter((a) =>
+        reaches.some((r) => r.covers(new ModerationNode(a.node ?? 'realm'))),
+      )
+    : [];
+  const kinds = new Map<string, number>();
+  for (const a of prior) kinds.set(a.act ?? 'act', (kinds.get(a.act ?? 'act') ?? 0) + 1);
+  return {
+    name: subject.name,
+    characterAge,
+    accountAge,
+    priorEntries: prior.length,
+    priorActs: [...kinds.entries()].map(([act, n]) => `${act} ×${n}`),
+  };
+}
+
+/**
+ * ⭐ The evidence a ban is confirmed on (D20), asked BEFORE it lands: every
+ * check `act` makes that can refuse — who, where, the grant, the judge —
+ * runs first, so a seat that may not enter the ban is told so and is
+ * never shown a prompt.
+ */
+async function evidenceImpl(request: ActRequest): Promise<BanEvidence | Refusal> {
+  const actor = requireActingPerson('evidence');
+  requireRecord('evidence');
+  const level: BanLevel = request.level ?? 'character';
+  const aimed = await aimOf(request);
+  if (aimed instanceof Refusal) return aimed;
+  if (aimed.subject === null) return new Refusal('moderation-needs-person', { act: 'ban' });
+  const node =
+    level === 'account' || level === 'network'
+      ? new ModerationNode('realm')
+      : await nodeOfRequest(request, actor, aimed.lineNode);
+  if (node instanceof Refusal) return node;
+  const grant = await coveringGrant(actor, 'ban', level, node);
+  if (grant instanceof Refusal) return grant;
+  if ((level === 'account' || level === 'network' || request.duration === 'permanent') && !(await mayJudge(actor))) {
+    return new Refusal('moderation-needs-judge', {
+      what: level === 'character' ? 'a permanent act' : `an ${level} ban`,
+    });
+  }
+  return evidenceFor(actor, aimed.subject);
+}
+
 /* ─────────────────────────── act ──────────────────────────────────── */
 
 interface Classed {
@@ -648,7 +1017,7 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
   const node = resolvedNode;
   const once = act === 'delete' || act === 'eject';
   // A player's verb that named nobody is told so (P3) — never guessed.
-  if (!once && aimed.subject === null) return new Refusal('moderation-needs-person', { act });
+  if (act !== 'delete' && aimed.subject === null) return new Refusal('moderation-needs-person', { act });
   const grant = await coveringGrant(actor, act, level, node);
   if (grant instanceof Refusal) return grant;
   const noRule = await ruleRefusal(request.rule);
@@ -699,9 +1068,14 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
   });
   await refreshSubject(subject?.key ?? null);
   if (act === 'delete' && request.line?.commandId) await retractLine(request.line.commandId);
+  if (act === 'ban' && level === 'network' && subject) await holdAddresses(subject.key, row.n);
   const sanction = new Sanction(row);
   const where = await whereOf(node);
-  if (sanction.isRestriction()) await noticeNow(sanction, where);
+  const evidence = act === 'ban' && subject ? await evidenceFor(actor, subject) : null;
+  // A realm ban ends the session with its own notice (`enforce`);
+  // everything else tells the person at once.
+  if (sanction.isRestriction() && !(act === 'ban' && node.kind() === 'realm')) await noticeNow(sanction, where);
+  await enforce(sanction, where);
   return {
     ok: true,
     entry: row.n,
@@ -713,6 +1087,7 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
     node: node.key(),
     name: subject?.name ?? null,
     publicLine: sanction.publicLine(where),
+    ...(evidence ? { evidence } : {}),
   };
 }
 
@@ -980,10 +1355,39 @@ async function resolveSubjectImpl(words: string): Promise<ModerationSubject | Re
     };
   }
   const body = PlayerApi.findAvatarByName(typed);
-  if (!body) return new Refusal('moderation-no-such-person', { name: typed });
-  const key = subjectKeyOfBody(body);
-  if (key === null) return new Refusal('moderation-no-such-person', { name: typed });
-  return { key, playerId: body.getPlayerId(), name: typed };
+  if (body) {
+    const key = subjectKeyOfBody(body);
+    if (key === null) return new Refusal('moderation-no-such-person', { name: typed });
+    return { key, playerId: body.getPlayerId(), name: typed };
+  }
+  return storedSubjectNamed(typed);
+}
+
+/**
+ * ⭐ A character NOT in the world, by name (W4): the record a signed-out
+ * body leaves — its `holder_snapshots` row, the one `PlayerApi
+ * .storedNameOf` reads playerId → name — read the other way, name →
+ * playerId, then the account that holds that character. No new index and no
+ * new store: the scope prefix rides the `{scope: 1}` index and the name
+ * compare runs over avatar rows only. Two characters of one name are
+ * refused, never guessed — a line or a report names one of them exactly.
+ */
+async function storedSubjectNamed(typed: string): Promise<ModerationSubject | Refusal> {
+  if (!PersistApi.isConnected()) return new Refusal('moderation-no-such-person', { name: typed });
+  const escaped = typed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const prefix = AVATAR_IDENTITY_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rows = await PersistedRecord.find<PersistedRecord>({
+    scope: { $regex: `^${prefix}` },
+    [`state.${Mixins.Named}.fields.name`]: { $regex: `^${escaped}$`, $options: 'i' },
+  });
+  const playerIds = [...new Set(rows.map((r) => r.getScope().slice(AVATAR_IDENTITY_PREFIX.length)).filter((id) => id !== ''))];
+  if (playerIds.length === 0) return new Refusal('moderation-no-such-person', { name: typed });
+  if (playerIds.length > 1) return new Refusal('moderation-ambiguous-name', { name: typed, count: playerIds.length });
+  const playerId = playerIds[0]!;
+  const users = await User.find<User>({ playerIds: playerId });
+  const userId = users[0] ? String((users[0] as { _id?: unknown })._id ?? '') : '';
+  if (userId === '') return new Refusal('moderation-no-such-person', { name: typed });
+  return { key: `account:${userId}`, playerId, name: typed };
 }
 
 /**
@@ -1041,6 +1445,36 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public modeRefusal(subjectKey: string, nodeKey: string, typed: boolean, where?: string): Refusal | null {
     return modeRefusalImpl(subjectKey, nodeKey, typed, where);
+  }
+
+  /** See {@link ModerationApi.evidence}. */
+  @CallSecurity(ModerationApiCallers)
+  public evidence(request: ActRequest): Promise<BanEvidence | Refusal> {
+    return evidenceImpl(request);
+  }
+
+  /** See {@link ModerationApi.entryRefusal}. */
+  @CallSecurity(ModerationApiCallers)
+  public entryRefusal(subjectKey: string, playerId: string | null): Promise<Refusal | null> {
+    return entryRefusalImpl(subjectKey, playerId);
+  }
+
+  /** See {@link ModerationApi.enforcePlaceBan}. */
+  @CallSecurity(ModerationApiCallers)
+  public enforcePlaceBan(bodyId: string): Promise<void> {
+    return enforcePlaceBanImpl(bodyId);
+  }
+
+  /** See {@link ModerationApi.noteAddress}. */
+  @CallSecurity(ModerationApiCallers)
+  public noteAddress(userId: string, when: 'signup' | 'signin', address: string | undefined): Promise<void> {
+    return noteAddressImpl(userId, when, address);
+  }
+
+  /** See {@link ModerationApi.signupRefusal}. */
+  @CallSecurity(ModerationApiCallers)
+  public signupRefusal(address: string | undefined): Promise<Refusal | null> {
+    return signupRefusalImpl(address);
   }
 
   /** See {@link ModerationApi.parseDuration}. */

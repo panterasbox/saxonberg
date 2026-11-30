@@ -1,0 +1,127 @@
+verbs: [ban]
+category: system
+controller: /platform/idea/cmd/system/BanController
+description: "Bar someone from a place, a channel, or the realm, for a time (a seat that moderates)"
+help: |
+  `ban` bars someone at a node for a time. It is a moderation act, in
+  front of everyone, and it goes in the public log.
+
+  Only a seat that moderates may use it, inside its reach: a constable of
+  the Constabulary, or the High Constable, whose chair the office holds ex
+  officio.
+
+  Name the person by line (`--msg <#>`) or by name (`ban <name>` — a
+  character, in the world or not; or `twitch:<login>` / `kick:<login>`
+  for a linked account). Two characters of one name are refused: name one
+  by a line instead.
+
+  **Three levels**, by what it costs them:
+
+  - `--character` (the default) — that one character. Say where: `--at
+    <place>` (a path, or `here` — that place and everything beneath it;
+    walking in is refused, saying so, and a body already inside is put
+    out), `--in <channel>` (their posts there are refused, and they stop
+    following it), or `--realm` (that character cannot be played; a
+    session on it ends). The default length is the setting
+    `moderation.default.ban` (1d).
+  - `--account` — every character on the account, everywhere: the
+    session ends, and signing in shows the notice and nothing else (an
+    `appeal` can still be filed there). No default length: give
+    `--for`.
+  - `--network` — the account, AND any new account from the network
+    address it signed up or last signed in from. Nobody is shown the
+    address — not you, not them; the ban acts on it unseen. An account
+    that already exists on that address is never refused. The default
+    length is the setting `moderation.default.network` (7d).
+
+  An account or network ban is a **sentence**: only the operator, acting
+  as judge, may enter one, and the record says *reviewed by the
+  operator*. Before it lands you are shown the evidence — how old the
+  character and the account are, and the acts on them already inside
+  your reach — and asked to confirm; `--yes` skips the question. A
+  character or place ban lands at once and prints the same evidence with
+  its result.
+
+  `--for <length>`: `10m`, `2h`, `1d`, `2w`, or `permanent` (the operator
+  only). A seat that is not the operator enters a hold, cut to the
+  two-week backstop. `--rule <n>` cites the conduct code (`help
+  conduct`); act now, cite after with `ban --entry <#> --rule <n>`.
+  `ban --entry <#> --extend <length>`, `--for <length>` or `--lift`
+  changes a ban by writing another entry, never by editing it.
+
+  They are told at once — or, for an account ban, at the sign-in screen —
+  what, which rule, which seat, until when, and how to appeal. Nothing
+  lifts a ban by hand when it ends: it ends because its time has passed.
+examples:
+  - cmd: ban iffy --at /world/testbed/building --for 1h --rule 2
+    note: Bar Iffy's character from the building and every room in it for an hour
+  - cmd: ban --msg 14 --for 1d
+    note: Bar whoever said line 14 from where they said it, for a day
+  - cmd: ban iffy --account --for 3d --rule 2
+    note: Bar Iffy's whole account for three days (the operator only; asks first)
+  - cmd: ban iffy --network --yes
+    note: Bar the account and new accounts from its address for the default seven days, without the question
+  - cmd: ban --entry 9 --lift
+    note: End ban entry 9 now
+options:
+  msg:
+    short: m
+    type: string
+    field: msg
+    description: "The gutter number of one of their recent lines on your screen; the ban holds where it was said."
+  entry:
+    short: e
+    type: string
+    field: entry
+    description: "Change ban entry <#> instead of making a new one: with --rule, --extend, --for or --lift."
+  in:
+    type: string
+    field: channel
+    description: "The channel the ban holds in, by name."
+  at:
+    type: string
+    field: place
+    description: "The place the ban holds at — a path, or `here`; it covers every place beneath it."
+  realm:
+    type: boolean
+    field: realm
+    description: "Everywhere: the character cannot be played. Needs a seat that reaches the realm."
+  character:
+    type: boolean
+    field: character
+    description: "Bar this one character (the default level)."
+  account:
+    type: boolean
+    field: account
+    description: "Bar every character on the account, everywhere (the operator only; asks first)."
+  network:
+    type: boolean
+    field: network
+    description: "Bar the account and new accounts from its address (the operator only; asks first). Default 7d."
+  for:
+    short: f
+    type: string
+    field: duration
+    description: "How long: 10m, 2h, 1d, 2w or permanent. Default 1d (character) or 7d (network); an account ban needs it."
+  rule:
+    short: r
+    type: string
+    field: rule
+    description: "The conduct code rule this cites. Absent, the act is uncited."
+  extend:
+    type: string
+    field: extend
+    description: "With --entry: add this much to the ban (10m, 1d …)."
+  lift:
+    type: boolean
+    field: lift
+    description: "With --entry: end the ban now."
+  yes:
+    short: y
+    type: boolean
+    field: yes
+    description: "Skip the evidence question before an account or network ban."
+args:
+  - name: who
+    type: string
+    required: false

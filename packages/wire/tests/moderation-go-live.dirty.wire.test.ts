@@ -19,6 +19,14 @@
  *   number: Bea and Cal, who saw it, get the retraction live; Cal signs out
  *   and back in and the record's backfill carries the replacement; the log
  *   records it).
+ * - **W4** — steps 14–17: an eject out of the testbed building to the plaza
+ *   (not the lounge) and back in; a place ban that puts Iffy out and refuses
+ *   the walk in; an account ban confirmed on the evidence, which ends Iffy's
+ *   session and holds the account at the door; a second seat refused a
+ *   sentence and its three-week mute cut to the backstop; a network ban on
+ *   the signed-out Iffy (found by stored name) that refuses a new account
+ *   from Iffy's address and lets Cal, already in good standing there, in —
+ *   the address on no seat's screen, and on the operator's script.
  *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
@@ -30,7 +38,10 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA } from '../src/harness';
+import { spawnSync } from 'child_process';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
+import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, EXITS } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -81,10 +92,22 @@ function entryOf(text: string): number {
   return Number(n);
 }
 
+/** The server package, where the operator's address script runs (with the world's own `.env`). */
+const SERVER = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'server');
+/** The testbed's building — the bank, the hall and the shop (scaffold.ts). */
+const BUILDING_EXTENT = '/world/testbed/building';
+/**
+ * ⭐ Iffy's network address: a TEST-NET-3 address of this run's own, never the
+ * machine's — every test account signs up from localhost, and a network ban
+ * on that would refuse every account the rest of the world makes.
+ */
+const IFFY_ADDR = `203.0.113.${(Date.now() % 250) + 1}`;
+
 let founder: Session;
 let iffy: Session;
 let bea: Session;
 let cal: Session;
+let dee: Session | undefined;
 let iffyName = '';
 let beaName = '';
 let calName = '';
@@ -96,11 +119,11 @@ const note = (line: string): void => {
 /** Entries this run must end: lifted in afterAll so a rerun starts clean. */
 const live: number[] = [];
 
-suite('moderation go-live — the gate, mute, emote-only and delete (W1–W3)', () => {
+suite('moderation go-live — the gate, mute, emote-only, delete, eject and ban (W1–W4)', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('mgl-iffy');
-    iffy = await Session.open(iffyName, { startLocation: PLAZA });
+    iffy = await Session.open(iffyName, { startLocation: PLAZA, forwardedFor: IFFY_ADDR });
     beaName = uniqueHandle('mgl-bea');
     bea = await Session.open(beaName, { startLocation: PLAZA });
     calName = uniqueHandle('mgl-cal');
@@ -112,7 +135,7 @@ suite('moderation go-live — the gate, mute, emote-only and delete (W1–W3)', 
   afterAll(async () => {
     for (const n of live) await founder?.cmd(`mute --entry ${n} --lift`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
-    for (const s of [founder, iffy, bea, cal]) s?.close();
+    for (const s of [founder, iffy, bea, cal, dee]) if (s?.isOpen()) s.close();
     console.log(`\n── moderation-go-live drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -301,4 +324,112 @@ suite('moderation go-live — the gate, mute, emote-only and delete (W1–W3)', 
     // `reports log` read is W5's, and step 1 reads it there.
     note(`13 green: entry ${entry}; Bea and Cal told live; Cal's backfill replaced`);
   }, 180_000);
+
+  it('step 14 [instant · player] — ejected from the building, Iffy is on the plaza (not the lounge) and walks back; banned for an hour, Iffy is put out and the walk in is refused, saying so', async () => {
+    expectOk(await iffy.cmd(EXITS.plaza.hall));
+    iffy.clearCaptures();
+    const act = await say(founder, `eject ${iffyName} --at ${BUILDING_EXTENT} --rule 2`);
+    expectOk(act.r);
+    expect(act.text, act.text).toMatch(/the High Constable ejected someone in .+, under rule 2/);
+    await iffy.listen(1_200).catch(() => '');
+    const told = squash(iffy.allFrames().map((f) => String(f.body ?? '')).join(' '));
+    expect(told, told).toMatch(/the High Constable has put you out of .+ \(rule 2\)/);
+    const where = await say(iffy, 'look');
+    expect(where.text, where.text).toMatch(/plaza/i);
+    expect(where.text).not.toMatch(/lounge/i);
+    // An eject is not a ban: they walk straight back in.
+    expectOk(await iffy.cmd(EXITS.plaza.hall));
+
+    iffy.clearCaptures();
+    const ban = await say(founder, `ban ${iffyName} --at ${BUILDING_EXTENT} --for 1h --rule 2`);
+    expectOk(ban.r);
+    expect(ban.text, ban.text).toMatch(/the High Constable banned someone in .+ under rule 2 for 1 hour/);
+    expect(ban.text, ban.text).toMatch(/Evidence — /);
+    live.push(entryOf(ban.text));
+    await iffy.listen(1_200).catch(() => '');
+    const back = await say(iffy, 'look');
+    expect(back.text, back.text).toMatch(/plaza/i);
+    const refused = await say(iffy, EXITS.plaza.hall);
+    expect(refused.text, refused.text).toMatch(/You are banned from .+ by the High Constable \(rule 2\)/);
+    expect(refused.text).toMatch(new RegExp(`appeal ${entryOf(ban.text)}`));
+    note(`14 green: ejected to the plaza and walked back; ban ${entryOf(ban.text)} put Iffy out and refused the hall`);
+  }, 180_000);
+
+  it('step 15 [instant · player] — an account ban for 3 days is confirmed on the evidence, recorded a sentence, ends Iffy\'s session, and holds the account at the door', async () => {
+    // The place ban from step 14 is not the subject here.
+    const placeBan = live.pop();
+    if (placeBan !== undefined) expectOk(await founder.cmd(`ban --entry ${placeBan} --lift`));
+
+    await founder.drainProse();
+    founder.clearCaptures();
+    const pending = founder.cmd(`ban ${iffyName} --account --for 3d --rule 2`);
+    const prompt = await founder.awaitPrompt(20_000);
+    const asked = squash(JSON.stringify(prompt));
+    expect(asked, asked).toMatch(/Evidence — /);
+    expect(asked, asked).toMatch(/account made .+ ago/);
+    expect(asked, asked).toMatch(/character (made .+ ago|age not on record)/);
+    expect(asked, asked).not.toContain(IFFY_ADDR);
+    founder.answerPrompt(prompt.promptId, true);
+    const r = await pending;
+    expectOk(r);
+    const text = squash(await r.said());
+    expect(text, text).toMatch(/the High Constable banned someone in the realm under rule 2 for 3 days/);
+    expect(text, text).toMatch(/Recorded as a sentence — reviewed by the operator/);
+    live.push(entryOf(text));
+
+    // The session ends (a moment after the notice).
+    await new Promise((res) => setTimeout(res, 2_000));
+    expect(iffy.isOpen(), 'Iffy\'s socket is closed').toBe(false);
+
+    // Signing in again: the notice, and no roster — whichever character.
+    const door = await Session.openAtDoor(iffyName, { forwardedFor: IFFY_ADDR });
+    const said = squash(`${await door.listen(2_000).catch(() => '')} ${door.allFrames().map((f) => String(f.body ?? '')).join(' ')}`);
+    expect(said, said).toMatch(/You are banned from Saxonberg by the High Constable \(rule 2\)/);
+    expect(door.rosterCharacters()).toEqual([]);
+    door.close();
+    note(`15 green: entry ${entryOf(text)} a sentence; session ended; the door shows the notice and no roster`);
+  }, 180_000);
+
+  it('step 16 [instant · staged] — a second seat (not the operator) is refused an account ban; its three-week mute is cut to the two-week backstop', async () => {
+    const deeName = uniqueHandle('mgl-dee');
+    dee = await Session.open(deeName, { startLocation: PLAZA });
+    expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
+
+    const sentence = await say(dee, `ban ${beaName} --account --for 3d --yes`);
+    expect(reasonOf(sentence.r), JSON.stringify(sentence.r.notes)).toBe('moderation-needs-judge');
+    expect(sentence.text, sentence.text).toMatch(/Only the operator, as judge, may enter an account ban/);
+
+    const hold = await say(dee, `mute ${beaName} --realm --for 3w`);
+    expectOk(hold.r);
+    expect(hold.text, hold.text).toMatch(/a constable muted someone in the realm uncited for 2 weeks/);
+    expect(hold.text, hold.text).toMatch(/Cut to the two-week backstop/);
+    expectOk(await founder.cmd(`mute --entry ${entryOf(hold.text)} --lift`));
+    note(`16 green: a constable refused a sentence; mute ${entryOf(hold.text)} clamped to 2 weeks (lifted after)`);
+  }, 180_000);
+
+  it('step 17 [instant · staged] — a network ban (7 days by default) refuses a new account from Iffy\'s address; Cal, already in good standing there, logs in; only the operator\'s script shows the address', async () => {
+    // Iffy is signed out: the name resolves off the stored record.
+    const act = await say(founder, `ban ${iffyName} --network --yes`);
+    expectOk(act.r);
+    expect(act.text, act.text).toMatch(/the High Constable banned someone in the realm uncited for 7 days/);
+    expect(act.text, act.text).toMatch(/Recorded as a sentence/);
+    expect(act.text, '⛔ no seat sees an address').not.toContain(IFFY_ADDR);
+    live.push(entryOf(act.text));
+
+    await expect(
+      Session.open(uniqueHandle('mgl-alt'), { startLocation: PLAZA, forwardedFor: IFFY_ADDR }),
+    ).rejects.toThrow(/test-login refused: moderation-signup-refused/);
+
+    // Cal — an account that already exists — signs in from the same address.
+    cal.close();
+    cal = await Session.open(calName, { startLocation: PLAZA, forwardedFor: IFFY_ADDR });
+    expect(cal.isOpen()).toBe(true);
+
+    // The operator's own read: the script, on the box, with the credentials.
+    const read = spawnSync('npx', ['tsx', 'scripts/moderation-addresses.ts', iffyName], { cwd: SERVER, encoding: 'utf8' });
+    expect(read.status, read.stderr).toBe(0);
+    expect(read.stdout, read.stdout).toContain(IFFY_ADDR);
+    expect(read.stdout, read.stdout).toMatch(new RegExp(`ban: ${IFFY_ADDR.replace(/\./g, '\\.')} .+held by entry ${entryOf(act.text)}`));
+    note(`17 green: entry ${entryOf(act.text)}; a new account refused at signup; Cal in; the script alone shows the address`);
+  }, 240_000);
 });

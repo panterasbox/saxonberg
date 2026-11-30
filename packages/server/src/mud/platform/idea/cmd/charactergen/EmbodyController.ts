@@ -510,6 +510,9 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
 
   async execute(model: EmbodyModel, context: CommandContext): Promise<void> {
     const { login, draft, cfg } = await this.prepare(context);
+    // ⭐ An account held at the door by a ban makes no new character (D8).
+    const barred = await login.entryRefusal(null);
+    if (barred) return this.refuse(context, barred);
 
     // Split the raw tail into `<field> <value...>`.
     const rest = (model.rest ?? "").trim();

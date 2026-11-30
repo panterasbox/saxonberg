@@ -1020,6 +1020,10 @@ export default abstract class Avatar extends AvatarBase {
     // the live cache as one of its bodies enters, so the first line this
     // body speaks is asked against them.
     await ModerationApi.warm(this.moderationSubject().key);
+    // ⭐ A body restored into a place a ban now holds (W4 census: the login
+    // restore is one of the ways in that is not a walk) goes out by the
+    // eject walk before the player sees where they are.
+    await ModerationApi.enforcePlaceBan(this.stuffId);
     // ⭐ Your groups, resident (naming overhaul D-B11): read once here so
     // `~<group>` answers synchronously; a group that cannot be read is
     // logged and the session goes on without it.

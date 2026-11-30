@@ -38,6 +38,8 @@ import type { Express, Request, Response } from 'express';
 import type { Application } from '../../backend/Application';
 import { TestHooks, type TestLinkedAccounts, type TestCast } from '../../backend/TestHooks';
 import { AuthRoutes } from './AuthRoutes';
+import { PassportConfig } from './PassportConfig';
+import { Refusal } from '../../mud/lib/errors';
 import { FrontRoutes } from '../../backend/FrontRoutes';
 
 const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
@@ -153,6 +155,12 @@ export class TestAuthRoutes {
         application,
         handle,
         (err, user) => {
+          // ⭐ A refused sign-up (a network ban, moderation D7) is a 403
+          // naming its reason — the drive asserts it.
+          if (err instanceof Refusal) {
+            res.status(403).json({ error: `test-login refused: ${err.reason}`, refused: err.reason });
+            return;
+          }
           if (err || !user) {
             console.error('TestAuthRoutes: test-login failed:', err);
             // The message, not a bare 500 — a wrong parcel names the right one.
@@ -189,7 +197,10 @@ export class TestAuthRoutes {
         // handle, created and run by the character — typed, not granted.
         body?.streamer === true,
         linked,
-        cast
+        cast,
+        // The forged `X-Forwarded-For` a drive sends (test world only) is
+        // the sign-up address, as behind the real proxy.
+        PassportConfig.clientIpOf(req)
       );
     });
 

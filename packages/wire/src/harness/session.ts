@@ -237,6 +237,19 @@ export interface SessionOptions {
    * apply to and the session plays. Default 0.
    */
   character?: number;
+  /**
+   * ⭐ The network address this session connects from (moderation-go-live
+   * D7): sent as `X-Forwarded-For` on the sign-in AND the socket, as the
+   * real proxy would — so a network ban acts on an address of the drive's
+   * choosing, never on the machine's own (which every test account shares).
+   * Test world only.
+   */
+  forwardedFor?: string;
+}
+
+/** The forged proxy header a session sends, if any. */
+function forwarded(opts: SessionOptions): Record<string, string> {
+  return opts.forwardedFor ? { 'x-forwarded-for': opts.forwardedFor } : {};
 }
 
 async function login(
@@ -252,6 +265,7 @@ async function login(
     method: 'POST',
     headers: {
       'content-type': 'application/json',
+      ...forwarded(opts),
       ...(process.env.TEST_AUTH_TOKEN
         ? { 'x-test-auth': process.env.TEST_AUTH_TOKEN }
         : {}),
@@ -373,7 +387,7 @@ export class Session {
     const s = new Session();
     s.handle = handle;
     s.cookie = cookie;
-    s.ws = new WebSocket(WS_URL(), { headers: { cookie } });
+    s.ws = new WebSocket(WS_URL(), { headers: { cookie, ...forwarded(opts) } });
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
@@ -422,7 +436,7 @@ export class Session {
     const cookie = await login(handle, opts);
     const s = new Session();
     s.handle = handle;
-    s.ws = new WebSocket(WS_URL(), { headers: { cookie } });
+    s.ws = new WebSocket(WS_URL(), { headers: { cookie, ...forwarded(opts) } });
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
@@ -441,6 +455,38 @@ export class Session {
     const playerId = await s.awaitRoster(opts.character ?? 0);
     s.cookie = cookie;
     return { session: s, playerId };
+  }
+
+  /**
+   * ⭐ STOP AT THE DOOR — sign in and connect, and wait for nothing: no
+   * roster is required. For a login the world holds at the door (an
+   * account ban shows its notice and stands up no roster — moderation-go-live
+   * D8); `cmd` reaches whatever the door affords (`appeal`). Read what it
+   * said with `listen` / `allFrames`.
+   */
+  static async openAtDoor(handle: string, opts: SessionOptions = {}): Promise<Session> {
+    await assertPacksPresent();
+    const cookie = await login(handle, opts);
+    const s = new Session();
+    s.handle = handle;
+    s.ws = new WebSocket(WS_URL(), { headers: { cookie, ...forwarded(opts) } });
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
+        FRAME_TIMEOUT_MS
+      );
+      s.ws.once('open', () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      s.ws.once('error', (err) => {
+        clearTimeout(timer);
+        reject(err instanceof Error ? err : new Error(String(err)));
+      });
+    });
+    s.ws.on('message', (data) => s.receive(String(data)));
+    s.cookie = cookie;
+    return s;
   }
 
   /**

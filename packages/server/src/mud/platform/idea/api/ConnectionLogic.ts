@@ -13,6 +13,13 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { HasInteractive } from '../../../lib/connection/HasInteractive';
 import { EventApi } from '../../../api/event';
 import { Events } from '../../../lib/events';
+import { MixinApi } from '../../../api/mixin';
+import { MessageApi } from '../../../api/message';
+import { ScheduleApi } from '../../../api/schedule';
+import type { Mml } from '../../../api/mml';
+
+/** How long a session's end notice has on the wire before its socket closes. */
+const SESSION_END_GRACE_MS = 500;
 import type { ConnectionOrigin } from '../../../api/connection';
 
 const ConnectionApiCallers = SecurityPolicies.FromModule('/api/connection#ConnectionApi'
@@ -159,6 +166,23 @@ export class ConnectionLogic extends ApiLogic {
       }
     }
     return {};
+  }
+
+  /** See {@link ConnectionApi.endSessions}. */
+  @CallSecurity(ConnectionApiCallers)
+  public async endSessions(userId: string, notice: Mml): Promise<number> {
+    const ending = ConnectionManager.get()
+      .getAllInteractives()
+      .filter((i) => String((i.getUser() as { _id?: unknown })._id ?? '') === userId);
+    for (const interactive of ending) {
+      const holder = interactive.getHolder();
+      if (holder && MixinApi.isSensor(holder)) {
+        MessageApi.scene(holder).topic('session.notice').toSelf(notice).send();
+      }
+      // A moment later, so the notice is on the wire before the close.
+      ScheduleApi.schedule(SESSION_END_GRACE_MS, () => Application.get().closeInteractive(interactive));
+    }
+    return ending.length;
   }
 
   /** See {@link ConnectionApi.getAllInteractives}. */

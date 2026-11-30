@@ -38,9 +38,13 @@ import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Refusal } from '../errors';
 import type { User } from '../identity/User';
+import type { Container } from '../spatial/Container';
+import type Exit from '../boundary/Exit';
+import type { TraversalGuard } from '../boundary/Exit';
 import { ModerationNode } from './ModerationNode';
 import type { ModerationSubject } from './Sanction';
 import { MixinApi } from '../../api/mixin';
+import { StuffApi } from '../../api/stuff';
 import { Mml } from '../../api/mml';
 import { CommandApi } from '../../api/command';
 import { ModerationApi } from '../../api/moderation';
@@ -93,6 +97,19 @@ export interface Moderated {
    * their account, worded by its row.
    */
   owedNotices(): Promise<Mml[]>;
+  /**
+   * ⭐ The place ban is the MOVER's say (D6): walking into a place an act
+   * in force bars you from is refused here, at `traverse` step 2, before
+   * anything moves — and before a fight's parting shot.
+   */
+  beforeTraverse(via: Exit): TraversalGuard;
+  /**
+   * ⭐ Every other way in (W4 census: a teleport, `goto`, a TPA ride, a
+   * spell, a current, a restore at login, being carried): arriving where a
+   * ban holds puts the body out again, told why. The ban is *a place you
+   * cannot be*, so it is asked wherever the body comes to stand.
+   */
+  onMoved(from: (Stuff & Container) | null, to: (Stuff & Container) | null): void;
 }
 
 export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -133,14 +150,20 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
         switch (sanction.act()) {
           case 'mute':
             return sanction.noticeFor(now, where);
+          case 'ban':
+            // A ban from a channel (or the realm) bars posting there; a
+            // place ban is the mover's question (D6) — a body is never
+            // standing where one holds, so it says nothing to a line.
+            if (sanction.node().kind() === 'place') continue;
+            if (!sanction.holdsCharacter(this.moderationSubject().playerId)) continue;
+            return sanction.noticeFor(now, where);
           case 'emote-only':
             if (expr.text !== null || expr.freeSlots.length > 0) {
               return sanction.noticeFor(now, where);
             }
             continue;
           default:
-            // A ban is the mover's question (D6) and a slow hold is
-            // automod's; neither refuses a line by itself.
+            // A slow hold is automod's; it refuses no line by itself.
             continue;
         }
       }
@@ -159,6 +182,78 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
         else out.push(Mml.text(`Moderation entry ${sanction.entry()} is in force on your account.`));
       }
       return out;
+    }
+
+    /**
+     * See {@link Moderated.beforeTraverse}. Chains any inner
+     * `beforeTraverse` (combat's flee) AFTER its own say, so a barred door
+     * costs no parting shot.
+     */
+    beforeTraverse(via: Exit): TraversalGuard {
+      const barred = this.placeBanAt(ModeratedMixin.farSideNode(via));
+      if (barred !== null) {
+        // ⚠ A crossing's refusal is prose (`TraversalGuard.reason`), and
+        // this hook is sync, so the notice's facts are set in the
+        // `moderation-banned-here` row's own sentence here.
+        const f = barred.noticeFor(ModerationApi.now(), via.farSideName()).facts as Record<string, unknown>;
+        return {
+          ok: false,
+          gate: 'veto',
+          reason:
+            `You are banned from ${String(f.where)} by ${String(f.seat)} (${String(f.rule)}), ` +
+            `${String(f.until)}. To appeal, type \`appeal ${barred.entry()}\`.`,
+          context: { reason: 'moderation-banned-here', entry: barred.entry() },
+        };
+      }
+      const inner = (Base.prototype as { beforeTraverse?: (v: Exit) => TraversalGuard }).beforeTraverse;
+      return typeof inner === 'function' ? inner.call(this, via) : { ok: true };
+    }
+
+    /** See {@link Moderated.onMoved}. Chains any inner `onMoved` witness first. */
+    onMoved(from: (Stuff & Container) | null, to: (Stuff & Container) | null): void {
+      const sup = (Base.prototype as {
+        onMoved?: (f: (Stuff & Container) | null, t: (Stuff & Container) | null) => void;
+      }).onMoved;
+      if (typeof sup === 'function') sup.call(this, from, to);
+      if (to === null) return;
+      if (this.placeBanAt(this.standingNode()) === null) return;
+      const bodyId = (this as unknown as Stuff).stuffId;
+      // After the move that brought it here has finished: the walk out is
+      // a move of its own.
+      void ModerationApi.enforcePlaceBan(bodyId).catch((err: unknown) => {
+        console.warn(`ModeratedMixin: could not put ${bodyId} out of a banned place:`, err);
+      });
+    }
+
+    /**
+     * The ban in force that bars this body from `node`, or null.
+     *
+     * @nothing no place ban covering `node` holds this character: it may stand there.
+     */
+    private placeBanAt(node: ModerationNode | null) {
+      if (node === null || node.kind() !== 'place') return null;
+      const subject = this.moderationSubject();
+      for (const s of ModerationApi.activeSanctions(subject.key)) {
+        if (s.act() !== 'ban' || s.node().kind() !== 'place') continue;
+        if (s.covers(node) && s.holdsCharacter(subject.playerId)) return s;
+      }
+      return null;
+    }
+
+    /**
+     * Where a way leads, as a node, WITHOUT resolving it: the resident far
+     * side's own path when it is standing, else the path the way names.
+     * ⚠ A deferred way (a dorm door, a floor stair) names its class
+     * template, not the instance — a ban on the building's extent still
+     * covers it; a ban on one instanced room is asked by `onMoved` on
+     * arrival instead.
+     */
+    private static farSideNode(via: Exit): ModerationNode | null {
+      const path = via.getDestinationTemplatePath();
+      if (!path || !path.startsWith('/')) return null;
+      const live = StuffApi.findByIdentityPath(path)[0] ?? StuffApi.findByTemplatePath(path);
+      const own = live ? (live.getIdentityPath() ?? live.getTemplatePath()) : null;
+      return new ModerationNode(`place:${own && own.startsWith('/') ? own : path}`);
     }
 
     /** The node where this body stands — its enclosing place — else the realm. */

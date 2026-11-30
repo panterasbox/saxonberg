@@ -100,6 +100,27 @@ export interface ActDone {
   name: string | null;
   /** The line the public log shows for it. */
   publicLine: string;
+  /** For a ban: what the seat is shown with it (D20). */
+  evidence?: BanEvidence;
+}
+
+/**
+ * ⭐ What a seat sees of a person before (an account or network ban) or
+ * with (a character or place ban) the act (D20). ⛔ Never an address and
+ * never who reported them: an address is `account_addresses`', which no
+ * Api returns.
+ */
+export interface BanEvidence {
+  /** The words the seat typed for them. */
+  name: string;
+  /** How long ago the character was made, or null when there is no mark of it. */
+  characterAge: string | null;
+  /** How long ago the account was made, or null (an external chatter). */
+  accountAge: string | null;
+  /** Acts on the account already inside the seat's reach. */
+  priorEntries: number;
+  /** Those acts by kind (`mute ×2`). */
+  priorActs: string[];
 }
 
 export type ActAnswer = ActDone | Refusal;
@@ -218,6 +239,57 @@ export class ModerationApi {
    */
   public static resolveSubject(words: string): Promise<ModerationSubject | Refusal> {
     return logic().resolveSubject(words);
+  }
+
+  /**
+   * ⭐ The evidence a ban is confirmed on (D20), BEFORE it lands: every
+   * check `act` would refuse on — who, where, the grant, the judge — runs
+   * first, so a seat that may not enter the ban is refused and never asked
+   * to confirm.
+   */
+  public static evidence(request: ActRequest): Promise<BanEvidence | Refusal> {
+    return logic().evidence(request);
+  }
+
+  /**
+   * ⭐ The door (D8): may this account — and, at `play`, this character —
+   * come in? An account or network ban at the realm refuses the account
+   * (the notice, no roster, only `appeal`); a character's realm ban
+   * refuses that character.
+   *
+   * @nothing no realm ban in force holds them.
+   */
+  public static entryRefusal(subjectKey: string, playerId: string | null): Promise<Refusal | null> {
+    return logic().entryRefusal(subjectKey, playerId);
+  }
+
+  /**
+   * ⭐ The arrival side of the place ban: a body (by its own `stuffId`) that
+   * came to stand where a ban holds it — by any way but a walk, which its
+   * own `beforeTraverse` refused — is put out again, told why.
+   */
+  public static enforcePlaceBan(bodyId: string): Promise<void> {
+    return logic().enforcePlaceBan(bodyId);
+  }
+
+  /**
+   * Note the address an account signed up from (once) or last signed in
+   * from (D7) — the only write of `account_addresses`. ⛔ No read of it is
+   * an Api: the operator's read is a script.
+   */
+  public static noteAddress(userId: string, when: 'signup' | 'signin', address: string | undefined): Promise<void> {
+    return logic().noteAddress(userId, when, address);
+  }
+
+  /**
+   * ⭐ May a NEW account — or a guest — be made from this address? Refused
+   * while a network ban holding it is in force; never asked of an account
+   * that already exists (D7).
+   *
+   * @nothing no address, or no ban in force holds it.
+   */
+  public static signupRefusal(address: string | undefined): Promise<Refusal | null> {
+    return logic().signupRefusal(address);
   }
 
   /** Load a subject's acts from the record into the live cache (load on use). */

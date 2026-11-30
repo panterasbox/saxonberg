@@ -188,6 +188,8 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // refusal says so. A verb nothing confers is a verb nobody has.
         'platform/cmd/system/mute.yaml',
         'platform/cmd/system/delete.yaml',
+        'platform/cmd/system/eject.yaml',
+        'platform/cmd/system/ban.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

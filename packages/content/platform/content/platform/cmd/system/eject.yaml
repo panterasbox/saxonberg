@@ -1,0 +1,74 @@
+verbs: [eject]
+category: system
+controller: /platform/idea/cmd/system/EjectController
+description: "Put someone out of a place, a channel, or the realm, now (a seat that moderates)"
+help: |
+  `eject` puts someone out — once, now. It is a moderation act, in front
+  of everyone, and it goes in the public log. It lasts no time: they may
+  come straight back, unless they are also banned there (`ban`).
+
+  Only a seat that moderates may use it: a constable of the
+  Constabulary, or the High Constable, whose chair the office holds ex
+  officio. The place, channel or realm must be inside the seat's reach.
+
+  Name the person by line (`--msg <#>`, the gutter number of one of their
+  recent lines on your screen — the eject is from where that line was
+  said) or by name (`eject <name>`, a character's name, or
+  `twitch:<login>` / `kick:<login>` for a linked account), and say where:
+
+  - `--at <place>` (a path, or `here`) — out of that place and everything
+    beneath it. They go **out**, along the ways out, to the nearest place
+    outside it that does not bar them — the street, not the lounge. Only
+    when nothing outside admits them do they land at the lounge.
+  - `--in <channel>` — they stop following the channel.
+  - `--realm` — their session ends and their body leaves the world. A body
+    in the middle of a fight, dying or being carried stays until that
+    resolves, as for anyone whose connection drops. They may sign in
+    again.
+
+  Where is never guessed. `--rule <n>` cites the conduct code (`help
+  conduct`); `eject --entry <#> --rule <n>` cites it afterwards, within
+  ten minutes (the setting `moderation.citeWindow`).
+
+  They are told at once: who put them out, under which rule.
+examples:
+  - cmd: eject iffy --at here --rule 2
+    note: Put Iffy out of the place you are standing in, under rule 2
+  - cmd: eject --msg 14
+    note: Put whoever said line 14 out of where they said it
+  - cmd: eject iffy --in help
+    note: Put Iffy out of the Help channel
+  - cmd: eject iffy --realm --rule 5
+    note: End Iffy's session, under rule 5
+options:
+  msg:
+    short: m
+    type: string
+    field: msg
+    description: "The gutter number of one of their recent lines on your screen; the eject is from where it was said."
+  entry:
+    short: e
+    type: string
+    field: entry
+    description: "Cite a rule on eject entry <#> instead of making a new one (with --rule)."
+  in:
+    type: string
+    field: channel
+    description: "Out of the channel, by name."
+  at:
+    type: string
+    field: place
+    description: "Out of the place — a path, or `here`; and every place beneath it."
+  realm:
+    type: boolean
+    field: realm
+    description: "Out of the world: the session ends. Needs a seat that reaches the realm."
+  rule:
+    short: r
+    type: string
+    field: rule
+    description: "The conduct code rule this cites. Absent, the act is uncited."
+args:
+  - name: who
+    type: string
+    required: false

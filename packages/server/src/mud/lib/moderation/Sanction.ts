@@ -293,6 +293,17 @@ export class Sanction {
   }
 
   /**
+   * ⭐ Does this act hold the character `playerId`? A character-level ban
+   * holds only the character it was aimed at (moderation-slate § 8: the
+   * level is what it costs the offender); every other act — a mute, an
+   * account or network ban — holds every character of the account.
+   */
+  holdsCharacter(playerId: string | null): boolean {
+    if (this._act !== 'ban' || this._level !== 'character' || this._playerId === null) return true;
+    return playerId === this._playerId;
+  }
+
+  /**
    * ⭐ What the person is told — on the spot, and at the next login: what
    * was done, which rule, which seat, until when, and the entry to appeal.
    * A refusal, because that is what it is when they next try.

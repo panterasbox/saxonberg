@@ -38,6 +38,8 @@ import { KickProfile } from '../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { YoutubeClient } from './YoutubeClient';
 import { StuffApi } from '../mud/api/stuff';
+import { ModerationApi } from '../mud/api/moderation';
+import { Refusal } from '../mud/lib/errors';
 import { CallSecurity } from '../mud/lib/security/decorators';
 import { SecurityPolicies } from '../mud/lib/security/SecurityPolicies';
 import geoip from 'geoip-lite';
@@ -195,6 +197,16 @@ export class Application {
   }
 
   /**
+   * Close one Interactive's socket (moderation-go-live D8): the same
+   * disconnect path a dropped connection takes follows.
+   */
+  public closeInteractive(interactive: Interactive): void {
+    const socketId = interactive.getSocketId();
+    if (!this.backend || !socketId) return;
+    this.backend.closeSocket(socketId);
+  }
+
+  /**
    * Envelope counterpart to {@link sendMessageToInteractive}. Stamps
    * `frameId` per-Interactive from the same `Interactive.nextFrameId`
    * counter used for prose frames — one ordering primitive across all
@@ -283,6 +295,10 @@ export class Application {
       // country is derived HERE — the backend owns the raw request, and
       // the geoip import may not cross into the mudlib's object tier.
       interactive.recordOrigin(clientIp, geolocateCountry(clientIp));
+      // ⭐ The address this account last signed in from (moderation D7) —
+      // what a network ban acts on. Kept in its own collection; nothing in
+      // the game returns it.
+      await ModerationApi.noteAddress(String(user._id ?? userId), 'signin', clientIp);
       // The door this connection came in by (D7) — `stream` when the
       // client was opened from the show's tagged link.
       interactive.setArrivedFrom(arrivedFrom);
@@ -407,11 +423,12 @@ export class Application {
    */
   public async findOrCreateUserFromProvider(
     provider: AuthProvider,
-    profile: ProviderProfile
+    profile: ProviderProfile,
+    clientIp?: string
   ): Promise<string> {
     try {
       const profileId = await this.findOrCreateProfile(provider, profile);
-      const userId = await this.findOrCreateUser(provider, profileId);
+      const userId = await this.findOrCreateUser(provider, profileId, clientIp);
       return userId;
     } catch (error) {
       console.error(
@@ -558,7 +575,8 @@ export class Application {
 
   private async findOrCreateUser(
     provider: AuthProvider,
-    profileId: string
+    profileId: string,
+    clientIp?: string
   ): Promise<string> {
     const field = User.profileFieldFor(provider);
     const existing = await User.find({ [field]: profileId });
@@ -569,10 +587,17 @@ export class Application {
       return user._id!;
     }
 
+    // ⭐ A network ban refuses a NEW account from the address it holds
+    // (moderation D7); an existing account is never asked (above). The
+    // refusal is thrown — the sign-in fails and no account is made.
+    const refused = await ModerationApi.signupRefusal(clientIp);
+    if (refused) throw refused;
+
     const user = new User();
     user[field] = profileId;
     await user.save();
     console.info(`Application: Created new User ${user._id}`);
+    await ModerationApi.noteAddress(user._id!, 'signup', clientIp);
 
     // Char-gen owns character creation now: signup mints ZERO avatars.
     // A new user starts with an empty roster (`playerIds: []`); on first

@@ -152,7 +152,8 @@ export class TestHooks {
     offices: readonly string[] = [],
     streamer = false,
     linked: TestLinkedAccounts = {},
-    cast: TestCast = {}
+    cast: TestCast = {},
+    clientIp?: string
   ): Promise<void> {
     if (process.env.AUTH_MODE !== 'test') {
       done(new Error('TestHooks: test authentication is disabled'));
@@ -166,7 +167,9 @@ export class TestHooks {
         async () => {
           // The seam stays Google-shaped — passes provider: 'google'
           // through the same provider-parameterized creation path.
-          const id = await app.findOrCreateUserFromProvider('google', profile);
+          // The address rides through as an OAuth callback's would
+          // (moderation D7): a network ban refuses a new account from it.
+          const id = await app.findOrCreateUserFromProvider('google', profile, clientIp);
           // ⭐ Synthetic linked accounts (stream arrival A-12): the fields a
           // program's feed proof reads, on THIS user — a state nothing else
           // can stage, since a real Twitch / Kick / YouTube grant is a

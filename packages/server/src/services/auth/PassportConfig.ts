@@ -24,6 +24,7 @@
  */
 
 import passport from 'passport';
+import type { Request } from 'express';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as OAuth2Strategy } from 'passport-oauth2';
 import type { Backend } from '../../backend/Backend';
@@ -111,6 +112,17 @@ export class PassportConfig {
   }
 
   /**
+   * The signing-in client's address: the first `X-Forwarded-For` hop when
+   * the proxy set one (production behind Caddy), else the socket's — the
+   * rule `WebSocketService` reads a connection's address by.
+   */
+  public static clientIpOf(req: Request): string | undefined {
+    const xff = req.headers['x-forwarded-for'];
+    const forwarded = typeof xff === 'string' ? xff.split(',')[0]?.trim() : undefined;
+    return forwarded || req.socket?.remoteAddress || undefined;
+  }
+
+  /**
    * Configure Passport strategies and session serialization.
    */
   public configure(): void {
@@ -156,14 +168,17 @@ export class PassportConfig {
       new GoogleStrategy(
         // state: true → CSRF protection (session-stored nonce) on the
         // OAuth round-trip; guards login + account-linking.
-        { clientID, clientSecret, callbackURL, state: true },
+        // passReqToCallback: the request's client address reaches the
+        // sign-up (moderation D7 — a network ban refuses a new account).
+        { clientID, clientSecret, callbackURL, state: true, passReqToCallback: true },
         async (
+          req: Request,
           _accessToken: string,
           _refreshToken: string,
           profile: PassportGoogleProfile,
-          done: (error: unknown, user?: { id: string }) => void
+          done: (error: unknown, user?: { id: string } | false) => void
         ) => {
-          await this.backend.handleProviderAuth('google', profile, done);
+          await this.backend.handleProviderAuth('google', profile, done, PassportConfig.clientIpOf(req));
         }
       )
     );
@@ -248,15 +263,17 @@ export class PassportConfig {
           clientSecret,
           callbackURL,
           state: true,
+          passReqToCallback: true,
         },
         async (
+          req: Request,
           accessToken: string,
           refreshToken: string,
           params: TwitchTokenParams,
           _profile: unknown,
           done: (
             error: unknown,
-            user?: { id: string; authProvider: AuthProvider }
+            user?: { id: string; authProvider: AuthProvider } | false
           ) => void
         ) => {
           try {
@@ -269,7 +286,8 @@ export class PassportConfig {
             await this.backend.handleProviderAuth(
               'twitch',
               withTokens,
-              done
+              done,
+              PassportConfig.clientIpOf(req)
             );
           } catch (error) {
             done(error);
@@ -404,15 +422,17 @@ export class PassportConfig {
           callbackURL,
           state: true,
           pkce: true,
+          passReqToCallback: true,
         },
         async (
+          req: Request,
           accessToken: string,
           refreshToken: string,
           params: TwitchTokenParams,
           _profile: unknown,
           done: (
             error: unknown,
-            user?: { id: string; authProvider: AuthProvider }
+            user?: { id: string; authProvider: AuthProvider } | false
           ) => void
         ) => {
           try {
@@ -421,7 +441,7 @@ export class PassportConfig {
               refreshToken,
               params
             );
-            await this.backend.handleProviderAuth('kick', withTokens, done);
+            await this.backend.handleProviderAuth('kick', withTokens, done, PassportConfig.clientIpOf(req));
           } catch (error) {
             done(error);
           }

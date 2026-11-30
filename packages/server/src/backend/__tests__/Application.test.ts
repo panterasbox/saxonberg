@@ -58,6 +58,7 @@ function makeFakeBackend(): FakeBackend {
     async handleProviderAuth() {
       // unused in Application tests
     },
+    closeSocket() {},
   };
 }
 

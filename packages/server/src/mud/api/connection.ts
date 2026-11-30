@@ -17,6 +17,7 @@ import type { EnvelopeTemplate, MessageFrame } from '@saxonberg/types';
 import type Interactive from '../platform/idea/Interactive';
 import type { Stuff } from '../lib/stuff/Stuff';
 import type { HasInteractive } from '../lib/connection/HasInteractive';
+import type { Mml } from './mml';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { ConnectionLogic } from '../platform/idea/api/ConnectionLogic';
@@ -150,6 +151,17 @@ export class ConnectionApi {
    */
   public static originOf(playerId: string): ConnectionOrigin {
     return logic().originOf(playerId);
+  }
+
+  /**
+   * ⭐ End every live session of one account (moderation-go-live D8, N14):
+   * each of its connections is told `notice` and its socket is closed a
+   * moment later. The bodies then take the ordinary sign-out retirement —
+   * a body that is fighting, dying or carried stays until that resolves,
+   * as for any dropped socket. Returns how many sessions were ended.
+   */
+  public static endSessions(userId: string, notice: Mml): Promise<number> {
+    return logic().endSessions(userId, notice);
   }
 
 

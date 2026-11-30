@@ -58,6 +58,8 @@ import type Interactive from "./Interactive";
 import type Species from "./species/Species";
 import type { User } from "../../lib/identity/User";
 import { SpeciesApi } from '../../api/species';
+import { ModerationApi } from '../../api/moderation';
+import { CommandApi } from '../../api/command';
 
 /** Random element of an array (undefined when empty). */
 function pickRandom<T>(arr: readonly T[]): T | undefined {
@@ -192,7 +194,23 @@ export default class Login extends LoginBase {
     // "anonymous session → guest character" policy lives; the auth axis
     // (user.anonymous) and the character axis (avatar.isGuest) meet here.
     if (interactive.getUser().anonymous) {
+      // ⭐ A network ban refuses a guest from the banned address as it
+      // refuses a new account (D7): the guest door is the other way in.
+      const refused = await ModerationApi.signupRefusal(interactive.getOrigin()?.ip);
+      if (refused) {
+        await ConnectionApi.endSessions(String(interactive.getUser()._id ?? ''), await this.words(refused));
+        return;
+      }
       await this.enterAsGuest();
+      return;
+    }
+
+    // ⭐ An account or network ban holds the account at the door (D8): the
+    // notice, no roster, no char-gen — only `appeal`. The session is NOT
+    // ended, so the appeal can be filed from here.
+    const barred = await this.entryRefusal(null);
+    if (barred) {
+      MessageApi.scene(this).topic("session.notice").toSelf(await this.words(barred)).send();
       return;
     }
 
@@ -208,6 +226,26 @@ export default class Login extends LoginBase {
     // Returning user → character-select roster. Login stays alive; the
     // `play <playerId>` verb performs the handoff + destruct.
     await this.presentRoster(avatars);
+  }
+
+  /**
+   * ⭐ May this account — and, with a `playerId`, that character — come in
+   * now? A realm ban in force on the account (or on that character) is the
+   * refusal, worded as its notice; `play` and `embody` ask it before
+   * anything is stood up (D8).
+   *
+   * @nothing no realm ban holds the account or the character.
+   */
+  public async entryRefusal(playerId: string | null): Promise<Refusal | null> {
+    const userId = String(this.interactive.getUser()._id ?? '');
+    if (userId === '' || this.interactive.getUser().anonymous) return null;
+    return ModerationApi.entryRefusal(`account:${userId}`, playerId);
+  }
+
+  /** A refusal in its row's words, for a screen that is not a command reply. */
+  private async words(refusal: Refusal): Promise<Mml> {
+    const w = await CommandApi.wordReason(refusal.reason, refusal.facts);
+    return w ? w.line : Mml.text("You cannot come in.");
   }
 
   /**

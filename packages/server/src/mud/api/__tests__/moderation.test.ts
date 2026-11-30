@@ -49,6 +49,13 @@ import { EventApi } from '../event';
 import { Events } from '../../lib/events';
 import type { User } from '../../lib/identity/User';
 import type { MessageFrame } from '@saxonberg/types';
+import { PlayerApi } from '../player';
+import type Exit from '../../lib/boundary/Exit';
+import * as moderationModule from '../moderation';
+// @ts-expect-error ⛔ No Api returns an address: the row's class is not
+// exported from the Api module (moderation-go-live D7). Should it ever be,
+// this line stops being an error and the typecheck fails.
+import type { AccountAddress } from '../moderation';
 
 const REALM_ORG = '/test/idea/constabulary';
 const VENUE_ORG = '/test/idea/venue';
@@ -74,12 +81,23 @@ function col(name: string): Doc[] {
   return arr;
 }
 
+/** A dotted path into a stored row (`state.NamedMixin.fields.name`). */
+function at(doc: Doc, key: string): unknown {
+  return key.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), doc);
+}
+
 function matches(doc: Doc, query: Record<string, unknown>): boolean {
   return Object.entries(query).every(([k, v]) => {
+    const got = at(doc, k);
     if (v && typeof v === 'object' && '$in' in (v as object)) {
-      return ((v as { $in: unknown[] }).$in).includes(doc[k]);
+      return ((v as { $in: unknown[] }).$in).includes(got);
     }
-    return doc[k] === v;
+    if (v && typeof v === 'object' && '$regex' in (v as object)) {
+      const r = v as { $regex: string; $options?: string };
+      return typeof got === 'string' && new RegExp(r.$regex, r.$options).test(got);
+    }
+    if (Array.isArray(got)) return got.includes(v);
+    return got === v;
   });
 }
 
@@ -285,7 +303,7 @@ describe('act — holds and sentences', () => {
 
   it('entries number on from the record', async () => {
     const a = (await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm' }))) as ActDone;
-    const b = (await as(founder, () => ModerationApi.act({ act: 'eject', node: 'channel:x' }))) as ActDone;
+    const b = (await as(founder, () => ModerationApi.act({ act: 'eject', subject, node: 'channel:x' }))) as ActDone;
     expect(b.entry).toBe(a.entry + 1);
   });
 });
@@ -347,11 +365,12 @@ describe('history — the public read', () => {
 class Body extends ModeratedMixin(VocalMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {
   public received: MessageFrame[] = [];
   public account = 'iffy';
+  public character = '1';
   public getUser(): User | undefined {
     return { _id: this.account } as unknown as User;
   }
   public getPlayerId(): string {
-    return `${this.account}-1`;
+    return `${this.account}-${this.character}`;
   }
   protected override handleMessage(frame: unknown): void {
     this.received.push(frame as MessageFrame);
@@ -645,3 +664,159 @@ describe('W3 — delete: a line is retracted everywhere it was delivered', () =>
     expect(sent).toEqual([]);
   });
 });
+
+/* ─────────────────────── W4 — eject, ban, sessions, addresses ───────── */
+
+describe('W4 — eject and ban: where the body goes, who may come in', () => {
+  const LOUNGE = '/test/place/lounge';
+  const BUILDING = '/test/place/building';
+  const HALL = '/test/place/building/hall';
+  let iffy: Body;
+  let hall: Place;
+  let lounge: Place;
+  let ended: Array<{ userId: string }>;
+
+  /** A way into the hall, by its path, never resolved. */
+  const wayIntoHall = {
+    getDestinationTemplatePath: () => HALL,
+    farSideName: () => 'the hall',
+  } as unknown as Exit;
+
+  beforeEach(() => {
+    hall = makeStuffAtPath(() => new Place(), HALL);
+    lounge = makeStuffAtPath(() => new Place(), LOUNGE);
+    iffy = makeStuffAtPath(() => new Body(), '/test/agent/iffy-body');
+    iffy.setName('Iffy');
+    ContainmentApi.move(iffy, hall);
+    vi.spyOn(PlayerApi, 'findAvatarByUserId').mockImplementation(((id: string) => (id === 'iffy' ? iffy : undefined)) as never);
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) => (id === iffy.getPlayerId() ? iffy : undefined)) as never);
+    vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) =>
+      key === 'moderation.realmOrganization' ? REALM_ORG : key === 'defaultStartLocation' ? LOUNGE : undefined) as never);
+    vi.spyOn(ContainmentApi, 'resolveLanding').mockResolvedValue({ container: lounge, warren: null } as never);
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string) => ({
+      line: Mml.text(`[${code}]`),
+      topic: 'shell.error',
+    })) as never);
+    ended = [];
+    vi.spyOn(ConnectionApi, 'endSessions').mockImplementation(async (userId: string) => {
+      ended.push({ userId });
+      return 1;
+    });
+  });
+
+  it('⭐ a place ban refuses the walk in at the mover, saying so — and covers every room beneath it', async () => {
+    ContainmentApi.move(iffy, lounge);
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'ban', subject, place: BUILDING, duration: '1h', rule: 2 }),
+    )) as ActDone;
+    expect(done.ok).toBe(true);
+    expect(done.publicLine).toMatch(/banned someone in .+ under rule 2 for 1 hour/);
+    const guard = iffy.beforeTraverse(wayIntoHall);
+    expect(guard.ok).toBe(false);
+    expect(guard.reason).toMatch(/You are banned from the hall by the High Constable \(rule 2\), for (59 minutes|60 minutes|1 hour) more/);
+    expect(guard.reason).toContain(`appeal ${done.entry}`);
+  });
+
+  it('a character ban holds that character only; another character of the account walks in', async () => {
+    ContainmentApi.move(iffy, lounge);
+    await as(founder, () => ModerationApi.act({ act: 'ban', subject, place: BUILDING, duration: '1h' }));
+    iffy.character = '2';
+    expect(iffy.beforeTraverse(wayIntoHall).ok).toBe(true);
+  });
+
+  it('⭐ a place ban puts out a body already inside — never to a place the ban covers', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'ban', subject, place: BUILDING, duration: '1h' }));
+    expect(iffy.getContainer()).toBe(lounge);
+  });
+
+  it('⭐ an eject puts them out, tells them who and why, and records a one-time act they may walk back from', async () => {
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'eject', subject, place: BUILDING, rule: 2 }),
+    )) as ActDone;
+    expect(done.ok).toBe(true);
+    expect(done.publicLine).toMatch(/^the High Constable ejected someone in .+, under rule 2$/);
+    expect(iffy.getContainer()).toBe(lounge);
+    // Nothing holds them after: an eject is not a ban.
+    expect(iffy.beforeTraverse(wayIntoHall).ok).toBe(true);
+    expect(ModerationApi.activeSanctions(subject.key)).toHaveLength(0);
+  });
+
+  it('an eject must name someone, and where', async () => {
+    const nobodyNamed = await as(founder, () => ModerationApi.act({ act: 'eject', place: BUILDING }));
+    expect((nobodyNamed as Refusal).reason).toBe('moderation-needs-person');
+    const nowhere = await as(founder, () => ModerationApi.act({ act: 'eject', subject }));
+    expect((nowhere as Refusal).reason).toBe('moderation-needs-node');
+  });
+
+  it('⭐ arriving where a ban holds — by any way but a walk — puts the body out again', async () => {
+    ContainmentApi.move(iffy, lounge);
+    await as(founder, () => ModerationApi.act({ act: 'ban', subject, place: BUILDING, duration: '1h' }));
+    ContainmentApi.move(iffy, hall); // a teleport, a ride, a restore
+    await ModerationApi.enforcePlaceBan(iffy.stuffId);
+    expect(iffy.getContainer()).toBe(lounge);
+  });
+
+  it('⭐ out of the realm: the session ends', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'eject', subject, node: 'realm', rule: 5 }));
+    expect(ended).toEqual([{ userId: 'iffy' }]);
+  });
+
+  it('⭐ the door: an account ban refuses the account; a character ban refuses that character only', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'ban', subject, level: 'account', duration: '3d', rule: 2 }));
+    expect(ended).toEqual([{ userId: 'iffy' }]);
+    const door = await ModerationApi.entryRefusal('account:iffy', null);
+    expect(door?.reason).toBe('moderation-banned');
+    expect(door?.facts).toMatchObject({ seat: 'the High Constable', rule: 'rule 2' });
+
+    const bea = { key: 'account:bea', playerId: 'bea-1', name: 'Bea' };
+    await as(founder, () => ModerationApi.act({ act: 'ban', subject: bea, node: 'realm', duration: '1d' }));
+    expect(await ModerationApi.entryRefusal('account:bea', null)).toBeNull();
+    expect((await ModerationApi.entryRefusal('account:bea', 'bea-1'))?.reason).toBe('moderation-banned');
+    expect(await ModerationApi.entryRefusal('account:bea', 'bea-2')).toBeNull();
+  });
+
+  it('⭐ the evidence comes before a sentence — and a non-judge is refused before any is shown', async () => {
+    col('users').push({ _id: 'iffy', playerIds: ['iffy-1'], createdAt: new Date(Date.now() - 3 * DAY) });
+    await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '10m' }));
+    const shown = await as(founder, () => ModerationApi.evidence({ act: 'ban', subject, level: 'account', duration: '3d' }));
+    expect(shown).toMatchObject({ name: 'Iffy', accountAge: '3 days', priorEntries: 1, priorActs: ['mute ×1'] });
+    expect(JSON.stringify(shown)).not.toMatch(/address|\d+\.\d+\.\d+\.\d+/);
+    const refused = await as(constable, () => ModerationApi.evidence({ act: 'ban', subject, level: 'account', duration: '3d' }));
+    expect((refused as Refusal).reason).toBe('moderation-needs-judge');
+  });
+
+  it('⭐ a network ban refuses a NEW account from the address it holds, while it lasts — and nothing returns an address', async () => {
+    await ModerationApi.noteAddress('iffy', 'signup', '203.0.113.7');
+    await ModerationApi.noteAddress('iffy', 'signin', '203.0.113.7');
+    await ModerationApi.noteAddress('iffy', 'signin', '203.0.113.8'); // the last sign-in replaces the first
+    expect(col('account_addresses').filter((r) => r.kind === 'signin')).toHaveLength(1);
+    const done = (await as(founder, () => ModerationApi.act({ act: 'ban', subject, level: 'network' }))) as ActDone;
+    expect(done.class).toBe('sentence');
+    expect(done.until! - ModerationApi.now()).toBeGreaterThan(6 * DAY); // the 7-day default
+    expect(JSON.stringify(done)).not.toContain('203.0.113');
+    expect(col('account_addresses').filter((r) => r.kind === 'ban').map((r) => [r.address, r.entry])).toEqual([
+      ['203.0.113.7', done.entry],
+      ['203.0.113.8', done.entry],
+    ]);
+    expect((await ModerationApi.signupRefusal('203.0.113.7'))?.reason).toBe('moderation-signup-refused');
+    expect(await ModerationApi.signupRefusal('198.51.100.1')).toBeNull();
+    expect(await ModerationApi.signupRefusal(undefined)).toBeNull();
+    await as(founder, () => ModerationApi.amend(done.entry, { lift: true }));
+    expect(await ModerationApi.signupRefusal('203.0.113.7')).toBeNull();
+    // ⛔ The Api module exports nothing that is a row of addresses.
+    expect(Object.keys(moderationModule)).toEqual(['ModerationApi']);
+  });
+
+  it('⭐ a character not in the world is found by name off their stored record; two of one name are refused', async () => {
+    col('holder_snapshots').push({ scope: '/platform/agent/Avatar/off-1', owner: 'x', state: { NamedMixin: { fields: { name: 'Quill' } } } });
+    col('users').push({ _id: 'quill-account', playerIds: ['off-1'] });
+    const found = await ModerationApi.resolveSubject('quill');
+    expect(found).toEqual({ key: 'account:quill-account', playerId: 'off-1', name: 'quill' });
+    col('holder_snapshots').push({ scope: '/platform/agent/Avatar/off-2', owner: 'x', state: { NamedMixin: { fields: { name: 'Quill' } } } });
+    expect(((await ModerationApi.resolveSubject('Quill')) as Refusal).reason).toBe('moderation-ambiguous-name');
+    expect(((await ModerationApi.resolveSubject('nobody-at-all')) as Refusal).reason).toBe('moderation-no-such-person');
+  });
+});
+
+// Keep the type-only import above load-bearing for the reader.
+export type { AccountAddress };
