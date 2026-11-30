@@ -1171,20 +1171,6 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /** Mint the once-ever first-arrival deed. */
-  /**
-   * ⭐ Project whether this person holds a seat that may moderate onto the
-   * `moderates` client-state key (moderation-go-live W9) — the line menu's
-   * **Moderate** item. Read at entry and pushed again when a hire lands;
-   * a dismissal shows at the next entry (the item is a hint: the act is
-   * gated on the seat again, and refuses with `moderation-not-seated`).
-   */
-  public async refreshModerates(): Promise<void> {
-    const moderates = (await this.moderationGrants()).length > 0;
-    if (this.getClientState<boolean>('moderates') === moderates) return;
-    this.setClientState('moderates', moderates);
-    this.pushClientStateUpdate('moderates', moderates);
-  }
-
   private async recordFirstArrival(
     startingLocation: NonNullable<ReturnType<Avatar['getContainer']>>,
   ): Promise<void> {

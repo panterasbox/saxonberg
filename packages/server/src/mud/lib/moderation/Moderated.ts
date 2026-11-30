@@ -43,7 +43,7 @@ import type { Container } from '../spatial/Container';
 import type Exit from '../boundary/Exit';
 import type { TraversalGuard } from '../boundary/Exit';
 import { ModerationNode } from './ModerationNode';
-import type { ModerationSubject } from './Sanction';
+import type { ModerationGrant, ModerationSubject } from './Sanction';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { Mml } from '../../api/mml';
@@ -89,6 +89,10 @@ export interface Expression {
 interface ModeratedHost {
   getUser(): User | undefined;
   getPlayerId(): string;
+  moderationGrants(): Promise<ModerationGrant[]>;
+  getClientState<T = unknown>(key: string): T;
+  setClientState(key: string, value: unknown): void;
+  pushClientStateUpdate(key: string, value: unknown): void;
 }
 
 export interface Moderated {
@@ -126,6 +130,14 @@ export interface Moderated {
    * only with the text the record kept.
    */
   releaseHeld(commandText: string): Promise<void>;
+  /**
+   * ⭐ Project whether this person holds a seat that may moderate onto the
+   * `moderates` client-state key (moderation-go-live W9) — the line menu's
+   * **Moderate** item. Read at entry and pushed again when a hire lands;
+   * a dismissal shows at the next entry (the item is a hint: the act is
+   * gated on the seat again, and refuses with `moderation-not-seated`).
+   */
+  refreshModerates(): Promise<void>;
 }
 
 export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -133,6 +145,15 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
   // gate — a class EXPRESSION cannot carry a method decorator.
   class ModeratedMixin extends Base implements Moderated {
     static _mixinName = 'ModeratedMixin';
+
+    /** See {@link Moderated.refreshModerates}. */
+    async refreshModerates(): Promise<void> {
+      const host = this as unknown as ModeratedHost;
+      const moderates = (await host.moderationGrants()).length > 0;
+      if (host.getClientState<boolean>('moderates') === moderates) return;
+      host.setClientState('moderates', moderates);
+      host.pushClientStateUpdate('moderates', moderates);
+    }
 
     moderationSubject(): ModerationSubject {
       const host = this as unknown as ModeratedHost & Stuff;
