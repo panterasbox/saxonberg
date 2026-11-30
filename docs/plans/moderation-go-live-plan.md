@@ -1433,3 +1433,14 @@ act and not Iffy's name.
 
 **The soak file** (`moderation-go-live.soak.dirty.wire.test.ts`) is written and typechecked, NOT run (the soak lane
 runs it after merge).
+
+*The /finalize run, 2026-11-30* — the first drive since W11 rewrote the syntax, on a freshly dropped database,
+`WIRE_PORT=2019 WIRE_BOOT=1 WIRE_KEEP_WORLD=1`. **Run 1: 23/24** — step 1 red, every other step green first time,
+the restart included. ⭐ **Product:** bare `conduct` threw (*Something went wrong*): `ConductController` renders
+through `HelpControllerBase.renderTopic`, which opens the help card, and the W11 view never declared
+`opens_card: help` (49763b9f1). Folded in before the final run, the owner's rulings: a report **by name copies no
+DM** and the bounded speaker ring is deleted (49763b9f1); the master-content gates `lint:dossiers` (the dyehouse
+dyer's dossier) and `lint:identity` (the two roustabouts answer to the Ferrow co-op) fixed here (ebd0c8281).
+`test:near` green (777 files), the terminus pack's vitest green. **Final run** on a re-dropped database, clean pushed
+tree: **24/24 green** (1468 s, boot 801 s). **The walk** against that world (vite 5179): green, all four stations
+(17.6 s).
