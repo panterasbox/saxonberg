@@ -1,13 +1,23 @@
 /**
  * PressRoutes — the read-only REST data surface for the press.
  *
- * **Two routes, and the difference between them is the whole point:**
+ * **Three routes, and the difference between them is the whole point:**
  *
  *   GET /api/press/archive?before=&limit=&realm=&kind=   (requireAuth)
  *     → PressApi.archive({...}) → ReleaseRow[]
  *
  *   GET /api/press/releases?limit=                       (⭐ ANONYMOUS)
  *     → PressApi.pressRoom(limit) → PublicReleaseRow[]
+ *
+ *   GET /api/press/public?before=&beforeId=&limit=        (⭐ ANONYMOUS)
+ *     → PressApi.publicArchive({...}) → PublicReleaseRow[]
+ *
+ * ⭐ The anonymous ARCHIVE (front-page-sources D15) is a third route, not
+ * paging bolted onto the press room and not a flag on the signed-in
+ * archive — the argument below, once more: each route's contract is one
+ * sentence. It pages the front page's publishers' public releases and
+ * takes `before` and `limit` only; any other key is a 400, so nothing can
+ * ask it for a realm, a kind or a publisher it does not already serve.
  *
  * ⭐ **The public read is its own route rather than a flag on the
  * archive.** A route whose entire contract is *"public, anonymous, no
@@ -38,7 +48,11 @@
 
 import type { Express, Response } from "express";
 import type { ReleaseRow, PublicReleaseRow } from "@saxonberg/types";
-import { PressApi, type ArchiveQuery } from "../mud/api/press";
+import {
+  PressApi,
+  type ArchiveQuery,
+  type PublicArchiveQuery,
+} from "../mud/api/press";
 import {
   RELEASE_REALMS,
   RELEASE_KINDS,
@@ -49,6 +63,8 @@ import { AuthMiddleware } from "../services/auth/AuthMiddleware";
 
 const REALMS: ReadonlySet<string> = new Set(RELEASE_REALMS);
 const KINDS: ReadonlySet<string> = new Set(RELEASE_KINDS);
+/** The only keys the anonymous archive reads; anything else is a 400. */
+const PUBLIC_ARCHIVE_KEYS: ReadonlySet<string> = new Set(["before", "beforeId", "limit"]);
 
 /** Emit a uniform error body (the HelpRoutes precedent). */
 function sendError(res: Response, status: number, message: string): void {
@@ -124,6 +140,37 @@ export class PressRoutes {
           ? raw
           : undefined;
       const rows: PublicReleaseRow[] = await PressApi.pressRoom(limit);
+      res.json(rows);
+    });
+
+    // ⭐ The anonymous archive (D15). NO `requireAuth`, no session, no
+    // cookie, no `req.user` — the press room's contract, with paging.
+    app.get("/api/press/public", async (req, res) => {
+      for (const key of Object.keys(req.query)) {
+        if (!PUBLIC_ARCHIVE_KEYS.has(key)) {
+          sendError(res, 400, `unknown query key: ${key}`);
+          return;
+        }
+      }
+      const query: PublicArchiveQuery = {};
+      for (const key of ["before", "limit"] as const) {
+        if (req.query[key] === undefined) continue;
+        const value = Number(req.query[key]);
+        if (!Number.isFinite(value)) {
+          sendError(res, 400, `${key} must be a number`);
+          return;
+        }
+        query[key] = value;
+      }
+      const beforeId = req.query.beforeId;
+      if (beforeId !== undefined) {
+        if (typeof beforeId !== "string") {
+          sendError(res, 400, "beforeId must be a single string");
+          return;
+        }
+        query.beforeId = beforeId;
+      }
+      const rows: PublicReleaseRow[] = await PressApi.publicArchive(query);
       res.json(rows);
     });
 

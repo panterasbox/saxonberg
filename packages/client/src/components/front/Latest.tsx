@@ -1,11 +1,13 @@
 /**
- * PressRoom — what the world can read without signing in.
+ * Latest — *From the Office of the Prime Minister* (front-page-sources D14):
+ * what the world can read without signing in.
  *
- * The start screen's front door has had nothing on it: the live feed
- * needs an Avatar, the initial window rides the post-auth connection
- * payload, the archive route is `requireAuth`, and the ticker is a
- * post-login tab. Somebody who lands on the site is told a great deal
- * about how to sign in and nothing about what is going on.
+ * ⭐ **One voice.** The front page stocks one publisher, the Office of the
+ * Prime Minister (`press.frontPage`); the Office reposts what it wants a
+ * visitor to read, and a repost says where it came from (*— from the
+ * Terminus Gazette*). So there is no per-item publisher label: every item
+ * is the Office's, and each is a date and a headline. The body is the
+ * archive's to show (*Every notice, in the archive →*).
  *
  * Self-contained by design, and deliberately un-clever:
  *
@@ -14,28 +16,31 @@
  *     as not reading them. Spelling the opposite out is the point.
  *   - **One attempt. No retry, no polling.** A press room that reconnects
  *     forever on a dead server is worse than one that quietly isn't there.
- *   - **Three terminal states**: rows, an honest empty line, or render
- *     `null`. A visitor never sees an error string or a hanging spinner —
- *     the sign-in controls are what they came for.
+ *   - ⭐ **Real or absent.** Rows, or render `null` — loading, failed and
+ *     EMPTY alike. *"No notices yet"* is not shipped: a block that only
+ *     says it has nothing is a block the page did not need.
  *   - **Never awaited by the sign-in path.** The panel above paints
  *     regardless; this fills in beside it or doesn't.
  *
+ * ⭐ The date is the release's wall-clock publish instant (`publishedAtMs`,
+ * front-page-sources D14b, superseding D14a's game calendar — a stranger
+ * cannot read *Oneday, 1 Arienle 1*), in the visitor's own zone, as Coming
+ * up prints its dates. A release published before the stamp existed has
+ * none and shows NO date — real or absent, never invented.
+ *
  * ⚠ MML renders through the shared `MmlRenderer` with **no-op**
- * `onCommandClick` / `onCommandPreview`. Both are required props, so a
- * no-op means the renderer computes a command string and hands it to a
- * function that discards it — nothing reaches the command bus on a
- * surface with no connection. Accepted residual: a clickable inside a
- * release *looks* clickable and does nothing.
+ * `onCommandClick` / `onCommandPreview`: nothing reaches the command bus on
+ * a surface with no connection. Accepted residual: a clickable inside a
+ * headline *looks* clickable and does nothing.
  */
 
 import React from "react";
-import styled, { css } from "styled-components";
+import styled from "styled-components";
 import { SERVER_URL } from "../../config";
 import { tokens } from "../ui";
 import { MmlRenderer } from "../MmlRenderer";
+import { formatNoticeDate } from "../../lib/stream/showTime";
 import type { PublicReleaseRow } from "@saxonberg/types";
-import { Tip } from "../tooltip/Tip";
-import { controlDoc } from "../doc/docs";
 
 const Panel = styled.section`
   display: flex;
@@ -56,293 +61,146 @@ const Title = styled.h2`
   color: ${tokens.color.fgEmphasis};
 `;
 
-const Item = styled.article`
-  padding: 7px 0;
+const List = styled.ul`
+  margin: 0;
+  padding: 0;
+  list-style: none;
   border-top: 1px solid ${tokens.color.borderMuted};
-
-  &:last-of-type {
-    border-bottom: 1px solid ${tokens.color.borderMuted};
-  }
 `;
 
-const Byline = styled.div`
+const Item = styled.li`
   display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
   align-items: baseline;
-  gap: ${tokens.space.sm};
+  padding: 7px 0;
+  border-bottom: 1px solid ${tokens.color.borderMuted};
+`;
+
+/** The date column: the publish date in the visitor's zone, in the mono face. */
+export const NoticeDate = styled.span`
+  flex: none;
+  max-width: 100%;
   font-family: ${tokens.font.mono};
   font-size: 11.5px;
   color: ${tokens.color.fgMuted};
-  margin-bottom: 2px;
+`;
+
+export const NoticeHeadline = styled.span`
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+`;
+
+/** A repost's one line, and the pinned word — muted, after the headline. */
+export const NoticeAside = styled.span`
+  font-size: 12px;
+  color: ${tokens.color.fgMuted};
 `;
 
 /**
- * ⚠ Pinning is stated, not implied.
- *
- * A pinned release sorts above newer ones, so without a marker the date
- * order simply looks broken. The marker was a bare accent rail down the
- * item's left edge — which encoded the fact accurately and communicated
- * nothing, reading as inconsistent styling rather than as meaning. A word
- * costs the same pixels and says what it is.
+ * ⚠ Pinning is stated, not implied: a pinned release sorts above newer
+ * ones, so without a word the date order simply looks broken.
  */
-const Pinned = styled.span`
+const Pinned = styled(NoticeAside)`
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: ${tokens.color.accent};
 `;
 
-/**
- * The subject line. A `<button>` only when there is a body to reveal —
- * a control that does nothing is worse than no control.
- */
-const Headline = styled.button<{ $interactive: boolean }>`
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 400;
-  color: ${tokens.color.fg};
-  cursor: ${(p) => (p.$interactive ? "pointer" : "default")};
-
-  &:hover {
-    color: ${(p) =>
-      p.$interactive ? tokens.color.primary : tokens.color.fgEmphasis};
-  }
+const ArchiveLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 13px;
+  color: ${tokens.color.fgEmphasis};
 `;
+
+/** Where the archive is: the front page's own URL, `?archive` (D31). */
+export const ARCHIVE_HREF = "?archive";
 
 /**
- * The body, clamped to two lines until expanded. Kept in the DOM either
- * way so the text is a preview rather than an absence — the point of the
- * surface is that a visitor can tell what a release is *about* without
- * clicking anything.
+ * ⭐ How many notices the front page shows — the design's newest few, pinned
+ * first (the press room's own order); everything else is the archive's.
+ * Asked of the server AND held here, so a server that ignores `limit` still
+ * cannot turn the block into the whole feed (16 rows, review 11-28).
  */
-const Body = styled.div<{ $clamped: boolean }>`
-  margin-top: ${tokens.space.xs};
-  font-size: ${tokens.font.small};
-  line-height: 1.45;
-  color: ${tokens.color.fgMuted};
-  word-break: break-word;
+export const NOTICE_LIMIT = 3;
 
-  ${(p) =>
-    p.$clamped &&
-    css`
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    `}
-`;
-
-/**
- * The affordance, shown only when a body exists to expand.
- *
- * ⚠ A real `<button>`, not a label. It said "MORE" while being a `<span>`,
- * so the one element on the card that *announces* itself as a control was
- * the one element that wasn't one — and the headline, which looks like a
- * heading, was. Whatever reads as the affordance has to be the affordance.
- */
-const More = styled.button`
-  display: inline-block;
-  margin-top: ${tokens.space.xs};
-  padding: 0;
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: ${tokens.font.micro};
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: ${tokens.color.fgMuted};
-  cursor: pointer;
-
-  &:hover {
-    color: ${tokens.color.primary};
-  }
-`;
-
-const Empty = styled.p`
-  margin: 0;
-  font-size: ${tokens.font.small};
-  font-style: italic;
-  color: ${tokens.color.fgMuted};
-`;
-
-/** The three states this surface can end in. Nothing else is rendered. */
+/** The terminal states. Only `rows` renders. */
 type Feed =
   | { state: "loading" }
   | { state: "rows"; rows: PublicReleaseRow[] }
-  | { state: "empty" }
-  /** Unreachable, malformed, or refused — the panel simply isn't there. */
-  | { state: "gone" };
+  /** Empty, unreachable, malformed, or refused — the block simply isn't there. */
+  | { state: "none" };
 
 const noop = (): void => undefined;
 
+/** One notice: a date, a headline, and a repost's source when it has one. */
+export function NoticeLine({ row }: { row: PublicReleaseRow }): JSX.Element {
+  return (
+    <>
+      {row.publishedAtMs !== undefined ? (
+        <NoticeDate data-testid="notice-date">{formatNoticeDate(row.publishedAtMs)}</NoticeDate>
+      ) : null}
+      <NoticeHeadline>
+        <MmlRenderer text={row.headline} onCommandClick={noop} onCommandPreview={noop} />
+        {row.source ? <NoticeAside data-testid="notice-source"> — from {row.source}</NoticeAside> : null}
+        {row.pinned ? <Pinned> · Pinned</Pinned> : null}
+      </NoticeHeadline>
+    </>
+  );
+}
 
 export const Latest: React.FC = () => {
   const [feed, setFeed] = React.useState<Feed>({ state: "loading" });
-  const [expanded, setExpanded] = React.useState<Record<string, boolean>>({});
-  const toggle = (id: string): void =>
-    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
-
-  /**
-   * ⚠ Whether each body actually **overflows** its two-line clamp.
-   *
-   * Having a body is not the same as having something to expand: a
-   * two-line body clamps to exactly itself, so a toggle driven by
-   * `body.length > 0` promises a reveal and then moves the layout by a
-   * pixel. The control is only honest if it is driven by measurement.
-   *
-   * Measured while clamped — an expanded body always "fits" by
-   * definition, so the reading is taken before expansion and kept.
-   */
-  const bodyRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
-  const [overflowing, setOverflowing] = React.useState<Record<string, boolean>>(
-    {},
-  );
-
-  const measure = React.useCallback((): void => {
-    setOverflowing((prev) => {
-      const next = { ...prev };
-      let changed = false;
-      for (const [id, el] of Object.entries(bodyRefs.current)) {
-        if (!el || expanded[id]) continue;
-        const over = el.scrollHeight - el.clientHeight > 1;
-        if (next[id] !== over) {
-          next[id] = over;
-          changed = true;
-        }
-      }
-      return changed ? next : prev;
-    });
-  }, [expanded]);
-
-  // Before paint, so a toggle never flickers in and out on first render.
-  React.useLayoutEffect(() => {
-    measure();
-  }, [feed, measure]);
-
-  // Web fonts change line metrics after first paint, and the panel
-  // reflows with the window.
-  React.useEffect(() => {
-    let live = true;
-    const onResize = (): void => measure();
-    window.addEventListener("resize", onResize);
-    void document.fonts?.ready.then(() => {
-      if (live) measure();
-    });
-    return () => {
-      live = false;
-      window.removeEventListener("resize", onResize);
-    };
-  }, [measure]);
 
   React.useEffect(() => {
     const abort = new AbortController();
     // One attempt. A failure of any kind — network, non-200, malformed
-    // body — lands in `gone`, and the component renders nothing.
+    // body — and an empty list all land in `none`: nothing renders.
     void (async () => {
       try {
-        const res = await fetch(`${SERVER_URL}/api/press/releases`, {
+        const res = await fetch(`${SERVER_URL}/api/press/releases?limit=${NOTICE_LIMIT}`, {
           // ⚠ NOT 'include'. This route reads no session and must be sent
           // no cookies; the rest of this client says 'include'.
           credentials: "omit",
           signal: abort.signal,
         });
         if (!res.ok) {
-          setFeed({ state: "gone" });
+          setFeed({ state: "none" });
           return;
         }
         const rows = (await res.json()) as PublicReleaseRow[];
         if (abort.signal.aborted) return;
-        if (!Array.isArray(rows)) {
-          setFeed({ state: "gone" });
-          return;
-        }
-        setFeed(rows.length > 0 ? { state: "rows", rows } : { state: "empty" });
+        setFeed(
+          Array.isArray(rows) && rows.length > 0
+            ? { state: "rows", rows: rows.slice(0, NOTICE_LIMIT) }
+            : { state: "none" },
+        );
       } catch {
-        if (!abort.signal.aborted) setFeed({ state: "gone" });
+        if (!abort.signal.aborted) setFeed({ state: "none" });
       }
     })();
     return () => abort.abort();
   }, []);
 
-  if (feed.state === "loading" || feed.state === "gone") return null;
+  if (feed.state !== "rows") return null;
 
   return (
-    <Panel aria-label="Press room">
-      <Title>Latest</Title>
-      {feed.state === "empty" ? (
-        <Empty>Nothing has been published yet.</Empty>
-      ) : (
-        feed.rows.map((row) => {
-          const hasBody = row.body.length > 0;
-          const open = expanded[row.releaseId] === true;
-          // Offer the toggle only when there is genuinely more to see —
-          // or when it is open, so it can be closed again.
-          const collapsible = hasBody && (overflowing[row.releaseId] || open);
-          return (
-            <Item key={row.releaseId}>
-              <Byline>
-                <span>{row.publisherLabel}</span>
-                <span>{row.publishedOn}</span>
-                {row.pinned && <Pinned>Pinned</Pinned>}
-                {row.source && <span>via {row.source}</span>}
-              </Byline>
-              <Tip tip={collapsible ? controlDoc(open ? "Collapse" : "Read more") : null}>
-              <Headline
-                as={collapsible ? "button" : "div"}
-                $interactive={collapsible}
-                {...(collapsible
-                  ? {
-                      onClick: () => toggle(row.releaseId),
-                      "aria-expanded": open,
-                    }
-                  : {})}
-              >
-                <MmlRenderer
-                  text={row.headline}
-                  onCommandClick={noop}
-                  onCommandPreview={noop}
-                />
-              </Headline>
-              </Tip>
-              {hasBody && (
-                <>
-                  <Body
-                    ref={(el) => {
-                      bodyRefs.current[row.releaseId] = el;
-                    }}
-                    $clamped={!open}
-                  >
-                    <MmlRenderer
-                      text={row.body}
-                      onCommandClick={noop}
-                      onCommandPreview={noop}
-                    />
-                  </Body>
-                  {collapsible && (
-                  <More
-                    type="button"
-                    onClick={() => toggle(row.releaseId)}
-                    aria-expanded={open}
-                    aria-label={
-                      open
-                        ? `Collapse: ${row.headline}`
-                        : `Read more: ${row.headline}`
-                    }
-                  >
-                    {open ? "Less \u2303" : "More \u2304"}
-                  </More>
-                  )}
-                </>
-              )}
-            </Item>
-          );
-        })
-      )}
+    <Panel aria-labelledby="fp-latest" data-testid="latest">
+      <Title id="fp-latest">From the Office of the Prime Minister</Title>
+      <List>
+        {feed.rows.map((row) => (
+          <Item key={row.releaseId} data-testid="notice">
+            <NoticeLine row={row} />
+          </Item>
+        ))}
+      </List>
+      <ArchiveLink href={ARCHIVE_HREF} data-testid="archive-link">
+        Every notice, in the archive →
+      </ArchiveLink>
     </Panel>
   );
 };

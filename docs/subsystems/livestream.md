@@ -26,7 +26,7 @@ retired.
 | `StandbyReason` · `LowerThirdPanel` | `lib/livestream/` (`@internal` value objects) | A reason row and a panel row, validated. |
 | `standby-reason` · `lower-third-panel` · `stream-token` | kind declarations (`/platform/kinds/<kind>`) | Reasons and panels are platform-pack rows (`/platform/standby-reasons/<key>`, `/platform/lower-third-panels/<key>`); tokens are runtime-written (`/platform/stream-tokens/<sha256>`, `onVanish: keep`). |
 | `StreamApi` ↔ `StreamLogic` | `api/stream.ts`, `platform/idea/api/StreamLogic.ts` | Tokens (`issueToken`/`resolveToken`), the away grammar (`interpretAway`, `parseDuration`), the rows (`standbyReasons`, `lowerThirdPanels`), the program statics (`createProgram`, `amendProgram`, `attachFeed`, `detachFeed`, `runProgram`, `programGate`, `programListing`, `frontListing`, `programs()`), the streamer's numbers. |
-| `program` kind · `Program` · `ProgramCatalogue` | `content/kinds/program.yaml`, `lib/livestream/Program.ts`, `platform/idea/ProgramCatalogue.ts` | A broadcast's standing record at `/platform/programs/<name>`: title, owner (a titled path) + `ownerName`, a one-line `schedule`, proven `feeds`, the `runner`. Written only by `StreamLogic` through `DocumentApi.saveProgram` (filing transport `program`). |
+| `program` kind · `Program` · `ProgramCatalogue` | `content/kinds/program.yaml`, `lib/livestream/Program.ts`, `platform/idea/ProgramCatalogue.ts` | A broadcast's standing record at `/platform/programs/<name>`: title, owner (a titled path) + `ownerName`, a `calendar` (the one calendar's entries — [calendar.md](./calendar.md)), proven `feeds`, the `runner`. Written only by `StreamLogic` through `DocumentApi.saveProgram` (filing transport `program`). |
 | `requiresProgram` | `lib/command/validators/requiresProgram.ts` | `rodney`'s gate: the giver's stream runs a program and the giver still holds its pen. |
 | `FrontRoutes` | `backend/FrontRoutes.ts` | Anonymous `GET /api/front`: the named program (`?watch=&carrier=`), else the featured one (`stream.featuredProgram`). |
 | `BroadcastApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/BroadcastApp.ts`, `platform/thing/` | What affords `rodney` + `program`: the app on a phone you carry ([aether-devices.md](./aether-devices.md)), or a desk you sit at (`peers`). The sign's light is derived. |
@@ -144,7 +144,7 @@ streamer's own login when they have stepped up (see
 document at `/platform/programs/<name>` (kind `program`): a short name
 (first come, never changes), a title, an **owner** — a titled path whose
 pen edits it (a player's own home, or an institution's branch with
-`--owner`) — a one-line schedule, and its feeds. **The pen is the document
+`--owner`) — a calendar of when it airs, and its feeds. **The pen is the document
 store's own write gate, `DocumentApi.mayWrite`** (own `/home/<key>/`
 first, else `AccessApi.canAtPath`) asked of `<owner>/programs/<name>`.
 
@@ -172,9 +172,9 @@ D22; it was `stream`): `start [in <dur>]` · `live` · `away <reason>
 `technical` (no timer), `generic` (what a bare duration means).
 
 `program`: `create <name> [--title …] [--owner <path>]` · `retitle` ·
-`schedule <name> <text>` / `--clear` · `channel <name> <carrier>` /
-`--clear` · `run <name>` · `about <name>`. Bare `program` shows the
-program your stream runs.
+`channel <name> <carrier>` / `--clear` · `run <name>` · `about <name>`.
+Bare `program` shows the program your stream runs. When it airs is the
+`calendar` verb's, as the program (below).
 
 ⭐ **Neither verb is on the body.** They are afforded by the **Broadcast
 app** on a device you bear (`apps install broadcast on phone` — an app's
@@ -186,13 +186,52 @@ lit while anyone in the booth is a broadcast host on air — never switched
 (`OnAirSign` overrides `getEmittedFlux` and `getLong`). The testbed hut has
 both.
 
+## When it airs — the program's calendar
+
+⭐ **A program keeps the one calendar** (front-page-sources W8 —
+[calendar.md](./calendar.md)); there is no slot field and no `program
+schedule`. When it airs is a **wall-clock** entry on it, written with
+the calendar verb as the program:
+
+```
+calendar add 2027-01-02 10:00 The Cafe Hour --zone America/Los_Angeles --every week --as /platform/programs/cafe-hour
+```
+
+— *back on January 2nd, weekly* is ONE entry: `every: 'week'` repeats on
+the weekday of its `on` date, starting on it, so a break is simply the
+weeks before `on` (the retired `returnsOn`). The entries ride the program's
+own record (`ProgramData.calendar`, written by `StreamLogic` through
+`DocumentApi.saveProgram`); writing is the program's pen (`heldProgram`,
+`not-your-program`), reading is anyone's (`StreamApi.programCalendar`).
+The words are judged by the `Agenda` inside `StreamLogic.amendProgram`
+(`ProgramPatch.calendar`, one `CalendarChange`); each bad part is its own
+row (`calendar-needs-date`, `bad-date`, `bad-time`, `bad-time-zone`,
+`time-needs-zone`, `calendar-needs-label`, `calendar-no-such-entry`).
+
+`Program.nextShowAt(nowMs)` is the calendar's soonest occurrence
+(`Agenda.nextOccurrenceAfter`) — at the instant it is still that show, a
+second later a weekly one rolls a week; DST keeps the wall time.
+`scheduleInWords(nowMs)` is that entry in the host's zone (*Saturdays at
+10:00 America/Los_Angeles, from 2027-01-02*). The listing carries
+`schedule` and `nextShowAt`; `StreamApi.comingUp(nowMs, limit)` answers
+the featured program's coming occurrences as *Coming up* rows, which the
+front route merges with the publishers' — the show tile's *next show* and
+its *Coming up* row are one derived instant, formatted by one client
+function. In-game `program about` prints the entry in the host's zone and
+the next show in UTC, labelled.
+
 ## The front page's show
 
 `stream.featuredProgram` (Tier B setting, `config stream.featuredProgram
 <name>`) names the program the anonymous `GET /api/front` answers with,
 unless a link named one (`?watch=<name>&carrier=<c>`). The answer carries
-the title, owner name, live flag, next show and the PROVEN feeds only;
-nothing is shown when no program is named or featured.
+the title, live flag, `schedule`/`nextShowAt`, the PROVEN feeds only, and
+⭐ the **host line**: `Program.hostPlayerId()` (the player whose home owns
+it — `/home/<playerId>` exactly — else the runner, else none) →
+`CompactApi.publicFaceOf` → `{ name }`, the account's Compact
+character's name and nothing else — the seat is the masthead's
+(governance.md § The Compact character). The tile prints the host, never `ownerName`; no credential is
+in the shape. Nothing is shown when no program is named or featured.
 
 ## The client and the overlay
 

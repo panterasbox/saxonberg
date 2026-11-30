@@ -337,9 +337,10 @@ reissue).
 - **The P&L** — `BankingApi.profitAndLoss(account)`: a derive-on-read
   categorized read (per-category signed net + running balance) — the
   deficit-as-target instrument, red by design. `house pnl` (operator-gated)
-  reads it; `reserve mint <amount>` (the CB faucet) mints
-  `subsidy` into the venue account to cover the red — a logged, visible,
-  accountable faucet. **`reserve` is now Governor-gated** (`requiresGovernor`
+  reads it; `reserve override <amount> to <target> "<reason>"` (the
+  emergency override — `reserve mint` is gone) mints into the named account
+  with a reason on the record, and `treasury appropriate` pays from the
+  treasury with no mint — a logged, visible, accountable faucet. **`reserve` is now Governor-gated** (`requiresGovernor`
   / holding the `central-bank-governor` office — the founder by default, or
   a handed-off holder), no longer `requiresWizard`: minting money is a
   monetary-authority act, not a code-trust one. This realizes the "governance

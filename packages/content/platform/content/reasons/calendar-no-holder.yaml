@@ -1,0 +1,7 @@
+# `calendar --as <path>` naming something that keeps no calendar (W8 C3): a
+# publishing organization by its path (`/compact/executive`) or a program by
+# its record's (`/platform/programs/cafe-hour`).
+facts:
+  holder: text
+says: "'{{ holder }}' keeps no calendar — name a publishing organization (/compact/executive) or a program (/platform/programs/<name>)."
+topic: act.deed

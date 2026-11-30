@@ -103,10 +103,11 @@ describe('the Office of the Prime Minister', () => {
     expect(positions.map((p) => p.key)).toContain('communications-director');
   });
 
-  it('speaks in the fiction, members-only, and both positions may publish', () => {
+  it('speaks in the fiction, in public (the front page\'s one voice), and both positions may publish', () => {
     expect(executive.data?.label).toBe('the Office of the Prime Minister');
     expect(executive.data?.realm).toBe('world');
-    expect(executive.data?.visibility).toBe('members');
+    // front-page-sources D14: the Office is the front page's voice.
+    expect(executive.data?.visibility).toBe('public');
     expect(executive.data?.feedPath).toBe('/compact/executive/feed');
     expect(executive.data?.publishingPositions).toEqual([
       'communications-director',

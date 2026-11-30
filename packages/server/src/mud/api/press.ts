@@ -30,7 +30,8 @@ import type {
   ReleaseVisibility,
 } from '../lib/press/Publisher';
 import type { Stuff } from '../lib/stuff/Stuff';
-import type { ReleaseRow, PublicReleaseRow } from '@saxonberg/types';
+import type { ReleaseRow, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
+import type { Agenda, CalendarChange } from '../lib/calendar/Agenda';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
@@ -83,6 +84,26 @@ export interface ReleasePatch {
   /** `null` clears the narrowing (back to inheriting the publisher's). */
   visibility?: ReleaseVisibility | null;
   source?: string;
+}
+
+/**
+ * The anonymous archive's query (front-page-sources D15): paging only —
+ * the placement and permission filters are not the caller's to choose.
+ */
+export interface PublicArchiveQuery {
+  /**
+   * The cursor: the last row a page returned — its `publishedAt` (game
+   * seconds) — so only rows after it in the archive's order come back.
+   */
+  before?: number;
+  /**
+   * …and its `releaseId`, which orders rows published in the same second
+   * (descending): with it, the rows of `before`'s own second that sort
+   * after it are returned; without it, none of that second's rows are.
+   */
+  beforeId?: string;
+  /** Page size (clamped by the logic). */
+  limit?: number;
 }
 
 /** The archive query — realm/kind filters + `before`/`limit` paging. */
@@ -185,6 +206,51 @@ export class PressApi {
   /** The paged archive over the tree (realm/kind filtered, recency-desc). */
   public static archive(query: ArchiveQuery): Promise<Release[]> {
     return logic().archive(query);
+  }
+
+  /**
+   * ⭐ The **anonymous** archive (front-page-sources D15): every release
+   * of the front page's publishers that the public may read, newest first,
+   * paged by `before` — the press room's two filters (placement on
+   * `press.frontPage`, then `public` visibility) over the archive's ordered
+   * read. Retracted releases are not in it. A members-only release never
+   * is, whatever the query says: the query has no filter to widen.
+   */
+  public static publicArchive(query: PublicArchiveQuery = {}): Promise<PublicReleaseRow[]> {
+    return logic().publicArchive(query);
+  }
+
+  /**
+   * A publishing organization's calendar (W8 C1a), read by anyone — what
+   * an organization has dated is its public schedule. Throws the
+   * `calendar-no-holder` {@link Refusal} when `publisherPath` names no
+   * live publisher.
+   */
+  public static calendarOf(publisherPath: string): Promise<Agenda> {
+    return logic().calendarOf(publisherPath);
+  }
+
+  /**
+   * ⭐ Change a publishing organization's calendar (W8 C3) — the same rule
+   * as `press post --as`: the acting principal must hold one of its
+   * publishing positions (`calendar-not-yours`). The words are judged by
+   * the `Agenda`; a refusal is thrown before anything is written. Answers
+   * the calendar as it now stands.
+   */
+  public static amendCalendar(publisherPath: string, change: CalendarChange): Promise<Agenda> {
+    return logic().amendCalendar(publisherPath, change);
+  }
+
+  /**
+   * ⭐ *Coming up*'s rows from the front page's publishers' calendars (W8
+   * C5): every wall occurrence after `nowMs`, soonest first, at most
+   * `limit` (default 4). A timed occurrence has passed once its instant is
+   * behind; a date-only one once its date has ended everywhere (D18).
+   * Wall time: `nowMs` is epoch ms. The front route merges these with the
+   * featured program's (`StreamApi.comingUp`).
+   */
+  public static comingUp(nowMs: number = Date.now(), limit?: number): Promise<FrontEvent[]> {
+    return logic().comingUp(nowMs, limit);
   }
 
   /**

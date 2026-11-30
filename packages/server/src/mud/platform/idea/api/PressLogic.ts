@@ -36,8 +36,12 @@ import type {
   PublishRequest,
   ReleasePatch,
   ArchiveQuery,
+  PublicArchiveQuery,
 } from '../../../api/press';
-import type { ReleaseFeedFrame, PublicReleaseRow } from '@saxonberg/types';
+import type { ReleaseFeedFrame, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
+import { Agenda, type CalendarChange, type CalendarOccurrence } from '../../../lib/calendar/Agenda';
+import { CALENDAR_REPEATS, type CalendarEntryStored } from '../../../lib/calendar/CalendarEntry';
+import { Refusal } from '../../../lib/errors';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 
 const PressApiCallers = SecurityPolicies.FromModule('/api/press#PressApi'
@@ -59,6 +63,19 @@ const ARCHIVE_MAX_LIMIT = 100;
  * a bounded multiple rather than an unbounded scan.
  */
 const ARCHIVE_OVERFETCH = 4;
+/**
+ * The anonymous archive's read batch: it keeps reading batches of this
+ * many until its page is full or the store has no more.
+ */
+const PUBLIC_ARCHIVE_BATCH = 100;
+
+/** How many rows *Coming up* shows (front-page-sources requirements). */
+const COMING_UP_DEFAULT_LIMIT = 4;
+/** Hard cap on the coming-up read. */
+const COMING_UP_MAX_LIMIT = 20;
+
+/** Where a publisher's calendar document lives: beside it (W8 C1a). */
+const CALENDAR_LEAF = 'calendar';
 
 /** The live PressBoard singleton, or `null` before it warms. */
 function board(): PressBoard | null {
@@ -227,6 +244,9 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
     body: req.body ?? '',
     author,
     publishedAtS: WorldClockApi.getNow().rawValue(),
+    // ⭐ Wall time too (D14b): the front page is outside the fiction and
+    // prints a date a stranger can read — the interface tier's clock (D16).
+    publishedAtMs: Date.now(),
     expiresAtS: req.expiresAt ?? 0,
     pinned: req.pinned ?? false,
     retracted: false,
@@ -378,12 +398,7 @@ async function frontPagePublishersImpl(): Promise<Array<Stuff & Publisher>> {
  * read, not a predicate somebody could call the wrong way round.
  */
 async function pressRoomImpl(limit?: number): Promise<PublicReleaseRow[]> {
-  const listed = new Map(
-    (await frontPagePublishersImpl()).map((p) => [
-      (p as Stuff).getIdentityPath() ?? '',
-      p,
-    ])
-  );
+  const listed = await listedPublishersImpl();
   if (listed.size === 0) return [];
 
   const size =
@@ -396,23 +411,213 @@ async function pressRoomImpl(limit?: number): Promise<PublicReleaseRow[]> {
     const publisher = listed.get(release.getPublisher());
     if (!publisher) continue; // placement
     if (release.getVisibility() !== 'public') continue; // permission
-    const source = release.getSource();
-    out.push({
-      releaseId: release.getReleaseId(),
-      publisher: release.getPublisher(),
-      publisherLabel: publisher.getLabel(),
-      realm: release.getRealm(),
-      kind: release.getKind(),
-      ...(source.length > 0 ? { source } : {}),
-      headline: release.getHeadline(),
-      body: release.getBody(),
-      publishedAt: release.getPublishedAt(),
-      publishedOn: release.getPublishedOn(),
-      pinned: release.isPinned(),
-    });
+    out.push(publicRowOf(release, publisher));
     if (out.length >= size) break;
   }
   return out;
+}
+
+/** The front page's publishers, keyed by identity path (the placement filter). */
+async function listedPublishersImpl(): Promise<Map<string, Stuff & Publisher>> {
+  return new Map(
+    (await frontPagePublishersImpl()).map((p) => [(p as Stuff).getIdentityPath() ?? '', p]),
+  );
+}
+
+/**
+ * A release as an anonymous reader may see it — the frozen
+ * {@link PublicReleaseRow}: no author, no expiry. One projection for the
+ * press room and the public archive.
+ */
+function publicRowOf(release: Release, publisher: Stuff & Publisher): PublicReleaseRow {
+  const source = release.getSource();
+  const publishedAtMs = release.getPublishedAtMs();
+  return {
+    releaseId: release.getReleaseId(),
+    publisher: release.getPublisher(),
+    publisherLabel: publisher.getLabel(),
+    realm: release.getRealm(),
+    kind: release.getKind(),
+    ...(source.length > 0 ? { source } : {}),
+    headline: release.getHeadline(),
+    body: release.getBody(),
+    publishedAt: release.getPublishedAt(),
+    // ⭐ Wall time or nothing (D14b): the game calendar is not on the
+    // anonymous row — a stranger cannot read it.
+    ...(publishedAtMs !== null ? { publishedAtMs } : {}),
+    pinned: release.isPinned(),
+  };
+}
+
+/**
+ * ⭐ The anonymous archive (D15): the archive's ordered read over the
+ * release card's `date`, narrowed by the press room's two independent
+ * filters — placement (a front-page publisher), then permission (`public`
+ * after the clamp) — and never a retracted release.
+ *
+ * ⭐ The page contract: rows in `(publishedAt desc, releaseId desc)` order,
+ * strictly after the `(before, beforeId)` cursor, and a page SHORTER than
+ * `limit` means the archive has no more — so the reader offers *Older*
+ * exactly when a page came back full. The filters run after the ordered
+ * read, so it keeps reading batches until the page is full or the store is
+ * exhausted (never a fixed over-fetch that could stop early). A second's
+ * releases are read whole (`eq`) wherever a batch cuts one, so rows sharing
+ * a second are ordered by id and none is skipped or repeated.
+ */
+async function publicArchiveImpl(query: PublicArchiveQuery): Promise<PublicReleaseRow[]> {
+  const listed = await listedPublishersImpl();
+  if (listed.size === 0) return [];
+  const limit =
+    typeof query.limit === 'number' && query.limit > 0
+      ? Math.min(Math.floor(query.limit), ARCHIVE_MAX_LIMIT)
+      : ARCHIVE_DEFAULT_LIMIT;
+  const out: PublicReleaseRow[] = [];
+  /** Take releases in archive order; true once the page is full. */
+  const take = (releases: Release[]): boolean => {
+    const ordered = [...releases].sort(
+      (a, b) =>
+        b.getPublishedAt() - a.getPublishedAt() ||
+        (a.getReleaseId() < b.getReleaseId() ? 1 : a.getReleaseId() > b.getReleaseId() ? -1 : 0),
+    );
+    for (const release of ordered) {
+      if (!Release.publishedByOwner(release)) continue;
+      if (release.isRetracted()) continue;
+      const publisher = listed.get(release.getPublisher());
+      if (!publisher) continue; // placement
+      if (release.getVisibility() !== 'public') continue; // permission
+      out.push(publicRowOf(release, publisher));
+      if (out.length >= limit) return true;
+    }
+    return false;
+  };
+  const second = async (at: number): Promise<Release[]> =>
+    (await DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'date', { eq: at })).map((d) =>
+      Release.fromDocument(d),
+    );
+
+  let below: number | undefined = typeof query.before === 'number' ? query.before : undefined;
+  // The cursor's own second: the rows ordered after the cursor row.
+  if (below !== undefined && typeof query.beforeId === 'string' && query.beforeId.length > 0) {
+    const cursorId = query.beforeId;
+    if (take((await second(below)).filter((r) => r.getReleaseId() < cursorId))) return out;
+  }
+  for (;;) {
+    const batch = (
+      await DocumentApi.findByKey(RELEASE_DOCUMENT_KIND, 'date', {
+        ...(below !== undefined ? { below } : {}),
+        order: 'desc',
+        limit: PUBLIC_ARCHIVE_BATCH,
+      })
+    ).map((d) => Release.fromDocument(d));
+    const lastRelease = batch[batch.length - 1];
+    if (!lastRelease) return out;
+    if (batch.length < PUBLIC_ARCHIVE_BATCH) {
+      take(batch);
+      return out;
+    }
+    // A full batch may have cut its last second: read that second whole.
+    const lastAt = lastRelease.getPublishedAt();
+    if (take(batch.filter((r) => r.getPublishedAt() !== lastAt))) return out;
+    if (take(await second(lastAt))) return out;
+    below = lastAt;
+  }
+}
+
+/**
+ * A publishing organization's calendar (W8 C1a): the `calendar` document
+ * beside it, read by path (no document is no entry yet). ⚠ An Organization
+ * is a template singleton with no runtime store of its own, and
+ * `lint:instanceable` inv. 15 keeps `PersistableMixin` off it, so its
+ * calendar is a document it owns — the release's own pattern.
+ */
+async function publisherCalendarImpl(publisher: Stuff & Publisher): Promise<Agenda> {
+  const path = `${publisher.getTemplatePath() ?? ''}/${CALENDAR_LEAF}`;
+  const doc = await DocumentApi.read(path);
+  const raw = doc?.data?.entries;
+  if (raw === undefined) return new Agenda([]);
+  if (!Array.isArray(raw)) {
+    console.warn(`[PressLogic] ${path}: entries is not a list; the calendar reads empty`);
+    return new Agenda([]);
+  }
+  const entries = raw.filter(isStoredCalendarEntry);
+  if (entries.length < raw.length) {
+    console.warn(`[PressLogic] ${path}: skipped ${raw.length - entries.length} malformed calendar entr(ies)`);
+  }
+  return new Agenda(entries);
+}
+
+/** Whether a stored value is a well-formed calendar entry (the shape `Agenda` reads). */
+function isStoredCalendarEntry(value: unknown): value is CalendarEntryStored {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const e = value as Record<string, unknown>;
+  const optional = (k: string, type: 'string' | 'number'): boolean =>
+    e[k] === undefined || typeof e[k] === type;
+  return (
+    typeof e.id === 'string' &&
+    typeof e.label === 'string' &&
+    typeof e.source === 'string' &&
+    typeof e.addedAtS === 'number' &&
+    optional('firedAtS', 'number') &&
+    (e.clock === undefined || e.clock === 'game' || e.clock === 'wall') &&
+    optional('whenGameS', 'number') &&
+    optional('on', 'string') &&
+    optional('at', 'string') &&
+    optional('zone', 'string') &&
+    (e.every === undefined || (CALENDAR_REPEATS as readonly unknown[]).includes(e.every))
+  );
+}
+
+/** The publisher at `path`, or the `calendar-no-holder` refusal. */
+async function calendarHolderImpl(path: string): Promise<Stuff & Publisher> {
+  const holder = path.trim().replace(/\/+$/, '');
+  const publisher = await resolvePublisherImpl(holder);
+  if (!publisher) throw new Refusal('calendar-no-holder', { holder });
+  return publisher;
+}
+
+async function calendarOfImpl(path: string): Promise<Agenda> {
+  return publisherCalendarImpl(await calendarHolderImpl(path));
+}
+
+/**
+ * ⭐ Change a publisher's calendar (W8 C3): `press post --as`'s rule — the
+ * acting principal holds one of its publishing positions — then the
+ * `Agenda` judges the change, then the narrow transport writes it.
+ */
+async function amendCalendarImpl(path: string, change: CalendarChange): Promise<Agenda> {
+  const publisher = await calendarHolderImpl(path);
+  const acting = ExecutionContextApi.getActingAuthor() as Stuff | null;
+  if (!acting || !MixinApi.isOrganization(publisher) || !publisher.allowsPublishingBy(acting)) {
+    throw new Refusal('calendar-not-yours', { holder: publisher.getIdentityPath() ?? path });
+  }
+  const current = await publisherCalendarImpl(publisher);
+  const next = current.applying(change, WorldClockApi.getNow().rawValue());
+  await DocumentApi.saveCalendar(publisher, { entries: next.toData() });
+  return next;
+}
+
+/**
+ * ⭐ *Coming up*'s rows from the front page's publishers (W8 C5): each
+ * listed publisher's calendar, read by path, its wall occurrences after
+ * `nowMs` merged soonest first. Placement is the press room's first
+ * filter; a calendar has no members-only entry to filter (it is the
+ * organization's public schedule).
+ */
+async function comingUpImpl(nowMs: number, limit?: number): Promise<FrontEvent[]> {
+  const size =
+    typeof limit === 'number' && limit > 0
+      ? Math.min(Math.floor(limit), COMING_UP_MAX_LIMIT)
+      : COMING_UP_DEFAULT_LIMIT;
+  const occurrences: CalendarOccurrence[] = [];
+  for (const publisher of await frontPagePublishersImpl()) {
+    occurrences.push(...(await publisherCalendarImpl(publisher)).upcoming(nowMs, size));
+  }
+  occurrences.sort((a, b) => a.startMs - b.startMs);
+  return occurrences.slice(0, size).map((o) => ({
+    headline: o.label,
+    date: o.on,
+    ...(o.atMs !== undefined ? { atMs: o.atMs } : {}),
+  }));
 }
 
 /**
@@ -479,6 +684,30 @@ export class PressLogic extends ApiLogic {
   @CallSecurity(PressApiCallers)
   public archive(query: ArchiveQuery): Promise<Release[]> {
     return archiveImpl(query);
+  }
+
+  /** See {@link PressApi.publicArchive}. */
+  @CallSecurity(PressApiCallers)
+  public publicArchive(query: PublicArchiveQuery): Promise<PublicReleaseRow[]> {
+    return publicArchiveImpl(query);
+  }
+
+  /** See {@link PressApi.calendarOf}. */
+  @CallSecurity(PressApiCallers)
+  public calendarOf(publisherPath: string): Promise<Agenda> {
+    return calendarOfImpl(publisherPath);
+  }
+
+  /** See {@link PressApi.amendCalendar}. */
+  @CallSecurity(PressApiCallers)
+  public amendCalendar(publisherPath: string, change: CalendarChange): Promise<Agenda> {
+    return amendCalendarImpl(publisherPath, change);
+  }
+
+  /** See {@link PressApi.comingUp}. */
+  @CallSecurity(PressApiCallers)
+  public comingUp(nowMs: number, limit?: number): Promise<FrontEvent[]> {
+    return comingUpImpl(nowMs, limit);
   }
 
 }

@@ -1172,21 +1172,69 @@ content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
 1. **the host bar** — the Pantera's Box mark and *A Pantera's Box
    community ↗*;
 2. **identity** — the seal, SAXONBERG, and *"…you'd be joining before
-   1.0."*;
+   1.0."*; and at its right, ⭐ **the masthead**: the Prime Minister's seat
+   holder by name, *ACTING PRIME MINISTER* beneath in the page's gold small
+   caps while the seat is the founder default, and the holder's own avatar
+   image (`player avatar`, a media key on `PersonaMixin`) round beside it.
+   Not vanity (the owner, review 2026-11-29): a visitor from the stream sees
+   the name the founder broadcasts under — *you're in the right place* — and
+   the seat says *this isn't just a normal RPG* to someone who reads nothing
+   else. It reads the **seat** (`CompactApi.publicFaceOfOffice`), never the
+   featured show, so it is right whoever's program is on; modest in size,
+   wrapping under the tagline on a phone;
 3. **above the fold** — on the left, *What you're signing up for*: the
    three chambers (Make / Fund / Play) as sentences; on the right (≤360px),
    **sign-in** (the came-from line, the providers, the guest row and its
    line, who is on, the reset notice when stated, the dev login) and under
    it **the show** as a small 16:9 thumbnail — present, not the headliner.
    `wrap-reverse`, so on a phone sign-in and the show come first;
-4. **Latest** (the press room's headlines) beside **Coming up** (the
-   featured program's next show);
+4. **From the Office of the Prime Minister** (the one publisher the press
+   room stocks: its newest **three**, pins first, each notice a date and a
+   headline — the date the release's **wall-clock** publish instant in the
+   visitor's zone, *Nov 28*, or none for a release published before it was
+   stamped; never the game calendar, which a stranger cannot read (D14b) —
+   a repost with *— from <its publisher>*, and *Every notice, in the
+   archive →*, which pages them all, dated the same way) beside **Coming
+   up** (the next occurrences on the calendars of the front page's
+   publishers and of the featured program — the show is its program's
+   weekly entry — merged soonest first by the server, at most four, each
+   label plain text, in the visitor's own time zone — front-page-sources
+   W8, [calendar.md](./calendar.md));
 5. **the footer** — links with real destinations only: panterasbox.com,
-   *the show on <carrier>* for each feed, the source.
+   *the show on <carrier>* for each feed, the source, and **Discord**, **the
+   public record** and **Privacy** exactly when the operator has set
+   `front.discordUrl` / `front.publicRecordUrl` / `front.privacyUrl` (an
+   `https:` URL; nothing is set by default).
 
-⚠ **Absent, never sampled**: the chambers' WANTED · FUNDING NOW · NEEDS
-blocks and the mock's Acting-PM line have no source yet, so they are not
-rendered. The show band is absent when `GET /api/front` carries no `show`.
+⭐ **The page's facts come from one anonymous read**, `GET /api/front`
+(`backend/FrontRoutes.ts`), which fans out to its slices — `masthead`
+(the seat holder's face), `show` (with its host's name), `events` (two calendar reads, `PressApi.comingUp` and
+`StreamApi.comingUp`, each absent alone and merged soonest first — W8),
+`links` — each under its own 4000 ms
+budget and each **absent alone** when it throws, overruns or is empty
+(front-page-sources D28; 4000 not 1500, D28b — nothing waits on the read,
+and 1500 ms dropped slices thirteen times in one session on a loaded box). Every row is projected onto a frozen wire type
+(`FrontShow`/`FrontHost`/`FrontEvent`/`FrontLinks`, the
+`PublicReleaseRow` precedent), so nothing an Api adds later reaches the
+open internet; the non-show slices are memoized 15 s. Sign-in never waits
+on it. What each block shows:
+
+- **The host line** (on the show tile's byline): the show's host — the
+  account whose home owns the program, else its runner — named by that
+  account's **Compact character** (governance.md), **the name only**: the
+  seat is the masthead's, never a caption under the show (review
+  2026-11-29). No credential (email, handle) is ever a label.
+- **The Play chamber's block** — *The world needs* — is **absent**: demand
+  has its own design ([demand-slate](../slates/society/demand-slate.md)),
+  like Make's and Fund's blocks.
+- **The archive** — `?archive` on the front page's URL renders
+  `front/Archive.tsx` in place of the bands, paging the anonymous
+  `GET /api/press/public` (press.md).
+
+Every block renders nothing on an empty or absent slice — real or absent.
+⚠ **Still absent, never sampled**: the chambers' FUNDING NOW (the books)
+and Make's hiring block — later builds. The show band is absent when the
+read carries no `show`.
 
 The providers are **ordered by where the visitor came from** (`?from=` or
 the referrer; *You came from Twitch.* / *Kick.* / *the stream.* / *YouTube —

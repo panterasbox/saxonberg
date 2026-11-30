@@ -52,6 +52,7 @@ function payload(fields: Partial<ReleaseData>): ReleaseData {
     body: '',
     author: '',
     publishedAtS: 0,
+    publishedAtMs: 0,
     expiresAtS: 0,
     pinned: false,
     retracted: false,

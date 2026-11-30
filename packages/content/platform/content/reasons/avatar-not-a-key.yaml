@@ -1,0 +1,6 @@
+# `player avatar <x>` where x is not a media key — a URL, a path with `..`,
+# or no image extension (front-page-sources, the masthead's avatar).
+facts:
+  given: text
+says: "{{ given }} is not an image we host. Name one by its media key, such as avatar/your-name.png."
+topic: shell.error

@@ -26,12 +26,14 @@ settings:
   # who may read a given release. An entry that doesn't resolve is skipped
   # and logged at boot — a typo must not silently empty the page.
   #
-  # ⭐ The Terminus Gazette rides the front door too (economic bootstrap
-  # D20): the realm's paper, and the one that prints the price index. On
-  # an install without the terminus pack the entry does not resolve and is
-  # skipped with a boot line, as the comment above says.
+  # ⭐ ONE voice (front-page-sources D14): the front page speaks as the
+  # Office of the Prime Minister alone. The Compact press office's releases
+  # and the Terminus Gazette's price notices stay in the game and off the
+  # front door; the Office reposts what it wants a visitor to read.
+  # ⚠ Merge-missing: a world seeded before this keeps its old value —
+  # `config press.frontPage /compact/executive` moves it.
   - key: press.frontPage
-    value: "/compact/press,/world/terminus/gazette"
+    value: "/compact/executive"
 
   # ⭐ The Gazette's edition window (economic bootstrap D20): GAME hours
   # between two printings of the price index. The editor's beat runs on a

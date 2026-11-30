@@ -1,6 +1,7 @@
 # A program — a broadcast's standing record at `/platform/programs/<name>`
 # (stream arrival D10): its title, the owner whose pen edits it, a caption,
-# a one-line schedule, the feeds PROVEN at attach, and the player in its
+# a weekly slot (day · HH:MM · IANA zone) and a returns-on date, the feeds
+# PROVEN at attach, and the player in its
 # chair. Written only by its transport: the owner holds the pen on the title,
 # never on a feed (you file; you do not hold the pen).
 title: Program

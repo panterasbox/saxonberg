@@ -1,0 +1,22 @@
+# front — the front page's footer links (front-page-sources D29), shipped
+# by the platform pack (the `settings` kind: merge-missing — a key the
+# app_settings singleton lacks is merged in; a value the operator changed
+# via `config` is never touched).
+#
+# ⭐ Every key ships EMPTY, and empty means NO LINK: the footer shows a
+# Discord, public-record or privacy link only once an operator has set it
+# (`config front.discordUrl https://…`). A value that is not an `https:`
+# URL is logged by `/api/front` and left off the page — never a link
+# that goes nowhere.
+settings:
+  # The community's Discord invite.
+  - key: front.discordUrl
+    value: ""
+
+  # The Compact's public record (its minutes, its votes) off the site.
+  - key: front.publicRecordUrl
+    value: ""
+
+  # The operator's privacy page.
+  - key: front.privacyUrl
+    value: ""

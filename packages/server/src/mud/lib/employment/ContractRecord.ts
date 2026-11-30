@@ -22,6 +22,7 @@ import { Collections } from "../persistence/Collections";
 import type { ClauseData } from "./Clause";
 import type { CreditTermsData, ContractKind } from "./CreditTerms";
 import type { FieldMeta } from "../mixin";
+import { TemplateApi } from "../../api/template";
 
 /** The lifecycle vocabulary. */
 export const CONTRACT_STATES = [
@@ -48,6 +49,11 @@ export type ClaimMode = (typeof CLAIM_MODES)[number];
 export interface ContractParty {
   kind: "player" | "business" | "organization";
   templatePath: string;
+}
+
+/** A path's last segment, or *somewhere* — how a gig's line names a place. */
+function leafOf(path: string): string {
+  return path.split("/").filter(Boolean).pop() ?? "somewhere";
 }
 
 /**
@@ -185,6 +191,73 @@ export class ContractRecord extends Document {
   closedAt = 0;
   /** Real-time epoch MILLISECONDS of the last write (auditing). */
   realAt = 0;
+
+  /**
+   * ⭐ The gig's act in words — *deliver rope to plaza*, *watch gate*,
+   * *clean hall* — from its one clause, with no reward, no claimant and no
+   * poster (front-page-sources S12). The `job` board's fallback line says
+   * it; moved here from `JobBrowseController` so the record owns its own
+   * clause's sentence.
+   */
+  actPhrase(): string {
+    const condition = this.clause?.condition;
+    const where = leafOf(condition?.destinationPath ?? "");
+    if (condition?.template === "watch") return `watch ${where}`;
+    const what =
+      condition?.item.kind === "chattel"
+        ? `a marked item (${condition.item.chattelId.slice(0, 6)}…)`
+        : condition?.item.kind === "identity"
+          ? leafOf(condition.item.identityPath)
+          : leafOf(condition?.item.kind === "template" ? condition.item.path : "");
+    if (condition?.template === "clean") {
+      const subject =
+        condition.item.kind === "template" &&
+        condition.item.path === condition.destinationPath
+          ? where
+          : `${what} at ${where}`;
+      return `clean ${subject}`;
+    }
+    return `deliver ${what} to ${where}`;
+  }
+
+  /**
+   * ⭐ The gig's act in the world's own words — *deliver a block of raw
+   * sugar to the receiving bench*, *watch the gate*, *clean the hall* — or
+   * `null` when a word cannot be found (front-page-sources D26c). Each
+   * name is the named ROW's own presentation (`shortDescription` in its
+   * `register`, `extends:` resolved), read by path — load on use, nothing
+   * instanced, nothing searched. A one-item gig names the item by its
+   * KIND, as *the* one (the kind is stamped on the clause at post); a
+   * category gig by its category's words. ⚠ Never a key, a path or an id:
+   * a body bound by identity, a one-item gig posted before the kind was
+   * stamped, or a row with no `shortDescription` answers `null`, and the
+   * caller decides — the `job` board falls back to {@link actPhrase}.
+   */
+  async namedActPhrase(): Promise<string | null> {
+    const condition = this.clause?.condition;
+    if (!condition) return null;
+    const where = await TemplateApi.presentationOf(condition.destinationPath);
+    if (!where) return null;
+    const place = where.definite();
+    if (condition.template === "watch") return `watch ${place}`;
+    const item = condition.item;
+    let what: string | null = null;
+    if (item.kind === "template") {
+      what = (await TemplateApi.presentationOf(item.path))?.indefinite() ?? null;
+    } else if (item.kind === "chattel") {
+      const kind = item.templatePath ?? "";
+      what = kind ? ((await TemplateApi.presentationOf(kind))?.definite() ?? null) : null;
+    } else if (item.kind === "category") {
+      what = item.category.replace(/[-_]+/g, " ").trim() || null;
+    }
+    if (what === null) return null;
+    if (condition.template === "clean") {
+      return item.kind === "template" && item.path === condition.destinationPath
+        ? `clean ${place}`
+        : `clean ${what} at ${place}`;
+    }
+    return `deliver ${what} to ${place}`;
+  }
 
   /** The current-state row for `contractId`, or null. */
   static async findByContractId(

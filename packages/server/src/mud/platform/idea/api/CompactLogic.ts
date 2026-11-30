@@ -16,7 +16,13 @@ import { MixinApi } from "../../../api/mixin";
 import type { Organization } from "../../../lib/employment/Organization";
 
 type OrganizationStuff = Stuff & Organization;
-import { TemplatePaths } from "../../../lib/paths";
+import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
+import { User } from "../../../lib/identity/User";
+import { Refusal } from "../../../lib/errors";
+import { ConvictionApi } from "../../../api/conviction";
+import { PersistableApi } from "../../../api/persistable";
+import { Mixins } from "../../../lib/mixin";
+import { OFFICE_APPARATUS } from "../../../lib/governance/Office";
 import type {
   OfficeHolderResult,
   OfficeRosterRow,
@@ -26,6 +32,8 @@ import type OfficeRegistry from "../OfficeRegistry";
 import type {
   CommitteeView,
   CommitteeChannelView,
+  CompactCharacterView,
+  CompactPublicFace,
 } from "../../../api/compact";
 
 const CompactApiCallers = SecurityPolicies.FromModule(
@@ -71,6 +79,244 @@ async function isFounderImpl(subject: Stuff | null): Promise<boolean> {
   const playerId = playerIdOfQuick(subject);
   if (playerId === null) return false;
   return reg.isFounder(playerId);
+}
+
+// ─────────────────────── the Compact character ───────────────────────
+// (front-page-sources D1–D6) Every account takes part in the Compact
+// through one character. The designation is one field on the account's
+// own `User` row, read through `User.compactCharacterId()`.
+
+/**
+ * The account behind `subject`: the body's own account pointer, else the
+ * account of the session driving it (a `Login` has no body, only a
+ * session), else — a body with a durable id and nobody connected — the
+ * account row that lists it. An anonymous session has no account.
+ */
+async function accountOf(subject: Stuff): Promise<User | null> {
+  if (PlayerApi.isAvatarStuff(subject)) {
+    const own = subject.getUser();
+    if (own) return own.anonymous ? null : own;
+  }
+  if (MixinApi.isHasInteractive(subject)) {
+    for (const interactive of subject.getInteractives()) {
+      const user = interactive.getUser();
+      return user.anonymous ? null : user;
+    }
+  }
+  const playerId = playerIdOfQuick(subject);
+  return playerId === null ? null : accountOfPlayer(playerId);
+}
+
+/** The account row that lists `playerId` (the live body's pointer first). */
+async function accountOfPlayer(playerId: string): Promise<User | null> {
+  const live = PlayerApi.findAvatarByPlayerId(playerId)?.getUser();
+  if (live && !live.anonymous) return live;
+  const [row] = await User.find<User>({ playerIds: playerId });
+  return row ?? null;
+}
+
+/** A character's name: its body's while it is here, else its record's. */
+/**
+ * A character's FULL name — what the roster card, `player`, `standing` and
+ * the front page's host line all print. ⚠ Live or not, the same words: the
+ * stored given name alone (`storedNameOf`) left an offline Compact
+ * character as *Odile* where a resident one read *Odile Marsh* (W7 drive).
+ */
+async function characterName(playerId: string): Promise<string> {
+  const live = PlayerApi.findAvatarByPlayerId(playerId);
+  if (live) return live.getFullName();
+  const given = await PlayerApi.storedNameOf(playerId);
+  if (given === null) return playerId;
+  const surname = await PersistableApi.storedField(identityPathOf(playerId), Mixins.Named, "surname");
+  return typeof surname === "string" && surname ? `${given} ${surname}` : given;
+}
+
+/** The durable subject key a character's standing and positions are under. */
+function identityPathOf(playerId: string): string {
+  return `${TemplatePathPrefixes.avatar}${playerId}`;
+}
+
+/**
+ * ⭐ The lock (D4): why the account's Compact character may not change now,
+ * or `null` when it may. Seated — the EXPLICIT holder of an office (a
+ * hand-off row; the founder default follows the designation, so it is not
+ * a lock) — or holding a conviction position, which is an open vote.
+ * The future character-deletion act asks the same question (D2).
+ *
+ * @nothing no seat and no open vote holds the designation: there is no
+ * lock to name, and the caller goes on to designate.
+ */
+async function compactLockOf(playerId: string): Promise<Refusal | null> {
+  const name = await characterName(playerId);
+  const reg = lookupOfficeRegistry();
+  if (reg) {
+    for (const office of OFFICE_APPARATUS) {
+      const held = await reg.holderOf(office.getKey());
+      if (held.kind === "explicit" && held.holderPlayerId === playerId) {
+        return new Refusal("compact-seated", {
+          name,
+          office: office.getDisplayName(),
+        });
+      }
+    }
+  }
+  const open = await ConvictionApi.positionsOf(identityPathOf(playerId));
+  if (open.length > 0) return new Refusal("compact-vote-open", { name });
+  return null;
+}
+
+/**
+ * ⭐ D6 — after a designation every live object for the account agrees.
+ * `Avatar.user` is a runtime pointer, and two sessions (or a body already
+ * in the world when a second login connected) can each hold their own
+ * `User` object for one account, so the new value is stamped on all of
+ * them — the account's bodies, and the sessions driving them.
+ */
+function restampLiveAccounts(saved: User, also: Stuff): void {
+  const users = new Set<User>();
+  const collect = (holder: Stuff): void => {
+    if (PlayerApi.isAvatarStuff(holder)) {
+      const own = holder.getUser();
+      if (own) users.add(own);
+    }
+    if (MixinApi.isHasInteractive(holder)) {
+      for (const interactive of holder.getInteractives()) {
+        users.add(interactive.getUser());
+      }
+    }
+  };
+  collect(also);
+  for (const id of saved.playerIds) {
+    const body = PlayerApi.findAvatarByPlayerId(id);
+    if (body) collect(body);
+  }
+  for (const user of users) {
+    if (user === saved) continue;
+    if (String(user._id ?? "") !== String(saved._id ?? "")) continue;
+    if (saved.compactPlayerId !== undefined) {
+      user.setCompactCharacter(saved.compactPlayerId);
+    }
+  }
+}
+
+async function compactCharacterOfImpl(
+  subject: Stuff | null
+): Promise<CompactCharacterView | null> {
+  if (subject === null) return null;
+  const user = await accountOf(subject);
+  const playerId = user?.compactCharacterId() ?? null;
+  if (playerId === null) return null;
+  return { playerId, name: await characterName(playerId) };
+}
+
+async function designateImpl(
+  subject: Stuff,
+  target: string
+): Promise<CompactCharacterView | Refusal> {
+  const user = await accountOf(subject);
+  if (!user || user.playerIds.length === 0) {
+    return new Refusal("compact-no-account", {});
+  }
+  if (!user.playerIds.includes(target)) {
+    return new Refusal("compact-not-yours", { name: target });
+  }
+  const name = await characterName(target);
+  const current = user.compactCharacterId();
+  if (current === target) return new Refusal("compact-unchanged", { name });
+  if (current !== null) {
+    const lock = await compactLockOf(current);
+    if (lock) return lock;
+  }
+  user.setCompactCharacter(target);
+  await user.save();
+  restampLiveAccounts(user, subject);
+  console.info(
+    `[CompactLogic] account ${String(user._id ?? "")} took part in the Compact as ${target} (was ${current ?? "none"})`
+  );
+  return { playerId: target, name };
+}
+
+/**
+ * ⭐ D10 — a Compact seat goes only to its account's Compact character.
+ * Shared by the verb's narrow entry and its test twin, so the harness
+ * cannot seat what the game would refuse. The registry's `assign` stays a
+ * write.
+ */
+async function assignOfficeImpl(
+  playerId: string,
+  officeKey: string
+): Promise<OfficeAssignResult> {
+  const reg = lookupOfficeRegistry();
+  if (!reg) {
+    return {
+      ok: false,
+      reason: "no-such-name",
+      facts: { what: officeKey, noun: "office", offered: "" },
+    };
+  }
+  const id = playerId.trim();
+  const account = id.length > 0 ? await accountOfPlayer(id) : null;
+  const compact = account?.compactCharacterId() ?? null;
+  if (compact !== id) {
+    return {
+      ok: false,
+      reason: "office-needs-compact-character",
+      // ⛔ Never the account's Compact character's name: that would link
+      // two characters to one account for the person assigning (D10a).
+      facts: { name: await characterName(id) },
+    };
+  }
+  return reg.assign(id, officeKey);
+}
+
+/**
+ * ⭐ D11 — the public face of the account behind `playerId`: its Compact
+ * character's name, and only that (the show's host line). `null` when the
+ * account has no character or its character has no recorded name.
+ * ⛔ Nothing here can carry a credential.
+ */
+async function publicFaceOfImpl(
+  playerId: string
+): Promise<Pick<CompactPublicFace, "name"> | null> {
+  const account = await accountOfPlayer(playerId);
+  const compact = account?.compactCharacterId() ?? null;
+  if (compact === null) return null;
+  const name = await characterName(compact);
+  if (!name || name === compact) return null;
+  return { name };
+}
+
+/**
+ * The face of an office's holder (front-page-sources masthead): the
+ * holder's character name, the seat's display name, `acting` on the
+ * founder default. A seat is only ever held by a Compact character, so
+ * the name is that character's.
+ */
+async function publicFaceOfOfficeImpl(
+  officeKey: string
+): Promise<CompactPublicFace | null> {
+  const office = OFFICE_APPARATUS.find((o) => o.getKey() === officeKey);
+  const reg = lookupOfficeRegistry();
+  if (!office || !reg) return null;
+  const held = await reg.holderOf(officeKey);
+  if (held.kind === "unknown" || !held.holderPlayerId) return null;
+  const name = await characterName(held.holderPlayerId);
+  if (!name || name === held.holderPlayerId) return null;
+  const face: CompactPublicFace = { name, seat: office.getDisplayName(), acting: held.kind === "founder" };
+  const avatar = await characterAvatar(held.holderPlayerId);
+  if (avatar) face.avatar = avatar;
+  return face;
+}
+
+/**
+ * The avatar image a character chose (`PersonaMixin.avatarImage`, a media
+ * key) — live when the body is loaded, else its stored field; never loads it.
+ */
+async function characterAvatar(playerId: string): Promise<string | null> {
+  const live = PlayerApi.findAvatarByPlayerId(playerId);
+  if (live) return live.getAvatarImage();
+  const stored = await PersistableApi.storedField(identityPathOf(playerId), Mixins.Persona, "avatarImage");
+  return typeof stored === "string" && stored ? stored : null;
 }
 
 // ──────────────────────── the committee half ───────────────────────
@@ -276,23 +522,44 @@ export class CompactLogic extends ApiLogic {
     return reg.roster();
   }
 
-  /** See {@link CompactApi.founderLabel}. */
+  /** See {@link CompactApi.compactCharacterOf}. */
   @CallSecurity(CompactApiCallers)
-  public founderLabel(): string {
-    const reg = lookupOfficeRegistry();
-    if (!reg) return "(founder unset)";
-    return reg.founderLabel();
+  public async compactCharacterOf(
+    subject: Stuff | null
+  ): Promise<CompactCharacterView | null> {
+    return compactCharacterOfImpl(subject);
   }
 
-  /** See {@link CompactApi.assignOffice}. */
+  /** See {@link CompactApi.designateCompactCharacter}. */
+  @CallSecurity(CompactApiCallers)
+  public async designateCompactCharacter(
+    subject: Stuff,
+    playerId: string
+  ): Promise<CompactCharacterView | Refusal> {
+    return designateImpl(subject, playerId);
+  }
+
+  /** See {@link CompactApi.assignOffice} (and its test twin). */
   @CallSecurity(CompactApiCallers)
   public async assignOffice(
     playerId: string,
     officeKey: string
   ): Promise<OfficeAssignResult> {
-    const reg = lookupOfficeRegistry();
-    if (!reg) return { changed: false, priorHolderId: null, ok: false };
-    return reg.assign(playerId, officeKey);
+    return assignOfficeImpl(playerId, officeKey);
+  }
+
+  /** See {@link CompactApi.publicFaceOf}. */
+  @CallSecurity(CompactApiCallers)
+  public async publicFaceOf(
+    playerId: string
+  ): Promise<Pick<CompactPublicFace, "name"> | null> {
+    return publicFaceOfImpl(playerId);
+  }
+
+  /** See {@link CompactApi.publicFaceOfOffice}. */
+  @CallSecurity(CompactApiCallers)
+  public async publicFaceOfOffice(officeKey: string): Promise<CompactPublicFace | null> {
+    return publicFaceOfOfficeImpl(officeKey);
   }
 
   /** See {@link CompactApi.vacateOffice}. */

@@ -9,6 +9,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { StartScreen } from "../../StartScreen";
 import { useStore } from "../../../store";
 import type { FrontResponse } from "@saxonberg/types";
+import { formatShowTime } from "../../../lib/stream/showTime";
 
 const LIVE: FrontResponse = {
   show: {
@@ -17,7 +18,7 @@ const LIVE: FrontResponse = {
     ownerName: "Ada",
     live: true,
     feeds: { twitch: "adaplays", kick: "adakick" },
-    nextShow: "Saturdays 10am ET",
+    nextShowAt: Date.UTC(2026, 11, 5, 15, 0),
   },
 };
 
@@ -78,12 +79,19 @@ describe("the front page", () => {
     expect(order()).toEqual(["google", "twitch", "kick"]);
   });
 
-  it("off air: the offline tile with the next show; Coming up says it too", () => {
-    load("?from=twitch", { show: { ...LIVE.show!, live: false } });
+  it("off air: the offline tile with the next show; Coming up says it too — one value, one format", () => {
+    // The show's row comes from its program's calendar, beside the tile's
+    // `nextShowAt` — the server derives both from one entry (W8 C5).
+    const next = LIVE.show!.nextShowAt!;
+    load("?from=twitch", {
+      show: { ...LIVE.show!, live: false },
+      events: [{ headline: "The Cafe Hour", date: "2026-12-05", atMs: next }],
+    });
     render(<StartScreen />);
-    expect(screen.getByTestId("show-offline").textContent).toMatch(/Saturdays 10am ET/);
+    const words = formatShowTime(LIVE.show!.nextShowAt!);
+    expect(screen.getByTestId("show-offline").textContent).toContain(`next show ${words}`);
     expect(screen.queryByTestId("player-slot")).toBeNull();
-    expect(screen.getByTestId("coming-up").textContent).toMatch(/Saturdays 10am ET/);
+    expect(screen.getByTestId("coming-up").textContent).toContain(words);
   });
 
   it("nothing featured: no show band, no Coming up, no footer links — and no fallback string", () => {

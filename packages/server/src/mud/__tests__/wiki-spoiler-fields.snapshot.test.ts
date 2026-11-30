@@ -40,6 +40,20 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Front-page sources, review (2026-11-29).**
+ *   - `PersonaMixin.avatarImage` — level 0: the mark a player CHOSE to show
+ *     for their character out of the fiction (a media key), shown to
+ *     anonymous visitors on the front page's masthead by design. Nothing
+ *     about it is discovered by playing.
+ *
+ * **Front-page sources W0 (2026-11-28).
+ *   - `User.compactPlayerId` — level 0, its `User` siblings' level: which
+ *     character an account takes part in the Compact through is that
+ *     account's public face by design, never discovery content. Whether
+ *     account-level fields should surface at all is a privacy question, not
+ *     a spoiler one (account-visibility-slate), and applies to every `User`
+ *     field alike.
+ *
  * **Decomposition W0 (2026-11-28).**
  *   - `DegradationMixin.degradation` — **1 (name 0)**, the measured-response
  *     tag its siblings carry (`waterAbsorptionCapacity`, `thermalExpansion`):

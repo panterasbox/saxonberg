@@ -31,7 +31,8 @@ import { ProseApi } from '../../api/prose';
 import { WorldClockApi } from '../../api/worldclock';
 import { PersistApi } from '../../api/persist';
 import { Final, Unshadowable } from '../security/decorators';
-import type { ActOutcome, ActRefusal } from '../craft/ActPlan';
+import type { ActDone, ActOutcome, ActRefusal } from '../craft/ActPlan';
+import { Refusal } from '../errors';
 
 /**
  * ⭐ A chronicle as `viewer` may read it (controller-liquidity W8): the bio,
@@ -51,10 +52,18 @@ export type ChronicleRecord = ActOutcome<{
  */
 export type ChronicleRefusal = ActRefusal<'their-own'>;
 
+/** A media key: plain path segments ending in an image extension. */
+const AVATAR_KEY_RE = /^[a-z0-9][a-z0-9._-]*(\/[a-z0-9][a-z0-9._-]*)*\.(png|jpe?g|webp|gif|svg)$/i;
+
 /** Public shape provided by PersonaMixin. */
 export interface Persona {
   getBio(): string;
   setBio(value: string): void;
+  getAvatarImage(): string | null;
+  setAvatarImage(value: string | null): void;
+  chooseAvatarImage(
+    value: string | null
+  ): ActDone<{ key: string | null }, ActRefusal<'avatar-not-a-key', { given: string }>>;
   recordClaim(fields: ChronicleEntryFields): Promise<void>;
   recordDeed(fields: ChronicleEntryFields): Promise<void>;
   recordChronicleOnce(
@@ -134,6 +143,7 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
     static _mixinName = 'PersonaMixin';
     static fieldMeta: FieldMeta = {
       bio: { persistent: true, authorable: true },
+      avatarImage: { persistent: true, authorable: true },
     };
 
     /**
@@ -258,6 +268,58 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public setBio(value: string): void {
       this.bio = (value ?? '').trim();
+    }
+
+    /**
+     * ⭐ The player's own mark — the image that stands for this character
+     * wherever the player is shown OUT of the fiction (the front page's
+     * masthead first). Not `Visible.illustration`: that is how the body
+     * LOOKS in the world; this is the mark the player chose (the founder's
+     * is the NetHack `@`). A **bucket-relative media key**, never a URL
+     * (media.md): the client resolves it against our media host, so the
+     * front page never loads an image from a host a player names.
+     */
+    public avatarImage: string | null = null;
+
+    public getAvatarImage(): string | null {
+      return this.avatarImage;
+    }
+
+    /**
+     * Set or clear (`null` / `""`) the avatar image. Refuses
+     * (`avatar-not-a-key`) anything but a media key: plain path segments
+     * ending in an image extension — no scheme, no host, no `..`.
+     */
+    public setAvatarImage(value: string | null): void {
+      const raw = (value ?? '').trim().replace(/^\/+/, '');
+      if (raw === '') {
+        this.avatarImage = null;
+        return;
+      }
+      if (!AVATAR_KEY_RE.test(raw) || raw.split('/').includes('..')) {
+        throw new Refusal('avatar-not-a-key', { given: raw });
+      }
+      this.avatarImage = raw;
+    }
+
+    /**
+     * ⭐ The act behind `player avatar` (controllers-are-io): choose, or
+     * clear with `null`, this character's avatar image. The rule — a media
+     * key, never a URL — is `setAvatarImage`'s; this answers the outcome the
+     * controller words, refused `avatar-not-a-key` with what was given.
+     */
+    public chooseAvatarImage(
+      value: string | null
+    ): ActDone<{ key: string | null }, ActRefusal<'avatar-not-a-key', { given: string }>> {
+      try {
+        this.setAvatarImage(value);
+      } catch (err) {
+        if (err instanceof Refusal && err.reason === 'avatar-not-a-key') {
+          return { ok: false, reason: 'avatar-not-a-key', facts: { given: String(err.facts.given ?? '') } };
+        }
+        throw err;
+      }
+      return { ok: true, facts: { key: this.avatarImage } };
     }
 
     /* ────────── the chronicle owner face (the OO sweep) ──────────
