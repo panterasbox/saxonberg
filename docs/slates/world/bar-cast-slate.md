@@ -364,6 +364,33 @@ to each NPC … each NPC needs their own unique engagements."*
 5. **Stew gets no tree** (the owner: *"stew gets no tree unless we think he actually needs one"*) — `order pizza` and
    short answers.
 
+#### Dave's need drives his dialogue (2026-11-29) **[DECIDED — the owner: *"yes to both, regulars first"*]**
+
+The owner: *"the main thing he's concerned with is keeping the bar staffed. the bar back position is the eventual
+concern but for right now its just the runner for keeping the place stocked. that should drive most of his dialogue
+right now at least from his own needs perspective."*
+
+1. **His need now is a stocked bar, which means the runner** (the bar back later). It is **read from the real state**,
+   never authored: an open, unclaimed run on the board · how far below par the bar is (the derived par, the shopping
+   list) · how many runners the house has and when the last run came back.
+2. **That state is an urgency** (the shipped behavior bands), and his brain picks what he does from it:
+
+   | urgency | Dave |
+   |---|---|
+   | none | nothing — work is there if you ask |
+   | low | an aside to the bartender (*"List's getting long."*); the hub may mention it (*"If you're ever looking for something to do…"*) |
+   | high | he raises it himself with **regulars** (by regard): *"Hello, Iffy. You wouldn't be free for a run, would you?"* |
+   | urgent | he asks **anyone he has met**: *"We're nearly out of limes. I'd take it as a kindness."* |
+
+3. **In character:** he asks only inside the bar and only people he has met (*Dave never recruits* is about the door);
+   only after you have ordered; and once you are a runner his need-talk becomes the list, pointing you to Mara, who keeps
+   it.
+4. **The work spoke (drafts):** *"Looking for work?"* → *"We don't hire staff right now. But I could use a runner. Market
+   Street, in the city. You take the list, you bring back what's on it, you get paid and your fare."* → **I'll do it**:
+   *"Good. On the house. Don't get lost."* (the ticket, through `dispatch`) · **What's the catch?**: *"No catch. You bring
+   back what you're sent for. Pocket it, and you won't be sent again."* · **Not right now**: *"The list doesn't go
+   anywhere."* · already a runner: *"The list's on the board. Mara keeps it."*
+
 #### The talk tree — content (2026-11-29) **[lines DRAFT; accepted piece by piece]**
 
 **The hub's opening, by warmth** — accepted (the owner: *"these are fine"*):
