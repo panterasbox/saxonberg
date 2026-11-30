@@ -620,14 +620,16 @@ export default abstract class Avatar extends AvatarBase {
       const path = this.getIdentityPath() ?? this.stuffId;
       // Imported on use, as `Creature.onRestored` does: the Api's module
       // graph must not load ahead of the body classes.
-      void import('../../api/diagnostics').then(({ DiagnosticApi }) =>
-        DiagnosticApi.record({
-          path,
-          severity: 'error',
-          message: `the night held off a death it cannot settle (${unsettled.join(', ')}): the body lives; the cause is still on it`,
-          channel: 'content-error',
-        }),
-      );
+      import('../../api/diagnostics')
+        .then(({ DiagnosticApi }) =>
+          DiagnosticApi.record({
+            path,
+            severity: 'error',
+            message: `the night held off a death it cannot settle (${unsettled.join(', ')}): the body lives; the cause is still on it`,
+            channel: 'content-error',
+          }),
+        )
+        .catch((err: unknown) => console.error(`Avatar: the night's report failed for ${path}:`, err));
     }
   }
 
@@ -2113,7 +2115,9 @@ export default abstract class Avatar extends AvatarBase {
         if (this.isDestroyed() || this.isConnected() || !this.sessionActive) return;
         this.sessionActive = false;
         EventApi.emit(Events.PlayerLoggedOut, { playerId: this.playerId });
-        void this.retireSignedOutBody();
+        this.retireSignedOutBody().catch((err: unknown) =>
+          console.error(`Avatar: the drop window ended for playerId=${this.playerId}; the sign-out failed:`, err),
+        );
       },
       { propagateAttribution: false },
     ));
