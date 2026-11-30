@@ -358,17 +358,24 @@ broadcast*.
    move to Just Chatting. there's more browsers … but you can only compete at a certain baseline of viewership so S&GD is
    a better onramp."* The category is a program setting, so the move is one change when the audience is there.
 
-## 12. Polls (2026-11-29) **[DESIGNING — on the go-live path, because the jury needs them]**
+## 12. Polls (2026-11-29) **[DECIDED — the owner: *"your recommendations are fine"*]** — on the go-live path, because the jury needs them
 
-One in-game `poll "<question>" <options…>`; **linked accounts vote** (the jury's rule, § 6); shown on the overlay and
-recorded. The court's advisory jury is a poll whose result is recorded as advice. **[LEAN]** Unlinked chat sees the poll
-with a *link to vote* line.
+1. **One in-game `poll "<question>" <options…>`**; **linked accounts vote** (the jury's rule, § 6); shown on the overlay
+   and recorded. Unlinked chat sees the poll with a *link to vote* line.
+2. **Tallies live for ordinary polls, hidden until close for the jury** — live counts make people pile onto the leader,
+   harmless for a tagline, harmful for a verdict.
+3. **A secret ballot** — nobody sees who voted for what, the host included; only totals are recorded.
+4. **Who starts one:** the host, and show moderators while clocked on.
 
-## 13. The Twitch extension — the door inside the player (2026-11-29) **[CANDIDATE — the owner raised it]**
+## 13. The Twitch extension — the door inside the player (2026-11-29) **[DECIDED — the owner: *"your recommendations are fine"*]**
 
 [watch-slate](../client/watch-slate.md)'s Twitch extension (a clickable overlay or panel inside the Twitch player, live
 state pushed to every viewer) is the door that would **make the claim for you** (§ 9), carry polls and the jury, and
-link an account in one click. YouTube degrades to native polls, Kick to chat. Placement on the go-live list: open.
+link an account in one click. YouTube degrades to native polls, Kick to chat.
+
+- **Soon after go-live** — go-live needs account linking to work on panterasbox.com; the extension makes that path one
+  click shorter rather than opening a new one.
+- ⚠ **Start Twitch's extension review early** — it takes days to weeks, so it is not the thing that is late.
 
 ## The go-live build list (2026-11-29)
 
