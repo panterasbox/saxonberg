@@ -1348,6 +1348,12 @@ reimplement cast-in-winter's walk.
 
 ## Deferred seams
 
+- **Every organism sleeps by its species (owner's preference, review of
+  !756):** pressure and the night move from `Character` to `Creature`,
+  driven by `circadianBand`, with `Species.sleeps: false` as the switch. A
+  hunter waiting for its prey to sleep emerges from that; it lands with the
+  brain that sleeps → npc-behavior-slate.
+
 - **NPCs could sleep while they are off stage** (owner, 2026-11-29).
   cast-in-winter makes off shift *out of the story*, so an NPC's sleep can
   live there: the time away is its night, billed at its return as a
@@ -1426,6 +1432,24 @@ Read first, in this order:
   on players only"* is superseded. ⚠ An NPC that never leaves the story
   never sleeps yet; that's npc-behavior's next step. The uniform clock walk
   moved to `Stuff.shiftHeldClocks`.
+
+- **R-2 (owner, !756): every organism should sleep by its species,
+  implicitly, with a switch to turn it off. Not built here; noted as the
+  preference for later.** What ships: the *capacity* is already every body's
+  (`VitalsMixin.fallAsleep / wake`, any Creature), and the *declaration* is
+  already every species' (`Species.sleeps`, default true, `false` on the
+  construct; `circadianBand` on 80 rows). What is still `Character`-only is
+  the *pressure* (the reserve) and the *night* (`sleepThroughAbsence`).
+  **The preference:** both move down to the body (`Creature`), so any
+  organism whose species sleeps carries pressure and sleeps on its
+  `circadianBand`, and `sleeps: false` is the switch off. Nothing is authored
+  per creature. Content like a hunter waiting for its prey to sleep then
+  emerges from the species rows (a diurnal deer sleeps at night) rather than
+  being scripted (lens 2: the ordinary case needs no code; lens 1: the
+  rhythm is derivable natural history). ⚠ It lands **with** the brain that
+  makes an animal lie down and sleep (npc-behavior, alongside an always
+  on-stage NPC's sleep), never before it: a need without the means is the P2
+  failure R1 was avoiding.
 
 ## Drive record
 

@@ -249,6 +249,16 @@ dorm bed and the infirmary cot gain `warmth: 5`. The testbed hall has a bed
 
 ## Deferred
 
+⭐ **Every organism sleeps by its species (the owner's preference, review of
+!756).** The capacity (`fallAsleep`/`wake`) is already every body's, and the
+switch (`Species.sleeps`, default true) and rhythm (`circadianBand`) are
+every species'. The pressure and the night are still `Character`'s. Later,
+both move down to `Creature`, so any organism that sleeps does so
+implicitly, by its rows, with `sleeps: false` as the opt-out. A hunter
+waiting for its prey to sleep then emerges without being authored. It lands
+with the brain that makes an animal lie down (npc-behavior), never before.
+
+
 NPC sleep off stage (npc-behavior); the far-past guard on every body but a
 player's (thermal-slate's one reconcile shape); a body that stays when its
 player drops (absent-body-slate); a sleeping draught, sleep that
