@@ -40,7 +40,8 @@ help: |
   no longer pressed into an open container leaves it at once.
 
   `testharness soil <thing> <kind> <amount>` deposits dirt (`sweat`, or a
-  `/platform/dirt/…` path) on a thing that keeps it — a bed slept in.
+  `/platform/dirt/…` path) on a thing that keeps it — a bed slept in; an
+  amount of 0 cleans that kind off (`all` cleans every kind).
 
   `testharness afflict <body> <condition path> [stage]` puts a body — a
   person by name, an animal by its words — under a condition: one with a
@@ -172,7 +173,7 @@ subcommands:
         required: false
   soil:
     controller: /platform/idea/cmd/system/TestHarnessSoilController
-    description: "Soil a thing that keeps dirt: `soil <thing> <kind> <amount>` — a kind is a word (sweat) or a /platform/dirt path"
+    description: "Soil a thing that keeps dirt: `soil <thing> <kind> <amount>` — a kind is a word (sweat) or a /platform/dirt path; 0 cleans it off"
     args:
       - name: target
         type: object

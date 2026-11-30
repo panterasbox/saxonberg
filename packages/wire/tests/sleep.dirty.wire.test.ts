@@ -159,6 +159,10 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   let bo: { s: Session; name: string; handle: string };
 
   beforeAll(async () => {
+    // The hall's bed and floor keep last run's dirt in the worktree's
+    // database, and a bed rests by both.
+    log('clean bed', await say(wiz, 'testharness soil bed all 0'));
+    log('clean floor', await say(wiz, 'testharness soil floor all 0'));
     ada = await person('ada', HALL);
     bo = await person('bo', HALL);
     await say(ada.s, 'introduce');
@@ -308,6 +312,8 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   it('10 · a night in a good bed', async () => {
     const cy = sleepyCy!;
     expect((await row(cy)).sleepiness).toBe('exhausted');
+    expect(await say(wiz, 'testharness soil bed all 0')).toMatch(/clean/);
+    expect(await say(wiz, 'testharness soil floor all 0')).toMatch(/clean/);
     expectOk(await cy.cmd('lie bed'));
     expectOk(await cy.cmd('sleep'));
     try {
@@ -446,7 +452,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
         expect(await after.listen(3000)).toMatch(/You slept/);
       }
     } finally {
-      await wiz.cmd('config connection.dropGraceMs 7200000');
+      await wiz.cmd('config connection.dropGraceMs 7200000').catch(() => undefined);
     }
   }, 300_000);
 

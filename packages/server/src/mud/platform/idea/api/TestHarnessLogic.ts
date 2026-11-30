@@ -757,11 +757,21 @@ export class TestHarnessLogic extends ApiLogic {
   /** See {@link TestHarnessApi.soil}. */
   @CallSecurity(TestHarnessApiCallers)
   public async soil(handle: string, kindWord: string, amount: number): Promise<SoilReport> {
-    if (!(Number.isFinite(amount) && amount > 0)) throw new Error(`testharness soil: an amount is a positive load (got ${amount})`);
+    if (!(Number.isFinite(amount) && amount >= 0)) throw new Error(`testharness soil: an amount is a load, 0 to clean it off (got ${amount})`);
     const thing = await this.bodyByHandle(handle, 'soil');
     if (!MixinApi.isSoilable(thing)) throw new Error(`testharness soil: '${thing.getPresentation()}' keeps no dirt`);
     const kind = kindWord.startsWith('/') ? kindWord : `/platform/dirt/${kindWord}`;
-    thing.soil(kind, amount, null);
+    // 0 cleans that kind off everywhere (the staged twin of a wash): a
+    // drive's bed keeps last run's sweat in the worktree's database.
+    // `all` with 0 cleans every kind (the room's floor collects mud and blood).
+    if (amount === 0) {
+      for (const site of thing.soilSites()) {
+        for (const k of kindWord === 'all' ? thing.soilKinds(site) : [kind]) thing.removeSoil(k, 1, site);
+      }
+    } else {
+      if (kindWord === 'all') throw new Error('testharness soil: `all` only cleans (amount 0)');
+      thing.soil(kind, amount, null);
+    }
     return { thing: thing.getPresentation(), kind, band: thing.soilBand() };
   }
 
