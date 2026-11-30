@@ -316,6 +316,29 @@ about which branch of the tree to follow but you can't pick all of them or at le
    - **The loss** — "The books say I should close." *He doesn't look at the office.* "Every night somebody comes in who
      needed somewhere to be. You can't put that in a column, so I put it in red."
 
+#### The talk tree — shape (2026-11-29) **[DECIDED — the owner: *"yes to the shape, no persuasion checks for now"*]**
+
+The owner: *"talk is supposed to be a whole tree … I'm imagining something mass effect like. I dont want to get too
+clever with this mechanic it's supposed to be traditional where as the LLM stuff is where we'll innovate."* Built on
+the shipped responder ([npc-dialogue.md](../../subsystems/npc-dialogue.md) — guards on regard, traits, the hour, a
+position, conversation state; effects `regard`, `say`, `emote`, `goto`, `end`, `dispatch`).
+
+1. **Hub and spokes.** Dave opens; the wheel offers **Ask** options (a question — a spoke of one to three nodes that
+   returns to the hub) and **Respond** options (move the conversation on or end it).
+2. **Guards pick his opening** — he does not know you → the introduction; he knows you → the hub, at one of four
+   warmths by regard (stranger · known · regular · old friend); the hour colors it.
+3. **The spokes:** **the bar** (the house rules, a line on each of the staff, the kitchen and Stew) · **the lounge and
+   the world** (the TPA, the Eternal City, where people go) · **work** (the runner errand, handing over the ticket
+   through `dispatch`) · **Dave** (the bit at any warmth; at high regard the three stories, one per conversation).
+4. **Respond comes in three tones — warm, plain, curt — tone, never morality** (no paragon or renegade: the kernel holds
+   no moral opinion). Dave answers through his traits: he values manners, so curt costs a little regard and warm earns
+   a little; he never punishes.
+5. **There is always a way to end it**, and his goodbye varies with warmth.
+6. **No persuasion checks** for now — regard does that work (he tells regulars more).
+7. ⚠ **Gap:** *he remembers what he has told you* needs a **persistent per-player dialogue fact** (*told: first-bar*);
+   the shipped `state:` is per-conversation only. A small engine piece for the build.
+8. **About 25–30 nodes**, in the format his row already uses.
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
