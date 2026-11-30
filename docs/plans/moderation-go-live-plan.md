@@ -881,6 +881,42 @@ evidence. Decided here, not in the plan:
 
 ### W5 — `report`, `reports`, `appeal`, the public log, the conduct code's doors
 
+✅ **done (fbcb18145)** — ⚠ **drive steps 1, 8, 18 written and step 9 now goes in by the report — NOT run** (no world boots
+this phase). `report` / `reports` / `appeal` (+ six controllers), `--report <#>` on `mute`/`eject`/`ban`/`delete`,
+`ModerationApi.file` / `queue` / `resolve`, `GET /api/conduct` + `GET /api/moderation/log` (`backend/ModerationRoutes.ts`),
+the `?conduct` / `?moderation` front-page views and two footer links, `help conduct`, `appeal` on Login's allowlist.
+Decided here, not in the plan:
+- ⚠ **Renamed: `reports show <#>` is bare `reports <#>`** (fallthrough arg): a flat `show` verb exists, so the
+  subcommand was a 50th different-act pair over `lint:subcommand-words`' 49. ⚠ **W6: `release` and `tune` are flat
+  verbs too** (`trade-fishing` `release`, `stream` `tune`) — `reports release` / `reports tune` will each need another
+  word or a stated rise. `reports log` / `mine` page by `--before <#>` (an entry cursor; a page number drifts as entries
+  land, and `page - 1` was controller arithmetic). `history` gained an optional `before`.
+- **The queue:** `report`/`flag`/`appeal` rows in reach with no later `act` or `resolve` that `refers` to them — an act
+  taken `--report <#>` answers the report (no separate resolve row). `reports <#>` shows one entry, answered or not.
+  ⛔ It never names the reporter (the row keeps `actorPlayerId`; no read returns it). A by-name report's node is
+  `realm` (no line says where), so only a realm seat sees it and `mute --report` on it defaults to the realm.
+- **Every appeal awaits a second reviewer** (not only the judge's acts): no verb in this build decides an appeal and
+  `reports dismiss` refuses one (`moderation-appeal-awaits-review`). One open appeal per act (`appeal-already-filed`).
+  At the sign-in screen the appellant is the account (`subjectOfActor`: a Moderated body, else a HasInteractive's user).
+- **Evidence (D14):** the reporter's own `RecordApi.recent(300)`, cut at the reported line by `commandId`; the lines
+  sharing its `channel:` tag, or (said in a place) the other communicative untagged lines; up to
+  `moderation.report.evidenceLines`. By name: the reporter's last speech. A line not in their record → no evidence.
+- **`help conduct`** is a second harvest in HelpCatalogue's concept projector (`concept.conduct`, read through
+  `ModerationApi.conduct()` by the path setting) — no paper read. It warms with the index; an edited code shows after
+  the next warm. Public log rows keep `act`/`mode` only; a `resolve` (dismiss, false positive) is not in it yet — W6's
+  drive 6 wants overrides in the log and decides how they read.
+- **Gated (the W4 follow-up):** `noteAddress` → `FromNetworkBoundary` (a `Custom` policy in `api/moderation.ts`:
+  caller null, or a class the mud loader never stamped — only ever `Backend`, the target of its own `runRoot`; only
+  `backend/`, the Api tier and the framework may plant a frame); `signupRefusal` → that `AnyOf` `FromModule('/platform/idea/Login')`;
+  `enforcePlaceBan` → `FromMixin(Moderated)` where the id is the caller's own. Unit-proved both ways, incl. a stand-in
+  `Backend` root frame; the real backend path is proved only by the drive (unrun).
+- Two reason rows: `appeal-already-filed`, `moderation-appeal-awaits-review`. Wire types `PublicModerationRow`,
+  `PublicConductCode`. Nothing new beyond N18 in substrate.
+- Verified: server, client, wire tsc clean; `test:near` 707 files / 7015 tests green after one fix (the Login verb-set
+  test now lists `appeal`); moderation unit 54, ModerationRoutes 6, client moderation pages 4 green; schema-docs 15 green;
+  all 124 `lint:*` but `family` green (gates, controller-decisions/-functions, topics failed once on this wave and were
+  fixed). No `HelpCatalogue` unit test for `concept.conduct` — drive step 1 is its proof.
+
 *Decisions:* D14.
 - `report.yaml`, `reports.yaml` (+ `show`, `dismiss`, `log`, `mine`), `appeal.yaml` and controllers; `--report`
   targeting on the act verbs; an appeal of an act whose `actorPlayerId` belongs to the judge's account is labeled
