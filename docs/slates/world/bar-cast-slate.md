@@ -496,6 +496,16 @@ on shift:
 **His staff off shift are customers** (the owner, 2026-11-29: *"dave treats off shift staff just as customers no
 special treatment"*) — the greeting by name, the nod, like anyone; no comps, no special lines.
 
+**Stew** (accepted) — the two has-beens; Stew does not socialize, so what passes between them is small, and each line
+reads Stew's real state (his rounds, his wear — the joint that clicks is one of the advice comp's problems):
+
+| the act | it needs |
+|---|---|
+| *Dave steps aside to let Stew pass with a tray, and the two of them nod, one has-been to another.* | Stew passing through |
+| *Dave holds the door to the lounge for Stew without being asked.* | Stew heading out on a delivery |
+| *Dave tells Stew, as he goes by:* "Thank you, Stew." | Stew back from a round |
+| *Dave watches Stew walk the length of the bar and frowns at the joint that clicks.* | Stew's wear high |
+
 #### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner: *"if we could make this actually work it'd be a great way to incorporate different mechanics into the bar experience"*]**
 
 The owner: *"he very very rarely buys anyone a drink on the house. it does happen, but it's a rare event usually
