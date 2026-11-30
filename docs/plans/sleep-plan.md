@@ -15,8 +15,8 @@ Seeding slate and reuse ledger:
 
 ⚠ **One sibling is in flight.** `build/cast-in-winter` (at finalize, not
 merged) rewrites the heat budget and adds *out of the story is out of time*
-(a subtree clock rebase). Waves W6–W7 are written against its shape and run
-**after a catch-up merge of master once it has landed**. W1–W5 do not touch
+(a subtree clock rebase). Wave W7 is written against its shape and runs
+**after a catch-up merge of master once it has landed**. W1–W6 do not touch
 it. Never merge the sibling branch itself into `build/sleep`.
 
 ---
@@ -250,15 +250,15 @@ collection. One value class, one validator, two verbs, one condition row.
 | N4 | validator `requiresAwake`; a rule in `lint:command-views` | *consciousness* | *genuinely new* — searched `lib/command/validators/`: nothing separates asleep from unconscious, and widening `requiresConscious` to 60 more views would blind the dying |
 | N5 | a sleeper's senses in `SensorMixin.filterMessage`, with the name that wakes | *what wakes a sleeper — reuse as a threshold* | reuses the one delivery chokepoint and `acousticDb` |
 | N6 | `asleep` in `AetherRefusalReason` + its reason row | *the mind's channel asleep — read* | one reason on the shipped send refusal |
-| N7 | reserve **`sleep`** on `Character`; `Metabolic` slice step, the recovery throttle, `drainFallow()` | *recovery at rest* | a reserve is the shipped shape for a stock that depletes and refills |
+| N7 | reserve **`sleep`** on `Avatar` (a played body only); `Metabolic` slice step, the recovery throttle, `drainFallow()` | *recovery at rest* | a reserve is the shipped shape for a stock that depletes and refills |
 | N8 | value class **`FeltLadder`** | *a felt word + its cue — promote the shared crossing rule* | replaces breath's and pain's private copies; **both are deleted** |
 | N9 | `sleepiness?` on `BodyState`; `asleep?` on the row | *a felt word* | extends the shipped row |
 | N10 | `Creature.restRead()` | *how good a resting place is — extend* | **replaces** the two body-side copies of "host I rest on" |
-| N11 | `Avatar`: `savedAtS`, the wake reconcile in `onRestored`, the drop-grace timer, `connection.dropGraceMs` | *the away gap — replace*; *a dropped connection — extend* | reuses `onRestored`, `retireSignedOutBody`, the sandbox's grace pattern |
+| N11 | `Avatar`: `leftAtS`, the wake reconcile in `onRestored`, the drop-grace timer, `connection.dropGraceMs` (two real hours) | *the away gap — replace*; *a dropped connection — extend* | reuses `onRestored`, `retireSignedOutBody`, the sandbox's grace pattern |
 | N12 | verbs `sleep`, `wake` (two views, two controllers) | — | *genuinely new* — no `sleep`/`wake` view exists |
 | N13 | `testharness soil` | — | a staging tool this build owes |
 | N14 | content: `nightshirt`, `bedroll`, `warmth` on three beds, two stock lines, a testbed bed | *the night's heat*; *what you wore* | rows |
-| N15 | **[ciw]** the subtree clock walk reachable from a second caller | *the away gap* | reuses cast-in-winter's `rebaseSubtree`; no second walker |
+| N15 | **[ciw]** the subtree clock walk reachable from a second caller, with a signed delta | *the away gap* | reuses cast-in-winter's `rebaseSubtree`; no second walker |
 
 **P9–P14, per item.**
 
@@ -281,7 +281,9 @@ collection. One value class, one validator, two verbs, one condition row.
   queued.
 - **N6** — P9: `dm`'s help gains one line. P10–P14: one more reason on the
   shipped refusal; the message is held exactly as the others are.
-- **N7** — P9: `help` for the BODY row. P10: n/a. P11: n/a. P12:
+- **N7** — P9: `help` for the BODY row. P10: n/a. P11: n/a. P2: on
+  `Avatar`, where every host means it — on `Character` the Cast, and on
+  `Creature` every animal, would carry a need nothing lets them meet. P12:
   `drainFallow` is not `basalDrain` — it is basal drain with a floor and no
   recovery, for time past a night. P13: Metabolic owns every reserve's
   clock. P14: a derived slice; nothing chooses.
@@ -341,21 +343,24 @@ row are rows of shipped kinds.
 | field | host | empty on |
 |---|---|---|
 | `sleeps: boolean = true` | `Species` | false on one shipped row (the construct) |
-| reserve `sleep` | `Character` (constructor) | never on a Character; **absent on every animal** |
-| `savedAtS: number` | `Avatar` | never |
+| reserve `sleep` | `Avatar` (constructor) | never on a played body; **absent on every Cast member and animal** |
+| `leftAtS: number` | `Avatar` | never |
 | `warmth` | three bed rows | shipped field; authored where a quilt is |
 | `sleepiness?`, `asleep?` | the wire `bodyState` | absent unless it says something (S6) |
 
 **Retired**
 
-- Every linkdead freeze line listed in Grounding (13 sites), and the two
-  doc passages that describe it.
-- The far-past guard on **every body clock**: Metabolic L762,
-  ThermalRegulation L455 + L663, Thermal L1501, Vitals L4167 · L4276 ·
-  L4372, Respiration ×3, Caster L288, Wet L347 — with
-  `integratesLongAbsence()`, `billsTheGap()` and each body mixin's
-  `MAX_REASONABLE_GAP_SEC`. (Burner, Combustible and MechanicalMovement are
-  things; untouched.) See R2.
+- **The player's far-past guard, and only the player's** (D14):
+  Metabolic's and ThermalRegulation's guard lines with
+  `integratesLongAbsence()` and `billsTheGap()` — after cast-in-winter both
+  fire for a player's body alone, so nothing else changes when they go;
+  Wet's guard (L347, already scoped to a session holder's things); and the
+  player's share of the unconditional guards in Vitals ×3, Respiration ×3,
+  Caster and passive Thermal, which gain `&& !MixinApi.isHasInteractive(self)`.
+  **Every guard on a body nobody plays, and on every thing, stays exactly
+  as master and cast-in-winter leave it** (C2).
+- **Nothing of the linkdead freeze.** It stays, bounded by the grace
+  window (D13).
 - `Metabolic.currentRestQuality()`'s and `convalescenceFactor()`'s private
   host lookups (→ `restRead()`).
 - `Exerting._notedBreath` / `_deepestBreath` and Vitals' `_painNoted` /
@@ -379,7 +384,7 @@ refuses with the answer; `WakeController` picks self or target and calls
 **Names** — checked against the tree: `asleep`/`sleep` already name dormant
 ships and holdings in code (`Ship.goingToSleep`, `lockedWhenAsleep`), never
 on a body and never player-facing (requirements § Collisions). No
-`FeltLadder`, `sleepiness`, `restRead`, `requiresAwake` or `savedAtS`
+`FeltLadder`, `sleepiness`, `restRead`, `requiresAwake` or `leftAtS`
 exists. The wire word is `sleepiness`, not `pressure` (diving's ears) and
 not `tired` (breath's band). `wake` also names thermal's internal alarm
 (`armThermalWake`) — private, no collision on the surface. The build runs
@@ -395,17 +400,28 @@ not `tired` (breath's band). `wake` also names thermal's internal alarm
   breath's and pain's. The night sits beside cast-in-winter's **out of the
   story is out of time** — the same walk, a different delta. The grace
   timer sits beside the sandbox's.
-- **C2 — unifying, or adding a head.** Every *replaces* is deleted in this
-  build: the freeze lines, the body guards and their two predicates, the two
-  rest-quality lookups, the two private ladders. **Survivors:**
-  (1) `Olfactory.freezeNose()` in `Avatar.onLinkdead` — sensory adaptation,
-  not a body clock; left, noted in `sleep.md`. (2) `denning` stays
-  `sedation` — see C5. (3) `requiresConscious` and `requiresAwake` are two
-  validators over one axis — intended (C4).
+- **C2 — unifying, or adding a head.** Deleted in this build: the player's
+  guard in Metabolic and ThermalRegulation with their two predicates, Wet's
+  guard, the two rest-quality lookups, the two private ladders.
+  **Survivors, each with where it retires:**
+  (1) the far-past guard on **every body but a player's** — Vitals harm
+  L4167, shock L4276, affliction L4372; Respiration L937, L1039, L1116;
+  Caster L288; passive Thermal L1501 — and on **things**: Burner L1577,
+  Combustible L294, MechanicalMovement L221. All retire with
+  **thermal-slate's one reconcile shape**; this build governs players only
+  (owner, 2026-11-29).
+  (2) the **linkdead freeze**, all 13 sites — kept on purpose, now bounded
+  by the grace window; it retires with absent-body-slate's body that stays
+  in the world.
+  (3) `Olfactory.freezeNose()` — sensory adaptation, same fate as (2).
+  (4) `denning` stays `sedation` — see C5.
+  (5) `requiresConscious` and `requiresAwake` are two validators over one
+  axis — intended (C4).
 - **C3 — generic names.** `restRead` could read as "a record of rest"; it is
-  named for the `RestRead` it returns, beside `PainRead`. `savedAtS` is the
-  game second of the last capture — the persistence record's own `writtenAt`
-  is wall-clock and cannot serve (the game clock stops with the server).
+  named for the `RestRead` it returns, beside `PainRead`. `leftAtS` is the
+  game second a live session last had this body — the persistence record's
+  own `writtenAt` and `Avatar.lastSeen` are wall-clock and cannot serve (the
+  game clock stops with the server).
 - **C4 — look-alikes.** `requiresAwake` ⊂ `requiresConscious`: intended —
   one refuses a sleeper, the other also refuses the unconscious, and the
   ~60 perception and posture verbs must keep working for a dying player.
@@ -512,14 +528,16 @@ your hand, and you are asleep."* ⚠ Narrowed to asleep on purpose: an
 **unconscious** body can still `dm` from a phone today — a shipped hole,
 recorded in R8, not widened here.
 
-**D7 · Sleep pressure is a reserve, on `Character`.** Key `sleep`, unit %,
-100 = fully slept, theme `biological`, **no `floorEffect`** (0 is
-*exhausted* and nothing more — S6's plateau by construction). Installed in
-`Character`'s constructor (`lib/character/Character.ts`), so every person
-has it and **no animal does** (the shipped "no-op on a host lacking its
-reserve" rule). The requirements expose pressure for persons; an animal's
-sleep is npc-behavior's and pets', and a reserve nothing can discharge
-would throttle every herd and pack for good (R1). `Metabolic.restSleep(stepMin)`, the eleventh
+**D7 · Sleep pressure is a reserve, on the played body (owner,
+2026-11-29).** Key `sleep`, unit %, 100 = fully slept, theme `biological`,
+**no `floorEffect`** (0 is *exhausted* and nothing more — S6's plateau by
+construction). Installed in `Avatar`'s constructor
+(`lib/character/Avatar.ts`), and install-if-absent in `onRestored` for
+records older than this build. **No Cast member and no animal carries it**:
+no pressure, no word, and the throttle never touches them (the shipped
+"no-op on a host lacking its reserve" rule — no `isHasInteractive` read
+anywhere in the slice). An NPC's sleep, and its reserve with it, is
+npc-behavior's (Deferred seams). `Metabolic.restSleep(stepMin)`, the eleventh
 slice step: no reserve or `!doesSleep()` → return; asleep → refill at
 `SLEEP.REFILL_PCT_PER_H × restRead().quality / SLEEP.REFERENCE_QUALITY`;
 otherwise drain at `SLEEP.DRAIN_PCT_PER_H × circadian`.
@@ -543,8 +561,10 @@ otherwise drain at `SLEEP.DRAIN_PCT_PER_H × circadian`.
   1 above `weary`, `SLEEP.WEARY_RECOVERY` (0.75) at weary,
   `SLEEP.EXHAUSTED_RECOVERY` (0.5) at exhausted; 1 with no reserve. Nothing
   else reads the reserve: no verb refuses, nothing harms.
-- **For an NPC's deliberation:** `getReserve('sleep')` is the input
-  (precedent `donates.ts` reading `marrow`). No brain reads it here.
+- **Nothing is exposed for an NPC here.** The requirements' *"exposes an
+  NPC's pressure"* is superseded by the owner's answer (R1); when
+  npc-behavior adds the reserve to the Cast, `getReserve('sleep')` is the
+  input a brain reads (precedent `donates.ts` reading `marrow`).
 
 **D8 · The fifth word and the shared ladder.** `BodyState` gains
 `sleepiness?: 'drowsy' | 'weary' | 'exhausted'`, present only when it says
@@ -597,16 +617,31 @@ lands. The dorm `Bed` class gains `SoilableMixin`. Dial constraint: one
 night leaves a clean shirt `marked`; about four unwashed nights leave a bed
 `soiled`.
 
-**D11 · Logout is a night: the wake reconcile, on `Avatar`.** Sign-out and
-the body's leaving do **not change**: `retireSignedOutBody()` saves and
-destructs as today. What changes is the return. `Avatar.save()` stamps
-`savedAtS = WorldClockApi.getNow()` (persisted). `Avatar.onRestored()`,
-after `super`, runs `wakeFromAbsence()`:
+**D11 · Logout is a night: the wake reconcile, on `Avatar`.**
 
-1. `G = now − savedAtS`. `G ≤ graceS` (the drop grace in game seconds) →
-   return: the body resumes exactly as it was saved. This is a restart
-   (the clock stood still), a blip, and a quick relog — and it is why a
-   logged-in sleeper is still asleep after a restart (drive 19).
+*One stored fact.* `leftAtS` (persisted) is the game second a live session
+last had this body: `save()` stamps it **only while `isConnected()`**, and
+`onLinkdead()` stamps it once, first thing, on both branches. Nothing moves
+it while the body is linkdead — so after a drop it is **the moment of the
+drop**, however long the window runs (S10).
+
+*At the leaving.* `retireSignedOutBody()`, after its hold checks and before
+its save, settles the record to that moment: it reconciles metabolism,
+conditions and thermal regulation once (the body is linkdead there, so the
+shipped freeze restamps every cursor to now and integrates nothing), then
+shifts the held subtree's clocks by `leftAtS − now` (zero for a sign-out,
+minus the window for a drop) through N15. The saved body is, cursor for
+cursor, the body that dropped.
+
+*At the return.* `Avatar.onRestored()`, after `super`, runs
+`wakeFromAbsence()`:
+
+1. `G = now − leftAtS`. `G ≤ SLEEP.BLIP_SEC` (one game hour — five real
+   minutes; **not** the drop grace) → return: the body resumes exactly as
+   saved. This is a restart (the clock stood still, autosave is at most
+   five minutes old) and an immediate relog — and it is why a logged-in
+   sleeper is still asleep after a restart (drive 19). `leftAtS === 0` (a
+   record older than this build) is `G = 0`.
 2. `!doesSleep()` → shift the whole held subtree's clocks by `G` (out of
    time) and return.
 3. **Turn in, as of when it left.** A standing or mounted body lies on the
@@ -614,13 +649,16 @@ after `super`, runs `wakeFromAbsence()`:
    sitting or lying one stays. If not already asleep, afflict the asleep
    record silently.
 4. `N = min(G, SLEEP.NIGHT_SEC)` (8 game hours). Shift every clock in the
-   held subtree by `G − N` through cast-in-winter's walk (N15). `mendedAt`
-   is not shifted (its `rebaseClocks` leaves it), so **mend keeps billing
-   the whole gap**, as shipped.
+   held subtree by `G − N` through N15. `mendedAt` is not shifted (its
+   `rebaseClocks` leaves it), so **mend keeps billing the gap since the
+   body left the world**, as shipped — after a drop that is the gap since
+   the window ended: the held window mends nothing, as it does today.
 5. Set the runtime `_inNight` flag and reconcile: metabolism, conditions,
    thermal regulation. Each integrates `N`, asleep, where the body lies.
-   While `_inNight`, `Avatar`'s `beginDying` override records the cause and
-   does not open the arc (S9).
+   While `_inNight`: `Avatar.isLinkdead()` answers false (⚠ a
+   just-materialized body has no socket yet and would otherwise be held by
+   the freeze — W0 probe 10), and `Avatar`'s `beginDying` override records
+   the cause and does not open the arc (S9).
 6. `drainFallow(G − N, SLEEP.NIGHT_FLOOR_PCT)` — the time past the night
    costs basal food and water down to the floor and nothing else.
 7. **Settle the floor.** Satiation and hydration are raised to
@@ -636,13 +674,14 @@ after `super`, runs `wakeFromAbsence()`:
 8. Read `restRead()` and tell the night on `self.body`: `quality ≥
    SLEEP.GOOD_NIGHT` → *"You slept well."*; else *"You slept badly — "* +
    the reasons in words (*on the ground*, *in a soiled bed*, *in your
-   armor*, *in wet clothes*, *cold*, *too warm*). `N` under an hour →
-   *"You wake."* only.
-9. Clear `_inNight`, `wake('return')`, stamp `savedAtS = now`.
+   armor*, *in wet clothes*, *cold*, *too warm*).
+9. Clear `_inNight`, `wake('return')`; `leftAtS` is restamped by the
+   session's first save.
 
 A night is therefore billed **retroactively, in one place, by the shipped
-clocks**; no clock learns about sleep. Steps 4–7 are W7; steps 1–3, 8–9 can
-be unit-tested with the reconcile mocked.
+clocks**; no clock learns about sleep. The dropped body is never billed for the
+window it stood held: the window is wound out of its clocks at the leaving,
+and the night starts at the drop.
 
 **D12 · The floor is absence's, not sleep's.** A logged-in sleeper lives in
 real time with no floor: hunger, cold and an open wound run as they do
@@ -650,62 +689,46 @@ awake. Present, the player can `wake` and act (the aether is open); the
 floor exists because absent, they cannot. *The bed heals you, the client
 does not* is about rates, which are identical.
 
-**D13 · A dropped connection.** In `Avatar.onLinkdead()`'s no-intent branch:
-after `save()`, book `ScheduleApi.schedule(graceMs, …)` whose callback, if
-the body still `isLinkdead()`, calls `retireSignedOutBody()` — the sign-out
-path whole, including `signOutHold`'s rechecks (fighting, dying, in water,
-carried, parked: the body stays, as today). `markSessionStarted` and
-`claimForLogin` cancel the handle. `graceMs` is the new setting
-`connection.dropGraceMs` (`lib/config/AppSettings.ts`, default 300 000 —
-five real minutes, one game hour; a grain the owner may change). `graceS` in
-D11 derives from it and the clock scale.
+**D13 · A dropped connection is held, then signs out from the drop (owner,
+2026-11-29).** In `Avatar.onLinkdead()`'s no-intent branch: after `save()`,
+book `ScheduleApi.schedule(graceMs, …)` whose callback, if the body still
+`isLinkdead()`, calls `retireSignedOutBody()` — the sign-out path whole,
+including `signOutHold`'s rechecks (fighting, dying, in water, carried,
+parked: the body stays, as today). `markSessionStarted` and `claimForLogin`
+cancel the handle. `graceMs` is the new setting `connection.dropGraceMs`
+(`lib/config/AppSettings.ts`), default **7 200 000 — two real hours**, the
+length of a livestream: a streamer whose connection drops mid-show keeps
+their place.
 
-**D14 · The linkdead freeze and the body's far-past guards retire together
-(a recorded reversal).** With D13 a dropped body is in the world for at most
-the grace window, ticking like any present body; with D11 a player's absence
-is a bounded night; with cast-in-winter an off-story body is rebased and an
-in-story one integrates. So neither protection has a case left, and both are
-deleted from every body clock (the list under *Retired*). `metabolism.md`'s
-"DECIDED 2026-09-30, NOT YET BUILT" box becomes the record of the reversal.
-⚠ This removes the guard from **every** body's harm, breath, faculty and
-passive-heat clocks, not only a player's — see R2.
+- **Through the window the body stands held, exactly as today.** The
+  shipped linkdead freeze is **not retired**; it is bounded. Two real hours
+  are a game day, and an unfrozen body would be billed a day awake it never
+  lived.
+- **Reconnecting inside the window** finds the body (`claimForLogin`), not
+  a record: nothing is restored, no night is billed, it resumes there.
+- **When the window ends** the drop becomes a sign-out, and the night bills
+  from `leftAtS` — the drop (D11).
 
-**D15 · `Species.sleeps`.** `protected sleeps: boolean = true`,
-`{ persistent: true, authorable: true }`, `doesSleep()` / `setSleeps()`.
-`mk-iv.yaml` authors `sleeps: false`. The dossier's *Active* row
-(`platform/idea/api/SpeciesLogic.ts` L156) adds *does not sleep* when false.
-`Vitals.doesSleep()` reads it (the reader `lint:unconsumed-seams` needs).
+**D14 · Only the player's body loses its far-past guard (owner,
+2026-11-29).** The wake reconcile bounds every gap a player's body can
+bring back, so the guard has no case left **for that body** — and this
+build governs no other.
 
-**D16 · The goods.**
+- Metabolic and ThermalRegulation: cast-in-winter narrowed both guards to
+  *a player's body only*. They are deleted with `integratesLongAbsence()`
+  and `billsTheGap()`; every other body already integrated there.
+- Wet: its guard applies only to a session holder's things. Deleted.
+- Vitals (harm, shock, affliction), Respiration ×3, Caster, passive
+  Thermal: unconditional today. Each keeps its guard and gains
+  `&& !MixinApi.isHasInteractive(self)` — the mirror of cast-in-winter's own
+  narrowing, and the same predicate the freeze line directly above each
+  already reads. An NPC's, an animal's and an object's clock behave exactly
+  as master and cast-in-winter leave them.
 
-- **Nightshirt** —
-  `packages/content/generic-objects/content/stuff/thing/clothes/nightshirt.yaml`:
-  `Garment`, linen, the lightest shipped woven fabric form, `slotClaims`
-  torso, mass ~0.3. It is an inner layer by its fabric's `layerBand`, not by
-  a flag.
-- **Bedroll** —
-  `packages/content/generic-objects/content/stuff/thing/gear/bedroll.yaml`:
-  class `/platform/thing/FoldingChair` (its composition — a foldable,
-  soilable, kept rest surface — is exactly a bedroll's; the shipped bed is a
-  `Chair`), `fixedInPlace: false`, `folded: true`, `staticSlots` `lie:1`
-  `[lie, sit]`, `restQuality: 1.3` (the number `Postured`'s own doc gives a
-  bedroll), `warmth: 2`, mass ~2.5. You `drop` it, `unfold` it, `lie` on it.
-  **No new verb, no new class** (W0 probe 6; fallback in R5).
-- **A rest surface you carry holds nobody** — `Postured.acceptPosture`'s
-  default refuses when the would-be occupant holds the host in its own
-  container chain, reason `carried-seat` (*"You are carrying it — put it
-  down first."*). A general rule; the bedroll is its first case.
-- **Warm beds** — `warmth: 5` on `fixture/bed.yaml`, the dorm bed and the
-  cot (kelvin on the sleeper's air; the campfire is 9, the tub 4).
-- **The store** — `counter.yaml` gains `gear/bedroll` (par 3) and
-  `clothes/nightshirt` (par 4) with prices beside the bed's 45 (12 and 6 —
-  grain).
-- **The testbed** — `…/testbed/building/place/hall.yaml` props
-  `/stuff/thing/fixture/bed`; `scaffold.ts` gains `BED`.
-
-**D17 · `testharness soil <target> <kind> <amount>`** — one subcommand, one
-controller, one `TestHarnessLogic` method calling the target's own
-`soil()`. Drive 14 needs a soiled bed without four real nights.
+The one reconcile shape for every body is thermal-slate's; the survivors
+are listed under C2. `metabolism.md`'s "DECIDED 2026-09-30, NOT YET BUILT"
+box is rewritten to what shipped: the freeze is bounded, not gone; logout
+is a night.
 
 ---
 
@@ -716,11 +739,12 @@ controller, one `TestHarnessLogic` method calling the target's own
 | `sleep` effect | `VitalEffect`, on Condition rows | optional per row, like `sedation` (two rows) |
 | `fallAsleep` / `wake` / `doesSleep` | `VitalsMixin` — Creature, Corpse | Every living body has a consciousness. A corpse reads `dead` first, so it is never asleep, with no guard. An animal answers `doesSleep()` from its species and could be put to sleep by a later brain — the method does not ask *is this a person* |
 | a sleeper's senses | `SensorMixin` | Every sensor that is a Vitals body means it; a non-body sensor (a camera) never reads asleep |
-| reserve `sleep` | `Character` | Every person — players and the Cast. **Not** `Creature`: no animal has a way to go to sleep yet, so it would sit at *exhausted* forever. ⚠ The Cast cannot sleep yet either — R1 |
+| reserve `sleep` | `Avatar` | Every played body, and every one of them can sleep. **Not** `Character` or `Creature` (P2): the Cast and every animal would answer *exhausted* forever with no way to answer otherwise — a need on a host that cannot meet it. They gain it with their sleep (npc-behavior) |
 | `restSleep`, `sleepThrottle` | `MetabolicMixin` — Creature | no-ops without the reserve (the shipped rule), so animals are untouched |
 | `sleepiness?` | `Exerting.BodyState` | absent without the reserve |
 | `restRead` | `Creature` | Every creature rests somewhere. An animal wears nothing: it reads its surface, worn 1, and its own heat — an honest answer, not a *no* |
-| `savedAtS`, the wake reconcile, the grace timer, the `beginDying` hold | `Avatar` | Only a player's body signs out. **This is why no `isHasInteractive` guard appears anywhere in the night** — the host is the narrowing |
+| `leftAtS`, the wake reconcile, the grace timer, the `beginDying` hold | `Avatar` | Only a player's body signs out — the host is the narrowing, so the night itself reads no `isHasInteractive` |
+| `!isHasInteractive` on eight surviving guards | Vitals · Respiration · Caster · Thermal | ⚠ A narrowing read, taken on purpose (D14): it removes one body from a guard that stays for the rest, in the idiom of the freeze line beside it. It retires with the guards (C2) |
 | `Species.sleeps` | `Species` | 80 rows; one answers false. Plants and fungi are `Species` rows with no Creature body, so the field is never read for them |
 | `warmth` | bed rows | a shipped `Postured` field |
 | `carried-seat` | `Postured.acceptPosture` | True of every rest surface: nobody sits on a chair they are holding |
@@ -733,7 +757,7 @@ reserve's absence because `testharness species` (and any future polymorph)
 changes a live body's species without rebuilding its reserves.
 
 **The quiet form.** `sleeps` answers *yes* on 79 of 80 rows. The reserve is
-on persons only. `sleepiness` is absent, never *"none"*.
+on played bodies only. `sleepiness` is absent, never *"none"*.
 
 **The mirror.** Nothing is stamped identically on every host: the dials are
 settings, the band edges are Exerting's.
@@ -763,13 +787,13 @@ settings, the band edges are Exerting's.
   armour"* ships as *"in your armor"*.
 - **P3 refuse / skip / throw** — every `SleepAnswer` refusal has a reason
   row; a host that is not `Soilable` skips the bed's share; a night-held
-  death nothing settles is a diagnostic; a restore with `savedAtS === 0`
-  (a record older than this build) is treated as `G = 0` and stamps.
+  death nothing settles is a diagnostic; a restore with `leftAtS === 0`
+  (a record older than this build) is treated as `G = 0`.
 - **P4 no duck typing** — `MixinApi.isVitals` / `isPosed` / `isAttired` /
   `isSoilable` / `isThermalRegulation` narrowing; no `?.()`.
 - **P5 the mixin decides** — the three controllers call one method each.
 - **P6 persistence** — the asleep record rides `conditions`, the reserve
-  rides `reserves`, `savedAtS` is one named field on `Avatar`. The ladders
+  rides `reserves`, `leftAtS` is one named field on `Avatar`. The ladders
   and `_inNight` are runtime only. The bedroll and bed are staged content;
   what they hold of a night is `Soilable`'s shipped state.
 - **P7 load on use** — the `asleep` row is `ensure`d where it is afflicted
@@ -794,8 +818,9 @@ condition cluster through `this.conditions`; a new island is a finding),
 `lint:reconcile-chains`, `lint:test-seams`, `lint:test-bootstrap`,
 `lint:wire-content`, `lint:drive-scripts`, `lint:module-scope`,
 `lint:imports`, `lint:schema` (no new collection), and — after the
-catch-up — cast-in-winter's `lint:clock-fields` (`savedAtS` declares
-`clock: 's'`).
+catch-up — cast-in-winter's `lint:clock-fields` (`leftAtS` declares
+`clock: 's'` — it is a game-time instant, and D11's own shifts must move it
+with the rest).
 
 ---
 
@@ -810,7 +835,7 @@ gates. `pnpm test` once, at code-complete.
 Record each answer in § Risks.
 
 1. Does `PersistableApi.captureAtShutdown()` go through `Avatar.save()`? If
-   not, where does it capture, so `savedAtS` is stamped on that path too.
+   not, where does it capture, so `leftAtS` is stamped on that path too.
 2. How does a wire test set an AppSetting (for `connection.dropGraceMs`)?
 3. What tuner does a fresh wire character bear — a phone, an implant, both?
    (drive 3 needs *only a phone* and *a headset worn*.)
@@ -824,7 +849,10 @@ Record each answer in § Risks.
    (satiation < 25 at 0.02 %/min is ~62 h from full)? (drive 15)
 8. Does `lie` on the YARD's ground under `weather-pin snow` put a clothed
    body in a `shiver` regime (after the catch-up)?
-9. `pnpm test:gym` baseline, to compare after W4 (R1).
+9. Does every `rebaseClocks` implementer, and `WorldClockApi.rebaseHost`,
+   take a **negative** delta (after the catch-up)? (D11's leaving; R5b)
+10. Is a just-materialized Avatar `isLinkdead()` inside `onRestored`
+    (before `enter`)? (D11 step 5)
 
 **Commit:** `plan(sleep): W0 probes recorded`.
 
@@ -888,7 +916,7 @@ read asleep and `look` shows it. **Commit:**
 ### W4 — sleep pressure (D7, D8; S6, S7)
 
 - `lib/reserve/Reserved.ts` (the key constant only — **not** in
-  `defaultBiological()`); `lib/character/Character.ts` installs it.
+  `defaultBiological()`); `lib/character/Avatar.ts` installs it.
 - `lib/metabolism/Metabolic.ts`: `restSleep`, `sleepThrottle`; the slice.
 - `lib/creature/FeltLadder.ts`; `Exerting.ts` and `Vitals.ts` moved onto it.
 - `Exerting.ts`: `sleepinessBand`, the word, the cue. `Creature.ts`: the
@@ -897,9 +925,8 @@ read asleep and `look` shows it. **Commit:**
 - Tests: D7's three constraints; nocturnal mirrors diurnal; the cue once
   per worsening and *rested* once; the throttle at each band and nothing
   else changed (a weary body's `canExert`, capacities and verbs read as a
-  rested one's — AC 7); an animal has no word; a construct with the reserve
-  has no word; breath's and pain's existing cue tests unchanged.
-- `pnpm test:gym` against W0's baseline (R1).
+  rested one's — AC 7); a Cast member and an animal have no reserve, no word and an unthrottled
+  recovery; a construct with the reserve has no word; breath's and pain's existing cue tests unchanged.
 
 **Acceptance:** AC 6, 7, 12 by unit test. (In a standing world the guard
 still drops a jump over four hours until W7.) **Commit:**
@@ -922,6 +949,22 @@ still drops a jump over four hours until W7.) **Commit:**
 **Acceptance:** AC 11, 13. **Commit:**
 `feat(sleep): what you wore, the night's sweat, a bedroll and a nightshirt`.
 
+### W6 — the dropped connection is held, then signs out (D13; S10)
+
+Independent of cast-in-winter; runs before the catch-up.
+
+- `Avatar.ts`: `leftAtS` and its two stamps (`save()` while connected,
+  `onLinkdead()`); the grace timer and its cancel. `AppSettings.ts`: the
+  key, default two real hours; `settings/` seed.
+- **The freeze is not touched.**
+- Tests: a drop stamps `leftAtS` and books the retire; saves while linkdead
+  do not move the stamp; a return inside the window cancels the timer and
+  finds the same body, frozen as it stood; at expiry the body retires; each
+  hold reason keeps it and rechecks.
+
+**Acceptance:** AC 10's first half. **Commit:**
+`feat(sleep): a dropped connection is held two real hours, then signs out`.
+
 ### — catch up —
 
 `git fetch`; confirm cast-in-winter is on `origin/master`
@@ -930,45 +973,41 @@ re-read `ThermalRegulation.ts`, `Metabolic.ts`, `ContainmentLogic.ts`,
 `Vitals.rebaseClocks` and `docs/subsystems/thermal.md` **as merged**, and
 correct this plan's [ciw] lines in place. If it has not merged, see R3.
 
-### W6 — the dropped connection; the freeze retires (D13, D14 first half; S10)
+### W7 — the night; the player's guard retires (D9 heat, D11, D12, D14; S8, S9)
 
-- `Avatar.ts`: the grace timer and its cancel; `AppSettings.ts`: the key.
-- Delete the 13 freeze sites. Rewrite the tests that pin them
-  (`Vitals.dying-disconnect`, `ThermalRegulation.wake`, the characterization
-  suites) to pin the new behavior: a linkdead body ticks.
-- Tests: a drop books the retire; a return inside the window cancels it; at
-  expiry the body retires; each hold reason keeps it.
-
-**Acceptance:** AC 10's first half. **Commit:**
-`feat(sleep): a dropped connection signs out after a grace — the linkdead freeze retires`.
-
-### W7 — the night (D9 heat, D11, D12, D14 second half; S8, S9)
-
-- N15: make the subtree clock walk callable from `Avatar` in the shape the
-  merged code allows. **Stop and ask** if it needs a ceiling rise.
-- `Avatar.ts`: `savedAtS`, `wakeFromAbsence`, the `beginDying` hold.
-- `Metabolic.drainFallow`. Delete the body guards, both predicates and the
-  constants (*Retired*).
+- N15: make the subtree clock walk callable from `Avatar`, with a signed
+  delta, in the shape the merged code allows. **Stop and ask** if it needs
+  a ceiling rise.
+- `Avatar.ts`: the settle in `retireSignedOutBody`; `wakeFromAbsence`; the
+  `isLinkdead` and `beginDying` overrides.
+- `Metabolic.drainFallow`. D14: delete the Metabolic, ThermalRegulation and
+  Wet guards and the two predicates; add the player exemption to the eight
+  surviving body guards. **No other guard or constant is touched.**
 - `Creature.restRead`'s heat term.
-- Tests: `G` under the grace resumes; 8 h in a bed → rested, endurance
+- Tests: `G` under the blip resumes; 8 h in a bed → rested, endurance
   full, *slept well*; 8 h on a cold floor in mail → *slept badly — on the
   ground, in your armor, cold*, less refilled; 30 days → exactly the floor,
   one night's recovery, wounds mended by the whole gap; a bleeding cut →
   blood at the floor, no dying record; a parched body + 8 h → not dying and
   the dwell cleared; an unknown held cause → a diagnostic; a construct →
   clocks shifted, nothing billed; a logged-in sleeper gets **no** floor.
-  Rewrite `Vitals.offline-mend` and the gap characterization tests to the
-  new rule.
+  **A drop:** clocks read late in a two-hour window, then the retire, then
+  a return ten minutes later → one full night billed from the drop, and no
+  hunger for the window. **Every guard on an NPC, an animal and a thing
+  reads as before** (a characterization test per surviving site: a
+  five-hour gap on a non-player body is still dropped). Rewrite the
+  player-body cases in `Vitals.offline-mend` and the gap characterization
+  tests to the new rule; leave the non-player cases untouched.
 
 **Acceptance:** AC 8, 9, 10, 14. **Commit:**
-`feat(sleep): logout is a night — one wake reconcile, bounded, with a floor; the far-past guard retires`.
+`feat(sleep): logout is a night — one wake reconcile, bounded, with a floor; the player's far-past guard retires`.
 
 ### W8 — docs made true, the drive, the walk
 
 - New `docs/subsystems/sleep.md` (the state and the audit table, the
   pressure model and its constraints, the night, the floor, the grace,
   what wakes, the tuner rule). Edits: `connection.md` (L543–550, L878–935),
-  `metabolism.md` (L181–214: the reversal recorded), `harm.md` (the offline
+  `metabolism.md` (L181–214: the freeze bounded, logout a night), `harm.md` (the offline
   carve), `vitals.md`, `exertion.md` (the fifth word, `FeltLadder`),
   `thermal.md`, `cleanliness.md`, `furnishing.md` § Sleep as logout,
   `aether-devices.md`, `reserve.md` (also fix its stale key list),
@@ -993,9 +1032,9 @@ Then `pnpm test` once, and the MR.
 | the body taken | every body verb | `requiresAwake` on the view | — | validators resolve at view preload — ⚠ a mistyped path is the dead link; `lint:command-views` checks the path resolves | — |
 | the room unseen · the name | none | `SensorMixin`, every sensor | `acousticDb`, `payload.text` (shipped) | — | — |
 | aether asleep | `dm` · `reply` · `chat` | shipped | `manifestsAs` on tuner rows (shipped) | `reasons/aether-asleep.yaml` loads at emit | — |
-| the pressure word | none (a live field) | `Character`'s constructor installs the reserve — ⚠ a record saved before this build has no `sleep` key: install-if-absent in `onRestored`, or the word never appears for existing players | `SLEEP` dials in `settings/body.yaml` | the self card subscribes at login; `noteBodyState` pokes | — |
-| a night | none (sign-in) | `Avatar.onRestored` | `savedAtS` — ⚠ 0 on old records: treated as no gap | runs once per materialize; **not** on `claimForLogin` (a body still in the world had no night) | — |
-| the drop grace | none | `Avatar.onLinkdead` | `connection.dropGraceMs` | the settings seed | — |
+| the pressure word | none (a live field) | `Avatar`'s constructor installs the reserve — ⚠ a record saved before this build has no `sleep` key: install-if-absent in `onRestored`, or the word never appears for existing players | `SLEEP` dials in `settings/body.yaml` | the self card subscribes at login; `noteBodyState` pokes | — |
+| a night | none (sign-in) | `Avatar.onRestored` | `leftAtS` — ⚠ 0 on old records: treated as no gap | runs once per materialize; **not** on `claimForLogin` (a body still in the world had no night) | — |
+| the drop grace | none | `Avatar.onLinkdead` | `connection.dropGraceMs` (two real hours) | the settings seed — ⚠ a missing seed must fall back to the default, never to 0 (an instant retire on every blip) | — |
 | the bedroll | `unfold`, `lie` (shipped) | `FoldableMixin` contributes `unfold`; the `lie` slot | the row | the store's `stockLines` clone it | `lie`'s `requires: [PosturedMixin]`; folded refuses in `Slotted.canOccupy` |
 | the nightshirt | `wear` (shipped) | `Wearable` | the row; its fabric form row must exist (`lint:content-refs`) | stock line | — |
 | warm beds | `lie` | shipped | `warmth:` | — | — |
@@ -1016,7 +1055,7 @@ Then `pnpm test` once, and the MR.
 | 7 exhaustion slows recovery and nothing else | W4 | the AC 7 unit test; drive 9 |
 | 8 sign-out reads as a night, told how it went | W5, W7 | unit; drive 11, 12 |
 | 9 no worse than hungry and thirsty, never dying | W7 | unit; drive 15, 16; soak S1 |
-| 10 a drop: grace, then a sign-out; holds kept | W6, W7 | unit; drive 17 |
+| 10 a drop: held for the window, then a sign-out from the drop; holds kept | W6, W7 | unit; drive 17 |
 | 11 the night sweats the inner layer and the bed | W5 | unit; drive 13, 14; soak S2 |
 | 12 a species that does not sleep | W1, W4 | unit; drive 18 |
 | 13 a bedroll, a nightshirt, warm beds, sold | W5 | `lint:content-refs`; drive 20; the walk buys both |
@@ -1062,13 +1101,13 @@ jump).
 | 14 | a soiled bed rests worse | staged | staged | `testharness soil <bed> sweat <amount>` to `soiled`; a night → less refilled than step 11 |
 | 15 | the floor of a long absence | short | staged | `close()`; day-long jumps (W0 probe 7 says how many — R6); `open()` → *hungry* and *thirsty*, never *starving*/*parched*; `testharness body` shows no dying record |
 | 16 | a night never kills | short | staged | `body-wound … edge` to an open bleeding cut; `lie`; `close()`; 8 h; `open()` → conscious, not dying |
-| 17 | a dropped connection | short | staged | grace set short (W0 probe 2); `drop()` in YARD → body present; past the grace → gone; hours; `open()` → there, lying, *slept badly — on the ground*. Then `drop()` mid-fight → the body stays |
+| 17 | a dropped connection | short | staged | the window shortened through `connection.dropGraceMs` (W0 probe 2); `drop()` in YARD → body present and held (a second session `look`s; `testharness body` shows hunger unmoved across a `clock-advance`); `open()` inside the window → the same body, no told line. `drop()` again; past the window → gone; hours; `open()` → there, lying, *slept badly — on the ground*, the night counted from the drop. Then `drop()` mid-fight → the body stays |
 | 18 | a body that doesn't sleep | instant | staged | `testharness species <name> …/tutor-bot/mk-iv`; a day awake → no word; `sleep` → *You do not sleep.* |
 | 19 | restart | short | staged | one session asleep, one weary; `restartWorld()`; reopen → asleep; *weary* |
 | 20 | light | instant | player | `look` at the bedroll and the nightshirt in lit HALL; a sleeper in the dark CELLAR still has the BODY row |
 
 **Tools this build owes:** `testharness soil` (D17). Everything else is
-shipped. The drop grace is staged through the setting, not a new tool.
+shipped. The drop window is staged through the setting, not a new tool.
 
 **The soak drive** — `packages/wire/tests/sleep.soak.dirty.wire.test.ts`
 (`pnpm wire:soak sleep`), after merge, never blocking:
@@ -1085,7 +1124,7 @@ wake; sign out in the Duncan Hall bed and return to the told line.
 
 **Gates:** the named lints per wave; `test:near` reflexively;
 `trade-medicine`'s and `eternal-university`'s vitest where touched; the
-client's tests in W4; `test:gym` in W4; `pnpm test` exactly once at
+client's tests in W4; `pnpm test` exactly once at
 code-complete and again at `/finalize`.
 
 ---
@@ -1095,40 +1134,43 @@ code-complete and again at `/finalize`.
 **For the owner — where the plan decides something the requirements left
 open, or reads them one way.** Scope is not reopened.
 
-- **R1 · The Cast gets tired and cannot sleep.** D7 puts the reserve on
-  every person. An NPC has no way to sleep until npc-behavior builds it, so
-  after a waking day every Cast member reads *exhausted* and recovers
-  endurance at half rate, for good. That is the honest body the
-  requirements ask to expose (*"an NPC's pressure is an input to its own
-  decisions"*), and S7's title says *"a player"*. Animals are untouched
-  (no reserve). **Default taken:** honest, on every person. The one-line
-  alternative is to install the reserve on `Avatar` only and expose nothing
-  for NPCs. W4 runs `test:gym` to price it.
-- **R2 · Retiring the far-past guard reaches every body, not only a
-  player's.** Vitals', Respiration's, Caster's and passive Thermal's guards
-  are unconditional today; deleting them means an in-story NPC or animal
-  nobody has read for more than four game hours bleeds, festers and breathes
-  across the whole gap. cast-in-winter already made that true for hunger
-  and cold. **Fallback if the owner wants NPCs left alone:** keep those
-  guards and have the wake reconcile live the night in two four-hour halves
-  (a negative clock shift per half) — it works, and it is a workaround for
-  a constant.
-- **R3 · cast-in-winter is a real dependency of W6–W7.** They need its
-  clock walk, its heat budget and its narrowed guard. If it has not merged
-  when W5 lands, build W8's docs, drive file and walk for AC 1–7, 11–13,
-  report, and wait for the merge — do not rebuild its walker here.
+- **R1 · ✅ DECIDED (owner, 2026-11-29): pressure is the played body's
+  only.** The reserve is on `Avatar`; the Cast and every animal carry no
+  pressure, no word and no throttle. This supersedes the requirements'
+  Non-goal line *"this build exposes an NPC's pressure as an input to its
+  deliberation"* and S7's last sentence — nothing is exposed; the reserve
+  reaches NPCs with their sleep (Deferred seams). No combat or bench number
+  moves, so no `test:gym` run is owed.
+- **R2 · ✅ DECIDED (owner, 2026-11-29): only the player's body loses its
+  far-past guard.** Every guard on a body nobody plays, and on every thing,
+  stays as master and cast-in-winter leave it (D14; survivors under C2;
+  they retire with thermal-slate's one reconcile shape). The price is a
+  player-exemption read at eight guard sites.
+- **R3 · cast-in-winter is a real dependency of W7.** It needs the clock
+  walk, the heat budget and the narrowed guard. If it has not merged when
+  W6 lands, build W8's docs, drive file and walk for AC 1–7, 11–13 and
+  AC 10's first half, report, and wait for the merge — do not rebuild its
+  walker here.
 - **R4 · A logged-in sleeper has no floor (D12).** Asleep and present, you
   can starve or bleed out. The requirements give the floor to absence
   (*"absence must never kill you"*) and say nothing of this case.
+- **R5b · The leaving winds the held window out of the clocks with a
+  negative shift.** cast-in-winter's walk only ever shifts forward. If W0
+  probe 9 finds an implementer that cannot take a negative delta, the
+  fallback is a second stored fact on `Avatar` (`heldUntilS`, the game
+  second of the retire) and a forward-only shift at the return — recorded
+  here so the owner has seen it; the build need not stop.
+- **R5c · A drop's held window mends nothing**, and the mend that runs at
+  the return counts from the window's end, not the drop — the shipped
+  linkdead rule, unchanged.
 - **R5 · The bedroll as a row on `FoldingChair`.** If W0 probe 6 fails
   (the constructor's `fixedInPlace` wins, or a carried Chair misbehaves),
   the fallback is a thin class in `generic-objects/src/thing/Bedroll.ts`
   (`FoldableMixin(Chair)` un-fixed) — one instanceable class, no new
   category.
-- **R6 · Drive 15's *"two game days"* may not read *hungry*.** From a full
-  stomach, satiation crosses 25 % after ~62 game hours; thirst crosses at
-  ~39. The drive uses as many day-long jumps as W0 probe 7 measures (likely
-  three). The requirement's number is illustrative; AC 9 is unaffected.
+- **R6 · Drive 15 is three day-long jumps** (requirements, updated
+  2026-11-29): from a full stomach satiation reads *hungry* after ~62 game
+  hours. W0 probe 7 confirms the count from a fresh character.
 - **R7 · AC 9 read literally raises a starving body to the floor.** A body
   that signed out *starving* wakes *hungry*. The alternative — never
   worse than it lay down — would let a month away end in death minutes
@@ -1145,8 +1187,8 @@ open, or reads them one way.** Scope is not reopened.
 - **R10 · The wake reconcile is retroactive.** Nothing happens to the body
   at sign-out; the night is billed at the return. Observable behavior is S8
   exactly, and it makes a restart and a quick relog free without a second
-  stored fact. A return inside the grace after an explicit sign-out resumes
-  awake with no told line.
+  stored fact. A return within five real minutes of an explicit sign-out
+  resumes awake with no told line.
 - **R11 · The night's heat is the heat at waking.** The budget reads the
   place's air when the body is restored, not across the hours away
   (weather is stateless and the body was not there).
@@ -1157,37 +1199,49 @@ open, or reads them one way.** Scope is not reopened.
 
 - **R13 · `Vitals.ts`, `Metabolic.ts` and `Avatar.ts` are large and
   shared**, and cast-in-winter touches the first two. W1–W5 edit regions it
-  does not (consciousness, the slice list, the row); W6–W7 edit the lines it
+  does not (consciousness, the slice list, the row); W7 edits the lines it
   does, after the catch-up.
 - **R14 · ~60 view edits in W2** are mechanical; the lint rule is what
   proves the set complete. Run each touched pack's vitest.
 - **R15 · The breath and pain refactor onto `FeltLadder`** must leave their
   shipped tests green untouched. If a test needs editing, the ladder is
   wrong, not the test.
-- **R16 · Characterization suites pin the freeze and the guard**
+- **R16 · Characterization suites pin the guard**
   (`Metabolic.coupled.characterization`, `couplings.characterization`,
-  `Vitals.offline-mend`, `Vitals.dying-disconnect`). Each rewrite states
-  the old and the new rule in its header.
+  `Vitals.offline-mend`). Only their player-body cases change, each stating
+  the old and the new rule in its header. The freeze's tests
+  (`Vitals.dying-disconnect`, `ThermalRegulation.wake`) must pass
+  **unedited**.
 - **R17 · Message order at the return.** The told line must follow the
   login's own arrival text. If the walk shows it first, order it at the
   emit, never with a delay.
 
 **Stop and ask, rather than guess:** a new collection, a new module
-category, an eslint exception, any ceiling rise, a second stored fact for
-the night, any change to what an *unconscious* body may do, or a need to
+category, an eslint exception, any ceiling rise, a stored fact for the night
+beyond `leftAtS` and R5b's named fallback, any guard change on a body nobody
+plays, any change to what an *unconscious* body may do, or a need to
 reimplement cast-in-winter's walk.
 
 ---
 
 ## Deferred seams
 
-- **NPCs and animals going to bed** — `getReserve('sleep')` and
-  `fallAsleep()`/`wake()` are callable by a brain →
+- **NPCs could sleep while they are off stage** (owner, 2026-11-29).
+  cast-in-winter makes off shift *out of the story*, so an NPC's sleep can
+  live there: the time away is its night, billed at its return as a
+  player's is. That build adds the `sleep` reserve to the Cast **together
+  with** their sleep — never the need without the means. `fallAsleep()` /
+  `wake()` are already callable by a brain →
   [npc-behavior-slate](../slates/engine/npc-behavior-slate.md),
   household-lifecycle-slate.
+- **The far-past guard on every body but a player's, and on things**
+  (Vitals, Respiration, Caster, passive Thermal; Burner, Combustible, the
+  mainspring) → thermal-slate's one reconcile shape. D14's
+  `!isHasInteractive` reads go with them.
 - **A body that stays in the world when its player drops; standing orders**
   → [absent-body-slate](../slates/engine/absent-body-slate.md). The grace
-  timer's callback is the one place that would choose *stay* over *retire*.
+  timer's callback is the one place that would choose *stay* over *retire*;
+  the freeze goes when a body may stay.
 - **Inns, safe by contract** → [insurance-slate](../slates/society/insurance-slate.md).
 - **A sleeping draught; sleep that consolidates learning; sleep as the
   mind's relief** — a toxin row declaring `sleep`; the reserve at waking →
@@ -1195,8 +1249,8 @@ reimplement cast-in-winter's walk.
   [mind-slate](../slates/engine/mind-slate.md) M6.
 - **A construct's charge as its rest** — `sleeps: false` is the declaration
   it needs → [daves-bar-slate](../slates/world/daves-bar-slate.md).
-- **The far-past guard on things** (Burner, Combustible, the mainspring) and
-  **`Olfactory.freezeNose`** → a note in sleep-slate at the sweep.
+- **The linkdead freeze and `Olfactory.freezeNose`** — bounded here, not
+  removed → absent-body-slate.
 - **Loud noise that wakes; a stealth contest against a sleeper** — D5's
   threshold is where each attaches → physiology-slate Part 7d.
 
