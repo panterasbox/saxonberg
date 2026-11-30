@@ -180,6 +180,26 @@ chasing another:
 6. **When Dave greets you, the bartender may or may not as well** — and when both do, **the bartender's greeting is
    theirs, not his**: the contrast shows who each of them is (Remy's would not be *"Hello"*).
 
+#### The introduction (2026-11-29) **[DECIDED — the owner; lines DRAFT]**
+
+The owner: *"he'd keep it short, just get a name and give them a warm welcome, ask if they need anything … nothing too
+deep just an opportunity for people to talk and be listened to. he's been a bartender a long time he's used to listening
+to people and realizes that a lot of people that come into a bar like that just need someone to listen to them. and if
+they dont have much to say he'd keep it short."*
+
+1. **He asks whether you have been in before** — he is not always out front, so he does not assume.
+2. **Never been →** *how did you find the place?* · **Been coming →** *how long?*
+3. **He gets a name, gives a warm welcome, asks if you need anything.** Nothing deep.
+4. ⭐ **Listening is an act.** If you talk, he listens — attentive, brief acknowledgments, never pretending to parse what
+   you said — and he stays as long as you keep talking. If you have little to say, he keeps it short.
+5. **Draft:**
+   - *Dave makes his way over.* "Hello. I'm Dave — this is my place. Have you been in before?"
+   - first time → "Then welcome. How did you find us?" · been in → "Forgive me, I'm not always out front. How long
+     have you been coming in?"
+   - while you talk → *Dave listens, nodding.* / "Mm." / "Is that right."
+   - then → "What should I call you?" → "Hello, Iffy. Anything you need, ask whoever's behind the bar — or me."
+   - little to say → "Then I'll let you get back to it. Welcome, Iffy."
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
