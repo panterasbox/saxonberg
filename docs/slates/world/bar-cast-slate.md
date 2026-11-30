@@ -441,6 +441,19 @@ listening, given room):
 | *Dave takes a stool out from under the bar, looks at it, and puts it back without sitting.* | nobody seated |
 | "Quiet one." *(to the bartender, low)* | a bartender on, the room empty |
 
+**A busy night** (accepted) — he never takes the bar, but reads where the pressure is and eases it from the floor;
+carrying empties is the one place he touches the work (clearing the way so the bartender can tend), and *steps between*
+is his first move in keeping order, before it is the bartender's call:
+
+| the act | it needs |
+|---|---|
+| *Dave moves through the crowd sideways, a hand on a shoulder here and there, never stopping long.* | the room busy |
+| *Dave collects an armful of empties from the end of the bar and takes them through to be washed.* | dirty glasses stacking up (dishes) |
+| *Dave catches the eye of someone waiting and holds up a finger:* "She'll be right with you." | a patron waiting to order, the bartender busy |
+| *Dave leans in to Mara, low:* "Two waiting at the end." | patrons waiting, unnoticed |
+| *Dave steps between two people whose voices are rising, all smiles, and the moment passes.* | raised voices — brewing, not yet trouble |
+| *Dave glances at the door, at the room, and at the door again.* | the room near capacity |
+
 #### Dave — what is left (2026-11-29)
 
 Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
