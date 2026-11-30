@@ -40,8 +40,9 @@ data:
             knows: /world/terminus/hearts-delight/brickfield
         # ⭐ The drying stove (the ceramics browser walk): on shift she keeps it
         # going with the cordwood by the door, so the ware on the boards does
-        # not freeze. Told which fire and what fuel — the kiln and its charcoal
-        # are fired on her own schedule above.
+        # not freeze. WHICH fire and what fuel is the seat's (this duty's
+        # config, cast-in-winter D12) — the kiln and its charcoal are fired on
+        # her own schedule above.
         - brain: /lib/behavior/stokes
           trigger: candidate
           config:
@@ -82,8 +83,6 @@ data:
       schedule:
         - { days: [0, 1, 2, 3, 4, 5], hours: [6, 18] }
   banksAt: goodkin
-  # ⭐ Off shift a hand is out of the narrative (persistence-model D15).
-  offShift: out
   operatingLocations:
     - /world/terminus/hearts-delight/brickfield/place/potters-shop
     - /world/terminus/hearts-delight/brickfield/thing/ware-shelf

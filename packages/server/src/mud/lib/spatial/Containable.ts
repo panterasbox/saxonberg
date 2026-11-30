@@ -49,6 +49,7 @@ import type { ActRefusal } from '../craft/ActPlan';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { MixinApi } from '../../api/mixin';
+import { Mixins } from '../mixin';
 import { ContainmentApi } from '../../api/containment';
 import { StuffApi } from '../../api/stuff';
 import {
@@ -56,6 +57,13 @@ import {
   type SubscribableFieldDescriptor,
 } from '../../api/subscription';
 import { Placement } from './Placement';
+
+declare module '@saxonberg/types' {
+  interface AbortReasonRegistry {
+    /** ⭐ The actor left the story — off shift to nowhere (cast-in-winter D7). */
+    'left-story': true;
+  }
+}
 import { Placements } from './Placement';
 
 /**
@@ -135,6 +143,14 @@ export interface Containable {
    * Pass `null` to clear (apple lifted off the desk).
    */
   _setPlacement(host: (Stuff & Placing) | null, name?: string): void;
+  /** When this thing left the story, game seconds, or 0 (cast-in-winter D7). */
+  getOutOfStorySinceS(): number;
+  /** Stamp when this thing left the story — `ContainmentApi.move`'s alone (D7). */
+  _setOutOfStorySinceS(value: number): void;
+  /** ⭐ Is this thing out of the story — its chain ends in nothing, not a place (D7)? */
+  isOutOfStory(): boolean;
+  /** ⭐ Since when it (or what it is in) left the story, game seconds, or 0 (D7). */
+  awayFromStorySinceS(): number;
 
   /**
    * @hook ⭐ The placement pair just changed from `was` to `now` (member
@@ -305,7 +321,65 @@ export function ContainableMixin<TBase extends MixinConstructor>(Base: TBase) {
       // read. Neither is persistent — see the field docs below.
       environment: { ref: 'instance', lifetime: 'weak' },
       _placementHost: { ref: 'instance', lifetime: 'weak' },
+      // ⭐ When this thing left the story (cast-in-winter D7) — game
+      // seconds, 0 while in it. Not a `clock` field: it is the measure of
+      // the shift, never shifted itself. Persisted, so a restart while out
+      // of the story still knows how long it has been away.
+      outOfStorySinceS: { persistent: true, runtimeState: true, clock: false },
     };
+
+    /** Game seconds this thing left the story at, or 0 (D7). */
+    public outOfStorySinceS = 0;
+
+    /** When this thing left the story, game seconds, or 0 while it is in it (D7). */
+    public getOutOfStorySinceS(): number {
+      return this.outOfStorySinceS;
+    }
+
+    /** Stamp (or clear, `0`) when this thing left the story — the move's alone (D7). */
+    @CallSecurity(FromContainmentApi)
+    @Final
+    @Unshadowable
+    _setOutOfStorySinceS(value: number): void {
+      this.outOfStorySinceS = Number.isFinite(value) && value > 0 ? value : 0;
+    }
+
+    /**
+     * ⭐ **Is this thing out of the story?** (cast-in-winter D7) — its
+     * container chain ends in nothing rather than in a place: an off-shift
+     * hand gone home to nowhere, the milk in its pail. A room nobody is in
+     * is IN the story. (A body somebody plays is never STAMPED out of it —
+     * the move's walker skips it: a player is destructed at sign-out.)
+     */
+    /**
+     * ⭐ Since when this thing — or what it is in — has been away from the
+     * story, game seconds, or 0 (D7): the nearest stamp up its chain, never
+     * past a place. A thing that never entered the story (a fresh clone not
+     * yet placed) has no stamp, and its clock runs as it always did.
+     */
+    public awayFromStorySinceS(): number {
+      let node = this as unknown as Stuff;
+      for (let i = 0; i < 64; i++) {
+        if (node.isPlace() || !MixinApi.isContainable(node)) return 0;
+        const since = node.getOutOfStorySinceS();
+        if (since > 0) return since;
+        const up = node.getContainer();
+        if (up === null) return 0;
+        node = up as unknown as Stuff;
+      }
+      return 0;
+    }
+
+    public isOutOfStory(): boolean {
+      let node = this as unknown as Stuff;
+      for (let i = 0; i < 64; i++) {
+        if (node.isPlace()) return false;
+        const up = MixinApi.isContainable(node) ? node.getContainer() : null;
+        if (up === null) return true;
+        node = up as unknown as Stuff;
+      }
+      return false;
+    }
 
     /**
      * ⭐ Rung 1 of the containment read: a ref record carries HOW this

@@ -143,13 +143,13 @@ export default class Cocoons extends CocoonsBase implements CocoonSeedable {
     lotMeanMg: { persistent: true, stackIdentity: true, authorable: true },
     lotGeneticMg: { persistent: true, stackIdentity: true, authorable: true },
     pebrineLoad: { persistent: true, stackIdentity: true, authorable: true, spoiler: 1 },
-    spunAt: { persistent: true, stackIdentity: true, authorable: true },
+    spunAt: { persistent: true, stackIdentity: true, authorable: true, clock: 's' },
     stifleS: { persistent: true },
     scorchS: { persistent: true },
     stifled: { persistent: true, stackIdentity: true, authorable: true },
     scorched: { persistent: true, stackIdentity: true, authorable: true },
     pierced: { persistent: true, stackIdentity: true, authorable: true },
-    cocoonStamp: { persistent: true },
+    cocoonStamp: { persistent: true, clock: 's' },
   };
 
   static markupAugmenters: MarkupAugmenter[] = [heftAugmenter];

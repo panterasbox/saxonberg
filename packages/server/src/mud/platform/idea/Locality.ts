@@ -276,6 +276,8 @@ export default class Locality extends Idea {
     name: { persistent: true },
     _address: { persistent: true },
     _weatherPin: { persistent: true },
+    // ⭐ The town's commons — what in it is PUBLIC (cast-in-winter D11).
+    commons: { persistent: true, authorable: true },
     _climateLean: { persistent: true },
     _precipitationIntensity: { persistent: true, authorable: true },
     _governmentKey: { persistent: true },
@@ -576,6 +578,33 @@ export default class Locality extends Idea {
   }
 
   // ---------- weather pin (Locality tier) ----------
+
+  /**
+   * ⭐ **What in this town is public** (cast-in-winter D11): the places and
+   * fixtures anybody may use — the market standpipe, the bread counter,
+   * the baths. A town-tier fact: whether a pump is the parish's is the
+   * town's to say. A hand whose work and home do not answer a need goes to
+   * the commons for it; nothing here says how much, or which need — the
+   * fixtures say that themselves.
+   */
+  public commons: string[] = [];
+
+  /** The public places and fixtures, as row paths. */
+  public getCommons(): readonly string[] {
+    return this.commons;
+  }
+
+  /** The applier's setter: a list of row paths; anything else throws. */
+  public setCommons(value: unknown): void {
+    if (value == null) {
+      this.commons = [];
+      return;
+    }
+    if (!Array.isArray(value) || value.some((v) => typeof v !== 'string' || v.trim() === '')) {
+      throw new Error(`Locality.commons: expected a list of row paths, got ${JSON.stringify(value)}`);
+    }
+    this.commons = value.map((v: string) => v.trim());
+  }
 
   public getWeatherPin(): WeatherPin | null {
     return this._weatherPin;

@@ -19,5 +19,8 @@ data:
   # A seat that fulfils `smithing` is one only a smith can serve
   # (lint:dossiers): the claim is who she is, not what the seat gives.
   archetype: smith
+  # ⭐ Off shift she stays at the forge (cast-in-winter D17): the drives
+  # watch her NOT working there.
+  presence: { offShift: here }
   competence:
     - { discipline: smithing, asserting: competent }

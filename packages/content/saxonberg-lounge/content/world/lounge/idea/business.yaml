@@ -216,12 +216,6 @@ data:
     # ⚠ AFTER the room: index 0 is where the house stands its people.
     # The counter is the one a sale settles at (lint:shopfronts).
     - /world/lounge/thing/bar-counter
-  # ⭐ Where the cast wait when they are off shift. One fact on the HOUSE,
-  # where it used to be the same path repeated in four people's `shifts`
-  # config — the shape that lets one of them say something different by
-  # accident. The roster tick moves them; no brain polls for it.
-  # ⭐ Off shift a hand is out of the narrative (persistence-model D15).
-  offShift: out
 
   # The par manifest — what the house means to keep on hand, and where it
   # buys it. Every line is bought from the one distributor (distribution's cash-and-carry, where every producer outfit consigns). Spirits,

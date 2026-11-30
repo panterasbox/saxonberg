@@ -83,7 +83,7 @@ describe("ThermalRegulation ← wetness coupling", () => {
     BiomeApi.invalidateRootBiomeCache();
   });
 
-  it("a wet body resolves a lower effective ambient (loses heat faster)", async () => {
+  it("⭐ a wet body loses heat faster: its conductance is higher in the same air (cast-in-winter D1)", async () => {
     const room = coldRoom();
     const wet = await regBody(room);
     const dry = await regBody(room);
@@ -92,10 +92,12 @@ describe("ThermalRegulation ← wetness coupling", () => {
     await wet.restamp();
     await dry.restamp();
 
-    expect(effAmb(wet)).toBeLessThan(effAmb(dry));
-    // The dry body is unchanged from pre-Wave-2: at/above the cold biome
-    // temperature (no wind, no wet fold).
-    expect(effAmb(dry)).toBeGreaterThanOrEqual(COLD_K - 0.5);
+    // The wet is the budget's conductance, not a colder air: both bodies
+    // stand in the same air, and the wet one leaks heat faster.
+    expect(effAmb(wet)).toBeCloseTo(effAmb(dry), 6);
+    const g = (c: Creature): number =>
+      (c as unknown as { heatBudget(): { conductanceWPerK: number } }).heatBudget().conductanceWPerK;
+    expect(g(wet)).toBeGreaterThan(g(dry) * 1.5);
   });
 
   it("a dry body is unaffected by the coupling", async () => {

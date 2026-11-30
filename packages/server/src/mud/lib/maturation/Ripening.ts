@@ -109,7 +109,7 @@ export function RipeningMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     static fieldMeta: FieldMeta = {
       ripeningPhase: { persistent: true, runtimeState: true },
       ripenessFraction: { persistent: true, runtimeState: true },
-      ripeningStamp: { persistent: true, runtimeState: true },
+      ripeningStamp: { persistent: true, runtimeState: true, clock: 's' },
       ripeningProfilePath: { persistent: true, runtimeState: true },
       ripeningMaterialPath: { persistent: true, runtimeState: true },
       ripeningInputBand: { persistent: true, runtimeState: true },

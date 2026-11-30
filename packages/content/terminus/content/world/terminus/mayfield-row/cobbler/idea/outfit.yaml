@@ -37,5 +37,3 @@ data:
   operatingLocations:
     - /world/terminus/mayfield-row/cobbler/place/shop
     - /world/terminus/mayfield-row/cobbler/thing/slate
-  # ⭐ Off shift a hand is out of the narrative (persistence-model D15).
-  offShift: out

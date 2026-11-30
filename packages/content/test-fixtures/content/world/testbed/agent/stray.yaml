@@ -1,0 +1,15 @@
+# The stray (cast-in-winter step 9) — ⚠ TEST-ONLY. A person with no job, no
+# home and a town that offers nothing: the honest path to a death of
+# neglect, found where it stood and reported.
+class: /platform/agent/Extra
+extends: /stuff/agent/person
+data:
+  keywords: [stray, person]
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  lifecycleState: alive
+  # ⭐ It answers to the venue (lint:identity): an unrostered Extra names its institution.
+  institution: /world/testbed/idea/venue
+  shortDescription: stray
+  register: indefinite
+  longDescription: |
+    A thin person in thin clothes, standing in a field as if waiting for something that is not coming.

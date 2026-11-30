@@ -6,6 +6,7 @@
 // the face is `@TestOnly`, so outside a test world none of this is
 // reachable at all. See docs/testing.md § The soak lane.
 
+import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
 import { Mixins } from '../../../lib/mixin';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
@@ -57,6 +58,7 @@ import type { FramePos } from '../../../lib/expanse/Frame';
 import {
   WEATHER_PROFILES,
   type WeatherPinMode,
+  type WeatherPin,
   type WeatherType,
 } from '../../../lib/weather/WeatherType';
 
@@ -149,7 +151,7 @@ export interface WeatherPinReport {
   /** The Locality pinned — the one covering the scope asked for. */
   readonly locality: string;
   /** The pin now on it, or null once released. */
-  readonly pin: { type: WeatherType; mode: WeatherPinMode } | null;
+  readonly pin: { type: WeatherType; mode: WeatherPinMode; airK?: number } | null;
 }
 
 /**
@@ -258,6 +260,8 @@ export interface BodyReport {
   readonly capacities: Readonly<Record<string, string>>;
   readonly missing: readonly string[];
   readonly massKg: number | null;
+  /** ⭐ The heat budget as it stands (cast-in-winter W1): air, clo, watts made and lost, regime. */
+  readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
 }
@@ -393,7 +397,20 @@ export class TestHarnessLogic extends ApiLogic {
           `knows ${Object.keys(WEATHER_PROFILES).join(', ')}`,
       );
     }
-    return this.setPin(scope, { type: type as WeatherType, mode });
+    // An air pin outlives a change of kind: only `weather-unpin` drops it.
+    const airK = (await this.localityOf(scope)).getWeatherPin()?.airK;
+    return this.setPin(scope, { type: type as WeatherType, mode, ...(airK !== undefined ? { airK } : {}) });
+  }
+
+  /** See {@link TestHarnessApi.pinAir}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async pinAir(scope: string, airK: number | null): Promise<WeatherPinReport> {
+    if (airK !== null && !(Number.isFinite(airK) && airK > 150 && airK < 360)) {
+      throw new Error(`testharness air-pin: ${airK} K is not an air temperature (150–360 K)`);
+    }
+    const current = (await this.localityOf(scope)).getWeatherPin();
+    const { airK: _old, ...kind } = current ?? { type: 'clear' as WeatherType, mode: 'frozen' as WeatherPinMode };
+    return this.setPin(scope, airK === null ? kind : { ...kind, airK });
   }
 
   /** See {@link TestHarnessApi.unpinWeather}. */
@@ -569,6 +586,7 @@ export class TestHarnessLogic extends ApiLogic {
       capacities,
       missing: vitals?.getMissingParts().map((p) => p.key) ?? [],
       massKg: MixinApi.isTangible(body) ? body.getMass().rawValue() : null,
+      budget: MixinApi.isThermalRegulation(body) ? body.heatBudget() : null,
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };
@@ -820,7 +838,7 @@ export class TestHarnessLogic extends ApiLogic {
     const pin = locality.getWeatherPin();
     return {
       locality: locality.getTemplatePath() ?? '?',
-      pin: pin ? { type: pin.type, mode: pin.mode } : null,
+      pin: pin ? { type: pin.type, mode: pin.mode, ...(pin.airK !== undefined ? { airK: pin.airK } : {}) } : null,
     };
   }
 
@@ -963,13 +981,13 @@ export class TestHarnessLogic extends ApiLogic {
   // `snow` lies on the ground and freezes the mere, not just a word.
   private async setPin(
     scope: string,
-    pin: { type: WeatherType; mode: WeatherPinMode } | null,
+    pin: WeatherPin | null,
   ): Promise<WeatherPinReport> {
     const locality = await this.localityOf(scope);
     locality.setWeatherPin(pin);
     const where = locality.getTemplatePath() ?? '?';
     console.info(
-      `TestHarness: weather ${pin ? `pinned ${pin.type} (${pin.mode})` : 'unpinned'} at ${where}`,
+      `TestHarness: weather ${pin ? `pinned ${pin.type} (${pin.mode})${pin.airK !== undefined ? ` air ${pin.airK} K` : ''}` : 'unpinned'} at ${where}`,
     );
     // ⭐ Applied NOW, as a segment boundary applies the weather: every
     // occupied room restamps its ambient, puddles accrue, and rain wets

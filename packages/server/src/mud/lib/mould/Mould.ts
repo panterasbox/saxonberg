@@ -311,13 +311,13 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       breaksTo: { persistent: true, authorable: true, ref: 'identity:kind' },
       impression: { persistent: true, authorable: true, runtimeState: true },
       setProgress: { persistent: true, runtimeState: true },
-      setStamp: { persistent: true, runtimeState: true },
+      setStamp: { persistent: true, runtimeState: true, clock: 's' },
       setPressed: { persistent: true, runtimeState: true },
       pourSuperheatK: { persistent: true, runtimeState: true },
       blown: { persistent: true, runtimeState: true },
       setDrainedKg: { persistent: true, runtimeState: true },
       setLoadN: { persistent: true, runtimeState: true },
-      wakeAtS: { persistent: true, runtimeState: true },
+      wakeAtS: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     static __validateComposition__(ctor: AnyConstructor): void {

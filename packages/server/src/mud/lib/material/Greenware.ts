@@ -174,7 +174,7 @@ export function GreenwareMixin<TBase extends MixinConstructor<Stuff & Wet & Mois
     static fieldMeta: FieldMeta = {
       greenRuin: { persistent: true, runtimeState: true },
       greenBurstBy: { persistent: true, runtimeState: true },
-      greenCheckedS: { persistent: true, runtimeState: true },
+      greenCheckedS: { persistent: true, runtimeState: true, clock: 's' },
       greenLastDryness: { persistent: true, runtimeState: true },
       greenLastWetness: { persistent: true, runtimeState: true },
       greenWetted: { persistent: true, runtimeState: true },

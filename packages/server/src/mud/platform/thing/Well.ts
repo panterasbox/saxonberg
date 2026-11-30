@@ -101,7 +101,7 @@ export default class Well extends WellBase implements LiftSource, PumpSource {
     bodyM3: { persistent: true, authorable: true },
     rechargeM3PerDay: { persistent: true, authorable: true },
     drawnM3: { persistent: true, runtimeState: true },
-    bodyStamp: { persistent: true, runtimeState: true },
+    bodyStamp: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /** Sideways: anyone at the well can try its handle. */

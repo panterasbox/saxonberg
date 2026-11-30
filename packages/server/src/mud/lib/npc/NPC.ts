@@ -23,6 +23,14 @@ import { CostumedMixin } from '../stuff/Costumed';
 import { PropsMixin } from '../stuff/Props';
 import { BehavedMixin } from '../behavior/Behaved';
 import type { FieldMeta } from '../mixin';
+import { Presence, type PresenceData } from './Presence';
+import { Urgency, URGENCY_BANDS } from '../behavior/Urgency';
+import { AddressApi } from '../../api/address';
+import { BankingApi } from '../../api/banking';
+import { CommandLineApi } from '../../api/command-line';
+import type { Container } from '../spatial/Container';
+import { Quantity } from '../quantity';
+import type { OffShiftPlacement } from '../employment/Employed';
 import type { LentBehavior } from '../behavior/brain';
 import type { Stuff } from '../stuff/Stuff';
 import type { Organization } from '../employment/Organization';
@@ -61,13 +69,107 @@ interface HeldSeat {
   covered: boolean;
 }
 
+/** What a body can be uncomfortable with — the code says what the body FEELS ("needs" is taken). */
+export type Discomfort = 'cold' | 'thirst' | 'hunger';
+const DISCOMFORTS: readonly Discomfort[] = ['cold', 'thirst', 'hunger'];
+
+/** How much warmer than here a place must be to be worth going to for warmth, K. */
+const WARMER_BY_K = 3;
+
+/** The share of its purse a hand will spend on a meal (the `eats` brain's rule, folded in). */
+const SPEND_FRACTION = 0.25;
+
+/** A word the verbs will find this thing by — its first keyword. */
+function keywordOf(thing: Stuff): string | null {
+  if (!MixinApi.isPerceptible(thing)) return null;
+  const words = thing.getKeywords();
+  return words.length > 0 ? CommandLineApi.word(words[0]!) : null;
+}
+
+/** The conditions a body gets from neglect — what a role's fresh body sheds (D17). */
+const NEGLECT = ['/thermal/hypothermia', '/thermal/hyperthermia', '/metabolism/starvation', '/metabolism/dehydration'];
+
 export class NPC extends NPCBase {
   static fieldMeta: FieldMeta = {
     // ⭐ What each seat's kit put on this body, by source, as chattel ids
     // — so a restart neither doubles the kit nor loses it (D6). Runtime
     // state on the NPC's own record, like `_costumeWorn`.
     seatKit: { persistent: true, runtimeState: true },
+    // ⭐ How this NPC is simulated and where it is off shift (cast-in-winter
+    // D17) — authored, over the rung's default.
+    presence: { persistent: true, authorable: true },
   };
+
+  /** The authored presence, or null for the rung's default (D17). */
+  public presence: PresenceData | null = null;
+
+  /** Set the presence from its authored form; a typo throws (D17). */
+  public setPresence(value: unknown): void {
+    if (value == null || value === '') {
+      this.presence = null;
+      return;
+    }
+    this.presence = this.defaultPresence().parse(value).serialize();
+  }
+
+  /** ⭐ How this NPC is simulated and where it is off shift (D17). */
+  public getPresence(): Presence {
+    return this.defaultPresence().parse(this.presence);
+  }
+
+  /**
+   * The rung's presence when the row says none (D17): a person is watched
+   * and out of the story off shift.
+   *
+   * @hook `Extra` answers a role.
+   */
+  public defaultPresence(): Presence {
+    return new Presence('watched', 'out');
+  }
+
+  /** ⭐ A `live` NPC keeps time with nobody there (D9/D10). */
+  public override isAlwaysSimulated(): boolean {
+    return this.getPresence().isLive() || super.isAlwaysSimulated();
+  }
+
+  /** ⭐ Off shift, by its presence (D17). */
+  public override offShiftPlacement(): OffShiftPlacement {
+    const p = this.getPresence();
+    if (p.staysOffShift()) return { kind: 'stays' };
+    const home = p.home();
+    return home ? { kind: 'home', path: home } : { kind: 'out' };
+  }
+
+  /** ⭐ A role's body is fresh each shift (D17). */
+  public override beginsShift(): void {
+    super.beginsShift();
+    if (this.getPresence().isRole()) this.refreshBody();
+  }
+
+  /**
+   * ⭐ **A fresh body for a role** (D17, the Extra rung's body half): its
+   * reserves full, its core at its setpoint, the conditions neglect gives
+   * a body cleared. The role continues; the body that held it last shift
+   * does not.
+   */
+  public refreshBody(): void {
+    const self = this as unknown as Stuff;
+    if (MixinApi.isReserved(self)) {
+      for (const key of ['satiation', 'hydration']) {
+        const r = self.getReserve(key);
+        if (r) self.adjustReserve(key, Quantity.of(r.capacity.rawValue() - r.current.rawValue(), "%"));
+      }
+    }
+    if (MixinApi.isThermalRegulation(self) && MixinApi.isVitals(self)) {
+      self.setVitalSign('coreTemperature', self.getSetpoint());
+    }
+    if (MixinApi.isVitals(self)) {
+      for (const c of [...self.getConditions()]) {
+        if (c.kind !== 'affliction') continue;
+        if (NEGLECT.some((leaf) => c.templatePath.endsWith(leaf))) self.relieve(c);
+      }
+    }
+  }
 
   /** `<house>#<position>` → the chattel ids of the kit that seat put on. */
   public seatKit: Record<string, string[]> | null = null;
@@ -239,6 +341,319 @@ export class NPC extends NPCBase {
       delete record[source];
     }
     this.seatKit = Object.keys(record).length > 0 ? record : null;
+  }
+
+  // ──────────── ⭐⭐ fending for itself (cast-in-winter D12–D14) ────────────
+
+  /**
+   * ⭐ **How much a discomfort presses**, as the deliberation's urgency
+   * (D12): cold off the body's budget (shivering → wanted; the core a
+   * degree down → pressing; near the survivable floor → critical), thirst
+   * and hunger off the reserves (under half, under a third, under a
+   * sixth). Idle when it is fine.
+   */
+  public discomfort(kind: Discomfort): Urgency {
+    const self = this as unknown as Stuff;
+    if (kind === 'cold') {
+      if (!MixinApi.isThermalRegulation(self) || !MixinApi.isVitals(self)) return new Urgency('idle');
+      const core = self.getVitalSign('coreTemperature').rawValue();
+      const set = self.getSetpoint().rawValue();
+      const floor = self.getVitalBand('coreTemperature').survivableMin;
+      if (core < floor + 1) return new Urgency('critical', 'stumbles off to get warm');
+      if (core < set - 1) return new Urgency('pressing', 'rubs their hands and makes for somewhere warm');
+      if (self.isShivering()) return new Urgency('wanted', 'shivers, and looks about for somewhere warm');
+      return new Urgency('idle');
+    }
+    if (!MixinApi.isReserved(self)) return new Urgency('idle');
+    const key = kind === 'thirst' ? 'hydration' : 'satiation';
+    const level = self.reserves[key]?.currentValue ?? 100;
+    const word = kind === 'thirst' ? 'goes to get a drink' : 'goes to find something to eat';
+    if (level < 15) return new Urgency('critical', word);
+    if (level < 30) return new Urgency('pressing', word);
+    if (level < 50) return new Urgency('wanted', word);
+    return new Urgency('idle');
+  }
+
+  /** The discomfort that presses most, or null when the body is fine (D12). */
+  public worstDiscomfort(): { kind: Discomfort; urgency: Urgency } | null {
+    let worst: { kind: Discomfort; urgency: Urgency } | null = null;
+    for (const kind of DISCOMFORTS) {
+      const u = this.discomfort(kind);
+      if (u.band === 'idle') continue;
+      if (!worst || URGENCY_BANDS.indexOf(u.band) > URGENCY_BANDS.indexOf(worst.urgency.band)) {
+        worst = { kind, urgency: u };
+      }
+    }
+    return worst;
+  }
+
+  /**
+   * ⭐⭐ **See to a discomfort** (D12, D13): first dress for it (cold), then
+   * go where it is answered and use it there, by the verbs a player uses —
+   * so a drink is the fixture's own draw, a loaf a purchase on the bank
+   * ledger, every record the ordinary one. Answered nowhere: the
+   * discomfort stands (the honest path to a post that cannot keep you).
+   * Returns whether anything was answered.
+   */
+  public async seeTo(kind: Discomfort): Promise<boolean> {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isMobile(self) || !MixinApi.isContainable(self) || !MixinApi.isCommandGiver(self)) return false;
+    if (kind === 'cold' && (await this.dress())) return true;
+    const target = await this.answerFor(kind);
+    if (!target) return false;
+    const place = target.isPlace() ? target : MixinApi.isContainable(target) ? target.getEnclosingPlace() : null;
+    if (!place || !MixinApi.isContainer(place)) return false;
+    const here = self.getContainer();
+    if (here !== place) {
+      if (here && !this._fendingFrom) this._fendingFrom = here.getTemplatePath() ?? null;
+      self.teleport(place as Stuff & Container);
+    }
+    if (kind === 'cold') return true;
+    const word = keywordOf(target);
+    if (!word) return false;
+    if (kind === 'thirst') {
+      await self.forceCommand(`drink from ${word} --amount 500ml`);
+      return true;
+    }
+    const loaf = await this.chooseFood(target);
+    if (!loaf) return false;
+    await self.forceCommand(`buy ${loaf}`);
+    await self.forceCommand(`eat ${loaf}`);
+    return true;
+  }
+
+  /** Back to where the discomfort called it from, once it is answered (D12). */
+  public async returnFromFending(): Promise<boolean> {
+    const from = this._fendingFrom;
+    if (!from) return false;
+    this._fendingFrom = null;
+    const self = this as unknown as Stuff;
+    const place = StuffApi.findByTemplatePath(from);
+    if (!place || !MixinApi.isContainer(place) || !MixinApi.isMobile(self)) return false;
+    self.teleport(place as Stuff & Container);
+    return true;
+  }
+
+  /** Away from its post, seeing to itself (transient). */
+  public isAwayFending(): boolean {
+    return this._fendingFrom !== null;
+  }
+  private _fendingFrom: string | null = null;
+
+  /**
+   * ⭐⭐ **One way to dress** (D14): ask the budget whether this body holds
+   * its setpoint in the air it stands in. Shivering: take the warmest
+   * piece off the house's pegs and put it on. Sweating in the house's
+   * pieces: take the outermost one off and hang it back. One piece a call,
+   * each a line the room sees, by `get`/`wear`/`remove`/`put`. Returns
+   * whether it changed anything.
+   */
+  public async dress(): Promise<boolean> {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isThermalRegulation(self) || !MixinApi.isCommandGiver(self) || !MixinApi.isContainer(self)) return false;
+    const pegs = this.seatPegs();
+    if (!pegs || !MixinApi.isContainer(pegs)) return false;
+    const pegWord = keywordOf(pegs);
+    if (!pegWord) return false;
+    const source = `pegs:${pegs.getTemplatePath() ?? ''}`;
+    const budget = self.heatBudget();
+    if (budget.shiverW > 0) {
+      let best: Stuff | null = null;
+      let bestClo = 0;
+      for (const g of pegs.getContents()) {
+        if (!MixinApi.isWearable(g)) continue;
+        const clo = g.getClo().rawValue();
+        if (clo > bestClo) {
+          best = g;
+          bestClo = clo;
+        }
+      }
+      const word = best ? keywordOf(best) : null;
+      if (!best || !word) return false;
+      const id = MixinApi.isChattel(best) ? best.getChattelId() : null;
+      await self.forceCommand(`get ${word} from ${pegWord}`);
+      await self.forceCommand(`wear ${word}`);
+      if (id) this.seatKit = { ...(this.seatKit ?? {}), [source]: [...(this.seatKit?.[source] ?? []), id] };
+      return true;
+    }
+    if (budget.sweatW > 0) {
+      const borrowed = new Set(this.seatKit?.[source] ?? []);
+      const worn = self.getContents().filter((g) => MixinApi.isChattel(g) && borrowed.has(g.getChattelId() ?? ''));
+      const piece = worn[worn.length - 1];
+      const word = piece ? keywordOf(piece) : null;
+      if (!piece || !word) return false;
+      await self.forceCommand(`remove ${word}`);
+      await self.forceCommand(`put ${word} in ${pegWord}`);
+      this.forgetBorrowed(source, piece);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * ⭐ **The house's pieces go back on the peg** (D14): before a hand
+   * leaves the story, everything it took off the pegs is hung back, so the
+   * next shift — or a fresh-bodied role — finds the pegs full.
+   */
+  public async hangUp(): Promise<void> {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isCommandGiver(self) || !MixinApi.isContainer(self)) return;
+    for (const source of Object.keys(this.seatKit ?? {})) {
+      if (!source.startsWith('pegs:')) continue;
+      const pegs = StuffApi.findByTemplatePath(source.slice('pegs:'.length));
+      const pegWord = pegs ? keywordOf(pegs) : null;
+      const ids = new Set(this.seatKit?.[source] ?? []);
+      for (const piece of self.getContents()) {
+        if (!MixinApi.isChattel(piece) || !ids.has(piece.getChattelId() ?? '')) continue;
+        const word = keywordOf(piece);
+        if (!word || !pegWord) continue;
+        await self.forceCommand(`remove ${word}`);
+        await self.forceCommand(`put ${word} in ${pegWord}`);
+      }
+      const record = { ...(this.seatKit ?? {}) };
+      delete record[source];
+      this.seatKit = Object.keys(record).length > 0 ? record : null;
+    }
+  }
+
+  /** ⭐ Leaving the story: the house's pieces back on the peg first (D14). */
+  public override async leavingShift(): Promise<void> {
+    await super.leavingShift();
+    await this.hangUp();
+  }
+
+  private forgetBorrowed(source: string, piece: Stuff): void {
+    const id = MixinApi.isChattel(piece) ? piece.getChattelId() : null;
+    const left = (this.seatKit?.[source] ?? []).filter((x) => x !== id);
+    const record = { ...(this.seatKit ?? {}) };
+    if (left.length > 0) record[source] = left;
+    else delete record[source];
+    this.seatKit = Object.keys(record).length > 0 ? record : null;
+  }
+
+  /**
+   * ⭐⭐ **The places this hand may use, nearest claim first** (D11): its
+   * work (each house's premises and the stations of its seats), its home
+   * (its presence's off-shift place, standing up on use), then the town's
+   * commons (`Locality.commons`, the places and fixtures that are public).
+   * Never a search of the world: only places the hand has a reason to use.
+   */
+  private async entitledPlaces(): Promise<Stuff[]> {
+    const self = this as unknown as Stuff;
+    const out: Stuff[] = [];
+    const add = (p: Stuff | null | undefined): void => {
+      if (p && MixinApi.isContainer(p) && !p.isThing() && !out.includes(p)) out.push(p);
+    };
+    const standing = (path: string): Stuff | null => {
+      try {
+        return StuffApi.findByTemplatePath(path) ?? null;
+      } catch {
+        // @quiet a path standing twice is no one place — skip it
+        return null;
+      }
+    };
+    for (const e of this.getActiveEmployments()) {
+      const house = StuffApi.findByTemplatePath(e.organizationPath);
+      if (!house || !MixinApi.isBusiness(house)) continue;
+      for (const path of house.getOperatingLocations()) add(standing(path));
+    }
+    const home = this.getPresence().home();
+    if (home) add(await StuffApi.singleton<Stuff>(home).catch(() => null));
+    const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
+    const town = here ? await AddressApi.resolveLocalityFor(here) : null;
+    for (const path of town?.getCommons() ?? []) {
+      const thing = standing(path);
+      if (thing && thing.isThing()) add(MixinApi.isContainable(thing) ? thing.getEnclosingPlace() : null);
+      else add(thing ?? (await StuffApi.singleton<Stuff>(path).catch(() => null)));
+    }
+    return out;
+  }
+
+  /**
+   * ⭐ **What answers a discomfort, for this hand** (D11, D13) — found in
+   * the places it may use, by what the fixtures already are: water from
+   * anything water is drawn from, food from a priced offer it can afford,
+   * warmth from the warmest of its places, if it is warmer than here by a
+   * few degrees. In a town's commons only what the town lists is public.
+   */
+  public async answerFor(kind: Discomfort): Promise<Stuff | null> {
+    const self = this as unknown as Stuff;
+    const places = await this.entitledPlaces();
+    const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
+    const here0 = here && places.includes(here) ? [here] : [];
+    const ordered = [...here0, ...places.filter((p) => p !== here)];
+    const town = here ? await AddressApi.resolveLocalityFor(here) : null;
+    const publicPaths = new Set(town?.getCommons() ?? []);
+    const workOrHome = new Set(places.filter((p) => !publicPaths.has(p.getTemplatePath() ?? '')));
+    const usable = (place: Stuff, thing: Stuff): boolean =>
+      workOrHome.has(place) || publicPaths.has(thing.getTemplatePath() ?? '') || publicPaths.has(place.getTemplatePath() ?? '');
+    if (kind === 'cold') {
+      const airOf = (p: Stuff): number | null => (MixinApi.isAtmospheric(p) ? p.envelopeTemperatureSync() : null);
+      const hereK = here ? airOf(here) : null;
+      let best: Stuff | null = null;
+      let bestK = (hereK ?? 0) + WARMER_BY_K;
+      for (const p of ordered) {
+        const k = airOf(p);
+        if (k !== null && k > bestK) {
+          best = p;
+          bestK = k;
+        }
+      }
+      return best;
+    }
+    for (const place of ordered) {
+      if (!MixinApi.isContainer(place)) continue;
+      for (const thing of place.getContents()) {
+        if (!usable(place, thing)) continue;
+        if (kind === 'thirst' && MixinApi.isWaterDrawable(thing)) return thing;
+        if (kind === 'hunger' && MixinApi.isPricedOffer(thing) && (await this.chooseFood(thing))) return thing;
+      }
+    }
+    return null;
+  }
+
+  /** The house's coat pegs for a seat this hand holds (D14), standing in its premises, or null. */
+  private seatPegs(): Stuff | null {
+    for (const e of this.getActiveEmployments()) {
+      const house = StuffApi.findByTemplatePath(e.organizationPath);
+      if (!house || !MixinApi.isOrganization(house)) continue;
+      for (const seat of house.seatsOf(this)) {
+        if (!seat.pegs) continue;
+        try {
+          const pegs = StuffApi.findByTemplatePath(seat.pegs);
+          if (pegs && MixinApi.isContainer(pegs)) return pegs;
+        } catch {
+          // @quiet the pegs row standing twice is no one peg board — none
+        }
+      }
+    }
+    return null;
+  }
+
+  /** The dearest loaf on `counter` the purse can carry (a quarter of it), as a word (eats' rule). */
+  private async chooseFood(counter: Stuff): Promise<string | null> {
+    if (!MixinApi.isContainer(counter)) return null;
+    const self = this as unknown as Stuff;
+    let balance = 0;
+    try {
+      const accountId = await BankingApi.primaryAccountIdOf(self.getIdentityPath() ?? "");
+      if (accountId) balance = BankingApi.balanceOf(accountId).minor;
+    } catch {
+      // @quiet no account (a hand never paid): it can afford nothing
+      balance = 0;
+    }
+    const ceiling = balance * SPEND_FRACTION;
+    let best: { word: string; price: number } | null = null;
+    for (const item of counter.getContents()) {
+      const path = item.getTemplatePath() ?? '';
+      const price = MixinApi.isPricedOffer(counter) ? counter.priceFor(path) : null;
+      const word = keywordOf(item);
+      if (price === null || !word || price > ceiling) continue;
+      const m = MixinApi.isTangible(item) ? item.getMaterial() : null;
+      if (!m || !(m.hasTag('bread') || m.hasTag('food'))) continue;
+      if (!best || price > best.price) best = { word, price };
+    }
+    return best?.word ?? null;
   }
 
   /** A reconcile that could not finish, on this person's own diagnostics channel. */

@@ -102,8 +102,8 @@ export default class PipeRun extends PipeRunBase {
     unlaid: { persistent: true, authorable: true },
     lengthM: { persistent: true, authorable: true },
     connectsTo: { persistent: true, authorable: true, ref: 'identity:relation' },
-    frostStamp: { persistent: true, runtimeState: true },
-    burstAt: { persistent: true, runtimeState: true },
+    frostStamp: { persistent: true, runtimeState: true, clock: 's' },
+    burstAt: { persistent: true, runtimeState: true, clock: 's' },
     leaked: { persistent: true, runtimeState: true },
     laying: { persistent: true, runtimeState: true },
   };

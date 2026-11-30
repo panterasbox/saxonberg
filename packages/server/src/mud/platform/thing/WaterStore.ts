@@ -90,7 +90,7 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
     catchmentM2: { persistent: true, authorable: true },
     fillRateLps: { persistent: true, authorable: true },
     initialLevelL: { persistent: true, authorable: true },
-    fillStamp: { persistent: true, runtimeState: true },
+    fillStamp: { persistent: true, runtimeState: true, clock: 's' },
     hardnessDgh: { persistent: true, authorable: true },
     standsM: { persistent: true, authorable: true },
   };

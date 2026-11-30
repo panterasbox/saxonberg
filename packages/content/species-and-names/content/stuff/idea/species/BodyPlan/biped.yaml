@@ -35,6 +35,10 @@ data:
   slots:
     - { name: head,           accepts: WearableMixin, capacity: 4, covers: [body.head] }
     - { name: torso,          accepts: WearableMixin, capacity: 4, covers: [body.torso] }
+    # ⭐ The arms are 15 % of the skin, and until cast-in-winter W3 nothing
+    # covered them: every sleeve was decoration. A sleeved garment claims
+    # [torso, arms] (one atomic multi-slot claim).
+    - { name: arms,           accepts: WearableMixin, capacity: 4, covers: [body.arm.left, body.arm.right] }
     - { name: legs,           accepts: WearableMixin, capacity: 4, covers: [body.leg.left, body.leg.right] }
     - { name: feet,           accepts: WearableMixin, capacity: 4, covers: [body.leg.left.foot, body.leg.right.foot] }
     - { name: hands,          accepts: WearableMixin, capacity: 4, covers: [body.arm.left.hand, body.arm.right.hand] }

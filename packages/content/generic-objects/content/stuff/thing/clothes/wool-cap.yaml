@@ -1,0 +1,16 @@
+# A wool cap — knitted, pulled down over the ears (cast-in-winter W3).
+# The head loses heat like any other skin, and a bare one in a January
+# dawn is most of why you are cold.
+class: /platform/thing/equipment/Garment
+data:
+  shortDescription: wool cap
+  keywords: [cap, "wool cap", hat, wool, knit]
+  register: indefinite
+  longDescription: >
+    A close-knitted cap of oiled grey wool, long enough to pull down over the ears.
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": [head]
+  _materialPath: /stuff/idea/material/textile/wool
+  constructionForm: /platform/fabrics/knit
+  gradeBand: fair
+  mass: 0.08

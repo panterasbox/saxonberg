@@ -578,6 +578,13 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   condition recorded as *"two packs collide on a `_mixinName`"*. The day
   this gate fails for real, the flat namespace has actually broken. See
   `docs/slates/platform/content-packs-slate.md` § RESOLVED.
+- **`lint:clock-fields`** (cast-in-winter W4) — every persistent field
+  whose name reads as a game-time instant (`…Stamp`, `…AtS`, `…At`,
+  `…Since`, `…CheckedS`, `…ToS`, `…DueS`) on a thing declares `clock: 's'`
+  (shifted when the thing comes back from out of the story) or
+  `clock: false` with the reason (a place's clock, a fixture, a real-time
+  instant). Records are not asked. Census 96, declared in the same commit;
+  ceiling 0. See spatial.md § Out of the story is out of time.
 - **`lint:field-meta`** — field metadata is ONE field-keyed static: no
   legacy `persistentFields` / `fieldMarshallers` / `instructionFields` /
   `stackIdentityFields` returning, every entry well-formed. Registration

@@ -14,6 +14,8 @@ data:
   herdName: the Delight dairy herd
   speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
   tally: 6
+  # ⭐ The herd winters in: a housed herd warms the byre (cast-in-winter D6).
+  housed: true
   foundingMeanAgeDays: 1100
   femaleFraction: 0.95
   holderRef: organization:/world/terminus/hearts-delight/idea/dairy-business

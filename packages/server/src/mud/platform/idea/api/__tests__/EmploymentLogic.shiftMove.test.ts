@@ -50,8 +50,14 @@ const BAR = '/test/place/floor';
 const CELLAR = '/test/place/back';
 const OFFSTAGE = '/test/place/offstage';
 
+/** ⭐ Whether the hands go out of the story off shift — the HAND's answer since cast-in-winter D17. */
+let handsGoOut = false;
+
 class Worker extends EmployedMixin(MobileMixin(ContainableMixin(Idea))) {
   static _mixinName = 'Worker';
+  public override offShiftPlacement() {
+    return handsGoOut ? ({ kind: 'out' } as const) : super.offShiftPlacement();
+  }
 }
 /**
  * ⚠ A counter: MATTER that holds things. `Thing` is the branch, which is
@@ -97,7 +103,7 @@ function seed(
     },
   ];
   b.operatingLocations = [BAR];
-  if (opts.out) b.setOffShift('out');
+  handsGoOut = opts.out === true;
   if (opts.proprietor) {
     b.appointingAuthority = { kind: 'entity', path: DAVE };
   }
