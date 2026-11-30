@@ -997,6 +997,38 @@ sites; automod as step 4; `reports <#> --release`, `reports --tune <dial> --to <
 
 ### W7 — `ignore`, `block`
 
+✅ **done (8a2ed8686)** — ⚠ **drive step 19 written, NOT run** (no world boots this phase). Two reserved contact lists
+(`ignored`, `blocked`, standing even empty), `ignores()`/`blocks()` (any character of the speaker's OWN account matches
+an entry for one), the `ignore`/`block` views + controllers (`<who>` or `--msg <#>`, `--lift`), and the block at every
+site that reaches a person past the room. Decided here, not in the plan:
+- **Three surfaces beyond N16:** `ContactsMixin.listPerson(label, playerId, lift)` (`lint:controller-mutations` refused a
+  controller calling `addContact`), `CommsMixin.unreachableAmong(targets)` (D9's *the model answers unreachable*), and
+  `ModerationApi.subjectOfLine(commandId)` (folded out of `aimOf`, which now calls it). No renames; no ceiling moved.
+- **Ignore** drops, first in `Avatar.filterMessage` (so never held, recorded or backfilled), every communicative frame
+  (say/whisper/shout, emotes, channel lines, DMs and group DMs — `speech.comms` is communicative) whose speaker is the act
+  ring's, else the payload's `speaker` ref. ⭐ An anonymous channel line names nobody (the channel notes its act AFTER
+  fan-out and omits the ref), so it is never dropped — ignoring cannot unmask. Relay lines have no Stuff speaker (W8).
+  ⚠ `chat history` replays are not filtered (a gap).
+- **Block, site by site:** `DmController` asks BEFORE `sendOrHold` (the binder refuses before it too) and re-runs the
+  view's own `target` spec through `applyCardinalityPolicy` — the unit test binds `dm bea hello` with the real binder
+  for a kept-but-absent Bea and for a blocking Bea and compares whole envelopes (mutation-checked: it fails without the
+  re-run). `tell` (floor), `reply` (blockers dropped; nobody left reads as nothing to reply to),
+  `ChannelCatalogue.openAdHoc` (the cohort leaves out who blocks its maker), `EmoteGrammarRunner.bind` (a target
+  elsewhere who blocks you is *not found*) and Soul's remote leg (floor). In the room, the room carries it.
+- ⚠ **"Refused" means "as for someone not in the world"**: every catalog emote's target is optional, so `hug bea` from a
+  blocked Cal reads *you hug yourself*, word for word as `hug <nobody>`; a group DM goes on without Bea, as one naming
+  a stranger would. Posts into an EXISTING group DM are not blocked (the requirement names invitations; Bea can leave).
+- An entry names the one character the words found; `--lift` by another character of that account does not remove it
+  (`contacts remove`/`clear` do). Success is worded by rows (the `report-filed` precedent): twelve rows —
+  `ignore-`/`block-` `added|already|lifted|absent`, `list-no-such-line`, `list-needs-person`.
+- **Census — producers that reach a person past the room:** gated as above; *examined, not blocked:* `call` (acoustic),
+  `broadcast` (a title holder's notice over an extent, not personal), `hail`, `introduce`, `react` (in the room), relay.
+- ⚠ Drive notes: Cal must know Bea's name to `dm` her (the unit test needed `learnIdentityOf`); the group-DM syntax
+  `dm a,b …` is unverified on the wire; Bea is under step 16's realm hold during step 19 (her verbs are not expressions).
+- Verified: server + wire tsc clean; `test:near` 709 files / 7044 tests green; the three new test files (15 tests) green;
+  schema-docs 15 green; all 124 `lint:*` but `family` green (controller-rows and controller-mutations failed once on this
+  wave and were fixed); eslint on touched files: no errors.
+
 *Decisions:* D9.
 - Reserved lists, `ignores` / `blocks`, `Avatar.filterMessage`, the three block sites, the two verbs.
 - *Acceptance (drive 19, with Cal first keeping Bea: `contacts add bea friends`):* as written; the envelope
