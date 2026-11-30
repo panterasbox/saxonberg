@@ -81,7 +81,8 @@ The product-level survey (2026-11-29):
 **Therefore what is genuinely new here is:** the asleep state and what it
 blocks and keeps; one wake reconcile that bills the away time as a bounded
 night for the player's body (retiring the player's away-gap guard); the
-grace window after a dropped connection, then the absent body turning in;
+grace window after a dropped connection, then the drop counting as a
+sign-out;
 sleep pressure as the BODY row's fifth word; worn comfort and the night's heat
 in rest quality; the night's sweat on the inner layer and the bed; a "does
 this body sleep" declaration on species; and three pieces of content.
@@ -92,8 +93,8 @@ this body sleep" declaration on species; and three pieces of content.
   (implant, headset or by nature), be **woken**, and wake.
 - **Signing out is a night.** On return the body has slept where it lay, as
   well as that place allowed — and the player is told how the night was.
-- **A dropped connection is forgiven briefly**, then the absent body turns in
-  where it stands — on a bedroll if it carries one.
+- **A dropped connection is forgiven briefly**, then it counts as signing
+  out where the body stood — the night bills from there.
 - **A night has a floor**: however long the absence, the body wakes no worse
   than hungry and thirsty, and a night never opens the dying arc.
 - **The body says it needs sleep**: a word on the BODY row that rises with
@@ -118,8 +119,12 @@ Each with its destination.
   [absent-body-slate](../slates/engine/absent-body-slate.md). Sign-out still
   removes the body; the sleeper at risk is one who is logged in or whose
   connection dropped.
-- **Standing orders for a dropped body** (*seek shelter first*) →
-  absent-body-slate.
+- **A body that stays in the world when its player drops** — asleep or
+  standing, what wakes it, who answers for it awake, and a player setting to
+  choose it (*leave my body standing when I drop*), with its standing orders
+  (*seek shelter first*) → absent-body-slate. Putting a dropped body to sleep
+  only postpones that question: woken, it is an absent body awake (owner,
+  2026-11-29).
 - **NPCs going to bed** → [npc-behavior-slate](../slates/engine/npc-behavior-slate.md)
   and household-lifecycle-slate: this build exposes an NPC's pressure as an
   input to its deliberation; acting on it (and breaking a roster to do so) is
@@ -236,12 +241,18 @@ or parched**, however long the absence. A night never opens the dying arc —
 a body that lay down bleeding wakes weak, not dying. *(insurance-slate: the
 cost of where you logged out is inconvenience, never "you died offline".)*
 
-### S10 · A dropped connection (lens 7 — who can be wronged; absent-body)
+### S10 · A dropped connection is a sign-out, after a grace (lens 7; owner)
 A connection that drops is forgiven for a grace window — a router blip costs
-nothing. After it, the absent body turns in where it stands: it lies down
-(on a bedroll it carries, if it has one) and falls asleep, and the night
-bills from there. Reconnecting is waking. *(The linkdead freeze goes —
-decided 2026-09-30, recorded as a reversal.)*
+nothing, and the body stands as it does today. After the window the drop
+**counts as signing out where the body stood**: it leaves the world exactly
+as a sign-out does, and the night bills from there on return (S8). Nothing
+is left in the world to wake, rob or answer for. The shipped hold still
+keeps a body in the world while it is fighting, dying, in water or being
+carried — dropping is never an escape. *(Owner, 2026-11-29: a dropped body
+put to sleep still needs an answer for when it is woken — and with that
+answer, why sleep it? The in-world absent body, and a setting to keep it,
+are absent-body-slate's. The linkdead freeze goes — decided 2026-09-30 —
+because the body is no longer left frozen in the world.)*
 
 ### S11 · How well you slept (lens 1)
 Rest quality, already the surface and how clean it and the floor are, adds
@@ -271,9 +282,9 @@ sleeps is declared so; the constructs are the first that do not.
 
 ### S15 · The goods (lens 6 — was the demand there first)
 - **A bedroll** — carried, unrolled where you are: a better night than the
-  bare ground, worse than a bed. The demand is the dropped connection and
-  the road (absent-body-slate: *no bedroll exists, which gives it demand from
-  nothing*).
+  bare ground, worse than a bed. The demand is the road — signing out away
+  from home (absent-body-slate: *no bedroll exists, which gives it demand
+  from nothing*).
 - **A nightshirt** — loose, an inner layer: it takes the night's sweat.
 - **Warm beds** — the beds that ship gain warmth (a quilt's worth); the
   general store sells the bedroll and the nightshirt beside its bed.
@@ -356,9 +367,10 @@ in the test scaffold; a bed, a bedroll and a nightshirt are handed or placed.
 16. **A night never kills** — `short · staged`. Lie down with an open, bleeding
     cut and sign out; return eight hours later: alive, not dying.
 17. **A dropped connection** — `short · staged`. Drop the connection (no
-    sign-out) in the open: within the grace window the body stands; after it,
-    it lies down — on the bedroll it carries — asleep. Reconnect: you wake
-    there.
+    sign-out) in the open: within the grace window the body stands there;
+    after it, the body is gone from the world as if signed out. Reconnect
+    hours later: you wake where you stood, told how the night was (rough,
+    on the ground). Drop mid-fight: the body stays, as today.
 18. **A body that doesn't sleep** — `instant · staged`. A body of a species
     that does not sleep: no pressure word after a day awake; `sleep` →
     *you do not sleep*.
@@ -398,8 +410,9 @@ Observable from outside the code.
    it went, rested by how good the place, the clothes and the warmth were.
 9. However long the absence, a body wakes no worse than hungry and thirsty,
    and never dying.
-10. A dropped connection is free for a grace window, then the body sleeps
-    where it stands (on a carried bedroll if any); reconnecting wakes it.
+10. A dropped connection is free for a grace window, then counts as a
+    sign-out where the body stood (never mid-fight, dying, in water or
+    carried); reconnecting wakes it there after the night.
 11. A night sweats the innermost layer and the bed; a nightshirt takes it; a
     soiled bed rests worse.
 12. A species that does not sleep has no pressure word and cannot sleep.
