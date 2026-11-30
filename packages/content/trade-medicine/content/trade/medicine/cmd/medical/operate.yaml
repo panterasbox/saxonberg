@@ -14,6 +14,11 @@ help: |
   lying still, and you must actually know how — `competent` in medicine or
   better. A rupture is the one wound where a clumsy hand does harm, so an
   untrained one is refused rather than risked.
+
+  A conscious patient flinches: the work takes longer and lands less well.
+  A painkiller eases that — the more relief they have, the nearer it comes
+  to operating on someone who is under. Some operations refuse a conscious
+  patient outright and want anaesthesia.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious

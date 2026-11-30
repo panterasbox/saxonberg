@@ -168,7 +168,10 @@ time, how their body is doing. Three surfaces, all words:
   build phrase. The client shows the breath word and adds hunger and
   thirst only when they say something (*fresh*, not *fresh · fed ·
   fine*). Default-pinned — it joined the default the day it started
-  answering.
+  answering. ⭐ A fourth word, `pain` (`sore` · `hurting` · `in agony`),
+  rides only while the body hurts — assembled on `Creature` from
+  `Vitals.feltPain()`, poked and cued by `VitalsMixin.noticePain` on the
+  same rules as breath (harm.md § Pain).
 - **The poke** — `ExertingMixin.noteBodyState()` runs after every
   `exert` and after every metabolism reconcile (`Metabolic.
   onMetabolismReconciled`, a `@hook` terminal the mixin overrides) and

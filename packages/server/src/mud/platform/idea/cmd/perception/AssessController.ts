@@ -23,7 +23,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import { CONDITION_BAND_PHRASE, type Vitals, type ConditionBand } from '../../../../lib/vitals/Vitals';
+import { CONDITION_BAND_PHRASE, type Vitals, type ConditionBand, type Hurt } from '../../../../lib/vitals/Vitals';
 import { TRAUMA_BEHAVIOR } from '../../Condition';
 import type { Trauma } from '../../Condition';
 import type Condition from '../../Condition';
@@ -181,6 +181,42 @@ export default class AssessController extends CommandController<AssessModel> {
           ? isSelf ? 'You have' : `${target.getPresentation()} has`
           : isSelf ? 'You seem' : `${target.getPresentation()} seems`;
         blocks.push(Mml.escape(`${who} ${list}.`));
+      }
+    }
+
+    // ⭐⭐ **Pain** (pain D11) — the body's own read; this only chooses the
+    // lines an audience gets. Yourself: every hurt, with its character and
+    // place, and whether it is dulled. Anyone else: nothing below hurting
+    // (sore never shows); an untrained eye sees the sign and where the worst
+    // of it is, a competent one places every hurt and says how it hurts.
+    // ⚠ Felt bands, after relief — a dulled pain shows less, as it should.
+    {
+      const pain = (target as Stuff & Vitals).feltPain();
+      const name = target.getPresentation();
+      const at = (h: Hurt, yours: boolean): string => {
+        const whose = yours ? 'your' : 'the';
+        if (h.place === null) return '';
+        return h.deep ? ` somewhere deep in ${whose} ${h.place}` : ` in ${whose} ${h.place}`;
+      };
+      const shown = pain.hurts.filter((h) => h.band === 'hurting' || h.band === 'agony');
+      if (isSelf) {
+        for (const h of pain.hurts) blocks.push(Mml.escape(`You feel ${h.character}${at(h, true)}.`));
+        if (pain.dulled) blocks.push(Mml.escape('The pain is dulled.'));
+      } else if (shown.length > 0) {
+        const competent =
+          medBand === 'competent' || medBand === 'proficient' || medBand === 'expert';
+        if (competent) {
+          for (const h of shown) {
+            const word = h.band === 'agony' ? 'in agony' : 'hurting';
+            blocks.push(Mml.escape(`${name} is ${word} — ${h.character}${at(h, false)}.`));
+          }
+        } else {
+          const worst = shown[0]!;
+          const word = pain.band === 'agony' ? 'in agony' : 'in pain';
+          const where =
+            worst.place === null ? '' : worst.deep ? ` — deep in the ${worst.place}` : ` — the ${worst.place}`;
+          blocks.push(Mml.escape(`${name} is ${word}${where}.`));
+        }
       }
     }
 

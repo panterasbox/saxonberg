@@ -14,7 +14,9 @@ help: |
   With no target, `look` surveys your whole location — its
   description, exits, and what's lying around. Give it a target to
   examine one thing closely; the target also becomes your focus, so
-  follow-up commands can refer to it without naming it again.
+  follow-up commands can refer to it without naming it again. Looking at
+  yourself (`look me`) tells you what hurts and where; looking at someone
+  in real pain shows you their wince.
 
   A close look into a container peers in for anything half-hidden —
   you may notice something a passing glance would miss. To go over a

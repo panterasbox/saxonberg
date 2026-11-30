@@ -34,6 +34,21 @@ trade into the two professions it has always implied.
 
 ---
 
+## Findings from the pain build (MR !719, 2026-11-29)
+
+Found by the pain drive, left for this trade:
+
+- **Drinking a remedy reaches no band.** A drink's toxin dose is
+  `absorbed × potency / bodyMass`, so a whole pot of willow tea drunk moves
+  the analgesia burden by ~0.007 against a first band at 1. `dose` (which
+  injects the row's amount straight to the burden) works; drinking the same
+  tea does nothing. One `toxicity.amount` field means two things — per dose
+  for `dose`, per kg for a drink.
+- **`antibiosis` (1/min) and `anaesthesia` (3/min) clear in game MINUTES**,
+  as analgesia did (1.5/min — fixed to 0.008/min by the pain build, so a dose
+  holds about two game hours). Check each against how long the remedy should
+  last.
+
 ## The thesis
 
 > ⭐⭐⭐⭐⭐ **Blood is the resource a body runs out of, an operation is the
