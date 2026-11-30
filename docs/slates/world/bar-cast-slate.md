@@ -481,6 +481,19 @@ each other is the bar's warmth doing its work, without making it about him:
 | *Dave stops by Iffy, says nothing for a moment, and then:* "Good night for it." | a regular who is in often, a quiet moment |
 | *Dave introduces Iffy to someone new at the bar:* "Iffy's been coming in longer than most. Ask them anything." | a regular and a newcomer side by side, both met |
 
+**Comings and goings** (accepted) — how the room learns he is there or gone. When he is not out front the bartender
+answers for him (*"Dave's in the back, I'll fetch him"* · *"He's in at ten"*) — the original's *"Dave's not here to take
+your order right now"*, now each bartender's own line. *"She's yours"* means the bar, an old trade expression, whoever is
+on shift:
+
+| the act | it needs |
+|---|---|
+| *Dave comes out from the back office, takes in the whole room in one look, and starts his circuit.* | coming out front |
+| *Dave tells the bartender, low:* "I'll be in the back." *and goes through the staff door.* | going to the office, a bartender on |
+| *Dave stops at the staff door, looks back at the room once, and goes through.* | going to the office, the room quiet |
+| *Dave makes one last circuit, checks the bar top, and says to the bartender:* "She's yours." *He goes out.* | leaving for the night |
+| "Goodnight, Iffy." *on his way out.* | leaving, a regular in the room |
+
 #### Dave — what is left (2026-11-29)
 
 Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
