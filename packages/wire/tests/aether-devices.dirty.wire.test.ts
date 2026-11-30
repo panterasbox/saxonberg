@@ -88,9 +88,15 @@ const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
 
 /** Run a line and return everything it said (the reply and what follows). */
 async function say(s: Session, line: string, ms = 600): Promise<string> {
-  await s.drainProse();
-  const r = await s.cmd(line);
-  return squash(`${await r.said()} ${await s.listen(ms).catch(() => '')}`);
+  // ⭐ An act typed while the last one is still under way is refused
+  // ("Your hands are busy…"); a player waits a beat and types it again.
+  for (let tries = 0; ; tries++) {
+    await s.drainProse();
+    const r = await s.cmd(line);
+    const out = squash(`${await r.said()} ${await s.listen(ms).catch(() => '')}`);
+    if (!/Your hands are busy with something else/.test(out) || tries >= 10) return out;
+    await new Promise((done) => setTimeout(done, 1_000));
+  }
 }
 
 /** What `s` hears over the next `ms` (prose only — see `heard` for frames). */
@@ -227,7 +233,7 @@ suite('aether devices', () => {
   it('4 · a directed emote reaches someone in another room', async () => {
     expect(await say(B, 'north')).toMatch(/Dave/i);
     B.clearCaptures();
-    await say(A, `wave ${nameB}`);
+    console.log('4 A waves:', await say(A, `wave ${nameB}`));
     expect(await heard(B, /wave/i)).toMatch(new RegExp(`${nameA}.*wave`, 'i'));
   });
 
@@ -253,7 +259,7 @@ suite('aether devices', () => {
     // A pack on the back is reached by taking it off (carrying D15).
     await say(A, 'remove rucksack');
     expect(await say(A, 'put phone in rucksack')).toMatch(/phone/i);
-    await say(A, 'wear rucksack');
+    console.log('6 wear:', await say(A, 'wear rucksack'), '| i:', await say(A, 'i'));
     const refused = await say(A, `dm ${nameB} from the bottom of the bag`);
     expect(refused).toMatch(/is in your pack\. Ready it\./);
     A.clearCaptures();
@@ -383,7 +389,7 @@ suite('aether devices', () => {
     const back = `${await say(A, 'switch phone on', 2_000)} ${framesText(A)}`;
     expect(await heard(B, /held through a restart/), back).toMatch(/held through a restart/);
     expect(chargeOf(await examine(A, 'phone'))).toBeGreaterThan(90);
-  }, 900_000);
+  }, 2_400_000); // a whole-world reboot: ~20 min on this machine
 
   it('15 · theft is a brick: B cannot use it, cannot pass it on, cannot sell it', async () => {
     // In the hall lobby — one shared room (each lounge is a copy of its own).
@@ -435,6 +441,11 @@ suite('aether devices', () => {
     expect(await say(A, 'apps')).toMatch(/goodkin \(free\)/);
     expect(await say(A, 'apps install goodkin')).toMatch(/You install Goodkin — free\./);
     expect(await say(A, 'bank statement')).not.toMatch(/There's no bank here/);
+    // B needs an account to be paid into (the drive never opened one).
+    B.close();
+    await funded(handleB, nameB, 10);
+    B = await Session.open(handleB, {});
+    await B.drainProse();
     B.clearCaptures();
     expect(await say(A, `bank transfer 7 to ${nameB}`)).toMatch(/7/);
     await say(B, 'look');
@@ -502,7 +513,7 @@ suite('aether devices', () => {
     expect(await say(A, 'wallet')).toMatch(/Your line holds .*key/);
     expect(await say(A, 'teleport hinkley', 3_000)).not.toMatch(/not registered|nothing you carry/i);
     B = await Session.open(handleB);
-  }, 900_000);
+  }, 2_400_000); // a whole-world reboot: ~20 min on this machine
 
   it('X16 · light and look: the TPA terminal reads as before', async () => {
     await toHour(10, 14);
