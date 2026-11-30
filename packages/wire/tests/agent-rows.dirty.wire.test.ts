@@ -138,7 +138,10 @@ async function standDays(days: number): Promise<void> {
 }
 
 beforeAll(async () => {
-  wiz = await standIn(PLAZA, 'ar-wiz', { wizard: true, committees: [TESTBED] });
+  // ⭐ The wizard stands IN the works: the forge is tended only when somebody
+  // is there to want it (`stokes` is presence-gated), and the clones it makes
+  // `--here` stand by the cistern. The founder and the fisher look at the plaza.
+  wiz = await standIn(WORKS, 'ar-wiz', { wizard: true, committees: [TESTBED] });
   founder = await Session.open('founder', { startLocation: PLAZA });
   await standDays(60);
   fisher = await Session.open('ar-fisher', { startLocation: PLAZA, committees: ['/trade/fishing'] });
@@ -172,7 +175,7 @@ suite('2 — working people work as before', () => {
 
 suite('3 — animals read as before', () => {
   it('⭐ the testbed cat is named as before, and alive', async () => {
-    expect(await wiz.prose('look')).toMatch(/\bthin cat\b/);
+    expect(await founder.prose('look')).toMatch(/\bthin cat\b/);
     expect(await alive(byPath('/world/testbed/agent/cat'))).toBe(true);
   });
 });
@@ -184,19 +187,22 @@ suite('4 — a fish is still a fish', () => {
     expect(await alive(who, TESTBED, wiz)).toBe(true);
     expect(await brains(who), 'the fish kind’s brain').toContain('/lib/behavior/feeds');
     expect(await ev<string>(`${who}.constructor.name`)).toBe('Fish');
-    expect(await wiz.prose('look')).toMatch(/\ba brown trout\b/);
+    expect(await founder.prose('look')).toMatch(/\ba brown trout\b/);
   });
 });
 
 suite('5 — a new person from the kind alone', () => {
-  it('⭐ alive, in the kind’s three plain garments, named with no article', async () => {
+  it('⭐ alive, in the kind’s three plain garments, seen by a stranger with the indefinite article', async () => {
     pellId = await cloneHere('/world/testbed/agent/kind-only-person');
     const who = byId(pellId);
     expect(await alive(who)).toBe(true);
     expect(await worn(who)).toEqual(PERSON_KIND_CLOTHES);
+    // A stranger sees a named person by their description until introduced
+    // (identity.md); the register is the engine default — the line the row
+    // no longer states.
     const look = await wiz.prose('look');
-    expect(look, look).toMatch(/\bPell\b/);
-    expect(look, look).not.toMatch(/\b(a|an|the) Pell\b/i);
+    expect(look, look).toMatch(/\ba wiry gnome in a borrowed shirt\b/);
+    expect(await ev<string>(`${who}.getName()`)).toBe('Pell');
   });
 
   it('⭐ it fends for itself: thirsty, it goes where the town provides and drinks', async () => {
@@ -206,10 +212,16 @@ suite('5 — a new person from the kind alone', () => {
     const before = await ev<number>(`${who}.reserves.hydration.currentValue`);
     expect(before).toBeLessThan(30);
     await ev(`${who}.fireBeat('/lib/behavior/fends') && 1`);
-    await new Promise((r) => setTimeout(r, 2_500));
-    const after = await ev<number>(`${who}.reserves.hydration.currentValue`);
+    expect(await wiz.listen(6_000, { sinceDrain: true }), 'the drink is seen').toMatch(/wiry gnome in a borrowed shirt drinks from/);
+    // ⭐ A drink reaches the reserve through digestion: bring the integrator
+    // current before reading (cast-in-winter's finding).
+    let after = before;
+    for (let i = 0; i < 8 && after <= before; i++) {
+      await new Promise((r) => setTimeout(r, 1_500));
+      after = await ev<number>(`(${who}.reconcileMetabolism(), ${who}.reserves.hydration.currentValue)`);
+    }
     expect(after, `hydration ${before} → ${after}`).toBeGreaterThan(before);
-    expect(await ev<string>(`${who}.getContainer().getTemplatePath()`), 'at the cistern’s works').toBe(WORKS);
+    expect(await ev<string>(`${who}.getContainer().getTemplatePath()`), 'where the town provides').toBe(WORKS);
   });
 });
 
@@ -281,7 +293,7 @@ suite('10 — restart', () => {
   it.skipIf(!isOwnedTestWorld())('⭐ after a restart: the smith wears one jacket; the clones are there at most once, alive', async () => {
     await restartWorld();
     for (const s of [wiz, founder, fisher]) s.close();
-    wiz = await standIn(PLAZA, 'ar-wiz2', { wizard: true, committees: [TESTBED] });
+    wiz = await standIn(WORKS, 'ar-wiz2', { wizard: true, committees: [TESTBED] });
     founder = await Session.open('founder', { startLocation: PLAZA });
     const on = await worn(byPath(SMITH));
     expect(on.filter((p) => p === JACKET), on.join()).toHaveLength(1);
