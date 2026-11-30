@@ -324,7 +324,10 @@ node defaults to where that line landed. By name the node must be given, except 
 ### ⚠ Names
 
 - `mute` vs `chat mute` — a subcommand of another verb; different act (yours vs imposed), kept apart on purpose
-  (§ 2's three families). `help mute` says so in its first line.
+  (§ 2's three families). `help mute` says so in its first line. ⚠ *Re-planned at W1:* `lint:subcommand-words`
+  ratchets different-act pairs at 49, and a flat `mute` made `chat mute` the 50th. The common word stays with the
+  owner's named act; the channel's own attention verbs are now **`chat hush` / `chat unhush`** (nothing outside
+  `chat.yaml` sent them). Say if the word is wrong — the alternative is a stated ceiling rise.
 - `delete` — no top-level collision; subcommands only.
 - `block` — no emote, no verb; `Sealable`/boundary code uses "block" in prose only.
 - `report` / `reports` — two views, one word each, different audiences; `reports` is the noun whose subcommands are
@@ -669,6 +672,56 @@ green. `pnpm test` runs once, at code-complete.
 - *Commit:* `feat(moderation): W0 the High Constable, the Constabulary, the record and the conduct code`.
 
 ### W1 — The gate and `mute`
+
+✅ **done (c51dd8569).** `ModeratedMixin` on `Avatar`; the admission question at every producer below; `mute`
+(by name + node, by `--msg`, and `--entry … --rule/--extend/--for/--lift`); the notice at once and at the door;
+`testharness sanction-clock`; drive steps 9 (less the report), 10, 11 in `moderation-go-live.dirty.wire.test.ts`.
+Decided here, not in the plan:
+- **No body mirror of sanctions** (`_restrictions` dropped): a body reads its account's warmed acts from
+  `ModerationApi.activeSanctions` on every question, so every body of an account sees an act at once and nothing is
+  restamped. Producers **throw** the refusal (the guarded root words it); the three that compose their own scene in
+  a controller (`broadcast`, `call`, `status`) pass it on with `this.refuse`.
+- **Nodes:** a channel is `channel:<channel._id ?? name>` (its `meta.channelId`), not the subject id; a group-backed
+  reaction scope (`channel:<groupRef>`) is mapped back to its channel. A DM, group DM, forum, press, wiki, status,
+  program title and on-air topic land at `realm` (only a realm act covers them). `Expression.node` is optional
+  (default: the speaker's enclosing place) and gained `where` (the producer's words, used only when the act's node
+  is exactly the line's); `private` is true for one recipient only. `ActRequest` gained `who` / `channel` / `place`
+  (node optional; a line's own node otherwise); `AmendChange` gained `extend` / `span`; `ActDone` gained `name`.
+- **The sanction clock persists in the setting `moderation.testClockOffset`** (tier B, never seeded, read only when
+  `SecurityApi.isTestEnvironment()`), written through `AppApi.setSetting` — so it is kept only when the acting person
+  is the Prime Minister (the founder, by default; the answer says whether). `sanction-clock <dur>` **sets** the
+  offset (`clear` resets) rather than adding. No `/auth/test-moderation-clock` route — the verb serves the drive.
+- ⚠ **`chat mute` / `chat unmute` are now `chat hush` / `chat unhush`** (re-plan of § Names, owner may veto): the
+  flat `mute` made `chat mute` the 50th pair over `lint:subcommand-words`' ratchet of 49.
+- Two reason rows added: `moderation-no-such-line`, `moderation-needs-person`; `no-such-name` serves an unknown
+  channel or place. An ex officio grant is labeled from its OFFICE (`the High Constable`), so the Constabulary's
+  head chair carries no `noun` (`lint:presentation`: a noun is one lowercase word).
+- `owedNotices()` is async (it words rows). `resolveSubject` still finds only bodies in the world (W4 widens).
+  `mute --emote-only/--everyone/--slow/--report/--twitch` are not in the view yet (W2/W5/W8); the emote-only branch
+  of the question is built and unit-proved. A multi-target `dm` opens its group handle before the refused send.
+- ⚠ **`lint:duck-typing`, `lint:silent-catch`, `lint:act-nulls` were W0's, not pre-existing** — each was over its
+  ceiling by exactly this branch's rows (`'automod' in seat`, the `typeof getTemplatePath` probe, two unmarked
+  setting catches, two unmarked `Refusal | null` absences). Fixed; all three are at their ceilings now. Also W0's:
+  `lint:hand-matchers` (a lower-cased service compare) and `check-schema-docs.test` (49 → 51 collections). Fixed.
+- `controller-mutations` fell 137 → 136 (re-pinned): the group-DM fan-out moved onto `ChannelCatalogue.postAdHoc`.
+- Verified: tsc clean; `test:near` 613 files — 3 failures, all W0's and fixed after (above), re-run green; the
+  moderation tests 26 + the touched suites (45 files, 382 tests) green; every `lint:*` gate but `family` green; the
+  wire drive (WIRE_PORT 2019) 3/3 — its first run failed step 9 (the notice at once read the account through the
+  database; it now reads the live bodies), a real catch.
+
+**Census — every producer of text another player reads** (D2 + D19). *Gated:* `say`/`shout`/`whisper`
+(`Vocal`'s shared send); catalog emotes incl. `react` (`Soul.emote`, free slots); free-form `emote`
+(`Soul.emoteFree`); channel posts (`ChannelCatalogue.postToChannel` — the promote announcement is the server's and
+goes round the gate via `fanOutPost`); group-DM posts (`ChannelCatalogue.postAdHoc`); `dm`/`reply`
+(`CommsMixin.tell`); `tune` posts (`StreamLogic.post`, node `relay:twitch:<key>`); `broadcast` (the extent's node);
+`call` (the name called); forum post, reply, claim, edit and `forum make --description` (`ForumsLogic`); `press
+post`/`edit` (`PressLogic`); wiki create/edit (`WikiRegistry`; drafts and the installer are not asked); `status`
+(clearing is not asked); program create/retitle titles (`StreamLogic`); the on-air topic and agenda
+(`BroadcastMixin.nameTopic`/`planAgenda`). *Examined, not gated:* `hail` (authored words only), `introduce`, `talk`
+(authored), `calendar`, `label`, `write`, `compose` (print — paper), `alias`/`script`/`var` (private writes); `soul
+make/edit` (the soul committee's catalogue authoring — reaches anyone only when emoted, which is gated); `job post`
+(a structured condition, no prose); `profile`, `chronicle` (reads — Persona's `bio` has no writer in play); every
+NAME (embody, `name`, pets, group/channel/forum/program names, `mark`, `berth`) — the host filter's, W6.
 
 *Decisions:* D2, D3, D4, D5, D17, D19.
 - `lib/moderation/Moderated.ts`; compose on `Avatar`; `Mixins.Moderated`; `Avatar.enter` warms and prints
