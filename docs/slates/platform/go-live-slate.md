@@ -305,5 +305,10 @@ broadcast*.
 - **Zorkmids and standing are what people want** — the owner: *"it really depends on where demand is which we know
   standing and zorkmids are always in demand."* Goods and other prizes follow demand later.
 - **A show purse** — Bobalu Smallberries Productions' account; winners are paid from it, so a giveaway is not new money.
-- **The claim word** — explained, awaiting the owner.
+- **The claim word — kept in the slate, not necessarily built.** A word flashed on the ticker during the show, typed at a
+  lounge screen inside the game (`claim <word>`) for a small prize from the purse — a reason to come in *now*. The
+  owner: *"flashing a word of the day or something on the ticker is an easy hook so I'm not against it"* — but
+  ⭐ **the better door makes the claim for you**: *"I would want our proposed twitch extension or other things that take
+  you into the game to hopefully make the claim for you"* ([watch-slate](../client/watch-slate.md)'s Twitch
+  extension). So the claim rides with whatever carries a watcher in, and typing it is the fallback.
 - **A consumer-standing reserve** — held (standing-mint-slate Open 4).
