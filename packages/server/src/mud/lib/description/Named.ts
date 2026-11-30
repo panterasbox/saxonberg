@@ -235,11 +235,11 @@ export function NamedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * persistenceHandler.
      */
     static fieldMeta: FieldMeta = {
-      honorific: { persistent: true, authorable: true },
-      name: { persistent: true, authorable: true },
-      surname: { persistent: true, authorable: true },
-      nameSuffix: { persistent: true, authorable: true },
-      alternateNames: { persistent: true, authorable: true },
+      honorific: { persistent: true, authorable: true, individual: true },
+      name: { persistent: true, authorable: true, individual: true },
+      surname: { persistent: true, authorable: true, individual: true },
+      nameSuffix: { persistent: true, authorable: true, individual: true },
+      alternateNames: { persistent: true, authorable: true, individual: true },
     };
 
     /**

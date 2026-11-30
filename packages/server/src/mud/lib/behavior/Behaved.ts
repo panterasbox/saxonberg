@@ -225,7 +225,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       // ⭐ `seed: true` adds the applier's phase 3; `persistent` keeps
       // the authored value on the instance, which is what the row
       // round-trips. The two are not alternatives.
-      dispositions: { persistent: true, authorable: true, seed: true },
+      dispositions: { persistent: true, authorable: true, individual: true, seed: true },
     };
     public behaviors: BehaviorSpec[] = [];
 

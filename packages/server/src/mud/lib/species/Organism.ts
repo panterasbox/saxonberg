@@ -207,7 +207,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** The age line an old body shows on `look`. See {@link ageAugmenter}. */
     static markupAugmenters: MarkupAugmenter[] = [ageAugmenter];
     static fieldMeta: FieldMeta = {
-      _speciesPath: { persistent: true, authorable: true, authorPicker: 'Species', ref: 'identity:constituent' },
+      _speciesPath: { persistent: true, authorable: true, individual: true, authorPicker: 'Species', ref: 'identity:constituent' },
       bornAt: { persistent: true, authorable: true, clock: 's' },
       diedAt: { persistent: true, clock: 's' },
       lifecycleState: { persistent: true, runtimeState: true },

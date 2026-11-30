@@ -73,7 +73,7 @@
 
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from "fs";
 import { fileURLToPath } from "url";
-import { packSources } from "./pack-roots";
+import { literalInitializer, packSources } from "./pack-roots";
 import { dirname, join, relative, sep } from "path";
 import ts from "typescript";
 
@@ -541,6 +541,9 @@ const KNOWN_PROPS = new Set([
   "appliedAfter",
   // A game-time instant, and whether it shifts back from nowhere (cast-in-winter D7).
   "clock",
+  // Which-one-this-is, and an inert engine default (agent-rows D1, D2).
+  "individual",
+  "omitDefault",
 ]);
 const TRUE_ONLY = new Set([
   "persistent",
@@ -550,6 +553,8 @@ const TRUE_ONLY = new Set([
   "runtimeState",
   "seed",
   "birthOnly",
+  "individual",
+  "omitDefault",
 ]);
 const STRING_PROPS = new Set(["marshaller", "inverse", "authorPicker"]);
 /**
@@ -761,6 +766,22 @@ function lint(): void {
                   `\`lifetime\` — an identity ref re-resolves on read and ` +
                   `cannot dangle. See docs/ref-shapes.md`
               );
+            }
+            // 4b. `omitDefault` points at the class's own literal
+            // initializer (agent-rows D1). With none, the flag would point
+            // at nothing and `lint:row-repeats` would go quiet.
+            if (seen.has("omitDefault")) {
+              const literal =
+                literalInitializer(source, field) !== undefined;
+              if (!literal) {
+                problems.push(
+                  `${at(p)}  \`${field}.omitDefault\` needs a property ` +
+                    `\`${field}\` with a string, number, boolean or null ` +
+                    `literal initializer in the same file — that ` +
+                    `initializer IS the default. See templates.md § A row ` +
+                    `states only what is its own`
+                );
+              }
             }
             const lifeVal = seen.get("lifetime");
             const lifeText =

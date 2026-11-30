@@ -66,6 +66,7 @@
     "lint:commons": "tsx scripts/check-commons.ts",
     "lint:clock-fields": "tsx scripts/check-clock-fields.ts",
     "lint:field-meta": "tsx scripts/check-field-meta.ts --lint",
+    "lint:row-repeats": "tsx scripts/check-row-repeats.ts",
     "lint:fraction-schedules": "tsx scripts/check-fraction-schedules.ts",
     "lint:gates": "tsx scripts/check-gate-strings.ts",
     "lint:get-or-create": "tsx scripts/check-get-or-create.ts",

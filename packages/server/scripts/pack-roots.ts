@@ -1186,6 +1186,74 @@ export interface FieldRule {
    * DECLARATION rather than a hand-kept list (the scan sweep).
    */
   ref?: string;
+  /**
+   * `individual: true` — the field says which one this is (a name, a
+   * species, the words, the dossier). `lint:row-repeats`' pasted-line
+   * census skips it (agent-rows D2).
+   */
+  individual?: true;
+  /** `omitDefault: true` — a row stating the engine default is a dead line (D1). */
+  omitDefault?: true;
+  /**
+   * For an `omitDefault` field: the literal initializer of the property
+   * of the same name in the declaring file — the engine default. `undefined`
+   * when the file has none (`lint:field-meta` fails that case).
+   */
+  default?: string | number | boolean | null;
+}
+
+/**
+ * The literal initializer of the instance property `name` in a source
+ * file — a string, number, boolean or `null` — or `undefined` when there
+ * is none. ⭐ The ONE reader of an engine default (agent-rows D1):
+ * `lint:field-meta` and `lint:row-repeats` both come through here.
+ */
+export function literalInitializer(
+  source: string,
+  name: string,
+): string | number | boolean | null | undefined {
+  const sf = ts.createSourceFile("x.ts", source, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
+  let out: string | number | boolean | null | undefined;
+  const visit = (node: ts.Node): void => {
+    if (out !== undefined) return;
+    if (
+      ts.isPropertyDeclaration(node) &&
+      !node.modifiers?.some((m) => m.kind === ts.SyntaxKind.StaticKeyword) &&
+      (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
+      node.name.text === name &&
+      node.initializer
+    ) {
+      let v: ts.Expression = node.initializer;
+      while (ts.isAsExpression(v) || ts.isParenthesizedExpression(v) || ts.isSatisfiesExpression(v)) {
+        v = v.expression;
+      }
+      if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) out = v.text;
+      else if (ts.isNumericLiteral(v)) out = Number(v.text);
+      else if (v.kind === ts.SyntaxKind.TrueKeyword) out = true;
+      else if (v.kind === ts.SyntaxKind.FalseKeyword) out = false;
+      else if (v.kind === ts.SyntaxKind.NullKeyword) out = null;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return out;
+}
+
+/**
+ * Every `omitDefault` field the class at `classPath` declares (its own,
+ * its bases', its mixins'), with the engine default each points at.
+ */
+export function declaredDefaults(
+  classPath: string,
+  sources: readonly PackSource[],
+  cache: Map<string, Map<string, FieldRule>> = new Map(),
+): Map<string, string | number | boolean | null> {
+  const out = new Map<string, string | number | boolean | null>();
+  for (const [k, r] of declaredFieldRules(classPath, sources, cache)) {
+    if (r.omitDefault && r.default !== undefined) out.set(k, r.default);
+  }
+  return out;
 }
 
 /**
@@ -1287,6 +1355,21 @@ export function fieldMetaEntries(source: string): Map<string, FieldRule> {
     )) {
       const key = (rm[1] ?? rm[2])!;
       out.set(key, { ...out.get(key), ref: rm[3] });
+    }
+    // agent-rows D1/D2 — the two flags, read the way `ref` is.
+    for (const fm of body.matchAll(
+      /(?:['"]([^'"]+)['"]|([A-Za-z_$][\w$]*))\s*:\s*\{[^{}]*\b(individual|omitDefault):\s*true\b[^{}]*\}/g,
+    )) {
+      const key = (fm[1] ?? fm[2])!;
+      const entry = fm[0];
+      const rule: FieldRule = { ...out.get(key) };
+      if (/\bindividual:\s*true\b/.test(entry)) rule.individual = true;
+      if (/\bomitDefault:\s*true\b/.test(entry)) {
+        rule.omitDefault = true;
+        const d = literalInitializer(source, key);
+        if (d !== undefined) rule.default = d;
+      }
+      out.set(key, rule);
     }
   }
   return out;

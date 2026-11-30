@@ -11,7 +11,7 @@
  *
  * Two commands (package scripts):
  *
- * - `rows:dump [--under <prefix>…] [--agents-and-houses] [--compose-seats]`
+ * - `rows:dump [--under <prefix>…] [--agents-and-houses] [--compose-seats] [--fold-defaults]`
  *   writes `{ <path>: { class, data, chain, abstract?, removed? } }` to
  *   stdout. ⭐ `--compose-seats` folds each person's SEATS into the person:
  *   the duties and kit of every Business-roster seat that names them are
@@ -66,6 +66,12 @@ export interface DumpOptions {
   agentsAndHouses?: boolean;
   /** Fold each person's Business seats into the person. */
   composeSeats?: boolean;
+  /**
+   * ⭐ Write each absent `omitDefault` field with its engine default
+   * (agent-rows D9), so a row that stated `register: indefinite` and one
+   * that leaves it out dump identically.
+   */
+  foldDefaults?: boolean;
   /** Is a class a Business (whose roster materializes employment)? Defaults to a source read. */
   isBusiness?: (classPath: string) => boolean;
 }
@@ -174,7 +180,15 @@ export function dumpRows(idx: InheritanceIndex, opts: DumpOptions = {}): RowDump
   const all = new Map<string, ResolvedRow>();
   for (const [path, row] of idx.rows) {
     const eff = effectiveRow(path, idx.rows, idx.rules);
-    const out: ResolvedRow = { class: eff.class, data: eff.data, chain: eff.chain };
+    let data = eff.data;
+    if (opts.foldDefaults && eff.class && !eff.error) {
+      for (const [k, r] of idx.rules(eff.class)) {
+        if (r.omitDefault && r.default !== undefined && !(k in data)) {
+          data = { ...data, [k]: r.default };
+        }
+      }
+    }
+    const out: ResolvedRow = { class: eff.class, data, chain: eff.chain };
     if (row.raw.abstract === true) out.abstract = true;
     const removed = eff.removed;
     if (removed && Object.keys(removed).length > 0) out.removed = removed;
@@ -306,6 +320,7 @@ function mainDump(argv: readonly string[]): void {
     under: flagValues(argv, "--under"),
     agentsAndHouses: argv.includes("--agents-and-houses"),
     composeSeats: argv.includes("--compose-seats"),
+    foldDefaults: argv.includes("--fold-defaults"),
   });
   process.stdout.write(JSON.stringify(dump, null, 1) + "\n");
 }

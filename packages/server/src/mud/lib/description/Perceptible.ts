@@ -90,8 +90,8 @@ export function PerceptibleMixin<TBase extends MixinConstructor>(Base: TBase) {
      * assign via the public-shape setter).
      */
     static fieldMeta: FieldMeta = {
-      keywords: { persistent: true, authorable: true },
-      primaryKeyword: { persistent: true, authorable: true },
+      keywords: { persistent: true, authorable: true, individual: true },
+      primaryKeyword: { persistent: true, authorable: true, individual: true },
     };
 
     /**
