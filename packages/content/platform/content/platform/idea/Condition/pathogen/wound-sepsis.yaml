@@ -24,6 +24,8 @@ data:
   name: wound sepsis
   signature:
     - { kind: reserve, reserve: hydration, pctPerHour: -4 }
+    # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
+    - { kind: pain, perSeverity: 1.2, character: "a hot, throbbing ache" }
   progression:
     law: logistic
     intervalMs: 1800000

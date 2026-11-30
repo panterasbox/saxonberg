@@ -11,11 +11,15 @@ data:
   signature:
     - { kind: vital, sign: heartRate, perHour: 18 }
     - { kind: reserve, reserve: endurance, pctPerHour: -4 }
+    # ⭐ It hurts (pain D13) — a burning ache that rises with the burden.
+    # No site: the row cannot know where the bite was; the bite's own
+    # wound, when there is one, names the place.
+    - { kind: pain, perSeverity: 0.5, character: a burning ache }
   progression:
     law: burden
   resolution:
     by: antivenin
-  observableSigns: [swelling, pain, weakness]
+  observableSigns: [swelling, weakness]
   contagion: null
   toxinBehavior:
     toxinType: venom

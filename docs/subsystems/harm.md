@@ -170,7 +170,9 @@ in the `HARM_DEFAULTS` const-object (the driver `*_DEFAULTS` convention).
   `response.blunt.ruptureThreshold`.
 - **caustic** is live: a swallowed caustic lands one at `body.head`, with `bare: true`
   on its spec so no covering sheds it (the agent is already inside).
-- **frostbite** *(reserved — the cold channel)*: see materials-response.md.
+- **frostbite** is live on the cold channel (see materials-response.md):
+  `dressed` means **rewarmed** (`warm` at a burning fire). It is numb while
+  frozen and burns once warmed — the pain read's `treated` weight.
 
 ## ⭐⭐ The sever — losing a part
 
@@ -392,6 +394,59 @@ reads that must reflect the current bleed — `getVitalSign('bloodVolume')`,
   no code: `getConsciousness()` already reads a low `bloodVolume` as
   `unconscious`.
 
+## ⭐⭐ Pain — felt and read, never a penalty (the pain build)
+
+Pain is a **derived read**: nothing stores it and it changes no capability
+(wounds already cost function, poise and morale — pain is how the body
+*tells* you). `Vitals.feltPain()` reads, as the body stands:
+
+- **Sources.** Every wound type declares a `pain` effect on the closed
+  table (weights `HARM_DEFAULTS.PAIN_PER_SEVERITY`, `…_TREATED_…`,
+  characters `PAIN_CHARACTER`) — a splint, a dressing, a closed rupture ease
+  it; a rewarmed frostbite *raises* it. Any `Condition` row may declare one,
+  with an optional `site` — seventeen do: the gut illnesses (dysentery,
+  e. coli, salmonella, perfringens, ptomaine, staph toxin — a cramping ache
+  in the torso), lead's colic, turpentine's burn, the headache of carbon
+  monoxide and methanol, the bends' joints, scurvy's limbs, wound sepsis's
+  throb (no place: a row cannot know which wound), a transfusion reaction's
+  back, venom, the ear squeeze and a burst eardrum. Weights are set so a
+  full-blown case reads *hurting*; *agony* is the worst wounds' — except
+  the untreated bends, whose stage climbs without a cap.
+- **Nerves.** A part whose nerve path (`innervatedBy`, walked up the tree,
+  every conduit on it) passes nothing feels nothing. Not the blood supply:
+  a tourniquet does not stop a hand hurting. Partial damage passes pain whole.
+- **Combine.** `worst + min(0.5 × worst, 0.2 × Σ others)` — the worst sets
+  the band; many small hurts lift it at most half again.
+- **Relief.** `× (1 − analgesiaRelief())`, the strongest relief in force
+  (willow tea 0.6; alcohol's bands 2–4 carry 0.3 / 0.5 / 0.7 via `atStage`).
+  The band edges `sore 0.4 · hurting 1.0 · agony 2.5` are in ratio
+  `1 / (1 − 0.6)`, so tea drops exactly one band.
+- **Unconscious feels nothing** (dead, dying, sedated, collapsed — one read).
+
+**Where.** An exterior site names itself (*left foot*); an interior one
+names its nearest exterior ancestor as a region (*deep in your torso*) —
+there is no region word on any part, so a rupture is *torso*, not *belly*.
+
+**Who sees what.** The body: the BODY row's fourth word (`sore` ·
+`hurting` · `in agony`), `look me` and `assess` list each hurt with its
+character. The cue (`noticePain`, at the reconcile tail) follows the breath
+rules — first read silent, a band worse than any since recovery names the
+place once, *"The pain is dulled."* once, *"The pain has eased."* once; the
+alarm books NOW on an unnoted change and a re-read every
+`PAIN_REREAD_SEC` (300 game s) while hurt or medicated — a sample, not a
+prediction. Others: `painSign()` — *wincing* at hurting, *in agony* — never
+soreness, and a dulled pain shows less (the sign is the body's own, so it
+masks; the static `pain`/`wincing` row signs were removed). A medic places
+it: untrained the worst place, competent every hurt.
+
+**On the table.** `operable()` answers a `strain`: a conscious patient's
+duration × `1 + 0.5 (1 − relief)`, efficacy × `1 − 0.2 (1 − relief)`;
+unconscious `{1, 1}`.
+
+Deferred: pain on use, neuropathic, chronic, referred (physiology-slate
+Part 4); tolerance and local numbing (pharma-slate); NPCs acting on pain
+(npc-behavior-slate); the mind reading `feltPain().band` (mind-slate).
+
 ## ⭐⭐ The effect channel — what a condition DOES
 
 `Condition.signature` shipped as `{sign, delta}[]`, persistent,
@@ -412,6 +467,7 @@ calls after advancing its law:
 | `reserve` | integrates `pctPerHour` on a biological reserve | per reconcile |
 | `function` | what the wound costs the PART it sits on, per unit of severity — the function axis reads it | read |
 | `expression` | competence suppression in bands | read |
+| `pain` | how much it hurts per unit of intensity (`treated` for a dressed wound; `site` for a condition) — `Vitals.feltPain` reads it | read |
 
 ⚠ **`delta` became `perHour` deliberately.** A raw delta has no answer to
 *"applied how often?"*, so it could only ever have meant "once, on some
@@ -897,6 +953,19 @@ plan/requirements docs describe the pre-review shape:
   reachable-in-world placement, and was itself retired by the base-class
   narrowing build (see § *The demonstrator*).
 
+
+**The pain build (MR !719, 2026-11-29).** Pain shipped as a derived read
+(§ Pain) — a `pain` effect kind declared by every wound type on the closed
+table and by seventeen condition rows, `Vitals.feltPain()` / `painSign()`,
+the BODY row's fourth word and its cue, the alarm's 5-minute re-read, and
+`operable().strain` replacing `operate`'s binary analgesia rule. Its drive
+found five defects that predated it and fixed them here: the compound-fracture
+line equalled the blunt break line (no splint ever set a blunt break —
+`COMPOUND_FRACTURE_SEVERITY` 1.5 → 2.5); `warm` bound only a burning thing,
+never a lit hearth; `introduceToxin` was cleared by the stale clock it landed
+on and derived no condition (so `dose` did nothing); analgesia cleared in a
+game minute; the squeeze and the burst eardrum were relieved on their first
+reconcile.
 ## Stabilization (shipped 2026-07-31)
 
 `treat` now does two jobs — see [mortality.md](./mortality.md). Beyond
