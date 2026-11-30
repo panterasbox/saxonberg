@@ -454,15 +454,14 @@ is his first move in keeping order, before it is the bartender's call:
 | *Dave steps between two people whose voices are rising, all smiles, and the moment passes.* | raised voices — brewing, not yet trouble |
 | *Dave glances at the door, at the room, and at the door again.* | the room near capacity |
 
-**After trouble** (accepted) — the bartender handled it; Dave puts the room back. *On the house* is the one comp he
-gives — through the bartender, never pouring himself, a real `loss`-tagged draw (shipped draw tags); *As you were* is
-the only time he addresses the whole room:
+**After trouble** (accepted) — the bartender handled it; Dave puts the room back. *As you were* is the only time he
+addresses the whole room. (*Corrected 2026-11-29: no comp here — see* The comp *below.*)
 
 | the act | it needs |
 |---|---|
 | *Dave rights an overturned stool and sets it back where it belongs.* | something knocked over |
 | *Dave leans in to the bartender, low:* "You handled it." | the bartender dealt with it |
-| *Dave stops by the person who got the worst of it.* "You alright? This one's on the house." *(to the bartender)* | someone harmed or harassed in it |
+| *Dave stops by the person who got the worst of it.* "You alright?" *He stays until they say they are.* | someone harmed or harassed in it |
 | *Dave stands by the door a while after they've gone.* | someone was put out |
 | *Dave says to the room, easy:* "Alright. As you were." | the room went quiet over it |
 | *Dave picks up something that got broken, and takes it through to the back without a word.* | something broken |
@@ -493,6 +492,30 @@ on shift:
 | *Dave stops at the staff door, looks back at the room once, and goes through.* | going to the office, the room quiet |
 | *Dave makes one last circuit, checks the bar top, and says to the bartender:* "She's yours." *He goes out.* | leaving for the night |
 | "Goodnight, Iffy." *on his way out.* | leaving, a regular in the room |
+
+**His staff off shift are customers** (the owner, 2026-11-29: *"dave treats off shift staff just as customers no
+special treatment"*) — the greeting by name, the nod, like anyone; no comps, no special lines.
+
+#### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner; the mechanism a PROPOSAL]**
+
+The owner: *"he very very rarely buys anyone a drink on the house. it does happen, but it's a rare event usually
+thanking you for performing some kind of service beyond just being a customer. like an extended conversation where you
+give him advice in your realm of expertise would be something he might comp you for … your expertise would have to
+depend on your own disciplines."*
+
+1. **A comp is thanks for a service beyond being a customer** — never for being a regular, being staff, or being hurt
+   in trouble. Through the bartender, never pouring himself; a real `loss`-tagged draw (the shipped draw tags).
+2. **[PROPOSAL] The occasion is the bar's real problems, and your real competence.** Dave has problems the bar's own
+   state can show — a stool that wobbles, the cellar running warm, the books, the cistern, the spring's budget, Stew's
+   worn joints, a better gin than the import. Each maps to a **Discipline** (carpentry, physics, business-administration,
+   plumbing, …). If a current problem matches a Discipline you **hold at competent or better** (derived from your own
+   transcript), his tree offers a branch: *"You'd know about this, wouldn't you…"* — an extended conversation where he
+   asks your advice.
+3. **[PROPOSAL] The advice has a right answer** (lens 1 — the world is derivable): the choices include the one your
+   Discipline would give, and only that one earns the comp and a little regard. Good advice is a real service; a
+   guess is just a chat.
+4. ⚠ **Needs:** a guard on the *player's* competence (`competence:<discipline>` — the shipped guards read the NPC's
+   traits, not the player's transcript) and a guard on the bar's current problems.
 
 #### Dave — what is left (2026-11-29)
 
