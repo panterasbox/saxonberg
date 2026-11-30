@@ -111,6 +111,7 @@ Band.setKn = 0
 Band.stock = 0
 Band.traffic = 0
 Band.weatherLean = 0
+BankApp.bank = 0
 BankCounter.corpoKey = 0
 BankMixin.bank = 0
 BankMixin.corpoKey = 0
