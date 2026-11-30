@@ -705,3 +705,27 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 - **`fends` acts through `forceCommand`** of the player verbs (drink, buy,
   eat, get/wear/remove/put): one effect on both paths, but an NPC driving
   the command line is a seam the pass should name.
+
+## 8.5 Moderation go-live (MR !755, 2026-11-30) — [moderation.md](../../subsystems/moderation.md)
+
+1. **Three Apis answer "may this person…"**: `CompactApi` (seats), `AccessApi` (title) and now
+   `ModerationApi` (conduct). The pass should decide whether authority reads converge or stay three.
+2. **`SocialApi.styleMessageFrom` is built and unwired**, beside a wired `ContactsMixin.ignores()`.
+   Two attention-on-a-person paths, one of them dead.
+3. **Two paths mint garments onto a body from rows**: `costume:` (`CostumedMixin`, an NPC's own
+   clothes, once per instance) and a seat's `kit` (`Position.kit`, worn by `NPC` while the seat is
+   held, the house's, taken off when the seat is left). They already share the spec type
+   (`CostumeSpec` = `CastSpec`). Ownership and lifetime differ on purpose, but resolving the row,
+   refusing a non-`Wearable`, cloning and dressing look done twice, with two once-guards
+   (`_costumeWorn` and the per-seat chattel record). The pass should check that kit gets costume's
+   hydrate-time refusals, and whether one minting path can serve both.
+4. **NPC dressing and player dressing sit side by side**: cast-in-winter's `pegs` (house garments an
+   NPC takes down when cold and hangs back) does for an NPC what a player's `WardrobeMixin` set
+   (`outfit <name>`) does for a player. The two mechanisms are rightly different, but this is the
+   seam if "change into a set" is ever wanted for both. ⚠ `CostumedMixin` and `WardrobeMixin`
+   themselves are NOT duplicates: one is an authoring instruction that mints, the other a player's
+   saved keyword lists that mint nothing (Costumed's header records the naming).
+5. **`ModeratedMixin` straddles two tiers**: the admission question belongs wherever speech is
+   produced (`Character`), and the account half on `Avatar`. Slated as
+   [moderation-slate § 27](../society/moderation-slate.md); the split is a host change the pass
+   should not undo.
