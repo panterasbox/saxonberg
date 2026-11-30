@@ -125,10 +125,11 @@ Each with its destination.
   (*seek shelter first*) → absent-body-slate. Putting a dropped body to sleep
   only postpones that question: woken, it is an absent body awake (owner,
   2026-11-29).
-- **NPCs going to bed** → [npc-behavior-slate](../slates/engine/npc-behavior-slate.md)
-  and household-lifecycle-slate: this build exposes an NPC's pressure as an
-  input to its deliberation; acting on it (and breaking a roster to do so) is
-  theirs.
+- **NPCs and animals getting tired, and going to bed** → npc-behavior-slate
+  and household-lifecycle-slate. Sleep pressure is the played body's only in
+  this build (owner, 2026-11-29): a Cast with pressure and no way to sleep
+  would read *exhausted* at its post forever. Note (owner): an NPC could
+  sleep while it is off stage — the time out of the story is its night.
 - **Sleep consolidating learning** (a good night banks the day's practice) →
   [wellbeing-slate](../slates/engine/wellbeing-slate.md) § 5 and advancement;
   no day bank exists to consolidate yet.
@@ -223,8 +224,8 @@ when it clears (*"You feel rested."*).
 Felt, and slow: the body recovers endurance more slowly while weary or
 exhausted. It never forces a played body to sleep, never refuses an act, and
 never harms. *The bed is a service, never a leash.* Night pressure stays
-where it was — light, concealment, fewer witnesses. An NPC's pressure is an
-input to its own decisions (Non-goals).
+where it was — light, concealment, fewer witnesses. Pressure is the played
+body's only; NPCs and animals are a non-goal.
 
 ### S8 · Logout is a night (lens 1; absent-body-slate's direction)
 Signing out is lying down to sleep where you are, in the posture you are in.
