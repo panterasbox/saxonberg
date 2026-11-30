@@ -167,6 +167,19 @@ chasing another:
 9. **Traits:** ambition −70 (settled), boldness +70, humility −70 (the bit stays front), and **added: diligence +70**
    (the workaholic — not climbing, keeping) and **trust −40** (he checks a clipboard he does not need to check).
 
+#### Greetings (2026-11-29) **[DECIDED — the owner]**
+
+1. ⭐ **Dave remembers everyone's name from their first visit** — on your second, he calls you by it.
+2. ⭐ **Always *"Hello, <name>."*** — never *hey*, *hi* or *what's up*, on the first visit or the thousandth.
+3. **If he is out front and knows you, he greets you when you come in** — every time.
+4. **If he does not know you, he waits** — you talk to the bartender and get your order first; then, during your stay,
+   he usually finds a way to come over and **introduce himself**, and that is when he learns your name. (Supersedes the
+   `introduces`-on-arrival behavior his row has today.)
+5. **He drills it into his staff** — they learn names too, less rigorously: a bartender does not always ask at once, but
+   usually does if you stay long enough or engage with them.
+6. **When Dave greets you, the bartender may or may not as well** — and when both do, **the bartender's greeting is
+   theirs, not his**: the contrast shows who each of them is (Remy's would not be *"Hello"*).
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
