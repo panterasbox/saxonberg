@@ -454,6 +454,21 @@ is his first move in keeping order, before it is the bartender's call:
 | *Dave steps between two people whose voices are rising, all smiles, and the moment passes.* | raised voices — brewing, not yet trouble |
 | *Dave glances at the door, at the room, and at the door again.* | the room near capacity |
 
+**After trouble** (accepted) — the bartender handled it; Dave puts the room back. *On the house* is the one comp he
+gives — through the bartender, never pouring himself, a real `loss`-tagged draw (shipped draw tags); *As you were* is
+the only time he addresses the whole room:
+
+| the act | it needs |
+|---|---|
+| *Dave rights an overturned stool and sets it back where it belongs.* | something knocked over |
+| *Dave leans in to the bartender, low:* "You handled it." | the bartender dealt with it |
+| *Dave stops by the person who got the worst of it.* "You alright? This one's on the house." *(to the bartender)* | someone harmed or harassed in it |
+| *Dave stands by the door a while after they've gone.* | someone was put out |
+| *Dave says to the room, easy:* "Alright. As you were." | the room went quiet over it |
+| *Dave picks up something that got broken, and takes it through to the back without a word.* | something broken |
+
+Every line naming the bartender uses the bartender on shift's own name and pronoun (Sloane is *they*).
+
 #### Dave — what is left (2026-11-29)
 
 Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
