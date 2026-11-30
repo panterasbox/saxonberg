@@ -611,6 +611,9 @@ export class Session {
     for (;;) {
       const look = await this.cmd('look');
       if (look.status === 'ok') return;
+      // ⭐ A body that comes back ASLEEP is in the world: its `look` is the
+      // body's, and refuses (sleep D4). The refusal is the handoff too.
+      if (/You are asleep\./.test(plain(await look.said()))) return;
       if (Date.now() > deadline) {
         throw new Error(
           `wire: '${this.handle}' never reached the world after ` +

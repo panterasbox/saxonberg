@@ -2263,6 +2263,12 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         const posture = self.getPosture();
         if (posture === Postures.Stand || posture === Postures.Mounted) return no('sleep-standing');
       }
+      // ⭐ Settle the clocks up to the moment the rates change (found by the
+      // drive): nothing a sleeper does reconciles its metabolism — every body
+      // verb refuses first, and a card's read holds the world still — so the
+      // next reconcile would bill the whole night at whatever state holds
+      // THEN. Reconcile-on-read means reconcile at the change.
+      this.settleBeforeSleepChange();
       this.afflict({ kind: 'affliction', templatePath: TemplatePaths.dormancyAsleep, stage: 0, elapsed: 0 });
       if (MixinApi.isSensor(self)) {
         MessageApi.scene(self)
@@ -2284,6 +2290,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (by !== undefined && MixinApi.isVitals(by) && by.getConsciousness() !== 'conscious') {
         return { ok: false, reason: 'shaker-asleep', facts: {} };
       }
+      // The night is billed asleep up to now, before the record goes.
+      this.settleBeforeSleepChange();
       for (const c of [...this.conditions]) {
         if (c.kind !== 'affliction') continue;
         const row = ConditionApi.conditions().need(c.templatePath);
@@ -2308,6 +2316,12 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       this.pokeBodyRow();
       return { ok: true };
+    }
+
+    /** Integrate the body's metabolism up to now, at the old rates (sleep). */
+    private settleBeforeSleepChange(): void {
+      const self = this as unknown as Stuff;
+      if (MixinApi.isMetabolic(self)) self.reconcileMetabolism();
     }
 
     /** Repaint this body's BODY row (its live subscription). */

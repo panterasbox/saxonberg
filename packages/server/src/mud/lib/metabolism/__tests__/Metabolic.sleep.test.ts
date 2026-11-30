@@ -149,6 +149,17 @@ describe('sleep pressure — the played body asks for sleep', () => {
     expect(level(floor)).toBeLessThan(60);
   });
 
+  it('⭐ a night nobody reads is billed asleep at the waking (found by the drive)', () => {
+    const c = body();
+    c.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(-100, '%'));
+    c.setPosture(Postures.Lie);
+    c.rest = 2;
+    expect(c.fallAsleep().ok).toBe(true);
+    now += 8 * HOUR; // nothing reads the body all night
+    expect(c.wake('self').ok).toBe(true);
+    expect(level(c)).toBeGreaterThan(99.5);
+  });
+
   it('exhaustion slows recovery and nothing else (S7)', () => {
     const c = body();
     expect(c.throttle()).toBe(1);

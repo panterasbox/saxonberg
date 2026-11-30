@@ -5,21 +5,22 @@
  * mounted, already asleep, or by a species that does not sleep) and narrates;
  * this controller refuses with its answer.
  *
- * Validation surface (from `posture/sleep.yaml`): requiresAnimate,
- * requiresConscious.
+ * Validation surface (from `posture/sleep.yaml`): requiresConscious (no
+ * requiresAnimate: an unpowered construct is told it does not sleep).
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MixinApi } from '../../../../api/mixin';
+import type { SleepAnswer } from '../../../../lib/vitals/Vitals';
 
 export default class SleepController extends CommandController<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    if (!MixinApi.isVitals(giver)) {
-      throw new Error(`SleepController: the view's affordance is Vitals' — ${giver.stuffId} has none`);
-    }
-    const answer = giver.fallAsleep();
+    // A giver with no body to sleep (no vitals) does not sleep.
+    const answer: SleepAnswer = MixinApi.isVitals(giver)
+      ? giver.fallAsleep()
+      : { ok: false, reason: 'does-not-sleep', facts: {} };
     if (!answer.ok) return this.refuse(context, answer);
   }
 }

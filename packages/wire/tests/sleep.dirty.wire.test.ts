@@ -67,16 +67,14 @@ let wiz: Session;
 const opened: Session[] = [];
 const log = (label: string, text: string): void => console.info(`[sleep drive] ${label}: ${text.slice(0, 900)}`);
 
-/** A named person in `where` (a name others can say — embody writes it). */
+/** A person in `where`. A wire character's name IS its handle: what the
+ * harness tools resolve, and what another says aloud to wake it. */
 async function person(tag: string, where: string): Promise<{ s: Session; name: string; handle: string }> {
   const handle = uniqueHandle(tag);
-  const name = `${tag[0]!.toUpperCase()}${tag.slice(1)}${Math.floor(Math.random() * 900 + 100)}`;
-  const first = await Session.embody(handle, { name });
-  first.close();
   const s = await Session.open(handle, { startLocation: where });
   opened.push(s);
   await s.drainProse();
-  return { s, name, handle };
+  return { s, name: handle, handle };
 }
 
 /** Reopen `handle` where its body is (never re-homed). */
@@ -98,6 +96,22 @@ async function doAndHear(s: Session, text: string, ms = 1500): Promise<string> {
   return `${pending}\n${said}\n${after}`;
 }
 
+/** What reached `s` as frames since its last clear — a cue booked by
+ * someone else's act arrives as a frame, not as a command's prose. */
+function frames(s: Session): string {
+  return s.allFrames().map((f) => plain(String(f.body ?? ''))).join('\n');
+}
+
+/** Wait until `s` has received a frame matching `re` (or time out). */
+async function awaitFrame(s: Session, re: RegExp, ms = 3000): Promise<string> {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (re.test(frames(s))) break;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  return frames(s);
+}
+
 interface Row { asleep?: boolean; sleepiness?: string; breath?: string; hunger?: string; thirst?: string }
 async function row(s: Session): Promise<Row> {
   const rows = await s.query('me', { fields: ['bodyState'] });
@@ -109,14 +123,17 @@ async function ref(s: Session): Promise<string> {
   return `#${String((rows[0] as { stuffId?: string } | undefined)?.stuffId ?? '')}`;
 }
 
-/** Advance the world `hours` in three-hour jumps (the standing-world guard
- * drops a gap over four hours until W7), reading `s` after each. */
+/** Advance the world `hours` in three-hour jumps, bringing each body
+ * current after each (`nourish` reads it, and feeds it). ⚠ Until W7 the
+ * player's far-past guard drops any gap over four hours, and a sleeper's own
+ * verbs refuse before they read anything, so a night nobody reads would be
+ * dropped whole. */
 async function hours(n: number, ...readers: Session[]): Promise<void> {
   let left = n;
   while (left > 0) {
     const step = Math.min(3, left);
     await advanceWorldClock(`${step} hours`);
-    for (const r of readers) await say(r, 'assess');
+    for (const r of readers) await nourish(r);
     left -= step;
   }
 }
@@ -134,6 +151,7 @@ afterAll(async () => {
 
 suite('sleep — the body is taken, the mind is not, the body asks for it', () => {
   let ada: { s: Session; name: string; handle: string };
+  let sleepyCy: Session | null = null;
   let bo: { s: Session; name: string; handle: string };
 
   beforeAll(async () => {
@@ -162,34 +180,58 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   });
 
   it('3 · the mind is not: a worn headset sends and receives; a phone alone holds', async () => {
-    // Ada wakes to put the headset on, then sleeps again.
-    await say(ada.s, 'wake');
-    await hand(ada.s, HEADSET);
-    expectOk(await ada.s.cmd('wear headset'));
-    expectOk(await ada.s.cmd('sleep'));
-    expect((await row(ada.s)).asleep).toBe(true);
-    const sent = await say(ada.s, `dm ${bo.name} talking in my sleep`);
+    // People `dm` whom they have met, by the name embody wrote: two
+    // embodied, introduced characters (a wire handle is nobody's name).
+    const nh = uniqueHandle('sleep-nia');
+    const oh = uniqueHandle('sleep-oto');
+    // A name is letters (embody keeps no digits): a random tail keeps reruns apart.
+    const tail = (): string => Array.from({ length: 5 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');
+    const niaName = `Nia${tail()}`;
+    const otoName = `Oto${tail()}`;
+    (await Session.embody(nh, { name: niaName })).close();
+    (await Session.embody(oh, { name: otoName })).close();
+    const nia = await Session.open(nh, { startLocation: HALL });
+    const oto = await Session.open(oh, { startLocation: HALL });
+    opened.push(nia, oto);
+    await say(nia, 'introduce');
+    await say(oto, 'introduce');
+    // Asleep, the room is unseen (`~here` names nobody), so a sleeper
+    // answers with `reply`, or reaches the people in its contacts (B14).
+    // ⚠ By id: in the testbed hall `dm <name>` binds nobody even awake (a
+    // binder finding, not sleep's — recorded in the plan); `#id` binds.
+    const niaId = await ref(nia);
+    const first = await say(oto, `dm ${niaId} are you there`);
+    log('3 first dm', first);
+    expect(await awaitFrame(nia, /are you there/)).toMatch(/are you there/);
+    // A headset set down in the hall (a named character is not a handle the
+    // hand seam resolves), picked up and worn.
+    expectOk(await wiz.cmd(`clone ${HEADSET} --here`));
+    expectOk(await nia.cmd('get headset'));
+    expectOk(await nia.cmd('wear headset'));
+    expectOk(await nia.cmd('lie'));
+    expectOk(await nia.cmd('sleep'));
+    expect((await row(nia)).asleep).toBe(true);
+    oto.clearCaptures();
+    const sent = await say(nia, 'reply talking in my sleep');
     log('3 headset send', sent);
     expect(sent).not.toMatch(/asleep/);
-    expect(await doAndHear(bo.s, 'assess', 2000)).toMatch(/talking in my sleep/);
-    ada.s.clearCaptures();
-    await say(bo.s, `dm ${ada.name} can you hear me`);
-    expect(await ada.s.listen(2500)).toMatch(/can you hear me/);
+    expect(await awaitFrame(oto, /talking in my sleep/)).toMatch(/talking in my sleep/);
+    nia.clearCaptures();
+    await say(oto, `dm ${niaId} can you hear me`);
+    expect(await awaitFrame(nia, /can you hear me/)).toMatch(/can you hear me/);
 
-    // Bo, with only the phone everyone starts with, asleep: held, told why.
-    expectOk(await bo.s.cmd('lie'));
-    expectOk(await bo.s.cmd('sleep'));
-    expect((await row(bo.s)).asleep).toBe(true);
-    const held = await say(bo.s, `dm ${ada.name} from a phone in my sleep`);
+    // Oto, with only the phone everyone starts with, asleep: held, told why.
+    expectOk(await oto.cmd('lie'));
+    expectOk(await oto.cmd('sleep'));
+    expect((await row(oto)).asleep).toBe(true);
+    const held = await say(oto, 'reply from a phone in my sleep');
     log('3 phone send', held);
     expect(held).toMatch(/phone is in your hand, and you are asleep/i);
     expect(held).toMatch(/Held/);
-    // Waking, it goes.
-    bo.s.clearCaptures();
-    await say(bo.s, 'wake');
-    expect(await bo.s.listen(3000)).toMatch(/Sending what you held/);
-    await say(bo.s, 'stand');
-  });
+    oto.clearCaptures();
+    await say(oto, 'wake');
+    expect(await awaitFrame(oto, /Sending what you held/)).toMatch(/Sending what you held/);
+  }, 300_000);
 
   it('4 · seen asleep', async () => {
     expect((await row(ada.s)).asleep).toBe(true);
@@ -203,14 +245,14 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     await say(bo.s, 'say the kettle is on');
     await say(bo.s, 'smile');
     expect((await row(ada.s)).asleep).toBe(true);
-    expect(await ada.s.listen(1500)).not.toMatch(/kettle/);
+    expect(frames(ada.s)).not.toMatch(/kettle/);
   });
 
   it('6 · your name does', async () => {
     expect((await row(ada.s)).asleep).toBe(true);
     ada.s.clearCaptures();
     await say(bo.s, `say ${ada.name}, it is morning`);
-    const heard = await ada.s.listen(2000);
+    const heard = await awaitFrame(ada.s, /you wake/);
     log('6', heard);
     expect(heard).toMatch(/Someone says your name, and you wake\./);
     expect((await row(ada.s)).asleep).toBeFalsy();
@@ -221,7 +263,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     expect((await row(ada.s)).asleep).toBe(true);
     ada.s.clearCaptures();
     expectOk(await bo.s.cmd(`wake ${await ref(ada.s)}`));
-    expect(await ada.s.listen(1500)).toMatch(/shakes you awake/);
+    expect(await awaitFrame(ada.s, /shakes you awake/)).toMatch(/shakes you awake/);
     expect((await row(ada.s)).asleep).toBeFalsy();
     expectOk(await ada.s.cmd('sleep'));
     expect(await say(ada.s, 'wake')).toMatch(/You wake\./);
@@ -233,8 +275,9 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     expect((await row(ada.s)).asleep).toBe(true);
     ada.s.clearCaptures();
     await say(wiz, `testharness body-wound ${ada.handle} body.arm.left point 1`);
-    expect(await ada.s.listen(2000)).toMatch(/You wake, hurt\./);
+    expect(await awaitFrame(ada.s, /You wake, hurt/)).toMatch(/You wake, hurt\./);
     expect((await row(ada.s)).asleep).toBeFalsy();
+    await say(ada.s, 'stand'); // the hall's bed is the next sleeper's
   });
 
   it('9 · the body asks for sleep — and nothing else is refused', async () => {
@@ -255,24 +298,26 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     for (const verb of ['say still standing', 'go east', 'go west', 'stand']) {
       expect(await say(cy.s, verb), verb).not.toMatch(/asleep|too tired/i);
     }
-    (globalThis as { __sleepyCy?: string }).__sleepyCy = cy.handle;
+    sleepyCy = cy.s;
   }, 600_000);
 
   it('10 · a night in a good bed', async () => {
-    const handle = (globalThis as { __sleepyCy?: string }).__sleepyCy!;
-    const cy = await reopen(handle);
-    await cy.drainProse();
+    const cy = sleepyCy!;
     expect((await row(cy)).sleepiness).toBe('exhausted');
     expectOk(await cy.cmd('lie bed'));
     expectOk(await cy.cmd('sleep'));
-    cy.clearCaptures();
-    await hours(8, cy);
-    const heard = await doAndHear(cy, 'assess');
-    log('10', heard);
-    expect((await row(cy)).sleepiness).toBeUndefined();
-    expect(heard + (await cy.listen(500))).toMatch(/You feel rested\./);
-    await say(cy, 'wake');
-    await say(cy, 'stand');
+    try {
+      cy.clearCaptures();
+      await hours(8, cy);
+      await say(cy, 'wake');
+      const heard = await awaitFrame(cy, /You feel rested/);
+      log('10', heard);
+      expect((await row(cy)).sleepiness).toBeUndefined();
+      expect(heard).toMatch(/You feel rested\./);
+    } finally {
+      await say(cy, 'wake');
+      await say(cy, 'stand');
+    }
   }, 600_000);
 
   it.skipIf(!NIGHT)('11 · logout is a night', async () => {
@@ -314,31 +359,40 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     await nourish(fay.s);
     expect(await say(fay.s, 'look shirt')).not.toMatch(/sweat/i);
     expectOk(await fay.s.cmd('lie bed'));
-    expectOk(await fay.s.cmd('sleep'));
-    await hours(8, fay.s);
-    await say(fay.s, 'wake');
-    const shirt = await say(fay.s, 'look shirt');
-    log('13 shirt', shirt);
-    expect(shirt).toMatch(/sweat/i);
-    const bed = await say(fay.s, 'look bed');
-    log('13 bed', bed);
-    expect(bed).toMatch(/sweat/i);
+    try {
+      expectOk(await fay.s.cmd('sleep'));
+      await hours(8, fay.s);
+      await say(fay.s, 'wake');
+      const shirt = await say(fay.s, 'analyze cleanliness shirt');
+      log('13 shirt', shirt);
+      expect(shirt).toMatch(/sweat/i);
+      const bed = await say(fay.s, 'analyze cleanliness bed');
+      log('13 bed', bed);
+      expect(bed).toMatch(/sweat/i);
+    } finally {
+      await say(fay.s, 'wake');
+      await say(fay.s, 'stand');
+    }
   }, 600_000);
 
   it('14 · a soiled bed rests worse', async () => {
-    const out = await say(wiz, 'testharness soil bed sweat 0.5');
+    const out = await say(wiz, 'testharness soil bed sweat 1');
     log('14 soil', out);
-    expect(out).toMatch(/soiled|filthy/);
+    expect(out).toMatch(/filthy/);
     const gil = await person('gil', HALL);
     await nourish(gil.s);
-    await hours(16, gil.s);
+    await hours(24, gil.s);
+    expect((await row(gil.s)).sleepiness).toBe('exhausted');
     expectOk(await gil.s.cmd('lie bed'));
     expectOk(await gil.s.cmd('sleep'));
+    expect((await row(gil.s)).asleep).toBe(true);
     await hours(8, gil.s);
-    // The good bed refilled step 10's sleeper; a soiled one leaves a word.
+    await say(gil.s, 'wake');
+    await say(gil.s, 'stand');
+    // The clean bed refilled step 10's exhausted sleeper to no word; a
+    // filthy one (×0.6) leaves one.
     const r = await row(gil.s);
     log('14 row', JSON.stringify(r));
-    expect(r.asleep).toBe(true);
     expect(r.sleepiness).toBeDefined();
   }, 900_000);
 
@@ -375,12 +429,12 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
       const id = await ref(jo.s);
       jo.s.drop();
       await new Promise((r) => setTimeout(r, 1500));
-      expect(await say(bo.s, `look ${id}`)).not.toMatch(/nothing|don't see/i);
+      expect(await say(bo.s, `look ${id}`)).toMatch(/Now: .*away/);
       const back = await reopen(jo.handle);
       expect(await ref(back)).toBe(id); // the same body, found
       back.drop();
       await new Promise((r) => setTimeout(r, 20_000));
-      expect(await say(bo.s, `look ${id}`)).toMatch(/nothing|don't see|no such|cannot/i);
+      expect(await say(bo.s, `look ${id}`)).toMatch(/don't see/i);
       if (NIGHT) {
         await advanceWorldClock('6 hours');
         const after = await reopen(jo.handle);
@@ -398,7 +452,6 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     expect(sp).toMatch(/mk-iv|tutor/i);
     await hours(18, kit.s);
     expect((await row(kit.s)).sleepiness).toBeUndefined();
-    expectOk(await kit.s.cmd('lie'));
     expect(await say(kit.s, 'sleep')).toMatch(/You do not sleep\./);
   }, 600_000);
 
@@ -409,7 +462,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     await hours(16, mo.s);
     const weary = (await row(mo.s)).sleepiness;
     expect(weary).toBeDefined();
-    expectOk(await lu.s.cmd('lie bed'));
+    expectOk(await lu.s.cmd('lie'));
     expectOk(await lu.s.cmd('sleep'));
     await restartWorld();
     const lu2 = await reopen(lu.handle);

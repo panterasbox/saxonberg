@@ -21,6 +21,7 @@ help: |
   How well you rest depends on what you lie on, what you wear (armor
   and wet clothes rest badly) and the heat. Signing out is a night's
   sleep where you lie.
+# ⚠ No requiresAnimate (found by the drive): an unpowered construct is not
+# animate, and it must be told it does not sleep, not that it cannot act.
 validators:
-  - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
