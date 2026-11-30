@@ -1,0 +1,448 @@
+# Go-live slate — what the owner needs to stream from their own platform
+
+> **Status: DESIGNING** (opened 2026-11-29). The single index for going live: every need, what ships, what is designed
+> elsewhere, what is missing, and the owner's priority. Each topic is designed here one at a time and points out to the
+> slate that owns it. Feeds [demand-slate § 6b](../society/demand-slate.md) (the build order) and the roadmap.
+
+The owner, 2026-11-29: *"I wanna make sure all of this is slated for sure … I kind of need you to drive me through it
+all."* The reality of launch: **no viewers to start**, so the stream's value is first its **VODs and clips**.
+
+## What ships (surveyed 2026-11-29)
+
+- **Stream control** — `rodney` (start/live/away/back/end, segment, agenda, next, pin/skip, token) and `program`
+  (title, channel, schedule); scene switching through OBS; a control token for the Stream Deck
+  ([livestream.md](../../subsystems/livestream.md)).
+- **Overlays** (`packages/rodney`) — standby and live; live has the sidebar (topic, agenda, unified chat) and a
+  rotating lower third of ten panel documents. ⚠ On the real feed the world, money and wiki panels are null (mock
+  only); followers, subs and the goal are hardcoded zero — the goal bar exists and nothing feeds it.
+- **The overlay crawl** carries only *"Welcome, X!"* first arrivals (`StreamEventEnvelope.kind` is `new-player`).
+- **Platform events** — Twitch and Kick subscribe to chat only; no follows, subs, bits or raids.
+- **Show prep** — `/showprep` writes `docs/shows/DATE.md` and the assets; nothing loads it into the game.
+- **Giveaways** — zorkmids yes (`reserve override`, logged mint; `treasury appropriate`); standing cannot be granted.
+- **Moderation** — entirely unbuilt; designed in [moderation-slate](../society/moderation-slate.md).
+- **The MCP** — designed ([game-mcp-slate](./game-mcp-slate.md)), blocked on personal access tokens.
+
+## The topics, in the order we design them
+
+| # | topic | priority (the owner) | owns it / designed in | state |
+|---|---|---|---|---|
+| 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | to design |
+| 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | to design |
+| 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | to design |
+| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | designed; automod to widen |
+| 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | partly designed |
+| 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | partly designed |
+| 7 | **The night before** — the rundown into the game, the chapter button, the MCP as the prep agent's hands | for go-live | shows/README; game-mcp-slate | to design |
+| 8 | **Donations and goals** — the goal bar fed by the offering; the money panel on the real feed | for go-live | giving-slate (build 0b) | designed |
+| 9 | **Giving back** — a show purse, rewards for being in the game, a standing reserve (held) | for go-live | here; standing-mint-slate Open 4 | to design |
+| 10 | **Go-live notifications** (Discord, socials) | soon after go-live | here | to design |
+| 11 | **Title and category sync** to Twitch / YouTube from `program` | soon after go-live | here | to design |
+| 12 | **Polls** (also court day's advisory jury) | soon after go-live | here | to design |
+| — | **Raids and shoutouts** | later — *"raiding without any viewers is pointless"* | — | parked |
+| — | **Music** | not ours — *"I'll deal with the music on my end"* | — | out |
+
+## Stale docs found by the survey
+
+- ✅ [banking.md](../../subsystems/banking.md) described `reserve mint` — fixed 2026-11-29 (`reserve override` and
+  `treasury appropriate` replaced it).
+- Rodney's README says `stream token` (now `rodney token`) — fixed 2026-11-29.
+- broadcast-ready-slate's *Left* still names `streamChannels`, the `streamers` gate and `stream channel kick`, and its
+  rehearsal names the `BROADCAST_TOKEN` changeover — retired by stream arrival (MR !655).
+
+## 1. ⭐ Clips and VODs (2026-11-29) **[DECIDED — the owner, and lens 2 where marked]**
+
+With no viewers at launch, the stream's value is its VODs, and *"no ones going to watch a 2 hour vod"* — so the
+clips are farmed from it, and the owner needs live controls to say where the clippable content is.
+
+1. **A mark looks back.** You notice a moment after it happened, so one press marks a **window** — about 60 s before
+   the press to 15 s after.
+2. **`rodney mark [label]` — one act, two buttons** (lens 2 decided; the owner: *"whatever you think I need"*):
+   - **mark** — a moment worth clipping; the label is optional and rarely used. Whether it is a long clip or a Short
+     is decided in post, not with a third button.
+   - **cut** — a different kind: something to remove from the VOD (a slip, something on screen that should not be).
+   Each records the stream-relative and local-recording time, drops a **Twitch stream marker** (so the VOD carries
+   it), and tags the current segment.
+3. **Signals mark moments with nobody pressing** — chat-rate spikes and in-game **reaction spikes** (the feed already
+   carries reaction deltas). Ranked below a human mark.
+4. **`/showpost` reads all of it** — the owner's marks, the signals, the chapter log, any Twitch clips viewers made —
+   into a **ranked cut list** with timecodes for Descript, and the Shorts candidates.
+5. **Later, the audience marks** — `clip` from inside the game, or a command in Twitch chat. Marks from several people
+   in one window are a **hotspot**, a stronger signal than one.
+6. ⭐ **A viewer's mark earns consumer standing only when the clip is harvested** (⚠ *2026-11-29: consumer standing waits for capital — § 14; the harvest is recorded as an act now*) — the owner: *"oh yes consumer
+   standing for sure but maybe only if the clip is actually harvested so people dont just clipspam."* An unharvested
+   mark earns nothing but still counts as a signal. The act, not the amount: one credit per harvested clip per
+   viewer. **[LEAN]** A cap on marks per viewer per show, so a mark stays a judgment.
+7. **Clipping and editing are later jobs** — the owner: *"clipping and an editor could definitely be later jobs. we'd
+   want to talk about what trades they employ."* ⚠ **Gap:** no media-production Discipline exists (the roster has
+   printing and papermaking, nothing for video) — which trade a clipper and an editor practise is its own
+   conversation. They would sit in Bobalu Smallberries Productions, paid like the show mods.
+
+## 2. ⭐ Ticker content — its job is to bring people in (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"most of the content on screen right now should be geared toward getting people off twitch and into
+saxonberg. until the person does that we can't do anything else with them so really that's the main lens Im using to
+prioritize the ticker content."* So the ticker is ranked by **conversion**, not by source:
+
+1. **The ticker's job is the door.** A line earns its place by giving a watcher a reason to come in, or the way in.
+2. **What converts, roughly in order:**
+   - **proof there is somebody in there** — first arrivals (*"Welcome, X — straight from the stream!"*, shipped: the
+     payoff line, and the conversion we can count), players online, who is in the lounge;
+   - **something you can do inside that you cannot do from chat** — the open job (*"Market run for Dave's Bar · pays
+     3z"*), free pizza and the show on every screen in the lounge, the open offering, court day's jury;
+   - **the way in** — panterasbox.com and what happens when you arrive, riding with the lines above rather than as a
+     slogan on its own.
+3. **Everything else waits.** World news, the build, evergreen facts — the homepage sessions' sources are all relevant
+   and are not nailed down now; they fill in as they earn their place by the same lens.
+4. **Unchanged:** never repeat inside a window, never invent a line (*real or absent*), your own line
+   (`rodney ticker "<line>"`) and the presets (BRB, starting soon) stay.
+
+## 3. ⭐ Alerts — the fancy one is for a linked account (2026-11-29) **[DECIDED — the owner, and lens 2 where marked]**
+
+The owner: *"the twitch event isn't the thing that matters. its if their twitch event is connected to a saxonberg
+player account … the point is make an account and you get the fancy animation. do it on twitch without an account and
+you just get something basic. same goes for youtube or kick or patreon."*
+
+1. ⭐ **The tier is the link, not the platform.** An event from an external identity **linked** to a Saxonberg account
+   (the shipped linking — `external-linked` in [streaming.md](../../subsystems/streaming.md)) gets the full alert: the
+   animation, the sound, the character's name. **Unlinked** gets something basic. Twitch, YouTube, Kick and Patreon
+   alike. An act done inside the game is from an account by definition.
+2. ⭐ **The basic alert carries the door** — it names what linking would have given (*"link your Twitch at
+   panterasbox.com"*), and [giving-slate](../society/giving-slate.md) already **holds** unlinked support until the
+   account is linked, so the basic alert can say the standing is waiting.
+3. **Presets are data** (lens 2) — one file per event kind, each with its words, sound, animation and duration, in a
+   linked and an unlinked form; Streamlabs sounds may become assets.
+4. **The interrupt** briefly takes the lower third (broadcast-ready-slate § Alerts), then the rotation resumes.
+5. **One queue** — alerts close together play in order, never on top of each other; a burst (a gift-sub train)
+   collapses into one.
+6. **Needs:** the platform event subscriptions (follows, subs, bits, raids, YouTube and Kick equivalents, Patreon) —
+   today Twitch and Kick subscribe to chat only.
+7. **[LEAN — not ruled]** No scaling with the amount: one alert per act, the same size, matching *the act, not the
+   amount*.
+8. ⭐ **The animations reinforce the brands** — the owner: *"the animations themselves should reinforce the brand(s).
+   which 3 and how I'm not sure yet."* Presumably the three names — **Saxonberg** (the platform), **Pantera's Box**
+   (the community), **Bobalu** (the founder and the show). Which brand rides which alert, and how: **open**.
+9. **The audio — open.** The owner's old Streamlabs set was **Mystery Men** quotes matched to each event (the film is
+   where the *Bobalu Smallberries* tagline comes from, the mad scientist's line); *"I dont love the old streamlabs audio
+   but I dont have anything better thats on brand."* Considerations for the deep dive:
+   - ⚠ **The VODs are the product** (§ 1), and film audio in a VOD or a clip invites copyright claims on Twitch and
+     YouTube — the clips we most want to spread are the ones most at risk.
+   - **Alternatives:** a short **sonic logo** (a three-note motif, varied per event) · **diegetic sounds from the
+     world** — Dave's bar bell, the tip jar's clink, the TPA gate's chime, Stew's aevex start-up jingle — so an alert
+     sounds like a place you could go (the conversion lens again) · the homage kept in the **owner's own voice**.
+
+10. ⭐ **The brands by job** (2026-11-29, **[DECIDED — the owner: *"these are all fine"*]**) — Rodney's *three brands,
+    three jobs* (the show, the studio, the person) carried into alerts: an alert wears the brand whose job the act is.
+    - **Saxonberg** (the world) — a first arrival, a tip in the game, a world first, an election, a court verdict: the
+      **seal stamps** onto the lower third, the name in engraved capitals.
+    - **Pantera's Box** (the community) — a follow, a sub, a gift sub, a beta-standing gift: the **hex opens** (a box —
+      something comes out: the name, the founding-supporter mark).
+    - **Bobalu** (the person) — a raid, a shoutout, a show-purse payout, a claim-word winner: the **nameplate** slides
+      out and makes room for the other name beside it.
+    - Linked: the full motion and the character's name. Unlinked: the mark in outline and *link your account*.
+11. ⭐ **Deadpan civic pomp** — solemn visuals from the design system (seals, engraved Spectral, the flag rule, red
+    only for the alert state) and formal words on purpose: *"The Capital House records that BlueHeron is entered on the
+    rolls of founding supporters."* The solemnity is the joke — Mystery Men's own mode.
+12. **[LEAN]** **The audio plays the pomp straight** — a bell, a gavel, a stamp, a three-note fanfare, and the world's own
+    sounds (Dave's bell, the TPA chime); comic lines in the owner's own voice are an option later; no film audio.
+
+## 4. Moderation go-live, and automod (2026-11-29) **[DESIGNING]**
+
+The ten go-live items are [moderation-slate § 19](../society/moderation-slate.md) (with the host's slur filter, § 25);
+nothing is built.
+
+1. **Automod is one system of automatic checks, and each is a hold or a flag — never a sentence** (§ 14a: the
+   executive holds, the court decides):
+   - **the host's slur filter** — refuses with a plain reason; repeats surfaced to a constable (designed, § 25);
+   - **spam and flood** — one person's repeats or bursts slowed, a hold that ends itself;
+   - **the circuit breaker** — a spike in messages or new accounts slows a channel while someone looks (§ 19
+     deferred it);
+   - **new-account limits** — the first hour or so: no links, a slower rate (**[LEAN]**, open — it touches the
+     newcomers we want);
+   - **LLM triage** — flags into the queue with the context assembled; never acts (designed, § 25).
+2. **Its rules are data at two tiers:** the host's floor (the slur list) is the operator's; anything wider is the
+   Compact's (§ 18, the word list).
+3. **External chat passes the host's filter before it reaches the overlay** (lens 3a: the overlay is the host's
+   broadcast); the carrier's own automod still runs on its side.
+4. ⭐ **Moderators steer and override it** — the owner: *"whatever the automod is, the real moderators need to be able
+   to steer or otherwise override it."* A moderator can **release** a flagged or held line, **lift** an automod hold,
+   **end** a slow mode, **tune** a check's thresholds within the bounds the rules set, and mark a **false positive** so
+   the check learns from it. Every override is a recorded act like any other moderation — in the log, reviewable.
+   The one thing a moderator cannot change is the host's slur list (the operator's floor).
+5. **[LEAN — open]** Past the slur list, automod **flags** rather than hides — a machine hiding speech is censorship by
+   default, and with no moderators yet a hidden line waits on the operator.
+
+6. ⭐ **Emote-only mode — a way to moderate someone without silencing them** (2026-11-29, the owner: *"one lever I
+   never saw you mention anywhere in this session is an emote only mode. it has to be a little fancier than just a flag
+   given our emote framework but it's another way to moderate someone without banning them"*). Designed already in
+   [emotes-slate § Moderation](../engine/emotes-slate.md) and now on the go-live list:
+   - **The guarantee is structural, not a word list.** A per-actor, per-channel **expression policy** at its strict level
+     admits only emote slots that carry no user text — author grammar, resolved entity names, and a closed **`enum`**
+     manner vocabulary — and refuses every **`free`** slot: `say` and `tell`, free-form `emote`, a catalog emote's
+     free adverb. Every byte that reaches another player came from authored grammar, a curated list or a name. The
+     `enum` slot kind (dropped when emotes shipped, because moderation was deferred) is revived for it.
+   - **It is the lightest hold** (§ 14a's *lightest measure that stops the harm*) — **lighter than a mute**: the person
+     can still wave, laugh and point. Lens 2: an option on the existing verb rather than a fifth tool —
+     **`mute <who> --emote-only`**, with the same targeting, scope (one channel, one place, the realm) and durations
+     that end themselves.
+   - **Channel-wide too** — the circuit breaker (item 1) may drop a channel into emote-only instead of slow mode while
+     someone looks, as Twitch's emote-only chat does.
+   - **The leak it leaves is names** — a slur as a pet's or a character's name surfaces through an entity slot; the
+     host's filter on every name (§ 25) closes it.
+   - **Needs:** the expression-policy gate every expression verb consults, the `enum` slot kind, and an authored manner
+     vocabulary.
+   - **The manner vocabulary:** the agent drafts about thirty common manners (happily, sadly, warmly, nervously…) for the
+     owner to edit (the owner: *"your lean is fine"*).
+7. ✅ **The leans in this section, § 1, § 3 and § 9 accepted** (the owner, 2026-11-29: *"yeah"*): automod flags rather
+   than hides past the slur list · new-account limits for the first hour · a few clip marks per viewer per show · alerts
+   the same size whatever the amount · the show purse pays giveaways, small (about 5–10z — the door, not the prize).
+
+## 5. Hiring moderators (2026-11-29) **[DECIDED — the owner: *"your recommendations here are fine"*]**
+
+Built on [moderation-slate § 25c–g](../society/moderation-slate.md) (the form, the private filing, the group badge,
+deputizing into a body, the ladder, the placement exam).
+
+1. **`applications`** on the owner's desk — each applicant with the roles ticked, the date, a **status** (new · talking
+   · offered · appointed · declined) and a **private note**, the follow-up thread. Follow-ups go on the shipped
+   calendar ("follow up Thursday").
+2. **Follow-up is a DM** — no automated reminders; light on process.
+3. **Hire, one act** — appoint into the *moderators* group, deputize into the chosen body (the Constabulary, the Post,
+   or Bobalu Smallberries Productions for the show), and the placement exam sets the starting rung (§ 5a).
+4. **Onboarding** — the exam; an **onboarding doc** (the conduct code, the four tools, *they report, they don't punish*
+   in practice, where to hand a case on); **probation of one month** (about four court days), ending at a calendar
+   review where the owner confirms or lets them go.
+5. **Firing, one act** — undeputize and remove the badge, with a **private reason**; their past actions stay in the
+   public log, reviewable. No appeal of a firing — it is employment, the owner's call; they keep everything else they
+   have as a player.
+6. **A declined applicant may reapply after a month.**
+
+### 5a. ⭐ The placement exam — small, multiple choice, arranged to place (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"we don't want something that's a burden to take. we have no exam support of any kind right now and we'll
+want a basic multiple choice at least. the main thing the exam needs to test is just a basic understanding of the
+platform, the CLI and the basics of just getting around the game and then more specifically how to use the moderation
+tools … there might be a few questions specific to the 4 specific moderation jobs too just to see if there's one they'd
+be better suited to … this is a placement exam and an initial assessment so its content needs to be arranged as such."*
+
+1. ⚠ **Revises § 25f item 6** (*built when the university arrives*): the exam is **needed for go-live**, because it
+   places the first hires. Its issuer until the university exists is the hiring body.
+2. **Small** — about **20 multiple-choice questions, about 15 minutes, open book** (lens 1: finding the answer in
+   `help` is itself the competence being tested).
+3. **Three parts, arranged to place, not to pass:**
+
+   | part | tests | about | output |
+   |---|---|---|---|
+   | **A · getting around** | the platform, the CLI (`verb target`, `help`, quoting), moving, looking, talking (`say`, `tell`, channels) | 6 | the floor — can they work the place at all |
+   | **B · the moderation tools** | the four tools, hold vs sentence, `report`, targeting a line, durations that end themselves, appeals never back to you | 8 | the **band** — items ordered by rung, so how far in they answer right places them (up to band 2) |
+   | **C · which job** | two per job — the Post, the Constabulary, the Compact's floor, the show's chat — a *best first step* scenario each | 8 | a **fit hint**, never pass or fail |
+
+4. **The output is a placement, not a score** — a strengths map per part, the initial band (0–2, § 25f's ceiling),
+   and the fit hint; optional to present (transcripts are private unless presented).
+5. **Situational judgment as plain multiple choice for now** — *pick the best first step* rather than ranking
+   responses (§ 25f's format), to keep it light; ranking can come later.
+6. **The first edition is written before there are moderators** — drafted with the owner (§ 25f's *moderators write
+   it, as labor* takes over once there are some).
+7. **What it needs that does not ship:** an **exam** as a document (each item: stem, options, answer, part, rung, job),
+   taken through the shipped prompt choice substrate, the result filed as a private document; and the **`moderation`
+   Discipline** the band is a band of (named unplaced earlier).
+
+## 6. Court — the owner as sole judge and clerk, asynchronous by default (2026-11-29) **[DECIDED — the owner]**
+
+Built on [moderation-slate § 14a](../society/moderation-slate.md) (holds vs sentences, holds that expire, pleas, the
+advisory jury, always public, reversal rates in the log).
+
+1. ⭐ **Cases are resolved asynchronously** — the owner: *"I kinda want most court cases at this point to be resolved
+   asynchronously. sync trials need to be designed and I'd wait until we have real civic and criminal courts that's
+   not just me running everything."* **Live trials are deferred** to the real courts.
+2. **The docket — `cases`** — each case with its hold, the rule cited, the evidence (the logged lines and their
+   surroundings), the proposed sentence and a status (open · plea offered · pleaded · contested · decided · lapsed),
+   sorted by when each hold lapses so nothing expires unseen.
+3. **The clerk's work is automatic** — on filing, the accused gets a notice (the rule, the evidence, the proposed
+   sentence) and one act to **accept** (the plea) or **contest**. ⭐ **Contesting files a written statement** — the
+   accused's side, in their own words, on the record. A no-show is judged on the record.
+4. **The judge decides on the record, on or off stream** — the owner: *"yes."* A case that plainly should not wait is
+   settled when the judge gets to it.
+5. **The verdict, one act** — `case decide <id> uphold | lift | vary <sentence>`: the hold becomes the sentence or is
+   lifted, the record is written, the verdict goes to the ticker by handle, and a lift or a change counts against the
+   moderator's reversal rate.
+6. **The advisory jury is linked accounts only** — the owner: *"linked only."* A vote needs a Saxonberg account (a
+   reason to make one — the conversion lens). Its vote is recorded as advice. Needs polls (§ 12).
+7. **Court Day on the stream becomes a reading, not a trial** — the rotating slot shows contested cases, their
+   statements and the jury's advice, and the judge's decisions; no live testimony.
+8. **Lapsing is automatic** — a hold past its backstop with no decision lapses, and that is logged too.
+
+## 7. The night before (2026-11-29) **[DECIDED — the owner, and lens 2 where marked]**
+
+1. **The rundown is an in-game document** (a `rundown` document) — its segments each with a title, three cue beats,
+   the lower-third text, the chapter title and its assets; `/showprep` writes it, and the repo's `docs/shows/DATE.md`
+   stays as the record. **Public** (the owner: *"sure"*) — the segments, titles and lower-third text; the cue beats
+   and case cards are prep notes and stay the host's.
+2. **`rodney agenda load <date>`** fills the agenda, the lower-third chapter titles and the asset list from it — the
+   rundown *is* the run of show.
+3. **The chapter button is `rodney next`, widened** (lens 2: one verb per act) — it also logs the timestamp, updates
+   the lower third, drops a Twitch stream marker and appends to the chapter log, which `/showpost` turns into YouTube
+   chapters.
+4. **The MCP is the prep agent's hands** — the rundown, ticker presets and panel text written into the game through
+   it. Order by dependency: **personal access tokens → the MCP → prep through it**; until then the rundown lands by the
+   ordinary document path.
+5. **The assets live in the in-game media store** (the owner: *"whatever works"*) — versioned with everything else,
+   written through the MCP; Rodney reads them from there.
+6. **A show-night Stream Deck page** — mark and cut (§ 1), next, away and back, three or four ticker presets, and the
+   **panic button** (standby, hide chat, mute at once).
+7. **The whiteboard comes later** — the owner: *"later."*
+
+## 8. ⭐⭐ Beta capital standing — minted from day one (2026-11-29) **[DECIDED — the owner: *"the terms on the standing thing are fine"*]**
+
+The owner: *"I wanna start minting capital standing right away to get the floor running and everything associated with
+it. it's the first standing award I can actually be confident about because its plain dollar for standing conversion
+there's no qualitative judgement to make. that said, I don't know if I can guarantee that the capital standing you earn
+now will retain its voting strength past the beta and into a real 1.0 go live with a ratified constitution. I suspect
+we'll want to purge everything when that happens but I can't say for sure. I definitely wouldn't want to rule it out.
+So you figure out the way we can mint capital standing under terms people will accept."*
+
+⚠ **This reopens [giving-slate](../society/giving-slate.md)'s 11-08 ruling** (*no offering until incorporation; no
+promise that pre-offering gifts count later*). The proposal reconciles it rather than overturning it: the 11-08 worry was
+a **backdoor offering** — a promise about the future with no entity behind it. Beta standing makes **no promise about
+1.0 at all**, so it is not an offering; the offering proper still waits for incorporation.
+
+### The terms
+
+1. ⭐ **Promise only what we can keep.** Three things are certain and are promised; one is not and is said not to be:
+   - **Your gift is recorded permanently** — who gave, how much (at net), when, on which broadcast.
+   - **It counts now** — beta capital standing votes on the Capital House floor during the beta, the first election
+     included.
+   - **You keep the credit forever** — a permanent **founding supporter** mark in your chronicle (a deed, not a vote),
+     which no reset touches.
+   - **Whether it counts after 1.0 is decided at ratification** — possibly in full, possibly discounted, possibly not
+     at all. *"Not at all"* is said plainly, up front.
+2. ⭐ **A reset is a weight, never a deletion** (lens 5 decided: standing is derived on read). Every beta mint is
+   stamped with its **era** (`beta`). At 1.0 the ratifying body sets the era's weight — 1, a fraction, or 0 — and every
+   reading re-derives; nothing is rewritten, and the history the founding mark rests on survives any choice. So *"purge
+   everything"* is one number, and so is *"keep it"*.
+3. **The conversion is plain** — dollars at net (after the platform's cut) to capital standing at **one posted rate**
+   for the beta, no discovered price, no pools: the simplest honest version of *plain dollar for standing*. ⚠ The
+   offering's two pools and rate locks are post-incorporation machinery; a rate lock in beta would be a promise
+   past 1.0, which is exactly what is not being made.
+4. **Only during a live broadcast** (the 2026-11-29 ruling carries): off-air money is income and mints nothing.
+5. **The concave curve per patron per month still applies** — a big giver earns meaningfully less than proportionally,
+   so one wallet cannot buy the floor.
+6. **The founder majority holds** (matched-plus-one, held to 1.0) — so beta standing gives a real voice and a real vote,
+   and cannot take the platform.
+7. **Linked accounts only** — unlinked support is held until linked (giving-slate), and counts for the broadcast it was
+   given in.
+8. **Said everywhere in the same words** — the terms page, the alert, the ticker line and every ledger line: *"Beta
+   capital standing. It votes now. It may not count after 1.0 — that is decided at ratification. Your gift and your
+   founding-supporter mark are permanent."* A term that is not posted does not exist.
+9. ⚠ **Before the first dollar, confirm the terms with a lawyer** — standing tied to money is the one place a plain
+   reading should be checked: no financial return, not property, not transferable, and may be reset.
+
+### What it needs
+
+The capital faucet (build 0b) with the **era stamp** on every mint, the **founding supporter** chronicle deed, the
+posted terms page, and the floor it votes on. It moves build 0b's own trigger from *incorporation* to *the first live
+broadcast*.
+
+## 9. Giving back (2026-11-29) **[DESIGNING]**
+
+- **Zorkmids and standing are what people want** — the owner: *"it really depends on where demand is which we know
+  standing and zorkmids are always in demand."* Goods and other prizes follow demand later.
+- **A show purse** — Bobalu Smallberries Productions' account; winners are paid from it, so a giveaway is not new money.
+- **The claim word — kept in the slate, not necessarily built.** A word flashed on the ticker during the show, typed at a
+  lounge screen inside the game (`claim <word>`) for a small prize from the purse — a reason to come in *now*. The
+  owner: *"flashing a word of the day or something on the ticker is an easy hook so I'm not against it"* — but
+  ⭐ **the better door makes the claim for you**: *"I would want our proposed twitch extension or other things that take
+  you into the game to hopefully make the claim for you"* ([watch-slate](../client/watch-slate.md)'s Twitch
+  extension). So the claim rides with whatever carries a watcher in, and typing it is the fallback.
+- **A consumer-standing reserve** — held (standing-mint-slate Open 4).
+
+### 8a. The goal bar (2026-11-29) **[DECIDED — the owner]**
+
+- **A conversion goal at launch** — the owner: *"conversion goal is good"* — new Saxonberg characters from the stream
+  this month (*"12 of 25"*), counted from first arrivals (shipped).
+- ⭐ **Goal bars are lower-third panels** — the owner: *"we can have different goal bars that rotate through like
+  anything else in the lower third."* Each goal is a panel document in the rotation (a conversion goal, the beta
+  standing given this broadcast, the offering's pool once round 1 opens, a dev milestone), so goals rotate like the
+  rest and a new goal needs no code. Every goal is *real or absent*.
+
+## 10. Go-live notifications (2026-11-29) **[DECIDED — the owner]**
+
+1. **`rodney live` posts the announcement to Discord and X** — the owner: *"discord and X."* Discord by webhook, X
+   through its API; nothing else wired.
+2. **Worded from the rundown** — the program's title and the cold open's hook; a schedule post the day before from
+   `program schedule`.
+3. **It carries the door** — the owner: *"yes"* — a second line under the hook: *"…and watch from inside the game at
+   panterasbox.com."*
+4. **No end-of-show post** — the owner: *"no thats just spam."*
+
+## 11. Title and category sync (2026-11-29) **[DECIDED — the owner]**
+
+1. **`program retitle` pushes the title and category to Twitch, YouTube and Kick** in one act.
+2. **The title follows the segment** — the owner: *"yes"* — `rodney next` retitles (*"Saxonberg — The Fork: should
+   robots feel pain?"*), a show setting that can be switched off.
+3. **Every title leads with the brand** — *"Saxonberg — …"* (the owner: *"yes"*).
+4. **Category: Software and Game Development** — the owner: *"eventually if I build a regular audience we'll probably
+   move to Just Chatting. there's more browsers … but you can only compete at a certain baseline of viewership so S&GD is
+   a better onramp."* The category is a program setting, so the move is one change when the audience is there.
+
+## 12. Polls (2026-11-29) **[DECIDED — the owner: *"your recommendations are fine"*]** — on the go-live path, because the jury needs them
+
+1. **One in-game `poll "<question>" <options…>`**; **linked accounts vote** (the jury's rule, § 6); shown on the overlay
+   and recorded. Unlinked chat sees the poll with a *link to vote* line.
+2. **Tallies live for ordinary polls, hidden until close for the jury** — live counts make people pile onto the leader,
+   harmless for a tagline, harmful for a verdict.
+3. **A secret ballot** — nobody sees who voted for what, the host included; only totals are recorded.
+4. **Who starts one:** the host, and show moderators while clocked on.
+
+## 13. The Twitch extension — the door inside the player (2026-11-29) **[DECIDED — the owner: *"your recommendations are fine"*]**
+
+[watch-slate](../client/watch-slate.md)'s Twitch extension (a clickable overlay or panel inside the Twitch player, live
+state pushed to every viewer) is the door that would **make the claim for you** (§ 9), carry polls and the jury, and
+link an account in one click. YouTube degrades to native polls, Kick to chat.
+
+- **Soon after go-live** — go-live needs account linking to work on panterasbox.com; the extension makes that path one
+  click shorter rather than opening a new one.
+- ⚠ **Start Twitch's extension review early** — it takes days to weeks, so it is not the thing that is late.
+
+## 14. ⭐ Capital first, consumer after — and the floor goes live with it (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"I'd like to get consumer standing flowing too but capital comes first and once we know it works well then
+we can move onto consumer. right now most consumer standing is minted through tropes because they imply morality. we'd
+need to reconcile the stream related events with that."*
+
+1. **Capital standing goes live first** (§ 8) — and with it **the floor** it votes on: one floor of bills, per-house
+   tallies with Speaker certification, the bill veto (*the founder cannot veto a bill they took a position on*), and
+   the first election, the Speaker of the Capital House ([separation-of-powers-slate § 7q](../society/separation-of-powers-slate.md)).
+   All designed, none built — added to the build list. Standing that cannot vote is a number.
+2. **Consumer standing waits until capital is shown to work** — so § 1's harvested clip and moderation-slate § 25a's
+   civilian moderation **mint nothing yet**.
+3. ⭐ **The reconciliation to do when consumer opens:** consumer standing comes through **tropes** — the first
+   prescriptive unit, in the optional moral pack, because *"they imply morality"* ([tropes-slate](../engine/tropes-slate.md)).
+   So a stream event earns consumer standing the same way any act does: it is **an act with a beat**, and a trope in
+   `morality-commons` reads it as positive engagement — never a direct grant from the stream code. Each stream event
+   (a harvested clip, a moderator's shift, a tip, a jury vote) needs its beat named then. ⚠ One to settle then: a
+   harvested clip is also **authorship** (the provenance ledger — the labor plane), so whether it is consumer or labor
+   is part of that conversation.
+4. ⭐ **The first election waits for a working polity, and the owner judges when** — the owner: *"it's very hard to say
+   right now. it depends on how engaged people are so how quickly capital flows in and how many people but also like how
+   engaged they are to reach some critical mass of engagement to have a working polity. without that the floor is just
+   theater."* So no N and X now: the owner sets the trigger by hand and posts it publicly when it is set.
+   **What to watch** (a small read the owner can look at, generated from the record): capital in per broadcast, linked
+   members, ⭐ **poll turnout** (§ 12 — the one engagement signal that exists before the floor does), and members who
+   come back week over week. Numbers can become law once the floor exists to pass them.
+
+## The go-live build list (2026-11-29)
+
+What this slate puts on the path, grouped for builds; the order slots into
+[demand-slate § 6b](../society/demand-slate.md) beside builds 0 and 0b:
+
+| group | contents | sections |
+|---|---|---|
+| **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides, **emote-only mode** (the expression-policy gate, the `enum` slot) | § 4; moderation-slate § 19 |
+| **Staffing** | `applications`, hire / onboard / fire, probation on the calendar, the **placement exam** (an exam document, the `moderation` Discipline) | § 5, § 5a |
+| **Court** | the `cases` docket, the automatic clerk, written statements, `case decide`, lapsing, **polls** for the jury | § 6, § 12 |
+| **The floor** | one floor of bills, per-house tallies with Speaker certification, the veto rule, the first election (the Speaker of the Capital House) | § 14; separation-of-powers § 7q |
+| **Capital faucet** (build 0b) | **beta capital standing** — era-stamped mints during broadcasts, the founding-supporter deed, the posted terms page; the platform event subscriptions it needs | § 8; giving-slate |
+| **The broadcast** | `rodney mark`/`cut`, signals, the ranked cut list; the ticker by conversion, `rodney ticker`, presets; alerts by link tier (presets, the interrupt, the queue); goal panels; the money and community panels on the real feed | § 1, § 2, § 3, § 8a |
+| **Show night** | the `rundown` document, `rodney agenda load`, `rodney next` as the chapter button, assets in the media store, the Stream Deck page and panic button | § 7 |
+| **The MCP** | personal access tokens → the MCP → prep through it | § 7; game-mcp-slate |
+| **Soon after** | notifications, title sync, (polls if not already), the Twitch extension | § 10, § 11, § 13 |
+| **Later** | the whiteboard, raids, clipper and editor jobs (a media trade), live trials, a consumer-standing reserve | § 1, § 6, § 7, § 9 |

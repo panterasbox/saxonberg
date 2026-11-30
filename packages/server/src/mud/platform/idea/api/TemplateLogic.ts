@@ -26,6 +26,8 @@ import { ReservedTemplatePrefixes } from '../../../lib/paths';
 import { ProvenanceApi } from '../../../api/provenance';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import TemplateApplier from '../TemplateApplier';
+import { GrammarApi } from '../../../api/grammar';
+import type { NounPhrase } from '../../../lib/description/NounPhrase';
 
 /** The content tree's folder row: what `mkdir` makes. */
 const FOLDER_CLASS = '/platform/idea/FolderZone';
@@ -374,6 +376,17 @@ export class TemplateLogic extends ApiLogic {
       return parent.class;
     }
     return null;
+  }
+
+  /** See {@link TemplateApi.presentationOf}. */
+  @CallSecurity(TemplateApiCallers)
+  public async presentationOf(path: string): Promise<NounPhrase | null> {
+    if (path.length === 0) return null;
+    const row = await Template.findByPath(path);
+    const data = row?.data as { shortDescription?: unknown; register?: unknown } | undefined;
+    const stem = typeof data?.shortDescription === 'string' ? data.shortDescription.trim() : '';
+    if (stem === '') return null;
+    return GrammarApi.phrase(stem, GrammarApi.isRegister(data?.register) ? data.register : 'indefinite');
   }
 
   /** See {@link TemplateApi.findExtenders}. */

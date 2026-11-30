@@ -27,6 +27,7 @@ import type {
   StoredDocument,
 } from "../lib/document/StoredDocument";
 import type { Publisher } from "../lib/press/Publisher";
+import type { CalendarEntryStored } from "../lib/calendar/CalendarEntry";
 import type { Business } from "../platform/idea/Business";
 import type { Stuff } from "../lib/stuff/Stuff";
 import { StuffApi } from "./stuff";
@@ -286,6 +287,21 @@ export class DocumentApi {
   }
 
   /**
+   * ⚠⚠ Write a publishing organization's **calendar** — the `calendar`
+   * document at `<publisher>/calendar`, owned by the publisher
+   * (front-page-sources W8 C1a). `saveRelease`'s sibling and narrow the
+   * same way: gated to `PressLogic` alone (which asks `allowsPublishingBy`
+   * first), no caller-supplied owner or path, the kind pinned.
+   */
+  @CallSecurity(RELEASE_TRANSPORT_CALLERS)
+  static saveCalendar(
+    publisher: Stuff & Publisher,
+    data: { entries: CalendarEntryStored[] },
+  ): Promise<void> {
+    return logic().saveCalendar(publisher, data);
+  }
+
+  /**
    * File or update a document in a **register** — a book a society keeps
    * about somebody else (`Registrar`).
    *
@@ -341,7 +357,8 @@ export class DocumentApi {
 
   /**
    * ⚠⚠ **The business-filed-paper transport — `saveRelease`'s twin, and
-   * one of the three ownership bypasses** (with `saveToRegister` above).
+   * one of the four ownership bypasses** (with `saveCalendar` and
+   * `saveToRegister` above).
    * Writes a document **owned by a `Business`** rather than by the acting
    * author.
    *

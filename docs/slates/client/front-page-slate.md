@@ -7,13 +7,19 @@
 > with the bands whose sources exist, the public read (`GET /api/front`, the show slice), the show
 > setting (`stream.featuredProgram`), the show tile and the sign-in follow-up →
 > [client-shell.md § The front door](../../subsystems/client-shell.md)
-> **Left:** the rest of § 6's build list — the chambers' WANTED · FUNDING NOW · NEEDS blocks and their
-> sources (the demand digest, the books — budget-slate), `acting` on the office read and the
-> Acting-PM line, `/compact/executive` made public, the Saxonberg Post organization with its
-> stakeholders authority, position-level appointment and appointment-mode openings, the footer's
-> Discord / public-record / privacy destinations.
-> **Size:** a build (client-led, with a kernel slice: two press fields, two employment fields, one
-> authority kind, one public read).
+> **Shipped by front-page-sources (MR !686, 2026-11-29):** the masthead (the Prime Minister's seat
+> holder at the top of the page, *Acting* on the founder default, with the holder's own avatar
+> image), one Compact character per account, the Office of the Prime Minister as the one public
+> voice with an anonymous archive, *Coming up* from calendars (the one calendar), the footer's
+> operator-set destinations → [client-shell.md § The front door](../../subsystems/client-shell.md),
+> [governance.md § The Compact character](../../subsystems/governance.md)
+> **Left:** Make's hiring block (the three offices, the Saxonberg Post organization with its
+> stakeholders authority, position-level appointment and appointment-mode openings, the moderator
+> pool) · Fund's goals (the books — budget-slate) · Play's demand line (→
+> [demand-slate](../society/demand-slate.md)) · elections on *Coming up* (their record —
+> separation-of-powers-slate § 7q) · the show tile's stream still and viewer count (§ 6 item 8;
+> answer open 2 first — Twitch's terms for preview images off-platform).
+> **Size:** a build per chamber block (Make, Fund; Play rides demand-slate), plus a tail (the stream still).
 
 Related: [positioning.md § Part 0a — the three names](../../positioning.md),
 [client-shell.md § The front door](../../subsystems/client-shell.md),
@@ -372,6 +378,30 @@ home in time; this instance stays at mud.panterasbox.com.
    (MR !686) were reverted as underdesigned — the house-files plumbing stays, what it files changes →
    [demand-slate](../society/demand-slate.md); the build order to a true line is its § 6b (gigs only, not
    openings, for now), and the **Buying** lines — open supply gigs at the import price, *imported today*,
-   linking how each is made — its § 6c. ⭐ **Make gains a Worldcrafting row** (content demand, a waiting state until parcels open, *I'd like to build* as a
+   linking how each is made — its § 6c. ⭐ **Play gains a Raising line** (one open raise, real or absent; *raising · pledged · back*, never *invest*, never under
+   Fund — [capital-allocation-slate](../society/capital-allocation-slate.md) § 5b). ⭐ **Make gains a Worldcrafting row** (content demand, a waiting state until parcels open, *I'd like to build* as a
    profile listing — [demand-slate](../society/demand-slate.md) § 6d). ⛔ **The show's moderation team is never on the homepage** (the
    owner: *"they report directly to me, not the game"*); the Make block stays the three offices and the pool.
+   [demand-slate](../society/demand-slate.md).
+
+## Reuse ledger for the plan
+
+For the front-page-sources requirements (build 1, MR !686, retired at its sweep;
+2026-11-28). Every row is one the plan must account for.
+
+| concept the build needs | what already does it | reuse / generalize |
+|---|---|---|
+| which character speaks for an account | `user.playerIds` (state-model.md); `standingForAccount` sums members (influence.md § Standing levels); `STOCK_LEVEL` | **genuinely new**: one designation on the account's own record; the roll-up stays as is, only its display host changes |
+| a seat's public holder | `OfficeRegistry.roster()` / `holderOf` (`explicit` · `founder` · `unknown`); `founderLabel` from env | generalize: the founder kind resolves to the founder account's Compact character; the env label stops being public |
+| refusing an ineligible seat | the `office` hand-off; `Refusal` + reason rows | reuse: a new reason row |
+| the anonymous front read | `FrontRoutes` (`/api/front`), `StreamApi.frontListing` | generalize: new slices beside `show`, each independently absent |
+| the front page's notices | `PressApi.pressRoom()` over `press.frontPage`; `repost` kind + `source` | reuse: settings + content change (`/compact/executive` public) |
+| the archive | `GET /api/press/archive` (signed-in) | generalize: an anonymous public-only variant |
+| an event's date | `ReleaseData` has `publishedAtS`/`expiresAtS` only | new field on the release |
+| the next show | `Program.nextShow` free text | replace with a schedule (weekly slot + returns-on); words derived |
+| open gigs world-wide | `contracts` collection, `findByKind('gig','open')`, lazy `expireStale` | reuse; must honour `postingExpiresAt` |
+| open seats | `Organization.openings()`, `EmploymentApi.noticesAt`; roster tick (live businesses only); no business catalogue | ⚠ world-wide needs a source that does not load every business — the plan's hardest call |
+| goods a house wants | `StockLine.par`, `buys: true` lines, `sell`; `pricing: stocking` | reuse: "short of par on a bought line" |
+| a tick-written public summary | the Gazette's `prints` beat (posts a release from `BankingApi.priceIndex()`) | precedent; ⚠ document-store.md § derivable state must not persist |
+| operator-set links | AppSettings + `settings/*.yaml` | reuse: new keys |
+| visitor time zone | the browser | client only |

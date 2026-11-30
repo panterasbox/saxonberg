@@ -57,14 +57,23 @@ interface Listing {
   title: string;
   live: boolean;
   feeds: Record<string, string>;
-  nextShow?: string;
+  schedule?: string;
+  nextShowAt?: number;
 }
 
 async function front(query = ''): Promise<{ show?: Listing }> {
-  const res = await fetch(`${SERVER_URL()}/api/front${query}`);
-  expect(res.status, `GET /api/front${query}`).toBe(200);
-  expect(res.headers.get('set-cookie'), 'the front read sets no cookie').toBeNull();
-  return (await res.json()) as { show?: Listing };
+  // ⚠ Every slice of the front read has a 1500 ms budget and is ABSENT
+  // past it (front-page-sources D28); the first reads of a world just
+  // restarted can overrun. Every call here expects a show, so ask again a
+  // few times before reading an absent one as the answer.
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`${SERVER_URL()}/api/front${query}`);
+    expect(res.status, `GET /api/front${query}`).toBe(200);
+    expect(res.headers.get('set-cookie'), 'the front read sets no cookie').toBeNull();
+    const body = (await res.json()) as { show?: Listing };
+    if (body.show || attempt >= 9) return body;
+    await new Promise((r) => setTimeout(r, 3_000));
+  }
 }
 
 /** The refusal reason a dispatch carried, if any. */
@@ -111,7 +120,8 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
 
   it('step 0 — a program filed, its feeds proven, featured, on air and off', async () => {
     expectOk(await ada.cmd(`program create ${P0} --title "The Cafe Hour"`));
-    expectOk(await ada.cmd(`program schedule ${P0} Saturdays 10am Eastern`));
+    // Weekly from a past Saturday: the program's calendar (front-page-sources W8).
+    expectOk(await ada.cmd(`calendar add 2026-11-07 10:00 The Cafe Hour --zone America/New_York --every week --as /platform/programs/${P0}`));
     for (const c of ['twitch', 'kick', 'youtube']) expectOk(await ada.cmd(`program channel ${P0} ${c}`));
     const about = await (await ada.cmd(`program about ${P0}`)).said();
     expect(about).toContain('The Cafe Hour');
@@ -133,7 +143,8 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     let page = await front();
     expect(page.show?.name).toBe(P0);
     expect(page.show?.live).toBe(false);
-    expect(page.show?.nextShow).toContain('Saturdays');
+    expect(page.show?.schedule).toBe('Saturdays at 10:00 America/New_York, from 2026-11-07');
+    expect(page.show?.nextShowAt).toBeGreaterThan(Date.now());
     expect(page.show?.feeds).toEqual({ twitch: ADA.twitch, kick: ADA.kick, youtube: ADA.youtube });
 
     // `rodney` refuses with no program; after `program run` it drives it.
@@ -157,7 +168,7 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expectOk(await ada.cmd('rodney start'));
     expectOk(await ada.cmd('rodney live'));
     expect((await front()).show?.live).toBe(true);
-  }, 300_000);
+  }, 900_000);
 
   it('step 1 — a link names a program only where it has that feed', async () => {
     expect((await front(`?watch=${P1}&carrier=kick`)).show?.name).toBe(P1);
@@ -226,7 +237,7 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expect(back.session.connectionClientState()?.['cockpit.mode']).not.toBe('watch');
     const inv = await (await back.session.cmd('inventory')).said();
     for (const g of ['shirt', 'trousers', 'shoes']) expect(inv.toLowerCase()).toContain(g);
-  }, 300_000);
+  }, 900_000);
 
   it('step 7 — the instruments: the app, the phone off, the desk, the sign', async () => {
     const cHandle = uniqueHandle('sa-cal');

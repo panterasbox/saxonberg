@@ -116,8 +116,9 @@ through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
 - `FOUNDER_GOOGLE_EMAIL` and/or `FOUNDER_TWITCH_HANDLE` (env, read at
   `OfficeRegistry.onCreate`). Both normalized lowercased for
   comparison; the Twitch handle matches the lowercased `TwitchProfile.login`
-  case-insensitively. The original-case handle is kept for offline
-  display (`founderLabel`).
+  case-insensitively. ⛔ The env values are the **recognizer only** — never
+  a label. `founderLabel` was deleted (front-page-sources D9): no email or
+  handle is printed by `office list`, a group roster or the front page.
 - `isFounder(player)` resolves the player's Avatar → playerId → owning
   `User` (`User.find({ playerIds })`) → its `GoogleProfile.email` /
   `TwitchProfile.login`, true iff either matches. Resolved **per-check**
@@ -125,6 +126,12 @@ through the `User` ↔ `GoogleProfile`/`TwitchProfile` link
   immediately. Returns **false until the founder has logged in** (no
   matching `User` yet) — appointment is simply inert until then, which
   is correct.
+- The **default seats' holder** (the founder account's Compact character)
+  resolves the founder's `User` through the profiles ONCE: the first lookup
+  that finds it keeps its id (one that finds nobody keeps nothing). Each
+  check then reads the designation fresh — a loaded body's live account
+  object, else that one `User` row by id — so a designation still moves
+  every default seat with no write (D7).
 
 This axis is **orthogonal to** the `streamers` axis and the `isWizard`
 code-trust axis ([access.md](./access.md)) — this is governance
@@ -143,13 +150,70 @@ absence of a row = the founder default holds the seat.**
 - At founding the store is **empty** — every office resolves to the
   founder. A row appears only on `assign` and is deleted on `vacate`.
 - `holderOf(office)` = the explicit holder if a row is stored, else the
-  founder (presented by handle even while offline).
+  founder default — whose `holderPlayerId` is **the founder account's
+  Compact character** (credential → profile → `User` →
+  `compactCharacterId()`, `OfficeRegistry.founderSeatHolder`), or `null`
+  when the founder has never signed in or has no character.
 - `holdsOffice(player, office)` = explicit-holder match, OR (no explicit
-  row AND `isFounder(player)`).
+  row AND `player` IS that character). ⭐ **Offices seat characters, never
+  accounts** (front-page-sources D7): the founder's other characters hold
+  no default seat, and changing the founder's Compact character moves every
+  default seat with no write. Founding AUTHORITY (`isFounder`,
+  `requiresFoundingAuthority`) stays the account's — any of the founder's
+  characters may hand a seat off (D8).
+- `office list` prints a default seat as `<name> (by default — the
+  founder)`, or `the founder` alone when there is no character.
 - `assign(player, office)` upserts the explicit-holder row (replacing any
-  prior — auditable). `vacate(office)` **deletes** the row → the seat
+  prior — auditable). ⭐ It seats only an account's **Compact character**:
+  `CompactLogic`'s assign path (the verb and its `@TestOnly` twin alike)
+  refuses any other with `office-needs-compact-character`, whose words
+  never name which character IS that account's (D10a — the link between an
+  account's characters stays closed to other players). `vacate(office)` **deletes** the row → the seat
   reverts to the founder default. `vacate` is **office-only** (no player
   arg): a singular seat reverts to the founder, there is no empty state.
+
+## The Compact character
+
+⭐ **Every account takes part in the Compact through exactly one of its
+characters** (front-page-sources): it shows the account's Make and Fund
+(influence.md § Standing levels), casts the account's one vote, and alone
+may hold a Compact office. In-fiction offices (a town's, a guild's) are
+untouched — any character, by play standing.
+
+- **Stored** as `User.compactPlayerId`, **read** only through
+  `User.compactCharacterId()`: the chosen id while it is still one of
+  `playerIds`, else the first character, else none. An account that never
+  chose has its first; a stale id can never strand one; nothing is
+  migrated (D1).
+- **Chosen** with no verb of its own (D3b — the owner refused a new verb):
+  in the game, `player compact` (`PlayerCompactController`) makes the
+  character you are playing the Compact character; at character select,
+  `play <id> --compact` (`PlayController`) makes it the Compact character
+  and then enters — a refused designation is told and the player stays at
+  the roster (already-the-one is no refusal there: it enters). The card's
+  *Play as my Compact character* sends that line. Neither names a
+  character by words: the giver, or the roster's id. `player show` says
+  whether this character is the one, with a line on what that means.
+- **The lock** (`CompactApi.designateCompactCharacter`): refused while the
+  current Compact character is the EXPLICIT holder of an office
+  (`compact-seated`, naming it) or holds any conviction position
+  (`compact-vote-open` — a held stake is an open vote); the founder
+  DEFAULT is no lock, it follows the designation. Also `compact-no-account`
+  (a guest), `compact-not-yours`, `compact-unchanged`. The write restamps
+  the account pointer on every live body of the account (D6).
+- **The public face**: `CompactApi.publicFaceOf(playerId)` → `{ name }` —
+  the account's Compact character's stored name, and nothing else; the
+  show tile's host line reads it.
+  ⭐ `CompactApi.publicFaceOfOffice(officeKey)` answers whoever holds a SEAT:
+  `{ name, seat, acting?, avatar? }` — the seat's display name, `acting`
+  while it rests on the founder default, and the holder's `avatar`
+  (`PersonaMixin`, a media key) — the front page's **masthead** is the Prime
+  Minister's (client-shell.md § The front door). Neither can carry a
+  credential.
+- ⚠ **Deferred seams**: no character deletion ships — the act that adds it
+  calls the same lock and relies on the first-character fallback; the
+  ballot verb compares `CompactApi.compactCharacterOf(...)` with the voter
+  before `ConvictionApi.hold`.
 
 ## The Api / Logic surface
 
@@ -159,8 +223,8 @@ all seeding. The caller surface is **the office face of `CompactApi`**
 (`api/compact.ts` — the single meta-institution facade; the standalone
 `OfficeApi`/`OfficeLogic` pair was folded into it in the civics build,
 with office-flavored method names: `holdsOffice` / `officesOf` /
-`isFounder` / `officeHolderOf` / `officeRoster` / `founderLabel` /
-`assignOffice` / `vacateOffice`). The facade forwards to the
+`isFounder` / `officeHolderOf` / `officeRoster` / `assignOffice` /
+`vacateOffice`, plus the Compact-character statics below). The facade forwards to the
 hot-reloadable `CompactLogic` singleton (`/platform/idea/api/compact`), which owns
 registry resolution + the playerId short-circuit + the fail-closed
 policy. The Registry's methods carry `@CallSecurity` admitting the logic
@@ -172,7 +236,7 @@ boundary; the fold moved the office surface BETWEEN facades, it did not
 collapse the tier.)
 
 - **Public (ungated) reads** — `holderOf` / `holdsOffice` / `officesOf` /
-  `isFounder` / `roster` / `founderLabel`. The roster (offices, branch,
+  `isFounder` / `roster`. The roster (offices, branch,
   origin, current holder) is **publicly readable** — governance is
   transparent by constitutional design (Art. VII).
 - **Gated mutations** — `assign` / `vacate` carry the string-keyed

@@ -1,0 +1,4 @@
+# `calendar` from a body that keeps none (an NPC, a guest's throwaway body).
+facts: {}
+says: "You have no calendar."
+topic: act.deed

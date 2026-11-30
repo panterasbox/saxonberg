@@ -1,67 +1,146 @@
-# Personal calendar
+# Calendar — one calendar, held by anything
 
-A played person's **personal calendar** — dated reminders they keep and
-read on demand, in the calendar app on the person. Seeded thin by the
-clinical-medicine build as the honest home for *"come back in two weeks"*
-(a clinician's PROGNOSIS, communicated — not something a wound reveals);
-the full design lives in `docs/slates/engine/personal-calendar-slate.md`.
+A **calendar** is a list of dated entries kept by whoever needs one: a
+played person (reminders a clinician wrote, a date they added), a
+publishing organization (the Office's dated events), a program (when the
+show airs). ⭐ **There is one calendar** (front-page-sources W8, the
+owner's review: *"we already have support for calendar app on for
+players, why can't we abstract to general calendars with recurrent events
+on them … they should use each other"*): one entry value, one set of
+rules, one verb, and the front page's *Coming up* reads several of them
+merged. Seeded thin by the clinical-medicine build as the honest home for
+*"come back in two weeks"*; the slate is
+`docs/slates/engine/personal-calendar-slate.md`.
 
 ⚠ **Distinct from the world calendar** (`lib/time/DefaultCalendar`), which
-is the shared game date. This is your own diary.
+is the shared game date. A calendar here is somebody's diary or schedule.
 
-## The mixin
+## The entry — two clocks, an optional repeat
 
-**`CalendarMixin`** (`lib/calendar/Calendar.ts`, `Mixins.Calendar`,
-`MixinApi.isCalendarKeeping`) is composed on **`Avatar`** (a played person
-keeps a calendar; an NPC does not), inside `PersistableMixin` so the
-entries ride the Avatar snapshot. An entry is `{ id, whenGameS, label,
-source, addedAtS, firedAtS? }`.
+**`CalendarEntry`** (`lib/calendar/CalendarEntry.ts`, a value object) is
+`{ id, label, source, addedAtS, firedAtS?, clock, whenGameS?, on?, at?,
+zone?, every? }`:
 
-- **`addCalendarEntry({label, whenGameS, source})`** — the author seam,
-  `@Final @Unshadowable` and **UNGATED** (the `creditDeed` precedent). The
-  writer set is every acting controller (medicine writes the aftercare
-  date; contract/employment/banking later); write-authorisation is the
-  calendar slate's open question, deferred.
-- `getCalendarEntries()`, `removeCalendarEntry(id)`,
-  `dueCalendarEntries(nowS)`, `rescheduleCalendarPing()`.
+- **`clock: 'game'`** — `whenGameS`, a world-clock second. What medicine
+  writes; it **pings** its keeper when it comes due. An entry stored
+  before the clock was named has only `whenGameS` and reads as `game` (no
+  migration).
+- **`clock: 'wall'`** — `on` (`YYYY-MM-DD`), optionally `at` (`HH:MM`) and
+  the IANA `zone` it is told in, held by `WallTime` (front-page-sources
+  D16): a moment in the visitor's real week. The show and the Office's
+  events. ⚠ **A wall entry never pings** — there is no wall-clock
+  scheduler (and none may be added), and an organization's calendar has
+  nobody to ping.
+- **`every: 'week'`** (wall entries) — repeats on the weekday of `on`,
+  **starting on `on`**: *the show returns Jan 2, weekly* is one entry, and
+  a break is simply the weeks before `on` (this replaced the program's
+  `returnsOn`). A weekly occurrence keeps its wall time across DST.
 
-## The ping
+`entry.nextOccurrenceAfter(now)` answers on the entry's own clock (ms for
+wall, seconds for game); `occurrenceAfter(nowMs)` answers a wall
+occurrence as its dated `WallTime`. ⚠ An occurrence at exactly now is
+still the next (the show is starting); a timed one a second past is
+gone; a date-only one lasts until its date has ended everywhere (D18).
+`wallInWords()` — *Saturdays at 10:00 America/Los_Angeles, from
+2027-01-02*.
+
+**`Agenda`** (`lib/calendar/Agenda.ts`) is a calendar's entries read and
+changed by one set of rules: `adding(words, addedAtS)` (the date, an
+optional leading `HH:MM`, the label — judged by `WallTime`; each bad part
+THROWS its row: `calendar-needs-date`, `bad-date`, `bad-time`,
+`bad-time-zone`, `time-needs-zone`, `calendar-needs-label`), `without(id)`
+(`calendar-no-such-entry`), `upcoming(nowMs, limit)` (one occurrence per
+wall entry, soonest first) and `nextOccurrenceAfter(nowMs)`. Wall entries
+get an eight-character base58 id, typeable.
+
+## The three holders, each on its own store (W8 C1a)
+
+| holder | how it holds the Agenda | store | who writes | who reads |
+|---|---|---|---|---|
+| a played person (`Avatar`) | **`CalendarMixin`** (`lib/calendar/Calendar.ts`, `Mixins.Calendar`, `MixinApi.isCalendarKeeping`) — `calendarEntries` | the body's snapshot (`PersistableMixin`, `holder_snapshots`) | the body; medicine (`addCalendarEntry`) | the body |
+| a publishing organization | the `calendar` document at `<publisher>/calendar` | the document tree, filing transport `calendar` (`DocumentApi.saveCalendar`, gated to `PressLogic`) | a publishing position (`press post --as`'s rule) | anyone |
+| a program | `ProgramData.calendar` | its own record (`DocumentApi.saveProgram`) | the program's pen | anyone |
+
+⚠ **Why only the body composes the mixin.** An Organization is a
+template-hydrated singleton with no runtime store of its own, and
+`lint:instanceable` invariant 15 keeps `PersistableMixin` off a
+non-container; a `Program` is a value object over its document, not a
+Stuff. So both keep the same `Agenda` in the store they already have, and
+the mixin stays the body's hold on one. ⚠ The body's entries are written
+in memory and captured with the body (logout, the periodic save, the
+shutdown sweep) — no explicit capture per entry, as before.
+
+The mixin: `addCalendarEntry({label, whenGameS, source})` (game; the
+author seam, `@Final @Unshadowable`, UNGATED — the `creditDeed`
+precedent), `amendCalendar(change)` (one `CalendarChange` — `{kind: 'add', words}` | `{kind: 'remove', id}` — judged by `Agenda.applying`; throws the refusal),
+`getCalendar()`, `getCalendarEntries()`, `removeCalendarEntry(id)` (throws
+`calendar-no-such-entry`), `dueCalendarEntries(nowS)` and
+`rescheduleCalendarPing()` (game entries only).
+
+## The ping (game entries)
 
 `rescheduleCalendarPing()` cancels the prior handle and books a one-shot
 `WorldClockApi.at(nextDue, cb, { host: this })`; re-armed in
-`Avatar.onCreate` after `materialize` and after every add. The
-callback stamps `firedAtS` and pushes *"Your calendar: <label>."* to self
-(topic `session.notice`). ⭐ The ping is **timeliness, never validity** —
-`calendar` lists overdue entries regardless of whether the one-shot fired
-(an entry due while offline pings once at the next re-arm,
-deferred-not-skipped); correctness never depends on it.
+`Avatar.onCreate` after `materialize` and after every add. The callback
+stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
+`session.notice`). ⭐ The ping is **timeliness, never validity** —
+`calendar` lists overdue entries regardless of whether the one-shot fired.
 
-## The surface
+## The verb — `calendar`
 
-**`CalendarApp`** (`platform/idea/CalendarApp.ts` =
-`CalendarAppMixin(App)`, row `/platform/idea/app/calendar`) is the app
-installed on the PERSON by `Avatar.installDefaultLoadout` beside forums and
-the wallet (`installApp`); it reads its host's entries through the hosted-app
-`getOperator` seam. Its `commandContributions.self` flows the **`calendar`**
-verb onto the host. `CalendarController` lists overdue-first, rendered
-with `DefaultCalendar.formatDate` — never a raw second count.
+**`CalendarApp`** (`platform/idea/CalendarApp.ts`, row
+`/platform/idea/app/calendar`) is installed on the person by
+`Avatar.installDefaultLoadout`; its `commandContributions.self` flows the
+**`calendar`** verb onto the host (view
+`platform/cmd/social/calendar.yaml`):
 
-⚠ **No `CalendarApi` / `CalendarLogic`** — `CalendarApi.add(player, …)`
-would be exactly the `XApi.verb(host, …)` shape `lint:object-verbs` holds
-at zero; an entry write belongs to one object and there is nothing to
-orchestrate. The mixin method is the seam every future writer calls.
+- `calendar` — your own: game entries overdue first (on the world's
+  calendar, `DefaultCalendar.formatDate`), then wall entries by their next
+  occurrence in their own zone, the past ones last; each with its `[id]`.
+- `calendar add <date> [<time>] <what> [--zone <iana>] [--every week]` — a
+  wall entry. A time needs `--zone`. Game-clock entries stay code-written
+  (medicine); there is no game-date parser.
+- `calendar delete <id>`.
+- `--as <path>` (verb-scoped) — whose calendar: an organization by its
+  path (`/compact/executive`) → `PressApi.calendarOf` / `amendCalendar`; a
+  program by its record's (`/platform/programs/<name>`) →
+  `StreamApi.programCalendar` / `amendProgram({ calendar: change })`.
+  The path names the holder; **the holder's own logic decides who may
+  write** (`calendar-not-yours`, `not-your-program`); `calendar-no-holder`
+  for a path that keeps none, `no-calendar` for a body that keeps none.
+
+One controller per subcommand (`CalendarController`,
+`CalendarAddController`, `CalendarDeleteController` over
+`CalendarControllerBase`); they are IO — every refusal is the holder's,
+passed on to its row.
+
+⚠ **Still no `CalendarApi`.** Each holder's seam is its own (the mixin
+method; `PressApi`; `StreamApi`), and `CalendarApi.add(holder, …)` would
+be the `XApi.verb(host, …)` shape `lint:object-verbs` holds at zero.
+
+## *Coming up* — calendars merged
+
+`GET /api/front`'s `events` slice is the upcoming occurrences of the
+`press.frontPage` publishers' calendars (`PressApi.comingUp`) and the
+featured program's (`StreamApi.comingUp`), each a slice absent alone,
+merged soonest first, at most four — each row `{ headline: label, date,
+atMs? }` (`FrontEvent`). `show.nextShowAt` is the featured program's next
+occurrence; the client formats both in the visitor's zone with the one
+`formatShowTime`. See [press.md](./press.md),
+[livestream.md](./livestream.md) and
+[client-shell.md § The front door](./client-shell.md).
 
 ## The medicine consumer
 
 `suture` and `operate` (`trade-medicine`) write the return date when a
 `competent+` treater acts: `patient.addCalendarEntry({ label, whenGameS,
 source: 'medicine' })`, narrowed by `isCalendarKeeping` (a no-op on an NPC
-patient). ⚠ **`assess` stays present-state only** — never a future date;
-the calendar owns the *scheduled* reminder, the notify alarm owns *sensed*
-changes.
+patient). ⚠ **`assess` stays present-state only** — never a future date.
 
 ## History
 
-Shipped by the clinical-medicine build (W4). See
-`docs/plans/clinical-medicine-plan.md` D12 and
-`docs/slates/engine/personal-calendar-slate.md`.
+Shipped by the clinical-medicine build (W4, plan D12). Made the one
+calendar by front-page-sources W8 (MR !686; its plan retired at the sweep,
+W8): the clock and the weekly repeat, the organization's and the
+program's calendars, `calendar add|delete|--as`; the release event date,
+the program slot and `program schedule` retired.

@@ -469,6 +469,16 @@ would admit every mint everywhere and assert nothing.
 | `identityNamespace` | `lib/character/Avatar.ts`, `platform/agent/ShadeAvatar.ts`, `platform/idea/Party.ts` | A continuity family's declared namespace, asserted in `StuffApi.clone` |
 | `check-identity-mints.ts` | `packages/server/scripts/` | The mint census — a fourth gate |
 
+## The face out of the fiction — the Compact character's name and avatar
+
+Where a player is shown OUTSIDE the story (the front page's masthead
+first), they are shown by their account's **Compact character**
+(governance.md § the Compact character): its name, the Compact seat it
+holds, and the **avatar image** it chose (`PersonaMixin.avatarImage`, a
+media key — [media.md](./media.md) § A player's own mark). No credential
+(email, Twitch handle, playerId) is ever that face. The avatar is the
+player's claim, like the bio, not the body's appearance.
+
 ## Cross-references
 
 - [chronicle.md](./chronicle.md) — the prologue channel, the `chronicle` verb, the subject-resolution rule

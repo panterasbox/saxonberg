@@ -101,7 +101,7 @@ export const EXITS = {
 export const BANK_COUNTER = "/world/testbed/thing/bank-counter";
 /** The key the bank counter authors — the bank an account here is held at. */
 export const TESTBED_BANK = "testbed-bank";
-/** The shop's Stock counter: import lines of notebooks and rope at par. */
+/** The shop's Stock counter: notebooks imported to par; rope bought from players (starts short). */
 export const COUNTER = "/world/testbed/thing/counter";
 /** The shop's consignment shelf. */
 export const SHELF = "/world/testbed/thing/shelf";

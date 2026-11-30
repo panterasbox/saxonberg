@@ -1088,6 +1088,12 @@ taxonomy and how `FrameKind`/`runRoot` plant frames.
 
 ## Not Yet Implemented
 
+- **Character deletion.** No act removes a character from
+  `user.playerIds`. The act that adds it must call `CompactLogic`'s lock
+  (a Compact character holding a handed-off seat or an open vote is not
+  deleted) and relies on `User.compactCharacterId()`'s first-character
+  fallback for the next face (front-page-sources D2).
+
 - **Multi-character selection.** `Login.enter` throws if the user
   has zero or more than one playerId. The character
   list / pick-a-character UI is the missing piece. When it lands,

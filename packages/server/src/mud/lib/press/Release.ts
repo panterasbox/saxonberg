@@ -33,9 +33,19 @@
  *   - `publishedAtS` / `expiresAtS` — **game seconds** (the world clock;
  *     a release is in-world — naming overhaul D-A10). `expiresAtS === 0`
  *     = no expiry.
+ *   - `publishedAtMs` — the same moment in **wall time** (epoch ms, real
+ *     clock), stamped at publish for the readers OUTSIDE the fiction: the
+ *     front page and its archive print it in the visitor's own zone
+ *     (front-page-sources D14b). `0` on a release published before it was
+ *     stamped — such a release shows no date there, never an invented one.
  *   - `pinned` — sticks to the top of the window (pin cap applied on read).
  *   - `retracted` — **soft delete**: the document stays (archive
  *     truthfulness) but drops out of the live window.
+ *
+ * ⚠ A release dates nothing it announces. *When* an event happens is an
+ * entry on its publisher's calendar (`calendar add … --as <publisher>`,
+ * front-page-sources W8) — one calendar, held by anything, rather than a
+ * second date field on a notice.
  *
  * The document's `owner` is the **publisher organization**, not the acting
  * author — see the write transport.
@@ -100,6 +110,8 @@ export interface ReleaseData {
   body: string;
   author: string;
   publishedAtS: number;
+  /** Publish time, wall-clock epoch ms (D14b); `0` = not stamped. */
+  publishedAtMs: number;
   expiresAtS: number;
   pinned: boolean;
   retracted: boolean;
@@ -151,6 +163,7 @@ export class Release {
       body: String(raw.body ?? ''),
       author: String(raw.author ?? ''),
       publishedAtS: Number(raw.publishedAtS ?? 0),
+      publishedAtMs: Number(raw.publishedAtMs ?? 0) || 0,
       expiresAtS: Number(raw.expiresAtS ?? 0),
       pinned: raw.pinned === true,
       retracted: raw.retracted === true,
@@ -236,6 +249,14 @@ export class Release {
   /** When it was published, in game seconds. */
   getPublishedAt(): number {
     return this.data.publishedAtS;
+  }
+  /**
+   * When it was published in WALL time (epoch ms), for a reader outside
+   * the fiction (D14b) — or `null` for a release published before the
+   * stamp existed. Never derived from the game clock.
+   */
+  getPublishedAtMs(): number | null {
+    return this.data.publishedAtMs > 0 ? this.data.publishedAtMs : null;
   }
   /** When it was published, in words on the world's calendar. */
   getPublishedOn(): string {

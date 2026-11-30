@@ -529,6 +529,12 @@ provenance-stamped for free.**
 
 > **An appropriation should be a reviewed commit, not a database row.**
 
+⭐ **Where it lives (2026-11-29):** in the instance's **deployment repo**
+([deployment.md](../../deployment.md) § *The deployment repo*) — not the platform repo, and not a pack (no other
+instance installs your budget). Two budgets, one repo: the **operator's ceiling** (real money, a file the operator
+commits) and the **appropriation** within it (this document, titled to the committee, versioned through `GitApi`'s
+push to the same repo). The committee never edits the ceiling.
+
 - the client half has a precedent — `git-workflow` is **GitApi + the
   `git` verb + a CMS panel** behind the same gate a direct write passes.
   So: **a `budget` verb over a budget document**, with

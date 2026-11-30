@@ -23,6 +23,7 @@ import {
   type ProgramFeed,
   type ProgramFeeds,
 } from "../../lib/livestream/Program";
+import type { CalendarEntryStored } from "../../lib/calendar/CalendarEntry";
 
 export default class ProgramCatalogue extends DocumentCatalogue<Program> {
   /** A register everyone reads (a program's facts are public). */
@@ -53,7 +54,9 @@ export default class ProgramCatalogue extends DocumentCatalogue<Program> {
       title: text(data.title),
       owner,
       ownerName: text(data.ownerName),
-      schedule: text(data.schedule),
+      // The calendar as its one writer wrote it (W8): entries, read as an
+      // Agenda; an entry its rules refuse is passed over by every read.
+      calendar: Array.isArray(data.calendar) ? (data.calendar as CalendarEntryStored[]) : [],
       feeds,
       runner,
     });

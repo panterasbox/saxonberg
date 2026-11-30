@@ -14,6 +14,7 @@ import request from 'supertest';
 import type { Application } from '../../../backend/Application';
 import { AuthRoutes } from '../AuthRoutes';
 import { TestAuthRoutes } from '../TestAuthRoutes';
+import { FrontRoutes } from '../../../backend/FrontRoutes';
 
 /** Minimal app mirroring Server's auth middleware; the Application is never touched. */
 function makeApp(
@@ -156,6 +157,25 @@ describe('TestAuthRoutes', () => {
     });
   });
 
+  describe('/auth/test-login — characters', () => {
+    it('admits what its refusal says: a count 1–4 and an index 0–3', async () => {
+      for (const body of [{ characters: 4 }, { characters: 1 }, { character: 3 }, { characters: 4, character: 3 }]) {
+        const res = await request(makeApp()).post('/auth/test-login').send({ handle: 'p', ...body });
+        expect(res.status, JSON.stringify(body)).toBe(200);
+      }
+      for (const [body, error] of [
+        [{ characters: 0 }, 'characters must be 1–4'],
+        [{ characters: 5 }, 'characters must be 1–4'],
+        [{ character: 4 }, 'character must be an index 0–3'],
+        [{ character: -1 }, 'character must be an index 0–3'],
+      ] as const) {
+        const res = await request(makeApp()).post('/auth/test-login').send({ handle: 'p', ...body });
+        expect(res.status, JSON.stringify(body)).toBe(400);
+        expect(res.body.error).toBe(error);
+      }
+    });
+  });
+
   describe('/auth/test-login — parcels', () => {
     it('refuses a parcels value that is not a list of /-rooted paths', async () => {
       for (const parcels of ['x', [1], ['world/terminus']]) {
@@ -231,5 +251,28 @@ describe('TestAuthRoutes', () => {
       expect(refused.status).toBe(500);
       expect(refused.body.error).toMatch(/is not a ship/);
     });
+  });
+});
+
+describe('GET /auth/test-front (front-page-sources D30)', () => {
+  it('answers the front page\'s own body at the staged instant, unmemoized', async () => {
+    const answer = vi
+      .spyOn(FrontRoutes, 'answer')
+      .mockResolvedValue({ events: [{ headline: 'Town meeting', date: '2026-12-04' }] });
+    const res = await request(makeApp()).get('/auth/test-front?now=1764900000000&watch=cafe-hour&carrier=twitch');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ events: [{ headline: 'Town meeting', date: '2026-12-04' }] });
+    expect(answer).toHaveBeenCalledWith(
+      { watch: 'cafe-hour', carrier: 'twitch' },
+      { nowMs: 1764900000000, memo: false }
+    );
+    answer.mockRestore();
+  });
+
+  it('refuses a missing or bad instant, and the real route\'s unknown keys', async () => {
+    const app = makeApp();
+    expect((await request(app).get('/auth/test-front')).status).toBe(400);
+    expect((await request(app).get('/auth/test-front?now=soon')).status).toBe(400);
+    expect((await request(app).get('/auth/test-front?now=1&channel=x')).status).toBe(400);
   });
 });
