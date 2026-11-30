@@ -6,6 +6,7 @@
 // the face is `@TestOnly`, so outside a test world none of this is
 // reachable at all. See docs/testing.md § The soak lane.
 
+import { SLEEP_RESERVE_KEY } from '../../../lib/reserve/Reserved';
 import { Mixins } from '../../../lib/mixin';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
@@ -266,6 +267,10 @@ export interface BodyReport {
   readonly capacities: Readonly<Record<string, string>>;
   readonly missing: readonly string[];
   readonly massKg: number | null;
+  /** ⭐ How well it rests where it is (sleep D9): the quality and its reasons. */
+  readonly rest: { quality: number; reasons: readonly string[]; on: string | null } | null;
+  /** The `sleep` reserve, % (sleep D7) — null on a body that carries none. */
+  readonly sleepPct: number | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
   readonly perceives?: boolean;
 }
@@ -577,6 +582,18 @@ export class TestHarnessLogic extends ApiLogic {
       capacities,
       missing: vitals?.getMissingParts().map((p) => p.key) ?? [],
       massKg: MixinApi.isTangible(body) ? body.getMass().rawValue() : null,
+      rest: vitals
+        ? (() => {
+            const r = vitals.restRead();
+            return { quality: Math.round(r.quality * 1000) / 1000, reasons: r.reasons, on: r.host?.getPresentation() ?? null };
+          })()
+        : null,
+      sleepPct: MixinApi.isReserved(body)
+        ? (() => {
+            const r = body.getReserve(SLEEP_RESERVE_KEY);
+            return r ? Math.round(r.current.rawValue() * 10) / 10 : null;
+          })()
+        : null,
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };

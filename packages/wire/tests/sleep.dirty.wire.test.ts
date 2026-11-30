@@ -133,7 +133,11 @@ async function hours(n: number, ...readers: Session[]): Promise<void> {
   while (left > 0) {
     const step = Math.min(3, left);
     await advanceWorldClock(`${step} hours`);
-    for (const r of readers) await nourish(r);
+    for (const r of readers) {
+      await nourish(r);
+      const b = plain(await (await wiz.cmd(`testharness body ${r.handle}`)).said()).replace(/&quot;/g, '"');
+      log(`+${step}h ${r.handle.slice(5, 12)}`, (b.match(/"rest".*/) ?? [''])[0]);
+    }
     left -= step;
   }
 }
@@ -309,8 +313,9 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     try {
       cy.clearCaptures();
       await hours(8, cy);
+      // ⚠ Read the night's cues BEFORE the next command: `cmd` clears them.
+      const heard = frames(cy);
       await say(cy, 'wake');
-      const heard = await awaitFrame(cy, /You feel rested/);
       log('10', heard);
       expect((await row(cy)).sleepiness).toBeUndefined();
       expect(heard).toMatch(/You feel rested\./);
@@ -469,7 +474,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     const mo2 = await reopen(mo.handle);
     expect((await row(lu2)).asleep).toBe(true);
     expect((await row(mo2)).sleepiness).toBe(weary);
-  }, 900_000);
+  }, 2_400_000);
 
   it('20 · light — the goods are seen, and a sleeper in the dark has a BODY row', async () => {
     const ned = await person('ned', HALL);

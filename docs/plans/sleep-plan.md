@@ -1378,6 +1378,30 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)* — the blocking drive's output and what it found;
+**First drive, before W7** (2026-11-30, `d0cf1b0c4`, the night's steps 11,
+12, 15, 16 and 17's second half skipped behind `SLEEP_NIGHT=1`). What it
+found:
+
+1. ⭐ **A sleeper's metabolism was never brought current** (a real defect).
+   Every body verb refuses before it reads the body, and a card's read holds
+   the world still, so the next reconcile billed the whole night at the state
+   then in force: after `wake`, the night was billed awake (no refill, no
+   sweat). Fixed: `Vitals` reconciles metabolism at `fallAsleep` and at
+   `wake` (reconcile at the change), unit-pinned. ⚠ Until W7 the player's
+   far-past guard still drops an unread night over four game hours, and
+   W7's D14 closes that.
+2. **`sleep` refused a construct as inanimate** before it could say *"You do
+   not sleep."* The view drops `requiresAnimate` (`requiresConscious`
+   refuses the dead); a giver with no vitals answers `does-not-sleep`.
+3. **The harness treated a body that comes back asleep as never arrived**
+   (its readiness probe is `look`, which refuses). It now counts *"You are
+   asleep."* as arrived.
+4. **B14 · asleep, `~here` names nobody**, so a sleeper's DM goes by `reply`
+   or to someone in its contacts. Intended: the room is unseen.
+5. ⚠ **Not sleep's, recorded for its owner:** in the testbed hall, `dm
+   <name>` binds nobody even awake (`dm #id` binds), and an embodied name
+   loses its digits. The drive uses ids.
+
+*(the full run follows)* — the blocking drive's output and what it found;
 the walk's findings; the soak file's name for the lane
 (`sleep.soak.dirty.wire.test.ts`).
