@@ -7,7 +7,8 @@
  *   - an ignored speaker's communicative frame is dropped at the body's
  *     `filterMessage` (by the act ring's speaker, else the frame's own
  *     ref), before it is held or recorded; anyone else's is delivered;
- *   - an anonymous channel line names nobody, so ignoring never unmasks it;
+ *   - an anonymous channel line names nobody, so ignoring never unmasks it
+ *     (even though the act ring, noted before fan-out, knows its poster);
  *   - both lists stand even empty, beside `friends` and `foes`;
  *   - a group DM's cohort leaves out anyone who blocks its maker.
  */
@@ -125,9 +126,14 @@ describe('ignore at delivery', () => {
   it('⛔ an anonymous channel line names nobody, so ignoring never unmasks it', () => {
     keep(bea, IGNORED_LIST, 'cal');
     const got = deliveredTo(bea);
-    // The channel notes its act AFTER fan-out: at delivery the ring is
-    // empty, and an anonymous payload carries no speaker ref.
-    bea.onMessage(frame('speech.channel', { meta: { timestamp: 0, commandId: 'c-anon' }, payload: { channelName: 'Help', text: 'hi' } }));
+    // The channel notes its act BEFORE fan-out (so its gutter number
+    // resolves), so the act ring DOES know the poster — a channel line is
+    // read by its payload's speaker ref only, and an anonymous one has none.
+    vi.mocked(ReactionApi.actInfo).mockReturnValue({ subjectId: cal.stuffId, scope: 'channel:help' });
+    bea.onMessage(frame('speech.channel', { meta: { timestamp: 0, commandId: 'c-anon', channelId: 'help' }, payload: { channelName: 'Help', text: 'hi' } }));
+    expect(got).toHaveLength(1);
+    // A named channel line from the ignored poster is still dropped (by its ref).
+    bea.onMessage(frame('speech.channel', { meta: { timestamp: 0, commandId: 'c-named', channelId: 'help' }, payload: { channelName: 'Help', speaker: { stuffId: cal.stuffId }, text: 'hi' } }));
     expect(got).toHaveLength(1);
   });
 

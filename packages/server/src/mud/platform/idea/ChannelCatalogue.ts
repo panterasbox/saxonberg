@@ -496,6 +496,21 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // guesses).
     const privacyTags =
       channel.kind === 'player-created' ? [MessageApi.Tags.Privacy.Private] : [];
+    // ⭐ The act is noted BEFORE the line fans out (moderation-go-live W10,
+    // found by its drive): a witness's gutter ring maps a delivered frame to
+    // its act only when the act is already known at delivery
+    // (`Application.sendMessageToInteractive`), so a line noted after fan-out
+    // had a gutter number on screen that `react`/`report`/`mute`/`delete
+    // --msg` could never resolve. An anonymous line stays anonymous: the
+    // ignore check reads a channel line's speaker off its payload only.
+    if (commandId) {
+      ReactionApi.noteReactableAct({
+        commandId,
+        subject: speaker,
+        scope: reactionScope,
+      });
+    }
+
     MessageApi.scene(speaker)
       .topic('speech.channel')
       .modality('verbal-esp')
@@ -563,13 +578,6 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       payload: basePayload,
     });
 
-    if (commandId) {
-      ReactionApi.noteReactableAct({
-        commandId,
-        subject: speaker,
-        scope: reactionScope,
-      });
-    }
   }
 
   public appendToHistory(channelId: string, frame: MessageFrame): void {

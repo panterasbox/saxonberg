@@ -85,7 +85,7 @@ import WebSocket from 'ws';
 import { spawnSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, EXITS, SERVER_URL } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, expectOk, restartWorld, PLAZA, EXITS, SERVER_URL } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -245,6 +245,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     calName = uniqueHandle('mgl-cal');
     cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
     for (const s of [founder, iffy, bea]) await s.cmd('chat join help');
+    // They meet in the plaza: a `dm` or `contacts add` by name finds only a
+    // person you know (identity.md) — a stranger is "not found".
+    for (const s of [iffy, bea, cal]) expectOk(await s.cmd('introduce'));
     await founder.cmd('testharness sanction-clock clear');
   }, 300_000);
 
@@ -281,6 +284,17 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     note(`1 green: 8 rules on the web and in \`help conduct\`; the log read anonymously (${rows.length} row(s))`);
   }, 60_000);
 
+
+  it('step 2 [instant · player] — the founder looks up the office: the High Constable, held as caretaker, owning the Constabulary, reaching the realm', async () => {
+    const roster = await say(founder, 'office list');
+    expectOk(roster.r);
+    expect(roster.text, roster.text).toMatch(/High Constable/);
+    expect(roster.text, roster.text).toMatch(/High Constable.{0,160}by default — the founder|High Constable.{0,160}the founder/);
+    // The seat reaches the realm: the realm queue answers, and a realm act is in reach.
+    const queue = await say(founder, 'reports');
+    expect(reasonOf(queue.r), JSON.stringify(queue.r.notes)).toBeNull();
+    note('2 green: `office list` shows the High Constable held by the founder by default; the realm queue answers the seat');
+  }, 60_000);
 
   it('step 3 [instant · player] — `chat list`: Help is there; Global and Chat are gone', async () => {
     await founder.drainProse();
@@ -623,7 +637,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
         'line-retracted',
         (e) => e.commandId === commandId,
       );
-      expect(plain(env.body)).toBe('removed by a moderator');
+      expect(plain(env.body).trim()).toBe('removed by a moderator');
     }
 
     // After a reconnect: the record's backfill already carries the replacement.
@@ -631,7 +645,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     cal = await Session.open(calName, { startLocation: PLAZA });
     const back = cal.connectionBackfill().filter((f) => f.commandId === commandId);
     expect(back.length, JSON.stringify(cal.connectionBackfill().slice(-5))).toBeGreaterThan(0);
-    for (const f of back) expect(plain(f.body)).toBe('removed by a moderator');
+    for (const f of back) expect(plain(f.body).trim()).toBe('removed by a moderator');
     expect(
       cal.connectionBackfill().some((f) => f.body.includes('a line that has to go')),
       'no copy of the words survives in the record',
@@ -688,7 +702,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(asked, asked).toMatch(/account made .+ ago/);
     expect(asked, asked).toMatch(/character (made .+ ago|age not on record)/);
     expect(asked, asked).not.toContain(IFFY_ADDR);
-    founder.answerPrompt(prompt.promptId, true);
+    founder.answerPrompt(prompt.promptId, 'yes');
     const r = await pending;
     expectOk(r);
     const text = squash(await r.said());
@@ -713,6 +727,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   it('step 16 [instant · staged] — a second seat (not the operator) is refused an account ban; its three-week mute is cut to the two-week backstop', async () => {
     const deeName = uniqueHandle('mgl-dee');
     dee = await Session.open(deeName, { startLocation: PLAZA });
+    expectOk(await dee.cmd('introduce'));
     expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
 
     const sentence = await say(dee, `ban ${beaName} --account --for 3d --yes`);
@@ -901,7 +916,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // Twitch deletes it: replaced in the game and on the overlay.
     await twitch('delete', { channel: hostLogin, messageId: `m${RUN}-1`, chatterId: tessId });
     const gone = await bea.awaitEnvelope<{ relayId?: string; body: string }>('line-retracted', (e) => e.relayId === first);
-    expect(plain(gone.body)).toBe('removed by a moderator');
+    expect(plain(gone.body).trim()).toBe('removed by a moderator');
     await overlay.await('the retraction', (e) => e.type === 'line-retracted' && e.relayId === first);
 
     // Twitch bans the chatter: every line of theirs in the chat is retracted.
@@ -1053,4 +1068,87 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(sent.some((c) => c.fields.message === 'hello from the game'), 'nothing left for Twitch').toBe(false);
     note('23 green: the muted linked player\'s tune post refused before anything left for Twitch');
   }, 120_000);
+
+  /* ───────────── W10 — the restart (step 24) ───────────── */
+
+  it('step 24 [staged] — restart the world: live acts, the record, the public log, the open queue and the appeal, Bea\'s ignore and block, and the network ban read back; the lapsed mute stays lapsed', async () => {
+    expect(accountBan, 'step 15 recorded the account ban').toBeGreaterThan(0);
+    // Bea ignores and blocks Cal again (step 19 lifted both), to be read back.
+    expectOk((await say(bea, `ignore ${calName}`)).r);
+    expectOk((await say(bea, `block ${calName}`)).r);
+    // A report left open, to be read back in the queue.
+    const open = await say(cal, `report ${beaName} --rule 2 --note "left open across the restart"`);
+    expectOk(open.r);
+    const openReport = Number(/entry (\d+)/.exec(open.text)?.[1] ?? 0);
+    expect(openReport, open.text).toBeGreaterThan(0);
+
+    await cal.cmd('chat join help');
+    // A mute that has LAPSED on the moved clock: Cal, 5 minutes in Help, then the clock 6 minutes on.
+    expect((await say(founder, 'testharness sanction-clock clear')).text).toMatch(/wall clock again/);
+    const short = await say(founder, `mute ${calName} --in help --for 5m`);
+    expectOk(short.r);
+    const shortMute = entryOf(short.text);
+    expect(reasonOf((await say(cal, 'chat help still muted')).r)).toBe('moderation-muted');
+    const moved = await say(founder, 'testharness sanction-clock 6m');
+    expect(moved.text, moved.text).toMatch(/runs 6m ahead \(kept across a restart\)/);
+    expectOk(await cal.cmd('chat help free again'));
+
+    const beforeQueue = (await say(founder, 'reports')).text;
+    const beforeLog = (await (await fetch(`${SERVER_URL()}/api/moderation/log`)).json()) as Array<{ entry: number }>;
+    const appealRow = /#(\d+) · .+ · appeal · .+ · of entry (\d+) · awaiting a second reviewer/.exec(beforeQueue);
+    expect(appealRow, beforeQueue).not.toBeNull();
+
+    for (const s of [founder, iffy, bea, cal, dee, host, tess]) if (s?.isOpen()) s.close();
+    overlay?.close();
+    overlay = undefined;
+    const stop = await restartWorld();
+    expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
+
+    founder = await Session.open('founder', { startLocation: PLAZA });
+    bea = await Session.open(beaName, { startLocation: PLAZA, accountAgeS: 86_400 });
+    cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
+    for (const s of [founder, bea, cal]) await s.cmd('chat join help');
+
+    // The record and the public log read back.
+    const afterLog = (await (await fetch(`${SERVER_URL()}/api/moderation/log`)).json()) as Array<{ entry: number }>;
+    expect(afterLog.map((r) => r.entry)).toEqual(beforeLog.map((r) => r.entry));
+    const afterQueue = await say(founder, 'reports');
+    expect(afterQueue.text, afterQueue.text).toMatch(new RegExp(`#${openReport} · `));
+    expect(afterQueue.text, afterQueue.text).toMatch(
+      new RegExp(`#${appealRow![1]} · .+ · appeal · .+ · of entry ${accountBan} · awaiting a second reviewer`),
+    );
+
+    // Global and Chat stay retired across a second boot.
+    const list = plain(await (await founder.cmd('chat list')).said()).toLowerCase();
+    expect(list, list).toMatch(/help/);
+    expect(list, list).not.toMatch(/^\s*(global|chat)\s+\[/m);
+
+    // The account ban still holds the door; the network ban still refuses a new account.
+    const door = await Session.openAtDoor(iffyName, { forwardedFor: IFFY_ADDR });
+    const said = squash(`${await door.listen(2_000).catch(() => '')} ${door.allFrames().map((f) => String(f.body ?? '')).join(' ')}`);
+    expect(said, said).toMatch(/You are banned from Saxonberg by the High Constable/);
+    expect(door.rosterCharacters()).toEqual([]);
+    door.close();
+    await expect(
+      Session.open(uniqueHandle('mgl-alt2'), { startLocation: PLAZA, forwardedFor: IFFY_ADDR }),
+    ).rejects.toThrow(/test-login refused: moderation-signup-refused/);
+
+    // The lapsed mute stays lapsed: the clock offset was kept, so Cal speaks in Help.
+    const free = await say(cal, 'chat help lapsed across the restart');
+    expect(reasonOf(free.r), `entry ${shortMute}: ${JSON.stringify(free.r.notes)}`).toBeNull();
+
+    // Bea's ignore and block read back: Cal's say never reaches her; his dm reads as a stranger's.
+    bea.clearCaptures();
+    expectOk(await cal.cmd('say after the restart'));
+    await bea.listen(1_000).catch(() => '');
+    expect(bodies(bea, 'speech.vocal'), 'the ignore held').not.toContain('after the restart');
+    const nobody = uniqueHandle('mgl-nobody2');
+    const dmNobody = await say(cal, `dm ${nobody} still there`);
+    const dmBea = await say(cal, `dm ${beaName} still there`);
+    expect(dmBea.text, 'the block held').toBe(dmNobody.text);
+    expectOk((await say(bea, `ignore ${calName} --lift`)).r);
+    expectOk((await say(bea, `block ${calName} --lift`)).r);
+    expectOk((await say(founder, `reports dismiss ${openReport}`)).r);
+    note(`24 green: after the restart the log (${afterLog.length} rows), the open report ${openReport}, appeal ${appealRow![1]}, the account and network bans, Bea's ignore and block all read back; Global and Chat stay gone`);
+  }, 1_500_000);
 });

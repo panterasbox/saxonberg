@@ -1672,7 +1672,13 @@ export default abstract class Avatar extends AvatarBase {
     if (frame.tags?.includes("audience:actor")) return false;
     if (!MessageApi.isCommunicative(frame.topic)) return false;
     const commandId = frame.meta?.commandId;
-    const act = commandId !== undefined ? ReactionApi.actInfo(commandId) : null;
+    // ⛔ A channel line names its speaker on its payload or not at all: the
+    // act ring knows who posted an ANONYMOUS line, and reading it here would
+    // drop that line for whoever ignores its author — unmasking by omission.
+    const act =
+      commandId !== undefined && frame.meta?.channelId === undefined
+        ? ReactionApi.actInfo(commandId)
+        : null;
     const ref = (frame.payload as { speaker?: { stuffId?: unknown } } | undefined)?.speaker;
     const speakerId = act?.subjectId ?? (typeof ref?.stuffId === "string" ? ref.stuffId : null);
     if (speakerId === null) return false;
