@@ -122,6 +122,315 @@ built. Out of the story is honest for those hours until it is.
   - The owner on judging newcomers: *"first I wanna decide if Dave even judges
     you initially"*. Decided: he doesn't judge you at the door.
 
+### ⭐ Dave, carved (2026-11-29) **[DECIDED — the owner; supersedes the portrait above where they differ]**
+
+The owner: *"we don't even know what his office is like … its all up in the air but during this session we want to
+commit to real content."* Two inspirations, carried over or mutated: **EotL's Dave the Barkeep** — himself descended
+from the wisecracking detective-agency lead of a 1980s TV comedy, a character who now gets by doing impressions of the
+actor who played him — and **the owner of the founder's old neighborhood bar** (a real, private person: only traits
+are recorded here).
+
+**The bar first.** ⭐ *"It's attached to the lounge, the entry point for every new player ever created. But it's also
+not the lounge … you can exit out into the rest of the game and never step foot into the bar. Going through the door is
+a choice. Maybe the first meaningful choice the player makes in the game. That's what makes Dave's Bar Dave's Bar."*
+A **neighborhood bar** at the front door of the game. So **Dave never recruits** — no barker, no host calling you in —
+and his first words to you acknowledge that you chose to come.
+
+**Who runs a place like that** — a man who already had his moment and built a place for other people instead of
+chasing another:
+
+1. ⭐ **He stands, and he never takes the bar.** He splits his time between the office and the floor; on the floor he
+   never sits and is never behind the bar except to deal with the bartender. **He does not tend bar and never steps on
+   the bartender's authority — whoever is behind the bar is in charge.** He does what managers do: touches tables,
+   talks with the people he knows, keeps an eye on the place. He *was* the bartender for years (*"Kept the rail
+   himself"*), so bartending expert stays true — he stopped pouring. His idles are **acts** — checking a table,
+   straightening a stool, a word with somebody, watching the door — not a quip bank.
+2. ⭐ **Strict standards, free personalities.** The staff are themselves; how the bar runs is his. He teaches how he
+   likes things done and drills good habits — the micromanager reading, made exact — and the clipboard lineage
+   (DAVE, then AUGIE, then MARA) is his teaching: he trained Augie, Augie trained Mara.
+3. **Proper and well mannered** — the rehearsed charm out front is stagecraft, manners learned on a set and never
+   dropped. ⛔ **No real-world nationality at the front door** — the owner: *"I dont really want anything like the
+   concept of an 'American' or 'Englishman' anywhere near the front door of the game. we can leverage real world
+   culture in content I just dont want to do it here."*
+4. **He does not drink** — never seen to at his own bar, where the staff drink off shift; the one man set apart from
+   the house's warmth, by choice, unexplained.
+5. **Keeping order: he backs the bartender.** The 86 is the bartender's call; he steps in when asked or when it is
+   beyond them (supersedes *"the shout, his hands, the 86"* as his first move).
+6. ⭐ **His money is his own — residuals** (the owner: *"I like the residuals actually"*). The old show still pays a
+   trickle, and he spends it keeping the place open: *"runs the place at a loss on purpose."* A has-been paying for a
+   home for other people. ⚠ For the economy: the residuals must be a **real ledger line** with a payer (conservation —
+   money never appears from nowhere); the mechanism under it is the business grant, the label and the payer's name are
+   the fiction's. Which account pays is for the bar's build.
+7. ⭐ **Dave is forever** — the owner: *"dave is forever content he's not going anywhere."* Aging is texture, never an
+   arc: **struck** — *"Dave dies; the understudy steps in"* and *"decreasingly present"*.
+8. **He hires everyone personally** (the owner) — every staff member and every runner met Dave first.
+9. **Traits:** ambition −70 (settled), boldness +70, humility −70 (the bit stays front), and **added: diligence +70**
+   (the workaholic — not climbing, keeping) and **trust −40** (he checks a clipboard he does not need to check).
+
+#### Greetings (2026-11-29) **[DECIDED — the owner]**
+
+1. ⭐ **Dave remembers everyone's name from their first visit** — on your second, he calls you by it.
+2. ⭐ **Always *"Hello, <name>."*** — never *hey*, *hi* or *what's up*, on the first visit or the thousandth.
+3. **If he is out front and knows you, he greets you when you come in** — every time.
+4. **If he does not know you, he waits** — you talk to the bartender and get your order first; then, during your stay,
+   he usually finds a way to come over and **introduce himself**, and that is when he learns your name. (Supersedes the
+   `introduces`-on-arrival behavior his row has today.)
+5. **He drills it into his staff** — they learn names too, less rigorously: a bartender does not always ask at once, but
+   usually does if you stay long enough or engage with them.
+6. **When Dave greets you, the bartender may or may not as well** — and when both do, **the bartender's greeting is
+   theirs, not his**: the contrast shows who each of them is (Remy's would not be *"Hello"*).
+
+#### The introduction (2026-11-29) **[DECIDED — the owner; lines DRAFT]**
+
+The owner: *"he'd keep it short, just get a name and give them a warm welcome, ask if they need anything … nothing too
+deep just an opportunity for people to talk and be listened to. he's been a bartender a long time he's used to listening
+to people and realizes that a lot of people that come into a bar like that just need someone to listen to them. and if
+they dont have much to say he'd keep it short."*
+
+1. **He asks whether you have been in before** — he is not always out front, so he does not assume.
+2. **Never been →** *how did you find the place?* · **Been coming →** *how long?*
+3. **He gets a name, gives a warm welcome, asks if you need anything.** Nothing deep.
+4. ⭐ **Listening is an act.** If you talk, he listens — attentive, brief acknowledgments, never pretending to parse what
+   you said — and he stays as long as you keep talking. If you have little to say, he keeps it short.
+5. **Draft:**
+   - *Dave makes his way over.* "Hello. I'm Dave — this is my place. Have you been in before?"
+   - first time → "Then welcome. How did you find us?" · been in → "Forgive me, I'm not always out front. How long
+     have you been coming in?"
+   - while you talk → *Dave listens, nodding.* / "Mm." / "Is that right."
+   - then → "What should I call you?" → "Hello, Iffy. Anything you need, ask whoever's behind the bar — or me."
+   - little to say → "Then I'll let you get back to it. Welcome, Iffy."
+
+#### How Dave talks to his staff (2026-11-29) **[DECIDED — the owner; lines DRAFT]**
+
+The owner: *"if there was a conversation going at the bar he'd participate like anyone else would. but if he needed to
+talk directly to the bartender he'd do it in hushed tones behind the scenes as much as possible … if he saw something
+out of order he would point it out to the bartender. this is the micromanagy part of his personality, gentle but maybe
+a bit of a nag."*
+
+1. **In a conversation at the bar, he is one more voice** — joins in like anyone.
+2. ⭐ **Business with the bartender is low and aside.** The room sees that he spoke, not what he said —
+   *Dave leans in and says something quietly to Remy.* — and only the bartender hears the words.
+3. ⭐ **He points out what is out of order — read from the real state, never invented:** glasses left on the bar, a
+   spill, a stool out of place, a bottle back on the wrong shelf, a par running low. Each is a fact the bar's systems
+   already hold (dishes, cleanliness, the par).
+4. **Gentle, but a bit of a nag** — if it is still not done when he comes back past, he mentions it again.
+5. ⭐ **The bartender's answer is theirs** — the contrast shows who each is (drafts): Mara is already on it before he
+   finishes · Remy grins, *"On it, boss"* · Sloane gives him a look and does it · Augie, his old friend, teases him back.
+6. **Draft:** *(to Remy, low)* "Glasses on the end, Remy." · "There's a ring on the bar by the taps." · "Limes, before
+   the rush." · *(passing again)* "Still the glasses."
+
+#### The bit (2026-11-29) **[DECIDED — the owner: *"sure this is better"*; lines DRAFT]**
+
+The owner: *"die hard is maybe my least favorite bruce willis performance … yippeekiyay is a terrible line. But I do
+want to keep the Bruce Willis connection."*
+
+1. ⛔ **Struck:** *Yippee-ki-yay*, the gravelly drawl, and anything from the action films.
+2. ⭐ **The bit is the 1980s TV-comedy Willis** — the smirk, the patter, and ⭐ **breaking the fourth wall**: the lead's
+   signature was turning to the camera mid-scene. In a game that is livestreamed every week, Dave doing the bit means
+   *Dave turning, just slightly, toward a camera nobody else in the room can see* — literally true on stream, a wink at
+   the reader off it. An homage that only works here.
+3. **Made of style, never quoted lines:** the smirk (one eyebrow, the half-grin) · a rapid, pleased-with-himself patter
+   that goes nowhere · the glance at the camera that is not there · a hummed bar of doo-wop (the era's Willis sang).
+4. **Earned, never ambient:** when asked (*"Do the Bruce Willis"* stays the player's line in his tree — the name is
+   there for those who get it), and rarely as an idle on a good night (a busy room, a regular in).
+5. **The lore stays buried** — a man who *was* the character, doing an impression of the actor who played him; the
+   playbill is where a player pieces it together.
+6. **Drafts:**
+   - *Dave's face rearranges itself into a smirk you've seen on old television. "Well, well, well," he says, to nobody,
+     and then — briefly, unmistakably — to someone just past your shoulder who isn't there. Then it's gone.* "Retired."
+   - *Dave hums two bars of something with a doo-wop shuffle, catches himself, and straightens a glass that didn't need
+     it.*
+   - *(asked)* "I don't do that anymore." *A pause. The eyebrow goes up all on its own.* "…Once."
+
+#### The back office (2026-11-29) **[DECIDED — the owner, except where marked]**
+
+1. ⭐ **It is the back office, not Dave's office** — the owner: *"when the staff need to count out the till at the end
+   of the shift, they do it in the back office. so sometimes they're in there with dave and sometimes they're in there
+   by themselves. the office reflects the character of the entire staff."* The shipped row's *"Dave's office … the
+   earned inner sanctum"* is superseded.
+2. ⭐ **It has a door that closes** — *"anything that needs privacy happens in the office"*: the till count, payroll, a
+   word with staff that is more than an aside, anything said that the room should not hear.
+3. **It doubles as storage** for what nobody wants to walk to the cellar for — the bar side's overflow: a case of the
+   fast movers, napkins and paper goods, register rolls, the lost-and-found. The **kitchen** keeps the kitchen's (lens 1:
+   each kept where it is used). Both rooms are very small, on the ground floor.
+4. **Interviews happen out front, not in the office** (lens 2, from the 11-29 rule that *the office is never opened for
+   the ask*): Dave does not invite someone he does not yet trust behind a closed door, so he talks to an applicant at
+   the quiet end of the bar; the office is for after you are hired — your first till count. (The owner: *"I dunno about
+   that one"* — this is the reading that fits the existing rule.)
+5. ⭐ **Dave's past lives out front, not in the office** — the owner: *"personal affects from dave's past would be
+   something out front … like the playbill would be behind the bar somewhere."* The playbill, the signed headshot and a
+   production still from his old show hang behind the bar.
+6. **His old show is *After Hours*** (the owner: *"After Hours is fine"*) — a detective-agency comedy about two partners
+   who work nights; his bar took its title's meaning for its second act. The **residuals** are a statement from the
+   studio, small and steady, kept with the bar's books in the office, at the page of red they cover.
+7. ✅ **This is not Dave's first bar** (the owner: *"yes"*). The owner: *"maybe this new dave's bar isn't an
+   homage but the next iteration of dave's transplanted from EC to Saxonberg/Pantera's Box."* The original Dave's Bar
+   was in the Eternal City (unnamed where), and this one carries its artifacts on the walls — as the real bar the founder
+   knew carried the artifacts of the first one its founder ran overseas. The homage becomes diegetic.
+8. ✅ **The secret door goes** (the owner: *"lose the secret door"*). The back office has an ordinary **staff door** —
+   visible, closing, staff-only by custom — not a concealed exit `search` reveals. With it go *the earned inner
+   sanctum* and his talk tree's *"There's a door north most folks never notice. Earn it."* — the tree's deepest layer
+   is redrafted with the talk tree.
+
+#### The first Dave's Bar — read from the EotL source (2026-11-29) **[DECIDED — the owner: *"yes to both"*]**
+
+Read at `eotl/mudlib/zone/null/eternal/lounge/` (`bar.c`, `barkeep.c`, `lounge.c`; later copies under `new/` and
+`NEW/`), beside this checkout:
+
+- **The first Dave's Bar was north of the EotL player lounge**, *"located just above downtown Eternal City"*; a circular
+  staircase led down from the lounge into the city. The same shape as ours — start in the lounge, the bar a door off
+  it, the way to the world elsewhere — so *going through the door is a choice* was true then too.
+- ⭐ **It was dry** — *"Dave's is a purely dry establishment, so if you're looking to get drunk, look elsewhere"*; the
+  neon sign listed sodas in recyclable aluminum cans at 250 coins. **It was safe** — aggressive monsters were destroyed
+  on entry, a backstop even then.
+- **Dave the Barkeep** — from the cancelled show; odd jobs, *"most notably Bruce Willis impersonations"*; settled in the
+  Eternal City to open his own bar. His idles: cleaning glasses, a knowing wink, sniffing the air, singing a doo-wop
+  line (a later copy whistles idly while cleaning glasses). When he was out: *"Sorry, Dave's not here to take your
+  order right now."*
+
+**What it decides:**
+
+1. ⭐ **Dave did not leave the Eternal City — the lounge moved, and the bar came with it.** Dave's Bar has always been
+   the bar north of the player lounge; when the lounge left the city for its own pocket dimension, the bar went too.
+   (Literally true of the two games.)
+2. **The non-drinker has a root:** the first Dave's Bar was dry. The new one pours; the man still does not.
+3. ⭐ **The relic behind the bar is the original neon sign** — *"Welcome to Dave's Bar! Our fine selection of strictly
+   non-alcoholic beverages…"* — hung beside the playbill: the old bar's menu, kept.
+4. **The doo-wop in the bit is canon** — he sang in the original.
+
+#### The talk tree's deep layer — three stories, one at a time (2026-11-29) **[DECIDED — the owner; lines DRAFT]**
+
+The owner: *"I think all three of those are interesting they should all be content, this actually gives you some options
+about which branch of the tree to follow but you can't pick all of them or at least not all at once."*
+
+1. **At high regard he drops the charm and tells one of three true stories** — the first bar, *After Hours*, or why he
+   keeps the place open at a loss. ⭐ **One per conversation:** choosing one closes the other two for that talk; they
+   wait for another visit.
+2. **He remembers what he has told you** — he never tells the same story twice, and a later conversation can lean on an
+   earlier one (*"I told you about the old place"*). The not-drinking stays unexplained, in every branch.
+3. **Drafts:**
+   - **The first bar** — "The old place was up above the city. Dry, if you can believe it — soda in cans, a sign the
+     size of a door." *A glance at it, behind the bar.* "When the lounge moved, I moved. A bar goes where its people are."
+   - ***After Hours*** — "Two partners, a night agency, more arguing than detecting. I was the one who talked too
+     much." *The smirk starts, and he lets it go.* "It got cancelled. It still pays, a little. Enough."
+   - **The loss** — "The books say I should close." *He doesn't look at the office.* "Every night somebody comes in who
+     needed somewhere to be. You can't put that in a column, so I put it in red."
+
+#### The talk tree — shape (2026-11-29) **[DECIDED — the owner: *"yes to the shape, no persuasion checks for now"*]**
+
+The owner: *"talk is supposed to be a whole tree … I'm imagining something mass effect like. I dont want to get too
+clever with this mechanic it's supposed to be traditional where as the LLM stuff is where we'll innovate."* Built on
+the shipped responder ([npc-dialogue.md](../../subsystems/npc-dialogue.md) — guards on regard, traits, the hour, a
+position, conversation state; effects `regard`, `say`, `emote`, `goto`, `end`, `dispatch`).
+
+1. **Hub and spokes.** Dave opens; the wheel offers **Ask** options (a question — a spoke of one to three nodes that
+   returns to the hub) and **Respond** options (move the conversation on or end it).
+2. **Guards pick his opening** — he does not know you → the introduction; he knows you → the hub, at one of four
+   warmths by regard (stranger · known · regular · old friend); the hour colors it.
+3. **The spokes:** **the bar** (the house rules, a line on each of the staff, the kitchen and Stew) · **the lounge and
+   the world** (the TPA, the Eternal City, where people go) · **work** (the runner errand, handing over the ticket
+   through `dispatch`) · **Dave** (the bit at any warmth; at high regard the three stories, one per conversation).
+4. **Respond comes in three tones — warm, plain, curt — tone, never morality** (no paragon or renegade: the kernel holds
+   no moral opinion). Dave answers through his traits: he values manners, so curt costs a little regard and warm earns
+   a little; he never punishes.
+5. **There is always a way to end it**, and his goodbye varies with warmth.
+6. **No persuasion checks** for now — regard does that work (he tells regulars more).
+7. ⚠ **Gap:** *he remembers what he has told you* needs a **persistent per-player dialogue fact** (*told: first-bar*);
+   the shipped `state:` is per-conversation only. A small engine piece for the build.
+8. **About 25–30 nodes**, in the format his row already uses.
+
+#### The staff's trees as one design (2026-11-29) **[frame DECIDED — the owner; the mapping a DRAFT]**
+
+The owner: *"the staff all need their own trees and there's going to be some overlap but some stuff we want exclusive
+to each NPC … each NPC needs their own unique engagements."*
+
+1. **Three kinds of content in a staff tree:** **exclusive** (a topic that belongs to whoever's job it is) · **shared**
+   (anyone answers, each in their own voice — where the contrast shows) · **a unique engagement** (something you can *do*
+   only with that person).
+2. **The mapping (draft):**
+
+   | who | exclusive | unique engagement |
+   |---|---|---|
+   | **Dave** | work — he hires everyone personally | taken on as a runner · the bit · the three stories |
+   | **Mara** (the keeper) | the stock — the clipboard, the par, the shopping list | the supply gigs: what the bar will buy from you instead of the import |
+   | **Remy** | the news — who is doing what in the world | trading gossip, read from the real press and chronicle |
+   | **Sloane** | confidences | telling them something — they listen and keep it |
+   | **Augie** | the history — how Dave got the bar, the old days | a story each visit, a serial |
+
+3. **Shared, each in their own voice:** the house rules · where to go (the lounge, the TPA) · ⭐ **each other** — the
+   relationship web made audible.
+4. ⭐ **One fact, many tellers** — the first bar is Dave's at high regard, clipped; Augie's any time, with color. A player
+   who hears both learns more than either says.
+5. **Stew gets no tree** (the owner: *"stew gets no tree unless we think he actually needs one"*) — `order pizza` and
+   short answers.
+
+#### Dave's need drives his dialogue (2026-11-29) **[DECIDED — the owner: *"yes to both, regulars first"*]**
+
+The owner: *"the main thing he's concerned with is keeping the bar staffed. the bar back position is the eventual
+concern but for right now its just the runner for keeping the place stocked. that should drive most of his dialogue
+right now at least from his own needs perspective."*
+
+1. **His need now is a stocked bar, which means the runner** (the bar back later). It is **read from the real state**,
+   never authored: an open, unclaimed run on the board · how far below par the bar is (the derived par, the shopping
+   list) · how many runners the house has and when the last run came back.
+2. **That state is an urgency** (the shipped behavior bands), and his brain picks what he does from it:
+
+   | urgency | Dave |
+   |---|---|
+   | none | nothing — work is there if you ask |
+   | low | an aside to the bartender (*"List's getting long."*); the hub may mention it (*"If you're ever looking for something to do…"*) |
+   | high | he raises it himself with **regulars** (by regard): *"Hello, Iffy. You wouldn't be free for a run, would you?"* |
+   | urgent | he asks **anyone he has met**: *"We're nearly out of limes. I'd take it as a kindness."* |
+
+3. **In character:** he asks only inside the bar and only people he has met (*Dave never recruits* is about the door);
+   only after you have ordered; and once you are a runner his need-talk becomes the list, pointing you to Mara, who keeps
+   it.
+4. **The work spoke (drafts):** *"Looking for work?"* → *"We don't hire staff right now. But I could use a runner. Market
+   Street, in the city. You take the list, you bring back what's on it, you get paid and your fare."* → **I'll do it**:
+   *"Good. On the house. Don't get lost."* (the ticket, through `dispatch`) · **What's the catch?**: *"No catch. You bring
+   back what you're sent for. Pocket it, and you won't be sent again."* · **Not right now**: *"The list doesn't go
+   anywhere."* · already a runner: *"The list's on the board. Mara keeps it."*
+
+#### The talk tree — content (2026-11-29) **[lines DRAFT; accepted piece by piece]**
+
+**The hub's opening, by warmth** — accepted (the owner: *"these are fine"*):
+
+| warmth | Dave opens |
+|---|---|
+| stranger | "Hello, Iffy. What can I do for you?" |
+| known | "Hello, Iffy. Everything alright?" |
+| regular | "Hello, Iffy." *He stops what he's doing.* "Good to see you. What's on your mind?" |
+| old friend | "Hello, Iffy." *A real smile, not the old one.* "Pull up a stool. I'll stand." |
+
+Late at night any warmth adds: *"Long night?"*
+
+#### His look (2026-11-29) **[DRAFT — the owner: *"as far as a check in point, this is good. it's not comprehensive though"*]**
+
+> *A man in his sixties who has never once been seen sitting down in his own bar. Pressed shirt, sleeves turned back
+> exactly twice, a dish towel over one shoulder he no longer needs. Grey at the temples, an easy grin he keeps mostly put
+> away, and the posture of someone who learned to stand on a set and never unlearned it. He watches the room the way
+> other people listen to music.*
+
+Supersedes the row's description (which leads with the impression).
+
+#### Dave — what is left (2026-11-29)
+
+Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
+office, the first bar, the deep layer, the tree's shape and its hub openings, his need, the work spoke, a first look.
+**Still to do:**
+
+- **His look, comprehensively** — his clothes and gear (the staff's *two sets of clothes* is open above), what `look`
+  shows at each distance, what changes on a busy night.
+- **The rest of his tree** — the shared spokes in his voice (the house rules; the lounge and the world; each of the
+  staff, drafted above and parked until the staff are designed together), his goodbyes by warmth, what he says when he
+  is not out front.
+- **His idles out front, as acts** — walking the floor, the tables, the door, a word with someone — and their banks per
+  situation (a slow night, a busy one, after trouble, a regular back).
+- **His routine** — the owner: *"a lot of little conversations not one big one"*: when he is in the office, when out
+  front, what he does in each.
+- **The row itself** — the dossier (the prologue rewritten for *After Hours*, the first bar and the residuals), the
+  traits, the behaviors (introduce during the stay, not on arrival).
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
