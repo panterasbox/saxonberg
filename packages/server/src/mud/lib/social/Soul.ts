@@ -254,6 +254,18 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     emote(emote: Emote, opts?: EmoteOptions): void {
+      // ⭐ The admission question (moderation-go-live D2): a catalog emote's
+      // bytes are authored, but a slot filled with the person's own words
+      // is not — those are the free slots an emote-only hold refuses.
+      const actor = this as unknown as Stuff;
+      if (MixinApi.isModerated(actor)) {
+        const fills = opts?.fills ?? {};
+        const freeSlots = Object.keys(fills).filter(
+          (slot) => emote.grammar.slots[slot]?.kind === 'free' && (fills[slot] ?? '').trim() !== '',
+        );
+        const refused = actor.expressionRefusal({ kind: 'emote', text: null, freeSlots, private: false });
+        if (refused) throw refused;
+      }
       this.sendEmoteScenes(
         this.renderEmote(emote, opts),
         { verb: emote.verb, emoji: emote.emoji, tags: emote.tags },
@@ -268,6 +280,12 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     emoteFree(text: string, target?: Stuff, inReactionTo?: string): void {
+      // A free-form emote is every byte typed (D2).
+      const actor = this as unknown as Stuff;
+      if (MixinApi.isModerated(actor)) {
+        const refused = actor.expressionRefusal({ kind: 'emote', text, freeSlots: [], private: false });
+        if (refused) throw refused;
+      }
       this.sendEmoteScenes(
         this.renderFreeForm(text, target),
         { freeForm: true, text },

@@ -12,7 +12,7 @@ help: |
 
   Start with `chat list` to see what's available and `chat join` to
   tune in. You can spin up your own channel with `chat make`, and
-  quiet a noisy one without leaving via `chat mute`.
+  quiet a noisy one without leaving via `chat hush`.
 
   Where a channel permits it, `chat gossip --anon <message>` posts you
   as a short handle — "a weaver" — instead of by name. A channel's
@@ -56,23 +56,25 @@ subcommands:
       - name: name
         type: string
         required: true
-  mute:
-    controller: /platform/idea/cmd/social/ChatMuteController
-    description: "Mute a channel (subscription kept; no frames delivered)"
+  hush:
+    controller: /platform/idea/cmd/social/ChatHushController
+    description: "Hush a channel for yourself (subscription kept; no frames delivered)"
     help: |
-      Silence a channel without leaving it. You stay subscribed, but
-      no posts are delivered until you `unmute`. Good for a busy
-      channel you want to check on your own terms.
+      Stop hearing a channel without leaving it. You stay subscribed,
+      but no posts are delivered to you until you `chat unhush` it.
+      Good for a busy channel you want to check on your own terms.
+      Only you are affected — not to be confused with `mute`, the
+      moderation act that silences a speaker.
     args:
       - name: name
         type: string
         required: true
-  unmute:
-    controller: /platform/idea/cmd/social/ChatUnmuteController
-    description: "Unmute a channel"
+  unhush:
+    controller: /platform/idea/cmd/social/ChatUnhushController
+    description: "Hear a hushed channel again"
     help: |
-      Start hearing a channel you previously muted. Delivery resumes
-      from now on; you won't get the posts you missed while muted.
+      Start hearing a channel you hushed. Delivery resumes from now
+      on; you won't get the posts you missed while it was hushed.
     args:
       - name: name
         type: string

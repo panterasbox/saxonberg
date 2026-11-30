@@ -4,7 +4,7 @@
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import type { Stuff } from '../../../lib/stuff/Stuff';
+import { Stuff } from '../../../lib/stuff/Stuff';
 import { Refusal } from '../../../lib/errors';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
@@ -15,6 +15,12 @@ import { CompactApi } from '../../../api/compact';
 import { ParcelApi } from '../../../api/parcel';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { SecurityApi } from '../../../api/security';
+import { ReactionApi } from '../../../api/reaction';
+import { ChatApi } from '../../../api/chat';
+import { MessageApi } from '../../../api/message';
+import { CommandApi } from '../../../api/command';
+import { Channel } from '../../../lib/social/Channel';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import ModerationEvent, {
   type ModerationEventFields,
@@ -75,9 +81,38 @@ function registry(): ModerationRegistry {
   return StuffApi.singletonSync(REGISTRY_PATH, () => new ModerationRegistry());
 }
 
+/**
+ * The clock's offset: zero in play; in a test world, what the sanction
+ * clock set — read back from its setting the first time after a restart.
+ */
+function clockOffset(): number {
+  const reg = registry();
+  const held = reg.getClockOffset();
+  if (held !== null) return held;
+  let seeded = 0;
+  if (SecurityApi.isTestEnvironment()) {
+    const stored = Number(settingOr(AppSettingKeys.moderationTestClockOffset, '0'));
+    seeded = Number.isFinite(stored) ? Math.trunc(stored) : 0;
+  }
+  reg.setClockOffset(seeded);
+  return seeded;
+}
+
 /** ⭐ The moderation clock: real time, plus the test world's offset (zero in play). */
 function now(): number {
-  return Date.now() + registry().getClockOffset();
+  return Date.now() + clockOffset();
+}
+
+/**
+ * Set the sanction clock (test world only — the Api static is `@TestOnly`),
+ * and keep it in its setting when the acting person may write it, so a
+ * restart reads the same clock.
+ */
+async function setClockOffsetImpl(ms: number): Promise<{ persisted: boolean }> {
+  registry().setClockOffset(ms);
+  if (!PersistApi.isConnected()) return { persisted: false };
+  const write = await AppApi.setSetting(AppSettingKeys.moderationTestClockOffset, String(Math.trunc(ms)));
+  return { persisted: write.ok };
 }
 
 /* ─────────────────────────── settings ─────────────────────────────── */
@@ -87,6 +122,8 @@ function settingOr(key: string, fallback: string): string {
     const v = AppApi.setting(key);
     return v !== undefined && v !== null && String(v).trim() !== '' ? String(v).trim() : fallback;
   } catch {
+    // @quiet the settings row is not warmed (a unit world, or before boot):
+    // the shipped value stands, which is what an unseeded key means.
     return fallback;
   }
 }
@@ -136,8 +173,8 @@ function spanText(ms: number): string {
 
 /** ⚠ An act with no acting context is a defect, not a refusal (P3). */
 function requireActingPerson(what: string): Stuff {
-  const actor = ExecutionContextApi.getActor() as Stuff | null;
-  if (actor === null || typeof (actor as { getTemplatePath?: unknown }).getTemplatePath !== 'function') {
+  const actor: unknown = ExecutionContextApi.getActor();
+  if (!(actor instanceof Stuff)) {
     throw new Error(`ModerationApi.${what}: nobody is acting`);
   }
   return actor;
@@ -149,12 +186,9 @@ function actorIdOf(actor: Stuff): string {
   return actor.getIdentityPath() ?? actor.getTemplatePath() ?? '';
 }
 
-/** The moderation subject key of a live body: its account, else its guest principal. */
+/** The moderation subject key of a live body: its account, else its guest principal (the body's own read). */
 function subjectKeyOfBody(body: Stuff): string | null {
-  if (!PlayerApi.isAvatarStuff(body)) return null;
-  const user = body.getUser();
-  const userId = user ? String((user as { _id?: unknown })._id ?? '') : '';
-  return userId !== '' ? `account:${userId}` : `guest:${body.getPlayerId()}`;
+  return MixinApi.isModerated(body) ? body.moderationSubject().key : null;
 }
 
 async function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
@@ -297,11 +331,157 @@ async function conductImpl(): Promise<ConductCode | null> {
   };
 }
 
+/**
+ * A cited rule must exist in the conduct code.
+ *
+ * @nothing no rule was cited, or the rule cited exists: nothing to refuse.
+ */
 async function ruleRefusal(rule: number | null | undefined): Promise<Refusal | null> {
   if (rule === null || rule === undefined) return null;
   const code = await conductImpl();
   const found = code?.rules.find((r) => r.number === rule && r.retired !== true);
   return found ? null : new Refusal('moderation-no-such-rule', { rule });
+}
+
+/* ─────────────────────────── where, and who ───────────────────────── */
+
+/** A persistent channel's node key — the id its posts carry as `meta.channelId`. */
+function channelNodeOf(channel: Channel): ModerationNode {
+  return new ModerationNode(`channel:${channel._id ?? channel.name}`);
+}
+
+/** The node of a place: the place itself, or the place a thing stands in. */
+function placeNodeOf(stuff: Stuff): ModerationNode | null {
+  const place = stuff.isPlace() ? stuff : MixinApi.isContainable(stuff) ? stuff.getEnclosingPlace() : null;
+  const path = place ? (place.getIdentityPath() ?? place.getTemplatePath()) : null;
+  return path && path.startsWith('/') ? new ModerationNode(`place:${path}`) : null;
+}
+
+/**
+ * The node a reactable act's scope names (D4: a line's own node): its room
+ * for an in-room line, its channel for a post. A group-backed channel
+ * scopes its reactions by its group, so that one is found by its group.
+ */
+async function nodeOfScope(scope: string): Promise<ModerationNode | null> {
+  if (scope.startsWith('location:')) {
+    const env = StuffApi.findById(scope.slice('location:'.length));
+    return env ? placeNodeOf(env) : null;
+  }
+  if (!scope.startsWith('channel:')) return null;
+  const id = scope.slice('channel:'.length);
+  if (/^[^\s:]+$/.test(id)) return new ModerationNode(`channel:${id}`);
+  const catalogue = await ChatApi.catalogue();
+  for (const channel of await Channel.find<Channel>({})) {
+    const subject = await catalogue.subjectFor(channel);
+    if (subject?.getGroupRef() === id) return channelNodeOf(channel);
+  }
+  return null;
+}
+
+/**
+ * ⭐ Words for a node, for the public log and the notice: a channel by its
+ * name, a place by what it is called, else the node's own label.
+ */
+async function whereOf(node: ModerationNode): Promise<string> {
+  if (node.kind() === 'channel' && PersistApi.isConnected()) {
+    const channel = await Channel.findById<Channel>(node.target()).catch(() => null);
+    if (channel) return channel.name;
+  }
+  if (node.kind() === 'place') {
+    const place = StuffApi.findByTemplatePath(node.target()) ?? StuffApi.findByIdentityPath(node.target())[0];
+    if (place) return place.getPresentation();
+  }
+  return node.label();
+}
+
+interface Aimed {
+  subject: ModerationSubject | null;
+  /** Where the line acted on landed, when the way in was a line. */
+  lineNode: ModerationNode | null;
+}
+
+/** Who an act is about: already resolved, a line's speaker, or a name as typed (D4). */
+async function aimOf(request: ActRequest): Promise<Aimed | Refusal> {
+  if (request.subject !== undefined) return { subject: request.subject, lineNode: null };
+  const commandId = request.line?.commandId;
+  if (commandId) {
+    const info = ReactionApi.actInfo(commandId);
+    const speaker = info ? StuffApi.findById(info.subjectId) : undefined;
+    // An NPC's line names nobody moderation can act on: it has no account.
+    if (!info || !speaker || !MixinApi.isModerated(speaker)) {
+      return new Refusal('moderation-no-such-line', {});
+    }
+    return { subject: speaker.moderationSubject(), lineNode: await nodeOfScope(info.scope) };
+  }
+  if (request.who !== undefined && request.who.trim() !== '') {
+    const subject = await resolveSubjectImpl(request.who);
+    if (subject instanceof Refusal) return subject;
+    return { subject, lineNode: null };
+  }
+  return { subject: null, lineNode: null };
+}
+
+/**
+ * ⭐ Where an act holds (P15: never guessed): the node named — by key, by
+ * channel name, by place path or `here` — else where the line acted on
+ * landed; by name with none named, refused.
+ */
+async function nodeOfRequest(
+  request: ActRequest,
+  actor: Stuff,
+  lineNode: ModerationNode | null,
+): Promise<ModerationNode | Refusal> {
+  if (request.node !== undefined) return new ModerationNode(request.node);
+  if (request.channel !== undefined) {
+    const channel = await ChatApi.resolveByName(request.channel);
+    if (!channel) return new Refusal('no-such-name', { what: request.channel, noun: 'channel', offered: '' });
+    return channelNodeOf(channel);
+  }
+  if (request.place !== undefined) {
+    const typed = request.place.trim();
+    const node = typed === 'here' ? placeNodeOf(actor) : /^\/\S*$/.test(typed) ? new ModerationNode(`place:${typed}`) : null;
+    if (node === null) return new Refusal('no-such-name', { what: typed, noun: 'place', offered: '' });
+    return node;
+  }
+  if (lineNode !== null) return lineNode;
+  return new Refusal('moderation-needs-node', { act: request.act });
+}
+
+/**
+ * The live bodies a subject answers for: an account's characters that are
+ * in the world (each asked by its id), or a guest's one body.
+ */
+function liveBodiesOf(subjectKey: string): Stuff[] {
+  const out: Stuff[] = [];
+  if (subjectKey.startsWith('account:')) {
+    // One live body names the account; its user names the rest.
+    const first = PlayerApi.findAvatarByUserId(subjectKey.slice('account:'.length));
+    if (!first) return out;
+    for (const playerId of first.getUser()?.playerIds ?? [first.getPlayerId()]) {
+      const body = PlayerApi.findAvatarByPlayerId(playerId);
+      if (body) out.push(body);
+    }
+  } else if (subjectKey.startsWith('guest:')) {
+    const id = subjectKey.slice('guest:'.length);
+    const body = PlayerApi.findAvatarByPlayerId(id) ?? StuffApi.findById(id);
+    if (body) out.push(body);
+  }
+  return out;
+}
+
+/**
+ * ⭐ The offender is told AT ONCE (moderation-slate § 12): every live body of
+ * the account gets the notice — what, which rule, which seat, until when,
+ * and how to appeal — worded by the same row that refuses their next line.
+ */
+async function noticeNow(sanction: Sanction, where: string): Promise<void> {
+  if (!sanction.isActiveAt(now())) return;
+  const bodies = liveBodiesOf(sanction.subjectKey());
+  if (bodies.length === 0) return;
+  const notice = sanction.noticeFor(now(), where);
+  const worded = await CommandApi.wordReason(notice.reason, notice.facts);
+  if (worded === null) return;
+  for (const body of bodies) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
 }
 
 /* ─────────────────────────── act ──────────────────────────────────── */
@@ -368,15 +548,18 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
   requireRecord('act');
   const act = request.act;
   const level: BanLevel | null = act === 'ban' ? (request.level ?? 'character') : null;
+  const aimed = await aimOf(request);
+  if (aimed instanceof Refusal) return aimed;
   // An account or network ban is realm-wide by what it is.
-  const node =
+  const resolvedNode =
     level === 'account' || level === 'network'
       ? new ModerationNode('realm')
-      : new ModerationNode(request.node);
+      : await nodeOfRequest(request, actor, aimed.lineNode);
+  if (resolvedNode instanceof Refusal) return resolvedNode;
+  const node = resolvedNode;
   const once = act === 'delete' || act === 'eject';
-  if (!once && request.subject === undefined) {
-    throw new Error(`ModerationApi.act: a ${act} names nobody`);
-  }
+  // A player's verb that named nobody is told so (P3) — never guessed.
+  if (!once && aimed.subject === null) return new Refusal('moderation-needs-person', { act });
   const grant = await coveringGrant(actor, act, level, node);
   if (grant instanceof Refusal) return grant;
   const noRule = await ruleRefusal(request.rule);
@@ -407,7 +590,7 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
     position: grant.position,
     label: grant.label,
   };
-  const subject = request.subject ?? null;
+  const subject = aimed.subject;
   const row = await append({
     at,
     kind: 'act',
@@ -427,6 +610,8 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
   });
   await refreshSubject(subject?.key ?? null);
   const sanction = new Sanction(row);
+  const where = await whereOf(node);
+  if (sanction.isRestriction()) await noticeNow(sanction, where);
   return {
     ok: true,
     entry: row.n,
@@ -436,7 +621,8 @@ async function actImpl(request: ActRequest): Promise<ActAnswer> {
     clamped: classed.clamped,
     seat: grant.label,
     node: node.key(),
-    publicLine: sanction.publicLine(),
+    name: subject?.name ?? null,
+    publicLine: sanction.publicLine(where),
   };
 }
 
@@ -471,13 +657,24 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
     if (noRule) return noRule;
     out.rule = change.rule;
   }
+  // `extend` adds to the act's current end; `span` is a new length from
+  // when the act was recorded. Both become a new end, below.
+  let targetUntil = change.until;
+  const lengthText = change.extend ?? change.span;
+  if (lengthText !== undefined) {
+    const parsed = parseDurationImpl(lengthText);
+    if (parsed === null) return new Refusal('moderation-bad-duration', { duration: lengthText });
+    const current = (await foldActs([row]))[0]!;
+    const base = change.extend !== undefined ? current.until() : row.at;
+    targetUntil = parsed === 'permanent' || base === null ? null : base + parsed;
+  }
   let clamped = false;
-  if (change.until !== undefined) {
+  if (targetUntil !== undefined) {
     const judge = await mayJudge(actor);
-    if (change.until === null && !judge) {
+    if (targetUntil === null && !judge) {
       return new Refusal('moderation-needs-judge', { what: 'a permanent act' });
     }
-    let until = change.until;
+    let until = targetUntil;
     if (until !== null && !judge) {
       const backstop = durationSetting(AppSettingKeys.moderationHoldBackstop, FALLBACK.holdBackstop);
       if (until > row.at + backstop) {
@@ -500,7 +697,9 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
     change: out,
   });
   await refreshSubject(row.subjectKey);
-  const folded = new Sanction(row, [amendRow]);
+  const folded = (await foldActs([row]))[0]!;
+  const where = await whereOf(node);
+  if (folded.isRestriction() && (out.until !== undefined || out.lift)) await noticeNow(folded, where);
   return {
     ok: true,
     entry: amendRow.n,
@@ -510,7 +709,8 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
     clamped,
     seat: grant.label,
     node: node.key(),
-    publicLine: folded.publicLine(),
+    name: null,
+    publicLine: folded.publicLine(where),
   };
 }
 
@@ -522,19 +722,24 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
  * `evidence` or an address. A view that may show more (none, today) adds
  * it explicitly.
  */
-function logRowOf(sanction: Sanction): LogRow {
+async function logRowOf(sanction: Sanction): Promise<LogRow> {
+  const where = await whereOf(sanction.node());
   return {
     entry: sanction.entry(),
     at: sanction.at(),
     act: sanction.act(),
     seat: sanction.seatLabel(),
     rule: sanction.rule(),
-    node: sanction.node().label(),
+    node: where,
     until: sanction.until(),
     class: sanction.classOf(),
     lifted: sanction.isLifted(),
-    line: sanction.publicLine(),
+    line: sanction.publicLine(where),
   };
+}
+
+async function logRowsOf(sanctions: readonly Sanction[]): Promise<LogRow[]> {
+  return Promise.all(sanctions.map(logRowOf));
 }
 
 async function historyImpl(view: HistoryView, page: number): Promise<LogRow[]> {
@@ -543,14 +748,14 @@ async function historyImpl(view: HistoryView, page: number): Promise<LogRow[]> {
   const opts = { sort: { at: -1 as const }, limit: PAGE_SIZE, skip };
   if (view === 'public') {
     const acts = await ModerationEvent.find<ModerationEvent>({ kind: 'act' }, opts);
-    return (await foldActs(acts)).map(logRowOf);
+    return logRowsOf(await foldActs(acts));
   }
   const actor = requireActingPerson('history');
   if (view === 'mine') {
     const key = subjectKeyOfBody(actor);
     if (key === null) return [];
     const acts = await ModerationEvent.find<ModerationEvent>({ subjectKey: key, kind: 'act' }, opts);
-    return (await foldActs(acts)).map(logRowOf);
+    return logRowsOf(await foldActs(acts));
   }
   // `reach`: every act whose node a grant of the actor's covers.
   const reaches: ModerationNode[] = [];
@@ -561,7 +766,7 @@ async function historyImpl(view: HistoryView, page: number): Promise<LogRow[]> {
     const node = new ModerationNode(a.node ?? 'realm');
     return reaches.some((r) => r.covers(node));
   });
-  return (await foldActs(inReach.slice(skip, skip + PAGE_SIZE))).map(logRowOf);
+  return logRowsOf(await foldActs(inReach.slice(skip, skip + PAGE_SIZE)));
 }
 
 /* ─────────────────────────── targeting ────────────────────────────── */
@@ -581,17 +786,18 @@ async function resolveSubjectImpl(words: string): Promise<ModerationSubject | Re
   if (typed === '') return new Refusal('moderation-no-such-person', { name: typed });
   const external = /^(twitch|kick):(\S+)$/i.exec(typed);
   if (external) {
-    const service = external[1]!.toLowerCase();
+    // Which service, by the pattern itself — a login is stored lower-cased.
+    const twitch = /^twitch:/i.test(typed);
     const login = external[2]!.toLowerCase();
     if (!PersistApi.isConnected()) return new Refusal('moderation-no-such-person', { name: typed });
     const profiles =
-      service === 'twitch'
+      twitch
         ? await TwitchProfile.find<TwitchProfile>({ login })
         : await KickProfile.find<KickProfile>({ slug: login });
     const profileId = profiles[0] ? String((profiles[0] as { _id?: unknown })._id ?? '') : '';
     if (profileId === '') return new Refusal('moderation-no-such-person', { name: typed });
     const users = await User.find<User>(
-      service === 'twitch' ? { twitchProfileId: profileId } : { kickProfileId: profileId },
+      twitch ? { twitchProfileId: profileId } : { kickProfileId: profileId },
     );
     const user = users[0];
     const userId = user ? String((user as { _id?: unknown })._id ?? '') : '';
@@ -674,7 +880,7 @@ export class ModerationLogic extends ApiLogic {
 
   /** See {@link ModerationApi.setClockOffsetForTest}. */
   @CallSecurity(ModerationApiCallers)
-  public setClockOffset(ms: number): void {
-    registry().setClockOffset(ms);
+  public setClockOffset(ms: number): Promise<{ persisted: boolean }> {
+    return setClockOffsetImpl(ms);
   }
 }

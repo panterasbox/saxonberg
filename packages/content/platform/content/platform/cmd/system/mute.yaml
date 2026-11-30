@@ -1,0 +1,102 @@
+verbs: [mute]
+category: system
+controller: /platform/idea/cmd/system/MuteController
+description: "Silence someone where they speak, for a time (a seat that moderates)"
+help: |
+  ⚠ Not `chat hush`: that hides a channel from YOU. `mute` is a
+  moderation act — it silences someone else, in front of everyone, and
+  it goes in the public log.
+
+  Only a seat that moderates may use it: a constable of the
+  Constabulary, or the High Constable, whose chair the office holds ex
+  officio. A seat reaches the realm when its organization is the one the
+  setting `moderation.realmOrganization` names; any other seat reaches
+  only the ground its organization holds title over.
+
+  Name the person one of three ways:
+
+  - **by line** — `mute --msg <#>`, the number in the gutter beside one of
+    their recent lines on your screen. It holds where that line was said.
+  - **by name** — `mute <name>` (a character's name, or `twitch:<login>`
+    / `kick:<login>` for a linked account), and say where:
+    `--in <channel>`, `--at <place>` (a path, or `here`) or `--realm`.
+    Where is never guessed.
+
+  `--for <length>` is how long: `10m`, `2h`, `1d`, `2w`, or `permanent`.
+  The default is the setting `moderation.default.mute` (10m). A seat
+  that is not the operator acting as judge enters a HOLD, which never
+  outlives the two-week backstop: a longer length is cut to two weeks,
+  and the answer says so. Only the operator may mute permanently.
+
+  `--rule <n>` cites the conduct code (`help conduct`). Act now, cite
+  after: an act may land uncited, and `mute --entry <#> --rule <n>`
+  cites it within ten minutes (the setting `moderation.citeWindow`). An
+  act left uncited reads *uncited* in the public log.
+
+  Every act is an entry in the moderation record, and the answer gives
+  its number. Change one by writing another, never by editing it:
+  `mute --entry <#> --extend <length>` adds to it, `--for <length>` gives
+  it a new length from when it began, `--lift` ends it now.
+
+  The person is told at once, and again when they next log in: what was
+  done, which rule, which seat, until when, and how to appeal. While a
+  mute holds, every line they would say there is refused with that
+  notice — speech, emotes, channel posts, DMs (a realm mute), forum
+  posts, press releases, wiki pages, a status line. Nothing is lifted by
+  hand when it ends: it ends because its time has passed.
+examples:
+  - cmd: mute --msg 14 --for 10m --rule 2
+    note: Mute whoever said line 14, where they said it, for ten minutes, under rule 2
+  - cmd: mute iffy --in help --for 1h
+    note: Mute Iffy in the Help channel for an hour, uncited
+  - cmd: mute --entry 7 --rule 6
+    note: Cite rule 6 on entry 7 (within the cite window)
+  - cmd: mute --entry 7 --extend 30m
+    note: Add half an hour to entry 7
+  - cmd: mute --entry 7 --lift
+    note: End entry 7 now
+options:
+  msg:
+    short: m
+    type: string
+    field: msg
+    description: "The gutter number of one of their recent lines on your screen; the mute holds where it was said."
+  entry:
+    short: e
+    type: string
+    field: entry
+    description: "Change moderation entry <#> instead of making a new one: with --rule, --extend, --for or --lift."
+  in:
+    type: string
+    field: channel
+    description: "The channel the mute holds in, by name."
+  at:
+    type: string
+    field: place
+    description: "The place the mute holds at — a path, or `here`; it covers every place beneath it."
+  realm:
+    type: boolean
+    field: realm
+    description: "Everywhere — every place, channel and DM. Needs a seat that reaches the realm."
+  for:
+    short: f
+    type: string
+    field: duration
+    description: "How long: 10m, 2h, 1d, 2w or permanent. Default 10m (moderation.default.mute)."
+  rule:
+    short: r
+    type: string
+    field: rule
+    description: "The conduct code rule this cites. Absent, the act is uncited."
+  extend:
+    type: string
+    field: extend
+    description: "With --entry: add this much to the act (10m, 1d …)."
+  lift:
+    type: boolean
+    field: lift
+    description: "With --entry: end the act now."
+args:
+  - name: who
+    type: string
+    required: false

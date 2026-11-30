@@ -62,6 +62,7 @@ import type { ScheduleHandle } from '../../api/schedule';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
+import { ModerationNode } from '../moderation/ModerationNode';
 import { PersistableApi } from '../../api/persistable';
 import type { StandbyReason } from './StandbyReason';
 
@@ -276,11 +277,29 @@ export function BroadcastMixin<
 
     public nameTopic(topic: string | null): void {
       const t = topic?.trim() ?? '';
+      // ⭐ The on-air topic is text the audience reads (moderation-go-live
+      // D19): asked of the streamer before it shows.
+      const self = this as unknown as Stuff;
+      if (t.length > 0 && MixinApi.isModerated(self)) {
+        const refused = self.expressionRefusal({
+          kind: 'speech', node: new ModerationNode('realm'), text: t, freeSlots: [], private: false,
+        });
+        if (refused) throw refused;
+      }
       this.streamTopic = t.length > 0 ? t : null;
       this.changed();
     }
 
     public planAgenda(items: string[]): void {
+      // The agenda shows on the overlay too (D19).
+      const self = this as unknown as Stuff;
+      const text = items.map((i) => i.trim()).filter((i) => i.length > 0).join(', ');
+      if (text.length > 0 && MixinApi.isModerated(self)) {
+        const refused = self.expressionRefusal({
+          kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
+        });
+        if (refused) throw refused;
+      }
       this.streamAgenda = items.map((i) => i.trim()).filter((i) => i.length > 0);
       this.streamAgendaIndex = this.streamAgenda.length > 0 ? 0 : -1;
       this.changed();

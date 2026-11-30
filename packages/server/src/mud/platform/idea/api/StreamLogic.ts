@@ -46,6 +46,7 @@ import type {
   BroadcastTokenScope,
 } from '../../../lib/livestream/Broadcast';
 import { MixinApi } from '../../../api/mixin';
+import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import ProgramCatalogue from '../ProgramCatalogue';
 import {
@@ -261,6 +262,10 @@ export class StreamLogic extends ApiLogic {
     const body = text.trim();
     if (!body) return { ok: false, reason: 'empty' };
 
+    // ⭐ The admission question (moderation-go-live D2): a game mute on the
+    // speaker's account, or one held in this relay chat, blocks `tune`
+    // too — asked before anything leaves for Twitch.
+    refuseIfModerated(speaker, body, new ModerationNode(`relay:twitch:${channel.key}`), `${channel.handle}'s Twitch chat`);
     if (!PlayerApi.isAvatarStuff(speaker)) {
       return { ok: false, reason: 'unlinked' };
     }
@@ -511,6 +516,8 @@ export class StreamLogic extends ApiLogic {
     if (!(await holdsPen(actor, owner, name))) {
       return refused('program-owner-refused', { owner });
     }
+    // A program's title is on the front page (D19).
+    if ((opts.title ?? '').trim() !== '') refuseIfModerated(actor, opts.title!, new ModerationNode('realm'));
     const program = new Program(name, {
       title: (opts.title ?? '').trim(),
       owner,
@@ -534,6 +541,9 @@ export class StreamLogic extends ApiLogic {
     if (!held.ok) return held;
     const { actor, program } = held;
     const next: Partial<ProgramData> = { ownerName: captionFor(actor, program.getOwner()) };
+    if (patch.title !== undefined && patch.title.trim() !== '') {
+      refuseIfModerated(actor, patch.title, new ModerationNode('realm'));
+    }
     if (patch.title !== undefined) next.title = patch.title.trim();
     // ⭐ The calendar is judged here, by its value object (W8, P5): the
     // controller binds words and passes them on unread; a refusal is thrown
@@ -952,6 +962,17 @@ function refused(
  * execution context, never a parameter (P14): nobody can name somebody
  * else as the one acting.
  */
+/**
+ * ⭐ The admission question (moderation-go-live D2, D19) for what a
+ * streamer's audience reads — a relayed line, a program's title: asked of
+ * the speaker before anything leaves. Thrown; the command's root words it.
+ */
+function refuseIfModerated(speaker: Stuff, text: string, node: ModerationNode, where?: string): void {
+  if (!MixinApi.isModerated(speaker)) return;
+  const refused = speaker.expressionRefusal({ kind: 'speech', node, ...(where ? { where } : {}), text, freeSlots: [], private: false });
+  if (refused) throw refused;
+}
+
 function actingPlayer(): Avatar | null {
   const actor = ExecutionContextApi.getActor() as Stuff | null;
   if (!actor || !PlayerApi.isAvatarStuff(actor)) return null;

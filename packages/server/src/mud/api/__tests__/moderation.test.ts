@@ -32,6 +32,19 @@ import { Document } from '../../lib/persistence/Document';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import type { StoredDocument } from '../../lib/document/StoredDocument';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import { ModeratedMixin } from '../../lib/moderation/Moderated';
+import { ModerationNode } from '../../lib/moderation/ModerationNode';
+import { VocalMixin } from '../../lib/message/Vocal';
+import { SensorMixin } from '../../lib/message/Sensor';
+import { ContainableMixin } from '../../lib/spatial/Containable';
+import { NamedMixin } from '../../lib/description/Named';
+import Place from '../../lib/stuff/Place';
+import { ContainmentApi } from '../containment';
+import { ReactionApi } from '../reaction';
+import { CommandApi } from '../command';
+import { Mml } from '../mml';
+import type { User } from '../../lib/identity/User';
+import type { MessageFrame } from '@saxonberg/types';
 
 const REALM_ORG = '/test/idea/constabulary';
 const VENUE_ORG = '/test/idea/venue';
@@ -317,5 +330,148 @@ describe('history — the public read', () => {
     const text = JSON.stringify(rows);
     for (const leak of ['iffy', 'Iffy', '/test/agent/founder', 'a private note']) expect(text).not.toContain(leak);
     expect(rows[0]!.line).toBe('the High Constable muted someone in the realm under rule 2 for 10 minutes');
+  });
+});
+
+/* ─────────────────────────── W1 — the gate and `mute` ─────────────── */
+
+/**
+ * A player-shaped body: it speaks (Vocal), hears (Sensor), stands
+ * somewhere (Containable), and answers for an account (Moderated). The
+ * account is the host's to supply, as `Avatar` supplies it.
+ */
+class Body extends ModeratedMixin(VocalMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {
+  public received: MessageFrame[] = [];
+  public account = 'iffy';
+  public getUser(): User | undefined {
+    return { _id: this.account } as unknown as User;
+  }
+  public getPlayerId(): string {
+    return `${this.account}-1`;
+  }
+  protected override handleMessage(frame: unknown): void {
+    this.received.push(frame as MessageFrame);
+  }
+}
+
+const HELP = new ModerationNode('channel:help-id');
+const ROOM = '/test/place/room';
+
+async function rows(): Promise<number> {
+  return col('moderation_events').length;
+}
+
+describe('W1 — the admission question', () => {
+  let iffy: Body;
+  let bea: Body;
+  let room: Place;
+
+  beforeEach(() => {
+    room = makeStuffAtPath(() => new Place(), ROOM);
+    iffy = makeStuffAtPath(() => new Body(), '/test/agent/iffy-body');
+    iffy.setName('Iffy');
+    ContainmentApi.move(iffy, room);
+    bea = makeStuffAtPath(() => new Body(), '/test/agent/bea-body');
+    bea.account = 'bea';
+    ContainmentApi.move(bea, room);
+  });
+
+  it('⭐ a mute in Help refuses the next line there with the notice — and `say` in a room is free', async () => {
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'mute', subject, node: HELP.key(), duration: '10m', rule: 2 }),
+    )) as ActDone;
+    expect(done.ok).toBe(true);
+    const refused = iffy.expressionRefusal({ kind: 'speech', node: HELP, where: 'Help', text: 'hi', freeSlots: [], private: false });
+    expect(refused).toBeInstanceOf(Refusal);
+    expect(refused!.reason).toBe('moderation-muted');
+    expect(refused!.facts).toMatchObject({ entry: done.entry, seat: 'the High Constable', rule: 'rule 2', where: 'Help', until: 'for 10 minutes more' });
+    // The room is not Help: speech there reaches Bea.
+    iffy.say('hello');
+    expect(bea.received.map((f) => f.body).join()).toContain('hello');
+  });
+
+  it('⭐ a realm mute refuses `say` before a sound is made — nobody receives it', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '10m' }));
+    expect(() => iffy.say('hello')).toThrow(Refusal);
+    expect(bea.received).toHaveLength(0);
+    expect(iffy.received).toHaveLength(0);
+  });
+
+  it('a place mute covers the places beneath it, and nothing else', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'place:/test/place', duration: '10m' }));
+    expect(() => iffy.say('hello')).toThrow(Refusal);
+    expect(iffy.expressionRefusal({ kind: 'speech', node: HELP, text: 'hi', freeSlots: [], private: false })).toBeNull();
+  });
+
+  it('⭐ the clock moved past the end frees the line, and no entry is written', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '10m' }));
+    const before = await rows();
+    await ModerationApi.setClockOffsetForTest(11 * MIN);
+    expect(() => iffy.say('hello')).not.toThrow();
+    expect(await rows()).toBe(before);
+  });
+
+  it('`--extend` and `--lift` each append an entry; the original row is unchanged', async () => {
+    const one = (await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '10m' }))) as ActDone;
+    const original = { ...col('moderation_events')[0] };
+    const extended = (await as(founder, () => ModerationApi.amend(one.entry, { extend: '20m' }))) as ActDone;
+    expect(extended.until).toBe(one.until! + 20 * MIN);
+    await ModerationApi.setClockOffsetForTest(15 * MIN);
+    expect(() => iffy.say('still?')).toThrow(Refusal);
+    await as(founder, () => ModerationApi.amend(one.entry, { lift: true }));
+    expect(() => iffy.say('free')).not.toThrow();
+    expect(await rows()).toBe(3);
+    expect(col('moderation_events')[0]).toEqual(original);
+  });
+
+  it('emote-only refuses typed words and free slots, never authored bytes', async () => {
+    await as(founder, () => ModerationApi.act({ act: 'emote-only', subject, node: 'realm', duration: '1h' }));
+    const ask = (text: string | null, freeSlots: string[]) =>
+      iffy.expressionRefusal({ kind: 'emote', text, freeSlots, private: false });
+    expect(ask(null, [])).toBeNull();
+    expect(ask(null, ['manner'])?.reason).toBe('moderation-emote-only');
+    expect(ask('waves wildly', [])?.reason).toBe('moderation-emote-only');
+    // Bea is under nothing.
+    expect(bea.expressionRefusal({ kind: 'emote', text: 'dances', freeSlots: [], private: false })).toBeNull();
+  });
+
+  it('⭐ by line: the speaker is the line\'s, and the act holds where it was said', async () => {
+    ReactionApi.noteReactableAct({ commandId: 'cmd-line-1', subject: iffy, scope: `location:${room.stuffId}` });
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'mute', line: { commandId: 'cmd-line-1' }, duration: '10m' }),
+    )) as ActDone;
+    expect(done.ok).toBe(true);
+    expect(done.node).toBe(`place:${ROOM}`);
+    expect(() => iffy.say('again')).toThrow(Refusal);
+    // An unknown line is a refusal, never a guess.
+    const none = await as(founder, () => ModerationApi.act({ act: 'mute', line: { commandId: 'nope' } }));
+    expect((none as Refusal).reason).toBe('moderation-no-such-line');
+  });
+
+  it('by name, where must be said (P15); naming nobody is refused', async () => {
+    const noNode = await as(founder, () => ModerationApi.act({ act: 'mute', subject }));
+    expect((noNode as Refusal).reason).toBe('moderation-needs-node');
+    const noOne = await as(founder, () => ModerationApi.act({ act: 'mute', node: 'realm' }));
+    expect((noOne as Refusal).reason).toBe('moderation-needs-person');
+    // `here` from someone standing nowhere, and a path that is not one.
+    const nowhere = await as(founder, () => ModerationApi.act({ act: 'mute', subject, place: 'here' }));
+    expect((nowhere as Refusal).reason).toBe('no-such-name');
+    const notAPath = await as(founder, () => ModerationApi.act({ act: 'mute', subject, place: 'the bar' }));
+    expect((notAPath as Refusal).reason).toBe('no-such-name');
+  });
+
+  it('a body is its account: two bodies of one account share every act', async () => {
+    const alt = makeStuffAtPath(() => new Body(), '/test/agent/iffy-alt');
+    ContainmentApi.move(alt, room);
+    expect(alt.moderationSubject().key).toBe(iffy.moderationSubject().key);
+    await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '10m' }));
+    expect(() => alt.say('evading')).toThrow(Refusal);
+  });
+
+  it('owes a notice at the door for every act in force', async () => {
+    vi.spyOn(CommandApi, 'wordReason').mockResolvedValue({ line: Mml.text('the notice'), topic: 'shell.error' });
+    expect(await iffy.owedNotices()).toHaveLength(0);
+    await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '10m' }));
+    expect(await iffy.owedNotices()).toHaveLength(1);
   });
 });

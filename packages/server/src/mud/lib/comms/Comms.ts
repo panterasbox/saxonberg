@@ -34,6 +34,7 @@ import { InactiveCapabilityError } from "../security/RequiresActive";
 import { MixinApi } from "../../api/mixin";
 import type { AetherHost } from "../augmentation/AetherHost";
 import type { Augment } from "../augmentation/Augment";
+import { ModerationNode } from "../moderation/ModerationNode";
 
 /**
  * ⭐ `<spoiler>` is the one piece of markup a conversation admits.
@@ -288,6 +289,19 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         ? target
         : [target as Stuff];
       if (targets.length === 0) return;
+      // ⭐ The admission question (moderation-go-live D2): a DM lands at no
+      // place and no channel, so only a realm-wide act covers it; one
+      // recipient is a private line.
+      if (MixinApi.isModerated(operator)) {
+        const refused = operator.expressionRefusal({
+          kind: "speech",
+          node: new ModerationNode("realm"),
+          text,
+          freeSlots: [],
+          private: targets.length === 1,
+        });
+        if (refused) throw refused;
+      }
 
       const parsed = Mml.markdownToMml(
         text,

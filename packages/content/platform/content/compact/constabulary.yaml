@@ -23,8 +23,9 @@ data:
     kind: office
     office: high-constable
   positions:
+    # No `noun`: an ex officio chair is called what its office is called
+    # (the High Constable), read off the office, never a position noun.
     - key: high-constable
-      noun: High Constable
       label: holding the realm as High Constable
       wageRate: 0
       exOfficio: true

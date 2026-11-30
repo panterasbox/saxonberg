@@ -25,6 +25,7 @@ import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
+import { Office } from '../../../lib/governance/Office';
 import { PerceptionApi } from '../../../api/perception';
 import { BankingApi, Money } from '../../../api/banking';
 import type {
@@ -849,7 +850,7 @@ function seatLabelOf(position: Position): string {
 async function moderationGrantsImpl(actor: Stuff): Promise<ModerationGrant[]> {
   const out: ModerationGrant[] = [];
   const seen = new Set<string>();
-  const push = (path: string, position: Position): void => {
+  const push = (path: string, position: Position, label = seatLabelOf(position)): void => {
     const moderates = position.moderates;
     if (!moderates) return;
     const key = `${path}#${position.key}`;
@@ -858,7 +859,7 @@ async function moderationGrantsImpl(actor: Stuff): Promise<ModerationGrant[]> {
     out.push({
       organization: path,
       position: position.key,
-      label: seatLabelOf(position),
+      label,
       acts: [...moderates.acts],
       levels: [...moderates.levels],
       exOfficio: position.exOfficio,
@@ -878,6 +879,8 @@ async function moderationGrantsImpl(actor: Stuff): Promise<ModerationGrant[]> {
   try {
     realm = AppApi.setting(AppSettingKeys.moderationRealmOrganization) ?? '';
   } catch {
+    // @quiet the settings row is not warmed (a unit world): no realm
+    // organization is named, so no realm chair is read.
     realm = '';
   }
   if (realm !== '') candidates.add(realm);
@@ -886,8 +889,14 @@ async function moderationGrantsImpl(actor: Stuff): Promise<ModerationGrant[]> {
     if (organization === null || !MixinApi.isOrganization(organization)) continue;
     const chairs = organization.getPositions().filter((p) => p.exOfficio && p.moderates);
     if (chairs.length === 0) continue;
-    if (!(await holdsAuthorityImpl(actor, organization.getAppointingAuthority()))) continue;
-    for (const position of chairs) push(path, position);
+    const authority = organization.getAppointingAuthority();
+    if (!(await holdsAuthorityImpl(actor, authority))) continue;
+    // ⭐ An ex officio chair is called what its OFFICE is called (D5
+    // ruling: the log reads *the High Constable*), not by a position noun.
+    const office = authority?.kind === 'office' ? Office.byKey(authority.office) : null;
+    for (const position of chairs) {
+      push(path, position, office ? `the ${office.getDisplayName()}` : seatLabelOf(position));
+    }
   }
   return out;
 }

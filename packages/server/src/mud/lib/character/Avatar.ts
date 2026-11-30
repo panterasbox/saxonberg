@@ -34,6 +34,7 @@ import WalletApp from "../../platform/idea/WalletApp";
 import ForumsApp from "../../platform/idea/ForumsApp";
 import CalendarApp from "../../platform/idea/CalendarApp";
 import { MessageApi } from "../../api/message";
+import { ModerationApi } from "../../api/moderation";
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -59,6 +60,7 @@ import { SaxonbergClientMixin } from "../connection/SaxonbergClient";
 import { AetherMixin } from "../message/Aether";
 import { AetherHostMixin } from "../augmentation/AetherHost";
 import { CommsMixin } from "../comms/Comms";
+import { ModeratedMixin } from "../moderation/Moderated";
 import { ContactsMixin } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
@@ -191,6 +193,12 @@ const AvatarBase = PersistableMixin(
         BroadcastMixin(
         ClientStateMixin(
           HasInteractiveMixin(
+            // ⭐ A player body answers for its account under moderation
+            // (moderation-go-live D2): the one admission question every
+            // producer asks of the speaker. Holds no state of its own — the
+            // record is the truth and the registry the cache — so its place
+            // in the stack is immaterial; it wraps the comms it gates.
+            ModeratedMixin(
             // ⭐ A person's comms — `dm`, `reply`, `broadcast`, `chat` and
             // what waits (aether-devices D2). On the person, never on an
             // app: Messages is what it looks for on the host that tunes.
@@ -222,6 +230,7 @@ const AvatarBase = PersistableMixin(
                           // reads "Welcome, ." with nothing thrown.
                           NamedMixin(ShelledCharacter),
                         ),
+                      ),
                       ),
                     ),
                   ),
@@ -1007,6 +1016,10 @@ export default abstract class Avatar extends AvatarBase {
     // read-modify-write with a write-through, so an unfilled map
     // overwrites a stored regard with a value derived from zero.
     await this.recordFirstArrival(startingLocation);
+    // ⭐ Load on use (moderation-go-live D3): the account's acts come into
+    // the live cache as one of its bodies enters, so the first line this
+    // body speaks is asked against them.
+    await ModerationApi.warm(this.moderationSubject().key);
     // ⭐ Your groups, resident (naming overhaul D-B11): read once here so
     // `~<group>` answers synchronously; a group that cannot be read is
     // logged and the session goes on without it.
@@ -1023,6 +1036,12 @@ export default abstract class Avatar extends AvatarBase {
     if (arrival) await this.sayArrival(arrival);
     this.markSessionStarted(interactive);
     if (opts.firstArrival === true) this.announceFirstArrival(interactive);
+    // ⭐ The notice at the door (moderation-slate § 12): every act in force
+    // on the account says what, which rule, which seat, until when, and how
+    // to appeal — at once, and again at the next login.
+    for (const notice of await this.owedNotices()) {
+      MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
+    }
     // Whatever waited while you were gone (aether-devices D8).
     await this.flushHeld();
   }

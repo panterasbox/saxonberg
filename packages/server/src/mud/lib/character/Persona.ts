@@ -181,6 +181,12 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // holding title over a subdivision) — a public read like the two
         // above; the one mutation (channel ensure) is idempotent.
         'platform/cmd/system/committee.yaml',
+        // ⭐ The moderation verbs (moderation-go-live) — out of the
+        // fiction, like `committee`. Universal for the reason `office`
+        // is: the gate is the SEAT, not the affordance — `ModerationApi`
+        // refuses anyone whose seats grant no moderation act, and every
+        // refusal says so. A verb nothing confers is a verb nobody has.
+        'platform/cmd/system/mute.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

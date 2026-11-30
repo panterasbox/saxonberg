@@ -43,10 +43,21 @@ export type { ModerationGrant } from '../lib/moderation/Sanction';
 /** What `act` is asked to do. */
 export interface ActRequest {
   act: Exclude<ModerationAct, 'slow'>;
-  /** Who — required for every act but `delete` and `eject` of a line. */
+  /** Who, already resolved. One of `subject`, `who` or `line` names the person. */
   subject?: ModerationSubject;
-  /** Where — a node key (`realm` · `place:<path>` · `channel:<id>` · `relay:…`). Account and network bans are the realm's. */
-  node: string;
+  /** Who, as typed (`iffy`, `twitch:<login>`) — resolved off accounts, never belief (D4). */
+  who?: string;
+  /**
+   * Where — a node key (`realm` · `place:<path>` · `channel:<id>` · `relay:…`).
+   * Or name it: `channel` (a channel's name), `place` (a path, or `here`).
+   * Absent all three, a line's own node; by name with none, refused —
+   * never guessed (P15). Account and network bans are the realm's.
+   */
+  node?: string;
+  /** The channel the act holds in, by its name (`--in help`). */
+  channel?: string;
+  /** The place the act holds at — a path, or `here` (`--at`). */
+  place?: string;
   /** `10m` · `7d` · `permanent`; absent = the act's default. */
   duration?: string | null;
   /** The conduct code rule cited, or absent — *uncited*. */
@@ -74,17 +85,25 @@ export interface ActDone {
   /** The seat's words (`the High Constable`). */
   seat: string;
   node: string;
+  /** Who it was aimed at, in the words typed or the line's — for the acting seat's own reply. */
+  name: string | null;
   /** The line the public log shows for it. */
   publicLine: string;
 }
 
 export type ActAnswer = ActDone | Refusal;
 
-/** An amendment: lift the act, move its end (null = permanent), or cite a rule. */
+/**
+ * An amendment: lift the act, move its end (null = permanent), cite a rule,
+ * add to its length (`extend: '1h'`) or give it a new length from when it
+ * was recorded (`span: '30m'`).
+ */
 export interface AmendChange {
   lift?: true;
   until?: number | null;
   rule?: number;
+  extend?: string;
+  span?: string;
 }
 
 /** The three reads of the record. */
@@ -211,12 +230,17 @@ export class ModerationApi {
   }
 
   /**
-   * TEST-ONLY: move the moderation clock by `ms` from the wall clock, so a
-   * ten-minute mute can be seen to end (the sanction clock).
+   * TEST-ONLY: run the moderation clock `ms` ahead of the wall clock, so a
+   * ten-minute mute can be seen to end (the sanction clock). In a test
+   * world the offset is also written to the setting
+   * `moderation.testClockOffset` when the acting person may set it (the
+   * Prime Minister — the founder by default), so it survives a restart;
+   * the answer says whether it was. Outside a test world the setting is
+   * never read.
    */
   @TestOnly('Wait for the act to end on the real clock.')
-  public static async setClockOffsetForTest(ms: number): Promise<void> {
-    logic().setClockOffset(ms);
+  public static setClockOffsetForTest(ms: number): Promise<{ persisted: boolean }> {
+    return logic().setClockOffset(ms);
   }
 }
 

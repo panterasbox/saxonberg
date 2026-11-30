@@ -12,7 +12,9 @@
  *     `Sanction` is evaluated against the clock at every read;
  *   - **the next entry number**, seeded from the record's highest `n`;
  *   - **the moderation clock's offset** — zero in play; the test world's
- *     sanction clock moves it so a ten-minute mute can be seen to end.
+ *     sanction clock moves it so a ten-minute mute can be seen to end (and
+ *     keeps it in the setting `moderation.testClockOffset`, read back here
+ *     after a restart — a test world only).
  *
  * Created lazily by `ModerationLogic` (`StuffApi.singletonSync`) — no boot
  * entry. Every method is gated to the logic singleton; the facade is
@@ -44,7 +46,8 @@ export default class ModerationRegistry extends Idea {
   /* ─── state ─── */
   private sanctions: Map<string, Sanction[]> = new Map();
   private nextEntry: number | null = null;
-  private clockOffsetMs = 0;
+  /** null until first read: the test world seeds it from its setting. */
+  private clockOffsetMs: number | null = null;
 
   /** A subject's folded acts, or null when it has not been warmed. */
   @CallSecurity(ModerationLogicCallers)
@@ -84,9 +87,9 @@ export default class ModerationRegistry extends Idea {
     return this.nextEntry++;
   }
 
-  /** The moderation clock's offset from the wall clock, in ms. */
+  /** The moderation clock's offset from the wall clock, in ms — null until it is first read. */
   @CallSecurity(ModerationLogicCallers)
-  public getClockOffset(): number {
+  public getClockOffset(): number | null {
     return this.clockOffsetMs;
   }
 

@@ -495,7 +495,7 @@ const NOUNS: { noun: string; where: string; subs: string[] }[] = [
   { noun: 'title', where: '/world/terminus/registry/office', subs: ['list', 'buy', 'publish', 'offline', 'transfer', 'subdivide'] },
   { noun: 'job', where: '/world/terminus/terminal/place/hall', subs: ['post', 'claim', 'complete', 'abandon', 'fulfill', 'apply', 'quit'] },
   { noun: 'party', where: SQUARE, subs: ['form', 'invite', 'enlist', 'accept', 'leave', 'kick', 'disband', 'transfer', 'side', 'adopt', 'assign', 'muster', 'standdown', 'list', 'show'] },
-  { noun: 'chat', where: SQUARE, subs: ['list', 'join', 'leave', 'mute', 'unmute', 'who', 'make', 'on', 'rename', 'disband', 'history', 'anonymity', 'promote'] },
+  { noun: 'chat', where: SQUARE, subs: ['list', 'join', 'leave', 'hush', 'unhush', 'who', 'make', 'on', 'rename', 'disband', 'history', 'anonymity', 'promote'] },
   { noun: 'wiki', where: SQUARE, subs: ['create', 'edit', 'read', 'history', 'diff', 'rollback', 'move', 'delete', 'undelete', 'purge', 'protect', 'preview', 'links', 'wanted', 'orphans', 'dangling', 'list'] },
   { noun: 'forum', where: SQUARE, subs: ['list', 'make', 'on', 'post', 'reply', 'edit', 'read', 'vote', 'mature', 'promote', 'follow'] },
   { noun: 'group', where: SQUARE, subs: ['make', 'delete', 'rename', 'add', 'remove', 'role', 'show', 'list'] },

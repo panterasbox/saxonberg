@@ -1,0 +1,80 @@
+/**
+ * MuteController — `mute [who]` — silence someone at a node for a time,
+ * or change a mute already recorded (moderation-go-live W1).
+ *
+ * Input and output only: it binds the way in (`--msg <#>` — a gutter
+ * number this screen resolves to the line's command — or a name typed),
+ * the node (`--in` / `--at` / `--realm`), the length and the rule, and
+ * hands them to `ModerationApi.act`; with `--entry <#>` it hands the
+ * change to `ModerationApi.amend`. Who may act, where, for how long, and
+ * whether a length is cut to the backstop are the record's to decide; a
+ * refusal is passed on unread and its row words it.
+ */
+
+import { CommandController } from '../../../../lib/command/CommandController';
+import type { CommandContext, CommandModel } from '../../../../api/command';
+import { MessageApi } from '../../../../api/message';
+import { Mml } from '../../../../api/mml';
+import { ModerationApi, type ActAnswer, type AmendChange } from '../../../../api/moderation';
+import { Refusal } from '../../../../lib/errors';
+
+interface MuteModel extends CommandModel {
+  who?: string;
+  msg?: string;
+  entry?: string;
+  channel?: string;
+  place?: string;
+  realm?: boolean;
+  duration?: string;
+  rule?: string;
+  extend?: string;
+  lift?: boolean;
+}
+
+export default class MuteController extends CommandController<MuteModel> {
+  async execute(model: MuteModel, context: CommandContext): Promise<void> {
+    if (model.entry !== undefined) {
+      const change: AmendChange = {
+        ...(model.lift === true ? { lift: true as const } : {}),
+        ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
+        ...(model.extend !== undefined ? { extend: model.extend } : {}),
+        ...(model.duration !== undefined ? { span: model.duration } : {}),
+      };
+      const answer = await ModerationApi.amend(Number(model.entry), change);
+      return this.report(context, answer, `Entry ${model.entry} is changed`);
+    }
+
+    // By line: the gutter number is THIS screen's, so it is read here.
+    let commandId: string | null = null;
+    if (model.msg !== undefined) {
+      commandId = context.interactive?.resolveGutter(Number(model.msg)) ?? null;
+      if (commandId === null) return this.refuse(context, new Refusal('moderation-no-such-line', {}));
+    }
+    const answer = await ModerationApi.act({
+      act: 'mute',
+      ...(model.who !== undefined ? { who: model.who } : {}),
+      ...(commandId !== null ? { line: { commandId } } : {}),
+      ...(model.realm === true ? { node: 'realm' } : {}),
+      ...(model.channel !== undefined ? { channel: model.channel } : {}),
+      ...(model.place !== undefined ? { place: model.place } : {}),
+      ...(model.duration !== undefined ? { duration: model.duration } : {}),
+      ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
+    });
+    const whom = answer instanceof Refusal ? '' : answer.name ?? 'them';
+    return this.report(context, answer, `You mute ${whom}`);
+  }
+
+  /** The record's answer, in the seat's own words — or its refusal, passed on. */
+  private report(context: CommandContext, answer: ActAnswer, head: string): void {
+    if (answer instanceof Refusal) return this.refuse(context, answer);
+    const lines = [`${head}. Entry ${answer.entry}: ${answer.publicLine}.`];
+    if (answer.clamped) {
+      lines.push('Cut to the two-week backstop: only the operator, as judge, enters a longer sentence.');
+    }
+    if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by the operator.');
+    MessageApi.scene(context.commandGiver)
+      .topic('shell.result')
+      .toSelf(Mml.text(`\n${lines.join('\n')}\n`))
+      .send();
+  }
+}

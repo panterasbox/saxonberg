@@ -241,8 +241,10 @@ export class Sanction {
   seatLabel(): string {
     const seat = this._seat;
     if (seat === null) return 'a moderator';
-    if ('automod' in seat) return 'automod';
-    return seat.label;
+    // An automod seat names its check, not a position.
+    const automod = (seat as { automod?: string }).automod;
+    if (automod !== undefined) return 'automod';
+    return (seat as { label: string }).label;
   }
 
   /** Hold or sentence — fixed when the act was recorded. */

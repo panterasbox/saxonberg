@@ -2708,6 +2708,8 @@ export const AppSettingKeys = {
   moderationAutomodBounds: "moderation.automod.bounds",
   /** Moderation — seconds a seat holder's Twitch-moderator read is cached (D10). */
   moderationTwitchModCacheS: "moderation.twitch.modCacheS",
+  /** Moderation — TEST WORLD ONLY: ms the moderation clock runs ahead of the wall clock (`testharness sanction-clock`). Never read outside a test world, and never seeded. */
+  moderationTestClockOffset: "moderation.testClockOffset",
 } as const;
 
 /**
@@ -3432,6 +3434,7 @@ export const AppSettingTiers: Readonly<
   moderationAutomodHostFilterFlags: "B",
   moderationAutomodBounds: "B",
   moderationTwitchModCacheS: "B",
+  moderationTestClockOffset: "B",
 };
 
 export type AppSettingKey =

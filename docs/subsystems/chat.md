@@ -175,7 +175,7 @@ computed from per-player subscriptions, not a group.
 (best-effort — a name clash never blocks the party), and disbands it
 with the party; `CompactLogic` mints a committee's channel on first
 ask. A member is in the audience without `chat join` because a subject
-subscription defaults to `followed: true`, and can `chat mute` it. That
+subscription defaults to `followed: true`, and can `chat hush` it. That
 is the chat slate's *group-projected* kind — derived membership, the
 group's lifetime — in the shape v1 could ship: a projection with **no
 override layer** (a mute is the subscriber's, never the channel's on a

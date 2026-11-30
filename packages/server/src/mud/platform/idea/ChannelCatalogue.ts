@@ -44,6 +44,7 @@ import type {
 import type { ActRefusal } from '../../lib/craft/ActPlan';
 import type { GroupRole } from '../../lib/social/Group';
 import { AdHocChannel } from '../../lib/social/AdHocChannel';
+import { ModerationNode } from '../../lib/moderation/ModerationNode';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { Property, type PropValue } from '../../lib/stuff/Propertied';
 import { MixinApi } from '../../api/mixin';
@@ -333,8 +334,98 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * Post a chat frame to a persistent channel. Composes the Scene
    * (toSelf + toAudience), stamps `meta.channelId`, and pushes the frame
    * into the channel's history ring.
+   *
+   * ⭐ The admission question first (moderation-go-live D2): the speaker is
+   * asked of itself, at the channel's node, before the fan-out — so a
+   * muted line reaches no member and no history ring. The refusal is
+   * thrown; the command's root words it.
    */
   public async postToChannel(
+    speaker: Stuff,
+    channel: Channel,
+    body: string,
+    opts?: { anonymous?: boolean },
+  ): Promise<void> {
+    if (MixinApi.isModerated(speaker)) {
+      const refused = speaker.expressionRefusal({
+        kind: 'speech',
+        node: new ModerationNode(`channel:${channel._id ?? channel.name}`),
+        where: channel.name,
+        text: body,
+        freeSlots: [],
+        private: false,
+      });
+      if (refused) throw refused;
+    }
+    await this.fanOutPost(speaker, channel, body, opts);
+  }
+
+  /**
+   * ⭐ An ad-hoc (group-DM) post: every other member, the speaker's own
+   * frame, and the handle's history ring — the fan-out and its gate in one
+   * place (moderation-go-live D2; it was composed inline in the
+   * controller). A group DM lands at no place and no channel, so only a
+   * realm-wide act covers it; two people alone are a one-to-one DM.
+   */
+  public postAdHoc(speaker: Stuff, ad: AdHocChannel, body: string): void {
+    if (MixinApi.isModerated(speaker)) {
+      const refused = speaker.expressionRefusal({
+        kind: 'speech',
+        node: new ModerationNode('realm'),
+        text: body,
+        freeSlots: [],
+        private: ad.members.size <= 2,
+      });
+      if (refused) throw refused;
+    }
+    for (const m of ad.members) {
+      if (m === speaker) continue;
+      MessageApi.scene(speaker)
+        .topic('speech.channel')
+        .modality('verbal-esp')
+        .meta({ channelId: ad.handle })
+        // ⭐ The channel in a field the record layer keeps (D6): a
+        // backfilled frame filters into its channel's terminal too.
+        .tags([`channel:${ad.handle}`, MessageApi.Tags.Privacy.Private])
+        .toTarget(m, Mml.compose`[${ad.handle}] ${Mml.actor(speaker)}: ${body}`)
+        .payload({
+          channelId: ad.handle,
+          channelName: ad.handle,
+          speaker: MessageApi.refOf(speaker),
+          text: body,
+        })
+        .send();
+    }
+    MessageApi.scene(speaker)
+      .topic('speech.channel')
+      .modality('verbal-esp')
+      .meta({ channelId: ad.handle })
+      .tags([`channel:${ad.handle}`, MessageApi.Tags.Privacy.Private])
+      .toSelf(Mml.compose`[${ad.handle}] You: ${body}`)
+      .payload({
+        channelId: ad.handle,
+        channelName: ad.handle,
+        speaker: MessageApi.refOf(speaker),
+        text: body,
+      })
+      .send();
+    this.appendToHistory(ad.handle, {
+      id: SecurityApi.uuid(),
+      topic: 'speech.channel',
+      tags: ['audience:witness', MessageApi.Tags.Privacy.Private],
+      body: `[${ad.handle}] ${speaker.getPresentation()}: ${body}`,
+      meta: { timestamp: Date.now(), modality: 'verbal-esp', channelId: ad.handle },
+      payload: {
+        channelId: ad.handle,
+        channelName: ad.handle,
+        speaker: MessageApi.refOf(speaker),
+        text: body,
+      },
+    });
+  }
+
+  /** The persistent channel's fan-out, after the gate. */
+  private async fanOutPost(
     speaker: Stuff,
     channel: Channel,
     body: string,
@@ -648,7 +739,8 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     this.history.delete(handle);
     this.byHandle.delete(handle);
 
-    await this.postToChannel(
+    // The server's own words, not the promoter's: no admission question.
+    await this.fanOutPost(
       promoter,
       c,
       `Promoted this conversation to channel '${newName}'.`,
@@ -890,8 +982,8 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'list',
   'join',
   'leave',
-  'mute',
-  'unmute',
+  'hush',
+  'unhush',
   'who',
   'make',
   'on',
