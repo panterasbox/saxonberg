@@ -103,3 +103,19 @@ answer here should stand on.
 - [location-graph.md](../../subsystems/location-graph.md) — the record
 - [employment.md](../../subsystems/employment.md) · [retail.md](../../subsystems/retail.md) · [residency.md](../../subsystems/residency.md) · [behavior.md](../../subsystems/behavior.md) · [credit.md](../../subsystems/credit.md) · [press.md](../../subsystems/press.md)
 - [scan-sweep-slate](../tech-debt/scan-sweep-slate.md) — where this was cut from
+
+## From cast-in-winter (2026-11-29): the arithmetic settle, deferred
+
+Cast-in-winter's plan (D15) designed an **arithmetic settle** for an
+unwatched hand: an event loop over the body's stocks (the heat budget's
+crossings, metabolism stepped to its next threshold), a fire tended over a
+span (`Burner.tendedUntil`), a room reconciled to an instant
+(`reconcileEnvelope(untilS)`), every settled act written on the ordinary
+records at its own game time and act id, and an agreement test (watched vs
+settled within tolerance, rows compared). **It was not built**: instead
+`fends` is not presence-gated, so an unwatched hand fends on the nightly
+beat by the same acts as a watched one — honest, one path, at one beat per
+NPC. Building the settle is the saving; its attach point is a
+`settleUnwatched()` on `NPC` called from `comeIntoView` and the body's
+reconciles. `cellars`, `feeds` and `restocks` keep their own nightly beats
+the same way.

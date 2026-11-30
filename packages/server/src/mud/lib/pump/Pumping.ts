@@ -137,7 +137,7 @@ export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
       liftM: { persistent: true, authorable: true },
       throughputLps: { persistent: true, authorable: true },
       strokeS: { persistent: true, authorable: true },
-      runStamp: { persistent: true },
+      runStamp: { persistent: true, clock: 's' },
     };
 
     /** Path of the `pump-mechanism` document this pump is built on. */

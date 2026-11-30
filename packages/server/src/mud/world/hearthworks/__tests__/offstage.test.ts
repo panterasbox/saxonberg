@@ -43,8 +43,9 @@ const cast = (): readonly (readonly [string, Row])[] =>
     .map((f) => [f, load(`agent/${f}`)] as const);
 
 describe('the hearthworks: off shift, its cast is out of the narrative', () => {
-  it('⭐ the HOUSE says its hands leave the narrative off shift (persistence-model D15) — no room means "nowhere"', () => {
-    expect((load('idea/business.yaml').data as { offShift?: string }).offShift).toBe('out');
+  it('⭐ the HAND’s presence takes it out of the narrative off shift (cast-in-winter D17) — no room means "nowhere"', () => {
+    // The house says nothing since cast-in-winter: a Cast's default presence is out.
+    expect((load('idea/business.yaml').data as { offShift?: string }).offShift).toBeUndefined();
   });
 
   it('⭐⭐ two rooms, so the COOK’s seat names its station and the smith’s rides the default', () => {

@@ -544,6 +544,13 @@ export type WeatherPinMode = 'frozen' | 'alive';
 export interface WeatherPin {
   type: WeatherType;
   mode: WeatherPinMode;
+  /**
+   * ⭐ The outdoor AIR held at this temperature (kelvin), climate and
+   * weather deviation together — a staging pin (`testharness air-pin`),
+   * so a drive can stand in a January dawn on any game day
+   * (cast-in-winter W0). Absent: the climate and the type's deviation.
+   */
+  airK?: number;
 }
 
 /* ─────────────────────────── cloud forms (Wave 2, Phase H) ─────────────────────────── */

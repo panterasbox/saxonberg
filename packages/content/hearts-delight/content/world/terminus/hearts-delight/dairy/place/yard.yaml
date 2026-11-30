@@ -13,7 +13,7 @@ data:
   longDescription: |
     A muddy yard on the flats with a long low byre along one side of it and water meadow running away behind to the willows on the river. The gate is chained back. There is a smell of cows and wet straw and, faintly, of the river.
 
-    The byre door stands open to the east, and the pasture gate to the south.
+    The byre doors are to the east, and the pasture gate to the south.
   coords: { x: 0, y: -6, z: 0 }
   exits:
     north:
@@ -25,6 +25,7 @@ data:
       destination: /world/terminus/hearts-delight/dairy/place/byre
       media: [ground]
       edgeMinutes: 1
+      door: /world/terminus/hearts-delight/dairy/thing/byre-door
     south:
       destination: /world/terminus/hearts-delight/dairy/place/pasture
       media: [ground]

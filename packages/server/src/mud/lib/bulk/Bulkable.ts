@@ -898,7 +898,7 @@ export function BulkableMixin<TBase extends MixinConstructor<Stuff>>(
       closure: { persistent: true, authorable: true },
       // ⭐ The one wake a leak arms (matter-model-overlaps D9), re-armed by
       // its setter on restore.
-      leakWakeAtS: { persistent: true, runtimeState: true },
+      leakWakeAtS: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /**

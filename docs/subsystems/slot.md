@@ -80,6 +80,10 @@ A new host whose universe is computed differently ships a new
 sibling mixin that overrides the surface. No change to `Slotted`,
 no change to consumers.
 
+⭐ The biped's covering slots are `head`, `torso`, `arms` (since
+cast-in-winter W3), `legs`, `feet` and `hands`; `neck` has no `covers`
+because the plan has no neck part.
+
 ## `canOccupy` algorithm — `accepts` + `fitsSlot`
 
 Two-part check:

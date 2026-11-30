@@ -30,7 +30,17 @@ data:
       # ⭐ The job's kit: worn while the seat is held (moved from the holder's row).
       kit:
         - /stuff/thing/clothes/field-jacket
+      # ⭐ Where the seat's weather clothes hang (cast-in-winter D14): taken
+      # down when it is cold in the yard, hung back when it is not.
+      pegs: /world/terminus/hearts-delight/dairy/thing/coat-pegs
   rosterSlots:
+    # ⭐ The dairywoman works her own byre (cast-in-winter W8, conflict 2):
+    # until now she held no shift, so she never came on shift at all.
+    - positionKey: dairyhand
+      assignee: /world/terminus/hearts-delight/agent/dairywoman
+      station: /world/terminus/hearts-delight/dairy/place/byre
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [5, 19] }
     - positionKey: dairyhand
       assignee: /world/terminus/hearts-delight/agent/dairy-lad
       schedule:

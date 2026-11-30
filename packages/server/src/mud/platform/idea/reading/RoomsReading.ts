@@ -54,6 +54,8 @@ export interface RoomsRead {
   shell: OutsideRead | null;
   /** The holding's tenure term — who owes the upkeep. */
   upkeepTerm: string | null;
+  /** ⭐ How much warmer what stands in the place keeps it, K, or null (cast-in-winter W2). */
+  warmingK: number | null;
 }
 
 export default class RoomsReading extends Reading {
@@ -114,7 +116,8 @@ export default class RoomsReading extends Reading {
     // room is a member of — a shop, a ship, a home — asked for its outside.
     const structure = await place.structure();
     const shell = structure ? await structure.readOutside() : null;
-    return { whole: upkeepTerm !== null, reports, shell, upkeepTerm };
+    const warmingK = MixinApi.isAtmospheric(self) ? self.occupantWarmingK() : null;
+    return { whole: upkeepTerm !== null, reports, shell, upkeepTerm, warmingK };
   }
 
   /** The room archetypes — the ones that derive nothing from an industry (a bedroom has no trade; a bar does). */
@@ -169,6 +172,8 @@ export default class RoomsReading extends Reading {
     for (const r of f.reports) lines.push(RoomsReading.reportOf(r));
     if (f.shell) lines.push(RoomsReading.shellLine(f.shell));
     if (f.upkeepTerm !== null) lines.push(`Upkeep here is ${RoomsReading.termProse(f.upkeepTerm)}.`);
+    const warm = RoomsReading.warmingLine(f.warmingK);
+    if (warm) lines.push(warm);
     return lines;
   }
 
@@ -195,6 +200,20 @@ export default class RoomsReading extends Reading {
     if (by) parts.push(`has ${by}`);
     if (missing) parts.push(`wants ${missing}`);
     return parts.length > 0 ? `${head} — ${parts.join('; ')}` : head;
+  }
+
+  /**
+   * ⭐ What stands in the place, in words, never a number (cast-in-winter
+   * W2): the people, beasts and fires in a room keep it warmer than it
+   * would stand empty — a little, markedly or a great deal — or, with cold
+   * stock in it, cooler.
+   */
+  protected static warmingLine(k: number | null): string | null {
+    if (k === null || !Number.isFinite(k) || Math.abs(k) < 0.5) return null;
+    const by = Math.abs(k) < 3 ? 'a little' : Math.abs(k) < 8 ? 'markedly' : 'a great deal';
+    return k > 0
+      ? `What is in here — people, beasts, a fire — keeps it ${by} warmer than it would stand empty.`
+      : `What is in here keeps it ${by} cooler than it would stand empty.`;
   }
 
   /** The term vocabulary, said in words rather than in its key. */

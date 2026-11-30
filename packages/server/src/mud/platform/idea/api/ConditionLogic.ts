@@ -341,6 +341,7 @@ export class ConditionLogic extends ApiLogic {
     // rejection — so one failed death took the WORLD down (the ceramics
     // sweep's drives, 2026-10-30: a second login raced a death). A death
     // that fails is said here, and the world stands.
+    reportNeglectDeath(host, cause);
     return dieImpl(host, cause, spec).catch((err: unknown) => {
       console.error(`ConditionLogic: the death of ${host.stuffId} (${cause}) failed`, err);
     });
@@ -362,6 +363,36 @@ export class ConditionLogic extends ApiLogic {
   // were removed (item-1 antipattern sweep): callers narrow with
   // `MixinApi.isVitals` and call `target.afflict` / `.relieve` /
   // `.getConditions()` directly. `inflict` (the producer above) stays.
+}
+
+/** The deaths that are neglect's: what the world did not supply (cast-in-winter D16). */
+const NEGLECT_CAUSES = new Set(['hypothermia', 'hyperthermia', 'starvation', 'dehydration']);
+
+/**
+ * ⭐ **A death of neglect is reported, once, where a person reads it**
+ * (cast-in-winter D16). No rule spares the world's cast any more; when its
+ * post cannot keep a body, the body dies where it stood — and the row's
+ * maintainer is told (the `errors` verb, the CMS pane), naming the cause
+ * and the place. That is how the next gap in supply gets found. A body
+ * somebody is playing is not reported: they saw it.
+ */
+function reportNeglectDeath(host: Stuff, cause: string): void {
+  if (!NEGLECT_CAUSES.has(cause)) return;
+  if (MixinApi.isHasInteractive(host) && host.hasLiveSession()) return;
+  const where = MixinApi.isContainable(host) ? (host.getEnclosingPlace()?.getTemplatePath() ?? 'nowhere') : 'nowhere';
+  const who = host.getIdentityPath() ?? host.getTemplatePath() ?? host.stuffId;
+  void import('../../../api/diagnostics')
+    .then(({ DiagnosticApi }) =>
+      DiagnosticApi.record({
+        path: host.getTemplatePath() ?? who,
+        channel: 'content-error',
+        severity: 'error',
+        message: `${who} died of ${cause} at ${where} — nothing there kept them (cast-in-winter D16: what does this post supply?)`,
+      }),
+    )
+    .catch(() => {
+      // @quiet a report that cannot be written must not stop the death it reports
+    });
 }
 
 /**

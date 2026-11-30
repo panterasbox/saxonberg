@@ -14,66 +14,46 @@ cadence + perception triggers, engagement-slot contention, the thin
 `scripted-behavior` brain, the LLM brain, and traits are later waves —
 this doc notes the seams they plug into.
 
-## ⭐⭐⭐ The `eats` brain — and NPC hunger begins existing here
+## ⭐⭐⭐ `fends` — a person looks after their own body (cast-in-winter W6)
 
-The grain chain shipped a grower, a miller and a baker and **nobody who
-needed bread**. Thirty-two brains existed and not one of them ate: the
-chain terminated in a shop, and the only demand in the world was a player
-deciding to be hungry. A trade whose product nobody requires is a
-crafting minigame with a price tag on the end.
+*(This section was the `eats` brain until 2026-11-29. `eats` gave the grain
+chain its first demand — two hands bought a loaf every morning with the
+purse choosing it — and is folded in here: its rule survives as
+`NPC.useAmenity('hunger')`'s, and its two rows lost their spec.)*
 
-⭐⭐ **The purse chooses the loaf.** Hunger alone gives the baker a
-customer; it does not give extraction a *meaning*. The buyer reads the
-counter's prices, reads their own balance, and buys the dearest loaf
-within `spendFraction` of it — so two people on two wage rates walk in on
-the same morning and walk out with different bread. Which loaf is dear is
-the **baker's** pricing decision, not a fact about either person.
+**Cold, thirst and hunger are candidates in the one deliberation**, not a
+brain each. `fends` is declared ONCE, on the person kind
+(`/stuff/agent/person`, `behaviors:` merge by entry), so every person
+inherits it visibly and one who must not says `{ remove:
+/lib/behavior/fends, why: … }`. The brain decides nothing:
 
-⚠⚠ **The engine measures the purse, never the person.** One number
-against prices, at the moment of a purchase. Nothing is written back — no
-band, no label, no trait, no ledger entry says "poor". The pattern exists
-only in what a bystander sees two mornings running, and a test asserts
-the brain's own scratch bag holds nothing but `lastAteDay` and
-`hungryDays`.
+- `NPC.discomfort(kind)` → an `Urgency`: cold off the budget (shivering →
+  wanted, a degree down → pressing, near the floor → critical); thirst
+  and hunger off the reserves (< 50 / 30 / 15 %).
+- `NPC.seeTo(kind)` dresses first (`dress()`: shivering → the warmest piece
+  off the pegs the hand's SEAT names, `positions[].pegs`; sweating in a
+  borrowed piece → hang it back), then goes where the discomfort is
+  answered and uses it **by the verbs a player uses** (`drink from`, `buy`,
+  `eat`, `get`/`wear`/`remove`/`put`), so every record is the ordinary one.
+  Answered nowhere: the discomfort stands.
+- ⭐⭐ **Where is DERIVED, not declared** (review, 2026-11-29): `answerFor`
+  looks, nearest claim first, in the places the hand may use — its work
+  (each house's `operatingLocations`), its home (its presence's off-shift
+  place), and the town's **commons** (`Locality.commons`, the one
+  declaration: what in the town is public). Water is anything water is
+  drawn from (`WaterDrawable`), food a priced offer it can afford, warmth
+  the warmest of those places if it is a few degrees warmer than here. A
+  house or a home declares nothing; a second dairy, or a cottage, works by
+  what stands in it.
+- When nothing presses and it is away, `returnFromFending()` takes it back.
+- At shift end `leavingShift()` hangs up every borrowed piece
+  (`NPC.seatKit` under `pegs:<path>`).
 
-Anno 1800, Victoria 3 and Against the Storm all reach for differentiated
-demand and all of them do it in **aggregate**. Per-person is the thing we
-can do that they cannot.
-
-### ⚠ NPC hunger begins existing in this build
-
-Satiation is reconcile-on-read and **nothing had ever read an NPC's**.
-The brain's `eat` is the first read, so the elapsed drain is billed at
-that moment — a long-running world's first morning reads a very hungry
-clerk, which is honest rather than a bug. Only the two rows that gain the
-brain move; every other NPC is exactly as inert as before.
-
-⭐ **Starvation cannot be reached from here, and the reason is structural
-rather than lucky.** `STARVATION_LETHAL_SEC` is real (24 game-hours at a
-floored reserve begins the dying clock) — but an NPC's satiation only
-advances when something *reads* it, the only reader is this brain's
-`eat`, and eating is what relieves it. A buyer who cannot buy never
-reconciles, so an empty counter cannot starve anybody. It says the hungry
-line and counts the morning instead.
-
-⚠ **This rule broke for one build and is restored** (crowded-rooms D13–D15,
-2026-11): size and carrying's fit check read a body's SIZE, which read its
-flesh through the reconciling getter — so every crossing into a room
-integrated every body standing in it, and a cast member in a busy square
-drained toward starvation while one in a quiet shop did not. A size read
-and a sight gate now read the stored stocks; a body integrates only at its
-own changes, its own acts' reads and a deliberate read of it.
-
-### The beat
-
-`cadence` is **real** time (a jittered timer) and there is no clock-hour
-trigger anywhere, so the morning window is read inside `act` off
-`CelestialApi` and keyed on `ctx.state.lastAteDay`. Every act is a
-literal verb through `forceCommand` — `teleport`, `buy`, `eat`, home
-again in `finally` — gated exactly as a typed line is. A forced command
-reports no outcome, so the brain checks whether a loaf is actually in
-hand rather than assuming.
-
+`stokes` stays separate (`kind: work` — keeping the house fire is the
+house's work, not the hand's comfort). It tends only the fire **its seat's
+duty names** (`config: { fire, fuel }` on `positions[].duties`), in the room
+it stands in: the first-burner fallback is retired, so a hand never feeds
+another house's fire from that house's fuel. See cast-in-winter D11–D14.
 
 ## The model
 
@@ -647,10 +627,26 @@ in [trait.md](./trait.md).) The speech/idle cadence brains declare
 mid-conversation (a `DialogueConversation` holds both slots) — the spoken
 dialogue isn't muddied by ambient chatter.
 
+### ⭐ Watched or not (cast-in-winter W5, D9/D10)
+
+**Watched** is one predicate, `AttendedMixin.isWatched()` (on every
+`Creature`, inner of the heat and the beat): a body with a
+live session stands in this thing's place (a player is watched by
+itself). It replaced `Behaved._hasAudience`'s own walk. Unwatched, a
+host whose brains are all presence-gated holds **no beat timer at all**
+(`_scheduleBeat` returns); one that composes a `presenceGated: false`
+brain keeps the nightly beat for those brains only; a `live` NPC
+(`isAlwaysSimulated()`) keeps its beat. When a body with a live session
+arrives, the place calls `comeIntoView()` on every body there — an
+`Attended` `@hook` the body's heat (reconcile, arm the wake) and the
+beat (schedule, request) each chain — so the cast is brought current to
+the state honest physics puts it in, the moment somebody looks.
+
 ⛔ **`shifts` and `covers` were retired (2026-09-30).** Presence and cover
-are the **roster tick's**, not a brain's — `offShift:` on the Business
-(`out`: off shift a hand leaves the narrative, unless a brain's `callsAt`
-calls it somewhere — the `Offstage` parking room retired 2026-11-24),
+are the **roster tick's**, not a brain's — the hand's `presence` (since
+cast-in-winter W5; `offShift:` on the Business is deleted) — off shift a
+hand leaves the narrative, unless a brain's `callsAt` calls it somewhere,
+or it says `here` or a home (the `Offstage` parking room retired 2026-11-24),
 `station:` on the seat, the move on each shift transition, and the cover
 reconciled at the end of `tickBusiness` (so also on the first `order`). See
 [employment.md](./employment.md) § Presence and cover.

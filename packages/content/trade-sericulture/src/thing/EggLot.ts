@@ -55,11 +55,11 @@ export default class EggLot extends ThermalMixin(Good) implements EggLotLike {
     eggCount: { persistent: true, authorable: true },
     meanShellMg: { persistent: true, authorable: true },
     pebrineLoad: { persistent: true, authorable: true, spoiler: 1 },
-    laidAt: { persistent: true, authorable: true },
+    laidAt: { persistent: true, authorable: true, clock: 's' },
     laidWhere: { persistent: true, authorable: true },
     wintered: { persistent: true, authorable: true },
     chillS: { persistent: true },
-    chillStamp: { persistent: true },
+    chillStamp: { persistent: true, clock: 's' },
   };
 
   static markupAugmenters: MarkupAugmenter[] = [provenanceAugmenter];

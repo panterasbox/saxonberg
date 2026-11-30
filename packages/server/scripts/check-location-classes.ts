@@ -212,6 +212,10 @@ export function shippedRows(contentDir: string = CONTENT): Row[] {
         const text = readFileSync(full, "utf8");
         const m = /^class:\s*(\S+)\s*$/m.exec(text);
         if (!m) continue;
+        // ⭐ An ABSTRACT row is a kind, never a place (agent-taxonomy D4): it
+        // plots nowhere and carries no persistence record of its own — its
+        // instances do, and they are checked (cast-in-winter W8's warming hut).
+        if (/^abstract:\s*true\s*$/m.test(text)) continue;
         // ⚠ Matched over the WHOLE file rather than a sliced `exits:`
         // block. A block regex has to say where the block ENDS, and JS
         // has no `\Z` — so a lookahead for the next top-level key

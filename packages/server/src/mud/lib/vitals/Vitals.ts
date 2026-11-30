@@ -945,11 +945,6 @@ export interface Vitals {
    * shipped harm rule), never through an Api.
    */
   beginDying(cause: string, windowSec?: number, blame?: unknown): void;
-  /**
-   * Does this body die of NEGLECT — cold, heat, hunger, thirst left to run
-   * on? Only when somebody is responsible for it. See the implementation.
-   */
-  diesOfNeglect(): boolean;
   /** Is this body in the rescuable interval before death? */
   isDying(): boolean;
   /**
@@ -1622,6 +1617,28 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.conditions = this.conditions.filter((c) => c.kind !== 'trauma' || keep.has(c.site));
       this.subtree = key;
     }
+    /**
+     * ⭐ Out of the story is out of time (cast-in-winter D7): each
+     * condition's `tickedAt` moves by the time the body spent nowhere, so a
+     * wound is no further healed and no worse for a night off shift.
+     */
+    public rebaseClocks(deltaS: number): void {
+      const sup = (Base.prototype as { rebaseClocks?: (d: number) => void }).rebaseClocks;
+      if (typeof sup === 'function') sup.call(this, deltaS);
+      for (const c of this.conditions ?? []) {
+        // Every kind carries its own `tickedAt` (the idiom); each shifts.
+        switch (c.kind) {
+          case 'affliction':
+          case 'trauma':
+          case 'shock':
+          case 'sustained':
+          case 'dying':
+            if (typeof c.tickedAt === 'number' && c.tickedAt > 0) c.tickedAt += deltaS;
+            break;
+        }
+      }
+    }
+
     public conditions: ActiveCondition[] = [];
     /** ⭐ Healed-over scars the body keeps (D14) — never a penalty, read by
      * `assess` and `look`. Written at the clear sweep from a wound's `peak`. */
@@ -1732,32 +1749,6 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return null;
     }
 
-    /**
-     * ⭐⭐ **Neglect kills only a body somebody is responsible for** (the soak
-     * lane, 2026-11-26). Metabolism already drew this line for the far-past
-     * gap (`integratesLongAbsence`): *an NPC in a tavern is protected because
-     * nobody is responsible for feeding it, and starving the world's cast
-     * would be a bug rather than a lesson.* The same is true of the cold, the
-     * heat and the thirst: nothing in the world takes a Cast home at night,
-     * lights its fire or brings it water, so a running world lost every one
-     * of them — the dairywoman dead of the cold in her own byre within a game
-     * day, the rest of the Delight with her.
-     *
-     * So the four NEGLECT deaths (hypothermia, hyperthermia, starvation,
-     * dehydration) run their arc to the dying seam only for a body that
-     * somebody answers for: a person's (it has an interactive) or an OWNED
-     * one (a kept animal — D29's one mortality rule, unchanged). The world's
-     * cast and the strays feel all of it — shivering, hungry, impaired — and
-     * are not killed by it. A blow, a bleed, drowning or a poison still kill
-     * anybody: those are somebody's act or an accident, not neglect.
-     *
-     * @hook Override where a class answers it otherwise; compose via super.
-     */
-    public diesOfNeglect(): boolean {
-      const self = this as unknown as Stuff;
-      if (MixinApi.isHasInteractive(self)) return true;
-      return MixinApi.isChattel(self) && self.isStamped();
-    }
 
     public beginDying(
       cause: string,

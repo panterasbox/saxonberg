@@ -1820,6 +1820,24 @@ export const AppSettingKeys = {
    * — water conducts ~23× better than air, so a near-freezing pool reads
    * far colder than near-freezing air, and a summer swim reads warm. */
   thermalWaterNeutralK: "thermal.waterNeutralK",
+  /** Thermal — ⭐ the share of a body's metabolic heat lost by breathing and
+   * through the skin by diffusion, never available against the cold
+   * (cast-in-winter D1/D4): fitted so the budget reproduces ISO 11079's
+   * required insulation and the clo's own definition. */
+  thermalInsensibleShare: "thermal.insensibleShare",
+  /** Thermal — the tissue insulation of a vasodilated body, clo: the
+   * least a warm body can put between its core and its skin, which caps
+   * what it sheds for free before it must sweat (cast-in-winter D1). */
+  thermalTissueCloMin: "thermal.tissueCloMin",
+  /** Thermal — ⭐ a beast's resting heat, W per kg^0.75 (Kleiber's 3.4), for
+   * a housed herd's warmth in its byre (cast-in-winter D6). */
+  thermalHerdWPerKg075: "thermal.herdWPerKg075",
+  /** Thermal — how many times its resting heat a beast at maintenance gives
+   * off (fed, standing, digesting), cast-in-winter D6. */
+  thermalHerdMaintenance: "thermal.herdMaintenance",
+  /** Employment — ⭐ how hard a seat works its holder when its row says
+   * nothing, as a multiple of rest added to rest (cast-in-winter D3). */
+  employmentShiftEffort: "employment.shiftEffort",
 
   /* ────────────────────────── fire (combustion) ────────────────────────── */
   /** Fire — fuel consumed per game-minute while burning (`%`-points of the
@@ -3159,6 +3177,11 @@ export const AppSettingTiers: Readonly<
   climateWalkbackMaxDays: "B",
   thermalWetHeatLossFactor: "B",
   thermalWaterNeutralK: "B",
+  thermalInsensibleShare: "B",
+  thermalTissueCloMin: "B",
+  thermalHerdWPerKg075: "B",
+  thermalHerdMaintenance: "B",
+  employmentShiftEffort: "B",
   fireBurnRatePerMin: "B",
   fireFlameTemperatureK: "B",
   fireIgnitionWaterLatentHeatJPerKg: "B",

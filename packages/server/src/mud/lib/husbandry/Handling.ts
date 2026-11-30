@@ -146,7 +146,7 @@ export function HandlingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
         spoiler: 1,
         spoilerName: 0,
       },
-      handlingStamp: { persistent: true },
+      handlingStamp: { persistent: true, clock: 's' },
     };
 
     /**

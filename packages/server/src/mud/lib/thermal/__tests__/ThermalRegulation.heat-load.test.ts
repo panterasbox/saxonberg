@@ -16,7 +16,7 @@
  */
 
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Creature } from "../../creature/Creature";
 import { Quantity } from "../../quantity";
 import { WorldClockApi } from "../../../api/worldclock";
@@ -185,11 +185,12 @@ describe("the internal heat load", () => {
     expect(core(parka)).toBeGreaterThan(core(naked));
   });
 
-  it("the damping is 1/(1 + clo) against the body's own resistance", () => {
-    // 1 clo halves the rate — one slice, no cap reached, so the shed is
-    // the rate exactly.
-    const naked = dressed(0);
-    const suit = dressed(1);
+  it("clothing slows the shed: a suit sheds less of the same load in the same warm air", () => {
+    // In warm air (30 °C) neither body is cold, so the load goes by the
+    // free (vasodilated) loss and by sweat — and 1 clo impedes both (the
+    // sweat rate as 1/(1 + clo), the free loss through the cloth).
+    const naked = dressed(0, 303);
+    const suit = dressed(1, 303);
     naked.reconcileThermalRegulation();
     suit.reconcileThermalRegulation();
     naked.absorbHeatLoad(1_000_000);
@@ -197,7 +198,9 @@ describe("the internal heat load", () => {
     advanceAll([naked, suit], 60);
     const shedNaked = 1_000_000 - naked.heatLoadJ;
     const shedSuit = 1_000_000 - suit.heatLoadJ;
-    expect(shedSuit / shedNaked).toBeCloseTo(0.5, 2);
+    expect(shedNaked).toBeGreaterThan(0);
+    expect(shedSuit / shedNaked).toBeGreaterThan(0.2);
+    expect(shedSuit / shedNaked).toBeLessThan(0.7);
   });
 
   it("a body carrying nothing is byte-identical — pinned at setpoint, free", () => {
@@ -320,5 +323,20 @@ describe("⭐⭐ the hyperthermia onset moved to setpoint + 2.5 K", () => {
     advance(c, 60);
     expect(hasHyperthermia(c)).toBe(true);
     expect(c.isDying()).toBe(false);
+  });
+
+  it("⭐ hours in constant air are one reconcile of a handful of segments (D2)", () => {
+    const c = dressed(1, 281); // a winter night indoors, unheated: shivering
+    c.reconcileThermalRegulation();
+    // The prototype that owns the solver's step (the mixin's class).
+    let proto = Object.getPrototypeOf(c) as Record<string, unknown>;
+    while (proto && !Object.prototype.hasOwnProperty.call(proto, "regSegment")) proto = Object.getPrototypeOf(proto);
+    const spy = vi.spyOn(proto as { regSegment: () => unknown }, "regSegment");
+    // 3.5 h: under the far-past guard a body with no wake armed keeps.
+    advance(c, 3.5 * 3600, 3.5 * 3600);
+    const n = spy.mock.calls.length;
+    spy.mockRestore();
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThan(10);
   });
 });

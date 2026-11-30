@@ -38,8 +38,8 @@ const SWITCH = ['platform/cmd/device/switch.yaml'];
 export default class Stamper extends SwitchableMixin(ContainerMixin(Good)) {
   static fieldMeta: FieldMeta = {
     powerFrom: { persistent: true, authorable: true, ref: 'identity:relation' },
-    beatSinceS: { persistent: true, runtimeState: true },
-    stoppedAtS: { persistent: true, runtimeState: true },
+    beatSinceS: { persistent: true, runtimeState: true, clock: 's' },
+    stoppedAtS: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /** `switch on stamper` — the machine affords its own switch. */

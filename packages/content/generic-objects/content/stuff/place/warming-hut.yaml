@@ -1,0 +1,38 @@
+# The warming hut — ⭐ ONE generic kind (cast-in-winter W8): an enclosed
+# timber hut with a brazier, coat pegs and a lit storm lantern, placed beside an
+# outdoor post that has no warm room within reach. Everything outside the
+# lounge and the bar is placeholder (owner framing, 2026-11-28), so no
+# venue designs its own: an instance `extends:` this, says where it
+# stands (coords, address, an exit to its post) and what its brazier
+# burns (its fuel props), and nothing else.
+#
+# ABSTRACT: a kind, not a place — nobody clones a hut that stands nowhere.
+abstract: true
+class: /platform/place/Locale
+data:
+  shortDescription: warming hut
+  keywords: [hut, shelter, "warming hut", shanty]
+  register: indefinite
+  longDescription: |
+    A board hut no bigger than a cart, tarred against the weather, with a brazier on a slab in the middle, a bench round three walls and a row of pegs by the door. It smells of smoke and wet wool, and it is warm.
+  # Tarred boards, walls and roof: not much of a wall, but a wall, and the
+  # brazier does the rest. Its light is its construction's (no window) and
+  # its lamp's.
+  # ⭐ A hut no bigger than a cart: without its own size it took its zone's
+  # cell (20 m at Hollow Mere) and one lantern could not light it (step 15).
+  extent: 2.5
+  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
+  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
+  props:
+    - /stuff/thing/brazier
+    - /stuff/thing/fixture/coat-pegs
+  # ⚠ HUNG, not propped: a lamp lights a room fixture-side only once it is
+  # on a wall or a beam — loose on the floor, the hut stayed in shapes and
+  # edges at night (the drive, step 15).
+  adornments:
+    - { template: /stuff/thing/fixture/storm-lantern, slot: lamp:beam }
+  details:
+    bench:
+      keywords: [bench, seat]
+      description: |
+        A plank bench on three sides, polished by sitting, close enough to the brazier to steam a wet coat dry.

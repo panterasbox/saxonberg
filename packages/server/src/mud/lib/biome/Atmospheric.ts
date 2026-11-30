@@ -36,6 +36,7 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import { DocumentNotResidentError } from '../errors';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type { Containable } from '../spatial/Containable';
 import type Place from '../stuff/Place';
 import { Quantity } from '../quantity';
 import type { Unit } from '../quantity';
@@ -396,6 +397,8 @@ export interface Atmospheric {
 
   /** The room's temperature as last integrated, WITHOUT integrating. */
   envelopeTemperatureLast(): number | null;
+  /** ⭐ How much warmer what stands in this room keeps it, K, or `null` (cast-in-winter W2). */
+  occupantWarmingK(): number | null;
 
   /**
    * ⭐ **This space's own air, synchronously, in K** — the authored
@@ -492,7 +495,7 @@ export function AtmosphericMixin<
       _atmosphere: { persistent: true, authorable: true },
       _atmosphereContents: { persistent: true, runtimeState: true },
       _atmosphereStanding: { persistent: true, runtimeState: true },
-      _atmosphereContentsStamp: { persistent: true, runtimeState: true },
+      _atmosphereContentsStamp: { persistent: true, runtimeState: true, clock: 's' },
       _atmosphereStandingSuppressed: { persistent: true, runtimeState: true },
       _detailTemperatures: { persistent: true, authorable: true },
       _detailPressures: { persistent: true, authorable: true },
@@ -504,7 +507,7 @@ export function AtmosphericMixin<
       enclosure: { persistent: true, authorable: true, ref: 'identity:constituent' },
       roof: { persistent: true, authorable: true, ref: 'identity:constituent' },
       envelopeTemperatureK: { persistent: true, runtimeState: true },
-      envelopeClockStamp: { persistent: true, runtimeState: true },
+      envelopeClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       envelopeOutsideK: { persistent: true, runtimeState: true },
       envelopeLog: { persistent: true, runtimeState: true },
     };
@@ -784,7 +787,55 @@ export function AtmosphericMixin<
      */
     protected occupants(): readonly Stuff[] {
       const self = this as unknown as Stuff;
-      return MixinApi.isContainer(self) ? self.getContents() : [];
+      const here = MixinApi.isContainer(self) ? self.getContents() : [];
+      const o = this._occupancyEdge;
+      if (o === null) return here;
+      return o.kind === 'arriving' ? here.filter((s) => s !== o.thing) : [...here, o.thing];
+    }
+
+    /**
+     * ⭐ An arrival or a departure that exchanges heat with the room is a
+     * BREAKPOINT (cast-in-winter D5): the room is brought current up to now
+     * with the occupants it had DURING the gap — the arrival excluded, the
+     * departure still counted — so a byre warms from the moment the herd
+     * comes in, not from whenever it is next read. Transient.
+     */
+    private _occupancyEdge: { kind: 'arriving' | 'leaving'; thing: Stuff } | null = null;
+
+    /** Reconcile up to now over an occupancy edge (D5); a no-op for what exchanges no heat. */
+    private reconcileAcrossEdge(kind: 'arriving' | 'leaving', thing: Stuff): void {
+      const ex = (thing as unknown as { roomHeatExchange?: unknown }).roomHeatExchange;
+      if (typeof ex !== 'function') return;
+      if (!this.envelopeApplies() || this._envelopeReconciling) return;
+      this._occupancyEdge = { kind, thing };
+      try {
+        this.reconcileEnvelope();
+      } finally {
+        this._occupancyEdge = null;
+      }
+    }
+
+    public onContainableAdded(thing: Stuff & Containable, from?: Stuff | null): void {
+      const sup = (Base.prototype as { onContainableAdded?: (t: Stuff & Containable, f?: Stuff | null) => void }).onContainableAdded;
+      if (typeof sup === 'function') sup.call(this, thing, from);
+      this.reconcileAcrossEdge('arriving', thing);
+      // ⭐ Somebody watching arrived (cast-in-winter D9): everyone already
+      // here is brought current — the honest state the physics puts them
+      // in — and starts what it runs while watched.
+      const arrival = thing as unknown as Stuff;
+      if (MixinApi.isSensor(arrival) && MixinApi.isHasInteractive(arrival) && arrival.hasLiveSession()) {
+        for (const occupant of this.occupants()) {
+          // A body, not every thing: a chair has nothing to bring current.
+          if (occupant === arrival || !MixinApi.isAttended(occupant)) continue;
+          occupant.comeIntoView();
+        }
+      }
+    }
+
+    public onContainableRemoved(thing: Stuff & Containable, to?: Stuff | null): void {
+      const sup = (Base.prototype as { onContainableRemoved?: (t: Stuff & Containable, d?: Stuff | null) => void }).onContainableRemoved;
+      if (typeof sup === 'function') sup.call(this, thing, to);
+      this.reconcileAcrossEdge('leaving', thing);
     }
 
     /**
@@ -1987,6 +2038,39 @@ export function AtmosphericMixin<
         this.envelopeBudgetAt(atS),
         driveW,
       );
+    }
+
+    /**
+     * ⭐ **How much warmer what stands in this room keeps it**, K, at its
+     * steady state now: the occupants' heat (people, beasts, a fire, cold
+     * stock pulling the other way) against the same room empty. `null`
+     * where no envelope applies. A read: `analyze rooms` words it
+     * (cast-in-winter W2).
+     */
+    public occupantWarmingK(): number | null {
+      if (!this.envelopeApplies()) return null;
+      const outside = this.envelopeOutsideK;
+      const coeff = this.envelopeCoefficients();
+      const now = envelopeNowSeconds();
+      if (outside === null || coeff === null || now === null) return null;
+      const withThem = this.envelopeSteadyStateFrom(outside, coeff.uWperK, this.envelopeBudgetAt(now), 0);
+      let fixedW = 0;
+      let g = 0;
+      let gAnchor = 0;
+      for (const x of this.envelopeExchanges(now)) {
+        if (Number.isFinite(x.fixedW)) fixedW += x.fixedW;
+        if (Number.isFinite(x.conductanceWperK) && x.conductanceWperK > 0) {
+          g += x.conductanceWperK;
+          gAnchor += x.conductanceWperK * x.anchorK;
+        }
+      }
+      const empty = this.envelopeSteadyStateFrom(
+        outside,
+        coeff.uWperK,
+        { fixedW, conductanceWperK: g, anchorK: g > 0 ? gAnchor / g : 0 },
+        0,
+      );
+      return withThem - empty;
     }
 
     /**

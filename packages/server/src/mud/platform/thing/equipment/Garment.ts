@@ -182,7 +182,7 @@ export default class Garment extends GarmentBase {
 
   static fieldMeta: FieldMeta = {
     sunYellow: { persistent: true, runtimeState: true },
-    airingStamp: { persistent: true, runtimeState: true },
+    airingStamp: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /**

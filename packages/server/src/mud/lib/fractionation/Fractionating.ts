@@ -246,7 +246,7 @@ export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
       runMaterialPath: { persistent: true, runtimeState: true },
       runMaker: { persistent: true, runtimeState: true },
       runChargeBand: { persistent: true, runtimeState: true },
-      chargedAtS: { persistent: true, runtimeState: true },
+      chargedAtS: { persistent: true, runtimeState: true, clock: 's' },
       runResidueFraction: { persistent: true, runtimeState: true },
     };
 

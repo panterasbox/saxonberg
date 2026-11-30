@@ -54,3 +54,8 @@ settings:
   # and how long is the realm's to say.
   - key: employment.unpaidStandGameDays
     value: "3"
+  # ⭐ How hard a seat works its holder when its row says nothing
+  # (cast-in-winter D3): a multiple of rest ADDED to rest — 1 is light work
+  # (two met). Heavy seats say `effort: 2` on their own position.
+  - key: employment.shiftEffort
+    value: "1"

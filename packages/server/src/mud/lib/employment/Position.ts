@@ -216,6 +216,21 @@ export interface PositionData {
    */
   coveredBy?: SeatCover;
   /**
+   * ⭐ **How hard the seat works its holder** (cast-in-winter D3), as a
+   * multiple of a body at rest ADDED to rest: `1` is a light trade (two
+   * met), `2` heavy work (the hewer, the ice crew, the cane cutter — three
+   * met). A body on shift here makes that much more heat. Absent = the
+   * setting `employment.shiftEffort`.
+   */
+  effort?: number;
+  /**
+   * ⭐ **Where the seat's weather clothes hang** (cast-in-winter D14): the
+   * row of a kept container (coat pegs) of the house's garments, which a
+   * holder cold on shift takes down and hangs back. Beside `kit` (the
+   * seat's own clothes, worn while held). Absent = no pegs.
+   */
+  pegs?: string;
+  /**
    * ⭐ **What this seat may do under moderation** — the acts (`delete`,
    * `mute`, `eject`, `ban`) and the ban levels (`character`, `account`,
    * `network`). The exception, as `purchases` is: absent on every seat but
@@ -296,6 +311,10 @@ export class Position {
     public readonly kit: readonly CostumeSpec[] = [],
     /** Who covers the seat's duties. See {@link PositionData.coveredBy}. */
     public readonly coveredBy?: SeatCover,
+    /** How hard the seat works its holder, or undefined (= the setting). See {@link PositionData.effort}. */
+    public readonly effort?: number,
+    /** Where the seat's weather clothes hang, or undefined. See {@link PositionData.pegs}. */
+    public readonly pegs?: string,
     /** The moderation grant, or undefined. See {@link PositionData.moderates}. */
     public readonly moderates?: ModerationGrantData,
     /** Held by the appointing authority itself. See {@link PositionData.exOfficio}. */
@@ -320,6 +339,8 @@ export class Position {
       Position.coerceDuties(data.duties),
       Position.coerceKit(data.kit),
       Position.coerceCover(data.coveredBy),
+      Position.coerceEffort(data.effort),
+      typeof data.pegs === 'string' && data.pegs.trim() !== '' ? data.pegs.trim() : undefined,
       Position.coerceModerates(data.moderates),
       data.exOfficio === true,
     );
@@ -365,6 +386,8 @@ export class Position {
       Position.coerceDuties(data.duties),
       Position.coerceKit(data.kit),
       Position.coerceCover(data.coveredBy),
+      Position.coerceEffort(data.effort),
+      typeof data.pegs === 'string' && data.pegs.trim() !== '' ? data.pegs.trim() : undefined,
       Position.coerceModerates(data.moderates),
       data.exOfficio === true,
     );
@@ -463,6 +486,16 @@ export class Position {
       }
       throw new Error(`Position.kit[${i}]: expected a garment path or { template, as }, got ${JSON.stringify(k)}`);
     });
+  }
+
+  /** A seat's effort, coerced; anything but a finite number ≥ 0 THROWS. */
+  private static coerceEffort(value: unknown): number | undefined {
+    if (value == null) return undefined;
+    const n = Number(value);
+    if (typeof value === 'boolean' || !Number.isFinite(n) || n < 0) {
+      throw new Error(`Position.effort: '${String(value)}' — a multiple of rest, 0 or more (1 light work, 2 heavy)`);
+    }
+    return n;
   }
 
   /** Who covers the seat's duties, coerced; an unknown word THROWS. */
@@ -637,6 +670,8 @@ export class Position {
         ? { kit: this.kit.map((k) => (typeof k === 'string' ? k : { ...k })) }
         : {}),
       ...(this.coveredBy ? { coveredBy: this.coveredBy } : {}),
+      ...(this.effort !== undefined ? { effort: this.effort } : {}),
+      ...(this.pegs ? { pegs: this.pegs } : {}),
       ...(this.moderates
         ? { moderates: { acts: [...this.moderates.acts], levels: [...this.moderates.levels] } }
         : {}),

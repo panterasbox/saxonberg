@@ -88,15 +88,14 @@ Two objects come out of a player's death because two different things have
 to happen to them: a body has to lie there and rot so it can be examined,
 and an identity has to keep playing.
 
-## ⭐⭐ Neglect kills only a body somebody answers for
+## ⭐⭐ Neglect kills anybody, and is reported (cast-in-winter W9)
 
 The four NEGLECT deaths — hypothermia, hyperthermia, starvation and
-dehydration — run their arc to the dying seam only when
-`Vitals.diesOfNeglect()` is true: a person's body (it has an interactive),
-or an OWNED one (a stamped chattel — a kept animal, D29's one mortality
-rule). The world's cast and the strays feel all of it — shivering, hungry,
-thirsty, impaired — and are not killed by it. A blow, a bleed, drowning
-and a poison still kill anybody: those are somebody's act or an accident.
+dehydration — run their arc to the dying seam for **every** body. Until
+2026-11-29 a rule (`Vitals.diesOfNeglect`) spared the world's cast and the
+strays; it is gone, because the world now keeps its cast alive honestly
+(see the history note below). A neglect death of a body nobody is playing
+is reported on its row's `content-error` channel, naming the place.
 
 ⭐ It is metabolism's own line (`integratesLongAbsence`: *starving the
 world's cast would be a bug rather than a lesson*) carried to the short
@@ -1055,3 +1054,15 @@ name words from its keywords, and names its dead per viewer through
 `Corpse.describeFor` — see § *The corpse names its dead per viewer*.
 `docs/plans/client-surface-plan.md` (W0, B5) until it is retired at the
 sweep.
+
+## History — the neglect backstop retired (cast-in-winter W9, 2026-11-29)
+
+`Vitals.diesOfNeglect` (true only for a body somebody answered for) gated
+the four neglect deaths — hypothermia, hyperthermia, starvation and
+dehydration — so the world's cast and its strays shivered and starved and
+never died. It is deleted, with its three call-site conditions: since
+cast-in-winter the cast is kept alive by the world (a heat budget, the
+places a hand may use and the towns' commons, `fends`), not by a rule. A body
+nobody is playing that dies of neglect is reported once on its row's
+`content-error` channel (`errors`), naming the place (D16), and that is how
+the next gap in a post's supply is found.

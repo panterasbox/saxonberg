@@ -326,7 +326,7 @@ export function ProducingMixin<TBase extends MixinConstructor<Stuff>>(
 
     static fieldMeta: FieldMeta = {
       tapState: { persistent: true },
-      productionStamp: { persistent: true },
+      productionStamp: { persistent: true, clock: 's' },
     };
 
     /** Per-tap state, keyed by the tap's key. */

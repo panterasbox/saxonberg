@@ -357,6 +357,16 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
     public fixedDeposits: string[] = [];
     public stains: StainRecord[] = [];
     /** Site → the last wash there. */
+    /** ⭐ The wash, heat and bath stamps move by the time away (cast-in-winter D7). */
+    public rebaseClocks(deltaS: number): void {
+      const sup = (Base.prototype as { rebaseClocks?: (d: number) => void }).rebaseClocks;
+      if (typeof sup === 'function') sup.call(this, deltaS);
+      for (const w of Object.values(this.washes)) if (w.atS > 0) w.atS += deltaS;
+      if (this.heat && this.heat.atS > 0) this.heat.atS += deltaS;
+      const bath = this.bath as { atS?: number } | null;
+      if (bath && typeof bath.atS === 'number' && bath.atS > 0) bath.atS += deltaS;
+    }
+
     public washes: Record<string, WashStamp> = {};
     public heat: HeatStamp | null = null;
     /** Its clock in the bath it is in (D8c), or `null` out of one. */

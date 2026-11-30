@@ -105,7 +105,7 @@ export function BilgeMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
     static fieldMeta: FieldMeta = {
       bilgeL: { persistent: true },
-      bilgeStamp: { persistent: true },
+      bilgeStamp: { persistent: true, clock: 's' },
     };
 
     /** ⭐ Litres in her as of `bilgeStamp`. */

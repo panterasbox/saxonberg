@@ -1,0 +1,20 @@
+# The warming shanty — the ice crew's warm place on the realm's coldest post
+# (cast-in-winter W8), off the shore. The generic warming hut, placed here.
+# ⚠ PLACEHOLDER, like the rest of Hollow Mere.
+class: /platform/place/Locale
+extends: /stuff/place/warming-hut
+data:
+  shortDescription: warming shanty
+  keywords: [shanty, hut, shelter, "warming shanty"]
+  _address: terminus/hollow-mere/shanty
+  coords: { x: -1, y: 1, z: 0 }
+  # The hut kind's walls and roof, said on the row the gates read.
+  enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
+  roof: { material: /stuff/idea/material/wood/pine, thicknessM: 0.03 }
+  exits:
+    east:
+      destination: /world/terminus/hollow-mere/place/shore
+      media: [ground]
+      edgeMinutes: 1
+  props:
+    - { template: /trade/forestry/thing/cordwood, count: 4 }

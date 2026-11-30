@@ -419,7 +419,7 @@ export function WorkingMixin<TBase extends NestingConstructor<Stuff & Container>
       // be remembered — a working you have drained stays drained until
       // the measures give it up again.
       firedampDrawnL: { persistent: true, runtimeState: true },
-      firedampDrawnStamp: { persistent: true, runtimeState: true },
+      firedampDrawnStamp: { persistent: true, runtimeState: true, clock: 's' },
       oreRow: { persistent: true, authorable: true },
       // ⭐ A fall blocks a FACE, never a room. Persistent because clearing
       // one is work somebody did, and it should still be cleared after a

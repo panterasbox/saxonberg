@@ -300,6 +300,7 @@ import type { Charged } from '../lib/magic/Charged';
 import type { Blessable } from '../lib/magic/Blessable';
 import type { Builds } from '../lib/craft/ManualBuild';
 import type { Bank } from '../lib/banking/Bank';
+import type { Attended } from '../lib/creature/Attended';
 import type { PricedOffer } from '../lib/commerce/PricedOffer';
 import type { DonationBank } from '../lib/commerce/DonationBank';
 import type { Business } from '../platform/idea/Business';
@@ -2337,6 +2338,11 @@ export class MixinApi {
 
   public static isEngaged(obj: Stuff): obj is Stuff & Engaged {
     return this.hasMixin(obj, Mixins.Engaged);
+  }
+
+  /** ⭐ A body that can be watched — every creature (cast-in-winter D9). */
+  public static isAttended(obj: Stuff): obj is Stuff & Attended {
+    return this.hasMixin(obj, Mixins.Attended);
   }
 
   public static isBehaved(obj: Stuff): obj is Stuff & Behaved {

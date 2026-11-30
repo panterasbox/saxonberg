@@ -163,7 +163,7 @@ describe('coupledRecovery — characterization (pre-generalization)', () => {
     expect(dryGain).toBeGreaterThan(0); // throttled, not stopped
   });
 
-  it('7 — the far-past guard drops a long absence entirely', () => {
+  it('7 — a long gap is integrated for a body nobody owns (cast-in-winter D8)', () => {
     const tired = makeTired(60);
     tired.setPosture(Postures.Lie);
     const endBefore = end(tired); // seeds the stamp
@@ -171,7 +171,8 @@ describe('coupledRecovery — characterization (pre-generalization)', () => {
     // One enormous jump, past the guard — not chunked.
     real += (100 * 3600 * 1000) / SCALE;
     const after = end(tired);
-    // Nothing integrated: absence is neither punished nor rewarded.
-    expect(after).toBeCloseTo(endBefore, 1);
+    // Integrated: a body nobody plays is in the story the whole time, and
+    // a rested one recovers (only a player's absence is dropped).
+    expect(after).not.toBeCloseTo(endBefore, 1);
   });
 });

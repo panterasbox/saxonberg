@@ -798,6 +798,9 @@ importers:
       '@saxonberg/content-trade-coopering':
         specifier: workspace:*
         version: link:../trade-coopering
+      '@saxonberg/content-trade-forestry':
+        specifier: workspace:*
+        version: link:../trade-forestry
       '@saxonberg/content-trade-ice':
         specifier: workspace:*
         version: link:../trade-ice

@@ -11,7 +11,7 @@ data:
   longDescription: |
     A long coat, close-woven and lined at the shoulders. It is the most cloth anybody puts on at one time, which is why it costs what it costs.
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso]
+    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
   gradeBand: fair
