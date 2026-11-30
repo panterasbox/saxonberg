@@ -68,7 +68,7 @@ clips are farmed from it, and the owner needs live controls to say where the cli
    into a **ranked cut list** with timecodes for Descript, and the Shorts candidates.
 5. **Later, the audience marks** — `clip` from inside the game, or a command in Twitch chat. Marks from several people
    in one window are a **hotspot**, a stronger signal than one.
-6. ⭐ **A viewer's mark earns consumer standing only when the clip is harvested** — the owner: *"oh yes consumer
+6. ⭐ **A viewer's mark earns consumer standing only when the clip is harvested** (⚠ *2026-11-29: consumer standing waits for capital — § 14; the harvest is recorded as an act now*) — the owner: *"oh yes consumer
    standing for sure but maybe only if the clip is actually harvested so people dont just clipspam."* An unharvested
    mark earns nothing but still counts as a signal. The act, not the amount: one credit per harvested clip per
    viewer. **[LEAN]** A cap on marks per viewer per show, so a mark stays a judgment.
@@ -377,6 +377,27 @@ link an account in one click. YouTube degrades to native polls, Kick to chat.
   click shorter rather than opening a new one.
 - ⚠ **Start Twitch's extension review early** — it takes days to weeks, so it is not the thing that is late.
 
+## 14. ⭐ Capital first, consumer after — and the floor goes live with it (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"I'd like to get consumer standing flowing too but capital comes first and once we know it works well then
+we can move onto consumer. right now most consumer standing is minted through tropes because they imply morality. we'd
+need to reconcile the stream related events with that."*
+
+1. **Capital standing goes live first** (§ 8) — and with it **the floor** it votes on: one floor of bills, per-house
+   tallies with Speaker certification, the bill veto (*the founder cannot veto a bill they took a position on*), and
+   the first election, the Speaker of the Capital House ([separation-of-powers-slate § 7q](../society/separation-of-powers-slate.md)).
+   All designed, none built — added to the build list. Standing that cannot vote is a number.
+2. **Consumer standing waits until capital is shown to work** — so § 1's harvested clip and moderation-slate § 25a's
+   civilian moderation **mint nothing yet**.
+3. ⭐ **The reconciliation to do when consumer opens:** consumer standing comes through **tropes** — the first
+   prescriptive unit, in the optional moral pack, because *"they imply morality"* ([tropes-slate](../engine/tropes-slate.md)).
+   So a stream event earns consumer standing the same way any act does: it is **an act with a beat**, and a trope in
+   `morality-commons` reads it as positive engagement — never a direct grant from the stream code. Each stream event
+   (a harvested clip, a moderator's shift, a tip, a jury vote) needs its beat named then. ⚠ One to settle then: a
+   harvested clip is also **authorship** (the provenance ledger — the labor plane), so whether it is consumer or labor
+   is part of that conversation.
+4. **Open:** the first election's trigger — **N members and X capital standing** (§ 7q left both open).
+
 ## The go-live build list (2026-11-29)
 
 What this slate puts on the path, grouped for builds; the order slots into
@@ -387,6 +408,7 @@ What this slate puts on the path, grouped for builds; the order slots into
 | **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides | § 4; moderation-slate § 19 |
 | **Staffing** | `applications`, hire / onboard / fire, probation on the calendar, the **placement exam** (an exam document, the `moderation` Discipline) | § 5, § 5a |
 | **Court** | the `cases` docket, the automatic clerk, written statements, `case decide`, lapsing, **polls** for the jury | § 6, § 12 |
+| **The floor** | one floor of bills, per-house tallies with Speaker certification, the veto rule, the first election (the Speaker of the Capital House) | § 14; separation-of-powers § 7q |
 | **Capital faucet** (build 0b) | **beta capital standing** — era-stamped mints during broadcasts, the founding-supporter deed, the posted terms page; the platform event subscriptions it needs | § 8; giving-slate |
 | **The broadcast** | `rodney mark`/`cut`, signals, the ranked cut list; the ticker by conversion, `rodney ticker`, presets; alerts by link tier (presets, the interrupt, the queue); goal panels; the money and community panels on the real feed | § 1, § 2, § 3, § 8a |
 | **Show night** | the `rundown` document, `rodney agenda load`, `rodney next` as the chapter button, assets in the media store, the Stream Deck page and panic button | § 7 |
