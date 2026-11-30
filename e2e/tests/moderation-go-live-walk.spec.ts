@@ -8,7 +8,8 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  * the real client.
  *
  *   1  on a phone, Bea long-presses Iffy's line → **Report**: the rule picker
- *      (from `/api/conduct`), rule 2, a note, Send — *filed*, and nothing more
+ *      (from `/api/conduct`), rule 2, a note, Send; the command sheet names
+ *      `report --msg <#> …` and waits for Send — *filed*, and nothing more
  *   2  on a phone, the founder (the High Constable by default) long-presses
  *      Iffy's line → **Moderate**: the input is seeded `mute --msg <#> `; the
  *      founder finishes it and the act lands
@@ -74,6 +75,11 @@ test.describe('moderation go-live — the walk', () => {
       await bea.page.getByTestId('report-rule-2').click();
       await bea.page.getByTestId('report-note').fill('said in the walk');
       await bea.page.getByTestId('report-send').click();
+      // The touch rule: a tapped command names itself and waits for Send.
+      await expect(bea.page.getByTestId('command-sheet-command')).toHaveText(
+        /^report --msg \d+ --rule 2 --note "said in the walk"$/,
+      );
+      await bea.page.getByTestId('command-sheet-send').click();
       await expect
         .poll(() => transcript(bea.page), { timeout: 15_000 })
         .toMatch(/Your report is filed \(entry \d+\)\. Thank you\./);
