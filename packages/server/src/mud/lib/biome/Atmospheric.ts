@@ -495,7 +495,7 @@ export function AtmosphericMixin<
       _atmosphere: { persistent: true, authorable: true },
       _atmosphereContents: { persistent: true, runtimeState: true },
       _atmosphereStanding: { persistent: true, runtimeState: true },
-      _atmosphereContentsStamp: { persistent: true, runtimeState: true, clock: false }, // a place keeps running
+      _atmosphereContentsStamp: { persistent: true, runtimeState: true, clock: 's' },
       _atmosphereStandingSuppressed: { persistent: true, runtimeState: true },
       _detailTemperatures: { persistent: true, authorable: true },
       _detailPressures: { persistent: true, authorable: true },
@@ -507,7 +507,7 @@ export function AtmosphericMixin<
       enclosure: { persistent: true, authorable: true, ref: 'identity:constituent' },
       roof: { persistent: true, authorable: true, ref: 'identity:constituent' },
       envelopeTemperatureK: { persistent: true, runtimeState: true },
-      envelopeClockStamp: { persistent: true, runtimeState: true, clock: false }, // a place keeps running
+      envelopeClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       envelopeOutsideK: { persistent: true, runtimeState: true },
       envelopeLog: { persistent: true, runtimeState: true },
     };

@@ -181,7 +181,7 @@ export function BusinessMixin<
         authorPicker: 'Template',
         ref: 'identity:relation',
       },
-      banksAt: { persistent: true, authorable: true, authorPicker: 'Template', clock: false }, // a house is a record, not a thing in nowhere
+      banksAt: { persistent: true, authorable: true, authorPicker: 'Template', clock: false }, // not a time — the bank's path
       parLines: { persistent: true, authorable: true },
       charter: { persistent: true, authorable: true },
       payrollArrears: { persistent: true },

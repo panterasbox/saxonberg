@@ -324,7 +324,7 @@ export function ImprovableMixin<TBase extends MixinConstructor<Stuff>>(Base: TBa
       // ⭐ Authorable, which is D57's consequence: wilderness, a working
       // farm and a derelict one are the same object at three settings.
       improvementWork: { persistent: true, authorable: true },
-      improvementStamp: { persistent: true, clock: false }, // the ground keeps running
+      improvementStamp: { persistent: true, clock: 's' },
     };
 
     /** Labour banked per job. Absent = nothing done. */

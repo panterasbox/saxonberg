@@ -95,7 +95,7 @@ export default class StorageNode extends StorageNodeBase implements WaterSupply 
     drawM3S: { persistent: true, authorable: true },
     shares: { persistent: true, authorable: true },
     initialLevelM3: { persistent: true, authorable: true },
-    levelStamp: { persistent: true, runtimeState: true, clock: false }, // storage is the watercourse's
+    levelStamp: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /** Presentation only — see {@link StorageKind}. */

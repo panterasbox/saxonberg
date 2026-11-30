@@ -46,7 +46,7 @@ export default class Aquifer extends NamedMixin(SingletonMixin(Idea)) implements
     bottomM: { persistent: true, authorable: true },
     localityPath: { persistent: true, authorable: true, ref: 'identity:relation' },
     drawnM3: { persistent: true, runtimeState: true },
-    aquiferStamp: { persistent: true, runtimeState: true, clock: false }, // an aquifer is the ground's
+    aquiferStamp: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /** The area whose rain reaches it, km². */

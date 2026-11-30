@@ -230,10 +230,11 @@ export interface FieldMetaEntry {
    * derive-on-read clock reconciles from, a birth, a deadline, a wake
    * (cast-in-winter D7). `'s'`: out of the story is out of time, so when
    * the thing comes back the move shifts this field by the time it spent
-   * away. `false`: it is game seconds but must NOT shift (a place's
-   * clock, which keeps running; a history fact about the world), and the
-   * entry says why. `lint:clock-fields` asks every persistent stamp-named
-   * field on a thing to say which.
+   * away — a place's too: a place never leaves the story, so it never
+   * shifts. `false`: NOT a game-time instant at all (a real-time stamp, a
+   * record's history, a field that only ends in `At`), and the entry says
+   * why. `lint:clock-fields` asks every persistent stamp-named field on a
+   * thing to say which.
    */
   clock?: 's' | false;
 

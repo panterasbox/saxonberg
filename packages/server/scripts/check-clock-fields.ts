@@ -5,11 +5,16 @@
  * Out of the story is out of time: when a thing returns from nowhere,
  * `ContainmentApi.move` shifts each field its class declares `clock: 's'`
  * by the time it spent away. That rule is only one rule if every stamp
- * says which it is — so a persistent field whose NAME reads as an instant
+ * says so — so a persistent field whose NAME reads as an instant
  * (`…Stamp`, `…AtS`, `…At`, `…Since`, `…CheckedS`, `…ToS`, `…DueS`) must
- * declare `clock: 's'` (shift it) or `clock: false` (do not: a place's
- * clock, which keeps running; a history fact; a real-time instant), with
- * the reason in a trailing comment.
+ * declare `clock: 's'`, or `clock: false` with the reason in a trailing
+ * comment when it is NOT a game-time instant at all (a real-time stamp, a
+ * record's history, a field that only ends in `At`).
+ *
+ * ⭐ A place's clock is `'s'` like any other (review, 2026-11-29): a place
+ * never leaves the story, so its shift never fires — true by construction,
+ * not declared per field. (`false` used to carry "a place keeps running" as
+ * a second meaning, and marked a plant pot's soil wrongly with it.)
  *
  * Records (a class that extends `Document`, `StoredDocument`,
  * `PersistedRecord` or anything named `…Record` / `…Event`) are not

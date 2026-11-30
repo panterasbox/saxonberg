@@ -265,7 +265,7 @@ export default class Wellhead
     depthM: { persistent: true, authorable: true },
     linedToM: { persistent: true, authorable: true },
     swingBank: { persistent: true },
-    rigStamp: { persistent: true, clock: false }, // a wellhead is a fixture of its ground
+    rigStamp: { persistent: true, clock: 's' },
     sumpL: { persistent: true },
     drawnL: { persistent: true },
     // ⭐ Authorable since the pump build (its D13): a venue may ship a hole

@@ -207,10 +207,10 @@ export default class Field extends FieldBase {
     fieldKey: { persistent: true, authorable: true },
     lean: { persistent: true, authorable: true },
     legumeFraction: { persistent: true, runtimeState: true },
-    seedbedStamp: { persistent: true, runtimeState: true, clock: false }, // a field is ground
-    stubbleStamp: { persistent: true, runtimeState: true, clock: false }, // a field is ground
+    seedbedStamp: { persistent: true, runtimeState: true, clock: 's' },
+    stubbleStamp: { persistent: true, runtimeState: true, clock: 's' },
     grazers: { persistent: true, runtimeState: true },
-    swardStamp: { persistent: true, runtimeState: true, clock: false }, // a sward is ground
+    swardStamp: { persistent: true, runtimeState: true, clock: 's' },
     swardGrazedKg: { persistent: true, runtimeState: true },
   };
 

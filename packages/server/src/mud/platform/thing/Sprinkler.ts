@@ -74,7 +74,7 @@ export default class Sprinkler extends SprinklerBase {
   static fieldMeta: FieldMeta = {
     nozzleMm: { persistent: true, authorable: true },
     maxThrowM: { persistent: true, authorable: true },
-    irrigationStamp: { persistent: true, runtimeState: true, clock: false }, // a fixture of its place keeps running
+    irrigationStamp: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /** The nozzle's bore, mm — what decides the flow at a head. */

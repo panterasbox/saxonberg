@@ -268,7 +268,7 @@ export function StandMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
 
     static fieldMeta: FieldMeta = {
       mix: { persistent: true, authorable: true },
-      standStamp: { persistent: true, clock: false }, // a wood is ground
+      standStamp: { persistent: true, clock: 's' },
       plantings: { persistent: true },
       cutLog: { persistent: true },
     };
