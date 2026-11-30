@@ -298,6 +298,24 @@ Read at `eotl/mudlib/zone/null/eternal/lounge/` (`bar.c`, `barkeep.c`, `lounge.c
    non-alcoholic beverages…"* — hung beside the playbill: the old bar's menu, kept.
 4. **The doo-wop in the bit is canon** — he sang in the original.
 
+#### The talk tree's deep layer — three stories, one at a time (2026-11-29) **[DECIDED — the owner; lines DRAFT]**
+
+The owner: *"I think all three of those are interesting they should all be content, this actually gives you some options
+about which branch of the tree to follow but you can't pick all of them or at least not all at once."*
+
+1. **At high regard he drops the charm and tells one of three true stories** — the first bar, *After Hours*, or why he
+   keeps the place open at a loss. ⭐ **One per conversation:** choosing one closes the other two for that talk; they
+   wait for another visit.
+2. **He remembers what he has told you** — he never tells the same story twice, and a later conversation can lean on an
+   earlier one (*"I told you about the old place"*). The not-drinking stays unexplained, in every branch.
+3. **Drafts:**
+   - **The first bar** — "The old place was up above the city. Dry, if you can believe it — soda in cans, a sign the
+     size of a door." *A glance at it, behind the bar.* "When the lounge moved, I moved. A bar goes where its people are."
+   - ***After Hours*** — "Two partners, a night agency, more arguing than detecting. I was the one who talked too
+     much." *The smirk starts, and he lets it go.* "It got cancelled. It still pays, a little. Enough."
+   - **The loss** — "The books say I should close." *He doesn't look at the office.* "Every night somebody comes in who
+     needed somewhere to be. You can't put that in a column, so I put it in red."
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
