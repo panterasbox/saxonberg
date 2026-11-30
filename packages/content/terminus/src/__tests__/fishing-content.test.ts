@@ -139,8 +139,9 @@ describe('the market', () => {
       offShift?: string;
       rosterSlots: Array<{ positionKey: string; station?: string }>;
     };
-    // ⭐ persistence-model D15: out of the narrative is null, never a room.
-    expect(biz.offShift).toBe('out');
+    // ⭐ Off shift is the HAND's since cast-in-winter D17: the house says
+    // nothing, and a Cast's default presence is out of the narrative.
+    expect(biz.offShift).toBeUndefined();
     const monger = biz.rosterSlots.find((s) => s.positionKey === 'monger')!;
     expect(rowExists(monger.station!)).toBe(true);
 

@@ -1,0 +1,21 @@
+# The bare field (cast-in-winter step 9) — ⚠ TEST-ONLY. A post that cannot
+# keep you: open ground in the testbed ANNEX, whose Locality lists no
+# commons, with no tap, no food and no warm room. The stray who stands here
+# works nowhere and lives nowhere, so nothing answers its cold or its
+# thirst — and since no rule spares it any more, a winter night here kills
+# it, where it stands, and the death is reported (D16).
+class: /platform/place/Locale
+data:
+  shortDescription: bare field
+  keywords: [field, bare, annex]
+  register: definite
+  _biomePath: /stuff/idea/biome/outdoor/baseline
+  _address: testbed/annex/field
+  longDescription: |
+    A bare field south of the yard, open to the sky, with nothing on it at all: no shelter, no well, not a stick to burn.
+  coords: { x: 1, y: -2, z: 0 }
+  exits:
+    north:
+      destination: /world/testbed/place/yard
+  cast:
+    - /world/testbed/agent/stray

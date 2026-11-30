@@ -97,7 +97,7 @@ export default class Gate extends GateBase implements Ledgered {
   static fieldMeta: FieldMeta = {
     capacityM3S: { persistent: true, authorable: true },
     turnOf: { persistent: true, authorable: true },
-    turnStamp: { persistent: true, runtimeState: true },
+    turnStamp: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /** What it passes fully open into what it diverts to, m³/s. */

@@ -299,3 +299,18 @@ Left as a line here rather than in a retired plan.
   somebody is.
 - **A frozen puddle / a frozen `Bulkable` surface slot** that conducts
   differently.
+
+## From cast-in-winter (2026-11-29)
+
+- **One reconcile shape for the body's stocks.** Body heat is closed-form
+  segments now (cast-in-winter W1); metabolism still integrates 60 s slices
+  and collapses past 720 steps. Two shapes on one body is debt: move
+  metabolism onto events (its digestion buffer, coupled recovery and toxin
+  clearance), so a long unwatched gap is exact.
+- **The ASHRAE ensemble check is not built.** The bench (`Thermal.cold.gym.test.ts`)
+  pins the clo anchor and ISO 11079's required insulation; the plan's third
+  table — shipped rows worn together reading ASHRAE 55's 0.61 / 0.96 / 1.01
+  clo within ±0.15 — needs real rows in a world (a drive step), and
+  `textiles.clo.enclosedAir` has not been re-fitted against it.
+- **The heat index bump was dropped** with the band (wet-bulb ceiling
+  covers sweat); a humid hot room reads as its dry-bulb air.

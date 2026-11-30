@@ -226,6 +226,19 @@ export interface FieldMetaEntry {
   /** Studio picker type for an authorable ref. Was `@authorable ref:<T>`. */
   authorPicker?: string;
   /**
+   * ⭐ **This field is a game-time instant** (game seconds) — the stamp a
+   * derive-on-read clock reconciles from, a birth, a deadline, a wake
+   * (cast-in-winter D7). `'s'`: out of the story is out of time, so when
+   * the thing comes back the move shifts this field by the time it spent
+   * away — a place's too: a place never leaves the story, so it never
+   * shifts. `false`: NOT a game-time instant at all (a real-time stamp, a
+   * record's history, a field that only ends in `At`), and the entry says
+   * why. `lint:clock-fields` asks every persistent stamp-named field on a
+   * thing to say which.
+   */
+  clock?: 's' | false;
+
+  /**
    * Engine-written rather than author-editable. Was `@runtimeState`.
    * A **subset** of `persistent`, not a contradiction with it.
    */
@@ -735,6 +748,7 @@ export const Mixins = {
   // (`lib/pump/Pumpable`), not this capability.
   Pumping: 'PumpingMixin',
   Behaved: 'BehavedMixin',
+  Attended: 'AttendedMixin',
   Graded: 'GradedMixin',
   // A physical thing that wears out with use (the condition/wear gauge).
   // Composed by tools, weapons, and armor alike — durability is not "tool".

@@ -42,7 +42,14 @@ data:
       fulfills: [ice-harvesting]
       # ⭐ The job's standing work (agent-taxonomy W5): moved from the
       # holder's row as found; `while: held` where it ran regardless of shift.
+      # ⭐ Cutting ice is heavy work (cast-in-winter D3): three met.
+      effort: 2
       duties:
+        # ⭐ A cutter come in to the shanty to warm up lights its brazier
+        # (cast-in-winter W8) — the seat names the fire and its cordwood.
+        - brain: /lib/behavior/stokes
+          trigger: candidate
+          config: { fire: /stuff/thing/brazier, fuel: cordwood }
         - brain: /trade/ice/behavior/harvests
           trigger: candidate
           while: held
@@ -87,7 +94,7 @@ data:
   # ⭐ Off shift, the company's people go to its shed by their own hours
   # (persistence-model D15 — each hand's `frequents` the shed; the drive, run
   # 4: with nowhere to go, the winter crew stood on in the mere all summer —
-  # in the water once it opened). No `offShift`: they stay in the story.
+  # in the water once it opened). They stay in the story: each hand says `presence: { offShift: here }`.
   operatingLocations:
     - /world/terminus/hollow-mere/icehouse/place/platform
     - /world/terminus/hollow-mere/icehouse/thing/counter
@@ -97,3 +104,6 @@ data:
     - /world/terminus/hollow-mere/small-house/thing/stack
     - /world/terminus/hollow-mere/place/pool
     - /world/terminus/hollow-mere/shed/place/shed
+    # ⭐ The warming shanty is the company's (cast-in-winter W8): its hands
+    # warm up there. LAST — index 0 is where the house stands its people.
+    - /world/terminus/hollow-mere/place/shanty

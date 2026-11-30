@@ -160,7 +160,7 @@ export function VoyagingMixin<
 
     static fieldMeta: FieldMeta = {
       course: { persistent: true },
-      courseSetAtS: { persistent: true },
+      courseSetAtS: { persistent: true, clock: 's' },
       plot: { persistent: true },
       speedKn: { persistent: true, authorable: true },
     };

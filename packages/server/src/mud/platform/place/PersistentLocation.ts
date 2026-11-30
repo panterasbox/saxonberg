@@ -181,11 +181,13 @@ export default class PersistentLocation extends PersistentLocationBase {
    * whole-holding dormancy reap. A NO-OP with no warren back-ref —
    * every existing venue's rooms behave exactly as before.
    */
-  public onContainableAdded(thing: Stuff & Containable): void {
+  public override onContainableAdded(thing: Stuff & Containable, from?: Stuff | null): void {
+    super.onContainableAdded(thing, from);
     this.notePopulation(thing);
   }
 
-  public onContainableRemoved(thing: Stuff & Containable): void {
+  public override onContainableRemoved(thing: Stuff & Containable, to?: Stuff | null): void {
+    super.onContainableRemoved(thing, to);
     this.notePopulation(thing);
   }
 

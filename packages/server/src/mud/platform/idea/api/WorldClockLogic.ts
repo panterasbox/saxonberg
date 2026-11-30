@@ -233,6 +233,12 @@ export class WorldClockLogic extends ApiLogic {
     return resolveRegistry().cancelByHost(host);
   }
 
+  /** See {@link WorldClockApi.rebaseHost}. */
+  @CallSecurity(WorldClockApiCallers)
+  public rebaseHost(host: Stuff, deltaS: number): number {
+    return resolveRegistry().rebaseHost(host, deltaS);
+  }
+
   /** See {@link WorldClockApi.cancelAllForScope}. */
   @CallSecurity(WorldClockApiCallers)
   public cancelAllForScope(scope: string): number {

@@ -92,7 +92,7 @@ export function LauncherMixin<TBase extends MixinConstructor<Stuff>>(
       muzzleSpeed: { persistent: true, authorable: true },
       projectileTemplate: { persistent: true, authorable: true },
       readySeconds: { persistent: true, authorable: true },
-      readyAtS: { persistent: true, runtimeState: true },
+      readyAtS: { persistent: true, runtimeState: true, clock: 's' },
       worksUnderwater: { persistent: true, authorable: true },
     };
 

@@ -17,3 +17,7 @@ data:
   _weatherPin:
     type: clear
     mode: alive
+  # ⭐ What in the hollow is public (cast-in-winter W8): the warming shanty
+  # off the shore, the only warm place there is.
+  commons:
+    - /world/terminus/hollow-mere/place/shanty

@@ -71,7 +71,7 @@ export function SelfHeatingMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
 
     static fieldMeta: FieldMeta = {
       rickCoreK: { persistent: true },
-      rickStamp: { persistent: true },
+      rickStamp: { persistent: true, clock: 's' },
     };
 
     /** The core temperature, kelvin. */

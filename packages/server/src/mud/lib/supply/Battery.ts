@@ -101,7 +101,7 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved>>(B
     static markupAugmenters: MarkupAugmenter[] = [chargeLineAugmenter];
 
     static fieldMeta: FieldMeta = {
-      batteryStampS: { persistent: true },
+      batteryStampS: { persistent: true, clock: 's' },
       // Authored on the row — declared so the template phase applies them.
       capacityWh: { persistent: true },
       standbyW: { persistent: true },

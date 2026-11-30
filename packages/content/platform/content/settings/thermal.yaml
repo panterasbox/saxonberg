@@ -13,6 +13,26 @@ settings:
   - key: thermal.waterNeutralK
     value: "297"
 
+  # ⭐ The heat budget (cast-in-winter D1/D4). The share of a body's heat
+  # it loses by breathing and diffusion through the skin — heat it can
+  # never put against the cold. Fitted (0.15) so the cold bench reproduces
+  # ISO 11079's required insulation and 1 clo's definition (21 °C, seated).
+  - key: thermal.insensibleShare
+    value: "0.15"
+
+  # The least insulation a warm body keeps between core and skin, clo
+  # (vasodilated). What it can shed for free before it has to sweat.
+  - key: thermal.tissueCloMin
+    value: "0.15"
+
+  # ⭐ A housed herd warms its byre (cast-in-winter D6): each head gives off
+  # its resting heat (Kleiber, W per kg^0.75) times what a fed, standing
+  # beast makes over rest — a cow about 700 W.
+  - key: thermal.herdWPerKg075
+    value: "3.4"
+  - key: thermal.herdMaintenance
+    value: "2"
+
   # ⭐ A firing whose dose-weighted burner completeness sat below this was
   # REDUCING (ceramics D3): a clay rung takes its reducing twin — the blue
   # brick, celadon. ⭐ The same number as `fire.air.flamingCompleteness`:

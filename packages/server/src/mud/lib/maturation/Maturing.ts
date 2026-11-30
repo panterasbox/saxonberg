@@ -375,7 +375,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
     static markupAugmenters: MarkupAugmenter[] = [maturationAugmenter];
 
     static fieldMeta: FieldMeta = {
-      maturationClockStamp: { persistent: true, runtimeState: true },
+      maturationClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       maturationPhase: { persistent: true, runtimeState: true },
       maturationProfilePath: { persistent: true, runtimeState: true },
       batchMaterialPath: { persistent: true, runtimeState: true },

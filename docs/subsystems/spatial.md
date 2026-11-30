@@ -338,6 +338,33 @@ field — covered in the [containment](#containment) section's
 [Hydrator contract](../subsystems/templates.md#the-hydrator-contract)
 cross-reference.
 
+### ⭐⭐ Out of the story is out of time (cast-in-winter W4, D7)
+
+A thing whose container chain ends in **nothing** rather than in a place
+is *out of the story* (`Containable.isOutOfStory()`): the off-shift hand
+gone home to nowhere, the milk in her pail. ⭐ A room nobody is in is IN
+the story; a body somebody plays never is out of it (a player is
+destructed at sign-out, never put in null).
+
+Nowhere has no clock, and it is ONE rule at the one primitive every move
+goes through (`ContainmentLogic.moveCore`):
+
+- **story → out**: the item is stamped (`outOfStorySinceS`, persisted, so
+  a restart while away still knows how long), and its engagements end
+  with `left-story`.
+- **out → story**: every node of the moved subtree has each field its
+  class declares `clock: 's'` shifted by its time away (its own stamp
+  when it left later), its `rebaseClocks` `@hook` runs (per-condition
+  `tickedAt`, memorized entries, the wash/heat/bath stamps, the thermal
+  log), `WorldClockApi.rebaseHost` moves its wakes, and the stamp clears.
+- While out, a host-bound world-clock wake that comes due is **held**,
+  not fired, and released shifted on return.
+
+Not rebased, deliberately: records (bank, contracts, employment — they
+run on social time), places (`clock: false`), anything unloaded (still in
+its place). `lint:clock-fields` makes every persistent stamp-named field
+on a thing say `clock: 's'` or `clock: false`.
+
 ## Placement — where inside its container a thing sits
 
 ⭐⭐ **A container's contents are partitioned by where inside it a

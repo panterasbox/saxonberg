@@ -167,7 +167,7 @@ export function WetMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
     static fieldMeta: FieldMeta = {
       _saturation: { persistent: true },
-      wetnessClockStamp: { persistent: true },
+      wetnessClockStamp: { persistent: true, clock: 's' },
     };
 
     /** Derived wetness band line appended to the host's long description. */

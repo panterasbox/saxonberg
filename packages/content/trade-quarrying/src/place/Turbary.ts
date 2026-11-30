@@ -69,7 +69,7 @@ const TurbaryBase = PersistableMixin(
 export default class Turbary extends TurbaryBase {
   static fieldMeta: FieldMeta = {
     subsidenceM: { persistent: true, authorable: true },
-    subsidenceStamp: { persistent: true },
+    subsidenceStamp: { persistent: true, clock: 's' },
   };
 
   /**

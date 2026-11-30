@@ -11,6 +11,11 @@ data:
     The shore of a small mere in a hollow of the hills — a few hundred strides across to a far bank of reeds and alder. The ground is beaten bare where the sledges come and go. The water is the mere's own, and in its winter it is the mere's ice.
   coords: { x: 0, y: 1, z: 0 }
   exits:
+    # ⭐ The crew's warm place (cast-in-winter W8).
+    west:
+      destination: /world/terminus/hollow-mere/place/shanty
+      media: [ground]
+      edgeMinutes: 1
     south:
       destination: /world/terminus/hollow-mere/place/road
       media: [ground]

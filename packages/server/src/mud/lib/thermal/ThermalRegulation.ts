@@ -16,16 +16,30 @@
  * game-time like metabolism's, with the same first-touch / linkdead /
  * far-past guards.
  *
- * **Option C (the thermoneutral dead-band).** Effective ambient inside
- * `[setpoint ± band]` pins the core at setpoint for free. Below the band
- * (cold stress) the body spends **satiation** to hold the setpoint and
- * shivers; above it (heat stress) it spends **hydration** to sweat,
- * capped by the wet-bulb evaporative ceiling. When a reserve is
- * exhausted (or past the wet-bulb), regulation fails and the core drifts
- * — the "starving = cold" cliff. An **ectotherm** never defends a
- * setpoint: its core floats to the effective ambient (cold → torpor, hot
- * → death). A robot / construct / no-spendable-reserves body is the same
- * passive drifter, no special-case.
+ * ⭐⭐ **A heat budget, solved in closed form** (cast-in-winter D1, D2).
+ * The body makes heat by what it is doing (`M`, rest plus the seat's
+ * effort), loses a fixed share by breathing (`thermal.insensibleShare`),
+ * and loses the rest through its tissue, its clothes and the air film
+ * (wind and wetness widen the conductance; a sleeve narrows it). Five
+ * honest regimes follow, each held constant over a SEGMENT that ends at
+ * the next event (a reserve or the carried load reaching zero, the core
+ * crossing a line the cascade reads, or now):
+ *
+ * - **neutral**: the loss at the coldest skin a body keeps without
+ *   shivering (ISO 11079's neutral skin) is covered by what it makes;
+ *   carried heat sheds for free up to the vasodilated loss, then by sweat;
+ * - **shiver**: the shortfall is shivered for, at satiation's own price
+ *   (a basal minute buys a resting minute's watts), up to
+ *   `COLD_SPEND_MAX_BASAL_MULT`; carried work heat pays first;
+ * - **losing**: shivering flat out is not enough and the core relaxes
+ *   exactly toward `T_air + (usable + shiver) / G`;
+ * - **sweat**: a surplus is sweated off at hydration's price, capped by
+ *   the wet-bulb ceiling and what it wears;
+ * - **overheating**: more surplus than sweat can carry, and the core
+ *   climbs toward its own steady state.
+ *
+ * An **ectotherm**, or a body that runs no living processes, drifts
+ * passively toward the air (cold → torpor, hot → death).
  *
  * Operational reference (graduated at sweep): `docs/subsystems/thermal.md`.
  */
@@ -39,6 +53,8 @@ import type { Vitals, VitalSign } from "../vitals/Vitals";
 import type { Organism } from "../species/Organism";
 import type { Thermal } from "./Thermal";
 import type { AfflictionRecord } from "../../platform/idea/Condition";
+import type { RoomHeatExchange } from "./RoomHeatExchange";
+import type { Attended } from "../creature/Attended";
 import { Evaporation } from '../material/Evaporation';
 import { Quantity, M2K_PER_W_PER_CLO } from "../quantity";
 import { MaterialApi } from "../../api/material";
@@ -81,6 +97,7 @@ function readDial(key: string, fallback: number): number {
  * ambient it resolves). The `MetabolicHost` intersection-cast idiom.
  */
 type RegulationHost = Stuff &
+  Attended &
   Thermal &
   Vitals &
   Reserved &
@@ -94,6 +111,87 @@ type RegulationHost = Stuff &
  * A constant, not a dial.
  */
 const THERMAL_WAKE_STEP_S = 3600;
+
+/** The regimes a segment of the heat budget can be in (D1). */
+export type ThermalRegime = "drift" | "neutral" | "shiver" | "losing" | "sweat" | "overheating";
+type Regime = ThermalRegime;
+
+/** ⭐ A body's heat budget as it stands — {@link ThermalRegulation.heatBudget}. */
+export interface HeatBudgetReport {
+  /** Body surface, m² (Meeh). */
+  areaM2: number;
+  /** What it wears plus its own coat, clo. */
+  clo: number;
+  /** The air it stands in, K (with a seat's warmth, a working, or the water's fold). */
+  airK: number;
+  /** Heat it makes, W (rest plus effort). */
+  metabolicW: number;
+  /** What of that it can put against the cold, W. */
+  usableW: number;
+  /** What it loses at the coldest skin it keeps without shivering, W. */
+  needW: number;
+  /** Core-to-air conductance, W/K. */
+  conductanceWPerK: number;
+  shiverW: number;
+  sweatW: number;
+  regime: ThermalRegime;
+  /** Where the core is heading in this regime, K. */
+  steadyCoreK: number;
+  /** How fast, s. */
+  tauS: number;
+}
+
+/** The inputs a reconcile holds still, folded (D1). */
+interface Budget {
+  A: number;
+  C: number;
+  airK: number;
+  set: number;
+  passive: boolean;
+  M: number;
+  usable: number;
+  needCold: number;
+  needWarm: number;
+  gCold: number;
+  gWarm: number;
+  sMaxW: number;
+  shiverPctPerJ: number;
+  sweatCapW: number;
+  sweatPctPerJ: number;
+  tauPassive: number;
+}
+
+interface BodyState {
+  core: number;
+  load: number;
+  sat: number;
+  hyd: number;
+}
+
+/** Seconds a solve spent past each line the cascade reads. */
+interface Dwell {
+  belowMinS: number;
+  aboveOnsetS: number;
+  aboveMaxS: number;
+}
+
+interface Segment {
+  start: BodyState;
+  next: BodyState;
+  regime: Regime;
+  dt: number;
+  shiverW: number;
+  sweatW: number;
+  crossed: boolean;
+  steadyK: number | null;
+}
+
+interface SolveResult {
+  state: BodyState;
+  dwell: Dwell;
+  last: Segment | null;
+  firstCrossingS: number | null;
+}
 
 /**
  * ⭐ A watcher sees a body shiver (organism-biology D3): the third-person
@@ -161,6 +259,10 @@ export interface ThermalRegulation {
 
   /** Lazy reconcile — drive coreTemperature over elapsed game-time. */
   reconcileThermalRegulation(): void;
+  /** ⭐ How hard this body is working, a multiple of rest added to rest (D3). */
+  sustainedEffort(): number;
+  /** ⭐ The heat budget as it stands — a read (D1). */
+  heatBudget(): HeatBudgetReport;
 }
 
 function assertFiniteNonNeg(value: number, what: string): void {
@@ -184,12 +286,13 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       setpointK: { persistent: true, authorable: true },
       effectiveAmbientK: { persistent: true, runtimeState: true },
       cachedHumidity: { persistent: true, runtimeState: true },
-      thermalRegStamp: { persistent: true, runtimeState: true },
+      cachedWindMs: { persistent: true, runtimeState: true },
+      thermalRegStamp: { persistent: true, runtimeState: true, clock: 's' },
       heatLoadJ: { persistent: true, runtimeState: true },
       // ⭐ The body's next wake on the game clock (organism-biology D17):
       // persisted, re-armed by its setter — a restart re-arms it and a
       // wake already past fires at once.
-      thermalWakeAtS: { persistent: true, runtimeState: true },
+      thermalWakeAtS: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /** Game-seconds of this body's next thermal wake, or 0 (D17). */
@@ -197,15 +300,17 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     /** The live wake — transient, re-armed by the setter. */
     private _thermalWake: ClockHandle | null = null;
     /**
-     * ⭐ A scratch copy of what the slice step writes (D17): set while the
-     * read PROJECTS the core, so the projection and the reconcile run the
-     * ONE formula and only the reconcile keeps what it computes.
+     * ⭐ True while the read PROJECTS the core (D17): the projection and the
+     * reconcile run the ONE solver and only the reconcile keeps what it
+     * computes. A projection must not read a coat tap live (a write).
      */
-    private _probe: { core: number; heatLoadJ: number; reserves: Record<string, number> } | null = null;
+    private _projecting = false;
 
     public setpointK: number = THERMAL_DEFAULTS.SETPOINT_K;
     public effectiveAmbientK: number = THERMAL_DEFAULTS.SETPOINT_K;
     public cachedHumidity = 50;
+    /** Cached wind at the body (m/s), resolved at re-stamp with the air. */
+    public cachedWindMs = 0;
     public thermalRegStamp = 0;
     /** Internal heat not yet shed (J) — see the interface. */
     public heatLoadJ = 0;
@@ -221,7 +326,12 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       // wet-bulb ceiling, the water it has, what it wears), and only the
       // rest is carried.
       const shed = overS > 0 ? this.shedWhileWorking(joules, overS) : 0;
-      this.heatLoadJ = Math.max(0, this.heatLoadJ + joules - shed);
+      const kept = Math.max(0, joules - shed);
+      this.heatLoadJ = Math.max(0, this.heatLoadJ + kept);
+      // ⭐ The core READS what the body carries (`ΔT = Q / m·c`), at once:
+      // the stored core always includes the load, which is what the
+      // budget's solver takes it to mean.
+      if (kept > 0) this.setCore(this.readCore() + kept / this.bodyHeatCapacityJPerK());
     }
 
     /** What `overS` seconds of sweating sheds of `joules`, paid in water. */
@@ -320,7 +430,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       if (banked !== undefined) return banked;
       // Nothing banked yet (before the first reconcile or re-stamp): a
       // reconcile may read it live; a projection takes the coat as grown.
-      return this._probe !== null ? 1 : this.bankTapFill(tap);
+      return this._projecting ? 1 : this.bankTapFill(tap);
     }
 
     /** Read one coat tap live and bank its fill (a reconcile's write, never a read's). */
@@ -433,8 +543,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
 
     /**
      * ⭐ The core the reconcile WOULD store now (D17): the same guards and
-     * the same slices, run on the probe. Over a long gap it tracks reserve
-     * spending on the probe too, so it equals what the reconcile stores.
+     * the same solver, run on a copy of the state — nothing kept.
      */
     private projectedCoreK(): number {
       const stored = this.innerVitalSign("coreTemperature").rawValue();
@@ -442,7 +551,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       if (nowS === null || this.thermalRegStamp === 0) return stored;
       const elapsed = nowS - this.thermalRegStamp;
       if (!this.wouldIntegrate(elapsed)) return stored;
-      return this.probeFrom(elapsed, stored).core;
+      return this.regProject(() => this.regSolve(elapsed, this.regBodyState()).state.core);
     }
 
     /** Would a reconcile now integrate `elapsed` (the reconcile's own guards)? */
@@ -451,58 +560,36 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       const self = this.regHost;
       if (ExecutionContextApi.worldHeldStill) return false;
       if (MixinApi.isHasInteractive(self) && self.isLinkdead()) return false;
+      if (self.awayFromStorySinceS() > 0) return false; // nowhere has no clock (D7)
       if (elapsed <= 0) return false;
       if (elapsed > D.MAX_REASONABLE_GAP_SEC && !this.billsTheGap()) return false;
-      return !(elapsed < D.REG_STEP_SEC && !(this.heatLoadJ > 0));
+      return !(elapsed < D.REG_MIN_GAP_SEC && !(this.heatLoadJ > 0));
     }
 
     /**
-     * ⭐⭐ The far-past guard drops a gap only for a body that had NO wake
-     * armed (D17): absence is not billed. A resident body with a wake
-     * integrates the whole gap — a wake that fires late, after a restart or
-     * a day's clock jump, must still cool the frog through the night. A
-     * player's body is never billed for a gap: its absence is a logout.
+     * ⭐⭐ The far-past guard drops a gap only for a player's body: its
+     * absence is a logout. Every other body integrates the whole gap
+     * (cast-in-winter D8; it used to be every body with no wake armed).
      */
     private billsTheGap(): boolean {
-      if (MixinApi.isHasInteractive(this.regHost)) return false;
-      return this.thermalWakeAtS !== 0;
+      // ⭐ Every body but a player's bills its gap (cast-in-winter D8): an
+      // NPC off shift is out of the story and its stamp has already moved.
+      return !MixinApi.isHasInteractive(this.regHost);
     }
 
-    /** Run `elapsed` seconds of slices on a probe seeded from now's state. */
-    private probeFrom(
-      elapsed: number,
-      core: number,
-      stopAt?: (tS: number, coreK: number) => boolean,
-    ): { core: number; tS: number } {
-      const D = THERMAL_DEFAULTS;
-      this._probe = { core, heatLoadJ: this.heatLoadJ, reserves: {} };
+    /** Run `fn` as a projection: the clothes read once, no tap read live, nothing kept. */
+    private regProject<T>(fn: () => T): T {
       const guard = this._thermalRegReconciling;
-      this._thermalRegReconciling = true;
-      // ⭐ What the body wears is read ONCE per probe, as the reconcile does
-      // (`_reconcileClo`): `bodyInsulation` walks every slot, and per slice
-      // it was most of a world's CPU (the organism-biology drive, 2026-11).
+      const projecting = this._projecting;
       const clo = this._reconcileClo;
+      this._thermalRegReconciling = true;
+      this._projecting = true;
       if (clo === null) this._reconcileClo = this.wornClo();
       try {
-        let remaining = elapsed;
-        let steps = 0;
-        let t = 0;
-        while (remaining > 0 && steps < D.REG_MAX_STEPS) {
-          const slice = Math.min(D.REG_STEP_SEC, remaining);
-          this.integrateThermalSlice(slice);
-          remaining -= slice;
-          t += slice;
-          steps++;
-          if (stopAt?.(t, this._probe.core)) return { core: this._probe.core, tS: t };
-        }
-        if (remaining > 0) {
-          this.integrateThermalSlice(remaining);
-          t += remaining;
-        }
-        return { core: this._probe.core, tS: t };
+        return fn();
       } finally {
-        this._probe = null;
         this._thermalRegReconciling = guard;
+        this._projecting = projecting;
         this._reconcileClo = clo;
       }
     }
@@ -520,6 +607,17 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       );
     }
 
+    /**
+     * ⭐ Somebody arrived (cast-in-winter D9): bring the body current and
+     * arm its wake again.
+     */
+    public comeIntoView(): void {
+      const sup = (Base.prototype as { comeIntoView?: () => void }).comeIntoView;
+      if (typeof sup === 'function') sup.call(this);
+      this.reconcileThermalRegulation();
+      this.armThermalWake();
+    }
+
     /** The wake: bring the body current, then arm the next (D17). */
     private thermalWake(): void {
       this._thermalWake = null;
@@ -528,11 +626,11 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     }
 
     /**
-     * ⭐ Arm the next wake (D17): at the projected next crossing of a
-     * threshold the cascade reads, never more than one game hour away (the
-     * cap bounds what the projection holds still — the room, the weather).
-     * Disarmed for a body that runs no living processes, and while
-     * linkdead (frozen until the reconnect's re-stamp).
+     * ⭐ Arm the next wake (D17): at the next crossing of a threshold the
+     * cascade reads, never more than one game hour away (the cap bounds
+     * what the solve holds still — the room, the weather). Disarmed for a
+     * body that runs no living processes, and while linkdead (frozen until
+     * the reconnect's re-stamp).
      */
     private armThermalWake(): void {
       const self = this.regHost;
@@ -543,7 +641,10 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       // A presence check that never throws: a test world may stand several.
       if (StuffApi.findAllByTemplatePath('/platform/idea/EventRegistry').length === 0) return;
       const frozen = MixinApi.isHasInteractive(self) && self.isLinkdead();
-      if (frozen || !self.isLivingBody()) {
+      // ⭐ A body nobody watches holds no wake (cast-in-winter D9): it is
+      // brought current when somebody arrives, by the same solve.
+      const unwatched = !self.isWatched() && !self.isAlwaysSimulated();
+      if (frozen || unwatched || !self.isLivingBody()) {
         if (this.thermalWakeAtS !== 0) this.setThermalWakeAtS(0);
         return;
       }
@@ -552,18 +653,15 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
 
     /** Seconds until the core crosses a threshold the cascade reads, capped at one game hour. */
     private secondsToNextCrossing(): number {
-      const D = THERMAL_DEFAULTS;
       const cap = THERMAL_WAKE_STEP_S;
+      const hit = this.regProject(() => this.regSolve(cap, this.regBodyState(), true));
+      return Math.max(THERMAL_DEFAULTS.REG_MIN_GAP_SEC, Math.min(cap, hit.firstCrossingS ?? cap));
+    }
+
+    /** The lines the cascade reads, K — a segment ends where the core crosses one. */
+    private regCascadeLines(): number[] {
       const band = this.regHost.getVitalBand("coreTemperature");
-      const lines = [band.survivableMin, band.survivableMax, this.setpointK + D.HYPERTHERMIA_ONSET_K, ...this.extraColdLines()];
-      const side = (k: number): string => lines.map((l) => (k < l ? 0 : 1)).join("");
-      const start = this.innerVitalSign("coreTemperature").rawValue();
-      const was = side(start);
-      // ⭐ ONE walk, stopping at the first slice past a line — not a fresh
-      // integration from zero for every candidate time (that was O(n²)
-      // slices per body per wake, found profiling the drive's world).
-      const hit = this.probeFrom(cap, start, (_t, k) => side(k) !== was);
-      return hit.tS < cap || side(hit.core) !== was ? Math.max(D.REG_STEP_SEC, hit.tS) : cap;
+      return [band.survivableMin, band.survivableMax, this.setpointK + THERMAL_DEFAULTS.HYPERTHERMIA_ONSET_K, ...this.extraColdLines()];
     }
 
     /** More cold thresholds the cascade reads — an ectotherm's near cold line (D9). */
@@ -594,6 +692,9 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
      * reload is corrected by the next re-stamp.
      */
     private _ambientOffsetK = 0;
+
+    /** In the water at the last re-stamp: the film is still and the fold chose the ambient. */
+    private _immersed = false;
 
     /** A held working's warmth, K (runtime; set by the sustained arm). */
     private _workingOffsetK = 0;
@@ -633,6 +734,12 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
 
     public reconcileThermalRegulation(): void {
       if (this._thermalRegReconciling) return;
+      // ⭐ Out of the story is out of time (cast-in-winter D7): a read while
+      // this is nowhere integrates nothing and leaves the stamp alone — the
+      // move's walker shifts it by the whole absence on the way back. (A
+      // read that integrated here would bill the absence the shift cannot
+      // undo: the drive's clerk lost a night's satiation to it.)
+      if (MixinApi.isContainable(this as unknown as Stuff) && (this as unknown as Stuff & Containable).awayFromStorySinceS() > 0) return;
       // ⭐ The room's reading holds the world still (crowded-rooms D15): a
       // card's projection of a body reads it as its last reconcile left it.
       if (ExecutionContextApi.worldHeldStill) return;
@@ -665,34 +772,28 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
         this.armThermalWake();
         return;
       }
-      // ⭐ Below the model's own step, do nothing YET and do not re-stamp
+      // ⭐ Below the model's least gap, do nothing YET and do not re-stamp
       // (the `reconcileMetabolism` shape, crowded-rooms D18): the elapsed
-      // time accumulates and the next read past a step integrates all of
-      // it. Without it every core-temperature read — every `get`'s carry
-      // check — integrated a sliver.
+      // time accumulates and the next read past it integrates all of it.
       // A pending heat load is the body's own event and is integrated at
       // once (a fireball's heat shows on the next read, not a minute on).
-      if (elapsed < D.REG_STEP_SEC && !(this.heatLoadJ > 0)) return;
+      if (elapsed < D.REG_MIN_GAP_SEC && !(this.heatLoadJ > 0)) return;
 
       this._thermalRegReconciling = true;
       try {
         this._reconcileClo = (MixinApi.isAttired(self) ? self.bodyInsulation().rawValue() : 0) + this.coatInsulation();
         this.refreshEffectiveAmbientFromEnvelope();
-        let remaining = elapsed;
-        let steps = 0;
-        while (remaining > 0 && steps < D.REG_MAX_STEPS) {
-          const slice = Math.min(D.REG_STEP_SEC, remaining);
-          this.integrateThermalSlice(slice);
-          remaining -= slice;
-          steps++;
-        }
-        if (remaining > 0) this.integrateThermalSlice(remaining);
-        this.reconcileThermalCascade(elapsed);
+        const before = this.regBodyState();
+        const out = this.regSolve(elapsed, before);
+        this.regApplyState(before, out.state);
+        this.regNoteCues(out.last);
+        this.reconcileThermalCascade(out.dwell);
         // ⭐ The body's seasons ride the same reconcile (D9): a living body
         // wakes at least hourly (D17), so phenology needs no wake of its own.
         if (MixinApi.isVitals(self)) self.reconcilePhenology();
         this.thermalRegStamp = nowS;
         this.bankCoatTaps();
+        this._roomConductanceWPerK = this.regConductance();
       } finally {
         this._thermalRegReconciling = false;
         this._reconcileClo = null;
@@ -700,154 +801,358 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       this.armThermalWake();
     }
 
+    // ---------- ⭐⭐ the heat budget (cast-in-winter D1–D3) ----------
+
     /**
-     * One integration slice (game-seconds). Resolves the effective
-     * ambient (cached), the setpoint, and the clo-widened band, then
-     * branches on strategy: an ectotherm / dead / no-fuel body drifts;
-     * an endotherm spends to hold the setpoint within the affordable
-     * regimes.
+     * ⭐ How hard this body is working, as a multiple of rest ADDED to rest
+     * (D3): `0` at rest, `1` a light trade, `2` heavy work. A sustained
+     * post has no discrete acts to deposit heat, so the seat says it —
+     * `EmployedMixin` answers the on-shift seat's `effort`.
+     *
+     * @hook Override (and call `super`) to say what this body is doing;
+     *   the larger answer wins.
      */
-    protected integrateThermalSlice(sliceSec: number): void {
-      const host = this.regHost;
-      const D = THERMAL_DEFAULTS;
-      const ambient = this.effectiveAmbientK;
-      const setpoint = this.setpointK;
-      const cloK = this.wornInsulationKelvin();
-      // Insulation widens the comfort band downward (a parka shrinks the
-      // cold-side gap).
-      const lowBand = setpoint - D.BAND_HALF_WIDTH_K - cloK;
-      const highBand = setpoint + D.BAND_HALF_WIDTH_K;
-
-      const core = this.readCore();
-      // "Does this body run living processes?" — `isLivingBody()`, which is
-      // neither `!isDead()` (a shade is undead, and must not burn fuel to
-      // stay warm) nor `isAlive()` (an unhydrated body carries the empty
-      // default and has always regulated).
-      const notLiving = !host.isLivingBody();
-      const endotherm = this.strategy() === "endotherm" && !notLiving;
-
-      if (!endotherm) {
-        this.driftCore(core, ambient, sliceSec);
-        return;
-      }
-
-      if (ambient >= lowBand && ambient <= highBand) {
-        // ⭐⭐ Within band — pin at setpoint PLUS whatever the body is
-        // carrying internally. Before this the pin was unconditional, and
-        // that is precisely why heat put into a person vanished: a body in
-        // a comfortable room was set to exactly 310 K on every slice,
-        // whatever had just happened to it.
-        this.setCore(setpoint + this.shedAndOffset(sliceSec, ambient));
-        if (this._probe === null) {
-          this._shiverNoted = false;
-          this._sweatNoted = false;
-        }
-        return;
-      }
-
-      if (ambient < lowBand) {
-        // ⭐⭐ Cold stress — spend satiation to hold the setpoint, but
-        // only as hard as a body can actually shiver.
-        //
-        // The gap this body can cover is `cap / COLD_SPEND_PER_DEGREE`
-        // (20 K as shipped). Inside it the setpoint holds and the cost
-        // is the price of standing here. Beyond it the body is
-        // **losing**, and what it loses is heat, not fuel: it defends
-        // the warmest temperature its shivering can reach and drifts
-        // toward that. Hypothermia, which somebody can carry you in
-        // from, instead of starvation, which they cannot — and it is
-        // what cold does. See `COLD_SPEND_MAX_BASAL_MULT`.
-        const gap = lowBand - ambient;
-        const coverableGap = this.maxCoverableGapK();
-        const covered = Math.min(gap, coverableGap);
-        const spend = D.COLD_SPEND_PER_DEGREE * covered * (sliceSec / 60);
-        if (this.reserveCurrent("satiation") >= spend && spend > 0) {
-          this.spendReserve("satiation", spend);
-          this.noteShiver();
-          if (gap <= coverableGap) {
-            // ⚠ The internal load rides on top of the cold branch too, and
-            // it has to: a caster working hard in a cold room is still
-            // carrying what they absorbed. (Shedding into cold air is
-            // EASIER, which falls out of `shedAndOffset` for free — the
-            // wet-bulb ceiling is nowhere near.)
-            this.setCore(setpoint + this.shedAndOffset(sliceSec, ambient));
-          } else {
-            // Shivering flat out and still losing: drift toward the
-            // floor it CAN defend, not toward the raw ambient — the
-            // fuel is buying something, just not enough.
-            this.driftCore(core, ambient + coverableGap, sliceSec);
-          }
-        } else {
-          this.driftCore(core, ambient, sliceSec); // out of fuel → cold
-        }
-        return;
-      }
-
-      // Heat stress — spend hydration to sweat, capped by wet-bulb.
-      const wetBulb = this.wetBulbK(ambient, this.cachedHumidity);
-      if (wetBulb > D.WET_BULB_CEILING_K) {
-        this.driftCore(core, ambient, sliceSec); // sweat can't shed heat
-        return;
-      }
-      const gap = ambient - highBand;
-      const spend = D.HEAT_SPEND_PER_DEGREE * gap * (sliceSec / 60);
-      if (this.reserveCurrent("hydration") >= spend && spend > 0) {
-        this.spendReserve("hydration", spend);
-        // Already sweating for the ambient; the internal load rides on
-        // top of that and sheds through the same channel.
-        this.setCore(setpoint + this.shedAndOffset(sliceSec, ambient));
-        this.noteSweat();
-      } else {
-        this.driftCore(core, ambient, sliceSec); // out of water → hot
-      }
+    public sustainedEffort(): number {
+      return 0;
     }
 
     /**
-     * ⭐⭐ **Shed what the body can, and report what is left as a core
-     * offset in kelvin.**
-     *
-     * Shedding is sweating, so it costs hydration on the shipped
-     * `HEAT_SPEND_PER_DEGREE` scale and **stops entirely** in two honest
-     * cases: past the wet-bulb ceiling (sweat cannot evaporate into
-     * saturated air) and with no water left to sweat. A caster who
-     * over-works in a steam-filled cellar has nowhere to put the heat,
-     * which is exactly the lesson.
-     *
-     * ⚠ The remaining load becomes a real temperature: `ΔT = Q / (m·c)`.
-     * A 70 kg body is ≈ 293 kJ/K, so 1 MJ of unshed load is +3.4 K — and
-     * the hyperthermia row spawns at +2.5 K.
+     * ⭐ **The body's heat budget as it stands**, a read (D1): what the
+     * staging tools print, what the bench measures and what a room reads
+     * the body's conductance from. Nothing is reconciled or spent.
      */
-    protected shedAndOffset(sliceSec: number, ambientK: number): number {
-      const host = this.regHost;
-      const D = THERMAL_DEFAULTS;
-      if (this.heatLoadNow() <= 0) return 0;
+    public heatBudget(): HeatBudgetReport {
+      const b = this.regProject(() => this.regBudget());
+      const s = this.regBodyState();
+      const seg = this.regProject(() => this.regSegment(b, { ...s }, 60, []));
+      const gK = this.regConductance();
+      return {
+        areaM2: b.A,
+        clo: this.wornClo(),
+        airK: b.airK,
+        metabolicW: b.M,
+        usableW: b.usable,
+        needW: Math.max(0, b.needCold),
+        conductanceWPerK: gK,
+        shiverW: seg.shiverW,
+        sweatW: seg.sweatW,
+        regime: seg.regime,
+        steadyCoreK: seg.steadyK ?? this.setpointK,
+        tauS: b.C / Math.max(1e-9, gK),
+      };
+    }
 
-      const wetBulb = this.wetBulbK(ambientK, this.cachedHumidity);
-      const canSweat =
-        wetBulb <= D.WET_BULB_CEILING_K &&
-        this.reserveCurrent("hydration") > 0;
-      if (canSweat) {
-        // ⭐ Insulation impedes loss both ways. Worn clo sits in series
-        // with the body's own resistance, and flux goes as 1/R — so the
-        // parka that holds warmth in is what stops work-heat getting out.
-        const clo = this.wornClo();
-        const body = D.SHED_BODY_CLO;
-        const damping = body / (body + Math.max(0, clo));
-        const shed = Math.min(
-          this.heatLoadNow(),
-          D.HEAT_SHED_W * damping * sliceSec,
-        );
-        if (shed > 0) {
-          this.setHeatLoadNow(this.heatLoadNow() - shed);
-          // Each degree's worth of shedding costs what holding a degree
-          // against the ambient costs — one scale, not a second one.
-          const degrees = shed / this.bodyHeatCapacityJPerK();
-          const spend = D.HEAT_SPEND_PER_DEGREE * degrees;
-          if (spend > 0) this.spendReserve("hydration", spend);
-          if (this.heatLoadNow() > 0) this.noteSweat();
+    /**
+     * ⭐⭐ **A body warms the room it stands in** (cast-in-winter D5) — the
+     * room-heat protocol's third implementer: the room's air is pulled
+     * toward the core through the conductance the body loses heat by, so
+     * the room gains exactly what the body's budget loses, and a crowd can
+     * never heat a room above skin. A corpse answers its drift conductance
+     * and cools into the room. The conductance is the one cached at the
+     * body's last reconcile or re-stamp (no slot walk on the room's loop).
+     */
+    public roomHeatExchange(): RoomHeatExchange {
+      if (this._roomConductanceWPerK === null) this._roomConductanceWPerK = this.regProject(() => this.regConductance());
+      const core = this.innerVitalSign("coreTemperature").rawValue();
+      return { fixedW: 0, conductanceWperK: this._roomConductanceWPerK, anchorK: core };
+    }
+
+    /** The conductance the room reads, W/K — cached; `null` until first read (D5). Transient. */
+    private _roomConductanceWPerK: number | null = null;
+
+    /** The conductance this body loses heat through, W/K. */
+    private regConductance(): number {
+      const b = this.regBudget();
+      return b.passive ? b.C / b.tauPassive : b.gCold;
+    }
+
+    /** The inputs held constant over a reconcile, folded into one budget. */
+    private regBudget(): Budget {
+      const D = THERMAL_DEFAULTS;
+      const host = this.regHost;
+      const C = this.bodyHeatCapacityJPerK();
+      const mass = C / D.DEFAULT_SPECIFIC_HEAT;
+      const A = 0.1 * Math.pow(mass, 2 / 3);
+      const airK = this.effectiveAmbientK;
+      const set = this.setpointK;
+      const passive = !host.isLivingBody() || this.strategy() !== "endotherm";
+      const clo = Math.max(0, this.wornClo());
+      // The air film: ASHRAE's still-air convection floor and the linear
+      // radiative coefficient, the wind through whatever the outer layer
+      // does not stop. In the water the immersion fold already chose the
+      // ambient, and the film is still.
+      const windproof = MixinApi.isAttired(host) ? host.windproofing() : 0;
+      const shelter = 1 - windproof * readDial(AppSettingKeys.textilesWindproofWeight, D.WINDPROOF_WEIGHT);
+      const v = this._immersed ? 0 : Math.max(0, this.cachedWindMs) * Math.max(0, shelter);
+      const hc = Math.max(D.CONVECTIVE_FLOOR_W_M2K, 8.3 * Math.pow(v, 0.6));
+      const fcl = 1 + 0.31 * clo;
+      const wet = 1 + this.wetHeatLossAmplifier();
+      const rCa = (M2K_PER_W_PER_CLO * clo + 1 / (hc + D.RADIATIVE_W_M2K) / fcl) / wet;
+      const rTissueMin = M2K_PER_W_PER_CLO * readDial(AppSettingKeys.thermalTissueCloMin, 0.15);
+      const metRest = D.MET_W_PER_M2 * A;
+      const M = metRest * (1 + Math.max(0, this.sustainedEffort()));
+      const usable = (1 - readDial(AppSettingKeys.thermalInsensibleShare, 0.15)) * M;
+      // ISO 11079's neutral skin: the coldest a body lets its skin run
+      // before it has to shiver, lower the harder it works.
+      const skinK = D.NEUTRAL_SKIN_K - D.NEUTRAL_SKIN_PER_W_M2 * (M / A);
+      const needCold = (A * (skinK - airK)) / rCa;
+      const needWarm = (A * (set - airK)) / (rCa + rTissueMin);
+      const gCold = set > airK && needCold > 0 ? needCold / (set - airK) : A / (rCa + rTissueMin);
+      const gWarm = A / (rCa + rTissueMin);
+      const wetBulb = this.wetBulbK(airK, this.cachedHumidity);
+      const sweatCapW = wetBulb > D.WET_BULB_CEILING_K ? 0 : D.HEAT_SHED_W * (D.SHED_BODY_CLO / (D.SHED_BODY_CLO + clo));
+      return {
+        A, C, airK, set, passive, M, usable, needCold, needWarm, gCold, gWarm,
+        sMaxW: (D.COLD_SPEND_MAX_BASAL_MULT - 1) * metRest,
+        // A basal minute of satiation buys a resting minute's watts.
+        shiverPctPerJ: METABOLIC_DEFAULTS.BASAL_SATIATION_PER_MIN / (metRest * 60),
+        sweatCapW,
+        sweatPctPerJ: D.HEAT_SPEND_PER_DEGREE / C,
+        tauPassive: this.bodyTau(),
+      };
+    }
+
+    /** The state the solver advances: core, carried load, the two reserves it spends. */
+    private regBodyState(): BodyState {
+      return {
+        core: this.innerVitalSign("coreTemperature").rawValue(),
+        load: Math.max(0, this.heatLoadJ),
+        sat: this.reserveCurrent("satiation"),
+        hyd: this.reserveCurrent("hydration"),
+      };
+    }
+
+    /** Keep what a reconcile's solve computed: the core, the load, the reserves spent. */
+    private regApplyState(before: BodyState, after: BodyState): void {
+      this.setCore(after.core);
+      this.heatLoadJ = Math.max(0, after.load);
+      const sat = after.sat - before.sat;
+      const hyd = after.hyd - before.hyd;
+      if (sat < 0) this.regHost.adjustReserve("satiation", Quantity.of(sat, "%"));
+      if (hyd < 0) this.regHost.adjustReserve("hydration", Quantity.of(hyd, "%"));
+    }
+
+    /**
+     * ⭐⭐ **Advance the body over `elapsedS` by segments** (D2). Each
+     * segment holds one regime and ends at the first event: a reserve or
+     * the load reaching zero, the core crossing a cascade line, or the end.
+     * Every step is closed-form, so a winter night is a handful of steps.
+     * Reports the time spent past each line (the cascade's dwell).
+     */
+    private regSolve(elapsedS: number, start: BodyState, stopAtFirstCrossing = false): SolveResult {
+      const b = this.regBudget();
+      const lines = this.regCascadeLines();
+      const band = this.regHost.getVitalBand("coreTemperature");
+      const onset = this.setpointK + THERMAL_DEFAULTS.HYPERTHERMIA_ONSET_K;
+      const dwell: Dwell = { belowMinS: 0, aboveOnsetS: 0, aboveMaxS: 0 };
+      let s = { ...start };
+      let t = 0;
+      let last: Segment | null = null;
+      let firstCrossingS: number | null = null;
+      for (let n = 0; t < elapsedS; n++) {
+        if (n > 400) {
+          throw new Error(
+            `ThermalRegulation.solve: ${n} segments for ${elapsedS} s — the solver is not advancing (core ${s.core}, load ${s.load})`,
+          );
+        }
+        const seg = this.regSegment(b, s, elapsedS - t, lines);
+        // The side of each line held over the whole segment, read at its middle.
+        const mid = (seg.start.core + seg.next.core) / 2;
+        if (mid < band.survivableMin) dwell.belowMinS += seg.dt;
+        if (mid > onset) dwell.aboveOnsetS += seg.dt;
+        if (mid > band.survivableMax) dwell.aboveMaxS += seg.dt;
+        t += seg.dt;
+        s = seg.next;
+        last = seg;
+        if (seg.crossed && firstCrossingS === null) {
+          firstCrossingS = t;
+          if (stopAtFirstCrossing) break;
         }
       }
-      return this.heatLoadNow() / this.bodyHeatCapacityJPerK();
+      return { state: s, dwell, last, firstCrossingS };
+    }
+
+    /**
+     * One segment: the regime the state is in, how long it holds (at most
+     * `maxDt`), and the state at its end. Cut short where the core crosses
+     * one of `lines`.
+     */
+    private regSegment(b: Budget, s0: BodyState, maxDt: number, lines: number[]): Segment {
+      // ⚠ The stored core already READS the carried load (`set + load/C`):
+      // work on the core without it, or the load is counted twice.
+      const s: BodyState = { ...s0, core: s0.core - s0.load / b.C };
+      const EPS = 1e-6;
+      const INF = Number.POSITIVE_INFINITY;
+      const reserveDt = (pct: number, w: number, perJ: number): number => (w > 0 && perJ > 0 ? pct / (w * perJ) : INF);
+
+      // A relaxation toward `ssK` with time constant `tau`, held `dt`.
+      const relax = (regime: Regime, ssK: number, tau: number, dt: number, shiverW: number, sweatW: number): Segment => {
+        const at = (x: number): number => Decay.toward(s.core, ssK, x, tau);
+        let cut = dt;
+        let crossed = false;
+        for (const L of lines) {
+          if ((s.core - L) * (ssK - L) >= 0 || s.core === L) continue;
+          const x = -tau * Math.log((L - ssK) / (s.core - ssK));
+          if (x > 0 && x < cut) {
+            cut = x;
+            crossed = true;
+          }
+        }
+        const core = crossed ? at(cut) + Math.sign(ssK - s.core) * EPS : at(cut);
+        return this.regFinish(b, s0, { ...s, core }, regime, cut, shiverW, sweatW, crossed, ssK);
+      };
+
+      if (b.passive) {
+        // A body that defends nothing drifts with what it carries.
+        s.core += s.load / b.C;
+        s.load = 0;
+        return relax("drift", b.airK, b.tauPassive, maxDt, 0, 0);
+      }
+
+      // Below the setpoint: what it carries warms it first.
+      if (s.core < b.set - EPS && s.load > 0) {
+        s.core += s.load / b.C;
+        s.load = 0;
+      }
+      // Still below: rewarm on whatever is spare, shivering for it.
+      if (s.core < b.set - EPS) {
+        const shiver = s.sat > 0 ? b.sMaxW : 0;
+        const spare = b.usable + shiver - b.needCold;
+        if (spare > 0) {
+          const rate = spare / b.C;
+          let dt = Math.min(maxDt, (b.set - s.core) / rate, reserveDt(s.sat, shiver, b.shiverPctPerJ));
+          let crossed = false;
+          for (const L of lines) {
+            if (L > s.core && L < b.set) {
+              const x = (L - s.core) / rate;
+              if (x < dt) {
+                dt = x;
+                crossed = true;
+              }
+            }
+          }
+          const core = Math.min(b.set, s.core + rate * dt + (crossed ? EPS : 0));
+          return this.regFinish(b, s0, { ...s, core, sat: s.sat - shiver * dt * b.shiverPctPerJ }, "shiver", dt, shiver, 0, crossed, b.set);
+        }
+        return this.regLosing(b, s, s0, maxDt, relax, reserveDt);
+      }
+      // Above it: what it carries is heat to shed, at the setpoint.
+      if (s.core > b.set + EPS) {
+        s.load += (s.core - b.set) * b.C;
+        s.core = b.set;
+      }
+
+      // Holding the setpoint: the core reads the setpoint plus the load.
+      const held = (regime: Regime, loadRate: number, dtIn: number, shiverW: number, sweatW: number): Segment => {
+        let dt = dtIn;
+        let crossed = false;
+        // The core is `set + load/C`; a line is crossed when the load passes it.
+        for (const L of lines) {
+          const loadAtL = (L - b.set) * b.C;
+          if (loadRate === 0 || loadAtL <= 0) continue;
+          if ((s.load - loadAtL) * (s.load + loadRate * dt - loadAtL) < 0) {
+            const x = (loadAtL - s.load) / loadRate;
+            if (x > 0 && x < dt) {
+              dt = x;
+              crossed = true;
+            }
+          }
+        }
+        const load = Math.max(0, s.load + loadRate * dt + (crossed ? Math.sign(loadRate) * EPS * b.C : 0));
+        const next: BodyState = {
+          core: b.set,
+          load,
+          sat: s.sat - shiverW * dt * b.shiverPctPerJ,
+          hyd: s.hyd - sweatW * dt * b.sweatPctPerJ,
+        };
+        // The load reads as a core offset (ΔT = Q / m·c), as it always has.
+        next.core = b.set + next.load / b.C;
+        const seg = this.regFinish(b, s0, next, regime, dt, shiverW, sweatW, crossed, null);
+        return { ...seg, start: { ...s0, core: s.core + s.load / b.C } };
+      };
+
+      const deficit = b.needCold - b.usable;
+      if (deficit > 0) {
+        // ⭐ Work heat counts while you are losing: it pays first.
+        if (s.load > 0) return held("neutral", -deficit, Math.min(maxDt, s.load / deficit), 0, 0);
+        if (s.sat > 0 && deficit <= b.sMaxW) {
+          return held("shiver", 0, Math.min(maxDt, reserveDt(s.sat, deficit, b.shiverPctPerJ)), deficit, 0);
+        }
+        return this.regLosing(b, s, s0, maxDt, relax, reserveDt);
+      }
+
+      const cap = s.hyd > 0 ? b.sweatCapW : 0;
+      const surplus = b.usable - b.needWarm;
+      if (surplus <= 0) {
+        if (s.load <= 0) return held("neutral", 0, maxDt, 0, 0);
+        const rate = -surplus + cap;
+        if (rate <= 0) return held("neutral", 0, maxDt, 0, 0);
+        const dt = Math.min(maxDt, s.load / rate, reserveDt(s.hyd, cap, b.sweatPctPerJ));
+        return held(cap > 0 ? "sweat" : "neutral", -rate, dt, 0, cap);
+      }
+      if (surplus <= cap) {
+        const shed = s.load > 0 ? cap - surplus : 0;
+        const sweat = surplus + shed;
+        const dt = Math.min(maxDt, shed > 0 ? s.load / shed : INF, reserveDt(s.hyd, sweat, b.sweatPctPerJ));
+        return held("sweat", -shed, dt, 0, sweat);
+      }
+      // More than sweat can carry: the core climbs toward its own steady state.
+      s.core += s.load / b.C;
+      s.load = 0;
+      const ss = b.airK + (b.usable - cap) / b.gWarm;
+      return relax("overheating", ss, b.C / b.gWarm, Math.min(maxDt, reserveDt(s.hyd, cap, b.sweatPctPerJ)), 0, cap);
+    }
+
+    /** Shivering flat out (while there is satiation) and still losing. */
+    private regLosing(
+      b: Budget,
+      s: BodyState,
+      s0: BodyState,
+      maxDt: number,
+      relax: (regime: Regime, ssK: number, tau: number, dt: number, shiverW: number, sweatW: number) => Segment,
+      reserveDt: (pct: number, w: number, perJ: number) => number,
+    ): Segment {
+      s.core += s.load / b.C;
+      s.load = 0;
+      const shiver = s.sat > 0 ? b.sMaxW : 0;
+      const ss = b.airK + (b.usable + shiver) / b.gCold;
+      const dt = Math.min(maxDt, reserveDt(s.sat, shiver, b.shiverPctPerJ));
+      const seg = relax("losing", ss, b.C / b.gCold, dt, shiver, 0);
+      return { ...seg, next: { ...seg.next, sat: s.sat - shiver * seg.dt * b.shiverPctPerJ } };
+    }
+
+    /** Assemble a segment. */
+    private regFinish(
+      b: Budget,
+      s0: BodyState,
+      next: BodyState,
+      regime: Regime,
+      dt: number,
+      shiverW: number,
+      sweatW: number,
+      crossed: boolean,
+      steadyK: number | null,
+    ): Segment {
+      void b;
+      return {
+        start: s0,
+        next: { ...next, sat: Math.max(0, next.sat), hyd: Math.max(0, next.hyd) },
+        regime,
+        dt: Math.max(0, dt),
+        shiverW,
+        sweatW,
+        crossed,
+        steadyK,
+      };
+    }
+
+    /** The cues of the regime a reconcile ended in: shivering, sweating, neither. */
+    private regNoteCues(last: Segment | null): void {
+      if (!last) return;
+      if (last.shiverW > 0) this.noteShiver();
+      else this._shiverNoted = false;
+      if (last.sweatW > 0) this.noteSweat();
+      else this._sweatNoted = false;
     }
 
     /** `m · c` for this body (J/K); the specific heat defaults to water. */
@@ -859,23 +1164,16 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       return m * THERMAL_DEFAULTS.DEFAULT_SPECIFIC_HEAT;
     }
 
-    /** Passive Newton's drift of the core toward the effective ambient. */
-    protected driftCore(coreK: number, ambientK: number, sliceSec: number): void {
-      const tau = this.bodyTau();
-      const next = Decay.toward(coreK, ambientK, sliceSec, tau);
-      this.setCore(next);
-    }
-
     // ---------- effective ambient (re-stamp-time resolver) ----------
 
     /**
      * Resolve the body's effective ambient — biome ambient + occupied
-     * warming-slot `warmth` + the wind-chill (cold side) / heat-index
-     * (hot side) transforms, read through the surrounding medium's
-     * conductivity (immersion). `async` and run only at re-stamp events
-     * (placement/move, ambient shift, don/doff); the per-slice reconcile
-     * reads the cache `effectiveAmbientK` synchronously. (Worn `clo` is
-     * applied as a band-widening in `integrateThermalSlice`, not here.)
+     * warming-slot `warmth` + a held working's warmth, or the water's
+     * immersion fold; and cache the humidity and wind beside it. `async`
+     * and run only at re-stamp events (placement/move, ambient shift,
+     * don/doff); the reconcile reads the cache synchronously. Worn `clo`,
+     * the wind and the wet are the budget's conductance (D1), not a shift
+     * of the air.
      */
     protected async effectiveAmbient(): Promise<Quantity<"K">> {
       const host = this.regHost;
@@ -909,6 +1207,8 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
         }
       }
       this.cachedHumidity = humidity;
+      this.cachedWindMs = windMs;
+      this._immersed = false;
 
       // ⭐⭐ IN THE WATER (storage-and-ice D10, underwater D3): the one
       // medium read says whether this body is in a water and how cold it
@@ -916,6 +1216,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       if (scope !== null) {
         const medium = BiomeApi.mediumFor(host as unknown as Stuff);
         if (medium.immersed && medium.tag === "water" && medium.temperatureK !== null) {
+          this._immersed = true;
           return Quantity.of(Math.max(0, this.exchangeWithWater(medium.temperatureK, 0) + this._workingOffsetK), "K");
         }
       }
@@ -930,48 +1231,10 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       }
       ambientK += warmth;
 
-      // Cold-side wind chill (heat-loss-rate effect): pull effective
-      // ambient down, amplified when immersed (water conducts far faster
-      // than air). Hot side uses the heat index (humidity makes it feel
-      // hotter).
-      const D = THERMAL_DEFAULTS;
-      const immersion =
-        BiomeApi.conductivityOf(mediumTag).rawValue() /
-        BiomeApi.conductivityOf("air").rawValue();
-      if (ambientK < this.setpointK) {
-        // ⭐ The outer layer breaks the wind. No `shell` role word: a
-        // close weave IS windproofing, so the term derives from the
-        // number the loom already decides — and a soaked shell stops
-        // working, because wet cloth wicks it straight through. A body
-        // with nothing on reads 0 and the chill is untouched.
-        const windproof = MixinApi.isAttired(self) ? self.windproofing() : 0;
-        const shelter =
-          1 -
-          windproof *
-            readDial(
-              AppSettingKeys.textilesWindproofWeight,
-              D.WINDPROOF_WEIGHT,
-            );
-        ambientK -=
-          D.WIND_CHILL_PER_MS * windMs * Math.sqrt(immersion) * shelter;
-        // Immersion in a cold dense medium drives effective ambient toward
-        // the medium temperature far faster — fold a fraction of the gap.
-        if (immersion > 2) {
-          ambientK -= (this.setpointK - ambientK) * 0.5;
-        }
-        // Wet body loses heat faster (weather Wave 2 — the wet-collapse
-        // coupling). Independent of wind (evaporative + conductive), so a
-        // soaked body chills faster even in still cold air: fold an extra
-        // fraction of the core→ambient gap, scaled by the stored saturation.
-        // Sync gauge read at re-stamp only. `1` = dry / no gauge (no-op).
-        const wetAmp = this.wetHeatLossAmplifier();
-        if (wetAmp > 0) {
-          ambientK -= (this.setpointK - ambientK) * Math.min(0.9, wetAmp);
-        }
-      } else if (ambientK > this.setpointK && humidity > 50) {
-        ambientK += (humidity - 50) * 0.05; // crude heat-index bump
-      }
-
+      // ⭐ Wind and wetness are NOT folded into the air here any more
+      // (cast-in-winter D2): they widen the body's conductance in the
+      // budget, where a sleeve and a close weave can answer them.
+      void mediumTag;
       return Quantity.of(Math.max(0, ambientK + this._workingOffsetK), "K");
     }
 
@@ -1086,6 +1349,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       const nowS = this.regNowSeconds();
       if (nowS !== null) this.thermalRegStamp = nowS;
       this.bankCoatTaps();
+      this._roomConductanceWPerK = this.regProject(() => this.regConductance());
       // ⭐ Every re-stamp arms the next wake (D17).
       this.armThermalWake();
     }
@@ -1093,12 +1357,12 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     // ---------- the cascade → conditions ----------
 
     /**
-     * After the slices, spawn / clear the thermal conditions off the
+     * After the solve, spawn / clear the thermal conditions off the
      * driven core (hypothermia / torpor below `survivableMin`,
      * hyperthermia above `survivableMax`), accrue dwell, and fire the
      * death seam on lethal accrual. Mirrors metabolism's cascade.
      */
-    protected reconcileThermalCascade(elapsedSec: number): void {
+    protected reconcileThermalCascade(dwell: Dwell): void {
       const host = this.regHost;
       const D = THERMAL_DEFAULTS;
       const band = host.getVitalBand("coreTemperature");
@@ -1130,12 +1394,12 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
           ? TemplatePaths.thermalTorpor
           : TemplatePaths.thermalHypothermia;
         const rec = this.ensureAffliction(coldPath);
-        rec.elapsed += elapsedSec;
+        rec.elapsed += dwell.belowMinS;
         // Ectotherm cold → torpor (immobilize, NOT lethal); endotherm cold
         // → hypothermia (lethal dwell).
-        // ⚠ Neglect kills only a body somebody answers for (`diesOfNeglect`):
-        // the world's cast shivers and is impaired, and lives.
-        if (!ecto && rec.elapsed >= D.THERMAL_LETHAL_SEC && host.diesOfNeglect()) {
+        // ⭐ Neglect kills anybody since cast-in-winter W9: no rule spares the
+        // world's cast. A post that cannot keep a body is reported (D16).
+        if (!ecto && rec.elapsed >= D.THERMAL_LETHAL_SEC) {
           host.beginDying("hypothermia", THERMAL_DEFAULTS.DYING_WINDOW_SEC);
           return;
         }
@@ -1168,12 +1432,12 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       const hyperthermiaOnset = this.setpointK + D.HYPERTHERMIA_ONSET_K;
       if (core > hyperthermiaOnset) {
         const rec = this.ensureAffliction(TemplatePaths.thermalHyperthermia);
-        rec.elapsed += elapsedSec;
+        rec.elapsed += dwell.aboveOnsetS;
         // ⚠ The dwell accrues from the ONSET but only KILLS past the
         // survivable maximum — being ill is not the same as dying of it,
         // and a body that sits at 313 K indefinitely is miserable rather
         // than doomed.
-        if (core > band.survivableMax && rec.elapsed >= D.THERMAL_LETHAL_SEC && host.diesOfNeglect()) {
+        if (core > band.survivableMax && rec.elapsed >= D.THERMAL_LETHAL_SEC) {
           host.beginDying("hyperthermia", THERMAL_DEFAULTS.DYING_WINDOW_SEC);
           return;
         }
@@ -1221,39 +1485,15 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     // ---------- helpers ----------
 
     protected readCore(): number {
-      if (this._probe !== null) return this._probe.core;
       return this.innerVitalSign("coreTemperature").rawValue();
     }
     protected setCore(k: number): void {
-      if (this._probe !== null) {
-        this._probe.core = Math.max(0, k);
-        return;
-      }
       const host = this.regHost;
       host.setVitalSign("coreTemperature", Quantity.of(Math.max(0, k), "K"));
     }
 
     protected reserveCurrent(key: string): number {
-      const real = this.regHost.reserves[key]?.currentValue ?? 0;
-      if (this._probe !== null) return this._probe.reserves[key] ?? real;
-      return real;
-    }
-
-    /** Draw a reserve by `amount` — onto the probe while projecting (D17). */
-    protected spendReserve(key: string, amount: number): void {
-      if (this._probe !== null) {
-        this._probe.reserves[key] = this.reserveCurrent(key) - amount;
-        return;
-      }
-      this.regHost.adjustReserve(key, Quantity.of(-amount, "%"));
-    }
-
-    private heatLoadNow(): number {
-      return this._probe !== null ? this._probe.heatLoadJ : this.heatLoadJ;
-    }
-    private setHeatLoadNow(j: number): void {
-      if (this._probe !== null) this._probe.heatLoadJ = j;
-      else this.heatLoadJ = j;
+      return this.regHost.reserves[key]?.currentValue ?? 0;
     }
 
     protected strategy(): "endotherm" | "ectotherm" {
@@ -1261,27 +1501,6 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       return (
         host.getSpecies()?.getBodyPlan()?.getThermalStrategy() ?? "endotherm"
       );
-    }
-
-    /**
-     * Worn insulation as a Kelvin band-widening — **surface-weighted per
-     * body part**, not a body-wide sum.
-     *
-     * ⭐⭐ This is the thermal consumer of `getSlotsCovering` that never
-     * existed. The old read summed `getClo()` over every occupant with
-     * no part awareness at all, which is why a body-wide sum *cannot*
-     * teach that bare extremities cost you: a pair of gloves and a
-     * cloak of the same clo were worth the same, and going out with
-     * nothing on your hands was free.
-     *
-     * `bodyInsulation()` weights each part's covering by its share of
-     * the body's surface (Meeh's law over the authored tissue masses),
-     * so a bare hand costs exactly its surface share and a cloak beats
-     * a shirt because it covers more parts. A host with no body plan
-     * answers zero, as before.
-     */
-    protected wornInsulationKelvin(): number {
-      return this.wornClo() * THERMAL_DEFAULTS.CLO_TO_KELVIN;
     }
 
     /**
@@ -1307,34 +1526,18 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       return base * (1 + clo / THERMAL_DEFAULTS.SHED_BODY_CLO);
     }
 
-    /**
-     * ⭐ **The temperature gap shivering can actually close**, in K.
-     *
-     * `cap ÷ cost-per-degree`, where the cap is
-     * {@link THERMAL_DEFAULTS.COLD_SPEND_MAX_BASAL_MULT} times
-     * metabolism's own basal satiation drain — so the ceiling on
-     * shivering is expressed against resting metabolism, which is what
-     * physiology expresses it against, and the two cannot drift apart.
-     */
-    protected maxCoverableGapK(): number {
-      const D = THERMAL_DEFAULTS;
-      const cap =
-        D.COLD_SPEND_MAX_BASAL_MULT * METABOLIC_DEFAULTS.BASAL_SATIATION_PER_MIN;
-      return D.COLD_SPEND_PER_DEGREE > 0 ? cap / D.COLD_SPEND_PER_DEGREE : 0;
-    }
-
     /** Wet-bulb temperature (K) — the ONE formula, `Evaporation.wetBulbK`. */
     protected wetBulbK(ambientK: number, humidityPct: number): number {
       return new Evaporation(humidityPct, 0, ambientK).wetBulbK();
     }
 
     protected noteShiver(): void {
-      if (this._probe !== null || this._shiverNoted) return;
+      if (this._projecting || this._shiverNoted) return;
       this._shiverNoted = true;
       this.emitCue("You're shivering.");
     }
     protected noteSweat(): void {
-      if (this._probe !== null || this._sweatNoted) return;
+      if (this._projecting || this._sweatNoted) return;
       this._sweatNoted = true;
       this.emitCue("You're sweating.");
     }

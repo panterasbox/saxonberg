@@ -246,7 +246,7 @@ export function TanningMixin<TBase extends MixinConstructor<Stuff>>(
 
     static fieldMeta: FieldMeta = {
       _tannage: { persistent: true, authorable: true },
-      _tanClockStamp: { persistent: true },
+      _tanClockStamp: { persistent: true, clock: 's' },
       _tanWorst: { persistent: true },
     };
 

@@ -561,7 +561,7 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
     static fieldMeta: FieldMeta = {
       _doseS: { persistent: true },
       _scorchS: { persistent: true },
-      doseClockStamp: { persistent: true },
+      doseClockStamp: { persistent: true, clock: 's' },
       doseSampleK: { persistent: true },
     };
 

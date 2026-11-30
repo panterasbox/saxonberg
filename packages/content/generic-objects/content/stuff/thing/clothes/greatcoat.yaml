@@ -19,7 +19,7 @@ data:
     with a deep collar that turns up against the wind and horn buttons the
     size of coins. It weighs about what a winter weighs.
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, legs]
+    "/stuff/idea/species/BodyPlan/biped": [torso, arms, legs]
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/felted
   gradeBand: fair

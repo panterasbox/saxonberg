@@ -823,15 +823,20 @@ retired.
 - **The move** — `tickBusiness` teleports an assignee on each transition:
   off→on to the seat's **`station`** (a new optional field on a
   `rosterSlot`), defaulting to the house's first `operatingLocations`
-  entry. Off shift is the house's **`offShift`** (`BusinessMixin`;
-  `out` or nothing — persistence-model D15): in an `out` house a hand off
-  shift goes where its own hours call it (`Behaved.calledToAt` over a
-  brain's `callsAt` — a `frequents` visit window open), else **leaves the
-  narrative** — `ContainmentApi.move(hand, null)` with a departure line,
-  never a room meaning "nowhere" (`placeOffShift` in `EmploymentLogic`).
-  It runs every tick for an `out` house, so a visit window opening on the
-  hour brings a regular in by the same entrance a shift uses, and its
-  closing takes them out. A house that says nothing moves nobody off.
+  entry. ⭐ Off shift is the **hand's** answer since cast-in-winter W5
+  (`Employed.offShiftPlacement()`; `Business.offShift` is deleted): an NPC
+  answers from its **`presence`** (`lib/npc/Presence`, D17 — `as: live |
+  watched | role`, `offShift: out | here | <place>`, defaulted by the
+  rung: a Cast is `watched`/`out`, an Extra a `role`), and everyone else
+  — a player, an animal on a roster — stays where the shift left them.
+  A hand going `out` goes where its own hours call it
+  (`Behaved.calledToAt` — a `frequents` window open), else **leaves the
+  narrative** — `ContainmentApi.move(hand, null)` with a departure line
+  (and out of the story is out of time, spatial.md § D7). `home` goes to
+  its place. A hand whose house used to say nothing and should stay says
+  `presence: { offShift: here }` on its own row (the Hollow Mere hands,
+  the testbed smith). At each shift start `Employed.beginsShift()` runs:
+  a role gets a fresh body (`NPC.refreshBody`).
   ⭐ `station` exists because a house may operate two rooms: the
   Hearthworks default is the smithy, so the **cook's seat** says
   `station: …/cookhouse`. A cook sent to the forge is the silent wrongness

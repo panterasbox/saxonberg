@@ -23,11 +23,9 @@ data:
       wageRate: 3
       headcount: 1
       fulfills: [smithing, carpentry, tailoring, leatherwork]
-      # ⭐ The job's standing work (agent-taxonomy W5): moved from the
-      # holder's row as found; `while: held` where it ran regardless of shift.
-      duties:
-        - brain: /lib/behavior/stokes
-          trigger: candidate
+      # ⚠ No `stokes` duty since cast-in-winter D12 (exception 7): the fire he
+      # used to light was the SMELTER's, from the smelter's charcoal — another
+      # house's fire and fuel. His round has no fire of its own to keep.
   rosterSlots:
     - positionKey: tinker
       assignee: /world/terminus/wharfside/tinker/agent/tinker
@@ -64,5 +62,3 @@ data:
     - /world/terminus/hearts-delight/thing/tinkers-slate
     - /world/terminus/rejection/place/smelter
     - /world/terminus/rejection/thing/mending-slate
-  # ⭐ Off shift a hand is out of the narrative (persistence-model D15).
-  offShift: out

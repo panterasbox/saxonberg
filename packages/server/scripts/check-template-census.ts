@@ -285,6 +285,20 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   // it clones at birth; a rowless one is a phone whose Messages throws at
   // the clone. (`offersApps` retired: the app store is the published rows,
   // stream arrival D21.)
+  // ⭐ cast-in-winter D11/D14: a town's public places, and a seat's coat
+  // pegs, its kit and a fire-tending duty's fire.
+  if (Array.isArray(data.commons)) for (const v of data.commons as unknown[]) push('commons', v);
+  if (Array.isArray(data.positions)) {
+    for (const pos of data.positions as Array<Record<string, unknown>>) {
+      push('positions', pos?.pegs);
+      for (const k of Array.isArray(pos?.kit) ? (pos.kit as unknown[]) : []) {
+        push('positions', typeof k === 'object' && k !== null ? (k as { template?: unknown }).template : k);
+      }
+      for (const d of Array.isArray(pos?.duties) ? (pos.duties as Array<Record<string, unknown>>) : []) {
+        push('positions', (d?.config as { fire?: unknown } | undefined)?.fire);
+      }
+    }
+  }
   for (const f of ['endpoints', 'featured', 'horizon', 'landings', 'exempt', 'ships', 'installedApps'] as const) {
     if (Array.isArray(data[f])) for (const v of data[f] as unknown[]) push(f, v);
   }

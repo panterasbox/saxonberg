@@ -223,7 +223,7 @@ export function RearingMixin<TBase extends MixinConstructor<RearingBase>>(Base: 
       lotGeneticMg: { persistent: true, authorable: true },
       pebrineLoad: { persistent: true, authorable: true, spoiler: 1 },
       degreeDays: { persistent: true, authorable: true },
-      rearingStamp: { persistent: true },
+      rearingStamp: { persistent: true, clock: 's' },
       lastFeedSat: { persistent: true },
       fifthAgeSat: { persistent: true, authorable: true },
       fifthAgeDD: { persistent: true },

@@ -74,7 +74,19 @@ function body<T extends RegBody>(make: () => T, ambientK: number, kg = 70): T {
  * A small body on a hot day with an empty waterskin — nothing to sweat, so
  * it drifts toward the ambient (the weather-onset test's body).
  */
-function hotDry<T extends RegBody>(make: () => T = () => new Creature() as T): T {
+/**
+ * ⭐ A body that keeps time with nobody there (cast-in-winter D9): since W5
+ * an unwatched body holds no wake, so the wake's own tests use one that is
+ * always simulated (a `live` NPC's answer).
+ */
+class KeptTime extends Creature {
+  static _mixinName = 'KeptTimeCreature';
+  public override isAlwaysSimulated(): boolean {
+    return true;
+  }
+}
+
+function hotDry<T extends RegBody>(make: () => T = () => new KeptTime() as unknown as T): T {
   const c = body(make, 320, 1);
   c.adjustReserve("hydration", Quantity.of(-100, "%"));
   return c;
@@ -155,6 +167,14 @@ describe("W6b — bodies wake on the game clock", () => {
   });
   afterEach(() => WorldClockApi._resetForTesting());
 
+  it("⭐ an unwatched body holds no wake (cast-in-winter D9) — it is reconciled when somebody looks", () => {
+    const c = hotDry(() => new Creature() as unknown as RegBody);
+    c.reconcileThermalRegulation();
+    jump(120);
+    c.reconcileThermalRegulation();
+    expect(c.thermalWakeAtS).toBe(0);
+  });
+
   it("⭐ a reconcile arms a wake, never more than one game hour away", () => {
     const c = hotDry();
     c.reconcileThermalRegulation();
@@ -177,7 +197,7 @@ describe("W6b — bodies wake on the game clock", () => {
     expect(c.thermalWakeAtS).toBeGreaterThan(0); // and re-armed
   });
 
-  it("⭐⭐ a whole-day gap with a wake armed is integrated — the late wake still bills the night", () => {
+  it("⭐⭐ a whole-day gap is integrated for a body nobody plays, wake armed or not (cast-in-winter D8)", () => {
     const billed = hotDry();
     const absent = hotDry();
     for (const c of [billed, absent]) c.reconcileThermalRegulation();
@@ -193,7 +213,7 @@ describe("W6b — bodies wake on the game clock", () => {
     absent.reconcileThermalRegulation();
 
     expect(core(billed)).toBeGreaterThan(before); // the day was billed
-    expect(core(absent)).toBe(before); // absence is not billed
+    expect(core(absent)).toBeGreaterThan(before); // so was this one: only a player is spared
   });
 
   it("⭐ a player's body is never billed for a gap — its absence is a logout", () => {

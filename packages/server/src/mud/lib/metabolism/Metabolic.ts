@@ -30,6 +30,7 @@
  * `docs/subsystems/metabolism.md`.
  */
 
+import type { Containable } from '../spatial/Containable';
 import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { CommandContributions } from "../../api/command";
 import type { Stuff } from "../stuff/Stuff";
@@ -588,7 +589,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       solidVolume: { persistent: true, runtimeState: true },
       liquidVolume: { persistent: true, runtimeState: true },
       toxinBurdens: { persistent: true, runtimeState: true },
-      metabolicClockStamp: { persistent: true, runtimeState: true },
+      metabolicClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       lastMealLabel: { persistent: true, runtimeState: true },
       toxinMakers: { persistent: true, runtimeState: true },
     };
@@ -704,6 +705,12 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     public reconcileMetabolism(): void {
       if (this._reconciling) return;
+      // ⭐ Out of the story is out of time (cast-in-winter D7): a read while
+      // this is nowhere integrates nothing and leaves the stamp alone — the
+      // move's walker shifts it by the whole absence on the way back. (A
+      // read that integrated here would bill the absence the shift cannot
+      // undo: the drive's clerk lost a night's satiation to it.)
+      if (MixinApi.isContainable(this as unknown as Stuff) && (this as unknown as Stuff & Containable).awayFromStorySinceS() > 0) return;
       // ⭐ The room's reading holds the world still (crowded-rooms D15): a
       // card's projection of a body reads it as its last reconcile left it.
       if (ExecutionContextApi.worldHeldStill) return;
@@ -816,13 +823,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * @hook Does this body integrate an absence longer than the far-past
      * guard?
      *
-     * ⭐ **The answer is "yes iff somebody owns it."** A player's body is
-     * protected because their absence is real life; an NPC in a tavern is
-     * protected because nobody is responsible for feeding it and starving
-     * the world's cast across a server restart would be a bug rather than
-     * a lesson. **A kept animal is neither** — it is somebody's, they took
-     * it on, and the whole of D29 (*one mortality rule for every kept
-     * animal*) rests on its clock running while they are away.
+     * ⭐ **The answer is "yes, unless it is a player's"** (cast-in-winter
+     * D8; until then it was "yes iff somebody owns it", which spared every
+     * NPC and stray). A kept animal's clock running while its keeper is
+     * away is what D29 rests on; an NPC's now does too.
      *
      * ⚠ Ownership is read through the chattel stamp, which is a
      * **synchronous** check by design: this sits on the reconcile-on-read
@@ -834,8 +838,12 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * after — deliberate sequencing, not an accident.
      */
     protected integratesLongAbsence(): boolean {
-      const self = this as unknown as Stuff;
-      return MixinApi.isChattel(self) && self.isStamped();
+      // ⭐⭐ Every body but a player's (cast-in-winter D8). A player's
+      // absence is real life and is never billed. An NPC is no longer
+      // spared: off shift it is out of the story, which has no clock at
+      // all (its stamps shift on its return, D7), and in a room nobody is
+      // in it is IN the story, where an honest gap is a lesson, not a bug.
+      return !MixinApi.isHasInteractive(this as unknown as Stuff);
     }
 
     /**
@@ -1376,10 +1384,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
           // Accrue dwell-time; progress the lethal ones to the death seam.
           record.elapsed += elapsedSec;
           const lethal = LETHAL_SEC[effect];
-          // ⚠ Hunger and thirst are NEGLECT: they kill only a body somebody
-          // answers for (`Vitals.diesOfNeglect` — a person's, or an owned
-          // one). The world's cast goes hungry and lives (the soak lane).
-          if (lethal !== undefined && record.elapsed >= lethal && self.diesOfNeglect()) {
+          // ⭐ Hunger and thirst kill anybody (cast-in-winter W9: the rule
+          // that spared the world's cast is gone). A post that cannot feed
+          // a body is reported where a person reads it (D16).
+          if (lethal !== undefined && record.elapsed >= lethal) {
             (this as unknown as MetabolicHost).beginDying(
               effect,
               METABOLIC_DEFAULTS.DYING_WINDOW_SEC,

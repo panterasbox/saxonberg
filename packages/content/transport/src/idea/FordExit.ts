@@ -79,7 +79,7 @@ export interface FordExitOptions extends ExitOptions {
 export default class FordExit extends Exit {
   static fieldMeta: FieldMeta = {
     ...Exit.fieldMeta,
-    crossesAt: { persistent: true, authorable: true },
+    crossesAt: { persistent: true, authorable: true, clock: false }, // not a time — the place on the river it crosses
   };
 
   /** The river this ford crosses and where; `null` ⇒ nothing to read, always a road. */

@@ -43,7 +43,7 @@ export function PrescriptionMixin<TBase extends MixinConstructor<Stuff>>(
       active: { persistent: true },
       dosesLeft: { persistent: true },
       prescriberIdentityPath: { persistent: true },
-      writtenAtS: { persistent: true },
+      writtenAtS: { persistent: true, clock: 's' },
     };
 
     public patientIdentityPath: string = '';

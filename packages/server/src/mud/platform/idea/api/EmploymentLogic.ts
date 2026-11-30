@@ -962,7 +962,7 @@ function beginCoverImpl(
  *
  * On an off→on transition the assignee is put at their station (the
  * seat's `station`, else the house's first operating location). Off
- * shift, a house with `offShift: out` takes the hand out of the narrative
+ * shift, a hand whose presence says `out` leaves the narrative
  * (a null container — `placeOffShift`, persistence-model D15) unless a
  * visit window calls them somewhere; any other house moves nobody off.
  *
@@ -1070,9 +1070,12 @@ async function moveForShift(
  * it put the hand ('' for out of the narrative), or `null` when it moved
  * nobody.
  */
-async function placeOffShift(business: BusinessStuff, actor: Stuff): Promise<string | null> {
-  if (business.getOffShift() !== 'out') return null;
+async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<string | null> {
+  // ⭐ The HAND says where it goes off shift (cast-in-winter D17): an NPC by
+  // its presence, everyone else stays where the shift left them.
   if (!MixinApi.isMobile(actor) || !MixinApi.isContainable(actor)) return null;
+  const answer = MixinApi.isEmployed(actor) ? actor.offShiftPlacement() : { kind: 'stays' as const };
+  if (answer.kind === 'stays') return null;
   const nowS = WorldClockApi.getNow().rawValue();
   const called = MixinApi.isBehaved(actor) ? actor.calledToAt(nowS) : null;
   const here = actor.getContainer();
@@ -1086,7 +1089,19 @@ async function placeOffShift(business: BusinessStuff, actor: Stuff): Promise<str
     actor.teleport(dest as Stuff & Container);
     return called;
   }
+  if (answer.kind === 'home') {
+    if (here?.getTemplatePath() === answer.path) return answer.path;
+    const home = await StuffApi.singleton<Stuff>(answer.path).catch((err: unknown) => {
+      console.warn(`EmploymentLogic: home '${answer.path}' did not stand up:`, err);
+      return null;
+    });
+    if (!home || !MixinApi.isContainer(home) || home.isThing()) return null;
+    actor.teleport(home as Stuff & Container);
+    return answer.path;
+  }
   if (here === null) return '';
+  // ⭐ The house's pieces back on the peg first (cast-in-winter D14).
+  if (MixinApi.isEmployed(actor)) await actor.leavingShift();
   // ⭐ Out of the narrative: the departure line, then null.
   MessageApi.scene(actor).topic('act.move').toPeers(Mml.compose`${Mml.actor(actor)} leaves.`).send();
   ContainmentApi.move(actor as Stuff & Containable, null);
@@ -1865,13 +1880,19 @@ export class EmploymentLogic extends ApiLogic {
       if (onSlot && !currentlyOn) {
         this.parkedOff.delete(roundKey);
         business.beginShift(employed, nowRaw);
+        if (MixinApi.isEmployed(actor)) actor.beginsShift();
         moveTo(onSlot);
       } else if (onSlot && currentlyOn && stray) {
         // ⭐ Mid-shift, the hour moved the round to its next stop. A
         // restart re-moves once (the map starts empty).
         moveTo(onSlot);
         business.showShiftStatus(employed);
-      } else if (desired === 'off-shift' && !currentlyOn && business.getOffShift() === 'out') {
+      } else if (
+        desired === 'off-shift' &&
+        !currentlyOn &&
+        MixinApi.isEmployed(actor) &&
+        actor.offShiftPlacement().kind !== 'stays'
+      ) {
         // ⭐ Every tick (persistence-model D15): a visit window that opened
         // this hour brings the regular in; one that closed takes them out.
         this.parkedOff.add(roundKey);

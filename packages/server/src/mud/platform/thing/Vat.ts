@@ -107,7 +107,7 @@ export default class Vat extends VatBase {
   public emptySince = 0;
 
   static fieldMeta: FieldMeta = {
-    emptySince: { persistent: true, runtimeState: true },
+    emptySince: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   constructor() {
