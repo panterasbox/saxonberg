@@ -263,3 +263,40 @@ player's (thermal-slate's one reconcile shape); a body that stays when its
 player drops (absent-body-slate); a sleeping draught, sleep that
 consolidates learning (pharma-slate, wellbeing-slate); loud noise that
 wakes, stealth against a sleeper (physiology-slate 7d).
+
+## History
+
+**The sleep build (MR !756, 2026-11-29 – 30).** Executed sleep-requirements
+through sleep-plan (both retired at the sweep, with sleep-slate). What the
+build decided that the plan didn't, kept here because review starts from it:
+
+- `leftAtS` is an accessor (now while connected), because the shutdown
+  capture never goes through `save()`; it declares `clock: false` (the
+  anchor the night bills from).
+- Pressure reads the calendar hour (there is no synchronous *is the sun up
+  here* read); each metabolism slice reads its own hour.
+- The list of mind verbs is longer than first planned (`charactergen` is
+  exempt, plus records, lists and institutions run through an app); each
+  entry's reason is in `check-command-views.ts`.
+- Pain keeps its own cue logic (its recovery runs on a second axis,
+  relief); `FeltLadder` carries breath and sleepiness.
+- A carried bedroll refuses through the folded-chair gate.
+- Asleep, `~here` names nobody, so a sleeper answers by `reply` or reaches
+  its contacts.
+- The heat term applies only to a sleeper; awake recovery and convalescence
+  read surface × worn.
+- The night is billed at restore (the character-select screen materializes
+  every character) and told at session start.
+- **The drive found:** a sleeper's metabolism was never brought current
+  (every body verb refuses before reading the body), so a night was billed
+  awake after a `wake`; fixed by reconciling at falling asleep and at
+  waking. Also: `sleep` refused a construct as inanimate (the view drops
+  `requiresAnimate`); the harness counted a body returning asleep as never
+  arrived; a drive's bed and floor keep their dirt between runs
+  (`testharness soil … all 0`).
+- **Review (owner):** the night moved from `Avatar` to `Character` (every
+  person), with NPC pressure and an off-stage night
+  (`Stuff.onReturnedToStory`); every far-past guard was deleted for every
+  body, with the dead gap constants; the preference that every organism
+  sleeps by its species is [organism-sleep-slate](../slates/engine/organism-sleep-slate.md).
+

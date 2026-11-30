@@ -214,15 +214,6 @@ export const METABOLIC_DEFAULTS = {
   STEP_SEC: 60,
   /** Max fixed slices before collapsing the remainder into one step. */
   MAX_STEPS: 720,
-  /**
-   * Gaps longer than this (game-seconds) are treated as absence (a
-   * logged-out body, a paused server) and integrate NOTHING — the
-   * fairness override: real-life absence never starves you. ~4
-   * game-hours; a continuously-observed session (the cockpit polls
-   * reserves) never approaches it, so only logout/relog and
-   * long-unobserved bodies trip it.
-   */
-  MAX_REASONABLE_GAP_SEC: 4 * 3600,
 
   /** Digestion buffer sub-capacities (litres), verb-determined. */
   SOLID_CAP_LITRES: 1.5,

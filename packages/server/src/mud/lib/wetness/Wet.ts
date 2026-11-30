@@ -55,8 +55,6 @@ export type SoakOutcome =
 
 /** Wetness dials with seeded-literal fallbacks (pre-warm / test safe). */
 const WET_DEFAULTS = {
-  /** A gap longer than this means absence (logout/relog) — drop it. */
-  MAX_REASONABLE_GAP_SEC: 4 * 3600,
   SECONDS_PER_HOUR: 3600,
 } as const;
 

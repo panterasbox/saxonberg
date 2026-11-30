@@ -38,8 +38,8 @@ of fuel, an ectotherm, a corpse) the body falls back to the passive
 Lazy reconcile-on-read mirroring metabolism: a stamped temperature
 (`stampedTemperatureK`) + a game-time stamp (`thermalClockStamp`), a
 `WorldClockApi.getNow()` now-source that returns `null` (idle) when no
-clock is bootstrapped, a first-touch seed, a linkdead freeze, a far-past
-absence guard (`MAX_REASONABLE_GAP_SEC`), and the `_thermalReconciling`
+clock is bootstrapped, a first-touch seed, a linkdead freeze (the far-past
+absence guard was retired by sleep D14), and the `_thermalReconciling`
 reentry guard.
 
 - **`getTemperature(): Quantity<'K'>` is SYNC.** It reconciles against
@@ -159,7 +159,8 @@ the full biome chain into `lastAmbientK`), exactly as the scalar pull did.
 The census-ratchet `lint:reconcile-chains` holds the line: a new
 `reconcile*` that samples `getTemperature()` / `hostTemperatureK` /
 `getOwnTemperatureK` over its gap without reading a trajectory (or a
-`@samples` marker) fails the gate. The far-past absence guard is now
+`@samples` marker) fails the gate. ⚠ The far-past absence guard below is
+**retired** (sleep D14) — every body integrates its whole gap; it was
 **narrowed to `ThermalRegulation` hosts** — a living body drops a long gap
 (a logout), but dead matter integrates its absence, which is what makes a
 fridge losing power for a week spoil its contents.
@@ -454,8 +455,10 @@ every `look` moved the body it looked at.
   `extraColdLines()` for subclasses), **never more than one game hour
   away** — the cap bounds what the projection holds still (the room, the
   weather). The wake reconciles, which re-arms.
-- ⭐⭐ **The far-past guard drops a gap only for a body with NO wake
-  armed** (`billsTheGap`). Absence is still not billed — a body stood up
+- ⚠ **Retired (sleep D14):** there is no far-past guard on any body now —
+  a player's absence is billed as a night at the return
+  ([sleep.md](./sleep.md)). Historically: **the guard dropped a gap only
+  for a body with NO wake armed** (`billsTheGap`). Absence is still not billed — a body stood up
   from a save with no wake keeps its core — but a resident body whose
   wake fires late (a restart, a day's clock jump) integrates the whole
   gap. ⚠ A player's body is **never** billed for a gap: its absence is a
@@ -1450,3 +1453,4 @@ the drying edge), each pass's purity falls by the mass balance and grades
 it, and a liquor under `minCrystalPurity` is blackstrap. Spent liquor drips
 out over `drainDays` on one wake. `routeVolatile` became `BiomeApi.vent`; a
 boiling solution steams its solvent's vapor.
+- **Sleep build (2026-11-30, MR !756).** The far-past guards are retired (ThermalRegulation's with `billsTheGap`, passive Thermal's); a bed's `warmth` enters the night's rest read through the heat budget. See [sleep.md](./sleep.md).

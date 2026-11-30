@@ -293,8 +293,6 @@ export const HARM_DEFAULTS = {
    * clock by this step; the DRAIN is computed in game-time.
    */
   TICK_INTERVAL_MS: 5_000,
-  /** Presence far-past guard (game-seconds) — mirrors the metabolism guard. */
-  MAX_REASONABLE_GAP_SEC: 4 * 60 * 60,
   /** Laceration bleed: blood litres lost per game-second per unit severity. */
   BLEED_PER_SEC: 0.002,
   /** ⭐ Foreign-body bleed (D6): fraction of the laceration rate an

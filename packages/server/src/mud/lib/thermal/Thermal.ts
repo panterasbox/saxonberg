@@ -139,8 +139,6 @@ declare module "../bulk/Bulkable" {
  * not plan decisions.** Times are GAME-seconds.
  */
 export const THERMAL_DEFAULTS = {
-  /** Far-past absence guard (game-seconds) — reuse metabolism's. */
-  MAX_REASONABLE_GAP_SEC: 4 * 3600,
 
   /**
    * ⭐ How long contents must be HELD at their boiling point before a

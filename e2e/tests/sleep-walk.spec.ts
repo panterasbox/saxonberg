@@ -2,10 +2,9 @@ import { test, expect } from '@playwright/test';
 import { openWorldAs, runCommand } from './helpers';
 
 /**
- * ⭐⭐ **The sleep build's browser walk** — what a person sees (requirements
- * § Blocking drive, the player-facing steps; the system is proved by the
- * wire drive, `packages/wire/tests/sleep.dirty.wire.test.ts`, in the
- * testbed).
+ * ⭐⭐ **The sleep build's browser walk** — what a person sees (the drive's
+ * player-facing steps; the system is proved by the wire drive,
+ * `packages/wire/tests/sleep.dirty.wire.test.ts`, in the testbed).
  *
  * This is where the CONTENT consumers are met as a player meets them:
  *  - the general store sells a bedroll and a nightshirt beside its bed;

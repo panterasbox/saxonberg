@@ -207,8 +207,7 @@ describe("W6b — bodies wake on the game clock", () => {
     absent.setThermalWakeAtS(0); // a body stood up with no wake (a fresh load)
     const before = core(absent);
 
-    jump(24 * 3600); // past MAX_REASONABLE_GAP_SEC, nothing fired
-    expect(24 * 3600).toBeGreaterThan(THERMAL_DEFAULTS.MAX_REASONABLE_GAP_SEC);
+    jump(24 * 3600); // a day, nothing fired
     billed.reconcileThermalRegulation();
     absent.reconcileThermalRegulation();
 

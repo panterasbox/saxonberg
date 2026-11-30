@@ -150,8 +150,6 @@ export const RESPIRATION_DEFAULTS = {
   ANOXIA_FLOOR_PCT: 5,
   /** Dwell at/below the floor before the death seam fires (game-seconds). */
   ANOXIA_LETHAL_SEC: 30,
-  /** Far-past guard (reuse metabolism's 4h) — a gap this long = absence. */
-  MAX_REASONABLE_GAP_SEC: 4 * 3600,
   /**
    * W2: units of air a worn tank yields per REAL second at the surface
    * under supply — faster with depth (Boyle: each breath at depth is

@@ -137,7 +137,7 @@ describe('VitalsMixin wound reconcile — bleed → death', () => {
     });
     const start = bv(b);
     // One huge jump past the 4h guard, then a single read.
-    real += (HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC / SCALE) * 1000 + 10_000;
+    real += ((4 * 3600) / SCALE) * 1000 + 10_000; // past the retired 4 h guard
     expect(bv(b)).toBeLessThan(start); // the whole gap bled
   });
 

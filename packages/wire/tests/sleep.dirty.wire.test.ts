@@ -1,6 +1,6 @@
 /**
  * ⭐⭐ The sleep drive — the exit criterion for the sleep build
- * (requirements § Blocking drive, 20 steps).
+ * (the sleep build's blocking drive, 20 steps; the design is docs/subsystems/sleep.md).
  *
  * Tests build state; this USES it. Asleep is a state of consciousness: the
  * body is taken (its verbs refuse) and the room unseen, the mind's channel

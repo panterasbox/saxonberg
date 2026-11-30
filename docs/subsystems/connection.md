@@ -1232,3 +1232,4 @@ in this subsystem:
   ungateable, and `Avatar.onLinkdead` has a real body.
 
 See [sandbox.md](./sandbox.md).
+- **Sleep build (2026-11-30, MR !756).** A dropped connection is held `connection.dropGraceMs` (two real hours), then signs out from the drop; `Avatar.leftAtS` (an accessor, `clock: false`) anchors the night a return bills. See [sleep.md](./sleep.md).

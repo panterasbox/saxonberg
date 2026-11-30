@@ -157,9 +157,9 @@ over:
 
 ## See also
 
-[sleep-slate](./sleep-slate.md) · `docs/subsystems/sleep.md` ·
+[sleep.md](../../subsystems/sleep.md) · `docs/subsystems/sleep.md` ·
 [mind-slate](./mind-slate.md) (the census, rows 4, 6, 7, 8, 11) ·
 [npc-behavior-slate](./npc-behavior-slate.md) (brains, the `fends`
 candidate) · `docs/subsystems/behavior.md` · physiology-slate Part 7d (loud
 noise wakes; a stealth contest against a sleeper) ·
-`docs/plans/sleep-plan.md` § Review R-2.
+`docs/subsystems/sleep.md` § History.

@@ -52,11 +52,8 @@ const gameNow = (): number => WorldClockApi.getNow().rawValue();
 /**
  * Live through `gameSeconds` of world time, reading as you go.
  *
- * ⚠ Not a convenience — it is what being in the world looks like. Every
- * reconcile arm but the dying clock DROPS a gap longer than
- * `MAX_REASONABLE_GAP_SEC`, because absence must never cost a player
- * anything, so a test that jumps a day in one bound is testing the guard
- * rather than the mechanism.
+ * ⚠ Not a convenience — it is what being in the world looks like: a body
+ * read as it lives, in steps, rather than one bound across a day.
  */
 function live(body: Creature, gameSeconds: number, step = 2000): void {
   body.getConditions();
