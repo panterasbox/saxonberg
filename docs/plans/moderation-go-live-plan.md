@@ -818,6 +818,51 @@ recorded, `retractLine` in `ModerationLogic`: `RecordApi.retract({commandId}, bo
 
 ### W4 — `eject`, `ban`, sessions, addresses
 
+✅ **done (5c2914da7)** — ⚠ **drive steps 14–17 written, NOT run** (no world boots this phase; they need steps 9–13
+first, and Iffy now connects from a run-unique TEST-NET-3 address via the harness's new `forwardedFor`). `eject`,
+`ban` (+ `EjectController`, `BanController`), the place ban at the mover, session end, the door, addresses, the
+evidence. Decided here, not in the plan:
+- ⚠ **Re-planned: the eject walk is over the WAYS, not `getEnclosingPlace`.** A Location is a container and never a
+  containable — rooms do not nest — so "the place above" is where the ways out lead: breadth first over `Traversal`
+  (`lint:graph-walks` refused a hand walk) from the body's place, the first place the node does not cover and no ban
+  bars; the default start (lounge) only when none. The start's neighbors are stood up first (the walk is sync over
+  what is resident); locks do not hold a body being put out.
+- **The place ban has two halves at the mover, no place hook:** `beforeTraverse` (step 2, before combat's flee; its
+  prose is the `moderation-banned-here` sentence set in code because the hook is sync) and the shipped
+  `Containable.onMoved` witness → `ModerationApi.enforcePlaceBan(bodyId)`, plus a call at `Avatar.enter` after warm.
+  By BODY id: a sandbox wire body and its parked field body share a playerId (a test caught it). A deferred way
+  (dorm door, floor stair) names its class template at step 2, so a ban on one instanced room is caught on arrival.
+- A ban at a **channel or realm** refuses the expression there (the W1 question); a place ban says nothing to a line.
+  `Sanction.holdsCharacter`: a character ban holds one character, everything else the account. `chat join` is not
+  refused under a channel ban (reading is free; posting is not).
+- **The door:** `ModerationApi.entryRefusal(subjectKey, playerId|null)`; Login shows the notice and stands up no
+  roster; `embody` and `play` are refused too. ⚠ `appeal` is **not** on Login's allowlist yet — the view does not
+  exist; W5 adds both. A guest from a banned address is refused at the guest door and its session ended.
+- **Addresses:** signup row once, ONE signin row replaced (the requirement's *last* sign-in), guests' anon ids noted
+  too. The three OAuth login strategies are now `passReqToCallback`; `Backend.handleProviderAuth` takes `clientIp`;
+  a refused sign-up is `done(null, false)` (→ `/?auth=failure`, no distinct client message — a gap); the test seam
+  returns 403 `test-login refused: <reason>`. `noteAddress`/`signupRefusal`/`enforcePlaceBan` are ungated statics
+  (the backend has no module stamp to gate on).
+- **Name → offline character (the brief's ask):** the `holder_snapshots` record `PlayerApi.storedNameOf` reads,
+  read the other way (`scope` prefix + `state.NamedMixin.fields.name`, case-insensitive), then `users.playerIds`;
+  two characters of one name are refused (`moderation-ambiguous-name`). ⚠ `holder_snapshots` is `reset: wipe`, so a
+  character that has not signed in since a reset is not findable by name — the line or report still reach them.
+- **Evidence:** account age (`User.createdAt`), character age from the `embody` founding deed's real `createdAt` —
+  ⚠ test-provisioned characters have no deed and `chronicles` is `reset: wipe`, so it often reads *not on record*; a
+  durable character-creation stamp is owed (owner's call) — and prior acts on the account inside the seat's reach.
+- Five reason rows: `moderation-ejected`, `-session-ended`, `-ambiguous-name`, `-signup-refused`, `-ban-cancelled`.
+  No new subcommand collisions (`eject`, `ban` were unused words); no renames.
+- **Census — ways a body comes to stand in a place other than its own walk** (all now caught by `onMoved`):
+  the conveyance ripple (`carriedBy` skips step 2 — a passenger in someone else's vehicle) and `Mobile.teleport`;
+  `teleport` and `goto` verbs; the relocation spell (`MagicLogic`); the TPA ride (`FastTravel`); a sandbox wire body;
+  ferry poler, ford sweep, river drift/sweep/pin (`ReachWarren`, `RiverPlace`, `ReachFloor`), boat sink/capsize,
+  drowning/surfacing (`WaterPlace`, `Band`); a traversal hazard's drop, a parting rope; `fight rush` (thrown through a
+  way); death's shade, `embodyForSession` and `reembody`; the snapshot restore at login; the lounge's satellite
+  seating, a warren draining, a letting evacuation, a destroyed room. Excluded: NPC hands sent to work, items.
+  Vessel passengers (a boat moving with you inside) never change place and are not a way in.
+- Verified: server + wire tsc clean; `test:near` 706 files / 7001 tests green (first run caught a Backend test and the
+  sandbox body-id bug, fixed); moderation unit 45 green; schema-docs 15 green; all 124 `lint:*` but `family` green.
+
 *Decisions:* D6, D7, D8.
 - `eject`: from a place → `ContainmentApi.move` to the first enclosing place that the body's own
   `beforeTraverse`-equivalent check admits, walking outward (`getEnclosingPlace` chain), the default start location
