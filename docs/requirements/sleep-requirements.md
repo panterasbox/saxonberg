@@ -242,17 +242,23 @@ a body that lay down bleeding wakes weak, not dying. *(insurance-slate: the
 cost of where you logged out is inconvenience, never "you died offline".)*
 
 ### S10 · A dropped connection is a sign-out, after a grace (lens 7; owner)
-A connection that drops is forgiven for a grace window — a router blip costs
-nothing, and the body stands as it does today. After the window the drop
-**counts as signing out where the body stood**: it leaves the world exactly
+A connection that drops is forgiven for a long grace window — **two real
+hours** by default, a setting (owner, 2026-11-29: *"at least 30 minutes
+probably more like an hour or maybe 2 hours since that's the tentative
+length of the livestream"*): a streamer whose connection drops mid-show
+keeps their place. Through the window the body stands as it does today,
+held as it was (the shipped linkdead hold), and reconnecting inside it
+resumes exactly there. After the window the drop **counts as signing out
+where the body stood, from the moment it dropped**: it leaves the world exactly
 as a sign-out does, and the night bills from there on return (S8). Nothing
 is left in the world to wake, rob or answer for. The shipped hold still
 keeps a body in the world while it is fighting, dying, in water or being
 carried — dropping is never an escape. *(Owner, 2026-11-29: a dropped body
 put to sleep still needs an answer for when it is woken — and with that
 answer, why sleep it? The in-world absent body, and a setting to keep it,
-are absent-body-slate's. The linkdead freeze goes — decided 2026-09-30 —
-because the body is no longer left frozen in the world.)*
+are absent-body-slate's. The linkdead freeze is bounded by the window
+rather than removed: two real hours are a game day, and a body left
+standing awake for a game day would be billed for a day it never lived.)*
 
 ### S11 · How well you slept (lens 1)
 Rest quality, already the surface and how clean it and the floor are, adds
@@ -367,7 +373,7 @@ in the test scaffold; a bed, a bedroll and a nightshirt are handed or placed.
 16. **A night never kills** — `short · staged`. Lie down with an open, bleeding
     cut and sign out; return eight hours later: alive, not dying.
 17. **A dropped connection** — `short · staged`. Drop the connection (no
-    sign-out) in the open: within the grace window the body stands there;
+    sign-out) in the open, the grace window shortened by its setting for the drive: within it the body stands there;
     after it, the body is gone from the world as if signed out. Reconnect
     hours later: you wake where you stood, told how the night was (rough,
     on the ground). Drop mid-fight: the body stays, as today.
@@ -410,7 +416,8 @@ Observable from outside the code.
    it went, rested by how good the place, the clothes and the warmth were.
 9. However long the absence, a body wakes no worse than hungry and thirsty,
    and never dying.
-10. A dropped connection is free for a grace window, then counts as a
+10. A dropped connection is held as it was for a grace window (two real
+    hours by default), then counts as a
     sign-out where the body stood (never mid-fight, dying, in water or
     carried); reconnecting wakes it there after the night.
 11. A night sweats the innermost layer and the bed; a nightshirt takes it; a
