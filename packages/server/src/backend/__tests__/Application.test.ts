@@ -20,6 +20,7 @@ import "../../test-bootstrap";
 import { spySaveMany } from '../../mud/lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Application } from '../Application';
+import { ExecutionContextApi } from '../../mud/api/execution-context';
 import { ConnectionManager } from '../ConnectionManager';
 import { PersistenceManager, Collections } from '../PersistenceManager';
 import Avatar from '../../mud/lib/character/Avatar';
@@ -110,6 +111,24 @@ function makeFakeAvatar(opts: {
     opts.container === undefined ? ({} as Stuff & Container) : opts.container;
   avatar.executeCommand = opts.executeCommand ?? (async () => undefined);
   return avatar as unknown as Avatar;
+}
+
+
+/**
+ * Application is only ever called under the root frame `Backend` plants at
+ * the network edge (`runRoot(Backend, …)`) — the frame the sign-up door
+ * (`ModerationApi.signupRefusal` / `noteAddress`) admits (moderation D25).
+ */
+function fromBackend(app: Application) {
+  class Backend {}
+  const edge = <T>(fn: () => Promise<T>): Promise<T> =>
+    ExecutionContextApi.runRoot(Backend, 'test', fn, { acting: { system: 'auth' } });
+  return {
+    findOrCreateUserFromProvider: (...a: Parameters<Application['findOrCreateUserFromProvider']>) =>
+      edge(() => app.findOrCreateUserFromProvider(...a)),
+    findOrCreateUserFromGoogle: (...a: Parameters<Application['findOrCreateUserFromGoogle']>) =>
+      edge(() => app.findOrCreateUserFromGoogle(...a)),
+  };
 }
 
 describe('Application', () => {
@@ -439,7 +458,7 @@ describe('Application', () => {
       } as never);
       vi.spyOn(TemplateApi, 'saveTemplate').mockResolvedValue(undefined as never);
 
-      await app.findOrCreateUserFromGoogle(fakeProfile());
+      await fromBackend(app).findOrCreateUserFromGoogle(fakeProfile());
 
       const profileSaves = pm.saves.filter(
         (s) => s.collection === Collections.GoogleProfiles,
@@ -471,7 +490,7 @@ describe('Application', () => {
         { _id: 'user-existing' } as never,
       ]);
 
-      const result = await app.findOrCreateUserFromGoogle(fakeProfile());
+      const result = await fromBackend(app).findOrCreateUserFromGoogle(fakeProfile());
 
       const profileSaves = pm.saves.filter(
         (s) => s.collection === Collections.GoogleProfiles,
@@ -487,7 +506,7 @@ describe('Application', () => {
       pmStubs();
       vi.spyOn(User, 'find').mockRejectedValue(new Error('db unavailable'));
       await expect(
-        app.findOrCreateUserFromGoogle(fakeProfile()),
+        fromBackend(app).findOrCreateUserFromGoogle(fakeProfile()),
       ).rejects.toThrow(/db unavailable/);
     });
 
@@ -505,7 +524,7 @@ describe('Application', () => {
         .mockResolvedValue(undefined as never);
 
       await expect(
-        app.findOrCreateUserFromGoogle(fakeProfile()),
+        fromBackend(app).findOrCreateUserFromGoogle(fakeProfile()),
       ).resolves.toBeDefined();
       // Zero avatars minted; no per-character template forked.
       expect(tmplSave).not.toHaveBeenCalled();

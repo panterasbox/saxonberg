@@ -17,6 +17,15 @@ import { MessageApi } from '../../api/message';
 import { EventApi } from '../../api/event';
 import { Events } from '../../lib/events';
 import StreamRelay from '../idea/StreamRelay';
+import { StreamLogic } from '../idea/api/StreamLogic';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { makeStuff } from '../../lib/security/__tests__/test-setup';
+
+/** As the relay's intake — the only caller of the retraction pair (D25). */
+function asIntake<T>(fn: () => T): T {
+  const intake = makeStuff(() => new StreamLogic());
+  return ExecutionContextApi.runRoot(intake, 'test', fn, { acting: { system: 'test' } });
+}
 import type Avatar from '../../lib/character/Avatar';
 import type { MessageFrame, RelaySpeaker } from '@saxonberg/types';
 
@@ -217,8 +226,8 @@ describe('StreamRelay (pure-mutator, in-memory)', () => {
     relay.deliver('twitch', 'b1', 'twitchdev', a, 'one', false, 'twitch:1');
     relay.deliver('twitch', 'b1', 'twitchdev', b, 'two', false, 'twitch:2');
     relay.deliver('twitch', 'b1', 'twitchdev', a, 'three', false, 'twitch:3');
-    expect(relay.relayIdsBy('twitch', 'b1', 'c-a')).toEqual(['twitch:1', 'twitch:3']);
-    expect(relay.retractRelayed('twitch', 'b1', ['twitch:1', 'twitch:3'], '<em>removed by a moderator</em>')).toBe(2);
+    expect(asIntake(() => relay.relayIdsBy('twitch', 'b1', 'c-a'))).toEqual(['twitch:1', 'twitch:3']);
+    expect(asIntake(() => relay.retractRelayed('twitch', 'b1', ['twitch:1', 'twitch:3'], '<em>removed by a moderator</em>'))).toBe(2);
     const ring = relay.historyFor('twitch', 'b1');
     expect(ring).toHaveLength(3);
     expect(ring.map((f) => f.body)).toEqual([
@@ -244,7 +253,7 @@ describe('StreamRelay (pure-mutator, in-memory)', () => {
       emitted.push([n, p]);
       return undefined as never;
     });
-    relay.retractRelayed('twitch', 'b1', ['twitch:1', 'twitch:2'], '<em>removed by a moderator</em>');
+    asIntake(() => relay.retractRelayed('twitch', 'b1', ['twitch:1', 'twitch:2'], '<em>removed by a moderator</em>'));
     // The overlay sentinel is never a player; only the tuned player's screens hear it.
     expect(asked).toEqual(['p1']);
     expect(tuned).toEqual([
@@ -267,7 +276,12 @@ describe('StreamRelay (pure-mutator, in-memory)', () => {
 
   it('a retraction on a channel nobody holds open tells nobody', () => {
     const emit = vi.spyOn(EventApi, 'emit').mockReturnValue(undefined as never);
-    expect(relay.retractRelayed('twitch', 'nowhere', ['twitch:1'], 'x')).toBe(0);
+    expect(asIntake(() => relay.retractRelayed('twitch', 'nowhere', ['twitch:1'], 'x'))).toBe(0);
     expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('⛔ only the relay\'s intake may find or retract a chatter\'s lines (D25)', () => {
+    expect(() => relay.relayIdsBy('twitch', 'b1', 'c-a')).toThrow(/denied/);
+    expect(() => relay.retractRelayed('twitch', 'b1', ['twitch:1'], 'x')).toThrow(/denied/);
   });
 });

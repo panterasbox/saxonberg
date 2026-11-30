@@ -274,17 +274,14 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
     beforeTraverse(via: Exit): TraversalGuard {
       const barred = this.placeBanAt(ModeratedMixin.farSideNode(via));
       if (barred !== null) {
-        // ⚠ A crossing's refusal is prose (`TraversalGuard.reason`), and
-        // this hook is sync, so the notice's facts are set in the
-        // `moderation-banned-here` row's own sentence here.
-        const f = barred.noticeFor(ModerationApi.now(), via.farSideName()).facts as Record<string, unknown>;
+        // The notice is the `moderation-banned-here` row's; this hook is
+        // sync, so the crossing words it (`traverse`, D25).
+        const notice = barred.noticeFor(ModerationApi.now(), via.farSideName());
         return {
           ok: false,
           gate: 'veto',
-          reason:
-            `You are banned from ${String(f.where)} by ${String(f.seat)} (${String(f.rule)}), ` +
-            `${String(f.until)}. To appeal, type \`conduct appeal ${barred.entry()}\`.`,
-          context: { reason: 'moderation-banned-here', entry: barred.entry() },
+          refusal: notice,
+          context: { reason: notice.reason, entry: barred.entry() },
         };
       }
       const inner = (Base.prototype as { beforeTraverse?: (v: Exit) => TraversalGuard }).beforeTraverse;

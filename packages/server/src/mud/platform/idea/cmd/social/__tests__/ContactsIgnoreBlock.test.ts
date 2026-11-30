@@ -83,4 +83,11 @@ describe('ignore / block', () => {
     expect(refusedWith(await run(block, {}, context('block')))).toBe('list-needs-person');
     expect(bea.contactsByLabel(BLOCKED_LIST)).toEqual([]);
   });
+
+  it('⛔ a line that did not say who spoke puts nobody on the list (D25)', async () => {
+    vi.spyOn(ModerationApi, 'subjectOfLine').mockReturnValue(new Refusal('list-speaker-unknown', {}));
+    const ignore = makeStuff(() => new ContactsIgnoreController());
+    expect(refusedWith(await run(ignore, { msg: '3' }, context('ignore', { 3: 'cmd-3' })))).toBe('list-speaker-unknown');
+    expect(bea.contactsByLabel(IGNORED_LIST)).toEqual([]);
+  });
 });

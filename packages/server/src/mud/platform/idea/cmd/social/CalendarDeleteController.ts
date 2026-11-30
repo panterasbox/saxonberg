@@ -1,5 +1,5 @@
 /**
- * CalendarDeleteController — `calendar strike <id> [--as <holder>]`: take
+ * CalendarDeleteController — `calendar delete <id> [--as <holder>]`: take
  * an entry off a calendar (front-page-sources W8 C3). IO only: the holder
  * refuses an id it does not have (`calendar-no-such-entry`) and decides
  * who may write.

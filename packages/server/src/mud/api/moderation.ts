@@ -29,6 +29,7 @@ import { SecurityApi } from './security';
 import { CallSecurity, TestOnly } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { ModuleApi } from './module';
+import { ExecutionContextApi, FrameKind } from './execution-context';
 import { Mixins } from '../lib/mixin';
 import { MixinApi } from './mixin';
 import type { Stuff } from '../lib/stuff/Stuff';
@@ -177,6 +178,12 @@ export interface BanEvidence {
   priorEntries: number;
   /** Those acts by kind (`mute ×2`). */
   priorActs: string[];
+  /**
+   * From {@link ModerationApi.evidence}: whether the seat must say yes
+   * before the ban lands — an account or network ban (D20). Absent on an
+   * act's answer.
+   */
+  confirm?: boolean;
 }
 
 export type ActAnswer = ActDone | Refusal;
@@ -352,19 +359,29 @@ export interface ConductCode {
 }
 
 /**
- * ⭐ The network boundary (moderation-go-live W5): the caller is the root
- * of the stack, or a class the mud loader never stamped — which is only
- * ever `Backend`, as the target of the root frame it plants at the network
- * → Application edge (`runRoot(Backend, …)`). Only the framework, the Api
- * tier and `backend/` may plant a frame at all (the frame-mutator
- * allowlist, call-security.md), and every frame mud code pushes has a
- * Stuff or a stamped class as its target — so nothing in the world, no
- * controller, script or eval, can stand here.
+ * ⭐ The network boundary (moderation-go-live W5; tightened D25): the call
+ * is made by the boundary code ITSELF — no frame at all (the process
+ * edge), or exactly one frame below it, a ROOT frame whose target is a
+ * class the mud loader never stamped. That is `Backend`, as the target of
+ * the root it plants at the network → Application edge (`runRoot(Backend,
+ * …)`); Application's own methods are not proxy-mediated, so its call to
+ * `noteAddress` / `signupRefusal` lands with that root on top. ⛔ A
+ * null-target root is not admitted (the relay readers', a fork's collect —
+ * work that may run world code), nor any frame pushed above a root: a
+ * Stuff, a controller, a script or an eval always has its own frame on top.
+ * Only the framework, the Api tier and `backend/` may plant a root at all
+ * (the frame-mutator allowlist, call-security.md). The mud tier cannot
+ * import `Backend` to name it (`lint:imports`; the import would also close
+ * a cycle through Application), so "the root of a class nothing stamped"
+ * is the identity it can check.
  */
-const FromNetworkBoundary = SecurityPolicies.Custom(
-  (caller) => caller === null || (typeof caller === 'function' && ModuleApi.lookup(caller) === null),
-  'FromNetworkBoundary',
-);
+const FromNetworkBoundary = SecurityPolicies.Custom(() => {
+  const stack = ExecutionContextApi.getCallStack();
+  if (stack.length === 0) return true;
+  if (stack.length !== 1) return false;
+  const { kind, target } = stack[0]!;
+  return kind === FrameKind.Root && typeof target === 'function' && ModuleApi.lookup(target) === null;
+}, 'FromNetworkBoundary');
 
 /** The relay's intake (`StreamLogic`) asks about an external chatter's line (D10). */
 const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
@@ -391,6 +408,28 @@ const FromTheSpeakerItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
     (caller as Stuff & { moderationSubject(): ModerationSubject }).moderationSubject().key ===
       (args[1] as ModerationSubject | undefined)?.key,
 });
+
+/**
+ * A body asks about the account IT answers for: the caller composes
+ * `ModeratedMixin` and the subject key it names is its own (the acts in
+ * force it reads before a line leaves, a crossing, the notices it is owed;
+ * the warm at `Avatar.enter`). ⛔ Never another person's acts.
+ */
+const FromTheSubjectItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+  where: (caller, _target, _method, args) =>
+    MixinApi.isModerated(caller as Stuff) &&
+    (caller as Stuff & { moderationSubject(): ModerationSubject }).moderationSubject().key === args[0],
+});
+
+/**
+ * A player's own lists (`contacts ignore` · `contacts block`, D9/D25):
+ * the only callers of the who-is-this reads, which answer as the acting
+ * player knows the person.
+ */
+const FromPersonalLists = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/cmd/social/ContactsIgnoreController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/social/ContactsBlockController'),
+);
 
 const LOGIC_PATH = '/platform/idea/api/moderation';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -476,20 +515,28 @@ export class ModerationApi {
   }
 
   /**
-   * Who `words` names: `twitch:<login>` / `kick:<login>` → the linked
-   * account; a character name → that character's account. Reads accounts,
-   * never belief — resolving someone here makes no character recognize them.
+   * Who a player's `words` name, for their own lists (D25): a character
+   * name → that character's account, named back in the words typed (D4).
+   * ⛔ A platform login (`twitch:` / `kick:`) is refused
+   * (`list-no-platform-login`) — it would tell any player which character
+   * a stream account is. Reads accounts, never belief — resolving someone
+   * here makes no character recognize them.
    */
+  @CallSecurity(FromPersonalLists)
   public static resolveSubject(words: string): Promise<ModerationSubject | Refusal> {
     return logic().resolveSubject(words);
   }
 
   /**
    * Who said the line a command composed (its `commandId`, read off the
-   * gutter of the screen it was delivered to): the speaker's account. A
-   * line the act ring no longer holds, or an NPC's, is refused
-   * (`moderation-no-such-line`). Reads the reaction layer, never belief.
+   * gutter of the acting player's screen), for their own lists (D25): the
+   * speaker's account, named as THIS player knows them. A line that did
+   * not tell the player who spoke — signed anonymously, or a speaker they
+   * do not recognize or who is disguised — is refused
+   * (`list-speaker-unknown`); a line the act ring no longer holds, or an
+   * NPC's, `list-no-such-line`.
    */
+  @CallSecurity(FromPersonalLists)
   public static subjectOfLine(commandId: string): ModerationSubject | Refusal {
     return logic().subjectOfLine(commandId);
   }
@@ -498,7 +545,7 @@ export class ModerationApi {
    * ⭐ The evidence a ban is confirmed on (D20), BEFORE it lands: every
    * check `act` would refuse on — who, where, the grant, the judge — runs
    * first, so a seat that may not enter the ban is refused and never asked
-   * to confirm.
+   * to confirm. `confirm` says whether this ban asks for a yes at all.
    */
   public static evidence(request: ActRequest): Promise<BanEvidence | Refusal> {
     return logic().evidence(request);
@@ -512,6 +559,7 @@ export class ModerationApi {
    *
    * @nothing no realm ban in force holds them.
    */
+  @CallSecurity(FromLogin)
   public static entryRefusal(subjectKey: string, playerId: string | null): Promise<Refusal | null> {
     return logic().entryRefusal(subjectKey, playerId);
   }
@@ -599,12 +647,14 @@ export class ModerationApi {
     return logic().retractRelayed(relayIds);
   }
 
-  /** Load a subject's acts from the record into the live cache (load on use). */
+  /** Load a subject's acts from the record into the live cache (load on use) — a body, for its own account. */
+  @CallSecurity(FromTheSubjectItself)
   public static warm(subjectKey: string): Promise<void> {
     return logic().warm(subjectKey);
   }
 
-  /** A warmed subject's acts in force now, on the moderation clock. */
+  /** A warmed subject's acts in force now, on the moderation clock — a body, for its own account. */
+  @CallSecurity(FromTheSubjectItself)
   public static activeSanctions(subjectKey: string): readonly Sanction[] {
     return logic().activeSanctions(subjectKey);
   }

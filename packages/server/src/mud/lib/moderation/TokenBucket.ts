@@ -58,6 +58,12 @@ export class TokenBucket {
     return Math.ceil(((1 - this._tokens) / this._refillPerSec) * 1000);
   }
 
+  /** Is the bucket full at `now` — nothing taken that has not refilled (an idle bucket)? */
+  isFull(now: number): boolean {
+    this.refill(now);
+    return this._tokens >= this._burst;
+  }
+
   /** Tokens on hand at `now` (fractional). */
   tokensAt(now: number): number {
     this.refill(now);

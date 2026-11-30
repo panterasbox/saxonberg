@@ -86,21 +86,32 @@ export default class ModerationRegistry extends Idea {
   private chatters: Map<string, string> = new Map();
   /** `<twitch user id>|<channel>` → whether Helix said they moderate it, and when. */
   private twitchMods: Map<string, { mod: string | false; at: number }> = new Map();
+  /** `commandId` → the subject whose line it composed, for a report's evidence (D25). Bounded. */
+  private speakers: Map<string, string> = new Map();
   /** Trips being written (a hold, a breaker), so one burst writes one. */
   private pending: Set<string> = new Set();
   /** null until loaded: automod dials a seat tuned, by setting key. */
   private tuned: Map<string, string> | null = null;
 
-  /** A subject's folded acts, or null when it has not been warmed. */
+  /**
+   * A subject's folded acts, or null when it has not been warmed (or was
+   * let go: nothing of theirs was in force when it was last the oldest
+   * touched — a later question warms it again). With `at`, the read
+   * counts as a touch (D25).
+   */
   @CallSecurity(ModerationLogicCallers)
-  public sanctionsOf(subjectKey: string): readonly Sanction[] | null {
-    return this.sanctions.get(subjectKey) ?? null;
+  public sanctionsOf(subjectKey: string, at?: number): readonly Sanction[] | null {
+    const list = this.sanctions.get(subjectKey) ?? null;
+    if (list !== null && at !== undefined) {
+      this.keepBounded(this.sanctions, subjectKey, list, (l) => !l.some((x) => x.isActiveAt(at)));
+    }
+    return list;
   }
 
-  /** Replace a subject's cached acts (a warm, or the rewrite after an act). */
+  /** Replace a subject's cached acts (a warm, or the rewrite after an act), at `at`. */
   @CallSecurity(ModerationLogicCallers)
-  public setSanctions(subjectKey: string, list: readonly Sanction[]): void {
-    this.sanctions.set(subjectKey, [...list]);
+  public setSanctions(subjectKey: string, list: readonly Sanction[], at: number): void {
+    this.keepBounded(this.sanctions, subjectKey, [...list], (l) => !l.some((x) => x.isActiveAt(at)));
   }
 
   /** The node modes, or null when they have not been loaded. */
@@ -124,7 +135,8 @@ export default class ModerationRegistry extends Idea {
   /** Note that `subjectKey` spoke under slow mode `entry` at `at`. */
   @CallSecurity(ModerationLogicCallers)
   public noteLineUnder(entry: number, subjectKey: string, at: number): void {
-    this.lastLines.set(`${entry}|${subjectKey}`, at);
+    // A slow mode's wait is at most an hour: a line older than that holds nobody.
+    this.keepBounded(this.lastLines, `${entry}|${subjectKey}`, at, (last) => at - last > SLOW_MAX_MS);
   }
 
   /** Has the entry counter been seeded from the record? */
@@ -175,48 +187,57 @@ export default class ModerationRegistry extends Idea {
     this.filter = filter;
   }
 
-  /** The bucket under `key`, made by `make` the first time. */
+  /** The bucket under `key`, made by `make` the first time; a full bucket idle elsewhere is let go (D25). */
   @CallSecurity(ModerationLogicCallers)
-  public bucket(key: string, make: () => TokenBucket): TokenBucket {
-    let b = this.buckets.get(key);
-    if (!b) {
-      b = make();
-      this.buckets.set(key, b);
-    }
+  public bucket(key: string, make: () => TokenBucket, at: number): TokenBucket {
+    const b = this.buckets.get(key) ?? make();
+    this.keepBounded(this.buckets, key, b, (x) => x.isFull(at));
     return b;
   }
 
-  /** The timestamp ring under `key` (the logic prunes and pushes it). */
+  /**
+   * The timestamp ring under `key` (the logic prunes and pushes it). A
+   * ring with nothing since `since` (the counting window's start) is let
+   * go when it is the oldest touched (D25).
+   */
   @CallSecurity(ModerationLogicCallers)
-  public stamps(key: string): number[] {
-    let ring = this.stampRings.get(key);
-    if (!ring) {
-      ring = [];
-      this.stampRings.set(key, ring);
-    }
+  public stamps(key: string, since: number): number[] {
+    const ring = this.stampRings.get(key) ?? [];
+    this.keepBounded(this.stampRings, key, ring, (r) => r.length === 0 || r[r.length - 1]! < since);
     return ring;
   }
 
-  /** The lines a person said lately at a node (the logic prunes and pushes it). */
+  /** The lines a person said lately at a node (the logic prunes and pushes it); let go as `stamps`. */
   @CallSecurity(ModerationLogicCallers)
-  public said(key: string): Array<{ at: number; text: string }> {
-    let ring = this.saidRings.get(key);
-    if (!ring) {
-      ring = [];
-      this.saidRings.set(key, ring);
-    }
+  public said(key: string, since: number): Array<{ at: number; text: string }> {
+    const ring = this.saidRings.get(key) ?? [];
+    this.keepBounded(this.saidRings, key, ring, (r) => r.length === 0 || r[r.length - 1]!.at < since);
     return ring;
   }
 
-  /** The first-hour subjects that spoke at a node lately, and when. */
+  /** The first-hour subjects that spoke at a node lately, and when; let go as `stamps`. */
   @CallSecurity(ModerationLogicCallers)
-  public newcomers(nodeKey: string): Map<string, number> {
-    let m = this.newcomerMaps.get(nodeKey);
-    if (!m) {
-      m = new Map();
-      this.newcomerMaps.set(nodeKey, m);
-    }
+  public newcomers(nodeKey: string, since: number): Map<string, number> {
+    const m = this.newcomerMaps.get(nodeKey) ?? new Map<string, number>();
+    this.keepBounded(this.newcomerMaps, nodeKey, m, (x) => ![...x.values()].some((seen) => seen >= since));
     return m;
+  }
+
+  /**
+   * ⭐ How the working maps stay bounded with no sweep (D25): the key just
+   * touched moves to the back of its map, and the oldest-touched few at
+   * the front are let go if they are idle — a full bucket, a ring with
+   * nothing in its window, a subject with nothing in force. A key in use
+   * keeps moving back, so only what nobody touches reaches the front.
+   */
+  private keepBounded<V>(map: Map<string, V>, key: string, value: V, idle: (v: V) => boolean): void {
+    map.delete(key);
+    let looked = 0;
+    for (const [k, v] of map) {
+      if (looked++ >= TRIM_PER_TOUCH) break;
+      if (idle(v)) map.delete(k);
+    }
+    map.set(key, value);
   }
 
   /** Let `subjectKey`'s next line pass automod once (a released line). */
@@ -274,6 +295,28 @@ export default class ModerationRegistry extends Idea {
     }
   }
 
+  /**
+   * Note who composed a line automod admitted (D25) — how a report's
+   * evidence tells a DM the reported person sent from one somebody else
+   * did, since a delivered frame keeps no speaker. Not a record; bounded,
+   * the oldest forgotten first.
+   */
+  @CallSecurity(ModerationLogicCallers)
+  public noteSpeaker(commandId: string, subjectKey: string): void {
+    this.speakers.delete(commandId);
+    this.speakers.set(commandId, subjectKey);
+    if (this.speakers.size > SPEAKER_CAP) {
+      const oldest = this.speakers.keys().next().value;
+      if (oldest !== undefined) this.speakers.delete(oldest);
+    }
+  }
+
+  /** Who composed the line `commandId`, when it is still remembered. */
+  @CallSecurity(ModerationLogicCallers)
+  public speakerOf(commandId: string): string | null {
+    return this.speakers.get(commandId) ?? null;
+  }
+
   @CallSecurity(ModerationLogicCallers)
   public chatterId(key: string): string | null {
     return this.chatters.get(key) ?? null;
@@ -300,3 +343,9 @@ export default class ModerationRegistry extends Idea {
 
 /** How many unlinked chatters' logins the registry remembers. */
 const CHATTER_CAP = 5000;
+/** The longest a slow mode spaces one person's lines (1–3600 seconds). */
+const SLOW_MAX_MS = 3600 * 1000;
+/** How many of a map's oldest-touched keys each touch looks at. */
+const TRIM_PER_TOUCH = 2;
+/** How many lines' speakers a report's evidence can still tell apart. */
+const SPEAKER_CAP = 5000;

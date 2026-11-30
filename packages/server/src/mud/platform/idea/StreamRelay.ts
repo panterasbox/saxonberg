@@ -39,6 +39,8 @@ import { EventApi } from '../../api/event';
 import { Events } from '../../lib/events';
 import { Mml } from '../../api/mml';
 import { TokenBucket } from '../../lib/moderation/TokenBucket';
+import { CallSecurity } from '../../lib/security/decorators';
+import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type {
   MessageFrame,
   RelaySpeaker,
@@ -71,6 +73,13 @@ export interface RelayChannelRef {
 }
 
 const StreamRelayBase = Idea;
+
+/**
+ * The relay's intake (`StreamLogic`) is the only caller of the retraction
+ * pair (moderation-go-live D25): a platform's delete or ban is what removes
+ * a relayed line, never a caller in the world.
+ */
+const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
 
 export default class StreamRelay extends StreamRelayBase {
   /**
@@ -391,6 +400,7 @@ export default class StreamRelay extends StreamRelayBase {
    * (their ban or timeout there) retracts. Matched on the speaker's
    * `externalId`, never on a display name.
    */
+  @CallSecurity(FromStreamLogic)
   public relayIdsBy(service: Service, key: string, externalId: string): string[] {
     const out: string[] = [];
     for (const frame of this.historyFor(service, key)) {
@@ -414,6 +424,7 @@ export default class StreamRelay extends StreamRelayBase {
    * changed. A channel nobody holds open has no ring, no tuned player and
    * no overlay, so nothing is told.
    */
+  @CallSecurity(FromStreamLogic)
   public retractRelayed(service: Service, key: string, relayIds: readonly string[], body: string): number {
     const ids = [...new Set(relayIds.filter((id) => id !== ''))];
     if (ids.length === 0) return 0;

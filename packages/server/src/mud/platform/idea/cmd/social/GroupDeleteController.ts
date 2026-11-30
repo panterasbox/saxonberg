@@ -1,5 +1,5 @@
 /**
- * GroupDeleteController — `group disband <name>`: disband a group (owner only) (over {@link GroupControllerBase}).
+ * GroupDeleteController — `group delete <name>`: disband a group (owner only) (over {@link GroupControllerBase}).
  */
 
 import type { CommandContext } from '../../../../api/command';

@@ -52,7 +52,11 @@ A **`Sanction`** is an act folded with its amendments (`--extend`, `--for`,
 **nothing is scheduled to lift anything**; a lapsed act simply stops
 answering. `ModerationRegistry` (a lazily created singleton) caches active
 sanctions per subject, warmed on first use and at `Avatar.enter`; node modes
-and tunes are loaded on the first warm.
+and tunes are loaded on the first warm. Its working maps (sanctions, automod's
+buckets and rings, slow-mode lines) stay bounded **on touch, with no timer**:
+a touch moves its key to the back and lets the oldest-touched idle keys go — a
+full bucket, a ring with nothing in its window, a subject with nothing in force
+(warmed again on its next question), a slow line over an hour old (D25).
 
 **Holds and sentences.** A *hold* ends itself and never outlives
 `moderation.holdBackstop` (14d): a seat's longer duration is **clamped** to the
@@ -77,7 +81,11 @@ reported line or person), `--entry <#>`, or a name — a body in the world, else
 a stored character name (`holder_snapshots`; two characters of one name are
 refused `moderation-ambiguous-name`), or `twitch:<login>` / `kick:<login>`. A
 subject is the **account** (`user:<id>`) for a player — every character of the
-account answers — or `<service>:<id>` for an unlinked relay chatter.
+account answers — or `<service>:<id>` for an unlinked relay chatter. A seat
+sees meta identity by design; a PLAYER's own lists do not (§ Ignore and block).
+The account-keyed reads are gated (D25): `activeSanctions`/`warm` to a moderated
+body about its own account, `entryRefusal` to `Login`, `resolveSubject`/
+`subjectOfLine` to the two list controllers.
 
 A **`ModerationNode`** is where an expression lands and the one coverage
 rule: `realm` ⊃ a place's enclosing places ⊃ a place; `channel:<id>`;
@@ -121,9 +129,9 @@ appoint`, `job apply`), never deeper than `verb subcommand target`.
 
 | command | does |
 |---|---|
-| `mod mute [who]` | refuses expression at a node; `--emote-only`; `--everyone` with `--emote-only` or `--slow <s>` is a node **mode**; `--extend`, `--for`, `--rule`, `--lift` amend an `--entry` |
+| `mod mute [who]` | refuses expression at a node; `--emote-only`; `--everyone` with `--emote-only` or `--slow <s>` is a node **mode** (`--slow` with `--emote-only` is refused, `moderation-flags-conflict`); `--extend`, `--for`, `--rule`, `--lift` amend an `--entry` |
 | `mod eject [who]` | out of a place — breadth first over the **ways** (`Traversal`) to the first place the node does not cover and no ban bars, the start location only if none; out of a channel; `--realm` ends the sessions |
-| `mod ban [who]` | `--character` (default) · `--account` · `--network`; a place or character ban lands at once with the evidence printed; an account or network ban confirms on the evidence (`--yes` skips) |
+| `mod ban [who]` | `--character` (default) · `--account` · `--network` (two at once refused, `moderation-flags-conflict`); `ModerationApi.evidence` says whether the ban asks for a yes (`confirm` — an account or network ban; `--yes` skips); otherwise it lands at once with the evidence printed |
 | `mod delete <#>` | retracts a line everywhere it was delivered (below) |
 | `mod` / `mod queue` | the queue in reach |
 | `mod entry <#>` | one entry, with its evidence; `--release` runs automod's held line |
@@ -168,7 +176,9 @@ appeal (and the bare read of the public code) runs at the door. A session is end
 
 `account_addresses` keeps the signup address once and ONE row for the last
 sign-in (guests' anonymous ids too), written by `backend/Application.ts`
-through `ModerationApi.noteAddress` (gated `FromNetworkBoundary`). A network
+through `ModerationApi.noteAddress` (gated `FromNetworkBoundary`: no frame,
+or exactly one root frame whose target is a class the mud loader never stamped —
+`runRoot(Backend, …)`; a null-target root or any body's frame is refused). A network
 ban refuses a **new** account or a guest mint from a held address
 (`signupRefusal`); an existing account in good standing is never locked out.
 ⛔ **No Api returns an address and no verb shows one** — the only read is the
@@ -192,7 +202,13 @@ replacement. A Twitch delete is the relay's, not this record's: see
 
 A report's **evidence** is cut at filing from the reporter's own record
 (`RecordApi.recent`, the lines they were delivered) — up to
-`moderation.report.evidenceLines`. ⛔ No read ever returns the reporter. The
+`moderation.report.evidenceLines`. The reporter's consent covers what was
+said to them, not third parties' private talk (D25): **by line**, the lines
+ending at the reported one where it landed, less any private line (a DM, a
+private frequency) whose speaker is neither the reporter nor the reported;
+**by name**, only the reported person's own lines. A line's speaker is read
+from a bounded ring automod notes as each line leaves (DMs included), else the
+act ring; an unknown speaker counts as a third party. ⛔ No read ever returns the reporter. The
 **queue** is `report`/`flag`/`appeal` rows in reach with no later act or
 resolve that refers to them; an act taken `--report <#>` answers it. **Every
 appeal awaits a second reviewer** — no verb in this build decides one.
@@ -225,6 +241,11 @@ Two reserved contact lists on the person, `ignored` and `blocked` (see
 characters. **Ignore** drops every communicative frame from that speaker in
 `Avatar.filterMessage` — never held, recorded or backfilled; an anonymous
 channel line names nobody and is never dropped (ignoring cannot unmask).
+A **player's** list names only a person the player could name (D25): by line,
+an anonymous line or a speaker they do not recognize (a stranger, a disguise
+that masks who they are) is refused `list-speaker-unknown`, and a known speaker
+is named as the player knows them, never by account; by name, the words typed
+are echoed; a `twitch:`/`kick:` login is refused `list-no-platform-login`.
 **Block** refuses every way past the room — `dm`, `reply`, `tell`, a group DM
 invitation, a remote emote — **as for someone not in the world**, word for
 word (`CommsMixin.unreachableAmong`). See [social-graph.md](./social-graph.md).
@@ -236,7 +257,9 @@ Relayed chat (see [streaming.md](./streaming.md)) is asked
 mode, automod — before delivery. A linked chatter's subject is their account.
 Twitch's own `message_delete` and `clear_user_messages` retract the relayed
 lines in game and on the overlay (`StreamApi.retractInbound`; no moderation
-entry — the act was Twitch's). `--twitch` on `mod mute`/`mod ban` also times out or
+entry — the act was Twitch's). Only the relay's intake (`StreamLogic`) may call
+`StreamRelay.retractRelayed`/`relayIdsBy`, and only the relay emits
+`Events.RelayRetracted` (D25). `--twitch` on `mod mute`/`mod ban` also times out or
 bans on Twitch through Helix when the seat's own token reads them as a mod of
 that channel (`moderator:manage:banned_users`,
 `user:read:moderated_channels`, granted through `/auth/twitch/reauth`).

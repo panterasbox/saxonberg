@@ -3,16 +3,18 @@
  * of three levels (moderation-go-live W4, D6, D7, D8, D20).
  *
  * Input and output only: it binds the way in, the node, the level, the
- * length and the rule. For an account or network ban (a sentence) it first
- * shows the evidence `ModerationApi.evidence` returns — which refuses a
- * seat that may not enter the ban before anything is asked — and asks for
- * a yes (`--yes` skips); a character or place ban lands at once and prints
- * the same evidence with its result. `--entry <#>` changes a ban through
+ * length and the rule — two levels at once are refused
+ * (`moderation-flags-conflict`), never settled. It first asks
+ * `ModerationApi.evidence`, which refuses a seat that may not enter the ban
+ * before anything is asked and says whether this ban wants a yes (an
+ * account or network ban, D20): then it shows the evidence and asks
+ * (`--yes` skips); otherwise the ban lands at once and prints the same
+ * evidence with its result. `--entry <#>` changes a ban through
  * `ModerationApi.amend`. Every decision is the record's; a refusal is
  * passed on unread and its row words it.
  */
 
-import { CommandController } from '../../../../lib/command/CommandController';
+import { ModControllerBase } from './ModControllerBase';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
@@ -44,7 +46,7 @@ interface BanModel extends CommandModel {
   twitch?: boolean;
 }
 
-export default class ModBanController extends CommandController<BanModel> {
+export default class ModBanController extends ModControllerBase<BanModel> {
   async execute(model: BanModel, context: CommandContext): Promise<void> {
     if (model.entry !== undefined) {
       const change: AmendChange = {
@@ -63,7 +65,13 @@ export default class ModBanController extends CommandController<BanModel> {
       commandId = context.interactive?.resolveGutter(Number(model.msg)) ?? null;
       if (commandId === null) return this.refuse(context, new Refusal('moderation-no-such-line', {}));
     }
-    const level: BanLevel = model.network === true ? 'network' : model.account === true ? 'account' : 'character';
+    // One level, or none (a character ban); a second is refused, never settled.
+    const levels = (['character', 'account', 'network'] as const).filter((l) => model[l] === true);
+    const [given, also] = levels;
+    if (also !== undefined) {
+      return this.refuse(context, new Refusal('moderation-flags-conflict', { flags: levels.map((l) => `--${l}`).join(' and ') }));
+    }
+    const level: BanLevel = given ?? 'character';
     const request: ActRequest = {
       act: 'ban',
       level,
@@ -78,10 +86,10 @@ export default class ModBanController extends CommandController<BanModel> {
       ...(model.twitch === true ? { twitch: true } : {}),
     };
 
-    // ⭐ A sentence is confirmed on the evidence first (D20).
-    if (level !== 'character' && model.yes !== true) {
-      const evidence = await ModerationApi.evidence(request);
-      if (evidence instanceof Refusal) return this.refuse(context, evidence);
+    // ⭐ A sentence is confirmed on the evidence first (D20) — when the record says this one asks.
+    const evidence = model.yes === true ? null : await ModerationApi.evidence(request);
+    if (evidence instanceof Refusal) return this.refuse(context, evidence);
+    if (evidence?.confirm === true) {
       const asker = context.requireInteractive('a yes to the ban');
       if (!asker) return;
       const yes = await asker
@@ -91,7 +99,7 @@ export default class ModBanController extends CommandController<BanModel> {
     }
 
     // ⭐ *Also on Twitch* (D10), offered only when it stands.
-    if (model.twitch !== true && (await ModBanController.alsoOnTwitch(request, context))) request.twitch = true;
+    if (model.twitch !== true && (await this.alsoOnTwitch(request, context))) request.twitch = true;
     const answer = await ModerationApi.act(request);
     if (answer instanceof Refusal) return this.refuse(context, answer);
     const lines = [`You ban ${answer.name ?? 'them'}. Entry ${answer.entry}: ${answer.publicLine}.`];
@@ -100,27 +108,8 @@ export default class ModBanController extends CommandController<BanModel> {
       lines.push('Cut to the two-week backstop: only the operator, as judge, enters a longer sentence.');
     }
     if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by the operator.');
-    if (answer.twitch) lines.push(ModBanController.twitchLine(answer.twitch));
+    if (answer.twitch) lines.push(this.twitchLine(answer.twitch));
     return this.say(context, lines);
-  }
-
-  /**
-   * Ask the seat whether to enter the ban on Twitch too, when it is offered
-   * (D10). No screen to ask on — a script — is a no.
-   */
-  private static async alsoOnTwitch(request: ActRequest, context: CommandContext): Promise<boolean> {
-    const offer = await ModerationApi.twitchOffer(request);
-    if (offer === null || !context.interactive) return false;
-    return context.interactive
-      .promptConfirm(`Also on Twitch — ${offer.as === 'ban' ? 'ban them from' : 'time them out in'} #${offer.channel}?`, 'no')
-      .catch(() => false);
-  }
-
-  /** What Twitch said, in the seat's words. */
-  private static twitchLine(twitch: { called: boolean; ok: boolean }): string {
-    return twitch.ok
-      ? 'Also on Twitch: entered in Twitch chat, under your own Twitch name.'
-      : 'Also on Twitch: Twitch refused it — the act stands in the game only.';
   }
 
   /** The evidence, in the seat's words. */

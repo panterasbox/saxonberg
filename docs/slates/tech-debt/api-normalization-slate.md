@@ -729,3 +729,6 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    produced (`Character`), and the account half on `Avatar`. Slated as
    [moderation-slate § 27](../society/moderation-slate.md); the split is a host change the pass
    should not undo.
+6. **`StreamRelay.deliver` and `Events.RelayMessage` are open** — the same hole the retraction pair
+   had until D25 gated it to `StreamLogic` and the relay: anyone holding the relay can put a line
+   on a channel's tuned screens and overlays as any chatter.

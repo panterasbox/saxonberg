@@ -6,14 +6,15 @@
  * number this screen resolves to the line's command — or a name typed),
  * the node (`--in` / `--at` / `--realm`), the length and the rule, and
  * the lighter forms (`--emote-only`; `--everyone` with `--emote-only` or
- * `--slow <seconds>` for the node itself), and hands them to
+ * `--slow <seconds>` for the node itself — never both: a conflict is
+ * refused, `moderation-flags-conflict`), and hands them to
  * `ModerationApi.act`; with `--entry <#>` it hands the
  * change to `ModerationApi.amend`. Who may act, where, for how long, and
  * whether a length is cut to the backstop are the record's to decide; a
  * refusal is passed on unread and its row words it.
  */
 
-import { CommandController } from '../../../../lib/command/CommandController';
+import { ModControllerBase } from './ModControllerBase';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
@@ -38,7 +39,7 @@ interface MuteModel extends CommandModel {
   twitch?: boolean;
 }
 
-export default class ModMuteController extends CommandController<MuteModel> {
+export default class ModMuteController extends ModControllerBase<MuteModel> {
   async execute(model: MuteModel, context: CommandContext): Promise<void> {
     if (model.entry !== undefined) {
       const change: AmendChange = {
@@ -57,8 +58,12 @@ export default class ModMuteController extends CommandController<MuteModel> {
       commandId = context.interactive?.resolveGutter(Number(model.msg)) ?? null;
       if (commandId === null) return this.refuse(context, new Refusal('moderation-no-such-line', {}));
     }
-    // `--slow` is a node's mode, so it is always `--everyone`.
+    // `--slow` and `--emote-only` ask for different modes: refused, never settled.
     const slow = model.slow !== undefined;
+    if (slow && model.emoteOnly === true) {
+      return this.refuse(context, new Refusal('moderation-flags-conflict', { flags: '--slow and --emote-only' }));
+    }
+    // `--slow` is a node's mode, so it is always `--everyone`.
     const request: ActRequest = {
       act: slow ? 'slow' : model.emoteOnly === true ? 'emote-only' : 'mute',
       ...(model.everyone === true || slow ? { everyone: true } : {}),
@@ -75,7 +80,7 @@ export default class ModMuteController extends CommandController<MuteModel> {
     };
     // ⭐ *Also on Twitch* (D10): offered — and asked — only when the record
     // says it stands; `--twitch` answers yes up front.
-    if (model.twitch !== true && (await ModMuteController.alsoOnTwitch(request, context))) request.twitch = true;
+    if (model.twitch !== true && (await this.alsoOnTwitch(request, context))) request.twitch = true;
     const answer = await ModerationApi.act(request);
     if (answer instanceof Refusal) return this.refuse(context, answer);
     const whom = answer.name ?? 'them';
@@ -90,25 +95,6 @@ export default class ModMuteController extends CommandController<MuteModel> {
     return this.report(context, answer, head);
   }
 
-  /**
-   * Ask the seat whether to enter the act on Twitch too, when it is offered
-   * (`mod ban` asks the same). No screen to ask on — a script — is a no.
-   */
-  private static async alsoOnTwitch(request: ActRequest, context: CommandContext): Promise<boolean> {
-    const offer = await ModerationApi.twitchOffer(request);
-    if (offer === null || !context.interactive) return false;
-    return context.interactive
-      .promptConfirm(`Also on Twitch — ${offer.as === 'ban' ? 'ban them from' : 'time them out in'} #${offer.channel}?`, 'no')
-      .catch(() => false);
-  }
-
-  /** What Twitch said, in the seat's words. */
-  private static twitchLine(twitch: { called: boolean; ok: boolean }): string {
-    return twitch.ok
-      ? 'Also on Twitch: entered in Twitch chat, under your own Twitch name.'
-      : 'Also on Twitch: Twitch refused it — the act stands in the game only.';
-  }
-
   /** The record's answer, in the seat's own words — or its refusal, passed on. */
   private report(context: CommandContext, answer: ActAnswer, head: string): void {
     if (answer instanceof Refusal) return this.refuse(context, answer);
@@ -117,7 +103,7 @@ export default class ModMuteController extends CommandController<MuteModel> {
       lines.push('Cut to the two-week backstop: only the operator, as judge, enters a longer sentence.');
     }
     if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by the operator.');
-    if (answer.twitch) lines.push(ModMuteController.twitchLine(answer.twitch));
+    if (answer.twitch) lines.push(this.twitchLine(answer.twitch));
     MessageApi.scene(context.commandGiver)
       .topic('shell.result')
       .toSelf(Mml.text(`\n${lines.join('\n')}\n`))

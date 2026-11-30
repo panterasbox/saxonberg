@@ -454,7 +454,7 @@ async function warmImpl(subjectKey: string): Promise<void> {
   if (registry().nodeModes() === null) await loadModes();
   if (registry().tunedDials() === null) await loadTunes();
   const acts = await ModerationEvent.find<ModerationEvent>({ subjectKey, kind: 'act' });
-  registry().setSanctions(subjectKey, await foldActs(acts));
+  registry().setSanctions(subjectKey, await foldActs(acts), now());
 }
 
 /**
@@ -683,11 +683,11 @@ function automodRefusalImpl(subject: ModerationSubject, nodeKey: string, ask: Au
   const burst = Math.trunc(dial(isNew ? AppSettingKeys.moderationAutomodNewAccountBurst : AppSettingKeys.moderationAutomodFloodBurst));
   const perMinute = dial(isNew ? AppSettingKeys.moderationAutomodNewAccountPerMinute : AppSettingKeys.moderationAutomodFloodPerMinute);
   const here = `${subject.key}|${nodeKey}`;
-  const bucket = reg.bucket(`${here}|${burst}/${perMinute}`, () => new TokenBucket(Math.max(1, burst), perMinute / 60, at));
+  const bucket = reg.bucket(`${here}|${burst}/${perMinute}`, () => new TokenBucket(Math.max(1, burst), perMinute / 60, at), at);
   let flood: 'burst' | 'repeats' | null = bucket.tryTake(at) ? null : 'burst';
   if (flood === null && ask.text !== null && ask.text.trim() !== '') {
-    const said = reg.said(here);
     const since = at - automodWindow();
+    const said = reg.said(here, since);
     while (said.length > 0 && said[0]!.at < since) said.shift();
     const folded = sameness(ask.text);
     const before = said.filter((l) => l.text === folded).length;
@@ -768,7 +768,7 @@ function tripFlood(subject: ModerationSubject, node: ModerationNode, at: number,
  * starts again). The words are never kept.
  */
 function noteFiltered(subject: ModerationSubject, node: ModerationNode, at: number): void {
-  const ring = registry().stamps(`filtered|${subject.key}`);
+  const ring = registry().stamps(`filtered|${subject.key}`, at - automodWindow());
   prune(ring, at - automodWindow());
   ring.push(at);
   if (ring.length < Math.trunc(dial(AppSettingKeys.moderationAutomodHostFilterFlags))) return;
@@ -799,10 +799,10 @@ function noteForBreaker(subject: ModerationSubject, node: ModerationNode, at: nu
   if (node.kind() === 'realm') return;
   const reg = registry();
   const since = at - automodWindow();
-  const lines = reg.stamps(`node|${node.key()}`);
+  const lines = reg.stamps(`node|${node.key()}`, since);
   prune(lines, since);
   lines.push(at);
-  const newcomers = reg.newcomers(node.key());
+  const newcomers = reg.newcomers(node.key(), since);
   for (const [k, seen] of newcomers) if (seen < since) newcomers.delete(k);
   if (isNew) newcomers.set(subject.key, at);
   const overRate = lines.length > perWindow(dial(AppSettingKeys.moderationAutomodBreakerNodePerMinute));
@@ -1195,7 +1195,7 @@ function barredAt(body: Stuff, node: ModerationNode): boolean {
 /** A warmed subject's acts in force now. */
 function activeOf(subjectKey: string): Sanction[] {
   const at = now();
-  return (registry().sanctionsOf(subjectKey) ?? []).filter((s) => s.isActiveAt(at));
+  return (registry().sanctionsOf(subjectKey, at) ?? []).filter((s) => s.isActiveAt(at));
 }
 
 /** How far the walk out looks before it falls back to the default start. */
@@ -1527,7 +1527,9 @@ async function evidenceImpl(asked: ActRequest): Promise<BanEvidence | Refusal> {
       what: level === 'character' ? 'a permanent act' : `an ${level} ban`,
     });
   }
-  return evidenceFor(actor, aimed.subject);
+  // ⭐ Only a sentence's level is confirmed first (D20): the record says
+  // so, and the verb asks only when told (D25).
+  return { ...(await evidenceFor(actor, aimed.subject)), confirm: level !== 'character' };
 }
 
 /* ─────────────────────────── act ──────────────────────────────────── */
@@ -2070,6 +2072,48 @@ async function resolveSubjectImpl(words: string): Promise<ModerationSubject | Re
 }
 
 /**
+ * ⭐ Who a PLAYER'S words name, for their own lists (`contacts ignore` ·
+ * `block`; D25): a character name, echoed back as typed (D4). ⛔ Never a
+ * platform login — that would answer, for any player, which character a
+ * Twitch or Kick account is linked to (the relay-speaker ignore is a
+ * recorded gap).
+ */
+async function listSubjectNamedImpl(words: string): Promise<ModerationSubject | Refusal> {
+  const typed = String(words ?? '').trim();
+  if (/^(twitch|kick):/i.test(typed)) return new Refusal('list-no-platform-login', { name: typed });
+  return resolveSubjectImpl(typed);
+}
+
+/**
+ * ⭐ Who said a line, as the ACTING person was told (D25): a line signed
+ * anonymously (a channel's `handle`), or one whose speaker the viewer does
+ * not recognize — a stranger, or a disguise that masks who they are — is
+ * refused `list-speaker-unknown`; otherwise the name is the one THIS viewer
+ * knows them by (a channel's `bare` name, or the viewer's own recognition),
+ * never the account's. A line the act ring no longer holds, or an NPC's,
+ * is `list-no-such-line`. Recognition is read now, not at the line: a
+ * viewer who has since learned who spoke may name them.
+ */
+function listSubjectOfLineImpl(commandId: string): ModerationSubject | Refusal {
+  const noLine = new Refusal('list-no-such-line', {});
+  const subject = subjectOfLineImpl(commandId);
+  if (subject instanceof Refusal) return noLine;
+  const info = ReactionApi.actInfo(commandId);
+  const speaker = info ? StuffApi.findById(info.subjectId) : undefined;
+  if (!info || !speaker) return noLine;
+  const viewer: unknown = ExecutionContextApi.getActor();
+  const unknown = new Refusal('list-speaker-unknown', {});
+  if (info.form === 'handle') return unknown;
+  if (info.form === 'bare') {
+    return { ...subject, name: speaker.describeFor(viewer instanceof Stuff ? viewer : undefined, 'bare') };
+  }
+  if (!(viewer instanceof Stuff) || !MixinApi.isBeliefStore(viewer)) return unknown;
+  if (MixinApi.isDisguisable(speaker) && (speaker.getDisguise()?.masksIdentity ?? false)) return unknown;
+  const known = viewer.knownNameOf(speaker.getIdentityPath() ?? '');
+  return known === null ? unknown : { ...subject, name: known };
+}
+
+/**
  * ⭐ A character NOT in the world, by name (W4): the record a signed-out
  * body leaves — its `holder_snapshots` row, the one `PlayerApi
  * .storedNameOf` reads playerId → name — read the other way, name →
@@ -2113,16 +2157,43 @@ function channelTagOf(tags: readonly string[] | undefined): string | null {
 }
 
 /**
- * ⭐ A report's evidence (D14): read, in the REPORTER's own acting context,
- * from the reporter's own delivered frames (`RecordApi.recent` derives its
- * owner from who is acting — no other person's record can be read here),
- * and COPIED into the entry. By line: the lines ending at the reported one
- * that landed where it did — the same channel, or (said in a place) the
- * other speech of places. By name: the reporter's last speech, anywhere.
- * Nothing undelivered is ever evidence; a line not in the record leaves
- * the report with what there is.
+ * The account a delivered line's speaker answers for: as automod noted it
+ * when the line left (every expression, DMs included), else off its act
+ * (the reaction layer); null when neither remembers it or the speaker has
+ * no account (an NPC, a narration).
  */
-async function evidenceFrom(commandId: string | null): Promise<ModerationEvidence[]> {
+function speakerKeyOf(row: { commandId?: string }): string | null {
+  if (row.commandId === undefined) return null;
+  const noted = registry().speakerOf(row.commandId);
+  if (noted !== null) return noted;
+  const info = ReactionApi.actInfo(row.commandId);
+  const speaker = info ? StuffApi.findById(info.subjectId) : undefined;
+  return speaker && MixinApi.isModerated(speaker) ? speaker.moderationSubject().key : null;
+}
+
+/**
+ * ⭐ A report's evidence (D14; narrowed D25): read, in the REPORTER's own
+ * acting context, from the reporter's own delivered frames
+ * (`RecordApi.recent` derives its owner from who is acting — no other
+ * person's record can be read here), and COPIED into the entry. The
+ * reporter's consent covers what was said to them, not what third parties
+ * said to each other in private:
+ *
+ *   - by line: the lines ending at the reported one that landed where it
+ *     did — the same channel, or (said in a place) the other speech of
+ *     places — less any PRIVATE line (a DM, a private frequency) whose
+ *     speaker is neither the reporter nor the person reported;
+ *   - by name: only the reported person's own lines, anywhere.
+ *
+ * Nothing undelivered is ever evidence; a line not in the record leaves
+ * the report with what there is. A line whose speaker the act ring no
+ * longer knows counts as a third party's.
+ */
+async function evidenceFrom(
+  commandId: string | null,
+  subjectKey: string,
+  reporterKey: string | null,
+): Promise<ModerationEvidence[]> {
   const rows = await RecordApi.recent(300);
   const limit = evidenceLimit();
   const speech = (topic: string): boolean => MessageApi.isCommunicative(topic);
@@ -2138,14 +2209,22 @@ async function evidenceFrom(commandId: string | null): Promise<ModerationEvidenc
     if (idx < 0) return [];
     const reported = rows[idx]!;
     const tag = channelTagOf(reported.tags);
+    const consented = (r: (typeof rows)[number]): boolean => {
+      if (r === reported || !(r.tags ?? []).includes(MessageApi.Tags.Privacy.Private)) return true;
+      const speaker = speakerKeyOf(r);
+      return speaker !== null && (speaker === subjectKey || speaker === reporterKey);
+    };
     picked = rows
       .slice(0, idx + 1)
       .filter((r) =>
         r === reported ||
         (tag !== null ? (r.tags ?? []).includes(tag) : channelTagOf(r.tags) === null && speech(r.topic)),
-      );
+      )
+      .filter(consented);
   } else {
-    picked = rows.filter((r) => speech(r.topic) || channelTagOf(r.tags) !== null);
+    picked = rows.filter(
+      (r) => (speech(r.topic) || channelTagOf(r.tags) !== null) && speakerKeyOf(r) === subjectKey,
+    );
   }
   return picked.slice(-limit).map((r) => ({ at: r.at, topic: r.topic, tags: [...(r.tags ?? [])], body: r.body }));
 }
@@ -2175,7 +2254,11 @@ async function reportImpl(request: FileRequest): Promise<FileAnswer> {
     subject = found;
   }
   if (subject === null) return new Refusal('moderation-needs-person', { act: 'report' });
-  const evidence = await evidenceFrom(commandId);
+  const evidence = await evidenceFrom(
+    commandId,
+    subject.key,
+    MixinApi.isModerated(actor) ? actor.moderationSubject().key : null,
+  );
   const row = await append({
     kind: 'report',
     subjectKey: subject.key,
@@ -2626,13 +2709,13 @@ export class ModerationLogic extends ApiLogic {
   /** See {@link ModerationApi.resolveSubject}. */
   @CallSecurity(ModerationApiCallers)
   public resolveSubject(words: string): Promise<ModerationSubject | Refusal> {
-    return resolveSubjectImpl(words);
+    return listSubjectNamedImpl(words);
   }
 
   /** See {@link ModerationApi.subjectOfLine}. */
   @CallSecurity(ModerationApiCallers)
   public subjectOfLine(commandId: string): ModerationSubject | Refusal {
-    return subjectOfLineImpl(commandId);
+    return listSubjectOfLineImpl(commandId);
   }
 
   /** See {@link ModerationApi.warm}. */
@@ -2645,7 +2728,7 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public activeSanctions(subjectKey: string): readonly Sanction[] {
     const at = now();
-    return (registry().sanctionsOf(subjectKey) ?? []).filter((s) => s.isActiveAt(at));
+    return (registry().sanctionsOf(subjectKey, at) ?? []).filter((s) => s.isActiveAt(at));
   }
 
   /** See {@link ModerationApi.modeRefusal}. */
@@ -2717,7 +2800,11 @@ export class ModerationLogic extends ApiLogic {
   /** See {@link ModerationApi.automodRefusal}. */
   @CallSecurity(ModerationApiCallers)
   public automodRefusal(nodeKey: string, subject: ModerationSubject, ask: AutomodAsk): Refusal | null {
-    return automodRefusalImpl(subject, nodeKey, ask);
+    const refused = automodRefusalImpl(subject, nodeKey, ask);
+    // A line that leaves: remember whose it was, for a report's evidence (D25).
+    const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
+    if (refused === null && ask.filtered !== true && commandId) registry().noteSpeaker(commandId, subject.key);
+    return refused;
   }
 
   /** See {@link ModerationApi.tune}. */

@@ -331,7 +331,7 @@ node defaults to where that line landed. By name the node must be given, except 
   (§ 2's three families). `help mute` says so in its first line. ⚠ *Re-planned at W1:* `lint:subcommand-words`
   ratchets different-act pairs at 49, and a flat `mute` made `chat mute` the 50th. The common word stays with the
   owner's named act; the channel's own attention verbs are now **`chat hush` / `chat unhush`** (nothing outside
-  `chat.yaml` sent them). Say if the word is wrong — the alternative is a stated ceiling rise.
+  `chat.yaml` sent them). Say if the word is wrong — the alternative is a stated ceiling rise. *(Reverted at W11, D22.)*
 - `delete` — no top-level collision; subcommands only.
 - `block` — no emote, no verb; `Sealable`/boundary code uses "block" in prose only.
 - `report` / `reports` — two views, one word each, different audiences; `reports` is the noun whose subcommands are
@@ -555,6 +555,32 @@ paths told every connected screen when the holders are knowable. Now `RecordApi.
 (channel + relay ids) — the mirror of `deliver`'s `RelayMessage` — which `BroadcastFeed` scopes to the owning channel's
 overlays exactly as it scopes relay chat. `Events.LineRetracted` is deleted. Supersedes N15's event and § W3's
 "every Interactive / every overlay".
+
+**D25 — The independent audit's fixes** *(coordinator, 2026-11-30, at /finalize; each decided, none re-opened)*.
+(1) A PLAYER's list names a person only as the player could: by line, an anonymous channel line (`handle`) or a
+speaker the player does not recognize (a stranger, a disguise masking who they are) is refused `list-speaker-unknown`;
+a line names the speaker as THIS player knows them (a channel's `bare` name, else the viewer's recognition), never by
+account. The act ring carries the signing `form` for that. By name, the words typed are echoed (D4), and
+`twitch:`/`kick:` logins are refused `list-no-platform-login` (ignoring a relayed chatter is a recorded gap).
+`contacts show` still renders an entry by its playerId's current name — acceptable only because an entry now comes
+from an identified speaker or a typed name; a recognition that knew someone under a false name would see the true one
+there (residual). Seats (`mod …`) still see meta identity by design. (2) The open statics are gated:
+`resolveSubject`/`subjectOfLine` to the two list controllers, `activeSanctions`/`warm` to a moderated body asking
+about its own account, `entryRefusal` to `Login`. (3) A report's evidence: by name, only the reported person's own
+lines; by line, D14's rule less any private line whose speaker is neither the reporter nor the reported. A line's
+speaker is read from a bounded ring automod notes as each line leaves (DMs included), else the act ring; unknown counts
+as a third party. (4) `StreamRelay.retractRelayed`/`relayIdsBy` are gated to `StreamLogic`, and `RelayRetracted`'s
+emit to the relay (by module id — the class import would close a load cycle); `deliver`/`RelayMessage` are slated
+(api-normalization § 8.5). (5) `FromNetworkBoundary` admits no frame, or exactly one root frame whose target is an
+unstamped class (`runRoot(Backend, …)`) — not a null-target root, not a body's root. (6) The reverted renames' last
+words are gone (`wiki undelete`; master's comments restored). (7) `ModerationApi.evidence` says whether a ban asks for
+a yes (`confirm`); `mod ban` asks only when told. Two levels, or `--slow` with `--emote-only`, are refused
+`moderation-flags-conflict`. The Twitch helpers live on `ModControllerBase`. The place-ban crossing hands its notice
+to `traverse` as a `Refusal` on the guard, which words it by the `moderation-banned-here` row. (8) `ModerationRegistry`'s
+working maps stay bounded on touch: each touch moves its key back and lets the oldest-touched idle keys go (a full
+bucket, a ring with nothing in its window, a subject with nothing in force, a slow line older than an hour); no timer.
+⚠ The **Moderate** line-menu item is refreshed only on hire and at sign-in: a quit, a dismissal or an office handoff
+shows at the next sign-in. Every act re-checks the seat, so a stale item only offers a menu that refuses.
 
 **D18 — The names of the drive and the walk.** `packages/wire/tests/moderation-go-live.dirty.wire.test.ts`
 (dirty: it leaves record rows and archived subjects), `packages/wire/tests/moderation-go-live.soak.dirty.wire.test.ts`,

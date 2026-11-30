@@ -326,6 +326,16 @@ does not remove it (`contacts remove`/`clear` do). Still owner-only: nobody is
 told they were ignored or blocked. What each does at delivery is
 [comms.md](./comms.md) § Moderation and [moderation.md](./moderation.md).
 
+⭐ **Who the words name is as the PLAYER knows them** (D25). By line
+(`--msg <#>`), a line that did not say who spoke — an anonymous channel post,
+a stranger, a disguised speaker — is refused `list-speaker-unknown`; a known
+speaker is named as this player knows them (a channel's name for everyone, or
+their own recognition), never by account. By name, the reply echoes the words
+typed. A stream login (`twitch:`/`kick:`) is refused `list-no-platform-login`:
+it would tell anyone which character a stream account is. ⚠ `contacts show`
+renders an entry by its playerId's current name — acceptable because an entry
+only ever comes from an identified speaker or a typed name.
+
 ## Related
 
 - [grouping.md](./grouping.md) — the `GroupApi` facade,

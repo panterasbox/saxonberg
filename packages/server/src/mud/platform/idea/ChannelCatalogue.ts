@@ -508,6 +508,10 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
         commandId,
         subject: speaker,
         scope: reactionScope,
+        // A channel that signs the line one way for everyone says so: a
+        // personal list may name an anonymous speaker by line only when
+        // the line named them (moderation-go-live D25).
+        ...(form !== 'concise' ? { form } : {}),
       });
     }
 

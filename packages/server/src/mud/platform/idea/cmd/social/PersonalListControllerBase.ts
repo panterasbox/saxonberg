@@ -4,9 +4,12 @@
  * contact lists, or take them off with `--lift`.
  *
  * Input and output only. Who the words name is the moderation record's
- * answer (`ModerationApi.resolveSubject` — a name, `twitch:`/`kick:` — or
- * `ModerationApi.subjectOfLine` for the line on this screen's gutter):
- * accounts, never belief. The list is the person's own
+ * answer, as THIS player may know it (D25): `ModerationApi.resolveSubject`
+ * for a name — echoed as typed; a platform login is refused — or
+ * `ModerationApi.subjectOfLine` for the line on this screen's gutter, which
+ * refuses a line that did not tell the player who spoke (anonymous, a
+ * stranger, a disguise) and otherwise names them as the player knows them,
+ * never by their account. The list is the person's own
  * (`listPerson` on `ContactsMixin`); what the list DOES to
  * delivery is `ignores()` / `blocks()`, asked by the producers — nothing
  * here decides it.
@@ -47,7 +50,7 @@ export abstract class PersonalListControllerBase extends CommandController<Perso
       const commandId = context.interactive?.resolveGutter(Number(model.msg)) ?? null;
       if (commandId === null) return this.refuse(context, new Refusal('list-no-such-line', {}));
       subject = ModerationApi.subjectOfLine(commandId);
-      if (subject instanceof Refusal) return this.refuse(context, new Refusal('list-no-such-line', {}));
+      if (subject instanceof Refusal) return this.refuse(context, subject);
     } else if (model.who !== undefined && model.who.trim() !== '') {
       subject = await ModerationApi.resolveSubject(model.who);
       if (subject instanceof Refusal) return this.refuse(context, subject);

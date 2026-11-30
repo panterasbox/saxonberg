@@ -48,7 +48,7 @@ import { ConcealmentLevels } from '../concealment/ConcealmentLevel';
 import type { ConcealmentLevel } from '../concealment/ConcealmentLevel';
 import type { Enablement } from '../locomotion/Enablement';
 import type { Stuff, EvictionContext } from '../stuff/Stuff';
-import type { VetoResult } from '../errors';
+import type { Refusal, VetoResult } from '../errors';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
 import type { Boundary } from './Boundary';
@@ -168,6 +168,12 @@ export interface TraversalGuard {
   unseen?: true;
   /** ⭐ On a refusal: what would let you through, as data (D8). */
   works?: WayWorks;
+  /**
+   * ⭐ On a refusal from a SYNC hook (`beforeTraverse`) that cannot word its
+   * row: the refusal itself, worded by the crossing (`traverse`, which is
+   * async) into `reason` before the guard leaves it (moderation-go-live D25).
+   */
+  refusal?: Refusal;
 }
 
 /**

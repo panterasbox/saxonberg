@@ -23,6 +23,8 @@ import { Backend } from '../Backend';
 import EventRegistry from '../../mud/platform/idea/EventRegistry';
 import { EventApi } from '../../mud/api/event';
 import { Events } from '../../mud/lib/events';
+import StreamRelay from '../../mud/platform/idea/StreamRelay';
+import { ExecutionContextApi } from '../../mud/api/execution-context';
 import { StreamApi } from '../../mud/api/stream';
 import { StuffApi } from '../../mud/api/stuff';
 import { ShadowApi } from '../../mud/api/shadow';
@@ -61,6 +63,13 @@ function show(phase: StreamShowCore['phase']): StreamShowCore {
     client: null,
     rotation: { pinned: null, skip: [] },
   };
+}
+
+
+/** Only the relay emits `RelayRetracted` (moderation D25): emit as one. */
+function asRelay(fn: () => void): void {
+  const relay = Object.create(StreamRelay.prototype) as object;
+  ExecutionContextApi.runRoot(relay, 'retractRelayed', fn, { acting: { system: 'test' } });
 }
 
 describe('BroadcastFeed — one feed per streamer', () => {
@@ -181,21 +190,21 @@ describe('BroadcastFeed — one feed per streamer', () => {
     channels.pb = { twitch: 'second' };
     await feed.addConnection('a1', 'pa');
     await feed.addConnection('b1', 'pb');
-    EventApi.emit(Events.RelayRetracted, {
+    asRelay(() => EventApi.emit(Events.RelayRetracted, {
       service: 'twitch',
       channelKey: 'k1',
       channelHandle: 'owner',
       relayIds: ['twitch:m-1', 'twitch:m-2'],
       body: '<em>removed by a moderator</em>',
-    });
+    }));
     // The same handle on another service is a different channel.
-    EventApi.emit(Events.RelayRetracted, {
+    asRelay(() => EventApi.emit(Events.RelayRetracted, {
       service: 'youtube',
       channelKey: 'y1',
       channelHandle: 'owner',
       relayIds: ['youtube:x'],
       body: '<em>removed by a moderator</em>',
-    });
+    }));
     await flush();
     expect(of('a1', 'line-retracted').map((s) => s.envelope)).toEqual([
       expect.objectContaining({ type: 'line-retracted', relayId: 'twitch:m-1', body: '<em>removed by a moderator</em>' }),
