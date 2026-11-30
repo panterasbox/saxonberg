@@ -17,7 +17,7 @@ import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
-import { ModerationApi, type ActAnswer, type AmendChange } from '../../../../api/moderation';
+import { ModerationApi, type ActAnswer, type ActRequest, type AmendChange } from '../../../../api/moderation';
 import { Refusal } from '../../../../lib/errors';
 
 interface MuteModel extends CommandModel {
@@ -35,6 +35,7 @@ interface MuteModel extends CommandModel {
   emoteOnly?: boolean;
   everyone?: boolean;
   slow?: string;
+  twitch?: boolean;
 }
 
 export default class MuteController extends CommandController<MuteModel> {
@@ -58,7 +59,7 @@ export default class MuteController extends CommandController<MuteModel> {
     }
     // `--slow` is a node's mode, so it is always `--everyone`.
     const slow = model.slow !== undefined;
-    const answer = await ModerationApi.act({
+    const request: ActRequest = {
       act: slow ? 'slow' : model.emoteOnly === true ? 'emote-only' : 'mute',
       ...(model.everyone === true || slow ? { everyone: true } : {}),
       ...(slow ? { slowSeconds: Number(model.slow) } : {}),
@@ -70,7 +71,12 @@ export default class MuteController extends CommandController<MuteModel> {
       ...(model.place !== undefined ? { place: model.place } : {}),
       ...(model.duration !== undefined ? { duration: model.duration } : {}),
       ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
-    });
+      ...(model.twitch === true ? { twitch: true } : {}),
+    };
+    // ⭐ *Also on Twitch* (D10): offered — and asked — only when the record
+    // says it stands; `--twitch` answers yes up front.
+    if (model.twitch !== true && (await MuteController.alsoOnTwitch(request, context))) request.twitch = true;
+    const answer = await ModerationApi.act(request);
     if (answer instanceof Refusal) return this.refuse(context, answer);
     const whom = answer.name ?? 'them';
     const head =
@@ -84,6 +90,25 @@ export default class MuteController extends CommandController<MuteModel> {
     return this.report(context, answer, head);
   }
 
+  /**
+   * Ask the seat whether to enter the act on Twitch too, when it is offered
+   * (`ban` asks the same). No screen to ask on — a script — is a no.
+   */
+  private static async alsoOnTwitch(request: ActRequest, context: CommandContext): Promise<boolean> {
+    const offer = await ModerationApi.twitchOffer(request);
+    if (offer === null || !context.interactive) return false;
+    return context.interactive
+      .promptConfirm(`Also on Twitch — ${offer.as === 'ban' ? 'ban them from' : 'time them out in'} #${offer.channel}?`, 'no')
+      .catch(() => false);
+  }
+
+  /** What Twitch said, in the seat's words. */
+  private static twitchLine(twitch: { called: boolean; ok: boolean }): string {
+    return twitch.ok
+      ? 'Also on Twitch: entered in Twitch chat, under your own Twitch name.'
+      : 'Also on Twitch: Twitch refused it — the act stands in the game only.';
+  }
+
   /** The record's answer, in the seat's own words — or its refusal, passed on. */
   private report(context: CommandContext, answer: ActAnswer, head: string): void {
     if (answer instanceof Refusal) return this.refuse(context, answer);
@@ -92,6 +117,7 @@ export default class MuteController extends CommandController<MuteModel> {
       lines.push('Cut to the two-week backstop: only the operator, as judge, enters a longer sentence.');
     }
     if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by the operator.');
+    if (answer.twitch) lines.push(MuteController.twitchLine(answer.twitch));
     MessageApi.scene(context.commandGiver)
       .topic('shell.result')
       .toSelf(Mml.text(`\n${lines.join('\n')}\n`))

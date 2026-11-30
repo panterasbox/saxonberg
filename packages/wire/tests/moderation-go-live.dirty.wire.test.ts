@@ -54,6 +54,18 @@
  *   at a name nobody in the world has — and none reaches Bea).
  *   ⚠ Written, NOT run in W7 (no world boots in this phase).
  *
+ * - **W8** — steps 20, 21, 23 over the STAGED Twitch (`/auth/test-twitch`:
+ *   the running relay's `TwitchClient` talks to a fake Twitch over its
+ *   injected transport): a linked chatter's line relays to Bea and to the
+ *   host's overlay; Twitch's delete retracts it from both; Twitch's ban of
+ *   the chatter retracts their lines; an unlinked chatter's filtered word
+ *   reaches neither, and once muted by `twitch:<login>` their next line
+ *   reaches nobody; the founder — linked, staged as one of the host's Twitch
+ *   mods — is asked *also on Twitch* and the timeout is recorded, while Dee
+ *   (not a Twitch mod) is not asked; the muted linked player's `tune` post
+ *   is refused.
+ *   ⚠ Written, NOT run in W8 (no world boots in this phase).
+ *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
  *
@@ -64,6 +76,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
+import WebSocket from 'ws';
 import { spawnSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -142,6 +155,72 @@ const note = (line: string): void => {
   record.push(line);
 };
 
+/* ─── the staged Twitch (W8) ─── */
+
+/** A run-unique suffix for staged Twitch logins and message ids. */
+const RUN = String(Date.now() % 1_000_000);
+
+/** Drive Twitch's side of the wire (`TestHooks.stageTwitch`). */
+async function twitch(op: string, spec: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const res = await fetch(`${SERVER_URL()}/auth/test-twitch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ op, ...spec }),
+  });
+  const out = (await res.json()) as Record<string, unknown>;
+  if (!res.ok) throw new Error(`test-twitch ${op} failed (${res.status}): ${JSON.stringify(out)}`);
+  return out;
+}
+
+/** The Twitch user id `test-login` gives a handle's linked account. */
+const twitchIdOf = (handle: string): string => `e2e:${handle.replace(/[^a-z0-9_-]/gi, '').toLowerCase()}`;
+
+/** Poll until `ok` answers true, or fail after `ms`. */
+async function until(what: string, ok: () => Promise<boolean>, ms = 15_000): Promise<void> {
+  const deadline = Date.now() + ms;
+  while (!(await ok())) {
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
+/** An envelope off the overlay socket. */
+type OverlayEnvelope = { type?: string; relayId?: string; text?: string; body?: string };
+
+/** The host's overlay — the broadcast socket opened with their own token, as OBS opens it. */
+class Overlay {
+  readonly heard: OverlayEnvelope[] = [];
+  private constructor(private readonly ws: WebSocket) {
+    ws.on('message', (data) => this.heard.push(JSON.parse(String(data)) as OverlayEnvelope));
+  }
+
+  static async open(token: string): Promise<Overlay> {
+    const ws = new WebSocket(`${SERVER_URL().replace(/^http/, 'ws')}/?broadcast=${encodeURIComponent(token)}`);
+    await new Promise<void>((resolve, reject) => {
+      ws.once('open', () => resolve());
+      ws.once('error', reject);
+    });
+    return new Overlay(ws);
+  }
+
+  async await(what: string, match: (e: OverlayEnvelope) => boolean, ms = 15_000): Promise<OverlayEnvelope> {
+    let hit: OverlayEnvelope | undefined;
+    await until(`the overlay to hear ${what}`, async () => (hit = this.heard.find(match)) !== undefined, ms);
+    return hit!;
+  }
+
+  close(): void {
+    this.ws.close();
+  }
+}
+
+let host: Session | undefined;
+let tess: Session | undefined;
+let overlay: Overlay | undefined;
+let hostLogin = '';
+let tessLogin = '';
+let tessHandle = '';
+
 /** Entries this run must end: lifted in afterAll so a rerun starts clean. */
 const live: number[] = [];
 /** Automod dials this run tuned (handed back in afterAll). */
@@ -170,7 +249,8 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     for (const dial of tuned) await founder?.cmd(`reports --tune ${dial} --to setting`).catch(() => undefined);
     for (const [key, value] of configured) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
-    for (const s of [founder, iffy, bea, cal, dee]) if (s?.isOpen()) s.close();
+    overlay?.close();
+    for (const s of [founder, iffy, bea, cal, dee, host, tess]) if (s?.isOpen()) s.close();
     console.log(`\n── moderation-go-live drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -754,6 +834,126 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     note('19 green: ignore drops Cal\'s say for Bea only (Dee hears; Cal\'s echo unchanged); block reads as a stranger — dm, remote hug and group dm byte-identical to one at nobody');
   }, 180_000);
 
+  it('step 20 [instant · staged] — Twitch: a linked chatter\'s line reaches the game and the overlay; Twitch\'s delete retracts it from both; Twitch\'s ban of the chatter retracts their lines; an unlinked chatter\'s filtered word reaches neither; muted by login, their next line reaches nobody', async () => {
+    await twitch('install');
+    // A rerun in the same process must not find the founder already a staged mod.
+    await twitch('mods', { twitchUserId: 'e2e:founder', channels: [] });
+    hostLogin = `mglhost${RUN}`;
+    const hostHandle = uniqueHandle('mgl-host');
+    host = await Session.open(hostHandle, { startLocation: PLAZA, linked: { twitch: hostLogin } });
+    // The host's program, its Twitch feed proven by the linked account, on air, and its overlay open.
+    const show = `mglshow${RUN}`;
+    expectOk(await host.cmd('apps install broadcast'));
+    expectOk(await host.cmd(`program create ${show}`));
+    expectOk(await host.cmd(`program channel ${show} twitch`));
+    expectOk(await host.cmd(`program run ${show}`));
+    const issued = plain(await (await host.cmd('rodney token')).said());
+    const token = issued.split(/\s+/).find((w) => /^[A-Za-z0-9_-]{40,}$/.test(w));
+    expect(token, issued).toBeDefined();
+    overlay = await Overlay.open(token!);
+
+    tessLogin = `mgltess${RUN}`;
+    tessHandle = uniqueHandle('mgl-tess');
+    tess = await Session.open(tessHandle, { startLocation: PLAZA, linked: { twitch: tessLogin }, accountAgeS: 86_400 });
+    const tessId = twitchIdOf(tessHandle);
+    expectOk(await bea.cmd(`tune ${hostLogin} --twitch`));
+    // The reader subscribes a line, a delete and a cleared chatter (D10).
+    await until('the three chat subscriptions', async () => {
+      const subs = (await twitch('state')).subscriptions as string[];
+      return ['channel.chat.message', 'channel.chat.message_delete', 'channel.chat.clear_user_messages'].every((t) => subs.includes(t));
+    });
+
+    const sayOnTwitch = (chatter: { id: string; login: string }, text: string, id: string) =>
+      twitch('say', { channel: hostLogin, chatter: { ...chatter, name: chatter.login }, text, messageId: id });
+    const tessChatter = { id: tessId, login: tessLogin };
+
+    // A linked chatter's line: in the game and on the overlay.
+    bea.clearCaptures();
+    await sayOnTwitch(tessChatter, 'hello from twitch', `m${RUN}-1`);
+    const first = `twitch:m${RUN}-1`;
+    await overlay.await('the line', (e) => e.type === 'relay-chat' && e.relayId === first);
+    await bea.listen(1_000).catch(() => '');
+    expect(bodies(bea, 'speech.relay'), bodies(bea, 'speech.relay')).toContain('hello from twitch');
+
+    // Twitch deletes it: replaced in the game and on the overlay.
+    await twitch('delete', { channel: hostLogin, messageId: `m${RUN}-1`, chatterId: tessId });
+    const gone = await bea.awaitEnvelope<{ relayId?: string; body: string }>('line-retracted', (e) => e.relayId === first);
+    expect(plain(gone.body)).toBe('removed by a moderator');
+    await overlay.await('the retraction', (e) => e.type === 'line-retracted' && e.relayId === first);
+
+    // Twitch bans the chatter: every line of theirs in the chat is retracted.
+    await sayOnTwitch(tessChatter, 'second line', `m${RUN}-2`);
+    await sayOnTwitch(tessChatter, 'third line', `m${RUN}-3`);
+    await overlay.await('the third line', (e) => e.type === 'relay-chat' && e.relayId === `twitch:m${RUN}-3`);
+    await twitch('clear', { channel: hostLogin, chatterId: tessId });
+    for (const id of [`twitch:m${RUN}-2`, `twitch:m${RUN}-3`]) {
+      await bea.awaitEnvelope<{ relayId?: string }>('line-retracted', (e) => e.relayId === id);
+      await overlay.await(`the retraction of ${id}`, (e) => e.type === 'line-retracted' && e.relayId === id);
+    }
+
+    // An unlinked chatter's filtered word reaches neither the game nor the overlay.
+    const anon = { id: `anon${RUN}`, login: `mglanon${RUN}` };
+    bea.clearCaptures();
+    await sayOnTwitch(anon, 'you are a zorp', `m${RUN}-4`);
+    await sayOnTwitch(anon, 'a clean marker line', `m${RUN}-5`);
+    await overlay.await('the marker', (e) => e.type === 'relay-chat' && e.relayId === `twitch:m${RUN}-5`);
+    expect(overlay.heard.some((e) => e.relayId === `twitch:m${RUN}-4`), 'the filtered line never reaches the overlay').toBe(false);
+    await bea.listen(800).catch(() => '');
+    expect(bodies(bea, 'speech.relay')).not.toContain('zorp');
+
+    // Muted by their Twitch login, in that chat: their next line reaches nobody.
+    const act = await say(founder, `mute twitch:${anon.login} --in twitch:${hostLogin} --for 10m --rule 2`);
+    expectOk(act.r);
+    expect(act.text, act.text).toMatch(/You mute twitch:mglanon\d+\. Entry \d+: the High Constable muted someone in .+ under rule 2 for 10 minutes/);
+    live.push(entryOf(act.text));
+    bea.clearCaptures();
+    await sayOnTwitch(anon, 'can anyone hear me', `m${RUN}-6`);
+    await sayOnTwitch(tessChatter, 'a later marker', `m${RUN}-7`);
+    await overlay.await('the later marker', (e) => e.type === 'relay-chat' && e.relayId === `twitch:m${RUN}-7`);
+    expect(overlay.heard.some((e) => e.relayId === `twitch:m${RUN}-6`), 'the muted chatter never reaches the overlay').toBe(false);
+    await bea.listen(800).catch(() => '');
+    expect(bodies(bea, 'speech.relay')).not.toContain('can anyone hear me');
+    note(`20 green: relay in, Twitch delete and clear retracted in game + overlay; filter and a login mute (entry ${entryOf(act.text)}) held`);
+  }, 240_000);
+
+  it('step 21 [instant · staged] — the founder, a staged Twitch mod of the channel, mutes the linked chatter: *also on Twitch* is asked and the timeout recorded; Dee, not a Twitch mod, is not asked', async () => {
+    expect(host, 'step 20 staged the host').toBeDefined();
+    // The founder signs in again with a linked Twitch account, staged as one of the host's mods.
+    founder.close();
+    founder = await Session.open('founder', { startLocation: PLAZA, linked: { twitch: 'founder_mod' } });
+    await twitch('mods', { twitchUserId: 'e2e:founder', channels: [hostLogin] });
+
+    const asked = founder.awaitPrompt(20_000);
+    const pending = founder.cmd(`mute twitch:${tessLogin} --in twitch:${hostLogin} --for 10m --rule 2`);
+    const prompt = await asked;
+    expect(JSON.stringify(prompt), JSON.stringify(prompt)).toContain(`Also on Twitch — time them out in #${hostLogin}?`);
+    founder.answerPrompt(prompt.promptId, 'yes');
+    const done = await pending;
+    expectOk(done);
+    const text = squash(await done.said());
+    expect(text, text).toMatch(/Also on Twitch: entered in Twitch chat, under your own Twitch name/);
+    live.push(entryOf(text));
+    const bans = (await twitch('calls', { kind: 'ban' })).calls as Array<{ fields: Record<string, unknown> }>;
+    expect(bans.map((b) => b.fields), JSON.stringify(bans)).toContainEqual(
+      expect.objectContaining({ moderatorId: 'e2e:founder', userId: twitchIdOf(tessHandle), duration: 600, ok: true }),
+    );
+
+    // Dee holds a constable's seat and no Twitch: the act lands, nothing is asked.
+    expect(dee, 'step 16 opened Dee').toBeDefined();
+    const before = bans.length;
+    const plainMute = await dee!.cmdOrPrompt(`mute twitch:${tessLogin} --in twitch:${hostLogin} --for 5m`);
+    expect(plainMute.prompt, 'Dee is not asked').toBeNull();
+    expectOk(plainMute.result);
+    const deeText = squash(await plainMute.result.said());
+    expect(deeText, deeText).not.toMatch(/Also on Twitch/);
+    live.push(entryOf(deeText));
+    expect(((await twitch('calls', { kind: 'ban' })).calls as unknown[]).length).toBe(before);
+    // `--twitch` from a seat it is not offered to is refused, never guessed.
+    const forced = await say(dee!, `mute twitch:${tessLogin} --in twitch:${hostLogin} --for 5m --twitch`);
+    expect(reasonOf(forced.r), JSON.stringify(forced.r.notes)).toBe('moderation-not-twitch-mod');
+    note(`21 green: founder asked and Twitch timed Tess out (entry ${entryOf(text)}); Dee not asked; --twitch refused for Dee`);
+  }, 180_000);
+
   it('step 22 [instant · staged] — a spike of lines drops Help into slow mode, and a spike of first-hour accounts (configured so) into emote-only; each flagged; the founder ends each, logged', async () => {
     const shipped = [
       ['moderation.automod.breaker.nodePerMinute', '60'],
@@ -819,4 +1019,15 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       for (const [key, value] of shipped) await founder.cmd(`config ${key} ${value}`).catch(() => undefined);
     }
   }, 240_000);
+  it('step 23 [instant · staged] — a game mute on the linked Twitch user: their `tune` post is refused', async () => {
+    expect(tess, 'step 20 opened Tess').toBeDefined();
+    // Step 21's mute holds Tess's account in the host's Twitch chat.
+    expectOk(await tess!.cmd(`tune ${hostLogin} --twitch`));
+    const post = await say(tess!, `tune ${hostLogin} --twitch hello from the game`);
+    expect(reasonOf(post.r), JSON.stringify(post.r.notes)).toBe('moderation-muted');
+    expect(post.text, post.text).toMatch(/muted/i);
+    const sent = ((await twitch('calls', { kind: 'chat' })).calls as Array<{ fields: { message?: string } }>);
+    expect(sent.some((c) => c.fields.message === 'hello from the game'), 'nothing left for Twitch').toBe(false);
+    note('23 green: the muted linked player\'s tune post refused before anything left for Twitch');
+  }, 120_000);
 });

@@ -1516,6 +1516,7 @@ export const useStore = create<StoreState>((set, get) => ({
       timestamp: f.at,
       // The line's key, so a later retraction finds a backfilled line.
       ...(f.commandId !== undefined ? { commandId: f.commandId } : {}),
+      ...(f.relayId !== undefined ? { relayId: f.relayId } : {}),
     }));
     set((state) => ({
       // Entering the world from char-gen or the roster starts a fresh

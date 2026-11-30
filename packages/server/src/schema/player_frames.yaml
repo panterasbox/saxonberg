@@ -29,6 +29,11 @@ invariants:
     across ALL owners (`RecordApi.retract`) — a write that crosses owners,
     never a read: it returns no row, and the line is replaced with
     *removed by a moderator*, never deleted.
+  - >-
+    A relayed line's row carries `relayId` (`twitch:<message id>`). A
+    platform's own delete — or its ban clearing a chatter — rewrites the
+    `body` of every row with those ids the same way (moderation-go-live
+    D10): a write across owners, never a read.
 sandbox:
   verb: "pass"
   mark: true
@@ -54,3 +59,9 @@ indexes:
       The retraction (moderation-go-live D13): a `delete` finds every
       owner's copy of one line by the command that composed it. Partial,
       because most frames are composed outside a command and carry no id.
+  - keys: { relayId: 1 }
+    partialFilterExpression: { relayId: { $exists: true } }
+    why: |
+      The relay's retraction (moderation-go-live D10): a Twitch delete or a
+      cleared chatter finds every owner's copy of the relayed lines by their
+      platform ids. Partial, because only relayed lines carry one.

@@ -74,6 +74,7 @@ import type { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
+import { TwitchStaging } from './TwitchStaging';
 import { KickProfile } from '../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { PlayerApi } from '../mud/api/player';
@@ -631,6 +632,69 @@ export class TestHooks {
     return ExecutionContextApi.runRoot(TestHooks, 'stageShip', () =>
       TestHarnessApi.stageShip(handle, spec), { acting: { system: 'test-harness' } }
     );
+  }
+
+  /**
+   * ⭐ TEST-ONLY: drive the staged Twitch (moderation-go-live N19) — the
+   * fake the running relay's `TwitchClient` talks to once installed. Ops:
+   *
+   *   - `install` — swap the transport in, stand up the reader account;
+   *   - `say` — a chatter's line in `channel` (`{chatter: {id, login,
+   *     name}, text, messageId}`), as a `channel.chat.message` notification;
+   *   - `delete` — Twitch removed one line (`messageId`, `chatterId`);
+   *   - `clear` — Twitch banned or timed out `chatterId`, clearing their lines;
+   *   - `mods` — `twitchUserId` moderates these `channels` (logins);
+   *   - `calls` — the bans and timeouts the game asked Twitch for;
+   *   - `state` — open sockets and the subscriptions created.
+   *
+   * Same gates as the clock. A channel's broadcaster id is
+   * `e2e-chan:<login>`.
+   */
+  public static async stageTwitch(op: string, spec: Record<string, unknown>): Promise<Record<string, unknown>> {
+    TestHooks.#assertTestMode('stageTwitch');
+    const staged = TwitchStaging.get();
+    const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+    const channelId = TwitchStaging.channelId(str(spec.channel));
+    switch (op) {
+      case 'install':
+        return ExecutionContextApi.runRoot(TestHooks, 'stageTwitch', () => staged.install(), {
+          acting: { system: 'test-harness' },
+        });
+      case 'say': {
+        const chatter = (spec.chatter ?? {}) as Record<string, unknown>;
+        return staged.notify('channel.chat.message', {
+          broadcaster_user_id: channelId,
+          broadcaster_user_login: str(spec.channel).toLowerCase(),
+          chatter_user_id: str(chatter.id),
+          chatter_user_login: str(chatter.login),
+          chatter_user_name: str(chatter.name) || str(chatter.login),
+          message_id: str(spec.messageId),
+          message: { text: str(spec.text) },
+        });
+      }
+      case 'delete':
+        return staged.notify('channel.chat.message_delete', {
+          broadcaster_user_id: channelId,
+          target_user_id: str(spec.chatterId),
+          message_id: str(spec.messageId),
+        });
+      case 'clear':
+        return staged.notify('channel.chat.clear_user_messages', {
+          broadcaster_user_id: channelId,
+          target_user_id: str(spec.chatterId),
+        });
+      case 'mods': {
+        const channels = Array.isArray(spec.channels) ? spec.channels.map(str) : [];
+        staged.setModerated(str(spec.twitchUserId), channels);
+        return { ok: true };
+      }
+      case 'calls':
+        return { calls: staged.calls(spec.kind === 'ban' || spec.kind === 'chat' ? spec.kind : undefined) };
+      case 'state':
+        return staged.state();
+      default:
+        throw new Error(`TestHooks.stageTwitch: no op '${op}'`);
+    }
   }
 
   /** TEST-ONLY: purge what wire runs left (test-world-lifecycle D4) — `TestHarnessApi.purgeTestLitter`. */

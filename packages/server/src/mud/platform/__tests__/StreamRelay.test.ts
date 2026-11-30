@@ -190,4 +190,43 @@ describe('StreamRelay (pure-mutator, in-memory)', () => {
     );
     expect(frames[0]!.topic).toBe('speech.relay');
   });
+
+  it('⭐ a relayed line carries its platform id on the frame, the payload and the overlay event (D10)', () => {
+    relay.addTuned('p1', 'twitch', 'b1', 'twitchdev');
+    const frames: MessageFrame[] = [];
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(avatar((f) => frames.push(f)));
+    const emitted: unknown[] = [];
+    vi.spyOn(EventApi, 'emit').mockImplementation((_n: string, p: unknown) => {
+      emitted.push(p);
+      return undefined as never;
+    });
+    const speaker: RelaySpeaker = { kind: 'external', service: 'twitch', externalName: 'Viewer', externalId: 'c-1' };
+    relay.deliver('twitch', 'b1', 'twitchdev', speaker, 'hi', false, 'twitch:m-1');
+    expect(frames[0]!.meta?.relayId).toBe('twitch:m-1');
+    expect((frames[0]!.payload as { relayId?: string }).relayId).toBe('twitch:m-1');
+    expect(emitted[0]).toMatchObject({ relayId: 'twitch:m-1' });
+    expect(relay.historyFor('twitch', 'b1')[0]!.meta?.relayId).toBe('twitch:m-1');
+  });
+
+  it('⭐ a chatter\'s lines are found by their platform id, and retracting replaces them — never removes', () => {
+    relay.addTuned('p1', 'twitch', 'b1', 'twitchdev');
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
+    vi.spyOn(EventApi, 'emit').mockReturnValue(undefined as never);
+    const a: RelaySpeaker = { kind: 'external', service: 'twitch', externalName: 'A', externalId: 'c-a' };
+    const b: RelaySpeaker = { kind: 'external', service: 'twitch', externalName: 'B', externalId: 'c-b' };
+    relay.deliver('twitch', 'b1', 'twitchdev', a, 'one', false, 'twitch:1');
+    relay.deliver('twitch', 'b1', 'twitchdev', b, 'two', false, 'twitch:2');
+    relay.deliver('twitch', 'b1', 'twitchdev', a, 'three', false, 'twitch:3');
+    expect(relay.relayIdsBy('twitch', 'b1', 'c-a')).toEqual(['twitch:1', 'twitch:3']);
+    expect(relay.retractRelayed('twitch', 'b1', ['twitch:1', 'twitch:3'], '<em>removed by a moderator</em>')).toBe(2);
+    const ring = relay.historyFor('twitch', 'b1');
+    expect(ring).toHaveLength(3);
+    expect(ring.map((f) => f.body)).toEqual([
+      '<em>removed by a moderator</em>',
+      expect.stringContaining('two'),
+      '<em>removed by a moderator</em>',
+    ]);
+    expect(ring[0]!.payload).toBeUndefined();
+  });
 });
+

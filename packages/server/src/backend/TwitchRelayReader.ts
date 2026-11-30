@@ -1,8 +1,8 @@
 /**
  * TwitchRelayReader — the presence-gated inbound worker + the backend half
  * of the relay. Backend infrastructure, modeled on `BroadcastFeed`
- * (singleton, lazy boot). It owns the set of active EventSub
- * `channel.chat.message` subscriptions and exposes the backend operations
+ * (singleton, lazy boot). It owns the set of active EventSub chat
+ * subscriptions (a line, a delete, a cleared chatter) and exposes the backend operations
  * the Api bridge (`StreamLogic`) calls **directly** (no DI port):
  *
  *  - `resolveLogin` — Helix login→broadcaster-id (tune by handle).
@@ -21,7 +21,7 @@
  * Twitch lets a single user read any public channel's chat.
  */
 
-import { TwitchClient } from './TwitchClient';
+import { TwitchClient, type TwitchNotification } from './TwitchClient';
 import { StreamApi } from '../mud/api/stream';
 import { EventApi } from '../mud/api/event';
 import { Events } from '../mud/lib/events';
@@ -34,12 +34,30 @@ import type { NormalizedInbound } from '../mud/api/stream';
 
 const DEBOUNCE_MS = 1500;
 
+/**
+ * ⭐ The EventSub chat subscriptions one tuned channel holds
+ * (moderation-go-live D10). Verified against dev.twitch.tv/docs/eventsub/
+ * reference/chat on 2026-11-30: all three are version `1`, take the
+ * condition `{broadcaster_user_id, user_id}`, and need only
+ * `user:read:chat` on the reader's token — no new scope for the reader.
+ *
+ *  - `channel.chat.message` — a line (`message_id`, `chatter_user_id`, …);
+ *  - `channel.chat.message_delete` — a moderator removed one line
+ *    (`message_id`, `target_user_id`);
+ *  - `channel.chat.clear_user_messages` — a chatter was banned or timed
+ *    out, so all their lines were cleared (`target_user_id`, no message id).
+ */
+const CHAT_MESSAGE = 'channel.chat.message';
+const CHAT_MESSAGE_DELETE = 'channel.chat.message_delete';
+const CHAT_CLEAR_USER = 'channel.chat.clear_user_messages';
+const CHAT_SUBSCRIPTIONS = [CHAT_MESSAGE, CHAT_MESSAGE_DELETE, CHAT_CLEAR_USER] as const;
+
 export class TwitchRelayReader {
   private static instance: TwitchRelayReader;
 
   private booted = false;
-  /** broadcasterId → active subscription id. */
-  private subs = new Map<string, string>();
+  /** broadcasterId → its active subscription ids (one per chat type). */
+  private subs = new Map<string, string[]>();
   /** broadcasterId → pending debounce timer. */
   private pending = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -55,17 +73,7 @@ export class TwitchRelayReader {
     if (this.booted) return;
     this.booted = true;
 
-    TwitchClient.get().onNotification((n) => {
-      if (n.subscriptionType !== 'channel.chat.message') return;
-      const norm = normalize(n.event);
-      if (!norm) return;
-      void ExecutionContextApi.runRoot(
-        null,
-        'twitch.inbound',
-        () => StreamApi.dispatchInbound('twitch', norm),
-        { acting: { system: 'twitch-relay' }, circleScope: OMNI_SCOPE }
-      );
-    });
+    TwitchClient.get().onNotification((n) => this.onNotification(n));
 
     // A fresh EventSub session invalidates prior subscriptions — re-create.
     TwitchClient.get().onSessionReset(() => {
@@ -86,6 +94,36 @@ export class TwitchRelayReader {
     );
 
     console.info('TwitchRelayReader: booted (presence-gated EventSub reader).');
+  }
+
+  /**
+   * One EventSub notification: a line goes to the relay's intake; a
+   * platform delete or a cleared chatter goes to its retraction (D10).
+   * Anything else is not ours and is dropped.
+   */
+  public onNotification(n: TwitchNotification): void {
+    let run: (() => Promise<unknown>) | null = null;
+    if (n.subscriptionType === CHAT_MESSAGE) {
+      const norm = normalize(n.event);
+      if (norm) run = () => StreamApi.dispatchInbound('twitch', norm);
+    } else if (n.subscriptionType === CHAT_MESSAGE_DELETE) {
+      const channelKey = String(n.event.broadcaster_user_id ?? '');
+      const messageId = String(n.event.message_id ?? '');
+      if (channelKey && messageId) {
+        run = () => StreamApi.retractInbound('twitch', { kind: 'message', channelKey, messageId });
+      }
+    } else if (n.subscriptionType === CHAT_CLEAR_USER) {
+      const channelKey = String(n.event.broadcaster_user_id ?? '');
+      const chatterId = String(n.event.target_user_id ?? '');
+      if (channelKey && chatterId) {
+        run = () => StreamApi.retractInbound('twitch', { kind: 'chatter', channelKey, chatterId });
+      }
+    }
+    if (!run) return;
+    void ExecutionContextApi.runRoot(null, 'twitch.inbound', run, {
+      acting: { system: 'twitch-relay' },
+      circleScope: OMNI_SCOPE,
+    });
   }
 
   // ---- backend operations the Api bridge calls directly ------------------
@@ -119,7 +157,7 @@ export class TwitchRelayReader {
     broadcasterId: string;
     profile: TwitchProfile;
     text: string;
-  }): Promise<{ ok: boolean; error?: string }> {
+  }): Promise<{ ok: boolean; messageId?: string; error?: string }> {
     try {
       const token = await TwitchClient.get().tokenFor(opts.profile);
       return await TwitchClient.get().sendChatMessage({
@@ -167,29 +205,36 @@ export class TwitchRelayReader {
       );
       return;
     }
-    try {
-      const { id } = await TwitchClient.get().createSubscription({
-        type: 'channel.chat.message',
-        version: '1',
-        condition: { broadcaster_user_id: broadcasterId, user_id: readerId },
-        token,
-      });
-      this.subs.set(broadcasterId, id);
-    } catch (err) {
-      console.error(`TwitchRelayReader: subscribe ${broadcasterId} failed:`, err);
+    const ids: string[] = [];
+    for (const type of CHAT_SUBSCRIPTIONS) {
+      try {
+        const { id } = await TwitchClient.get().createSubscription({
+          type,
+          version: '1',
+          condition: { broadcaster_user_id: broadcasterId, user_id: readerId },
+          token,
+        });
+        ids.push(id);
+      } catch (err) {
+        // Loud; the others still stand.
+        console.error(`TwitchRelayReader: subscribe ${type} ${broadcasterId} failed:`, err);
+      }
     }
+    if (ids.length > 0) this.subs.set(broadcasterId, ids);
   }
 
   private async doUnsubscribe(broadcasterId: string): Promise<void> {
-    const id = this.subs.get(broadcasterId);
-    if (!id) return;
+    const ids = this.subs.get(broadcasterId);
+    if (!ids) return;
     this.subs.delete(broadcasterId);
     const token = await this.readerToken();
     if (!token) return;
-    try {
-      await TwitchClient.get().deleteSubscription(id, token);
-    } catch (err) {
-      console.error(`TwitchRelayReader: unsubscribe ${broadcasterId} failed:`, err);
+    for (const id of ids) {
+      try {
+        await TwitchClient.get().deleteSubscription(id, token);
+      } catch (err) {
+        console.error(`TwitchRelayReader: unsubscribe ${broadcasterId} failed:`, err);
+      }
     }
   }
 
@@ -217,11 +262,14 @@ function normalize(ev: Record<string, unknown>): NormalizedInbound | null {
   const message = ev.message as { text?: string } | undefined;
   const text = String(message?.text ?? '');
   if (!channelKey || !text) return null;
+  const messageId = String(ev.message_id ?? '');
   return {
     channelKey,
     senderUserId,
     senderLogin,
     senderDisplay,
     text,
+    // Kept (D10): a later delete event names the line by it.
+    ...(messageId ? { messageId } : {}),
   };
 }

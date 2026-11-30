@@ -177,5 +177,7 @@ export interface RelayMessageEvent {
   channelHandle: string;
   speaker: RelaySpeaker;
   text: string;
+  /** The line's platform id (`twitch:<message id>`), when it has one. */
+  relayId?: string;
 }
 

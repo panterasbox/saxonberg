@@ -103,16 +103,22 @@ function toRecord(raw: Record<string, unknown>): StoredFrameRecord {
     ...(typeof raw.commandId === 'string' && raw.commandId !== ''
       ? { commandId: raw.commandId }
       : {}),
+    ...(typeof raw.relayId === 'string' && raw.relayId !== ''
+      ? { relayId: raw.relayId }
+      : {}),
   };
 }
 
 /**
- * What a retraction names (moderation-go-live D13): the command that
- * composed a line. One key type; the relay's platform id joins it when
- * relayed frames carry one (W8).
+ * What a retraction names (moderation-go-live D13, D10): the command that
+ * composed a game line, or the platform ids of relayed lines (a platform's
+ * delete, or its ban clearing a chatter).
  */
 export interface RetractKey {
-  readonly commandId: string;
+  /** The command that composed a game line. */
+  readonly commandId?: string;
+  /** Relayed lines' platform ids — used when `commandId` is absent. */
+  readonly relayIds?: readonly string[];
 }
 
 /**
@@ -258,6 +264,7 @@ export class RecordLogic extends ApiLogic {
       at: frame.meta?.timestamp ?? now,
       seq,
       ...(frame.meta?.commandId ? { commandId: frame.meta.commandId } : {}),
+      ...(frame.meta?.relayId ? { relayId: frame.meta.relayId } : {}),
     });
     this.startWriter();
   }
@@ -366,18 +373,23 @@ export class RecordLogic extends ApiLogic {
    */
   @CallSecurity(RecordApiCallers)
   public async retract(key: RetractKey, body: string): Promise<number> {
-    if (!key.commandId) return 0;
+    const commandId = key.commandId ?? '';
+    const relayIds = !commandId && key.relayIds ? new Set(key.relayIds.filter((id) => id !== '')) : null;
+    if (relayIds === null ? !commandId : relayIds.size === 0) return 0;
+    const hit = (row: { commandId?: string; relayId?: string }): boolean =>
+      relayIds === null ? row.commandId === commandId : row.relayId !== undefined && relayIds.has(row.relayId);
     let n = 0;
     for (const row of this.buffer) {
-      if (row.commandId !== key.commandId) continue;
+      if (!hit(row)) continue;
       row.body = body;
       n++;
     }
     if (!connected()) return n;
     try {
-      const rows = await PersistApi.find(Collections.PlayerFrames, {
-        commandId: key.commandId,
-      });
+      const rows = await PersistApi.find(
+        Collections.PlayerFrames,
+        relayIds === null ? { commandId } : { relayId: { $in: [...relayIds] } },
+      );
       // Keyed by `{owner, seq}` — one row per owner per sequence number —
       // as a partial update that never inserts.
       const writes = rows.map((r) => ({

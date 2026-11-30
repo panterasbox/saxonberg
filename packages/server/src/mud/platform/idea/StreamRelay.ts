@@ -309,6 +309,11 @@ export default class StreamRelay extends StreamRelayBase {
    * `egress` marks the mirror of a local player's outbound post. Always
    * emits `Events.RelayMessage` (independent of the Avatar fanout) so the
    * overlay-owner forwarding can pick delivered lines off the event bus.
+   *
+   * `relayId` is the line's platform id, service-prefixed
+   * (`twitch:<message id>`; moderation-go-live D10): it rides the frame's
+   * `meta.relayId` (so the record keeps it and a surface can swap the line),
+   * the payload and the overlay event, and a platform delete names it.
    */
   public deliver(
     service: Service,
@@ -317,6 +322,7 @@ export default class StreamRelay extends StreamRelayBase {
     speaker: RelaySpeaker,
     text: string,
     egress: boolean,
+    relayId?: string,
   ): void {
     const name =
       speaker.kind === 'in-game'
@@ -337,8 +343,9 @@ export default class StreamRelay extends StreamRelayBase {
       speaker,
       text,
       egress,
+      ...(relayId ? { relayId } : {}),
     };
-    const meta = { timestamp: Date.now(), channelId: key };
+    const meta = { timestamp: Date.now(), channelId: key, ...(relayId ? { relayId } : {}) };
 
     for (const playerId of this.whoTuned(service, key)) {
       const avatar = PlayerApi.findAvatarByPlayerId(playerId);
@@ -370,7 +377,53 @@ export default class StreamRelay extends StreamRelayBase {
       channelHandle: handle,
       speaker,
       text,
+      ...(relayId ? { relayId } : {}),
     });
+  }
+
+  // ---- retraction (moderation-go-live D10) -------------------------------
+
+  /**
+   * The platform ids of the lines one chatter said in a channel that the
+   * history ring still holds — what a platform's *clear user messages*
+   * (their ban or timeout there) retracts. Matched on the speaker's
+   * `externalId`, never on a display name.
+   */
+  public relayIdsBy(service: Service, key: string, externalId: string): string[] {
+    const out: string[] = [];
+    for (const frame of this.historyFor(service, key)) {
+      const payload = frame.payload as RelayMessagePayload | undefined;
+      const sp = payload?.speaker;
+      if (!sp || sp.kind === 'in-game' || sp.externalId !== externalId) continue;
+      const id = frame.meta?.relayId;
+      if (id) out.push(id);
+    }
+    return out;
+  }
+
+  /**
+   * Replace every history frame whose `meta.relayId` is one of `relayIds`
+   * with `body` — the line is replaced, never removed, and keeps none of
+   * its text (the payload goes). Returns how many changed.
+   */
+  public retractRelayed(service: Service, key: string, relayIds: readonly string[], body: string): number {
+    if (relayIds.length === 0) return 0;
+    const wanted = new Set(relayIds);
+    const composite = StreamRelay.channelKey(service, key);
+    const ring = this.history.get(composite);
+    if (!ring) return 0;
+    let n = 0;
+    this.history.set(
+      composite,
+      ring.map((f) => {
+        const id = f.meta?.relayId;
+        if (!id || !wanted.has(id)) return f;
+        n++;
+        const { payload: _dropped, ...rest } = f;
+        return { ...rest, body };
+      }),
+    );
+    return n;
   }
 
   // ---- history ring ------------------------------------------------------

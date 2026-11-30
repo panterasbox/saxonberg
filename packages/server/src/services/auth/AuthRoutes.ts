@@ -38,6 +38,8 @@ import { TwitchProfile } from '../../mud/lib/identity/TwitchProfile';
 import {
   TWITCH_SCOPE_READ_CHAT,
   TWITCH_SCOPE_WRITE_CHAT,
+  TWITCH_SCOPE_READ_MODERATED,
+  TWITCH_SCOPE_BAN,
 } from '@saxonberg/types';
 
 /**
@@ -399,17 +401,24 @@ export class AuthRoutes {
    * re-consent the result is `already-linked`, which is success here.
    */
   private static setupTwitchReauthRoutes(app: Express): void {
+    // ⭐ The two moderation scopes join (moderation-go-live D10): a seat
+    // holder who is one of the owner's Twitch mods grants them so the game
+    // can ask Twitch whether they moderate a channel and enter a timeout or
+    // ban under their own name. Several may be asked at once, space-
+    // separated (`?scope=a+b`); every one must be on this list.
     const allowed = new Set<string>([
       TWITCH_SCOPE_READ_CHAT,
       TWITCH_SCOPE_WRITE_CHAT,
+      TWITCH_SCOPE_READ_MODERATED,
+      TWITCH_SCOPE_BAN,
     ]);
 
     app.get(
       '/auth/twitch/reauth',
       AuthMiddleware.requireAuth,
       (req: Request, res: Response, next: (err?: unknown) => void) => {
-        const requested = String(req.query.scope ?? '');
-        if (!allowed.has(requested)) {
+        const requested = String(req.query.scope ?? '').split(/\s+/).filter(Boolean);
+        if (requested.length === 0 || !requested.every((s) => allowed.has(s))) {
           res.redirect(`${process.env.CLIENT_URL}/?reauth=invalid`);
           return;
         }
@@ -430,7 +439,7 @@ export class AuthRoutes {
             console.error('AuthRoutes: reauth scope preload failed:', err);
           }
           const scope = Array.from(
-            new Set([...TWITCH_IDENTITY_SCOPE, ...granted, requested])
+            new Set([...TWITCH_IDENTITY_SCOPE, ...granted, ...requested])
           );
           passport.authenticate('twitch-reauth', {
             scope,

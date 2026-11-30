@@ -92,6 +92,48 @@ export interface ActRequest {
    * leaves the queue.
    */
   report?: number;
+  /**
+   * ⭐ *Also on Twitch* (D10, `--twitch`): a mute or ban of a linked or
+   * relayed person is ALSO entered in Twitch's own chat — a timeout or a
+   * ban — with the acting seat's own Twitch token, so Twitch's mod log
+   * names who did it. Refused unless {@link ModerationApi.twitchOffer}
+   * would offer it.
+   */
+  twitch?: boolean;
+}
+
+/**
+ * ⭐ *Also on Twitch*, offered (D10): the acting seat's linked Twitch
+ * account moderates the Twitch channel the act concerns, and the person
+ * has a Twitch id (a linked account or a relayed chatter). The act's node
+ * names the channel when it is a relay chat; otherwise it is the featured
+ * program's Twitch channel.
+ */
+export interface TwitchOffer {
+  /** The channel's login, or its id when no login is known — for the question. */
+  channel: string;
+  /** What Twitch will be asked: a timeout or a ban. */
+  as: 'timeout' | 'ban';
+}
+
+/**
+ * ⭐ One relayed line from an external chatter, asked at the relay's intake
+ * (D2 for a speaker with no body). `subjectKey` is the account a linked
+ * chatter answers for, else `twitch:<id>` (`kick:<id>` …).
+ */
+export interface ExternalAsk {
+  service: 'twitch' | 'youtube' | 'kick';
+  externalId: string;
+  /** Their login on the platform — how a seat names an unlinked chatter. */
+  login: string;
+  /** Their display name, for automod's flag. */
+  display: string;
+  subjectKey: string;
+  /** `relay:<service>:<channel key>`. */
+  node: string;
+  /** The words for it (`bobalu's Twitch chat`), for a notice. */
+  where: string;
+  text: string;
 }
 
 /** A recorded act or amendment. */
@@ -114,6 +156,8 @@ export interface ActDone {
   publicLine: string;
   /** For a ban: what the seat is shown with it (D20). */
   evidence?: BanEvidence;
+  /** *Also on Twitch*: whether it was asked, and whether Twitch took it (D10). */
+  twitch?: { called: boolean; ok: boolean };
 }
 
 /**
@@ -322,6 +366,9 @@ const FromNetworkBoundary = SecurityPolicies.Custom(
   'FromNetworkBoundary',
 );
 
+/** The relay's intake (`StreamLogic`) asks about an external chatter's line (D10). */
+const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
+
 /** The sign-in screen asks it of a guest's address (the guest door, D7). */
 const FromLogin = SecurityPolicies.FromModule('/platform/idea/Login');
 
@@ -499,6 +546,46 @@ export class ModerationApi {
   @CallSecurity(SecurityPolicies.AnyOf(FromNetworkBoundary, FromLogin))
   public static signupRefusal(address: string | undefined): Promise<Refusal | null> {
     return logic().signupRefusal(address);
+  }
+
+  /**
+   * ⭐ May the acting seat ALSO enter this act on Twitch (D10)? Every check
+   * `act` would refuse on runs first; then: a mute or ban of a person with
+   * a Twitch id, and the seat's own linked Twitch account moderates the
+   * channel — Helix *Get Moderated Channels* with the seat's own token
+   * (`user:read:moderated_channels`), cached `moderation.twitch.modCacheS`.
+   * When Twitch will not say (no scope, an error) nothing is offered.
+   *
+   * @nothing it is not offered — the act lands in the game only.
+   */
+  public static twitchOffer(request: ActRequest): Promise<TwitchOffer | null> {
+    return logic().twitchOffer(request);
+  }
+
+  /**
+   * ⭐ The relay's intake asks for an external chatter (D2, D10): the
+   * host's filter, then the acts in force on the chatter (their account
+   * when linked, else their platform id) that cover the relay chat, the
+   * chat's mode, and automod. A refused line is not relayed — nobody, the
+   * overlay included, receives it. Also remembers an unlinked chatter's
+   * login so a seat can name them.
+   *
+   * @nothing the line is admitted.
+   */
+  @CallSecurity(FromStreamLogic)
+  public static admitExternal(ask: ExternalAsk): Promise<Refusal | null> {
+    return logic().admitExternal(ask);
+  }
+
+  /**
+   * ⭐ Relayed lines the PLATFORM removed (D10) — its delete, or its ban
+   * clearing a chatter: each is replaced with *removed by a moderator* in
+   * every tuned player's record and on every surface and overlay. Written
+   * to no moderation record (the act was the platform's).
+   */
+  @CallSecurity(FromStreamLogic)
+  public static retractRelayed(relayIds: readonly string[]): Promise<number> {
+    return logic().retractRelayed(relayIds);
   }
 
   /** Load a subject's acts from the record into the live cache (load on use). */

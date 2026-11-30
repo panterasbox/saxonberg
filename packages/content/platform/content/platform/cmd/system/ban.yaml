@@ -14,8 +14,8 @@ help: |
   `reports`; it holds where the reported line landed, and the report
   leaves the queue), by line (`--msg <#>`) or by name (`ban <name>` — a
   character, in the world or not; or `twitch:<login>` / `kick:<login>`
-  for a linked account). Two characters of one name are refused: name one
-  by a line instead.
+  for a linked account, or a chatter the relay has heard). Two characters
+  of one name are refused: name one by a line instead.
 
   **Three levels**, by what it costs them:
 
@@ -23,7 +23,7 @@ help: |
     <place>` (a path, or `here` — that place and everything beneath it;
     walking in is refused, saying so, and a body already inside is put
     out), `--in <channel>` (their posts there are refused, and they stop
-    following it), or `--realm` (that character cannot be played; a
+    following it; `--in twitch:<channel>` is a relayed Twitch chat), or `--realm` (that character cannot be played; a
     session on it ends). The default length is the setting
     `moderation.default.ban` (1d).
   - `--account` — every character on the account, everywhere: the
@@ -54,6 +54,18 @@ help: |
   They are told at once — or, for an account ban, at the sign-in screen —
   what, which rule, which seat, until when, and how to appeal. Nothing
   lifts a ban by hand when it ends: it ends because its time has passed.
+
+  **Also on Twitch** (`--twitch`). When the person has a Twitch id — a
+  linked account, or a chatter heard on the relay — and YOUR own linked
+  Twitch account is one of the channel's moderators (the relay chat the
+  ban holds in, else the featured program's channel), you are asked
+  whether to enter it on Twitch too: a timeout for its length (two weeks
+  at most), or a ban when it is permanent. It is entered with your own
+  Twitch grant, so Twitch's own mod log names you; the entry records
+  whether Twitch took it. `--twitch` answers yes without asking; it is
+  refused when it is not offered. Your Twitch grant needs the moderator
+  scopes — grant them once at
+  `/auth/twitch/reauth?scope=user:read:moderated_channels+moderator:manage:banned_users`.
 examples:
   - cmd: ban iffy --at /world/testbed/building --for 1h --rule 2
     note: Bar Iffy's character from the building and every room in it for an hour
@@ -65,6 +77,8 @@ examples:
     note: Bar the account and new accounts from its address for the default seven days, without the question
   - cmd: ban --entry 9 --lift
     note: End ban entry 9 now
+  - cmd: ban twitch:spamlord --in twitch:bobalu --for 1d --twitch
+    note: Bar a relayed chatter from the Twitch chat for a day, in the game and on Twitch
 options:
   report:
     type: string
@@ -127,6 +141,10 @@ options:
     type: boolean
     field: yes
     description: "Skip the evidence question before an account or network ban."
+  twitch:
+    type: boolean
+    field: twitch
+    description: "Also on Twitch, without asking: a timeout (or, when permanent, a ban) under your own Twitch name. Refused unless offered."
 args:
   - name: who
     type: string

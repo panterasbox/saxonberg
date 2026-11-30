@@ -57,6 +57,11 @@ import type { MessageFrame } from '@saxonberg/types';
 import { PlayerApi } from '../player';
 import type Exit from '../../lib/boundary/Exit';
 import * as moderationModule from '../moderation';
+import { StreamApi } from '../stream';
+import StreamRelay from '../../platform/idea/StreamRelay';
+import { TwitchProfile } from '../../lib/identity/TwitchProfile';
+import { User as UserDoc } from '../../lib/identity/User';
+import { TwitchClient } from '../../../backend/TwitchClient';
 // @ts-expect-error ⛔ No Api returns an address: the row's class is not
 // exported from the Api module (moderation-go-live D7). Should it ever be,
 // this line stops being an error and the typecheck fails.
@@ -1198,3 +1203,147 @@ describe('W6 — the host\'s filter and automod', () => {
 
 // Keep the type-only import above load-bearing for the reader.
 export type { AccountAddress };
+
+describe('W8 — the relay: external chatters, platform retractions, also on Twitch', () => {
+  const CHAN = 'relay:twitch:b-1';
+
+  it('⭐ the intake asks for a chatter with no body: a mute on their Twitch id, a linked account\'s mute — a refused line reaches nobody', async () => {
+    // One relay for the whole intake story: StreamLogic keeps the one it resolves.
+    const relay = makeStuffAtPath(() => new StreamRelay(), '/platform/idea/StreamRelay');
+    relay.addTuned('bea-1', 'twitch', 'b-1', 'bobalu');
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
+    vi.spyOn(TwitchProfile, 'findByTwitchUserId').mockImplementation(async (id: string) =>
+      (id === 'c-linked' ? ({ _id: 'tp-linked' } as TwitchProfile) : null));
+    vi.spyOn(UserDoc, 'find').mockImplementation((async (q: Record<string, unknown>) =>
+      (q.twitchProfileId === 'tp-linked' ? [{ _id: 'iffy' }] : [])) as never);
+    const say = (id: string, login: string, text: string, messageId: string) =>
+      StreamApi.dispatchInbound('twitch', { channelKey: 'b-1', senderUserId: id, senderLogin: login, senderDisplay: login, text, messageId });
+    const said = () => relay.historyFor('twitch', 'b-1').map((f) => (f.payload as { text?: string } | undefined)?.text);
+
+    await say('c-anon', 'spamlord', 'hello', 'm-1');
+    expect(said()).toEqual(['hello']);
+    // The line's platform id and the chatter's ride the frame (N17).
+    const first = relay.historyFor('twitch', 'b-1')[0]!;
+    expect(first.meta?.relayId).toBe('twitch:m-1');
+    expect((first.payload as { speaker: { externalId?: string } }).speaker.externalId).toBe('c-anon');
+
+    // ⭐ A heard chatter is named by login and muted at the relay chat.
+    const named = await ModerationApi.resolveSubject('twitch:spamlord');
+    expect(named).toEqual({ key: 'twitch:c-anon', playerId: null, name: 'twitch:spamlord' });
+    const done = (await as(founder, () =>
+      ModerationApi.act({ act: 'mute', who: 'twitch:spamlord', node: CHAN, duration: '10m', rule: 2 }),
+    )) as ActDone;
+    expect(done.ok).toBe(true);
+    await say('c-anon', 'spamlord', 'still here', 'm-2');
+    expect(said()).toEqual(['hello']);
+    // Someone else in the same chat is free.
+    await say('c-other', 'kindly', 'hi all', 'm-3');
+    expect(said()).toEqual(['hello', 'hi all']);
+
+    // ⭐ A linked chatter answers for their account: a realm mute on it holds their relayed lines too.
+    await as(founder, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '10m' }));
+    await say('c-linked', 'iffy_tv', 'from twitch', 'm-4');
+    expect(said()).toEqual(['hello', 'hi all']);
+  });
+
+  it('an unheard, unlinked login names nobody', async () => {
+    vi.spyOn(TwitchProfile, 'find').mockResolvedValue([] as never);
+    const r = await ModerationApi.resolveSubject('twitch:neverseen');
+    expect(r).toBeInstanceOf(Refusal);
+    expect((r as Refusal).reason).toBe('moderation-no-such-person');
+  });
+
+  it('⭐ a platform retraction rewrites every stored copy and tells every surface and overlay — and writes no entry', async () => {
+    const sent: unknown[] = [];
+    vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([{ sendEnvelope: (e: unknown) => sent.push(e) }] as never);
+    const emitted: unknown[] = [];
+    vi.spyOn(EventApi, 'emit').mockImplementation(((name: string, p: unknown) => {
+      if (name === Events.LineRetracted) emitted.push(p);
+    }) as never);
+    col('player_frames').push(
+      { _id: 'r1', owner: 'bea-1', seq: 1, id: 'f1', topic: 'speech.relay', body: 'zorp', relayId: 'twitch:m-1' },
+      { _id: 'r2', owner: 'cal-1', seq: 1, id: 'f1', topic: 'speech.relay', body: 'zorp', relayId: 'twitch:m-1' },
+      { _id: 'r3', owner: 'cal-1', seq: 2, id: 'f2', topic: 'speech.relay', body: 'kept', relayId: 'twitch:m-2' },
+    );
+    // Only the relay's intake may ask (StreamLogic), so it is driven through it.
+    const relay = makeStuffAtPath(() => new StreamRelay(), '/platform/idea/StreamRelay');
+    void relay;
+    const n = await StreamApi.retractInbound('twitch', { kind: 'message', channelKey: 'b-1', messageId: 'm-1' });
+    expect(n).toBe(2);
+    const bodies = col('player_frames').map((r) => r.body);
+    expect(bodies.filter((b) => String(b).includes('removed by a moderator'))).toHaveLength(2);
+    expect(bodies).toContain('kept');
+    expect(sent).toEqual([expect.objectContaining({ type: 'line-retracted', relayId: 'twitch:m-1' })]);
+    expect(emitted).toEqual([expect.objectContaining({ relayId: 'twitch:m-1' })]);
+    expect(col('moderation_events')).toHaveLength(0);
+  });
+
+  it('⛔ only the relay\'s intake may admit or retract an external line', async () => {
+    expect(() =>
+      ModerationApi.admitExternal({
+        service: 'twitch', externalId: 'c', login: 'c', display: 'c', subjectKey: 'twitch:c', node: CHAN, where: 'x', text: 'hi',
+      }),
+    ).toThrow(/denied/);
+    expect(() => ModerationApi.retractRelayed(['twitch:m-1'])).toThrow(/denied/);
+  });
+
+  describe('also on Twitch', () => {
+    let bans: Array<Record<string, unknown>>;
+    let mod: string | false | null;
+
+    beforeEach(() => {
+      bans = [];
+      mod = 'bobalu';
+      vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s === founder) as never);
+      (founder as unknown as { getUser: () => unknown }).getUser = () => ({ twitchProfileId: 'tp-founder' });
+      vi.spyOn(TwitchProfile, 'findById').mockResolvedValue({ twitchUserId: 'mod-1' } as never);
+      vi.spyOn(TwitchClient, 'get').mockReturnValue({
+        tokenFor: async () => 'mod-tok',
+        moderates: async () => mod,
+        banUser: async (o: Record<string, unknown>) => {
+          bans.push(o);
+          return { ok: true, status: 200 };
+        },
+      } as never);
+    });
+
+    const chatter = { key: 'twitch:c-anon', playerId: null, name: 'twitch:spamlord' };
+
+    it('⭐ offered to a seat Twitch says moderates the channel; the timeout is entered and recorded', async () => {
+      const offer = await as(founder, () => ModerationApi.twitchOffer({ act: 'mute', subject: chatter, node: CHAN, duration: '10m' }));
+      expect(offer).toEqual({ channel: 'bobalu', as: 'timeout' });
+      const done = (await as(founder, () =>
+        ModerationApi.act({ act: 'mute', subject: chatter, node: CHAN, duration: '10m', rule: 2, twitch: true }),
+      )) as ActDone;
+      expect(done.twitch).toEqual({ called: true, ok: true });
+      expect(bans).toEqual([
+        expect.objectContaining({ broadcasterId: 'b-1', moderatorId: 'mod-1', userId: 'c-anon', durationS: 600, token: 'mod-tok' }),
+      ]);
+      expect(col('moderation_events').at(-1)).toMatchObject({ twitch: { called: true, ok: true } });
+    });
+
+    it('⭐ not offered — and `--twitch` refused — when Twitch says no, or will not say, or the person has no Twitch id', async () => {
+      mod = false;
+      expect(await as(founder, () => ModerationApi.twitchOffer({ act: 'mute', subject: chatter, node: CHAN }))).toBeNull();
+      const refused = await as(founder, () => ModerationApi.act({ act: 'mute', subject: chatter, node: CHAN, twitch: true }));
+      expect((refused as Refusal).reason).toBe('moderation-not-twitch-mod');
+      expect(col('moderation_events')).toHaveLength(0);
+      mod = null;
+      expect(await as(founder, () => ModerationApi.twitchOffer({ act: 'mute', subject: chatter, node: 'relay:twitch:b-2' }))).toBeNull();
+      mod = 'bobalu';
+      // An account with no linked Twitch has no Twitch id.
+      vi.spyOn(UserDoc, 'findById').mockResolvedValue({ twitchProfileId: undefined } as never);
+      expect(await as(founder, () => ModerationApi.twitchOffer({ act: 'mute', subject, node: CHAN }))).toBeNull();
+      // A seat with no linked Twitch is never offered.
+      expect(await as(constable, () => ModerationApi.twitchOffer({ act: 'mute', subject: chatter, node: CHAN }))).toBeNull();
+      expect(bans).toHaveLength(0);
+    });
+
+    it('a permanent ban is a Twitch ban, with no duration', async () => {
+      const offer = await as(founder, () => ModerationApi.twitchOffer({ act: 'ban', subject: chatter, node: CHAN, duration: 'permanent' }));
+      expect(offer).toEqual({ channel: 'bobalu', as: 'ban' });
+      await as(founder, () => ModerationApi.act({ act: 'ban', subject: chatter, node: CHAN, duration: 'permanent', twitch: true }));
+      expect(bans[0]).not.toHaveProperty('durationS');
+    });
+  });
+});

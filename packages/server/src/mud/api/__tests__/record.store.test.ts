@@ -336,6 +336,16 @@ describe('the retraction key (moderation-go-live D13)', () => {
     expect(seen[1]!.commandId).toBeUndefined();
   });
 
+  it('keeps a relayed line\'s platform id on the row, and returns it on the read (D10)', async () => {
+    const avatar = makeAvatar('p1');
+    const f = frame('[twitch #bobalu] spamlord: zorp');
+    (f.meta as { relayId?: string }).relayId = 'twitch:m-1';
+    deliver(avatar, f);
+    await RecordApi.flush();
+    expect(storedFor('p1').map((r) => r.relayId)).toEqual(['twitch:m-1']);
+    expect((await recentAs(avatar))[0]!.relayId).toBe('twitch:m-1');
+  });
+
   it('⚠ the one cross-owner write is the moderation record\'s alone', async () => {
     await expect(
       (async () => RecordApi.retract({ commandId: 'cmd-7' }, 'gone'))(),

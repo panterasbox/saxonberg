@@ -266,6 +266,8 @@ export class BroadcastFeed {
       channelHandle: payload.channelHandle,
       speaker: payload.speaker,
       text: payload.text,
+      // The line's platform id: a later `line-retracted` names it (D10).
+      ...(payload.relayId !== undefined ? { relayId: payload.relayId } : {}),
     };
     for (const playerId of new Set(this.connections.values())) {
       const own = StreamApi.channelsFor(playerId)[payload.service];

@@ -57,6 +57,8 @@ import { ContainmentApi } from '../../../api/containment';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
 import ModerationRegistry from '../ModerationRegistry';
+import { StreamApi } from '../../../api/stream';
+import { TwitchClient, TWITCH_MAX_TIMEOUT_S } from '../../../../backend/TwitchClient';
 import { Traversal } from '../../../lib/place/Traversal';
 import type {
   ActAnswer,
@@ -74,6 +76,8 @@ import type {
   LogRow,
   AutomodAsk,
   TuneAnswer,
+  TwitchOffer,
+  ExternalAsk,
 } from '../../../api/moderation';
 
 const ModerationApiCallers = SecurityPolicies.FromModule('/api/moderation#ModerationApi');
@@ -991,6 +995,13 @@ async function nodeOfRequest(
 ): Promise<ModerationNode | Refusal> {
   if (request.node !== undefined) return new ModerationNode(request.node);
   if (request.channel !== undefined) {
+    // `--in twitch:<channel>` names a relayed Twitch chat (W8, D10).
+    const relayed = /^twitch:(\S+)$/i.exec(request.channel.trim());
+    if (relayed) {
+      const found = await StreamApi.resolveTarget({ form: 'handle', platform: 'twitch', identifier: relayed[1]! });
+      if (!found.ok) return new Refusal('no-such-name', { what: request.channel, noun: 'Twitch chat', offered: '' });
+      return new ModerationNode(`relay:twitch:${found.target.key}`);
+    }
     const channel = await ChatApi.resolveByName(request.channel);
     if (!channel) return new Refusal('no-such-name', { what: request.channel, noun: 'channel', offered: '' });
     return channelNodeOf(channel);
@@ -1533,6 +1544,28 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     classed = c;
   }
 
+  // ⭐ *Also on Twitch* (D10): asked only when offered, entered before the
+  // record so the entry says whether Twitch took it.
+  let twitch: { called: boolean; ok: boolean } | null = null;
+  if (request.twitch === true) {
+    const plan = await twitchPlan(actor, act, aimed.subject, node);
+    if (plan === null) return new Refusal('moderation-not-twitch-mod', {});
+    const spanS = classed.until === null ? null : (classed.until - at) / SECOND;
+    const asBan = act === 'ban' && spanS === null;
+    const result = await TwitchClient.get().banUser({
+      broadcasterId: plan.broadcasterId,
+      moderatorId: plan.moderatorId,
+      userId: plan.targetId,
+      token: plan.token,
+      ...(asBan ? {} : { durationS: Math.min(TWITCH_MAX_TIMEOUT_S, spanS ?? TWITCH_MAX_TIMEOUT_S) }),
+      reason: request.rule ? `Saxonberg moderation, rule ${request.rule}` : 'Saxonberg moderation',
+    });
+    if (!result.ok) {
+      console.warn(`[moderation] also on Twitch: Helix refused the ${asBan ? 'ban' : 'timeout'} (${result.status})`);
+    }
+    twitch = { called: true, ok: result.ok };
+  }
+
   const seat: ModerationSeatRef = {
     organization: grant.organization,
     position: grant.position,
@@ -1555,6 +1588,7 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     note: request.note ?? null,
     line: request.line ?? null,
     refers: request.refers ?? null,
+    twitch,
   });
   await refreshSubject(subject?.key ?? null);
   if (act === 'delete' && request.line?.commandId) await retractLine(request.line.commandId);
@@ -1578,6 +1612,7 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     name: subject?.name ?? null,
     publicLine: sanction.publicLine(where),
     ...(evidence ? { evidence } : {}),
+    ...(twitch ? { twitch } : {}),
   };
 }
 
@@ -1909,19 +1944,19 @@ async function resolveSubjectImpl(words: string): Promise<ModerationSubject | Re
     // Which service, by the pattern itself — a login is stored lower-cased.
     const twitch = /^twitch:/i.test(typed);
     const login = external[2]!.toLowerCase();
-    if (!PersistApi.isConnected()) return new Refusal('moderation-no-such-person', { name: typed });
+    if (!PersistApi.isConnected()) return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
     const profiles =
       twitch
         ? await TwitchProfile.find<TwitchProfile>({ login })
         : await KickProfile.find<KickProfile>({ slug: login });
     const profileId = profiles[0] ? String((profiles[0] as { _id?: unknown })._id ?? '') : '';
-    if (profileId === '') return new Refusal('moderation-no-such-person', { name: typed });
+    if (profileId === '') return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
     const users = await User.find<User>(
       twitch ? { twitchProfileId: profileId } : { kickProfileId: profileId },
     );
     const user = users[0];
     const userId = user ? String((user as { _id?: unknown })._id ?? '') : '';
-    if (!user || userId === '') return new Refusal('moderation-no-such-person', { name: typed });
+    if (!user || userId === '') return heardChatter(typed, twitch ? 'twitch' : 'kick', login);
     return {
       key: `account:${userId}`,
       playerId: user.compactPlayerId ?? user.playerIds[0] ?? null,
@@ -2252,6 +2287,194 @@ async function withReport(
   };
 }
 
+/* ─────────────────────────── the relay (W8, D10) ──────────────────── */
+
+/** An unlinked chatter the relay has heard, by login — else nobody (W8). */
+function heardChatter(typed: string, service: 'twitch' | 'kick', login: string): ModerationSubject | Refusal {
+  const id = registry().chatterId(`${service}:${login}`);
+  if (id === null) return new Refusal('moderation-no-such-person', { name: typed });
+  return { key: `${service}:${id}`, playerId: null, name: typed };
+}
+
+/**
+ * ⭐ The relay's intake, for a speaker with no body (D2, D10): the host's
+ * filter → the acts in force on the chatter that cover the relay chat → the
+ * chat's mode → automod. Every byte a chatter sends is typed, so an
+ * emote-only hold refuses it too. The chatter is warmed the first time
+ * they speak, and an unlinked chatter's login is remembered so a seat can
+ * name them (`mute twitch:<login>`).
+ */
+async function admitExternalImpl(ask: ExternalAsk): Promise<Refusal | null> {
+  // Heard first — a chatter whose line the filter refuses is the one a
+  // seat most wants to name.
+  if (!ask.subjectKey.startsWith('account:') && ask.login !== '') {
+    registry().noteChatter(`${ask.service}:${ask.login.toLowerCase()}`, ask.externalId);
+  }
+  const filtered = hostFilterRefusalImpl(ask.text);
+  const subject: ModerationSubject = { key: ask.subjectKey, playerId: null, name: ask.display };
+  const node = new ModerationNode(ask.node);
+  if (filtered !== null) {
+    automodRefusalImpl(subject, node.key(), { text: null, accountCreatedAt: null, filtered: true });
+    return filtered;
+  }
+  if (registry().sanctionsOf(ask.subjectKey) === null) await warmImpl(ask.subjectKey);
+  const at = now();
+  for (const sanction of activeOf(ask.subjectKey)) {
+    if (!sanction.covers(node)) continue;
+    const where = sanction.node().equals(node) ? ask.where : sanction.node().label();
+    const act = sanction.act();
+    if (act === 'mute' || act === 'emote-only') return sanction.noticeFor(at, where);
+    if (act === 'ban' && sanction.node().kind() !== 'place') return sanction.noticeFor(at, where);
+  }
+  const mode = modeRefusalImpl(ask.subjectKey, node.key(), true, ask.where);
+  if (mode !== null) return mode;
+  return automodRefusalImpl(subject, node.key(), { text: ask.text, accountCreatedAt: null, where: ask.where });
+}
+
+/**
+ * ⭐ Relayed lines the platform removed (D10): replaced with *removed by a
+ * moderator* in every owner's stored copy, on every connected surface and,
+ * through the event, every overlay — the same three places a `delete`
+ * reaches (D13). The relay's own history ring is the relay's to rewrite.
+ */
+async function retractRelayedImpl(relayIds: readonly string[]): Promise<number> {
+  const ids = [...new Set(relayIds.filter((id) => id !== ''))];
+  if (ids.length === 0) return 0;
+  const body = Mml.em('removed by a moderator').toString();
+  const n = await RecordApi.retract({ relayIds: ids }, body);
+  for (const relayId of ids) {
+    for (const interactive of ConnectionApi.getAllInteractives()) {
+      interactive.sendEnvelope({ type: 'line-retracted', relayId, body });
+    }
+    EventApi.emit(Events.LineRetracted, { relayId, body });
+  }
+  return n;
+}
+
+/** What entering an act on Twitch takes — never leaves this module (it holds a token). */
+interface TwitchPlan {
+  channel: string;
+  broadcasterId: string;
+  moderatorId: string;
+  targetId: string;
+  token: string;
+}
+
+/** The Twitch user id a subject answers to: a relayed chatter's own, or a linked account's. */
+async function twitchIdOf(subject: ModerationSubject | null): Promise<string | null> {
+  if (subject === null) return null;
+  if (subject.key.startsWith('twitch:')) return subject.key.slice('twitch:'.length);
+  const userId = userIdOf(subject.key);
+  if (userId === null || !PersistApi.isConnected()) return null;
+  const user = await User.findById<User>(userId);
+  if (!user?.twitchProfileId) return null;
+  const profile = await TwitchProfile.findById<TwitchProfile>(user.twitchProfileId);
+  return profile?.twitchUserId || null;
+}
+
+/** The acting seat's own linked Twitch profile, or null. */
+async function twitchProfileOf(actor: Stuff): Promise<TwitchProfile | null> {
+  if (!PlayerApi.isAvatarStuff(actor) || !PersistApi.isConnected()) return null;
+  const profileId = actor.getUser()?.twitchProfileId;
+  if (!profileId) return null;
+  return (await TwitchProfile.findById<TwitchProfile>(profileId)) ?? null;
+}
+
+/**
+ * The Twitch channel an act concerns: the relay chat it holds in, else the
+ * featured program's Twitch channel (the owner's) — or null.
+ */
+async function twitchChannelOf(node: ModerationNode): Promise<{ id: string; login: string | null } | null> {
+  const key = node.key();
+  let login: string | null = null;
+  if (key.startsWith('relay:twitch:')) {
+    const id = key.slice('relay:twitch:'.length);
+    return id === '' ? null : { id, login: null };
+  }
+  const show = await StreamApi.frontListing(undefined, 'twitch');
+  login = show?.feeds.twitch?.trim().toLowerCase() ?? null;
+  if (!login) return null;
+  const found = await StreamApi.resolveTarget({ form: 'handle', platform: 'twitch', identifier: login });
+  return found.ok ? { id: found.target.key, login: found.target.handle } : null;
+}
+
+/**
+ * ⭐ Whether *also on Twitch* stands for this act (D10): a mute or ban of
+ * someone with a Twitch id, by a seat whose OWN linked Twitch account
+ * moderates the channel — asked of Helix with that seat's own token, and
+ * remembered `moderation.twitch.modCacheS`. Twitch decides: when it will
+ * not say (the scope was never granted, an error), nothing is offered.
+ *
+ * @nothing it does not stand — the act lands in the game only; the caller
+ * that was asked for it (`--twitch`) refuses with its reason row.
+ */
+async function twitchPlan(
+  actor: Stuff,
+  act: ModerationAct,
+  subject: ModerationSubject | null,
+  node: ModerationNode,
+): Promise<TwitchPlan | null> {
+  if (act !== 'mute' && act !== 'ban') return null;
+  const targetId = await twitchIdOf(subject);
+  if (targetId === null) return null;
+  const profile = await twitchProfileOf(actor);
+  if (profile === null || !profile.twitchUserId) return null;
+  const channel = await twitchChannelOf(node);
+  if (channel === null) return null;
+  let token: string;
+  try {
+    token = await TwitchClient.get().tokenFor(profile);
+  } catch (err) {
+    // @quiet a seat whose Twitch grant cannot be refreshed is not offered
+    // the call; the act still lands in the game.
+    console.warn('[moderation] also on Twitch: no usable token', err);
+    return null;
+  }
+  const cacheKey = `${profile.twitchUserId}|${channel.id}`;
+  const maxAge = Number(settingOr(AppSettingKeys.moderationTwitchModCacheS, '300')) * SECOND;
+  let mod = registry().twitchMod(cacheKey, now(), Number.isFinite(maxAge) ? maxAge : 300 * SECOND);
+  if (mod === undefined) {
+    const said = await TwitchClient.get().moderates(
+      profile.twitchUserId,
+      { id: channel.id, ...(channel.login ? { login: channel.login } : {}) },
+      token,
+    );
+    if (said === null) return null;
+    mod = said;
+    registry().noteTwitchMod(cacheKey, mod, now());
+  }
+  if (mod === false) return null;
+  return {
+    channel: mod || channel.login || channel.id,
+    broadcasterId: channel.id,
+    moderatorId: profile.twitchUserId,
+    targetId,
+    token,
+  };
+}
+
+/** See {@link ModerationApi.twitchOffer}: every check `act` makes, then the plan. */
+async function twitchOfferImpl(asked: ActRequest): Promise<TwitchOffer | null> {
+  const actor = requireActingPerson('twitchOffer');
+  if (asked.everyone === true || (asked.act !== 'mute' && asked.act !== 'ban')) return null;
+  const expanded = await withReport(asked, true);
+  if (expanded instanceof Refusal) return null;
+  const { request, reportNode } = expanded;
+  const level: BanLevel | null = request.act === 'ban' ? (request.level ?? 'character') : null;
+  const aimed = await aimOf(request);
+  if (aimed instanceof Refusal || aimed.subject === null) return null;
+  const node =
+    level === 'account' || level === 'network'
+      ? new ModerationNode('realm')
+      : await nodeOfRequest(request, actor, aimed.lineNode ?? reportNode);
+  if (node instanceof Refusal) return null;
+  if ((await coveringGrant(actor, request.act, level, node)) instanceof Refusal) return null;
+  const plan = await twitchPlan(actor, request.act, aimed.subject, node);
+  if (plan === null) return null;
+  const span = request.duration ? parseDurationImpl(request.duration) : defaultSpan(request.act, level);
+  return { channel: plan.channel, as: request.act === 'ban' && span === 'permanent' ? 'ban' : 'timeout' };
+}
+
 /**
  * The hot-reloadable moderation logic: the record's one writer, the
  * holds-and-sentences rule, the grant-and-reach check, the three reads and
@@ -2397,5 +2620,23 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public tune(key: string, value: string): Promise<TuneAnswer> {
     return tuneImpl(key, value);
+  }
+
+  /** See {@link ModerationApi.twitchOffer}. */
+  @CallSecurity(ModerationApiCallers)
+  public twitchOffer(request: ActRequest): Promise<TwitchOffer | null> {
+    return twitchOfferImpl(request);
+  }
+
+  /** See {@link ModerationApi.admitExternal}. */
+  @CallSecurity(ModerationApiCallers)
+  public admitExternal(ask: ExternalAsk): Promise<Refusal | null> {
+    return admitExternalImpl(ask);
+  }
+
+  /** See {@link ModerationApi.retractRelayed}. */
+  @CallSecurity(ModerationApiCallers)
+  public retractRelayed(relayIds: readonly string[]): Promise<number> {
+    return retractRelayedImpl(relayIds);
   }
 }

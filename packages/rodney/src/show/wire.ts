@@ -102,4 +102,20 @@ export interface RelayChatEnvelope {
   channelHandle: string;
   speaker: RelaySpeaker;
   text: string;
+  /** The line's platform id (`twitch:<message id>`) — a later retraction names it. */
+  relayId?: string;
+}
+
+/**
+ * ⭐ A line was retracted (moderation-go-live D10, D13): a moderator's
+ * `delete` in the game, or the platform's own delete or ban. The overlay
+ * replaces the line whose `relayId` matches — it is never silently dropped.
+ */
+export interface LineRetractedEnvelope {
+  type: 'line-retracted';
+  frameId: number;
+  commandId?: string;
+  relayId?: string;
+  /** What the line now reads, as MML; the overlay shows it as plain words. */
+  body: string;
 }

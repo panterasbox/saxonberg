@@ -159,6 +159,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
       channelHandle: 'owner',
       speaker,
       text: 'hi',
+      relayId: 'twitch:m-1',
     });
     EventApi.emit(Events.RelayMessage, {
       service: 'twitch',
@@ -169,6 +170,8 @@ describe('BroadcastFeed — one feed per streamer', () => {
     });
     await flush();
     expect(of('a1', 'relay-chat')).toHaveLength(1);
+    // The platform id rides along, so a later retraction can name the line (D10).
+    expect(of('a1', 'relay-chat')[0]).toMatchObject({ envelope: { relayId: 'twitch:m-1' } });
     expect(of('b1', 'relay-chat')).toHaveLength(0);
   });
 

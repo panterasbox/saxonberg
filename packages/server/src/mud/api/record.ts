@@ -191,7 +191,9 @@ export class RecordApi {
 
   /**
    * ⭐ **Retract a line** (moderation-go-live D13): every owner's stored
-   * copy of the frames that command composed reads `body` from now on —
+   * copy of the frames that command composed — or, for relayed lines a
+   * platform removed (D10), of the frames carrying those platform ids —
+   * reads `body` from now on —
    * so the next backfill already carries *removed by a moderator*.
    * Returns how many rows were rewritten.
    *

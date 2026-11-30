@@ -3605,6 +3605,8 @@ export interface RelayChatEnvelope {
   channelHandle: string;
   speaker: RelaySpeaker;
   text: string;
+  /** The line's platform id (`twitch:<message id>`) — a later `line-retracted` names it. */
+  relayId?: string;
 }
 
 /**
@@ -4771,6 +4773,11 @@ export interface StoredFrameRecord {
    * removed while you are connected is found in your buffer.
    */
   commandId?: string;
+  /**
+   * A relayed line's platform id (`meta.relayId`), when the frame is one —
+   * what a platform delete (or ban) retracts by, the same way.
+   */
+  relayId?: string;
   /**
    * Per-owner monotonic order key.
    *
@@ -6234,6 +6241,20 @@ export const TWITCH_SCOPE_READ_CHAT = 'user:read:chat';
 export const TWITCH_SCOPE_WRITE_CHAT = 'user:write:chat';
 
 /**
+ * ⭐ The two moderation scopes (moderation-go-live D10, verified against
+ * dev.twitch.tv 2026-11-30): a seat holder who is one of the owner's Twitch
+ * mods grants them through the same incremental re-consent. Helix *Get
+ * Moderated Channels* (`GET /helix/moderation/channels`) needs
+ * `user:read:moderated_channels` on the mod's own token — it answers
+ * "is this person a mod of that channel" without the broadcaster's token;
+ * Helix *Ban User* (`POST /helix/moderation/bans`) needs
+ * `moderator:manage:banned_users`. The delete and clear-user-messages
+ * EventSub subscriptions need nothing new: `user:read:chat`, the reader's.
+ */
+export const TWITCH_SCOPE_READ_MODERATED = 'user:read:moderated_channels';
+export const TWITCH_SCOPE_BAN = 'moderator:manage:banned_users';
+
+/**
  * Kick OAuth scopes the provider spends: both the login and link flows
  * request identity + own-channel read (the owner-channel fetch needs
  * `channel:read`; it feeds the relay's character-form resolve). The
@@ -6258,12 +6279,21 @@ export type RelaySpeaker =
       kind: 'external';
       service: 'twitch' | 'youtube' | 'kick';
       externalName: string;
+      /**
+       * The chatter's stable id on the platform (a Twitch user id) — what
+       * a sanction on an unlinked chatter attaches to and what a platform
+       * ban retracts by (moderation-go-live N17). Absent when the transport
+       * gave none.
+       */
+      externalId?: string;
     }
   | {
       kind: 'external-linked';
       service: 'twitch' | 'youtube' | 'kick';
       externalName: string;
       ref: StuffRef;
+      /** See the `external` arm. */
+      externalId?: string;
     };
 
 /**
@@ -6282,4 +6312,10 @@ export interface RelayMessagePayload {
   speaker: RelaySpeaker;
   text: string;
   egress?: boolean;
+  /**
+   * The line's own id on its platform, service-prefixed (`twitch:<message
+   * id>`) — what a platform delete retracts by (moderation-go-live D10).
+   * Also on the frame's `meta.relayId`.
+   */
+  relayId?: string;
 }

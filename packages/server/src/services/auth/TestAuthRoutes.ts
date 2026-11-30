@@ -321,6 +321,27 @@ export class TestAuthRoutes {
       res.json(await FrontRoutes.answer(query, { nowMs, memo: false }));
     });
 
+    // ⭐ The staged Twitch (moderation-go-live N19): `{op, ...spec}` — see
+    // `TestHooks.stageTwitch`. The running relay talks to a fake Twitch
+    // over `TwitchClient`'s injected transport; this drives Twitch's side.
+    app.post('/auth/test-twitch', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (typeof body.op !== 'string') {
+        res.status(400).json({ error: "test-twitch wants {op: 'install' | 'say' | 'delete' | 'clear' | 'mods' | 'calls' | 'state', ...}" });
+        return;
+      }
+      void TestHooks.stageTwitch(body.op, body)
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-twitch failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
     // ⭐ The weather pin. `type` present → pin; absent or null → unpin.
     // `scope` is a place's or a Locality's template path; the pin lands
     // on the covering Locality (TestHarnessApi.pinWeather).

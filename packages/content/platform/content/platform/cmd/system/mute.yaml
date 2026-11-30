@@ -21,9 +21,11 @@ help: |
     (`reports`): the person it is about, where the reported line landed.
     The report leaves the queue.
   - **by name** — `mute <name>` (a character's name, or `twitch:<login>`
-    / `kick:<login>` for a linked account), and say where:
-    `--in <channel>`, `--at <place>` (a path, or `here`) or `--realm`.
-    Where is never guessed.
+    / `kick:<login>` for a linked account or a chatter the relay has
+    heard), and say where: `--in <channel>` (`--in twitch:<channel>` for
+    a relayed Twitch chat), `--at <place>` (a path, or `here`) or
+    `--realm`. Where is never guessed. A muted chatter's relayed lines
+    stop reaching anyone, and a muted player's `tune` posts are refused.
 
   `--for <length>` is how long: `10m`, `2h`, `1d`, `2w`, or `permanent`.
   The default is the setting `moderation.default.mute` (10m). A seat
@@ -67,6 +69,17 @@ help: |
   notice — speech, emotes, channel posts, DMs (a realm mute), forum
   posts, press releases, wiki pages, a status line. Nothing is lifted by
   hand when it ends: it ends because its time has passed.
+
+  **Also on Twitch** (`--twitch`). When the person has a Twitch id — a
+  linked account, or a chatter heard on the relay — and YOUR own linked
+  Twitch account is one of the channel's moderators (the relay chat the
+  mute holds in, else the featured program's channel), you are asked
+  whether to time them out on Twitch too, for the same length (two weeks
+  at most). It is entered with your own Twitch grant, so Twitch's own mod
+  log names you; the entry records whether Twitch took it. `--twitch`
+  answers yes without asking; it is refused when it is not offered. Your
+  Twitch grant needs the moderator scopes — grant them once at
+  `/auth/twitch/reauth?scope=user:read:moderated_channels+moderator:manage:banned_users`.
 examples:
   - cmd: mute --msg 14 --for 10m --rule 2
     note: Mute whoever said line 14, where they said it, for ten minutes, under rule 2
@@ -82,6 +95,8 @@ examples:
     note: Hold Iffy to emotes everywhere for an hour
   - cmd: mute --in help --everyone --emote-only --for 30m
     note: Hold the Help channel to emotes, for everyone, for half an hour
+  - cmd: mute twitch:spamlord --in twitch:bobalu --for 10m
+    note: Mute a relayed Twitch chatter in that chat for ten minutes
   - cmd: mute --in help --slow 30
     note: Let each person in Help say one line per 30 seconds, for the default 10 minutes
 options:
@@ -141,6 +156,10 @@ options:
     type: string
     field: slow
     description: "Slow the place or channel: each person one line per this many seconds (1–3600). Always --everyone."
+  twitch:
+    type: boolean
+    field: twitch
+    description: "Also on Twitch, without asking: a timeout of the same length under your own Twitch name. Refused unless offered."
 args:
   - name: who
     type: string

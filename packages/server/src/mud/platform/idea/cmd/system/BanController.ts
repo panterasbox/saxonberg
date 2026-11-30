@@ -41,6 +41,7 @@ interface BanModel extends CommandModel {
   extend?: string;
   lift?: boolean;
   yes?: boolean;
+  twitch?: boolean;
 }
 
 export default class BanController extends CommandController<BanModel> {
@@ -74,6 +75,7 @@ export default class BanController extends CommandController<BanModel> {
       ...(model.place !== undefined ? { place: model.place } : {}),
       ...(model.duration !== undefined ? { duration: model.duration } : {}),
       ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
+      ...(model.twitch === true ? { twitch: true } : {}),
     };
 
     // ⭐ A sentence is confirmed on the evidence first (D20).
@@ -88,6 +90,8 @@ export default class BanController extends CommandController<BanModel> {
       if (!yes) return this.refuse(context, new Refusal('moderation-ban-cancelled', {}));
     }
 
+    // ⭐ *Also on Twitch* (D10), offered only when it stands.
+    if (model.twitch !== true && (await BanController.alsoOnTwitch(request, context))) request.twitch = true;
     const answer = await ModerationApi.act(request);
     if (answer instanceof Refusal) return this.refuse(context, answer);
     const lines = [`You ban ${answer.name ?? 'them'}. Entry ${answer.entry}: ${answer.publicLine}.`];
@@ -96,7 +100,27 @@ export default class BanController extends CommandController<BanModel> {
       lines.push('Cut to the two-week backstop: only the operator, as judge, enters a longer sentence.');
     }
     if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by the operator.');
+    if (answer.twitch) lines.push(BanController.twitchLine(answer.twitch));
     return this.say(context, lines);
+  }
+
+  /**
+   * Ask the seat whether to enter the ban on Twitch too, when it is offered
+   * (D10). No screen to ask on — a script — is a no.
+   */
+  private static async alsoOnTwitch(request: ActRequest, context: CommandContext): Promise<boolean> {
+    const offer = await ModerationApi.twitchOffer(request);
+    if (offer === null || !context.interactive) return false;
+    return context.interactive
+      .promptConfirm(`Also on Twitch — ${offer.as === 'ban' ? 'ban them from' : 'time them out in'} #${offer.channel}?`, 'no')
+      .catch(() => false);
+  }
+
+  /** What Twitch said, in the seat's words. */
+  private static twitchLine(twitch: { called: boolean; ok: boolean }): string {
+    return twitch.ok
+      ? 'Also on Twitch: entered in Twitch chat, under your own Twitch name.'
+      : 'Also on Twitch: Twitch refused it — the act stands in the game only.';
   }
 
   /** The evidence, in the seat's words. */

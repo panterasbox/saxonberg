@@ -23,6 +23,10 @@
  *     pass a released line runs on, and which trips are being written;
  *     plus the dials a seat tuned (`tune` rows, loaded with the modes);
  *   - **the host's filter**, read once from the operator's file;
+ *   - **the relay's chatters and mods** (W8, D10) — the unlinked chatters
+ *     heard, login → platform id, so a seat can name one; and whether a
+ *     seat's linked Twitch account moderates a channel, as Helix last said
+ *     (kept `moderation.twitch.modCacheS`);
  *   - **the moderation clock's offset** — zero in play; the test world's
  *     sanction clock moves it so a ten-minute mute can be seen to end (and
  *     keeps it in the setting `moderation.testClockOffset`, read back here
@@ -78,6 +82,10 @@ export default class ModerationRegistry extends Idea {
   private newcomerMaps: Map<string, Map<string, number>> = new Map();
   /** Subjects whose next line passes automod once (a released line). */
   private passes: Set<string> = new Set();
+  /** `<service>:<login>` → an unlinked chatter's platform id (W8). */
+  private chatters: Map<string, string> = new Map();
+  /** `<twitch user id>|<channel>` → whether Helix said they moderate it, and when. */
+  private twitchMods: Map<string, { mod: string | false; at: number }> = new Map();
   /** Trips being written (a hold, a breaker), so one burst writes one. */
   private pending: Set<string> = new Set();
   /** null until loaded: automod dials a seat tuned, by setting key. */
@@ -246,4 +254,49 @@ export default class ModerationRegistry extends Idea {
   public setTunedDials(dials: ReadonlyMap<string, string>): void {
     this.tuned = new Map(dials);
   }
+
+  /* ─── the relay (W8, D10) ─── */
+
+  /**
+   * An unlinked chatter the relay has heard, by `<service>:<login>` → their
+   * platform id — how `mute twitch:<login>` finds someone with no account
+   * here. Not a record: it is rebuilt as they speak; after a restart a
+   * login resolves again once its chatter has said one line. Bounded —
+   * the oldest heard is forgotten first.
+   */
+  @CallSecurity(ModerationLogicCallers)
+  public noteChatter(key: string, externalId: string): void {
+    this.chatters.delete(key);
+    this.chatters.set(key, externalId);
+    if (this.chatters.size > CHATTER_CAP) {
+      const oldest = this.chatters.keys().next().value;
+      if (oldest !== undefined) this.chatters.delete(oldest);
+    }
+  }
+
+  @CallSecurity(ModerationLogicCallers)
+  public chatterId(key: string): string | null {
+    return this.chatters.get(key) ?? null;
+  }
+
+  /**
+   * Whether a Twitch user moderates a channel — the channel's login when
+   * they do — as Helix last said (`<user id>|<channel>`), while it is
+   * younger than `maxAgeMs` (`moderation.twitch.modCacheS`). Undefined
+   * when not known.
+   */
+  @CallSecurity(ModerationLogicCallers)
+  public twitchMod(key: string, at: number, maxAgeMs: number): string | false | undefined {
+    const known = this.twitchMods.get(key);
+    if (!known || at - known.at > maxAgeMs) return undefined;
+    return known.mod;
+  }
+
+  @CallSecurity(ModerationLogicCallers)
+  public noteTwitchMod(key: string, mod: string | false, at: number): void {
+    this.twitchMods.set(key, { mod, at });
+  }
 }
+
+/** How many unlinked chatters' logins the registry remembers. */
+const CHATTER_CAP = 5000;
