@@ -4,11 +4,10 @@
  *
  * Split out of `AetherMixin` (aether-devices D2): perceiving the aether
  * and hosting software on it are two facts about two different things. ⭐
- * Since the Exchange build its one host is a person's LINE (`AetherLine`):
- * the person perceives (`AetherMixin`) and has a line (`HasLineMixin`); a
- * phone or an implant carries the line (`LineCarrierMixin`) and hosts
- * nothing. The line serves one person (`getAppUser`), whose command line
- * its apps give their verbs to.
+ * Since the Exchange build its one host is the person, through their line
+ * (`HasLineMixin` composes this mixin): the person perceives (`AetherMixin`)
+ * and hosts; a phone or an implant carries the line (`LineCarrierMixin`) and
+ * hosts nothing.
  *
  * **Two halves, one concept.**
  *
@@ -66,14 +65,6 @@ export interface AetherHost {
    */
   _dropHostedApp(app: Stuff): void;
 
-  /**
-   * Whose command line this host's apps give their verbs to (the Exchange
-   * build: a line's person), or `null`.
-   */
-  getAppUser(): Stuff | null;
-  /** Bind this host to the person whose command line its apps serve. */
-  setAppUser(person: Stuff | null): void;
-
   /** The installed list — the app row paths this host runs. */
   getInstalledApps(): readonly string[];
   /**
@@ -110,9 +101,6 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
       // removal), so the host owns its apps — the destruct cascade (slot
       // 2.5) takes them with it.
       _hostedApps: { ref: 'instance', lifetime: 'owned' },
-      // The person a line serves — weak: the person owns the line, never
-      // the reverse.
-      _appUser: { ref: 'instance', lifetime: 'weak' },
       // ⚠ Authored fields must be declared to be APPLIED: the template
       // phase writes only declared persistent fields.
       installedApps: { persistent: true },
@@ -120,20 +108,6 @@ export function AetherHostMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     private _hostedApps: (Stuff & AetherHosted)[] = [];
 
-    /** The person whose command line this host's apps serve. Runtime live-ref. */
-    private _appUser: Stuff | null = null;
-
-    getAppUser(): Stuff | null {
-      return this._appUser !== null && !this._appUser.isDestroyed() ? this._appUser : null;
-    }
-
-    setAppUser(person: Stuff | null): void {
-      // The verbs move with the binding: off the old user's line, onto the new.
-      const self = this as unknown as Stuff;
-      for (const app of this._hostedApps) CommandApi.applyHostedAppDelta(self, app, 'unhost');
-      this._appUser = person;
-      for (const app of this._hostedApps) CommandApi.applyHostedAppDelta(self, app, 'host');
-    }
 
     /** Persisted: the app row paths installed on this host. */
     installedApps: string[] = [];

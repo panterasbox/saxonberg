@@ -5,3 +5,4 @@
 class: /platform/idea/WalletApp
 data:
   appName: Wallet
+  floor: true

@@ -10,6 +10,8 @@ import { handsSpecies, Body } from '../../slot/__tests__/carrying-fixture';
 import { CommandGiverMixin } from '../../command/CommandGiver';
 import { AetherMixin } from '../../message/Aether';
 import { HasLineMixin } from '../HasLine';
+import { AetherHostMixin } from '../AetherHost';
+import { CredentialWalletMixin } from '../../credential/CredentialWallet';
 import { LineCarrierMixin, type CarrierRefusal } from '../LineCarrier';
 import { AugmentMixin, type AugmentRefusal } from '../Augment';
 import { WieldableMixin } from '../../slot/Wieldable';
@@ -19,12 +21,11 @@ import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import Location from '../../place/Location';
-import AetherLine from '../../../platform/idea/AetherLine';
 import App from '../../../platform/idea/App';
 import type { Stuff } from '../../stuff/Stuff';
 
-/** A player's shape: carries, gives commands, can be tuned, has a line. */
-class Person extends HasLineMixin(AetherMixin(CommandGiverMixin(Body))) {}
+/** A player's shape: carries, gives commands, can be tuned, holds apps and credentials — its line. */
+class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(CommandGiverMixin(Body))))) {}
 
 /** A device that tunes its bearer when nothing stops it (a phone's shape). */
 class Tuner extends LineCarrierMixin(AugmentMixin(WieldableMixin(Good))) {
@@ -73,7 +74,7 @@ describe('LineReach', () => {
   beforeEach(() => {
     room = makeStuff(() => new Location());
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
-      const s = makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App()));
+      const s = makeStuff(() => new App());
       stampTemplatePathForTest(s, path);
       return s;
     }) as never);
@@ -91,7 +92,7 @@ describe('LineReach', () => {
     expect(reach.ok()).toBe(false);
     expect(reach.through).toEqual([]);
     expect(reach.refusal()?.reason).toBe('aether-none');
-    expect(me.lineShownTo(null)).toBeNull();
+    expect(me.presentCredential('key', null)).toBeUndefined();
   });
 
   it('one working carrier: reaches through it', async () => {
@@ -104,7 +105,7 @@ describe('LineReach', () => {
     expect(reach.ok()).toBe(true);
     expect(reach.through).toEqual([pal]);
     expect(reach.throughPhrase(me)).toBe('through your pal');
-    expect(me.lineShownTo(null)).toBe(me.getLine());
+    expect(me.presentCredential('key', null)).toBe(me.getCredential('key'));
   });
 
   it('two working carriers: both show it — never a pick', async () => {
@@ -162,37 +163,58 @@ describe('LineReach', () => {
     expect(own.refusal()?.reason).toBe('line-card-only');
     const terminal = makeStuff(() => new Location());
     expect(me.lineReach(terminal).ok()).toBe(true);
-    expect(me.lineShownTo(terminal)).toBe(me.getLine());
+    expect(me.presentCredential('travel', null)).toBeUndefined();
+    expect(me.presentCredential('travel', terminal)).toBe(me.getCredential('travel'));
   });
 });
 
-describe('AetherLine', () => {
+describe('a lock reads the keychain (D4)', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     StuffApi.clearAll();
   });
 
-  it('installs from its row list, and knows its floor', async () => {
+  it('⭐ no carrier, tuned by nature: the keychain is presented; neither: refused', async () => {
+    const { me } = person();
+    me.ensureCredential('key').addKey('dorm-12', 'pin-tumbler');
+    // Neither a carrier nor tuned: a lock reads nothing — the issuer's entry stays.
+    expect(me.presentCredential('key', null)).toBeUndefined();
+    expect(me.getCredential('key')?.authorize('dorm-12', 'pin-tumbler')).toBe(true);
+    // Tuned by nature (a shade): the lock reads the keychain and it opens.
+    vi.spyOn(MixinApi, 'isActive').mockImplementation((_s, name) => name === 'AetherMixin');
+    expect(me.presentCredential('key', null)?.authorize('dorm-12', 'pin-tumbler')).toBe(true);
+  });
+});
+
+describe('the line is the person\'s own', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  it('installs from its list, and the floor is the app\'s own', async () => {
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       const a = makeStuff(() => new App());
       stampTemplatePathForTest(a, path);
+      if (path === App.MESSAGES_PATH) a.floor = true;
       return a;
     }) as never);
-    const line = makeStuff(() => new AetherLine());
-    await line.setInstalledApps([App.MESSAGES_PATH, '/platform/idea/app/calendar']);
-    line.floorApps = [App.MESSAGES_PATH];
-    expect(line.hasApp('messages')).toBe(true);
-    expect(line.hasApp('calendar')).toBe(true);
-    expect(line.getHostedApps()).toHaveLength(2);
-    expect(line.isFloorApp('messages')).toBe(true);
-    expect(line.isFloorApp('calendar')).toBe(false);
-    expect(line.record().installedApps).toEqual([App.MESSAGES_PATH, '/platform/idea/app/calendar']);
+    const { me } = person();
+    await me.setInstalledApps([App.MESSAGES_PATH, '/platform/idea/app/calendar']);
+    expect(me.hasApp('messages')).toBe(true);
+    expect(me.hasApp('calendar')).toBe(true);
+    expect(me.getHostedApps()).toHaveLength(2);
+    const app = (key: string) => me.getHostedApps().find((a) => a.getTemplatePath()?.endsWith(key)) as App;
+    expect(app('messages').isFloorApp()).toBe(true);
+    expect(app('calendar').isFloorApp()).toBe(false);
+    expect(me.forkSlice_Line()).toMatchObject({ installedApps: [App.MESSAGES_PATH, '/platform/idea/app/calendar'] });
   });
 
   it('holds every credential kind a person is issued', () => {
-    const line = makeStuff(() => new AetherLine());
-    expect(line.hasCredential('payment')).toBe(true);
-    expect(line.hasCredential('travel')).toBe(true);
-    expect(line.hasCredential('key')).toBe(true);
+    const { me } = person();
+    expect(me.hasCredential('payment')).toBe(true);
+    expect(me.hasCredential('travel')).toBe(true);
+    expect(me.hasCredential('key')).toBe(true);
+    expect(me.hasCredential('license')).toBe(true);
   });
 });

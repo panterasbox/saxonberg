@@ -417,7 +417,7 @@ export type LicenseState = "none" | "held" | "lapsed";
  * copying costs nothing — uninstalling keeps it, so reinstalling is free.
  * An owned license never lapses; a subscription is paid through a game
  * second and lapses after it, leaving the app installed but refusing until
- * it is renewed. The renewal itself is the line's (`AetherLine.renewDue`);
+ * it is renewed. The renewal itself is the person's (`HasLineMixin.renewDue`);
  * this record only knows dates.
  */
 export class LicenseCredential extends Credential {

@@ -1807,17 +1807,14 @@ function reachOf(actor: Stuff, opts?: ReachOptions): Reached[] {
   const push = (stuff: Stuff, pool: ReachPool): void => {
     if (want(pool)) out.push({ stuff, pool });
   };
-  // ⭐ The person's line and its apps are on the person — but only while a
-  // carrier shows it to them (the Exchange build, D4): PRESENTING a
-  // credential needs a carrier, so a door's keychain check, a till's
-  // payment link and a script's `wallet` find the line exactly when it
-  // reaches. (Issuers write `getLine()` directly and need no carrier.)
+  // The person's apps are on the person with them. (Whether a credential
+  // may be PRESENTED is the wallet's own answer — `presentCredential` —
+  // never this pool's layout.)
   const pushHosted = (person: Stuff): void => {
-    if (!MixinApi.isHasLine(person)) return;
-    const line = person.lineShownTo(null);
-    if (line === null) return;
-    push(line, 'attached');
-    for (const u of line.getHostedApps()) push(u, 'attached');
+    if (!MixinApi.isAetherHost(person)) return;
+    for (const u of person.getHostedApps()) {
+      if (u !== actor) push(u, 'attached');
+    }
   };
 
   // ── the person: the whole carried tree, nearest first (D17) ──

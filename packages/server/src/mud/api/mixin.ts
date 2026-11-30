@@ -41,7 +41,7 @@ import type { AetherHosted } from '../lib/augmentation/AetherHosted';
 import type { AetherHost } from '../lib/augmentation/AetherHost';
 import type { HasLine } from '../lib/augmentation/HasLine';
 import type { LineCarrier } from '../lib/augmentation/LineCarrier';
-import type { LineKeeper } from '../lib/augmentation/LineKeeper';
+import type { AppWorks } from '../lib/augmentation/AppWorks';
 import type { Branded } from '../lib/corpo/Branded';
 import type { Battery } from '../lib/supply/Battery';
 import type { Comms } from '../lib/comms/Comms';
@@ -1216,9 +1216,9 @@ export class MixinApi {
     return this.hasMixin(obj, Mixins.LineCarrier);
   }
 
-  /** ⭐ Does `obj` keep the record of people's lines (`LineKeeperMixin`, a protocol)? */
-  public static isLineKeeper(obj: Stuff): obj is Stuff & LineKeeper {
-    return this.hasMixin(obj, Mixins.LineKeeper);
+  /** ⭐ Is `obj` the works apps ride on, and that sells them (`AppWorksMixin`, a protocol)? */
+  public static isAppWorks(obj: Stuff): obj is Stuff & AppWorks {
+    return this.hasMixin(obj, Mixins.AppWorks);
   }
 
   /** Does `obj` carry a maker's mark? */

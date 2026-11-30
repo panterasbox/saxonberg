@@ -1,11 +1,10 @@
 /**
- * ExchangeWorks (the Exchange build) — the register of lines, the works,
- * and the sale.
+ * ExchangeWorks (the Exchange build) — the works and the sale. (W9: the
+ * register of lines is retired — the line is the character's, on the body's
+ * snapshot.)
  *
- *  1. ⭐ A line is filed under the Exchange's own branch and read back as
- *     written; a closed line, a foreign path or another kind reads as none.
- *  2. The works down refuse an app by name (`works-down`); up, nothing.
- *  3. ⭐⭐ The split: the publisher's main leg, the Exchange's cut
+ *  1. The works down refuse an app by name (`works-down`); up, nothing.
+ *  2. ⭐⭐ The split: the publisher's main leg, the Exchange's cut
  *     `min(price, base + floor(price × rate))`, the makers' royalty
  *     `floor(cut × royaltyRate)` divided equally — a makerless sale keeps it
  *     all with the Exchange. One charge, by credential.
@@ -13,7 +12,6 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { DocumentApi } from '@saxonberg/server/mud/api/document';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
@@ -23,70 +21,24 @@ import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import { Money } from '@saxonberg/server/mud/lib/banking/Money';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import type { Charge } from '@saxonberg/server/mud/lib/banking/Charge';
-import ExchangeWorks, { LINE_KIND } from '../ExchangeWorks';
+import ExchangeWorks from '../ExchangeWorks';
 
 const WORKS = '/system/exchange/idea/works';
 const EXCHANGE = '/system/exchange/idea/exchange';
 const PUBLISHER = '/world/testbed/idea/works';
 
-let docs: Map<string, { kind: string; data: Record<string, unknown> }>;
-function installDocuments(): void {
-  docs = new Map();
-  vi.spyOn(DocumentApi, 'saveToRegister').mockImplementation((async (
-    _register: unknown,
-    path: string,
-    data: Record<string, unknown>,
-  ) => {
-    docs.set(path, { kind: LINE_KIND, data: { ...data } });
-  }) as never);
-  vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => {
-    const doc = docs.get(path);
-    return doc === undefined
-      ? null
-      : ({ getPath: () => path, getKind: () => doc.kind, getData: () => doc.data } as never);
-  });
-}
-
 function works(): ExchangeWorks {
   const w = makeStuffAtPath(() => new ExchangeWorks(), WORKS) as ExchangeWorks;
-  w.setRegisterPrefix('/system/exchange/lines');
-  w.setRegisterOwner('/system/exchange');
-  w.setRegisterKind(LINE_KIND);
   w.setAuthority(EXCHANGE);
   return w;
 }
 
 beforeEach(() => {
   StuffApi.clearAll();
-  installDocuments();
 });
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
-});
-
-describe('the register of lines', () => {
-  it('files a line under the Exchange\'s own branch and reads it back', async () => {
-    const w = works();
-    const record = {
-      subscriber: '/platform/agent/Avatar/p1',
-      installedApps: ['/platform/idea/app/messages', '/platform/idea/app/wallet'],
-      credentials: [{ kind: 'travel' as const, registered: ['/world/x/node'] }],
-    };
-    await w.fileLine('p1', record);
-    expect(docs.has('/system/exchange/lines/p1')).toBe(true);
-    expect(await w.readLine('p1')).toEqual(record);
-    expect(await w.readLine('p2')).toBeNull();
-  });
-
-  it('a closed line reads as none; another kind is dropped', async () => {
-    const w = works();
-    await w.fileLine('p1', { subscriber: 'x', installedApps: [], credentials: [] });
-    await w.closeLine('p1');
-    expect(await w.readLine('p1')).toBeNull();
-    docs.set('/system/exchange/lines/p3', { kind: 'map', data: { subscriber: 'y', installedApps: [], credentials: [] } });
-    expect(await w.readLine('p3')).toBeNull();
-  });
 });
 
 describe('the works', () => {

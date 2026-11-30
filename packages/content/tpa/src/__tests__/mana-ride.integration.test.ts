@@ -23,7 +23,8 @@ import ManaMain from "@saxonberg/content-arcana/src/thing/ManaMain";
 import { BATTERY_SLOT } from "@saxonberg/content-arcana/src/lib/ManaPowered";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
 import { HasLineMixin } from "@saxonberg/server/mud/lib/augmentation/HasLine";
-import AetherLine from "@saxonberg/server/mud/platform/idea/AetherLine";
+import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
+import { CredentialWalletMixin } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import TravelCard from "../thing/TravelCard";
 import { MobileMixin } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
@@ -55,7 +56,7 @@ const DEPART = "/world/test/mana/depart";
 const ARRIVE = "/world/test/mana/arrive";
 const MAIN = "/world/test/mana/main";
 
-class Traveller extends HasLineMixin(AetherMixin(
+class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   EnvironmentMixin(
     MobileMixin(
       SensorMixin(
@@ -63,7 +64,7 @@ class Traveller extends HasLineMixin(AetherMixin(
       ),
     ),
   ),
-)) {
+)))) {
   static _mixinName = "Traveller";
 }
 
@@ -117,7 +118,7 @@ function rejectedFor(reason: string): boolean {
 }
 
 /**
- * A traveller with a line at the Exchange (the Exchange build) cleared for
+ * A traveller with a line (the Exchange build: their own credentials) cleared for
  * ARRIVE, carrying a travel card — the carrier that shows the line to the
  * terminal.
  */
@@ -127,13 +128,11 @@ async function traveller(name: string): Promise<Traveller> {
     a.setName(name);
     return a;
   });
-  vi.spyOn(StuffApi, "clone").mockImplementationOnce((async () =>
-    makeStuff(() => new AetherLine())) as never);
   await t.openLine();
   const card = makeStuff(() => new TravelCard());
   card.setManifestsAs("none");
   ContainmentApi.move(card, t as never);
-  t.getLine()!.ensureCredential("travel").register(ARRIVE);
+  t.ensureCredential("travel").register(ARRIVE);
   return t;
 }
 

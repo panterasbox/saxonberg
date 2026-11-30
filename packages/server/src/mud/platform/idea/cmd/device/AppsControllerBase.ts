@@ -14,7 +14,8 @@ import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MixinApi } from '../../../../api/mixin';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
-import type AetherLine from '../../AetherLine';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
+import type { HasLine } from '../../../../lib/augmentation/HasLine';
 
 export interface AppsModel extends CommandModel {
   app?: string;
@@ -24,7 +25,7 @@ export interface AppsModel extends CommandModel {
 
 export abstract class AppsControllerBase extends CommandController<AppsModel> {
   /** The actor's line when it reaches them, or `null` (already said why). */
-  protected lineFor(context: CommandContext): AetherLine | null {
+  protected lineFor(context: CommandContext): (Stuff & HasLine) | null {
     const giver = context.commandGiver;
     if (!MixinApi.isHasLine(giver)) {
       this.refuse(context, { ok: false, reason: 'aether-none', facts: {} });
@@ -32,11 +33,11 @@ export abstract class AppsControllerBase extends CommandController<AppsModel> {
     }
     const reach = giver.lineReach(null);
     const why = reach.refusal('Your apps');
-    if (why !== null || reach.line === null) {
-      this.refuse(context, why ?? { ok: false, reason: 'aether-none', facts: {} });
+    if (why !== null) {
+      this.refuse(context, why);
       return null;
     }
-    return giver.getLine();
+    return giver;
   }
 
   /** *Your line, through your Hollis Pal* — the heading `apps` prints. */

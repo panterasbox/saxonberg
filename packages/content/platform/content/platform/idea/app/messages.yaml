@@ -7,3 +7,4 @@ class: /platform/idea/MessagesApp
 data:
   appName: Messages
   ridesField: true
+  floor: true

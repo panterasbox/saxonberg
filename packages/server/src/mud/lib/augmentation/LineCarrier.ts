@@ -2,7 +2,7 @@
  * LineCarrierMixin — **borne by a person, this thing shows their line.**
  *
  * The Exchange build (aether-devices-slate § 12): apps, licenses and
- * aether credentials live on the person's LINE (`AetherLine`), never on a
+ * aether credentials are the person's LINE (`HasLineMixin`), never on a
  * device. A phone, the guest's implant, the headset and the travel card are
  * windows onto it — carriers. A carrier hosts nothing; it answers one
  * question, {@link LineCarrier.lineRefusalFor}: *will you show your bearer's

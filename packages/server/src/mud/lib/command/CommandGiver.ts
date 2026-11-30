@@ -1472,7 +1472,7 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
       // link that broke and the fix. In the dispatcher, so no app author can
       // forget it; it moves nothing and chooses nothing the player cannot
       // see with `affordances`. A due subscription renews first (once).
-      const line = MixinApi.isHasLine(giverStuff) ? giverStuff.getLine() : null;
+      const line = MixinApi.isHasLine(giverStuff) ? giverStuff : null;
       if (line !== null && line.hasRenewalDue()) await line.renewDue();
       let appRefusal: Refusal | null = null;
       const matches = ordered.filter((a) => {

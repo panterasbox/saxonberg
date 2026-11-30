@@ -99,7 +99,7 @@ export function AetherHostedMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     whereFor(viewer: Stuff): string {
-      const user = this._host?.getAppUser() ?? null;
+      const user = this._host;
       if (user === null) return "";
       if (user.stuffId !== viewer.stuffId) return "on someone else's line";
       if (!MixinApi.isHasLine(user)) return "on your line";

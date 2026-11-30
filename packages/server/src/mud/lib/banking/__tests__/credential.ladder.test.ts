@@ -3,7 +3,8 @@
  *   - a per-credential spend cap rejects an over-cap charge (AC#13 cap);
  *   - a card spends up to its cap until frozen; freeze revokes it WITHOUT
  *     touching the account balance; a reissued card works;
- *   - the line is nobody's to carry (an Idea at the Exchange, not a Thing).
+ *   - the payment link is the person's own (the line is the character's),
+ *     a card the carryable one.
  */
 
 import "../../../../test-bootstrap";
@@ -11,7 +12,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi, Money } from "../../../api/banking";
 import type { Charge } from "../../../api/banking";
 import PaymentCard from "../../../platform/thing/PaymentCard";
-import AetherLine from "../../../platform/idea/AetherLine";
+import { HasLineMixin } from "../../augmentation/HasLine";
+import { AetherHostMixin } from "../../augmentation/AetherHost";
+import { CredentialWalletMixin } from "../../credential/CredentialWallet";
 import { MixinApi } from "../../../api/mixin";
 import { Idea } from "../../stuff/Idea";
 import { ContainerMixin } from "../../spatial/Container";
@@ -128,12 +131,12 @@ describe("Credential risk ladder", () => {
     expect(BankingApi.balanceOf(accountId).minor).toBe(850);
   });
 
-  it("the line holds the payment link, and is nobody's to carry (the Exchange build)", () => {
-    const line = makeStuffAtPath(() => new AetherLine(), "/platform/idea/line");
-    // A card is Containable (carryable / losable); a line at the Exchange is not.
+  it("the person holds the payment link as their own state; a card is the carryable one (the Exchange build)", () => {
+    class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(Idea))) {}
+    const person = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/ladder");
     const card = makeStuffAtPath(() => new PaymentCard(), "/stuff/thing/PaymentCard");
     expect(MixinApi.isContainable(card)).toBe(true);
-    expect(MixinApi.isContainable(line)).toBe(false);
-    expect(MixinApi.isCredentialWallet(line)).toBe(true);
+    expect(MixinApi.isCredentialWallet(person)).toBe(true);
+    expect(person.hasCredential("payment")).toBe(true);
   });
 });

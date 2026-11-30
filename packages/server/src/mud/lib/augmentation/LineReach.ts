@@ -18,13 +18,8 @@
 import { Refusal } from '../errors';
 import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
-import type { AetherHost } from './AetherHost';
 import type { AetherHosted } from './AetherHosted';
-import type { CredentialWallet } from '../credential/CredentialWallet';
 import type { CarrierRefusal, LineCarrier } from './LineCarrier';
-
-/** A person's line: the one host of their apps and holder of their credentials. */
-export type LineHost = Stuff & AetherHost & CredentialWallet;
 
 /** A carrier borne that will not show the line, and why. */
 export interface BlockedCarrier {
@@ -57,8 +52,6 @@ const MARKS: Readonly<Record<CarrierRefusal, string>> = {
 
 export class LineReach {
   constructor(
-    /** The person's line, or `null` when they have none (never true of a player body). */
-    readonly line: LineHost | null,
     /** The working carriers that show the line, in the order they are borne. */
     readonly through: readonly (Stuff & LineCarrier)[],
     /** The body reaches its line by its own nature (a shade). */
@@ -69,7 +62,7 @@ export class LineReach {
 
   /** Does the line reach the person right now? */
   ok(): boolean {
-    return this.line !== null && (this.through.length > 0 || this.byNature);
+    return this.through.length > 0 || this.byNature;
   }
 
   /** The most fixable blocked carrier, or `null`. */

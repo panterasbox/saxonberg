@@ -1326,22 +1326,19 @@ async function transferFeeFor(
  * line shown to it is tried first.
  */
 function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCredential | null {
-  if (reader && MixinApi.isHasLine(actor)) {
-    const shown = actor.lineShownTo(reader)?.getCredential("payment");
-    if (shown && !shown.isFrozen()) return shown;
-  }
+  const shown = (s: Stuff): PaymentCredential | undefined =>
+    MixinApi.isCredentialWallet(s) ? s.presentCredential("payment", reader ?? null) : undefined;
   const holder =
     MqlApi.resolveMany("~person", {
       // The settling actor is a Character (a CommandGiver); the static
       // type at this seam is only `Stuff`.
       commandGiver: actor as Stuff & CommandGiver,
       scope: "~person",
-    }).stuff.find((s): s is Stuff & CredentialWallet => {
-      if (!MixinApi.isCredentialWallet(s)) return false;
-      const pay = s.getCredential("payment");
+    }).stuff.find((s) => {
+      const pay = shown(s);
       return !!pay && !pay.isFrozen();
     }) ?? null;
-  return holder?.getCredential("payment") ?? null;
+  return holder ? (shown(holder) ?? null) : null;
 }
 
 /**
@@ -1351,8 +1348,9 @@ function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCreden
  */
 function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null; keep: () => void } {
   if (MixinApi.isHasLine(actor)) {
-    const line = actor.getLine();
-    return { cred: line?.ensureCredential("payment") ?? null, keep: () => line?.keepSoon() };
+    // The bank issues: the person's own wallet, no carrier needed. It rides
+    // the body's snapshot; the link is rebuilt from the accounts at login.
+    return { cred: actor.ensureCredential("payment"), keep: () => undefined };
   }
   return { cred: reachableCredential(actor), keep: () => undefined };
 }
@@ -1367,7 +1365,9 @@ function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null
  */
 function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
   const actor = ExecutionContextApi.getActor() as Stuff | null;
-  const line = actor !== null && MixinApi.isHasLine(actor) ? actor.lineShownTo(null) : null;
+  // A person's line is their own (a `HasLine` is the apps' host); only the
+  // apps a carrier shows count.
+  const line = actor !== null && MixinApi.isHasLine(actor) && actor.lineReach(null).ok() ? actor : null;
   const apps: string[] = [];
   for (const a of line?.getHostedApps() ?? []) {
     if (a instanceof BankApp && !apps.includes(a.getBank())) apps.push(a.getBank());

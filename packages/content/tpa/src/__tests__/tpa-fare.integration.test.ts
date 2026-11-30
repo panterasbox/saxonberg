@@ -11,7 +11,8 @@ import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
 import { HasLineMixin, type HasLine } from "@saxonberg/server/mud/lib/augmentation/HasLine";
-import AetherLine from "@saxonberg/server/mud/platform/idea/AetherLine";
+import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
+import { CredentialWalletMixin } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import TravelCard from "../thing/TravelCard";
 import { MobileMixin } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
@@ -66,13 +67,13 @@ const TPA_BIZ = "/world/test/fare/tpa";
 class Node extends FastTravelMixin(Good) {
   static _mixinName = "Node";
 }
-class Traveller extends HasLineMixin(AetherMixin(
+class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   MobileMixin(
     SensorMixin(
       CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
     ),
   ),
-)) {
+)))) {
   static _mixinName = "Traveller";
 }
 
@@ -129,7 +130,7 @@ async function ride(t: Traveller, location: Stuff): Promise<CommandContext> {
 }
 
 /**
- * A traveller with a line at the Exchange (the Exchange build), carrying a
+ * A traveller with a line (the Exchange build: their own credentials), carrying a
  * travel card — the carrier that shows the line to the terminal — and
  * cleared for ARRIVE on the line (so the ride is gated on funds, not
  * registration).
@@ -144,7 +145,7 @@ async function makeWalletTraveller(name: string): Promise<Traveller> {
   const card = makeStuff(() => new TravelCard());
   card.setManifestsAs("none");
   ContainmentApi.move(card, t as unknown as Stuff & Container);
-  t.getLine()!.ensureCredential("travel").register(ARRIVE);
+  t.ensureCredential("travel").register(ARRIVE);
   return t;
 }
 
@@ -206,9 +207,9 @@ async function tpaBal(): Promise<number> {
   return acct ? BankingApi.balanceOf(acct).minor : 0;
 }
 
-/** The traveller's line at the Exchange — where every credential lives. */
+/** The traveller — their line, where every credential lives. */
 function walletOf(t: Stuff): CredentialWallet {
-  return (t as unknown as HasLine).getLine()!;
+  return (t as unknown as HasLine);
 }
 
 /** Link + fund a payment account on the traveller's wallet. */
@@ -227,7 +228,6 @@ describe("TPA fare settlement (integration)", () => {
     // issueCash / StackableApi.split clone /stuff/thing/Coin — stub the clone so the
     // coin stack round-trips without a full domain-store hydration.
     vi.spyOn(StuffApi, "clone").mockImplementation((async (path: string) => {
-      if (path === AetherLine.TEMPLATE_PATH) return makeStuff(() => new AetherLine());
       const c = makeStuffAtPath(() => {
     const coin = new Coin();
     coin.currency = "zorkmid";

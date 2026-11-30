@@ -2751,7 +2751,7 @@ function sourceShown(source: Stuff, viewer: Stuff): boolean {
   if (source.stuffId === viewer.stuffId) return true;
   if (MixinApi.isAetherHosted(source)) {
     // ⭐ An app on the viewer's own line is theirs (the Exchange build).
-    return source.getHost()?.getAppUser()?.stuffId === viewer.stuffId;
+    return source.getHost()?.stuffId === viewer.stuffId;
   }
   if (!carriedBy(source, viewer) && !PerceptionApi.perceives(viewer, source)) return false;
   return (
@@ -3039,8 +3039,7 @@ function carriesFor(thing: Stuff, viewer: Stuff): { apps: string[] } | null {
   if (!MixinApi.isLineCarrier(thing) || !MixinApi.isHasLine(viewer)) return null;
   if (!viewer.getCarriers().some((c) => c.stuffId === thing.stuffId)) return null;
   if (thing.lineRefusalFor(viewer, null) !== null) return null;
-  const line = viewer.getLine();
-  return line === null ? null : { apps: line.getHostedApps().map((a) => a.getAppName()) };
+  return { apps: viewer.getHostedApps().map((a) => a.getAppName()) };
 }
 
 /** See {@link CommandApi.which}. */
@@ -5171,9 +5170,9 @@ function applyShadowDeltaImpl(
 
 /**
  * ⭐⭐ **An app's verbs sit on its person's command line once** (the Exchange
- * build). Every app lives on a line (`AetherLine`), and the line serves one
- * person (`getAppUser()`): an app hosted pushes its `self` verbs onto that
- * person's stack, with the APP as the source; unhosted, they are popped.
+ * build). Every app is hosted by a person (their line, `HasLineMixin`): an
+ * app hosted pushes its `self` verbs onto that person's stack, with the APP
+ * as the source; unhosted, they are popped.
  * Nothing is lent through a device — a carrier hosts nothing. Whether a verb
  * RUNS (does a carrier show the line, are the works up, is the license good)
  * is asked at the match (`HasLineMixin.appRefusal`), never here.
@@ -5183,10 +5182,8 @@ function applyHostedAppDeltaImpl(
   update: Stuff,
   op: 'host' | 'unhost'
 ): void {
-  if (!MixinApi.isAetherHost(host)) return;
-  const user = host.getAppUser();
-  if (user === null || !MixinApi.isCommandGiver(user)) return;
-  const cg = user as Stuff & CommandGiver;
+  if (!MixinApi.isAetherHost(host) || !MixinApi.isCommandGiver(host)) return;
+  const cg = host as Stuff & CommandGiver;
   if (op === 'host') {
     // Keep `'self'` at index 0 — seed the giver's own self entry
     // before layering the update's contributions on top.
@@ -5201,9 +5198,9 @@ function applyHostedAppDeltaImpl(
 function collectHostedAppDefsImpl(
   giver: Stuff
 ): Array<{ source: Stuff; defs: CommandDefinition[] }> {
-  // A person's apps are their line's (the Exchange build).
-  const host = MixinApi.isHasLine(giver) ? giver.getLine() : null;
-  if (host === null) return [];
+  // A person's apps are on their line (the Exchange build).
+  if (!MixinApi.isAetherHost(giver)) return [];
+  const host = giver;
   const out: Array<{ source: Stuff; defs: CommandDefinition[] }> = [];
   for (const u of host.getHostedApps()) {
     const defs = collectBucketDefs(u.constructor, 'self');

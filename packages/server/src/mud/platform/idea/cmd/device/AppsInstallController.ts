@@ -10,7 +10,7 @@
 import { AppsControllerBase, type AppsModel } from './AppsControllerBase';
 import type { CommandContext } from '../../../../api/command';
 import { MixinApi } from '../../../../api/mixin';
-import type { InstallQuote } from '../../AetherLine';
+import type { InstallQuote } from '../../../../lib/augmentation/HasLine';
 
 export default class AppsInstallController extends AppsControllerBase {
   async execute(model: AppsModel, context: CommandContext): Promise<void> {

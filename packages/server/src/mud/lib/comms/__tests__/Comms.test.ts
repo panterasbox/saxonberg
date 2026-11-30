@@ -15,7 +15,8 @@ import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
 import { AetherMixin } from '../../message/Aether';
 import { HasLineMixin, type HasLine } from '../../augmentation/HasLine';
-import AetherLine from '../../../platform/idea/AetherLine';
+import { AetherHostMixin } from '../../augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../credential/CredentialWallet';
 import { SensorMixin } from '../../message/Sensor';
 import { NamedMixin } from '../../description/Named';
 import { SlottedMixin } from '../../slot/Slotted';
@@ -36,7 +37,7 @@ import type { FieldMeta } from '../../mixin';
 // An attuned, embodied actor: Slotted (carries the implant) + Aether
 // (the host) + Sensor (hears its own self frame) + Named + Organism.
 class AttunedActor extends CommsMixin(SlottedMixin(
-  HasLineMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
+  HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))))),
 )) {
   static fieldMeta: FieldMeta = {};
   override staticSlots = [
@@ -86,9 +87,9 @@ function makeAttuned(
 }
 
 /** Open a person's line, with Messages on it unless `messages: false`. */
-async function openLineOf(actor: HasLine, opts: { messages?: boolean } = {}): Promise<AetherLine> {
+async function openLineOf(actor: HasLine, opts: { messages?: boolean } = {}): Promise<HasLine> {
   await actor.openLine();
-  const line = actor.getLine()!;
+  const line = actor;
   if (opts.messages !== false) await line.installApp(App.MESSAGES_PATH);
   return line;
 }
@@ -101,7 +102,7 @@ function implantOf(actor: AttunedActor): AetherImplant {
 /** Stub the row clone so `installApp` stands up a stamped app. */
 function stubAppClone(): void {
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
-    withPath(makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App())), path)) as never);
+    withPath(makeStuff(() => new App()), path)) as never);
 }
 
 describe('CommsMixin (on the person)', () => {

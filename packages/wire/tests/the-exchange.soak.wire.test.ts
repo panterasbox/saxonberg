@@ -2,7 +2,7 @@
  * ⭐ **The Exchange — the soak drive** (S1, `span`): a subscription runs its
  * term with its subscriber offline. Run by the soak lane after merge; never
  * blocks one (`docs/workflow.md § No merge waits on the clock`). Its staged
- * twin is the blocking drive's step 6 plus `AetherLine.purchase.test.ts`.
+ * twin is the blocking drive's step 6 plus `HasLine.purchase.test.ts`.
  *
  *  - Funded: a game month passes offline; at login the subscription renews
  *    and settles ONCE, with the royalty paid again.

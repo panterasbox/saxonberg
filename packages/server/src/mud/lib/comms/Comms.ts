@@ -563,7 +563,8 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         if (b === null || b.why === "not-borne") return { why: "none" };
         return { why: b.why, carrier: reach.nameOf(b.carrier) };
       }
-      return reach.line?.hasApp(MESSAGES) ? null : { why: "no-messages" };
+      const me = this as unknown as Stuff;
+      return MixinApi.isAetherHost(me) && me.hasApp(MESSAGES) ? null : { why: "no-messages" };
     }
   }
   return CommsMixin;

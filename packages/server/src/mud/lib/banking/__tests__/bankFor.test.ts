@@ -22,9 +22,9 @@ function app(bank: string): BankApp {
   return a;
 }
 
+/** A person: the apps are their own (the line is the character's); `reached` is whether a carrier shows it. */
 function person(apps: BankApp[], reached = true): Stuff {
-  const line = { getHostedApps: () => apps };
-  return { lineShownTo: () => (reached ? line : null) } as unknown as Stuff;
+  return { getHostedApps: () => apps, lineReach: () => ({ ok: () => reached }) } as unknown as Stuff;
 }
 
 const counter = (bank: string): Stuff & Bank => ({ getBank: () => bank }) as unknown as Stuff & Bank;

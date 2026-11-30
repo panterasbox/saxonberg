@@ -9,6 +9,11 @@
  *     account covers it, and lapses (installed, refusing) when it does not —
  *     one attempt per term, never a double charge across a boundary.
  *  4. `apps install` on a lapsed subscription is the renewal.
+ *  5. ⭐ A shade cannot spend (R8): a priced install is refused before any
+ *     money moves, and its renewals are not attempted.
+ *
+ * W9: the line is the character's — the person holds the apps and the
+ * licenses itself; there is no separate line object.
  */
 
 import '../../../../test-bootstrap';
@@ -16,7 +21,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Body } from '../../slot/__tests__/carrying-fixture';
 import { CommandGiverMixin } from '../../command/CommandGiver';
 import { HasLineMixin } from '../HasLine';
-import { LineKeeperMixin, type AppSale } from '../LineKeeper';
+import { AetherHostMixin } from '../AetherHost';
+import { CredentialWalletMixin } from '../../credential/CredentialWallet';
+import { AppWorksMixin, type AppSale } from '../AppWorks';
+import { PersistableApi } from '../../../api/persistable';
 import { Idea } from '../../stuff/Idea';
 import { Refusal } from '../../errors';
 import { StuffApi } from '../../../api/stuff';
@@ -27,7 +35,6 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { MixinApi } from '../../../api/mixin';
 import { AppSettingKeys } from '../../config/AppSettings';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
-import AetherLine from '../../../platform/idea/AetherLine';
 import App from '../../../platform/idea/App';
 import type { StoreApp } from '../../../platform/idea/AppStore';
 import type { SettlementReceipt } from '../../banking/Charge';
@@ -42,9 +49,14 @@ const STORE: StoreApp[] = [
   { key: 'testbed-plus', path: PLUS, price: 10, license: 'subscription', termDays: 30, publisher: '/test/exchange/publisher' },
 ];
 
-class Person extends HasLineMixin(CommandGiverMixin(Body)) {}
+class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(CommandGiverMixin(Body)))) {
+  /** Reach is LineReach.test's subject: this person is tuned by nature. */
+  override tunedByNature(): boolean {
+    return true;
+  }
+}
 
-class Exchange extends LineKeeperMixin(Idea) {
+class Exchange extends AppWorksMixin(Idea) {
   sales: AppSale[] = [];
   balance = 100;
   override async sell(sale: AppSale): Promise<SettlementReceipt> {
@@ -58,11 +70,11 @@ class Exchange extends LineKeeperMixin(Idea) {
 let exchange: Exchange | null;
 let now = 1_000_000;
 
-async function person(id: string): Promise<{ me: Person; line: AetherLine }> {
+async function person(id: string): Promise<{ me: Person; line: Person }> {
   const me = makeStuff(() => new Person());
   stampTemplatePathForTest(me, `/platform/agent/Avatar/${id}`);
   await me.openLine();
-  return { me, line: me.getLine()! };
+  return { me, line: me };
 }
 
 beforeEach(() => {
@@ -78,9 +90,10 @@ beforeEach(() => {
   vi.spyOn(BankingApi, 'accountIdsOf').mockResolvedValue([]);
   vi.spyOn(BankingApi, 'compactCurrency').mockReturnValue('z' as never);
   vi.spyOn(BankingApi, 'canSettle').mockImplementation((m) => (exchange?.balance ?? 0) >= m.minor);
+  vi.spyOn(PersistableApi, 'captureHostOf').mockResolvedValue(undefined as never);
   vi.spyOn(TemplateApi, 'appStore').mockReturnValue({ published: async () => STORE } as never);
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
-    const made = makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App()));
+    const made = makeStuff(() => new App());
     stampTemplatePathForTest(made, path);
     return made;
   }) as never);
@@ -162,7 +175,7 @@ describe('a subscription', () => {
     const { line } = await person('g');
     await line.install(PLUS);
     exchange!.balance = 0;
-    expect(line.setLicenseTerm('testbed-plus', now - 1)).toBe(true);
+    expect(await line.setLicenseTerm('testbed-plus', now - 1)).toBe(true);
     await line.renewDue();
     exchange!.balance = 50;
     const quote = await line.quoteInstall(PLUS);
@@ -176,8 +189,32 @@ describe('a subscription', () => {
   it('the royalty goes to the makers of the carriers the line reached through', async () => {
     const { me, line } = await person('h');
     vi.spyOn(me, 'lineReach').mockReturnValue({ makers: () => ['hollis'] } as never);
-    vi.spyOn(MixinApi, 'isHasLine').mockReturnValue(true);
     await line.install(NOTES);
     expect(exchange!.sales[0]!.makers).toEqual(['hollis']);
+  });
+});
+
+describe('⭐ a shade cannot spend (R8)', () => {
+  it('a priced install is refused before any money moves', async () => {
+    const { me } = await person('s1');
+    vi.spyOn(MixinApi, 'isIncorporeal').mockImplementation(((o: unknown) => o === me) as never);
+    expect(await me.install(NOTES)).toMatchObject({ ok: false, reason: 'shade-cannot-spend' });
+    expect(exchange!.sales).toHaveLength(0);
+    expect(me.hasApp('notes')).toBe(false);
+  });
+
+  it('its renewals are not attempted: the subscription reads lapsed until it has a body', async () => {
+    const { me } = await person('s2');
+    await me.install(PLUS);
+    now += 31 * DAY;
+    vi.spyOn(MixinApi, 'isIncorporeal').mockImplementation(((o: unknown) => o === me) as never);
+    await me.renewDue();
+    expect(exchange!.sales).toHaveLength(1);
+    const app = me.getHostedApps().find((a) => a.getTemplatePath() === PLUS)!;
+    expect(me.appRefusal(app)?.reason).toBe('license-lapsed');
+    // Back in a body, the renewal is attempted.
+    vi.mocked(MixinApi.isIncorporeal).mockReturnValue(false);
+    await me.renewDue();
+    expect(exchange!.sales).toHaveLength(2);
   });
 });

@@ -53,6 +53,8 @@ import { BroadcastMixin } from "../livestream/Broadcast";
 import { SaxonbergClientMixin } from "../connection/SaxonbergClient";
 import { AetherMixin } from "../message/Aether";
 import { HasLineMixin } from "../augmentation/HasLine";
+import { AetherHostMixin } from "../augmentation/AetherHost";
+import { CredentialWalletMixin } from "../credential/CredentialWallet";
 import { CommsMixin } from "../comms/Comms";
 import { ContactsMixin } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
@@ -216,7 +218,10 @@ const AvatarBase = PersistableMixin(
                           // TRIP — embody → `holder_snapshots` → reconnect. A
                           // missing field hydrates as empty and the banner
                           // reads "Welcome, ." with nothing thrown.
-                          NamedMixin(ShelledCharacter),
+                          // ⭐ A person hosts their apps and holds their aether
+                          // credentials (the Exchange build): their line,
+                          // `HasLineMixin` above, is built on these two.
+                          NamedMixin(AetherHostMixin(CredentialWalletMixin(ShelledCharacter))),
                         ),
                       ),
                     ),
@@ -824,15 +829,6 @@ export default abstract class Avatar extends AvatarBase {
     return this.isGuest;
   }
 
-  /**
-   * A guest's line is never filed (the Exchange build): the same live line,
-   * a session's worth — a guest is throwaway.
-   *
-   * @nothing a guest has no filed line.
-   */
-  public override lineKey(): string | null {
-    return this.isGuest ? null : super.lineKey();
-  }
 
   /**
    * Multiplexing storage (`interactives: Set<Interactive>`),
@@ -930,10 +926,6 @@ export default abstract class Avatar extends AvatarBase {
     // Explicit self-key (D1); a keyless capture would also reuse the stashed
     // key set at login, but pass it for clarity and independence from order.
     await PersistableApi.capture(this, this.getIdentityPath() ?? undefined);
-    // ⭐ And the person's line at the Exchange (the Exchange build) — every
-    // act that changes it files it already; this is the backstop, so a save
-    // never leaves the line's record behind the body's.
-    await this.getLine()?.keep();
   }
 
   /**
@@ -1530,10 +1522,10 @@ export default abstract class Avatar extends AvatarBase {
         }
       }
 
-      // ⭐ The person's line at the Exchange (the Exchange build): every app
-      // and aether credential they hold, on no device. Its row opens with
-      // Messages, the Wallet, Calendar and Forums; a filed record restores
-      // what they installed and were issued; the payment link relinks.
+      // ⭐ The person's line (the Exchange build): every app and aether
+      // credential they hold is theirs, on no device — the row's defaults at
+      // birth, the snapshot after. Opening it finds the works, relinks the
+      // payment credential and renews what is due.
       await this.openLine();
     } catch (err) {
       console.warn(

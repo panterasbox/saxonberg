@@ -1,22 +1,12 @@
 /**
- * ExchangeWorks — **the Exchange's works**: the register of every player's
- * line, the up-or-down state the apps ride on, and the sale of an app (the
- * Exchange build, aether-devices-slate § 12).
+ * ExchangeWorks — **the Exchange's works**: the up-or-down state the apps ride
+ * on, and the sale of an app (the Exchange build, aether-devices-slate § 12).
  *
- * The kernel's lines meet the Exchange through this one object, over the
- * kernel protocol `LineKeeperMixin` (found by the setting
+ * A person's apps and credentials are the person's own (`HasLineMixin`, on
+ * the body's snapshot). The kernel meets the Exchange through this one
+ * object, over the kernel protocol `AppWorksMixin` (found by the setting
  * `exchange.worksPath`) — the way `teleport` meets a TPA node over
  * `TravelNode`. The kernel never names `/system/exchange`.
- *
- * ## ⭐⭐ You file; you do not hold the pen
- *
- * A line is the Exchange's book about a person: the apps installed and every
- * credential issued (the payment link, clearance, keys, licenses). It lives
- * under the Exchange's own branch (`/system/exchange/lines/<key>`, kind
- * `line`), written only by this register through the register transport
- * (`DocumentApi.saveToRegister`). A line its subscriber could edit would be
- * a forged license. Every read re-checks the path lies under this
- * register's prefix and is of its kind.
  *
  * ## The works
  *
@@ -38,14 +28,8 @@
  */
 
 import { Idea } from "@saxonberg/server/mud/lib/stuff/Idea";
-import { RegistrarMixin, type Registrar } from "@saxonberg/server/mud/lib/document/Registrar";
-import {
-  LineKeeperMixin,
-  type AppSale,
-  type LineRecord,
-} from "@saxonberg/server/mud/lib/augmentation/LineKeeper";
+import { AppWorksMixin, type AppSale } from "@saxonberg/server/mud/lib/augmentation/AppWorks";
 import { Refusal, type VetoResult } from "@saxonberg/server/mud/lib/errors";
-import { DocumentApi } from "@saxonberg/server/mud/api/document";
 import { AppApi } from "@saxonberg/server/mud/api/app";
 import { AppSettingKeys } from "@saxonberg/server/mud/lib/config/AppSettings";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
@@ -55,11 +39,7 @@ import { EmploymentApi } from "@saxonberg/server/mud/api/employment";
 import type { Stuff, EvictionContext } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import type { FieldMeta } from "@saxonberg/server/mud/lib/mixin";
 import type { Charge, RemittanceSplit, SettlementReceipt } from "@saxonberg/server/mud/lib/banking/Charge";
-import type { SerializedCredential } from "@saxonberg/server/mud/lib/credential/Credential";
 import { Money } from "@saxonberg/server/mud/lib/banking/Money";
-
-/** The document kind a line is filed as (declared by this pack's `content/kinds/line.yaml`). */
-export const LINE_KIND = "line";
 
 /** A numeric dial, read at the sale; an unset or unwarmed one reads `fallback`. */
 function dial(key: string, fallback: number): number {
@@ -72,7 +52,7 @@ function dial(key: string, fallback: number): number {
   }
 }
 
-export default class ExchangeWorks extends LineKeeperMixin(RegistrarMixin(Idea)) {
+export default class ExchangeWorks extends AppWorksMixin(Idea) {
   static fieldMeta: FieldMeta = {
     authority: { persistent: true, authorable: true },
   };
@@ -99,65 +79,9 @@ export default class ExchangeWorks extends LineKeeperMixin(RegistrarMixin(Idea))
     this._worksUp = value === true;
   }
 
-  /** The works are the book, and their up-or-down state is held here — never evicted. */
+  /** The works' up-or-down state is held here — never evicted. */
   public canEvict(_context: EvictionContext): VetoResult {
-    return { ok: false, reason: "the Exchange's works hold the register and the works' state" };
-  }
-
-  /* ───────────── the register ───────────── */
-
-  /** The document path a line is filed at. */
-  public pathOf(key: string): string {
-    return `${this.getRegisterPrefix()}/${key}`;
-  }
-
-  /** Is `path` inside this register's own branch? (the boundary every read checks) */
-  private isOwnPath(path: string): boolean {
-    const prefix = this.getRegisterPrefix();
-    return prefix !== "" && path.startsWith(`${prefix}/`);
-  }
-
-  public override async readLine(key: string): Promise<LineRecord | null> {
-    if (!key || this.getRegisterPrefix() === "") return null;
-    const doc = await DocumentApi.read(this.pathOf(key));
-    if (doc === null || !this.isOwnPath(doc.getPath()) || doc.getKind() !== LINE_KIND) return null;
-    return this.parseRecord(doc.getData());
-  }
-
-  public override async fileLine(key: string, record: LineRecord): Promise<void> {
-    if (!key) throw new Error("ExchangeWorks.fileLine: a line is filed under a key");
-    await DocumentApi.saveToRegister(
-      this as unknown as Stuff & Registrar,
-      this.pathOf(key),
-      { ...record } as unknown as Record<string, unknown>,
-    );
-  }
-
-  /** Close a line: its record is filed closed, and reads as no line. */
-  public override async closeLine(key: string): Promise<void> {
-    if (!key) return;
-    await DocumentApi.saveToRegister(this as unknown as Stuff & Registrar, this.pathOf(key), {
-      subscriber: "",
-      installedApps: [],
-      credentials: [],
-      closed: true,
-    });
-  }
-
-  /** Parse a stored payload into a record, or `null` when it is not one (or is closed). */
-  private parseRecord(data: unknown): LineRecord | null {
-    if (typeof data !== "object" || data === null) return null;
-    const d = data as Record<string, unknown>;
-    if (d.closed === true) return null;
-    return {
-      subscriber: typeof d.subscriber === "string" ? d.subscriber : "",
-      installedApps: Array.isArray(d.installedApps)
-        ? d.installedApps.filter((p): p is string => typeof p === "string")
-        : [],
-      credentials: Array.isArray(d.credentials)
-        ? (d.credentials.filter((c) => typeof c === "object" && c !== null) as SerializedCredential[])
-        : [],
-    };
+    return { ok: false, reason: "the Exchange's works hold the works' state" };
   }
 
   /* ───────────── the works ───────────── */

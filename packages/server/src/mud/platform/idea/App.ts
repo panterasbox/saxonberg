@@ -9,8 +9,8 @@
  *
  * An app's verbs are declared by its class (aether-devices-slate § 12.6):
  * `MessagesApp` (`dm`, `reply`, `chat`, `broadcast`), `WalletApp`,
- * `ForumsApp`, `CalendarApp`, `BroadcastApp`. Every app lives on a line
- * (`AetherLine`), never on a device.
+ * `ForumsApp`, `CalendarApp`, `BroadcastApp`. Every app is the character's
+ * (installed on the body, `HasLineMixin`), never on a device.
  *
  * Carries no persistent state: an app instance is re-cloned into its host
  * from the host's persisted installed list.
@@ -28,6 +28,7 @@ export default class App extends AetherHostedMixin(Idea) {
   /** `ridesField` is authored on the row — declared so it is applied. */
   static fieldMeta: FieldMeta = {
     ridesField: { persistent: true },
+    floor: { persistent: true },
   };
 
   /**
@@ -40,5 +41,16 @@ export default class App extends AetherHostedMixin(Idea) {
 
   ridesTheField(): boolean {
     return this.ridesField === true;
+  }
+
+  /**
+   * Authored: this app is on the floor of every line — it can't be
+   * uninstalled (the Exchange build: *can this leave someone unable to
+   * talk?*). Messages and the Wallet say yes.
+   */
+  floor = false;
+
+  isFloorApp(): boolean {
+    return this.floor === true;
   }
 }

@@ -24,7 +24,8 @@ import BodyPlan from '../../../species/BodyPlan';
 import { OrganismMixin } from '../../../../../lib/species/Organism';
 import { AetherMixin } from '../../../../../lib/message/Aether';
 import { HasLineMixin, type HasLine } from '../../../../../lib/augmentation/HasLine';
-import AetherLine from '../../../AetherLine';
+import { AetherHostMixin } from '../../../../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../../../../lib/credential/CredentialWallet';
 import { SensorMixin } from '../../../../../lib/message/Sensor';
 import { NamedMixin } from '../../../../../lib/description/Named';
 import { SlottedMixin } from '../../../../../lib/slot/Slotted';
@@ -44,7 +45,7 @@ import type { FieldMeta } from '../../../../../lib/mixin';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 class Actor extends CommsMixin(SlottedMixin(
-  HasLineMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
+  HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))))),
 )) {
   static fieldMeta: FieldMeta = {};
   override staticSlots = [
@@ -92,9 +93,9 @@ function makeActor(name: string, attuned: boolean): Actor & HasLine & Comms {
 }
 
 /** Open `a`'s line with Messages on it. */
-async function lineWithMessages(a: HasLine): Promise<AetherLine> {
+async function lineWithMessages(a: HasLine): Promise<HasLine> {
   await a.openLine();
-  const line = a.getLine()!;
+  const line = a;
   await line.installApp(App.MESSAGES_PATH);
   return line;
 }
@@ -134,7 +135,7 @@ describe('DmController', () => {
     StuffApi.clearAll();
     buildAllModalities();
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
-      withPath(makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App())), path)) as never);
+      withPath(makeStuff(() => new App()), path)) as never);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -162,7 +163,7 @@ describe('DmController', () => {
   it('refuses naming the fix when Messages is uninstalled; reinstall sends', async () => {
     const alice = await withMessages('Alice');
     const bob = await withMessages('Bob');
-    alice.getLine()!.uninstallApp('messages');
+    alice.uninstallApp('messages');
 
     const ctx = await dm(alice, bob);
     expect(heard(bob)).toBe(false);
@@ -173,7 +174,7 @@ describe('DmController', () => {
     ).toBe(true);
     // The words are the `aether-no-messages` row's, said at emit (D11).
 
-    await alice.getLine()!.installApp(App.MESSAGES_PATH);
+    await alice.installApp(App.MESSAGES_PATH);
     await dm(alice, bob);
     expect(heard(bob)).toBe(true);
   });

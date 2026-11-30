@@ -441,7 +441,7 @@ export default class TeleportController extends TeleportControllerBase {
    * nothing).
    */
   private static registeredNodes(giver: Stuff): readonly string[] {
-    const cred = MixinApi.isHasLine(giver) ? giver.getLine()?.getCredential("travel") : undefined;
+    const cred = MixinApi.isHasLine(giver) ? giver.getCredential("travel") : undefined;
     return cred ? [...cred.getRegistered()] : [];
   }
 }

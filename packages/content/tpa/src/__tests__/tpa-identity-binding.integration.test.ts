@@ -1,7 +1,7 @@
 /**
  * TPA identity-binding — the headline security regression. Travel
  * **authorization** (the registered-node set) lives on the traveller's LINE
- * at the Exchange (the Exchange build), never on a carried, transferable
+ * — the character's own credentials (the Exchange build) — never on a carried, transferable
  * `TravelCard`. The card is a carrier: it shows its BEARER's line to a
  * terminal and holds nothing, so a card handed to another player rides on
  * their clearance, never yours.
@@ -15,10 +15,11 @@ import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import RegisterController from "../idea/cmd/movement/RegisterController";
 import TravelCard from "../thing/TravelCard";
-import AetherLine from "@saxonberg/server/mud/platform/idea/AetherLine";
 import AetherImplant from "@saxonberg/server/mud/platform/thing/AetherImplant";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
 import { HasLineMixin } from "@saxonberg/server/mud/lib/augmentation/HasLine";
+import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
+import { CredentialWalletMixin } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import { MobileMixin } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
@@ -55,13 +56,13 @@ const ARRIVE = "/world/test/arrive"; // restricted destination (arrival-capable)
 
 // A traveller with a line, who carries inventory, moves, gives + receives
 // commands.
-class Traveller extends HasLineMixin(AetherMixin(
+class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   MobileMixin(
     SensorMixin(
       CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
     ),
   ),
-)) {
+)))) {
   static _mixinName = "Traveller";
 }
 
@@ -160,15 +161,13 @@ async function rideFrom(
   }
 }
 
-/** A traveller with a line at the Exchange — and no carrier yet. */
+/** A traveller with a line (their own credentials) — and no carrier yet. */
 async function makeTraveller(name: string): Promise<Traveller> {
   const t = makeStuff(() => {
     const a = new Traveller();
     a.setName(name);
     return a;
   });
-  vi.spyOn(StuffApi, "clone").mockImplementationOnce((async () =>
-    makeStuff(() => new AetherLine())) as never);
   await t.openLine();
   return t;
 }
@@ -183,7 +182,7 @@ function giveCard(t: Traveller): TravelCard {
 
 /** The travel credential on `t`'s line. */
 function lineTravel(t: Traveller) {
-  return t.getLine()!.getCredential("travel")!;
+  return t.getCredential("travel")!;
 }
 
 /**

@@ -502,9 +502,9 @@ export const AppSettingKeys = {
    */
   fasttravelTpaBusinessPath: "fasttravel.tpaBusinessPath",
   /**
-   * ⭐ The Exchange's works (the Exchange build) — the `LineKeeper` a
-   * person's line files through, by templatePath. Unset (no exchange pack):
-   * lines are session lines and nothing is sold.
+   * ⭐ The Exchange's works (the Exchange build) — the `AppWorks` that
+   * refuses and settles a sale of an app, by templatePath. Unset (no
+   * exchange pack): the free apps still install and nothing is sold.
    */
   exchangeWorksPath: "exchange.worksPath",
   /** The flat base (minor units) of the Exchange's cut of a paid app: `min(price, base + floor(price × rate))`. */

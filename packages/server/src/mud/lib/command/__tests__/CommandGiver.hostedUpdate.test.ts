@@ -1,7 +1,7 @@
 /**
  * CommandGiver line-app seeding (the Exchange build).
  *
- * An app hosted on a person's LINE surfaces its `self`-bucket verbs (the
+ * An app hosted on a person (their line is their own) surfaces its `self`-bucket verbs (the
  * wallet app's `pay` / `wallet`) on that person's `getAffordances()` with
  * the app as the affording source; unhosting retires them. Exercises the
  * no-`onCreate` construction path (the lazy `_ensureSelfEntry` safety net).
@@ -13,13 +13,14 @@ import { CommandGiverMixin } from '../CommandGiver';
 import { AetherMixin } from '../../message/Aether';
 import { HasLineMixin } from '../../augmentation/HasLine';
 import WalletApp from '../../../platform/idea/WalletApp';
-import AetherLine from '../../../platform/idea/AetherLine';
+import { AetherHostMixin } from '../../augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../credential/CredentialWallet';
 import { Idea } from '../../stuff/Idea';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 
-// A giver with a line (composes CommandGiver + HasLine).
-class TestGiver extends CommandGiverMixin(HasLineMixin(AetherMixin(Idea))) {}
+// A giver with a line (composes CommandGiver + HasLine over the host + wallet).
+class TestGiver extends CommandGiverMixin(HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(Idea))))) {}
 
 const APP_VERBS = ['pay', 'wallet'];
 
@@ -27,16 +28,16 @@ function affordedVerbs(giver: TestGiver): string[] {
   return giver.getAffordances().map((a) => a.command.getPrimaryVerb());
 }
 
-async function giverWithLine(): Promise<{ giver: TestGiver; line: AetherLine }> {
+async function giverWithLine(): Promise<{ giver: TestGiver; line: TestGiver }> {
   const giver = makeStuff(() => new TestGiver());
   await giver.openLine();
-  return { giver, line: giver.getLine()! };
+  return { giver, line: giver };
 }
 
 describe('CommandGiver line-app seeding', () => {
   beforeEach(() => {
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
-      const l = makeStuff(() => new AetherLine());
+      const l = makeStuff(() => new WalletApp());
       stampTemplatePathForTest(l, path);
       return l;
     }) as never);
@@ -46,7 +47,7 @@ describe('CommandGiver line-app seeding', () => {
     StuffApi.clearAll();
   });
 
-  it('hosting an app on the line surfaces its verbs on the person, with the app as source', async () => {
+  it('hosting an app on the person surfaces its verbs on the person, with the app as source', async () => {
     const { giver, line } = await giverWithLine();
     const app = makeStuff(() => new WalletApp());
     line.hostApp(app);

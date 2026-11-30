@@ -781,7 +781,7 @@ export const Mixins = {
   Pumpable: 'PumpableMixin',
   Splittable: 'SplittableMixin',
   TravelNode: 'TravelNodeMixin',
-  LineKeeper: 'LineKeeperMixin',
+  AppWorks: 'AppWorksMixin',
   Cuttable: 'CuttableMixin',
   CutPlanner: 'CutPlannerMixin',
   // ⭐ The cutting acts that are not `cut` (controller-liquidity D14).
@@ -1119,7 +1119,7 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   AetherHostMixin: "{} runs no apps",
   HasLineMixin: "{} has no line at the Exchange",
   LineCarrierMixin: "{} doesn't reach the aether",
-  LineKeeperMixin: "{} keeps no lines",
+  AppWorksMixin: "{} runs no app works",
   FoldableMixin: "{} doesn't fold",
   TearableMixin: "{} won't tear",
   HazardMixin: "{} isn't a trap",

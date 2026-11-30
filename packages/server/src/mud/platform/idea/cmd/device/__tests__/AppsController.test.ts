@@ -1,7 +1,7 @@
 /**
  * The `apps` verb (the Exchange build): the person's verb — list, install,
- * uninstall on their LINE, through whatever carrier shows it. The line
- * decides: Messages and the Wallet are the floor; an unknown word lists the
+ * uninstall on their LINE (the person's own apps), through whatever carrier
+ * shows it. The person decides: Messages and the Wallet are floor apps; an unknown word lists the
  * store; with nothing that shows the line, `apps` names the fix.
  */
 
@@ -11,7 +11,6 @@ import AppsListController from '../AppsListController';
 import AppsInstallController from '../AppsInstallController';
 import AppsUninstallController from '../AppsUninstallController';
 import App from '../../../App';
-import AetherLine from '../../../AetherLine';
 import AetherImplant from '../../../../thing/AetherImplant';
 import Place from '../../../../../lib/stuff/Place';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
@@ -20,6 +19,8 @@ import { ContainableMixin } from '../../../../../lib/spatial/Containable';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
 import { NamedMixin } from '../../../../../lib/description/Named';
 import { HasLineMixin } from '../../../../../lib/augmentation/HasLine';
+import { AetherHostMixin } from '../../../../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../../../../lib/credential/CredentialWallet';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { StuffApi } from '../../../../../api/stuff';
@@ -52,7 +53,9 @@ const STORE = [
 ];
 
 class Person extends HasLineMixin(
-  CommandGiverMixin(NamedMixin(ContainerMixin(SensorMixin(ContainableMixin(Idea))))),
+  AetherHostMixin(
+    CredentialWalletMixin(CommandGiverMixin(NamedMixin(ContainerMixin(SensorMixin(ContainableMixin(Idea)))))),
+  ),
 ) {
   received: MessageFrame[] = [];
   protected override handleMessage(msg: unknown): void {
@@ -94,18 +97,15 @@ const refusalOf = (c: CommandContext): unknown => c.getNotes().find((n) => n.kin
 describe('apps', () => {
   let person: Person;
   let implant: AetherImplant;
-  let line: AetherLine;
+  let line: Person;
 
   beforeEach(async () => {
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
-      if (path === AetherLine.TEMPLATE_PATH) {
-        const l = makeStuff(() => new AetherLine());
-        stampTemplatePathForTest(l, path);
-        return l;
-      }
       const a = makeStuff(() => new App());
       stampTemplatePathForTest(a, path);
       a.appName = NAMES[path] ?? '';
+      // Messages and the Wallet are floor apps (their rows' `floor: true`).
+      a.floor = path === App.MESSAGES_PATH || path === WALLET;
       return a;
     }) as never);
     const room = makeStuff(() => new Place());
@@ -120,9 +120,8 @@ describe('apps', () => {
       },
     } as never);
     await person.openLine();
-    line = person.getLine()!;
+    line = person;
     await line.setInstalledApps([App.MESSAGES_PATH, WALLET, CALENDAR]);
-    line.floorApps = [App.MESSAGES_PATH, WALLET];
     implant = makeStuff(() => new AetherImplant());
     implant.setShortDescription('aether implant');
     implant.setKeywords(['implant']);

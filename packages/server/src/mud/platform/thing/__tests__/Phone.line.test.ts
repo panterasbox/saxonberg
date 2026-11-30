@@ -16,13 +16,14 @@ import { handsSpecies, wornBag, Body } from '../../../lib/slot/__tests__/carryin
 import { CommandGiverMixin } from '../../../lib/command/CommandGiver';
 import { AetherMixin } from '../../../lib/message/Aether';
 import { HasLineMixin } from '../../../lib/augmentation/HasLine';
+import { AetherHostMixin } from '../../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../../lib/credential/CredentialWallet';
 import { ContainmentApi } from '../../../api/containment';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff, stampTemplatePathForTest } from '../../../lib/security/__tests__/test-setup';
 import Location from '../../../lib/place/Location';
 import Phone from '../Phone';
 import App from '../../idea/App';
-import AetherLine from '../../idea/AetherLine';
 import Thing from '../Thing';
 import { CommandApi } from '../../../api/command';
 import { CommandLineApi } from '../../../api/command-line';
@@ -31,7 +32,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import type { CommandContributions } from '../../../api/command';
 
 /** A carrying body that gives commands and has a line — a player's shape. */
-class Bearer extends HasLineMixin(AetherMixin(CommandGiverMixin(Body))) {}
+class Bearer extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(CommandGiverMixin(Body))))) {}
 
 /** An app that brings one verb (the rename's view, for a real definition). */
 class VerbApp extends App {
@@ -77,9 +78,7 @@ function phone(name = 'phone'): Phone {
 
 function stubClone(): void {
   vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
-    const a = makeStuff(() =>
-      path === AetherLine.TEMPLATE_PATH ? new AetherLine() : path === VERB_APP ? new VerbApp() : new App(),
-    );
+    const a = makeStuff(() => (path === VERB_APP ? new VerbApp() : new App()));
     stampTemplatePathForTest(a, path);
     return a;
   }) as never);
@@ -109,7 +108,7 @@ describe("an app on the person's line: the verbs are the person's (the Exchange 
   it('installed on the line: the person has the verb, sourced to the app — with no phone at all', async () => {
     const { me } = await bearer();
     ContainmentApi.move(me, room);
-    const app = await me.getLine()!.installApp(VERB_APP);
+    const app = await me.installApp(VERB_APP);
     expect(rodneySources(me)).toEqual([app]);
   });
 
@@ -118,7 +117,7 @@ describe("an app on the person's line: the verbs are the person's (the Exchange 
     ContainmentApi.move(me, room);
     const p = phone();
     ContainmentApi.move(p, wornBag(me as unknown as Body, plan, 'satchel', 'torso'));
-    const app = await me.getLine()!.installApp(VERB_APP);
+    const app = await me.installApp(VERB_APP);
     ContainmentApi.move(p, room);
     expect(rodneySources(me)).toEqual([app]);
     const { me: them, plan: theirs } = await bearer();
@@ -131,7 +130,7 @@ describe("an app on the person's line: the verbs are the person's (the Exchange 
   it('the person walks to another place: kept', async () => {
     const { me } = await bearer();
     ContainmentApi.move(me, room);
-    const app = await me.getLine()!.installApp(VERB_APP);
+    const app = await me.installApp(VERB_APP);
     ContainmentApi.move(me, other);
     expect(rodneySources(me)).toEqual([app]);
   });
@@ -139,8 +138,8 @@ describe("an app on the person's line: the verbs are the person's (the Exchange 
   it('uninstalled: gone', async () => {
     const { me } = await bearer();
     ContainmentApi.move(me, room);
-    await me.getLine()!.installApp(VERB_APP);
-    expect(me.getLine()!.uninstallApp('verbs')).toBe(true);
+    await me.installApp(VERB_APP);
+    expect(me.uninstallApp('verbs')).toBe(true);
     expect(rodneySources(me)).toEqual([]);
   });
 });
@@ -191,7 +190,7 @@ describe('the match: no carrier shows the line (held, never silent)', () => {
     ContainmentApi.move(me, room);
     const p = phone('pal');
     ContainmentApi.move(p, wornBag(me as unknown as Body, plan, 'satchel', 'torso'));
-    const app = (await me.getLine()!.installApp(VERB_APP)) as unknown as { appName: string };
+    const app = (await me.installApp(VERB_APP)) as unknown as { appName: string };
     app.appName = 'Verbs';
     return { me, plan, p };
   }

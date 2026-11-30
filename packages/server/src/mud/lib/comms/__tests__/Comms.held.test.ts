@@ -19,7 +19,8 @@ import BodyPlan from '../../../platform/idea/species/BodyPlan';
 import { OrganismMixin } from '../../species/Organism';
 import { AetherMixin } from '../../message/Aether';
 import { HasLineMixin } from '../../augmentation/HasLine';
-import AetherLine from '../../../platform/idea/AetherLine';
+import { AetherHostMixin } from '../../augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../credential/CredentialWallet';
 import { SensorMixin } from '../../message/Sensor';
 import { NamedMixin } from '../../description/Named';
 import { SlottedMixin } from '../../slot/Slotted';
@@ -39,7 +40,7 @@ import type { FieldMeta } from '../../mixin';
 import type { AnyConstructor } from '../../../api/mixin';
 
 class Person extends CommsMixin(CommandGiverMixin(SlottedMixin(
-  HasLineMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))),
+  HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(SensorMixin(NamedMixin(OrganismMixin(Good))))))),
 ))) {
   static fieldMeta: FieldMeta = {};
   override staticSlots = [
@@ -93,7 +94,7 @@ async function seatImplant(p: Person, messages = true): Promise<AetherImplant> {
   const implant = makeStuff(() => new AetherImplant());
   p.occupy(implant, 'cranial');
   await p.openLine();
-  if (messages) await p.getLine()!.installApp(App.MESSAGES_PATH);
+  if (messages) await p.installApp(App.MESSAGES_PATH);
   return implant;
 }
 
@@ -114,7 +115,7 @@ describe('held, never silent', () => {
     StuffApi.clearAll();
     buildAllModalities();
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
-      withPath(makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App())), path)) as never);
+      withPath(makeStuff(() => new App()), path)) as never);
     // Flushes run on the next tick; run them now so the test can read them.
     vi.spyOn(ScheduleApi, 'schedule').mockImplementation(((_ms: number, fn: () => void) => {
       fn();
@@ -198,7 +199,7 @@ describe('reading needs sight (D9)', () => {
     StuffApi.clearAll();
     buildAllModalities();
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
-      withPath(makeStuff(() => (path === AetherLine.TEMPLATE_PATH ? new AetherLine() : new App())), path)) as never);
+      withPath(makeStuff(() => new App()), path)) as never);
   });
   afterEach(() => {
     vi.restoreAllMocks();

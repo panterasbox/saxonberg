@@ -1,8 +1,9 @@
 /**
  * Avatar.installDefaultLoadout — the guest's implant, then the person's
- * line at the Exchange (the Exchange build): Messages, the Wallet, Calendar
- * and Forums on the LINE, never on the body or a device. The payment link
- * relinks to every account the person holds.
+ * line (the Exchange build, W9: the line is the character's): Messages, the
+ * Wallet, Calendar and Forums installed on the PERSON (the row's defaults,
+ * the snapshot after), never on a device. The payment link relinks to every
+ * account the person holds.
  */
 
 import "../../../test-bootstrap";
@@ -17,7 +18,6 @@ import MessagesApp from "../idea/MessagesApp";
 import WalletApp from "../idea/WalletApp";
 import ForumsApp from "../idea/ForumsApp";
 import CalendarApp from "../idea/CalendarApp";
-import AetherLine from "../idea/AetherLine";
 import { StuffApi } from "../../api/stuff";
 import { SpeciesApi } from "../../api/species";
 import { MixinApi } from "../../api/mixin";
@@ -64,15 +64,20 @@ function makeAvatarOfSpecies(innate: string[], opts: { guest?: boolean } = {}): 
   return avatar;
 }
 
-function runLoadout(avatar: Avatar): Promise<void> {
+/**
+ * The row's default apps (`PrimaryAvatar.yaml`'s `installedApps`, applied
+ * by the template pipeline a unit fixture skips), then the loadout.
+ */
+async function runLoadout(avatar: Avatar): Promise<void> {
+  if (avatar.getInstalledApps().length === 0) await avatar.setInstalledApps(LINE_APPS);
   return (
     avatar as unknown as { installDefaultLoadout(): Promise<void> }
   ).installDefaultLoadout();
 }
 
-/** The apps on the person's line. */
+/** The apps on the person — their line. */
 function lineApps(avatar: Avatar): Stuff[] {
-  return (avatar.getLine()?.getHostedApps() ?? []) as unknown as Stuff[];
+  return avatar.getHostedApps() as unknown as Stuff[];
 }
 
 function implantOf(avatar: Avatar): AetherImplant | null {
@@ -94,13 +99,6 @@ describe("Avatar.installDefaultLoadout", () => {
       (async (path: string): Promise<any> => {
         if (path === AetherImplant.TEMPLATE_PATH) {
           return makeStuff(() => new AetherImplant());
-        }
-        if (path === AetherLine.TEMPLATE_PATH) {
-          // The line row: the four preinstalled apps, Messages + Wallet the floor.
-          const line = withPath(makeStuff(() => new AetherLine()), path);
-          await line.setInstalledApps(LINE_APPS);
-          line.floorApps = [App.MESSAGES_PATH, WalletApp.TEMPLATE_PATH];
-          return line;
         }
         if (path === App.MESSAGES_PATH) {
           return withPath(makeStuff(() => new MessagesApp()), path);
@@ -135,8 +133,6 @@ describe("Avatar.installDefaultLoadout", () => {
     expect(MixinApi.isLineCarrier(implantOf(avatar)! as unknown as Stuff)).toBe(true);
     expect(lineApps(avatar).map((a) => a.getTemplatePath())).toEqual(LINE_APPS);
     expect(avatar.lineReach().ok()).toBe(true);
-    // A guest's line is never filed.
-    expect(avatar.lineKey()).toBeNull();
   });
 
   it("⭐ a player is seated NO implant — the phone in their pocket tunes them (D11)", async () => {
@@ -146,7 +142,6 @@ describe("Avatar.installDefaultLoadout", () => {
     expect(MixinApi.isActive(avatar as unknown as Stuff, "AetherMixin")).toBe(false);
     expect(lineApps(avatar)).toHaveLength(4);
     expect(avatar.lineReach().ok()).toBe(false);
-    expect(avatar.lineKey()).not.toBeNull();
   });
 
   it("⭐ the line links again every account its person holds — primary active (harbors B6: after a restart it held none)", async () => {
@@ -154,7 +149,7 @@ describe("Avatar.installDefaultLoadout", () => {
     const ids = vi.spyOn(BankingApi, "accountIdsOf").mockResolvedValue(["acct-primary", "acct-other"]);
     await runLoadout(avatar);
     expect(ids).toHaveBeenCalledWith(avatar.getIdentityPath());
-    const pay = avatar.getLine()!.getCredential("payment")!;
+    const pay = avatar.getCredential("payment")!;
     expect([...pay.getLinkedAccounts()]).toEqual(["acct-primary", "acct-other"]);
     expect(pay.getActiveAccount()).toBe("acct-primary");
   });
@@ -205,13 +200,13 @@ describe("Avatar.installDefaultLoadout", () => {
     expect(after).not.toBeNull();
   });
 
-  it("is idempotent on re-entry (one line per body)", async () => {
+  it("is idempotent on re-entry (one implant, the apps not doubled)", async () => {
     const avatar = makeAvatarOfSpecies([], { guest: true });
     await runLoadout(avatar);
-    const line = avatar.getLine();
+    const apps = lineApps(avatar);
     await runLoadout(avatar);
     expect(avatar.getOccupants("cranial").size).toBe(1);
-    expect(avatar.getLine()).toBe(line);
+    expect(lineApps(avatar)).toEqual(apps);
     expect(lineApps(avatar)).toHaveLength(4);
   });
 

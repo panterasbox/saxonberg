@@ -1,25 +1,28 @@
 /**
  * WalletApp — the wallet, as an app on your line (the Exchange build). It
  * HOLDS nothing: every credential an institution issues you — the payment
- * link, TPA clearance, the keychain, your app licenses — is on your line
- * (`AetherLine`, a `CredentialWalletMixin` holder). The app is how you see
- * and use them: it affords the payment verbs (`pay`, `wallet`) to the person
- * whose line runs it. Row: `/platform/idea/app/wallet`. On the floor of every
- * line — it can't be uninstalled.
+ * link, TPA clearance, the keychain, your app licenses — is the character's
+ * own state (`CredentialWalletMixin` on the body, carried to its other
+ * bodies by the `Line` fork slice). The app is how you see and use them: it
+ * affords the payment verbs (`pay`, `wallet`) to the person who runs it.
+ * Row: `/platform/idea/app/wallet`. A floor app (`floor: true`) — it can't be
+ * uninstalled.
  */
 
 import App from "./App";
 import { TemplatePaths } from "../../lib/paths";
 import type { CommandContributions } from "../../api/command";
-import AetherLine from "./AetherLine";
+import { MixinApi } from "../../api/mixin";
+import type { Stuff } from "../../lib/stuff/Stuff";
+import type { CredentialWallet } from "../../lib/credential/CredentialWallet";
 
 export default class WalletApp extends App {
   static readonly TEMPLATE_PATH = TemplatePaths.walletApp;
 
-  /** The line whose credentials this wallet shows — its host. */
-  getWallet(): AetherLine | null {
+  /** The person whose credentials this wallet shows — its host. */
+  getWallet(): (Stuff & CredentialWallet) | null {
     const host = this.getHost();
-    return host instanceof AetherLine ? host : null;
+    return host !== null && MixinApi.isCredentialWallet(host) ? host : null;
   }
 
   /**

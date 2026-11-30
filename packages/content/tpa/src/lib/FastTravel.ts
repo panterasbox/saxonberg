@@ -294,14 +294,12 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      */
     registerFor(traveller: Stuff): ActOutcome<RegisterDone> | RegisterRefusal {
       if (!this.isArrival()) return { ok: false, reason: "not-arrival" };
-      const line = MixinApi.isHasLine(traveller) ? traveller.getLine() : null;
-      if (line === null) return { ok: false, reason: "no-credential" };
+      if (!MixinApi.isHasLine(traveller)) return { ok: false, reason: "no-credential" };
       const ref = (this as unknown as Stuff).getTemplatePath();
       if (!ref) return { ok: false, reason: "no-identity" };
-      const cred = line.ensureCredential("travel");
+      const cred = traveller.ensureCredential("travel");
       if (cred.isRegistered(ref)) return { ok: true, facts: { already: true } };
       cred.register(ref);
-      line.keepSoon();
       return { ok: true, facts: { already: false } };
     }
 
@@ -507,7 +505,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
     async renderDepartures(viewer: Stuff & Sensor): Promise<string> {
       // "— not yet registered" reflects the clearance on the viewer's LINE
       // (the Exchange build), not whatever card they happen to carry.
-      const cred = MixinApi.isHasLine(viewer) ? viewer.getLine()?.getCredential("travel") : undefined;
+      const cred = MixinApi.isHasLine(viewer) ? viewer.getCredential("travel") : undefined;
       const selected = this.selectedDestinationRef;
       const lines: string[] = [
         `Departures — ${(this as unknown as Stuff).getPresentation()}:`,
@@ -586,16 +584,15 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // bears must show their line to this terminal — a phone, an implant,
       // or a travel card (which shows it to a terminal and nothing else), so
       // a dead phone never strands anyone who has a card.
-      const line =
-        MixinApi.isHasLine(traveller) ? traveller.lineShownTo(this as unknown as Stuff) : null;
-      if (line === null) {
+      const node = this as unknown as Stuff;
+      if (!MixinApi.isHasLine(traveller) || !traveller.lineReach(node).ok()) {
         return nil("nothing you carry shows your line to the terminal — a phone, an implant or a travel card does; the clerk gives out cards free",
           "travel-no-carrier",
         );
       }
       // Clearance is read off the traveller's LINE, never the carrier: a card
       // handed to another player rides on THEIR clearance.
-      const cred = line.getCredential("travel") ?? null;
+      const cred = traveller.presentCredential("travel", node) ?? null;
 
       if (!this.isDeparture()) {
         return nil("this terminal is for arrivals only",

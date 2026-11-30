@@ -3,15 +3,13 @@ version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version
 root: /system/exchange
 description: >-
   The Exchange — the in-game phone company and app store in one (the
-  Exchange build, aether-devices-slate § 12). Every player has a LINE at
-  the Exchange: the apps they've installed, the licenses they've bought,
-  and every aether credential an institution has issued them. The kernel
-  owns the shapes — a person's line, the carriers that show it, the apps
-  and the `apps` verb — and meets this pack over the `LineKeeper` protocol,
-  the way `teleport` meets `TravelNode`. This pack owns the RECORD of every
-  line (a register only the Exchange writes: you file, you do not hold the
-  pen), the WORKS the apps ride on (up or down; Messages rides the field
-  itself), and the SALE of an app (the publisher's leg, the Exchange's cut,
+  Exchange build, aether-devices-slate § 12). A player's apps, licenses and
+  aether credentials are their own (the kernel's `HasLineMixin`, on the
+  character); the kernel owns the shapes — the line, the carriers that show
+  it, the apps and the `apps` verb — and meets this pack over the
+  `AppWorks` protocol, the way `teleport` meets `TravelNode`. This pack
+  owns the WORKS the apps ride on (up or down; Messages rides the field
+  itself) and the SALE of an app (the publisher's leg, the Exchange's cut,
   the carriers' makers' royalty). A public utility like the TPA: not the
   state, not a corpo, banking commercially, appointed by the committee over
   its own extent. Nothing here names a realm.

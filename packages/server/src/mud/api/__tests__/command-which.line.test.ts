@@ -17,12 +17,13 @@ import { SwitchableMixin } from '../../lib/boundary/Switchable';
 import { WieldableMixin } from '../../lib/slot/Wieldable';
 import { AetherMixin } from '../../lib/message/Aether';
 import { HasLineMixin } from '../../lib/augmentation/HasLine';
+import { AetherHostMixin } from '../../lib/augmentation/AetherHost';
+import { CredentialWalletMixin } from '../../lib/credential/CredentialWallet';
 import { LineCarrierMixin, type CarrierRefusal } from '../../lib/augmentation/LineCarrier';
 import Species from '../../platform/idea/species/Species';
 import BodyPlan from '../../platform/idea/species/BodyPlan';
 import Location from '../../lib/place/Location';
 import Good from '../../platform/thing/Good';
-import AetherLine from '../../platform/idea/AetherLine';
 import MessagesApp from '../../platform/idea/MessagesApp';
 import WalletApp from '../../platform/idea/WalletApp';
 import App from '../../platform/idea/App';
@@ -33,7 +34,7 @@ import type { WhichAnswer } from '@saxonberg/types';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
 const PLAN = '/stuff/idea/species/BodyPlan/which-biped';
-class Person extends HasLineMixin(AetherMixin(CommandGiverMixin(CarryingMixin(Creature)))) {}
+class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(CommandGiverMixin(CarryingMixin(Creature)))))) {}
 /** A phone's shape: it switches, a hand takes it, and it shows your line unless stopped. */
 class Pal extends LineCarrierMixin(SwitchableMixin(WieldableMixin(Good))) {
   stop: CarrierRefusal | null = null;
@@ -96,20 +97,19 @@ describe('which — your line (the Exchange build, W6)', () => {
   const openLine = async (): Promise<void> => {
     vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
       const made = makeStuff(() =>
-        path === AetherLine.TEMPLATE_PATH
-          ? new AetherLine()
-          : path === App.MESSAGES_PATH
+        path === App.MESSAGES_PATH
             ? new MessagesApp()
             : path.endsWith('/wallet')
               ? new WalletApp()
               : new App(),
       );
       stampTemplatePathForTest(made, path);
-      if (made instanceof AetherLine) await made.setInstalledApps([App.MESSAGES_PATH, '/platform/idea/app/wallet']);
       if (made instanceof MessagesApp) made.appName = 'Messages';
       if (made instanceof WalletApp) made.appName = 'Wallet';
       return made;
     }) as never);
+    // The row's default apps (a unit fixture skips the template pipeline).
+    await me.setInstalledApps([App.MESSAGES_PATH, '/platform/idea/app/wallet']);
     await me.openLine();
   };
 

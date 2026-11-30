@@ -111,8 +111,6 @@ export const TemplatePaths = {
   // Apps (aether hosting relation) — incorporeal Ideas a host installs by
   // row path (`installApp`); the key is the last segment.
   messagesApp: "/platform/idea/app/messages",
-  /** A person's line at the Exchange (the Exchange build). */
-  line: "/platform/idea/line",
   forumsApp: "/platform/idea/app/forums",
   broadcastApp: "/platform/idea/app/broadcast",
   calendarApp: "/platform/idea/app/calendar",

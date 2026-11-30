@@ -57,10 +57,10 @@ export function ForumsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
 
     getOperator(): Stuff | null {
       // The person whose line runs this app (the Exchange build): the app's
-      // host is the line, and the line serves one person. The cast names
+      // host is the person. The cast names
       // the pairing contract — this mixin co-composes with
       // AetherHostedMixin on the app class.
-      return (this as unknown as AetherHosted).getHost()?.getAppUser() ?? null;
+      return (this as unknown as AetherHosted).getHost();
     }
 
     requireOperator(verb: string): Stuff {

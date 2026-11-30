@@ -59,8 +59,8 @@ export default class WalletShowController extends BankingControllerBase<CommandM
    * keys on your keychain and the apps you hold a license for.
    */
   private onYourLine(giver: Stuff): string[] {
-    const line = MixinApi.isHasLine(giver) ? giver.getLine() : null;
-    if (line === null) return [];
+    if (!MixinApi.isHasLine(giver)) return [];
+    const line = giver;
     const out: string[] = [];
     const keys = line.getCredential("key")?.getKeys() ?? [];
     if (keys.length > 0) {

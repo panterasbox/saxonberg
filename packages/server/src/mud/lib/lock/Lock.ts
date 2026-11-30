@@ -101,7 +101,9 @@ export class Lock {
       }).stuff.find(
         (s): s is Stuff & CredentialWallet =>
           MixinApi.isCredentialWallet(s) &&
-          !!s.getCredential("key")?.authorize(this.keyway, this.technology),
+          // ⭐ PRESENTED, not merely held (the Exchange build): a person's
+          // keychain counts only while a carrier shows their line.
+          !!s.presentCredential("key", null)?.authorize(this.keyway, this.technology),
       ) ?? null;
     return holder !== null;
   }
@@ -187,12 +189,10 @@ function addToKeychain(
   technology: LockType,
   master: boolean,
 ): void {
-  const line = MixinApi.isHasLine(holder) ? holder.getLine() : null;
-  if (!line) return;
-  const cred = line.ensureCredential("key");
+  if (!MixinApi.isHasLine(holder)) return;
+  const cred = holder.ensureCredential("key");
   if (master) cred.addMaster(technology);
   else cred.addKey(keyway, technology);
-  line.keepSoon();
 }
 
 /** Clone a physical `Key` Thing carrying the entry into the holder's

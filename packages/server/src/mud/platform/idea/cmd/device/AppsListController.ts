@@ -7,7 +7,7 @@
 
 import { AppsControllerBase, type AppsModel } from './AppsControllerBase';
 import type { CommandContext } from '../../../../api/command';
-import type { StoreOffered } from '../../AetherLine';
+import type { StoreOffered } from '../../../../lib/augmentation/HasLine';
 
 export default class AppsListController extends AppsControllerBase {
   async execute(_model: AppsModel, context: CommandContext): Promise<void> {
