@@ -160,7 +160,7 @@ Verified by opening the file, 2026-11-29, on `build/moderation-go-live` @ 564edc
 | N10 | value classes `Sanction`, `ModerationNode`, `HostFilter`, `TokenBucket` | `TokenBucket`: *throttling* — generalize (StreamRelay's private bucket moves into it); the rest genuinely new | one concept each |
 | N11 | `SlotKind 'enum'` + `EmoteSlot.vocabulary` / `open` | *typed emote slots* — revive | the slate's own design |
 | N12 | document kind `emote-vocabulary`, row `manners` | *the manner vocabulary* — reuse | P10: a list nothing writes is a document |
-| N13 | kind `conduct-code`, row `/compact/conduct/code/current` in the **platform pack** (D21) | *the conduct code's home* — reuse the tree | content only |
+| N13 | kind `conduct-code`, row `/platform/conduct/current` in the **platform pack** (D21, re-planned at W0) | *the conduct code's home* — reuse the tree | content only |
 | N14 | `ConnectionApi.endSessions(userId, notice)` | *ending a session* — genuinely new | searched `ConnectionManager`, `Backend`: only `closeAllConnections` |
 | N15 | envelope `line-retracted`, `RecordApi.retract(key)`, event `Events.LineRetracted` | genuinely new | no chat line can be removed today; one primitive serves `delete` and the Twitch retraction |
 | N16 | `ContactsMixin` reserved lists `ignored`, `blocked` + `ignores()` / `blocks()` | *personal mute of a person* — generalize | two more reserved lists beside `friends` / `foes` (D9) |
@@ -241,7 +241,7 @@ line in `Avatar`'s override.
 | thing | where | why a document, not an Idea |
 |---|---|---|
 | kind `conduct-code` | `packages/content/platform/content/kinds/conduct-code.yaml` (`shipped: {dir: code}`, `titled`, `paper`) | nothing writes it at runtime; read by path |
-| row `current` | `packages/content/platform/content/compact/conduct/code/current.yaml` → `/compact/conduct/code/current` | `{version, preamble, rules: [{number, title, text, added?}], notCovered, enforcement}` — § 15 draft v0, eight rules |
+| row `current` | `packages/content/platform/content/conduct/current.yaml` → `/platform/conduct/current` (re-planned at W0, D21) | `{version, preamble, rules: [{number, title, text, added?}], notCovered, enforcement}` — § 15 draft v0, eight rules |
 | kind `emote-vocabulary` | `packages/content/platform/content/kinds/emote-vocabulary.yaml` (`shipped: {dir: vocabularies}`) | a word list; P10 |
 | row `manners` | `packages/content/expression/content/vocabularies/manners.yaml` → `/expression/vocabularies/manners` | `{words: [...]}` — about thirty, drafted in W2 for the owner to edit |
 | reason rows | `packages/content/platform/content/reasons/` — listed in W0 | refusals are rows |
@@ -514,6 +514,12 @@ prints the evidence with the result; `--account` and `--network` (sentences) sho
 **D21 — The conduct code lives in the platform pack** *(coordinator, at the plan once-over)*. The platform pack
 already claims `/compact`; a pack for one document is a new thing doing an old job (P1). The row sits at
 `/compact/conduct/code/current`. Amendment by the Compact later is a governance act on the row, not a pack boundary.
+⚠ *Re-planned at W0:* the row sits at **`/platform/conduct/current`** (`content/conduct/current.yaml`, kind
+`shipped: {dir: conduct}`). A dir-shipped kind lands at *pack root + dir/leaf* (`PackLogic.readDocumentKind`), and the
+platform pack's root is `/platform`; an in-tree `code/` dir under `content/compact/` would also be walked as template
+rows (the template walk skips only `cmd/`). Reaching `/compact` would need a new pack (D21's own P1 objection) or a
+kernel change to the walk. `moderation.conductPath` names the path, so the Compact-tree home is one setting and one
+file move away once something can ship there.
 
 **D5 ruling** *(the owner: "ex officio")*: `exOfficio` stands; the log reads *the High Constable*.
 
@@ -602,6 +608,36 @@ green. `pnpm test` runs once, at code-complete.
 
 ### W0 — The seat, the record, the code (nothing wired)
 
+✅ **done (b9b1b9b17).** Everything in the bullets below landed; 22 reason rows (two added: `moderation-bad-duration`,
+`moderation-needs-duration` — the account ban's missing `--for`). Decided here, not in the plan:
+- **The conduct code is at `/platform/conduct/current`** (see D21's re-plan note).
+- **No public statics on the lib value classes** (`lint:lib-statics` is a ratchet and `@internal` would be a dodge):
+  `ModerationNode`, `Sanction`, `HostFilter`, `TokenBucket` are built with `new` and read by instance methods;
+  `Sanction.parseDuration` is **`ModerationApi.parseDuration`**, and the hold/sentence table is `classify` in
+  `ModerationLogic`. Three more Api statics W1 needs: `activeSanctions(subjectKey)` (sync, warmed cache filtered on the
+  clock), `parseDuration`, `now()` (the moderation clock).
+- **Every moderation setting is tier B** — step 22 has the Prime Minister lower the breaker with `config`, and a
+  `C:` tier would refuse `config`. The `…min`/`…max` pairs are **one JSON key, `moderation.automod.bounds`** (the
+  `renown.decayHalfLives` precedent), instead of sixteen keys. Durations are written `10m`/`1d`/`2w`.
+- **`moderationGrants()` lives in `EmploymentLogic`** (the mixin forwards, like `buysFor`). Its ex officio leg reads
+  only the realm organization (the setting) and the actor's own employers — no walk of every organization; an ex
+  officio chair elsewhere would need organizations indexed by authority. Labels: *the High Constable* (ex officio),
+  *a constable* (appointed).
+- **`resolveSubject` in W0** resolves a bare name only to a body **in the world** (`PlayerApi.findAvatarByName`), and
+  `twitch:`/`kick:` only to a **linked** account (KickProfile's field is `slug`). W4/W8 widen it (stored names; seen
+  relay ids). ⚠ Embody has **no** name-uniqueness lookup to reuse (D4's premise) — W1/W4 must pick one.
+- ⚠ **The clock offset is in memory only** (`ModerationRegistry`). Step 24 needs it to survive `restartWorld()`, and
+  `world_state` cannot hold it (*exactly one row, written only by `WorldClockApi`*). Whoever builds
+  `testharness sanction-clock` decides where it persists (a test-only setting is the cheapest honest home).
+- `history('reach')` reads every act row and filters by `covers` — fine at launch volume; an index-backed read is a
+  later concern. `player_frames.commandId` (the retraction index) is not touched yet (W3).
+- `docs/subsystems/moderation.md` exists as a **stub** because `lint:schema` requires the subsystem doc; W10 completes
+  it. `governance.md`'s office table now lists all nine.
+- Verified: tsc clean; `test:near` 472 files / 4918 tests green; the moderation tests (43) green; lint gates by name
+  green except `silent-catch`, `act-nulls`, `duck-typing`, which fail only on files in `water`, `trade-*` and
+  `transport` packs this wave did not touch (pre-existing on the branch).
+
+
 *Decisions:* D1, D5, D12 (the class only).
 - `Office.ts`: `high-constable`, `High Constable`, `executive`, `founder-established`.
 - `packages/content/platform/content/compact/constabulary.yaml`: `appointingAuthority {kind: office, office:
@@ -620,7 +656,7 @@ green. `pnpm test` runs once, at code-complete.
   `.report.evidenceLines`, the `.automod.*` keys with `…min` / `…max`, `.twitch.modCacheS`; each with its tier in
   `lib/config/AppSettings.ts`.
 - The conduct code in the platform pack (D21): `content/kinds/conduct-code.yaml` and
-  `content/compact/conduct/code/current.yaml` (§ 15 draft v0, verbatim). No new pack.
+  `content/conduct/current.yaml` → `/platform/conduct/current` (§ 15 draft v0, verbatim; re-planned, see D21). No new pack.
 - Reason rows: `moderation-not-seated`, `-out-of-reach`, `-needs-judge`, `-needs-node`, `-no-such-entry`,
   `-no-such-rule`, `-no-such-person`, `-cite-window-closed`, `-muted`, `-emote-only`, `-banned-here`,
   `-banned`, `-node-slow`, `-node-emote-only`, `host-filter`, `automod-slow`, `automod-new-account-link`,
