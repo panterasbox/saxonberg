@@ -533,7 +533,10 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   (cockpit layout, theme, per-bar input modes) and `Environment` /
   `Alias` (the settings keyspace, per-character verb aliases). The last
   three are the player's **shell** — how they like to look at the game
-  and how they like to type. "Baseline body" was taken too literally:
+  and how they like to type. The Exchange build added `Line` (fork-only):
+  the character's installed apps and aether credentials, so a wire body
+  runs the same apps and holds the same keychain, and nothing it installs
+  or is issued comes back out. "Baseline body" was taken too literally:
   it means no gear and no chattel, not a stranger's defaults. The CMS
   button made it obvious, crossing an author correctly and dumping them
   out of the builder layout they were working in. The

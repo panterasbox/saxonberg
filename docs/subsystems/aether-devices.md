@@ -6,10 +6,13 @@ Built by the aether-devices build (2026-11); the design is
 [aether-devices-slate](../slates/engine/aether-devices-slate.md).
 
 > ⭐⭐ **Since the Exchange build (MR !742) apps live on a person's LINE, not
-> on a device.** A phone, the implant, the headset and the travel card are
-> *carriers* (`LineCarrierMixin`) that show the line; the one host of a
-> person's apps and aether credentials is their `AetherLine`, and `apps` is
-> the person's verb. Where this document describes a device hosting apps,
+> on a device** — and the line is the character's own state. A phone, the
+> implant, the headset and the travel card are *carriers*
+> (`LineCarrierMixin`) that show the line; the person hosts their apps and
+> holds their aether credentials themselves (`HasLineMixin` over
+> `AetherHostMixin` + `CredentialWalletMixin` on `Avatar`, persisted with the
+> body and forked to its shade by the `Line` slice), and `apps` is the
+> person's verb. Where this document describes a device hosting apps,
 > lending their verbs (`lendHostedApps`) or a person hosting their own wallet,
 > read [exchange.md](./exchange.md) — those are retired. The tuning rule, the
 > battery, held-never-silent and ownership-as-the-lock below are unchanged.

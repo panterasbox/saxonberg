@@ -4,35 +4,36 @@
 [aether-devices-slate](../slates/engine/aether-devices-slate.md) § 12.
 
 The Exchange is the in-game phone company and app store in one. Every player
-has a **line** there: the apps they've installed, the licenses they've bought,
-and every aether credential an institution has issued them. A phone, the
-guest's implant, the headset or a travel card is only a **carrier** — a window
-onto the line. Lose the phone, buy another, and everything is still there.
+has a **line**: the apps they've installed, the licenses they've bought, and
+every aether credential an institution has issued them. ⭐ The line is the
+**character's own state** — held on the body and persisted with it, like
+contacts — not a record kept anywhere else. A phone, the guest's implant, the
+headset or a travel card is only a **carrier** — a window onto the line. Lose
+the phone, buy another, and everything is still there.
 
 ## The pieces
 
 | piece | where | what it is |
 |---|---|---|
-| `AetherLine` | `platform/idea/AetherLine.ts`, row `/platform/idea/line` | the line: `CredentialWalletMixin(AetherHostMixin(Idea))` — the ONE host of a person's apps and holder of their credentials; the floor (`floorApps`); the purchase; renewal |
-| `HasLineMixin` | `lib/augmentation/HasLine.ts`, on `Avatar` | a person has a line and reaches it through what they bear: `getLine`, `openLine`, `lineReach(reader)`, `lineShownTo(reader)`, `appRefusal(app)`, `tunedByNature` |
+| `HasLineMixin` | `lib/augmentation/HasLine.ts`, on `Avatar` over `AetherHostMixin` + `CredentialWalletMixin` | the person IS the line: hosts their apps, holds their credentials; `openLine`, `lineReach(reader)`, `presentCredential(kind, reader)`, `appRefusal(app)`, `tunedByNature`; the purchase (`quoteInstall` / `install` / `uninstall`) and renewal (`renewDue`); the fork slice `Line` |
 | `LineCarrierMixin` | `lib/augmentation/LineCarrier.ts`, on `Phone`, `AetherImplant` (`Headset`), `TravelCard` | borne, this shows its bearer's line: `manifestsAs` (`known` · `read` · `none`), `lineRefusalFor(bearer, reader)` |
 | `LineReach` | `lib/augmentation/LineReach.ts` | how the line reaches a person for one reader: `through` (every working carrier — never a pick), `byNature`, `blocked`; words the refusal, the `which` heading and mark, and who earns a royalty (`makers`) |
-| `LineKeeperMixin` | `lib/augmentation/LineKeeper.ts` | the kernel protocol the Exchange answers (the `TravelNode` precedent): `readLine` / `fileLine` / `closeLine`, `worksRefusal`, `sell` |
-| `ExchangeWorks` | `packages/content/exchange/src/idea/ExchangeWorks.ts`, row `/system/exchange/idea/works` | the one keeper: the register of lines (`/system/exchange/lines/<key>`, kind `line`, filed through `DocumentApi.saveToRegister` — you file, you do not hold the pen), the works' up/down state, the sale |
+| `AppWorksMixin` | `lib/augmentation/AppWorks.ts` | the kernel shape the Exchange's works answer (the `TravelNode` precedent): `worksRefusal`, `sell` |
+| `ExchangeWorks` | `packages/content/exchange/src/idea/ExchangeWorks.ts`, row `/system/exchange/idea/works` | the one works: up/down state, and the sale (the split below) |
 | `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `BroadcastApp`, `BankApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6) |
-| `LicenseCredential` | `lib/credential/Credential.ts`, kind `license` | the licenses a line holds — owned, or a subscription paid through a game second |
+| `LicenseCredential` | `lib/credential/Credential.ts`, kind `license` | the licenses a person holds — owned, or a subscription paid through a game second |
+| `App.floor` | `platform/idea/App.ts`, authored on the app row | a floor app (`isFloorApp()`) can't be uninstalled |
 
-The kernel keeps the shapes (carriers, apps, the `apps` verb, the reach); the
-pack keeps the record and the sale. With no keeper standing — no `exchange`
-pack, or the setting `exchange.worksPath` unset — a line is a **session line**:
-free apps install, a priced one is refused `no-exchange`, nothing is filed,
-and `dm` never notices.
+The kernel keeps the line, the shapes (carriers, apps, the `apps` verb, the
+reach) and the persistence; the pack keeps the works and the sale. With no
+works standing — no `exchange` pack, or the setting `exchange.worksPath`
+unset — free apps install and uninstall as ever, a priced one is refused
+`no-exchange`, and `dm` never notices.
 
 ## How an app's verb reaches a person
 
-1. The line serves one person (`AetherHostMixin.getAppUser`). Hosting an app
-   pushes its `self` verbs onto that person's command line, once — no device
-   lends anything.
+1. The person hosts their own apps. Hosting an app pushes its `self` verbs
+   onto that person's command line, once — no device lends anything.
 2. Whether the verb **runs** is asked at the match (`CommandGiver`'s pass-over):
    `HasLineMixin.appRefusal(app)` — does a carrier show the line (the most
    fixable blocked carrier is named: *Calendar can't reach your line: your
@@ -51,16 +52,19 @@ plus the carried goods on its recency stack (every good lends `ring` outward).
 
 ## Credentials
 
-- **Issuing** writes the line directly — the Exchange issues, no carrier is
-  needed: the bank's account link, the TPA's `register`, a lock's key, a
-  license. Each issue files the line (`keep` / `keepSoon`).
-- **Presenting** needs a carrier: the line joins the `~person` pool only while
-  `lineReach(null).ok()`, so a door's keychain check and a till's payment link
-  find it exactly then. A reader a restricted carrier shows the line to names
-  itself — the TPA fare sets `Charge.reader`, and the travel card shows the
-  line to a travel node and to nothing else.
-- A lent travel card rides on the **borrower's** clearance: clearance is on
-  the line of whoever bears the card.
+- **Issuing** writes the person directly (`ensureCredential`) — the Exchange
+  issues, no carrier is needed: the bank's account link, the TPA's
+  `register`, a lock's key, a license. It persists with the body.
+- **Presenting** needs a carrier, and is asked explicitly:
+  `presentCredential(kind, reader)` answers the credential only while
+  `lineReach(reader).ok()` — a dead phone's keychain opens no door. Every
+  reader asks it: a lock (`presentCredential('key', null)`), a till's payment
+  scan, the TPA node (`presentCredential('travel', node)`). A reader a
+  restricted carrier shows the line to names itself — the TPA fare sets
+  `Charge.reader`, and the travel card shows the line to a travel node and to
+  nothing else. The `~person` pool is not involved.
+- A lent travel card rides on the **borrower's** clearance: clearance is the
+  credential of whoever bears the card.
 - ⚠ The pin-tumbler keychain entry beside the brass `Key` is a known duplicate,
   kept as the owner ruled; the locks build retires it with aether locks.
 - NPCs have no line: their payment is the physical house card.
@@ -72,8 +76,9 @@ and — for a paid one — its `price` (z), `license` (`owned` · `subscription`
 default `free`), `termDays` and `publisher` (a Business row).
 
 `apps install <app>`: `quoteInstall` (every refusal before any money moves —
-unknown, `no-exchange`, `app-unaffordable`) → the price question (`--yes`
-skips it) → `ExchangeWorks.sell` → the license → install → file.
+unknown, `shade-cannot-spend`, `no-exchange`, `app-unaffordable`) → the price
+question (`--yes` skips it) → `ExchangeWorks.sell` → the license → install →
+the body captured at once (a license never trails the ledger).
 
 **The split** — one charge from the buyer's payment credential (coin cannot
 cross the aether): the publisher's operating account takes the main leg; the
@@ -89,9 +94,15 @@ past its term is tried ONCE for renewal (at login, at `apps`, and at the first
 app verb after it falls due), through `now + term` — no charge for time away;
 failing, it lapses: installed, refusing, and `apps install` renews it.
 
-**The floor.** Messages and the Wallet (`floorApps` on the line row) can't be
-uninstalled. Calendar and Forums are preinstalled and removable, and listed
-so they can come back.
+**A shade cannot spend** (R8): a priced install is refused
+`shade-cannot-spend`, and its renewals are not attempted — a subscription
+reads lapsed until the character has a body again.
+
+**The floor.** Messages and the Wallet are floor apps (`floor: true` on the
+app row) and can't be uninstalled (`app-floor`). The default apps are
+authored on the body's row — `PrimaryAvatar.yaml` installs Messages, Wallet,
+Calendar and Forums; the shade and sandbox wire-body rows install the floor.
+Calendar and Forums are removable, and listed so they can come back.
 
 ## Bank apps
 
@@ -113,12 +124,31 @@ on your line, through your Hollis Pal*; a shade's reads *by nature*. `which
 
 ## Persistence
 
-The line's record is the Exchange's `line` document, never the body's
-snapshot — a shade never persists, and a line its subscriber could edit would
-be a forged license. `openLine` restores it (the floor always comes back);
-every changing act files it; `Avatar.save()` files it too, as the backstop. A
-guest's line and a circle's wire body's are session lines (`lineKey()` is
-`null`). The works' up/down state is not persisted: a restart brings them up.
+The line is the body's own state: `installedApps` (`AetherHostMixin`) and
+`credentials` (`CredentialWalletMixin`) are persistent fields, captured into
+the body's snapshot (`holder_snapshots`) with everything else and
+materialized on the next body — the apps re-hosted from the list. A paid
+install, a renewal and `setLicenseTerm` capture at once. `openLine` (at
+loadout) finds the works, relinks the payment credential from the person's
+accounts, and runs any renewal due.
+
+⭐ **Another body of the same character** — the shade, a circle's wire body —
+gets the line by the fork slice `Line` (`forkSlice_Line` / `mergeSlice_Line`:
+the installed list and the credentials), the way contacts travel. Nothing
+merges back: what the shade does to its apps stays with the shade. The
+works' up/down state is not persisted: a restart brings them up.
+
+## History
+
+W1–W7 built the line as a separate object (`AetherLine`, an Idea filed as the
+Exchange's `line` document through a `LineKeeper` register), and gated
+presenting by which objects sat in the `~person` reach pool. Review retired
+both (W9). The owner: *"the account means the character."* Carrying a slice
+of a character's state across bodies is a general problem the identity
+snapshot and the fork slices already solve, so it got no feature-specific
+persistence path; and the carrier rule is a **check** asked where a
+credential is presented, not an object layout — *"working around UX issues
+with architectural solutions."*
 
 ## Deferred
 

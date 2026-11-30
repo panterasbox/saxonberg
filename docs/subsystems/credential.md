@@ -2,11 +2,16 @@
 
 > ⭐ **Since the Exchange build (MR !742):** a person's aether credentials —
 > the payment link, TPA clearance, the keychain, and a fourth kind, `license`
-> — live on their LINE (`AetherLine`, a `CredentialWalletMixin` holder), not
-> on a `WalletApp` (which now holds nothing and only gives `pay`/`wallet`).
-> **Issuers write the line directly; presenting needs a carrier** — the line
-> joins `~person` only while a carrier shows it, and a reader a restricted
-> carrier shows it to names itself (`Charge.reader`). The `TravelCard` is a
+> — are the CHARACTER's: the person composes `CredentialWalletMixin` itself
+> (under `HasLineMixin` on `Avatar`), persisted in the body's snapshot and
+> forked to its shade or wire body by the `Line` slice — not on a
+> `WalletApp` (which now holds nothing and only gives `pay`/`wallet`).
+> **Issuers write the person directly (`ensureCredential`); presenting needs
+> a carrier**, asked explicitly — `presentCredential(kind, reader)`, which the
+> wallet answers with `getCredential` by default and a person answers only
+> while a carrier shows their line to that reader. Locks, the payment scan and
+> the TPA node ask it; a reader a restricted carrier shows the line to names
+> itself (`Charge.reader`). The `TravelCard` is a
 > carrier (`LineCarrierMixin`), not a holder. Bearer instruments — the NPC
 > `PaymentCard`, the brass `Key` — are unchanged. See [exchange.md](./exchange.md).
 
