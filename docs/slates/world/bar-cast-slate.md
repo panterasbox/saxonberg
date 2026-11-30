@@ -200,6 +200,25 @@ they dont have much to say he'd keep it short."*
    - then → "What should I call you?" → "Hello, Iffy. Anything you need, ask whoever's behind the bar — or me."
    - little to say → "Then I'll let you get back to it. Welcome, Iffy."
 
+#### How Dave talks to his staff (2026-11-29) **[DECIDED — the owner; lines DRAFT]**
+
+The owner: *"if there was a conversation going at the bar he'd participate like anyone else would. but if he needed to
+talk directly to the bartender he'd do it in hushed tones behind the scenes as much as possible … if he saw something
+out of order he would point it out to the bartender. this is the micromanagy part of his personality, gentle but maybe
+a bit of a nag."*
+
+1. **In a conversation at the bar, he is one more voice** — joins in like anyone.
+2. ⭐ **Business with the bartender is low and aside.** The room sees that he spoke, not what he said —
+   *Dave leans in and says something quietly to Remy.* — and only the bartender hears the words.
+3. ⭐ **He points out what is out of order — read from the real state, never invented:** glasses left on the bar, a
+   spill, a stool out of place, a bottle back on the wrong shelf, a par running low. Each is a fact the bar's systems
+   already hold (dishes, cleanliness, the par).
+4. **Gentle, but a bit of a nag** — if it is still not done when he comes back past, he mentions it again.
+5. ⭐ **The bartender's answer is theirs** — the contrast shows who each is (drafts): Mara is already on it before he
+   finishes · Remy grins, *"On it, boss"* · Sloane gives him a look and does it · Augie, his old friend, teases him back.
+6. **Draft:** *(to Remy, low)* "Glasses on the end, Remy." · "There's a ring on the bar by the taps." · "Limes, before
+   the rush." · *(passing again)* "Still the glasses."
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
