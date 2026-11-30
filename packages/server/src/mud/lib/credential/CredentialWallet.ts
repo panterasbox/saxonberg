@@ -56,6 +56,20 @@ export interface CredentialWallet {
   hasCredential(kind: CredentialKind): boolean;
   /** A snapshot of every held credential. */
   getCredentials(): readonly Credential[];
+  /**
+   * ⭐ The credential of `kind` this wallet PRESENTS to `reader` right now,
+   * or undefined — what a lock, a till or a terminal asks (the Exchange
+   * build). `getCredential` is the holder's own read; this is what a reader
+   * is shown. `reader === null` is an ordinary lock or till.
+   * @hook Default: the held credential — a bearer instrument (a card, a
+   *   brass key) presents whatever it holds. A person's wallet presents only
+   *   while something they bear shows their line to that reader
+   *   (`HasLineMixin`).
+   */
+  presentCredential<K extends CredentialKind>(
+    kind: K,
+    reader: Stuff | null,
+  ): CredentialByKind[K] | undefined;
 }
 
 export function CredentialWalletMixin<TBase extends MixinConstructor<Stuff>>(
@@ -129,6 +143,13 @@ export function CredentialWalletMixin<TBase extends MixinConstructor<Stuff>>(
 
     getCredentials(): readonly Credential[] {
       return [...this._credentials.values()];
+    }
+
+    presentCredential<K extends CredentialKind>(
+      kind: K,
+      _reader: Stuff | null,
+    ): CredentialByKind[K] | undefined {
+      return this.getCredential(kind);
     }
   };
 }
