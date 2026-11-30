@@ -95,6 +95,23 @@ async function founderEval(expr: string, parcel: string = TESTBED): Promise<stri
   }
 }
 
+/**
+ * What the buyer's sales paid to the PUBLISHER'S CREDITORS, in minor units:
+ * `settle` gives every inflow's creditors their share in the same
+ * transaction (economic bootstrap D12), so a publisher with an open loan
+ * nets less than its leg. Read off the buyer's own outgoing rows — the
+ * `repayment`/`interest` riders on a sale's memo.
+ */
+async function creditorsPaidBy(buyerStuffId: string): Promise<number> {
+  return Number(
+    await founderEval(
+      `(await Promise.all((await BankingApi.accountIdsOf(StuffApi.findById('${buyerStuffId}').getIdentityPath())).map(async (id) => ` +
+        `(await BankingApi.entriesFor(id)).filter((e) => e.fromAccount === id && String(e.memo).startsWith('app: ') ` +
+        `&& ['repayment', 'interest'].includes(e.category)).reduce((n, e) => n + e.amount, 0)))).reduce((a, b) => a + b, 0)`,
+    ),
+  );
+}
+
 /** The three legs of a sale: the publisher's, the Exchange's and Hollis's treasury, in minor units. */
 async function legs(): Promise<{ publisher: number; exchange: number; maker: number }> {
   // ⭐ By owner key, off the ledger alone — an eval is bound to the parcel it
@@ -207,6 +224,8 @@ suite('the Exchange — scaffold', () => {
     A.close();
     A = await Session.open(A.handle, { startLocation: BANK });
     const before = await legs();
+    const aId = await idOf(A, 'me');
+    const ridersBefore = await creditorsPaidBy(aId);
     expect(await balanceOf(A)).toBe(100);
     // Declining moves no money.
     expect(await confirming(A, 'apps install testbed-notes', 'no')).toMatch(/You don't buy .*Nothing was charged/);
@@ -217,7 +236,11 @@ suite('the Exchange — scaffold', () => {
     expect(bought).toMatch(/You buy Notes for 10z/);
     expect(await balanceOf(A)).toBe(90);
     const after = await legs();
-    expect(after.publisher - before.publisher, 'the publisher').toBe(8);
+    // ⭐ The publisher's 8: its own leg plus what its creditors took of it
+    // in the same settlement (the testbed works carries an opening loan).
+    const riders = (await creditorsPaidBy(aId)) - ridersBefore;
+    console.log('5 legs: publisher', after.publisher - before.publisher, '· its creditors', riders);
+    expect(after.publisher - before.publisher + riders, "the publisher's 8, its creditors' share included").toBe(8);
     expect(after.exchange - before.exchange, 'the Exchange').toBe(1);
     expect(after.maker - before.maker, 'the phone\'s maker').toBe(1);
     // The license is kept: uninstall and reinstall cost nothing.
@@ -316,5 +339,5 @@ suite('the Exchange — scaffold', () => {
     await say(A, 'apps uninstall notes');
     expect(await say(A, 'apps install testbed-notes')).toMatch(/You install Notes — free\./);
     expect(await say(A, 'wallet')).toMatch(/Licenses on your line: .*testbed-notes \(yours to keep\)/);
-  }, 900_000);
+  }, 2_400_000); // a reboot of the whole world: ~20 min on this machine (W9d drive)
 });
