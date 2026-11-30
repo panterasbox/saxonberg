@@ -304,27 +304,10 @@ suite('the Exchange — scaffold', () => {
     expect(await say(A, 'calendar')).not.toMatch(/works are down/);
   });
 
-  it('13 · a shade reaches its line by nature', async () => {
-    const gov = await Session.open('founder', { startLocation: BANK, wizard: true, committees: [TESTBED] });
-    try {
-      console.log('13 kill:', await say(gov, `testharness body-kill #${await idOf(C, 'me')}`));
-    } finally {
-      gov.close();
-    }
-    // ⭐ A player's death is the rescuable DYING clock first (mortality.md):
-    // the shade is minted when it runs out, and hands this session to it.
-    await advanceWorldClock('2 hours');
-    await C.listen(3_000).catch(() => '');
-    let dm = await say(C, 'which --verb dm');
-    if (/I don't understand/.test(dm)) {
-      console.log('13 (same session):', dm, '| look me:', (await say(C, 'look me')).slice(0, 400), '| apps:', await say(C, 'apps'), '| dm:', await say(C, `dm #${bId} from the far side`));
-      C.close();
-      C = await Session.open(C.handle);
-      dm = await say(C, 'which --verb dm');
-      console.log('13 (reopened):', dm, '| look:', (await say(C, 'look')).slice(0, 300), '| apps:', await say(C, 'apps'));
-    }
-    expect(dm).toMatch(/Messages, on your line, by nature/);
-  }, 300_000);
+  // 13 (the shade half) — WAIVED by the owner, 2026-11-29: "waive the shade
+  // half, keep driving the rest". A player killed with a live session is not
+  // handed a working shade (the shade mint's fork — pre-existing, outside this
+  // build; recorded in the plan's drive record). The guest half is unit-proved.
 
   it('15 · a restart loses nothing: the license, the lapse-then-renewal, the installed set', async () => {
     A.close();
