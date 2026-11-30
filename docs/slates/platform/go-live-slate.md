@@ -154,3 +154,52 @@ nothing is built.
    The one thing a moderator cannot change is the host's slur list (the operator's floor).
 5. **[LEAN — open]** Past the slur list, automod **flags** rather than hides — a machine hiding speech is censorship by
    default, and with no moderators yet a hidden line waits on the operator.
+
+## 5. Hiring moderators (2026-11-29) **[DECIDED — the owner: *"your recommendations here are fine"*]**
+
+Built on [moderation-slate § 25c–g](../society/moderation-slate.md) (the form, the private filing, the group badge,
+deputizing into a body, the ladder, the placement exam).
+
+1. **`applications`** on the owner's desk — each applicant with the roles ticked, the date, a **status** (new · talking
+   · offered · appointed · declined) and a **private note**, the follow-up thread. Follow-ups go on the shipped
+   calendar ("follow up Thursday").
+2. **Follow-up is a DM** — no automated reminders; light on process.
+3. **Hire, one act** — appoint into the *moderators* group, deputize into the chosen body (the Constabulary, the Post,
+   or Bobalu Smallberries Productions for the show), and the placement exam sets the starting rung (§ 5a).
+4. **Onboarding** — the exam; an **onboarding doc** (the conduct code, the four tools, *they report, they don't punish*
+   in practice, where to hand a case on); **probation of one month** (about four court days), ending at a calendar
+   review where the owner confirms or lets them go.
+5. **Firing, one act** — undeputize and remove the badge, with a **private reason**; their past actions stay in the
+   public log, reviewable. No appeal of a firing — it is employment, the owner's call; they keep everything else they
+   have as a player.
+6. **A declined applicant may reapply after a month.**
+
+### 5a. ⭐ The placement exam — small, multiple choice, arranged to place (2026-11-29) **[DECIDED — the owner]**
+
+The owner: *"we don't want something that's a burden to take. we have no exam support of any kind right now and we'll
+want a basic multiple choice at least. the main thing the exam needs to test is just a basic understanding of the
+platform, the CLI and the basics of just getting around the game and then more specifically how to use the moderation
+tools … there might be a few questions specific to the 4 specific moderation jobs too just to see if there's one they'd
+be better suited to … this is a placement exam and an initial assessment so its content needs to be arranged as such."*
+
+1. ⚠ **Revises § 25f item 6** (*built when the university arrives*): the exam is **needed for go-live**, because it
+   places the first hires. Its issuer until the university exists is the hiring body.
+2. **Small** — about **20 multiple-choice questions, about 15 minutes, open book** (lens 1: finding the answer in
+   `help` is itself the competence being tested).
+3. **Three parts, arranged to place, not to pass:**
+
+   | part | tests | about | output |
+   |---|---|---|---|
+   | **A · getting around** | the platform, the CLI (`verb target`, `help`, quoting), moving, looking, talking (`say`, `tell`, channels) | 6 | the floor — can they work the place at all |
+   | **B · the moderation tools** | the four tools, hold vs sentence, `report`, targeting a line, durations that end themselves, appeals never back to you | 8 | the **band** — items ordered by rung, so how far in they answer right places them (up to band 2) |
+   | **C · which job** | two per job — the Post, the Constabulary, the Compact's floor, the show's chat — a *best first step* scenario each | 8 | a **fit hint**, never pass or fail |
+
+4. **The output is a placement, not a score** — a strengths map per part, the initial band (0–2, § 25f's ceiling),
+   and the fit hint; optional to present (transcripts are private unless presented).
+5. **Situational judgment as plain multiple choice for now** — *pick the best first step* rather than ranking
+   responses (§ 25f's format), to keep it light; ranking can come later.
+6. **The first edition is written before there are moderators** — drafted with the owner (§ 25f's *moderators write
+   it, as labor* takes over once there are some).
+7. **What it needs that does not ship:** an **exam** as a document (each item: stem, options, answer, part, rung, job),
+   taken through the shipped prompt choice substrate, the result filed as a private document; and the **`moderation`
+   Discipline** the band is a band of (named unplaced earlier).
