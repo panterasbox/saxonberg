@@ -253,6 +253,17 @@ describe('Shelf', () => {
       expect(body.textContent ?? '').not.toMatch(/\d/);
     });
 
+    it('⭐ adds the pain word only while the body hurts', () => {
+      useStore.setState({
+        shelfFigures: {
+          stuffId: 'me',
+          bodyState: { breath: 'fresh', hunger: 'fed', thirst: 'fine', build: 'wiry', pain: 'hurting' },
+        },
+      });
+      render(<Shelf />);
+      expect(groupFor('BODY').getAttribute('aria-label')).toBe('BODY: fresh · hurting');
+    });
+
     it('is empty, not unwired, before the body has been read', () => {
       useStore.setState({ shelfFigures: { stuffId: 'me' } });
       render(<Shelf />);

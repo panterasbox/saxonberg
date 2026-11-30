@@ -65,3 +65,9 @@ block, never this file. Back to [all slates](../README.md).
 | [streamer-registry](./streamer-registry-slate.md) | build | PARTIAL | the VIEWER half meeting the program — `watch <short-name>`, listing someone else's channel, registry-first `watch` resolve · ~~a per-streamer overlay token + feed scope + `StreamState`~~ → moved to broadcast-ready 2026-10-17 · registry-first resolve so a bare handle stops being an `ambiguous-handle` reject · persisted tunes … |
 | [wiki](./wiki-slate.md) | tail | PARTIAL | the level-3 source embed · the rest of the transclusion palette (page-card) · the diegetic narrative front · anonymous pre-auth read (Q5) … |
 | [youtube-relay](./youtube-relay-slate.md) | wave | PARTIAL | outbound `liveChatMessages.insert` · the quota accountant + coalescing and drop policy · per-player `youtube.force-ssl` OAuth · the `GoogleProfile` token extension + `google-reauth` |
+
+## ⚠ No readable status block — fix the block (1)
+
+| slate | size | status | left |
+|---|---|---|---|
+| [go-live](./go-live-slate.md) | ? | ? | — |

@@ -28,6 +28,9 @@ args:
     type: objects
     required: false
     prepositions: [by, at, over]
-    default: "~reachable:[mixin.CombustibleMixin]"
+    # ⭐ A hearth, a furnace, a forge is a BURNER (it burns its fuel bed);
+    # a log or a torch is itself COMBUSTIBLE. Either warms (found by the
+    # pain drive: a lit hearth answered "won't burn").
+    default: "~reachable:[mixin.CombustibleMixin],~reachable:[mixin.BurnerMixin]"
     scope: ["~peers", "~person"]
-    requires: [CombustibleMixin]
+    requires: "CombustibleMixin|BurnerMixin"

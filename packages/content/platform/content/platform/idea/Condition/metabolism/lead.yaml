@@ -14,6 +14,8 @@ data:
   # you have done stays true and only what you can currently do falls.
   signature:
     - { kind: expression, bands: 1 }
+    # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
+    - { kind: pain, perSeverity: 0.6, character: a griping ache, site: body.torso }
   progression:
     law: burden
   resolution:

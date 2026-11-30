@@ -8,7 +8,12 @@
 class: /platform/idea/Condition
 data:
   name: intoxicated
-  signature: []
+  # ⭐ Drink dulls pain (pain D7) — from the second band, more the deeper
+  # you go. The strongest relief in force governs.
+  signature:
+    - { kind: analgesia, relief: 0.3, atStage: 2 }
+    - { kind: analgesia, relief: 0.5, atStage: 3 }
+    - { kind: analgesia, relief: 0.7, atStage: 4 }
   progression:
     law: burden
   resolution:

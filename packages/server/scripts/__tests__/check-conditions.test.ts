@@ -106,4 +106,21 @@ describe('check-conditions — must NOT fire', () => {
     expect(flags({ resolution: { by: 'rest', atStage: 12 } })).toHaveLength(0);
     expect(flags({ resolution: { atStage: 12 } })).toHaveLength(1);
   });
+  it('a pain effect: perSeverity + character, an optional body.* site, never treated', () => {
+    expect(flags({ signature: [{ kind: 'pain', perSeverity: 0.5, character: 'a burning ache' }] })).toHaveLength(0);
+    expect(
+      flags({ signature: [{ kind: 'pain', perSeverity: 1, character: 'an ache', site: 'body.head' }] }),
+    ).toHaveLength(0);
+    expect(flags({ signature: [{ kind: 'pain', character: 'an ache' }] })).toHaveLength(1);
+    expect(flags({ signature: [{ kind: 'pain', perSeverity: 1 }] })).toHaveLength(1);
+    expect(flags({ signature: [{ kind: 'pain', perSeverity: 1, character: 'x', site: 'head' }] })).toHaveLength(1);
+    expect(flags({ signature: [{ kind: 'pain', perSeverity: 1, character: 'x', treated: 0.5 }] })).toHaveLength(1);
+    // an unquoted comma: `character: a hot, throbbing ache` parses as a stray key
+    expect(flags({ signature: [{ kind: 'pain', perSeverity: 1, character: 'a hot', 'throbbing ache': null }] })).toHaveLength(1);
+  });
+
+  it('analgesia may carry a numeric atStage', () => {
+    expect(flags({ signature: [{ kind: 'analgesia', relief: 0.3, atStage: 2 }] })).toHaveLength(0);
+    expect(flags({ signature: [{ kind: 'analgesia', relief: 0.3, atStage: 'two' }] })).toHaveLength(1);
+  });
 });

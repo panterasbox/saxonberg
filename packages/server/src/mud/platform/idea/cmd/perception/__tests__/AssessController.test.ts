@@ -360,3 +360,39 @@ describe('AssessController — the anatomy block (D12)', () => {
     expect(captured).not.toContain('liver');
   });
 });
+
+describe('AssessController — pain (pain D11)', () => {
+  const run = async (me: Creature, them?: Creature): Promise<void> =>
+    ((ctx$) =>
+      TestHarnessApi.actAs(ctx$.commandGiver, () =>
+        makeStuff(() => new AssessController()).execute(them ? targetArg(them) : {}, ctx$),
+      ))(ctxFor(me, null));
+
+  it('yourself: every hurt, with how it hurts', async () => {
+    const me = makeStuff(() => new Creature());
+    stampTemplatePathForTest(me, '/platform/agent/Avatar/pain-self');
+    me.afflict(footWound());
+    await run(me);
+    expect(captured).toContain('You feel a stinging pain.');
+  });
+
+  it('someone else in real pain: an untrained eye sees it', async () => {
+    const me = makeStuff(() => new Creature());
+    stampTemplatePathForTest(me, '/platform/agent/Avatar/pain-viewer');
+    const them = makeStuff(() => new Creature());
+    stampTemplatePathForTest(them, '/platform/agent/Avatar/pain-patient');
+    them.afflict(footWound()); // 1.2 — hurting
+    await run(me, them);
+    expect(captured).toMatch(/is in pain\./);
+  });
+
+  it('soreness never shows on someone else', async () => {
+    const me = makeStuff(() => new Creature());
+    stampTemplatePathForTest(me, '/platform/agent/Avatar/pain-viewer2');
+    const them = makeStuff(() => new Creature());
+    stampTemplatePathForTest(them, '/platform/agent/Avatar/pain-patient2');
+    them.afflict({ ...footWound(), severity: 0.7 }); // 0.56 — sore
+    await run(me, them);
+    expect(captured).not.toMatch(/in pain|in agony|hurting/);
+  });
+});

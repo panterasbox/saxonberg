@@ -13,6 +13,8 @@ data:
   # flavour note — and respiration's own cascade takes it from there.
   signature:
     - { kind: vital, sign: spo2, perHour: -6 }
+    # ⭐ It hurts (pain build) — rising with the condition; a full-blown case reads hurting.
+    - { kind: pain, perSeverity: 0.5, character: a pounding headache, site: body.head }
   progression:
     law: burden
   resolution:

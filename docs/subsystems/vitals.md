@@ -421,6 +421,16 @@ build shipped only the **seams** (metabolism is the first consumer):
   `setLifecycleState('dead')` (a `getVitalSign('heartRate')` read arms it,
   mirroring the `bloodVolume` bleed read).
 
+## ⭐ Pain — a derived read (the pain build)
+
+`feltPain()` / `painSign()` read the body's wounds and pain-declaring
+conditions through the nerve path, combined, under relief; an unconscious
+body feels nothing. As the body stands — no reconcile. `noticePain()` (the
+reconcile tail, beside `noticeGripLost`) speaks the cue and pokes the BODY
+row; `nextInterestingAt()` books NOW on an unnoted pain change and a
+`PAIN_REREAD_SEC` re-read while hurt or medicated. `operable()` answers the
+conscious `strain`. Full rules: [harm.md § Pain](./harm.md).
+
 ## Reserves
 
 Endurance / satiation / hydration are biological instances of the
