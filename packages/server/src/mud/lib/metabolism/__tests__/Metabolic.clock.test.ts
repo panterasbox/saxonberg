@@ -77,15 +77,16 @@ describe("MetabolicMixin clock freeze — presence", () => {
     expect(drop).toBeLessThan(0.5);
   });
 
-  it("a far-past gap (logout/relog) accrues nothing", () => {
+  // ⭐ Rule changed (sleep D14): this was "a far-past gap (logout/relog)
+  // accrues nothing" — the guard that dropped a present player's long gap.
+  // A logout is billed as a night at the return now (`Avatar.wakeFromAbsence`,
+  // bounded, with a floor); a body that is PRESENT across a long gap lived it.
+  it("a far-past gap on a present body accrues the whole gap (sleep D14)", () => {
     const b = makeStuff(() => new TestBody());
     connect(b); // present
     sat(b); // seed
-    // One huge jump with a single read — exceeds MAX_REASONABLE_GAP, so
-    // the away-gap is dropped (state round-trips through save/restore;
-    // the clock simply didn't tick).
-    real += (50000 / SCALE) * 1000; // ~13.9 game-hours > the 4h guard
-    expect(sat(b)).toBeCloseTo(100, 1);
+    real += (50000 / SCALE) * 1000; // ~13.9 game-hours
+    expect(sat(b)).toBeLessThan(100);
   });
 
   it("no away-recovery: a linkdead body at rest does not rebuild endurance", () => {

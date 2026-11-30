@@ -12,11 +12,10 @@
  *
  *  1. `setName` — and from here its name is public to everybody (an
  *     animal's name is public knowledge; see `belief.md`);
- *  2. `stampChattel` — title and chain of title, and ⚠ the moment its
- *     metabolic clock starts integrating your absences, because
- *     `integratesLongAbsence()` is *"yes iff somebody owns it"*. Naming
- *     an animal is taking responsibility for it, and the engine already
- *     said so before this build existed;
+ *  2. `stampChattel` — title and chain of title. (Its metabolic clock
+ *     integrates your absences whether or not it is named: every body but
+ *     a player's bills its whole gap — cast-in-winter D8, sleep D14.)
+ *     Naming an animal is taking responsibility for it;
  *  3. an explicit persistence key and a recorded place;
  *  4. its first capture.
  *

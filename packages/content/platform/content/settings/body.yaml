@@ -198,6 +198,32 @@ settings:
   - key: sleep.bedShare
     value: "0.7"
 
+  # The night's heat (sleep D9): the rest read's factor in each heat-budget
+  # regime — a bed's warmth is already in its air.
+  - key: sleep.shiverRest
+    value: "0.7"
+  - key: sleep.losingRest
+    value: "0.4"
+  - key: sleep.sweatRest
+    value: "0.8"
+  - key: sleep.overheatingRest
+    value: "0.6"
+  # Logout is a night (sleep D11): an absence bills at most this much asleep
+  # (8 game hours); under the blip (1 game hour — a restart, a quick relog)
+  # it is no night; past the night, basal drain to the floor (inside hungry
+  # and thirsty), blood no lower than 0.75 of baseline — never dying.
+  - key: sleep.nightSec
+    value: "28800"
+  - key: sleep.blipSec
+    value: "3600"
+  - key: sleep.nightFloorPct
+    value: "15"
+  - key: sleep.nightBloodFrac
+    value: "0.75"
+  # The rest read at or above which the return says "You slept well."
+  - key: sleep.goodNight
+    value: "1.5"
+
   # Endurance % a projected step may not leave the body under — the
   # double-shift refusal ("You're too tired for that.").
   - key: exertion.exhaustionFloorPct

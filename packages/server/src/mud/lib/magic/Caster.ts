@@ -285,7 +285,8 @@ export function CasterMixin<TBase extends MixinConstructor>(Base: TBase) {
         return;
       }
       // Far-past guard: absence, drop the gap.
-      if (elapsed > FACULTY_GUARDS.MAX_REASONABLE_GAP_SEC) {
+      // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
+      if (elapsed > FACULTY_GUARDS.MAX_REASONABLE_GAP_SEC && !MixinApi.isHasInteractive(this as unknown as Stuff)) {
         this.facultyClockStamp = nowS;
         return;
       }

@@ -1466,7 +1466,9 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       // fired for every Thermal thing and silently under-aged matter.
       if (
         MixinApi.isThermalRegulation(self) &&
-        elapsed > D.MAX_REASONABLE_GAP_SEC
+        elapsed > D.MAX_REASONABLE_GAP_SEC &&
+        // ⭐ Not a player's body (sleep D14): the night bounds its gap.
+        !MixinApi.isHasInteractive(self)
       ) {
         this.thermalClockStamp = nowS;
         return;

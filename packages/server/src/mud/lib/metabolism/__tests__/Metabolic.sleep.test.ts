@@ -34,9 +34,6 @@ const HOUR = 3600;
 /** A fed, watered body that integrates every gap; rest quality pinned. */
 class Sleeper extends Creature {
   public rest = 1;
-  protected override integratesLongAbsence(): boolean {
-    return true;
-  }
   protected override currentRestQuality(): number {
     return this.rest;
   }

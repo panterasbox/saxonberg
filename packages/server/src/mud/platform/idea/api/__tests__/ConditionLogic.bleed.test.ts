@@ -123,7 +123,11 @@ describe('VitalsMixin wound reconcile — bleed → death', () => {
     expect(bv(b)).toBeCloseTo(start, 6); // frozen — no drain
   });
 
-  it('a far-past gap integrates no drain', () => {
+  // ⭐ Rule changed (sleep D14): this was "a far-past gap integrates no
+  // drain" — the guard that dropped a player's long gap. A player's body now
+  // bills its whole gap: absent, the night its return bills bounds it (with a
+  // floor, `Avatar.wakeFromAbsence`); present, a gap is time that passed.
+  it('a far-past gap on a player body bleeds the whole gap (sleep D14)', () => {
     const b = makeStuff(() => new TestBody());
     connect(b);
     ConditionApi.inflict(b, {
@@ -134,7 +138,7 @@ describe('VitalsMixin wound reconcile — bleed → death', () => {
     const start = bv(b);
     // One huge jump past the 4h guard, then a single read.
     real += (HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC / SCALE) * 1000 + 10_000;
-    expect(bv(b)).toBeCloseTo(start, 6); // gap dropped
+    expect(bv(b)).toBeLessThan(start); // the whole gap bled
   });
 
   it('resumes across a simulated reload from the persisted tickedAt stamp', () => {

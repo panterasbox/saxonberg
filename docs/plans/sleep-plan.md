@@ -1030,6 +1030,42 @@ correct this plan's [ciw] lines in place. If it has not merged, see R3.
 
 ### W7 — the night; the player's guard retires (D9 heat, D11, D12, D14; S8, S9)
 
+> ✅ **W7 done** (after the catch-up merge `ad5e95252`; cast-in-winter
+> landed as `13a50adfd`). Build notes:
+> - **W0 probe 9:** every `rebaseClocks` implementer (Vitals, Thermal,
+>   Memorized, Soilable) takes a negative delta. `WorldClockApi.rebaseHost`
+>   shifts forward only, and is gated to cast-in-winter's walk. The night
+>   needs neither: a materialized body books its wakes afresh, and a
+>   retiring one is destructed with them. R5b's fallback was not needed.
+> - **N15 is one per-node primitive, `Stuff.shiftOwnClocks(deltaS)`**
+>   (declared `clock: 's'` fields, then the `rebaseClocks` hook).
+>   cast-in-winter's `rebaseSubtree` now calls it; `Avatar.shiftHeldClocks`
+>   is a uniform recursion over it. Its rule is the same; only its
+>   recursion differs.
+> - **B16 · `leftAtS` declares `clock: false`**: it is the anchor the night
+>   bills from, so the night's own shifts must never move it.
+> - **B17 · the night is billed in `onRestored`, but told at session start.**
+>   The character-select screen materializes every character, so
+>   `onRestored` runs before anyone enters the body. The clocks are billed
+>   there (so they are right whatever reads them), `leftAtS` moves to that
+>   moment, and the told line is held and said in `markSessionStarted`
+>   (fresh login only). A character only shown on the select screen hears
+>   nothing.
+> - **B15 · the rest read's heat term applies only to a sleeper.** Awake,
+>   recovery and convalescence read the surface and the clothes as they
+>   always did. The rest read is cached once per metabolism reconcile.
+> - **D14 as built:** the Metabolic, ThermalRegulation and Wet guards are
+>   deleted with `integratesLongAbsence()` and `billsTheGap()`. Vitals ×3,
+>   Respiration ×3, Caster and passive Thermal keep their guards with a
+>   player exemption (`Vitals.guardsAbsence()`). Tests that pinned the
+>   player guard were rewritten to the new rule, each stating old and new
+>   (`Metabolic.clock`, `ThermalRegulation.wake`, `ConditionLogic.bleed`).
+>   The taps test's beast keeps a test-local copy of the old guard. The
+>   linkdead-freeze tests pass unedited.
+> - ⚠ **An import-order cycle:** a static `DiagnosticApi` import in `Avatar`
+>   broke a suite's module load. It is imported on use, as
+>   `Creature.onRestored` does.
+
 - N15: make the subtree clock walk callable from `Avatar`, with a signed
   delta, in the shape the merged code allows. **Stop and ask** if it needs
   a ceiling rise.

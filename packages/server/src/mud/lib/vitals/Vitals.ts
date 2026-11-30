@@ -2230,8 +2230,21 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           reasons.push('wet');
         }
       }
-      // The heat — the body's heat budget (W7).
-      const heat = 1.0;
+      // The heat — the body's heat budget where it lies (sleep D9, W7): a
+      // bed's warmth is already in its air term. Cold and hot rest worse.
+      // ⚠ Only for a sleeper (B15): the heat is the NIGHT's term — awake,
+      // recovery and convalescence read the surface and the clothes as they
+      // always did, and thermal regulation prices the cold on its own.
+      let heat = 1.0;
+      if (MixinApi.isThermalRegulation(self) && this.isSleeping()) {
+        const regime = self.heatBudget().regime;
+        if (regime === 'shiver') heat = sleepDial(AppSettingKeys.sleepShiverRest, 0.7);
+        else if (regime === 'losing') heat = sleepDial(AppSettingKeys.sleepLosingRest, 0.4);
+        else if (regime === 'sweat') heat = sleepDial(AppSettingKeys.sleepSweatRest, 0.8);
+        else if (regime === 'overheating') heat = sleepDial(AppSettingKeys.sleepOverheatingRest, 0.6);
+        if (regime === 'shiver' || regime === 'losing') reasons.push('cold');
+        if (regime === 'sweat' || regime === 'overheating') reasons.push('hot');
+      }
       return { quality: surface * worn * heat, reasons, host };
     }
 
@@ -2313,6 +2326,16 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     private settleBeforeSleepChange(): void {
       const self = this as unknown as Stuff;
       if (MixinApi.isMetabolic(self)) self.reconcileMetabolism();
+    }
+
+    /**
+     * Does the far-past guard still drop a long gap on this body? Every body
+     * but a player's (sleep D14): a player's absence is bounded by the night
+     * its return bills (`Avatar.wakeFromAbsence`). Retires with the guards
+     * (thermal-slate's one reconcile shape).
+     */
+    private guardsAbsence(): boolean {
+      return !MixinApi.isHasInteractive(this as unknown as Stuff);
     }
 
     /** Repaint this body's BODY row (its live subscription). */
@@ -4388,7 +4411,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
             t.tickedAt = nowS;
             // Integrate only a real, bounded interval; a far-past gap means
             // absence, and absence never bleeds you.
-            if (elapsed > 0 && elapsed <= HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+            // ⭐ A player's body bills its whole gap (sleep D14): the night bounds it.
+            if (elapsed > 0 && (elapsed <= HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC || !this.guardsAbsence())) {
               // ⚠ The intensity is the severity the wound had **during**
               // the interval, not after the tick healed it — read post-mend
               // (below), a wound that cleared in the same slice would
@@ -4497,7 +4521,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
             s.tickedAt = nowS;
             continue;
           }
-          if (elapsed > HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+          // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
+          if (elapsed > HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC && this.guardsAbsence()) {
             s.tickedAt = nowS;
             continue;
           }
@@ -4593,7 +4618,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           }
           const elapsed = nowS - a.tickedAt;
           a.tickedAt = nowS;
-          if (elapsed <= 0 || elapsed > HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+          // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
+          if (elapsed <= 0 || (elapsed > HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC && this.guardsAbsence())) {
             continue;
           }
           this.progressAffliction(a, elapsed, nowS);

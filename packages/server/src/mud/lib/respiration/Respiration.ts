@@ -934,7 +934,8 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.respirationClockStamp = nowS;
         return;
       }
-      if (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+      // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
+      if (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC && !MixinApi.isHasInteractive(this as unknown as Stuff)) {
         this.respirationClockStamp = nowS;
         return;
       }
@@ -1036,7 +1037,8 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.respirationClockStamp = nowS;
         return;
       }
-      if (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+      // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
+      if (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC && !MixinApi.isHasInteractive(this as unknown as Stuff)) {
         this.respirationClockStamp = nowS;
         return;
       }
@@ -1113,7 +1115,8 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         return;
       }
       const elapsed = nowS - this.respirationClockStamp;
-      if (elapsed <= 0 || elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+      // ⭐ Not a player's body (sleep D14): its gap is the night its return bills.
+      if (elapsed <= 0 || (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC && !MixinApi.isHasInteractive(this as unknown as Stuff))) {
         this.respirationClockStamp = nowS;
         return;
       }

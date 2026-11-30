@@ -1515,6 +1515,29 @@ export abstract class Stuff {
   public rebaseClocks(_deltaS: number): void {}
 
   /**
+   * ⭐ Shift THIS node's game-time clocks by `deltaS` (signed): every field
+   * its class declares `clock: 's'` (a positive stamp only), then the
+   * {@link rebaseClocks} hook for the clocks the meta cannot see. The one
+   * per-node primitive of *out of the story is out of time* (cast-in-winter
+   * D7, `ContainmentLogic`'s walk) and of the night a player's body is
+   * billed at its return (sleep D11, `Avatar`). Ungated, like the hook it
+   * drives: it moves a body's own cursors, never what they integrate.
+   *
+   * @internal
+   */
+  public shiftOwnClocks(deltaS: number): void {
+    if (deltaS === 0) return;
+    const target = this as unknown as Record<string, unknown>;
+    const meta = MixinApi.getAllFieldMeta(this.constructor as never) as Record<string, { clock?: unknown }>;
+    for (const [field, entry] of Object.entries(meta)) {
+      if (entry?.clock !== 's') continue;
+      const v = target[field];
+      if (typeof v === 'number' && v > 0) target[field] = v + deltaS;
+    }
+    this.rebaseClocks(deltaS);
+  }
+
+  /**
    * Terminal `onCreate` no-op — the twin of `onDestruct` at the other
    * end of a Stuff's life. Every Stuff is registered, so the hook
    * bottoms out here and nothing composes a marker mixin to get it

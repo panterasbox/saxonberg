@@ -50,12 +50,9 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-/**
- * ⚠ The night itself (W7) rides cast-in-winter's clock walk. Until it has
- * merged, the steps that bill a sign-out as a night are skipped, never
- * passed: steps 11, 12, 15, 16 and the second half of 17.
- */
-const NIGHT = process.env.SLEEP_NIGHT === '1';
+/** The night itself (W7): steps 11, 12, 15, 16 and the second half of 17.
+ * On since cast-in-winter merged; `SLEEP_NIGHT=0` skips them. */
+const NIGHT = process.env.SLEEP_NIGHT !== '0';
 
 const HEADSET = '/stuff/thing/gear/headset';
 const MAIL = '/stuff/thing/armor/mail-hauberk';
@@ -75,6 +72,13 @@ async function person(tag: string, where: string): Promise<{ s: Session; name: s
   opened.push(s);
   await s.drainProse();
   return { s, name: handle, handle };
+}
+
+/** What a return was told: the arrival's prose and the frames after it
+ * (the night's line is said as the session starts). */
+async function told(s: Session): Promise<string> {
+  await new Promise((r) => setTimeout(r, 1500));
+  return `${s.arrival()}\n${frames(s)}`;
 }
 
 /** Reopen `handle` where its body is (never re-homed). */
@@ -332,6 +336,8 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   }, 600_000);
 
   it.skipIf(!NIGHT)('11 · logout is a night', async () => {
+    await say(wiz, 'testharness soil bed all 0');
+    await say(wiz, 'testharness soil floor all 0');
     const dee = await person('dee', HALL);
     await nourish(dee.s);
     await hours(15, dee.s);
@@ -339,9 +345,9 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     dee.s.close();
     await advanceWorldClock('8 hours');
     const back = await reopen(dee.handle);
-    const told = await back.listen(3000);
-    log('11', told);
-    expect(told).toMatch(/You slept well\./);
+    const said = await told(back);
+    log('11', said);
+    expect(said).toMatch(/You slept well\./);
     expect((await row(back)).sleepiness).toBeUndefined();
     expect(await say(back, 'look')).toMatch(/bed/);
   }, 600_000);
@@ -356,12 +362,12 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     eve.s.close();
     await advanceWorldClock('8 hours');
     const back = await reopen(eve.handle);
-    const told = await back.listen(3000);
-    log('12', told);
-    expect(told).toMatch(/You slept badly/);
-    expect(told).toMatch(/on the ground/);
-    expect(told).toMatch(/in your armor/);
-    expect(told).toMatch(/cold/);
+    const said = await told(back);
+    log('12', said);
+    expect(said).toMatch(/You slept badly/);
+    expect(said).toMatch(/on the ground/);
+    expect(said).toMatch(/in your armor/);
+    expect(said).toMatch(/cold/);
     await unpinWeather(YARD);
   }, 600_000);
 
@@ -449,7 +455,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
       if (NIGHT) {
         await advanceWorldClock('6 hours');
         const after = await reopen(jo.handle);
-        expect(await after.listen(3000)).toMatch(/You slept/);
+        expect(await told(after)).toMatch(/You slept/);
       }
     } finally {
       await wiz.cmd('config connection.dropGraceMs 7200000').catch(() => undefined);

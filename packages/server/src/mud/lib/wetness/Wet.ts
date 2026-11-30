@@ -343,11 +343,8 @@ export function WetMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         this.wetnessClockStamp = nowS;
         return;
       }
-      // Far-past guard: on a body a gap this long is absence — drop it.
-      if (body !== null && elapsed > WET_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
-        this.wetnessClockStamp = nowS;
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14): a player's things dry across the
+      // whole gap, as everything else does; the night bounds the body's.
 
       // Nothing to dry — cheap out, but still advance the stamp.
       if (this._saturation <= 0) {

@@ -562,20 +562,9 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       if (MixinApi.isHasInteractive(self) && self.isLinkdead()) return false;
       if (self.awayFromStorySinceS() > 0) return false; // nowhere has no clock (D7)
       if (elapsed <= 0) return false;
-      if (elapsed > D.MAX_REASONABLE_GAP_SEC && !this.billsTheGap()) return false;
       return !(elapsed < D.REG_MIN_GAP_SEC && !(this.heatLoadJ > 0));
     }
 
-    /**
-     * ⭐⭐ The far-past guard drops a gap only for a player's body: its
-     * absence is a logout. Every other body integrates the whole gap
-     * (cast-in-winter D8; it used to be every body with no wake armed).
-     */
-    private billsTheGap(): boolean {
-      // ⭐ Every body but a player's bills its gap (cast-in-winter D8): an
-      // NPC off shift is out of the story and its stamp has already moved.
-      return !MixinApi.isHasInteractive(this.regHost);
-    }
 
     /** Run `fn` as a projection: the clothes read once, no tap read live, nothing kept. */
     private regProject<T>(fn: () => T): T {
@@ -767,11 +756,8 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
         this.thermalRegStamp = nowS;
         return;
       }
-      if (elapsed > D.MAX_REASONABLE_GAP_SEC && !this.billsTheGap()) {
-        this.thermalRegStamp = nowS;
-        this.armThermalWake();
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14): a player's gap is the night its
+      // return bills; every other body integrates the whole gap (D8).
       // ⭐ Below the model's least gap, do nothing YET and do not re-stamp
       // (the `reconcileMetabolism` shape, crowded-rooms D18): the elapsed
       // time accumulates and the next read past it integrates all of it.

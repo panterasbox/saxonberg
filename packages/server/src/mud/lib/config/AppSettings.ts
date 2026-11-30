@@ -2611,6 +2611,24 @@ export const AppSettingKeys = {
   /** Sleep — the acoustic dB at or above which a sleeper's own name, said
    * aloud as a whole word, wakes it (60 = `say`; a whisper does not). */
   sleepWakeNameDb: "sleep.wakeNameDb",
+  /** Sleep — the rest read's factor shivering (sleep D9). */
+  sleepShiverRest: "sleep.shiverRest",
+  /** Sleep — the rest read's factor losing heat faster than shivering makes it. */
+  sleepLosingRest: "sleep.losingRest",
+  /** Sleep — the rest read's factor sweating. */
+  sleepSweatRest: "sleep.sweatRest",
+  /** Sleep — the rest read's factor overheating. */
+  sleepOverheatingRest: "sleep.overheatingRest",
+  /** Sleep — the most of an absence a return bills as a night asleep, game seconds (sleep D11). */
+  sleepNightSec: "sleep.nightSec",
+  /** Sleep — an absence this short (game seconds) is no night: the body resumes as saved (a restart, a quick relog). */
+  sleepBlipSec: "sleep.blipSec",
+  /** Sleep — the floor an absence leaves food and water at, % (inside hungry and thirsty; sleep D11). */
+  sleepNightFloorPct: "sleep.nightFloorPct",
+  /** Sleep — the least blood volume an absence leaves, as a fraction of baseline (above going under). */
+  sleepNightBloodFrac: "sleep.nightBloodFrac",
+  /** Sleep — the rest read at or above which the night was a good one ("You slept well."). */
+  sleepGoodNight: "sleep.goodNight",
   /** Sleep — sweat load a sleeper deposits per game hour on its innermost layer at the trunk (8 h marks a clean shirt). */
   sleepSweatLoadPerH: "sleep.sweatLoadPerH",
   /** Sleep — the share of the night's sweat that lands on the bed, when it keeps dirt (about four nights soil it). */
@@ -3389,6 +3407,15 @@ export const AppSettingTiers: Readonly<
   exertionPaceFloorPct: "B",
   exertionFreshPct: "B",
   sleepWakeNameDb: "B",
+  sleepShiverRest: "B",
+  sleepLosingRest: "B",
+  sleepSweatRest: "B",
+  sleepOverheatingRest: "B",
+  sleepNightSec: "B",
+  sleepBlipSec: "B",
+  sleepNightFloorPct: "B",
+  sleepNightBloodFrac: "B",
+  sleepGoodNight: "B",
   sleepSweatLoadPerH: "B",
   sleepBedShare: "B",
   sleepRigidComfort: "B",

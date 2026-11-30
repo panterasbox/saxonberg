@@ -12,13 +12,13 @@ import { openWorldAs, runCommand } from './helpers';
  *  - lie down, `sleep`: the BODY row says *asleep*, and the room goes quiet;
  *  - a friend's DM reaches a sleeper through a worn headset;
  *  - `wake`;
- *  - (with the night, W7) sign out in a bed and come back to the told line.
+ *  - sign out lying down, eight hours pass, and come back to the told line.
  */
 
 const STORE = '/world/terminus/general-store/shop-floor';
 const HEADSET = '/stuff/thing/gear/headset';
 const SERVER_URL = process.env.E2E_SERVER_URL ?? 'http://localhost:2010';
-const NIGHT = process.env.SLEEP_NIGHT === '1';
+const NIGHT = process.env.SLEEP_NIGHT !== '0';
 
 /** Put a template in a character's hands (the test-world hand seam). */
 async function hand(handle: string, template: string): Promise<void> {
@@ -83,16 +83,25 @@ test.describe('sleep — what a person sees', () => {
     }
   });
 
-  test('sign out in a bed and come back to how the night went', async ({ browser }) => {
-    test.skip(!NIGHT, 'the night (W7) rides cast-in-winter');
+  test('sign out lying down and come back to how the night went', async ({ browser }) => {
+    test.skip(!NIGHT, 'SLEEP_NIGHT=0 skips the night');
     test.setTimeout(600_000);
     const first = await openWorldAs(browser, 'sleepwalkn', { startLocation: STORE });
     const handle = first.handle;
-    await runCommand(first.page, 'lie bed');
+    await runCommand(first.page, 'lie');
+    await expect(first.page.getByTestId('terminal')).toContainText('You lie down', { timeout: 20_000 });
     await first.close();
+    // Eight game hours pass (the founder's staging clock).
+    const founder = await openWorldAs(browser, 'sleepwalkwiz', { startLocation: STORE, wizard: true });
+    try {
+      await runCommand(founder.page, 'testharness clock-advance 8h');
+      await expect(founder.page.getByTestId('terminal')).toContainText(/clock moved/i, { timeout: 60_000 });
+    } finally {
+      await founder.close();
+    }
     const back = await openWorldAs(browser, 'sleepwalkn', { handle });
     try {
-      await expect(back.page.getByTestId('terminal')).toContainText(/You slept (well|badly)/, { timeout: 60_000 });
+      await expect(back.page.getByTestId('terminal')).toContainText(/You slept badly — on the ground/, { timeout: 60_000 });
     } finally {
       await back.close();
     }
