@@ -496,7 +496,7 @@ on shift:
 **His staff off shift are customers** (the owner, 2026-11-29: *"dave treats off shift staff just as customers no
 special treatment"*) — the greeting by name, the nod, like anyone; no comps, no special lines.
 
-#### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner; the mechanism a PROPOSAL]**
+#### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner: *"if we could make this actually work it'd be a great way to incorporate different mechanics into the bar experience"*]**
 
 The owner: *"he very very rarely buys anyone a drink on the house. it does happen, but it's a rare event usually
 thanking you for performing some kind of service beyond just being a customer. like an extended conversation where you
@@ -505,17 +505,20 @@ depend on your own disciplines."*
 
 1. **A comp is thanks for a service beyond being a customer** — never for being a regular, being staff, or being hurt
    in trouble. Through the bartender, never pouring himself; a real `loss`-tagged draw (the shipped draw tags).
-2. **[PROPOSAL] The occasion is the bar's real problems, and your real competence.** Dave has problems the bar's own
+2. **The occasion is the bar's real problems, and your real competence.** Dave has problems the bar's own
    state can show — a stool that wobbles, the cellar running warm, the books, the cistern, the spring's budget, Stew's
    worn joints, a better gin than the import. Each maps to a **Discipline** (carpentry, physics, business-administration,
    plumbing, …). If a current problem matches a Discipline you **hold at competent or better** (derived from your own
    transcript), his tree offers a branch: *"You'd know about this, wouldn't you…"* — an extended conversation where he
    asks your advice.
-3. **[PROPOSAL] The advice has a right answer** (lens 1 — the world is derivable): the choices include the one your
+3. **The advice has a right answer** (lens 1 — the world is derivable): the choices include the one your
    Discipline would give, and only that one earns the comp and a little regard. Good advice is a real service; a
    guess is just a chat.
 4. ⚠ **Needs:** a guard on the *player's* competence (`competence:<discipline>` — the shipped guards read the NPC's
    traits, not the player's transcript) and a guard on the bar's current problems.
+5. ⭐ **Why it matters beyond a free drink:** the bar becomes a place where **every trade's mechanics show up** — a
+   carpenter, a plumber, a physicist each have a reason to be the one Dave asks. Each new problem is content that
+   exercises a Discipline (lens 1), written against the bar's real state.
 
 #### Dave — what is left (2026-11-29)
 
