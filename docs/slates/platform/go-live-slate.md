@@ -190,6 +190,8 @@ nothing is built.
      host's filter on every name (§ 25) closes it.
    - **Needs:** the expression-policy gate every expression verb consults, the `enum` slot kind, and an authored manner
      vocabulary.
+   - **The manner vocabulary:** the agent drafts about thirty common manners (happily, sadly, warmly, nervously…) for the
+     owner to edit (the owner: *"your lean is fine"*).
 7. ✅ **The leans in this section, § 1, § 3 and § 9 accepted** (the owner, 2026-11-29: *"yeah"*): automod flags rather
    than hides past the slur list · new-account limits for the first hour · a few clip marks per viewer per show · alerts
    the same size whatever the amount · the show purse pays giveaways, small (about 5–10z — the door, not the prize).
