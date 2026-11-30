@@ -1116,7 +1116,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     const beforeQueue = (await say(founder, 'reports')).text;
     const beforeLog = (await (await fetch(`${SERVER_URL()}/api/moderation/log`)).json()) as Array<{ entry: number }>;
-    const appealRow = /#(\d+) · .+ · appeal · .+ · of entry (\d+) · awaiting a second reviewer/.exec(beforeQueue);
+    const appealRow = new RegExp(`#(\\d+) · .+ · appeal · .+ · of entry ${accountBan} · awaiting a second reviewer`).exec(beforeQueue);
     expect(appealRow, beforeQueue).not.toBeNull();
 
     for (const s of [founder, iffy, bea, cal, dee, host, tess]) if (s?.isOpen()) s.close();
