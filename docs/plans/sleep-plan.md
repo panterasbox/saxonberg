@@ -1412,6 +1412,21 @@ Read first, in this order:
 
 ---
 
+## Review
+
+- **R-1 (owner, !756): the night is every person's, not the player's.**
+  `Character.sleepThroughAbsence` holds it (the shift, the integration,
+  the floor, the held death, the told words). `Avatar` keeps only what a
+  connection is: `leftAtS`, the drop window, the leaving's wind-back, the
+  `isLinkdead` override and the told line. **NPCs carry pressure** (the
+  reserve installs on `Character`) **and sleep off stage**: cast-in-winter's
+  walk calls the new `Stuff.onReturnedToStory(awayS)` hook after moving the
+  clocks, and `Character` sleeps the time away as one night in a bed of its
+  own (`Metabolic.setRestElsewhere`), waking where it stands. R1's *"pressure
+  on players only"* is superseded. ⚠ An NPC that never leaves the story
+  never sleeps yet; that's npc-behavior's next step. The uniform clock walk
+  moved to `Stuff.shiftHeldClocks`.
+
 ## Drive record
 
 **First drive, before W7** (2026-11-30, `d0cf1b0c4`, the night's steps 11,

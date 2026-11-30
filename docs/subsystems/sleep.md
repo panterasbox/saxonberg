@@ -86,10 +86,14 @@ shipped hole this build recorded and left alone.
 ## Sleep pressure
 
 The `sleep` reserve (`SLEEP_RESERVE_KEY`), 100 = fully slept, theme
-`biological`, no floor effect, is installed on the **played body only**
-(`Avatar`'s constructor, and if absent on restore). The Cast and every
-animal carry none, so they have no word and no throttle; a body that does
-not sleep carries no word either. Their sleep is npc-behavior's.
+`biological`, no floor effect, is carried by **every person**, players and
+the Cast alike (`Character`'s constructor, and if absent on restore; owner,
+review of !756). An animal carries none, so it has no word and no throttle.
+A person who does not sleep carries the reserve and never reads it.
+
+⚠ An NPC that never leaves the story never sleeps yet (no brain chooses
+to): it drains toward *exhausted*, which slows its recovery and nothing
+else. A brain that lies down and sleeps is npc-behavior's next step.
 
 Metabolism's eleventh slice step, `restSleep`:
 
@@ -167,9 +171,19 @@ is an **accessor**: *now* while connected, so every capture path records it
 
 ## The night
 
-**Logout is a night**, billed at the return, once, by the shipped clocks
-(`Avatar.wakeFromAbsence`, in `onRestored`). `G` is the game time since
-`leftAtS`:
+**A person away is a person asleep.** The night is `Character`'s
+(`sleepThroughAbsence(gapS, { clocksAt, elsewhere })`), and two triggers
+call it:
+
+- **a player's return** (`Avatar.wakeFromAbsence`, in `onRestored`): `G`
+  is the game time since `leftAtS`; the clocks stand at the leaving; the
+  body sleeps where it lay;
+- **an NPC back from off stage** (`onReturnedToStory`, the hook
+  cast-in-winter's walk calls after moving its clocks): the time out of the
+  story is its night, slept `elsewhere`, in a bed of its own
+  (`sleep.referenceQuality`), and it wakes standing where it came back.
+
+The night, for a gap `G`:
 
 1. `G` under `sleep.blipSec` (1 game hour; a restart, since the clock
    stands still while the server is down, or a quick relog): the body

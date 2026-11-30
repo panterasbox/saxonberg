@@ -10,12 +10,8 @@
  * connection drops.
  */
 
-import { TemplatePaths } from '../paths';
-import { Postures } from '../slot/Postured';
-import type { RestReason } from '../vitals/Vitals';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
-import { Reserve, SLEEP_RESERVE_KEY } from '../reserve/Reserved';
 import { Quantity } from '../quantity';
 import { ShelledCharacter } from "../shell/ShelledCharacter";
 import { NamedMixin } from "../description/Named";
@@ -284,29 +280,6 @@ export interface ArrivalWatching {
  * the door. Each non-primary body gives up exactly one, and a
  * different one — which is why no single word named the axis.
  */
-/** Numeric AppSetting read, falling back to the seed (sleep dials). */
-function avatarDial(key: string, fallback: number): number {
-  try {
-    const raw = AppApi.setting(key);
-    if (raw === '' || raw == null) return fallback;
-    const n = Number.parseFloat(raw);
-    return Number.isFinite(n) ? n : fallback;
-  } catch {
-    // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
-    return fallback;
-  }
-}
-
-/** How a bad night's reasons are said (sleep D11 step 8). */
-const REST_WORDS: Readonly<Record<RestReason, string>> = {
-  ground: 'on the ground',
-  soiled: 'in a soiled bed',
-  armor: 'in your armor',
-  wet: 'in wet clothes',
-  cold: 'cold',
-  hot: 'too warm',
-};
-
 export default abstract class Avatar extends AvatarBase {
   /**
    * Command provider for Avatar-specific commands (diagnostic/system)
@@ -461,94 +434,33 @@ export default abstract class Avatar extends AvatarBase {
     startLocation: { instruction: true },
   };
 
-  constructor() {
-    super();
-    this.installSleepReserve();
-  }
-
   /**
-   * ⭐ The played body carries sleep pressure (sleep D7, owner 2026-11-29):
-   * the `sleep` reserve, full, theme `biological`, with no floor effect —
-   * 0 is *exhausted* and nothing worse. On the Avatar and nowhere else:
-   * the Cast and every animal would carry a need nothing lets them meet.
-   * Install-if-absent, so a record saved before this build gains it on
-   * restore.
-   */
-  private installSleepReserve(): void {
-    if (this.hasReserve(SLEEP_RESERVE_KEY)) return;
-    this.setReserve(
-      new Reserve(SLEEP_RESERVE_KEY, Quantity.of(100, '%'), Quantity.of(100, '%'), 'biological', null),
-    );
-  }
-
-  /**
-   * @hook A restored record from before sleep lacks the reserve (sleep D7);
-   * and a return is billed as a night (sleep D11) — here, once per
+   * @hook A return is billed as a night (sleep D11) — here, once per
    * materialize, so the clocks are right whatever reads the body next (the
    * character-select screen stands up every character).
    */
   public override async onRestored(): Promise<void> {
     await super.onRestored();
-    this.installSleepReserve();
     this.wakeFromAbsence();
   }
 
-  /** Runtime: inside the night's reconcile (sleep D11). */
-  private _inNight = false;
-  /** Runtime: the death causes the night held off (sleep D11, S9). */
-  private _nightHeld: string[] = [];
   /** Runtime: how the night went, told when the session starts (R17). */
   private _nightLine: string | null = null;
 
   /** ⚠ A just-materialized body has no socket yet (W0 probe 10): inside the
    * night it is not linkdead, or the freeze would hold its own night. */
   public override isLinkdead(): boolean {
-    return this._inNight ? false : super.isLinkdead();
-  }
-
-  /** Inside the night, a death is recorded and not opened (sleep S9): the
-   * floor settles it, or it is reported. Absence never kills you. */
-  public override beginDying(cause: string, windowSec?: number, blame?: unknown): void {
-    if (this._inNight) {
-      if (!this._nightHeld.includes(cause)) this._nightHeld.push(cause);
-      return;
-    }
-    super.beginDying(cause, windowSec, blame);
-  }
-
-  /** Shift every clock this body holds — itself and what it carries — by
-   * `deltaS` (signed), through the one per-node primitive (sleep N15).
-   * No world-clock wakes move: at the return the body was just
-   * materialized and books its wakes afresh from what it restored; at the
-   * leaving it is about to be destructed with them. */
-  private shiftHeldClocks(deltaS: number): void {
-    if (deltaS === 0) return;
-    const walk = (node: Stuff, depth: number): void => {
-      if (depth > 32) return;
-      node.shiftOwnClocks(deltaS);
-      if (MixinApi.isContainer(node)) for (const c of node.getContents()) walk(c as unknown as Stuff, depth + 1);
-    };
-    walk(this, 0);
+    return this.isInNight() ? false : super.isLinkdead();
   }
 
   /**
-   * ⭐⭐ **Logout is a night** (sleep D11, S8–S9). The gap since a live
-   * session last had this body (`leftAtS`) is billed here, once, by the
-   * shipped clocks:
-   *
-   *  1. under the blip (a restart, a quick relog) — resume as saved;
-   *  2. a body that does not sleep — its clocks shift by the whole gap
-   *     (out of time), nothing billed;
-   *  3. else it turns in where it was (a standing body lies down), and its
-   *     clocks are shifted so they integrate at most ONE night (8 game
-   *     hours) asleep where it lies; the time past it is basal food and
-   *     water down to a floor (`drainFallow`); the floor is settled — hungry
-   *     and thirsty at worst, blood above going under, a survivable core —
-   *     and a death the night held off is reported if nothing settled it.
-   *     The body wakes, and how the night went is told when the session
-   *     starts.
-   *
-   * `mendedAt` is not shifted, so a wound mends across the whole gap.
+   * ⭐⭐ **Logout is a night** (sleep D11, S8–S9) — the player's trigger. The
+   * gap since a live session last had this body (`leftAtS`) is slept through
+   * by the general night every character has
+   * ({@link Character.sleepThroughAbsence}): its clocks were wound to the
+   * leaving, so the night counts from it. Under the blip (a restart, a quick
+   * relog) the body resumes as saved. How the night went is told when the
+   * session starts.
    */
   private wakeFromAbsence(): void {
     let now: number;
@@ -560,77 +472,10 @@ export default abstract class Avatar extends AvatarBase {
     }
     const left = this._leftAtS;
     const gap = left > 0 ? now - left : 0;
-    if (gap <= avatarDial(AppSettingKeys.sleepBlipSec, 3600)) return;
+    const night = this.sleepThroughAbsence(gap, { clocksAt: 'leaving' });
+    if (night === null && gap <= this.sleepBlipSec()) return;
     this._leftAtS = now;
-    if (!this.doesSleep()) {
-      this.shiftHeldClocks(gap);
-      return;
-    }
-    // Turn in, as of when it left: a standing or mounted body lies down.
-    const posture = this.getPosture();
-    if (posture === Postures.Stand || posture === Postures.Mounted) {
-      this.vacatePostureBearingSlots();
-      this.setPosture(Postures.Lie);
-    }
-    if (!this.isSleeping()) {
-      this.afflict({ kind: 'affliction', templatePath: TemplatePaths.dormancyAsleep, stage: 0, elapsed: 0 });
-    }
-    const night = Math.min(gap, avatarDial(AppSettingKeys.sleepNightSec, 28_800));
-    this.shiftHeldClocks(gap - night);
-    this._inNight = true;
-    this._nightHeld = [];
-    try {
-      this.reconcileMetabolism();
-      this.getConsciousness();
-      if (MixinApi.isThermalRegulation(this)) this.reconcileThermalRegulation();
-      const floor = avatarDial(AppSettingKeys.sleepNightFloorPct, 15);
-      this.drainFallow(gap - night, floor);
-      this.settleTheFloor(floor);
-      const rest = this.restRead();
-      this._nightLine = rest.quality >= avatarDial(AppSettingKeys.sleepGoodNight, 1.5)
-        ? 'You slept well.'
-        : `You slept badly — ${rest.reasons.map((r) => REST_WORDS[r]).join(', ') || 'restlessly'}.`;
-    } finally {
-      this._inNight = false;
-    }
-    this.wake('return');
-  }
-
-  /** The floor a night leaves (sleep D11 step 7), and what it could not settle. */
-  private settleTheFloor(floorPct: number): void {
-    for (const key of ['satiation', 'hydration'] as const) {
-      const r = this.getReserve(key);
-      if (r && r.current.rawValue() < floorPct) {
-        this.adjustReserve(key, Quantity.of(floorPct - r.current.rawValue(), '%'));
-      }
-    }
-    this.clearNeglectDwell();
-    const blood = this.getVitalBand('bloodVolume');
-    const least = blood.baseline * avatarDial(AppSettingKeys.sleepNightBloodFrac, 0.75);
-    if (this.getVitalSign('bloodVolume').rawValue() < least) {
-      this.setVitalSign('bloodVolume', Quantity.of(least, 'L'));
-    }
-    const core = this.getVitalBand('coreTemperature');
-    const k = this.getVitalSign('coreTemperature').rawValue();
-    const safe = Math.min(core.survivableMax - 1, Math.max(core.survivableMin + 1, k));
-    if (safe !== k) this.setVitalSign('coreTemperature', Quantity.of(safe, 'K'));
-    const settled = new Set(['starvation', 'dehydration', 'exsanguination', 'hypothermia', 'hyperthermia']);
-    const unsettled = this._nightHeld.filter((c) => !settled.has(c));
-    if (unsettled.length > 0) {
-      const path = this.getIdentityPath() ?? this.stuffId;
-      // Imported on use, as `Creature.onRestored` does: the Api's module
-      // graph must not load ahead of the body classes.
-      import('../../api/diagnostics')
-        .then(({ DiagnosticApi }) =>
-          DiagnosticApi.record({
-            path,
-            severity: 'error',
-            message: `the night held off a death it cannot settle (${unsettled.join(', ')}): the body lives; the cause is still on it`,
-            channel: 'content-error',
-          }),
-        )
-        .catch((err: unknown) => console.error(`Avatar: the night's report failed for ${path}:`, err));
-    }
+    if (night !== null) this._nightLine = night.line;
   }
 
   /**

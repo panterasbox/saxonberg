@@ -1538,6 +1538,34 @@ export abstract class Stuff {
   }
 
   /**
+   * ⭐ Shift every clock this thing holds — itself and everything inside it —
+   * by `deltaS` (signed), through {@link shiftOwnClocks}: the uniform walk a
+   * night uses (sleep D11). World-clock wakes do not move: a body billed a
+   * night was just materialized (its wakes are booked afresh) or has just
+   * come back into the story (cast-in-winter's walk moved them).
+   *
+   * @internal
+   */
+  public shiftHeldClocks(deltaS: number): void {
+    if (deltaS === 0) return;
+    const walk = (node: Stuff, depth: number): void => {
+      if (depth > 32) return;
+      node.shiftOwnClocks(deltaS);
+      if (MixinApi.isContainer(node)) for (const c of node.getContents()) walk(c as unknown as Stuff, depth + 1);
+    };
+    walk(this, 0);
+  }
+
+  /**
+   * ⭐ This thing has come back into the story after `awayS` game seconds
+   * out of it (cast-in-winter D7) — after the walk has moved its clocks. A
+   * person slept there (sleep: an NPC's night off stage).
+   *
+   * @hook Override to answer a return; chain `super.onReturnedToStory(awayS)`.
+   */
+  public onReturnedToStory(_awayS: number): void {}
+
+  /**
    * Terminal `onCreate` no-op — the twin of `onDestruct` at the other
    * end of a Stuff's life. Every Stuff is registered, so the hook
    * bottoms out here and nothing composes a marker mixin to get it

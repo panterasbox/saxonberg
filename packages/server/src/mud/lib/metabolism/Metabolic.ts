@@ -491,6 +491,8 @@ export interface Metabolic {
   drainFallow(sec: number, floorPct: number): void;
   /** The starvation and dehydration dwell cleared (sleep D11). */
   clearNeglectDwell(): void;
+  /** Bill the rest a night off stage slept at (sleep), or `null` to clear it. */
+  setRestElsewhere(quality: number | null): void;
   /** Derived blood-alcohol concentration (Widmark) from the ethanol burden. */
   getBAC(): Quantity<"g/dL">;
   /** Last-eaten material name — for vomit prose (read surface). */
@@ -2157,6 +2159,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⭐ The body's one rest read (sleep D9): the surface it rests on, what
       // it wears and the heat. A body standing on nothing reads the ground.
       // Read once per reconcile (the heat budget is not a per-slice read).
+      if (this._restElsewhere !== null) return this._restElsewhere;
       if (this._restQuality !== null) return this._restQuality;
       const self = this as unknown as Stuff;
       const q = MixinApi.isVitals(self) ? self.restRead().quality : 1.0;
@@ -2166,5 +2169,15 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** The rest read, held for one reconcile's slices (runtime only). */
     private _restQuality: number | null = null;
+
+    /** The rest a night slept off stage is billed at (runtime only, sleep). */
+    private _restElsewhere: number | null = null;
+
+    /** ⭐ Bill the next reconcile's rest at `quality` — a night slept off
+     * stage, in a bed of its own (sleep: an NPC's off-stage night) — or
+     * `null` to read where the body is again. */
+    public setRestElsewhere(quality: number | null): void {
+      this._restElsewhere = quality;
+    }
   };
 }

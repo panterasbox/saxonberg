@@ -522,6 +522,8 @@ function crossStory(item: ContainableStuff, wasOut: boolean, awaySince: number):
     return;
   }
   rebaseSubtree(item as unknown as Stuff, awaySince, now, 0);
+  // ⭐ Back in the story: the thing answers its return (an NPC slept there).
+  if (awaySince > 0 && now > awaySince) (item as unknown as Stuff).onReturnedToStory(now - awaySince);
 }
 
 /** Does anything in this subtree carry its own out-of-story stamp? */

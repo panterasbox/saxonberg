@@ -136,4 +136,20 @@ describe('logout is a night', () => {
     // A full night's refill (8 h at the floor's quality), not ten minutes'.
     expect(pct(a, SLEEP_RESERVE_KEY)).toBeGreaterThan(60);
   });
+
+  it("⭐ off stage is a night too (an NPC's return): slept elsewhere in a bed, woken where it stands", () => {
+    // The night is Character's, so this body stands in for any person.
+    const a = body();
+    a.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(-90, '%'));
+    a.reconcileMetabolism(); // cursors at the moment it left the story
+    const away = 16 * HOUR;
+    now += away;
+    // What cast-in-winter's walk does on the way back in: out of time.
+    a.shiftHeldClocks(away);
+    a.onReturnedToStory(away);
+    expect(pct(a, SLEEP_RESERVE_KEY)).toBeGreaterThan(99); // a full night in a bed of its own
+    expect(a.getPosture()).toBe('stand'); // it woke where it came back
+    expect(a.isSleeping()).toBe(false);
+  });
 });
+
