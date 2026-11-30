@@ -45,6 +45,7 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 
 - ✅ [banking.md](../../subsystems/banking.md) described `reserve mint` — fixed 2026-11-29 (`reserve override` and
   `treasury appropriate` replaced it).
+- Rodney's README says `stream token` (now `rodney token`) — fixed 2026-11-29.
 - broadcast-ready-slate's *Left* still names `streamChannels`, the `streamers` gate and `stream channel kick`, and its
   rehearsal names the `BROADCAST_TOKEN` changeover — retired by stream arrival (MR !655).
 
@@ -128,6 +129,21 @@ you just get something basic. same goes for youtube or kick or patreon."*
    - **Alternatives:** a short **sonic logo** (a three-note motif, varied per event) · **diegetic sounds from the
      world** — Dave's bar bell, the tip jar's clink, the TPA gate's chime, Stew's aevex start-up jingle — so an alert
      sounds like a place you could go (the conversion lens again) · the homage kept in the **owner's own voice**.
+
+10. ⭐ **The brands by job** (2026-11-29, **[DECIDED — the owner: *"these are all fine"*]**) — Rodney's *three brands,
+    three jobs* (the show, the studio, the person) carried into alerts: an alert wears the brand whose job the act is.
+    - **Saxonberg** (the world) — a first arrival, a tip in the game, a world first, an election, a court verdict: the
+      **seal stamps** onto the lower third, the name in engraved capitals.
+    - **Pantera's Box** (the community) — a follow, a sub, a gift sub, a beta-standing gift: the **hex opens** (a box —
+      something comes out: the name, the founding-supporter mark).
+    - **Bobalu** (the person) — a raid, a shoutout, a show-purse payout, a claim-word winner: the **nameplate** slides
+      out and makes room for the other name beside it.
+    - Linked: the full motion and the character's name. Unlinked: the mark in outline and *link your account*.
+11. ⭐ **Deadpan civic pomp** — solemn visuals from the design system (seals, engraved Spectral, the flag rule, red
+    only for the alert state) and formal words on purpose: *"The Capital House records that BlueHeron is entered on the
+    rolls of founding supporters."* The solemnity is the joke — Mystery Men's own mode.
+12. **[LEAN]** **The audio plays the pomp straight** — a bell, a gavel, a stamp, a three-note fanfare, and the world's own
+    sounds (Dave's bell, the TPA chime); comic lines in the owner's own voice are an option later; no film audio.
 
 ## 4. Moderation go-live, and automod (2026-11-29) **[DESIGNING]**
 
