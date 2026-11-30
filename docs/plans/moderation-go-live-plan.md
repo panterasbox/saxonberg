@@ -1098,6 +1098,25 @@ mod read means *not offered*. Decided here, not in the plan:
 
 ### W9 — Global and Chat retired; the line menu
 
+✅ **done (7930c2067)** — ⚠ **drive step 3 written, NOT run** (no world boots this phase); *a second boot does not
+resurrect them* is proved by the installer's own unit test (`PackLogic.subject.test` § archive-never-reap: a second sync
+plans nothing) and in the world only by step 24's restart (W10). `chat join global|chat` answers *No channel* (archived
+channels are invisible to `ChannelCatalogue`). Decided here, not in the plan:
+- **The `moderates` key is written by `Avatar.refreshModerates()`** (grants > 0 → set + push, transient) — at `enter`
+  before the welcome (so it is in the first snapshot) and from `hireImpl` for a player. A **dismissal shows at the next
+  entry**: the item is a hint, the act is gated on the seat again (`moderation-not-seated`). A client may write the key
+  (every key is client-writable) and gains nothing.
+- **Report and Moderate are offered only on a line with a speaker and a gutter number** (narration and relay lines have
+  neither). The rule picker leaves out retired rules; rule and note are optional (a failed `/api/conduct` read still
+  reports, uncited). The note is one quoted token (`\"`/`\\` escaped, whitespace folded). Phone menu only (the plan's
+  file); desktop has no line menu.
+- B4 census: `e2e/tests/sandbox.spec.ts` (Global → Help, `[Help]` delivered-line match), `platform-smoke.wire` (expects
+  Help, not Global), the pack's `package.json` description; unit fixtures that used `Global`/`Chat` as arbitrary titles
+  (`SubjectCatalogue`, `Subject`, `PackLogic.subject`) say `Lobby`. Not channels and untouched: the `Chat` console view
+  and phone mode, `DiagnosticChannel`'s `global`. Docs (chat.md etc.) are W10's.
+- Verified: server, wire, client tsc clean; `test:near` 718 files / 7116 tests green; client phone+front+layouts 77 and
+  style 228 green (LinePressMenu 6 new); schema-docs 15 green; every `lint:*` but `family` green. No ratchet moved.
+
 - Delete the two subject files; B4 grep for `Global` / `Chat` channel names in server, client, wire and e2e.
 - `LinePressMenu.tsx`: **Report** (rule picker from `/api/conduct`, a note → `report --msg …`), **Moderate** when
   `moderates` (prefills `mute --msg <#> `); the `moderates` flag on the client-state source.
