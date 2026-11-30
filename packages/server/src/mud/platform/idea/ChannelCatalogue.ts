@@ -500,7 +500,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     // found by its drive): a witness's gutter ring maps a delivered frame to
     // its act only when the act is already known at delivery
     // (`Application.sendMessageToInteractive`), so a line noted after fan-out
-    // had a gutter number on screen that `react`/`report`/`mute`/`delete
+    // had a gutter number on screen that `react`/`conduct report`/`mod mute`/`mod delete
     // --msg` could never resolve. An anonymous line stays anonymous: the
     // ignore check reads a channel line's speaker off its payload only.
     if (commandId) {
@@ -1027,8 +1027,8 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'list',
   'join',
   'leave',
-  'hush',
-  'unhush',
+  'mute',
+  'unmute',
   'who',
   'make',
   'on',

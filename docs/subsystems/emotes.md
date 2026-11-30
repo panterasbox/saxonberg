@@ -137,7 +137,7 @@ document named by path (`vocabulary:`).
 ⭐ **`enum` is the moderation foundation** (moderation-go-live D15,
 revived by its W2). A fill from the list is authored bytes; a fill from
 outside it is the person's own words. An `open: true` enum takes both,
-so nobody else notices it — but a person held to emotes (`mute
+so nobody else notices it — but a person held to emotes (`mod mute
 --emote-only`, or a node put in emote-only) may use only the list. The
 seven emotes that take a `manner` (bow, cry, dance, ponder, sigh, think,
 yawn) name the manner vocabulary, `/expression/vocabularies/manners`
@@ -377,7 +377,7 @@ paths run inline in the router.
 
 ## The `soul` authoring suite
 
-The author surface is `soul make / edit / retire / disable / enable /
+The author surface is `soul make / edit / delete / disable / enable /
 show / list / search`, **one controller per subcommand** over
 `SoulControllerBase` (`platform/idea/cmd/social/Soul<Sub>Controller.ts`;
 bare `soul` is `SoulListController` — controllers-are-io D9) — the mutations gated by title over the soul
@@ -392,7 +392,7 @@ verbs. When the access slate lands the gate moves mechanically to
 parse paths are tried. `soul edit <verb> <field> <newvalue>`
 updates one of `template` / `grammar` / `searchTerms` / `tags` /
 `emoji` / `echo` and re-saves through `SoulApi.edit` (which both
-persists and re-indexes the cache). `soul retire` drops from cache
+persists and re-indexes the cache). `soul delete` drops from cache
 and the store (`DocumentApi.delete`); `soul show` prints the record;
 `soul search <term>` lists every emote a word finds (by verb, tag, or
 search term); `soul list` enumerates
@@ -474,7 +474,7 @@ in **declaration order**, which is the order `EmoteGrammarRunner.bind`
 consumes tokens in. `required` is derived from the author's `optional`
 flag rather than restated. `soul list` / `show` / `search` are open to
 anyone since content-packs wave 3; the mutations (`make` / `edit` /
-`retire` / `disable` / `enable`) are **title**: each mutating controller asks
+`delete` / `disable` / `enable`) are **title**: each mutating controller asks
 `SoulControllerBase.refuseUnlessCommittee`, which checks
 `AccessApi.canAtPath(giver, 'write-document', <the existing row's path,
 else the mint branch>)` — the soul committee's extent, so a non-member's

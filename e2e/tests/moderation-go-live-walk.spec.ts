@@ -9,9 +9,9 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  *
  *   1  on a phone, Bea long-presses Iffy's line → **Report**: the rule picker
  *      (from `/api/conduct`), rule 2, a note, Send; the command sheet names
- *      `report --msg <#> …` and waits for Send — *filed*, and nothing more
+ *      `conduct report --msg <#> …` and waits for Send — *filed*, and nothing more
  *   2  on a phone, the founder (the High Constable by default) long-presses
- *      Iffy's line → **Moderate**: the input is seeded `mute --msg <#> `; the
+ *      Iffy's line → **Moderate**: the input is seeded `mod mute --msg <#> `; the
  *      founder finishes it and the act lands
  *   3  Iffy's next `say` is refused ON SCREEN with the notice
  *   4  signed out: the footer's conduct link → eight rules → the public log,
@@ -77,19 +77,19 @@ test.describe('moderation go-live — the walk', () => {
       await bea.page.getByTestId('report-send').click();
       // The touch rule: a tapped command names itself and waits for Send.
       await expect(bea.page.getByTestId('command-sheet-command')).toHaveText(
-        /^report --msg \d+ --rule 2 --note "said in the walk"$/,
+        /^conduct report --msg \d+ --rule 2 --note "said in the walk"$/,
       );
       await bea.page.getByTestId('command-sheet-send').click();
       await expect
         .poll(() => transcript(bea.page), { timeout: 15_000 })
         .toMatch(/Your report is filed \(entry \d+\)\. Thank you\./);
 
-      // 2 — the founder: long press → Moderate seeds `mute --msg <#> `; finish it and send.
+      // 2 — the founder: long press → Moderate seeds `mod mute --msg <#> `; finish it and send.
       await longPress(founder.page, line);
       await expect(founder.page.getByTestId('line-moderate')).toBeVisible();
       await founder.page.getByTestId('line-moderate').click();
       const input = founder.page.getByPlaceholder('Enter command...');
-      await expect(input).toHaveValue(/^mute --msg \d+ $/);
+      await expect(input).toHaveValue(/^mod mute --msg \d+ $/);
       const seeded = await input.inputValue();
       await input.fill(`${seeded}--for 10m --rule 2`);
       await input.press('Enter');
@@ -127,7 +127,7 @@ test.describe('moderation go-live — the walk', () => {
       await expect(visitor.getByTestId('moderation-log')).toBeVisible({ timeout: 15_000 });
       await ctx.close();
     } finally {
-      if (entry > 0) await runCommand(founder.page, `mute --entry ${entry} --lift`).catch(() => undefined);
+      if (entry > 0) await runCommand(founder.page, `mod mute --entry ${entry} --lift`).catch(() => undefined);
       await founder.page.waitForTimeout(500).catch(() => undefined);
       for (const p of [iffy, bea, founder]) await p.close().catch(() => undefined);
     }

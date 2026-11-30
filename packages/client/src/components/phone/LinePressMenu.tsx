@@ -5,9 +5,9 @@
  *
  * ⭐ Moderation go-live W9: **Report** on any line someone said (a rule
  * picked from the conduct code `GET /api/conduct` serves, and a note →
- * `report --msg <#> --rule <n> --note "…"`), and **Moderate** when the
+ * `conduct report --msg <#> --rule <n> --note "…"`), and **Moderate** when the
  * `moderates` client-state flag says you hold a seat that may (it seeds
- * `mute --msg <#> ` — the seat finishes the act, and is gated again by
+ * `mod mute --msg <#> ` — the seat finishes the act, and is gated again by
  * the server). The menu decides nothing: it composes a command line.
  */
 
@@ -110,7 +110,7 @@ function quoted(text: string): string {
 
 /** The report command for a line: its gutter number, the rule picked, the note written. */
 export function reportCommand(frameId: number, rule: number | null, note: string): string {
-  const parts = [`report --msg ${frameId}`];
+  const parts = [`conduct report --msg ${frameId}`];
   if (rule !== null) parts.push(`--rule ${rule}`);
   if (note.trim() !== "") parts.push(`--note ${quoted(note)}`);
   return parts.join(" ");
@@ -155,9 +155,9 @@ export function lineActions(frame: Frame, opts: LineMenuOptions = {}): LineActio
   // Someone said it, and it has a gutter number: it can be reported, and
   // a seat may act on it.
   if (frame.speaker && frame.frameId !== undefined) {
-    out.push({ label: "Report", command: `report --msg ${frame.frameId} …`, kind: "report" });
+    out.push({ label: "Report", command: `conduct report --msg ${frame.frameId} …`, kind: "report" });
     if (opts.moderates) {
-      out.push({ label: "Moderate", command: `mute --msg ${frame.frameId} `, kind: "seed" });
+      out.push({ label: "Moderate", command: `mod mute --msg ${frame.frameId} `, kind: "seed" });
     }
   }
   return out;

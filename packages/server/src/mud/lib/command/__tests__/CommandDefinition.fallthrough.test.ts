@@ -50,7 +50,7 @@ subcommands:
         type: string
         required: true
   mute:
-    controller: ChatHushController
+    controller: ChatMuteController
     description: mute a channel
     args:
       - name: channel

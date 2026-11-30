@@ -120,7 +120,7 @@ export interface Contacts {
   ignores(speaker: Stuff): boolean;
   /**
    * Put one character on a list, or (`lift`) take them off it — what
-   * `ignore` and `block` ask (D9). The answer says what changed:
+   * `contacts ignore` and `contacts block` ask (D9). The answer says what changed:
    * `added`, `already` (on it before), `lifted`, `absent` (was not on it).
    */
   listPerson(label: string, playerId: string, lift?: boolean): ListOutcome;

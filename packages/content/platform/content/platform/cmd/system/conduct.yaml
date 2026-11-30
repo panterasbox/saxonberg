@@ -1,0 +1,157 @@
+verbs: [conduct]
+category: system
+# ⭐ What ANYONE may do about conduct (moderation-go-live W11): read the
+# code, report someone, appeal an act on you, read the public log and your
+# own record — subcommands of one noun, as a seat's acts are of `mod`.
+# ⚠ The noun is also on Login's allowlist so an account ban can still
+# `conduct appeal` from the sign-in screen; every other subcommand carries
+# `requiresAvatar`, so nothing but the appeal (and the bare read of the
+# public code) runs at that door.
+controller: /platform/idea/cmd/system/ConductController
+description: "The conduct code, and what anyone may do under it: report, appeal, the public log, your own record"
+help: |
+  `conduct` alone reads the conduct code: the rules every place Saxonberg
+  gathers keeps, by number — what a report and a sanction cite. The same
+  text is on the web, signed in or not, from the front page's footer.
+
+  - `conduct report` — tell the realm's seats about a person or a line.
+  - `conduct appeal <#>` — ask for a moderation act on you to be
+    reviewed. It works at the sign-in screen too, where an account ban
+    leaves you.
+  - `conduct log` — the public log of every moderation act: the seat,
+    the act, where, the rule and how long — never the person.
+  - `conduct mine` — the acts on your own account, with the entry
+    numbers `conduct appeal` takes.
+
+  What a seat that moderates does is `mod`.
+examples:
+  - cmd: conduct
+    note: Read the conduct code
+  - cmd: conduct report --msg 14 --rule 2
+    note: Report whoever said line 14, under rule 2
+  - cmd: conduct log
+    note: The public log
+subcommands:
+  report:
+    controller: /platform/idea/cmd/system/ConductReportController
+    validators:
+      - /lib/command/validators/requiresAvatar
+    description: "Tell the realm's seats about a person or a line (anyone)"
+    help: |
+      `conduct report` tells the seats that keep the peace about someone — a person,
+      or one line they said. Anyone may report. It is NOT a moderation act:
+      it does nothing to them by itself, and it is not in the public log.
+
+      Name what you report one of two ways:
+
+      - **by line** — `conduct report --msg <#>`, the number in the gutter beside the
+        line on your screen. The report is about whoever said it, where they
+        said it.
+      - **by name** — `conduct report <name>` (a character's name, or
+        `twitch:<login>` / `kick:<login>` for a linked account).
+
+      `--rule <n>` names the rule of the conduct code you think it breaks
+      (`conduct`); `--note "<text>"` says what happened, in your words.
+
+      **Your evidence is what you were delivered.** When you report, up to
+      twenty of the lines on your own screen are copied into the report —
+      by line, the ones ending at the line you reported that landed where it
+      did; by name, your most recent speech. Nothing you were not delivered
+      is ever evidence, and nothing else of yours is read.
+
+      You are told it was filed, and nothing more. The person you report is
+      never told who reported them — not by the report, and not by any act a
+      seat takes on it.
+    examples:
+      - cmd: conduct report --msg 14 --rule 2 --note "third time tonight"
+        note: Report whoever said line 14, under rule 2, with a note
+      - cmd: conduct report iffy --rule 1
+        note: Report Iffy by name, under rule 1
+    options:
+      msg:
+        short: m
+        type: string
+        field: msg
+        description: "The gutter number of the line on your screen you are reporting."
+      rule:
+        short: r
+        type: string
+        field: rule
+        description: "The conduct code rule it breaks (`conduct` reads it)."
+      note:
+        short: n
+        type: string
+        field: note
+        description: "What happened, in your words — quote it: --note \"...\""
+    args:
+      - name: who
+        type: string
+        required: false
+  appeal:
+    controller: /platform/idea/cmd/system/ConductAppealController
+    description: "Ask for a moderation act on you to be reviewed"
+    help: |
+      `conduct appeal <#>` asks for review of a moderation act on your account — the
+      entry number the notice gave you ("To appeal, type `conduct appeal 14`"), or
+      one `conduct mine` lists. It works at the sign-in screen too, where an
+      account ban leaves you.
+
+      `--note "<text>"` says why, in your words.
+
+      An appeal is **never decided by the seat that acted.** At launch every
+      act is the operator's own, so every appeal is labeled *awaiting a
+      second reviewer* and waits for one — a court, or a second judge. It
+      does not lift the act meanwhile: the act still ends on its own when its
+      time is up.
+
+      One appeal per act. You may appeal only an act on your own account.
+    examples:
+      - cmd: conduct appeal 14 --note "that line was a quote from the film"
+        note: Appeal entry 14, saying why
+      - cmd: conduct appeal 14
+        note: Appeal entry 14
+    options:
+      note:
+        short: n
+        type: string
+        field: note
+        description: "Why, in your words — quote it: --note \"...\""
+    args:
+      - name: entry
+        type: string
+        required: true
+  log:
+    controller: /platform/idea/cmd/system/ConductLogController
+    description: "The public moderation log — every act, never the person (anyone)"
+    help: |
+      `conduct log` lists every moderation act: the seat, the act, where,
+      the rule and how long — and never the person. The same log is on the
+      web, signed in or not, from the front page's footer.
+    validators:
+      - /lib/command/validators/requiresAvatar
+    examples:
+      - cmd: conduct log
+        note: The fifty newest acts
+      - cmd: conduct log --before 40
+        note: The fifty acts older than entry 40
+    options:
+      before:
+        type: number
+        field: before
+        description: "The fifty entries older than entry <#>."
+  mine:
+    controller: /platform/idea/cmd/system/ConductMineController
+    description: "The acts on your own account (anyone)"
+    help: |
+      `conduct mine` lists the acts on your own account, with the entry
+      numbers `conduct appeal` takes.
+    validators:
+      - /lib/command/validators/requiresAvatar
+    examples:
+      - cmd: conduct mine
+        note: The acts on your account
+    options:
+      before:
+        type: number
+        field: before
+        description: "The fifty entries older than entry <#>."

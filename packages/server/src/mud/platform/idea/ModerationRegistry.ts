@@ -259,7 +259,7 @@ export default class ModerationRegistry extends Idea {
 
   /**
    * An unlinked chatter the relay has heard, by `<service>:<login>` → their
-   * platform id — how `mute twitch:<login>` finds someone with no account
+   * platform id — how `mod mute twitch:<login>` finds someone with no account
    * here. Not a record: it is rebuilt as they speak; after a restart a
    * login resolves again once its chatter has said one line. Bounded —
    * the oldest heard is forgotten first.

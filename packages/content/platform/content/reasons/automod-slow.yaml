@@ -1,6 +1,6 @@
 # Automod's flood hold (D16): a burst, or the same line again and again,
 # slows the person at that node for a self-ending hold. The line that
-# tripped it is kept for a seat holder to release (`reports <#> --release`).
+# tripped it is kept for a seat holder to release (`mod entry <#> --release`).
 facts:
   entry: number
   seat: text

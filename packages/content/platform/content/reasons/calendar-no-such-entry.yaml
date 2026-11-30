@@ -1,4 +1,4 @@
-# `calendar strike` naming an id that is not on that calendar (W8 C3).
+# `calendar delete` naming an id that is not on that calendar (W8 C3).
 facts:
   id: text
 says: "There is no entry '{{ id }}' on that calendar — `calendar` lists each one with its id."

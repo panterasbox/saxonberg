@@ -176,7 +176,7 @@ computed from per-player subscriptions, not a group.
 (best-effort — a name clash never blocks the party), and disbands it
 with the party; `CompactLogic` mints a committee's channel on first
 ask. A member is in the audience without `chat join` because a subject
-subscription defaults to `followed: true`, and can `chat hush` it. That
+subscription defaults to `followed: true`, and can `chat mute` it. That
 is the chat slate's *group-projected* kind — derived membership, the
 group's lifetime — in the shape v1 could ship: a projection with **no
 override layer** (a mute is the subscriber's, never the channel's on a
@@ -212,7 +212,7 @@ The two states have different storage and different consumers:
 | Concern         | Where it lives                                  | Who reads it             |
 |-----------------|-------------------------------------------------|--------------------------|
 | Membership      | Backing Group via the `Subject`'s `groupRef` (player-created); n/a (standalone); `AdHocChannel.members` (ad-hoc) | `audienceFor` / `visibleChannels` via `GroupApi`, the post path |
-| Subscription    | `SubjectSubscriberMixin` on Avatar, **per-subject** (not per-channel) | `audienceFor`, `chat join` / `leave` / `hush` / `unhush` |
+| Subscription    | `SubjectSubscriberMixin` on Avatar, **per-subject** (not per-channel) | `audienceFor`, `chat join` / `leave` / `mute` / `unmute` |
 
 The chat-facing subscription record is small:
 
@@ -389,8 +389,8 @@ subcommands:
   list:   { description: "List channels visible to you", controller: …/ChatListController }
   join:   { args: [{ name: name, type: string, required: true }] }
   leave:  { args: [{ name: name, type: string, required: true }] }
-  hush:   { args: [{ name: name, type: string, required: true }] }
-  unhush: { args: [{ name: name, type: string, required: true }] }
+  mute:   { args: [{ name: name, type: string, required: true }] }
+  unmute: { args: [{ name: name, type: string, required: true }] }
   who:    { args: [{ name: name, type: string, required: true }] }
   make:   { args: [{ name: name, type: string, required: true }] }
   rename: { args: [{ name: old_name }, { name: new_name }] }
@@ -420,7 +420,7 @@ failure mode and stay on the original behavior.
 ⭐ **One controller per subcommand** (controllers-are-io D9): every
 stanza names its own `Chat<Sub>Controller` over `ChatControllerBase`
 (`platform/idea/cmd/social/`; `join`/`leave` share the base's `tune`,
-`hush`/`unhush` its `mute`), and the verb-level controller is
+`mute`/`unmute` its `mute`), and the verb-level controller is
 `ChatPostController` — the dispatcher clones it when no subcommand
 matched (`model.subcommand` absent), so the bare post is that
 controller's whole job (`channel` + `message` populated).
@@ -432,7 +432,7 @@ would collide with a subcommand keyword:
 ```ts
 // ChannelCatalogue.RESERVED_NAMES
 new Set([
-  'anonymity', 'list', 'join', 'leave', 'hush', 'unhush', 'who',
+  'anonymity', 'list', 'join', 'leave', 'mute', 'unmute', 'who',
   'make', 'on', 'rename', 'disband', 'history', 'promote',
 ]);
 ```
@@ -527,7 +527,7 @@ in the design space that v1 deliberately defers:
 - **Mentions** (`@name`, `@here`, `@channel`) and the offline
   mention inbox — out entirely; no `@` parsing this build.
 - **Pinned messages / announcement mode** — out.
-- **Notification fine-tuning** beyond hush / unhush — no
+- **Notification fine-tuning** beyond mute / unmute — no
   `all / ambient / mentions-only` axis yet.
 - **Group-projected channels** — guild chat and zone chat. Party chat
   and the committee channel shipped as **bound channels** (§ Bound

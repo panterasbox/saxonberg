@@ -637,10 +637,8 @@ submission process. Revisit only if abuse actually appears.
 
 ## Deletion
 
-`wiki archive` (the verb word for the soft delete — `delete` is the
-moderator's removal of a line, moderation-go-live) sets
-`deletedAt`/`deletedBy`. The page stops resolving for readers, stays
-visible to moderators, and `wiki unarchive` clears a field.
+`delete` sets `deletedAt`/`deletedBy`. The page stops resolving for
+readers, stays visible to moderators, and undelete clears a field.
 Revisions are untouched. A wiki whose delete is destructive has a
 revision log that lies.
 

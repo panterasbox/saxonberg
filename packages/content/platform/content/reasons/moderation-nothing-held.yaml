@@ -1,4 +1,4 @@
-# `reports <#> --release` on an entry that holds no line — only automod's
+# `mod entry <#> --release` on an entry that holds no line — only automod's
 # flood flag keeps the line it slowed.
 facts:
   entry: number

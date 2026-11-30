@@ -15,7 +15,7 @@
  *   manner from the vocabulary pass; an outside manner, `say`, `dm`, a
  *   free-form `emote` and a forum post are refused; Bea's manners stay
  *   free).
- * - **W3** — step 13 (the founder `delete`s one of Iffy's lines by gutter
+ * - **W3** — step 13 (the founder `mod delete`s one of Iffy's lines by gutter
  *   number: Bea and Cal, who saw it, get the retraction live; Cal signs out
  *   and back in and the record's backfill carries the replacement; the log
  *   records it).
@@ -29,10 +29,10 @@
  *   the address on no seat's screen, and on the operator's script.
  *
  * - **W5** — step 1 (the conduct code and the public log on the web,
- *   anonymous, and `help conduct` in the game), step 8 (Bea reports Iffy's
+ *   anonymous, and `conduct` in the game — `help conduct` until W11), step 8 (Bea reports Iffy's
  *   line in Help by gutter number: filed, and nothing more; the founder's
- *   `reports <#>` carries the line; Iffy hears nothing), step 9 now FROM
- *   the report (`mute --report <#>`), step 18 (Iffy appeals the account ban
+ *   `mod entry <#>` carries the line; Iffy hears nothing), step 9 now FROM
+ *   the report (`mod mute --report <#>`), step 18 (Iffy appeals the account ban
  *   from the sign-in screen: filed, awaiting a second reviewer, in the
  *   founder's queue).
  *
@@ -70,6 +70,13 @@
  *   neither answers `chat join`). That they stay gone after a second boot
  *   is step 24's restart (W10).
  *   ⚠ Written, NOT run in W9 (no world boots in this phase).
+ *
+ * - **W11** — the verbs folded under nouns (the owner): a seat's acts are
+ *   `mod mute|eject|ban|delete`, its queue `mod` / `mod entry <#>` /
+ *   `mod dismiss` / `mod dial`; anyone's `conduct` (the code),
+ *   `conduct report|appeal|log|mine`; `contacts ignore|block`. Step 18 also
+ *   proves the door refuses `conduct report`.
+ *   ⚠ Rewritten, NOT run in W11 (no world boots in this phase).
  *
  * People: the founder (operator, Prime Minister and — ex officio — High
  * Constable, by default), Iffy (the offender), Bea (an ordinary player).
@@ -267,9 +274,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   }, 300_000);
 
   afterAll(async () => {
-    for (const n of live) await founder?.cmd(`mute --entry ${n} --lift`).catch(() => undefined);
+    for (const n of live) await founder?.cmd(`mod mute --entry ${n} --lift`).catch(() => undefined);
     // The dials this run tuned or configured go back (W6).
-    for (const dial of tuned) await founder?.cmd(`reports --tune ${dial} --to setting`).catch(() => undefined);
+    for (const dial of tuned) await founder?.cmd(`mod dial ${dial} --to setting`).catch(() => undefined);
     for (const [key, value] of configured) await founder?.cmd(`config ${key} ${value}`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
     overlay?.close();
@@ -277,7 +284,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     console.log(`\n── moderation-go-live drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
-  it('step 1 [instant · player] — signed out, the conduct code and the public log read on the web; `help conduct` reads the same code', async () => {
+  it('step 1 [instant · player] — signed out, the conduct code and the public log read on the web; `conduct` reads the same code in the game (W11)', async () => {
     const code = await fetch(`${SERVER_URL()}/api/conduct`, { credentials: 'omit' });
     expect(code.status).toBe(200);
     expect(code.headers.get('set-cookie')).toBeNull();
@@ -293,10 +300,10 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // — either way, no row carries a person.
     for (const r of rows) expect(Object.keys(r).sort()).toEqual(['act', 'at', 'class', 'entry', 'lifted', 'line', 'rule', 'seat', 'until', 'where']);
 
-    const help = await say(founder, 'help conduct', 1_000);
+    const help = await say(founder, 'conduct', 1_000);
     expect(help.text, help.text).toMatch(/Go after ideas, not people/);
     expect(help.text, help.text).toMatch(/Play your own character/);
-    note(`1 green: 8 rules on the web and in \`help conduct\`; the log read anonymously (${rows.length} row(s))`);
+    note(`1 green: 8 rules on the web and in \`conduct\`; the log read anonymously (${rows.length} row(s))`);
   }, 60_000);
 
 
@@ -305,8 +312,8 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(roster.r);
     expect(roster.text, roster.text).toMatch(/High Constable/);
     expect(roster.text, roster.text).toMatch(/High Constable.{0,160}by default — the founder|High Constable.{0,160}the founder/);
-    // The seat reaches the realm: the realm queue answers, and a realm act is in reach.
-    const queue = await say(founder, 'reports');
+    // The seat reaches the realm: the realm queue answers (bare `mod`), and a realm act is in reach.
+    const queue = await say(founder, 'mod');
     expect(reasonOf(queue.r), JSON.stringify(queue.r.notes)).toBeNull();
     note('2 green: `office list` shows the High Constable held by the founder by default; the realm queue answers the seat');
   }, 60_000);
@@ -360,19 +367,19 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     note('4 green: refused in Help plain, spaced and look-alike; Scunzorpe delivered; refused as a name and a list name; the 1:1 DM delivered');
   }, 120_000);
 
-  it('step 5 [instant · player] — three tries at the host\'s word inside a minute: a flag in the founder\'s `reports`', async () => {
+  it('step 5 [instant · player] — three tries at the host\'s word inside a minute: a flag in the founder\'s `mod` queue', async () => {
     for (let i = 0; i < 3; i++) {
       const r = await say(iffy, 'say zorp');
       expect(reasonOf(r.r), JSON.stringify(r.r.notes)).toBe('host-filter');
     }
-    const queue = await say(founder, 'reports');
+    const queue = await say(founder, 'mod queue');
     const flag = new RegExp(`#(\\d+) · [^#]*? · flag · about [^#]*? · in `).exec(queue.text);
     expect(flag, queue.text).not.toBeNull();
-    const one = await say(founder, `reports ${flag![1]}`);
+    const one = await say(founder, `mod entry ${flag![1]}`);
     expect(one.text, one.text).toMatch(/the host's filter refused 3 of their lines/);
     expect(one.text, '⛔ the flag never keeps the word').not.toMatch(/\bzorp\b/i);
     // Leave the queue as the steps after it expect: this flag is looked at.
-    expectOk((await say(founder, `reports dismiss ${flag![1]}`)).r);
+    expectOk((await say(founder, `mod dismiss ${flag![1]}`)).r);
     note(`5 green: flag ${flag![1]} after three refusals; the word not kept`);
   }, 120_000);
 
@@ -393,10 +400,10 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     await bea.listen(800).catch(() => '');
     expect(bodies(bea, 'speech.channel'), 'the line that tripped it reached nobody').not.toContain(tripped.slice('chat help '.length));
 
-    const queue = await say(founder, 'reports');
+    const queue = await say(founder, 'mod queue');
     const flagNo = Number(new RegExp(`#(\\d+) · [^#]*? · flag · about [^#]*? · in Help`).exec(queue.text)?.[1] ?? 0);
     expect(flagNo, queue.text).toBeGreaterThan(0);
-    const detail = await say(founder, `reports ${flagNo}`);
+    const detail = await say(founder, `mod entry ${flagNo}`);
     expect(detail.text, detail.text).toContain(`Held line: ${tripped}`);
     const holdNo = Number(/automod slowed them .+ — entry (\d+)/.exec(detail.text)?.[1] ?? 0);
     expect(holdNo, detail.text).toBeGreaterThan(0);
@@ -410,28 +417,28 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     // The founder releases the held line: it runs again, as Iffy.
     bea.clearCaptures();
-    const released = await say(founder, `reports ${flagNo} --release`);
+    const released = await say(founder, `mod entry ${flagNo} --release`);
     expectOk(released.r);
     expect(released.text, released.text).toMatch(new RegExp(`Released the line held under entry ${flagNo}: it ran again as its speaker`));
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'speech.channel'), bodies(bea, 'speech.channel')).toContain(tripped.slice('chat help '.length));
-    const fp = await say(founder, `reports dismiss ${flagNo} --false-positive`);
+    const fp = await say(founder, `mod dismiss ${flagNo} --false-positive`);
     expectOk(fp.r);
     expect(fp.text, fp.text).toMatch(new RegExp(`Entry ${flagNo} is marked a false positive`));
     // The hold is lifted before the clock goes back (it would stand again on
     // the real clock), and the first-hour dials are tuned for the rest of the drive.
-    expectOk((await say(founder, `mute --entry ${holdNo} --lift`)).r);
+    expectOk((await say(founder, `mod mute --entry ${holdNo} --lift`)).r);
     expectOk(await founder.cmd('testharness sanction-clock clear'));
     for (const [dial, to] of [['newAccount.burst', '20'], ['newAccount.perMinute', '60']] as const) {
-      const t = await say(founder, `reports --tune ${dial} --to ${to}`);
+      const t = await say(founder, `mod dial ${dial} --to ${to}`);
       expectOk(t.r);
       expect(t.text, t.text).toMatch(new RegExp(`Automod's ${dial.replace('.', '\\.')} is tuned from \\d+ to ${to}`));
       tuned.push(dial);
     }
-    const tooFar = await say(founder, 'reports --tune newAccount.burst --to 500');
+    const tooFar = await say(founder, 'mod dial newAccount.burst --to 500');
     expect(reasonOf(tooFar.r), JSON.stringify(tooFar.r.notes)).toBe('moderation-tune-out-of-bounds');
 
-    const log = await say(founder, 'reports log');
+    const log = await say(founder, 'conduct log');
     expect(log.text, log.text).toMatch(/the High Constable released a line automod held in Help/);
     expect(log.text, log.text).toMatch(/the High Constable marked an automod slowdown in Help a false positive/);
     expect(log.text, log.text).toMatch(/the High Constable tuned automod's newAccount\.burst from \d+ to 20/);
@@ -462,14 +469,14 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const gutter = seen?.meta?.frameId;
     expect(gutter, "the line has a gutter number on Bea's screen").toBeTypeOf('number');
 
-    const filed = await say(bea, `report --msg ${gutter} --rule 2 --note "not the first time"`);
+    const filed = await say(bea, `conduct report --msg ${gutter} --rule 2 --note "not the first time"`);
     expectOk(filed.r);
     expect(filed.text, filed.text).toMatch(/Your report is filed \(entry (\d+)\)\. Thank you\./);
     report = Number(/entry (\d+)/.exec(filed.text)![1]);
 
-    const queue = await say(founder, 'reports');
+    const queue = await say(founder, 'mod queue');
     expect(queue.text, queue.text).toMatch(new RegExp(`#${report} · [^#]*? · report · about [^#]*? · in Help · rule 2`));
-    const one = await say(founder, `reports ${report}`);
+    const one = await say(founder, `mod entry ${report}`);
     expect(one.text, one.text).toMatch(/Delivered to the reporter:/);
     expect(one.text, one.text).toMatch(/you are a clown and everyone knows it/);
     expect(one.text, one.text).toMatch(/Note: not the first time/);
@@ -486,7 +493,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
   it('step 9 [instant · player] — from the report: a 10-minute mute in Help refuses Iffy there with the notice; a room stays free; the line names nobody', async () => {
     iffy.clearCaptures();
-    const act = await say(founder, `mute --report ${report} --for 10m --rule 2`);
+    const act = await say(founder, `mod mute --report ${report} --for 10m --rule 2`);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/the High Constable muted someone in Help under rule 2 for 10 minutes/);
     // ⛔ The public line never names the offender (only the seat's own head does).
@@ -500,7 +507,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     const refused = await say(iffy, 'chat help hello there');
     expect(reasonOf(refused.r), JSON.stringify(refused.r.notes)).toBe('moderation-muted');
-    expect(refused.text, refused.text).toMatch(new RegExp(`To appeal, type .?appeal ${helpMute}`));
+    expect(refused.text, refused.text).toMatch(new RegExp(`To appeal, type .?conduct appeal ${helpMute}`));
     expect(refused.text).toMatch(/for 10 minutes more|for 9 minutes more/);
     // Nobody received it.
     await bea.listen(800).catch(() => '');
@@ -511,7 +518,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     await bea.listen(1_000).catch(() => '');
     expect(bodies(bea, 'speech.vocal'), bodies(bea, 'speech.vocal')).toContain('the room still hears me');
     // The report is answered: it has left the queue.
-    const queue = await say(founder, 'reports');
+    const queue = await say(founder, 'mod queue');
     expect(queue.text, queue.text).not.toMatch(new RegExp(`#${report} · `));
     note(`9 green (from report ${report}): entry ${helpMute}; refused in Help with the notice; the plaza heard Iffy`);
   }, 120_000);
@@ -529,13 +536,13 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const gutter = frame?.meta?.frameId;
     expect(gutter, 'the line has a gutter number on the founder\'s screen').toBeTypeOf('number');
 
-    const act = await say(founder, `mute --msg ${gutter} --for 1h`);
+    const act = await say(founder, `mod mute --msg ${gutter} --for 1h`);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/the High Constable muted someone in .+ uncited for 1 hour/);
     byLine = entryOf(act.text);
     live.push(byLine);
 
-    const cite = await say(founder, `mute --entry ${byLine} --rule 6`);
+    const cite = await say(founder, `mod mute --entry ${byLine} --rule 6`);
     expectOk(cite.r);
     expect(cite.text, cite.text).toMatch(/under rule 6 for 1 hour/);
 
@@ -543,7 +550,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(reasonOf(refused.r)).toBe('moderation-muted');
     expect(refused.text, refused.text).toMatch(/\(rule 6\)/);
 
-    const second = await say(founder, `mute ${iffyName} --at /world/testbed --for 2h`);
+    const second = await say(founder, `mod mute ${iffyName} --at /world/testbed --for 2h`);
     expectOk(second.r);
     expect(second.text, second.text).toMatch(/ uncited for 2 hours/);
     uncited = entryOf(second.text);
@@ -562,9 +569,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(bodies(bea, 'speech.channel'), bodies(bea, 'speech.channel')).toContain('I am back');
 
     // The 1h and 2h acts still hold in the plaza and the testbed.
-    const extend = await say(founder, `mute --entry ${byLine} --extend 30m`);
+    const extend = await say(founder, `mod mute --entry ${byLine} --extend 30m`);
     expectOk(extend.r);
-    const lift = await say(founder, `mute --entry ${uncited} --lift`);
+    const lift = await say(founder, `mod mute --entry ${uncited} --lift`);
     expectOk(lift.r);
     expect(lift.text, lift.text).toMatch(/\(lifted\)/);
     // ⭐ Nothing was written when the Help mute lapsed: the two amendments
@@ -578,12 +585,12 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   it('step 12 [instant · player] — realm-wide emote-only for an hour: emotes and listed manners pass; every typed byte is refused; Bea is free', async () => {
     // Step 10's plaza mute still holds; end it, so what refuses below is the
     // emote-only hold alone.
-    expectOk(await founder.cmd(`mute --entry ${byLine} --lift`));
+    expectOk(await founder.cmd(`mod mute --entry ${byLine} --lift`));
     live.splice(live.indexOf(byLine), 1);
     const board = `mglb${Date.now().toString(36)}`;
     expectOk(await iffy.cmd(`forum make ${board}`));
 
-    const act = await say(founder, `mute ${iffyName} --realm --emote-only --for 1h`);
+    const act = await say(founder, `mod mute ${iffyName} --realm --emote-only --for 1h`);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/the High Constable held someone to emotes in the realm uncited for 1 hour/);
     live.push(entryOf(act.text));
@@ -622,7 +629,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   it('step 13 [instant · player] — a line deleted by gutter number reads *removed by a moderator* for Bea and Cal, live and after a reconnect; the log records it', async () => {
     // Step 12's realm hold still stands; end it so Iffy can speak.
     const hold = live.pop();
-    if (hold !== undefined) expectOk(await founder.cmd(`mute --entry ${hold} --lift`));
+    if (hold !== undefined) expectOk(await founder.cmd(`mod mute --entry ${hold} --lift`));
 
     for (const s of [founder, bea, cal]) s.clearCaptures();
     expectOk(await iffy.cmd('say a line that has to go'));
@@ -639,7 +646,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       expect(bodies(w, 'speech.vocal'), bodies(w, 'speech.vocal')).toContain('a line that has to go');
     }
 
-    const act = await say(founder, `delete ${gutter} --rule 2`);
+    const act = await say(founder, `mod delete ${gutter} --rule 2`);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/You remove the line for everyone who saw it/);
     expect(act.text, act.text).toMatch(/the High Constable removed a line in .+, under rule 2/);
@@ -667,14 +674,14 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     ).toBe(false);
 
     // The log: the entry's public line above (seat, rule, no person); the
-    // `reports log` read is W5's, and step 1 reads it there.
+    // `conduct log` read is W5's, and step 1 reads it there.
     note(`13 green: entry ${entry}; Bea and Cal told live; Cal's backfill replaced`);
   }, 180_000);
 
   it('step 14 [instant · player] — ejected from the building, Iffy is on the plaza (not the lounge) and walks back; banned for an hour, Iffy is put out and the walk in is refused, saying so', async () => {
     expectOk(await iffy.cmd(EXITS.plaza.hall));
     iffy.clearCaptures();
-    const act = await say(founder, `eject ${iffyName} --at ${BUILDING_EXTENT} --rule 2`);
+    const act = await say(founder, `mod eject ${iffyName} --at ${BUILDING_EXTENT} --rule 2`);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/the High Constable ejected someone in .+, under rule 2/);
     await iffy.listen(1_200).catch(() => '');
@@ -687,7 +694,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(await iffy.cmd(EXITS.plaza.hall));
 
     iffy.clearCaptures();
-    const ban = await say(founder, `ban ${iffyName} --at ${BUILDING_EXTENT} --for 1h --rule 2`);
+    const ban = await say(founder, `mod ban ${iffyName} --at ${BUILDING_EXTENT} --for 1h --rule 2`);
     expectOk(ban.r);
     expect(ban.text, ban.text).toMatch(/the High Constable banned someone in .+ under rule 2 for 1 hour/);
     expect(ban.text, ban.text).toMatch(/Evidence — /);
@@ -706,11 +713,11 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   it('step 15 [instant · player] — an account ban for 3 days is confirmed on the evidence, recorded a sentence, ends Iffy\'s session, and holds the account at the door', async () => {
     // The place ban from step 14 is not the subject here.
     const placeBan = live.pop();
-    if (placeBan !== undefined) expectOk(await founder.cmd(`ban --entry ${placeBan} --lift`));
+    if (placeBan !== undefined) expectOk(await founder.cmd(`mod ban --entry ${placeBan} --lift`));
 
     await founder.drainProse();
     founder.clearCaptures();
-    const pending = founder.cmd(`ban ${iffyName} --account --for 3d --rule 2`);
+    const pending = founder.cmd(`mod ban ${iffyName} --account --for 3d --rule 2`);
     const prompt = await founder.awaitPrompt(20_000);
     const asked = squash(JSON.stringify(prompt));
     expect(asked, asked).toMatch(/Evidence — /);
@@ -745,21 +752,21 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(await dee.cmd('introduce'));
     expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
 
-    const sentence = await say(dee, `ban ${beaName} --account --for 3d --yes`);
+    const sentence = await say(dee, `mod ban ${beaName} --account --for 3d --yes`);
     expect(reasonOf(sentence.r), JSON.stringify(sentence.r.notes)).toBe('moderation-needs-judge');
     expect(sentence.text, sentence.text).toMatch(/Only the operator, as judge, may enter an account ban/);
 
-    const hold = await say(dee, `mute ${beaName} --realm --for 3w`);
+    const hold = await say(dee, `mod mute ${beaName} --realm --for 3w`);
     expectOk(hold.r);
     expect(hold.text, hold.text).toMatch(/a constable muted someone in the realm uncited for 2 weeks/);
     expect(hold.text, hold.text).toMatch(/Cut to the two-week backstop/);
-    expectOk(await founder.cmd(`mute --entry ${entryOf(hold.text)} --lift`));
+    expectOk(await founder.cmd(`mod mute --entry ${entryOf(hold.text)} --lift`));
     note(`16 green: a constable refused a sentence; mute ${entryOf(hold.text)} clamped to 2 weeks (lifted after)`);
   }, 180_000);
 
   it('step 17 [instant · staged] — a network ban (7 days by default) refuses a new account from Iffy\'s address; Cal, already in good standing there, logs in; only the operator\'s script shows the address', async () => {
     // Iffy is signed out: the name resolves off the stored record.
-    const act = await say(founder, `ban ${iffyName} --network --yes`);
+    const act = await say(founder, `mod ban ${iffyName} --network --yes`);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/the High Constable banned someone in the realm uncited for (7 days|1 week)/);
     expect(act.text, act.text).toMatch(/Recorded as a sentence/);
@@ -787,19 +794,24 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(accountBan, 'step 15 recorded the account ban').toBeGreaterThan(0);
     const door = await Session.openAtDoor(iffyName, { forwardedFor: IFFY_ADDR });
     await door.listen(2_000).catch(() => '');
-    const filed = await say(door, `appeal ${accountBan} --note "it was a quote"`, 1_000);
+    const filed = await say(door, `conduct appeal ${accountBan} --note "it was a quote"`, 1_000);
     expectOk(filed.r);
     expect(filed.text, filed.text).toMatch(
       new RegExp(`Your appeal of entry ${accountBan} is filed as entry (\\d+), awaiting a second reviewer`),
     );
     const appeal = Number(new RegExp(`filed as entry (\\d+)`).exec(filed.text)![1]);
+    // ⭐ Only the appeal works at the door (W11): `conduct report` carries
+    // `requiresAvatar`, which a Login is not — refused, saying so (B2).
+    const notHere = await say(door, `conduct report ${beaName} --rule 2`, 1_000);
+    expect(notHere.text, notHere.text).toMatch(/not a player character/);
+    expect(notHere.text, notHere.text).not.toMatch(/Your report is filed/);
     door.close();
 
-    const queue = await say(founder, 'reports');
+    const queue = await say(founder, 'mod queue');
     expect(queue.text, queue.text).toMatch(
       new RegExp(`#${appeal} · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`),
     );
-    const dismissed = await say(founder, `reports dismiss ${appeal}`);
+    const dismissed = await say(founder, `mod dismiss ${appeal}`);
     expect(reasonOf(dismissed.r), JSON.stringify(dismissed.r.notes)).toBe('moderation-appeal-awaits-review');
     note(`18 green: appeal ${appeal} of entry ${accountBan} filed at the door; queued, awaiting a second reviewer; no seat may dismiss it`);
   }, 120_000);
@@ -821,7 +833,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(bodies(bea, 'speech.vocal'), 'Bea and Cal stand together').toContain('heard by everyone here');
 
     // Ignore: nothing he says reaches her; he is not told; Dee still hears him.
-    const ignored = await say(bea, `ignore ${calName}`);
+    const ignored = await say(bea, `contacts ignore ${calName}`);
     expectOk(ignored.r);
     expect(ignored.text, ignored.text).toMatch(
       new RegExp(`You ignore ${escape(calName)}\\. Nothing they say reaches you now, and they are not told\\.`, 'i'),
@@ -839,7 +851,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(bodies(d, 'speech.vocal'), 'Dee still hears Cal').toContain('heard by only some here');
     expect(bodies(bea, 'speech.vocal'), 'Bea never receives it').not.toContain('heard by only some here');
     expect(bea.framesOf('speech.vocal').length + bea.framesOf('act.emote').length, 'not even a trace').toBe(0);
-    expectOk((await say(bea, `ignore ${calName} --lift`)).r);
+    expectOk((await say(bea, `contacts ignore ${calName} --lift`)).r);
 
     // Control from elsewhere: Cal's emote reaches Bea across the world.
     expectOk(await cal.cmd(EXITS.plaza.approach));
@@ -849,7 +861,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(bodies(bea, 'act.emote'), 'a remote hug arrives before any block').toMatch(/hugs you/);
 
     // Block.
-    const blocked = await say(bea, `block ${calName}`);
+    const blocked = await say(bea, `contacts block ${calName}`);
     expectOk(blocked.r);
     expect(blocked.text, blocked.text).toMatch(new RegExp(`You block ${escape(calName)}\\.`, 'i'));
 
@@ -883,7 +895,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(d.framesOf('speech.comms').length, 'Dee gets both').toBe(2);
     expect(bea.framesOf('speech.comms').length, 'no DM from Cal reaches Bea').toBe(0);
 
-    expectOk((await say(bea, `block ${calName} --lift`)).r);
+    expectOk((await say(bea, `contacts block ${calName} --lift`)).r);
     note('19 green: ignore drops Cal\'s say for Bea only (Dee hears; Cal\'s echo unchanged); block reads as a stranger — dm, remote hug and group dm byte-identical to one at nobody');
   }, 180_000);
 
@@ -955,7 +967,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(bodies(bea, 'speech.relay')).not.toContain('zorp');
 
     // Muted by their Twitch login, in that chat: their next line reaches nobody.
-    const act = await say(founder, `mute twitch:${anon.login} --in twitch:${hostLogin} --for 10m --rule 2`);
+    const act = await say(founder, `mod mute twitch:${anon.login} --in twitch:${hostLogin} --for 10m --rule 2`);
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/You mute twitch:mglanon\d+\. Entry \d+: the High Constable muted someone in .+ under rule 2 for 10 minutes/);
     live.push(entryOf(act.text));
@@ -983,7 +995,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(await founder.cmd('config moderation.twitch.modCacheS 0'));
 
     const asked = founder.awaitPrompt(20_000);
-    const pending = founder.cmd(`mute twitch:${tessLogin} --in twitch:${hostLogin} --for 10m --rule 2`);
+    const pending = founder.cmd(`mod mute twitch:${tessLogin} --in twitch:${hostLogin} --for 10m --rule 2`);
     const prompt = await asked;
     expect(JSON.stringify(prompt), JSON.stringify(prompt)).toContain(`Also on Twitch — time them out in #${hostLogin}?`);
     founder.answerPrompt(prompt.promptId, 'yes');
@@ -1000,7 +1012,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // Dee holds a constable's seat and no Twitch: the act lands, nothing is asked.
     expect(dee, 'step 16 opened Dee').toBeDefined();
     const before = bans.length;
-    const plainMute = await dee!.cmdOrPrompt(`mute twitch:${tessLogin} --in twitch:${hostLogin} --for 5m`);
+    const plainMute = await dee!.cmdOrPrompt(`mod mute twitch:${tessLogin} --in twitch:${hostLogin} --for 5m`);
     expect(plainMute.prompt, 'Dee is not asked').toBeNull();
     expectOk(plainMute.result);
     const deeText = squash(await plainMute.result.said());
@@ -1008,7 +1020,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     live.push(entryOf(deeText));
     expect(((await twitch('calls', { kind: 'ban' })).calls as unknown[]).length).toBe(before);
     // `--twitch` from a seat it is not offered to is refused, never guessed.
-    const forced = await say(dee!, `mute twitch:${tessLogin} --in twitch:${hostLogin} --for 5m --twitch`);
+    const forced = await say(dee!, `mod mute twitch:${tessLogin} --in twitch:${hostLogin} --for 5m --twitch`);
     expect(reasonOf(forced.r), JSON.stringify(forced.r.notes)).toBe('moderation-not-twitch-mod');
     note(`21 green: founder asked and Twitch timed Tess out (entry ${entryOf(text)}); Dee not asked; --twitch refused for Dee`);
   }, 180_000);
@@ -1031,10 +1043,10 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       }
       for (const [i, s] of crowd.entries()) await s.cmd(`chat help spike line ${i}`);
       await crowd[0]!.listen(1_000).catch(() => '');
-      const queue = await say(founder, 'reports');
+      const queue = await say(founder, 'mod queue');
       const flagNo = Number(/#(\d+) · [^#]*? · flag · about someone · in Help/.exec(queue.text)?.[1] ?? 0);
       expect(flagNo, queue.text).toBeGreaterThan(0);
-      const detail = await say(founder, `reports ${flagNo}`);
+      const detail = await say(founder, `mod entry ${flagNo}`);
       expect(detail.text, detail.text).toMatch(/the circuit breaker: \d+ lines inside 1 minute — the node is in slow mode/);
       const modeNo = Number(/entry (\d+); end it with/.exec(detail.text)?.[1] ?? 0);
       expect(modeNo, detail.text).toBeGreaterThan(0);
@@ -1043,9 +1055,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       const waits = await say(bea, 'chat help two');
       expect(reasonOf(waits.r), JSON.stringify(waits.r.notes)).toBe('moderation-node-slow');
       expect(waits.text, waits.text).toMatch(/Help is in slow mode\. You can speak again in \d+ seconds/);
-      const ended = await say(founder, `mute --entry ${modeNo} --lift`);
+      const ended = await say(founder, `mod mute --entry ${modeNo} --lift`);
       expectOk(ended.r);
-      expectOk((await say(founder, `reports dismiss ${flagNo}`)).r);
+      expectOk((await say(founder, `mod dismiss ${flagNo}`)).r);
 
       // Configured so: emote-only, tripped by first-hour accounts arriving.
       expectOk(await founder.cmd('config moderation.automod.breaker.nodePerMinute 60'));
@@ -1060,16 +1072,16 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       await bea.listen(1_000).catch(() => '');
       const held = await say(bea, 'chat help words');
       expect(reasonOf(held.r), JSON.stringify(held.r.notes)).toBe('moderation-node-emote-only');
-      const q2 = await say(founder, 'reports');
+      const q2 = await say(founder, 'mod queue');
       const flag2 = Number(/#(\d+) · [^#]*? · flag · about someone · in Help/.exec(q2.text)?.[1] ?? 0);
-      const d2 = await say(founder, `reports ${flag2}`);
+      const d2 = await say(founder, `mod entry ${flag2}`);
       expect(d2.text, d2.text).toMatch(/the circuit breaker: \d+ first-hour accounts inside 1 minute — the node is in emote-only/);
       const mode2 = Number(/entry (\d+); end it with/.exec(d2.text)?.[1] ?? 0);
-      expectOk((await say(founder, `mute --entry ${mode2} --lift`)).r);
-      expectOk((await say(founder, `reports dismiss ${flag2}`)).r);
+      expectOk((await say(founder, `mod mute --entry ${mode2} --lift`)).r);
+      expectOk((await say(founder, `mod dismiss ${flag2}`)).r);
       expectOk(await bea.cmd('chat help words again'));
 
-      const log = await say(founder, 'reports log');
+      const log = await say(founder, 'conduct log');
       expect(log.text, log.text).toMatch(/automod slowed Help to one line each per \d+ seconds? uncited for 2 weeks \(lifted\)/);
       expect(log.text, log.text).toMatch(/automod put Help in emote-only uncited for 2 weeks \(lifted\)/);
       note(`22 green: slow mode ${modeNo} (flag ${flagNo}) and emote-only ${mode2} (flag ${flag2}) tripped and ended, both in the log`);
@@ -1095,10 +1107,10 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
   it('step 24 [staged] — restart the world: live acts, the record, the public log, the open queue and the appeal, Bea\'s ignore and block, and the network ban read back; the lapsed mute stays lapsed', async () => {
     expect(accountBan, 'step 15 recorded the account ban').toBeGreaterThan(0);
     // Bea ignores and blocks Cal again (step 19 lifted both), to be read back.
-    expectOk((await say(bea, `ignore ${calName}`)).r);
-    expectOk((await say(bea, `block ${calName}`)).r);
+    expectOk((await say(bea, `contacts ignore ${calName}`)).r);
+    expectOk((await say(bea, `contacts block ${calName}`)).r);
     // A report left open, to be read back in the queue.
-    const open = await say(cal, `report ${beaName} --rule 2 --note "left open across the restart"`);
+    const open = await say(cal, `conduct report ${beaName} --rule 2 --note "left open across the restart"`);
     expectOk(open.r);
     const openReport = Number(/entry (\d+)/.exec(open.text)?.[1] ?? 0);
     expect(openReport, open.text).toBeGreaterThan(0);
@@ -1106,7 +1118,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     await cal.cmd('chat join help');
     // A mute that has LAPSED on the moved clock: Cal, 5 minutes in Help, then the clock 6 minutes on.
     expect((await say(founder, 'testharness sanction-clock clear')).text).toMatch(/wall clock again/);
-    const short = await say(founder, `mute ${calName} --in help --for 5m`);
+    const short = await say(founder, `mod mute ${calName} --in help --for 5m`);
     expectOk(short.r);
     const shortMute = entryOf(short.text);
     expect(reasonOf((await say(cal, 'chat help still muted')).r)).toBe('moderation-muted');
@@ -1114,7 +1126,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(moved.text, moved.text).toMatch(/runs 6m ahead \(kept across a restart\)/);
     expectOk(await cal.cmd('chat help free again'));
 
-    const beforeQueue = (await say(founder, 'reports')).text;
+    const beforeQueue = (await say(founder, 'mod queue')).text;
     const beforeLog = (await (await fetch(`${SERVER_URL()}/api/moderation/log`)).json()) as Array<{ entry: number }>;
     const appealRow = new RegExp(`#(\\d+) · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`).exec(beforeQueue);
     expect(appealRow, beforeQueue).not.toBeNull();
@@ -1134,7 +1146,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     // The record and the public log read back.
     const afterLog = (await (await fetch(`${SERVER_URL()}/api/moderation/log`)).json()) as Array<{ entry: number }>;
     expect(afterLog.map((r) => r.entry)).toEqual(beforeLog.map((r) => r.entry));
-    const afterQueue = await say(founder, 'reports');
+    const afterQueue = await say(founder, 'mod queue');
     expect(afterQueue.text, afterQueue.text).toMatch(new RegExp(`#${openReport} · `));
     expect(afterQueue.text, afterQueue.text).toMatch(
       new RegExp(`#${appealRow![1]} · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`),
@@ -1168,9 +1180,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const dmNobody = await say(cal, `dm ${nobody} still there`);
     const dmBea = await say(cal, `dm ${beaId} still there`);
     expect(dmBea.text, 'the block held').toBe(dmNobody.text);
-    expectOk((await say(bea, `ignore ${calName} --lift`)).r);
-    expectOk((await say(bea, `block ${calName} --lift`)).r);
-    expectOk((await say(founder, `reports dismiss ${openReport}`)).r);
+    expectOk((await say(bea, `contacts ignore ${calName} --lift`)).r);
+    expectOk((await say(bea, `contacts block ${calName} --lift`)).r);
+    expectOk((await say(founder, `mod dismiss ${openReport}`)).r);
     note(`24 green: after the restart the log (${afterLog.length} rows), the open report ${openReport}, appeal ${appealRow![1]}, the account and network bans, Bea's ignore and block all read back; Global and Chat stay gone`);
   }, 1_500_000);
 });

@@ -63,7 +63,7 @@ settings:
     value: slow
   - key: moderation.automod.hostFilterFlags
     value: "3"
-  # The bounds `reports tune` moves the numeric automod dials within.
+  # The bounds `mod dial` moves the numeric automod dials within.
   - key: moderation.automod.bounds
     value: '{"moderation.automod.flood.burst":[1,50],"moderation.automod.flood.perMinute":[1,120],"moderation.automod.newAccount.burst":[1,20],"moderation.automod.newAccount.perMinute":[1,60],"moderation.automod.repeats":[2,20],"moderation.automod.breaker.nodePerMinute":[5,1000],"moderation.automod.breaker.newAccountsPerMinute":[2,500],"moderation.automod.hostFilterFlags":[1,20]}'
 

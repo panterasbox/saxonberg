@@ -1,4 +1,4 @@
-# Told as a session ends by `eject --realm` (moderation-go-live D8): the
+# Told as a session ends by `mod eject --realm` (moderation-go-live D8): the
 # body leaves the world; signing in again is not refused.
 facts:
   seat: text

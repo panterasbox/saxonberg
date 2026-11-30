@@ -124,7 +124,7 @@ export interface Moderated {
    */
   onMoved(from: (Stuff & Container) | null, to: (Stuff & Container) | null): void;
   /**
-   * ⭐ A line automod held, released by a seat (`reports <#> --release`):
+   * ⭐ A line automod held, released by a seat (`mod entry <#> --release`):
    * the command this person typed runs again as their own — their words,
    * their body, nothing changed. Only the moderation logic may ask it, and
    * only with the text the record kept.
@@ -284,7 +284,7 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
           gate: 'veto',
           reason:
             `You are banned from ${String(f.where)} by ${String(f.seat)} (${String(f.rule)}), ` +
-            `${String(f.until)}. To appeal, type \`appeal ${barred.entry()}\`.`,
+            `${String(f.until)}. To appeal, type \`conduct appeal ${barred.entry()}\`.`,
           context: { reason: 'moderation-banned-here', entry: barred.entry() },
         };
       }

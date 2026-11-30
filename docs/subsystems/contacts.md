@@ -317,7 +317,7 @@ gains optional fields; the existing verbs keep working; the
 
 Moderation go-live (D9) reuses this store for the player's own tools: two
 **reserved** labels, `ignored` and `blocked`, that stand even when empty and
-are written by `ignore <who>` / `block <who>` (or `--msg <#>`; `--lift`
+are written by `contacts ignore <who>` / `contacts block <who>` (or `--msg <#>`; `--lift`
 removes) through `ContactsMixin.listPerson(label, playerId, lift)`.
 `ignores(speaker)` / `blocks(sender)` match **any character of the entry's
 account** — one entry follows a person across characters. An entry names the

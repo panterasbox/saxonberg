@@ -481,7 +481,7 @@ const DIAL_FALLBACK: Readonly<Record<string, number>> = {
  * ⭐ A numeric automod dial: what a seat TUNED it to (the latest `tune`
  * entry), else the setting (the Prime Minister's `config`), else the
  * shipped value. A tune is the record's, so it survives a restart and is
- * in the log; `reports --tune <key> --to setting` hands the dial back.
+ * in the log; `mod dial <key> --to setting` hands the dial back.
  */
 function dial(key: string): number {
   const tuned = registry().tunedDials()?.get(key);
@@ -635,7 +635,7 @@ function writeTrip(key: string, what: string, write: () => Promise<void>): void 
 /**
  * ⭐ A flood (a burst, or the same line again and again): a self-ending
  * `slow` hold on the person at the node, by seat *automod*, and a `flag`
- * keeping the command they typed — a seat may release it (`reports <#>
+ * keeping the command they typed — a seat may release it (`mod entry <#>
  * --release`) or mark the slowdown a false positive.
  */
 function tripFlood(subject: ModerationSubject, node: ModerationNode, at: number, holdMs: number, why: 'burst' | 'repeats'): void {
@@ -737,7 +737,7 @@ function noteForBreaker(subject: ModerationSubject, node: ModerationNode, at: nu
       act,
       subjectKey: null,
       node: node.key(),
-      // It stands while someone looks: a seat ends it (`mute --entry <#>
+      // It stands while someone looks: a seat ends it (`mod mute --entry <#>
       // --lift`); the backstop is the latest it could stand.
       until: at + backstop,
       class: 'hold',
@@ -753,7 +753,7 @@ function noteForBreaker(subject: ModerationSubject, node: ModerationNode, at: nu
       node: node.key(),
       seat: automodSeat('breaker'),
       refers: mode.n,
-      note: `the circuit breaker: ${why} — the node is in ${act === 'slow' ? `slow mode (${slowSeconds}s)` : 'emote-only'}, entry ${mode.n}; end it with \`mute --entry ${mode.n} --lift\``,
+      note: `the circuit breaker: ${why} — the node is in ${act === 'slow' ? `slow mode (${slowSeconds}s)` : 'emote-only'}, entry ${mode.n}; end it with \`mod mute --entry ${mode.n} --lift\``,
     });
     await loadModes();
   });
@@ -1273,7 +1273,7 @@ async function enforcePlaceBanImpl(bodyId: string): Promise<void> {
 /**
  * ⭐ May this account (and, at `play`, this character) come in? An account
  * or network ban at the realm refuses the account at the door — the
- * notice, no roster, only `appeal` (D8); a character's realm ban refuses
+ * notice, no roster, only `conduct appeal` (D8); a character's realm ban refuses
  * that character's `play`.
  *
  * @nothing no realm ban in force holds the account or the character.
@@ -2302,7 +2302,7 @@ function heardChatter(typed: string, service: 'twitch' | 'kick', login: string):
  * chat's mode → automod. Every byte a chatter sends is typed, so an
  * emote-only hold refuses it too. The chatter is warmed the first time
  * they speak, and an unlinked chatter's login is remembered so a seat can
- * name them (`mute twitch:<login>`).
+ * name them (`mod mute twitch:<login>`).
  */
 async function admitExternalImpl(ask: ExternalAsk): Promise<Refusal | null> {
   // Heard first — a chatter whose line the filter refuses is the one a

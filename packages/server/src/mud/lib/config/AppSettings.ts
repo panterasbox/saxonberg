@@ -2722,7 +2722,7 @@ export const AppSettingKeys = {
   moderationAutomodBreakerMode: "moderation.automod.breaker.mode",
   /** Automod — host-filter refusals inside the window that write a flag. */
   moderationAutomodHostFilterFlags: "moderation.automod.hostFilterFlags",
-  /** Automod — the `[min, max]` each numeric automod dial may be tuned within by `reports tune` (JSON, keyed by the dial's key). */
+  /** Automod — the `[min, max]` each numeric automod dial may be tuned within by `mod dial` (JSON, keyed by the dial's key). */
   moderationAutomodBounds: "moderation.automod.bounds",
   /** Moderation — seconds a seat holder's Twitch-moderator read is cached (D10). */
   moderationTwitchModCacheS: "moderation.twitch.modCacheS",
@@ -3432,7 +3432,7 @@ export const AppSettingTiers: Readonly<
   waterMainPressureHeadM: "B",
   constructionStoreyHeightM: "B",
   // Moderation (moderation-go-live): every dial is the code's (B) — the
-  // Prime Minister's `config`; `reports tune` moves the automod dials only
+  // Prime Minister's `config`; `mod dial` moves the automod dials only
   // inside `moderation.automod.bounds`, and logs it.
   moderationRealmOrganization: "B",
   moderationConductPath: "B",

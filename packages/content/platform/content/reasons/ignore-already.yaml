@@ -1,4 +1,4 @@
-# `ignore <who>` for someone already on your ignored list.
+# `contacts ignore <who>` for someone already on your ignored list.
 facts:
   name: text
 says: "You already ignore {{ name }}."

@@ -516,8 +516,8 @@ owners and three privacy semantics — which is why there is no one fat
   de-emphasis + notification suppression only; dropping speech from a
   feed is a comms concern (comms-slate).
   ⭐ *Since moderation go-live:* dropping is shipped, as two reserved
-  contact lists rather than a `foes` policy — `ignore` (the frame never
-  arrives) and `block` (the sender cannot reach you past the room, and is
+  contact lists rather than a `foes` policy — `contacts ignore` (the frame never
+  arrives) and `contacts block` (the sender cannot reach you past the room, and is
   told what a stranger would be told). See [contacts.md](./contacts.md) and
   [moderation.md](./moderation.md); a `foes` rule still only de-emphasizes.
 - **Mutual / consent friending** — bucketing stays unilateral + private.

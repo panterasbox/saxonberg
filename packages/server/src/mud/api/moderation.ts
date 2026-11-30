@@ -507,7 +507,7 @@ export class ModerationApi {
   /**
    * ⭐ The door (D8): may this account — and, at `play`, this character —
    * come in? An account or network ban at the realm refuses the account
-   * (the notice, no roster, only `appeal`); a character's realm ban
+   * (the notice, no roster, only `conduct appeal`); a character's realm ban
    * refuses that character.
    *
    * @nothing no realm ban in force holds them.

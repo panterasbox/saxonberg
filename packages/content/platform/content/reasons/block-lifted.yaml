@@ -1,4 +1,4 @@
-# `block <who> --lift` took them off your blocked list.
+# `contacts block <who> --lift` took them off your blocked list.
 facts:
   name: text
 says: "You no longer block {{ name }}."

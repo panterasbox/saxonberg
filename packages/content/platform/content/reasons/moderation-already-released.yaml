@@ -1,4 +1,4 @@
-# `reports <#> --release` on a flag whose held line already ran again — a
+# `mod entry <#> --release` on a flag whose held line already ran again — a
 # held line is released once.
 facts:
   entry: number

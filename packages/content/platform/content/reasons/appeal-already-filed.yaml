@@ -1,4 +1,4 @@
-# `appeal <#>` a second time: one open appeal per act (moderation-go-live W5).
+# `conduct appeal <#>` a second time: one open appeal per act (moderation-go-live W5).
 facts:
   entry: number
   appeal: number

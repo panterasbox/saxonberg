@@ -1,4 +1,4 @@
-# `ignore` / `block` aimed by line (`--msg <#>`) at a line that names no
+# `contacts ignore` / `contacts block` aimed by line (`--msg <#>`) at a line that names no
 # person: not a recent line on your screen, or not a player's (an NPC has
 # no account). The line-to-speaker ring is the reaction layer's.
 facts: {}

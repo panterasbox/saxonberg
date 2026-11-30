@@ -100,7 +100,7 @@ stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
 - `calendar add <date> [<time>] <what> [--zone <iana>] [--every week]` — a
   wall entry. A time needs `--zone`. Game-clock entries stay code-written
   (medicine); there is no game-date parser.
-- `calendar strike <id>`.
+- `calendar delete <id>`.
 - `--as <path>` (verb-scoped) — whose calendar: an organization by its
   path (`/compact/executive`) → `PressApi.calendarOf` / `amendCalendar`; a
   program by its record's (`/platform/programs/<name>`) →
@@ -142,5 +142,5 @@ patient). ⚠ **`assess` stays present-state only** — never a future date.
 Shipped by the clinical-medicine build (W4, plan D12). Made the one
 calendar by front-page-sources W8 (MR !686; its plan retired at the sweep,
 W8): the clock and the weekly repeat, the organization's and the
-program's calendars, `calendar add|strike|--as` (`strike` was `delete` until moderation go-live freed the word); the release event date,
+program's calendars, `calendar add|delete|--as`; the release event date,
 the program slot and `program schedule` retired.

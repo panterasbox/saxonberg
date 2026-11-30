@@ -181,25 +181,18 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // holding title over a subdivision) — a public read like the two
         // above; the one mutation (channel ensure) is idempotent.
         'platform/cmd/system/committee.yaml',
-        // ⭐ The moderation verbs (moderation-go-live) — out of the
-        // fiction, like `committee`. Universal for the reason `office`
-        // is: the gate is the SEAT, not the affordance — `ModerationApi`
-        // refuses anyone whose seats grant no moderation act, and every
-        // refusal says so. A verb nothing confers is a verb nobody has.
-        'platform/cmd/system/mute.yaml',
-        'platform/cmd/system/delete.yaml',
-        'platform/cmd/system/eject.yaml',
-        'platform/cmd/system/ban.yaml',
-        // ⭐ The record's other doors (W5): anyone may `report` and
-        // `appeal`; `reports` is the queue for a seat, and `reports log`
-        // / `reports mine` for anyone.
-        'platform/cmd/system/report.yaml',
-        'platform/cmd/system/reports.yaml',
-        'platform/cmd/system/appeal.yaml',
-        // ⭐ Your own attention and privacy (W7, D9): `ignore` and
-        // `block` keep two of your contact lists — anyone's, in no log.
-        'platform/cmd/system/ignore.yaml',
-        'platform/cmd/system/block.yaml',
+        // ⭐ The moderation nouns (moderation-go-live; folded under two
+        // nouns at W11) — out of the fiction, like `committee`. `mod` is a
+        // seat's acts and queue (`mod mute`, `mod ban`, `mod entry`, …),
+        // universal for the reason `office` is: the gate is the SEAT, not
+        // the affordance — `ModerationApi` refuses anyone whose seats grant
+        // no moderation act, and every refusal says so. A verb nothing
+        // confers is a verb nobody has. `conduct` is what anyone may do:
+        // read the code, `conduct report`, `conduct appeal`, `conduct log`,
+        // `conduct mine`. (Ignore and block are `contacts` subcommands,
+        // afforded with the lists they keep.)
+        'platform/cmd/system/mod.yaml',
+        'platform/cmd/system/conduct.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

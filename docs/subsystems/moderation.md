@@ -42,7 +42,7 @@ operator, asked in exactly one place (`ModerationLogic`'s `mayJudge`, over
 `moderation_events` (append-only; schema doc in `src/schema/`) holds every
 `act`, `amend`, `report`, `flag`, `appeal`, `resolve`, node `mode` and automod
 `tune`. Entries are numbered (`Entry 12: …`) and the number is how every verb
-refers to one (`--entry`, `--report`, `appeal <#>`, `reports <#>`).
+refers to one (`--entry`, `--report`, `conduct appeal <#>`, `mod entry <#>`).
 
 A **`Sanction`** is an act folded with its amendments (`--extend`, `--for`,
 `--rule`, `--lift`), evaluated against the **moderation clock** at every read —
@@ -58,7 +58,7 @@ backstop and the entry says so. A *sentence* — `permanent`, an `--account` or
 non-judge (`moderation-needs-judge`).
 
 **Act now, cite after.** An act with no `--rule` is recorded *uncited*;
-`mute --entry <#> --rule <n>` cites it inside `moderation.citeWindow`.
+`mod mute --entry <#> --rule <n>` cites it inside `moderation.citeWindow`.
 
 **The clock in a test world.** `testharness sanction-clock <dur>|clear` sets an
 offset kept in the setting `moderation.testClockOffset` (tier B, never seeded,
@@ -112,23 +112,37 @@ appeal — at once (`owedNotices()` to every live body) and at the door.
 
 ## The verbs
 
-| verb | does |
+⭐ **Three nouns, not nine verbs** (W11, the owner: *"you minted like a zillion
+new verbs"*). An institution's acts are subcommands of its noun (`house
+appoint`, `job apply`), never deeper than `verb subcommand target`.
+
+| command | does |
 |---|---|
-| `mute [who]` | refuses expression at a node; `--emote-only`; `--everyone` with `--emote-only` or `--slow <s>` is a node **mode**; `--extend`, `--for`, `--rule`, `--lift` amend an `--entry` |
-| `eject [who]` | out of a place — breadth first over the **ways** (`Traversal`) to the first place the node does not cover and no ban bars, the start location only if none; out of a channel; `--realm` ends the sessions |
-| `ban [who]` | `--character` (default) · `--account` · `--network`; a place or character ban lands at once with the evidence printed; an account or network ban confirms on the evidence (`--yes` skips) |
-| `delete <#>` | retracts a line everywhere it was delivered (below) |
-| `report [who]` | `--msg <#>`, `--rule`, `--note`; files with evidence; says nothing more |
-| `reports` | the queue in reach; `reports <#>`; `--release`; `dismiss [--false-positive]`; `--tune <dial> --to <n\|setting>`; `log` and `mine` open to all |
-| `appeal <#>` | `--note`; also at the sign-in screen |
-| `ignore` / `block` | the player's own tools (below) |
+| `mod mute [who]` | refuses expression at a node; `--emote-only`; `--everyone` with `--emote-only` or `--slow <s>` is a node **mode**; `--extend`, `--for`, `--rule`, `--lift` amend an `--entry` |
+| `mod eject [who]` | out of a place — breadth first over the **ways** (`Traversal`) to the first place the node does not cover and no ban bars, the start location only if none; out of a channel; `--realm` ends the sessions |
+| `mod ban [who]` | `--character` (default) · `--account` · `--network`; a place or character ban lands at once with the evidence printed; an account or network ban confirms on the evidence (`--yes` skips) |
+| `mod delete <#>` | retracts a line everywhere it was delivered (below) |
+| `mod` / `mod queue` | the queue in reach |
+| `mod entry <#>` | one entry, with its evidence; `--release` runs automod's held line |
+| `mod dismiss <#>` | closes a report or flag without an act; `--false-positive` |
+| `mod dial <dial> --to <n\|setting>` | moves an automod dial inside its bounds |
+| `conduct` | reads the conduct code (what `help conduct` used to show; `help conduct` is the verb's help now) |
+| `conduct report [who]` | `--msg <#>`, `--rule`, `--note`; files with evidence; says nothing more |
+| `conduct appeal <#>` | `--note`; also at the sign-in screen |
+| `conduct log` / `conduct mine` | the public log, your own record (`--before <#>`) |
+| `contacts ignore` / `contacts block` | the player's own tools (below) |
 
-`--twitch` on `mute` and `ban` also acts on Twitch (below). Controllers bind,
-call one `ModerationApi` static and `refuse`; none decides.
+`--twitch` on `mod mute` and `mod ban` also acts on Twitch (below). Controllers
+bind, call one `ModerationApi` static and `refuse`; none decides — one
+controller per subcommand (`ModMuteController`, `ConductReportController`,
+`ContactsIgnoreController`, …).
 
-**Renamed to make room** (the `lint:subcommand-words` ratchet): `chat
-hush`/`unhush` (was `chat mute`), `calendar strike`, `group disband`, `soul
-retire`, `wiki archive`/`unarchive` (were `… delete`).
+⚠ **Words chosen around `lint:subcommand-words`** (different-act pairs at 49,
+no rise): one entry is `mod entry`, not `mod show` (`show` is a flat verb); a
+release is `--release` on it, not `mod release` (fishing's `release`); a dial is
+`mod dial`, not `mod tune` (the stream's `tune`). With no flat `mute` or
+`delete`, the W1/W3 renames are reverted: `chat mute`/`unmute`, `calendar
+delete`, `group delete`, `soul delete`, `wiki delete`/`undelete` as on master.
 
 ## The place ban and the door
 
@@ -140,8 +154,10 @@ login). By **body** id — a sandbox body and its parked field body share a
 playerId.
 
 **The door** is `ModerationApi.entryRefusal`: `Login` shows the notice and
-stands up no roster; `embody` and `play` are refused; `appeal` stays on
-Login's allowlist so a banned account can appeal. A session is ended by
+stands up no roster; `embody` and `play` are refused; `conduct` stays on
+Login's allowlist so a banned account can `conduct appeal` — its `report`,
+`log` and `mine` carry `requiresAvatar`, which a Login is not, so only the
+appeal (and the bare read of the public code) runs at the door. A session is ended by
 `ConnectionApi.endSessions(userId, notice)` — see
 [connection.md](./connection.md).
 
@@ -158,7 +174,7 @@ operator's script, `tsx scripts/moderation-addresses.ts <name>`, run on the box
 
 ## Delete is a retraction
 
-`delete <#>` → the line's `commandId` → an `act: delete` entry → every frame
+`mod delete <#>` → the line's `commandId` → an `act: delete` entry → every frame
 that command composed is replaced by *removed by a moderator*:
 `RecordApi.retract` rewrites stored `player_frames` (the partial index on
 `commandId`) and the pending buffer; `ChannelCatalogue.retractLine` rewrites
@@ -189,10 +205,10 @@ relayed inbound line.
 first-hour limits (a link from a first-hour account), and a **breaker** that
 drops a node into slow mode, then emote-only, on a spike of lines or of new
 accounts. A flood writes a `slow` act (`moderation.automod.slowHold`) and a
-`flag` holding the command text; `reports <#> --release` runs the held line as
+`flag` holding the command text; `mod entry <#> --release` runs the held line as
 its speaker (`ModeratedMixin.releaseHeld`). Dials are settings
 (`moderation.automod.*`, bounded by `moderation.automod.bounds`); a seat with a
-realm mute grant tunes them in the **record** (`tune` rows), and `config` sets
+realm mute grant tunes them in the **record** (`mod dial`, `tune` rows), and `config` sets
 the base. Every automod override (release, false positive, a flag's dismissal,
 a tune) is in the public log.
 
@@ -214,7 +230,7 @@ Relayed chat (see [streaming.md](./streaming.md)) is asked
 mode, automod — before delivery. A linked chatter's subject is their account.
 Twitch's own `message_delete` and `clear_user_messages` retract the relayed
 lines in game and on the overlay (`StreamApi.retractInbound`; no moderation
-entry — the act was Twitch's). `--twitch` on `mute`/`ban` also times out or
+entry — the act was Twitch's). `--twitch` on `mod mute`/`mod ban` also times out or
 bans on Twitch through Helix when the seat's own token reads them as a mod of
 that channel (`moderator:manage:banned_users`,
 `user:read:moderated_channels`, granted through `/auth/twitch/reauth`).
@@ -223,10 +239,10 @@ that channel (`moderator:manage:banned_users`,
 
 The code is a `conduct-code` document at `/platform/conduct/current`
 (`moderation.conductPath`), shipped by the platform pack; rule numbers are
-never reused. It is read in the game by `help conduct` and on the web,
+never reused. It is read in the game by `conduct` and on the web,
 signed out, at `GET /api/conduct` (the front page's `?conduct` view).
 
-The **public log** (`GET /api/moderation/log`, `?moderation`, `reports log`)
+The **public log** (`GET /api/moderation/log`, `?moderation`, `conduct log`)
 shows every act and mode, its seat, node and rule — ⛔ **never the offender**,
 the reporter, a note, evidence or an address (a property test holds the
 projection).

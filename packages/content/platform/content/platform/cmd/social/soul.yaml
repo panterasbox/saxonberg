@@ -3,7 +3,7 @@ category: social
 # ⭐ One controller per subcommand (controllers-are-io D9); bare `soul`
 # lists, so the verb-level controller is the list's.
 controller: /platform/idea/cmd/social/SoulListController
-description: "The emote catalogue: list / show / search for anyone; make / edit / retire / disable / enable for the soul committee"
+description: "The emote catalogue: list / show / search for anyone; make / edit / delete / disable / enable for the soul committee"
 help: |
   The catalogue of built-in emotes — the curated verbs like `wave`,
   `nod`, and `cheer` that everyone can perform. `soul list`, `soul
@@ -11,7 +11,7 @@ help: |
 
   The soul committee holds the emote extent (`/expression`), and the
   mutations are its: `soul make` mints a new emote from a grammar spec,
-  `soul edit` tweaks one field of an existing one, `soul retire` drops
+  `soul edit` tweaks one field of an existing one, `soul delete` drops
   one, and `soul disable` / `soul enable` switch one off and on without
   losing it (a disabled emote does nothing when performed and is absent
   from the palette). The committee is appointed by whoever holds the
@@ -58,9 +58,7 @@ subcommands:
         type: string
         required: true
         greedy: true
-  # `retire`, not `delete` — `delete` is the moderator's removal of a
-  # line (lint:subcommand-words).
-  retire:
+  delete:
     controller: /platform/idea/cmd/social/SoulDeleteController
     description: "Drop an emote from the catalog (clears Mongo + cache)"
     help: |

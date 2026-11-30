@@ -87,12 +87,12 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
     opened.push(iffy);
     expectOk(await founder.cmd('config moderation.default.network 3m'));
 
-    const account = await said(founder, `ban ${name} --account --for 2m --rule 2 --yes`);
+    const account = await said(founder, `mod ban ${name} --account --for 2m --rule 2 --yes`);
     expectOk(account.r);
     expect(account.text, account.text).toMatch(/banned someone in the realm under rule 2 for 2 minutes/);
     // The session ends; the network ban takes the default, dialed to minutes.
     await wait(2_000);
-    const network = await said(founder, `ban ${name} --network --yes`);
+    const network = await said(founder, `mod ban ${name} --network --yes`);
     expectOk(network.r);
     expect(network.text, network.text).toMatch(/for 3 minutes/);
 
@@ -110,7 +110,7 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
     opened.push(alt);
     expect(alt.isOpen(), 'the network ban ended by itself').toBe(true);
 
-    const log = await said(founder, 'reports log');
+    const log = await said(founder, 'conduct log');
     expect(log.text, '⛔ nothing wrote a lift').not.toMatch(/\(lifted\)/);
   }, 900_000);
 
@@ -121,7 +121,7 @@ suite.skipIf(!SOAK)('moderation go-live — the soak drive (acts end on the wall
     opened.push(seat, bea);
     expectOk(await founder.cmd(`house appoint ${seat.handle} to constable at /compact/constabulary`));
 
-    const hold = await said(seat, `mute ${bea.handle} --realm --for 3w`);
+    const hold = await said(seat, `mod mute ${bea.handle} --realm --for 3w`);
     expectOk(hold.r);
     expect(hold.text, hold.text).toMatch(/a constable muted someone in the realm uncited for 2 minutes/);
     expect(hold.text, hold.text).toMatch(/Cut to the .+ backstop/);

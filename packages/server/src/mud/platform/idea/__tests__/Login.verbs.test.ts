@@ -29,20 +29,35 @@ describe('⭐ Login affords exactly the pre-world verb set', () => {
    * (controller-liquidity W16). Same affordance, same mixin, same reach
    * before a body — only the word moved.
    */
-  // ⭐ `appeal` (moderation-go-live W5): an account ban leaves its person at
-  // this screen with the notice, and the appeal is filed from here (D8).
-  it('the self bucket is embody, play, appeal, cockpit (+ its client-… verbs) and prompt — and nothing else', () => {
+  // ⭐ `conduct` (moderation-go-live W5, folded under the noun at W11): an
+  // account ban leaves its person at this screen with the notice, and
+  // `conduct appeal` is filed from here (D8).
+  it('the self bucket is embody, play, conduct, cockpit (+ its client-… verbs) and prompt — and nothing else', () => {
     expect(selfVerbs()).toEqual([
-      'appeal',
       'client-card',
       'client-layout',
       'client-shelf',
       'client-style',
       'cockpit',
+      'conduct',
       'embody',
       'play',
       'prompt',
     ]);
+  });
+
+  // ⭐ Only the APPEAL is usable at the door (W11): every other `conduct`
+  // subcommand carries `requiresAvatar`, which a Login is not — so a banned
+  // account cannot `conduct report`, `log` or `mine` from the sign-in screen.
+  it('of `conduct`, only `appeal` is open to a Login: every other subcommand needs an Avatar', () => {
+    const conduct = CommandApi.collectContributions(Login, 'self').find((d) => d.verbs.includes('conduct'))!;
+    const gated = Object.entries(conduct.subcommands)
+      .filter(([, sub]) => (sub.validators ?? []).includes('/lib/command/validators/requiresAvatar'))
+      .map(([word]) => word)
+      .sort();
+    expect(gated).toEqual(['log', 'mine', 'report']);
+    expect(conduct.subcommands['appeal']?.validators ?? []).toEqual([]);
+    expect(conduct.validators).toEqual([]);
   });
 
   /**

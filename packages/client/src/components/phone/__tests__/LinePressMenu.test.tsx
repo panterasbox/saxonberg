@@ -1,8 +1,8 @@
 /**
  * The line menu's moderation items (moderation-go-live W9): **Report** on
  * a line someone said — a rule from the conduct code and a note, composed
- * into `report --msg <#> …` — and **Moderate** only when the `moderates`
- * flag says the reader holds a seat (it seeds `mute --msg <#> `).
+ * into `conduct report --msg <#> …` — and **Moderate** only when the `moderates`
+ * flag says the reader holds a seat (it seeds `mod mute --msg <#> `).
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -45,7 +45,7 @@ describe("the line menu's moderation items", () => {
     const seat = lineActions(said, { moderates: true });
     expect(seat.find((a) => a.label === "Moderate")).toEqual({
       label: "Moderate",
-      command: "mute --msg 12 ",
+      command: "mod mute --msg 12 ",
       kind: "seed",
     });
   });
@@ -58,9 +58,9 @@ describe("the line menu's moderation items", () => {
   });
 
   it("composes the report: the rule and the note are optional, the note one quoted token", () => {
-    expect(reportCommand(12, null, "")).toBe("report --msg 12");
-    expect(reportCommand(12, 2, "  third time\ntonight ")).toBe('report --msg 12 --rule 2 --note "third time tonight"');
-    expect(reportCommand(12, 1, 'said "go" \\ left')).toBe('report --msg 12 --rule 1 --note "said \\"go\\" \\\\ left"');
+    expect(reportCommand(12, null, "")).toBe("conduct report --msg 12");
+    expect(reportCommand(12, 2, "  third time\ntonight ")).toBe('conduct report --msg 12 --rule 2 --note "third time tonight"');
+    expect(reportCommand(12, 1, 'said "go" \\ left')).toBe('conduct report --msg 12 --rule 1 --note "said \\"go\\" \\\\ left"');
   });
 
   it("never offers a retired rule", () => {
@@ -68,7 +68,7 @@ describe("the line menu's moderation items", () => {
     expect(reportableRules(null)).toEqual([]);
   });
 
-  it("Report opens the form; a rule and a note send `report --msg …`", async () => {
+  it("Report opens the form; a rule and a note send `conduct report --msg …`", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, json: async () => CODE } as unknown as Response);
     const onSend = vi.fn();
     const onClose = vi.fn();
@@ -81,7 +81,7 @@ describe("the line menu's moderation items", () => {
     fireEvent.click(screen.getByTestId("report-rule-2"));
     fireEvent.change(screen.getByTestId("report-note"), { target: { value: "third time" } });
     fireEvent.click(screen.getByTestId("report-send"));
-    expect(onSend).toHaveBeenCalledWith('report --msg 12 --rule 2 --note "third time"');
+    expect(onSend).toHaveBeenCalledWith('conduct report --msg 12 --rule 2 --note "third time"');
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -91,6 +91,6 @@ describe("the line menu's moderation items", () => {
       <LinePressMenu frame={said} moderates onSend={() => {}} onSeed={onSeed} onReact={() => {}} onClose={() => {}} />,
     );
     fireEvent.click(screen.getByTestId("line-moderate"));
-    expect(onSeed).toHaveBeenCalledWith("mute --msg 12 ");
+    expect(onSeed).toHaveBeenCalledWith("mod mute --msg 12 ");
   });
 });

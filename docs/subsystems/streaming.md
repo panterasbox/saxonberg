@@ -332,7 +332,7 @@ the 200-line ring) → `ModerationApi.retractRelayed` (record, surfaces, the
 overlay's `line-retracted` by `relayId`). No moderation entry is written —
 the act was Twitch's. YouTube and Kick deletes are not wired.
 
-**Also on Twitch:** `mute`/`ban --twitch` times out or bans through Helix
+**Also on Twitch:** `mod mute`/`mod ban --twitch` times out or bans through Helix
 when the seat's own token (`user:read:moderated_channels`,
 `moderator:manage:banned_users`, granted through `/auth/twitch/reauth`) reads
 them as a mod of the channel; the game act stands whatever Helix answers. The

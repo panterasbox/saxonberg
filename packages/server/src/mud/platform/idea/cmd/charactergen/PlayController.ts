@@ -39,7 +39,7 @@ export default class PlayController extends CommandController<PlayModel> {
       return;
     }
     // ⭐ A realm ban on the account or on this character (D8): refused at
-    // the roster, with the notice — `appeal` still works from here.
+    // the roster, with the notice — `conduct appeal` still works from here.
     const barred = await login.entryRefusal(playerId);
     if (barred) return this.refuse(context, barred);
     // `--watch <program> --<carrier>` (stream arrival D4): refused here,

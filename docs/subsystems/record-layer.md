@@ -164,7 +164,7 @@ search index.
 
 `RecordApi.retract(key, body)` (gated `FromModule` to `ModerationLogic`; a Twitch
 retraction reaches it through `ModerationApi.retractRelayed`) replaces the body of every stored frame a moderation
-`delete` — or a Twitch delete or clear — retracted, with *removed by a
+`mod delete` — or a Twitch delete or clear — retracted, with *removed by a
 moderator*. `key` is `{commandId?, relayIds?}`: **every frame the command
 composed** is replaced, the speaker's own echo included. It rewrites the
 pending buffer, then finds rows by the partial indexes on `commandId` and

@@ -1,4 +1,4 @@
-# `reports --tune <dial> --to <n>` outside the dial's bounds (or not a
+# `mod dial <dial> --to <n>` outside the dial's bounds (or not a
 # whole number). `setting` hands the dial back to its setting.
 facts:
   key: text

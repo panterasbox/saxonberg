@@ -45,7 +45,7 @@ indexes:
   - keys: { n: 1 }
     unique: true
     why: |
-      The entry number people type — `appeal 14`, `mute --entry 14 --lift`
+      The entry number people type — `conduct appeal 14`, `mod mute --entry 14 --lift`
       — read one row at a time.
   - keys: { subjectKey: 1, at: -1 }
     why: |

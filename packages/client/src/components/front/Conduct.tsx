@@ -4,7 +4,7 @@
  * ⭐ **A view of the front page, not a route library** (the `Archive`
  * precedent): `?conduct` on the front page's own URL renders this in place
  * of the bands, and the back link is the front page. It reads the anonymous
- * `GET /api/conduct` — the one canonical text the game's `help conduct`
+ * `GET /api/conduct` — the one canonical text the game's `conduct`
  * and every sanction's rule number also read.
  *
  * Real or absent, as the rest of the page: while loading or on a failure

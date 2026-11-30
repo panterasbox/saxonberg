@@ -1149,7 +1149,7 @@ async function loadConceptTopics(): Promise<HelpTopic[]> {
       source: { subdivision: "commands", ref: `concept:${key}` },
     });
   }
-  // ⭐ `help conduct` (moderation-go-live W5): the conduct code is a
+  // ⭐ `help conduct` — now bare `conduct` (moderation-go-live W5, W11): the conduct code is a
   // second harvested document — read by PATH through `ModerationApi`, the
   // one reader that knows which path is in force — so the rulebook and the
   // code a sanction cites are one text, never a copy.
@@ -1194,7 +1194,7 @@ async function loadConductTopic(): Promise<HelpTopic | null> {
     "",
     `How it's enforced: ${code.enforcement}`,
     "",
-    "Cite a rule by its number: `report --rule 2`, `mute --rule 2`. The public log of every act is `reports log`.",
+    "Cite a rule by its number: `conduct report --rule 2`, `mod mute --rule 2`. The public log of every act is `conduct log`.",
   ].join("\n");
   return {
     id: "concept.conduct",

@@ -47,7 +47,7 @@ The survey (2026-11-29); the code-level ledger is
   gates. The other siblings (cast-in-winter, pain) touch none of this.
 
 **Therefore what is genuinely new here is:** the sanction and its record, the realm's enforcement seat, ending a session,
-the remembered address, `report`'s evidence, the slur filter, automod, and the expression gate that makes emote-only
+the remembered address, a report's evidence, the slur filter, automod, and the expression gate that makes emote-only
 possible. Targeting, place refusal, real-time expiry and the delivery gates all ride shipped pieces.
 
 ## Goals
@@ -141,18 +141,22 @@ carrying grants over its own extent — rows, in a later build.
 A sixth office, the **High Constable**, owning the **Constabulary**; the founder holds it by default as caretaker
 (§ 25g); its reach is the realm. *Lens 7.*
 
-### The verbs — one word each
-| verb | who | does |
+### The verbs — three nouns
+*(W11, the owner, 2026-11-30: "you minted like a zillion new verbs" — an institution's acts are subcommands of its noun.)*
+
+| command | who | does |
 |---|---|---|
-| `mute <who>` | a seat holder | silences them at a node for a time; `--emote-only` for the lightest hold |
-| `eject <who>` | a seat holder | out of a place, a channel, or the realm (the session ends) now |
-| `ban <who>` | a seat holder | bars them at a node; `--character` · `--account` · `--network` |
-| `delete <line>` | a seat holder | removes a line; everyone who saw it sees *removed by a moderator* |
-| `report <who or line>` | anyone | a rule and a note, the delivered lines attached |
-| `reports` | a seat holder | the open reports and automod flags in their extent |
-| `appeal <entry>` | the sanctioned | asks for review |
-| `ignore <who>` | anyone | their speech stops reaching you |
-| `block <who>` | anyone | their DMs, remote emotes and group-DM invites are refused |
+| `mod mute <who>` | a seat holder | silences them at a node for a time; `--emote-only` for the lightest hold |
+| `mod eject <who>` | a seat holder | out of a place, a channel, or the realm (the session ends) now |
+| `mod ban <who>` | a seat holder | bars them at a node; `--character` · `--account` · `--network` |
+| `mod delete <line>` | a seat holder | removes a line; everyone who saw it sees *removed by a moderator* |
+| `mod` | a seat holder | the open reports and automod flags in their extent; `mod entry <#>` one of them |
+| `conduct` | anyone | reads the conduct code |
+| `conduct report <who or line>` | anyone | a rule and a note, the delivered lines attached |
+| `conduct appeal <entry>` | the sanctioned | asks for review — the one thing that works at the sign-in screen |
+| `conduct log` · `conduct mine` | anyone | the public log; your own record |
+| `contacts ignore <who>` | anyone | their speech stops reaching you |
+| `contacts block <who>` | anyone | their DMs, remote emotes and group-DM invites are refused |
 
 `--lift`, `--extend` and `--for` change an existing act by writing a new entry. Durations are `10m`, `7d`,
 `permanent`.
@@ -188,7 +192,7 @@ until when, and how to appeal. The **public log** — anonymous, on the web and 
 and duration, never the offender. *§ 12.*
 
 ### Appeals
-`appeal` files against an entry. Every appeal at launch is of the operator's own act, so it is labeled **awaiting a
+`conduct appeal` files against an entry. Every appeal at launch is of the operator's own act, so it is labeled **awaiting a
 second reviewer** and queues for the Court build or a second judge — never decided by the seat that acted. *§ 14.*
 
 ### The conduct code
@@ -199,7 +203,7 @@ homepage footer. Rule numbers are never reused. *Lens 1: the first screen is the
 A short list of unambiguous slurs, whole words plus common evasions (spacing, symbols, look-alike letters), **never
 substrings**. Every shared surface: channels, `say`/`shout`/`emote` in public places, character names, profile lines,
 list names and annotations, and **Twitch chat before it reaches the overlay**. A plain refusal — *"That word isn't
-allowed in shared spaces on this server"* — and repeated attempts flagged to `reports`. 1:1 DMs are exempt. A seat
+allowed in shared spaces on this server"* — and repeated attempts flagged to the queue (`mod`). 1:1 DMs are exempt. A seat
 holder cannot change the list.
 
 ### Automod
@@ -212,7 +216,7 @@ holder cannot change the list.
   threshold within bounds, and mark a false positive; each is a logged act.
 
 ### Emote-only
-`mute <who> --emote-only`, with the mute's scope and durations. Under it `say`, `shout`, `chat`, `dm`, `reply` and
+`mod mute <who> --emote-only`, with the mute's scope and durations. Under it `say`, `shout`, `chat`, `dm`, `reply` and
 free-form `emote` are refused; catalog emotes work, and a manner must be a word from the **manner vocabulary**
 (~30 words, drafted). Everyone else's manners stay free text. A channel may be put in emote-only by the circuit
 breaker or a seat holder. *Lens 2 — never narrow everyone to restrain one.*
@@ -260,12 +264,12 @@ place above it. Each step: pace · assertion.
 4. *instant · player* — Iffy says a slur in Help: refused with the plain reason; nobody receives it. The same word with
    spaces or look-alike letters: refused. A town whose name contains it (Scunthorpe): passes. The slur as a new
    character's name and as a list name: refused. In a 1:1 DM: delivered (exempt).
-5. *instant · player* — Iffy tries the slur three times: a flag appears in the founder's `reports`.
+5. *instant · player* — Iffy tries the slur three times: a flag appears in the founder's queue (`mod`).
 6. *instant · player* — Iffy floods Help with a burst: slowed, told why; seconds later, speaks normally (it ended
    itself). The founder releases a held line and marks the slowdown a false positive: both in the log.
 7. *instant · player* — Iffy, in their first hour, posts a link: refused; Bea (older account) posts one: delivered.
 8. *instant · player* — Iffy insults Bea in Help. Bea long-presses the line → **Report**, rule 2, a note. Bea is told
-   it was filed and nothing more. The founder's `reports` shows it **with Iffy's delivered line attached**; Iffy is told
+   it was filed and nothing more. The founder's queue (`mod entry <#>`) shows it **with Iffy's delivered line attached**; Iffy is told
    nothing of who.
 9. *instant · player* — The founder mutes Iffy from the report, in Help, 10 minutes, rule 2. Iffy's next line in Help is
    refused with the **notice** (what, rule 2, the High Constable, until, how to appeal); Iffy speaks freely in a room.
@@ -278,22 +282,22 @@ place above it. Each step: pace · assertion.
     happily` works; `dance` with a manner outside the vocabulary, `say`, `dm`, free-form `emote` and a forum post
     are refused. Bea's
     `dance` with any manner still works.
-13. *instant · player* — The founder `delete`s one of Iffy's lines by gutter number: Bea and Cal, who saw it, now see
+13. *instant · player* — The founder `mod delete`s one of Iffy's lines by gutter number: Bea and Cal, who saw it, now see
     *removed by a moderator*; the log records it.
 14. *instant · player* — The founder ejects Iffy from the test place: Iffy is in the place above, not the lounge, and
     walks back in. Bans Iffy from the test place for an hour: Iffy's attempt to enter is refused, saying so.
 15. *instant · player* — The founder bans Iffy `--account` for 3 days. Before it lands the evidence shows (character
     and account ages); the record says *sentence · reviewed by the operator*. Iffy's session ends; logging in as either
     of Iffy's characters is refused with the notice.
-16. *instant · staged* — The staged second seat (not the operator) tries `ban --account` on Bea: refused — a sentence
+16. *instant · staged* — The staged second seat (not the operator) tries `mod ban --account` on Bea: refused — a sentence
     needs the operator. It mutes Bea for three weeks: recorded as ending at the two-week backstop.
 17. *instant · staged* — The founder bans Iffy `--network`: default 7 days. A new account from Iffy's address is refused
     at signup; Cal, already in good standing on the same address, logs in. No output to any seat holder shows the
     address; the operator's own read does.
-18. *instant · player* — Iffy appeals the account ban from the notice: filed, labeled **awaiting a second reviewer**;
-    it shows in the founder's queue.
-19. *instant · player* — Bea `ignore`s Cal: Cal's `say` beside her never reaches her; Cal sees nothing different; Iffy
-    (if present) still hears Cal. Bea `block`s Cal: Cal's `dm` to Bea is refused **worded as a stranger refusal**; a
+18. *instant · player* — Iffy appeals the account ban from the notice (`conduct appeal`): filed, labeled **awaiting a
+    second reviewer**; it shows in the founder's queue. Nothing else of `conduct` works at that door.
+19. *instant · player* — Bea `contacts ignore`s Cal: Cal's `say` beside her never reaches her; Cal sees nothing different; Iffy
+    (if present) still hears Cal. Bea `contacts block`s Cal: Cal's `dm` to Bea is refused **worded as a stranger refusal**; a
     remote emote at Bea is refused; Cal adding Bea to a group DM is refused.
 20. *instant · staged* — Twitch: a linked chatter's line relays into the game and the overlay; a Twitch delete event
     for it retracts it from both. A Twitch ban event retracts that chatter's relayed lines. The unlinked chatter says a
