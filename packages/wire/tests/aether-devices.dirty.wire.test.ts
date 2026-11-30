@@ -259,7 +259,13 @@ suite('aether devices', () => {
     // A pack on the back is reached by taking it off (carrying D15).
     await say(A, 'remove rucksack');
     expect(await say(A, 'put phone in rucksack')).toMatch(/phone/i);
-    console.log('6 wear:', await say(A, 'wear rucksack'), '| i:', await say(A, 'i'));
+    // Wearing a pack takes a moment: wait until it is on (as a player would
+    // glance at their inventory), never type through the act.
+    await say(A, 'wear rucksack');
+    for (let i = 0; i < 15 && !/Packed: a canvas rucksack/.test(await say(A, 'i')); i++) {
+      await new Promise((done) => setTimeout(done, 1_000));
+    }
+    expect(await say(A, 'i'), 'the rucksack is on, the phone in it').toMatch(/Packed: a canvas rucksack/);
     const refused = await say(A, `dm ${nameB} from the bottom of the bag`);
     expect(refused).toMatch(/is in your pack\. Ready it\./);
     A.clearCaptures();

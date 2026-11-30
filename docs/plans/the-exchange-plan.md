@@ -1692,5 +1692,22 @@ driving the rest"*). The waiver carries through W9; its unit cover is named in W
 the body's snapshot, so steps 6 and 15 are re-staged (W9d) and the whole drive runs again after
 W9c.
 
+**W9 drive (2026-11-30), on the merged tree:**
+- **Scaffold file: 9/9 green**, the restart included (Forums stays uninstalled across it:
+  the body's snapshot, not the row). Step 5: publisher 7 + its lender 1 = 8, as diagnosed.
+- **Content file: not yet green.** Five runs on a shared box (load 8–110, one memory-pressure
+  episode, 20–38 min world reboots) failed mostly on 30 s reply timeouts. Drive-script defects
+  fixed: an act typed while the last is under way (retry; wait for the pack to be on), B never
+  had an account (X4), 40-min restart budgets. Passing on the clean window: 1–3, 5, 8–15, X14.
+- ⚠ **Pre-existing, outside W9:** step 4 — an emote by bare name does not reach a contact in
+  another room (`wave Probo` is undirected; `wave ~contacts` reaches him). `dm` scopes
+  `~here` + `~contacts`; emote targeting got no `~contacts` when the naming overhaul retired
+  `online` (11-23).
+- ⭐ **For the owner (R3's consequence):** after step 15 steals A's phone, A has no carrier, so
+  the payment credential is not presented and **15a cannot buy a phone with A's bank money**
+  ("You can't cover…"); X4/X10/X12 cascade from it. That is R3 as planned — presenting needs a
+  carrier — but it means a robbed player cannot spend their account at a shop until they reach
+  a carrier. Not adapted in the drive pending the owner's ruling.
+
 **Full suite:** 17,075 passed, 1 failed. The failure was the field snapshot (`ridesField`
 on `App`), fixed and committed; two master merges since mean the suite runs again.
