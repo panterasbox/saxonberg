@@ -127,15 +127,27 @@ let troutId = '';
 let pellId = '';
 let hogId = '';
 
+/**
+ * App settings are the founder's. ⭐ The testbed works takes nothing, so over
+ * the staged days its smith would quit for unpaid wages (cast-in-winter's
+ * finding); hold the stand open for the drive and put it back after.
+ */
+async function standDays(days: number): Promise<void> {
+  const r = await founder.cmd(`config employment.unpaidStandGameDays ${days}`);
+  expect(r.status, await r.said()).toBe('ok');
+}
+
 beforeAll(async () => {
   wiz = await standIn(PLAZA, 'ar-wiz', { wizard: true, committees: [TESTBED] });
   founder = await Session.open('founder', { startLocation: PLAZA });
+  await standDays(60);
   fisher = await Session.open('ar-fisher', { startLocation: PLAZA, committees: ['/trade/fishing'] });
   // The smith's day shift is [8, 18): stand the drive at 09:00.
   await advanceTo(9);
 }, 300_000);
 
-afterAll(() => {
+afterAll(async () => {
+  await standDays(3).catch(() => undefined);
   for (const s of [wiz, founder, fisher]) s?.close();
 });
 
@@ -149,11 +161,12 @@ suite('2 — working people work as before', () => {
     const forge = byPath('/world/testbed/thing/forge');
     await ev(`${forge}.douse() && 1`);
     expect(await ev<boolean>(`${forge}.isLit()`), 'the forge is out').toBe(false);
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3 && !(await ev<boolean>(`${forge}.isLit()`)); i++) {
       await ev(`${byPath(SMITH)}.fireBeat('/lib/behavior/stokes') && 1`);
-      await new Promise((r) => setTimeout(r, 1_500));
+      await new Promise((r) => setTimeout(r, 2_000));
     }
-    expect(await ev<boolean>(`${forge}.isLit()`), 'she lit it').toBe(true);
+    const where = await ev<string>(`${byPath(SMITH)}.getContainer() ? ${byPath(SMITH)}.getContainer().getTemplatePath() : 'nowhere'`);
+    expect(await ev<boolean>(`${forge}.isLit()`), `she lit it (she is at ${where})`).toBe(true);
   });
 });
 
@@ -252,7 +265,8 @@ suite('8, 9 — the gate', () => {
     const out = `${r.stdout}${r.stderr}`;
     expect(r.status, out.slice(0, 600)).toBe(1);
     expect(out).toMatch(/arm P — agent pasted lines: \d+, above the ceiling/);
-    const line = out.split('\n').find((l) => l.includes('taps the counter twice')) ?? '';
+    // The cluster's value is truncated in the finding; its rows are not.
+    const line = out.split('\n').find((l) => l.includes('/world/testbed/agent/pasted-0')) ?? '';
     for (let i = 0; i < 3; i++) expect(line, out.slice(-1200)).toContain(`/world/testbed/agent/pasted-${i}`);
     expect(out).toMatch(/wants a parent/);
   });

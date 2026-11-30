@@ -377,3 +377,4 @@ The agent-rows build shipped `lint:row-repeats` (dead lines at zero tree-wide; p
 - **The person kind's garments** are still named `student-shirt` and `student-trousers`.
 - **`HerdRegistry.draft`'s `setLifecycleState('alive')`** is redundant now that livestock extends the animal kind; harmless, left in code.
 - **Gates that read a raw row.** `lint:presentation` checks only what a row itself authors, so a child that pins a `primaryKeyword` while inheriting its `keywords` would read as a false finding. Not hit today; fold it through `effectiveDoc` when it is.
+- **A row's costume repeating its seat's kit** is invisible to `lint:row-repeats` (the seat is another row's data, not a parent). The drive found one — the Hearts Delight dairywoman wore two field jackets since !695 — and a one-off census found no other. A gate would compare each roster assignee's costume with its seat's `kit`.

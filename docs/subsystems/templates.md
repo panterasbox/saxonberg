@@ -276,7 +276,10 @@ difference and nothing else.
    prologue, renown). These are declared `individual: true` on their
    fields. No kind supplies them. ⚠ Most shipped content is placeholder:
    ninety-six people are `homo sapiens` because test content stood up one
-   species everywhere. That is not a pattern to copy.
+   species everywhere. That is not a pattern to copy. A person who holds
+   no seat also says where they are off shift (`presence:`), or they are
+   out of the story — alive, and nowhere
+   ([employment.md](employment.md)).
 4. **Anything else you are about to write on a third row belongs on a
    parent.** Find the kind those rows share, or make one: an
    `abstract: true` row named for what its own header calls it, which

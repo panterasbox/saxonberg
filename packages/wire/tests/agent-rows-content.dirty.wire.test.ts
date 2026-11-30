@@ -71,12 +71,19 @@ async function advanceTo(h: number): Promise<void> {
 
 beforeAll(async () => {
   founder = await Session.open('founder', { startLocation: BAR, wizard: true, committees: [LOUNGE] });
+  // The testbed works takes nothing: hold its smith's stand open across this
+  // file's clock jump and restart (cast-in-winter's finding; the scaffold
+  // half reads her).
+  expect((await founder.cmd('config employment.unpaidStandGameDays 60')).status).toBe('ok');
   // ⭐ Noon: the mule's yard and the frog's pool are outdoors, and at night
   // `look` there reads "pitch dark" — a true answer, and not this drive's.
   await advanceTo(12);
 }, 300_000);
 
-afterAll(() => founder?.close());
+afterAll(async () => {
+  await founder?.cmd('config employment.unpaidStandGameDays 3').catch(() => undefined);
+  founder?.close();
+});
 
 /** Step 1's reading, reused by step 10. */
 async function barReadsAsBefore(): Promise<void> {
