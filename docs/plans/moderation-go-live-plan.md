@@ -151,7 +151,7 @@ Verified by opening the file, 2026-11-29, on `build/moderation-go-live` @ 564edc
 | N1 | Office `high-constable` (one more `OFFICE_APPARATUS` entry) | *the seat that holds the realm* — generalize | data in the existing constant |
 | N2 | Organization row `/compact/constabulary` | same row | a row; the `executive` / `trade` shape |
 | N3 | `Position.moderates` (grant data) + `Position.exOfficio` | *what a seat grants* — generalize | two fields on the existing value class |
-| N4 | `EmployedMixin.moderationGrants()` | same row | one read beside `isFulfilling` / `buysFor` |
+| N4 | ~~`EmployedMixin.moderationGrants()`~~ → `ModerationLogic`'s own read + `ModerationApi.moderates(bodyId)` (D23) | same row | the grant stays data on the seat; the read is moderation's |
 | N5 | collection `moderation_events` + `ModerationEvent` Document | *an append-only log precedent* — reuse the shape | **genuinely new store** (D1); `forum_events`, `accountability_events` are the shape |
 | N6 | collection `account_addresses` + `AccountAddress` Document | *the client's address* — generalize | **genuinely new** (D7): searched `User`, `Interactive.origin`, `ConnectionLogic` — nothing persists an address |
 | N7 | `ModerationApi` + `ModerationLogic` | genuinely new | no Api owns sanctions: searched `AccessApi` (title, not conduct), `SocialApi` (attention), `CompactApi` (seats), `AccountabilityApi` (in-fiction harm) |
@@ -539,6 +539,13 @@ never deeper than `verb subcommand target`. Nine top-level verbs become three no
 `mine`) and **`contacts ignore` / `contacts block`**. The five W1/W3 renames are reverted (no flat `mute` or `delete`
 remains to collide). Supersedes § The command layer's table and § ⚠ Names' first two bullets; see W11.
 
+**D23 — The grant read is moderation's** *(the owner, 2026-11-30, in !755 review: "moderationGrants() on Employed is a
+little weird. how many jobs do you expect to grant moderation?")*. Two seats today, a handful ever; `EmployedMixin` is on
+every Character, so the read answered "none" almost everywhere (P2). `Position.moderates` / `exOfficio` stay data on the
+seat; `ModerationLogic` walks `getEmployments()` itself (plus the ex officio leg through `EmploymentApi.holdsAuthority`),
+and the line menu's refresh asks `ModerationApi.moderates(bodyId)` (gated: a body asks about itself). `EmployedMixin`
+and `EmploymentLogic` carry nothing moderation-specific.
+
 **D18 — The names of the drive and the walk.** `packages/wire/tests/moderation-go-live.dirty.wire.test.ts`
 (dirty: it leaves record rows and archived subjects), `packages/wire/tests/moderation-go-live.soak.dirty.wire.test.ts`,
 `e2e/tests/moderation-go-live-walk.spec.ts`.
@@ -549,7 +556,7 @@ remains to collide). Supersedes § The command layer's table and § ⚠ Names' f
 |---|---|---|---|
 | `ModeratedMixin` | `lib/character/Avatar` (the abstract root of every player body) | every player body answers for an account, or for a guest principal | no guard: producers narrow with `MixinApi.isModerated`; every host can be sanctioned, so no host answers a permanent "no" |
 | `moderates`, `exOfficio` | `Position` | a seat may carry a moderation grant | empty on almost every position — the same honest exception as `purchases`; no read exists off the position |
-| `moderationGrants()` | `EmployedMixin` (`Character`: avatars and NPCs) | anyone employed may hold a granting seat | an NPC constable returns a grant and can never use it (verbs are Persona's). Quiet-no risk accepted: the read is on the mixin that owns employments, and moving it would need a second walk of them |
+| ~~`moderationGrants()`~~ (moved, D23) | ~~`EmployedMixin`~~ → `ModerationLogic` | P2: it answered "none" on nearly every Character | an NPC constable returns a grant and can never use it (verbs are Persona's). Quiet-no risk accepted: the read is on the mixin that owns employments, and moving it would need a second walk of them |
 | `ignores` / `blocks` | `ContactsMixin` (`Character`) | anyone who keeps lists may keep these two | NPCs keep empty lists today for `friends` too |
 | ban check | the **mover** (`ModeratedMixin.beforeTraverse`) | nothing about places | the alternative put a question about one person on every place (D6) |
 | active sanctions cache | `ModerationRegistry`, mirrored on the body | — | the record is the truth; both are caches |

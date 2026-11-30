@@ -68,7 +68,6 @@
  */
 
 import type { SeatKey } from './Position';
-import type { ModerationGrant } from '../moderation/Sanction';
 import { Lock } from '../lock/Lock';
 import { type MixinConstructor, type FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -319,14 +318,6 @@ export interface Employed {
    */
   leaveShifts(): Promise<void>;
   buysFor(): Promise<BusinessStuff[]>;
-  /**
-   * ⭐ **What this actor may do under moderation** (moderation-go-live D5)
-   * — one grant per held seat that carries `moderates`, plus each chair
-   * held ex officio by holding its organization's appointing authority.
-   * Out of the fiction, so not shift-bound. Empty for nearly everyone. An
-   * NPC may hold a grant and can never use it: the verbs are a person's.
-   */
-  moderationGrants(): Promise<ModerationGrant[]>;
   beginCovering(business: OrganizationStuff): Employment | null;
   endCovering(business: OrganizationStuff): void;
   shiftState(): 'on-shift' | 'off-shift';
@@ -777,11 +768,6 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** Every Business this actor buys for (position `purchases: true`). */
     public buysFor(): Promise<BusinessStuff[]> {
       return employedLogic().buysFor(this as unknown as Stuff);
-    }
-
-    /** See {@link Employed.moderationGrants}. */
-    public moderationGrants(): Promise<ModerationGrant[]> {
-      return employedLogic().moderationGrants(this as unknown as Stuff);
     }
 
     /** Begin covering `business` (transient on-shift Employment). */

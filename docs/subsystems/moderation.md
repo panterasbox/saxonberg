@@ -26,8 +26,11 @@ authority is the office. Two positions carry a moderation grant
 - `constable` — filled by `house appoint <person> to constable at
   /compact/constabulary`; labeled *a constable*.
 
-`EmployedMixin.moderationGrants()` (logic in `EmploymentLogic`, like
-`buysFor`) reads a person's grants. Its ex officio leg reads only the realm
+The grant is data on the seat; the READ is moderation's own —
+`ModerationLogic` walks the person's employments (`getEmployments()`), and a
+body asks `ModerationApi.moderates(itself)` for the line menu. It is not a
+method on `EmployedMixin`, which every Character composes and for which it
+would answer "none" almost everywhere (the owner, !755 review). Its ex officio leg reads only the realm
 organization (`moderation.realmOrganization`) and the actor's own employers. A
 grant's **reach** is the realm when its organization is the realm
 organization, otherwise the extents that organization holds title over — so a

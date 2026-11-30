@@ -43,7 +43,7 @@ import type { Container } from '../spatial/Container';
 import type Exit from '../boundary/Exit';
 import type { TraversalGuard } from '../boundary/Exit';
 import { ModerationNode } from './ModerationNode';
-import type { ModerationGrant, ModerationSubject } from './Sanction';
+import type { ModerationSubject } from './Sanction';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { Mml } from '../../api/mml';
@@ -89,7 +89,6 @@ export interface Expression {
 interface ModeratedHost {
   getUser(): User | undefined;
   getPlayerId(): string;
-  moderationGrants(): Promise<ModerationGrant[]>;
   getClientState<T = unknown>(key: string): T;
   setClientState(key: string, value: unknown): void;
   pushClientStateUpdate(key: string, value: unknown): void;
@@ -149,7 +148,7 @@ export function ModeratedMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** See {@link Moderated.refreshModerates}. */
     async refreshModerates(): Promise<void> {
       const host = this as unknown as ModeratedHost;
-      const moderates = (await host.moderationGrants()).length > 0;
+      const moderates = await ModerationApi.moderates((this as unknown as Stuff).stuffId);
       if (host.getClientState<boolean>('moderates') === moderates) return;
       host.setClientState('moderates', moderates);
       host.pushClientStateUpdate('moderates', moderates);

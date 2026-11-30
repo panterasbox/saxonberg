@@ -1,7 +1,7 @@
 /**
  * ModerationApi W0 — the seat and the record, with nothing wired.
  *
- *   - `moderationGrants()`: an appointed constable, the office holder (ex
+ *   - the grant (`ModerationApi.moderates`): an appointed constable, the office holder (ex
  *     officio), a handed-off office, nobody;
  *   - the hold-and-sentence table for the judge and a non-judge, the
  *     two-week clamp, and the refusals;
@@ -72,7 +72,9 @@ const VENUE_ORG = '/test/idea/venue';
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
 
-class Person extends EmployedMixin(Idea) {
+/** A seat holder: employed, and a moderated body (an Avatar is both), so it
+ *  may ask `ModerationApi.moderates` about itself. */
+class Person extends EmployedMixin(ModeratedMixin(Idea)) {
   static _mixinName = 'Person';
 }
 
@@ -214,34 +216,38 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-describe('moderationGrants()', () => {
+describe('the grant — who holds a seat that may moderate (read by moderation, not by the body)', () => {
+  const moderates = (p: Person) => as(p, () => ModerationApi.moderates(p.stuffId));
+  const seatOf = async (p: Person): Promise<string> => {
+    await as(p, () => ModerationApi.act({ act: 'mute', subject, node: 'realm', rule: 2 }));
+    const rows: LogRow[] = await ModerationApi.history('public');
+    return rows[0]!.line;
+  };
+
   it('⭐ the office holder holds the head chair ex officio — the log reads *the High Constable*', async () => {
-    const grants = await founder.moderationGrants();
-    expect(grants).toHaveLength(1);
-    expect(grants[0]).toMatchObject({
-      organization: REALM_ORG,
-      position: 'high-constable',
-      label: 'the High Constable',
-      exOfficio: true,
-    });
-    expect(grants[0]!.acts).toEqual(['delete', 'mute', 'eject', 'ban']);
+    expect(await moderates(founder)).toBe(true);
+    expect(await seatOf(founder)).toMatch(/^the High Constable muted /);
   });
 
   it('an appointed constable holds the constable seat', async () => {
-    const grants = await constable.moderationGrants();
-    expect(grants.map((g) => [g.position, g.label, g.exOfficio])).toEqual([['constable', 'a constable', false]]);
+    expect(await moderates(constable)).toBe(true);
+    expect(await seatOf(constable)).toMatch(/^a constable muted /);
   });
 
   it('a handed-off office moves the chair with it', async () => {
     officeHolder = nobody;
-    expect(await founder.moderationGrants()).toEqual([]);
-    expect((await nobody.moderationGrants()).map((g) => g.position)).toEqual(['high-constable']);
+    expect(await moderates(founder)).toBe(false);
+    expect(await moderates(nobody)).toBe(true);
   });
 
   it('nobody holds nothing; an exited seat grants nothing', async () => {
-    expect(await nobody.moderationGrants()).toEqual([]);
+    expect(await moderates(nobody)).toBe(false);
     (constable as unknown as { employments: Array<{ status: string }> }).employments[0]!.status = 'quit';
-    expect(await constable.moderationGrants()).toEqual([]);
+    expect(await moderates(constable)).toBe(false);
+  });
+
+  it('a body may ask only about itself', async () => {
+    await expect(as(nobody, async () => ModerationApi.moderates(founder.stuffId))).rejects.toThrow();
   });
 });
 

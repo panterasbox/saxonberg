@@ -614,7 +614,9 @@ from its `innateMixins`. See [augmentation.md](./augmentation.md).
 A third seat grant (moderation go-live): `Position.moderates: {acts,
 levels}` (acts from `delete · mute · eject · ban`, levels from `character ·
 account · network`; an unknown value throws in `fromData`), read by
-`EmployedMixin.moderationGrants()` (logic in `EmploymentLogic`).
+moderation itself (`ModerationLogic`, over `getEmployments()`), never a method
+on `EmployedMixin` — the grant is on a handful of seats, and Employed is on
+every Character.
 `Position.exOfficio: true` makes a chair the **office's own**: whoever holds
 the organization's appointing office holds the chair, with no `house
 appoint` — the Constabulary's `high-constable` chair. A grant's reach is the

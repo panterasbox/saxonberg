@@ -517,6 +517,17 @@ export class ModerationApi {
   }
 
   /**
+   * Does this body (by its own `stuffId`) hold any seat that may moderate —
+   * an appointed seat whose position carries `moderates`, or a chair held
+   * ex officio? What the line menu's **Moderate** item reads; every act is
+   * gated on the seat again.
+   */
+  @CallSecurity(FromTheBodyItself)
+  public static moderates(bodyId: string): Promise<boolean> {
+    return logic().moderates(bodyId);
+  }
+
+  /**
    * ⭐ The arrival side of the place ban: a body (by its own `stuffId`) that
    * came to stand where a ban holds it — by any way but a walk, which its
    * own `beforeTraverse` refused — is put out again, told why.

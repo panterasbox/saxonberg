@@ -12,6 +12,10 @@ import { PlayerApi } from '../../../api/player';
 import { PersistApi } from '../../../api/persist';
 import { AppApi } from '../../../api/app';
 import { CompactApi } from '../../../api/compact';
+import { EmploymentApi } from '../../../api/employment';
+import { Office } from '../../../lib/governance/Office';
+import type { Position } from '../../../lib/employment/Position';
+import { EXITED_STATUSES } from '../../../lib/employment/Employment';
 import { ParcelApi } from '../../../api/parcel';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -249,9 +253,100 @@ async function nameOf(playerId: string | null): Promise<string> {
   return (await PlayerApi.storedNameOf(playerId).catch(() => null)) ?? 'someone';
 }
 
+/**
+ * What the log calls a seat: *the High Constable* for a chair held ex
+ * officio (there is one of it, and it is the office's), *a constable* for
+ * an appointed one.
+ */
+function seatLabelOf(position: Position): string {
+  const noun = position.noun ?? position.label;
+  if (position.exOfficio) return `the ${noun}`;
+  return `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`;
+}
+
+/** The organization at `path`: the live one, else its row stood up; `null` when neither stands. */
+async function organizationAt(path: string): Promise<Stuff | null> {
+  const live = StuffApi.findByIdentityPath<Stuff>(path).find((s) => !s.isDestroyed());
+  if (live !== undefined) return live;
+  return StuffApi.singleton<Stuff>(path).catch(() => null);
+}
+
+/**
+ * ⭐ The moderation grants an actor holds (moderation-go-live D5): one per
+ * non-exited employment whose position carries `moderates`, plus each
+ * `exOfficio` position of an organization whose appointing authority the
+ * actor holds. The grant is DATA on the seat (`Position.moderates`); the
+ * READ is moderation's, so a mixin every Character composes does not carry
+ * a question that answers "none" for nearly all of them (owner, !755 review).
+ *
+ * ⚠ The ex officio leg reads the REALM organization (the setting
+ * `moderation.realmOrganization`) and the organizations the actor is
+ * already employed by — never a walk of every organization (load on use,
+ * never search).
+ *
+ * ⚠ It is the one read where holding an appointing authority does a
+ * position's work — and only because the row says so (`exOfficio`).
+ */
 async function grantsOf(actor: Stuff): Promise<ModerationGrant[]> {
-  if (!MixinApi.isEmployed(actor)) return [];
-  return actor.moderationGrants();
+  const out: ModerationGrant[] = [];
+  const seen = new Set<string>();
+  const push = (path: string, position: Position, label = seatLabelOf(position)): void => {
+    const moderates = position.moderates;
+    if (!moderates) return;
+    const key = `${path}#${position.key}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({
+      organization: path,
+      position: position.key,
+      label,
+      acts: [...moderates.acts],
+      levels: [...moderates.levels],
+      exOfficio: position.exOfficio,
+    });
+  };
+  const candidates = new Set<string>();
+  if (MixinApi.isEmployed(actor)) {
+    for (const record of actor.getEmployments()) {
+      if (EXITED_STATUSES.includes(record.status)) continue;
+      candidates.add(record.organizationPath);
+      const organization = await organizationAt(record.organizationPath);
+      if (organization === null || !MixinApi.isOrganization(organization)) continue;
+      const position = organization.getPosition(record.positionKey);
+      if (position) push(record.organizationPath, position);
+    }
+  }
+  let realm = '';
+  try {
+    realm = AppApi.setting(AppSettingKeys.moderationRealmOrganization) ?? '';
+  } catch {
+    // @quiet the settings row is not warmed (a unit world): no realm
+    // organization is named, so no realm chair is read.
+    realm = '';
+  }
+  if (realm !== '') candidates.add(realm);
+  for (const path of candidates) {
+    const organization = await organizationAt(path);
+    if (organization === null || !MixinApi.isOrganization(organization)) continue;
+    const chairs = organization.getPositions().filter((p) => p.exOfficio && p.moderates);
+    if (chairs.length === 0) continue;
+    const authority = organization.getAppointingAuthority();
+    if (!(await EmploymentApi.holdsAuthority(actor, authority))) continue;
+    // ⭐ An ex officio chair is called what its OFFICE is called (D5
+    // ruling: the log reads *the High Constable*), not by a position noun.
+    const office = authority?.kind === 'office' ? Office.byKey(authority.office) : null;
+    for (const position of chairs) {
+      push(path, position, office ? `the ${office.getDisplayName()}` : seatLabelOf(position));
+    }
+  }
+  return out;
+}
+
+/** Does the body with this `stuffId` hold any seat that may moderate? */
+async function moderatesImpl(bodyId: string): Promise<boolean> {
+  const body = StuffApi.findById(bodyId);
+  if (!body) return false;
+  return (await grantsOf(body)).length > 0;
 }
 
 /**
@@ -2573,6 +2668,12 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public entryRefusal(subjectKey: string, playerId: string | null): Promise<Refusal | null> {
     return entryRefusalImpl(subjectKey, playerId);
+  }
+
+  /** See {@link ModerationApi.moderates}. */
+  @CallSecurity(ModerationApiCallers)
+  public moderates(bodyId: string): Promise<boolean> {
+    return moderatesImpl(bodyId);
   }
 
   /** See {@link ModerationApi.enforcePlaceBan}. */

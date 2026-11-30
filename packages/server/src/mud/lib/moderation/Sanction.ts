@@ -67,7 +67,7 @@ export interface ModerationSubject {
   name: string;
 }
 
-/** One seat's moderation grant, as `EmployedMixin.moderationGrants()` reads it. */
+/** One seat's moderation grant, as `ModerationLogic` reads it off a person's employments. */
 export interface ModerationGrant {
   /** The organization's path. */
   organization: string;

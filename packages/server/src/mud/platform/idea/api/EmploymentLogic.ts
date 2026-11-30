@@ -25,7 +25,6 @@ import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
-import { Office } from '../../../lib/governance/Office';
 import { PerceptionApi } from '../../../api/perception';
 import { BankingApi, Money } from '../../../api/banking';
 import type {
@@ -49,8 +48,6 @@ import { Mixins } from '../../../lib/mixin';
 import type { Business } from '../Business';
 import type { Organization } from '../../../lib/employment/Organization';
 import type { PrincipalRef } from '../../../lib/employment/Authority';
-import type { ModerationGrant } from '../../../lib/moderation/Sanction';
-import type { Position } from '../../../lib/employment/Position';
 import type { Employed, ClockResult } from '../../../lib/employment/Employed';
 import { ParLine } from '../../../lib/employment/ParLine';
 import type Stock from '../../../lib/retail/Stock';
@@ -819,87 +816,6 @@ async function buysForImpl(
     }
     if (!buys && (await isProprietorOfImpl(actor, business))) buys = true;
     if (buys) out.push(business);
-  }
-  return out;
-}
-
-/**
- * What the log calls a seat: *the High Constable* for a chair held ex
- * officio (there is one of it, and it is the office's), *a constable* for
- * an appointed one.
- */
-function seatLabelOf(position: Position): string {
-  const noun = position.noun ?? position.label;
-  if (position.exOfficio) return `the ${noun}`;
-  return `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`;
-}
-
-/**
- * ⭐ The moderation grants an actor holds (moderation-go-live D5): one per
- * non-exited employment whose position carries `moderates`, plus each
- * `exOfficio` position of an organization whose appointing authority the
- * actor holds.
- *
- * ⚠ The ex officio leg reads the REALM organization (the setting
- * `moderation.realmOrganization`) and the organizations the actor is
- * already employed by — never a walk of every organization (load on use,
- * never search). An ex officio chair anywhere else (a venue's bouncer seat
- * its owner holds by owning it) would need organizations indexed by their
- * authority; no such row ships, and the read is the place to add it.
- *
- * ⚠ It is the one read where holding an appointing authority does a
- * position's work — and only because the row says so (`exOfficio`).
- */
-async function moderationGrantsImpl(actor: Stuff): Promise<ModerationGrant[]> {
-  const out: ModerationGrant[] = [];
-  const seen = new Set<string>();
-  const push = (path: string, position: Position, label = seatLabelOf(position)): void => {
-    const moderates = position.moderates;
-    if (!moderates) return;
-    const key = `${path}#${position.key}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    out.push({
-      organization: path,
-      position: position.key,
-      label,
-      acts: [...moderates.acts],
-      levels: [...moderates.levels],
-      exOfficio: position.exOfficio,
-    });
-  };
-  const employed = MixinApi.isEmployed(actor) ? (actor as EmployedActor) : null;
-  const candidates = new Set<string>();
-  for (const record of employed?.getEmployments() ?? []) {
-    if (TERMINAL.includes(record.status)) continue;
-    candidates.add(record.organizationPath);
-    const organization = await organizationAt(record.organizationPath);
-    if (organization === null || !MixinApi.isOrganization(organization)) continue;
-    const position = organization.getPosition(record.positionKey);
-    if (position) push(record.organizationPath, position);
-  }
-  let realm = '';
-  try {
-    realm = AppApi.setting(AppSettingKeys.moderationRealmOrganization) ?? '';
-  } catch {
-    // @quiet the settings row is not warmed (a unit world): no realm
-    // organization is named, so no realm chair is read.
-    realm = '';
-  }
-  if (realm !== '') candidates.add(realm);
-  for (const path of candidates) {
-    const organization = await organizationAt(path);
-    if (organization === null || !MixinApi.isOrganization(organization)) continue;
-    const chairs = organization.getPositions().filter((p) => p.exOfficio && p.moderates);
-    if (chairs.length === 0) continue;
-    const authority = organization.getAppointingAuthority();
-    if (!(await holdsAuthorityImpl(actor, authority))) continue;
-    // ⭐ An ex officio chair is called what its OFFICE is called (D5
-    // ruling: the log reads *the High Constable*), not by a position noun.
-    const office = authority?.kind === 'office' ? Office.byKey(authority.office) : null;
-    for (const position of chairs) {
-      push(path, position, office ? `the ${office.getDisplayName()}` : seatLabelOf(position));
-    }
   }
   return out;
 }
@@ -2250,12 +2166,6 @@ export class EmploymentLogic extends ApiLogic {
   @CallSecurity(EmployedCallers)
   public buysFor(actor: Stuff): Promise<BusinessStuff[]> {
     return buysForImpl(actor, this.allBusinesses());
-  }
-
-  /** See {@link Employed.moderationGrants}. */
-  @CallSecurity(EmployedCallers)
-  public moderationGrants(actor: Stuff): Promise<ModerationGrant[]> {
-    return moderationGrantsImpl(actor);
   }
 
   /** See {@link EmploymentApi.stockSheetFor}. */
