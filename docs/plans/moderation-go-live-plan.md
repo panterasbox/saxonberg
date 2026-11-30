@@ -743,6 +743,30 @@ NAME (embody, `name`, pets, group/channel/forum/program names, `mark`, `berth`) 
 
 ### W2 — Emote-only
 
+✅ **done (5a4afca84)** — ⚠ **drive step 12 written, NOT run** (the coordinator held the machine for a sibling
+build; run it with W1's steps on WIRE_PORT 2019). `enum` slots, `Emote.freeSlotsOf` (the one classification — the
+binder reports it, `Soul.emote` asks it), the `emote-vocabulary` kind + the 30-word manner draft, the seven manner
+emotes converted; `mute --emote-only`, `--everyone`, `--slow <seconds>`. Decided here, not in the plan:
+- **Node modes are `Sanction`s**: a `mode` row folds like an act (`isMode()`, `slowSeconds()` — a new
+  `ModerationEvent.slowSeconds` field), loaded on the first `warm` and after every mode act/amend; one new static,
+  `ModerationApi.modeRefusal(subjectKey, nodeKey, typed, where?)`, is the question's third step and notes a slow line
+  it admits. `mute --entry <#> --lift` lifts a mode; the public and reach logs now include `mode` rows. `slow` and
+  `emote-only` both need the `mute` grant (`grantedAs('slow')` was null).
+- `--slow` is always `--everyone`; `--everyone` alone, or with a name, is refused (three reason rows:
+  `moderation-mode-needs-kind`, `-mode-not-a-person`, `-bad-slow`, wait 1–3600 s). Default length = the mute's.
+  **Nobody is exempt from a node mode, seats included** (a grant read is async; the admission question is sync) —
+  the owner may want seats exempt. No one is told when a mode lands (only the speaker, when refused).
+- Vocabulary words live on the `SoulCatalogue` (per path) and on each `Emote` as runtime state, never in `toData()`;
+  an uninstalled vocabulary admits no word (fails closed). No `catalogued:` trait on the kind — `soul reload` (or an
+  emote edit) re-reads it. The picker sees `kind: 'enum', open: true` (types widened; the client treats any
+  non-`stuff` slot as text).
+- ⚠ **Found:** a `Refusal` thrown by a catalog emote (W1's gate) was swallowed by `CommandGiver`'s catalog-fallback
+  catch into `unknown-verb` — fixed (it now `refuse`s); silent-catch 1006 → 1005 re-pinned. No unit test covers that
+  path; drive step 12 is what proves it.
+- The emote-only public line reads *held someone to emotes in …*. Verified: server + client tsc clean; `test:near`
+  655 files / 6554 tests green; moderation (31) + SoulCatalogue (15) + client social (50) green; every `lint:*` but
+  `family` green; schema-docs test green.
+
 *Decisions:* D15.
 - `EmoteGrammar.ts`: `enum`, `vocabulary`, `values`, `open`; `bind` reports free fills.
   `kinds/emote-vocabulary.yaml`; `expression/content/vocabularies/manners.yaml` (the draft list, marked for the
