@@ -8,6 +8,8 @@ data:
   signature:
     - { kind: expression, bands: 2 }
     - { kind: reserve, reserve: endurance, pctPerHour: -2 }
+    # ⭐ A stab of pain, then a long ache (pain D13).
+    - { kind: pain, perSeverity: 0.4, character: a sharp ache, site: body.head }
   progression:
     law: decay
     decayPerSec: 0.0000116

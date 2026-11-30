@@ -29,7 +29,9 @@ export default class WarmController extends ElementTreatmentControllerBase<WarmM
     const { target, self } = patient;
 
     // A NARROWING over what the binder bound: a fire that is burning.
-    const fire = (model.source?.stuff ?? []).some((c) => MixinApi.isCombustible(c) && c.isBurning());
+    const fire = (model.source?.stuff ?? []).some(
+      (c) => (MixinApi.isCombustible(c) && c.isBurning()) || (MixinApi.isBurner(c) && c.isLit()),
+    );
     if (!fire) {
       return this.fail(context, 'There is no fire burning here to warm it by.', 'no-fire');
     }

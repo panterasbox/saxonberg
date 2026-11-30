@@ -99,6 +99,9 @@ know."*)**
 > **The avatar has no mind — and it has no PAIN either. We model pain
 > fine.**
 
+⭐ **Pain shipped (MR !719)** — `Vitals.feltPain().band` (`none · sore ·
+hurting · agony`) is the read equanimity takes; see harm.md § Pain.
+
 Pain is a fact about the body rendered as a message to the player. A mental
 state is a fact about the brain rendered as a change in the channel. **Same
 move, one level up.**

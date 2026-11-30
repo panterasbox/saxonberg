@@ -131,6 +131,17 @@ export default class PatientReading extends Reading {
       );
     }
 
+    // ── pain: the body's sign, and where the worst of it is (pain D11) ──
+    // Read at every band — a wince is plain to anybody. Sore never shows,
+    // and a dulled pain shows less: the sign is the body's own, after relief.
+    const sign = target.painSign();
+    if (sign !== null) {
+      const worst = target.feltPain().hurts[0];
+      const where =
+        worst?.place == null ? '' : worst.deep ? ` — deep in the ${worst.place}` : ` — the ${worst.place}`;
+      lines.push(Mml.escape(`They are ${sign === 'agony' ? 'in agony' : 'in pain'}${where}.`));
+    }
+
     if (afflictions.length === 0) {
       this.send(giver, lines, target as Stuff);
       return;
@@ -173,6 +184,9 @@ export default class PatientReading extends Reading {
         : null;
     const shown = new Set(signs);
     if (misread !== null) shown.add(misread);
+    // ⭐ The body's pain sign is SHOWN with the row signs (pain D11) — it
+    // is no longer a static sign on any row, so it is not matched on.
+    if (sign !== null) shown.add(sign === 'agony' ? 'in agony' : 'wincing');
     lines.push(
       Mml.escape(
         shown.size > 0

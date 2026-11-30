@@ -20,7 +20,7 @@
 > **Left:** what seals a stump (§ The sealed stump) · per-individual stature (BMI itself shipped; stature is still
 > a **species** figure, so two bodies of one species cannot differ in
 > height — § Anthropometrics) ·
-> pain as a derived reader · the alarm-clock optimization over
+> pain's open seams (on use, neuropathic, chronic, referred; a region word; a bite's site; one shared crossing rule — § Part 4; the read itself shipped, MR !719) · the alarm-clock optimization over
 > `reconcileConditions` (today it is pure reconcile-on-read with no booked
 > next-interesting-time) · substances (the topical route, inhalation, the
 > liver clearance multiplier) · chems and meds as content · wound
@@ -264,15 +264,29 @@ materials-response covering fold. See
 
 ---
 
-## Part 4 — ⭐⭐ Pain is a READER, not an organ
+## Part 4 — ⭐⭐ Pain is a READER, not an organ — ✅ SHIPPED (pain build, MR !719)
 
-Tempting to model as a system; should be **derived** — trauma severity ×
-site × innervation × masking. Fits the house pattern, cheap to add.
+Shipped as a derived read: wounds and conditions that declare `pain`,
+through the nerve path, combined, under relief; felt on the BODY row and
+cued, seen as a wince, placed by a medic, paid on the table. The model and
+its rules: [harm.md § Pain](../../subsystems/harm.md).
 
-Not optional, though:
+**Still open here (the pain build's deferred seams):**
 
-> **Without pain, a painkiller has nothing to suppress, and "mask" is not
-> a verb we can implement.**
+- **Pain on use, neuropathic, chronic, referred.** The nerve walk passes a
+  partly-cut nerve's pain whole; a limb that hurts more when used, a burning
+  nerve, a pain that outlives its wound, a pain felt elsewhere — each attaches
+  at the per-type `pain` entry or the nerve walk.
+- **A region word** — an interior wound is named by its nearest exterior
+  part (*"deep in your torso"*); the biped has no belly or chest, so a gut
+  cramp is *torso*. A `region` word on body modules would let it say *belly*.
+- **A bite's site on an affliction** — venom and wound sepsis hurt with no
+  place, because an affliction record carries no site. A stored site,
+  carried from the delivery, would let a bite hurt *at the bite*.
+- **One shared crossing rule** — the BODY row's breath and pain ladders
+  each restate the "speak once, only deeper than since recovery" rule.
+  Tiredness (the sleep build) is the third ladder: promote it to one value
+  object then.
 
 ---
 

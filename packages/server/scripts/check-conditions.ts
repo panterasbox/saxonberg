@@ -61,6 +61,8 @@ const EFFECT_KINDS = [
   "sedation",
   "analgesia",
   "clearance",
+  // Pain (pain D2) — read by `Vitals.feltPain`, never integrated.
+  "pain",
 ];
 
 const CONTENT_DIR = fileURLToPath(new URL("../../content", import.meta.url));
@@ -199,6 +201,48 @@ export function findingsIn(
         }
         if (kind === "analgesia" && typeof e.relief !== "number") {
           out.push(`${file}: an 'analgesia' effect needs a numeric 'relief'`);
+        }
+        if (
+          kind === "analgesia" &&
+          e.atStage !== undefined &&
+          typeof e.atStage !== "number"
+        ) {
+          out.push(`${file}: an 'analgesia' effect's 'atStage' must be a number`);
+        }
+        if (kind === "pain") {
+          // ⚠ An unquoted comma in a flow mapping (`character: a hot,
+          // throbbing ache`) makes a stray KEY and cuts the character short
+          // — silently. A pain entry carries these keys and no others.
+          const stray = Object.keys(e).filter(
+            (k) => !["kind", "perSeverity", "treated", "character", "site"].includes(k),
+          );
+          if (stray.length > 0) {
+            out.push(
+              `${file}: a 'pain' effect has unknown key(s) ${stray.join(", ")} — ` +
+                `quote a character that holds a comma`,
+            );
+          }
+          if (typeof e.perSeverity !== "number") {
+            out.push(`${file}: a 'pain' effect needs a numeric 'perSeverity'`);
+          }
+          if (typeof e.character !== "string" || e.character.trim() === "") {
+            out.push(
+              `${file}: a 'pain' effect needs a 'character' — how it hurts ` +
+                `(the body says it: "You feel <character> …")`,
+            );
+          }
+          if (
+            e.site !== undefined &&
+            !(typeof e.site === "string" && e.site.startsWith("body."))
+          ) {
+            out.push(`${file}: a 'pain' effect's 'site' must be a body.* key`);
+          }
+          if (e.treated !== undefined) {
+            out.push(
+              `${file}: a 'pain' effect may not author 'treated' — it is the ` +
+                `weight of a DRESSED wound, and a condition is never dressed`,
+            );
+          }
         }
         if (kind === "clearance" && typeof e.factor !== "number") {
           out.push(`${file}: a 'clearance' effect needs a numeric 'factor'`);

@@ -8,10 +8,12 @@ data:
   name: squeeze
   signature:
     - { kind: expression, bands: 1 }
+    # ⭐ The ache in the ears (pain D13): hurting when it lands, sore as it fades.
+    - { kind: pain, perSeverity: 1.2, character: a pressing ache, site: body.head }
   progression:
     law: decay
     decayPerSec: 0.0005
   resolution:
     by: rest
-  observableSigns: [wincing, hand-to-ear]
+  observableSigns: [hand-to-ear]
   contagion: null

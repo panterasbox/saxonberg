@@ -3,7 +3,9 @@ label: compound-fracture setting
 addresses:
   traumaTypes:
   - fracture
-  minSeverity: 1.5
+  # ⭐ The compound line — `HARM_DEFAULTS.COMPOUND_FRACTURE_SEVERITY`; below
+  # it the break is closed and a splint sets it.
+  minSeverity: 2.5
 instrument: surgery
 competence:
   discipline: medicine

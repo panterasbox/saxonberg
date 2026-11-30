@@ -1421,13 +1421,17 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (this._pressureDebtM >= 2 * at && this._squeezeStage < 2) {
         this._squeezeStage = 2;
         if (!this.findAffliction(TemplatePaths.respirationBurstEardrum)) {
-          host.afflict({ kind: 'affliction', templatePath: TemplatePaths.respirationBurstEardrum, stage: 0, elapsed: 0 });
+          // ⭐ Lands at stage 3 and decays (~3 game days): a decay-law record
+          // afflicted at 0 was relieved on its first reconcile (found by pain).
+          host.afflict({ kind: 'affliction', templatePath: TemplatePaths.respirationBurstEardrum, stage: 3, elapsed: 0 });
         }
         this.bodyCue('Something gives in your ear with a stab of pain, and the water spins.');
       } else if (this._pressureDebtM >= at && this._squeezeStage < 1) {
         this._squeezeStage = 1;
         if (!this.findAffliction(TemplatePaths.respirationSqueeze)) {
-          host.afflict({ kind: 'affliction', templatePath: TemplatePaths.respirationSqueeze, stage: 0, elapsed: 0 });
+          // ⭐ Lands at stage 1 and fades (decay law) — at 0 it was relieved
+          // on its first reconcile and never did anything (found by pain).
+          host.afflict({ kind: 'affliction', templatePath: TemplatePaths.respirationSqueeze, stage: 1, elapsed: 0 });
         }
         this.bodyCue('Your ears ache with the weight of the water.');
       }

@@ -49,6 +49,7 @@ import { ContainableMixin } from '../spatial/Containable';
 import { ShapedMixin } from '../spatial/Shaped';
 import { ContainerMixin } from '../spatial/Container';
 import { VitalsMixin } from '../vitals/Vitals';
+import type { PainBand } from '../vitals/Vitals';
 import { SoilableMixin, WHOLE_SITE } from '../cleanliness/Soilable';
 import { HygieneMixin } from '../cleanliness/Hygiene';
 import type { Stuff } from '../stuff/Stuff';
@@ -284,6 +285,14 @@ export type BodyConditionBand = (typeof BODY_CONDITION_BANDS)[number];
  * band from the one on either side of it?*
  */
 /** A rider sits this share of its stature above its mount's back (D19). */
+/** ⭐ The BODY row's pain word (pain D9) — none says nothing. */
+const PAIN_WORD: Readonly<Record<PainBand, string | null>> = {
+  none: null,
+  sore: 'sore',
+  hurting: 'hurting',
+  agony: 'in agony',
+};
+
 const SEATED_SHARE = 0.6;
 
 /** Why a body cannot take a posture where it is (size and carrying D21). */
@@ -378,14 +387,17 @@ export class Creature extends CreatureBase {
    * phrase beside them. A live field on the `self` card, re-resolved
    * when `ExertingMixin.noteBodyState` pokes the durable subject on a
    * band crossing (never every slice). Words only: *winded*, *hungry*,
-   * *in good flesh, hard* — the mirror, never a gauge.
+   * *in good flesh, hard* — the mirror, never a gauge. ⭐ And the pain
+   * word (pain D9) while there is any: *sore* · *hurting* · *in agony* —
+   * poked by `VitalsMixin.noticePain` when it changes.
    */
   static subscribableFields: SubscribableFieldDescriptor[] = [
     {
       name: 'bodyState',
       read: (stuff) => {
         const c = stuff as Creature;
-        return { ...c.bodyState(), build: c.bodyBuildPhrase() };
+        const pain = PAIN_WORD[c.feltPain().band];
+        return { ...c.bodyState(), build: c.bodyBuildPhrase(), ...(pain ? { pain } : {}) };
       },
     },
   ];
