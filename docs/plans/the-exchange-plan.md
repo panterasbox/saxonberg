@@ -1658,6 +1658,13 @@ Read first, in this order:
 - Step 5 bought, licensed and reinstalled free; its leg check failed only because the
   publisher (the testbed works) also pays wages. It now reads the sale's own ledger rows;
   not yet re-run.
+  ⭐ **Diagnosed statically (W9d):** reading only the sale's rows still gives the publisher
+  7z, and that is right. `settle` hands every inflow to `withRepaymentSplits`
+  (`BankingLogic.ts`), and the publisher has an open loan whose holder takes
+  `round(inflow × share)` with the share clamped to ≥ 0.1 (`ContractLogic.repaymentSplitsForImpl`).
+  So 8z × 0.1 → 1z goes to the lender in the same transaction. The leg is not wrong. The drive's
+  expectation is: the drive run fixes step 5 to count the creditors' rider beside the
+  publisher's leg (publisher + its creditors = 8), confirmed against the live ledger.
 - Step 13 (the shade): ⚠ **finding, appears pre-existing and outside this build.** A
   player killed by `testharness body-kill` with a live session ends up on a body that
   reads *a human … in good flesh*, with no `which` and no aether by nature. That is the
