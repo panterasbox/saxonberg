@@ -546,6 +546,32 @@ back … then run the same failure test for any of our other situations."*
    | the usual | out of stock | *"Not tonight, I'm afraid."* |
    | leaving | mid-conversation at closing | *"Forgive me, it's late."* |
 
+#### His routine (2026-11-29) **[DECIDED — the owner: *"yes change it, weekends are Augie's"*]**
+
+1. ⭐ **Shift changes are why he is there** — the owner: *"that's usually when he's there is for shift changes."* At each
+   change he attends, he is on the floor for the handover and then in the back office for the **till count** with the
+   one going off — standards and habits, the same every time.
+2. ⭐ **His hours are derived from the changes he attends**, replacing Mon–Sat 10:00–01:00 and the two early-leave
+   weeknights (and the agents pass's owner-seat hours):
+   - **weekdays** — in for the 12:00 change (Remy on), through the 14:00 (Mara off), gone after the 22:00 handover to
+     Sloane: roughly **11:30 to 22:30**. The overnight changes (00:00, 06:00) are the bartenders' own — Mara, the
+     keeper, counts the till at 06:00.
+   - ⭐ **weekends are Augie's** — one long shift, his oldest friend, no change for Dave to anchor to. Dave comes in once
+     on Saturday evening; not on Sunday.
+   - the 22:00 handover to Sloane is his goodnight (*"She's yours."*).
+3. **Inside the hours, the bar's state pulls him** — never a timetable:
+
+   | to the office | to the floor |
+   |---|---|
+   | the books (the day's takings; the residuals at month's end) | the room filling up |
+   | the rota (a shift to cover) | a regular arriving |
+   | ordering (the shopping list, posting the run) | trouble brewing |
+   | the till count at a shift change | a newcomer not yet introduced to |
+   | a private word with staff | his rounds — a while since he walked the floor |
+
+   On a slow afternoon he is mostly in the office, on a busy evening mostly on the floor, and never long in one without
+   checking on the other.
+
 #### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner: *"if we could make this actually work it'd be a great way to incorporate different mechanics into the bar experience"*]**
 
 The owner: *"he very very rarely buys anyone a drink on the house. it does happen, but it's a rare event usually
@@ -583,8 +609,7 @@ office, the first bar, the deep layer, the tree's shape and its hub openings, hi
   is not out front.
 - **His idles out front, as acts** — walking the floor, the tables, the door, a word with someone — and their banks per
   situation (a slow night, a busy one, after trouble, a regular back).
-- **His routine** — the owner: *"a lot of little conversations not one big one"*: when he is in the office, when out
-  front, what he does in each.
+- ✅ **His routine** — done below (shift changes; the state pulls him).
 - **The row itself** — the dossier (the prologue rewritten for *After Hours*, the first bar and the residuals), the
   traits, the behaviors (introduce during the stay, not on arrival).
 
