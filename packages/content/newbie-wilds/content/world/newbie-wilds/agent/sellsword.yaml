@@ -27,7 +27,6 @@ class: /platform/agent/Mercenary
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   # ⚠ An `alternateNames:` block stood here. It was dead twice over: a
   # Mercenary is an Extra, which carries no name to have alternates FOR,
   # and it was authored as plain strings where the field takes

@@ -23,7 +23,6 @@ data:
     - { template: /stuff/thing/armor/leather-boots, as: shoes }
     - /stuff/thing/armor/hide-jerkin
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   shortDescription: watchful sentry
   keywords: [sentry, watchful]
   # ⭐ Who fields this picket. An Extra has no identity of its own, so the

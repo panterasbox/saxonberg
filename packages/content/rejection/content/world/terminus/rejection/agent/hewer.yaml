@@ -23,7 +23,6 @@ data:
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   keywords: [hewer, miner, tutwork]
   shortDescription: hewer on tutwork
   longDescription: >-

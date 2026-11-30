@@ -5,16 +5,12 @@
 #
 # ⚠ No `follows`, no `homes`: a fish does not walk. `feeds` alone, at a
 # cadence — it eats what is in its bowl and asks nobody.
-class: /trade/fishing/agent/Fish
+extends: /trade/fishing/agent/fish
 data:
   _speciesPath: /stuff/idea/species/carp
-  lifecycleState: alive
   shortDescription: carp
   primaryKeyword: carp
   keywords: [carp, fish]
   longDescription: >-
     A carp, bronze-scaled and deep in the body, its soft mouth working at nothing.
   handling: 0.25
-  behaviors:
-    - brain: /lib/behavior/feeds
-      trigger: candidate

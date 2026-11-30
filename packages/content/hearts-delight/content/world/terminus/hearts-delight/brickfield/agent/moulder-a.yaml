@@ -6,7 +6,6 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Jory Sallow
   keywords: [jory, sallow, moulder]
   alternateNames: ["jory", "sallow"]

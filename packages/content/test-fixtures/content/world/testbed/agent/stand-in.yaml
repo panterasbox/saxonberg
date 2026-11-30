@@ -7,7 +7,6 @@ extends: /stuff/agent/person
 data:
   keywords: [stand-in, extra, person]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   # ⭐ It answers to the venue (lint:identity — a sentient Extra must answer
   # to someone, and an unrostered one names its institution outright).
   institution: /world/testbed/idea/venue

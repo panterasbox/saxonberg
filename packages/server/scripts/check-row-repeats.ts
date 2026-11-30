@@ -55,7 +55,7 @@ const RULE =
  * measurements. A pass arms its branch by replacing `null` with its count.
  */
 export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
-  agent: 217,
+  agent: 68,
   thing: null,
   idea: null,
   place: null,

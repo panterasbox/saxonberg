@@ -25,9 +25,9 @@
 # job. The old class reached for the whole person rung to get
 # `HaulerMixin`.
 class: /platform/agent/DraftAnimal
+extends: /stuff/agent/animal
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-pumilus
-  lifecycleState: alive
   keywords: [pony, pit-pony, horse, stocky, pit]
   shortDescription: stocky pit pony
   longDescription: >-

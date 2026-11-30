@@ -7,7 +7,6 @@ extends: /stuff/agent/person
 data:
   keywords: [teller, clerk, bank]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   shortDescription: teller
   longDescription: |
     A clerk in shirtsleeves behind the counter, a pen in hand.

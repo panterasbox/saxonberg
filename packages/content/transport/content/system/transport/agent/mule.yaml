@@ -5,9 +5,9 @@
 # model; overloaded, *the mule won't take more*). Tie a rope to its halter
 # and hold the end, and it comes with you through the next way.
 class: /platform/agent/DraftAnimal
+extends: /stuff/agent/animal
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus
-  lifecycleState: alive
   keywords: [mule, "pack mule", animal]
   shortDescription: pack mule
   longDescription: >-

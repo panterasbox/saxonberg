@@ -4,7 +4,6 @@ extends: /stuff/agent/person
 data:
   keywords: [washerwoman, woman, neighbour]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   # ⭐ She answers to the parish (lint:identity — a sentient Extra must
   # answer to someone): the lavoir is the town's, and so is she.
   institution: /world/terminus/wharfside/lavoir/idea/laundry

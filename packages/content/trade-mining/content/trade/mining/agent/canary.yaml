@@ -15,9 +15,9 @@
 # canaries, named them, and been sorry when one died. The game just never
 # had a rung that could hold that.
 class: /platform/agent/KeptAnimal
+extends: /stuff/agent/animal
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/aves/passeriformes/fringillidae/serinus/canaria
-  lifecycleState: alive
   keywords: [canary, bird, cage, wicker]
   shortDescription: canary in a wicker cage
   longDescription: >-

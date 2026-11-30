@@ -6,7 +6,6 @@ extends: /stuff/agent/person
 data:
   keywords: [attendant, shopkeeper, clerk]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   shortDescription: attendant
   longDescription: |
     A person in an apron behind the shop counter.

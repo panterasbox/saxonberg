@@ -6,7 +6,6 @@ extends: /stuff/agent/person
 data:
   keywords: [host, venue]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   shortDescription: host
   longDescription: |
     A person in plain clothes who keeps the hall, nodding to whoever comes in.

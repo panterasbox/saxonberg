@@ -29,7 +29,6 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   keywords: [hewer, independent, prospector, fringe]
   shortDescription: hewer on the fringe
   longDescription: >-

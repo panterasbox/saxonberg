@@ -261,6 +261,12 @@ On `/stuff/agent/person` and `/stuff/agent/animal`. Then `--fix` removes the lin
 - Steps 8 and 9 plant rows in `os.tmpdir()` and run the gate with `--also <dir>`; nothing is written to the tree.
 - `e2e/tests/agent-rows-walk.spec.ts`: one station, the bar.
 
+**D15 (build, W2) — Ricky becomes alive.** `/world/terminus/realty/agent/ricky` was the one person row that never stated `lifecycleState: alive`, so he read `isAlive() === false`. Extending the person kind he now inherits it. Allowed in W2's `rows:diff` as the one unplanned difference. *Lens 3a decided it:* a land agent who talks to you is alive.
+
+**D16 (build, W0) — the initializer reader is shared, not per gate.** `literalInitializer(source, name)` in `pack-roots.ts` is the one reader; `lint:field-meta` calls it to refuse an `omitDefault` with no literal initializer (anywhere in the declaring file, not only the same class body), and `fieldMetaEntries` calls it to attach `FieldRule.default`.
+
+**D17 (build, W0) — the gate reuses `ratchet()`.** Arm D is `ratchet(GATE, …, 0, …)` after W1, which can never fall below zero, so no zero-specific verdict was written.
+
 ## ⭐⭐ Host placement
 
 | item | host | what composing it claims about the host's other composers | guard needed? | "no" on most hosts? |
@@ -324,6 +330,8 @@ Implements D1–D7, D9.
 
 **Commit:** `feat(agent-rows): W0 — fields say who-this-one-is, and lint:row-repeats counts`
 
+✅ **Done — `1c0893b3e`.** Measured exactly as planned: arm D 1,412, agent 219, thing/idea/place 4,098 / 4,666 / 993. Seen to fail with `--also`: one planted copied row → 1,414; three planted rows sharing a `behaviors` block and an institution → 225. ⚠ Surprise: the shell inherits the VS Code debugger bootloader through `NODE_OPTIONS`, and a `tsx` run hung for an hour at 0% CPU; every node command in this build runs with `NODE_OPTIONS= VSCODE_INSPECTOR_OPTIONS=`. ⚠ `.build-phase` refuses `lint:family` outside `suite`, so each wave runs the named gates one by one.
+
 ### W1 — the tree-wide dead-line deletion; arm D drops to 0
 
 Implements D8, D9.
@@ -341,6 +349,8 @@ Implements D8, D9.
 **Acceptance:** `rows:diff` empty; `lint:row-repeats` arm D 0; `lint:family` green; `pnpm test:near` and every touched pack's vitest green (this touches nearly every pack; it is still not `pnpm test`).
 
 **Commit:** `refactor(content): W1 — delete 1,412 dead lines; a dead line fails the gate`. The pre-commit hook counts deleted **files**, not lines; no override should be needed.
+
+✅ **Done — `61a8555e6`.** One `--fix` pass, 1,412 lines in 1,289 files; `rows:diff` empty over 3,178 rows. Eleven in-data comments that described a deleted line were removed or reworded by hand. Step 8 was done by running all 127 `lint:*` gates one at a time before and after and diffing their output: `lint:anatomy` (16 → 14 plans) and `lint:scaling` (24 → 22 species) lost rows through a raw reader and now read through `effectiveDoc`; `lint:census`'s ref counts fell with the restated refs on unchanged rows. Three pack tests read a raw `class:` and were updated (hinkley-hills, trade-apiculture, terminus's crossing stand-up).
 
 ### W2 — the kinds and the re-parenting
 
@@ -366,6 +376,8 @@ Implements D10–D12.
 **Acceptance:** the allowed diff and nothing else; `lint:family` green (`lint:pack-extends`, `lint:instanceable` 17 and 18, `lint:identity`, `lint:kept-animals` in particular); `test:near` and the vitest of `generic-objects`, `trade-fishing`, `trade-ranching`, `transport`, `trade-mining`, `trade-sericulture`, `test-fixtures` green. A world boot is part of W4, but boot once here if the pack dependency change is in doubt: the installer refuses a whole pack on a missing parent.
 
 **Commit:** `refactor(agents): W2 — an animal kind and a fish kind; alive is stated on the kinds`
+
+✅ **Done.** Only `extends:` lines were added by hand; `--fix` then removed 160 newly dead lines in 145 files (146 `lifecycleState`, the fish's six `class:` and `behaviors:`, the three `Beast` classes). `rows:diff` showed the five planned differences plus Ricky (D15). Agent pasted lines 68, as predicted.
 
 ### W3 — the rule, where an author meets it
 

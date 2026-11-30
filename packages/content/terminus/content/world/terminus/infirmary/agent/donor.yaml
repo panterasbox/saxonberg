@@ -9,7 +9,6 @@
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   shortDescription: donor on the couch
   keywords: [donor, couch]
   longDescription: |

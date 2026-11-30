@@ -5,7 +5,6 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Rosa Avila
   keywords: [rosa, avila, irrigator, farmer]
   pronouns: she

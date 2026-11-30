@@ -5,7 +5,6 @@ extends: /stuff/agent/person
 data:
   keywords: [stray, person]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   # ⭐ It answers to the venue (lint:identity): an unrostered Extra names its institution.
   institution: /world/testbed/idea/venue
   shortDescription: stray

@@ -7,7 +7,6 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Tobin Ash
   keywords: [tobin, ash, hand, "rearing hand", lad]
   alternateNames: ["tobin"]

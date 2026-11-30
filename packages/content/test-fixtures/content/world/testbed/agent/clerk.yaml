@@ -6,7 +6,6 @@ extends: /stuff/agent/person
 data:
   keywords: [clerk, counterhand]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   shortDescription: clerk
   longDescription: |
     A clerk with a pencil behind one ear, minding the shop counter.
