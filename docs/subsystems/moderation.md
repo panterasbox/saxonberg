@@ -6,8 +6,9 @@ the fiction** — nothing in the world reads the record, every view is
 `category: system` (like `committee`), and the verbs are afforded universally
 on `Persona` beside `office`.
 
-Shipped by the moderation go-live build (requirements:
-`docs/requirements/moderation-go-live-requirements.md`; the slate is
+Shipped by the moderation go-live build (MR !755; its requirements and plan
+are retired — `git log --all -- docs/plans/moderation-go-live-plan.md`; the
+slate is
 `docs/slates/society/moderation-slate.md`, which keeps what is not built —
 the Court, prison, the ladder, bouncers, YouTube/Kick moderation, house rules).
 
@@ -307,3 +308,16 @@ triage, house rules → moderation-slate. ⚠ Gaps: `chat history` replays are n
 filtered by ignore; ignoring a linked relay speaker; a refused sign-up has no
 distinct client message; a test-provisioned character's age often reads *not
 on record*.
+
+## History
+
+- **MR !755 (2026-11-30), review-round shifts worth knowing.** The build first
+  shipped nine top-level verbs; the owner folded them under nouns (`mod`,
+  `conduct`, `contacts ignore|block`) and five sibling subcommands renamed to
+  dodge `lint:subcommand-words` were reverted. The grant read moved off
+  `EmployedMixin` (on every Character, "none" almost everywhere) into
+  `ModerationLogic`; the global `Events.LineRetracted` gave way to holders-only
+  screens for game lines and the relay-owned `Events.RelayRetracted`; an
+  independent audit closed an unmasking path in ignore/block by line, gated the
+  account-key reads, and kept third parties' and DM lines out of by-name
+  evidence. The plan's decisions D22–D25 record each (retired with the plan).

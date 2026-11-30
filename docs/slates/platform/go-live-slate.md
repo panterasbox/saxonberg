@@ -19,7 +19,7 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 - **Platform events** — Twitch and Kick subscribe to chat only; no follows, subs, bits or raids.
 - **Show prep** — `/showprep` writes `docs/shows/DATE.md` and the assets; nothing loads it into the game.
 - **Giveaways** — zorkmids yes (`reserve override`, logged mint; `treasury appropriate`); standing cannot be granted.
-- **Moderation** — entirely unbuilt; designed in [moderation-slate](../society/moderation-slate.md).
+- **Moderation** — the go-live list shipped (MR !755, [moderation.md](../../subsystems/moderation.md)); the rest is designed in [moderation-slate](../society/moderation-slate.md).
 - **The MCP** — designed ([game-mcp-slate](./game-mcp-slate.md)), blocked on personal access tokens.
 
 ## The topics, in the order we design them
@@ -29,7 +29,7 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 | 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | to design |
 | 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | to design |
 | 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | to design |
-| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | designed; automod to widen |
+| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
 | 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | partly designed |
 | 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | partly designed |
 | 7 | **The night before** — the rundown into the game, the chapter button, the MCP as the prep agent's hands | for go-live | shows/README; game-mcp-slate | to design |

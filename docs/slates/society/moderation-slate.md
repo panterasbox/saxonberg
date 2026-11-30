@@ -1,7 +1,9 @@
 # Moderation slate — what moderators can do, in a world that polices acts as well as words
 
-> **Status: UNBUILT** — designed with the owner 2026-11-05 → 11-07, one question at a time. Nothing
-> in code: no mute, ban, report or mod-log verb exists. Forcing function: the owner going live on
+> **Status: PARTIAL** — designed with the owner 2026-11-05 → 11-07, one question at a time. ⭐ The
+> go-live list (§ 19, with § 25's host filter and the go-live slate's automod and emote-only) SHIPPED
+> in MR !755 (2026-11-30) → [moderation.md](../../subsystems/moderation.md); its sections here are
+> history until a compaction pass cuts them. Forcing function: the owner going live on
 > stream and inviting viewers into the game for chat (Twitch two-way through `tune`, YouTube and
 > Kick read-only through the relay). Shipped substrate it rides: the Office → committee → permission
 > doctrine ([governance.md](../../subsystems/governance.md)), grants as data on a seat
@@ -17,7 +19,7 @@
 > ⭐ **Holds and sentences (2026-11-10, § 14a):** mods are the executive and impose HOLDS; lasting
 > deprivations are SENTENCES that need a case; holds last until the weekly court day (the stream,
 > always public, the audience an advisory jury).
-> **Left:** everything in § 19 (the go-live list) · NPCs under moderation (§ 27) · the raid dial's shape · what the mod queue shows ·
+> **Left:** NPCs under moderation (§ 27) · the raid dial's shape · what the mod queue shows ·
 > channel domains · mod tiers · rehabilitation's own conversation · the re-entry ladder (§ 9, general)
 > · Kick's moderation events (unverified) · ⭐ (2026-11-18, § 23) local jurisdiction — a document per
 > information space carrying its house rules, the discoverability line, reach-bounded sentences, the
@@ -1367,7 +1369,7 @@ first is the owner's show at **Hallett's** ([halletts-slate](../world/halletts-s
 
 ## 26. ⭐⭐ Reuse ledger for the plan — build 0, the go-live list (2026-11-29)
 
-Surveyed at requirements ([moderation-go-live-requirements](../../requirements/moderation-go-live-requirements.md)).
+Surveyed at requirements (moderation-go-live, MR !755 — built; the requirements and plan are retired, and [moderation.md](../../subsystems/moderation.md) is what shipped).
 Every row is one the plan must account for: reuse, generalize, or say why it is genuinely new.
 
 | need | already doing the job (shipped) | build 0 |
