@@ -142,6 +142,12 @@ settings:
   - key: exertion.freshPct
     value: "70"
 
+  # ⭐ Sleep (sleep D5) — the loudness at or above which a sleeper's own
+  # name, said aloud as a whole word, wakes them: speaking (60 dB) does, a
+  # whisper (30 dB) does not.
+  - key: sleep.wakeNameDb
+    value: "60"
+
   # Endurance % a projected step may not leave the body under — the
   # double-shift refusal ("You're too tired for that.").
   - key: exertion.exhaustionFloorPct

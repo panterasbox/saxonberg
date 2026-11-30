@@ -302,8 +302,26 @@ export interface PainRead {
   dulled: boolean;
 }
 
-/** A second derived state below death; recoverable. */
-export type Consciousness = 'conscious' | 'unconscious' | 'dead';
+/**
+ * A second derived state below death; recoverable. ⭐ `asleep` (sleep D1)
+ * is the shallowest non-conscious state: the body is taken (`requiresAwake`
+ * refuses its verbs) and the room unseen, but it is WAKEABLE, still feels
+ * pain, keeps its grip, and counts as conscious on the operating table.
+ */
+export type Consciousness = 'conscious' | 'asleep' | 'unconscious' | 'dead';
+
+/** What woke a sleeper (sleep D3) — each has its own told line. */
+export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return';
+
+/** The answer to `fallAsleep` / `wake` (sleep D3): a refusal names its
+ * reason row (`reasons/<reason>.yaml`). */
+export type SleepAnswer =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: 'does-not-sleep' | 'sleep-standing' | 'asleep' | 'not-asleep' | 'shaker-asleep';
+      facts: Record<string, string>;
+    };
 
 /**
  * Per-part instance delta — only what differs from the shared BodyPlan
@@ -914,6 +932,16 @@ export interface Vitals {
   getConditionBand(): ConditionBand;
   getConsciousness(): Consciousness;
 
+  // ---------- ⭐ sleep (sleep D3) ----------
+  /** Does this body's species sleep at all (`Species.sleeps`, default true)? */
+  doesSleep(): boolean;
+  /** Fall asleep where you are — refused standing, mounted, already asleep,
+   * or by a body that does not sleep. Changes no posture. */
+  fallAsleep(): SleepAnswer;
+  /** Wake — yourself, shaken by `by`, by your name, by harm, or at a
+   * return. Relieves every affliction declaring `sleep`, and narrates. */
+  wake(cause: WakeCause, by?: Stuff): SleepAnswer;
+
   // ---------- locomotion coupling (the limp) ----------
   /**
    * Traversal endurance drain from locomotor wounds — the limp. A
@@ -1467,6 +1495,17 @@ function painAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/**
+ * ⭐ **A sleeper on `look`** (sleep S5). Anyone else sees *"They are
+ * asleep."*; yourself, nothing — the BODY row says it.
+ */
+function sleepAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  if (host === viewer || !MixinApi.isVitals(host)) return text;
+  if (host.getConsciousness() !== 'asleep') return text;
+  const line = 'They are asleep.';
+  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
 export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
   // A class DECLARATION, not an expression: legacy decorators are only
   // valid on declarations, and `adoptMaterialState` carries a security
@@ -1482,6 +1521,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       scarsAugmenter,
       shellAugmenter,
       painAugmenter,
+      sleepAugmenter,
     ];
 
     /**
@@ -1504,6 +1544,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/medical/undress.yaml',
         'platform/cmd/medical/dose.yaml',
         'platform/cmd/medical/tend.yaml',
+        // ⭐ Sleep (sleep N12) — a body with a consciousness can let it go,
+        // and come back (or shake someone else back).
+        'platform/cmd/posture/sleep.yaml',
+        'platform/cmd/posture/wake.yaml',
       ],
     };
 
@@ -2101,6 +2145,92 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return false;
     }
 
+    /** ⭐ Does an active affliction declare `sleep` (sleep D1)? The raw
+     * record read; {@link getConsciousness} is the answer (a deeper state
+     * wins over it). */
+    private isAsleepRecord(): boolean {
+      for (const c of this.conditions) {
+        if (c.kind !== 'affliction') continue;
+        const row = ConditionApi.conditions().need(c.templatePath);
+        if ((row?.getSignature() ?? []).some((e) => e.kind === 'sleep')) return true;
+      }
+      return false;
+    }
+
+    // ---------- ⭐ sleep (sleep D3) ----------
+
+    public doesSleep(): boolean {
+      const self = this as unknown as Stuff;
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
+      return species ? species.doesSleep() : true;
+    }
+
+    public fallAsleep(): SleepAnswer {
+      const self = this as unknown as Stuff;
+      const no = (reason: Extract<SleepAnswer, { ok: false }>['reason']): SleepAnswer => ({
+        ok: false,
+        reason,
+        facts: {},
+      });
+      if (!this.doesSleep()) return no('does-not-sleep');
+      if (this.getConsciousness() === 'asleep') return no('asleep');
+      if (MixinApi.isPosed(self)) {
+        const posture = self.getPosture();
+        if (posture === Postures.Stand || posture === Postures.Mounted) return no('sleep-standing');
+      }
+      this.afflict({ kind: 'affliction', templatePath: TemplatePaths.dormancyAsleep, stage: 0, elapsed: 0 });
+      if (MixinApi.isSensor(self)) {
+        MessageApi.scene(self)
+          .topic('self.body')
+          .toSelf(Mml.compose`You fall asleep.`)
+          .toPeers(Mml.compose`${Mml.actor(self)} falls asleep.`)
+          .send();
+      }
+      this.pokeBodyRow();
+      return { ok: true };
+    }
+
+    public wake(cause: WakeCause, by?: Stuff): SleepAnswer {
+      const self = this as unknown as Stuff;
+      if (this.getConsciousness() !== 'asleep') {
+        const facts: Record<string, string> = cause === 'self' ? { self: 'yes' } : { who: self.getPresentation() };
+        return { ok: false, reason: 'not-asleep', facts };
+      }
+      if (by !== undefined && MixinApi.isVitals(by) && by.getConsciousness() !== 'conscious') {
+        return { ok: false, reason: 'shaker-asleep', facts: {} };
+      }
+      for (const c of [...this.conditions]) {
+        if (c.kind !== 'affliction') continue;
+        const row = ConditionApi.conditions().need(c.templatePath);
+        if ((row?.getSignature() ?? []).some((e) => e.kind === 'sleep')) this.relieve(c);
+      }
+      // Eyes again: what a phone held while you slept can move now.
+      if (MixinApi.isComms(self)) self.noticeTuning();
+      if (cause !== 'return' && MixinApi.isSensor(self)) {
+        const line =
+          cause === 'shaken' && by !== undefined
+            ? Mml.compose`${Mml.actor(by)} shakes you awake.`
+            : cause === 'name'
+              ? Mml.compose`Someone says your name, and you wake.`
+              : cause === 'harm'
+                ? Mml.compose`You wake, hurt.`
+                : Mml.compose`You wake.`;
+        MessageApi.scene(self)
+          .topic('self.body')
+          .toSelf(line)
+          .toPeers(Mml.compose`${Mml.actor(self)} wakes.`)
+          .send();
+      }
+      this.pokeBodyRow();
+      return { ok: true };
+    }
+
+    /** Repaint this body's BODY row (its live subscription). */
+    private pokeBodyRow(): void {
+      const subject = (this as unknown as Stuff).getIdentityPath();
+      if (subject) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
+    }
+
     /** ⭐ The antibiotic multiplier on infection clearance (D10) — the
      * product of `clearance` `factor` over active afflictions (default 1).
      * Folded into `progressInfection`'s clearance term; NOT an arm. */
@@ -2196,7 +2326,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const was = this._reconcilingConditions;
       this._reconcilingConditions = true;
       try {
-        if (this.consciousnessRead() !== 'conscious') {
+        // ⭐ A sleeper still feels (sleep S13): only the unconscious and the
+        // dead are numb.
+        const state = this.consciousnessRead();
+        if (state !== 'conscious' && state !== 'asleep') {
           return { conscious: false, relief: 0, undulled: 'none', read: none };
         }
         const self = this as unknown as Stuff;
@@ -2515,6 +2648,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       ) {
         return 'unconscious';
       }
+      // ⭐ Sleep (sleep D1) — LAST, so the answer is always the deepest true
+      // one: a sleeper who bleeds out or is sedated reads `unconscious`.
+      if (this.isAsleepRecord()) return 'asleep';
       return 'conscious';
     }
 
@@ -3325,7 +3461,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         return no('unskilled', { label: op.label, band: op.competence.band });
       }
       if (!hand.capabilities.includes(op.instrument)) return no('wrong-kit', { label: op.label });
-      const conscious = this.getConsciousness() === 'conscious';
+      // ⭐ The knife wakes a sleeper (sleep D2): asleep counts as conscious.
+      const state = this.getConsciousness();
+      const conscious = state === 'conscious' || state === 'asleep';
       if (op.anaesthesia === 'required' && conscious) return no('needs-anaesthesia');
       // ⭐ Pain D12 — the body decides what its state costs the table.
       const D = HARM_DEFAULTS;
@@ -3903,9 +4041,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       } finally {
         this._reconcilingConditions = false;
       }
+      // ⭐ A sleeper keeps its grip (sleep D2): only going under lets go.
+      const holds = state === 'conscious' || state === 'asleep';
       const was = this._wasConscious;
-      this._wasConscious = state === 'conscious';
-      if (state !== 'conscious' && was !== false) {
+      this._wasConscious = holds;
+      if (!holds && was !== false) {
         self.releaseHeld();
       }
     }
@@ -4752,6 +4892,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // D19 — a new condition may move the notify horizon (e.g. a sepsis
       // seed with a symptomsAt). Rebook the one-shot alarm.
       this.rescheduleNotify();
+      // ⭐ Harm wakes a sleeper (sleep D3) — at the one door every harm
+      // driver uses. A poison (an affliction) does not: it is slow harm.
+      if ((condition.kind === 'trauma' || condition.kind === 'shock') && this.isAsleepRecord()) {
+        this.wake('harm');
+      }
       return true;
     }
 

@@ -34,6 +34,8 @@ examples:
   - cmd: assay the ore at the bench
     note: Name the bench when your own kit is also in reach
 controller: /trade/mining/idea/cmd/mining/AssayController
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   # Every sample in reach that carries a provenance stamp. ⚠ The
   # `requires:` IS the host set — a thing with no stamp is not a sample,

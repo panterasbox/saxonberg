@@ -1,0 +1,4 @@
+# A body whose species does not sleep (sleep S12) — a construct.
+facts: {}
+says: "You do not sleep."
+topic: act.deed

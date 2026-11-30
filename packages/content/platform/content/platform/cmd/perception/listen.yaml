@@ -13,6 +13,7 @@ help: |
   any of it.
 validators:
   - /lib/command/validators/requiresHearing
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

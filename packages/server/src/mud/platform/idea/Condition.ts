@@ -890,6 +890,17 @@ export type VitalEffect =
     }
   | {
       /**
+       * ⭐ **Sleep** (sleep D1) — READ, never integrated. While an active
+       * affliction declares this, `getConsciousness` returns `asleep` —
+       * the LAST read before `conscious`, so a sleeper who bleeds out, is
+       * sedated or is dying reads the deeper state. Unlike `sedation`, it
+       * is wakeable: `Vitals.wake` relieves every affliction declaring it
+       * (a shake, your name, harm, or your own `wake`).
+       */
+      kind: 'sleep';
+    }
+  | {
+      /**
        * ⭐ **Analgesia** (clinical-medicine D10) — READ, never integrated.
        * How much pain this condition dulls, `[0, 1]`. Read by
        * `Vitals.analgesiaRelief` — the strongest relief in force — which

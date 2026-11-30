@@ -956,6 +956,10 @@ export default class LookController extends CommandController<LookModel> {
       if (rest) parts.push(`${rest.phrase} ${rest.host.getPresentation()}`);
       else if (posture && posture !== Postures.Stand) parts.push(posture);
     }
+    // ⭐ Asleep where no bed says it (sleep S5) — on the floor, in a chair.
+    if (MixinApi.isVitals(target) && target.getConsciousness() === 'asleep' && !parts.some((p) => p.startsWith('asleep'))) {
+      parts.push('asleep');
+    }
     if (MixinApi.isEngaged(target)) {
       // The engagement's type is its activity, written as words.
       for (const e of target.getEngagements()) {

@@ -1,0 +1,5 @@
+# `sleep` standing or mounted (sleep S4): sitting is allowed; lie down to
+# sleep well.
+facts: {}
+says: "Lie down first."
+topic: act.deed

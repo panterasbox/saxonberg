@@ -31,6 +31,7 @@ help: |
   vehicle, use `ride` instead.
 validators:
   - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
 args:
   # ⭐ The way you drive it through, as `go` binds a way: an exit, never the
   # vehicle. (Found by the controllers-are-io drive: this slot asked for

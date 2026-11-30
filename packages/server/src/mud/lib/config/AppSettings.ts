@@ -2587,6 +2587,9 @@ export const AppSettingKeys = {
    * `fresh`; under it `tired`, under the pace floor `winded`, at the
    * exhaustion floor `spent`. The words the shelf and the cue use. */
   exertionFreshPct: "exertion.freshPct",
+  /** Sleep — the acoustic dB at or above which a sleeper's own name, said
+   * aloud as a whole word, wakes it (60 = `say`; a whisper does not). */
+  sleepWakeNameDb: "sleep.wakeNameDb",
   /** Exertion — endurance `%` a projected step may not leave the body
    * under; the double-shift refusal. */
   exertionExhaustionFloorPct: "exertion.exhaustionFloorPct",
@@ -3326,6 +3329,7 @@ export const AppSettingTiers: Readonly<
   exertionSuppressedPowerPerBand: "B",
   exertionPaceFloorPct: "B",
   exertionFreshPct: "B",
+  sleepWakeNameDb: "B",
   exertionExhaustionFloorPct: "B",
   exertionEfficiency: "B",
   exertionCombatExchangeW: "B",

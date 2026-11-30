@@ -12,6 +12,8 @@ help: |
 examples:
   - cmd: donate the bag
     note: Give a unit you are carrying
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: bag
     type: object

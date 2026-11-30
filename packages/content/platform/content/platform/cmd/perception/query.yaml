@@ -67,6 +67,7 @@ examples:
     note: What Bob wears and holds, grouped
 validators:
   - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
 args:
   # ⭐ A SET (maritime revision 2′): any query — a seed (`horizon`,
   # `peers`), the player's own how-many (`all brass`), a holder's things

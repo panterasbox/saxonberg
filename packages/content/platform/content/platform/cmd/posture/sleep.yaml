@@ -1,0 +1,26 @@
+verbs: [sleep]
+category: posture
+controller: /platform/idea/cmd/posture/SleepController
+description: "Fall asleep where you lie or sit."
+help: |
+  Fall asleep. Lie down first (`lie bed`, `lie on the ground`); you
+  can sleep sitting up too, but not as well. Standing, you are told to
+  lie down.
+
+  Asleep, your body is taken: you cannot look, speak, move or pick
+  anything up, and the room goes unseen — nobody's talk or comings and
+  goings reach you. Your mind is not taken: through an implant, a worn
+  headset, or by your own nature you can still `dm`, `reply` and
+  `chat`. A phone needs eyes, so it holds what comes in, and what you
+  send, until you wake.
+
+  What wakes you: `wake` yourself; someone else's `wake <you>`; your
+  own name said aloud (spoken, not whispered); or being hurt. A poison
+  or a quiet room does not.
+
+  How well you rest depends on what you lie on, what you wear (armor
+  and wet clothes rest badly) and the heat. Signing out is a night's
+  sleep where you lie.
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresConscious

@@ -1,0 +1,16 @@
+# Asleep — the third state of consciousness (sleep D1). The body is taken
+# (`requiresAwake` refuses its verbs) and the room goes unseen, but the
+# mind's channel stays open through a tuner that needs no eyes, and it is
+# WAKEABLE: a shake, your own name spoken aloud, harm, or your own `wake`
+# relieves it. Not `sedation` — a sedated body is under and cannot be woken.
+# Read by `Vitals.getConsciousness` LAST, so a deeper state always wins.
+class: /platform/idea/Condition
+data:
+  name: asleep
+  signature:
+    - { kind: sleep }
+  progression: null
+  resolution:
+    by: waking
+  observableSigns: [asleep, slow-breathing]
+  contagion: null

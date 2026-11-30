@@ -11,6 +11,7 @@ help: |
   optional. You need a working sense of smell for any of it.
 validators:
   - /lib/command/validators/requiresSmell
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

@@ -29,6 +29,7 @@ options:
     description: "Stop-condition: first-blood, yield, incapacitation, or death."
 validators:
   - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

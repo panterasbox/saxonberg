@@ -406,7 +406,10 @@ export function PosedMixin<TBase extends MixinConstructor>(Base: TBase) {
       const at = this.currentPostureBearingSlot();
       if (!at) return null;
       const posture = this.getPosture();
-      const phrase = REST_PHRASE[posture] ?? `${posture} on`;
+      // ⭐ A sleeper is *asleep on* its bed (sleep S5).
+      const self = this as unknown as Stuff;
+      const asleep = MixinApi.isVitals(self) && self.getConsciousness() === 'asleep';
+      const phrase = asleep ? 'asleep on' : (REST_PHRASE[posture] ?? `${posture} on`);
       return { phrase, host: at.host };
     }
 
