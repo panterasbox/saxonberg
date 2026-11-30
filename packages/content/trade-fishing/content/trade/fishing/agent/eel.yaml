@@ -7,7 +7,6 @@ data:
   _speciesPath: /stuff/idea/species/eel
   lifecycleState: alive
   shortDescription: eel
-  register: indefinite
   primaryKeyword: eel
   keywords: [eel, fish]
   longDescription: >-

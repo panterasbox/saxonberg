@@ -8,7 +8,6 @@ class: /platform/thing/Tool
 data:
   keywords: [bowstring, bowstrings, bow-string, "bow string", "linen bowstring"]
   shortDescription: linen bowstring
-  register: indefinite
   longDescription: >-
     A waxed linen string a little shorter than a bow, a loop worked into
     each end and the middle bound tight with a serving of finer thread

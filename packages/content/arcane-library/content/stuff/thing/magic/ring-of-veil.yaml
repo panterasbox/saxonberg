@@ -15,7 +15,6 @@ class: /system/arcana/thing/Ring
 data:
   shortDescription: thin silver ring
   keywords: [ring, thin, silver]
-  register: indefinite
   longDescription: >
     A plain band of silver, worn smooth on the inside. Held up to the
     light it seems a little less there than it should be.

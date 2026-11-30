@@ -10,7 +10,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: peace lily seed
   keywords: [seed, "lily seed", "peace lily seed", peace, lily]
-  register: indefinite
   longDescription: |
     A single dark seed, barely bigger than a peppercorn, in a twist of waxed paper.
   growsIntoPath: /trade/farming/thing/plant/peace-lily

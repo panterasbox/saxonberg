@@ -4,7 +4,6 @@ class: /platform/thing/ServingVessel
 data:
   shortDescription: rocks glass
   keywords: [rocks, tumbler, glass, old-fashioned-glass]
-  register: indefinite
   longDescription: A short, heavy-bottomed tumbler.
   category: rocks
   interiorBulk: true

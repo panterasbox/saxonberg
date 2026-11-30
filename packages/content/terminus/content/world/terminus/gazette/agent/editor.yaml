@@ -15,7 +15,6 @@ data:
   lifecycleState: alive
   alternateNames: [hesper, quill, editor]
   shortDescription: ink-stained editor with a notebook
-  register: indefinite
   longDescription: |
     A lean woman with ink on two fingers and a notebook she never closes, reading the chalkboards along the row the way other people read faces. She asks what things cost, writes it down, and does not argue with the answer.
   dispositions:

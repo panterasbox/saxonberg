@@ -13,7 +13,6 @@ class: /system/arcana/thing/Scroll
 data:
   shortDescription: scroll of identify
   keywords: [scroll, identify]
-  register: indefinite
   longDescription: >
     A tight roll of vellum dense with shifting glyphs. Read it upon a
     thing and its true nature surfaces in the margins for a moment.

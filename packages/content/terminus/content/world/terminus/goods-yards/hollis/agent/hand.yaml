@@ -15,7 +15,6 @@ data:
   lifecycleState: alive
   alternateNames: [bram, tull]
   shortDescription: cheerful bottling hand in a Hollis-red cap
-  register: indefinite
   longDescription: |
     A cheerful, round-faced man in a red company cap who whistles the Hollis jingle without noticing and stacks cases label-out.
   dispositions:

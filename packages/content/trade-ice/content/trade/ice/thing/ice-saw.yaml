@@ -5,7 +5,6 @@ class: /trade/ice/thing/IceSaw
 data:
   keywords: [saw, "ice saw", ice-saw]
   shortDescription: ice saw
-  register: indefinite
   longDescription: >-
     A saw nearly as tall as a man, its single handle crossways at the top
     and its teeth a finger long, raked to bite on the down stroke.

@@ -4,7 +4,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: earthenware jug
   keywords: [jug, "earthenware jug"]
-  register: indefinite
   longDescription: A round-bellied earthenware jug with a lip for pouring.
   category: jug
   interiorBulk: true

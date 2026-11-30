@@ -14,7 +14,6 @@ class: /platform/thing/Thing
 data:
   keywords: [spile, spout, tap, "sap spile"]
   shortDescription: spile
-  register: indefinite
   longDescription: >-
     A short length of elder with the pith pushed out of it, whittled to a
     taper at one end and notched at the other to hang a pail from.

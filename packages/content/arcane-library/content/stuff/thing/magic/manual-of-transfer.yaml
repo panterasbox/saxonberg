@@ -13,7 +13,6 @@ class: /system/arcana/thing/Spellbook
 data:
   shortDescription: stitched trade manual
   keywords: [manual, stitched, trade]
-  register: indefinite
   longDescription: >
     A cheap workshop binding, thickened by damp and re-sewn twice. Most
     of it is tables. The margins carry three different hands arguing

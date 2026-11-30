@@ -13,7 +13,6 @@ class: /platform/thing/Bottle
 data:
   shortDescription: "can"
   keywords: [can, tin, empty]
-  register: indefinite
   longDescription: "A 330 mL aluminium can — drawn in one piece, lined, the lid seamed on. It weighs almost nothing."
   # The VESSEL KIND — the tie between this row and every product
   # that is this vessel filled (an emptied one counts and reads as this).

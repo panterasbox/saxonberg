@@ -9,7 +9,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: unglazed streak plate
   keywords: [plate, streak, porcelain, "streak-plate"]
-  register: indefinite
   longDescription: >-
     A square of unglazed white porcelain, scored all over with coloured
     lines — rust, black, brassy yellow, a green nobody can name. Drag a

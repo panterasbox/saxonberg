@@ -4,7 +4,6 @@ class: /platform/thing/CompoundingVessel
 data:
   shortDescription: casein pot
   keywords: [pot, "casein pot"]
-  register: indefinite
   longDescription: A small earthenware pot with a stirring stick.
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 1

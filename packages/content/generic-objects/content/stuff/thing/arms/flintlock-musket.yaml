@@ -15,7 +15,6 @@ class: /platform/thing/equipment/Launcher
 data:
   shortDescription: flintlock musket
   keywords: [musket, flintlock, gun, firearm]
-  register: indefinite
   longDescription: >
     A long-barrelled piece with a walnut stock and a brass-furnished
     lock, the frizzen scarred bright where the flint has bitten it. Heavy

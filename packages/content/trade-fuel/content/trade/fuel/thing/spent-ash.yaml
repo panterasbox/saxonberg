@@ -6,7 +6,6 @@ class: /platform/thing/Good
 data:
   shortDescription: heap of spent ash
   keywords: ["spent ash", "spent ashes", heap, "heap of spent ash"]
-  register: indefinite
   longDescription: >-
     Wet grey ash, packed down and leached out. Whatever bite it had went
     into the lye.

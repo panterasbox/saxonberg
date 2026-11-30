@@ -10,7 +10,6 @@ class: /trade/ranching/agent/WorkingAnimal
 data:
   shortDescription: rough-coated collie
   keywords: [dog, collie, sheepdog, rough-coated]
-  register: indefinite
   longDescription: >-
     A rough-coated collie with one ear up, lying flat with its chin on
     its paws and its eyes on the stock. It has not blinked in a while.

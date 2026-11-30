@@ -130,7 +130,10 @@ describe("one lot ships already sold", () => {
     const programme = read(`${HINKLEY}/idea/house-programme.yaml`);
     expect(programme.data?.buildings).toEqual([`/${HINKLEY}/idea/house-building`]);
     const building = read(`${HINKLEY}/idea/house-building.yaml`);
-    expect(building.class).toBe("/system/residence/idea/HoldingBuilding");
+    // Its class is the holding-building kind's, inherited — a row states only
+    // what is its own (agent-rows W1 deleted the restated `class:`).
+    expect(building.extends).toBe("/system/residence/idea/holding-building");
+    expect(building.class).toBeUndefined();
     expect(building.data?.extent).toBe(`/${HINKLEY}/house/indoors`);
     expect(building.data?.entrance).toBe(`/${HINKLEY}/house/indoors/hall`);
   });

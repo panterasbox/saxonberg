@@ -7,7 +7,6 @@ class: /platform/thing/Book
 data:
   shortDescription: notebook
   keywords: [notebook, book, journal]
-  register: indefinite
   longDescription: A plain notebook, its boards covered in grey paper.
   _materialPath: /stuff/idea/material/organic/paper
   mass: 0.15

@@ -5,7 +5,6 @@ class: /platform/thing/Timber
 data:
   keywords: [stilt, stilts, plough-stilt, "plough handle", plough-handle]
   shortDescription: plough stilt
-  register: indefinite
   longDescription: >-
     A long wooden handle with a gentle bend at the top where the hand
     goes, a tenon cut at the foot and a peg hole through it.

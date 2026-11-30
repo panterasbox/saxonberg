@@ -19,7 +19,6 @@ class: /system/arcana/thing/Wand
 data:
   shortDescription: slender ashwood wand
   keywords: [wand, slender, ashwood]
-  register: indefinite
   longDescription: >
     A finger-length rod of pale ash, banded at the grip with tarnished
     brass. Held still, it is faintly warm.

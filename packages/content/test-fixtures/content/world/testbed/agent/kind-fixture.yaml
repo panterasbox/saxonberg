@@ -4,7 +4,6 @@
 # own, and `kind-child-removes` drops it with a stated reason.
 # ⚠ TEST-ONLY. `clone /world/testbed/agent/kind-fixture` is refused.
 abstract: true
-class: /platform/agent/Extra
 # A kind may extend a kind: this one is a person first.
 extends: /stuff/agent/person
 data:

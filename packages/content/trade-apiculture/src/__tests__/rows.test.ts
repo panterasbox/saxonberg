@@ -45,7 +45,9 @@ describe('the hive rows', () => {
     const plain = thing('hive');
     const thick = thing('thick-hive');
     expect(thick.extends).toBe('/trade/apiculture/thing/hive');
-    expect(thick.class).toBe('/trade/apiculture/thing/Hive');
+    // The class is the plain hive's, inherited — not restated (agent-rows W1).
+    expect(plain.class).toBe('/trade/apiculture/thing/Hive');
+    expect(thick.class).toBeUndefined();
     // What the child changes: the wall, the prose, the weight. Not the
     // capacities, not the species, not the mechanism.
     const enclosure = thick.data?.enclosure as { thicknessM: number };

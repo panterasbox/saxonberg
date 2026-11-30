@@ -1,7 +1,6 @@
 # The testbed host — the venue's `host` on its roster every day around the
 # clock, in the hall (test-world-lifecycle D2).
 # ⚠ TEST-ONLY.
-class: /platform/agent/Extra
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
 extends: /stuff/agent/person
 data:
@@ -9,7 +8,6 @@ data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive
   shortDescription: host
-  register: indefinite
   longDescription: |
     A person in plain clothes who keeps the hall, nodding to whoever comes in.
   # ⭐ The crowd drives' "somebody who stays put": greets each arrival in

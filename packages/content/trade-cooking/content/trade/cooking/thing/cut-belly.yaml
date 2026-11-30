@@ -11,7 +11,6 @@ class: /platform/thing/Cut
 data:
   shortDescription: belly
   keywords: [belly, flank, cut]
-  register: indefinite
   longDescription: >-
     A flat slab of layered lean and fat off the wall of the abdomen.
   _materialPath: /stuff/idea/material/tissue/muscles/belly

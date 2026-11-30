@@ -2,7 +2,6 @@ class: /platform/thing/equipment/DisguiseGarment
 data:
   shortDescription: deep grey hood
   keywords: [hood, deep, grey]
-  register: indefinite
   longDescription: >
     A plain grey hood of coarse wool, cut deep enough to throw a face
     into shadow. Drawn up, it leaves little to recognize but a shape.

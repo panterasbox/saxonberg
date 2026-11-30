@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pack saddle
   keywords: [saddle, "pack saddle", crosstree, tack]
-  register: indefinite
   longDescription: >
     A sawbuck of two crossed wooden trees on felt pads, with breeching and
     breast straps and a hook at each end for a pannier.

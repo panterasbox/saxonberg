@@ -15,7 +15,6 @@ data:
   censusKey: spirit:rum-light
   shortDescription: bottle of light rum
   keywords: [rum, bottle, spirit, light, "bottle of light rum"]
-  register: indefinite
   longDescription: A clear bottle of light rum, the label a bare stamp.
   category: spirit-bottle
   interiorBulk: true

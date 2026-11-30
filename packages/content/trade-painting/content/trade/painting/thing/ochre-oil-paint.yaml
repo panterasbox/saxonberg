@@ -5,7 +5,6 @@ class: /trade/painting/thing/PaintPot
 data:
   shortDescription: pot of ochre paint
   keywords: [pot, "paint pot", "ochre paint", paint, ochre, "pot of ochre paint"]
-  register: indefinite
   longDescription: >-
     A tin pot of thick yellow ochre paint under a skin of oil, a stick
     standing in it.

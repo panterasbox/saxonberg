@@ -5,7 +5,6 @@ class: /trade/diving/thing/Spear
 data:
   shortDescription: fish spear
   keywords: [spear, "fish spear", gig]
-  register: indefinite
   longDescription: >-
     A short ash shaft with a barbed iron head, three tines splayed like a
     hand, and a wrist loop of cord at the butt.

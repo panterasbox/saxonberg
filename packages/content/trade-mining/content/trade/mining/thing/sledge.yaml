@@ -4,7 +4,6 @@ class: /platform/thing/Tool
 data:
   keywords: [sledge, sledgehammer, maul, long-hafted]
   shortDescription: long-hafted sledge
-  register: indefinite
   longDescription: >-
     A heavy square head on a haft long enough to need both hands and
     most of the room.

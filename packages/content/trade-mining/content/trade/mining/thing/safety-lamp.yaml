@@ -26,7 +26,6 @@ class: /platform/thing/Lamp
 data:
   shortDescription: gauze safety lamp
   keywords: [lamp, "safety lamp", davy, gauze, light]
-  register: indefinite
   longDescription: |
     A squat brass oil lamp inside a tall cylinder of fine wire gauze, with a hooked handle and a thumbscrew to raise the wick. The gauze is black with soot and dented where it has been dropped, and through it the flame shows only as a dull smudge — which is the price of it, and worth paying.
   _materialPath: /stuff/idea/material/element/copper

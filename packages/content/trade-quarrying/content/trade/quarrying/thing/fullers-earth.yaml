@@ -5,7 +5,6 @@ class: /trade/quarrying/thing/Lump
 data:
   keywords: [earth, fuller, "fuller's earth", lump, "lump of fuller's earth"]
   shortDescription: lump of fuller's earth
-  register: indefinite
   longDescription: >-
     A soft grey-green lump that crumbles to a soapy powder between your
     fingers.

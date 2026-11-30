@@ -4,7 +4,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: wool work shirt
   keywords: [shirt, "work shirt", flannel, wool]
-  register: indefinite
   longDescription: >
     A heavy shirt of grey wool flannel with long sleeves and a band collar, patched at one elbow.
   slotClaims:

@@ -10,7 +10,6 @@ data:
   lifecycleState: alive
   keywords: [mule, "pack mule", animal]
   shortDescription: pack mule
-  register: indefinite
   longDescription: >-
     A rangy brown mule with long ears and a pale muzzle, standing hipshot
     with the air of an animal that has carried more than this and knows

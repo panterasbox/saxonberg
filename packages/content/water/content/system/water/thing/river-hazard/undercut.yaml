@@ -5,7 +5,6 @@ class: /system/water/thing/RiverHazard
 data:
   shortDescription: undercut bank
   keywords: [undercut, bank, roots, hollow]
-  register: indefinite
   longDescription: >-
     The current has eaten the bank away underneath, leaving a dark hollow among the roots where the water goes in and does not come straight back out.
   hazardKind: undercut

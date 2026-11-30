@@ -5,5 +5,4 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: brass standpipe
   keywords: [standpipe, tap, pipe, brass]
-  register: indefinite
   longDescription: A brass standpipe over a drain grate, its handle polished bright.

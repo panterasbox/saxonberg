@@ -12,7 +12,6 @@ data:
   lifecycleState: alive
   alternateNames: [pell, ortane]
   shortDescription: quick Goodkin runner
-  register: indefinite
   longDescription: |
     A wiry young man in a Goodkin-grey field jacket, a carry-cooler
     slung at his hip, forever half-turned toward the door as though the

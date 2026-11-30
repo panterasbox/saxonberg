@@ -6,7 +6,6 @@ class: /trade/painting/thing/GluePot
 data:
   shortDescription: glue pot
   keywords: [pot, "glue pot"]
-  register: indefinite
   longDescription: A heavy iron pot in a water jacket, crusted brown at the rim with old glue.
   _materialPath: /stuff/idea/material/element/iron
   mass: 3

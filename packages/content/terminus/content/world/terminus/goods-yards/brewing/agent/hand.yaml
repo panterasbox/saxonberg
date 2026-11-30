@@ -18,7 +18,6 @@ data:
   lifecycleState: alive
   alternateNames: ["tamsin", "roke"]
   shortDescription: "broad brewer's hand in a rubber apron"
-  register: indefinite
   longDescription: |
     A broad-shouldered hand in a rubber apron, forearms like hawsers from rolling kegs. Smells of malt.
   dispositions:

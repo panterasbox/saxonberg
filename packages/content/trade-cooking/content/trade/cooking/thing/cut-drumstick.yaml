@@ -11,7 +11,6 @@ class: /platform/thing/Cut
 data:
   shortDescription: drumstick
   keywords: [drumstick, cut]
-  register: indefinite
   longDescription: >-
     A bird's lower leg, dark meat tight around a single bone.
   _materialPath: /stuff/idea/material/tissue/muscles/shank

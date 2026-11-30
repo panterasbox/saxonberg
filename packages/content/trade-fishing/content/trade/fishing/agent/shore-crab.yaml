@@ -5,7 +5,6 @@ data:
   _speciesPath: /stuff/idea/species/shore-crab
   lifecycleState: alive
   shortDescription: shore crab
-  register: indefinite
   primaryKeyword: crab
   keywords: [crab, shore, shore-crab]
   longDescription: >-

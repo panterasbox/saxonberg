@@ -6,7 +6,6 @@ class: /platform/thing/equipment/PortableLight
 data:
   shortDescription: wall lamp
   keywords: [lamp, light, "wall lamp"]
-  register: indefinite
   longDescription: >-
     A lamp on a bracket on the wall, lit.
   mass: 3

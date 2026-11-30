@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: fire poker
   keywords: [poker, fire-poker, rod, fire]
-  register: indefinite
   longDescription: |
     A straight iron rod with a knurled grip and a bent working tip. The first thing an apprentice forges, and the last tool a hearth gives up.
   constructionForm: hafted

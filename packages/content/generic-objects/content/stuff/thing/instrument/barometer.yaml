@@ -23,7 +23,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: aneroid barometer
   keywords: [barometer, aneroid]
-  register: indefinite
   longDescription: A dial-faced barometer calibrated in pascals. Tap to read the local atmospheric pressure.
   capabilities: [barometry]
   mass: 0.5

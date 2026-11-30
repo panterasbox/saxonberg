@@ -19,7 +19,6 @@ class: /trade/forestry/thing/Bole
 data:
   shortDescription: felled trunk
   keywords: [bole, trunk, tree, felled]
-  register: indefinite
   longDescription: |
     The whole length of a tree, lying where it came down, the crown lopped and the butt still white where the axe went through. Far too much for any one back.
   _materialPath: /stuff/idea/material/wood/oak

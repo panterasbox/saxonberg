@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Launcher
 data:
   shortDescription: flintlock pistol
   keywords: [pistol, flintlock, gun, firearm, "flintlock pistol"]
-  register: indefinite
   longDescription: >
     A short-barreled flintlock with a walnut stock that ends in a brass
     cap, heavy for its size. It fires once, and then it is a club until

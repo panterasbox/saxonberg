@@ -14,7 +14,6 @@ class: /platform/thing/Tool
 data:
   keywords: [gauge, "pressure gauge", manometer, bourdon]
   shortDescription: pressure gauge
-  register: indefinite
   longDescription: >-
     A flattened brass tube coiled into most of a circle, with a needle
     geared off the end of it and a dial behind that. Put pressure in the

@@ -10,7 +10,6 @@ data:
   censusKey: pantry:syrup
   shortDescription: "bottle of simple syrup"
   keywords: [syrup, simple-syrup, bottle, simple, "bottle of simple syrup"]
-  register: indefinite
   longDescription: "A half-litre bottle of clear sugar syrup, the cork sticky."
   category: syrup-bottle
   interiorBulk: true

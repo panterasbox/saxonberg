@@ -4,7 +4,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: jar of barm
   keywords: [jar, barm, culture]
-  register: indefinite
   longDescription: A wired glass jar of tan, bready sediment — the house yeast.
   category: culture-jar
   interiorBulk: true

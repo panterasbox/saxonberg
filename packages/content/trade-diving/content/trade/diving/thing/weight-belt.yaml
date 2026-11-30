@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: weight belt
   keywords: [belt, "weight belt", weights, lead]
-  register: indefinite
   longDescription: >-
     A broad canvas belt threaded with pigs of lead, with a single quick
     buckle at the front that a cold hand can find.

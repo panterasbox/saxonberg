@@ -4,7 +4,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: load-bearing vest
   keywords: [vest, waistcoat, leather, load-bearing, "load-bearing vest"]
-  register: indefinite
   longDescription: >
     A sleeveless vest of heavy leather, laced at the sides, with iron
     rings riveted across the chest and two flapped pockets at the waist.

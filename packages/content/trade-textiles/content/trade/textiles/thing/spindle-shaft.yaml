@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [spindle-shaft, "spindle shaft", "spindle stick", stick]
   shortDescription: spindle shaft
-  register: indefinite
   longDescription: >-
     A slender whittled stick of oak about a handspan and a half long,
     swelling slightly a third of the way down and cut with a spiral notch

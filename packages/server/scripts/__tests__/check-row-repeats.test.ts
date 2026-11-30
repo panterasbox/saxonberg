@@ -16,7 +16,6 @@ import {
   fixText,
   branchOf,
   main,
-  DEAD_CEILING,
   PASTED_CEILINGS,
 } from "../check-row-repeats";
 import {
@@ -197,7 +196,6 @@ describe("arm P — pasted lines", () => {
 describe("the ratchet", () => {
   it("holds the tree at or below its marks, above zero where armed", () => {
     // The invariant, never the number (lint-family.md, lesson 2).
-    expect(DEAD_CEILING).toBeGreaterThanOrEqual(0);
     expect(PASTED_CEILINGS.agent).toBeGreaterThan(0);
     expect(main([])).toBe(0);
   }, 120_000);

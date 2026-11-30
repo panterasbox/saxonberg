@@ -23,7 +23,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: calibrated hygrometer
   keywords: [hygrometer, calibrated]
-  register: indefinite
   longDescription: A small instrument with a hair-tension dial that registers relative humidity as a percentage.
   capabilities: [hygrometry]
   mass: 0.3

@@ -14,7 +14,6 @@ data:
   lifecycleState: alive
   alternateNames: ["odell", "rourke"]
   shortDescription: "warden of the ways, a lamp-key on his belt"
-  register: indefinite
   longDescription: |
     A spare, weathered man with a brass lamp-key on his belt and a ledger under his arm. He keeps the valley's lamps lit and its oil bought, and he knows to the litre how many nights are left in the shed.
   dispositions:

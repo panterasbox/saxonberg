@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: leather belt
   keywords: [belt, leather, strap, "leather belt"]
-  register: indefinite
   longDescription: >
     A plain belt of oak-tanned leather with an iron buckle, worn soft
     where it bends and punched with more holes than anyone needs.

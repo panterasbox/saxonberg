@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: wide utility belt
   keywords: [belt, utility, wide, "utility belt", "wide utility belt"]
-  register: indefinite
   longDescription: >
     A broad belt of doubled bridle leather, stitched along both edges and
     studded with brass rings and loops for whatever a working day wants

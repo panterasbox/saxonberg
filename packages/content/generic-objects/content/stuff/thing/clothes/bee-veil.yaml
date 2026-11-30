@@ -12,7 +12,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: bee veil
   keywords: [veil, "bee veil", net, hat]
-  register: indefinite
   longDescription: >
     A wide-brimmed hat with a cylinder of black horsehair netting hanging
     from it, drawn in under the arms with tapes. You can see out of it

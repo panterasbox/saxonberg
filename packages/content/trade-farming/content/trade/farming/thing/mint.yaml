@@ -5,7 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: sprig of mint
   keywords: [mint, produce, sprig]
-  register: indefinite
   longDescription: "A sprig of fresh mint."
   _materialPath: /trade/farming/idea/material/mint
   gradeBand: fair

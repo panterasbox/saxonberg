@@ -5,7 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: lime
   keywords: [lime, limes, produce]
-  register: indefinite
   longDescription: "A green lime, waxy-skinned."
   _materialPath: /trade/farming/idea/material/lime
   gradeBand: fair

@@ -5,7 +5,6 @@ class: /trade/glass/thing/Sheet
 data:
   keywords: [cylinder, "glass cylinder", muff, blank]
   shortDescription: glass cylinder
-  register: indefinite
   longDescription: >-
     A blown cylinder of glass, both ends cut away, ready to be scored down
     its length and opened flat into a pane.

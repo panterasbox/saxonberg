@@ -6,7 +6,6 @@ class: /platform/thing/DryingRack
 data:
   shortDescription: clothes line
   keywords: [line, "clothes line", "washing line", rope, pegs]
-  register: indefinite
   longDescription: A rope strung taut between two posts, with a bag of wooden pegs hung on one of them.
   airExposure: 1
   placements: [/platform/placements/on, /platform/placements/from]

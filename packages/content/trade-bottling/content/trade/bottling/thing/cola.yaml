@@ -6,7 +6,6 @@ data:
   censusKey: mixer:cola
   shortDescription: "bottle of cola"
   keywords: [cola, coke, bottle, mixer, "bottle of cola"]
-  register: indefinite
   longDescription: "A one-litre screw-capped bottle of cola, the bottling floor's plain label."
   category: mixer-bottle
   interiorBulk: true

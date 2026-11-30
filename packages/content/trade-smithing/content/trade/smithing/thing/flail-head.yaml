@@ -3,7 +3,6 @@ class: /platform/thing/Tool
 data:
   keywords: [head, flail-head]
   shortDescription: flail head
-  register: indefinite
   longDescription: >-
     A studded iron ball on a short length of forged chain ending in a ring.
   mass: 0.55

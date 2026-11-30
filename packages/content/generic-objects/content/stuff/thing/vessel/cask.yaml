@@ -22,7 +22,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: cask
   keywords: [cask, barrel, oak, empty]
-  register: indefinite
   longDescription: >-
     An oak cask, thirty staves bellied in a ring and hooped in black
     iron, the bung-hole sitting up.

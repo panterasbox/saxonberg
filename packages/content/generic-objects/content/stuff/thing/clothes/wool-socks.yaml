@@ -4,7 +4,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of wool socks
   keywords: [socks, "wool socks", stockings, wool, knit]
-  register: indefinite
   longDescription: >
     Thick knitted socks of undyed wool, darned at the heel.
   slotClaims:

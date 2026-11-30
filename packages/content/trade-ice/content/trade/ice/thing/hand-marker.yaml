@@ -5,7 +5,6 @@ class: /trade/ice/thing/IceMarker
 data:
   keywords: [marker, "hand marker", "ice marker", groover]
   shortDescription: hand ice marker
-  register: indefinite
   longDescription: >-
     A heavy iron runner with a row of teeth along its keel, on a pair of
     handles; pushed across the ice it leaves a straight groove.

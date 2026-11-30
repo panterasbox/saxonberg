@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [billhook, bill, hook, heavy, "heavy billhook"]
   shortDescription: heavy billhook
-  register: indefinite
   longDescription: >-
     A curved blade on a short handle, ground on the inside of the hook.
     One stroke takes a stool of hazel off at the ankle.

@@ -2,7 +2,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of canvas shoes
   keywords: [shoes, pair, canvas]
-  register: indefinite
   longDescription: >
     Simple lace-up canvas shoes, broken in at the heel. Good for a long
     day of crossing campus and not much else.

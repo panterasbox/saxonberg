@@ -7,7 +7,6 @@ data:
   _speciesPath: /stuff/idea/species/grey-mullet
   lifecycleState: alive
   shortDescription: grey mullet
-  register: indefinite
   primaryKeyword: mullet
   keywords: [mullet, grey, fish]
   longDescription: >-

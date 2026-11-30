@@ -5,7 +5,6 @@ class: /platform/thing/Good
 data:
   shortDescription: length of iron pipe
   keywords: ["iron pipe", pipe, length, iron]
-  register: indefinite
   longDescription: >-
     Three metres of black cast-iron pipe, a plain spigot at one end and a
     flared hub at the other, rough from the sand it was cast in.

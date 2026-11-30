@@ -3,7 +3,6 @@
 # twice the wage*, which is the decision the trade is actually about.
 #
 # ⚠ No brain — see `roustabout-a.yaml` for why that is deliberate.
-class: /platform/agent/Extra
 extends: /stuff/agent/person
 data:
   costume:
@@ -12,7 +11,6 @@ data:
   lifecycleState: alive
   keywords: [roustabout, hand, driller, squat]
   shortDescription: squat roustabout
-  register: indefinite
   longDescription: >-
     Short, wide and entirely unhurried, sitting on the end of a bench
     with his boots off and his socks steaming. He has the look of

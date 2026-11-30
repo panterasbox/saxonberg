@@ -6,7 +6,6 @@ class: /trade/sericulture/agent/Silkworm
 data:
   shortDescription: silkworm
   keywords: [silkworm, worm, caterpillar, larva]
-  register: indefinite
   longDescription: >-
     A fat, pale grey caterpillar as long as a finger, its head rising and
     falling as it feels for leaf.

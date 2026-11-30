@@ -9,7 +9,6 @@
 class: /platform/thing/Feeder
 data:
   shortDescription: shallow tin saucer
-  register: indefinite
   primaryKeyword: saucer
   keywords: [saucer, dish, tin]
   longDescription: >-

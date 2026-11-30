@@ -5,7 +5,6 @@ class: /platform/thing/Timber
 data:
   keywords: [haft, straight-haft, "straight haft", helve]
   shortDescription: straight haft
-  register: indefinite
   longDescription: >-
     A straight wooden helve, octagonal at the grip and rounded where
     a head is meant to go on, a wedge slot sawn down the top end.

@@ -7,7 +7,6 @@ data:
   _speciesPath: /stuff/idea/species/brown-trout
   lifecycleState: alive
   shortDescription: brown trout
-  register: indefinite
   primaryKeyword: trout
   keywords: [trout, brown, fish]
   longDescription: >-

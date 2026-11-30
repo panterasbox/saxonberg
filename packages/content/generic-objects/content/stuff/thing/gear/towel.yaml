@@ -5,7 +5,6 @@ class: /platform/thing/Cloth
 data:
   shortDescription: towel
   keywords: [towel, "linen towel"]
-  register: indefinite
   longDescription: A long linen towel, loosely woven and soft with washing, frayed a little at one end.
   _materialPath: /stuff/idea/material/textile/linen
   mass: 0.5

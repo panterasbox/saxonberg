@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of rubber gloves
   keywords: [gloves, "rubber gloves", pair, rubber]
-  register: indefinite
   longDescription: >
     Thick black gloves of cured rubber with long gauntlet cuffs, stiff at
     the fingertips and smelling of sulfur.

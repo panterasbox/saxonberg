@@ -5,7 +5,6 @@ class: /platform/thing/Tool
 data:
   keywords: [blade, froe-blade]
   shortDescription: froe blade
-  register: indefinite
   longDescription: >-
     A thick straight blade a foot long with a round eye forged at one end, sharp on one edge and broad on the back.
   mass: 1.1

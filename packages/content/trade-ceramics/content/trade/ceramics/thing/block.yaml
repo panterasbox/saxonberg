@@ -3,7 +3,6 @@ class: /trade/ceramics/thing/Brick
 data:
   shortDescription: clay block
   keywords: [block, brick]
-  register: indefinite
   longDescription: >-
     A squared block of clay.
   _materialPath: /stuff/idea/material/earth/clay

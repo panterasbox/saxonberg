@@ -16,7 +16,6 @@ data:
   _speciesPath: /stuff/idea/species/cat
   lifecycleState: alive
   shortDescription: thin cat
-  register: indefinite
   primaryKeyword: cat
   keywords: [cat, thin, stray, moggy]
   longDescription: >-

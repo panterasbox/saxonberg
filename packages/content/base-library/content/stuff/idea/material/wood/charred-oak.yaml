@@ -10,7 +10,6 @@
 # (the cask's bill names this row as its `refire:`).
 #
 # ⭐ It `extends:` oak: it IS oak, burnt, and keeps oak's every other figure.
-class: /platform/idea/material/Wood
 extends: /stuff/idea/material/wood/oak
 data:
   # ⭐ Decomposition: what breaks it down in its surroundings (progress per game year at a driver of 1).

@@ -6,7 +6,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: kermes oak
   keywords: [oak, "kermes oak", kermes, shrub, tree]
-  register: indefinite
   longDescription: |
     A dense, prickly evergreen oak no taller than a man, its holly-like leaves dusty grey-green; here and there on the twigs sit small round red swellings like berries.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/coccifera

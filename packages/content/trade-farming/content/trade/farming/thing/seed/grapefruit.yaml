@@ -5,7 +5,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: packet of grapefruit seed
   keywords: [seed, seeds, "grapefruit seed", grapefruit, packet]
-  register: indefinite
   longDescription: |
     A paper packet of grapefruit pips, big as beans.
   growsIntoPath: /trade/farming/thing/plant/grapefruit

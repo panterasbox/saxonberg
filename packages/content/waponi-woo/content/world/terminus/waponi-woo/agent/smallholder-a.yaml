@@ -7,7 +7,6 @@ data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   lifecycleState: alive
   shortDescription: smallholder with a basket of cane setts
-  register: indefinite
   longDescription: |
     A small, quick woman in a wide hat who grows cane on her own piece and sells it at the estate's scale, and says so to anyone who asks.
   dispositions:

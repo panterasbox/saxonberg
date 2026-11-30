@@ -13,7 +13,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: heavy wool greatcoat
   keywords: [greatcoat, coat, wool, heavy]
-  register: indefinite
   longDescription: >
     A heavy greatcoat of boiled grey wool that comes down past the knee,
     with a deep collar that turns up against the wind and horn buttons the

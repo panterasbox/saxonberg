@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: rubber apron
   keywords: [apron, "rubber apron", rubber]
-  register: indefinite
   longDescription: >
     A heavy apron of black cured rubber from the chest to below the knee,
     with a moulded loop for the neck and long ties.

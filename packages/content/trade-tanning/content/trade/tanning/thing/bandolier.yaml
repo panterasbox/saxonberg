@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: leather bandolier
   keywords: [bandolier, strap, sash, leather, "leather bandolier"]
-  register: indefinite
   longDescription: >
     A broad leather strap worn from one shoulder to the opposite hip, set
     with a row of stitched loops and two iron rings.

@@ -4,7 +4,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: chest harness
   keywords: [harness, chest, webbing, "chest harness"]
-  register: indefinite
   longDescription: >
     Two leather straps over the shoulders, buckled to a band round the
     ribs, with rings sewn on wherever there was room for one.

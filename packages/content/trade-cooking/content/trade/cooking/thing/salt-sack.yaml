@@ -4,7 +4,6 @@ data:
   censusKey: pantry:salt
   shortDescription: "sack of salt"
   keywords: [salt, sack, "sack of salt"]
-  register: indefinite
   longDescription: "A ten-kilo hessian sack of salt, stencilled."
   category: sack
   interiorBulk: true

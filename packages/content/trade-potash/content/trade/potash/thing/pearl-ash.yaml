@@ -7,7 +7,6 @@ class: /trade/fuel/thing/Ash
 data:
   shortDescription: lump of pearl ash
   keywords: ["pearl ash", pearlash, potash, lump, "lump of pearl ash"]
-  register: indefinite
   longDescription: >-
     A lump of white, faintly bluish salt, porous and light, that crumbles
     at the edges and draws damp out of the air if it is left uncovered.

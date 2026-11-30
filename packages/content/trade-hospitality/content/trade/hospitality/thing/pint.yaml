@@ -4,7 +4,6 @@ class: /platform/thing/ServingVessel
 data:
   shortDescription: pint glass
   keywords: [pint, glass, pint-glass]
-  register: indefinite
   longDescription: A nonic pint glass with the bulge below the rim.
   category: pint
   interiorBulk: true

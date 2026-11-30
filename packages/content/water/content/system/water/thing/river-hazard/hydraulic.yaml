@@ -5,7 +5,6 @@ class: /system/water/thing/RiverHazard
 data:
   shortDescription: boil below the weir
   keywords: [hydraulic, boil, stopper, weir, recirculation]
-  register: indefinite
   longDescription: >-
     Below the drop the water comes back on itself in a long white roll the width of the river. It looks like nothing much. It is the drowning machine.
   hazardKind: hydraulic

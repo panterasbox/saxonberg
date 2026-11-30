@@ -5,7 +5,6 @@ class: /trade/diving/thing/TideAlmanac
 data:
   shortDescription: tide almanac
   keywords: [almanac, "tide almanac", tables, book]
-  register: indefinite
   longDescription: A thin paper book with a tarred cover, its pages ruled into columns of times and heights.
   _materialPath: /stuff/idea/material/textile/canvas
   mass: 0.1

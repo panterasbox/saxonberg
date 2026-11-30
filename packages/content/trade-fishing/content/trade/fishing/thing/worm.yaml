@@ -4,7 +4,6 @@ class: /trade/fishing/thing/Bait
 data:
   keywords: [worm, bait, lobworm]
   shortDescription: worm
-  register: indefinite
   longDescription: A fat worm, still working.
   mass: 0.005
   baitKind: worm

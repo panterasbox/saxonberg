@@ -4,7 +4,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: bag of saline
   keywords: [bag, saline, salt, water]
-  register: indefinite
   longDescription: |
     A sealed pouch of clear salt water with a stoppered spout — no cells,
     but it puts the volume back.

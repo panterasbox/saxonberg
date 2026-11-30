@@ -7,7 +7,6 @@ data:
   _speciesPath: /stuff/idea/species/sturgeon
   lifecycleState: alive
   shortDescription: sturgeon
-  register: indefinite
   primaryKeyword: sturgeon
   keywords: [sturgeon, royal, fish]
   longDescription: >-

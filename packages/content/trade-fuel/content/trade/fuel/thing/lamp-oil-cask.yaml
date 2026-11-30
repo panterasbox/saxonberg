@@ -19,7 +19,6 @@ data:
   censusKey: fuel:lamp-oil
   shortDescription: cask of lamp oil
   keywords: [cask, oil-cask, lamp-oil, oil, "cask of lamp oil"]
-  register: indefinite
   longDescription: >-
     A liquid-tight oak cask, iron-hooped, its bung sealed with wax. It sloshes
     heavily — forty litres of pale burning oil, enough to keep a town's lamps

@@ -6,7 +6,6 @@ data:
   censusKey: ice:bag
   shortDescription: "bag of ice"
   keywords: [ice, bag, "bag of ice"]
-  register: indefinite
   longDescription: "A five-kilo bag of ice, sweating through the plastic."
   category: ice-bag
   interiorBulk: true

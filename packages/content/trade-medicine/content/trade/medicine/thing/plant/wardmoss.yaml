@@ -5,7 +5,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: wardmoss
   keywords: [wardmoss,moss, plant, physic]
-  register: indefinite
   longDescription: |
     A dark cushion of moss spread over a cold north-facing stone.
   _speciesPath: /stuff/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis

@@ -11,7 +11,6 @@ class: /trade/fuel/thing/Ash
 data:
   shortDescription: cake of black salts
   keywords: ["black salts", cake, salts, "cake of black salts", "crude potash"]
-  register: indefinite
   longDescription: >-
     A round cake of crude salts the shape of the bottom of a pot, brown
     going on black, hard as fired clay and faintly greasy to the touch.

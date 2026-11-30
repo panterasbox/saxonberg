@@ -23,7 +23,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: gas analyzer
   keywords: [analyzer, gas]
-  register: indefinite
   longDescription: A bulky brass-and-glass device with a chemistry tube. It identifies the bulk medium filling the surrounding space (air, water, vacuum, …).
   capabilities: [gas-analysis]
   mass: 1.8

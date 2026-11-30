@@ -9,7 +9,6 @@ class: /platform/thing/equipment/Launcher
 data:
   shortDescription: hunting bow
   keywords: [bow, hunting, shortbow]
-  register: indefinite
   longDescription: >
     A plain stave of yew, horn-nocked and waxed against the damp, with a
     linen string wound at the loops. Light enough to carry all day.

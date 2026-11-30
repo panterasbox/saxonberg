@@ -5,7 +5,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: small basket press
   keywords: [press, "small press", basket, small]
-  register: indefinite
   longDescription: A knee-high basket press with a folding screw handle.
   capabilities:
     - { kind: press }

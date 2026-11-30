@@ -11,7 +11,6 @@ class: /platform/thing/Cut
 data:
   shortDescription: chop
   keywords: [chop, chops, cutlet, cut]
-  register: indefinite
   longDescription: >-
     A chop cut straight through the backbone: a round of loin, a piece of rib, and a rib bone holding them together.
   _materialPath: /stuff/idea/material/tissue/muscles/loin

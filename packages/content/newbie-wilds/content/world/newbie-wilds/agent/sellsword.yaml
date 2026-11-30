@@ -37,7 +37,6 @@ data:
   # this build's invisibility bar forbids; the census is in the plan.
   shortDescription: lean sellsword with a blade for hire
   keywords: [sellsword, lean, blade, hire]
-  register: indefinite
   # She belongs to no lord and to one company. Recruited by role rather
   # than by name, so the company is the only party a wrong against her
   # can land on.

@@ -3,7 +3,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: jar of soft soap
   keywords: [soft soap, jar, flask, "jar of soft soap"]
-  register: indefinite
   longDescription: A squat earthenware jar of brown soft soap, with a wooden spoon stuck in it.
   interiorBulk: true
   interiorCapacity: 1

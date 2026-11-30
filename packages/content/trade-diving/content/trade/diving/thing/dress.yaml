@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: diving dress
   keywords: [dress, "diving dress", suit, canvas]
-  register: indefinite
   longDescription: >-
     A one-piece suit of rubberised twill, stiff and smelling of rubber,
     with vulcanised cuffs and a copper corselet ring at the neck.

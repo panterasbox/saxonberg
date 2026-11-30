@@ -6,7 +6,6 @@ class: /platform/agent/Beast
 data:
   shortDescription: bullfrog
   keywords: [frog, bullfrog]
-  register: indefinite
   longDescription: >-
     A big olive frog with a pale throat and gold-ringed eyes, sitting low
     in the water with only its eyes and nostrils above it.

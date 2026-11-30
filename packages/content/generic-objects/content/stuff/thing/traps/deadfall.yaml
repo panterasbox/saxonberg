@@ -16,7 +16,6 @@ class: /platform/thing/Trap
 data:
   shortDescription: counterweighted deadfall block
   keywords: [deadfall, block, stone, counterweight]
-  register: indefinite
   longDescription: |
     A dressed-stone block hangs in a ceiling recess on a frayed counterweight, cocked over the passage. Tread the wrong flag and it comes down on whatever is under it — a leg, if you are lucky.
   concealment: hidden

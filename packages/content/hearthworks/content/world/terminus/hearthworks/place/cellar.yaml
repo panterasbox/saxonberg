@@ -8,7 +8,6 @@ data:
   wallMaterial: /stuff/idea/material/rock/granite
   shortDescription: sealed cellar
   keywords: [cellar, sealed]
-  register: indefinite
   longDescription: |
     A cramped stone cellar behind a heavy, ill-fitting door. The air is close and still; there is no window, no flue.
   # ⚠⚠ **An interior with no authored ambient and nothing lit inside it

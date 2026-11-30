@@ -4,7 +4,6 @@ class: /platform/thing/Signpost
 data:
   shortDescription: tinker's notice
   keywords: [notice, tinker, "tinker's", round, board]
-  register: indefinite
   longDescription: >-
     A board nailed to the fingerpost at head height, painted over and
     lettered again more than once.

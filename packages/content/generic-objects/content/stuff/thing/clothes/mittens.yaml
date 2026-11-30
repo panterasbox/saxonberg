@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of wool mittens
   keywords: [mittens, "wool mittens", wool, knit]
-  register: indefinite
   longDescription: >
     A pair of thick knitted mittens with long cuffs, joined by a cord.
   slotClaims:

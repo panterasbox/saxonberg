@@ -14,7 +14,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: spear
   keywords: [spear]
-  register: indefinite
   longDescription: >
     A long ash shaft crowned with a leaf-shaped head. It keeps a foe
     at the end of its reach — and finds the gaps a shorter blade never

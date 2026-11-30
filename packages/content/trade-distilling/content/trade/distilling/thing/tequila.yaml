@@ -15,7 +15,6 @@ data:
   censusKey: spirit:tequila
   shortDescription: bottle of tequila
   keywords: [tequila, bottle, spirit, "bottle of tequila"]
-  register: indefinite
   longDescription: A tall bottle of pale tequila, the cork wired down.
   category: spirit-bottle
   interiorBulk: true

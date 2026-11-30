@@ -6,7 +6,6 @@ class: /platform/thing/LineEnd
 data:
   shortDescription: end of a line
   keywords: [end, line, "line end"]
-  register: indefinite
   longDescription: The free end of a line, the rest of it going away to whoever holds the other end.
   _materialPath: /stuff/idea/material/textile/hemp
   mass: 0.3

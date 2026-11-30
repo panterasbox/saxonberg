@@ -5,7 +5,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: physic willow
   keywords: [willow,physic, plant, physic]
-  register: indefinite
   longDescription: |
     A pollarded white willow, its bark stripped in patches for the tea it makes.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba

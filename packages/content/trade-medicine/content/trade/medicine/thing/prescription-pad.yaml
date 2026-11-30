@@ -3,7 +3,6 @@ class: /trade/medicine/thing/PrescriptionPad
 data:
   shortDescription: prescription pad
   keywords: [pad, prescription, block, paper]
-  register: indefinite
   longDescription: |
     A block of ruled paper slips, each headed with a caduceus, for writing
     what a patient may be given.

@@ -15,7 +15,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: sap pan
   keywords: [pan, "sap pan", sappan, flue]
-  register: indefinite
   longDescription: >-
     A long shallow pan of sheet iron, hardly deeper than your hand and
     broad enough to sit across the whole arch, its bottom gone blue-black

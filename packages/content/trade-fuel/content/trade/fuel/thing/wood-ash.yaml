@@ -8,7 +8,6 @@ class: /trade/fuel/thing/Ash
 data:
   shortDescription: heap of wood ash
   keywords: [ash, ashes, "wood ash", heap, "heap of wood ash"]
-  register: indefinite
   longDescription: >-
     Soft grey ash raked out of a grate, with a few black flecks of charcoal
     in it. It is lighter than it looks, and gets everywhere.

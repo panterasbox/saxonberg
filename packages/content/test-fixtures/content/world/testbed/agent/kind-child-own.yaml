@@ -5,7 +5,6 @@ extends: /world/testbed/agent/kind-fixture
 data:
   keywords: [kind-child-own, extra, person]
   shortDescription: humming regular
-  register: indefinite
   longDescription: |
     Somebody who hums, and talks, in about equal measure.
   behaviors:

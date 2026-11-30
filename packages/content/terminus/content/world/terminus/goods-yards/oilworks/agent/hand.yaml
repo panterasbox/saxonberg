@@ -13,7 +13,6 @@ data:
   lifecycleState: alive
   alternateNames: ["marn", "hesk"]
   shortDescription: "broad-handed oil works hand smelling of the still"
-  register: indefinite
   longDescription: |
     A broad-handed hand with oil worked permanently into the creases, who rolls a full cask the way most people push a barrow.
   dispositions:

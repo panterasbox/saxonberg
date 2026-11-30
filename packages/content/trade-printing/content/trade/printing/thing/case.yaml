@@ -5,7 +5,6 @@ class: /trade/printing/thing/TypeCase
 data:
   shortDescription: case of type
   keywords: [case, type, "type case", fount, sorts, "case of type"]
-  register: indefinite
   longDescription: A shallow wooden case of many small boxes, each full of lead sorts of one letter.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 25

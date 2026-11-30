@@ -4,7 +4,6 @@ class: /platform/thing/CompoundingVessel
 data:
   shortDescription: paste pot
   keywords: [pot, "paste pot"]
-  register: indefinite
   longDescription: A small earthenware pot with a stirring stick.
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 1

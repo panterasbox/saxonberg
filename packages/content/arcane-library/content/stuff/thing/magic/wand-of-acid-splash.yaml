@@ -4,7 +4,6 @@ class: /system/arcana/thing/Wand
 data:
   shortDescription: thick brass-stoppered glass rod
   keywords: [wand, rod, acid-splash]
-  register: indefinite
   longDescription: >
     A thick glass rod stoppered in brass, half-full of an oily liquid
     that fumes faintly against the walls of its own wand.

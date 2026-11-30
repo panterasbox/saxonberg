@@ -11,7 +11,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of rubber boots
   keywords: [boots, "rubber boots", wellingtons, pair, rubber]
-  register: indefinite
   longDescription: >
     Black rubber boots to the knee, seamless, with a moulded tread. They
     smell faintly of sulfur and squeak on a dry floor.

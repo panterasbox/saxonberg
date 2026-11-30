@@ -12,7 +12,6 @@ class: /platform/thing/LoadDevice
 data:
   shortDescription: iron barbell
   keywords: [barbell, bar, weights, iron]
-  register: indefinite
   longDescription: |
     A long iron bar with a knurled grip and a stack of cast plates that slide on at either end. The whole thing is exactly as heavy as you make it.
   capabilities:

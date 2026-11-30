@@ -7,7 +7,6 @@ data:
   shortDescription: lead-glaze tub
   # ⚠ Never bare `lead`: the pig of lead answers to it.
   keywords: [tub, "lead tub", "lead-glaze tub", "glaze tub"]
-  register: indefinite
   longDescription: >-
     A lidded oak tub with a skin of pale, heavy slurry dried on the paddle.
   _materialPath: /stuff/idea/material/wood/oak

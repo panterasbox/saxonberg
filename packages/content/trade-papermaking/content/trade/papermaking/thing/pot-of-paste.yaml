@@ -6,7 +6,6 @@ class: /platform/thing/CompoundingVessel
 data:
   shortDescription: pot of paste
   keywords: [pot, paste, "paste pot", "pot of paste"]
-  register: indefinite
   longDescription: A small earthenware pot of smooth grey-white starch paste, a stick standing in it.
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 1

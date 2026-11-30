@@ -23,7 +23,6 @@ class: /trade/textiles/thing/TextileStock
 data:
   shortDescription: fleece
   keywords: [fleece, wool]
-  register: indefinite
   longDescription: >-
     A whole fleece rolled cut-side out and tied with its own neck wool,
     greasy with lanolin and smelling of the animal.

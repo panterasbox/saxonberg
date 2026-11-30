@@ -11,7 +11,6 @@ class: /trade/apiculture/thing/Colony
 data:
   keywords: [swarm, bees, cluster, colony]
   shortDescription: hanging swarm of bees
-  register: indefinite
   longDescription: >-
     A brown cone of bees the size of a rugby ball hanging off a branch,
     shifting slowly over itself and humming on one note.

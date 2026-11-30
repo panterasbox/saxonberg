@@ -23,7 +23,6 @@ data:
   seatIn: /world/lounge/idea/warren
   shortDescription: Teleport Authority terminal
   keywords: [terminal, lounge, teleport, authority]
-  register: indefinite
   boardLabel: The Lounge
   directionality: both
   # ── the mana leg (TPA reform W6) ──

@@ -8,7 +8,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: length of gut
   keywords: [gut, guts, intestine, casing, length]
-  register: indefinite
   longDescription: >-
     A slithering coil of intestine, rinsed but not clean, still smelling of what it carried.
   _materialPath: /stuff/idea/material/food/gut

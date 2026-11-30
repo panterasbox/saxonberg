@@ -19,7 +19,6 @@ class: /trade/forestry/thing/SapStandard
 data:
   shortDescription: maple sapling
   keywords: [sapling, maple, tree, standard, "maple sapling"]
-  register: indefinite
   longDescription: |
     A maple sapling, straight and grey-barked, with leaves too big for it.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum

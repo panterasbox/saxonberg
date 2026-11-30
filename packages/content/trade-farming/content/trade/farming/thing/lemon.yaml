@@ -5,7 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: lemon
   keywords: [lemon, lemons, produce]
-  register: indefinite
   longDescription: "A bright yellow lemon."
   _materialPath: /trade/farming/idea/material/lemon
   gradeBand: fair

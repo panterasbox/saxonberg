@@ -26,7 +26,6 @@ data:
   gradeBand: fine
   shortDescription: salt pan
   keywords: [pan, "salt pan", saltpan, saltern, lead]
-  register: indefinite
   longDescription: >-
     A wide shallow pan of sheet lead on a low brick bed, hardly deeper than
     your hand, with a white crust standing in the corners where it never quite

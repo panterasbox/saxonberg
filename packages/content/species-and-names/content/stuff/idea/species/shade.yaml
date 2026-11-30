@@ -8,7 +8,6 @@
 # shade needs no phone to call for help, and no body-by-body exception.
 # Not a char-gen pick: `char-gen.yaml` lists the species a player chooses.
 extends: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-class: /platform/idea/species/Species
 data:
   binomial: Umbra
   commonNames: ["shade", "ghost", "spirit"]

@@ -3,7 +3,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: flask of lye
   keywords: [lye, jar, flask, "flask of lye"]
-  register: indefinite
   longDescription: A stoppered stone flask, its label a skull scratched into the glaze.
   interiorBulk: true
   interiorCapacity: 1

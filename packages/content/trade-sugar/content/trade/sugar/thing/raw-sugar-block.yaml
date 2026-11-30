@@ -4,7 +4,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: block of raw sugar
   keywords: [block, "raw sugar", "block of raw sugar", sugar, raw-sugar, muscovado]
-  register: indefinite
   primaryKeyword: block
   longDescription: >-
     A brown, damp-edged block of raw sugar, sticky with its own molasses

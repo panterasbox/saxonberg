@@ -9,7 +9,6 @@ class: /platform/thing/Sheet
 data:
   shortDescription: sheet of paper
   keywords: [sheet, paper, page, leaf, "sheet of paper"]
-  register: indefinite
   longDescription: A sheet of plain paper, smooth on both sides.
   _materialPath: /stuff/idea/material/organic/paper
   mass: 0.005

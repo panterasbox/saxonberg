@@ -4,7 +4,6 @@ class: /platform/thing/Cut
 data:
   shortDescription: tub of spermaceti
   keywords: [spermaceti, wax, head-matter, tub]
-  register: indefinite
   longDescription: A heavy tub of white, pearly wax that softens in the hand and smells faintly of the sea.
   _materialPath: /trade/fishing/idea/material/spermaceti
   # ⭐ One piece of it, kg (organism-biology D5): a whale comes off in

@@ -4,7 +4,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: butter crock
   keywords: [crock, "butter crock", butter-crock]
-  register: indefinite
   longDescription: A squat glazed crock with a slate lid, cool to the touch.
   category: butter-crock
   interiorBulk: true

@@ -9,7 +9,6 @@ class: /platform/thing/Mould
 data:
   shortDescription: coagulating pan
   keywords: [pan, "coagulating pan", tray, "latex pan"]
-  register: indefinite
   longDescription: >-
     A broad, shallow pan of tinned iron, a hand deep, its rim crusted with
     old dried latex.

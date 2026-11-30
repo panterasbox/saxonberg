@@ -4,7 +4,6 @@ class: /trade/printing/thing/Printer
 data:
   shortDescription: printer
   keywords: [printer, machine]
-  register: indefinite
   longDescription: A squat grey machine with a paper tray and a slot that hums when it is asked for something.
   _materialPath: /stuff/idea/material/element/iron
   mass: 12

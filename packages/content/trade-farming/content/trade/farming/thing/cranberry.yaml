@@ -5,7 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: cranberry
   keywords: [cranberry, cranberries, produce]
-  register: indefinite
   longDescription: "A hard red cranberry."
   _materialPath: /trade/farming/idea/material/cranberry
   gradeBand: fair

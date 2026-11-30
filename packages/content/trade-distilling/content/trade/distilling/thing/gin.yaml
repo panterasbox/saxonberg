@@ -15,7 +15,6 @@ data:
   censusKey: spirit:gin
   shortDescription: bottle of gin
   keywords: [gin, bottle, spirit, "bottle of gin"]
-  register: indefinite
   longDescription: A plain bottle of gin, the distributor's own — a paper label and a wax seal.
   category: spirit-bottle
   interiorBulk: true

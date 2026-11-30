@@ -5,7 +5,6 @@ class: /platform/thing/Firewood
 data:
   shortDescription: rain-soaked oak log
   keywords: [rain-soaked, log, oak, firewood, wood, wet]
-  register: indefinite
   _materialPath: /stuff/idea/material/wood/oak
   # ⭐⭐ **A mass, and the fire build's drive is why it is here.** ⛔
   # `lint:mass` accepts a row that states `_materialPath` INSTEAD of a

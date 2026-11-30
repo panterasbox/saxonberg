@@ -5,7 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: cherry
   keywords: [cherry, cherries, produce]
-  register: indefinite
   longDescription: "A dark red cherry, stem on."
   _materialPath: /trade/farming/idea/material/cherry
   gradeBand: fair

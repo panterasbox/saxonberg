@@ -17,7 +17,6 @@ data:
   lifecycleState: alive
   alternateNames: ["abel", "thorne"]
   shortDescription: "tinker with a grinding wheel on his back and soot to the elbow"
-  register: indefinite
   longDescription: |
     A wiry man with soot to the elbow and a grinding wheel strapped to his back in a frame, as if he expected to be asked to sharpen something at any moment, which he is. He looks at whatever you are carrying before he looks at you.
   dispositions:

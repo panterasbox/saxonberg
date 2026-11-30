@@ -5,7 +5,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: orange tree
   keywords: ["orange tree", orange, tree, citrus, plant]
-  register: indefinite
   longDescription: |
     A round-headed orange tree, dark leaves over fruit that goes from green to lantern-bright.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis

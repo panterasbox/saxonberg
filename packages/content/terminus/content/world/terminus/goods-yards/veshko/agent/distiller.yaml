@@ -12,7 +12,6 @@ data:
   lifecycleState: alive
   alternateNames: [tobias, marr]
   shortDescription: bearded distiller smelling of burnt sugar
-  register: indefinite
   longDescription: |
     A heavy, slow-moving man with a singed beard and a leather apron, who sniffs everything before he touches it. He smells of burnt sugar and wet wood.
   dispositions:

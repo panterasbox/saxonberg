@@ -1,6 +1,5 @@
 # A washerwoman at the trough (cleanliness D27) — nobody's employee; she is
 # doing her own family's wash, which is what the trough is for.
-class: /platform/agent/Extra
 extends: /stuff/agent/person
 data:
   keywords: [washerwoman, woman, neighbour]
@@ -10,7 +9,6 @@ data:
   # answer to someone): the lavoir is the town's, and so is she.
   institution: /world/terminus/wharfside/lavoir/idea/laundry
   shortDescription: washerwoman
-  register: indefinite
   longDescription: |
     A thin woman bent over the trough with a basket of her family's washing, working a shirt against the board with a lump of grey soap.
   behaviors:

@@ -5,7 +5,6 @@ class: /trade/medicine/thing/Splint
 data:
   shortDescription: wooden splint and bindings
   keywords: [splint, brace, bindings, wooden]
-  register: indefinite
   longDescription: |
     A pair of smoothed wooden slats and a coil of linen binding, for
     holding a broken bone straight while it knits.

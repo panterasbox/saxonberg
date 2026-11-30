@@ -10,7 +10,6 @@ class: /platform/thing/Tool
 data:
   keywords: [hide-face, "hide face", "shield face", facing]
   shortDescription: shield face of hide
-  register: indefinite
   longDescription: >-
     A round of stiff tanned hide a little wider than a shield, its edge
     pierced all round for stitching over the rim.

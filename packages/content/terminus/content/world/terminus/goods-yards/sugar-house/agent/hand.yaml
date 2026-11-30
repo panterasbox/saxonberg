@@ -9,7 +9,6 @@ data:
   lifecycleState: alive
   alternateNames: [hester, wynn]
   shortDescription: broad-armed hand with sacking over one shoulder
-  register: indefinite
   longDescription: |
     A broad-armed woman with a fold of sacking over one shoulder and sugar-dust to the elbow, who weighs everything twice.
   dispositions:

@@ -5,7 +5,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: bull ladle
   keywords: [ladle, "bull ladle"]
-  register: indefinite
   longDescription: >-
     A deep iron ladle lined with refractory clay, on a long double shank
     hooked to the windlass chain.

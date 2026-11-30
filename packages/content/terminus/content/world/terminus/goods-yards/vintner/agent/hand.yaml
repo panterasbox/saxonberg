@@ -18,7 +18,6 @@ data:
   lifecycleState: alive
   alternateNames: ["ilse", "marrow"]
   shortDescription: "wiry vintner's hand with purple-stained fingers"
-  register: indefinite
   longDescription: |
     A wiry hand with purple-stained fingers and a habit of holding a bottle up to the light before she cases it.
   dispositions:

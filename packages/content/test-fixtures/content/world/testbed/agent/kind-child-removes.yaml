@@ -5,7 +5,6 @@ extends: /world/testbed/agent/kind-fixture
 data:
   keywords: [kind-child-removes, extra, person]
   shortDescription: quiet regular
-  register: indefinite
   longDescription: |
     Somebody who keeps their tunes to themselves.
   behaviors:

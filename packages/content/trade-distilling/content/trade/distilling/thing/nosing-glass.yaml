@@ -12,7 +12,6 @@ class: /platform/thing/ServingVessel
 data:
   shortDescription: nosing glass
   keywords: [nosing-glass, nosing, glass, copita, dram]
-  register: indefinite
   longDescription: >-
     A small stemmed tulip of thin glass, narrow at the lip so whatever is
     in it gathers in the neck. There is a water-mark ground into the side

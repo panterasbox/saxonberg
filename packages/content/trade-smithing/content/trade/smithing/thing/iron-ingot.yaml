@@ -16,7 +16,6 @@ class: /trade/smithing/thing/Stock
 data:
   shortDescription: wrought iron bar
   keywords: [bar, ingot, iron, wrought, billet]
-  register: indefinite
   longDescription: >-
     A plain bar of grey metal, its faces still faintly rippled where the
     hammer drew it out. It is soft enough to bend if you lean on it and

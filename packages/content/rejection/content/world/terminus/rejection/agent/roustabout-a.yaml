@@ -18,7 +18,6 @@
 # ⭐ A player on a crew is the identical case: `job apply for roustabout` and
 # `clock on`, same wage, same swings, because the rig reads the room and
 # never asks who is behind the eyes.
-class: /platform/agent/Extra
 extends: /stuff/agent/person
 data:
   costume:
@@ -27,7 +26,6 @@ data:
   lifecycleState: alive
   keywords: [roustabout, hand, driller, tall]
   shortDescription: tall roustabout
-  register: indefinite
   longDescription: >-
     Too tall for the doorway and used to it, with forearms like a man who
     has spent years pulling on something. He is not doing anything and

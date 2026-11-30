@@ -5,7 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: orange
   keywords: [orange, oranges, produce]
-  register: indefinite
   longDescription: "A thick-skinned orange."
   _materialPath: /trade/farming/idea/material/orange
   gradeBand: fair

@@ -4,7 +4,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: flask of naphtha
   keywords: [flask, naphtha, solvent, "flask of naphtha"]
-  register: indefinite
   longDescription: A stoppered tin flask that smells sharply even closed.
   interiorBulk: true
   interiorCapacity: 0.5

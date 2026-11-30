@@ -6,7 +6,6 @@ class: /platform/thing/GlazeTub
 data:
   shortDescription: slip tub
   keywords: [tub, "slip tub"]
-  register: indefinite
   longDescription: >-
     A half-barrel crusted grey to the rim with dried slip, a paddle across
     the top.

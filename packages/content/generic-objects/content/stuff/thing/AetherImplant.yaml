@@ -4,7 +4,6 @@ class: /platform/thing/AetherImplant
 data:
   shortDescription: "aether implant"
   keywords: [implant, aether]
-  register: indefinite
   longDescription: "A small, hardened cybernetic device the size of a thumbnail — brass and silicon, sealed against the field. It hums faintly in your hand."
   targetSlot: cranial
   # An aether host (aether-devices D2): it runs Messages for the person it

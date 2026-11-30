@@ -8,7 +8,6 @@ class: /platform/thing/Good
 data:
   shortDescription: felled sapling
   keywords: [sapling, tree, felled, "felled tree", "young tree"]
-  register: indefinite
   longDescription: |
     A whole young tree, felled at the ankle, the crown still on it.
   _materialPath: /stuff/idea/material/wood/oak

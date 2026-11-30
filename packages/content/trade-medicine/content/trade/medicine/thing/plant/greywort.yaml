@@ -5,7 +5,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: greywort
   keywords: [greywort,herb, plant, physic]
-  register: indefinite
   longDescription: |
     A pale, hooded marsh herb standing in a bed of wet grey soil.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida

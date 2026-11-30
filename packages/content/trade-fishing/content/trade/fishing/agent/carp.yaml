@@ -10,7 +10,6 @@ data:
   _speciesPath: /stuff/idea/species/carp
   lifecycleState: alive
   shortDescription: carp
-  register: indefinite
   primaryKeyword: carp
   keywords: [carp, fish]
   longDescription: >-

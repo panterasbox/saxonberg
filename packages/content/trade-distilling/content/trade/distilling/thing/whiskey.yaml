@@ -15,7 +15,6 @@ data:
   censusKey: spirit:whiskey
   shortDescription: bottle of whiskey
   keywords: [whiskey, bottle, spirit, "bottle of whiskey"]
-  register: indefinite
   longDescription: A squat bottle of amber whiskey under a plain label.
   category: spirit-bottle
   interiorBulk: true

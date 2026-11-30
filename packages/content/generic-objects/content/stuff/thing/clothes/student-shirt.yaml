@@ -2,7 +2,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: plain student shirt
   keywords: [shirt, plain, student]
-  register: indefinite
   longDescription: >
     An unassuming everyday shirt, soft from washing. It says nothing in
     particular about you — which is rather the point of starting over.

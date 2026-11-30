@@ -18,7 +18,6 @@ data:
   lifecycleState: alive
   alternateNames: ["dez", "okoro"]
   shortDescription: "quick bottling hand in a hairnet"
-  register: indefinite
   longDescription: |
     A quick, compact hand in a hairnet who stacks with both hands and counts by fours.
   dispositions:

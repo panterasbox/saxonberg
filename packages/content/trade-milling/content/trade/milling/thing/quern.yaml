@@ -14,7 +14,6 @@ class: /trade/milling/thing/GristMill
 data:
   shortDescription: hand quern
   keywords: [quern, handmill, mill, stones]
-  register: indefinite
   longDescription: |
     Two flat stones the size of dinner plates, the upper one pierced for the grain and pegged with a worn wooden handle. Meal works its way out all round the rim and onto the cloth beneath.
   mass: 14

@@ -9,7 +9,6 @@
 # ⭐ It crawls and does not stoop (D20): a dog goes flat under a fence; it
 # has nothing to bend.
 extends: /stuff/idea/species/BodyPlan/quadruped
-class: /platform/idea/species/BodyPlan
 data:
   name: canid
   slots:
@@ -25,7 +24,6 @@ data:
     # ⭐ The mouth is a hand (size and carrying D9): a dog carries a stick,
     # a bird, a lead's end in it. One hand, so a dog holds one thing.
     - { name: mouth,   accepts: WieldableMixin, bodyPart: body.head.mouth }
-  defaultLocomotionMode: walk
   # ⭐ Composed from body modules (organism-biology D1): each entry names
   # a module document, the absolute key of each instance (`as`) and the
   # part it hangs from (`at`). The expansion reproduces the keys and the

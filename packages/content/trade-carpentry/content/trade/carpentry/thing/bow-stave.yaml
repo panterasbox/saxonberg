@@ -12,7 +12,6 @@ class: /platform/thing/Timber
 data:
   shortDescription: yew bowstave
   keywords: [bowstave, bowstaves, bow-stave, "bow stave", yew]
-  register: indefinite
   longDescription: |
     A long stave, the pale sapwood along one face and the darker heartwood along the other, tapering to a nock at each end and thickest at the grip.
   _materialPath: /stuff/idea/material/wood/yew

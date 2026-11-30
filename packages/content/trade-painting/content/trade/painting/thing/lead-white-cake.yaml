@@ -5,7 +5,6 @@ class: /trade/quarrying/thing/Lump
 data:
   shortDescription: cake of lead white
   keywords: [cake, "lead white", "white lead", flake, "cake of lead white"]
-  register: indefinite
   longDescription: A heavy chalky-white cake, flaking at the edges.
   _materialPath: /trade/painting/idea/material/lead-white-flake
   mass: 0.5

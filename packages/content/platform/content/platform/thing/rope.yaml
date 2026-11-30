@@ -5,7 +5,6 @@ class: /platform/thing/Rope
 data:
   shortDescription: rope
   keywords: [rope, line]
-  register: indefinite
   longDescription: A length of laid rope.
   _materialPath: /stuff/idea/material/textile/hemp
   lengthM: 10

@@ -5,7 +5,6 @@ class: /trade/forestry/thing/SapStandard
 data:
   shortDescription: pine
   keywords: [pine, tree, standard, "scots pine"]
-  register: indefinite
   longDescription: |
     A Scots pine, red-barked and straight, smelling of resin in the sun.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/pinopsida/pinales/pinaceae/pinus/sylvestris

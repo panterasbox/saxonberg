@@ -4,7 +4,6 @@ class: /platform/agent/Beast
 data:
   shortDescription: sperm whale
   keywords: [whale, sperm, cachalot]
-  register: indefinite
   longDescription: >-
     A sperm whale, vast and slate-grey, its blunt head breaking the water
     as it blows.

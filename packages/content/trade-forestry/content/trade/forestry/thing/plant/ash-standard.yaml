@@ -18,7 +18,6 @@ class: /trade/forestry/thing/Standard
 data:
   shortDescription: ash sapling
   keywords: [sapling, ash, tree, standard, "ash sapling"]
-  register: indefinite
   longDescription: |
     An ash sapling, straight and whippy, staked against the wind.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/fraxinus/excelsior

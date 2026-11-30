@@ -6,7 +6,6 @@ class: /platform/thing/Sack
 data:
   shortDescription: flour sack
   keywords: [flour, sack, meal]
-  register: indefinite
   longDescription: |
     A coarse linen sack, the seams white with what has worked through them.
   mass: 0.4

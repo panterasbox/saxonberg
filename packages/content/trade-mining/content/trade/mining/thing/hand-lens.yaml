@@ -8,7 +8,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: folding hand lens
   keywords: [lens, loupe, glass, "hand-lens"]
-  register: indefinite
   longDescription: >-
     A brass loupe on a hinge, the size of a thumbnail, worn smooth where
     a thumb has opened it ten thousand times. Held a hand's width from

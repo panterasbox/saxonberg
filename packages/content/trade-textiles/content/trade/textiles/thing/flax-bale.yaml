@@ -29,7 +29,6 @@ class: /platform/thing/GradedReceptacle
 data:
   shortDescription: bale of retted flax
   keywords: [bale, retted, bundle, flaxbale, flax]
-  register: indefinite
   # ⚠ NOT `stricks` — `line` answers to `strick`, and a bale that
   # answers to it too puts the wrong thing under the spinner's hand.
   longDescription: |

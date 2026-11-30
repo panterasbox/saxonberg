@@ -8,7 +8,8 @@
  *   gets: a `class:` equal to its parent's effective class, a data key whose
  *   removal leaves the effective row unchanged, or a value equal to the
  *   engine default of a field that declares `omitDefault`. Zero is the
- *   only acceptable number: any dead line fails, and `--fix` deletes them.
+ *   only acceptable number — there is no ceiling constant: any dead line
+ *   fails, and `--fix` deletes them.
  * - **Arm P — pasted lines.** One `(field, value)` stated in the OWN data
  *   of three or more rows of one branch: the rows want a parent. Fields
  *   declared `individual` (which one this is: names, species, words, the
@@ -54,14 +55,12 @@ const RULE =
  * measurements. A pass arms its branch by replacing `null` with its count.
  */
 export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
-  agent: 219,
+  agent: 217,
   thing: null,
   idea: null,
   place: null,
 };
 
-/** Arm D's ceiling while the W1 deletion is pending; 0 afterwards. */
-export const DEAD_CEILING = 1412;
 
 /** The three ways a line can be dead. */
 export type DeadReason = "class" | "inherited" | "default";
@@ -428,7 +427,7 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
       GATE,
       "arm D — dead lines",
       dead.length,
-      DEAD_CEILING,
+      0, // ⭐ no ceiling: any dead line fails (agent-rows W1)
       dead.map((d) => describeDead(d)),
       "A dead line restates what the row already gets. " + RULE,
     ) && ok;

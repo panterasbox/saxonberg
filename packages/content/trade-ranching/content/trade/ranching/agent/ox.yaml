@@ -9,7 +9,6 @@ class: /trade/ranching/agent/Livestock
 data:
   shortDescription: red ox
   keywords: [ox, bullock, beast, red]
-  register: indefinite
   longDescription: >-
     A deep red ox with a yoke-worn patch across the shoulders, standing
     square and entirely still with a look of enormous patience.

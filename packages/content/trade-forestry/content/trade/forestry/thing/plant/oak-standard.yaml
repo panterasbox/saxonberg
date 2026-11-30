@@ -18,7 +18,6 @@ class: /trade/forestry/thing/Standard
 data:
   shortDescription: oak sapling
   keywords: [sapling, oak, tree, standard, "oak sapling"]
-  register: indefinite
   longDescription: |
     An oak sapling, straight and whippy, staked against the wind.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/fagaceae/quercus/robur
