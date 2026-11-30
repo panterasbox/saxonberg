@@ -339,6 +339,31 @@ position, conversation state; effects `regard`, `say`, `emote`, `goto`, `end`, `
    the shipped `state:` is per-conversation only. A small engine piece for the build.
 8. **About 25–30 nodes**, in the format his row already uses.
 
+#### The staff's trees as one design (2026-11-29) **[frame DECIDED — the owner; the mapping a DRAFT]**
+
+The owner: *"the staff all need their own trees and there's going to be some overlap but some stuff we want exclusive
+to each NPC … each NPC needs their own unique engagements."*
+
+1. **Three kinds of content in a staff tree:** **exclusive** (a topic that belongs to whoever's job it is) · **shared**
+   (anyone answers, each in their own voice — where the contrast shows) · **a unique engagement** (something you can *do*
+   only with that person).
+2. **The mapping (draft):**
+
+   | who | exclusive | unique engagement |
+   |---|---|---|
+   | **Dave** | work — he hires everyone personally | taken on as a runner · the bit · the three stories |
+   | **Mara** (the keeper) | the stock — the clipboard, the par, the shopping list | the supply gigs: what the bar will buy from you instead of the import |
+   | **Remy** | the news — who is doing what in the world | trading gossip, read from the real press and chronicle |
+   | **Sloane** | confidences | telling them something — they listen and keep it |
+   | **Augie** | the history — how Dave got the bar, the old days | a story each visit, a serial |
+
+3. **Shared, each in their own voice:** the house rules · where to go (the lounge, the TPA) · ⭐ **each other** — the
+   relationship web made audible.
+4. ⭐ **One fact, many tellers** — the first bar is Dave's at high regard, clipped; Augie's any time, with color. A player
+   who hears both learns more than either says.
+5. **Stew gets no tree** (the owner: *"stew gets no tree unless we think he actually needs one"*) — `order pizza` and
+   short answers.
+
 #### The talk tree — content (2026-11-29) **[lines DRAFT; accepted piece by piece]**
 
 **The hub's opening, by warmth** — accepted (the owner: *"these are fine"*):
