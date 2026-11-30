@@ -615,6 +615,9 @@ sentence. No rise. ⚠ A gate's rule changes (reported).
 - **B19 — the `Line` slice is proved in `HasLine.persistence.test.ts`**, beside the snapshot
   round trip, not in `Shade.composition.test.ts`: one file proves both of a character's paths
   to another body (the snapshot across a restart, the fork across bodies).
+- **B21 — R3 holds for payment (owner, 2026-11-30, option a).** With no carrier a person's
+  account is not presented at a till; the counter needs no phone, so cash is the way back. No
+  physical bank card, and no payment exemption.
 - **B20 — the commit hook's override was not used.** The flip deletes files while the branch
   is behind master; the hook counted only master's own deletions ("carried, not counted") and
   let the commit through without `SAXONBERG_ALLOW`.
@@ -1702,12 +1705,13 @@ W9c.
 - ⚠ **Pre-existing, outside W9:** step 4 — an emote by bare name does not reach a contact in
   another room (`wave Probo` is undirected; `wave ~contacts` reaches him). `dm` scopes
   `~here` + `~contacts`; emote targeting got no `~contacts` when the naming overhaul retired
-  `online` (11-23).
+  `online` (11-23). Filed as **#181** (owner, 11-30); the step is `it.fails` until it lands.
 - ⭐ **For the owner (R3's consequence):** after step 15 steals A's phone, A has no carrier, so
   the payment credential is not presented and **15a cannot buy a phone with A's bank money**
   ("You can't cover…"); X4/X10/X12 cascade from it. That is R3 as planned — presenting needs a
   carrier — but it means a robbed player cannot spend their account at a shop until they reach
-  a carrier. Not adapted in the drive pending the owner's ruling.
+  a carrier. **Owner ruled (a), 11-30:** keep R3. A robbed player draws cash at a bank counter
+  and pays in coin; 15a now does exactly that (B21).
 
 **Full suite:** 17,075 passed, 1 failed. The failure was the field snapshot (`ridesField`
 on `App`), fixed and committed; two master merges since mean the suite runs again.
