@@ -263,13 +263,14 @@ want to keep the Bruce Willis connection."*
 6. **His old show is *After Hours*** (the owner: *"After Hours is fine"*) — a detective-agency comedy about two partners
    who work nights; his bar took its title's meaning for its second act. The **residuals** are a statement from the
    studio, small and steady, kept with the bar's books in the office, at the page of red they cover.
-7. **[LEAN — the owner's suggestion] This is not Dave's first bar.** The owner: *"maybe this new dave's bar isn't an
+7. ✅ **This is not Dave's first bar** (the owner: *"yes"*). The owner: *"maybe this new dave's bar isn't an
    homage but the next iteration of dave's transplanted from EC to Saxonberg/Pantera's Box."* The original Dave's Bar
    was in the Eternal City (unnamed where), and this one carries its artifacts on the walls — as the real bar the founder
    knew carried the artifacts of the first one its founder ran overseas. The homage becomes diegetic.
-8. ⚠ **Open: the hidden door.** The shipped office is behind a **concealed** north door that `search` reveals — *the
-   earned inner sanctum*, and his talk tree's *"There's a door north most folks never notice. Earn it."* A back office
-   wants an ordinary **staff door**: visible, closing, staff-only by custom.
+8. ✅ **The secret door goes** (the owner: *"lose the secret door"*). The back office has an ordinary **staff door** —
+   visible, closing, staff-only by custom — not a concealed exit `search` reveals. With it go *the earned inner
+   sanctum* and his talk tree's *"There's a door north most folks never notice. Earn it."* — the tree's deepest layer
+   is redrafted with the talk tree.
 
 ## Mara — the Anchor (weekday days; the keeper)
 
