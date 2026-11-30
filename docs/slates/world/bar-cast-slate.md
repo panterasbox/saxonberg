@@ -413,21 +413,223 @@ Late at night any warmth adds: *"Long night?"*
 
 Supersedes the row's description (which leads with the impression).
 
+#### His idles out front — acts that read the room (2026-11-29) **[DECIDED — the owner; lines DRAFT]**
+
+Every idle is an act, and each fires **only when its fact is true**; he never repeats one back to back; he mostly does
+rather than says, and speaks only to someone he knows; no quips (the bit stays earned).
+
+**Walking the floor — an ordinary night** (accepted):
+
+| the act | it needs |
+|---|---|
+| *Dave makes a slow circuit of the room, a hand trailing along the backs of the stools.* | nothing — the default |
+| *Dave stops beside Iffy for a moment.* "Everything alright here?" | a seated patron he knows, not yet checked on this visit |
+| *Dave straightens a stool someone left pulled out.* | a stool out of place |
+| *Dave glances toward the door as it opens, and nods to Gus.* | someone he knows arriving |
+| *Dave stands at the end of the bar, arms folded, and watches the room for a while.* | nothing — his resting state |
+| *Dave picks a crumpled napkin off the bar, looks at it, and pockets it rather than make it anyone's problem.* | litter on the bar (cleanliness) |
+
+**A slow night** (accepted) — he does less, and slower; one person at the bar gets a longer stop-by (the introduction's
+listening, given room):
+
+| the act | it needs |
+|---|---|
+| *Dave stands by the door for a while, looking out at nothing in particular.* | the room nearly empty |
+| *Dave runs a finger along the bar top, checks it, and seems satisfied.* | nothing |
+| *Dave reads the old neon sign behind the bar as if he'd never seen it.* | nothing — rare |
+| *Dave hums two bars of something with a doo-wop shuffle, and stops when he notices.* | nobody close by — rare |
+| *Dave takes a stool out from under the bar, looks at it, and puts it back without sitting.* | nobody seated |
+| "Quiet one." *(to the bartender, low)* | a bartender on, the room empty |
+
+**A busy night** (accepted) — he never takes the bar, but reads where the pressure is and eases it from the floor;
+carrying empties is the one place he touches the work (clearing the way so the bartender can tend), and *steps between*
+is his first move in keeping order, before it is the bartender's call:
+
+| the act | it needs |
+|---|---|
+| *Dave moves through the crowd sideways, a hand on a shoulder here and there, never stopping long.* | the room busy |
+| *Dave collects an armful of empties from the end of the bar and takes them through to be washed.* | dirty glasses stacking up (dishes) |
+| *Dave catches the eye of someone waiting and holds up a finger:* "She'll be right with you." | a patron waiting to order, the bartender busy |
+| *Dave leans in to Mara, low:* "Two waiting at the end." | patrons waiting, unnoticed |
+| *Dave steps between two people whose voices are rising, all smiles, and the moment passes.* | raised voices — brewing, not yet trouble |
+| *Dave glances at the door, at the room, and at the door again.* | the room near capacity |
+
+**After trouble** (accepted) — the bartender handled it; Dave puts the room back. *As you were* is the only time he
+addresses the whole room. (*Corrected 2026-11-29: no comp here — see* The comp *below.*)
+
+| the act | it needs |
+|---|---|
+| *Dave rights an overturned stool and sets it back where it belongs.* | something knocked over |
+| *Dave leans in to the bartender, low:* "You handled it." | the bartender dealt with it |
+| *Dave stops by the person who got the worst of it.* "You alright?" *He stays until they say they are.* | someone harmed or harassed in it |
+| *Dave stands by the door a while after they've gone.* | someone was put out |
+| *Dave says to the room, easy:* "Alright. As you were." | the room went quiet over it |
+| *Dave picks up something that got broken, and takes it through to the back without a word.* | something broken |
+
+Every line naming the bartender uses the bartender on shift's own name and pronoun (Sloane is *they*).
+
+**A regular comes back** (accepted) — after the greeting, through the visit. *The usual* needs the bar to know your
+usual, derived from what you have ordered (the shipped record of what you have eaten and drunk); introducing patrons to
+each other is the bar's warmth doing its work, without making it about him:
+
+| the act | it needs |
+|---|---|
+| *Dave catches Iffy's eye across the room and gives a small nod: still here, glad you are.* | a regular in the room, already greeted |
+| "Been a while, Iffy." *He leaves it there; it isn't a question.* | a regular back after a long absence |
+| *Dave tells the bartender, low:* "Iffy's usual." *Then, to Iffy:* "If you're having it." | a regular whose usual the bar knows, just seated |
+| *Dave stops by Iffy, says nothing for a moment, and then:* "Good night for it." | a regular who is in often, a quiet moment |
+| *Dave introduces Iffy to someone new at the bar:* "Iffy's been coming in longer than most. Ask them anything." | a regular and a newcomer side by side, both met |
+
+**Comings and goings** (accepted) — how the room learns he is there or gone. When he is not out front the bartender
+answers for him (*"Dave's in the back, I'll fetch him"* · *"He's in at ten"*) — the original's *"Dave's not here to take
+your order right now"*, now each bartender's own line. *"She's yours"* means the bar, an old trade expression, whoever is
+on shift:
+
+| the act | it needs |
+|---|---|
+| *Dave comes out from the back office, takes in the whole room in one look, and starts his circuit.* | coming out front |
+| *Dave tells the bartender, low:* "I'll be in the back." *and goes through the staff door.* | going to the office, a bartender on |
+| *Dave stops at the staff door, looks back at the room once, and goes through.* | going to the office, the room quiet |
+| *Dave makes one last circuit, checks the bar top, and says to the bartender:* "She's yours." *He goes out.* | leaving for the night |
+| "Goodnight, Iffy." *on his way out.* | leaving, a regular in the room |
+
+**His staff off shift are customers** (the owner, 2026-11-29: *"dave treats off shift staff just as customers no
+special treatment"*) — the greeting by name, the nod, like anyone; no comps, no special lines.
+
+**Stew** (accepted) — the two has-beens; Stew does not socialize, so what passes between them is small, and each line
+reads Stew's real state (his rounds, his wear — the joint that clicks is one of the advice comp's problems):
+
+| the act | it needs |
+|---|---|
+| *Dave steps aside to let Stew pass with a tray, and the two of them nod, one has-been to another.* | Stew passing through |
+| *Dave holds the door to the lounge for Stew without being asked.* | Stew heading out on a delivery |
+| *Dave tells Stew, as he goes by:* "Thank you, Stew." | Stew back from a round |
+| *Dave watches Stew walk the length of the bar and frowns at the joint that clicks.* | Stew's wear high |
+
+#### Failure modes (2026-11-29) **[DECIDED — the owner, and lens 2 where marked]**
+
+The owner: *"what happens if dave introduces himself to the customer but the customer doesn't introduce themselves
+back … then run the same failure test for any of our other situations."*
+
+1. ⭐ **When Dave introduces himself, you are asked to answer** — the owner: *"we want our dialogue system … to actually
+   prompt: introduce yourself back, or no with your anonymity setting making one or the other the default. this way it's
+   clear what's happening here … given dave's prominence it should be really explicit to teach the player the
+   mechanic."* A two-way prompt — **introduce yourself** / **don't** — whose default follows the shipped
+   `social.autoIntroduce` setting (on → introduce; off → don't). Whether every introduction in the game prompts this
+   way is open; Dave's does, because he teaches it.
+2. **If you decline:** *"Fair enough."* — no second ask, no remark; it is mildly rude and costs a little regard, earned
+   back over visits. He recognizes your face (belief) and greets you with *"Hello."* and a nod; to his staff you are your
+   drink (*"the gin and tonic at the end"*). **No nickname** (the owner: *"no nickname"*). It resolves if you `introduce`
+   yourself later, or someone uses your name in front of him.
+3. **Dave can be hurt** — the owner: *"dave can be hurt but the taser stops most fights before they start."* Forever
+   content is not invulnerable. ⚠ The taser is today a prop in the back office (*"the office round trip costs him the
+   floor"*); for it to stop fights *before they start* it wants to be where trouble can see it — its place is for the
+   bar's build.
+4. **Following him into the back office:** the owner — *"the bartender will block your way before you get there."* The
+   staff door is staff-only and the bartender stands in the way (⚠ a blocking act at a way, for the build).
+5. **The rest (lens 2 — each degrades in character, never by a rescue rule):**
+
+   | situation | failure | what happens |
+   |---|---|---|
+   | greeting | disguised, or a new name | he greets whom he recognizes — disguise defeats him honestly; a name he has not heard is not used |
+   | greeting | he is busy or in the office | no greeting — it is *if he is out front* |
+   | introduction | you leave first | he tries next visit |
+   | introduction | you never order | after a while he comes over anyway and points you to the bartender: *"Mara will look after you."* |
+   | introduction | you talk forever | he listens until another need pulls him — *"Forgive me, I'm needed."* (his urgencies, not a timer) |
+   | staff asides | the bartender does not fix it | he mentions it twice, then lets it go |
+   | the bit | you keep asking | once per conversation; *"I said once."* — no penalty |
+   | the three stories | you have heard all three | *"That's all the stories I've got. Ask Augie, he has more."* |
+   | the runner | you decline | he does not ask you again that visit |
+   | the runner | nobody runs | the bar really runs out — *"We're out of limes."* — and the shortage is the homepage's demand |
+   | the advice comp | wrong advice | he thanks you and does not act on it; no comp, no penalty |
+   | the advice comp | farming it | one comp per problem; a fixed problem is gone |
+   | the usual | out of stock | *"Not tonight, I'm afraid."* |
+   | leaving | mid-conversation at closing | *"Forgive me, it's late."* |
+
+#### His routine (2026-11-29) **[DECIDED — the owner: *"yes change it, weekends are Augie's"*]**
+
+1. ⭐ **Shift changes are why he is there** — the owner: *"that's usually when he's there is for shift changes."* At each
+   change he attends, he is on the floor for the handover and then in the back office for the **till count** with the
+   one going off — standards and habits, the same every time.
+2. ⭐ **His hours are derived from the changes he attends**, replacing Mon–Sat 10:00–01:00 and the two early-leave
+   weeknights (and the agents pass's owner-seat hours):
+   - **weekdays** — in for the 12:00 change (Remy on), through the 14:00 (Mara off), gone after the 22:00 handover to
+     Sloane: roughly **11:30 to 22:30**. The overnight changes (00:00, 06:00) are the bartenders' own — Mara, the
+     keeper, counts the till at 06:00.
+   - ⭐ **weekends are Augie's** — one long shift, his oldest friend, no change for Dave to anchor to. Dave comes in once
+     on Saturday evening; not on Sunday.
+   - the 22:00 handover to Sloane is his goodnight (*"She's yours."*).
+3. **Inside the hours, the bar's state pulls him** — never a timetable:
+
+   | to the office | to the floor |
+   |---|---|
+   | the books (the day's takings; the residuals at month's end) | the room filling up |
+   | the rota (a shift to cover) | a regular arriving |
+   | ordering (the shopping list, posting the run) | trouble brewing |
+   | the till count at a shift change | a newcomer not yet introduced to |
+   | a private word with staff | his rounds — a while since he walked the floor |
+
+   On a slow afternoon he is mostly in the office, on a busy evening mostly on the floor, and never long in one without
+   checking on the other.
+
+#### His clothes and gear (2026-11-29) **[DECIDED — the owner: *"the rest of this is fine"*]**
+
+One set — he is never seen off shift (he leaves at the 22:30 handover and does not come back as a patron):
+
+| piece | why |
+|---|---|
+| a pressed collared shirt, sleeves turned back exactly twice | his standards |
+| dark trousers with a crease | proper, never fussy |
+| ⭐ good leather shoes, resoled more than once | he stands all day and never sits — the one thing he spends on, old because he keeps them |
+| a dish towel over one shoulder | the bartender he was; he no longer needs it |
+| ⭐ a wristwatch | his day is shift changes, so he checks it before every handover — a real watch telling real time (the shipped timekeeping display) |
+| a coat on a hook in the back office | for coming and going, never worn in the bar |
+
+⚠ New rows for the build: a dress shirt, pressed trousers, leather shoes, the towel, the watch (what ships is student
+and field kit).
+
+**By distance** (accepted for now): across the room — *Dave, standing at the end of the bar* (always standing) · looking
+at him — the description and what he is wearing · up close — the resoled shoes, the watch (you can read it), the towel,
+clean and unused.
+
+#### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner: *"if we could make this actually work it'd be a great way to incorporate different mechanics into the bar experience"*]**
+
+The owner: *"he very very rarely buys anyone a drink on the house. it does happen, but it's a rare event usually
+thanking you for performing some kind of service beyond just being a customer. like an extended conversation where you
+give him advice in your realm of expertise would be something he might comp you for … your expertise would have to
+depend on your own disciplines."*
+
+1. **A comp is thanks for a service beyond being a customer** — never for being a regular, being staff, or being hurt
+   in trouble. Through the bartender, never pouring himself; a real `loss`-tagged draw (the shipped draw tags).
+2. **The occasion is the bar's real problems, and your real competence.** Dave has problems the bar's own
+   state can show — a stool that wobbles, the cellar running warm, the books, the cistern, the spring's budget, Stew's
+   worn joints, a better gin than the import. Each maps to a **Discipline** (carpentry, physics, business-administration,
+   plumbing, …). If a current problem matches a Discipline you **hold at competent or better** (derived from your own
+   transcript), his tree offers a branch: *"You'd know about this, wouldn't you…"* — an extended conversation where he
+   asks your advice.
+3. **The advice has a right answer** (lens 1 — the world is derivable): the choices include the one your
+   Discipline would give, and only that one earns the comp and a little regard. Good advice is a real service; a
+   guess is just a chat.
+4. ⚠ **Needs:** a guard on the *player's* competence (`competence:<discipline>` — the shipped guards read the NPC's
+   traits, not the player's transcript) and a guard on the bar's current problems.
+5. ⭐ **Why it matters beyond a free drink:** the bar becomes a place where **every trade's mechanics show up** — a
+   carpenter, a plumber, a physicist each have a reason to be the one Dave asks. Each new problem is content that
+   exercises a Discipline (lens 1), written against the bar's real state.
+
 #### Dave — what is left (2026-11-29)
 
 Carved so far: the bar's character, who he is, greetings, the introduction, how he talks to staff, the bit, the back
 office, the first bar, the deep layer, the tree's shape and its hub openings, his need, the work spoke, a first look.
 **Still to do:**
 
-- **His look, comprehensively** — his clothes and gear (the staff's *two sets of clothes* is open above), what `look`
-  shows at each distance, what changes on a busy night.
+- ✅ **His look** — the description, his clothes and gear, and what `look` shows by distance (below); a busy night's
+  difference is still open.
 - **The rest of his tree** — the shared spokes in his voice (the house rules; the lounge and the world; each of the
   staff, drafted above and parked until the staff are designed together), his goodbyes by warmth, what he says when he
   is not out front.
 - **His idles out front, as acts** — walking the floor, the tables, the door, a word with someone — and their banks per
   situation (a slow night, a busy one, after trouble, a regular back).
-- **His routine** — the owner: *"a lot of little conversations not one big one"*: when he is in the office, when out
-  front, what he does in each.
+- ✅ **His routine** — done below (shift changes; the state pulls him).
 - **The row itself** — the dossier (the prologue rewritten for *After Hours*, the first bar and the residuals), the
   traits, the behaviors (introduce during the stay, not on arrival).
 
@@ -532,8 +734,10 @@ sheet, the orders, the receiving bench) as its duty. When she isn't there,
 > especially because obviously the male gaze affects income."*
 
 Each of the staff owns two sets: **what they wear to work** and **what they
-wear off shift**. They change at the shift boundary, so a regular can tell at
-a glance whether Mara is working or visiting. What someone wears to work is a
+wear off shift**. ⚠ *Corrected 2026-11-29 — the owner: "the staff dont change after their shift that's dumb. they
+just might put on a jacket or something to cover up if they're a woman that sort of thing. but full costume change is
+dumb."* **Nobody changes at the shift boundary.** Staying on after a shift, they keep their work clothes and at most
+add a layer — a jacket to cover up; on a night off they come in what they wear off shift. What someone wears to work is a
 professional choice made knowing that tips depend on how the room sees you,
 and that weighs more on the women who work the rail. Written plainly and
 respectfully, never as display. ⇒ These are each person's **own** clothes, not
