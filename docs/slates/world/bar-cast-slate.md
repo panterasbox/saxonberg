@@ -242,6 +242,35 @@ want to keep the Bruce Willis connection."*
      it.*
    - *(asked)* "I don't do that anymore." *A pause. The eyebrow goes up all on its own.* "…Once."
 
+#### The back office (2026-11-29) **[DECIDED — the owner, except where marked]**
+
+1. ⭐ **It is the back office, not Dave's office** — the owner: *"when the staff need to count out the till at the end
+   of the shift, they do it in the back office. so sometimes they're in there with dave and sometimes they're in there
+   by themselves. the office reflects the character of the entire staff."* The shipped row's *"Dave's office … the
+   earned inner sanctum"* is superseded.
+2. ⭐ **It has a door that closes** — *"anything that needs privacy happens in the office"*: the till count, payroll, a
+   word with staff that is more than an aside, anything said that the room should not hear.
+3. **It doubles as storage** for what nobody wants to walk to the cellar for — the bar side's overflow: a case of the
+   fast movers, napkins and paper goods, register rolls, the lost-and-found. The **kitchen** keeps the kitchen's (lens 1:
+   each kept where it is used). Both rooms are very small, on the ground floor.
+4. **Interviews happen out front, not in the office** (lens 2, from the 11-29 rule that *the office is never opened for
+   the ask*): Dave does not invite someone he does not yet trust behind a closed door, so he talks to an applicant at
+   the quiet end of the bar; the office is for after you are hired — your first till count. (The owner: *"I dunno about
+   that one"* — this is the reading that fits the existing rule.)
+5. ⭐ **Dave's past lives out front, not in the office** — the owner: *"personal affects from dave's past would be
+   something out front … like the playbill would be behind the bar somewhere."* The playbill, the signed headshot and a
+   production still from his old show hang behind the bar.
+6. **His old show is *After Hours*** (the owner: *"After Hours is fine"*) — a detective-agency comedy about two partners
+   who work nights; his bar took its title's meaning for its second act. The **residuals** are a statement from the
+   studio, small and steady, kept with the bar's books in the office, at the page of red they cover.
+7. **[LEAN — the owner's suggestion] This is not Dave's first bar.** The owner: *"maybe this new dave's bar isn't an
+   homage but the next iteration of dave's transplanted from EC to Saxonberg/Pantera's Box."* The original Dave's Bar
+   was in the Eternal City (unnamed where), and this one carries its artifacts on the walls — as the real bar the founder
+   knew carried the artifacts of the first one its founder ran overseas. The homage becomes diegetic.
+8. ⚠ **Open: the hidden door.** The shipped office is behind a **concealed** north door that `search` reveals — *the
+   earned inner sanctum*, and his talk tree's *"There's a door north most folks never notice. Earn it."* A back office
+   wants an ordinary **staff door**: visible, closing, staff-only by custom.
+
 ## Mara — the Anchor (weekday days; the keeper)
 
 - **Who:** a dwarf. Stocky and unhurried, with dark eyes that listen better
