@@ -588,6 +588,10 @@ One set — he is never seen off shift (he leaves at the 22:30 handover and does
 ⚠ New rows for the build: a dress shirt, pressed trousers, leather shoes, the towel, the watch (what ships is student
 and field kit).
 
+**By distance** (accepted for now): across the room — *Dave, standing at the end of the bar* (always standing) · looking
+at him — the description and what he is wearing · up close — the resoled shoes, the watch (you can read it), the towel,
+clean and unused.
+
 #### The comp — very rare, and earned by a service (2026-11-29) **[DECIDED — the owner: *"if we could make this actually work it'd be a great way to incorporate different mechanics into the bar experience"*]**
 
 The owner: *"he very very rarely buys anyone a drink on the house. it does happen, but it's a rare event usually
@@ -618,8 +622,8 @@ Carved so far: the bar's character, who he is, greetings, the introduction, how 
 office, the first bar, the deep layer, the tree's shape and its hub openings, his need, the work spoke, a first look.
 **Still to do:**
 
-- **His look, comprehensively** — his clothes and gear (the staff's *two sets of clothes* is open above), what `look`
-  shows at each distance, what changes on a busy night.
+- ✅ **His look** — the description, his clothes and gear, and what `look` shows by distance (below); a busy night's
+  difference is still open.
 - **The rest of his tree** — the shared spokes in his voice (the house rules; the lounge and the world; each of the
   staff, drafted above and parked until the staff are designed together), his goodbyes by warmth, what he says when he
   is not out front.
