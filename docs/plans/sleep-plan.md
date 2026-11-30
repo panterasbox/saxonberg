@@ -1195,6 +1195,37 @@ open, or reads them one way.** Scope is not reopened.
 - **R12 · `wind` and the slow stocks** decay for the night's eight hours
   and never for the time past it — the same as eight hours logged in.
 
+**W0 — the probes, answered (build, 2026-11-29).** ✅ W0 done.
+
+1. ❌ `captureAtShutdown` does **not** go through `Avatar.save()` — it walks
+   every `PersistableMixin` host and calls `prepareCapture` directly
+   (`PersistableLogic.ts` L739). So `leftAtS` cannot be a stamp in `save()`:
+   it is an **accessor pair** — the getter answers *now* while
+   `isConnected()` and the stored value otherwise; `onLinkdead` writes the
+   stored value. Every capture path (autosave, linkdead save, shutdown) then
+   records it with no hook. (Decision B1.)
+2. A wire test sets an AppSetting with the founder's `config <key> <value>`
+   (`economic-bootstrap.dirty.wire.test.ts` L139).
+3. A fresh non-guest character carries **only a bound Hollis Pal phone**
+   (`config/char-gen.yaml` L31) — a `read` tuner. The implant is a guest's.
+   Drive 3's *only a phone* is the default; the headset is `hand()`ed.
+4. The body's own name is `getName()` (`lib/description/Named.ts`). Wire
+   handles contain hyphens, so the whole-word match treats `[\w-]` as word
+   characters.
+5. ❌ No synchronous *is the sun up here* read exists (`daylightHere` is
+   day *length*). The plan's fallback: the **calendar hour** —
+   `(now mod 86 400) / 3600`, day 06–18. (Decision B2; the honest sun is a
+   tail for the mind build if pressure ever needs latitude.)
+6. A row's `fixedInPlace: false` applies after `Chair`'s constructor sets it
+   (data is phase 1 of the applier) — the bedroll is a row; pinned by W5's
+   clone test.
+7. 0.02 %/min from full reads *hungry* (< 25) after ~62.5 h — three
+   day-long jumps; the night's 8 h + `drainFallow` to the floor of 15.
+8. *(after the catch-up)*
+9. *(after the catch-up)*
+10. ✅ A just-materialized Avatar has **no interactives**, so
+    `isLinkdead()` is true inside `onRestored` — the override is needed.
+
 **Engineering risks.**
 
 - **R13 · `Vitals.ts`, `Metabolic.ts` and `Avatar.ts` are large and
