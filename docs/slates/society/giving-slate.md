@@ -315,3 +315,36 @@ to development every week."*
    each giver opts into?
 4. **Patreon's API terms** for reading pledges per member — confirm the
    access a creator account gets.
+
+## ⭐⭐ Transferability — the vote never transfers (2026-11-29) **[DECIDED — the owner: *"yeah write it down"*]**
+
+The owner asked whether capital standing could trade on an open market — *"where we also get the rate from for when
+we do public offerings but outside of an offering it trades on a market like any cryptocurrency. I don't want to ever
+let people cash out so it's not actually a security but I do want it to represent some kind of equity stake that tracks
+the market value of the voting stock"* — and *"I've always been very curious about how this would perform with real
+risk."* (Not legal advice; the shape of the question for counsel.)
+
+1. **An open market is a cash-out.** Selling standing to another holder for money *is* cashing out, so *"never cash
+   out"* holds only for a **closed** market settled in something that cannot become money.
+2. **A real-money market makes it a security.** Sold to raise money, priced by a market, its value tracking the
+   enterprise's success from the founder's efforts — the Howey test, and the SEC's March 2026 interpretive release
+   (Release 33-11412) puts a token built to track equity in its *digital securities* category. The compliant paths
+   (Reg CF, Reg A+, Reg D, a registered venue for secondary trading) are a real company's, at a real company's cost.
+   ⚠ **Delaware** governs the entity — a class of voting stock with limited economic rights is possible, and stock
+   ledgers on a blockchain have been allowed since 2017 — but federal law governs the **sale**, wherever the entity is
+   incorporated. (DAO-specific statutes are Wyoming's, Utah's and the Marshall Islands', not Delaware's.)
+3. ⭐ **The vote never transfers** (lenses 4 and 7). A market in votes is vote-buying built in as a feature, and it
+   defeats every protection the [beta terms](../../compact/governance/beta-standing-terms.md) rest on: buying from many
+   small holders beats the concave curve, a bought vote is not the presence decay measures, and alts undo *the act, not
+   the amount* and one Compact character per account. With the founder majority, a buyer buys a stake that can never win.
+4. **What the curiosity wants, without moving a vote:**
+   - **Price discovery is already designed** — each round's bits pool sets a *discovered price* (pool units ÷ net
+     money), and the next posted rate is set from it: a real-money signal with no secondary market.
+   - **[CANDIDATE] A zorkmid prediction market on the next offering's discovered price** — the crowd's forecast of the
+     rate, real-feeling risk in play money, no votes moved. Safe while zorkmids cannot be bought or sold for money
+     (bits never become zorkmids — tipping-slate); ⚠ a gray market in zorkmids would make it real.
+   - **Equity markets inside the game** — venture raises in escrow and companies with cap tables in zorkmids
+     ([capital-allocation-slate](./capital-allocation-slate.md)); *how it performs with real risk* is what that economy
+     will show.
+   - **[CANDIDATE] A shadow price** — what beta standing *would* be worth if it traded, derived from discovered prices
+     and published: a scoreboard, not a claim.
