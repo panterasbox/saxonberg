@@ -17,7 +17,7 @@
 > ⭐ **Holds and sentences (2026-11-10, § 14a):** mods are the executive and impose HOLDS; lasting
 > deprivations are SENTENCES that need a case; holds last until the weekly court day (the stream,
 > always public, the audience an advisory jury).
-> **Left:** everything in § 19 (the go-live list) · the raid dial's shape · what the mod queue shows ·
+> **Left:** everything in § 19 (the go-live list) · NPCs under moderation (§ 27) · the raid dial's shape · what the mod queue shows ·
 > channel domains · mod tiers · rehabilitation's own conversation · the re-entry ladder (§ 9, general)
 > · Kick's moderation events (unverified) · ⭐ (2026-11-18, § 23) local jurisdiction — a document per
 > information space carrying its house rules, the discoverability line, reach-bounded sentences, the
@@ -1397,6 +1397,33 @@ Every row is one the plan must account for: reuse, generalize, or say why it is 
 **Genuinely new:** the sanction (on a person, at a node, with a real-time duration) and its record · the grant vocabulary ·
 ending a session · the network ban's stored address · `report`'s evidence copy · the slur filter · automod · the
 expression-policy gate.
+
+## 27. ⭐⭐ NPCs under moderation — the body is stopped, the maintainer answers (2026-11-30) **[OPEN — slated by the owner]**
+
+Raised in !755's review. Build 0 composes `ModeratedMixin` on `Avatar` only, so an NPC is never asked
+the admission question: a commissioned NPC, or a broken automaton flooding a channel, cannot be muted,
+filtered or slowed. *"NPCs aren't moral agents — they can't hold blame, but their creator/maintainer
+can"* (the owner).
+
+**The shape proposed (not yet ruled):**
+
+- **Stopping the body is moderation.** The admission question (the host's filter, acts in force,
+  node modes, automod) and the mover's place ban belong where speech is produced: `Character`
+  (`Vocal`, `Soul`), not `ShelledCharacter`. An Extra's authored bark is then covered by the host's
+  filter too, which is right: the filter is the host's floor whoever wrote the words.
+- **Split the mixin.** The gate moves to `Character`. The account's half (notices at the door,
+  `refreshModerates`, `releaseHeld`, the account and network levels) stays on `Avatar`.
+  `moderationSubject()` is the one method that differs.
+- **Two keys on an NPC act.** What the act lands on is the instance (`npc:<identity path>`). Who
+  answers is the maintainer, read off the labor plane (`getActingAuthor`, `authoring_events`;
+  commissioned NPCs, their commissioner). A report on an NPC's line reaches the maintainer's record
+  and queue. An NPC never appeals and is never told.
+- **The maintainer's pen is not moderation.** Revoking write access to an extent is title
+  (`AccessApi`), the Court's or the parcel owner's act, not a `mute`.
+
+**Open:** what a maintainer is shown when their NPC is acted on; whether an NPC hold counts toward
+the maintainer's own history in reach; NPCs with no maintainer on record (shipped content: the
+operator answers).
 
 ## Cross-references
 
