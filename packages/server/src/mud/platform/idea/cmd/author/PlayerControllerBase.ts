@@ -24,6 +24,8 @@ export interface PlayerModel extends CommandModel {
   name?: string;
   surname?: string;
   pronouns?: string;
+  key?: string;
+  clear?: boolean;
 }
 
 export abstract class PlayerControllerBase extends CommandController<PlayerModel> {

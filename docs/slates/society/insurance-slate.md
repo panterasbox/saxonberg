@@ -44,6 +44,10 @@ contract**), [banking.md](../../subsystems/banking.md) (**reserves**),
 [auction-slate](./auction-slate.md) (the winner's-curse sibling),
 [vocations.md](../../vocations.md).
 
+> ⭐ **2026-11-29 — load-bearing for capital:** builder's risk in every building project's pro forma, a completion bond
+> above a size, deposit insurance once banks lend time deposits, absence cover optional —
+> [capital-allocation-slate](./capital-allocation-slate.md) § 5c.
+
 ## The precondition
 
 Insurance works when losses are **rare, large, and INDEPENDENT.** Rare

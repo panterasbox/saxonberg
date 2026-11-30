@@ -12,12 +12,20 @@ help: |
   is refused, and you stay at the selection screen. Use `embody`
   instead when you want to create a brand-new character.
 
+  `--compact` also makes that character your account's Compact
+  character — the one your account takes part in the Compact through
+  (see `help player compact`) — before you enter. If it cannot be
+  (your Compact character holds a seat, or has a vote open), you are
+  told why and stay at the selection screen.
+
   `--watch <program>` with `--twitch`, `--youtube` or `--kick` arrives
   WATCHING that program's stream on that carrier — in watch mode, for this
   visit only. It applies only while the program is on the air; otherwise
   you arrive as usual and are told why. The character-select screen sends
   this for you while the show's video is playing.
 examples:
+  - cmd: play 3f2a… --compact
+    note: Enter as that character, and make it your Compact character
   - cmd: play 3f2a… --watch cafe-hour --twitch
     note: Enter as that character, already watching the show on Twitch
 args:
@@ -27,6 +35,10 @@ args:
     type: string
     required: true
 options:
+  compact:
+    type: boolean
+    field: compact
+    description: "Make this character your Compact character, then enter"
   watch:
     type: string
     field: watch

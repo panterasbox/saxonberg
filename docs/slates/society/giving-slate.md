@@ -208,6 +208,7 @@ bank accounts and corporate accounts until I actually have demand and I've prove
 keep up the demands regular livestream schedule on top of the regular commitment I give
 to development every week."*
 
+- ⭐ **2026-11-29 — beta capital standing mints from the first live broadcast** ([go-live-slate § 8](../platform/go-live-slate.md)): era-stamped, one posted rate, no promise past 1.0 — so it is not an offering, and the rule below still holds for the offering proper.
 - **Until incorporation there is no offering.** Gifts are plain support for the stream,
   exactly as money outside a window already is, and are said to be so on stream.
 - ⛔ **No promise that pre-offering gifts count later.** That would be a backdoor

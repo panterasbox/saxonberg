@@ -312,11 +312,32 @@ export interface PublicReleaseRow {
   source?: string;
   headline: string;
   body: string;
-  /** Publish time, game seconds (ordering). */
+  /** Publish time, game seconds (ordering, and the archive's `before`). */
   publishedAt: number;
-  /** The publish date in words, on the world's calendar. */
-  publishedOn: string;
+  /**
+   * Publish time in WALL time, epoch ms (front-page-sources D14b) — the page
+   * formats it in the visitor's zone. Absent on a release published before
+   * it was stamped: no date is shown, never the game calendar (a stranger
+   * cannot read it) and never an invented one.
+   */
+  publishedAtMs?: number;
   pinned: boolean;
+}
+
+/**
+ * ⭐ One row on the front page's *Coming up* (front-page-sources W8 C5) —
+ * the next occurrence of one calendar entry, from the calendars of the
+ * front page's publishers and of the featured program, still ahead. A
+ * standalone frozen row (the {@link PublicReleaseRow} precedent): no
+ * author, no holder path, nothing a visitor should not read.
+ */
+export interface FrontEvent {
+  /** The entry's label. */
+  headline: string;
+  /** The occurrence's civil date, `YYYY-MM-DD` — printed unshifted when there is no time. */
+  date: string;
+  /** The instant, epoch ms, when the occurrence has a time of day. */
+  atMs?: number;
 }
 
 /**
@@ -2569,9 +2590,12 @@ export interface SelfFigureRecord {
   playStanding?: { band: string };
   /**
    * Influence earned by building — the ACCOUNT's band, summed across
-   * its characters. Absent when the account could not be resolved.
+   * its characters. It is shown on the account's **Compact character**
+   * only: on any other body it is `{ elsewhere: true }`, which says where
+   * the figure lives and carries no number. Absent when the account could
+   * not be resolved.
    */
-  makeStanding?: { band: string };
+  makeStanding?: { band: string } | { elsewhere: true };
   /** Signed standing. Present only when the scope is materialized. */
   renown?: { value: number };
   /**
@@ -3403,17 +3427,70 @@ export interface ProgramListing {
   ownerName?: string;
   live: boolean;
   feeds: Partial<Record<ProgramCarrier, string>>;
-  /** The schedule line, when the owner wrote one. */
-  nextShow?: string;
+  /**
+   * The weekly slot in words, in the host's zone (`Saturdays at 10:00
+   * America/Los_Angeles`, with `, back on <date>` during a break) — for
+   * `program about`. Absent when no slot is set.
+   */
+  schedule?: string;
+  /**
+   * ⭐ The next show, epoch ms — DERIVED from the slot (front-page-sources
+   * D19). The calendar and the offline tile both format this one value, in
+   * the visitor's own zone, so they cannot disagree. Absent with no slot.
+   */
+  nextShowAt?: number;
 }
 
 /**
- * The anonymous front-page read, `GET /api/front` (stream arrival D14).
- * `show` is absent when nothing is featured and the link named nothing
- * valid — the page then has no show band.
+ * ⭐ A public face on the front page (front-page-sources D11): the show's
+ * host line carries the Compact character's NAME only; the masthead also
+ * carries the seat, `acting` while it rests on the founder default, and the
+ * avatar. A standalone frozen row: it has no field for an email, a handle
+ * or a playerId, so no credential can reach a visitor.
+ */
+export interface FrontHost {
+  name: string;
+  /** The seat's display name (the masthead only). */
+  seat?: string;
+  /** True while that seat rests on the founder default (no hand-off). */
+  acting?: boolean;
+  /** The character's own avatar image, a media key (the client resolves it). */
+  avatar?: string;
+}
+
+/** The front page's show: a program's public listing plus its host line. */
+export interface FrontShow extends ProgramListing {
+  /** Absent when the program's account has no character to name. */
+  host?: FrontHost;
+}
+
+/**
+ * The footer's operator-set links (front-page-sources D29) — each present
+ * only when its `front.*` setting holds an `https:` URL.
+ */
+export interface FrontLinks {
+  discord?: string;
+  publicRecord?: string;
+  privacy?: string;
+}
+
+/**
+ * The anonymous front-page read, `GET /api/front` (stream arrival D14,
+ * front-page-sources D28). ⭐ **Every slice is independently absent**: a
+ * read that throws or overruns its budget drops its own slice and the
+ * rest still answer, and an empty slice is simply not sent — the page
+ * renders a block only from rows it was given.
+ *
+ * - `show` — the featured (or linked) program, with its host line.
+ * - `events` — dated `event` releases still ahead, soonest first, ≤ 4.
+ * - `links` — the footer's set links.
  */
 export interface FrontResponse {
-  show?: ProgramListing;
+  /** The front page's masthead: the Prime Minister's seat holder, *Acting* on the founder default. */
+  masthead?: FrontHost;
+  show?: FrontShow;
+  events?: FrontEvent[];
+  links?: FrontLinks;
 }
 
 /** The running build's identity — null when the deploy did not stamp one. */
@@ -4905,6 +4982,12 @@ export interface CharGenRosterPayload {
   accountName?: string;
   /** The account-level figures. Absent when none could be derived. */
   account?: AccountStandingPayload;
+  /**
+   * The account's **Compact character** — the one character it takes part
+   * in the Compact through, whose card carries the account's figures.
+   * Absent only for an account with no character.
+   */
+  compactPlayerId?: string;
 }
 
 /**

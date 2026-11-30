@@ -1,66 +1,34 @@
 /**
- * CalendarController — `calendar`: read your personal calendar (D12).
+ * CalendarController — `calendar [--as <holder>]`: read a calendar
+ * (clinical-medicine D12; front-page-sources W8 C3).
  *
- * Lists the dated reminders a clinician (or a competent self-treater)
- * wrote to your implant, overdue first, each rendered with the shared
- * game date (`DefaultCalendar.formatDate`) — never a raw second count.
- * The verb is afforded by the `CalendarApp` hosted app's
- * `commandContributions.self`; the entries live on the Avatar
- * (`CalendarMixin`), so the controller reads the giver directly.
+ * Your own by default — the dated reminders a clinician wrote to your
+ * implant and the wall-clock entries you added — overdue first; with
+ * `--as`, an organization's or a program's. IO only: the holder answers,
+ * this renders (`CalendarControllerBase`).
  */
 
-import { CommandController } from '../../../../lib/command/CommandController';
-import type { CommandContext, CommandModel } from '../../../../api/command';
-import { MessageApi } from '../../../../api/message';
-import { MixinApi } from '../../../../api/mixin';
-import { Mml } from '../../../../api/mml';
-import { WorldClockApi } from '../../../../api/worldclock';
-import { Quantity } from '../../../../lib/quantity';
-import { DefaultCalendar } from '../../../../lib/time/DefaultCalendar';
+import type { CommandContext } from '../../../../api/command';
+import { Refusal } from '../../../../lib/errors';
+import { CalendarControllerBase, type CalendarModel } from './CalendarControllerBase';
 
-const TOPIC = 'act.deed';
-
-export default class CalendarController extends CommandController<CommandModel> {
-  async execute(_model: CommandModel, context: CommandContext): Promise<void> {
-    const giver = context.commandGiver;
-    if (!MixinApi.isCalendarKeeping(giver)) {
-      context.note({
-        kind: 'controller-rejected',
-        reason: 'no-calendar',
-        detail: 'You have no calendar.',
-      });
-      MessageApi.scene(giver)
-        .topic(TOPIC)
-        .toSelf(Mml.fromMarkup('You have no calendar.'))
-        .send();
-      return;
+export default class CalendarController extends CalendarControllerBase {
+  async execute(model: CalendarModel, context: CommandContext): Promise<void> {
+    try {
+      const holder = this.holderOf(model, context);
+      const agenda = await this.calendarOf(holder);
+      const nowMs = this.nowMs();
+      const nowS = this.nowS();
+      const entries = agenda.inReadingOrder(nowMs, nowS);
+      if (entries.length === 0) {
+        return this.tell(context, holder.kind === 'own' ? 'Nothing on your calendar.' : `Nothing on ${this.whose(holder)}.`);
+      }
+      const head = holder.kind === 'own' ? 'Your calendar:' : `${this.whose(holder)}:`;
+      const lines = entries.map((e) => this.entryLine(e, nowMs, nowS));
+      return this.tell(context, `${head}\n${lines.join('\n')}`);
+    } catch (err) {
+      if (err instanceof Refusal) return this.refuse(context, err);
+      throw err;
     }
-
-    const nowS = WorldClockApi.getNow().rawValue();
-    const entries = [...giver.getCalendarEntries()].sort((a, b) => {
-      const ao = a.whenGameS <= nowS ? 0 : 1;
-      const bo = b.whenGameS <= nowS ? 0 : 1;
-      return ao !== bo ? ao - bo : a.whenGameS - b.whenGameS;
-    });
-
-    if (entries.length === 0) {
-      MessageApi.scene(giver)
-        .topic(TOPIC)
-        .toSelf(Mml.fromMarkup('Nothing on your calendar.'))
-        .send();
-      return;
-    }
-
-    const cal = DefaultCalendar.singleton();
-    const lines = entries.map((e) => {
-      const date = cal.formatDate(Quantity.of(e.whenGameS, 's'));
-      const overdue = e.whenGameS <= nowS ? ' — overdue' : '';
-      return `${date}: ${Mml.escape(e.label)}${overdue}`;
-    });
-
-    MessageApi.scene(giver)
-      .topic(TOPIC)
-      .toSelf(Mml.fromMarkup('Your calendar:\n' + lines.join('\n')))
-      .send();
   }
 }

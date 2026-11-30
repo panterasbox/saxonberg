@@ -9,6 +9,7 @@ import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
+import { WorldClockApi } from '../../../api/worldclock';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { ScheduleApi } from '../../../api/schedule';
 import type { ScheduleHandle } from '../../../api/schedule';
@@ -32,10 +33,11 @@ import { TWITCH_SCOPE_WRITE_CHAT } from '@saxonberg/types';
 import { TwitchRelayReader } from '../../../../backend/TwitchRelayReader';
 import { createHash, randomBytes } from 'node:crypto';
 import { DocumentApi } from '../../../api/document';
+import { CompactApi } from '../../../api/compact';
 import { StandbyReason } from '../../../lib/livestream/StandbyReason';
 import { LowerThirdPanel } from '../../../lib/livestream/LowerThirdPanel';
 import type { StandbyReading } from '../../../lib/livestream/StandbyReason';
-import type { StreamPanelRow, ProgramListing } from '@saxonberg/types';
+import type { StreamPanelRow, ProgramListing, FrontShow, FrontEvent } from '@saxonberg/types';
 import { BROADCAST_TOKEN_SCOPES, BROADCAST_SERVICES } from '../../../lib/livestream/Broadcast';
 import type {
   BroadcastChannels,
@@ -53,11 +55,14 @@ import {
   type ProgramData,
   type ProgramFeeds,
 } from '../../../lib/livestream/Program';
+import { Agenda } from '../../../lib/calendar/Agenda';
+import { Refusal } from '../../../lib/errors';
 import { YoutubeRelayReader } from '../../../../backend/YoutubeRelayReader';
 import { KickRelayReader } from '../../../../backend/KickRelayReader';
 import type {
   ProgramAnswer,
   ProgramGate,
+  ProgramPatch,
   ProgramReason,
   PostResult,
   ResolveResult,
@@ -510,7 +515,7 @@ export class StreamLogic extends ApiLogic {
       title: (opts.title ?? '').trim(),
       owner,
       ownerName: captionFor(actor, owner),
-      schedule: '',
+      calendar: [],
       feeds: {},
       runner: null,
     });
@@ -523,14 +528,27 @@ export class StreamLogic extends ApiLogic {
   @CallSecurity(StreamApiCallers)
   public async amendProgram(
     name: string,
-    patch: { title?: string; schedule?: string },
+    patch: ProgramPatch,
   ): Promise<ProgramAnswer> {
     const held = await this.heldProgram(name);
     if (!held.ok) return held;
     const { actor, program } = held;
     const next: Partial<ProgramData> = { ownerName: captionFor(actor, program.getOwner()) };
     if (patch.title !== undefined) next.title = patch.title.trim();
-    if (patch.schedule !== undefined) next.schedule = patch.schedule.trim();
+    // ⭐ The calendar is judged here, by its value object (W8, P5): the
+    // controller binds words and passes them on unread; a refusal is thrown
+    // by the Agenda before anything is written.
+    try {
+      if (patch.calendar !== undefined) {
+        next.calendar = program
+          .getCalendar()
+          .applying(patch.calendar, WorldClockApi.getNow().rawValue())
+          .toData();
+      }
+    } catch (err) {
+      if (err instanceof Refusal) return refused(err.reason as ProgramReason, { ...err.facts } as Record<string, string>);
+      throw err;
+    }
     return this.rewrite(program.with(next));
   }
 
@@ -591,14 +609,45 @@ export class StreamLogic extends ApiLogic {
   public async frontListing(
     watch?: string,
     carrier?: BroadcastService,
-  ): Promise<ProgramListing | null> {
+    nowMs: number = Date.now(),
+  ): Promise<FrontShow | null> {
+    let program: Program | null = null;
     if (watch && carrier && PROGRAM_NAME_RE.test(watch)) {
-      const named = await namedListing(watch, carrier);
-      if (named) return named;
+      const named = await readProgram(watch);
+      if (named?.feedOn(carrier)) program = named;
     }
+    if (!program) {
+      const featured = AppApi.setting(AppSettingKeys.streamFeaturedProgram).trim().toLowerCase();
+      if (!featured) return null;
+      program = await readProgram(featured);
+      if (!program) return null;
+    }
+    const show: FrontShow = listingOf(program, nowMs);
+    // ⭐ D11 — the host line: the account behind the show, as the Compact
+    // names it. The in-game listing never computes it.
+    const hostId = program.hostPlayerId();
+    const face = hostId ? await CompactApi.publicFaceOf(hostId) : null;
+    if (face) show.host = { name: face.name };
+    return show;
+  }
+
+  /** See {@link StreamApi.programCalendar}. */
+  @CallSecurity(StreamApiCallers)
+  public async programCalendar(name: string): Promise<Agenda | null> {
+    return (await readProgram(name))?.getCalendar() ?? null;
+  }
+
+  /** See {@link StreamApi.comingUp}. */
+  @CallSecurity(StreamApiCallers)
+  public async comingUp(nowMs: number = Date.now(), limit?: number): Promise<FrontEvent[]> {
     const featured = AppApi.setting(AppSettingKeys.streamFeaturedProgram).trim().toLowerCase();
-    if (!featured) return null;
-    return namedListing(featured);
+    if (!featured) return [];
+    const program = await readProgram(featured);
+    if (!program) return [];
+    return program
+      .getCalendar()
+      .upcoming(nowMs, comingUpSize(limit))
+      .map((o) => ({ headline: o.label, date: o.on, ...(o.atMs !== undefined ? { atMs: o.atMs } : {}) }));
   }
 
   /** See {@link StreamApi.runProgram}. */
@@ -818,6 +867,17 @@ interface OverlayRead {
 
 const overlayReads = new Map<string, OverlayRead>();
 
+/** How many rows *Coming up* shows, and the most a caller may ask for (W8 C5). */
+const COMING_UP_DEFAULT = 4;
+const COMING_UP_MAX = 20;
+
+/** The rows asked for, clamped. */
+function comingUpSize(limit?: number): number {
+  return typeof limit === 'number' && limit > 0
+    ? Math.min(Math.floor(limit), COMING_UP_MAX)
+    : COMING_UP_DEFAULT;
+}
+
 // ---- standby reasons + lower-third panels (pack documents, D2) ---------
 
 /** Where the platform pack installs the reason rows (root + content dir). */
@@ -996,15 +1056,23 @@ function programIsOnAir(program: Program): boolean {
 }
 
 /** The named program's listing — with `carrier`, only one fed there. */
-async function namedListing(name: string, carrier?: BroadcastService): Promise<ProgramListing | null> {
+async function namedListing(
+  name: string,
+  carrier?: BroadcastService,
+  nowMs: number = Date.now(),
+): Promise<ProgramListing | null> {
   const program = await readProgram(name);
   if (!program) return null;
   if (carrier && !program.feedOn(carrier)) return null;
-  return listingOf(program);
+  return listingOf(program, nowMs);
 }
 
-/** A program's public facts — the wire listing (D14). */
-function listingOf(program: Program): ProgramListing {
+/**
+ * A program's public facts — the wire listing (D14). `nowMs` places the
+ * next show (front-page-sources D19, D30): the schedule's words and the
+ * one derived instant the page and the tile both read.
+ */
+function listingOf(program: Program, nowMs: number = Date.now()): ProgramListing {
   const feeds: ProgramListing['feeds'] = {};
   for (const carrier of program.feedCarriers()) {
     const feed = program.feedOn(carrier);
@@ -1017,7 +1085,10 @@ function listingOf(program: Program): ProgramListing {
     feeds,
   };
   if (program.getOwnerName()) out.ownerName = program.getOwnerName();
-  if (program.getSchedule()) out.nextShow = program.getSchedule();
+  const schedule = program.scheduleInWords(nowMs);
+  if (schedule) out.schedule = schedule;
+  const next = program.nextShowAt(nowMs);
+  if (next !== null) out.nextShowAt = next;
   return out;
 }
 

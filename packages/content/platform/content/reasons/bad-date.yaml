@@ -1,0 +1,6 @@
+# A wall-clock date that is not one (front-page-sources W8 C3): the date of
+# a calendar entry (`calendar add`).
+facts:
+  value: text
+says: "'{{ value }}' is not a date — write it year, month, day: 2026-12-05."
+topic: shell.error

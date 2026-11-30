@@ -42,6 +42,8 @@ export interface DocumentKeyQuery {
   eq?: DocumentKeyValue;
   min?: string | number;
   max?: string | number;
+  /** Strictly below this value (`$lt`) — a cursor that must not repeat its own row. */
+  below?: string | number;
   prefix?: string;
   order?: 'asc' | 'desc';
   limit?: number;

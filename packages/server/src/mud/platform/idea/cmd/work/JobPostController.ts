@@ -296,7 +296,7 @@ export default class JobPostController extends JobControllerBase {
     return {
       template: "delivery",
       itemRef: chattelId
-        ? { kind: "chattel", chattelId }
+        ? { kind: "chattel", chattelId, templatePath: item.getTemplatePath() ?? "" }
         : ownIdentity
           ? { kind: "identity", identityPath: identity }
           : { kind: "template", path: item.getTemplatePath() ?? "" },
@@ -406,7 +406,7 @@ export default class JobPostController extends JobControllerBase {
     return {
       template: "clean",
       itemRef: chattelId
-        ? { kind: "chattel", chattelId }
+        ? { kind: "chattel", chattelId, templatePath: thing.getTemplatePath() ?? "" }
         : { kind: "template", path: thing.getTemplatePath() ?? "" },
       destinationPath: placePath,
       count: 1,

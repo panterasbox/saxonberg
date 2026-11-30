@@ -1010,7 +1010,7 @@ export class TestHarnessLogic extends ApiLogic {
 
     // Offices: back to the founder default.
     for (const row of roster) {
-      if (row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.key))) {
+      if (!row.isFounderDefault && row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.key))) {
         report.offices++;
       }
     }
@@ -1067,9 +1067,34 @@ export class TestHarnessLogic extends ApiLogic {
       if (profile._id) await PersistApi.delete(Collections.GoogleProfiles, String(profile._id));
       report.characters++;
     }
+    await this.resetKeptCompactCharacters(connected);
 
     await this.sweepScaffold(report, connected);
     return report;
+  }
+
+  /**
+   * A KEPT test account (`founder`, `dev`, … — never purged) that a drive
+   * moved to another Compact character goes back to its first
+   * (front-page-sources W7): the founder default seats that character, so a
+   * later drive playing `founder` would otherwise find itself unseated. A
+   * connected account is left alone. The row is written; a resident body's
+   * own account pointer is not (the seats read the row).
+   */
+  private async resetKeptCompactCharacters(connected: Set<string | null>): Promise<void> {
+    const kept = (await GoogleProfile.find<GoogleProfile>({})).filter(
+      (p) => NEVER_PURGE.has(p.displayName) && TEST_EMAIL.test(p.email),
+    );
+    if (kept.length === 0) return;
+    const users = await User.find<User>({ googleProfileId: { $in: kept.map((p) => String(p._id)) } });
+    for (const user of users) {
+      const first = user.playerIds[0];
+      if (first === undefined || user.compactCharacterId() === first) continue;
+      if (user.playerIds.some((pid) => connected.has(`/platform/agent/Avatar/${pid}`))) continue;
+      user.setCompactCharacter(first);
+      await user.save();
+      console.info(`TestHarness: purge returned a kept account's Compact character to its first`);
+    }
   }
 
   /** Retire every balance an owner holds to the reserve (D10), reason `wire purge`. */

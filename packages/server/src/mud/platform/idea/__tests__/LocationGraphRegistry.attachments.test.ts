@@ -133,6 +133,12 @@ describe('the location graph attaches what belongs with a place', () => {
     expect(await NavigationApi.attachedTo(`${T}/gate`, 'institution')).toEqual([`${T}/idea/watch`]);
   });
 
+  it('⭐ the EMPTY extent is the whole world — every attached house, whatever its anchor (front-page-sources D25)', async () => {
+    const all = await NavigationApi.attachedWithin('', 'house');
+    expect(all).toEqual(expect.arrayContaining([`${T}/idea/house`, `${T}/idea/farm`, `${T}/idea/round`]));
+    expect(all).toHaveLength(3);
+  });
+
   it('a place nothing points at has nothing attached — and the sync read agrees once derived', async () => {
     expect(await NavigationApi.attachedTo('/test/elsewhere')).toEqual([]);
     expect(NavigationApi.attachedNow(`${T}/yard`, 'house')).toEqual([`${T}/idea/farm`]);

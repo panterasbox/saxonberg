@@ -737,6 +737,17 @@ export const AppSettingKeys = {
   streamFeaturedProgram: "stream.featuredProgram",
 
   /**
+   * ⭐ The front page's footer links (front-page-sources D29) — an
+   * operator's Discord invite, the public record, the privacy page. Each
+   * is an `https:` URL or empty; shipped EMPTY, and an empty key is no
+   * link at all (never a placeholder). A set value that is not an
+   * `https:` URL is logged by `/api/front` and left off the page.
+   */
+  frontDiscordUrl: "front.discordUrl",
+  frontPublicRecordUrl: "front.publicRecordUrl",
+  frontPrivacyUrl: "front.privacyUrl",
+
+  /**
    * Kick relay (read-only, webhook transport) dials. `replayWindowSec` is
    * the accept window around a webhook delivery's signed timestamp;
    * `dedupTtlSec`/`dedupMaxSize` bound the message-id idempotency ring
@@ -2826,6 +2837,9 @@ export const AppSettingTiers: Readonly<
   streamOutroMs: "B",
   streamStatsPollMs: "B",
   streamFeaturedProgram: "B",
+  frontDiscordUrl: "B",
+  frontPublicRecordUrl: "B",
+  frontPrivacyUrl: "B",
   kickReplayWindowSec: "B",
   kickDedupTtlSec: "B",
   kickDedupMaxSize: "B",

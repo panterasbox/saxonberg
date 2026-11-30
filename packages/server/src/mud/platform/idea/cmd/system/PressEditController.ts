@@ -7,6 +7,7 @@ import type { CommandContext } from '../../../../api/command';
 import { PressApi, type ReleasePatch } from '../../../../api/press';
 import { RELEASE_KINDS } from '../../../../lib/press/Release';
 import { RELEASE_VISIBILITIES } from '../../../../lib/press/Publisher';
+import { Refusal } from '../../../../lib/errors';
 import { PressControllerBase, type ReleaseModel } from './PressControllerBase';
 
 export default class PressEditController extends PressControllerBase {
@@ -20,7 +21,7 @@ export default class PressEditController extends PressControllerBase {
     const caps = PressEditController.lengthCaps();
     const patch: ReleasePatch = {};
 
-    const headline = (model.headline ?? '').trim();
+    const headline = PressEditController.headlineOf(model.headline);
     if (headline) {
       if (headline.length > caps.headline) {
         return this.fail(
@@ -88,6 +89,7 @@ export default class PressEditController extends PressControllerBase {
       }
       this.tell(context, `\nEdited release '${id}'.\n`);
     } catch (err) {
+      if (err instanceof Refusal) return this.refuse(context, err);
       return this.fail(context, (err as Error).message, 'edit-failed');
     }
   }

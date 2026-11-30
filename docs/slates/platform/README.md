@@ -37,7 +37,7 @@ block, never this file. Back to [all slates](../README.md).
 | [studio](./studio-slate.md) | build | UNBUILT | the studio as a location with a screen showing the stream · `!join` from chat to the audience in seconds · the chat command path (`!ask` `!vote` `!submit` `!join`) for viewers who never sign in · the docket (topics proposed and voted, and the backlog as a docket) … |
 | [wiki-content](./wiki-content-slate.md) | build | UNBUILT | ⭐ **the in-client reader first** (§ 8 — the `wiki` mode: the wiki's docked panel card and the page as the full card; the `portal` namespace, help as a portal) · ⭐ **pages live in the pack, Mongo holds only what players write** (§ 10 — so no boot, reset or test world writes the corpus) · the corpus, 600–800 pages by portal (§ 9) · pages shipped by the pack that adds the thing … |
 
-## Partial — substrate shipped, the remainder below (23)
+## Partial — substrate shipped, the remainder below (24)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -46,11 +46,12 @@ block, never this file. Back to [all slates](../README.md).
 | [authoring-intelligence](./authoring-intelligence-slate.md) | build | PARTIAL | the platform-semantic model (template-path completion, reference validation, mixin-composition rules + their declared source, scope awareness over the titled extent) · the LSP server · the VS Code extension · the engine `.d.ts` pipeline … |
 | [broadcast-ready](./broadcast-ready-slate.md) | tail | PARTIAL | the deferred seams (§ below — the money and community cards, the wiki article of the day, Kick on the show, alerts in the lower third, pop-out across connections, the deep-link page) · the owner's rehearsal items · the crawl's in-world news (press, chronicle — only welcomes ride it today) · the `saxonberg.gg` domain … |
 | [cms](./cms-slate.md) | build | PARTIAL | `domain_history` op-log versioning · the draft/changeset overlay + atomic publish · the law==code review gate (the forums `mature` consumer) · the per-type content editors (room … |
-| [cms-connectors](./cms-connectors-slate.md) | build | PARTIAL | scoped personal access tokens (content-vs-source scope) · the MCP server (`tree`/`read`/`write`/`diagnostics`/`run`) · WebDAV over `source` + `document` · read-only WebDAV over `content` … |
+| [cms-connectors](./cms-connectors-slate.md) | build | PARTIAL | scoped personal access tokens (content-vs-source scope) · the MCP server (`tree`/`read`/`write`/`diagnostics`/`run` — designed in game-mcp-slate) · WebDAV over `source` + `document` · read-only WebDAV over `content` … |
 | [connection-origin](./connection-origin-slate.md) | tail | PARTIAL | the developer-gated IP read · the `whois`/`locate` lookup verb · city / region resolution · a persisted last-seen country … |
 | [content-pack-units](./content-pack-units.md) | wave | PARTIAL | the media-asset unit (byte sync + receipt pairing) · the position-def unit (A19) · the contract-form unit · `requires.kinds:` … |
 | [content-packs](./content-packs-slate.md) | build | PARTIAL | the unbuilt trades of the Part 6 roster (butchery · fishing · foraging · quarrying … |
 | [forums](./forums-slate.md) | wave | PARTIAL | the ephemeral bill lifecycle + archive cascade + the governance trigger · notifications over aether (`world.forum.*` frames + the offline digest) · the latent collection-watch abstraction · the subscription query/pagination model … |
+| [game-mcp](./game-mcp-slate.md) | build | DESIGNED | scoped personal access tokens (the prerequisite — cms-connectors Part 1; ⚠ no non-session auth exists in the backend) · the server, beside the game · the five tools · versioned writes … |
 | [git-workflow](./git-workflow-slate.md) | wave | PARTIAL | finer-than-branch review + auto-open-MR (Wave 2) · reset/ force-push history rewrites and their admin-tier gating · the content/ document → git bridge (a Mongo→file export) · per-user `/home` submodules |
 | [help](./help-slate.md) | build | PARTIAL | Wave 2 — taxonomy/unit and mechanics projectors, `help` fields on immutable definitions, the Docs group in the shell's grouped search + the client typeahead slice, `{{help:…}}` transclusion, the inspection↔help bridge · Wave 3's pre-auth public face + the standalone `api-model` docs render · L3 source surfacing |
 | [illustration](./illustration-slate.md) | build | THE | ⭐⭐ **style as a ROW** + `StyleCatalogue` + the chain resolve (the gallery) · ⭐⭐ **a declared shape per row** (wide · tall · square) that the generator honors and the card never crops … |

@@ -40,6 +40,7 @@ import { CompactLogic } from "../platform/idea/api/CompactLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
 import { AccessApi } from "./access";
+import type { Refusal } from "../lib/errors";
 
 export type { OfficeHolderResult, OfficeRosterRow, OfficeAssignResult };
 
@@ -68,6 +69,31 @@ export type CommitteeView =
       templatePath: string;
       subdivisionPath: string;
     };
+
+/**
+ * An account's Compact character (front-page-sources D1): the one
+ * character the account takes part in the Compact through.
+ */
+export interface CompactCharacterView {
+  playerId: string;
+  /** The character's name — its body's while here, else its record's. */
+  name: string;
+}
+
+/**
+ * A public face (D11): a Compact character's name — all an account's face
+ * ({@link CompactApi.publicFaceOf}) carries — and, for a seat's holder
+ * ({@link CompactApi.publicFaceOfOffice}), the seat, `acting` and the avatar.
+ */
+export interface CompactPublicFace {
+  name: string;
+  /** The seat's display name (a seat holder's face only). */
+  seat?: string;
+  /** True while that seat rests on the founder default. */
+  acting?: boolean;
+  /** The character's avatar image (`PersonaMixin`), a media key. */
+  avatar?: string;
+}
 
 /** A committee's chat channel, by well-known name. */
 export interface CommitteeChannelView {
@@ -111,8 +137,9 @@ export class CompactApi {
 
   /**
    * Who holds an office — the explicit handed-off holder if one is
-   * stored, else the founder (presented by handle even while offline).
-   * Public read.
+   * stored, else the founder default, held by the founder account's
+   * Compact character (`holderPlayerId`, null while it has none). Public
+   * read.
    */
   public static async officeHolderOf(
     officeKey: string
@@ -122,8 +149,9 @@ export class CompactApi {
 
   /**
    * Does `subject` (an Avatar) hold `officeKey`? Explicit-holder match,
-   * OR (no explicit holder AND the subject is the founder). Public
-   * read; non-Avatar / null subjects fail closed.
+   * OR (no explicit holder AND the subject is the founder account's
+   * Compact character — the founder's other characters hold no default
+   * seat). Public read; non-Avatar / null subjects fail closed.
    */
   public static async holdsOffice(
     subject: Stuff | null,
@@ -183,6 +211,8 @@ export class CompactApi {
    * Is `subject` the founder? Resolves the Avatar → its `User` → the
    * configured `FOUNDER_GOOGLE_EMAIL`/`FOUNDER_TWITCH_HANDLE`
    * credential. False until the founder has logged in. Public read.
+   * ⭐ True for EVERY character of the founder's account: founding
+   * authority (handing a seat off) is the account's, not a seat's (D8).
    */
   public static async isFounder(subject: Stuff | null): Promise<boolean> {
     return logic().isFounder(subject);
@@ -197,14 +227,36 @@ export class CompactApi {
     return logic().officeRoster();
   }
 
-  /** The configured founder display handle (offline presentation). */
-  public static founderLabel(): string {
-    return logic().founderLabel();
+  /**
+   * ⭐ The public face of the account behind `playerId` (D11): its Compact
+   * character's NAME, and nothing else. `null` when the account has no
+   * character. The show's host line reads this; nothing in it can carry an
+   * email or a handle. A seat's holder is {@link publicFaceOfOffice}.
+   */
+  public static async publicFaceOf(
+    playerId: string
+  ): Promise<Pick<CompactPublicFace, "name"> | null> {
+    return logic().publicFaceOf(playerId);
+  }
+
+  /**
+   * ⭐ The public face of whoever holds `officeKey` — the front page's
+   * masthead (*Bobalu Smallberries, Acting Prime Minister*): the seat
+   * holder's character name, the seat's display name, and `acting` while
+   * the seat rests on the founder default. `null` when nobody can be named
+   * (an unknown office, or a default seat whose founder has no character).
+   * Public read; nothing in it can carry an email or a handle.
+   */
+  public static async publicFaceOfOffice(
+    officeKey: string
+  ): Promise<CompactPublicFace | null> {
+    return logic().publicFaceOfOffice(officeKey);
   }
 
   /**
    * Narrow-entry mutation: set the explicit holder of an office
-   * (replacing any prior — auditable). Gated to the
+   * (replacing any prior — auditable). Refuses a character that is not
+   * its account's Compact character (`office-needs-compact-character`). Gated to the
    * `OfficeAssignController` (the `office assign` verb) via the string-keyed `FromModule` policy;
    * the *authority* is the `requiresFoundingAuthority` subcommand
    * validator's job. Structurally the single entry to the handoff write.
@@ -268,6 +320,51 @@ export class CompactApi {
    */
   public static _resetOfficeRegistryRefForReload(): void {
     logic()._resetOfficeRegistryRefForReload();
+  }
+
+  // ──────────────────── the Compact character (D1–D6) ────────────────────
+  // Every account takes part in the Compact through ONE character: it
+  // shows the account's labor and capital standing, casts the account's
+  // vote, and alone may hold a Compact office. The first character by
+  // default; `player compact` (or `play <id> --compact` at character
+  // select) chooses another.
+
+  /**
+   * The Compact character of `subject`'s account — `subject` being a body
+   * or a pre-world `Login`. `null` for a guest, an NPC, or an account with
+   * no character. Public read: the Compact character is the account's
+   * public face.
+   */
+  public static async compactCharacterOf(
+    subject: Stuff | null
+  ): Promise<CompactCharacterView | null> {
+    return logic().compactCharacterOf(subject);
+  }
+
+  /**
+   * Narrow-entry mutation: make `playerId` the Compact character of the
+   * acting account. Refuses a guest (`compact-no-account`), a character
+   * not on the account (`compact-not-yours`), no change
+   * (`compact-unchanged`), and — the lock — a current Compact character
+   * that holds a handed-off Compact seat (`compact-seated`) or an open vote
+   * (`compact-vote-open`). Gated to the two verbs that choose it:
+   * `player compact` in the game and `play <id> --compact` at character
+   * select (front-page-sources D3b).
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule(
+        "/platform/idea/cmd/author/PlayerCompactController"
+      ),
+      SecurityPolicies.FromModule("/platform/idea/cmd/charactergen/PlayController")
+    )
+  )
+  public static async designateCompactCharacter(
+    subject: Stuff,
+    playerId: string
+  ): Promise<CompactCharacterView | Refusal> {
+    AccessApi.requireActor(subject);
+    return logic().designateCompactCharacter(subject, playerId);
   }
 
   // ─────────────────────── the committee reads ───────────────────────

@@ -424,6 +424,7 @@ export const IdentityBand = styled(FrontBand)`
 
   ${FrontInner} {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: center;
   }
@@ -442,6 +443,51 @@ export const IdentityBand = styled(FrontBand)`
     color: ${tokens.color.fgDim};
     max-width: 70ch;
   }
+`;
+
+/**
+ * ⭐ The masthead (owner, review 2026-11-29): who runs the place, at the top
+ * of the page — *Bobalu Smallberries · Acting Prime Minister*. Not vanity:
+ * it is the "you're in the right place" a visitor from the stream needs
+ * (the founder broadcasts under that name), and the seat says *this isn't
+ * just a normal RPG* to someone who reads nothing else. Set beside the
+ * wordmark in its own engraved small caps, not large; on a narrow screen it
+ * wraps under the tagline.
+ */
+export const IdentityMasthead = styled.div`
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: right;
+  font-family: ${tokens.font.engraved};
+  line-height: 1.3;
+
+  @media (max-width: 640px) {
+    margin-left: 56px;
+    text-align: left;
+  }
+`;
+export const MastheadName = styled.div`
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: ${tokens.color.fg};
+`;
+/** The seat holder's avatar image, round, beside the name. */
+export const MastheadAvatar = styled.img`
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid ${tokens.color.border};
+  background: ${tokens.color.terminal};
+`;
+export const MastheadSeat = styled.div`
+  font-size: 11px;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: ${tokens.color.fgEmphasis};
 `;
 
 export const FoldBand = styled(FrontBand)`
@@ -516,8 +562,13 @@ export const ChamberMark = styled.div`
   }
 `;
 
-export const ChamberText = styled.p`
+/** A chamber's words and, for Play, its block — the row's flexible column. */
+export const ChamberBody = styled.div`
   flex: 1 1 280px;
+  min-width: 0;
+`;
+
+export const ChamberText = styled.p`
   min-width: 0;
   margin: 0 0 6px;
   color: ${tokens.color.fgDim};

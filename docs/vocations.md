@@ -312,6 +312,20 @@ design: [moderation-slate](./slates/society/moderation-slate.md) §§ 25–25i.
 *Civic & public service* table's **constable** ([policing](./slates/society/policing-slate.md)) is the **fiction's**
 town police (it binds a character — play). Same word, two trades — moderation-slate § 25i.
 
+### ⭐ Finance — a trade beside banking (2026-11-29)
+
+Banking is kernel (deposits, payments, lending); finance arranges capital — designed in
+[capital-allocation-slate](./slates/society/capital-allocation-slate.md) § 6a. Its self-regulating body is **the
+exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade-finance`, comes then.
+
+| Vocation | Status | Gate | Paid by |
+|---|---|---|---|
+| **promoter / underwriter** | designed (**new**) | the underwriting band | a disclosed fee from the raise |
+| **broker / stock jobber** | designed (was a gap above) — waits on shares that trade | the markets band | the spread, or a commission |
+| **loan officer / credit assessor** | designed (above) | the credit band | the bank |
+| **auditor · accountant** | designed (above) | accounting (a sibling Discipline, to add) | the venture — ⭐ *disclosure creates the demand* |
+| **quantity surveyor** | designed (**new**) — **construction's**, not finance's | pricing a bill of quantities | the builder — the pro forma's hard costs (structure-slate Phase 2) |
+
 ### Industry & the trades
 
 | Vocation | Status | Gate | Notes |

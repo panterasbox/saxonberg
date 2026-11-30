@@ -183,6 +183,8 @@ regard bump is a flagged-replaceable demo, so it stays put).
 | `chargen.nameMinLength` / `chargen.nameMaxLength` | `2` / `24` | `EmbodyController.validateNameToken` — inclusive name-length bounds. |
 | `status.maxLength` | `100` | `StatusMixin` `sanitizeStatus` — max rendered status one-liner length. |
 | `stream.featuredProgram` | `""` (`content/settings/stream.yaml`) | `StreamLogic.frontListing` — the program the anonymous `GET /api/front` answers with when a link names none; empty → no show band ([livestream.md](./livestream.md)). Tier `B`: `config stream.featuredProgram <name>`. |
+| `front.discordUrl` / `front.publicRecordUrl` / `front.privacyUrl` | `""` (`content/settings/front.yaml`) | `FrontRoutes` — the front page's footer links *Discord*, *the public record* and *Privacy*, each sent only when the value parses as an `https:` URL (sent as the parsed `href`; a set value that does not parse is logged and absent). Nothing is set by default. Tier `B`: `config front.discordUrl https://…` ([client-shell.md](./client-shell.md) § The front door). |
+| `press.frontPage` | `/compact/executive` (`content/settings/press.yaml`) | the anonymous press room, archive and calendar — the one publisher the front page stocks ([press.md](./press.md)). ⚠ Seeds merge-missing: a world seeded before front-page-sources keeps its old list until `config press.frontPage /compact/executive`. |
 
 Each consumer reads through a local try/catch helper that falls back to the
 historical literal when the cache is unread (pre-warm / tests), so the

@@ -50,6 +50,7 @@ function makeRelease(id: string): Release {
     body: 'patch notes',
     author: '/platform/agent/Avatar/staff',
     publishedAtS: 1234,
+    publishedAtMs: 0,
     expiresAtS: 0,
     pinned: true,
     retracted: false,

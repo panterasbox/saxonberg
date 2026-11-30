@@ -44,7 +44,7 @@ Live, in the corner on standby. A new show is a profile row.
 ## The feed
 
 Each overlay reads ONE streamer's feed. In the game, a streamer types
-**`stream token`** and gets a token, shown once; set it as
+**`rodney token`** and gets a token, shown once; set it as
 `VITE_BROADCAST_TOKEN` with `VITE_SAXONBERG_WS` (e.g. `ws://localhost:2010`)
 in `packages/rodney/.env.local`. Issuing again rotates it — the old one stops
 working. (The server's env `BROADCAST_TOKEN` and `STREAMER_PLAYER_IDS` are

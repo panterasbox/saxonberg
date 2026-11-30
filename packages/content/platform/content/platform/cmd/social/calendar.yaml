@@ -1,18 +1,92 @@
 verbs: [calendar]
 category: social
 controller: /platform/idea/cmd/social/CalendarController
-description: "Read your personal calendar (dated reminders on your aether implant)"
+description: "Read a calendar — your own, an organization's or a program's — and add to it or take from it"
 help: |
-  `calendar` shows the dated reminders on your aether implant — the
-  red-letter dates a clinician (or a competent self-treater) wrote when
-  they treated you: "remove stitches", a follow-up date. Overdue entries
-  are listed first; a ping fires when a date arrives.
+  `calendar` shows the dated entries on your calendar: the red-letter
+  dates a clinician (or a competent self-treater) wrote when they treated
+  you — "remove stitches", a follow-up date — and anything you added
+  yourself. Overdue entries are listed first; a ping fires when a
+  treatment date arrives. Each entry shows its id.
 
   This is your own diary, distinct from the shared game date (`time`). A
   wound never tells you when to come back — that is a prognosis, and it
   lives here where a person keeps one.
+
+  ⭐ There is one calendar, held by anything. An organization keeps one
+  and so does a program: `--as <path>` reads that one —
+  `calendar --as /compact/executive`, `calendar --as
+  /platform/programs/cafe-hour`. The front page's *Coming up* reads the
+  calendars of the organizations it lists and of the program it
+  features.
+
+  `calendar add <date> [<time>] <what>` adds an entry on the real-world
+  clock: the date as year-month-day (`2027-01-02`), a time of day on the
+  24-hour clock (`10:00`) if it has one, then what it is. A time needs
+  `--zone`, your time zone by its IANA name (`America/Los_Angeles`,
+  `Europe/London`, `UTC`) — a time with no zone is refused, never
+  guessed. `--every week` repeats it on that weekday from that date on:
+  *back on January 2nd, weekly* is one entry. These are real-world dates,
+  not the game's clock; they do not ping.
+
+  `calendar delete <id>` takes an entry off.
+
+  With `--as`, `add` and `delete` change that holder's calendar, and the
+  holder decides who may: an organization's is written by whoever holds
+  one of its publishing positions (the same rule as `press post --as`),
+  a program's by whoever holds its owner's pen.
 examples:
   - cmd: calendar
-    note: List your reminders, overdue first
+    note: Your calendar, overdue first
+  - cmd: calendar add 2026-12-24 Dinner at Mother's
+    note: A whole-day entry on your own calendar
+  - cmd: calendar add 2027-01-02 10:00 The Cafe Hour --zone America/New_York --every week --as /platform/programs/cafe-hour
+    note: The program airs every Saturday at 10 a.m. Eastern, from January 2nd
+  - cmd: calendar --as /compact/executive
+    note: Read the Office of the Prime Minister's calendar
 validators:
   - /lib/command/validators/requiresAnimate
+options:
+  # Verb-scoped: the read and both subcommands take it.
+  as:
+    type: string
+    field: as
+    description: "Whose calendar, by path: an organization (/compact/executive) or a program (/platform/programs/<name>)"
+subcommands:
+  add:
+    controller: /platform/idea/cmd/social/CalendarAddController
+    description: "Add a real-world dated entry (`calendar add 2027-01-02 10:00 The show --zone UTC`)"
+    help: |
+      The date first (`YYYY-MM-DD`), then a time of day if it has one
+      (`HH:MM`, 24-hour), then what it is. A time needs `--zone`.
+      `--every week` repeats it weekly from that date. `--as` adds it to
+      an organization's or a program's calendar instead of yours.
+    args:
+      # Both `required: false`: a required arg with no default fails closed
+      # and silent; a missing date or label is refused by its own row.
+      - name: date
+        type: string
+        required: false
+      - name: words
+        type: string
+        required: false
+        greedy: true
+    options:
+      zone:
+        type: string
+        field: zone
+        description: "The time zone a time is in, by IANA name (America/Los_Angeles)"
+      every:
+        type: enum
+        values: [week]
+        field: every
+        description: "Repeat it: every week on that weekday, from that date"
+  # `delete`, not `remove`: `remove` is the flat verb for taking off what
+  # you wear (lint:subcommand-words — one word, one act).
+  delete:
+    controller: /platform/idea/cmd/social/CalendarDeleteController
+    description: "Take an entry off a calendar by its id (`calendar delete 3f9a2c1b`)"
+    args:
+      - name: id
+        type: string
+        required: false

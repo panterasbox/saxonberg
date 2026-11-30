@@ -138,7 +138,12 @@ export default class Login extends LoginBase {
    * from them.)
    */
   static commandContributions: CommandContributions = {
-    self: ["platform/cmd/charactergen/embody.yaml", "platform/cmd/charactergen/play.yaml"],
+    self: [
+      "platform/cmd/charactergen/embody.yaml",
+      // ⭐ `play <id> --compact` also chooses the Compact character at
+      // character select; in the game it is `player compact` (D3b).
+      "platform/cmd/charactergen/play.yaml",
+    ],
     peers: [],
     environment: [],
   };
@@ -456,6 +461,9 @@ export default class Login extends LoginBase {
       ...this.rosterFigures(a),
     }));
     const payload: CharGenRosterPayload = { characters };
+    // ⭐ Which card is the account's face in the Compact (front-page-sources D13).
+    const compactPlayerId = this.interactive.getUser().compactCharacterId();
+    if (compactPlayerId) payload.compactPlayerId = compactPlayerId;
     const account = this.accountFigures(avatars);
     if (account) payload.account = account;
     // The roster header names the PERSON — this screen's subject is the
