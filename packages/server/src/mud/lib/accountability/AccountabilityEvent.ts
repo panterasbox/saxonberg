@@ -299,7 +299,7 @@ export default class AccountabilityEvent extends Document implements BeatSource 
     killerFor: { persistent: true },
     victimFor: { persistent: true },
     at: { persistent: true },
-    realAt: { persistent: true },
+    realAt: { persistent: true, clock: false }, // real time, a record
     circleScope: { persistent: true },
     actId: { persistent: true },
     causeId: { persistent: true },

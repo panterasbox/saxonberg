@@ -55,3 +55,8 @@ data:
   _publicLighting:
     fuelPerStreetNight: 2
     supply: /world/terminus/hearts-delight/public-works/thing/store
+  # ⭐ What in the valley is public (cast-in-winter W8): the farm shelf, and
+  # in winter the dairy's byre, which its herd keeps warm. ⚠ Placeholder.
+  commons:
+    - /world/terminus/hearts-delight/dairy/place/byre
+    - /world/terminus/hearts-delight/thing/farm-shelf

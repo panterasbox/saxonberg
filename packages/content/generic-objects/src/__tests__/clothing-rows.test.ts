@@ -49,7 +49,7 @@ const ARMOUR = rows(ARMOR);
 const ALL = [...CLOTHING, ...ARMOUR];
 
 describe("every worn row is a real physical object", () => {
-  it("there are twelve clothing rows and six armor rows", () => {
+  it("there are twenty clothing rows and six armor rows", () => {
     // ⚠ 9 → 11: apiculture adds a bee veil and work gloves, which are
     // ORDINARY CLOTHING — that is the whole design of them. A veil works
     // because it is woven cloth over the place bees go for, resolved by
@@ -63,7 +63,9 @@ describe("every worn row is a real physical object", () => {
     // census; keep it, and expect to bump it.
     // ⚠ 11 → 12: the climate build's greatcoat (the dorm footlocker's).
     // ⚠ 12 → 13: the cleanliness build's wool jumper (the felting wash).
-    expect(CLOTHING).toHaveLength(13);
+    // ⚠ 13 → 20: cast-in-winter W3's winter pieces (cap, scarf, socks,
+    // mittens, oilskin, work shirt, work jacket).
+    expect(CLOTHING).toHaveLength(20);
     expect(ARMOUR).toHaveLength(6);
   });
 

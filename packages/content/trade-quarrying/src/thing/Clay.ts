@@ -189,7 +189,7 @@ export default class Clay extends ClayBase implements Formable {
     // persistent: a heap's winter is in it.
     weatheredDays: { persistent: true, authorable: true },
     // The day-aligned game-second the weathering was last counted to.
-    weatherCheckedS: { persistent: true, runtimeState: true },
+    weatherCheckedS: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   public weatheredDays = 0;

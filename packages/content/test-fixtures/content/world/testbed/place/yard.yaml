@@ -9,7 +9,7 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/baseline
   longDescription: |
-    A bare yard behind the shop. A gate in the north wall leads into the back of the shop. The approach is to the west and a shaft head to the east.
+    A bare yard behind the shop. A gate in the north wall leads into the back of the shop. The approach is to the west, a shaft head to the east, and a bare field to the south.
   coords: { x: 1, y: -1, z: 0 }
   exits:
     west:
@@ -19,3 +19,6 @@ data:
       door: /world/testbed/thing/gate
     east:
       destination: /world/testbed/place/shaft-head
+    # ⭐ The annex's bare field (cast-in-winter step 9) — test-only.
+    south:
+      destination: /world/testbed/place/bare-field

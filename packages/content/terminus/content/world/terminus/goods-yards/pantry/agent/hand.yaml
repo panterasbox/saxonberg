@@ -46,17 +46,6 @@ data:
     # demand should come from people already in the city, doing their
     # jobs, whose outfits bank so they have a purse of their own.
     #
-    # ⭐ The purse chooses the loaf. Nothing here says what this person
-    # can afford — the brain compares one balance to the counter's
-    # prices, and two people on two wage rates buy different bread on the
-    # same morning with nothing anywhere labelling either of them.
-    - brain: /lib/behavior/eats
-      trigger: candidate
-      config:
-        counter: /world/terminus/market/thing/bread-counter
-        fromHour: 6
-        toHour: 10
-        spendFraction: 0.25
     - brain: /lib/behavior/greets
       trigger: arrival
       config:

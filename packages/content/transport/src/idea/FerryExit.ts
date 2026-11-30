@@ -87,7 +87,7 @@ export default class FerryExit extends Exit {
     ferry: { persistent: true, authorable: true },
     house: { persistent: true, authorable: true },
     fareMinor: { persistent: true, authorable: true },
-    crossesAt: { persistent: true, authorable: true },
+    crossesAt: { persistent: true, authorable: true, clock: false }, // not a time — the place on the river it crosses
     service: { persistent: true, authorable: true },
     tethered: { persistent: true, authorable: true },
   };

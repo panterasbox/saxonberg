@@ -174,7 +174,7 @@ export function CasterMixin<TBase extends MixinConstructor>(Base: TBase) {
     static _augmentGated = true;
 
     static fieldMeta: FieldMeta = {
-      facultyClockStamp: { persistent: true, runtimeState: true },
+      facultyClockStamp: { persistent: true, runtimeState: true, clock: 's' },
     };
 
     /** Last faculty reconcile, in-session game-seconds. */

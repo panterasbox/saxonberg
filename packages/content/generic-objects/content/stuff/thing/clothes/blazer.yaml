@@ -7,7 +7,7 @@ data:
     A well-cut blazer, a touch too confident for a first-year. The
     wearer clearly intends to be taken seriously, and soon.
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso]
+    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   # Cut close from a fine worsted — the cost is in the cloth and the cutting.
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/woven

@@ -621,7 +621,7 @@ export function MoistureMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     static fieldMeta: FieldMeta = {
       _moisture: { persistent: true },
       _solute: { persistent: true },
-      waterClockStamp: { persistent: true },
+      waterClockStamp: { persistent: true, clock: 's' },
       // ⭐⭐ **`dryness` — the one authoring route into water state, and it
       // is a SEED rather than a property.**
       //

@@ -1341,7 +1341,7 @@ export function GrowingMixin<TBase extends MixinConstructor<Stuff>>(
     static _mixinName = 'GrowingMixin';
 
     static fieldMeta: FieldMeta = {
-      growthClockStamp: { persistent: true },
+      growthClockStamp: { persistent: true, clock: 's' },
       _vigor: { persistent: true },
       _maturity: { persistent: true },
       growthStage: { persistent: true },

@@ -6,3 +6,8 @@ class: /platform/idea/Locality
 data:
   name: The Testbed
   _address: testbed
+  # ⭐ The testbed's public things (cast-in-winter W8): the works' cistern,
+  # and the works, warmed by its forge — what a drive's hand falls to.
+  commons:
+    - /world/testbed/thing/cistern
+    - /world/testbed/place/works

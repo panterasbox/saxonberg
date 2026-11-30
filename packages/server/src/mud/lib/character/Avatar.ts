@@ -429,7 +429,9 @@ export default abstract class Avatar extends AvatarBase {
     mortalArc: { persistent: true },
     lastSeen: { persistent: true },
     // ⭐ The game second a live session last had this body (sleep D11).
-    leftAtS: { persistent: true },
+    // `clock: false`: it is the ANCHOR the night is billed from — the
+    // night's own shifts move the body's clocks against it, never it.
+    leftAtS: { persistent: true, clock: false },
     startLocation: { instruction: true },
   };
 

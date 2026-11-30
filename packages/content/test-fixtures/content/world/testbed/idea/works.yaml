@@ -25,7 +25,7 @@ data:
       onShiftStatus: at the forge
       # ⭐ The job's standing work: on shift, keep the forge going.
       duties:
-        - { brain: /lib/behavior/stokes, trigger: candidate }
+        - { brain: /lib/behavior/stokes, trigger: candidate, config: { fire: /world/testbed/thing/forge } }
         # ⭐ The drive's witness of the SEAT's gate. `stokes` checks the shift
         # itself, so it would stop off shift with or without the seat's
         # `while: shift` — found by breaking the gate on purpose and watching
@@ -48,5 +48,5 @@ data:
   banksAt: testbed-bank
   operatingLocations:
     - /world/testbed/place/works
-  # No `offShift`: off shift the smith stays at the forge, so a drive can
+  # Off shift the smith stays at the forge (her `presence: { offShift: here }`), so a drive can
   # watch her NOT working (a house that says nothing moves nobody off).

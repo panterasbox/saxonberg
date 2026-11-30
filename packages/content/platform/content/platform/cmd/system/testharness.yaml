@@ -21,6 +21,10 @@ help: |
   stand in (or `--at <place>`) at clear, overcast, rain, storm, fog or
   snow, applied at once; `--alive` lets it still vary. `testharness
   weather-unpin` releases it. A pin persists: whoever pins, unpins.
+  `testharness air-pin <K>` holds the outdoor air of that Locality at a
+  temperature in kelvin (268 is a January dawn at Terminus) — the sky
+  `clear` unless a kind is pinned; `testharness air-unpin` releases only
+  the air.
 
   `testharness ship <ship path> at node:<path>` puts a ship lying at a
   sea's node (or `at <frame path> <cite>`, a citation on a frame), cast
@@ -80,6 +84,8 @@ examples:
     note: Move world-time two hours (a day at most)
   - cmd: testharness weather-pin rain
     note: Hold rain over the Locality you stand in
+  - cmd: testharness air-pin 268
+    note: Hold a January dawn's air over the Locality you stand in
   - cmd: testharness weather-unpin --at /world/terminus
     note: Release a pin somewhere else
   - cmd: testharness ship /world/terminus/hesper/structure at node:/stuff/idea/WaterExpanse/greywater/bar
@@ -135,6 +141,16 @@ subcommands:
   weather-unpin:
     controller: /platform/idea/cmd/system/TestHarnessWeatherUnpinController
     description: "Release the pin"
+  air-pin:
+    controller: /platform/idea/cmd/system/TestHarnessAirPinController
+    description: "Hold the outdoor air at a temperature: `air-pin <kelvin>` (the sky clear unless a kind is pinned)"
+    args:
+      - name: value
+        type: string
+        required: false
+  air-unpin:
+    controller: /platform/idea/cmd/system/TestHarnessAirUnpinController
+    description: "Release the air pin (a kind pin stays)"
   ship:
     controller: /platform/idea/cmd/system/TestHarnessShipController
     description: "Stage a ship: `ship <ship> [at node:<path> | at <frame> <cite>] [hull <band>] [bilge <L>] [slept <days>] [flag <government>] [settling]`"

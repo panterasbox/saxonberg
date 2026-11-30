@@ -327,6 +327,12 @@ export interface Employed {
   getEmployment(organizationPath: string): Employment | undefined;
   /** On shift for this one organization (any shift elsewhere does not count). */
   isOnShiftFor(organizationPath: string): boolean;
+  /** ⭐ Where this hand goes when its shift ends (cast-in-winter D17). */
+  offShiftPlacement(): OffShiftPlacement;
+  /** ⭐ A shift has just begun for this hand (cast-in-winter D17). */
+  beginsShift(): void;
+  /** ⭐ The hand is about to leave the story at shift's end (cast-in-winter D14). */
+  leavingShift(): Promise<void>;
   /** The first still-active (not quit/fired) employment, or undefined. */
   getActiveEmployment(): Employment | undefined;
   /**
@@ -379,6 +385,20 @@ export interface Employed {
 
 /** The terminal (no-longer-working) statuses. */
 const INACTIVE: readonly EmploymentStatus[] = EXITED_STATUSES;
+
+/** The shift effort setting, its shipped value before the settings are warm. */
+function Employed_shiftEffort(): number {
+  try {
+    const n = Number.parseFloat(AppApi.setting(AppSettingKeys.employmentShiftEffort) ?? '');
+    return Number.isFinite(n) ? n : 1;
+  } catch {
+    // @quiet settings not warm yet (a unit world): the shipped value stands in
+    return 1;
+  }
+}
+
+/** Where a hand goes off shift (cast-in-winter D17). */
+export type OffShiftPlacement = { kind: 'stays' } | { kind: 'out' } | { kind: 'home'; path: string };
 
 export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
   class EmployedMixin extends Base implements Employed {
@@ -535,6 +555,55 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
         }
       }
       return false;
+    }
+
+    /**
+     * ⭐ **The work in a seat warms the body that does it** (cast-in-winter
+     * D3) — over the regulation's `sustainedEffort` hook: while on shift,
+     * the seat's `effort` (else `employment.shiftEffort`), as a multiple of
+     * rest. A sustained post has no discrete acts to deposit heat, so this
+     * is how a stoker in the cold keeps warmer than one who stands idle.
+     * The larger of this and whatever the body below says.
+     */
+    /**
+     * ⭐ Where this hand goes off shift (cast-in-winter D17): it `stays`
+     * (the default — a player chooses for themselves, and an animal on a
+     * roster is not sent anywhere), goes `out` of the story, or goes
+     * `home` to a place.
+     *
+     * @hook `NPC` answers from its presence.
+     */
+    public offShiftPlacement(): OffShiftPlacement {
+      return { kind: 'stays' };
+    }
+
+    /**
+     * A shift has just begun for this hand — the roster tick, after the
+     * record turns. No-op terminal.
+     *
+     * @hook `NPC` overrides it: a role gets a fresh body.
+     */
+    public beginsShift(): void {}
+
+    /**
+     * The hand is about to leave the story at its shift's end — the house's
+     * pieces go back on the peg (cast-in-winter D14). No-op terminal.
+     *
+     * @hook `NPC` hangs up what it borrowed; chain `super`.
+     */
+    public async leavingShift(): Promise<void> {}
+
+    public sustainedEffort(): number {
+      const sup = (Base.prototype as { sustainedEffort?: () => number }).sustainedEffort;
+      let effort = typeof sup === 'function' ? sup.call(this) : 0;
+      for (const e of this.employments ?? []) {
+        if (e.status !== 'on-shift') continue;
+        const organization = StuffApi.findByTemplatePath(recordKey(e));
+        if (!organization || !MixinApi.isOrganization(organization)) continue;
+        const seat = organization.getPosition(e.positionKey)?.effort;
+        effort = Math.max(effort, seat ?? Employed_shiftEffort());
+      }
+      return effort;
     }
 
     /** See {@link Employed.getPositionNoun}. */

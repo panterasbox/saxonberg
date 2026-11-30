@@ -238,7 +238,12 @@ export function armsIn(file: string, src: string): Arm[] {
         bound.delete(srcExpr.trim());
       } else if (
         isConditionSource(node.expression) &&
-        TIME_CURSORS.test(node.statement.getText())
+        TIME_CURSORS.test(node.statement.getText()) &&
+        // ⭐ `rebaseClocks` is not an arm (cast-in-winter D7): it advances no
+        // condition — it shifts every stamp by the time its body spent out
+        // of the story, so nothing progresses while nowhere. Named here, in
+        // the gate a reviewer reads, rather than hidden behind a helper.
+        enclosingName(node) !== "rebaseClocks"
       ) {
         arms.push({
           file,

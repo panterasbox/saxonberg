@@ -1,0 +1,15 @@
+# The byre door (cast-in-winter W8) — wide boarded doors, shut against the
+# winter so the herd's warmth stays in the byre (D6). Unlocked: anyone may
+# open it, and the cattle are let out through it.
+class: /platform/thing/Door
+extends: /platform/thing/boundaries/door
+data:
+  shortDescription: byre door
+  keywords: [door, "byre door", doors]
+  register: definite
+  longDescription: >
+    Wide doors of tarred boards on long iron strap hinges, worn pale where
+    the cattle shoulder through, with a wooden bar that drops into a slot.
+  open: false
+  _materialPath: /stuff/idea/material/wood/oak
+  mass: 60

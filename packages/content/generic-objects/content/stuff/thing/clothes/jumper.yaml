@@ -11,7 +11,7 @@ data:
     A thick knitted jumper of undyed grey wool, a little long in the arms,
     with a rolled neck and elbows going thin.
   slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso]
+    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/knit
   gradeBand: fair

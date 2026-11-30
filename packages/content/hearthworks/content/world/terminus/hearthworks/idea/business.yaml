@@ -42,6 +42,7 @@ data:
         # beat, so it outranks the idle business below.
         - brain: /lib/behavior/stokes
           trigger: candidate
+          config: { fire: /stuff/thing/Forge }
     - key: cook
       noun: cook
       label: minding the hearth
@@ -157,7 +158,3 @@ data:
   operatingLocations:
     - /world/terminus/hearthworks/place/smithy
     - /world/terminus/hearthworks/place/cookhouse
-  # Where the cast wait off shift — one fact on the house (see
-  # docs/subsystems/employment.md). The roster tick moves them.
-  # ⭐ Off shift a hand is out of the narrative (persistence-model D15).
-  offShift: out

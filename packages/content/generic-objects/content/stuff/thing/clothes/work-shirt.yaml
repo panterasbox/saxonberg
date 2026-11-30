@@ -1,0 +1,15 @@
+# A work shirt — wool flannel, long-sleeved (cast-in-winter W3): what a
+# trade wears under its coat in winter, warmer than linen and warm wet.
+class: /platform/thing/equipment/Garment
+data:
+  shortDescription: wool work shirt
+  keywords: [shirt, "work shirt", flannel, wool]
+  register: indefinite
+  longDescription: >
+    A heavy shirt of grey wool flannel with long sleeves and a band collar, patched at one elbow.
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
+  _materialPath: /stuff/idea/material/textile/wool
+  constructionForm: /platform/fabrics/woven
+  gradeBand: fair
+  mass: 0.35

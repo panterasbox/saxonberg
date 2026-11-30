@@ -147,7 +147,7 @@ export function CombustibleMixin<TBase extends MixinConstructor<Stuff>>(
       burning: { persistent: true, runtimeState: true },
       charMaterialPath: { persistent: true, authorable: true },
       structural: { persistent: true, authorable: true },
-      burnClockStamp: { persistent: true, runtimeState: true },
+      burnClockStamp: { persistent: true, runtimeState: true, clock: 's' },
       burnedThrough: { persistent: true, runtimeState: true },
     };
 

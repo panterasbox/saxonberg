@@ -224,7 +224,7 @@ export function SwardMixin<TBase extends MixinConstructor<Stuff & Reserved>>(
     };
 
     static fieldMeta: FieldMeta = {
-      swardStamp: { persistent: true },
+      swardStamp: { persistent: true, clock: 's' },
       swardGrazedKg: { persistent: true },
     };
 

@@ -78,7 +78,7 @@ export default class Trap extends PullableMixin(TrapBase) {
     drawPerHour: { persistent: true, authorable: true },
     takesRoles: { persistent: true, authorable: true },
     capacity: { persistent: true, authorable: true },
-    setAtS: { persistent: true },
+    setAtS: { persistent: true, clock: 's' },
     setReach: { persistent: true },
     setBy: { persistent: true },
   };

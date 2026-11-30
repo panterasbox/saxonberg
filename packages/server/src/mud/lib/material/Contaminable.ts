@@ -626,7 +626,7 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
 
     static fieldMeta: FieldMeta = {
       _pathogenLoads: { persistent: true },
-      pathogenClockStamp: { persistent: true },
+      pathogenClockStamp: { persistent: true, clock: 's' },
     };
 
     /**

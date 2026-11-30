@@ -78,7 +78,7 @@ export function FinishingMixin<TBase extends MixinConstructor>(Base: TBase) {
     static fieldMeta: FieldMeta = {
       finishingPhase: { persistent: true, stackIdentity: true },
       finishedFraction: { persistent: true, stackIdentity: true },
-      finishingStamp: { persistent: true },
+      finishingStamp: { persistent: true, clock: 's' },
       finishingProfilePath: { persistent: true },
       finishingMaterialPath: { persistent: true },
       _finishWorst: { persistent: true },

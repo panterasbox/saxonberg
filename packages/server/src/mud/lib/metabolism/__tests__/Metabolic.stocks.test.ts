@@ -224,15 +224,16 @@ describe('the slow stocks — five more reserves on the metabolism clock', () =>
     expect(c.getVitaminC().current.rawValue()).toBe(0);
   });
 
-  it('⭐⭐ absence is not taxed — a body nobody owns integrates nothing across a long gap', () => {
+  it('⭐⭐ a body nobody owns bills a long gap since cast-in-winter D8 — only a player is spared', () => {
+    // Off shift is out of the story (its stamps shift on return), so a
+    // gap a body still has to integrate is a gap it spent IN the story.
     const c = makeStuff(() => new Creature());
     c.setLifecycleState('alive');
     c.reconcileMetabolism(); // seed the stamp
     set(c, 'wind', 80);
-    advance(60);
+    advance(2);
     c.reconcileMetabolism();
-    expect(c.getWind().current.rawValue()).toBe(80);
-    expect(c.getVitaminC().current.rawValue()).toBe(100);
+    expect(c.getWind().current.rawValue()).not.toBe(80);
   });
 
   it('the seeds are the one source of truth the relaxation reads', () => {

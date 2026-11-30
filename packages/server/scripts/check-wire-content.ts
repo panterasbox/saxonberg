@@ -72,7 +72,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // (requirements steps 1, 2, 13, 18, S1). Every tropes step that needs only a
 // kit and a body stands in the scaffold (`tropes.dirty`). Build 2's
 // content-drive list takes them.
-export const WIRE_CONTENT_CEILING = 117;
+// → 119 (cast-in-winter, 2026-11-29; a test-only ratchet, auto-approved):
+// the blocking and soak drives stand in the Hearts Delight dairy (its byre
+// and herd are the build's subject, requirements step 1) and pin Terminus.
+export const WIRE_CONTENT_CEILING = 119;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

@@ -40,3 +40,10 @@ data:
   _position: { latDeg: 42.0472, lonDeg: -8.5802 }
   _radiusM: 2000
   _governmentKey: terminus-city
+  # ⭐ What in the town is PUBLIC (cast-in-winter D11): the market
+  # standpipe, the bread counter and the bathhouse baths. A hand whose work
+  # and home do not answer a need comes here for it, among players.
+  commons:
+    - /world/terminus/market/thing/standpipe
+    - /world/terminus/market/thing/bread-counter
+    - /world/terminus/market/bathhouse/place/baths

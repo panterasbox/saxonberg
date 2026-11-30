@@ -1203,6 +1203,8 @@ function weatherTemperatureDeviationK(
   site: ClimateSite | null = null,
 ): number {
   const pin = locality?.getWeatherPin() ?? null;
+  // An air pin holds the whole air: report the deviation that lands on it.
+  if (pin?.airK !== undefined && site !== null) return pin.airK - climateK(site, nowS, climateDials());
   const dev =
     pin !== null
       ? pinnedDeviation(pin, locality, nowS)
@@ -1625,6 +1627,11 @@ export class WeatherLogic extends ApiLogic {
   ): Quantity<WeatherFieldUnit> {
     const nowS = timeS.rawValue();
     const pin = resolveWeatherPin(scope, locality);
+    // ⭐ An air pin holds the whole air (climate + deviation) at its kelvin:
+    // every caller adds this to `climateAt`, so answer the difference.
+    if (field === 'temperature' && pin?.airK !== undefined && site) {
+      return Quantity.of(pin.airK - climateK(site, nowS, climateDials()), 'K') as Quantity<WeatherFieldUnit>;
+    }
     const dev =
       pin !== null
         ? pinnedDeviation(pin, locality, nowS)

@@ -47,7 +47,7 @@ export default class Rod extends TakesFishMixin(Tool) {
   static fieldMeta: FieldMeta = {
     showing: { persistent: true, authorable: true },
     breakStrain: { persistent: true, authorable: true },
-    presentsAt: { persistent: true, authorable: true },
+    presentsAt: { persistent: true, authorable: true, clock: 's' },
     hookGapeM: { persistent: true, authorable: true },
   };
 
