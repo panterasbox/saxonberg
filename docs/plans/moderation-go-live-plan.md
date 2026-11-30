@@ -160,7 +160,7 @@ Verified by opening the file, 2026-11-29, on `build/moderation-go-live` @ 564edc
 | N10 | value classes `Sanction`, `ModerationNode`, `HostFilter`, `TokenBucket` | `TokenBucket`: *throttling* — generalize (StreamRelay's private bucket moves into it); the rest genuinely new | one concept each |
 | N11 | `SlotKind 'enum'` + `EmoteSlot.vocabulary` / `open` | *typed emote slots* — revive | the slate's own design |
 | N12 | document kind `emote-vocabulary`, row `manners` | *the manner vocabulary* — reuse | P10: a list nothing writes is a document |
-| N13 | pack `conduct` (root `/compact/conduct`), kind `conduct-code`, row `current` | *the conduct code's home* — reuse the tree | content only |
+| N13 | kind `conduct-code`, row `/compact/conduct/code/current` in the **platform pack** (D21) | *the conduct code's home* — reuse the tree | content only |
 | N14 | `ConnectionApi.endSessions(userId, notice)` | *ending a session* — genuinely new | searched `ConnectionManager`, `Backend`: only `closeAllConnections` |
 | N15 | envelope `line-retracted`, `RecordApi.retract(key)`, event `Events.LineRetracted` | genuinely new | no chat line can be removed today; one primitive serves `delete` and the Twitch retraction |
 | N16 | `ContactsMixin` reserved lists `ignored`, `blocked` + `ignores()` / `blocks()` | *personal mute of a person* — generalize | two more reserved lists beside `friends` / `foes` (D9) |
@@ -240,8 +240,8 @@ line in `Avatar`'s override.
 
 | thing | where | why a document, not an Idea |
 |---|---|---|
-| kind `conduct-code` | `packages/content/conduct/content/kinds/conduct-code.yaml` (`shipped: {dir: code}`, `titled`, `paper`) | nothing writes it at runtime; read by path |
-| row `current` | `packages/content/conduct/content/code/current.yaml` → `/compact/conduct/code/current` | `{version, preamble, rules: [{number, title, text, added?}], notCovered, enforcement}` — § 15 draft v0, eight rules |
+| kind `conduct-code` | `packages/content/platform/content/kinds/conduct-code.yaml` (`shipped: {dir: code}`, `titled`, `paper`) | nothing writes it at runtime; read by path |
+| row `current` | `packages/content/platform/content/compact/conduct/code/current.yaml` → `/compact/conduct/code/current` | `{version, preamble, rules: [{number, title, text, added?}], notCovered, enforcement}` — § 15 draft v0, eight rules |
 | kind `emote-vocabulary` | `packages/content/platform/content/kinds/emote-vocabulary.yaml` (`shipped: {dir: vocabularies}`) | a word list; P10 |
 | row `manners` | `packages/content/expression/content/vocabularies/manners.yaml` → `/expression/vocabularies/manners` | `{words: [...]}` — about thirty, drafted in W2 for the owner to edit |
 | reason rows | `packages/content/platform/content/reasons/` — listed in W0 | refusals are rows |
@@ -302,7 +302,7 @@ universally on `lib/character/Persona.ts` beside `office` (the public-roster pre
 |---|---|---|
 | `mute [who]` | `who` (string, optional). `--msg <#>` · `--report <#>` · `--entry <#>` pick the way in. `--in <channel>` · `--at <place>` · `--realm` name the node. `--for <duration>` · `--rule <n>` · `--emote-only` · `--everyone` (the node itself, with `--emote-only` or `--slow <seconds>`) · `--extend <duration>` · `--lift` · `--twitch` | new verb |
 | `eject [who]` | same targeting and node options; no duration | new verb |
-| `ban [who]` | same, plus `--character` (default) · `--account` · `--network` · `--yes` (skip the evidence confirmation) | new verb; prompts with the evidence |
+| `ban [who]` | same, plus `--character` (default) · `--account` · `--network` · `--yes` (skip the evidence confirmation) | new verb; `--account` / `--network` prompt with the evidence (D20); a character or place ban lands at once and prints it |
 | `delete <#>` | the gutter number; `--rule <n>` | new verb |
 | `report [who]` | `--msg <#>` · `--rule <n>` · `--note <text>` | new verb |
 | `reports` | bare: the queue in your reach. Subcommands `show <#>` · `release <#>` · `dismiss <#>` (`--false-positive`) · `tune <key> <value>` · `log` (the public log; anyone) · `mine` (your own entries; anyone) | new verb |
@@ -501,6 +501,22 @@ filter and the flood hold.
 `<verb> --entry <#> --rule <n>` appends a citation while `now − at ≤ moderation.citeWindow` (10m) and is refused
 after. A rule number must exist in the conduct document.
 
+**D19 — Mute reaches shared posts** *(the owner, 2026-11-29: "shared posts too")*. A mute, and emote-only, at a node
+also refuses the durable text **others read** that lands at or beneath it: `forum` posts and replies, `press`
+releases, profile and `status` lines. Private writes — your own `label`s, your `calendar`, paper you `write` and keep —
+stay free. The same `expressionRefusal` question is asked at those producers (W1 lists them beside D2's); the
+acceptance *no byte of free text reaches anyone* holds.
+
+**D20 — Ban confirmation** *(the owner: "confirm only account/network")*. A character or place ban lands at once and
+prints the evidence with the result; `--account` and `--network` (sentences) show the evidence and confirm first;
+`--yes` skips.
+
+**D21 — The conduct code lives in the platform pack** *(coordinator, at the plan once-over)*. The platform pack
+already claims `/compact`; a pack for one document is a new thing doing an old job (P1). The row sits at
+`/compact/conduct/code/current`. Amendment by the Compact later is a governance act on the row, not a pack boundary.
+
+**D5 ruling** *(the owner: "ex officio")*: `exOfficio` stands; the log reads *the High Constable*.
+
 **D18 — The names of the drive and the walk.** `packages/wire/tests/moderation-go-live.dirty.wire.test.ts`
 (dirty: it leaves record rows and archived subjects), `packages/wire/tests/moderation-go-live.soak.dirty.wire.test.ts`,
 `e2e/tests/moderation-go-live-walk.spec.ts`.
@@ -529,7 +545,7 @@ No guard re-narrows a host anywhere in this plan. If the build finds itself writ
 - Paths — kernel classes at `lib/moderation/` (inherited substrate: the mixin, value classes, the two Documents'
   classes sit beside `lib/forum/ForumEvent`'s precedent), `platform/idea/ModerationRegistry.ts`,
   `platform/idea/api/ModerationLogic.ts`, `api/moderation.ts`, controllers `platform/idea/cmd/system/`. The
-  `conduct` pack is content only at `/compact/conduct`; it claims that extent for `/compact/executive`.
+  conduct code is platform-pack content under its existing `/compact` claim (D21).
 - Module scope declares — the registry is created on first use; the filter loads lazily.
 - Import boundary — only `api/moderation.ts` and `ModerationLogic` touch the backend (`ConnectionManager`,
   `TwitchRelayReader`) or `process.env`.
@@ -603,9 +619,8 @@ green. `pnpm test` runs once, at code-complete.
   `.holdBackstop`, `.sentenceOver`, `.citeWindow`, `.default.mute`, `.default.ban`, `.default.network`,
   `.report.evidenceLines`, the `.automod.*` keys with `…min` / `…max`, `.twitch.modCacheS`; each with its tier in
   `lib/config/AppSettings.ts`.
-- New pack `packages/content/conduct/` (`pack.yaml`: `id: conduct`, `root: /compact/conduct`, `maintainers` and
-  title to `/compact/executive`), its kind and `content/code/current.yaml` (§ 15 draft v0, verbatim). Add the pack
-  to the deployment manifest; `pnpm install`.
+- The conduct code in the platform pack (D21): `content/kinds/conduct-code.yaml` and
+  `content/compact/conduct/code/current.yaml` (§ 15 draft v0, verbatim). No new pack.
 - Reason rows: `moderation-not-seated`, `-out-of-reach`, `-needs-judge`, `-needs-node`, `-no-such-entry`,
   `-no-such-rule`, `-no-such-person`, `-cite-window-closed`, `-muted`, `-emote-only`, `-banned-here`,
   `-banned`, `-node-slow`, `-node-emote-only`, `host-filter`, `automod-slow`, `automod-new-account-link`,
@@ -619,10 +634,13 @@ green. `pnpm test` runs once, at code-complete.
 
 ### W1 — The gate and `mute`
 
-*Decisions:* D2, D3, D4, D5, D17.
+*Decisions:* D2, D3, D4, D5, D17, D19.
 - `lib/moderation/Moderated.ts`; compose on `Avatar`; `Mixins.Moderated`; `Avatar.enter` warms and prints
   `owedNotices()`.
 - The admission question at every producer in D2 (`Expression` built there). `ChannelCatalogue.postAdHoc`.
+- D19: the same question at the shared-post producers — forum post/reply, `press post`/`edit`, profile and `status`
+  writes (B4: census every producer of text another player reads; private writes stay free). Drive 12 adds: Iffy's
+  forum post under the realm emote-only is refused.
 - `mute.yaml` + `MuteController`; afford on `Persona`. `ModerationApi.act` for `mute`: grant and reach check,
   hold/sentence, record, cache rewrite, restamp, the offender's notice now.
 - `testharness sanction-clock <duration>` (adds to a real-time offset stored in `world_state`, read by
@@ -663,8 +681,9 @@ green. `pnpm test` runs once, at code-complete.
   `beforeTraverse`-equivalent check admits, walking outward (`getEnclosingPlace` chain), the default start location
   only if none does; from a channel → the Subject subscription set not-followed; `--realm` →
   `ConnectionApi.endSessions`.
-- `ban`: levels, the evidence confirmation (`PromptApi.confirm` with character age, account age, prior entries in
-  reach; `--yes` skips), `ModeratedMixin.beforeTraverse`, an eject at the moment a place ban lands if they are
+- `ban`: levels, the evidence (character age, account age, prior entries in reach) — printed with the result for a
+  character or place ban, and a `PromptApi.confirm` before an `--account` or `--network` ban only (D20; `--yes`
+  skips), `ModeratedMixin.beforeTraverse`, an eject at the moment a place ban lands if they are
   inside, `Login.enter` and `PlayController` refusals, the notice at the login screen, `appeal` on `Login`'s
   allowlist (the verb itself lands in W5; until then the notice names it).
 - `noteAddress` / `signupRefusal` in `backend/Application.ts` (account creation **and** the guest mint),
@@ -805,7 +824,7 @@ in `TestHooks`, the host-filter fixture. Nothing uses `testharness body-kill`.
 **For the owner's eye — closed here with a default; say if any is wrong before `/build`:**
 
 1. **Nine offices, not six.** The requirements call the High Constable the sixth; eight ship. No effect on scope.
-2. **How the High Constable comes to hold the tools.** Shipped doctrine says an appointing authority does not do a
+2. ✅ *Ruled — ex officio (D5).* **How the High Constable comes to hold the tools.** Shipped doctrine says an appointing authority does not do a
    position's work and the founder sits on no committee; the drive has *the High Constable* muting. The plan adds
    `exOfficio` so the Constabulary's head chair is the office's own (D5). The alternative is no new field: the
    owner runs `house appoint me to constable …` once and the log reads *a constable*.
@@ -823,14 +842,14 @@ in `TestHooks`, the host-filter fixture. Nothing uses `testharness body-kill`.
 8. **Reading the code and the log in the game** has no verb in the requirements' table. The plan uses
    `help conduct`, `reports log` and `reports mine`, and puts the automod overrides under `reports`
    (`release`, `dismiss`, `tune`).
-9. **Emote-only and durable text.** The gate covers speech (the D2 list). `forum` posts, `press`, `write` on
+9. ✅ *Ruled — shared posts too (D19).* **Emote-only and durable text.** The gate covers speech (the D2 list). `forum` posts, `press`, `write` on
    paper, `label`, `status` and `calendar` are not speech and are not gated; under a literal reading of *no byte
    of free text reaches anyone* a muted person can still post to a forum. Not in the requirements' verb list;
    named here rather than widened.
 10. **"An account handle"** has no referent but a linked Twitch or Kick login; names resolve by character name or
     `twitch:<login>` / `kick:<login>`.
 11. **Defaults** (P15): by-name acts require a node; `--for` defaults are 10m (mute), 1d (character ban), 7d
-    (network); an account ban asks for `--for`; `ban` confirms unless `--yes`. `ignore` and `block` follow the
+    (network); an account ban asks for `--for`; ✅ `ban` confirms only at `--account` / `--network` (D20). `ignore` and `block` follow the
     person across their characters.
 
 **Engineering risks**
@@ -848,9 +867,6 @@ in `TestHooks`, the host-filter fixture. Nothing uses `testharness body-kill`.
 - **`RecordApi.retract` is an `updateMany` across owners** — a write, not a read; the owner-only invariant is
   about reads and the schema doc must say so in words.
 - **The sign-out holds** mean an ejected fighter's body lingers until the fight ends. Stated in the notice.
-- **A conduct pack under `/compact`** — the platform pack already claims `/compact`. Nested claims ship elsewhere
-  (`/world` ⊃ `/world/terminus`); if the installer objects, the document moves into the platform pack and
-  `moderation.conductPath` changes. Stop and record; do not add an installer exception.
 - **`HelpCatalogue` harvesting a second kind** may not be a one-line change; the fallback is the paper read.
 - If a wave needs a new `eslint-disable`, a new module category or a ratchet rise: stop, record, and route around.
 
