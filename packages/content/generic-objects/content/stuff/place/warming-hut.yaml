@@ -1,5 +1,5 @@
 # The warming hut — ⭐ ONE generic kind (cast-in-winter W8): an enclosed
-# timber hut with a brazier, coat pegs and a lamp, placed beside an
+# timber hut with a brazier, coat pegs and a lit storm lantern, placed beside an
 # outdoor post that has no warm room within reach. Everything outside the
 # lounge and the bar is placeholder (owner framing, 2026-11-28), so no
 # venue designs its own: an instance `extends:` this, says where it
@@ -23,7 +23,7 @@ data:
   props:
     - /stuff/thing/brazier
     - /stuff/thing/fixture/coat-pegs
-    - /stuff/thing/fixture/sconce-lamp
+    - /stuff/thing/fixture/storm-lantern
   details:
     bench:
       keywords: [bench, seat]

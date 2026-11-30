@@ -165,8 +165,10 @@ suite('9 — a post that cannot keep you', () => {
     expect(['dead', 'dying'], `the stray is ${band}`).toContain(band);
     // ⭐ Where it stood: nothing moved it, nothing spared it.
     expect(await ev<string>(`${STRAY}.getContainer()?.getTemplatePath() ?? ''`)).toBe(FIELD);
-    const errors = await wiz.prose('errors');
-    expect(errors).toMatch(/died of (hypothermia|dehydration|starvation)/);
+    // ⚠ The listing arrives on the diagnostics channel, not as room prose.
+    const listed = await wiz.cmd('errors');
+    const said = await listed.said();
+    expect(`${said}\n${wiz.diagnostics()}`).toMatch(/died of (hypothermia|dehydration|starvation)/);
   });
 });
 
@@ -208,5 +210,5 @@ suite('14 — restart', () => {
     expect(await ev<number>(`${s2}.getContents().length`), 'nothing doubled, nothing lost').toBe(worn);
     expect(Math.abs((await ev<number>(`${s2}.getVitalSign('coreTemperature').rawValue()`)) - core)).toBeLessThan(1);
     expect(await ev<string>(`${s2}.getContainer()?.getTemplatePath() ?? ''`), 'not woken in the lounge').toBe(where);
-  });
+  }, 900_000); // ⚠ a cold boot of the full pack set outlasts 300 s
 });

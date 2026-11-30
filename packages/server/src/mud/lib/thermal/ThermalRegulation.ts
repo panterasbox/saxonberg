@@ -560,6 +560,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       const self = this.regHost;
       if (ExecutionContextApi.worldHeldStill) return false;
       if (MixinApi.isHasInteractive(self) && self.isLinkdead()) return false;
+      if (self.awayFromStorySinceS() > 0) return false; // nowhere has no clock (D7)
       if (elapsed <= 0) return false;
       if (elapsed > D.MAX_REASONABLE_GAP_SEC && !this.billsTheGap()) return false;
       return !(elapsed < D.REG_MIN_GAP_SEC && !(this.heatLoadJ > 0));
@@ -733,6 +734,12 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
 
     public reconcileThermalRegulation(): void {
       if (this._thermalRegReconciling) return;
+      // ⭐ Out of the story is out of time (cast-in-winter D7): a read while
+      // this is nowhere integrates nothing and leaves the stamp alone — the
+      // move's walker shifts it by the whole absence on the way back. (A
+      // read that integrated here would bill the absence the shift cannot
+      // undo: the drive's clerk lost a night's satiation to it.)
+      if (MixinApi.isContainable(this as unknown as Stuff) && (this as unknown as Stuff & Containable).awayFromStorySinceS() > 0) return;
       // ⭐ The room's reading holds the world still (crowded-rooms D15): a
       // card's projection of a body reads it as its last reconcile left it.
       if (ExecutionContextApi.worldHeldStill) return;

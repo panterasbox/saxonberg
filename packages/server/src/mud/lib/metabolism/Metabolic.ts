@@ -30,6 +30,7 @@
  * `docs/subsystems/metabolism.md`.
  */
 
+import type { Containable } from '../spatial/Containable';
 import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { CommandContributions } from "../../api/command";
 import type { Stuff } from "../stuff/Stuff";
@@ -704,6 +705,12 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     public reconcileMetabolism(): void {
       if (this._reconciling) return;
+      // ⭐ Out of the story is out of time (cast-in-winter D7): a read while
+      // this is nowhere integrates nothing and leaves the stamp alone — the
+      // move's walker shifts it by the whole absence on the way back. (A
+      // read that integrated here would bill the absence the shift cannot
+      // undo: the drive's clerk lost a night's satiation to it.)
+      if (MixinApi.isContainable(this as unknown as Stuff) && (this as unknown as Stuff & Containable).awayFromStorySinceS() > 0) return;
       // ⭐ The room's reading holds the world still (crowded-rooms D15): a
       // card's projection of a body reads it as its last reconcile left it.
       if (ExecutionContextApi.worldHeldStill) return;

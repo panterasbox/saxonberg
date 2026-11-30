@@ -685,3 +685,23 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 - **Catalogue doors on topical Apis.** `CraftingApi.joints()`, and now `NarrativeApi.tropes()` /
   `beats()`, `AdvancementApi.disciplines()` — the pattern is spreading without a rule for which Api
   owns a catalogue's door.
+
+## 8.4 Cast in winter (MR !739, 2026-11-29) — [thermal.md](../../subsystems/thermal.md), [spatial.md](../../subsystems/spatial.md)
+
+- **A body has no single "bring me current".** Thermal, metabolism,
+  respiration, conditions, faculty and memory each reconcile on their own;
+  `AttendedMixin.comeIntoView` reaches only the heat and the beat. The pass
+  should ask whether a body reconciles through one door.
+- **The envelope reads `roomHeatExchange` by shape**, now with four
+  implementers (a fire, cold stock, every body, a housed herd's book — the
+  last in a pack). It wants a declared predicate or a registered protocol.
+- **`DiagnosticApi` carries a world event**: a neglect death (D16) on the
+  `content-error` channel. Is "the world reports to whoever maintains this
+  row" diagnostics' job or its own surface?
+- **Stamps read `WorldClockApi.getNow()` directly in about forty mixins.**
+  `FieldMeta.clock` now names them; a later pass could give them one read.
+  (A branded `GameInstant` type was weighed and dropped by the owner as
+  more trouble than it is worth, 2026-11-29.)
+- **`fends` acts through `forceCommand`** of the player verbs (drink, buy,
+  eat, get/wear/remove/put): one effect on both paths, but an NPC driving
+  the command line is a seam the pass should name.

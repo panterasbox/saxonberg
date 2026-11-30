@@ -74,6 +74,21 @@ describe('⭐⭐ out of the story is out of time (D7)', () => {
     expect(sat(stayed)).toBeLessThan(before - 5);
   });
 
+  it('⚠ a body READ while it is nowhere is not billed for it (the drive’s clerk)', () => {
+    const room = makeStuff(() => new Location());
+    const away = body();
+    ContainmentApi.move(away as never, room as never);
+    away.reconcileMetabolism();
+    const before = sat(away);
+    ContainmentApi.move(away as never, null as never);
+    at(6);
+    away.reconcileMetabolism(); // somebody reads it while it is away
+    at(12);
+    ContainmentApi.move(away as never, room as never);
+    away.reconcileMetabolism();
+    expect(sat(away)).toBeCloseTo(before, 6);
+  });
+
   it('what a thing carries comes back unaged with it', () => {
     const room = makeStuff(() => new Location());
     const carrier = body();

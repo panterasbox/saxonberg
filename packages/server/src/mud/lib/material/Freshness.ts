@@ -64,6 +64,7 @@
  * See [docs/subsystems/spoilage.md].
  */
 
+import type { Containable } from '../spatial/Containable';
 import type { SmellNote } from '../perception/Smell';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -1094,6 +1095,12 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
      * between a spoilage gauge and a wetness one.
      */
     public reconcileFreshness(): void {
+      // ⭐ Out of the story is out of time (cast-in-winter D7): a read while
+      // this is nowhere integrates nothing and leaves the stamp alone — the
+      // move's walker shifts it by the whole absence on the way back. (A
+      // read that integrated here would bill the absence the shift cannot
+      // undo: the drive's clerk lost a night's satiation to it.)
+      if (MixinApi.isContainable(this as unknown as Stuff) && (this as unknown as Stuff & Containable).awayFromStorySinceS() > 0) return;
       if (this._reconcilingFreshness) return;
 
       // ⭐⭐ **Inertness is checked BEFORE the clock, and that ordering IS
