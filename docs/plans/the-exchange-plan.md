@@ -609,6 +609,15 @@ sentence. No rise. ⚠ A gate's rule changes (reported).
 - **B17 — the gates.** `LICENSE_KINDS` and `LINE_MANIFESTATIONS` are declared closed by
   design in `lint:closed-vocabularies` (each kind is engine behavior); the census reads
   `floorApps` and `authority`; `no-bank-here` became a row (legacy wordings 572 → 571).
+  (W9: the census reads `authority` only — `floorApps` is retired.)
+- **B18 — W9b and W9c are one commit.** `HasLine` imports `AppWorks`, so the flip cannot land
+  without the rename; the plan's two-commit split was not independently landable.
+- **B19 — the `Line` slice is proved in `HasLine.persistence.test.ts`**, beside the snapshot
+  round trip, not in `Shade.composition.test.ts`: one file proves both of a character's paths
+  to another body (the snapshot across a restart, the fork across bodies).
+- **B20 — the commit hook's override was not used.** The flip deletes files while the branch
+  is behind master; the hook counted only master's own deletions ("carried, not counted") and
+  let the commit through without `SAXONBERG_ALLOW`.
 
 ## ⭐⭐ Host placement
 
@@ -1312,6 +1321,7 @@ applier.
   allowlisted asynchronous merge (throws); `sandbox.crossing.test.ts` and `Shade.composition.test.ts`
   unchanged and green.
 - *Commit:* `refactor(credential): W9a presenting is asked of the wallet; a fork slice may be async`.
+- ✅ **Done** (d465bb16f).
 
 #### W9b — The flip: the character hosts and holds
 
@@ -1369,6 +1379,21 @@ is two homes for one app (B4).
   `rg "LineKeeper|readLine|fileLine|closeLine|registerPrefix" packages/content/exchange
   packages/server/src` is empty.
 - *Commit:* `refactor(exchange): W9c the pack keeps the works and the sale — the register of lines retired`.
+- ✅ **W9b + W9c done, as ONE commit** (ad66fde8c) — `HasLine` imports `AppWorks`, so neither
+  lands alone (B18). Notes for the reader who has forgotten:
+  - `mixin-clusters` held at 43: the store half and the reach half are one cluster, as R-gates
+    predicted.
+  - The typing gotcha: `HasLineMixin` over an abstract base needs an abstract construct-signature
+    constraint (`LineBase = abstract new (...) => Stuff & AetherHost & CredentialWallet`); the
+    `MixinConstructor` union drops a base's members. Avatar composes the two mixins deeper in its
+    chain (`NamedMixin(AetherHostMixin(CredentialWalletMixin(ShelledCharacter)))`).
+  - A private `tell` clashed with comms' public `tell` and collapsed Avatar's type — `tellSelf`.
+  - The shade's `Line` slice and the no-merge-back case are proved in
+    `HasLine.persistence.test.ts` (with a real capture → materialize round trip over the PM fake)
+    rather than `Shade.composition.test.ts` (B19); the Forkable census gains `Line`.
+  - `bankFor` lost a redundant `isAetherHost` narrowing (a `HasLine` is the host).
+  - `mql.reachable-seed`'s carried-host-descent case is deleted: a carrier hosts nothing and
+    `pushHosted` is actor-only again (R2).
 
 #### W9d — Drive, walk, docs
 

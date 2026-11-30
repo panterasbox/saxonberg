@@ -154,17 +154,6 @@ suite('the Exchange — scaffold', () => {
   let B: Session;
   let C: Session;
 
-  /** A's line's stuff id — A reopened as a wizard on the testbed, reading its own (`self.getLine()`). */
-  async function lineIdOf(): Promise<string> {
-    A.close();
-    A = await Session.open(A.handle, { startLocation: BANK, wizard: true, committees: [TESTBED] });
-    await A.drainProse();
-    const r = await A.cmd(`eval --parcel ${TESTBED} return 'LID[' + self.getLine().stuffId + ']LID'`);
-    const id = /LID\[([^\]]+)\]LID/.exec(await r.said())?.[1];
-    expect(id, `A's line: ${await r.said()}`).toBeTruthy();
-    return id!;
-  }
-
   /** B's stuff id — a stand-in has no name, so it is addressed by id. */
   let bId = '';
 
@@ -251,7 +240,8 @@ suite('the Exchange — scaffold', () => {
     await say(B, 'bank open');
     console.log('6 transfer:', await say(A, `bank transfer 80 to #${bId}`));
     expect(await balanceOf(A)).toBe(0);
-    await stage(`#${await lineIdOf()}`, 'setLicenseTerm', 'testbed-plus', 0);
+    // The line is the character's: the license is staged on A's own body.
+    await stage(`#${await idOf(A, 'me')}`, 'setLicenseTerm', 'testbed-plus', 0);
     const lapsed = await say(A, 'program');
     expect(lapsed).toMatch(/Your Plus subscription lapsed — renew it with `apps install testbed-plus`\./);
     expect(await say(A, 'apps')).toMatch(/Plus \(lapsed — `apps install testbed-plus` renews it\)/);
@@ -310,13 +300,17 @@ suite('the Exchange — scaffold', () => {
   // build; recorded in the plan's drive record). The guest half is unit-proved.
 
   it('15 · a restart loses nothing: the license, the lapse-then-renewal, the installed set', async () => {
+    // ⭐ A change made before the restart comes back as made — the body's
+    // snapshot, not the row's defaults: Forums stays uninstalled.
+    expect(await say(A, 'apps uninstall forums')).toMatch(/Forums/);
     A.close();
     B.close();
     C.close();
     await restartWorld();
     A = await Session.open(A.handle, { startLocation: BANK });
     const apps = await say(A, 'apps');
-    for (const app of ['Messages', 'Wallet', 'Calendar', 'Forums', 'Notes', 'Plus']) expect(apps).toMatch(new RegExp(`Installed:[^.]*\\b${app}\\b`));
+    for (const app of ['Messages', 'Wallet', 'Calendar', 'Notes', 'Plus']) expect(apps).toMatch(new RegExp(`Installed:[^.]*\\b${app}\\b`));
+    expect(apps).not.toMatch(/Installed:[^.]*\bForums\b/);
     expect(apps).not.toMatch(/Messages.*Messages/);
     // Still licensed: reinstalling Notes is free after a restart.
     await say(A, 'apps uninstall notes');
