@@ -206,9 +206,10 @@ A report's **evidence** is cut at filing from the reporter's own record
 said to them, not third parties' private talk (D25): **by line**, the lines
 ending at the reported one where it landed, less any private line (a DM, a
 private frequency) whose speaker is neither the reporter nor the reported;
-**by name**, only the reported person's own lines. A line's speaker is read
-from a bounded ring automod notes as each line leaves (DMs included), else the
-act ring; an unknown speaker counts as a third party. ⛔ No read ever returns the reporter. The
+**by name**, only the reported person's own lines, and **never a DM or other
+private line** (the owner: a DM is reported by its line, `conduct report
+--msg <#>`). A line's speaker is read off the act ring; an unknown speaker
+counts as a third party. ⛔ No read ever returns the reporter. The
 **queue** is `report`/`flag`/`appeal` rows in reach with no later act or
 resolve that refers to them; an act taken `--report <#>` answers it. **Every
 appeal awaits a second reviewer** — no verb in this build decides one.

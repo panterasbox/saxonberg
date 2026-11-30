@@ -1,5 +1,6 @@
 verbs: [conduct]
 category: system
+opens_card: help
 # ⭐ What ANYONE may do about conduct (moderation-go-live W11): read the
 # code, report someone, appeal an act on you, read the public log and your
 # own record — subcommands of one noun, as a seat's acts are of `mod`.
@@ -56,8 +57,9 @@ subcommands:
       **Your evidence is what you were delivered.** When you report, up to
       twenty of the lines on your own screen are copied into the report —
       by line, the ones ending at the line you reported that landed where it
-      did; by name, your most recent speech. Nothing you were not delivered
-      is ever evidence, and nothing else of yours is read.
+      did; by name, their most recent lines you heard in the open — never a
+      DM (report a DM by its line). Nothing you were not delivered is ever
+      evidence, and nothing else of yours is read.
 
       You are told it was filed, and nothing more. The person you report is
       never told who reported them — not by the report, and not by any act a

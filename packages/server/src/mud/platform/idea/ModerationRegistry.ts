@@ -86,8 +86,6 @@ export default class ModerationRegistry extends Idea {
   private chatters: Map<string, string> = new Map();
   /** `<twitch user id>|<channel>` → whether Helix said they moderate it, and when. */
   private twitchMods: Map<string, { mod: string | false; at: number }> = new Map();
-  /** `commandId` → the subject whose line it composed, for a report's evidence (D25). Bounded. */
-  private speakers: Map<string, string> = new Map();
   /** Trips being written (a hold, a breaker), so one burst writes one. */
   private pending: Set<string> = new Set();
   /** null until loaded: automod dials a seat tuned, by setting key. */
@@ -295,28 +293,6 @@ export default class ModerationRegistry extends Idea {
     }
   }
 
-  /**
-   * Note who composed a line automod admitted (D25) — how a report's
-   * evidence tells a DM the reported person sent from one somebody else
-   * did, since a delivered frame keeps no speaker. Not a record; bounded,
-   * the oldest forgotten first.
-   */
-  @CallSecurity(ModerationLogicCallers)
-  public noteSpeaker(commandId: string, subjectKey: string): void {
-    this.speakers.delete(commandId);
-    this.speakers.set(commandId, subjectKey);
-    if (this.speakers.size > SPEAKER_CAP) {
-      const oldest = this.speakers.keys().next().value;
-      if (oldest !== undefined) this.speakers.delete(oldest);
-    }
-  }
-
-  /** Who composed the line `commandId`, when it is still remembered. */
-  @CallSecurity(ModerationLogicCallers)
-  public speakerOf(commandId: string): string | null {
-    return this.speakers.get(commandId) ?? null;
-  }
-
   @CallSecurity(ModerationLogicCallers)
   public chatterId(key: string): string | null {
     return this.chatters.get(key) ?? null;
@@ -347,5 +323,3 @@ const CHATTER_CAP = 5000;
 const SLOW_MAX_MS = 3600 * 1000;
 /** How many of a map's oldest-touched keys each touch looks at. */
 const TRIM_PER_TOUCH = 2;
-/** How many lines' speakers a report's evidence can still tell apart. */
-const SPEAKER_CAP = 5000;

@@ -987,7 +987,7 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     ]);
   });
 
-  it('⛔ by name, only the reported person\'s own lines are copied (D25)', async () => {
+  it('⛔ by name, only the reported person\'s own public lines are copied — never a DM (D25, the owner)', async () => {
     const cal = makeStuffAtPath(() => new Body(), '/test/agent/cal-body');
     cal.account = 'cal';
     vi.spyOn(PlayerApi, 'findAvatarByName').mockImplementation(((n: string) => (n.toLowerCase() === 'iffy' ? iffy : undefined)) as never);
@@ -996,13 +996,16 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
       { id: 'n2', seq: 2, at: 2, topic: 'speech.tell', tags: [MessageApi.Tags.Privacy.Private], body: 'Iffy tells you, "zorp"', commandId: 'cmd-iffy' },
       { id: 'n3', seq: 3, at: 3, topic: 'speech.channel', tags: ['channel:Help'], body: '[Help] Cal: hi', commandId: 'cmd-cal2' },
       { id: 'n4', seq: 4, at: 4, topic: 'speech.channel', tags: ['channel:Help'], body: '[Help] someone: ?', commandId: 'cmd-gone' },
+      { id: 'n5', seq: 5, at: 5, topic: 'speech.channel', tags: ['channel:Help'], body: '[Help] Iffy: zorp all', commandId: 'cmd-iffy2' },
     ] as never);
     ReactionApi.noteReactableAct({ commandId: 'cmd-cal', subject: cal, scope: 'channel:x' });
     ReactionApi.noteReactableAct({ commandId: 'cmd-iffy', subject: iffy, scope: 'channel:x' });
     ReactionApi.noteReactableAct({ commandId: 'cmd-cal2', subject: cal, scope: 'channel:help-id' });
+    ReactionApi.noteReactableAct({ commandId: 'cmd-iffy2', subject: iffy, scope: 'channel:help-id' });
     const filed = (await as(bea, () => ModerationApi.file('report', { who: 'Iffy' }))) as FileDone;
     const row = col('moderation_events').find((r) => r.n === filed.entry)!;
-    expect((row.evidence as Array<{ body: string }>).map((e) => e.body)).toEqual(['Iffy tells you, "zorp"']);
+    // Iffy's DM to Bea is reported by its line, never swept in by name.
+    expect((row.evidence as Array<{ body: string }>).map((e) => e.body)).toEqual(['[Help] Iffy: zorp all']);
   });
 
   it('⭐ the queue shows it, with the line attached — and never who filed it; the reported person sees nothing of it', async () => {

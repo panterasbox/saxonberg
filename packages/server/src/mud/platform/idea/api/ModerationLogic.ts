@@ -2157,15 +2157,12 @@ function channelTagOf(tags: readonly string[] | undefined): string | null {
 }
 
 /**
- * The account a delivered line's speaker answers for: as automod noted it
- * when the line left (every expression, DMs included), else off its act
- * (the reaction layer); null when neither remembers it or the speaker has
- * no account (an NPC, a narration).
+ * The account a delivered line's speaker answers for, off its act (the
+ * reaction layer); null when the act ring no longer remembers it or the
+ * speaker has no account (an NPC, a narration).
  */
 function speakerKeyOf(row: { commandId?: string }): string | null {
   if (row.commandId === undefined) return null;
-  const noted = registry().speakerOf(row.commandId);
-  if (noted !== null) return noted;
   const info = ReactionApi.actInfo(row.commandId);
   const speaker = info ? StuffApi.findById(info.subjectId) : undefined;
   return speaker && MixinApi.isModerated(speaker) ? speaker.moderationSubject().key : null;
@@ -2183,7 +2180,9 @@ function speakerKeyOf(row: { commandId?: string }): string | null {
  *     did — the same channel, or (said in a place) the other speech of
  *     places — less any PRIVATE line (a DM, a private frequency) whose
  *     speaker is neither the reporter nor the person reported;
- *   - by name: only the reported person's own lines, anywhere.
+ *   - by name: only the reported person's own lines, and never a PRIVATE
+ *     one (a DM, a private frequency) — the owner's ruling: a DM is
+ *     reported by its line (`conduct report --msg <#>`), never swept in.
  *
  * Nothing undelivered is ever evidence; a line not in the record leaves
  * the report with what there is. A line whose speaker the act ring no
@@ -2223,7 +2222,10 @@ async function evidenceFrom(
       .filter(consented);
   } else {
     picked = rows.filter(
-      (r) => (speech(r.topic) || channelTagOf(r.tags) !== null) && speakerKeyOf(r) === subjectKey,
+      (r) =>
+        (speech(r.topic) || channelTagOf(r.tags) !== null) &&
+        !(r.tags ?? []).includes(MessageApi.Tags.Privacy.Private) &&
+        speakerKeyOf(r) === subjectKey,
     );
   }
   return picked.slice(-limit).map((r) => ({ at: r.at, topic: r.topic, tags: [...(r.tags ?? [])], body: r.body }));
@@ -2800,11 +2802,7 @@ export class ModerationLogic extends ApiLogic {
   /** See {@link ModerationApi.automodRefusal}. */
   @CallSecurity(ModerationApiCallers)
   public automodRefusal(nodeKey: string, subject: ModerationSubject, ask: AutomodAsk): Refusal | null {
-    const refused = automodRefusalImpl(subject, nodeKey, ask);
-    // A line that leaves: remember whose it was, for a report's evidence (D25).
-    const commandId = ExecutionContextApi.getCurrentCommandContext()?.commandId;
-    if (refused === null && ask.filtered !== true && commandId) registry().noteSpeaker(commandId, subject.key);
-    return refused;
+    return automodRefusalImpl(subject, nodeKey, ask);
   }
 
   /** See {@link ModerationApi.tune}. */

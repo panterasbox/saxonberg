@@ -567,9 +567,9 @@ from an identified speaker or a typed name; a recognition that knew someone unde
 there (residual). Seats (`mod …`) still see meta identity by design. (2) The open statics are gated:
 `resolveSubject`/`subjectOfLine` to the two list controllers, `activeSanctions`/`warm` to a moderated body asking
 about its own account, `entryRefusal` to `Login`. (3) A report's evidence: by name, only the reported person's own
-lines; by line, D14's rule less any private line whose speaker is neither the reporter nor the reported. A line's
-speaker is read from a bounded ring automod notes as each line leaves (DMs included), else the act ring; unknown counts
-as a third party. (4) `StreamRelay.retractRelayed`/`relayIdsBy` are gated to `StreamLogic`, and `RelayRetracted`'s
+lines and no DMs (the owner: "exclude DMs" — a DM is reported by its line); by line, D14's rule less any private line
+whose speaker is neither the reporter nor the reported. A line's speaker is read off the act ring (the bounded speaker
+ring this first added is deleted with the ruling); unknown counts as a third party. (4) `StreamRelay.retractRelayed`/`relayIdsBy` are gated to `StreamLogic`, and `RelayRetracted`'s
 emit to the relay (by module id — the class import would close a load cycle); `deliver`/`RelayMessage` are slated
 (api-normalization § 8.5). (5) `FromNetworkBoundary` admits no frame, or exactly one root frame whose target is an
 unstamped class (`runRoot(Backend, …)`) — not a null-target root, not a body's root. (6) The reverted renames' last
