@@ -292,6 +292,10 @@ Collections (a record that grows with actions fails document-store rubric 2):
 
 ### The command layer
 
+⚠ **Superseded by D22 (W11):** the nine views below are now three — `mod` and `conduct` in `cmd/system/`, and
+`ignore`/`block` as subcommands of `contacts` (`cmd/social/`). The table is kept as the W0–W10 record; the shipped
+surface is § W11 and `docs/subsystems/moderation.md` § The verbs.
+
 All nine views in `packages/content/platform/content/platform/cmd/system/` (`category: system` — out of the
 fiction, like `committee`), controllers in `packages/server/src/mud/platform/idea/cmd/system/`. Afforded
 universally on `lib/character/Persona.ts` beside `office` (the public-roster precedent); `appeal` is also on
@@ -527,6 +531,14 @@ file move away once something can ship there.
 
 **D5 ruling** *(the owner: "ex officio")*: `exOfficio` stands; the log reads *the High Constable*.
 
+**D22 — The verbs fold under nouns** *(the owner, 2026-11-30, in !755 review: "you minted like a zillion new verbs";
+the noun `mod` is the owner's)*. An institution's acts are subcommands of its noun (`house appoint`, `job apply`),
+never deeper than `verb subcommand target`. Nine top-level verbs become three nouns: **`mod`** (a seat's acts —
+`mute`, `eject`, `ban`, `delete` — and its queue: bare `mod` / `mod queue`, `mod entry <#>` with `--release`,
+`mod dismiss`, `mod dial <dial> --to`), **`conduct`** (anyone's: bare reads the code; `report`, `appeal`, `log`,
+`mine`) and **`contacts ignore` / `contacts block`**. The five W1/W3 renames are reverted (no flat `mute` or `delete`
+remains to collide). Supersedes § The command layer's table and § ⚠ Names' first two bullets; see W11.
+
 **D18 — The names of the drive and the walk.** `packages/wire/tests/moderation-go-live.dirty.wire.test.ts`
 (dirty: it leaves record rows and archived subjects), `packages/wire/tests/moderation-go-live.soak.dirty.wire.test.ts`,
 `e2e/tests/moderation-go-live-walk.spec.ts`.
@@ -693,7 +705,7 @@ Decided here, not in the plan:
   is the Prime Minister (the founder, by default; the answer says whether). `sanction-clock <dur>` **sets** the
   offset (`clear` resets) rather than adding. No `/auth/test-moderation-clock` route — the verb serves the drive.
 - ⚠ **`chat mute` / `chat unmute` are now `chat hush` / `chat unhush`** (re-plan of § Names, owner may veto): the
-  flat `mute` made `chat mute` the 50th pair over `lint:subcommand-words`' ratchet of 49.
+  flat `mute` made `chat mute` the 50th pair over `lint:subcommand-words`' ratchet of 49. *(Reverted at W11, D22.)*
 - Two reason rows added: `moderation-no-such-line`, `moderation-needs-person`; `no-such-name` serves an unknown
   channel or place. An ex officio grant is labeled from its OFFICE (`the High Constable`), so the Constabulary's
   head chair carries no `noun` (`lint:presentation`: a noun is one lowercase word).
@@ -791,7 +803,7 @@ recorded, `retractLine` in `ModerationLogic`: `RecordApi.retract({commandId}, bo
   `group`, `soul` and `wiki delete` four more different-act pairs over `lint:subcommand-words`' ceiling of 49. Now
   **`calendar strike`**, **`group disband`** (as `party`/`chat disband`), **`soul retire`**, **`wiki archive` /
   `wiki unarchive`** (the pair kept symmetric). Controllers unchanged; help, docs, client `WIKI_ACTS`, one wire test
-  updated. The alternative is a stated ceiling rise to 53.
+  updated. The alternative is a stated ceiling rise to 53. *(Reverted at W11, D22.)*
 - `RecordApi.retract(key, body)` takes the replacement body (the plan's signature had none); gated
   `FromModule(ModerationLogic)`; rewrites the pending buffer too, then `find` on the new partial index
   `{commandId: 1}` (`$exists`) + one keyed `saveMany` (`{owner, seq}`, `insert: false`) — `PersistApi` has no
@@ -1152,6 +1164,32 @@ the browser walk green; B2 red four ways; the docs written. See § Drive record.
   social-graph.md, record-layer.md, streaming.md, connection.md, employment.md, deployment.md
   (`HOST_FILTER_FILE`, the address script). Index lines are left to the sweep.
 - *Commit:* `feat(moderation): W10 the drive, the walk and the subsystem doc`.
+
+### W11 — The verbs fold under nouns (D22)
+
+✅ **done (fa296d1d0)** — the owner's ruling in review. Views `mute`, `eject`, `ban`, `delete`, `report`, `reports`,
+`appeal`, `ignore`, `block` deleted; `mod.yaml` and `conduct.yaml` new; `contacts` gains `ignore`/`block`. One
+controller per subcommand (the shipped multi-subcommand pattern): `Mod{Mute,Eject,Ban,Delete,Queue,Dismiss,Dial}`,
+`Conduct{,Report,Appeal,Log,Mine}`, `Contacts{Ignore,Block}` (with `PersonalListControllerBase` moved to `social/`).
+The five W1/W3 renames reverted to master's text (views, `ChannelCatalogue.RESERVED_NAMES`, the chat controllers and
+rows, client `WIKI_ACTS`, docs, the two wire tests). `lint:subcommand-words` 49 → 49. Decided here:
+- **`mod entry <#>`, `--release`, `mod dial`** — `show`, `release` and `tune` are flat verbs, so `mod show`/`release`/
+  `tune` would each add a different-act pair; measured, these words add none. `mod entry` shares `ModQueueController`
+  with bare `mod` / `mod queue` (it routes on the entry); `ModDialController` is new (W6's tune, moved).
+- **Only `conduct appeal` at the door:** Login affords the whole `conduct` view (a contribution is a view), so
+  `report`, `log` and `mine` carry the subcommand validator `requiresAvatar` — a Login is not an Avatar, and the
+  refusal says *not a player character*. ⚠ Bare `conduct` (reading the public code) also runs there: a verb-level
+  validator would bar the appeal too, and the code is already public on the anonymous web page — a banned person may
+  read the rule they were cited under. Pinned by `Login.verbs.test` and drive step 18.
+- **`help conduct` is now the verb's help** (a verb wins a bare help word); bare `conduct` renders the
+  `concept.conduct` topic exactly as `help conduct` did (`ConductController` over `HelpControllerBase`). Every "type
+  `help conduct`" became `conduct`.
+- **`contacts`' `requiresAnimate` moved from the verb to its six list-keeping subcommands**, so `contacts ignore` /
+  `block` stay open to a dead player as the flat verbs were (*a dead player still talks* — `requiresEmbodied`'s
+  doc). Bare `contacts` (= `list`, a read of your own labels) is ungated as a result.
+- Reason rows reworded (`conduct appeal <#>` in every notice; `list-needs-person` names `contacts <verb>`); the
+  client's Report/Moderate seed `conduct report --msg` / `mod mute --msg`; drive, soak and walk rewritten — ⚠ NOT run
+  (no world boots in this phase; they run at /finalize).
 
 ## Reachability wiring
 
