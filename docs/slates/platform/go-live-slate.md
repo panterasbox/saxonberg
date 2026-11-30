@@ -338,11 +338,15 @@ broadcast*.
   standing given this broadcast, the offering's pool once round 1 opens, a dev milestone), so goals rotate like the
   rest and a new goal needs no code. Every goal is *real or absent*.
 
-## 10. Go-live notifications (2026-11-29) **[DESIGNING — soon after go-live]**
+## 10. Go-live notifications (2026-11-29) **[DECIDED — the owner]**
 
-`rodney live` posts the announcement (Discord by webhook; Bluesky, X, Mastodon as the owner uses them), worded from the
-program's title and the night's rundown (the cold open's hook); a schedule post the day before from `program schedule`.
-Open: which networks.
+1. **`rodney live` posts the announcement to Discord and X** — the owner: *"discord and X."* Discord by webhook, X
+   through its API; nothing else wired.
+2. **Worded from the rundown** — the program's title and the cold open's hook; a schedule post the day before from
+   `program schedule`.
+3. **It carries the door** — the owner: *"yes"* — a second line under the hook: *"…and watch from inside the game at
+   panterasbox.com."*
+4. **No end-of-show post** — the owner: *"no thats just spam."*
 
 ## 11. Title and category sync (2026-11-29) **[DESIGNING — soon after go-live]**
 
