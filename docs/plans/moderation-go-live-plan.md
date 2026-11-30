@@ -1125,6 +1125,27 @@ channels are invisible to `ChannelCatalogue`). Decided here, not in the plan:
 
 ### W10 — Gates, the drive, the walk, the docs
 
+✅ **done (2951c1c3d)** — the drive run against a real world (WIRE_PORT 2019) nine times, the last 24/24; two product defects found and fixed;
+the browser walk green; B2 red four ways; the docs written. See § Drive record. Decided here, not in the plan:
+- **The channel act is noted BEFORE fan-out** (`ChannelCatalogue`, c5538c887). Every `--msg <#>` on a channel line
+  (report, mute, delete, react, ignore, block) answered *no such line* — pre-existing since reactions shipped. Since
+  the act ring now knows an anonymous poster at delivery, `Avatar`'s ignore check reads a channel line's speaker off
+  its payload only (ignoring still cannot unmask). ⚠ Renown's reception filter now also sees channel lines' acts at
+  delivery — that is the order `actInfo`'s own doc always claimed.
+- **Also-on-Twitch reads the seat's STORED account** (b16213321): a body keeps the `User` it was made with, so a
+  Twitch link made since was invisible until eviction. ⚠ The same staleness applies to any other `getUser()` field
+  read off a resident body (not censused).
+- The mod answer is remembered `moderation.twitch.modCacheS` (300 s) — a *no* included; a seat staged as a mod
+  after a *no* waits it out. Kept (design); step 21 sets the dial to 0.
+- **Test-side, not product:** players are targeted by identity (`#<stuffId>`) — a test handle (`wire-mgl-bea-…`) is
+  no keyword a `dm`/emote binder matches (⚠ whether a hyphenated NAME should bind is unexamined); a confirm is
+  answered `'yes'`, not `true`; a retraction body is trimmed; the network default reads *1 week*; step 24 reads
+  back this run's appeal; the wire harness retries `test-login` on `UND_ERR_SOCKET` (a keep-alive socket closed
+  during step 17's 15 s script).
+- The walk needed the world booted with `CLIENT_URL=http://localhost:5179` (CORS), and presses **Send** on the
+  phone's command sheet (the touch rule).
+- `office` help said *eight* offices; it says nine.
+
 - The wire drive complete, including the restart (step 24); B2 (each checkpoint failed once on purpose); the soak
   file; the e2e walk; `pnpm test` once.
 - `docs/subsystems/moderation.md` (new); touch-ups in governance.md (nine offices), chat.md, comms.md, emotes.md,
@@ -1284,4 +1305,50 @@ in `TestHooks`, the host-filter fixture. Nothing uses `testharness body-kill`.
 
 ## Drive record
 
-*(appended at build time)*
+*W10, 2026-11-30.* `packages/wire/tests/moderation-go-live.dirty.wire.test.ts` against an owned world on
+WIRE_PORT 2019 (`WIRE_BOOT=1 WIRE_KEEP_WORLD=1`, then `WIRE_REUSE=1`), nine runs. **Final run (9): 24/24 green in
+898 s, including the restart** — on a world earlier runs had already dirtied (the drive runs twice on one world).
+
+| step | first run | what it found | fix |
+|---|---|---|---|
+| 1 conduct + log signed out | green | — | — |
+| 2 the office | green | (written in W10) | — |
+| 3 Global/Chat gone | green | — | — |
+| 4 the host's filter | red | test: `dm <handle>` — a test handle is no keyword the binder matches | identity targets (b16213321) |
+| 5 three refusals flag | green | on a dirty world red: the queue regex matched across rows | per-row regex (2951c1c3d) |
+| 6 flood, release, false positive | green | same regex | 2951c1c3d |
+| 7 first-hour link | green | — | — |
+| 8 report by gutter number | **red** | ⭐ **product**: a channel line's gutter number resolved to nothing — the act was noted after fan-out | c5538c887 |
+| 9 mute from the report | red | cascade of 8 | c5538c887 |
+| 10 by gutter, cite | green | — | — |
+| 11 the clock past the end | green | — | — |
+| 12 emote-only | red | test: `dm <handle>` (as 4) | b16213321 |
+| 13 delete | red | test: the retraction body compared untrimmed | c5538c887 |
+| 14 eject, place ban | green | — | — |
+| 15 account ban | red | test: the confirm answered `true`, not `'yes'` (the ban read *cancelled*) | c5538c887 |
+| 16 the backstop | red | cascade of 15 | — |
+| 17 network ban | red | cascade of 15; then test: the default reads *1 week* | b16213321 |
+| 18 appeal at the door | red | cascade of 15; later flaky: `test-login` on a keep-alive socket the server closed during 17's 15 s script | harness retry (842710b6b) |
+| 19 ignore, block | red | test: `contacts add`/`hug`/`dm` by handle | b16213321 |
+| 20 the relay | red | test: untrimmed retraction body | c5538c887 |
+| 21 also on Twitch | **red** | ⭐ **product**: the seat's linked Twitch read off the body's stale `User`; then test: step 20 cached the founder's *not a mod* for `modCacheS` | b16213321, d6001232e |
+| 22 the breaker | green | — | — |
+| 23 the tune post | green | — | — |
+| 24 the restart | red | cascade of 15/18; then the appeal regex took any run's appeal | 895473a82, 2951c1c3d |
+
+**B2 — each checkpoint seen red once** (one boot with four mutations, steps 1–19, then reverted; the world rebooted
+clean before run 9):
+- the public log's projection given a `subjectKey` → **step 1 red** (the key set differs);
+- `ModeratedMixin`'s `mute` case answering nothing → **step 9 red** (`null`, not `moderation-muted`);
+- `retractLine` returning early → **step 13 red** (no `line-retracted` envelope);
+- `EmoteGrammar.closedTo` answering *not closed* → **step 19 red** (*You hug Bea* ≠ *You hug themself*).
+- Also unit: `Avatar`'s anonymous-line guard removed → `Contacts.ignore-block` red.
+
+**The walk** — `e2e/tests/moderation-go-live-walk.spec.ts`, once, green (23 s) against that world
+(`CLIENT_URL=http://localhost:5179`) and vite on 5179: Bea's long press → Report → rule 2 + note → the command
+sheet → *filed*; the founder's long press → Moderate seeds `mute --msg <#> ` → the act; Iffy's `say` refused on
+screen with the notice and `appeal <#>`; signed out, the footer → eight rules → the public log, which carries the
+act and not Iffy's name.
+
+**The soak file** (`moderation-go-live.soak.dirty.wire.test.ts`) is written and typechecked, NOT run (the soak lane
+runs it after merge).
