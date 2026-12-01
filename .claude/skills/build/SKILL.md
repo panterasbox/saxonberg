@@ -186,6 +186,12 @@ rules did not hold* 5). So every delegated brief includes, inline:
 1. **The requirements' surface** that the wave touches — the command sheet rows and the transcript lines, verbatim.
 2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it.
 3. **The review questions for the wave's phase** — P10–P13 and P16, B1–B4 — as the questions themselves, not a link.
+   ⭐ **And always P4 with its recipe** — a builder probes because it does not know the predicate exists, so the brief
+   says what to use instead: **never** `typeof x.m === "function"`, `x.m?.()`, `"m" in x`, `if (x.m)`, or a method
+   pulled through a cast; **instead** `MixinApi.isX(obj)` (or `hasMixin` for introspection), a **protocol mixin** whose
+   default refuses (3+ hosts), or an **interface** the compiler checks. A capability is a predicate, never a probe
+   (`lint:duck-typing`; `antipatterns/universal.md` § *Duck Typing with Mixins*). A new probe in the wave's diff is
+   fixed in the wave — never offset by removing one elsewhere.
 4. **The memories that bear on the wave** — read them yourself and paste the rules that apply (a command build gets the
    command doctrine; a persistence change gets the persistence rules).
 5. **What to check before reporting** — the lint family, and that a red gate is its own work, never "pre-existing"
