@@ -1,0 +1,592 @@
+verbs: [mod]
+category: system
+# ⭐ One noun for a moderating seat's acts (moderation-go-live W11, the
+# owner: "you minted like a zillion new verbs") — an institution's acts are
+# SUBCOMMANDS of its noun (`house appoint`, `job apply`). Bare `mod` is the
+# queue; each subcommand has its own controller. ⚠ `entry`, `dial`: the
+# words `show`, `release` and `tune` are flat verbs already (`show`,
+# fishing's `release`, the stream's `tune`), and a subcommand of either
+# name would be another different-act pair over lint:subcommand-words'
+# ceiling — so one entry is `mod entry <#>` (with `--release`) and a dial
+# is moved by `mod dial`.
+controller: /platform/idea/cmd/system/ModQueueController
+description: "A moderating seat's acts — mute, eject, ban, delete — and the queue it works (a seat that moderates)"
+help: |
+  `mod` is what a seat that moderates does: a constable of the
+  Constabulary, or the High Constable, whose chair the office holds ex
+  officio. Every act is a moderation act, in front of everyone, and goes
+  in the public log (`conduct log`). Anyone may type `mod`; the seat is
+  the gate, and a refusal says so.
+
+  - `mod mute` — silence someone at a place, a channel or the realm, for
+    a time (or hold them to emotes, or slow a place for everyone).
+  - `mod eject` — put someone out of a place, a channel or the world, now.
+  - `mod ban` — bar someone at a node for a time: a character, an
+    account, or an account and its network.
+  - `mod delete <#>` — remove a line for everyone who saw it.
+
+  **The queue** — bare `mod` (or `mod queue`) lists the open reports,
+  automod flags and appeals inside your seat's reach, newest first.
+  `mod entry <#>` shows one: who it is about, where, the rule, the note,
+  and the lines its reporter was delivered, copied when they filed. It
+  never says who filed a report.
+
+  Act on a report with the act and `--report <#>`: `mod mute --report
+  14`, `mod eject --report 14`, `mod ban --report 14`, `mod delete
+  --report 14` (the line it names). The act holds where the reported line
+  landed unless you say where, and the report leaves the queue.
+  `mod dismiss <#>` closes a report or flag without an act;
+  `--false-positive` says an automod flag was wrong.
+
+  **Automod** — it hides nothing but the host's words and a flood, and
+  flags the rest here. A flood (a burst, or the same line again and again)
+  slows the person where they said it for `moderation.automod.slowHold`
+  (1m) and keeps the line that tripped it: `mod entry <#> --release` runs
+  that line again as its speaker, past automod once, if they are in the
+  world. `mod mute --entry <#> --lift` ends an automod slowdown early, and
+  ends a circuit breaker's slow mode or emote-only on a channel or place.
+  `mod dial <dial> --to <n>` moves one of automod's numeric dials inside
+  its bounds (`moderation.automod.bounds`) — everywhere, so it needs a
+  seat that reaches the realm; `--to setting` hands the dial back to the
+  Prime Minister's setting. Every release, false positive, dismissal of a
+  flag and dial moved is in the public log.
+
+  ⚠ **An appeal is never decided by the seat that acted.** At launch no
+  seat may decide one: each waits, labeled *awaiting a second reviewer*,
+  and `mod dismiss` refuses it.
+
+  What anyone may do — report someone, appeal an act, read the public
+  log or your own record — is `conduct`.
+examples:
+  - cmd: mod
+    note: The open reports, flags and appeals in your reach
+  - cmd: mod entry 14
+    note: Entry 14, with the lines its reporter was delivered
+  - cmd: mod mute --report 14 --for 1h --rule 2
+    note: Mute the person report 14 is about, where the line landed, for an hour
+  - cmd: mod dismiss 14
+    note: Close report 14 without an act
+subcommands:
+  queue:
+    controller: /platform/idea/cmd/system/ModQueueController
+    description: "The open reports, automod flags and appeals in your seat's reach, newest first (bare `mod` too)"
+    examples:
+      - cmd: mod queue
+        note: The open reports, flags and appeals in your reach
+  entry:
+    controller: /platform/idea/cmd/system/ModQueueController
+    description: "One entry in your reach — with `--release`, run the line automod held as its speaker"
+    help: |
+      `mod entry <#>` shows one entry of the record inside your seat's
+      reach: who it is about, where, the rule, the note, and the lines
+      its reporter was delivered. It never says who filed a report.
+
+      `--release` runs the line automod held under that flag again as its
+      speaker, past automod once, if they are in the world. Logged.
+    examples:
+      - cmd: mod entry 14
+        note: Entry 14, with the lines its reporter was delivered
+      - cmd: mod entry 15 --release
+        note: Run the line automod held under flag 15 as its speaker
+    options:
+      release:
+        type: boolean
+        field: release
+        description: "Run the line automod held as its speaker, past automod once (if they are in the world). Logged."
+    args:
+      - name: entry
+        type: string
+        required: true
+  dismiss:
+    controller: /platform/idea/cmd/system/ModDismissController
+    description: "Close a report or flag without an act (a seat in reach)"
+    examples:
+      - cmd: mod dismiss 14
+        note: Close report 14 without an act
+      - cmd: mod dismiss 15 --false-positive
+        note: Close automod flag 15, saying it was wrong
+    options:
+      false-positive:
+        type: boolean
+        field: falsePositive
+        description: "The automod flag was wrong."
+    args:
+      - name: entry
+        type: string
+        required: true
+  dial:
+    controller: /platform/idea/cmd/system/ModDialController
+    description: "Move one of automod's numeric dials inside its bounds, everywhere (a seat that reaches the realm)"
+    help: |
+      `mod dial <dial> --to <n>` moves one of automod's numeric dials
+      inside its bounds (`moderation.automod.bounds`) — everywhere, so it
+      needs a seat that reaches the realm. `--to setting` hands the dial
+      back to the Prime Minister's setting. Every move is in the public
+      log.
+
+      The dials: `flood.burst`, `flood.perMinute`, `newAccount.burst`,
+      `newAccount.perMinute`, `repeats`, `breaker.nodePerMinute`,
+      `breaker.newAccountsPerMinute`, `hostFilterFlags`.
+    examples:
+      - cmd: mod dial flood.burst --to 8
+        note: Let everyone a burst of eight lines before automod slows them
+      - cmd: mod dial flood.burst --to setting
+        note: Hand the dial back to its setting
+    options:
+      to:
+        type: string
+        field: to
+        description: "The dial's new value, a whole number inside its bounds — or `setting` to hand it back to its setting."
+    args:
+      - name: tune
+        type: string
+        required: true
+  mute:
+    controller: /platform/idea/cmd/system/ModMuteController
+    description: "Silence someone where they speak, for a time (a seat that moderates)"
+    help: |
+      ⚠ Not `chat mute`: that hides a channel from YOU. `mod mute` is a
+      moderation act — it silences someone else, in front of everyone, and
+      it goes in the public log.
+
+      Only a seat that moderates may use it: a constable of the
+      Constabulary, or the High Constable, whose chair the office holds ex
+      officio. A seat reaches the realm when its organization is the one the
+      setting `moderation.realmOrganization` names; any other seat reaches
+      only the ground its organization holds title over.
+
+      Name the person one of three ways:
+
+      - **by line** — `mod mute --msg <#>`, the number in the gutter beside one of
+        their recent lines on your screen. It holds where that line was said.
+      - **by report** — `mod mute --report <#>`, an entry in your queue
+        (`mod queue`): the person it is about, where the reported line landed.
+        The report leaves the queue.
+      - **by name** — `mod mute <name>` (a character's name, or `twitch:<login>`
+        / `kick:<login>` for a linked account or a chatter the relay has
+        heard), and say where: `--in <channel>` (`--in twitch:<channel>` for
+        a relayed Twitch chat), `--at <place>` (a path, or `here`) or
+        `--realm`. Where is never guessed. A muted chatter's relayed lines
+        stop reaching anyone, and a muted player's `tune` posts are refused.
+
+      `--for <length>` is how long: `10m`, `2h`, `1d`, `2w`, or `permanent`.
+      The default is the setting `moderation.default.mute` (10m). A seat
+      that is not the operator acting as judge enters a HOLD, which never
+      outlives the two-week backstop: a longer length is cut to two weeks,
+      and the answer says so. Only the operator may mute permanently.
+
+      `--rule <n>` cites the conduct code (`conduct` reads it). Act now, cite
+      after: an act may land uncited, and `mod mute --entry <#> --rule <n>`
+      cites it within ten minutes (the setting `moderation.citeWindow`). An
+      act left uncited reads *uncited* in the public log.
+
+      Every act is an entry in the moderation record, and the answer gives
+      its number. Change one by writing another, never by editing it:
+      `mod mute --entry <#> --extend <length>` adds to it, `--for <length>` gives
+      it a new length from when it began, `--lift` ends it now.
+
+      **Lighter.** `--emote-only` holds them to emotes instead: catalog
+      emotes still work (`wave`, `dance`), and a manner must be a word from
+      the manner vocabulary (`dance happily` works; `dance` with any other
+      words is refused). Everything they would type — speech, channel posts,
+      DMs, free-form `emote`, forum posts — is refused. Same targeting, same
+      lengths, same record.
+
+      **Everyone at a node.** `--everyone` acts on the place or channel itself,
+      for everyone there — and only lightly, never a full mute:
+      `--everyone --emote-only` holds it to emotes, and `--slow <seconds>`
+      (which is always `--everyone`) lets each person one line per so many
+      seconds there. Name where with `--in`, `--at` or `--realm`, or `--msg
+      <#>` for where a line landed; never a name. Nobody is exempt, seats
+      included. End it like any act: `mod mute --entry <#> --lift`.
+
+      **Automod's acts** end the same way: `mod mute --entry <#> --lift` ends an
+      automod slowdown on a person early, or a circuit breaker's slow mode or
+      emote-only on a place or channel (`mod queue` shows the flag naming the
+      entry).
+
+      The person is told at once, and again when they next log in: what was
+      done, which rule, which seat, until when, and how to appeal. While a
+      mute holds, every line they would say there is refused with that
+      notice — speech, emotes, channel posts, DMs (a realm mute), forum
+      posts, press releases, wiki pages, a status line. Nothing is lifted by
+      hand when it ends: it ends because its time has passed.
+
+      **Also on Twitch** (`--twitch`). When the person has a Twitch id — a
+      linked account, or a chatter heard on the relay — and YOUR own linked
+      Twitch account is one of the channel's moderators (the relay chat the
+      mute holds in, else the featured program's channel), you are asked
+      whether to time them out on Twitch too, for the same length (two weeks
+      at most). It is entered with your own Twitch grant, so Twitch's own mod
+      log names you; the entry records whether Twitch took it. `--twitch`
+      answers yes without asking; it is refused when it is not offered. Your
+      Twitch grant needs the moderator scopes — grant them once at
+      `/auth/twitch/reauth?scope=user:read:moderated_channels+moderator:manage:banned_users`.
+    examples:
+      - cmd: mod mute --msg 14 --for 10m --rule 2
+        note: Mute whoever said line 14, where they said it, for ten minutes, under rule 2
+      - cmd: mod mute iffy --in help --for 1h
+        note: Mute Iffy in the Help channel for an hour, uncited
+      - cmd: mod mute --entry 7 --rule 6
+        note: Cite rule 6 on entry 7 (within the cite window)
+      - cmd: mod mute --entry 7 --extend 30m
+        note: Add half an hour to entry 7
+      - cmd: mod mute --entry 7 --lift
+        note: End entry 7 now
+      - cmd: mod mute iffy --realm --emote-only --for 1h
+        note: Hold Iffy to emotes everywhere for an hour
+      - cmd: mod mute --in help --everyone --emote-only --for 30m
+        note: Hold the Help channel to emotes, for everyone, for half an hour
+      - cmd: mod mute twitch:spamlord --in twitch:bobalu --for 10m
+        note: Mute a relayed Twitch chatter in that chat for ten minutes
+      - cmd: mod mute --in help --slow 30
+        note: Let each person in Help say one line per 30 seconds, for the default 10 minutes
+    options:
+      report:
+        type: string
+        field: report
+        description: "Mute the person report <#> is about; it holds where the reported line landed unless you say where. The report leaves the queue."
+      msg:
+        short: m
+        type: string
+        field: msg
+        description: "The gutter number of one of their recent lines on your screen; the mute holds where it was said."
+      entry:
+        short: e
+        type: string
+        field: entry
+        description: "Change moderation entry <#> instead of making a new one: with --rule, --extend, --for or --lift."
+      in:
+        type: string
+        field: channel
+        description: "The channel the mute holds in, by name."
+      at:
+        type: string
+        field: place
+        description: "The place the mute holds at — a path, or `here`; it covers every place beneath it."
+      realm:
+        type: boolean
+        field: realm
+        description: "Everywhere — every place, channel and DM. Needs a seat that reaches the realm."
+      for:
+        short: f
+        type: string
+        field: duration
+        description: "How long: 10m, 2h, 1d, 2w or permanent. Default 10m (moderation.default.mute)."
+      rule:
+        short: r
+        type: string
+        field: rule
+        description: "The conduct code rule this cites. Absent, the act is uncited."
+      extend:
+        type: string
+        field: extend
+        description: "With --entry: add this much to the act (10m, 1d …)."
+      lift:
+        type: boolean
+        field: lift
+        description: "With --entry: end the act now."
+      emote-only:
+        type: boolean
+        field: emoteOnly
+        description: "The lightest hold: catalog emotes still work, with a manner from the manner vocabulary; typed words do not."
+      everyone:
+        type: boolean
+        field: everyone
+        description: "Act on the place or channel itself, for everyone there: with --emote-only, or --slow."
+      slow:
+        type: string
+        field: slow
+        description: "Slow the place or channel: each person one line per this many seconds (1–3600). Always --everyone."
+      twitch:
+        type: boolean
+        field: twitch
+        description: "Also on Twitch, without asking: a timeout of the same length under your own Twitch name. Refused unless offered."
+    args:
+      - name: who
+        type: string
+        required: false
+  eject:
+    controller: /platform/idea/cmd/system/ModEjectController
+    description: "Put someone out of a place, a channel, or the realm, now (a seat that moderates)"
+    help: |
+      `mod eject` puts someone out — once, now. It is a moderation act, in front
+      of everyone, and it goes in the public log. It lasts no time: they may
+      come straight back, unless they are also banned there (`mod ban`).
+
+      Only a seat that moderates may use it: a constable of the
+      Constabulary, or the High Constable, whose chair the office holds ex
+      officio. The place, channel or realm must be inside the seat's reach.
+
+      Name the person by report (`--report <#>`, an entry in your queue —
+      `mod queue`; it holds where the reported line landed, and the report
+      leaves the queue), by line (`--msg <#>`, the gutter number of one of their
+      recent lines on your screen — the eject is from where that line was
+      said) or by name (`mod eject <name>`, a character's name, or
+      `twitch:<login>` / `kick:<login>` for a linked account), and say where:
+
+      - `--at <place>` (a path, or `here`) — out of that place and everything
+        beneath it. They go **out**, along the ways out, to the nearest place
+        outside it that does not bar them — the street, not the lounge. Only
+        when nothing outside admits them do they land at the lounge.
+      - `--in <channel>` — they stop following the channel.
+      - `--realm` — their session ends and their body leaves the world. A body
+        in the middle of a fight, dying or being carried stays until that
+        resolves, as for anyone whose connection drops. They may sign in
+        again.
+
+      Where is never guessed. `--rule <n>` cites the conduct code (`conduct`); `mod eject --entry <#> --rule <n>` cites it afterwards, within
+      ten minutes (the setting `moderation.citeWindow`).
+
+      They are told at once: who put them out, under which rule.
+    examples:
+      - cmd: mod eject iffy --at here --rule 2
+        note: Put Iffy out of the place you are standing in, under rule 2
+      - cmd: mod eject --msg 14
+        note: Put whoever said line 14 out of where they said it
+      - cmd: mod eject iffy --in help
+        note: Put Iffy out of the Help channel
+      - cmd: mod eject iffy --realm --rule 5
+        note: End Iffy's session, under rule 5
+    options:
+      report:
+        type: string
+        field: report
+        description: "Put out the person report <#> is about, from where the reported line landed unless you say where. The report leaves the queue."
+      msg:
+        short: m
+        type: string
+        field: msg
+        description: "The gutter number of one of their recent lines on your screen; the eject is from where it was said."
+      entry:
+        short: e
+        type: string
+        field: entry
+        description: "Cite a rule on eject entry <#> instead of making a new one (with --rule)."
+      in:
+        type: string
+        field: channel
+        description: "Out of the channel, by name."
+      at:
+        type: string
+        field: place
+        description: "Out of the place — a path, or `here`; and every place beneath it."
+      realm:
+        type: boolean
+        field: realm
+        description: "Out of the world: the session ends. Needs a seat that reaches the realm."
+      rule:
+        short: r
+        type: string
+        field: rule
+        description: "The conduct code rule this cites. Absent, the act is uncited."
+    args:
+      - name: who
+        type: string
+        required: false
+  ban:
+    controller: /platform/idea/cmd/system/ModBanController
+    description: "Bar someone from a place, a channel, or the realm, for a time (a seat that moderates)"
+    help: |
+      `mod ban` bars someone at a node for a time. It is a moderation act, in
+      front of everyone, and it goes in the public log.
+
+      Only a seat that moderates may use it, inside its reach: a constable of
+      the Constabulary, or the High Constable, whose chair the office holds ex
+      officio.
+
+      Name the person by report (`--report <#>`, an entry in your queue —
+      `mod queue`; it holds where the reported line landed, and the report
+      leaves the queue), by line (`--msg <#>`) or by name (`mod ban <name>` — a
+      character, in the world or not; or `twitch:<login>` / `kick:<login>`
+      for a linked account, or a chatter the relay has heard). Two characters
+      of one name are refused: name one by a line instead.
+
+      **Three levels**, by what it costs them:
+
+      - `--character` (the default) — that one character. Say where: `--at
+        <place>` (a path, or `here` — that place and everything beneath it;
+        walking in is refused, saying so, and a body already inside is put
+        out), `--in <channel>` (their posts there are refused, and they stop
+        following it; `--in twitch:<channel>` is a relayed Twitch chat), or `--realm` (that character cannot be played; a
+        session on it ends). The default length is the setting
+        `moderation.default.ban` (1d).
+      - `--account` — every character on the account, everywhere: the
+        session ends, and signing in shows the notice and nothing else (an
+        `conduct appeal` can still be filed there). No default length: give
+        `--for`.
+      - `--network` — the account, AND any new account from the network
+        address it signed up or last signed in from. Nobody is shown the
+        address — not you, not them; the ban acts on it unseen. An account
+        that already exists on that address is never refused. The default
+        length is the setting `moderation.default.network` (7d).
+
+      An account or network ban is a **sentence**: only the operator, acting
+      as judge, may enter one, and the record says *reviewed by the
+      operator*. Before it lands you are shown the evidence — how old the
+      character and the account are, and the acts on them already inside
+      your reach — and asked to confirm; `--yes` skips the question. A
+      character or place ban lands at once and prints the same evidence with
+      its result.
+
+      `--for <length>`: `10m`, `2h`, `1d`, `2w`, or `permanent` (the operator
+      only). A seat that is not the operator enters a hold, cut to the
+      two-week backstop. `--rule <n>` cites the conduct code (`conduct`); act now, cite after with `mod ban --entry <#> --rule <n>`.
+      `mod ban --entry <#> --extend <length>`, `--for <length>` or `--lift`
+      changes a ban by writing another entry, never by editing it.
+
+      They are told at once — or, for an account ban, at the sign-in screen —
+      what, which rule, which seat, until when, and how to appeal. Nothing
+      lifts a ban by hand when it ends: it ends because its time has passed.
+
+      **Also on Twitch** (`--twitch`). When the person has a Twitch id — a
+      linked account, or a chatter heard on the relay — and YOUR own linked
+      Twitch account is one of the channel's moderators (the relay chat the
+      ban holds in, else the featured program's channel), you are asked
+      whether to enter it on Twitch too: a timeout for its length (two weeks
+      at most), or a ban when it is permanent. It is entered with your own
+      Twitch grant, so Twitch's own mod log names you; the entry records
+      whether Twitch took it. `--twitch` answers yes without asking; it is
+      refused when it is not offered. Your Twitch grant needs the moderator
+      scopes — grant them once at
+      `/auth/twitch/reauth?scope=user:read:moderated_channels+moderator:manage:banned_users`.
+    examples:
+      - cmd: mod ban iffy --at /world/testbed/building --for 1h --rule 2
+        note: Bar Iffy's character from the building and every room in it for an hour
+      - cmd: mod ban --msg 14 --for 1d
+        note: Bar whoever said line 14 from where they said it, for a day
+      - cmd: mod ban iffy --account --for 3d --rule 2
+        note: Bar Iffy's whole account for three days (the operator only; asks first)
+      - cmd: mod ban iffy --network --yes
+        note: Bar the account and new accounts from its address for the default seven days, without the question
+      - cmd: mod ban --entry 9 --lift
+        note: End ban entry 9 now
+      - cmd: mod ban twitch:spamlord --in twitch:bobalu --for 1d --twitch
+        note: Bar a relayed chatter from the Twitch chat for a day, in the game and on Twitch
+    options:
+      report:
+        type: string
+        field: report
+        description: "Ban the person report <#> is about; it holds where the reported line landed unless you say where. The report leaves the queue."
+      msg:
+        short: m
+        type: string
+        field: msg
+        description: "The gutter number of one of their recent lines on your screen; the ban holds where it was said."
+      entry:
+        short: e
+        type: string
+        field: entry
+        description: "Change ban entry <#> instead of making a new one: with --rule, --extend, --for or --lift."
+      in:
+        type: string
+        field: channel
+        description: "The channel the ban holds in, by name."
+      at:
+        type: string
+        field: place
+        description: "The place the ban holds at — a path, or `here`; it covers every place beneath it."
+      realm:
+        type: boolean
+        field: realm
+        description: "Everywhere: the character cannot be played. Needs a seat that reaches the realm."
+      character:
+        type: boolean
+        field: character
+        description: "Bar this one character (the default level)."
+      account:
+        type: boolean
+        field: account
+        description: "Bar every character on the account, everywhere (the operator only; asks first)."
+      network:
+        type: boolean
+        field: network
+        description: "Bar the account and new accounts from its address (the operator only; asks first). Default 7d."
+      for:
+        short: f
+        type: string
+        field: duration
+        description: "How long: 10m, 2h, 1d, 2w or permanent. Default 1d (character) or 7d (network); an account ban needs it."
+      rule:
+        short: r
+        type: string
+        field: rule
+        description: "The conduct code rule this cites. Absent, the act is uncited."
+      extend:
+        type: string
+        field: extend
+        description: "With --entry: add this much to the ban (10m, 1d …)."
+      lift:
+        type: boolean
+        field: lift
+        description: "With --entry: end the ban now."
+      yes:
+        short: y
+        type: boolean
+        field: yes
+        description: "Skip the evidence question before an account or network ban."
+      twitch:
+        type: boolean
+        field: twitch
+        description: "Also on Twitch, without asking: a timeout (or, when permanent, a ban) under your own Twitch name. Refused unless offered."
+    args:
+      - name: who
+        type: string
+        required: false
+  delete:
+    controller: /platform/idea/cmd/system/ModDeleteController
+    description: "Remove someone's line for everyone who saw it (a seat that moderates)"
+    help: |
+      `mod delete <#>` removes one line — the one beside gutter number `<#>` on
+      your screen — for everyone who saw it. It is a moderation act on
+      someone else's line, in front of everyone, and it goes in the public
+      log.
+
+      Only a seat that moderates may use it: a constable of the
+      Constabulary, or the High Constable, whose chair the office holds ex
+      officio. The line must have landed inside the seat's reach (the realm,
+      or ground its organization holds title over).
+
+      The line is **replaced, never hidden**: everyone who saw it — on every
+      device, and in the scrollback a reconnect brings back, and in the
+      channel's history — now reads *removed by a moderator* where it was. A
+      stream overlay showing it is told too.
+
+      The gutter number works for a recent line only (about five minutes).
+      An older line is reached by `conduct report`, which keeps a copy as evidence:
+      `mod delete --report <#>` removes the line a report names, and the report
+      leaves the queue.
+      An NPC's line cannot be removed: it has no account behind it.
+
+      `--rule <n>` cites the conduct code (`conduct` reads it). Act now, cite
+      after: `mod delete --entry <#> --rule <n>` cites entry `<#>` within ten
+      minutes (the setting `moderation.citeWindow`); left uncited, the act
+      reads *uncited* in the public log.
+
+      Deleting a line does not mute its speaker — that is `mod mute --msg <#>`.
+    examples:
+      - cmd: mod delete 14 --rule 2
+        note: Remove line 14 for everyone who saw it, under rule 2
+      - cmd: mod delete 14
+        note: Remove line 14, uncited — cite it within ten minutes
+      - cmd: mod delete --entry 31 --rule 2
+        note: Cite rule 2 on entry 31 (within the cite window)
+    options:
+      report:
+        type: string
+        field: report
+        description: "Remove the line report <#> names, for everyone who saw it. The report leaves the queue."
+      rule:
+        short: r
+        type: string
+        field: rule
+        description: "The conduct code rule this cites. Absent, the act is uncited."
+      entry:
+        short: e
+        type: string
+        field: entry
+        description: "Cite a rule on moderation entry <#> instead of removing a line: with --rule."
+    args:
+      - name: line
+        type: string
+        required: false

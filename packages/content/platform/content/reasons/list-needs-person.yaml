@@ -1,0 +1,5 @@
+# `contacts ignore` / `contacts block` with neither a name nor a line (`--msg <#>`).
+facts:
+  verb: text
+says: "{{ verb }} whom? Name them (`contacts {{ verb }} <name>`) or point at a line (`contacts {{ verb }} --msg <#>`)."
+topic: shell.error

@@ -156,4 +156,55 @@ describe('SoulCatalogue (documents-backed)', () => {
     expect(await SoulApi.search('grin')).toEqual([]);
     expect(await SoulApi.delete('smirk')).toBe(false);
   });
+
+  /* ─── moderation-go-live W2: the enum slot and the manner vocabulary ─── */
+
+  const MANNER = {
+    slots: {
+      manner: { kind: 'enum', vocabulary: '/expression/vocabularies/manners', open: true, optional: true },
+    },
+    template: '{{ actor }} dance{{ s }}{% if manner %} {{ manner }}{% endif %}.',
+  };
+
+  it('⭐ an enum slot reads its vocabulary by path; a listed manner is authored, any other is free (D15)', async () => {
+    docs.push(doc('/expression/emotes/dance', { grammar: MANNER }));
+    const read = vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) =>
+      path === '/expression/vocabularies/manners'
+        ? ({ getData: () => ({ title: 'Manners', words: ['happily', 'Wildly'] }) } as unknown as StoredDocument)
+        : null,
+    );
+    const dance = (await SoulApi.resolve('dance'))!;
+    expect(read).toHaveBeenCalledWith('/expression/vocabularies/manners');
+    expect(dance.slotAdmits('manner', 'happily')).toBe(true);
+    expect(dance.slotAdmits('manner', ' WILDLY ')).toBe(true);
+    expect(dance.freeSlotsOf({ manner: 'happily' })).toEqual([]);
+    expect(dance.freeSlotsOf({ manner: 'like nobody is watching' })).toEqual(['manner']);
+    expect(dance.freeSlotsOf({ manner: '' })).toEqual([]);
+    // The words are never written back into the row.
+    expect(JSON.stringify(dance.toData())).not.toContain('happily');
+    // One read per vocabulary, however many emotes name it.
+    docs.push(doc('/expression/emotes/bow', { grammar: MANNER }));
+    await SoulApi.invalidateCache();
+    await SoulApi.resolve('bow');
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('a vocabulary that is not installed admits nothing — fails closed', async () => {
+    docs.push(doc('/expression/emotes/dance', { grammar: MANNER }));
+    vi.spyOn(DocumentApi, 'read').mockResolvedValue(null);
+    const dance = (await SoulApi.resolve('dance'))!;
+    expect(dance.freeSlotsOf({ manner: 'happily' })).toEqual(['manner']);
+  });
+
+  it('an enum slot that names no vocabulary and no values is a malformed row', async () => {
+    docs.push(doc('/expression/emotes/odd', { grammar: { slots: { manner: { kind: 'enum' } }, template: 'x' } }));
+    expect(await SoulApi.resolve('odd')).toBeNull();
+  });
+
+  it('the picker sees an open enum slot as open', async () => {
+    docs.push(doc('/expression/emotes/dance', { grammar: MANNER }));
+    vi.spyOn(DocumentApi, 'read').mockResolvedValue(null);
+    const entry = (await SoulApi.snapshot()).find((e) => e.verb === 'dance')!;
+    expect(entry.slots).toEqual([{ name: 'manner', kind: 'enum', required: false, open: true }]);
+  });
 });

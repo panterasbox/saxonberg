@@ -48,6 +48,7 @@ import { GroupApi } from '../../api/group';
 import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
 import { ExecutionContextApi } from '../../api/execution-context';
+import { MixinApi } from '../../api/mixin';
 import { Group } from '../../lib/social/Group';
 import { Template } from '../../lib/stuff/Template';
 import { TemplatePaths } from '../../lib/paths';
@@ -65,6 +66,7 @@ import type WikiRenderer from './WikiRenderer';
 import type { TooltipDoc } from '@saxonberg/types';
 import { type SpoilerLevel } from '../../lib/wiki/render';
 import { Refusal } from '../../lib/errors';
+import { ModerationNode } from '../../lib/moderation/ModerationNode';
 
 /**
  * One revision as a reader may see it ({@link WikiRegistry.historyFor}):
@@ -640,6 +642,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     if (!slug) throw new Refusal('wiki-unnamed', {}, { message: 'a page needs a name' });
     if (!input.asInstaller) await this.assertMayEditNamespace(namespace);
     await this.assertNameFree(namespace, slug);
+    if (!input.asInstaller) this.refuseIfModerated(`${input.title ?? ''}\n${input.body ?? ''}`);
 
     const author = input.asInstaller
       ? installerAuthor(input.asInstaller)
@@ -698,6 +701,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     } = {},
   ): Promise<WikiPage> {
     if (!opts.asInstaller) await this.assertMayEdit(page);
+    if (!opts.asInstaller && opts.draft !== true) this.refuseIfModerated(body);
     if (opts.baseRev !== undefined && opts.baseRev !== page.getRev()) {
       throw new WikiConflict(opts.baseRev, page.getRev(), opts.section);
     }
@@ -903,6 +907,26 @@ export default class WikiRegistry extends WikiRegistryBase {
    * context**. Authorship a caller can supply is authorship a caller
    * can forge, so there is no parameter to pass.
    */
+  /**
+   * ⭐ A wiki page is durable text others read, so a mute reaches it too
+   * (moderation-go-live D19): asked of the acting person before the write.
+   * A draft is the author's own until published, and the installer is
+   * nobody — neither is asked. Lands at no place and no channel, so only a
+   * realm-wide act covers it.
+   */
+  private refuseIfModerated(text: string): void {
+    const actor = this.actor();
+    if (actor === null || !MixinApi.isModerated(actor)) return;
+    const refused = actor.expressionRefusal({
+      kind: 'speech',
+      node: new ModerationNode('realm'),
+      text,
+      freeSlots: [],
+      private: false,
+    });
+    if (refused) throw refused;
+  }
+
   private actorKey(): string {
     const actor = this.actor();
     if (actor === null) return 'system';

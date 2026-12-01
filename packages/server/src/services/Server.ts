@@ -27,6 +27,7 @@ import { HelpRoutes } from '../backend/HelpRoutes';
 import { EmoteRoutes } from '../backend/EmoteRoutes';
 import { PressRoutes } from '../backend/PressRoutes';
 import { FrontRoutes } from '../backend/FrontRoutes';
+import { ModerationRoutes } from '../backend/ModerationRoutes';
 import { KickWebhookRoutes } from '../backend/KickWebhookRoutes';
 import { PassportConfig } from './auth/PassportConfig';
 import { AuthRoutes } from './auth/AuthRoutes';
@@ -261,6 +262,7 @@ export class Server {
     // above (registered before the SPA `*` fallback).
     PressRoutes.setup(this.app);
     FrontRoutes.setup(this.app);
+    ModerationRoutes.setup(this.app);
 
     // In production the server serves the built client from its own
     // origin — set CLIENT_DIST to the client's `dist/`. When it's unset

@@ -1550,6 +1550,14 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
               return outer;
             }
           } catch (err) {
+            // ⭐ A refusal is an answer, not a failure: the speaker's own
+            // admission question (moderation-go-live D2 — a mute, an
+            // emote-only hold, a node's mode) words it by its row.
+            if (err instanceof Refusal) {
+              outer.verb = parsed.verb;
+              outer.refuse(err);
+              return outer;
+            }
             // Catalog dispatch failed — surface as a generic
             // command-rejected note. Don't crash; the catalog path
             // is best-effort.

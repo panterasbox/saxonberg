@@ -17,10 +17,12 @@
  * This singleton is **pure mudlib state**: no backend import. Its mutators
  * (`addTuned` / `removeTuned` / `dropPlayer`) return the presence **edges**
  * (0->1 / 1->0); the Api bridge (`StreamLogic`) reads those edges and drives
- * the per-platform backend reader's subscribe/unsubscribe. The one seam to
- * the backend is `deliver`, which emits `Events.RelayMessage` per delivered
+ * the per-platform backend reader's subscribe/unsubscribe. The seams to
+ * the backend are `deliver`, which emits `Events.RelayMessage` per delivered
  * line (via `EventApi.emit`) so the `BroadcastFeed` can forward the overlay
- * owner's own chat — the relay never imports `backend/`.
+ * owner's own chat, and its mirror `retractRelayed`, which emits
+ * `Events.RelayRetracted` when the platform removes lines — the relay
+ * never imports `backend/`.
  *
  * Delivery reuses the lone `MessageApi.sendMessage` chokepoint with a
  * hand-built frame on the relay's own `world.<service>.message` topic and a
@@ -36,6 +38,9 @@ import { PlayerApi } from '../../api/player';
 import { EventApi } from '../../api/event';
 import { Events } from '../../lib/events';
 import { Mml } from '../../api/mml';
+import { TokenBucket } from '../../lib/moderation/TokenBucket';
+import { CallSecurity } from '../../lib/security/decorators';
+import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type {
   MessageFrame,
   RelaySpeaker,
@@ -53,11 +58,6 @@ const PLAYER_REFILL_PER_SEC = 1;
 const GLOBAL_BURST = 20;
 const GLOBAL_REFILL_PER_SEC = 10;
 
-interface Bucket {
-  tokens: number;
-  last: number;
-}
-
 interface ChannelEntry {
   service: Service;
   key: string; // broadcasterId | liveChatId
@@ -73,6 +73,13 @@ export interface RelayChannelRef {
 }
 
 const StreamRelayBase = Idea;
+
+/**
+ * The relay's intake (`StreamLogic`) is the only caller of the retraction
+ * pair (moderation-go-live D25): a platform's delete or ban is what removes
+ * a relayed line, never a caller in the world.
+ */
+const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
 
 export default class StreamRelay extends StreamRelayBase {
   /**
@@ -103,8 +110,8 @@ export default class StreamRelay extends StreamRelayBase {
 
   private history = new Map<string, MessageFrame[]>();
   private echoTags = new Map<string, number>();
-  private playerBuckets = new Map<string, Bucket>();
-  private globalBucket: Bucket = { tokens: GLOBAL_BURST, last: Date.now() };
+  private playerBuckets = new Map<string, TokenBucket>();
+  private globalBucket = new TokenBucket(GLOBAL_BURST, GLOBAL_REFILL_PER_SEC, Date.now());
 
   /** Composite table key for a `(service, key)` channel. */
   private static channelKey(service: Service, key: string): string {
@@ -288,27 +295,21 @@ export default class StreamRelay extends StreamRelayBase {
 
   // ---- throttle (per-player + global token buckets) ----------------------
 
-  /** Acquire a send slot; false = throttled (shaped, not thrown). */
+  /**
+   * Acquire a send slot; false = throttled (shaped, not thrown). The global
+   * bucket is asked first, so a throttled player still spends a global slot
+   * — the shape the relay has always had. Both are `TokenBucket`s
+   * (moderation-go-live W6: the private bucket this class kept is gone).
+   */
   public tryAcquireSend(playerId: string): boolean {
-    if (!this.consume(this.globalBucket, GLOBAL_BURST, GLOBAL_REFILL_PER_SEC)) {
-      return false;
-    }
+    const now = Date.now();
+    if (!this.globalBucket.tryTake(now)) return false;
     let bucket = this.playerBuckets.get(playerId);
     if (!bucket) {
-      bucket = { tokens: PLAYER_BURST, last: Date.now() };
+      bucket = new TokenBucket(PLAYER_BURST, PLAYER_REFILL_PER_SEC, now);
       this.playerBuckets.set(playerId, bucket);
     }
-    return this.consume(bucket, PLAYER_BURST, PLAYER_REFILL_PER_SEC);
-  }
-
-  private consume(bucket: Bucket, burst: number, refillPerSec: number): boolean {
-    const now = Date.now();
-    const elapsed = (now - bucket.last) / 1000;
-    bucket.tokens = Math.min(burst, bucket.tokens + elapsed * refillPerSec);
-    bucket.last = now;
-    if (bucket.tokens < 1) return false;
-    bucket.tokens -= 1;
-    return true;
+    return bucket.tryTake(now);
   }
 
   // ---- delivery (inbound + outbound mirror share this) -------------------
@@ -319,6 +320,11 @@ export default class StreamRelay extends StreamRelayBase {
    * `egress` marks the mirror of a local player's outbound post. Always
    * emits `Events.RelayMessage` (independent of the Avatar fanout) so the
    * overlay-owner forwarding can pick delivered lines off the event bus.
+   *
+   * `relayId` is the line's platform id, service-prefixed
+   * (`twitch:<message id>`; moderation-go-live D10): it rides the frame's
+   * `meta.relayId` (so the record keeps it and a surface can swap the line),
+   * the payload and the overlay event, and a platform delete names it.
    */
   public deliver(
     service: Service,
@@ -327,6 +333,7 @@ export default class StreamRelay extends StreamRelayBase {
     speaker: RelaySpeaker,
     text: string,
     egress: boolean,
+    relayId?: string,
   ): void {
     const name =
       speaker.kind === 'in-game'
@@ -347,8 +354,9 @@ export default class StreamRelay extends StreamRelayBase {
       speaker,
       text,
       egress,
+      ...(relayId ? { relayId } : {}),
     };
-    const meta = { timestamp: Date.now(), channelId: key };
+    const meta = { timestamp: Date.now(), channelId: key, ...(relayId ? { relayId } : {}) };
 
     for (const playerId of this.whoTuned(service, key)) {
       const avatar = PlayerApi.findAvatarByPlayerId(playerId);
@@ -380,7 +388,79 @@ export default class StreamRelay extends StreamRelayBase {
       channelHandle: handle,
       speaker,
       text,
+      ...(relayId ? { relayId } : {}),
     });
+  }
+
+  // ---- retraction (moderation-go-live D10) -------------------------------
+
+  /**
+   * The platform ids of the lines one chatter said in a channel that the
+   * history ring still holds — what a platform's *clear user messages*
+   * (their ban or timeout there) retracts. Matched on the speaker's
+   * `externalId`, never on a display name.
+   */
+  @CallSecurity(FromStreamLogic)
+  public relayIdsBy(service: Service, key: string, externalId: string): string[] {
+    const out: string[] = [];
+    for (const frame of this.historyFor(service, key)) {
+      const payload = frame.payload as RelayMessagePayload | undefined;
+      const sp = payload?.speaker;
+      if (!sp || sp.kind === 'in-game' || sp.externalId !== externalId) continue;
+      const id = frame.meta?.relayId;
+      if (id) out.push(id);
+    }
+    return out;
+  }
+
+  /**
+   * ⭐ Retract relayed lines the platform removed (moderation-go-live D10,
+   * D24) — the mirror of `deliver`, reaching the same places: every
+   * history frame whose `meta.relayId` is one of `relayIds` is replaced
+   * with `body` (never removed, and keeping none of its text — the payload
+   * goes); each tuned player's screens get a `line-retracted` per id; and
+   * `Events.RelayRetracted` carries the channel to the backend, which
+   * tells only that channel's overlays. Returns how many ring frames
+   * changed. A channel nobody holds open has no ring, no tuned player and
+   * no overlay, so nothing is told.
+   */
+  @CallSecurity(FromStreamLogic)
+  public retractRelayed(service: Service, key: string, relayIds: readonly string[], body: string): number {
+    const ids = [...new Set(relayIds.filter((id) => id !== ''))];
+    if (ids.length === 0) return 0;
+    const composite = StreamRelay.channelKey(service, key);
+    const entry = this.channels.get(composite);
+    if (!entry) return 0;
+    const wanted = new Set(ids);
+    const ring = this.history.get(composite);
+    let n = 0;
+    if (ring) {
+      this.history.set(
+        composite,
+        ring.map((f) => {
+          const id = f.meta?.relayId;
+          if (!id || !wanted.has(id)) return f;
+          n++;
+          const { payload: _dropped, ...rest } = f;
+          return { ...rest, body };
+        }),
+      );
+    }
+    for (const playerId of this.whoTuned(service, key)) {
+      const avatar = PlayerApi.findAvatarByPlayerId(playerId);
+      // Offline, or mid-teardown (getInteractives() is undefined then).
+      for (const interactive of avatar?.getInteractives() ?? []) {
+        for (const relayId of ids) interactive.sendEnvelope({ type: 'line-retracted', relayId, body });
+      }
+    }
+    EventApi.emit(Events.RelayRetracted, {
+      service,
+      channelKey: key,
+      channelHandle: entry.handle,
+      relayIds: ids,
+      body,
+    });
+    return n;
   }
 
   // ---- history ring ------------------------------------------------------

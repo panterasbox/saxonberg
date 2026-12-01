@@ -22,6 +22,7 @@
 
 import type { ReactionDeltaEnvelope } from '@saxonberg/types';
 import type { Stuff } from '../lib/stuff/Stuff';
+import type { PresentationForm } from '../lib/description/NounPhrase';
 import type { Sensor } from '../lib/message/Sensor';
 import type Interactive from '../platform/idea/Interactive';
 // Value-import is safe: `ReactionRegistry`'s import of this module is
@@ -87,6 +88,12 @@ export interface ReactableActRequest {
   subject: Stuff;
   /** Audience-scope key: `location:<id>` | `channel:<groupRef>`. */
   scope: string;
+  /**
+   * The form that signed the line for every recipient, when one did: a
+   * channel's `bare` (the name, for everyone) or `handle` (anonymous).
+   * Absent, each recipient was told the speaker as THEY know them.
+   */
+  form?: PresentationForm;
 }
 
 /** Wire-facing expand pull. */
@@ -202,7 +209,7 @@ export class ReactionApi {
    */
   public static actInfo(
     commandId: string
-  ): { subjectId: string; scope: string } | null {
+  ): { subjectId: string; scope: string; form?: PresentationForm } | null {
     return resolveRegistry().actInfo(commandId);
   }
 

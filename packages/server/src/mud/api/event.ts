@@ -30,6 +30,7 @@ import { ExecutionContextApi, FrameKind } from './execution-context';
 import { SecurityApi } from './security';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
+import { ModuleApi } from './module';
 import { SecurityError } from '../lib/security/errors';
 import { Events, type EventName } from '../lib/events';
 import {
@@ -260,6 +261,25 @@ export class EventApi {
   }
 
   /**
+   * `emittableBy` for an emitter this module cannot import without a load
+   * cycle: the originator (the frame just below EventApi's) must be an
+   * instance — or the class — whose module id is `moduleId`.
+   */
+  static #emittableByModule(moduleId: string): PropAccessCheck<PropValue> {
+    const base = EventApi.emittableBy();
+    return (prop, op, special) => {
+      if (!base(prop, op, special)) return false;
+      if (op !== PropOperations.Set) return true;
+      const stack = ExecutionContextApi.getCallStack();
+      const originator = stack[findClassFrame(stack, EventApi) - 1]?.target;
+      if (originator == null) return false;
+      // A static frame's target is the class; an instance frame's, the instance.
+      const id = ModuleApi.lookup(originator as object) ?? ModuleApi.lookup((originator as { constructor: object }).constructor);
+      return id === moduleId;
+    };
+  }
+
+  /**
    * Companion to `emittableBy` for events that want to gate subscribe
    * (Get) too. Composes both checks; pass `null` for either side to
    * leave it open.
@@ -390,6 +410,13 @@ export class EventApi {
       // open policy (the RelayMessage precedent). The logic gate on
       // DiagnosticLogic is the real write restriction.
       [Events.Diagnostic]: EventApi.emittableBy(),
+      // `StreamRelay.retractRelayed` is the one emitter (moderation-go-live
+      // D25): an overlay told a line was removed by a moderator must have
+      // been told it by the relay. Named by MODULE id, not class — importing
+      // the relay here would close a load cycle (event → StreamRelay → Idea
+      // → event). The backend BroadcastFeed scopes it to the owning
+      // channel's overlays.
+      [Events.RelayRetracted]: EventApi.#emittableByModule('/platform/idea/StreamRelay'),
       // Open emit — `ContractLogic`'s settle path is the only emitter,
       // and naming it here would import the logic singleton into this
       // module and form a load cycle (event → contract → ContractLogic →

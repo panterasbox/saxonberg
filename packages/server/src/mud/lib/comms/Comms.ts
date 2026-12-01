@@ -34,6 +34,7 @@ import { InactiveCapabilityError } from "../security/RequiresActive";
 import { MixinApi } from "../../api/mixin";
 import type { AetherHost } from "../augmentation/AetherHost";
 import type { Augment } from "../augmentation/Augment";
+import { ModerationNode } from "../moderation/ModerationNode";
 
 /**
  * ⭐ `<spoiler>` is the one piece of markup a conversation admits.
@@ -74,6 +75,16 @@ export interface Comms {
    * `dm .` pronoun verb. `null` until the operator has sent.
    */
   getLastOutboundCohort(): readonly Stuff[] | null;
+
+  /**
+   * ⭐ The addressees a message from this person cannot reach because
+   * each of them blocks this person (moderation-go-live D9). The answer
+   * is UNREACHABLE, never *blocked*: a controller re-emits it through the
+   * binder's own shortage policy, so to the sender a person who blocks
+   * them reads exactly as a person who is not in the world. `tell` asks
+   * the same question and never delivers to one of these.
+   */
+  unreachableAmong(targets: readonly Stuff[]): Stuff[];
 
   /**
    * Most-recent cohort that addressed this update's operator. For a
@@ -271,6 +282,11 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       this._lastInboundDmCohort = [...cohort];
     }
 
+    unreachableAmong(targets: readonly Stuff[]): Stuff[] {
+      const me = this as unknown as Stuff;
+      return targets.filter((t) => t !== me && MixinApi.isContacts(t) && t.blocks(me));
+    }
+
     tell(
       target: Stuff | readonly Stuff[],
       text: string,
@@ -284,10 +300,29 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         throw new InactiveCapabilityError("AetherMixin", "tell");
       }
 
-      const targets: readonly Stuff[] = Array.isArray(target)
+      // ⭐ An addressee who blocks this person is never delivered to
+      // (D9). The send controllers asked first (`unreachableAmong`) and
+      // answered as the binder answers for someone not in the world; this
+      // is the model's own floor for any caller that did not.
+      const asked: readonly Stuff[] = Array.isArray(target)
         ? target
         : [target as Stuff];
+      const closed = this.unreachableAmong(asked);
+      const targets = closed.length === 0 ? asked : asked.filter((t) => !closed.includes(t));
       if (targets.length === 0) return;
+      // ⭐ The admission question (moderation-go-live D2): a DM lands at no
+      // place and no channel, so only a realm-wide act covers it; one
+      // recipient is a private line.
+      if (MixinApi.isModerated(operator)) {
+        const refused = operator.expressionRefusal({
+          kind: "speech",
+          node: new ModerationNode("realm"),
+          text,
+          freeSlots: [],
+          private: targets.length === 1,
+        });
+        if (refused) throw refused;
+      }
 
       const parsed = Mml.markdownToMml(
         text,

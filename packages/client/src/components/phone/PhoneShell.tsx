@@ -151,6 +151,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   const tabs = useStore((s) => (s.clientState["console.tabs"] as ConsoleTab[] | undefined) ?? []);
   const describe = useStore((s) => s.getTopicDescriptor);
   const watchTarget = useStore((s) => (s.clientState["cockpit.watch"] as WatchTarget | null) ?? null);
+  const moderates = useStore((s) => s.clientState["moderates"] === true);
   const kinds = activeCardKinds();
   const [drawer, setDrawer] = React.useState<"left" | "right" | null>(null);
   const [typing, setTyping] = React.useState(false);
@@ -386,6 +387,7 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
       {lineMenu ? (
         <LinePressMenu
           frame={lineMenu}
+          moderates={moderates}
           onClose={() => setLineMenu(null)}
           onSend={onCommandClick}
           onSeed={(text) => setSeed({ text, nonce: Date.now() })}

@@ -1,0 +1,5 @@
+# A rule number that is not in the conduct code.
+facts:
+  rule: number
+says: "The conduct code has no rule {{ rule }}. Type `conduct` to read it."
+topic: shell.error

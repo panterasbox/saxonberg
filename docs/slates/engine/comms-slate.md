@@ -211,6 +211,25 @@ a sanitized substitute for speech.
 
 ---
 
+## Who talks at a distance — people, and what stands in for one (2026-11-30) **[RULED — the owner]**
+
+Raised in !755's review (moderation go-live). *"I dont really want NPCs using dm because I dont want them
+communicating across distances and I want them to use `say`. but for something that's specifically like
+some sort of player agent standing in for a real player that's a different story. also certain kinds of
+bots or automation want this. so that's what its for, not for an everyday parlay."*
+
+- **An ordinary NPC never talks at a distance**, in either direction: it speaks with `say` in the room it
+  stands in, and you reach it by going there. This stands from 2026-11-18 and is not widened for shops,
+  employers or hirelings.
+- ⭐ **The exception is the player-shaped stand-in**: an agent standing in for a real player, or a bot or
+  automation that needs the player's channel. It is the fault line `ShelledCharacter` marks (a character
+  with a complete shell). Comms belongs to that tier, not to `Character`, and no NPC class composes it
+  today.
+- **Not built.** No stand-in exists yet. When one is designed, it is gated like a player
+  ([moderation-slate § 27](../society/moderation-slate.md): the body is stopped, its maintainer answers),
+  and it must not become a player character driven by an automaton (players stay players; LLM labor is
+  an NPC you commission).
+
 ## Worked scenarios
 
 - *Room chat (acoustic, undirected) — shipped: comms.md § Acoustic.*

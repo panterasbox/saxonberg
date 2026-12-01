@@ -150,7 +150,7 @@ describe('SubjectCatalogue.makeSubject', () => {
 
   it('--open leaves the groupRef empty, minting nothing', async () => {
     const cat = makeCatalogue();
-    const subject = await cat.makeSubject(makeAvatar('p1'), 'Global', {
+    const subject = await cat.makeSubject(makeAvatar('p1'), 'Lobby', {
       open: true,
     });
     expect(subject.isOpen()).toBe(true);
@@ -226,7 +226,7 @@ describe('SubjectCatalogue subscriptions', () => {
 describe('SubjectCatalogue.visibleSubjects', () => {
   it('shows open subjects to everyone, ref-backed only to members', async () => {
     const cat = makeCatalogue();
-    await cat.makeSubject(makeAvatar('p1'), 'Global', { open: true });
+    await cat.makeSubject(makeAvatar('p1'), 'Lobby', { open: true });
     await cat.makeSubject(makeAvatar('p1'), 'Guild');
     syncGroupMembership(); // owner p1 is in the Guild group
 
@@ -236,13 +236,13 @@ describe('SubjectCatalogue.visibleSubjects', () => {
     const insiderTitles = (await cat.visibleSubjects(insider)).map((s) =>
       s.getTitle()
     );
-    expect(insiderTitles).toContain('Global');
+    expect(insiderTitles).toContain('Lobby');
     expect(insiderTitles).toContain('Guild');
 
     const outsiderTitles = (await cat.visibleSubjects(outsider)).map((s) =>
       s.getTitle()
     );
-    expect(outsiderTitles).toContain('Global');
+    expect(outsiderTitles).toContain('Lobby');
     expect(outsiderTitles).not.toContain('Guild');
   });
 });

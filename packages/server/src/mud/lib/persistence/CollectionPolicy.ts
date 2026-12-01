@@ -72,6 +72,7 @@ export type CollectionPolicy =
 export const COLLECTION_POLICIES: Readonly<
   Record<Collections, CollectionPolicy>
 > = {
+  [Collections.AccountAddresses]: { verb: 'refuse' },
   [Collections.AccountabilityEvents]: { verb: 'pass', mark: true },
   [Collections.AppSettings]: { verb: 'refuse' },
   [Collections.AuthoringEvents]: { verb: 'pass', mark: true },
@@ -102,6 +103,7 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.KickProfiles]: { verb: 'refuse' },
   [Collections.LocationGraph]: { verb: 'pass' },
   [Collections.MediaAssets]: { verb: 'refuse' },
+  [Collections.ModerationEvents]: { verb: 'refuse' },
   [Collections.OfficeHolders]: { verb: 'refuse' },
   [Collections.PackInstalls]: { verb: 'refuse' },
   [Collections.ParcelEvents]: { verb: 'refuse' },

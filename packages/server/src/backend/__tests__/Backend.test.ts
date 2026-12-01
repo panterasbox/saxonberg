@@ -6,6 +6,7 @@
  * Backend makes against the socket.
  */
 
+import { Refusal } from '../../mud/lib/errors';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Backend } from '../Backend';
 import { Application } from '../Application';
@@ -298,8 +299,10 @@ describe('Backend', () => {
         (err: unknown, user?: unknown) => {
           result = { err, user };
         },
+        '203.0.113.9',
       );
-      expect(spy).toHaveBeenCalledWith('google', expect.anything());
+      // The client's address rides through to the sign-up (moderation D7).
+      expect(spy).toHaveBeenCalledWith('google', expect.anything(), '203.0.113.9');
       expect(result).not.toBeNull();
       expect(result!.err).toBeNull();
       expect(result!.user).toEqual({ id: 'user-123', authProvider: 'google' });
@@ -319,6 +322,18 @@ describe('Backend', () => {
       );
       expect((result!.err as Error).message).toBe('db down');
       expect(result!.user).toBeUndefined();
+    });
+
+    it('⭐ a refused sign-up (a network ban) is an authentication failure, not an error', async () => {
+      vi.spyOn(app, 'findOrCreateUserFromProvider').mockRejectedValue(
+        new Refusal('moderation-signup-refused', { until: 'for 7 days' }),
+      );
+      let result: { err: unknown; user: unknown } | null = null;
+      await backend.handleProviderAuth('google', fakeProfile(), (err: unknown, user?: unknown) => {
+        result = { err, user };
+      });
+      expect(result!.err).toBeNull();
+      expect(result!.user).toBe(false);
     });
   });
 

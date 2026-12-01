@@ -50,6 +50,7 @@ import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
 import { Mml } from '../../../../api/mml';
 import type { NameRefusalReason } from '../../../../lib/description/Named';
+import { ModerationApi } from '../../../../api/moderation';
 
 const TOPIC = 'act.deed';
 
@@ -70,6 +71,9 @@ export default class NameController extends CommandController<NameModel> {
       this.refuse(context, TOPIC, NameController.refusalLine('not-nameable'), 'not-nameable');
       return;
     }
+    // A name is public to everybody: the host's filter reads it first (D12).
+    const filtered = ModerationApi.hostFilterRefusal(wanted);
+    if (filtered !== null) return this.refuse(context, filtered);
     const answer = await target.takeName(wanted, actor);
     if (!answer.ok) {
       this.refuse(context, TOPIC, NameController.refusalLine(answer.reason), answer.reason);

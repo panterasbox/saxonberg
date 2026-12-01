@@ -29,6 +29,16 @@ const HELIX_EVENTSUB_URL = 'https://api.twitch.tv/helix/eventsub/subscriptions';
 const HELIX_CHAT_MESSAGES_URL = 'https://api.twitch.tv/helix/chat/messages';
 const HELIX_USERS_URL = 'https://api.twitch.tv/helix/users';
 const HELIX_STREAMS_URL = 'https://api.twitch.tv/helix/streams';
+// ⭐ Moderation (moderation-go-live D10), verified against the Helix
+// reference 2026-11-30: dev.twitch.tv/docs/api/reference/moderation —
+// *Get Moderated Channels* (`user:read:moderated_channels`, the token's
+// user must be `user_id`) and *Ban User* (`moderator:manage:banned_users`,
+// the token's user must be `moderator_id`; omit `duration` to ban, 1–
+// 1,209,600 s to time out).
+const HELIX_MODERATED_CHANNELS_URL = 'https://api.twitch.tv/helix/moderation/channels';
+const HELIX_BANS_URL = 'https://api.twitch.tv/helix/moderation/bans';
+/** Helix's longest timeout: two weeks, in seconds. */
+export const TWITCH_MAX_TIMEOUT_S = 1_209_600;
 const TWITCH_TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
 
 /**
@@ -233,7 +243,7 @@ interface TwitchWsMessage {
 export class TwitchClient {
   private static instance: TwitchClient;
 
-  private readonly transport: TwitchTransport;
+  private transport: TwitchTransport;
   private readonly clientId: string;
   private readonly clientSecret: string;
   private readonly reconnectDelayMs: number;
@@ -266,6 +276,22 @@ export class TwitchClient {
     reconnectDelayMs = 0
   ): TwitchClient {
     return new TwitchClient({ transport, reconnectDelayMs });
+  }
+
+  /**
+   * ⭐ TEST WORLD ONLY (moderation-go-live N19): swap the SINGLETON's
+   * transport for a staged one, so the running world's real reader, its
+   * subscriptions and its Helix calls all go through a fake Twitch the
+   * harness drives (`/auth/test-twitch`). The open session is dropped; the
+   * next subscribe opens one over the new transport. Refuses outside
+   * `AUTH_MODE=test` — the singleton is the production client.
+   */
+  public setTransportForTest(transport: TwitchTransport): void {
+    if (process.env.AUTH_MODE !== 'test') {
+      throw new Error('TwitchClient.setTransportForTest: test worlds only');
+    }
+    this.dispose();
+    this.transport = transport;
   }
 
   /** Tear down the session (and its keepalive watchdog). */
@@ -380,6 +406,91 @@ export class TwitchClient {
     const d = json.data?.[0];
     if (d && d.is_sent === false) return { ok: false, error: 'dropped' };
     return { ok: true, messageId: d?.message_id };
+  }
+
+  /**
+   * ⭐ Does `userId` moderate the channel `broadcaster` names (an id or a
+   * login)? Helix *Get Moderated Channels* with that user's OWN token
+   * (`user:read:moderated_channels`), paged to the end. The channel's login
+   * when they do, `false` when they do not, `null` when Twitch would not
+   * say — no scope (401), any other refusal, or a network error — so a
+   * caller offers nothing it could not verify.
+   */
+  public async moderates(
+    userId: string,
+    broadcaster: { id?: string; login?: string },
+    token: string
+  ): Promise<string | false | null> {
+    let after = '';
+    for (let page = 0; page < 50; page++) {
+      const url =
+        `${HELIX_MODERATED_CHANNELS_URL}?user_id=${encodeURIComponent(userId)}&first=100` +
+        (after ? `&after=${encodeURIComponent(after)}` : '');
+      let res: Response;
+      try {
+        res = await this.transport.fetch(url, {
+          headers: { Authorization: `Bearer ${token}`, 'Client-Id': this.clientId },
+        });
+      } catch {
+        return null;
+      }
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        data?: Array<{ broadcaster_id?: string; broadcaster_login?: string }>;
+        pagination?: { cursor?: string };
+      };
+      for (const row of json.data ?? []) {
+        const hit =
+          (broadcaster.id && row.broadcaster_id === broadcaster.id) ||
+          (broadcaster.login &&
+            row.broadcaster_login?.toLowerCase() === broadcaster.login.toLowerCase());
+        if (hit) return row.broadcaster_login ?? broadcaster.login ?? broadcaster.id ?? '';
+      }
+      after = json.pagination?.cursor ?? '';
+      if (!after) return false;
+    }
+    return false;
+  }
+
+  /**
+   * ⭐ Ban — or, with `durationS`, time out — a chatter in a broadcaster's
+   * chat as `moderatorId`, with that moderator's OWN token
+   * (`moderator:manage:banned_users`), so Twitch's own mod log names who
+   * did it. Never throws: the answer says whether Twitch took it, and its
+   * status when it did not (401 no scope, 403 not a mod, 400 already
+   * banned).
+   */
+  public async banUser(opts: {
+    broadcasterId: string;
+    moderatorId: string;
+    userId: string;
+    token: string;
+    durationS?: number;
+    reason?: string;
+  }): Promise<{ ok: boolean; status: number }> {
+    const data: Record<string, unknown> = { user_id: opts.userId };
+    if (opts.durationS !== undefined) {
+      data.duration = Math.max(1, Math.min(TWITCH_MAX_TIMEOUT_S, Math.round(opts.durationS)));
+    }
+    if (opts.reason) data.reason = opts.reason.slice(0, 500);
+    try {
+      const res = await this.transport.fetch(
+        `${HELIX_BANS_URL}?broadcaster_id=${encodeURIComponent(opts.broadcasterId)}` +
+          `&moderator_id=${encodeURIComponent(opts.moderatorId)}`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${opts.token}`,
+            'Client-Id': this.clientId,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ data }),
+        }
+      );
+      return { ok: res.ok, status: res.status };
+    } catch {
+      return { ok: false, status: 0 };
+    }
   }
 
   /**

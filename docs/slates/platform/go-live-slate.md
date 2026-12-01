@@ -19,7 +19,7 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 - **Platform events** — Twitch and Kick subscribe to chat only; no follows, subs, bits or raids.
 - **Show prep** — `/showprep` writes `docs/shows/DATE.md` and the assets; nothing loads it into the game.
 - **Giveaways** — zorkmids yes (`reserve override`, logged mint; `treasury appropriate`); standing cannot be granted.
-- **Moderation** — entirely unbuilt; designed in [moderation-slate](../society/moderation-slate.md).
+- **Moderation** — the go-live list shipped (MR !755, [moderation.md](../../subsystems/moderation.md)); the rest is designed in [moderation-slate](../society/moderation-slate.md).
 - **The MCP** — designed ([game-mcp-slate](./game-mcp-slate.md)), blocked on personal access tokens.
 
 ## The topics, in the order we design them
@@ -29,7 +29,7 @@ all."* The reality of launch: **no viewers to start**, so the stream's value is 
 | 1 | **Clips and VODs** — marking clippable moments live, the cut list, audience help later | ⭐ critical — *"this is actually really important"* | here; [shows/README](../../shows/README.md) chapter command | to design |
 | 2 | **Ticker content** — fresh, varied, never the same lines on repeat; arbitrary lines; presets | ⭐ critical — *"any and all ticker content"* | here; broadcast-ready-slate | to design |
 | 3 | **Alerts** — platform + game events, sounds, the interrupt; Streamlabs assets | for go-live | here; broadcast-ready-slate § Alerts | to design |
-| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | designed; automod to widen |
+| 4 | **Moderation go-live + automod** — the four tools, and an automod system that includes the slur filter | for go-live | moderation-slate § 19, § 25 | ✅ shipped MR !755 |
 | 5 | **Hiring mods** — review applications, follow-up, hire, onboard, fire | for go-live | moderation-slate § 25c–g | partly designed |
 | 6 | **Court** — the owner as sole judge and clerk: docket, summons, court-day overlay, verdict | for go-live | moderation-slate § 14a | partly designed |
 | 7 | **The night before** — the rundown into the game, the chapter button, the MCP as the prep agent's hands | for go-live | shows/README; game-mcp-slate | to design |
@@ -440,6 +440,7 @@ What this slate puts on the path, grouped for builds; the order slots into
 | **Staffing** | `applications`, hire / onboard / fire, probation on the calendar, the **placement exam** (an exam document, the `moderation` Discipline) | § 5, § 5a |
 | **Court** | the `cases` docket, the automatic clerk, written statements, `case decide`, lapsing, **polls** for the jury | § 6, § 12 |
 | **The floor** | one floor of bills, per-house tallies with Speaker certification, the veto rule, the first election (the Speaker of the Capital House) | § 14; separation-of-powers § 7q |
+| **The launch prison** (after Court) | ⭐ imprisonment instead of a ban for an invested character — the owner, 2026-11-29: *"bans are for people without any game time invested so in the short term bans are fine for 99% of cases. but as the game ages we may want imprisonment instead of a ban with some implied rehab to be done there at some point"*. The basic shape is [prison-slate § 6a](../society/prison-slate.md): custody on the spot, the elastic cell block that is never full, the direct move to intake, release at the gate; a sentence, so it waits for the Court docket. ⚠ The custody summons needs the third-party-teleport doctrine (mana-economy-design-pack Part 11a). Rehabilitation content stays its own conversation (moderation-slate § 16c) | moderation-slate § 8, § 16; prison-slate § 6a |
 | **Capital faucet** (build 0b) | **beta capital standing** — era-stamped mints during broadcasts, the founding-supporter deed, the posted terms page; the platform event subscriptions it needs | § 8; giving-slate |
 | **The broadcast** | `rodney mark`/`cut`, signals, the ranked cut list; the ticker by conversion, `rodney ticker`, presets; alerts by link tier (presets, the interrupt, the queue); goal panels; the money and community panels on the real feed | § 1, § 2, § 3, § 8a |
 | **Show night** | the `rundown` document, `rodney agenda load`, `rodney next` as the chapter button, assets in the media store, the Stream Deck page and panic button | § 7 |

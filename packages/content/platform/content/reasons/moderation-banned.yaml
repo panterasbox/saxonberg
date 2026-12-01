@@ -1,0 +1,10 @@
+# The notice for a realm ban — at the login screen, where `conduct appeal` still works.
+facts:
+  entry: number
+  seat: text
+  rule: text
+  until: text
+  where: text
+  seconds: number
+says: "You are banned from Saxonberg by {{ seat }} ({{ rule }}), {{ until }}. To appeal, type `conduct appeal {{ entry }}`."
+topic: shell.error

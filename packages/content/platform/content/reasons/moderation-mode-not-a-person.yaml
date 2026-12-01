@@ -1,0 +1,5 @@
+# A node's mode is for everyone there, so it names nobody: a name and
+# --everyone together mean two different acts.
+facts: {}
+says: "--everyone is for everyone there, not one person: drop the name, or drop --everyone."
+topic: shell.error

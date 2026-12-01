@@ -1,0 +1,7 @@
+# Two or more characters answer to the name typed (W4): a moderation act is
+# never aimed by a guess.
+facts:
+  name: text
+  count: number
+says: "{{ count }} characters are called '{{ name }}'. Name the one you mean by a line (`--msg <#>`) or a report (`--report <#>`)."
+topic: shell.error

@@ -237,6 +237,26 @@ export interface SessionOptions {
    * apply to and the session plays. Default 0.
    */
   character?: number;
+  /**
+   * ⭐ The network address this session connects from (moderation-go-live
+   * D7): sent as `X-Forwarded-For` on the sign-in AND the socket, as the
+   * real proxy would — so a network ban acts on an address of the drive's
+   * choosing, never on the machine's own (which every test account shares).
+   * Test world only.
+   */
+  forwardedFor?: string;
+  /**
+   * ⭐ How old the account is, in seconds (moderation-go-live W6): automod
+   * limits an account in its first hour (a smaller burst, no links), so a
+   * drive that needs an established account says so. Absent: as old as it
+   * is — a test account made now is a first-hour account. Test world only.
+   */
+  accountAgeS?: number;
+}
+
+/** The forged proxy header a session sends, if any. */
+function forwarded(opts: SessionOptions): Record<string, string> {
+  return opts.forwardedFor ? { 'x-forwarded-for': opts.forwardedFor } : {};
 }
 
 async function login(
@@ -252,6 +272,7 @@ async function login(
     method: 'POST',
     headers: {
       'content-type': 'application/json',
+      ...forwarded(opts),
       ...(process.env.TEST_AUTH_TOKEN
         ? { 'x-test-auth': process.env.TEST_AUTH_TOKEN }
         : {}),
@@ -268,6 +289,7 @@ async function login(
       ...(opts.linked ? { linked: opts.linked } : {}),
       ...(opts.characters !== undefined ? { characters: opts.characters } : {}),
       ...(opts.character !== undefined ? { character: opts.character } : {}),
+      ...(opts.accountAgeS !== undefined ? { accountAgeS: opts.accountAgeS } : {}),
     }),
   });
   let res: Response | null = null;
@@ -276,7 +298,12 @@ async function login(
       res = await send();
     } catch (err) {
       const code = (err as { cause?: { code?: string } }).cause?.code;
-      if (attempt >= 2 || code !== 'UND_ERR_HEADERS_TIMEOUT') throw err;
+      // ⚠ `UND_ERR_SOCKET` ("other side closed"): undici reused a keep-alive
+      // socket the server had just closed (its keepAliveTimeout ran out while
+      // the drive did something else for longer — moderation-go-live's step 18
+      // follows a 15 s operator script). The request never reached the
+      // server, so sending it again is safe.
+      if (attempt >= 2 || (code !== 'UND_ERR_HEADERS_TIMEOUT' && code !== 'UND_ERR_SOCKET')) throw err;
     }
   }
   if (!res.ok) {
@@ -373,7 +400,7 @@ export class Session {
     const s = new Session();
     s.handle = handle;
     s.cookie = cookie;
-    s.ws = new WebSocket(WS_URL(), { headers: { cookie } });
+    s.ws = new WebSocket(WS_URL(), { headers: { cookie, ...forwarded(opts) } });
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
@@ -422,7 +449,7 @@ export class Session {
     const cookie = await login(handle, opts);
     const s = new Session();
     s.handle = handle;
-    s.ws = new WebSocket(WS_URL(), { headers: { cookie } });
+    s.ws = new WebSocket(WS_URL(), { headers: { cookie, ...forwarded(opts) } });
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
@@ -441,6 +468,38 @@ export class Session {
     const playerId = await s.awaitRoster(opts.character ?? 0);
     s.cookie = cookie;
     return { session: s, playerId };
+  }
+
+  /**
+   * ⭐ STOP AT THE DOOR — sign in and connect, and wait for nothing: no
+   * roster is required. For a login the world holds at the door (an
+   * account ban shows its notice and stands up no roster — moderation-go-live
+   * D8); `cmd` reaches whatever the door affords (`appeal`). Read what it
+   * said with `listen` / `allFrames`.
+   */
+  static async openAtDoor(handle: string, opts: SessionOptions = {}): Promise<Session> {
+    await assertPacksPresent();
+    const cookie = await login(handle, opts);
+    const s = new Session();
+    s.handle = handle;
+    s.ws = new WebSocket(WS_URL(), { headers: { cookie, ...forwarded(opts) } });
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
+        FRAME_TIMEOUT_MS
+      );
+      s.ws.once('open', () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      s.ws.once('error', (err) => {
+        clearTimeout(timer);
+        reject(err instanceof Error ? err : new Error(String(err)));
+      });
+    });
+    s.ws.on('message', (data) => s.receive(String(data)));
+    s.cookie = cookie;
+    return s;
   }
 
   /**
@@ -652,6 +711,17 @@ export class Session {
   connectionClientState(): Record<string, unknown> | null {
     const payload = this.established?.payload as { clientState?: Record<string, unknown> } | undefined;
     return payload?.clientState ?? null;
+  }
+
+  /**
+   * The record layer's backfill that rode the last connection frame — the
+   * frames the server remembers delivering to this player, oldest first.
+   */
+  connectionBackfill(): Array<{ id: string; topic: string; body: string; commandId?: string }> {
+    const payload = this.established?.payload as
+      | { frameBackfill?: Array<{ id: string; topic: string; body: string; commandId?: string }> }
+      | undefined;
+    return payload?.frameBackfill ?? [];
   }
 
   private receive(raw: string): void {

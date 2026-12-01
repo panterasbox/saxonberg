@@ -24,6 +24,7 @@ function makeFakeBackend(): FakeBackend {
     },
     sendEnvelopeToSocket() {},
     async handleProviderAuth() {},
+    closeSocket() {},
   };
 }
 

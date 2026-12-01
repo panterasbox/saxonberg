@@ -1,0 +1,8 @@
+# `--twitch` asked of an act *also on Twitch* does not stand for
+# (moderation-go-live D10): the act is not a mute or ban of someone with a
+# Twitch id, the seat's own linked Twitch account is not one of the
+# channel's moderators, or Twitch would not say (the moderator scopes were
+# never granted). Twitch decides who moderates its chat; nothing is guessed.
+facts: {}
+says: "Not on Twitch: that needs a mute or ban of someone with a Twitch id, and your own linked Twitch account must be a moderator of the channel, with the moderator scopes granted (/auth/twitch/reauth?scope=user:read:moderated_channels+moderator:manage:banned_users). Leave off --twitch to act in the game only."
+topic: shell.error

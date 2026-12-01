@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type {
   ChatService,
+  LineRetractedEnvelope,
   RelayChatEnvelope,
   StreamEventEnvelope,
   StreamShow,
@@ -38,6 +39,10 @@ export interface ChatLine {
   inGame: boolean;
   /** Escaped plain text from the server — never markup. */
   text: string;
+  /** The line's platform id, when relayed with one — a retraction names it. */
+  relayId?: string;
+  /** True once a moderator removed it: `text` then reads *removed by a moderator*. */
+  removed?: boolean;
 }
 
 export interface StreamFeed {
@@ -54,6 +59,9 @@ export interface StreamFeed {
   arrivals: Arrival[];
 }
 
+/** What a retracted line reads on the overlay (the server's MML, as plain words). */
+const REMOVED_TEXT = 'removed by a moderator';
+
 /** How many chat lines the overlay keeps. */
 const CHAT_KEEP = 40;
 
@@ -64,7 +72,13 @@ function toChatLine(env: RelayChatEnvelope): Omit<ChatLine, 'id'> {
   const s = env.speaker;
   const author =
     s.kind === 'in-game' ? s.ref.displayName ?? 'a player' : s.externalName;
-  return { service: env.service, author, inGame: s.kind !== 'external', text: env.text };
+  return {
+    service: env.service,
+    author,
+    inGame: s.kind !== 'external',
+    text: env.text,
+    ...(env.relayId !== undefined ? { relayId: env.relayId } : {}),
+  };
 }
 
 /** Build the broadcast WS URL from env, or null when not configured. */
@@ -168,12 +182,22 @@ export default function useStreamState(): StreamFeed {
           const msg = JSON.parse(ev.data as string) as
             | Partial<StreamStateEnvelope>
             | Partial<RelayChatEnvelope>
+            | Partial<LineRetractedEnvelope>
             | Partial<StreamEventEnvelope>;
           if (msg?.type === 'stream-state' && 'state' in msg && msg.state) {
             const state = msg.state;
             setFeed((f) => ({ ...f, connected: true, state }));
           } else if (msg?.type === 'relay-chat' && 'speaker' in msg && msg.speaker) {
             pushChat(toChatLine(msg as RelayChatEnvelope));
+          } else if (msg?.type === 'line-retracted' && 'relayId' in msg && msg.relayId) {
+            // Replaced, never dropped: the viewer can tell a line was taken out.
+            const relayId = msg.relayId;
+            setFeed((f) => ({
+              ...f,
+              chat: f.chat.map((line) =>
+                line.relayId === relayId ? { ...line, text: REMOVED_TEXT, removed: true } : line,
+              ),
+            }));
           } else if (msg?.type === 'stream-event' && 'kind' in msg && msg.kind === 'new-player') {
             const ev2 = msg as StreamEventEnvelope;
             const id = nextArrivalId.current++;

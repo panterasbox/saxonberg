@@ -1,0 +1,6 @@
+# A report filed (moderation-slate § 13): the reporter is told it was filed
+# and nothing more.
+facts:
+  entry: number
+says: "Your report is filed (entry {{ entry }}). Thank you."
+topic: system

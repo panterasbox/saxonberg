@@ -1,0 +1,6 @@
+# An act aimed by line (`--msg <#>`) at a line moderation cannot act on: not
+# a recent line on your screen, or not a player's (an NPC has no account).
+# The line-to-speaker ring is the reaction layer's, five minutes deep (D4).
+facts: {}
+says: "That line can't be acted on — it is not a recent player's line on your screen. Name the person instead, with where: --in <channel>, --at <place> or --realm."
+topic: shell.error
