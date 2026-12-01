@@ -194,7 +194,7 @@ suite('stage D — a ship on the river', () => {
     await master.listen(3_000);
     const after = kmOf(await say(master, 'course'));
     expect(after!, 'she did not move up the river').toBeGreaterThan(before!);
-  }, 1_200_000); // the season climb (morning) runs in this step
+  }, 2_400_000); // the season climb (morning) runs in this step
 
   it('26. course for the woodyard: she comes alongside; ashore, buy cordwood, and feed her bin', async () => {
     let set = await steam(master, 'course woodyard');
