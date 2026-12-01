@@ -75,7 +75,12 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 119 (cast-in-winter, 2026-11-29; a test-only ratchet, auto-approved):
 // the blocking and soak drives stand in the Hearts Delight dairy (its byre
 // and herd are the build's subject, requirements step 1) and pin Terminus.
-export const WIRE_CONTENT_CEILING = 119;
+// → 120 (hiring W2, 2026-12-01; a test-only ratchet, auto-approved):
+// `hiring.dirty` step 13 is the bar's own (requirements: *at the bar,
+// NPC-run, `job apply` hires on the spot*) — the scaffold has no house run
+// by somebody who is not a player, and the bar is the reference venue.
+// Every other hiring step stands in the testbed.
+export const WIRE_CONTENT_CEILING = 120;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

@@ -91,7 +91,28 @@ export type ApplicationVerdict =
   | { ok: false; kind: 'already-held' }
   | { ok: false; kind: 'no-opening' }
   | { ok: false; kind: 'not-employable' }
+  | ThroughVerdict
   | RequirementRefusal;
+
+/**
+ * ⭐ Why `apply` takes nobody on the spot for a seat that is not filled
+ * that way (hiring W2): a reviewed seat points to the ads it is applied
+ * for through; a guild-hired seat points to the guild, and its ad. Each
+ * is a refusal its reason row words.
+ */
+export type ThroughVerdict =
+  | {
+      ok: false;
+      kind: 'reviewed';
+      reason: 'hiring-through-ad';
+      facts: { position: string; organization: string; ads?: string };
+    }
+  | {
+      ok: false;
+      kind: 'members';
+      reason: 'hiring-through-guild';
+      facts: { position: string; organization: string; guild: string; ad?: string };
+    };
 
 /**
  * ⭐ Why a seat's `requires` turns a person away — the half of
@@ -113,6 +134,8 @@ export type RequirementRefusal =
       kind: 'member';
       /** The guild's path the seat asks membership of. */
       organization: string;
+      /** What the guild calls itself (its path when it would not stand). */
+      guild: string;
     };
 
 /** What a guild says its reviewer is called (hiring G17). */
@@ -756,7 +779,11 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       return (await this.requirementRefusal(applicant, positionKey)) ?? { ok: true };
     }
 
-    /** See {@link Organization.requirementRefusal}. */
+    /**
+     * See {@link Organization.requirementRefusal}.
+     *
+     * @nothing the person has everything the seat requires — no refusal to give.
+     */
     public async requirementRefusal(
       applicant: Stuff,
       positionKey: string,
@@ -799,7 +826,13 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
           MixinApi.isOrganization(guild) &&
           MixinApi.isEmployed(applicant) &&
           guild.seatsOf(applicant).some((seat) => seat.membership);
-        if (!member) return { ok: false, kind: 'member', organization: requires.member };
+        if (!member) {
+          const name =
+            guild !== null && MixinApi.isOrganization(guild)
+              ? EmploymentApi.organizationLabel(guild)
+              : requires.member;
+          return { ok: false, kind: 'member', organization: requires.member, guild: name };
+        }
       }
       return null;
     }
@@ -844,6 +877,15 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
     ): Promise<ApplicationVerdict> {
       // who is acting must be who is named (call-security pass D5)
       AccessApi.requireActor(applicant);
+      // ⭐ A seat that is not filled on the spot takes nobody here (D6): it
+      // points to its ad, or its guild — after the one answer that is not
+      // about how a seat is filled, that you already hold it.
+      const mode = this.hiringModeOf(positionKey);
+      if (mode !== null && mode !== 'on-the-spot') {
+        const who = applicant.getIdentityPath() ?? '';
+        if (who !== '' && this.holdersOf(positionKey).includes(who)) return { ok: false, kind: 'already-held' };
+        return employmentLogic().throughVerdict(this as unknown as OrganizationStuff, positionKey, mode);
+      }
       const verdict = await this.considerApplicant(applicant, positionKey);
       if (!verdict.ok) return verdict;
       const hired = await this.appoint(applicant, positionKey);

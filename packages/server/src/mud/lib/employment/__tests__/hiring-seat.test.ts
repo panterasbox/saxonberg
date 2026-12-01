@@ -328,6 +328,8 @@ describe('OrganizationMixin.requirementRefusal — membership of a guild (D3)', 
       ok: false,
       kind: 'member',
       organization: GUILD,
+      // W2: the guild's name rides with it, for the refusal's words.
+      guild: expect.any(String),
     });
   });
 

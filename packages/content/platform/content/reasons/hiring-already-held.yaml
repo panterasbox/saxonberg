@@ -1,0 +1,7 @@
+# Applying for a job the applicant already holds (hiring W2) — the
+# shipped `job apply` sentence, naming the job.
+facts:
+  position: text
+  organization: text
+says: "You already hold {{ position }} at {{ organization }}."
+topic: shell.error

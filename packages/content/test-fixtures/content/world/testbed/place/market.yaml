@@ -1,0 +1,18 @@
+# The market — a short street west of the hut (hiring W2), where two small
+# shops hire through ads: the chandlery, kept by a shopkeeper on the testbed
+# committee, trades from the street itself; the tannery, the founder's, from
+# a stall standing on it. Outdoor, lit by the sky. ⚠ TEST-ONLY.
+class: /platform/place/Street
+data:
+  shortDescription: testbed market
+  keywords: [market, street, testbed]
+  register: definite
+  _biomePath: /stuff/idea/biome/outdoor/baseline
+  longDescription: |
+    A short market street with a chandler's shopfront along one side and a tanner's stall on the other. The hut is to the east.
+  coords: { x: -2, y: -1, z: 0 }
+  exits:
+    east:
+      destination: /world/testbed/place/hut
+  props:
+    - /world/testbed/thing/market-stall

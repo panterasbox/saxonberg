@@ -62,12 +62,32 @@ export type {
 export type { Business } from '../platform/idea/Business';
 export type { ParLine, ParLineData, ParUnit } from '../lib/employment/ParLine';
 export { PAR_UNITS } from '../lib/employment/ParLine';
-export type { StockSheetLine, AdJob } from '../platform/idea/api/EmploymentLogic';
+export type {
+  StockSheetLine,
+  AdJob,
+  AdListing,
+  AdListingJob,
+  HiringBoard,
+  AdConsidered,
+  ApplicationFiled,
+  ApplicationLine,
+  Withdrawn,
+} from '../platform/idea/api/EmploymentLogic';
 export type { Organization } from '../lib/employment/Organization';
 export type { Employed } from '../lib/employment/Employed';
 
 import type { Employment } from '../lib/employment/Employment';
-import type { StockSheetLine, AdJob } from '../platform/idea/api/EmploymentLogic';
+import type {
+  StockSheetLine,
+  AdJob,
+  AdListing,
+  HiringBoard,
+  AdConsidered,
+  ApplicationFiled,
+  ApplicationLine,
+  Withdrawn,
+} from '../platform/idea/api/EmploymentLogic';
+import type { AnyActRefusal } from '../lib/craft/ActPlan';
 import type { PrincipalRef } from '../lib/employment/Authority';
 import type { RemittanceSplit, SettlementReceipt } from './banking';
 import { SecurityApi } from './security';
@@ -174,6 +194,70 @@ export class EmploymentApi {
    */
   public static jobsOf(adPath: string): Promise<readonly AdJob[] | null> {
     return logic().jobsOf(adPath);
+  }
+
+  /**
+   * ⭐⭐ **What can be applied to from where `here` is** (hiring W2, D8,
+   * D9): the ads named by the seats of the houses here, plus every ad read
+   * from anywhere (`realm: ooc`, honored only where its poster agrees),
+   * each open one numbered in a deterministic order — title, then poster —
+   * so a number is a position in a listing computed at the act, never
+   * remembered. Beside them the openings: every one advertised here (a
+   * reviewed seat's names the ads it is applied through), and every seat
+   * that hires from an out-of-fiction guild (both rows agreeing).
+   */
+  public static boardAt(here: Stuff | null): Promise<HiringBoard> {
+    return logic().boardAt(here);
+  }
+
+  /**
+   * The ad `text` names on `here`'s board — its number, or a title that
+   * is unambiguous there (two with one title tie, each titled with its
+   * number and who posted it).
+   */
+  public static adNamed(here: Stuff | null, text: string): Promise<NameAnswer<AdListing>> {
+    return logic().adNamed(here, text);
+  }
+
+  /**
+   * ⭐ May the acting person apply through the ad at `adPath` for the
+   * jobs `ticked` names (words — a seat's noun or key)? Asked before any
+   * question: already applied · no such job · already held · no opening ·
+   * what the seat requires. With nothing ticked and several jobs, every
+   * job comes back with `choose` set. The actor is context-derived.
+   */
+  public static considerAd(adPath: string, ticked: readonly string[]): Promise<AdConsidered | AnyActRefusal> {
+    return logic().considerAd(adPath, ticked);
+  }
+
+  /**
+   * ⭐⭐ File the acting person's application through `ad` for `jobs`
+   * (words, as {@link considerAd} reads them), with one answer per
+   * question the ad asks of those jobs, in order. Re-asks `considerAd`,
+   * checks every answer, writes one `hires` row per job (one number for
+   * the filing), and tells each job's appointing authority who is signed
+   * in. Returns the application number.
+   */
+  public static fileApplication(filing: {
+    ad: string;
+    jobs: readonly string[];
+    answers: readonly string[];
+  }): Promise<ApplicationFiled | AnyActRefusal> {
+    return logic().fileApplication(filing);
+  }
+
+  /** The acting person's own applications, each job and where it stands — only their rows. */
+  public static applicationsMine(): Promise<readonly ApplicationLine[]> {
+    return logic().applicationsMine();
+  }
+
+  /**
+   * Withdraw the acting person's waiting applications: one (by its number,
+   * or its ad's title), one job of it (`position`), or — with neither —
+   * everything still waiting.
+   */
+  public static withdraw(which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
+    return logic().withdraw(which);
   }
 
   /**

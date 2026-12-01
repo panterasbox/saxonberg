@@ -1,0 +1,40 @@
+# The testbed chandlery (hiring W2) — a shop kept by a PERSON: the testbed
+# committee appoints, so a drive's shopkeeper is a member of it. Every seat
+# is reviewed and applied for through an ad (the seat names the ad, the ad
+# names the seat back — D8): `Shop hands` for the hand and the porter,
+# `Market Street hands` for the runner, and a second ad titled `Moderators'
+# Guild` for the porter, so two ads share a title. The porter asks one
+# question of its own. ⚠ TEST-ONLY.
+class: /platform/idea/Business
+data:
+  name: "the testbed chandlery"
+  appointingAuthority:
+    kind: committee
+    parcel: /world/testbed
+  positions:
+    - key: hand
+      hiring: reviewed
+      ads: [/world/testbed/ads/shop-hands]
+      noun: hand
+      label: minding the chandlery's counter
+      wageRate: 4
+      headcount: 1
+    - key: porter
+      hiring: reviewed
+      ads: [/world/testbed/ads/shop-hands, /world/testbed/ads/moderators-guild]
+      noun: porter
+      label: carrying the chandlery's stock
+      wageRate: 4
+      headcount: 1
+      questions:
+        - { ask: "Can you lift a full crate on your own?", kind: yes-no }
+    - key: runner
+      hiring: reviewed
+      ads: [/world/testbed/ads/market-street-hands]
+      noun: runner
+      label: running the chandlery's errands
+      wageRate: 3
+      headcount: 1
+  banksAt: testbed-bank
+  operatingLocations:
+    - /world/testbed/place/market

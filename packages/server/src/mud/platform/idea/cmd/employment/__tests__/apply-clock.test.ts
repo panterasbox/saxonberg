@@ -19,6 +19,7 @@ import { Lock } from '../../../../../lib/lock/Lock';
 import BusinessEntity from '../../../Business';
 import { ContractApi } from '../../../../../api/contract';
 import { EmploymentApi } from '../../../../../api/employment';
+import { DocumentApi } from '../../../../../api/document';
 import { StuffApi } from '../../../../../api/stuff';
 import { ContainmentApi } from '../../../../../api/containment';
 import { ExecutionContextApi } from '../../../../../api/execution-context';
@@ -149,6 +150,9 @@ function seat(over: Record<string, unknown> = {}): Record<string, unknown> {
 }
 
 beforeEach(() => {
+  // A named seat may also be one that hires from a guild anywhere (hiring
+  // W2): that read finds no out-of-fiction ad in this suite's world.
+  vi.spyOn(DocumentApi, 'findByKey').mockResolvedValue([]);
   StuffApi.clearAll();
   capture();
   shop = makeStuffAtPath(() => {

@@ -146,6 +146,20 @@ export class Question {
     }
   }
 
+  /**
+   * ⭐ The question as it is put to the applicant (hiring W2 — the
+   * transcript's three shapes): *What would you like to do? (any of:
+   * constable, show moderator)*, *Are you 18 or over? (yes/no)*, and an
+   * optional one's *— optional. Press enter to skip.*
+   */
+  public promptLine(): string {
+    let line = this.ask;
+    if (this.kind === 'any-of') line += ` (any of: ${this.choices.join(', ')})`;
+    if (this.kind === 'yes-no') line += ' (yes/no)';
+    if (this.optional) line += ' — optional. Press enter to skip.';
+    return line;
+  }
+
   /** Is `other` the same question — the same words, asked the same way? */
   public sameAs(other: Question): boolean {
     return (

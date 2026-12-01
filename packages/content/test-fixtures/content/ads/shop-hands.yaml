@@ -1,0 +1,12 @@
+# Shop hands (hiring W2) — the chandlery's ad for two of its jobs at the one
+# shop. Each job's seat names this ad back. ⚠ TEST-ONLY.
+title: Shop hands
+lines:
+  - The chandlery on the market street wants a hand at the counter and a porter for the stock.
+postedBy: /world/testbed/idea/chandlery
+jobs:
+  - { organization: /world/testbed/idea/chandlery, position: hand }
+  - { organization: /world/testbed/idea/chandlery, position: porter }
+questions:
+  - { ask: "Why do you want the work?" }
+  - { ask: "Anything else we should know?", optional: true }

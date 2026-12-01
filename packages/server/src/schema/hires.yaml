@@ -1,0 +1,67 @@
+collection: hires
+owner: Hire
+ownerModule: /lib/employment/Hire
+subsystem: employment.md
+summary: >-
+  Hiring's record: one row per job a person applied for through an ad, and
+  per seat filled by a person's decision.
+purpose: |
+  One row per **ticked job** of a filed application (hiring D1). A person
+  fills an ad in once and ticks the jobs they want; each ticked job is its
+  own row, and every row of one filing shares its number `n` — the
+  application number people type (`job withdraw 3`, `house application 3`).
+  The row carries the shared answers (copied onto each, frozen beside the
+  words that were asked) and that job's own supplement, the appointing
+  authority the job had at filing, and where it stands: `waiting`,
+  `appointed`, `declined` (with the employer's note, if written) or
+  `withdrawn`.
+
+  ⭐ Why a row per job: the row is exactly what one employer may read —
+  never another employer's job, structurally rather than by a filter — and
+  a document saves whole, so two employers deciding one filing never write
+  the same row.
+
+  A direct appointment to a reviewed or guild-hired seat writes a row too
+  (`ad: null`, no answers, born `appointed`), so every seat a person's
+  decision filled has a durable record an absent holder still appears in.
+
+  ⚠ Out of the fiction's reach: nothing in the world reads it. Only the
+  applicant and, for each row, its job's appointing authority read a row.
+invariants:
+  - >-
+    `(n, organization, position)` is unique: one filing ticks a job once.
+  - >-
+    One `waiting` filing per applicant per ad at a time (checked at
+    filing, by the writer).
+  - >-
+    `answers` and `supplement` keep the question's words beside each answer,
+    so an edit to the ad later cannot change what somebody was asked.
+  - >-
+    Written only by `EmploymentLogic`. Times are game seconds.
+  - >-
+    REFUSE under the sandbox: a circle may not file, decide or withdraw an
+    application.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    a nightly reset must never lose an application, an outcome, a decline's
+    note or the record of who was appointed; the record is the realm's, not
+    the day's
+indexes:
+  - keys: { n: 1, organization: 1, position: 1 }
+    unique: true
+    why: |
+      One filing's rows, by the number people type, and the guarantee that a
+      filing ticks each job once.
+  - keys: { applicant: 1, state: 1 }
+    why: |
+      The applicant's own side — `job application`, `job withdraw`, and the
+      one-application-per-ad check at filing.
+  - keys: { authorityKey: 1, state: 1 }
+    why: |
+      What waits on the jobs a person appoints for — `house applications`.
+  - keys: { organization: 1, position: 1, state: 1 }
+    why: |
+      A seat's appointed rows (the roster, the front page's counts) and the
+      waiting row an appointment closes.

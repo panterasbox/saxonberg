@@ -6,7 +6,7 @@ import { NavigationApi } from '../../../api/navigation';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import type { Stuff } from '../../../lib/stuff/Stuff';
+import { Stuff } from '../../../lib/stuff/Stuff';
 import { CelestialApi } from '../../../api/celestial';
 import { ZoneApi } from '../../../api/zone';
 import type { CelestialProfile, Season } from '../../../lib/time/CelestialProfile';
@@ -14,6 +14,14 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { Opening } from '../../../lib/employment/Opening';
 import { Ad } from '../../../lib/employment/Ad';
+import Hire from '../../../lib/employment/Hire';
+import type { OpeningVia } from '../../../lib/employment/Opening';
+import type { Question } from '../../../lib/employment/Question';
+import type { HiringMode } from '../../../lib/employment/Position';
+import type { RequirementRefusal, ReviewerWords, ThroughVerdict } from '../../../lib/employment/Organization';
+import type { AnyActRefusal } from '../../../lib/craft/ActPlan';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { CommandApi } from '../../../api/command';
 import { DocumentApi } from '../../../api/document';
 import type { Position } from '../../../lib/employment/Position';
 import { CategoryMeasure } from '../../../lib/employment/CategoryMeasure';
@@ -202,6 +210,184 @@ async function organizationAt(path: string): Promise<Stuff | null> {
   const live = StuffApi.findByIdentityPath<Stuff>(path).find((s) => !s.isDestroyed());
   if (live !== undefined) return live;
   return StuffApi.singleton<Stuff>(path).catch(() => null);
+}
+
+/* ─────────────────────────── hiring (W2) ─────────────────────────── */
+
+/** An ad read at the act, with only the jobs whose seats name it back (D8). */
+async function agreedJobs(adPath: string): Promise<{ ad: Ad; jobs: AdJob[] } | null> {
+  const doc = await DocumentApi.read(adPath);
+  if (doc === null || doc.getKind() !== 'ad') return null;
+  const ad = new Ad(adPath, doc.getData());
+  const jobs: AdJob[] = [];
+  for (const job of ad.jobs()) {
+    // ⭐ Followed on use (P7): each named organization loaded by its
+    // path at the act, and a job kept only where its seat consents.
+    const organization = await organizationAt(job.organization);
+    if (organization === null || !MixinApi.isOrganization(organization)) continue;
+    const position = organization.getPosition(job.position);
+    if (!position || !position.ads.includes(adPath)) continue;
+    jobs.push({ organizationPath: job.organization, organization, position });
+  }
+  return { ad, jobs };
+}
+
+/**
+ * ⭐ Is the seat open to an application (G14)? A seat with a place
+ * unfilled — and a membership seat with no `headcount`, which has no cap
+ * (D3): a guild admits whoever it judges fit.
+ */
+function seatOpen(organization: OrganizationStuff, position: Position): boolean {
+  if (position.membership && position.headcount === undefined) return true;
+  return organization.openingsFor(position.key) > 0;
+}
+
+/** What a person is called in a line someone else reads. */
+function personName(body: Stuff): string {
+  if (MixinApi.isNamed(body) && body.getName() !== '') return body.getName();
+  return body.getPresentation();
+}
+
+/** ⚠ An act with no acting person is a defect, not a refusal (P3). */
+function requireApplicant(what: string): Stuff {
+  const actor: unknown = ExecutionContextApi.getActor();
+  if (!(actor instanceof Stuff)) throw new Error(`EmploymentApi.${what}: nobody is acting`);
+  return actor;
+}
+
+/** An authority as the one string the waiting list is keyed by (D4). */
+function authorityKeyOf(ref: PrincipalRef | null): string {
+  if (ref === null) return '';
+  switch (ref.kind) {
+    case 'entity':
+      return `entity:${ref.path}`;
+    case 'office':
+      return `office:${ref.office}`;
+    case 'seat':
+      return `seat:${ref.government}/${ref.seat}`;
+    case 'committee':
+      return `committee:${ref.parcel}`;
+    case 'owners':
+      return `owners:${ref.organization ?? ''}`;
+    case 'founder':
+      return 'founder';
+  }
+}
+
+/** The guild's own ad, by title — the first of its membership seat's ads that lists the seat back. */
+async function guildAdTitle(guild: OrganizationStuff): Promise<string | null> {
+  const seat = guild.membershipSeat();
+  if (!seat) return null;
+  for (const path of seat.ads) {
+    const read = await agreedJobs(path).catch(() => null);
+    if (read?.jobs.some((j) => j.organizationPath === guild.getOrganizationPath() && j.position.key === seat.key)) {
+      return read.ad.title;
+    }
+  }
+  return null;
+}
+
+/**
+ * ⭐ How a seat that is not hired on the spot is applied for (W2): the
+ * titles of the ads that list it back (reviewed), or the guild it hires
+ * from (members). `null` for on the spot.
+ */
+async function viaOf(
+  organization: OrganizationStuff,
+  position: Position,
+  mode: HiringMode | null,
+): Promise<OpeningVia | null> {
+  if (mode === 'members' && position.requires?.member) {
+    const guild = await organizationAt(position.requires.member);
+    const name =
+      guild !== null && MixinApi.isOrganization(guild)
+        ? EmploymentApi.organizationLabel(guild)
+        : position.requires.member;
+    return { kind: 'guild', guild: name };
+  }
+  if (mode !== 'reviewed') return null;
+  const titles: string[] = [];
+  for (const path of position.ads) {
+    const read = await agreedJobs(path).catch(() => null);
+    if (read?.jobs.some((j) => j.organizationPath === organization.getOrganizationPath() && j.position.key === position.key)) {
+      titles.push(read.ad.title);
+    }
+  }
+  return { kind: 'ads', ads: titles };
+}
+
+/**
+ * The refusal a seat's `requires` turns a person away with: membership of a
+ * guild in the transcript's words (`hiring-not-member`), gigs or a band with
+ * what the seat asks and what the person has (`hiring-requires`).
+ */
+function requirementRefusalOf(
+  r: RequirementRefusal,
+  who: string,
+  position: string,
+  organization: string,
+): AnyActRefusal {
+  switch (r.kind) {
+    case 'member':
+      return { ok: false, reason: 'hiring-not-member', facts: { who, position, organization, guild: r.guild } };
+    case 'gigs':
+      return {
+        ok: false,
+        reason: 'hiring-requires',
+        facts: {
+          who,
+          position,
+          organization,
+          asks: `asks for ${GrammarApi.inWords(r.wanted)} completed ${r.wanted === 1 ? 'gig' : 'gigs'}`,
+          held: `you have ${GrammarApi.inWords(r.held)}`,
+        },
+      };
+    case 'band':
+      return {
+        ok: false,
+        reason: 'hiring-requires',
+        facts: {
+          who,
+          position,
+          organization,
+          asks: `asks for a ${r.wanted} hand at ${r.discipline}`,
+          held: `you are a ${r.held} hand`,
+        },
+      };
+  }
+}
+
+/** One agreed job of an ad, as a reader sees it. */
+function listingJob(job: AdJob): AdListingJob {
+  return {
+    organizationPath: job.organizationPath,
+    organizationLabel: EmploymentApi.organizationLabel(job.organization),
+    position: job.position,
+    reviewer: job.organization.reviewerWords(),
+  };
+}
+
+/** *"A"*, *"A" or "B"*, *"A", "B" or "C"*. */
+function orList(items: readonly string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]!}`;
+}
+
+/** A job's noun — what the seat is called. */
+function nounOf(position: Position): string {
+  return position.noun ?? position.key;
+}
+
+/**
+ * ⭐ Several jobs in words, grouped by employer: *hand and porter at the
+ * testbed chandlery*, *runner at the chandlery and hand at the tannery*.
+ * With `at: false` a single employer's jobs are the nouns alone.
+ */
+function jobsInWords(jobs: readonly { noun: string; organizationLabel: string }[], at = true): string {
+  const byOrg = new Map<string, string[]>();
+  for (const j of jobs) byOrg.set(j.organizationLabel, [...(byOrg.get(j.organizationLabel) ?? []), j.noun]);
+  if (!at && byOrg.size === 1) return GrammarApi.joinList([...byOrg.values()][0]!);
+  return GrammarApi.joinList([...byOrg].map(([label, nouns]) => `${GrammarApi.joinList(nouns)} at ${label}`));
 }
 
 /**
@@ -838,6 +1024,79 @@ export interface AdJob {
   organizationPath: string;
   organization: OrganizationStuff;
   position: Position;
+}
+
+/** One agreed job of an ad, as a reader sees it (W2). */
+export interface AdListingJob {
+  organizationPath: string;
+  organizationLabel: string;
+  position: Position;
+  /** Who reviews it (G17). */
+  reviewer: ReviewerWords;
+}
+
+/**
+ * ⭐ One ad on a reader's board (W2): its number there (a position in a
+ * listing computed at the act — D9, never remembered), the ad, who posted
+ * it, and the jobs it is for.
+ */
+export interface AdListing {
+  n: number;
+  path: string;
+  ad: Ad;
+  posterLabel: string;
+  jobs: readonly AdListingJob[];
+}
+
+/** What can be applied to from where a reader stands (`boardAt`). */
+export interface HiringBoard {
+  ads: readonly AdListing[];
+  /**
+   * Every opening advertised here, and every seat that hires from an
+   * out-of-fiction guild. A reviewed seat's opening names its ads
+   * ({@link Opening.isThroughAd}).
+   */
+  openings: readonly Opening[];
+}
+
+/**
+ * ⭐ An ad an applicant may go ahead with (`considerAd`): the jobs ticked —
+ * or, when none was ticked and the ad has several, every job, with
+ * `choose` set (the applicant is asked which) — and the questions the
+ * ticked jobs ask, each once.
+ */
+export interface AdConsidered {
+  ok: true;
+  path: string;
+  title: string;
+  jobs: readonly AdListingJob[];
+  /** Each job as a which-jobs question offers it — its noun, or *noun at employer* where two share one. */
+  choices: readonly string[];
+  choose: boolean;
+  questions: readonly Question[];
+}
+
+/** A filed application (`fileApplication`). */
+export interface ApplicationFiled {
+  ok: true;
+  n: number;
+  /** The guilds applied to join, by name. */
+  joins: readonly string[];
+  /** The other jobs, as `{ noun, organizationLabel }`. */
+  jobs: readonly { noun: string; organizationLabel: string }[];
+}
+
+/** One of your applications (`applicationsMine`). */
+export interface ApplicationLine {
+  n: number;
+  adTitle: string;
+  jobs: readonly { noun: string; organizationLabel: string; state: string }[];
+}
+
+/** What a withdrawal took back (`withdraw`). */
+export interface Withdrawn {
+  ok: true;
+  withdrawn: readonly { n: number; adTitle: string; jobs: readonly { noun: string; organizationLabel: string }[] }[];
 }
 
 export interface StockSheetLine {
@@ -2238,6 +2497,11 @@ export class EmploymentLogic extends ApiLogic {
   /** See {@link EmploymentApi.noticesAt}. */
   @CallSecurity(EmploymentApiCallers)
   public async noticesAt(here: Stuff | null): Promise<Opening[]> {
+    return this.noticesAtImpl(here);
+  }
+
+  /** The help-wanted sign's read, shared with `boardAt` (ungated private). */
+  private async noticesAtImpl(here: Stuff | null): Promise<Opening[]> {
     // ⭐ The room's house stood up when somebody ARRIVED — it is attached
     // to the room in the location graph's record, derived from the house's
     // own `operatingLocations` (the scan sweep); a look awaits that load.
@@ -2252,7 +2516,16 @@ export class EmploymentLogic extends ApiLogic {
       // read here where Business is known — the chart's `openings()` has
       // no business asking it.
       if (business.isClosed()) continue;
-      out.push(...business.openings());
+      for (const opening of business.openings()) {
+        // ⭐ A seat that is not hired on the spot says how it is applied
+        // for (W2) — its ad, or its guild. An on-the-spot card is unchanged.
+        const via = await viaOf(business, opening.position, business.hiringModeOf(opening.position.key));
+        out.push(
+          via === null
+            ? opening
+            : new Opening(opening.organizationPath, opening.position, opening.open, opening.houseLabel, via),
+        );
+      }
     }
     return out;
   }
@@ -2260,20 +2533,471 @@ export class EmploymentLogic extends ApiLogic {
   /** See {@link EmploymentApi.jobsOf}. */
   @CallSecurity(EmploymentApiCallers)
   public async jobsOf(adPath: string): Promise<readonly AdJob[] | null> {
-    const doc = await DocumentApi.read(adPath);
-    if (doc === null || doc.getKind() !== 'ad') return null;
-    const ad = new Ad(adPath, doc.getData());
-    const out: AdJob[] = [];
-    for (const job of ad.jobs()) {
-      // ⭐ Followed on use (P7): each named organization loaded by its
-      // path at the act, and a job kept only where its seat consents.
-      const organization = await organizationAt(job.organization);
-      if (organization === null || !MixinApi.isOrganization(organization)) continue;
-      const position = organization.getPosition(job.position);
-      if (!position || !position.ads.includes(adPath)) continue;
-      out.push({ organizationPath: job.organization, organization, position });
+    return (await agreedJobs(adPath))?.jobs ?? null;
+  }
+
+  /**
+   * The ad's agreed jobs (`jobsOf`) and who posted it, numbered nowhere —
+   * the read `job ad` and `considerAd` share.
+   */
+  private async listingOf(adPath: string): Promise<Omit<AdListing, 'n'> | null> {
+    const read = await agreedJobs(adPath);
+    if (read === null) return null;
+    const poster = await organizationAt(read.ad.postedBy);
+    const posterLabel =
+      poster !== null && MixinApi.isOrganization(poster) ? EmploymentApi.organizationLabel(poster) : read.ad.postedBy;
+    return { path: adPath, ad: read.ad, posterLabel, jobs: read.jobs.map(listingJob) };
+  }
+
+  /**
+   * The org face of `apply` (W2): where a seat that is not filled on the
+   * spot is applied for instead — its ads, or its guild and the guild's
+   * ad — as the refusal its reason row words.
+   */
+  @CallSecurity(OrgCallers)
+  public async throughVerdict(
+    organization: OrganizationStuff,
+    positionKey: string,
+    mode: Exclude<HiringMode, 'on-the-spot'>,
+  ): Promise<ThroughVerdict> {
+    const position = organization.getPosition(positionKey)!;
+    const facts = { position: nounOf(position), organization: EmploymentApi.organizationLabel(organization) };
+    const via = await viaOf(organization, position, mode);
+    if (via?.kind === 'guild' && position.requires?.member) {
+      const guild = await organizationAt(position.requires.member);
+      const ad = guild !== null && MixinApi.isOrganization(guild) ? await guildAdTitle(guild) : null;
+      return {
+        ok: false,
+        kind: 'members',
+        reason: 'hiring-through-guild',
+        facts: { ...facts, guild: via.guild, ...(ad !== null ? { ad } : {}) },
+      };
+    }
+    const ads = via?.kind === 'ads' ? via.ads : [];
+    return {
+      ok: false,
+      kind: 'reviewed',
+      reason: 'hiring-through-ad',
+      facts: {
+        ...facts,
+        ...(ads.length > 0 ? { ads: orList(ads.map((t) => `"${t}"`)) } : {}),
+      },
+    };
+  }
+
+  /** See {@link EmploymentApi.boardAt}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async boardAt(here: Stuff | null): Promise<HiringBoard> {
+    return this.boardAtImpl(here);
+  }
+
+  private async boardAtImpl(here: Stuff | null): Promise<HiringBoard> {
+    const hereOpenings = await this.noticesAtImpl(here);
+    // ⭐ In the fiction, by reference from where you stand (D8): the houses
+    // here → their seats' `ads`.
+    const paths = new Set<string>();
+    for (const house of this.operatorsAtImpl(here)) {
+      if (house.isClosed()) continue;
+      for (const position of house.getPositions()) for (const ad of position.ads) paths.add(ad);
+    }
+    // ⚠ From anywhere: there is no place to hang a reference on, so this is
+    // the document store's own find over the key the kind declares (D8's
+    // recorded P7 note) — asked at the act, never cached.
+    const anywhere = new Set<string>();
+    for (const doc of await DocumentApi.findByKey('ad', 'realm', { eq: 'ooc' })) {
+      if (doc.getKind() === 'ad') anywhere.add(doc.getPath());
+    }
+    const listings: Omit<AdListing, 'n'>[] = [];
+    const guilds = new Map<string, OrganizationStuff>();
+    for (const path of new Set([...paths, ...anywhere])) {
+      const listing = await this.listingOf(path).catch(() => null);
+      if (listing === null) continue;
+      if (anywhere.has(path) && !paths.has(path)) {
+        // ⭐ `realm: ooc` is honored only when the poster says the same.
+        const poster = await organizationAt(listing.ad.postedBy);
+        if (poster === null || !MixinApi.isPublisher(poster) || poster.getRealm() !== 'ooc') continue;
+        if (MixinApi.isOrganization(poster) && poster.membershipSeat()) {
+          guilds.set(poster.getOrganizationPath(), poster);
+        }
+      }
+      // G14: open while one of its agreed jobs has an opening.
+      const open = listing.jobs.some((j) => {
+        const organization = StuffApi.findByIdentityPath<Stuff>(j.organizationPath).find((o) => !o.isDestroyed());
+        return organization !== undefined && MixinApi.isOrganization(organization) && seatOpen(organization, j.position);
+      });
+      if (open) listings.push(listing);
+    }
+    listings.sort((a, b) => a.ad.title.localeCompare(b.ad.title) || a.ad.postedBy.localeCompare(b.ad.postedBy));
+    const ads = listings.map((l, i) => ({ ...l, n: i + 1 }));
+
+    // The openings: every one advertised here (a reviewed seat's says which
+    // ad it is applied through), and every seat that hires from an
+    // out-of-fiction guild, where both rows agree.
+    const openings: Opening[] = [...hereOpenings];
+    const seen = new Set(openings.map((o) => `${o.organizationPath}#${o.position.key}`));
+    for (const guild of guilds.values()) {
+      const guildPath = guild.getOrganizationPath();
+      const guildName = EmploymentApi.organizationLabel(guild);
+      for (const ref of guild.hiringEmployers()) {
+        const key = `${ref.organization}#${ref.position}`;
+        if (seen.has(key)) continue;
+        const employer = await organizationAt(ref.organization);
+        if (employer === null || !MixinApi.isOrganization(employer)) continue;
+        const seat = employer.getPosition(ref.position);
+        if (!seat || seat.requires?.member !== guildPath) continue;
+        const open = employer.openingsFor(seat.key);
+        if (open <= 0) continue;
+        seen.add(key);
+        openings.push(
+          new Opening(ref.organization, seat, open, EmploymentApi.organizationLabel(employer), { kind: 'guild', guild: guildName }),
+        );
+      }
+    }
+    return { ads, openings };
+  }
+
+  /** See {@link EmploymentApi.adNamed}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async adNamed(here: Stuff | null, text: string): Promise<NameAnswer<AdListing>> {
+    const { ads } = await this.boardAtImpl(here);
+    const typed = text.trim();
+    if (/^\d+$/.test(typed)) {
+      const hit = ads.find((a) => a.n === Number(typed));
+      return hit ? { kind: 'one', one: hit } : { kind: 'none', offered: ads.map((a) => a.ad.title) };
+    }
+    // ⭐ A title, never a reserved word (the owner): two ads may share one,
+    // and are told apart by who posted them.
+    return GrammarApi.nameAmong(
+      typed,
+      ads.map((a) => ({
+        value: a,
+        keywords: [a.ad.title.toLowerCase()],
+        title: `${String(a.n)}  ${a.ad.title} — by ${a.posterLabel}`,
+      })),
+    );
+  }
+
+  /** See {@link EmploymentApi.considerAd}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async considerAd(adPath: string, ticked: readonly string[]): Promise<AdConsidered | AnyActRefusal> {
+    return this.considerFor(requireApplicant('considerAd'), adPath, ticked);
+  }
+
+  /** The gate at tick: already applied · no such job · held · no opening · `requires`. */
+  private async considerFor(
+    applicant: Stuff,
+    adPath: string,
+    ticked: readonly string[],
+  ): Promise<AdConsidered | AnyActRefusal> {
+    const listing = await this.listingOf(adPath);
+    if (listing === null || listing.jobs.length === 0) {
+      return { ok: false, reason: 'hiring-no-such-ad', facts: { what: adPath } };
+    }
+    const title = listing.ad.title;
+    const who = applicant.getIdentityPath() ?? '';
+    if (!MixinApi.isEmployed(applicant) || who === '') {
+      return { ok: false, reason: 'hiring-not-employable', facts: {} };
+    }
+    // ⭐ One application per ad at a time.
+    const waiting = await Hire.find<Hire>({ applicant: who, ad: adPath, state: 'waiting' }, { limit: 1 });
+    if (waiting[0]) return { ok: false, reason: 'hiring-already-applied', facts: { ad: title } };
+
+    const labels = this.jobChoices(listing.jobs);
+    let chosen: AdListingJob[];
+    if (ticked.length === 0) {
+      chosen = [...listing.jobs];
+    } else {
+      chosen = [];
+      for (const word of ticked) {
+        const named = GrammarApi.nameAmong(
+          word,
+          listing.jobs.map((j, i) => ({
+            value: j,
+            keywords: [j.position.key, j.position.key.replace(/-/g, ' '), nounOf(j.position), labels[i]!].map((k) =>
+              k.toLowerCase(),
+            ),
+            title: labels[i]!,
+          })),
+        );
+        if (named.kind !== 'one') {
+          return {
+            ok: false,
+            reason: 'hiring-no-such-job',
+            facts: { what: word, ad: title, jobs: GrammarApi.joinList(labels) },
+          };
+        }
+        if (!chosen.includes(named.one)) chosen.push(named.one);
+      }
+    }
+    const choose = ticked.length === 0 && chosen.length > 1;
+    if (!choose) {
+      for (const job of chosen) {
+        const refusal = await this.jobRefusal(applicant, who, job);
+        if (refusal !== null) return refusal;
+      }
+    }
+    return {
+      ok: true,
+      path: adPath,
+      title,
+      jobs: chosen,
+      choices: this.jobChoices(chosen),
+      choose,
+      questions: choose ? [] : listing.ad.questionsFor(chosen.map((j) => j.position)),
+    };
+  }
+
+  /**
+   * ⭐ The choices a which-jobs question offers: each job's noun, or *noun
+   * at employer* where two jobs share a noun.
+   */
+  private jobChoices(jobs: readonly AdListingJob[]): string[] {
+    return jobs.map((j) => {
+      const noun = nounOf(j.position);
+      const twin = jobs.some((o) => o !== j && nounOf(o.position) === noun);
+      return twin ? `${noun} at ${j.organizationLabel}` : noun;
+    });
+  }
+
+  /**
+   * Why `applicant` may not tick `job` — held, no opening, `requires`.
+   *
+   * @nothing the applicant may tick it — no refusal to give.
+   */
+  private async jobRefusal(applicant: Stuff, who: string, job: AdListingJob): Promise<AnyActRefusal | null> {
+    const organization = await organizationAt(job.organizationPath);
+    if (organization === null || !MixinApi.isOrganization(organization)) {
+      return { ok: false, reason: 'hiring-no-such-ad', facts: { what: job.organizationPath } };
+    }
+    const position = nounOf(job.position);
+    const where = job.organizationLabel;
+    if (organization.holdersOf(job.position.key).includes(who)) {
+      return { ok: false, reason: 'hiring-already-held', facts: { position, organization: where } };
+    }
+    if (!seatOpen(organization, job.position)) {
+      return { ok: false, reason: 'hiring-no-opening', facts: { position, organization: where } };
+    }
+    const lacks = await organization.requirementRefusal(applicant, job.position.key);
+    if (lacks !== null) return requirementRefusalOf(lacks, 'You', position, where);
+    return null;
+  }
+
+  /** See {@link EmploymentApi.fileApplication}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async fileApplication(filing: {
+    ad: string;
+    jobs: readonly string[];
+    answers: readonly string[];
+  }): Promise<ApplicationFiled | AnyActRefusal> {
+    const applicant = requireApplicant('fileApplication');
+    // ⭐ Re-asked at filing: the questions took time, and the seat may have
+    // filled, or the applicant applied from another body meanwhile.
+    const considered = await this.considerFor(applicant, filing.ad, filing.jobs);
+    if (!considered.ok) return considered;
+    if (considered.choose) {
+      throw new Error('EmploymentApi.fileApplication: an application names the jobs it is for');
+    }
+    const listing = (await this.listingOf(filing.ad))!;
+    const seats = considered.jobs.map((j) => j.position);
+    const checked = listing.ad.validate(filing.answers, seats);
+    if (!checked.ok) {
+      return {
+        ok: false,
+        reason: `hiring-answer-${checked.answer.kind}`,
+        facts: {
+          question: checked.question.ask,
+          ...(checked.answer.kind === 'not-a-choice'
+            ? { words: GrammarApi.joinList(checked.answer.words), choices: checked.question.choices.join(', ') }
+            : {}),
+        },
+      };
+    }
+    // The shared questions' answers go on every row; a job's own
+    // supplements on that job's row only (a question asked once answers
+    // every ticked job that asks it).
+    const shared = new Set(listing.ad.questions.map((q) => q.ask));
+    const answers = checked.answers.filter((a) => shared.has(a.ask));
+    const who = applicant.getIdentityPath() ?? '';
+    const name = personName(applicant);
+    const at = WorldClockApi.getNow().rawValue();
+    const n = await this.claimHire();
+    const rows: Hire[] = [];
+    for (const job of considered.jobs) {
+      const organization = await organizationAt(job.organizationPath);
+      const authority =
+        organization !== null && MixinApi.isOrganization(organization) ? organization.getAppointingAuthority() : null;
+      const own = new Set(job.position.questions.map((q) => q.ask));
+      const row = new Hire();
+      Object.assign(row, {
+        n,
+        ad: filing.ad,
+        adTitle: considered.title,
+        applicant: who,
+        applicantName: name,
+        organization: job.organizationPath,
+        position: job.position.key,
+        authority,
+        authorityKey: authorityKeyOf(authority),
+        state: 'waiting',
+        filedAt: at,
+        answers,
+        supplement: checked.answers.filter((a) => own.has(a.ask) && !shared.has(a.ask)),
+        toldAuthority: [],
+      });
+      await row.save();
+      rows.push(row);
+    }
+    await this.tellAuthorities(applicant, rows, considered.title);
+    const joins: string[] = [];
+    const jobs: { noun: string; organizationLabel: string }[] = [];
+    for (const job of considered.jobs) {
+      if (job.position.membership) joins.push(job.organizationLabel);
+      else jobs.push({ noun: nounOf(job.position), organizationLabel: job.organizationLabel });
+    }
+    return { ok: true, n, joins, jobs };
+  }
+
+  /**
+   * ⭐ D5's live half: each ticked job's appointing authorities who are
+   * signed in are told at once, and the row remembers it — so the sign-in
+   * notice (W3) never tells them twice. Addressed to each holder: no event,
+   * no broadcast (P17).
+   */
+  private async tellAuthorities(applicant: Stuff, rows: readonly Hire[], adTitle: string): Promise<void> {
+    const name = rows[0]?.applicantName ?? personName(applicant);
+    const n = rows[0]?.n ?? 0;
+    for (const body of PlayerApi.connectedAvatars()) {
+      const stuff = body as unknown as Stuff;
+      if (stuff === applicant) continue;
+      const who = stuff.getIdentityPath() ?? '';
+      const mine: Hire[] = [];
+      for (const row of rows) {
+        if (row.authority !== null && (await holdsAuthorityImpl(stuff, row.authority))) mine.push(row);
+      }
+      if (mine.length === 0) continue;
+      const jobs: { noun: string; organizationLabel: string }[] = [];
+      for (const row of mine) jobs.push(await this.jobWords(row));
+      const worded = await CommandApi.wordReason('hiring-applied-notice', {
+        who: name,
+        ad: adTitle,
+        jobs: jobsInWords(jobs, false),
+        n,
+      });
+      if (worded !== null) MessageApi.scene(stuff).topic(worded.topic).toSelf(worded.line).send();
+      for (const row of mine) {
+        if (!row.toldAuthority.includes(who)) {
+          row.toldAuthority = [...row.toldAuthority, who];
+          await row.save();
+        }
+      }
+    }
+  }
+
+  /** A row's job in words, its employer loaded by path at the act. */
+  private async jobWords(row: Hire): Promise<{ noun: string; organizationLabel: string }> {
+    const organization = await organizationAt(row.organization);
+    if (organization === null || !MixinApi.isOrganization(organization)) {
+      return { noun: row.position, organizationLabel: row.organization };
+    }
+    const position = organization.getPosition(row.position);
+    return {
+      noun: position ? nounOf(position) : row.position,
+      organizationLabel: EmploymentApi.organizationLabel(organization),
+    };
+  }
+
+  /**
+   * ⭐ The application counter (D1, `ModerationLogic.append`'s shape):
+   * seeded from the top row on first use, then claimed synchronously, so
+   * two filings in one moment never share a number. A memo, never a warm —
+   * a reload re-seeds from the record.
+   */
+  private hireTop: number | null = null;
+
+  private async claimHire(): Promise<number> {
+    if (this.hireTop === null) {
+      const top = await Hire.find<Hire>({}, { sort: { n: -1 }, limit: 1 });
+      if (this.hireTop === null) this.hireTop = top[0]?.n ?? 0;
+    }
+    this.hireTop += 1;
+    return this.hireTop;
+  }
+
+  /** See {@link EmploymentApi.applicationsMine}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async applicationsMine(): Promise<readonly ApplicationLine[]> {
+    const who = requireApplicant('applicationsMine').getIdentityPath() ?? '';
+    if (who === '') return [];
+    // ⭐ Only the reader's own rows — the query is the privacy.
+    const rows = await Hire.find<Hire>({ applicant: who }, { sort: { n: 1 } });
+    const out: ApplicationLine[] = [];
+    for (const row of rows) {
+      if (row.ad === null) continue; // a direct appointment is no application
+      let line = out.find((l) => l.n === row.n);
+      if (!line) {
+        line = { n: row.n, adTitle: row.adTitle, jobs: [] };
+        out.push(line);
+      }
+      (line.jobs as { noun: string; organizationLabel: string; state: string }[]).push({
+        ...(await this.jobWords(row)),
+        state: row.stateWords(),
+      });
     }
     return out;
+  }
+
+  /** See {@link EmploymentApi.withdraw}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async withdraw(which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
+    const applicant = requireApplicant('withdraw');
+    const who = applicant.getIdentityPath() ?? '';
+    let rows = who === '' ? [] : await Hire.find<Hire>({ applicant: who, state: 'waiting' }, { sort: { n: 1 } });
+    const asked = (which.application ?? '').trim();
+    if (asked !== '') {
+      if (/^\d+$/.test(asked)) {
+        rows = rows.filter((r) => r.n === Number(asked));
+      } else {
+        // An application named by its ad's title, among your own waiting ones.
+        const byN = [...new Map(rows.map((r) => [r.n, r])).values()];
+        const named = GrammarApi.nameAmong(
+          asked,
+          byN.map((r) => ({ value: r.n, keywords: [r.adTitle.toLowerCase()], title: r.adTitle })),
+        );
+        const ns = named.kind === 'one' ? [named.one] : named.kind === 'tie' ? named.tie : [];
+        rows = rows.filter((r) => ns.includes(r.n));
+      }
+    }
+    const position = (which.position ?? '').trim();
+    if (position !== '') {
+      const kept: Hire[] = [];
+      for (const row of rows) {
+        const words = await this.jobWords(row);
+        const named = GrammarApi.nameAmong(position, [
+          { value: row, keywords: [row.position, row.position.replace(/-/g, ' '), words.noun.toLowerCase()], title: words.noun },
+        ]);
+        if (named.kind === 'one') kept.push(row);
+      }
+      rows = kept;
+    }
+    if (rows.length === 0) {
+      const what = [asked, position].filter((w) => w !== '').join(' ');
+      return { ok: false, reason: 'hiring-nothing-waiting', facts: what === '' ? {} : { what } };
+    }
+    const at = WorldClockApi.getNow().rawValue();
+    const withdrawn: { n: number; adTitle: string; jobs: { noun: string; organizationLabel: string }[] }[] = [];
+    for (const row of rows) {
+      row.state = 'withdrawn';
+      row.decidedAt = at;
+      row.decidedBy = who;
+      await row.save();
+      let entry = withdrawn.find((w) => w.n === row.n);
+      if (!entry) {
+        entry = { n: row.n, adTitle: row.adTitle, jobs: [] };
+        withdrawn.push(entry);
+      }
+      entry.jobs.push(await this.jobWords(row));
+    }
+    return { ok: true, withdrawn };
   }
 
   /**

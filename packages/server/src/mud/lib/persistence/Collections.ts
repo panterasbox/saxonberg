@@ -116,6 +116,11 @@ export enum Collections {
    */
   Groups = 'groups',
   /**
+   * Hiring's record: one row per job a person applied for through an ad, and
+   * per seat filled by a person's decision.
+   */
+  Hires = 'hires',
+  /**
    * The self-persistence spine's records — a live host's runtime state,
    * captured.
    */
