@@ -3,5 +3,4 @@
 class: /platform/idea/modalities/Modality
 data:
   name: emotive-esp
-  family: field
   modality: emotive-esp

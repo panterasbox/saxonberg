@@ -5,7 +5,6 @@ class: /platform/thing/Timber
 data:
   shortDescription: frame leg
   keywords: [leg, legs, upright, post]
-  register: indefinite
   longDescription: |
     A squared length of wood about knee high, with two mortises chopped into it at right angles near the top.
   _materialPath: /stuff/idea/material/wood/ash

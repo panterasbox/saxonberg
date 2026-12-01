@@ -14,7 +14,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: standpipe
   keywords: [standpipe, tap, pipe, spigot, water]
-  register: indefinite
   longDescription: >-
     An iron pipe standing up out of the cobbles at the edge of the square,
     with a brass tap on top and a worn stone set under it to stand a

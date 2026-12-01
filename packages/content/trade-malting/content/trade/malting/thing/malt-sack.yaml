@@ -11,7 +11,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: empty malt sack
   keywords: [sack, "malt sack", empty, malt]
-  register: indefinite
   longDescription: A coarse hemp sack, folded flat, with a faded mill stamp across the belly.
   # ⛔ **No `category:`, and the gate is why.** `category` is
   # `VesselKindMixin`'s field and `/platform/thing/Receptacle` does not

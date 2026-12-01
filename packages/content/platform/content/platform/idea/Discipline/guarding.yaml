@@ -17,7 +17,6 @@
 class: /platform/idea/Discipline
 data:
   key: guarding
-  channel: skill
   label: Guarding
   iscedf: "1032"  # ISCED-F 2013: protection of persons and property
   description: >-

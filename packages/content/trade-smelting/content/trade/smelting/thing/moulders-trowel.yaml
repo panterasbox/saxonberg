@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [trowel, "moulder's trowel", lifter]
   shortDescription: moulder's trowel
-  register: indefinite
   longDescription: >-
     A thin heart-shaped steel blade on a short turned handle, bright from
     sand at the tip and nowhere else.

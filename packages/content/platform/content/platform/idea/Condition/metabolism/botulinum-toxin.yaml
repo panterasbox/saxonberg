@@ -18,7 +18,6 @@ data:
   resolution:
     by: antitoxin
   observableSigns: [slack-faced, weak, blurred-sighted]
-  contagion: null
   toxinBehavior:
     toxinType: botulinum-toxin
     absorptionRate: 1

@@ -5,8 +5,6 @@ class: /platform/idea/Condition
 data:
   name: with young
   signature: []
-  progression: null
   resolution:
     by: weaning
   observableSigns: [young-at-foot, watchful]
-  contagion: null

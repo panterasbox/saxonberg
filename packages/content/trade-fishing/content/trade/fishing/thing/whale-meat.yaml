@@ -3,7 +3,6 @@ class: /platform/thing/Cut
 data:
   shortDescription: slab of whale meat
   keywords: [meat, whale-meat, slab]
-  register: indefinite
   longDescription: A slab of meat so dark red it is nearly black, dense and close-grained as beef.
   _materialPath: /stuff/idea/material/tissue/muscle
   # ⭐ One piece of it, kg (organism-biology D5): a whale comes off in
@@ -13,6 +12,5 @@ data:
   portionKg: 500
   tissues:
     - /stuff/idea/material/tissue/muscle
-  cutting: boneless
   difficulty: easy
   mass: 20

@@ -26,7 +26,6 @@
 # (tracts build D27).
 class: /system/residence/idea/HoldingWarren
 data:
-  upkeepTerm: owner-all
   zoneNaming: key
   joins: parcel
   extent: /world/terminus/hinkley-hills/house

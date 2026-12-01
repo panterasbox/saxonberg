@@ -15,7 +15,6 @@ class: /platform/thing/Bottle
 data:
   shortDescription: "working sack of salt"
   keywords: [salt, sack, working]
-  register: indefinite
   longDescription: "A half-empty sack of coarse salt, folded over at the neck, standing where a cook can get a hand into it without looking."
   category: sack
   interiorBulk: true
@@ -23,6 +22,4 @@ data:
   interiorMaterial: /stuff/idea/material/food/salt
   interiorAmount: 4
   _materialPath: /stuff/idea/material/textile/jute
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["food", "salt"]

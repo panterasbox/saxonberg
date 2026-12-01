@@ -4,7 +4,6 @@ class: /system/arcana/thing/Wand
 data:
   shortDescription: slender basalt rod, splintered to a point
   keywords: [wand, rod, stone-lance]
-  register: indefinite
   longDescription: >
     A slender rod of dark basalt, splintered at its tip to a spike that
     looks ready to be driven through something.
@@ -12,7 +11,6 @@ data:
   makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.4
   capacityTau: 900
-  alwaysOn: false
   censusKey: wand
   materialTags: [stone, wood]
   regionTarget: 2

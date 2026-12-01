@@ -9,10 +9,8 @@ data:
   keywords: [runner, pell, ortane, goodkin]
   pronouns: he
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   alternateNames: [pell, ortane]
   shortDescription: quick Goodkin runner
-  register: indefinite
   longDescription: |
     A wiry young man in a Goodkin-grey field jacket, a carry-cooler
     slung at his hip, forever half-turned toward the door as though the

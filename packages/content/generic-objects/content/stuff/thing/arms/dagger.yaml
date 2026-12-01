@@ -14,7 +14,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: dagger
   keywords: [dagger]
-  register: indefinite
   longDescription: >
     A slim double-edged dagger, a hand-span of blade. It
     delivers a cutting edge, and its point will find a gap in mail.

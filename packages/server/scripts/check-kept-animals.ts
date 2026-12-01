@@ -275,7 +275,12 @@ function main(): void {
   const VESSEL_RUNGS = new Set(['bowl', 'trough', 'hopper']);
   const kindsShipped = new Set<string>();
   for (const row of rows) {
-    const kind = row.data.feederKind;
+    // ⭐ A feeder that states no kind is its class's default kind — a row
+    // states only what is its own, and `bowl` is the engine default
+    // (agent-rows review: the default is derived, never restated).
+    const kind =
+      row.data.feederKind ??
+      (row.klass ? inheritIdx().rules(row.klass).get('feederKind')?.default : undefined);
     if (typeof kind === 'string') kindsShipped.add(kind);
   }
   for (const row of rows) {

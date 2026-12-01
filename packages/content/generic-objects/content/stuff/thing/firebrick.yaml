@@ -6,7 +6,6 @@ class: /platform/thing/Scrap
 data:
   shortDescription: firebrick
   keywords: [firebrick, brick, firebricks]
-  register: indefinite
   longDescription: >-
     A pale, gritty brick of fired fireclay, heavier than it looks.
   _materialPath: /stuff/idea/material/ceramic/refractory

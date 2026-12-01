@@ -5,7 +5,6 @@
 class: /platform/idea/reading/AltitudeReading
 data:
   channel: altitude
-  kind: fact
   scope: [here]
   discipline: awareness
   instrument: altimetry

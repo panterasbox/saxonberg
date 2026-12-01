@@ -11,7 +11,6 @@ class: /platform/thing/Tool
 data:
   keywords: [knife, "cane knife", machete, cutlass]
   shortDescription: cane knife
-  register: indefinite
   longDescription: >-
     A broad, heavy blade with a hooked back at the tip for stripping the
     leaves, the wooden grip worn pale where a hand has held it all season.

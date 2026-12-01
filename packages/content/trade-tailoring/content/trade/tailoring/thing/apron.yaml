@@ -14,14 +14,12 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: coarse work apron
   keywords: [apron, pinny, work, coarse]
-  register: indefinite
   longDescription: |
     Sackcloth, cut wide, tied twice. It is not meant to look like anything — it is meant to be the thing that gets ruined instead of your shirt.
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": [torso, legs]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /trade/textiles/fabrics/sackcloth
-  gradeBand: fair
   mass: 0.6
   # ⭐ A deep bib pocket across the front (size and carrying D26).
   placements:

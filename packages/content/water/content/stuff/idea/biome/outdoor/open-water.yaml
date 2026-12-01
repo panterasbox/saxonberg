@@ -5,7 +5,6 @@
 # at sea is sky-exposed, breezier than a meadow, and smells of the sea.
 # Shipped by the water pack at the commons path, as forestry ships the
 # woodland it stands under.
-class: /platform/idea/SkyExposedBiome
 extends: /stuff/idea/biome/outdoor/baseline
 data:
   name: open water

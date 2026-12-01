@@ -15,8 +15,6 @@ data:
   mass: 900
   capabilities: [millstone]
   throughputKgPerMin: 2
-  kgPerMinPerKw: 0
-  maxThroughputKgPerMin: 0
   extractionMin: 0.55
   extractionMax: 1
   extractionDefault: 0.8
@@ -26,5 +24,3 @@ data:
   residueMaterial: /trade/sugar/idea/material/cane-fibre
   productVessel: /trade/sugar/thing/juice-tub
   residueVessel: /trade/sugar/thing/juice-tub
-  tollFraction: 0
-  tollBinPath: ""

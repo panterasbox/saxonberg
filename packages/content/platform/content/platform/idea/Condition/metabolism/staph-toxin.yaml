@@ -22,7 +22,6 @@ data:
   resolution:
     by: rest
   observableSigns: [nauseous, sweating, pallid]
-  contagion: null
   toxinBehavior:
     toxinType: staph-toxin
     absorptionRate: 8

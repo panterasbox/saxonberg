@@ -9,7 +9,6 @@ class: /trade/fishing/thing/Rod
 data:
   keywords: [rod, cane, fishing-rod, tackle]
   shortDescription: cane rod
-  register: indefinite
   longDescription: >-
     A cane rod, taped at the joints, with a horsehair line wound on a
     wooden reel and a hook at the end of it. It has caught fish before.
@@ -17,5 +16,4 @@ data:
   capabilities: [angling]
   epoch: medieval
   showing: 1
-  presentsAt: mid
   _materialPath: /stuff/idea/material/wood/oak

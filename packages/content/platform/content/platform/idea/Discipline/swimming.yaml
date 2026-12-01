@@ -7,7 +7,6 @@
 class: /platform/idea/Discipline
 data:
   key: swimming
-  channel: skill
   label: Swimming
   iscedf: "1014"
   description: Staying up in water, and moving through it, for less than it costs anyone else — the stroke, the breath, lying back on the water to rest. Never a gate on going in; what it changes is what the water costs you.

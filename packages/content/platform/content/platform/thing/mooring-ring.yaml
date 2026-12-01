@@ -5,7 +5,6 @@ class: /platform/thing/Bollard
 data:
   shortDescription: mooring ring
   keywords: [ring, "mooring ring", "ring bolt", bollard]
-  register: indefinite
   longDescription: >-
     A ring of iron as broad as two hands, leaded into the rock, the stone
     around it scored by years of lines.

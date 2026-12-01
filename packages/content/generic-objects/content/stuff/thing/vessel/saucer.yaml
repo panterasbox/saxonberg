@@ -9,13 +9,11 @@
 class: /platform/thing/Feeder
 data:
   shortDescription: shallow tin saucer
-  register: indefinite
   primaryKeyword: saucer
   keywords: [saucer, dish, tin]
   longDescription: >-
     A shallow tin saucer, a little dented on one side, the sort of thing
     that stops being crockery the first time something drinks out of it.
   mass: 0.1
-  feederKind: bowl
   interiorBulk: true
   interiorCapacity: 0.3

@@ -9,7 +9,6 @@ data:
   wallMaterial: /stuff/idea/material/wood/pine
   shortDescription: freezer compartment
   keywords: [freezer, compartment, box, freezer-box]
-  register: indefinite
   longDescription: |
     A small, heavily-insulated box within the fridge, its own door frosted
     at the edges — cold enough to freeze a pan of water to a block of ice.

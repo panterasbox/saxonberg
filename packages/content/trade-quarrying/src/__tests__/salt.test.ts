@@ -138,7 +138,7 @@ describe('the two apparatuses are ROWS, and neither is a class', () => {
     // rung; it retained by accident of a NaN), then `open` (a rung: a
     // SIEVE — the brine ran through to the floor). A pan with no lid holds
     // liquid: `liquidTight`.
-    expect(d.closure).toBe('liquidTight');
+    expect(d.closure ?? 'liquidTight').toBe('liquidTight'); // the engine default
     expect(d.interiorBulk).toBe(true);
   });
 

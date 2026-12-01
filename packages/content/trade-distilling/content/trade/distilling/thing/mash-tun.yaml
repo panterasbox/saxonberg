@@ -5,7 +5,6 @@ data:
   _materialPath: /trade/distilling/idea/material/mash-oak
   shortDescription: scarred mash tun
   keywords: [tun, "mash tun", scarred, mash]
-  register: indefinite
   longDescription: A scarred wooden tun with an iron paddle chained to its rim.
   capabilities:
     - { kind: mash-tun }

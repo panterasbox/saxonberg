@@ -11,11 +11,8 @@ class: /trade/shopkeeping/thing/Stock
 data:
   shortDescription: shop counter
   keywords: [counter, shop, till]
-  register: indefinite
   longDescription: |
     A plain plank counter with a till at one end and shelving behind it, waiting to be stocked.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
-  businessPath: ""
   stockLines: []

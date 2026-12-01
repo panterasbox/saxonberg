@@ -4,7 +4,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: oak fermenting vat
   keywords: [vat, "fermenting vat", tun, oak, fermenting]
-  register: indefinite
   longDescription: |
     A waist-high oak vat, staves dark with old wort, a bung at the shoulder and chalk tallies on the head.
   category: vat

@@ -5,9 +5,7 @@ class: /trade/painting/thing/SignBoard
 data:
   shortDescription: sign board
   keywords: [board, sign, "sign board", signboard]
-  register: indefinite
   longDescription: A long planed board with two iron eyes for hanging.
   _materialPath: /stuff/idea/material/wood/pine
   mass: 4
-  markForm: inked
   writingRoom: 40

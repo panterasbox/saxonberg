@@ -6,7 +6,6 @@ class: /platform/thing/Sack
 data:
   shortDescription: bran sack
   keywords: [bran, sack, sharps, offal]
-  register: indefinite
   longDescription: |
     A sack of coarse red-brown flakes, lighter than it looks and dusty to handle.
   mass: 0.4

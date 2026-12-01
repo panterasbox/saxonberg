@@ -7,7 +7,6 @@ class: /platform/thing/Oven
 data:
   shortDescription: sugar arch
   keywords: [arch, firebox, fire, hearth, "sugar arch"]
-  register: indefinite
   longDescription: >-
     A squat arch of soot-black brick with an iron firedoor at one end and
     a round mouth in its top sized to take a copper. The bricks around the

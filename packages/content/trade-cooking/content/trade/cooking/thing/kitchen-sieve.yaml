@@ -6,7 +6,6 @@ class: /trade/cooking/thing/KitchenTool
 data:
   shortDescription: kitchen sieve
   keywords: [sieve, strainer, sifter, kitchen]
-  register: indefinite
   longDescription: A wide horsehair sieve on a turned wooden hoop, stained brown from a hundred stocks.
   capabilities: [strainer]
   _materialPath: /stuff/idea/material/element/iron

@@ -2,7 +2,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of stout leather boots
   keywords: [boots, "leather boots", pair, stout, leather]
-  register: indefinite
   longDescription: >
     Heavy hobnailed boots of thick tooled leather. The stout soles turn the
     broken glass of an alley that would open a bare foot.
@@ -10,7 +9,6 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [feet]
   _materialPath: /stuff/idea/material/organic/leather
   constructionForm: hide
-  gradeBand: fair
   mass: 1.4
   # ⭐⭐ What a pair of boots is MADE OF (assembly D3): two uppers WELTED to
   # two soles — stitched, a needle and a tailor's band. ⭐⭐⭐ The soles are

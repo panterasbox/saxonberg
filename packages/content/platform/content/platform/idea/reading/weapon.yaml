@@ -10,9 +10,6 @@ data:
   channel: weapon
   kind: preview
   scope: [subject]
-  discipline: ""
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     how a weapon wants to be fought with — its reach, balance, guard and hands
   stakes: >-

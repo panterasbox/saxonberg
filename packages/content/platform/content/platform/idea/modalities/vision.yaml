@@ -4,5 +4,4 @@
 class: /platform/idea/modalities/VisionModality
 data:
   name: vision
-  family: field
   modality: vision

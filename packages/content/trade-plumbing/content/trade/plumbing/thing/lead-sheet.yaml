@@ -4,7 +4,6 @@ class: /platform/thing/Good
 data:
   shortDescription: sheet of lead
   keywords: ["lead sheet", "sheet lead", "sheet of lead", sheet, lead]
-  register: indefinite
   longDescription: >-
     A flexible sheet of lead a few millimetres thick, its underside pitted
     with the grain of the sand it was cast on.

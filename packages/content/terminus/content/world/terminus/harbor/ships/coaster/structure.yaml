@@ -35,8 +35,7 @@ data:
   # of it (matter-model-overlaps D8); with none, `repair` refuses the patch.
   hull: { draftM: 3.6, beamM: 7.5, lengthM: 35, material: /stuff/idea/material/wood/oak }
   # The gangway: no keyway, never bolted — the line's ships are open.
-  gangwayKeyway: ""
-  gangwayLocked: false
+  # (`gangwayKeyway` is the engine default, so the row no longer states it.)
   # ⭐ Seen by night (geography D6/Q2) — her riding lights. A ship that shows none
   # is not seen after dark.
   showsLight: true

@@ -16,7 +16,6 @@ data:
   register: definite
   longDescription: |
     A plank counter with a slate behind it, and the slate is the whole argument: garment-dye cheapest, piece-dye dearer, yarn-dye dearer still. Somebody has chalked WOAD ×2 under all of it and boxed it.
-  discipline: line
   attendDurationMs: 8000
   businessPath: /world/terminus/wharfside/dyehouse/idea/outfit
   serverPositionKeys: [dyer]

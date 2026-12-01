@@ -3,7 +3,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: citrus press
   keywords: [juicer, press, citrus-press, citrus]
-  register: indefinite
   longDescription: A hinged hand press that halves a lime and squeezes it in one squeeze.
   capabilities: [juicer]
   _materialPath: /stuff/idea/material/element/iron

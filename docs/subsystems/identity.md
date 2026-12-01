@@ -176,6 +176,15 @@ does for a living is their SEAT's (`positions[].duties` / `kit`,
 [employment.md](employment.md)); their row says who they are. Avatars
 and animals are not the person kind.
 
+⭐ **Writing a new one?** Read [templates.md § A row states only what is
+its own](templates.md) and the bar's five staff rows
+(`packages/content/saxonberg-lounge/content/world/lounge/agent/`) first.
+A person row extends the kind and states only who this one is — name,
+pronouns, species, words and dossier, chosen for this person — plus
+`class: /platform/agent/Cast` when it has a name, or an `institution`
+when it does not. Animals extend `/stuff/agent/animal` the same way.
+`lint:row-repeats` refuses a copied line (agent-rows, 2026-11-30).
+
 ### Promotion is an authoring act
 
 There is no runtime transition to build. Identity is a stamp and

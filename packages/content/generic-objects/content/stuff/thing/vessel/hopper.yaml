@@ -9,7 +9,6 @@
 class: /platform/thing/Feeder
 data:
   shortDescription: small seed hopper
-  register: indefinite
   primaryKeyword: hopper
   keywords: [hopper, seed, feeder]
   longDescription: >-

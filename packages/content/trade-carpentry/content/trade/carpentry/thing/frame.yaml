@@ -13,7 +13,6 @@ class: /platform/thing/Assembly
 data:
   shortDescription: pegged frame
   keywords: [frame, carcass, stool-frame, "pegged frame"]
-  register: indefinite
   longDescription: >-
     Four ash legs joined by four rails at knee height, every tenon
     pinned through with an oak peg whose end stands proud of the leg.

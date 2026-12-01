@@ -8,6 +8,5 @@
 class: /platform/thing/LightningStrike
 data:
   shortDescription: lightning strike
-  register: indefinite
   keywords: [lightning, strike, bolt]
   longDescription: A stroke of lightning, gone before the eye finishes it.

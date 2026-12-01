@@ -12,7 +12,6 @@ data:
   # ⭐ What this person has on comes from the person kind
   # (`/stuff/agent/person`).
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   name: Tamsin Rook
   keywords: [tamsin, rook, sawyer]
   shortDescription: sawdusty sawyer

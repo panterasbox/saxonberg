@@ -6,15 +6,14 @@
 # not it works, which is the honest economics of a depreciating asset
 # that consumes, and falls out of it being an animal.
 class: /trade/ranching/agent/Livestock
+extends: /stuff/agent/animal
 data:
   shortDescription: red ox
   keywords: [ox, bullock, beast, red]
-  register: indefinite
   longDescription: >-
     A deep red ox with a yoke-worn patch across the shoulders, standing
     square and entirely still with a look of enormous patience.
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus
-  lifecycleState: alive
   # ⭐ An ox is cattle, male, cut young and grown (organism-biology D8) —
   # authored as what it IS, so the variant names it, weighs it and steadies
   # it: no bare Livestock that only says "ox" in its keywords.

@@ -3,7 +3,6 @@
 # afternoon, and a dairy worked in the dark read every vessel as
 # "something". A creamery keeps a light — lit, the Hesper's hold-lantern
 # shape over the commons sconce.
-class: /generic-objects/thing/SconceLamp
 extends: /stuff/thing/fixture/sconce-lamp
 data:
   shortDescription: tin lantern

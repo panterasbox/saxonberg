@@ -59,7 +59,6 @@ data:
   lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: xy
   reproductiveMode: sexual
-  lifespanMin: 0
   lifespanMax: 22
   circadianBand: diurnal
   diet: herbivore

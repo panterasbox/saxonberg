@@ -43,7 +43,6 @@ data:
   lifecycleStates: ["alive", "dead", "undead"]
   sexDeterminationSystem: dioecious
   reproductiveMode: sexual
-  lifespanMin: 0
   lifespanMax: 80
   circadianBand: diurnal
   diet: omnivore

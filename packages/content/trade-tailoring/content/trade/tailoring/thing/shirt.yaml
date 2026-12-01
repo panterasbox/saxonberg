@@ -7,14 +7,12 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: plain linen shirt
   keywords: [shirt, linen, plain]
-  register: indefinite
   longDescription: |
     A shirt made the way shirts are made: four panels, two sleeves, and a collar that took as long as the rest of it put together.
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.25
   # ⭐ One open breast pocket (size and carrying D26).
   placements:

@@ -4,7 +4,6 @@ class: /trade/smithing/thing/Stock
 data:
   shortDescription: token blank
   keywords: [blank, "token blank", flan, disc]
-  register: indefinite
   longDescription: >-
     A small flat disc of dull metal with a rolled edge and nothing on it
     yet.

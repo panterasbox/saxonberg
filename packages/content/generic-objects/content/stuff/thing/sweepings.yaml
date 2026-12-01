@@ -4,7 +4,6 @@ class: /platform/thing/Heap
 data:
   shortDescription: heap of sweepings
   keywords: [sweepings, heap, pile, "heap of sweepings"]
-  register: indefinite
   longDescription: A grey heap of floor sweepings — grit, crumbs, old straw and worse.
   _materialPath: /stuff/idea/material/bulk/sweepings
   mass: 0.1

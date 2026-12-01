@@ -18,7 +18,6 @@
 # them, cascading to every row that references it — the dishonest-physics
 # failure in its purest form, and the reason "indoor" is a folder that
 # means *an enclosure* rather than a climate.
-class: /platform/idea/Biome
 extends: /stuff/idea/biome/universe
 data:
   name: indoor-baseline

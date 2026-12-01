@@ -7,7 +7,6 @@ class: /trade/glass/thing/Melt
 data:
   keywords: [batch, "glass batch", charge, frit]
   shortDescription: charge of glass batch
-  register: indefinite
   longDescription: >-
     A gritty, even charge of sand worked through with ash and lime, ready
     for the fire.

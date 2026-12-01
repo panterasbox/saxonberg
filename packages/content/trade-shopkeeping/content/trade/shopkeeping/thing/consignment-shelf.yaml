@@ -5,6 +5,5 @@ class: /trade/shopkeeping/thing/ConsignmentShelf
 data:
   shortDescription: consignment shelf
   keywords: [shelf, consignment, resale]
-  register: indefinite
   longDescription: |
     An open shelf by the door where goods left to be sold on wait for a buyer. Whatever sits here still belongs to whoever brought it, until the day it sells.

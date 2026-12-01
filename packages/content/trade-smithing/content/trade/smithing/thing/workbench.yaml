@@ -4,6 +4,5 @@ class: /platform/thing/Fitting
 data:
   shortDescription: smithy workbench
   keywords: [workbench, bench, table, smithy]
-  register: indefinite
   longDescription: |
     A heavy workbench, its top scored and burned, a vise bolted to one corner.

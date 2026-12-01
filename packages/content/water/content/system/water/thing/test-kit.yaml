@@ -7,7 +7,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: water-test kit
   keywords: ["test kit", kit, "water kit", "water-test kit", case, reagents]
-  register: indefinite
   longDescription: >-
     A small hinged case of polished wood, lined with green baize, holding a
     rack of stoppered reagent bottles, a dozen glass tubes, a dropper and a

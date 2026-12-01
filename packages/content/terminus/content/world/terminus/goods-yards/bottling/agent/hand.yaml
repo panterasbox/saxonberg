@@ -15,10 +15,8 @@ data:
   keywords: [hand, dez, okoro, quick, bottling, hairnet]
   pronouns: they
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   alternateNames: ["dez", "okoro"]
   shortDescription: "quick bottling hand in a hairnet"
-  register: indefinite
   longDescription: |
     A quick, compact hand in a hairnet who stacks with both hands and counts by fours.
   dispositions:

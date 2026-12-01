@@ -9,7 +9,6 @@ data:
   register: definite
   longDescription: "Crates stacked under a wet sack, the smell of citrus and cut mint."
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/farm/idea/outfit

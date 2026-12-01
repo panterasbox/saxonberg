@@ -10,5 +10,4 @@ data:
   _materialPath: /stuff/idea/material/glass/glass
   mass: 8
   fixedInPlace: true
-  pairing: open
   shows: [document, prose]

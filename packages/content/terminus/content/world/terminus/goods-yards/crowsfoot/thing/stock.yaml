@@ -10,7 +10,6 @@ data:
   register: definite
   longDescription: A pallet of cased bottles waiting for the dray — the Crowsfoot outfit's run, stacked by the door.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/crowsfoot/idea/outfit

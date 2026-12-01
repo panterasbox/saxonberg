@@ -4,10 +4,8 @@ class: /system/energy/thing/LineAccess
 data:
   shortDescription: utility pole
   keywords: [pole, line, standard, utility, wire]
-  register: indefinite
   longDescription: >-
     A tarred timber pole carrying the feeder line overhead, a lineman's climbing
     spikes worn into it and the cross-arm bolted across the top.
   mass: 150
   nodeRef: terminus-main:avenue
-  buried: false

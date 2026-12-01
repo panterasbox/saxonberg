@@ -5,7 +5,6 @@ class: /platform/thing/Thing
 data:
   shortDescription: lump of wet pulp
   keywords: [pulp, lump, wad]
-  register: indefinite
   longDescription: A sodden grey wad of paper fibre, all its writing gone.
   _materialPath: /stuff/idea/material/organic/paper
   mass: 0.005

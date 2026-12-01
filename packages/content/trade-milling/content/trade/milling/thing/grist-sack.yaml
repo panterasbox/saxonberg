@@ -6,7 +6,6 @@ class: /platform/thing/Sack
 data:
   shortDescription: grist sack
   keywords: [grist, sack, malt]
-  register: indefinite
   longDescription: |
     A sack of ground malt, husk and meal together, smelling faintly of the kiln.
   mass: 0.4

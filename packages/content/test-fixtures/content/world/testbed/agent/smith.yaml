@@ -11,9 +11,7 @@ data:
   pronouns: she
   keywords: [hedda, smith, person]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   shortDescription: smith
-  register: indefinite
   longDescription: |
     A broad-shouldered smith with soot to the elbows.
   # A seat that fulfils `smithing` is one only a smith can serve

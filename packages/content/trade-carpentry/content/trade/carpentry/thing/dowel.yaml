@@ -5,7 +5,6 @@ class: /platform/thing/Timber
 data:
   shortDescription: wooden dowel
   keywords: [dowel, dowels, pin, rod]
-  register: indefinite
   longDescription: |
     A rod of wood shaved round, as long as a hand and as thick as a finger.
   _materialPath: /stuff/idea/material/wood/oak

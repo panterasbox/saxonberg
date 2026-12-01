@@ -4,7 +4,6 @@ class: /platform/thing/Tool
 data:
   keywords: [tongs, pair, long]
   shortDescription: pair of long tongs
-  register: indefinite
   longDescription: >-
     Long-jawed iron tongs, the reins sprung so they hold themselves shut
     on whatever you have gripped.

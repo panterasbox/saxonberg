@@ -5,7 +5,6 @@ class: /platform/thing/Firewood
 data:
   shortDescription: log
   keywords: [log, firewood, wood, crown]
-  register: indefinite
   longDescription: |
     A log off the crown of a felled tree, an arm thick and a stride long, green yet.
   _materialPath: /stuff/idea/material/wood/oak

@@ -14,7 +14,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: mace
   keywords: [mace]
-  register: indefinite
   longDescription: >
     A flanged head on a stout oak haft. It delivers nothing but blunt
     force — and blunt force is exactly what shrugs off a plated foe.

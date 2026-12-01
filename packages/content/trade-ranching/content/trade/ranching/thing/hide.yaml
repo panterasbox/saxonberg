@@ -24,7 +24,6 @@ class: /trade/tanning/thing/Hide
 data:
   shortDescription: green hide
   keywords: [hide, skin, pelt, green]
-  register: indefinite
   longDescription: >-
     A whole hide, flesh side up and still warm. It wants to be in a
     tanpit within the week or it is worth nothing — and if it has to

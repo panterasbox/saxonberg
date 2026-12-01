@@ -19,7 +19,6 @@ data:
   # shelves onto, and what the room's own prose means by "the rail is
   # stocked by BUYING". `taps` is the thing you pull.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [bartender]
   businessPath: /world/lounge/idea/business

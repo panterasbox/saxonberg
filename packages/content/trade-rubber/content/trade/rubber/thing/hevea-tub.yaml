@@ -10,7 +10,6 @@ class: /platform/thing/PlantPot
 data:
   shortDescription: tub of earth
   keywords: [tub, "rubber tub", planter, earth]
-  register: indefinite
   longDescription: |
     A great half-barrel of dark earth, iron-hooped, with a rubber tree growing out of it.
   _materialPath: /stuff/idea/material/wood/oak

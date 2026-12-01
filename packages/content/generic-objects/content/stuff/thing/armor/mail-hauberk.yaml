@@ -14,7 +14,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: mail hauberk
   keywords: [hauberk, mail]
-  register: indefinite
   longDescription: >
     A knee-length shirt of riveted rings. It resists a cut and
     softens a blow — but a stiff point finds the gaps between the rings.

@@ -48,6 +48,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
+import { effectiveDoc, inheritanceIndex } from './pack-roots';
 import { Body, type BodyDelta, type ModuleRef } from '../src/mud/lib/species/Body';
 import { BodyModule } from '../src/mud/lib/species/BodyModule';
 
@@ -146,6 +147,7 @@ export function bodyPlanRows(): { file: string; path: string; body: Body | null;
 export function allRows(): AnyRow[] {
   if (rowCache) return rowCache;
   const out: AnyRow[] = [];
+  let idx: ReturnType<typeof inheritanceIndex> | undefined;
   if (existsSync(CONTENT)) {
     for (const pack of readdirSync(CONTENT)) {
       const root = join(CONTENT, pack, 'content');
@@ -157,7 +159,13 @@ export function allRows(): AnyRow[] {
         } catch {
           continue;
         }
-        const row = parsed as { data?: unknown; class?: string; extends?: string } | null;
+        // ⭐ Through the shim: a child species inherits its parent's
+        // `_bodyPlanPath` and `class` (agent-rows W1 deleted the restated lines).
+        const row = (
+          parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+            ? effectiveDoc(file, parsed as Record<string, unknown>, (idx ??= inheritanceIndex()))
+            : parsed
+        ) as { data?: unknown; class?: string; extends?: string } | null;
         const data = row?.data;
         if (!data || typeof data !== 'object') continue;
         out.push({ file: relative(resolve(HERE, '../../..'), file), doc: data, cls: row?.class, ext: row?.extends });

@@ -7,7 +7,6 @@ class: /platform/thing/Timber
 data:
   shortDescription: oak peg
   keywords: [peg, pegs, pin, trenail, treenail]
-  register: indefinite
   longDescription: |
     A finger-length pin of hard wood, shaved to eight sides and tapered so it draws tighter the further it is driven.
   _materialPath: /stuff/idea/material/wood/oak

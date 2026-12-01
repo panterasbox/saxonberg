@@ -15,7 +15,6 @@ class: /trade/smithing/thing/Stock
 data:
   shortDescription: steel bar
   keywords: [bar, steel, ingot, billet]
-  register: indefinite
   longDescription: >-
     A bar of grey metal with a close, even grain where it has been cut,
     heavier in the hand than it looks and hard enough to turn a file.

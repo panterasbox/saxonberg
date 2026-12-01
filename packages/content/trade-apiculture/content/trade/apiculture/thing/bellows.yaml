@@ -8,7 +8,6 @@ class: /platform/thing/Assembly
 data:
   shortDescription: smoker bellows
   keywords: [smoker-bellows, "smoker bellows", "hand bellows"]
-  register: indefinite
   longDescription: >-
     A small hand bellows: two flat boards the size of a palm, hinged at
     the nozzle end and joined round the rest by a pleated leather gusset

@@ -30,7 +30,6 @@ data:
       newborn: { commonNames: [calf] }
   adultMass: 40000
   stature: 16
-  lifespanMin: 0
   lifespanMax: 70
   ageCurve: { weanedAt: 700, matureAt: 6000, agedAt: 18000, senescentAt: 23000 }
   circadianBand: aperiodic

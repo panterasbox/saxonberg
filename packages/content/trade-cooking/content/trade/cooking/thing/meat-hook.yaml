@@ -23,7 +23,6 @@ class: /platform/thing/Fitting
 data:
   shortDescription: meat hook
   keywords: [hook, meat-hook]
-  register: indefinite
   longDescription: |
     A single iron hook on a short chain, bolted into the beam where the air moves coldest. It turns very slowly when the door opens.
   placements: [/platform/placements/from]

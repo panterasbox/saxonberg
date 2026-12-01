@@ -350,3 +350,33 @@ plan should reuse it or generalize it.
 | the archetype label | Cast row `archetype:` string, stamped on seeded claims (`platform/agent/Cast.ts` ~148/217/258; identity.md) | reuse unchanged; backing it is cast-archetype-slate's |
 | misfiled rows | `trade/cooking/agent/hanging-carcass` (Corpse), `duncan-hall/agent/master-ring` (Key), the registry clerk outside `agent/` | move to the honest branch |
 | verifying no visible change | none | **build once**: a resolved-row diff (effective class + data after inheritance, before vs after) whose only differences are the plan's per-row table |
+
+## Reuse ledger for the plan (agent rows: dedupe and guardrails, 2026-11-30)
+
+For the agent-rows build (MR !757; its requirements and plan were retired at its sweep). Each row was one the plan accounted for.
+
+| concept | what already does it | reuse / generalize / new |
+|---|---|---|
+| a kind every creature extends | `/stuff/agent/person` (abstract, `abstract: true`, invariant 17) | **reuse**: the animal and fish kinds are rows of the same shape |
+| proving a refactor changed nothing | `rows:dump` / `rows:diff` (`scripts/resolved-rows.ts`, the agents pass) | **reuse**: empty diff = the acceptance for every deletion |
+| the merge rule per field | `FieldMetaEntry.inherit` (replace · by-key · by-entry · never) | **generalize**: the same fieldMeta entry gains the per-individual declaration; no second registry |
+| the lint family's view of a row's effective data | `scripts/pack-roots.ts` merge (parity-tested against `Template`) | **reuse**: both new gates read effective rows through it, never a third merge |
+| an orphan data key | `lint:instanceable` invariant 12 | **reuse its walk**: the dead-line gate is the same per-row, per-key walk asking a different question (is it equal to what the row would get?) |
+| a field's engine default | the class's own field initializer | **genuinely new to read statically**: the plan must say how the gate learns a default (the `register` default `'indefinite'` is the first case) without instancing |
+| census, then ratchet | `lint:object-verbs` and the ceilings in `docs/lint-family.md` | **reuse the pattern**: the missing-parent census is a ceiling that may fall, never rise |
+| job clothes and work | a seat's `kit` / `duties` (employment) | **reuse; nothing moves**: the placeholder field jackets stay on the person rows (non-goal) |
+
+## What the agent-rows build left (2026-11-30)
+
+The agent-rows build shipped `lint:row-repeats` (dead lines at zero tree-wide; pasted lines armed for `agent`), a derived engine default and a per-individual field list in the gate (review: no field declarations), and the animal and fish kinds ([templates.md § A row states only what is its own](../../subsystems/templates.md)). What it deliberately left:
+
+- **Arming `thing`, `idea` and `place`.** Each pass adds its per-individual fields to `INDIVIDUAL_FIELDS` (measurements, coordinates and addresses are the candidates) and replaces its `null` ceiling in `PASTED_CEILINGS`. Measured after the build: thing 4,052 lines in 380 clusters, idea 4,655 in 544, place 982 in 89 — mostly coincident measurements (`mass` alone is 73 clusters).
+- **Default-restating lines the derivation could not see:** a field whose nearest initializer is not a plain literal, or that a constructor assigns, has no derived default, so a row restating it stays. Census them if they matter.
+- **Dead sub-keys inside `by-key` objects** (`details`). Arm D reports top-level keys only.
+- **The agent findings left standing** (agent pasted lines 68): the 25 field jackets and the tweed and blazer costumes (placeholder), `introduces` on 12 rows, `presence: { offShift: here }` on 5, and `lifecycleState: alive` on the three platform player-body rows, which extend no kind because the platform pack depends on nothing. Real content either varies them or earns a kind.
+- **The person kind's garments** are still named `student-shirt` and `student-trousers`.
+- **`HerdRegistry.draft`'s `setLifecycleState('alive')`** is redundant now that livestock extends the animal kind; harmless, left in code.
+- **Gates that read a raw row.** `lint:presentation` checks only what a row itself authors, so a child that pins a `primaryKeyword` while inheriting its `keywords` would read as a false finding. Not hit today; fold it through `effectiveDoc` when it is.
+- **A row's costume repeating its seat's kit** is invisible to `lint:row-repeats` (the seat is another row's data, not a parent). The drive found one — the Hearts Delight dairywoman wore two field jackets since !695 — and a one-off census found no other. A gate would compare each roster assignee's costume with its seat's `kit`.
+- **What the finalize audit left standing** (2026-12-01): (a) `CraftingLogic.becomeProduct` copies a product row's `register` only when the row STATES it, so a vessel whose own register is not `indefinite` keeps it when it becomes a product that now leaves the default unstated — latent, every shipped vessel is indefinite; (b) `restoreFromTemplate` (content go-live) re-applies only STATED keys, so a default line that used to reset a live object's value on a CMS save no longer does — a behavior change in the reset, arguably a fix; (c) `--fix` keeps a comment line above a cut key, where it can read as describing the next key (it prints each, and the build annotated them), and eats deeper-indented comment lines after a cut value; (d) a class default that later changes moves every row that left it unstated, including documented enum choices (`closure: liquidTight` on the sack, the malting floor, the salt pan).
+

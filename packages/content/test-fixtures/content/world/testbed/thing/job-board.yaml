@@ -4,7 +4,6 @@ class: /platform/thing/JobBoard
 data:
   shortDescription: public noticeboard
   keywords: [noticeboard, notice-board, notices, jobs, job-board, public]
-  register: indefinite
   longDescription: >
     A public noticeboard on a post, pinned with slips of work wanted and
     work offered.

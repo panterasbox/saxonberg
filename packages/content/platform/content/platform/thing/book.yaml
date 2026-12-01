@@ -7,13 +7,11 @@ class: /platform/thing/Book
 data:
   shortDescription: notebook
   keywords: [notebook, book, journal]
-  register: indefinite
   longDescription: A plain notebook, its boards covered in grey paper.
   _materialPath: /stuff/idea/material/organic/paper
   mass: 0.15
   pageCount: 16
   roomPerPage: 600
-  sizedLeaves: true
   charMaterialPath: /stuff/idea/material/organic/ash
   reserves:
     fuel:

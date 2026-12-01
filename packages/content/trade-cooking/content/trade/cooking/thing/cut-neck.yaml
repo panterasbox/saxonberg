@@ -11,7 +11,6 @@ class: /platform/thing/Cut
 data:
   shortDescription: neck
   keywords: [neck, cut]
-  register: indefinite
   longDescription: >-
     Coarse dark meat off the neck, well marbled and cut from a muscle that never rested.
   _materialPath: /stuff/idea/material/tissue/muscles/neck
@@ -20,6 +19,5 @@ data:
   portionKg: 8
   tissues:
     - /stuff/idea/material/tissue/muscles/neck
-  cutting: boneless
   difficulty: easy
   mass: 1.0

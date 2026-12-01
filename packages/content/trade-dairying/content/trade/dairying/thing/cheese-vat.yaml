@@ -7,7 +7,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: cheese vat
   keywords: [vat, "cheese vat", kettle]
-  register: indefinite
   longDescription: >-
     A broad copper vat on three short legs, its rim worn bright where it
     has been tipped. The inside is scoured clean and smells faintly sour.

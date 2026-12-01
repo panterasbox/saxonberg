@@ -7,7 +7,6 @@ class: /trade/diving/thing/Bell
 data:
   shortDescription: diving bell
   keywords: [bell, "diving bell", iron]
-  register: indefinite
   longDescription: >-
     A squat iron bell as tall as a man, open at the bottom, with a ring of
     thick glass ports round its crown and a bench round the inside. The

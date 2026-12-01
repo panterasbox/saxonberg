@@ -45,7 +45,9 @@ describe('the hive rows', () => {
     const plain = thing('hive');
     const thick = thing('thick-hive');
     expect(thick.extends).toBe('/trade/apiculture/thing/hive');
-    expect(thick.class).toBe('/trade/apiculture/thing/Hive');
+    // The class is the plain hive's, inherited — not restated (agent-rows W1).
+    expect(plain.class).toBe('/trade/apiculture/thing/Hive');
+    expect(thick.class).toBeUndefined();
     // What the child changes: the wall, the prose, the weight. Not the
     // capacities, not the species, not the mechanism.
     const enclosure = thick.data?.enclosure as { thicknessM: number };
@@ -58,10 +60,10 @@ describe('the hive rows', () => {
 
   it('⭐ a hive ships EMPTY — the bees are a separate decision', () => {
     const plain = thing('hive');
-    expect(plain.data?.strength).toBe(0);
-    expect(plain.data?.hasQueen).toBe(false);
+    expect(plain.data?.strength ?? 0).toBe(0); // the engine default
+    expect(plain.data?.hasQueen ?? false).toBe(false); // the engine default
     expect(plain.data?.lifecycleState).toBe('');
-    expect(plain.data?.open).toBe(false);
+    expect(plain.data?.open ?? false).toBe(false); // the engine default
   });
 
   it('⚠ `interiorCapacity` is NOT authored — a hive holds no fluid', () => {
@@ -83,7 +85,7 @@ describe('the hive rows', () => {
       swarm.data?.handling as number,
     );
     // A swarm carries no stores — that is why catching one is urgent.
-    expect(swarm.data?.pollenKg).toBe(0);
+    expect(swarm.data?.pollenKg ?? 0).toBe(0); // the engine default
   });
 
   it('a super declares the two numbers that make it a super', () => {

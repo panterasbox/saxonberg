@@ -39,7 +39,6 @@ data:
       share: 1
   groundSpotX: 2
   groundSpotY: 11
-  legumeFraction: 0
   exits:
     east:
       destination: /world/terminus/rejection/kestrel-road/yard-gate

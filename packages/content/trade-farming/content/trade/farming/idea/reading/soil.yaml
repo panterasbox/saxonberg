@@ -9,8 +9,6 @@ data:
   kind: record
   scope: [here]
   discipline: soil-science
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     what the whole holding is, from the spots you have actually sampled
   stakes: >-

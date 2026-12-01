@@ -60,7 +60,7 @@ describe('the four courses, as authored', () => {
   it('⭐⭐ CLOVER draws nothing, because it takes its nitrogen from the AIR', () => {
     // One authored number, and it is the whole of D15. Everything else
     // in the rotation follows from clover being free.
-    expect(row('thing/plant/clover.yaml').nutrientDraw).toBe(0);
+    expect(row('thing/plant/clover.yaml').nutrientDraw ?? 0).toBe(0); // the engine default
   });
 
   it('⭐ and every other course DOES draw — the ledger has two sides', () => {

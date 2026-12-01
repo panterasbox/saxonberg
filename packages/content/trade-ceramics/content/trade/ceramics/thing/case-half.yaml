@@ -4,7 +4,6 @@ class: /platform/thing/Thing
 data:
   shortDescription: half of a plaster case
   keywords: [half, "case half"]
-  register: indefinite
   longDescription: >-
     A shallow box of planed board with two wooden keys standing proud of
     its rim.

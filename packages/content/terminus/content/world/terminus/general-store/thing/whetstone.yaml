@@ -5,7 +5,6 @@ class: /trade/smithing/thing/Whetstone
 data:
   shortDescription: whetstone
   keywords: [whetstone, stone, hone]
-  register: indefinite
   longDescription: |
     A palm-sized bar of grey granite, one face dished by years of blades. Spit, steel, patience.
   capabilities:

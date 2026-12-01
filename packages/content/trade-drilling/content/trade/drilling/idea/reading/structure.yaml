@@ -21,7 +21,6 @@
 class: /trade/drilling/idea/reading/StructureReading
 data:
   channel: structure
-  kind: fact
   scope: [here]
   discipline: geology
   instrument: surveying

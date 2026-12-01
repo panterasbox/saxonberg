@@ -5,7 +5,6 @@ class: /platform/thing/GradedReceptacle
 data:
   shortDescription: sheaf of hemp straw
   keywords: [sheaf, hemp, straw, bundle]
-  register: indefinite
   longDescription: |
     A shoulder-high bundle of hemp stalks tied twice, taller than a man and smelling green and resinous. The fiber runs the whole height of it, glued to the woody heart.
   _materialPath: /stuff/idea/material/textile/hemp

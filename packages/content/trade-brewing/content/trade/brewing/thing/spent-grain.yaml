@@ -5,7 +5,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: sack of spent grain
   keywords: [grain, sack, draff, "spent grain", spent]
-  register: indefinite
   longDescription: A dripping sack of spent grain, warm and sweet-sour.
   interiorBulk: true
   interiorCapacity: 8

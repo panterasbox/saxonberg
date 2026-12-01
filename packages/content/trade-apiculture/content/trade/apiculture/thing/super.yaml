@@ -13,7 +13,6 @@ data:
   # same room is a collision, not a synonym.
   keywords: [super, box, "honey super"]
   shortDescription: honey super
-  register: indefinite
   longDescription: >-
     A shallow pine box holding ten frames on their runners, each one
     strung with wire and waiting to be drawn out.

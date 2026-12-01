@@ -6,12 +6,10 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: wool scarf
   keywords: [scarf, muffler, "wool scarf", wool, knit]
-  register: indefinite
   longDescription: >
     A long knitted muffler of brown wool, wide enough to wind twice and tuck in.
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": [head]
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/knit
-  gradeBand: fair
   mass: 0.15

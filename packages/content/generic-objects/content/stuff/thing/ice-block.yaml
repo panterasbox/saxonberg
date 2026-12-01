@@ -15,7 +15,6 @@ class: /platform/thing/IceBlock
 data:
   shortDescription: block of ice
   keywords: [ice, block, ice-block, "block of ice"]
-  register: indefinite
   # The prose is the BLOCK's (`IceBlock.getLong`): its grade and heft in
   # words. This line is only what a reader without the class sees.
   longDescription: |

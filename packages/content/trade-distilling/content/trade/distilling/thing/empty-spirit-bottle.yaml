@@ -6,6 +6,5 @@ data:
   censusKey: vessel:spirit-bottle
   shortDescription: empty spirit bottle
   keywords: [bottle, "spirit bottle", empty, spirit]
-  register: indefinite
   longDescription: A square clear-glass spirit bottle, clean and empty.
   category: spirit-bottle

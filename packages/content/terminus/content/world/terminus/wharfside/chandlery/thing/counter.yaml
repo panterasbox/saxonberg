@@ -21,7 +21,6 @@ data:
   _materialPath: /stuff/idea/material/wood/pine
   mass: 60
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [chandler]
   businessPath: /world/terminus/wharfside/chandlery/idea/outfit

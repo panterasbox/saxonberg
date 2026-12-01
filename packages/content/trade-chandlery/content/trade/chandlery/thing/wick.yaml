@@ -7,7 +7,6 @@ class: /platform/thing/Tool
 data:
   keywords: [wick, wicks, lamp-wick, "lamp wick"]
   shortDescription: linen lamp wick
-  register: indefinite
   longDescription: >-
     A flat tape of loosely woven linen a finger wide and a hand long, one
     end blackened where it has been trimmed and lit.

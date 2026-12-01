@@ -5,7 +5,6 @@ class: /trade/smelting/thing/Bell
 data:
   shortDescription: great bell
   keywords: [bell, "great bell", "large bell"]
-  register: indefinite
   longDescription: >-
     A bell as tall as a child, its bronze still rough with loam from the
     pit, its shoulder ringed with a cast moulding.

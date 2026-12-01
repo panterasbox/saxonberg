@@ -6,7 +6,6 @@ class: /platform/thing/PlantableCrop
 data:
   shortDescription: bundle of cut cane
   keywords: [cane, "cut cane", bundle, "bundle of cut cane", stalks]
-  register: indefinite
   longDescription: |
     Lengths of cane stripped of their leaves and tied in a bundle, heavy and sweet-smelling at the cut ends.
   _materialPath: /trade/sugar/idea/material/cane-stalk

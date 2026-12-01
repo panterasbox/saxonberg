@@ -10,7 +10,6 @@ class: /platform/thing/Chest
 data:
   shortDescription: row of coat pegs
   keywords: [pegs, "coat pegs", peg, hooks]
-  register: indefinite
   longDescription: |
     A row of turned wooden pegs on a board by the door, worn smooth, with
     whatever the house keeps for bad weather hung on them.
