@@ -1346,13 +1346,13 @@ function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCreden
  * person's line, directly — the Exchange issues, no carrier is involved —
  * else (an NPC) the card in reach. Keeps the line after.
  */
-function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null; keep: () => void } {
+function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null } {
   if (MixinApi.isHasLine(actor)) {
     // The bank issues: the person's own wallet, no carrier needed. It rides
     // the body's snapshot; the link is rebuilt from the accounts at login.
-    return { cred: actor.ensureCredential("payment"), keep: () => undefined };
+    return { cred: actor.ensureCredential("payment") };
   }
-  return { cred: reachableCredential(actor), keep: () => undefined };
+  return { cred: reachableCredential(actor) };
 }
 
 /**
@@ -1397,11 +1397,8 @@ function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): 
 /** Link a freshly-opened account onto the owner's line (best-effort). */
 function autoLinkToWallet(actor: Stuff | null, accountId: string): void {
   if (!actor) return;
-  const { cred, keep } = issuedPaymentCredential(actor);
-  if (cred) {
-    cred.linkAccount(accountId);
-    keep();
-  }
+  const { cred } = issuedPaymentCredential(actor);
+  if (cred) cred.linkAccount(accountId);
 }
 
 /**
@@ -2927,20 +2924,18 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.linkAccount}. */
   @CallSecurity(BankingApiCallers)
   public linkAccount(actor: Stuff, accountId: string): boolean {
-    const { cred, keep } = issuedPaymentCredential(actor);
+    const { cred } = issuedPaymentCredential(actor);
     if (!cred) return false;
     cred.linkAccount(accountId);
-    keep();
     return true;
   }
 
   /** See {@link BankingApi.unlinkAccount}. */
   @CallSecurity(BankingApiCallers)
   public unlinkAccount(actor: Stuff, accountId: string): void {
-    const { cred, keep } = issuedPaymentCredential(actor);
+    const { cred } = issuedPaymentCredential(actor);
     if (!cred) return;
     cred.unlinkAccount(accountId);
-    keep();
   }
 
   /** See {@link BankingApi.deposit}. Coin → vault, balance credited (1:1). */

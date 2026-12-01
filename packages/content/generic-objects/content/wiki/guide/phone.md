@@ -6,6 +6,7 @@ tags:
 - comms
 related:
 - guide:how-to-write-here
+- guide:apps
 ---
 # Your phone {#your-phone}
 
@@ -39,16 +40,15 @@ you can.
 
 ## Apps {#apps}
 
-What a phone does is what it runs. `apps` lists them; `apps install` and
-`apps uninstall` change them. **Messages** is the one that carries `dm` —
-uninstall it and your messages are held until you put it back.
+Your apps aren't on the phone. They're **yours**, part of your line, and the
+phone only shows them. Lose the phone or buy another and the apps are all
+still there. `apps` lists them; `apps install` and `apps uninstall` change
+them. **Messages** carries `dm`, and like the **Wallet** it can't be
+uninstalled. See [[Apps and the Exchange]].
 
-Some apps bring **commands** with them. While you carry the phone they are
-yours to type; leave it in a pack, switch it off or let it die, and the
-command tells you why it will not go — the same as a message would.
-**Broadcast** (`apps install broadcast on phone`) is one: it gives you
-`program`, to file a show of your own, and `rodney`, to run it on the air.
-A broadcast desk gives you the same two while you sit at it.
+Some apps bring **commands** with them. They're yours to type while a phone
+shows your line. Leave it in a pack, switch it off or let it die, and the
+command tells you why it won't go, the same way a message does.
 
 ## Charging {#charging}
 

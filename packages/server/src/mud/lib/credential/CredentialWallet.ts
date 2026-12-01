@@ -2,11 +2,12 @@
  * CredentialWalletMixin — one holder, many credentials-as-data.
  *
  * A keyed store of {@link Credential} records (one per {@link CredentialKind}).
- * Base-agnostic, so it composes around BOTH an incorporeal hosted
- * {@link WalletApp} (the born-with "wallet app") and a corporeal
- * card `Thing` (`PaymentCard` / `TravelCard`) — one scan (the MQL `reachable`
- * pool filtered on {@link MixinApi.isCredentialWallet}) finds the holder in
- * either base.
+ * Base-agnostic, so it composes around BOTH a person (`Avatar` — the
+ * character's own credentials, the Exchange build) and a corporeal card
+ * `Thing` (`PaymentCard`) — one scan (the MQL `reachable` pool filtered on
+ * {@link MixinApi.isCredentialWallet}) finds the holder in either base. A
+ * holder PRESENTS a credential through {@link CredentialWallet.presentCredential}
+ * (a person only while a carrier shows their line); issuers write directly.
  *
  * It is a **dumb store**: it knows nothing about what any credential *means*.
  * The semantics live in the smart consumers that already exist — `BankingApi`

@@ -37,10 +37,12 @@ import { WorldClockApi } from '../../api/worldclock';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { PersistableApi } from '../../api/persistable';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { GrammarApi, type NameAnswer } from '../../api/grammar';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Money } from '../banking/Money';
 import { Refusal, type RefusalFacts } from '../errors';
+import { SecurityError } from '../security/errors';
 import type { AetherHost } from './AetherHost';
 import type { CredentialByKind, CredentialWallet } from '../credential/CredentialWallet';
 import type { CredentialKind, LicenseState, SerializedCredential } from '../credential/Credential';
@@ -497,21 +499,41 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     }
 
     /**
+     * Can this person be charged right now? Only by their own act (the
+     * settlement charges the ACTOR — never let another's act pay for this
+     * line), and only while something shows their line (no carrier, no
+     * account at a till).
+     */
+    private canBeCharged(): boolean {
+      const actor = ExecutionContextApi.getActor() as Stuff | null;
+      return actor !== null && actor.stuffId === (this as unknown as Stuff).stuffId && this.lineReach(null).ok();
+    }
+
+    /**
      * Sell the license `listing` costs now, through the Exchange (the
      * publisher's leg, its cut, the makers' royalty — one charge), then
-     * grant it. Throws the settlement's refusal when it cannot clear.
+     * grant it. Returns a `Refusal` when the sale cannot clear — raised
+     * BEFORE anything posts (the settlement posts all its legs or none).
+     * ⚠ Anything thrown after posting propagates as it is: it is never
+     * re-worded into "nothing was charged".
      */
-    private async buy(listing: StoreApp): Promise<void> {
+    private async buy(listing: StoreApp): Promise<Refusal | null> {
       const works = this.getWorks();
-      if (works === null) throw new Error('HasLine.buy: no Exchange to sell it');
+      if (works === null) return new Refusal('no-exchange', { app: this.nameOf(listing.path) });
+      if (!this.canBeCharged()) return new Refusal('app-unaffordable', { app: this.nameOf(listing.path), price: `${listing.price}z` });
       const price = Money.of(listing.price, await this.currency());
-      await works.sell({
-        listing: listing.key,
-        price,
-        publisher: listing.publisher,
-        makers: this.lineReach(null).makers(),
-        reason: `app: ${this.nameOf(listing.path)}`,
-      });
+      try {
+        await works.sell({
+          listing: listing.key,
+          price,
+          publisher: listing.publisher,
+          makers: this.lineReach(null).makers(),
+          reason: `app: ${this.nameOf(listing.path)}`,
+        });
+      } catch (err) {
+        if (err instanceof Refusal) return err;
+        throw err;
+      }
       const licenses = this.ensureCredential('license');
       if (listing.license === 'subscription') {
         licenses.grant({
@@ -523,6 +545,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       } else {
         licenses.grant({ listing: listing.key, app: listing.path, kind: 'owned' });
       }
+      return null;
     }
 
     /**
@@ -535,14 +558,14 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const quote = await this.quoteInstall(path);
       if (!quote.ok) return quote;
       if (quote.due !== null && quote.listing !== null) {
-        try {
-          await this.buy(quote.listing);
-        } catch {
-          // @quiet a sale that does not clear — no account linked, too little
-          // in it — has moved nothing (the settlement posts all its legs or
-          // none), and the refusal below says so.
+        // A sale that does not clear (no account linked, too little in it,
+        // another's act, no carrier) has moved nothing, and says so.
+        if ((await this.buy(quote.listing)) !== null) {
           return refused('app-unaffordable', { app: this.nameOf(path), price: `${quote.due.minor}z` });
         }
+        // ⭐ Paid: the license is captured BEFORE the app stands up, so a
+        // failure installing it never leaves a license trailing the ledger.
+        await PersistableApi.captureHostOf(this as unknown as Stuff);
       }
       const app = await this.installApp(path);
       if (quote.due !== null) await PersistableApi.captureHostOf(this as unknown as Stuff);
@@ -599,19 +622,23 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
      */
     async renewDue(): Promise<void> {
       if (this.cannotSpend()) return;
+      // Only by the person's own act, with their line shown (no renewal at
+      // login, none charged to whoever else is acting): left untried, it is
+      // attempted at their next command.
+      if (!this.canBeCharged()) return;
       const due = this.dueUntried();
       if (due.length === 0 || this.getWorks() === null) return;
+      // ⚠ Marked tried BEFORE the first await: two overlapping calls never
+      // buy the same term twice.
+      for (const { mark } of due) this._renewalTried.add(mark);
       let changed = false;
-      for (const { listing, mark } of due) {
-        this._renewalTried.add(mark);
+      for (const { listing } of due) {
         const row = (await this.listings()).find((l) => l.key === listing);
         if (!row || row.license !== 'subscription') continue;
-        try {
-          await this.buy(row);
+        if ((await this.buy(row)) === null) {
           changed = true;
           this.tellSelf(`Your ${this.nameOf(row.path)} subscription renewed: ${row.price}z for ${row.termDays} days.`);
-        } catch {
-          // @quiet the person is told: the sale did not clear, so it lapses.
+        } else {
           this.tellSelf(`Your ${this.nameOf(row.path)} subscription lapsed — your account couldn't cover ${row.price}z. \`apps install ${listing}\` renews it.`);
         }
       }
@@ -620,9 +647,17 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
 
     /**
      * Set the subscription bought from `listing` paid through `paidThroughS`
-     * (a plain setter — the drive stages a term's end with it). Captured.
+     * — the drive stages a term's end with it (`testharness stage`). Captured.
+     *
+     * ⚠ A staging seam ONLY: in a world somebody plays in it is refused
+     * (it would be a free subscription forever). `@TestOnly` cannot mark an
+     * instance method, so it asks the same question itself.
      */
     async setLicenseTerm(listing: string, paidThroughS: number): Promise<boolean> {
+      const { SecurityApi } = await import('../../api/security');
+      if (!SecurityApi.isTestEnvironment()) {
+        throw new SecurityError('HasLine.setLicenseTerm is a test seam (`testharness stage`): refused in a world somebody plays in.');
+      }
       const ok = this.getCredential('license')?.setPaidThrough(listing, paidThroughS) ?? false;
       if (ok) await PersistableApi.captureHostOf(this as unknown as Stuff);
       return ok;

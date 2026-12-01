@@ -27,8 +27,9 @@
  * `app-listing` document, `TemplateApi.appStore()`), read by the line.
  *
  * Finding an app is not a bespoke method: it rides the MQL `reachable`
- * seed (self + own hosted apps + carried hosts). Identity-bound reads
- * scan `getHostedApps()` directly.
+ * seed (self + own hosted apps). Identity-bound reads scan
+ * `getHostedApps()` directly. Composed by `Avatar` only: a person's apps
+ * are the character's (the Exchange build).
  */
 
 import type { MixinConstructor, FieldMeta } from '../mixin';

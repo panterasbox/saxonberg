@@ -3,16 +3,15 @@
  *
  * The default cybernetic implant every un-attuned Avatar bootstrap-
  * installs. Taps the aether so the bearer becomes **attuned** — able to
- * perceive aether transmissions and to *host* apps (comms,
- * the travel credential), which `Avatar.installDefaultLoadout` injects.
+ * perceive aether transmissions — and, seated, shows its bearer's line
+ * (their apps and credentials, which are the character's own).
  * Composes:
  *   - SlottableMixin → can be placed in a Slotted host's slot.
  *   - TangibleMixin → small physical object with mass + material.
  *   - AugmentMixin → confers `AetherMixin` (attunement) when installed.
  *
- * The implant is purely the attunement conferrer now — it no longer
- * carries any credential directly (those live in the hosted
- * `WalletApp`).
+ * The implant carries no credential and hosts no app: both are the
+ * person's (the Exchange build).
  *
  * Hardened (per the augmentation slate's Wave 1 framing): no power
  * state, no fuel, no failure modes, no removal procedure in v1. A
@@ -32,10 +31,6 @@ import { AugmentMixin } from '../../lib/augmentation/Augment';
 import { LineCarrierMixin } from '../../lib/augmentation/LineCarrier';
 import { TemplatePaths } from '../../lib/paths';
 
-// The baseline implant confers attunement only — credentials are no
-// longer carried here. They live in the hosted `WalletApp`
-// that `Avatar.installDefaultLoadout` injects into the host alongside
-// the comms + forums updates. One conferrer, apps carry the rest.
 // ⭐ A line carrier (the Exchange build): seated, it shows its person's line
 // — every app on it — straight to the mind (`manifestsAs: known`). It hosts
 // nothing itself; the apps live on the line.

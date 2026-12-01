@@ -25,6 +25,7 @@ import { AetherHostMixin } from '../AetherHost';
 import { CredentialWalletMixin } from '../../credential/CredentialWallet';
 import { AppWorksMixin, type AppSale } from '../AppWorks';
 import { PersistableApi } from '../../../api/persistable';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { Idea } from '../../stuff/Idea';
 import { Refusal } from '../../errors';
 import { StuffApi } from '../../../api/stuff';
@@ -42,11 +43,13 @@ import type { SettlementReceipt } from '../../banking/Charge';
 const KEEPER = '/test/exchange/works';
 const NOTES = '/test/exchange/app/notes';
 const PLUS = '/test/exchange/app/plus';
+const PRO = '/test/exchange/app/pro';
 const DAY = 86_400;
 
 const STORE: StoreApp[] = [
   { key: 'testbed-notes', path: NOTES, price: 10, license: 'owned', termDays: 0, publisher: '/test/exchange/publisher' },
   { key: 'testbed-plus', path: PLUS, price: 10, license: 'subscription', termDays: 30, publisher: '/test/exchange/publisher' },
+  { key: 'testbed-pro', path: PRO, price: 10, license: 'subscription', termDays: 30, publisher: '/test/exchange/publisher' },
 ];
 
 class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(CommandGiverMixin(Body)))) {
@@ -59,26 +62,36 @@ class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(CommandG
 class Exchange extends AppWorksMixin(Idea) {
   sales: AppSale[] = [];
   balance = 100;
+  /** Set: the settlement posts, then this throws (a creditor's record that fails). */
+  failAfterPosting = false;
   override async sell(sale: AppSale): Promise<SettlementReceipt> {
     if (this.balance < sale.price.minor) throw new Refusal('insufficient-funds', {});
+    // A real settlement awaits the ledger: let overlapping callers interleave.
+    await new Promise((r) => setTimeout(r, 1));
     this.balance -= sale.price.minor;
     this.sales.push(sale);
+    if (this.failAfterPosting) throw new Error('recordRepayment failed');
     return { method: 'credential' };
   }
 }
 
 let exchange: Exchange | null;
 let now = 1_000_000;
+/** Who is acting: the settlement charges the ACTOR, so a person buys by their own act. */
+let actor: Person | null = null;
 
 async function person(id: string): Promise<{ me: Person; line: Person }> {
   const me = makeStuff(() => new Person());
   stampTemplatePathForTest(me, `/platform/agent/Avatar/${id}`);
+  actor = me;
   await me.openLine();
   return { me, line: me };
 }
 
 beforeEach(() => {
   StuffApi.clearAll();
+  actor = null;
+  vi.spyOn(ExecutionContextApi, 'getActor').mockImplementation((() => actor) as never);
   now = 1_000_000;
   exchange = makeStuff(() => new Exchange());
   vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => ({ value: now }) as never);
@@ -188,7 +201,7 @@ describe('a subscription', () => {
 
   it('the royalty goes to the makers of the carriers the line reached through', async () => {
     const { me, line } = await person('h');
-    vi.spyOn(me, 'lineReach').mockReturnValue({ makers: () => ['hollis'] } as never);
+    vi.spyOn(me, 'lineReach').mockReturnValue({ ok: () => true, makers: () => ['hollis'] } as never);
     await line.install(NOTES);
     expect(exchange!.sales[0]!.makers).toEqual(['hollis']);
   });
@@ -216,5 +229,44 @@ describe('⭐ a shade cannot spend (R8)', () => {
     vi.mocked(MixinApi.isIncorporeal).mockReturnValue(false);
     await me.renewDue();
     expect(exchange!.sales).toHaveLength(2);
+  });
+});
+
+describe('⭐ money moves only by the buyer\'s own act, and is never misreported', () => {
+  it('another person\'s act cannot charge this line', async () => {
+    const { me } = await person('m1');
+    const { me: other } = await person('m2');
+    actor = other;
+    expect(await me.install(NOTES)).toMatchObject({ ok: false, reason: 'app-unaffordable' });
+    expect(exchange!.sales).toHaveLength(0);
+  });
+
+  it('a renewal is not attempted at login (no act of the person): it waits for their next command', async () => {
+    const { me } = await person('m3');
+    await me.install(PLUS);
+    now += 31 * DAY;
+    actor = null;
+    await me.renewDue();
+    expect(exchange!.sales).toHaveLength(1);
+    expect(me.hasRenewalDue()).toBe(true);
+    actor = me;
+    await me.renewDue();
+    expect(exchange!.sales).toHaveLength(2);
+  });
+
+  it('⭐ an error after the money moved is never reported as "nothing was charged"', async () => {
+    const { me } = await person('m4');
+    exchange!.failAfterPosting = true;
+    await expect(me.install(NOTES)).rejects.toThrow(/recordRepayment failed/);
+    expect(exchange!.sales).toHaveLength(1);
+  });
+
+  it('⭐ two overlapping renewals buy each term once', async () => {
+    const { me } = await person('m5');
+    await me.install(PLUS);
+    await me.install(PRO);
+    now += 31 * DAY;
+    await Promise.all([me.renewDue(), me.renewDue()]);
+    expect(exchange!.sales).toHaveLength(4);
   });
 });

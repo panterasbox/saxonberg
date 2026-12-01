@@ -12,18 +12,9 @@
 import App from "./App";
 import { TemplatePaths } from "../../lib/paths";
 import type { CommandContributions } from "../../api/command";
-import { MixinApi } from "../../api/mixin";
-import type { Stuff } from "../../lib/stuff/Stuff";
-import type { CredentialWallet } from "../../lib/credential/CredentialWallet";
 
 export default class WalletApp extends App {
   static readonly TEMPLATE_PATH = TemplatePaths.walletApp;
-
-  /** The person whose credentials this wallet shows — its host. */
-  getWallet(): (Stuff & CredentialWallet) | null {
-    const host = this.getHost();
-    return host !== null && MixinApi.isCredentialWallet(host) ? host : null;
-  }
 
   /**
    * The wallet app affords the payment verbs to its host. Carried via the
