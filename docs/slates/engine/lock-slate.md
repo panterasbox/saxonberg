@@ -611,8 +611,8 @@ for this build.
 ## § 9 · From the Exchange requirements **[2026-11-29]**
 
 - **The aether lock's record is your line at the Exchange**
-  ([the-exchange-requirements](../../requirements/the-exchange-requirements.md);
-  aether-devices-slate § 12.3). The Exchange build puts aether key credentials on the line; this
+  ([exchange.md](../../subsystems/exchange.md);
+  aether-devices-slate § 12.3). The Exchange build put aether key credentials on the character; this
   build makes the locks that read them.
 - ⚠ **Coverage.** locks-requirements says an aether lock *"needs coverage. Off grid or in a dead
   zone it cannot be reached by mind."* aether-devices-slate § 1 decided the field has **no**

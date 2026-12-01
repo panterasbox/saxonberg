@@ -1,6 +1,7 @@
 /**
  * ⭐⭐ **The Exchange — the blocking drive, scaffold half** (the Exchange
- * build; `docs/requirements/the-exchange-requirements.md` § The drive),
+ * build, MR !742; its requirements' § The drive — the built model is
+ * `docs/subsystems/exchange.md`),
  * against the real socket, standing in the testbed and naming no locality
  * or firm. Its content half (Goodkin's app, the TPA, the dorm key, the bar)
  * rides `aether-devices.dirty.wire.test.ts`, which already names shipped

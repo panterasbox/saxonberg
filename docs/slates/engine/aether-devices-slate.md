@@ -9,10 +9,11 @@
 > **Left:** `help ask` and the social promise (§ 1 → guarantees-of-play-slate, customer service) ·
 > the screen cleanup (§ 6 → display-manifestation-slate) · calls designed, not built (§ 7) · the
 > *power it down* law and the town's node (§ 9 → the epoch build, content-declaration-slate § 3.0) ·
-> the original question: instruments driven by mind (§ 10) · ⭐⭐⭐ **the Exchange** (§ 12, designed
-> 2026-11-24): apps on your line, never on a person or a device; one app store and identity
-> authority, TPA-shaped; corpos make hardware only; how an app's verbs show
-> **Size:** design (§§ 7, 10); a build (§ 12); the rest rides other slates
+> the original question: instruments driven by mind (§ 10) · the Exchange's leftovers (§ 12 —
+> **built** by the Exchange build, MR !742, 2026-12-01: apps, licenses and aether credentials are
+> the character's, a carrier shows them, installing is buying; reference
+> [exchange.md](../../subsystems/exchange.md) § Deferred, and the follow-ups in issue #191).
+> **Size:** design (§§ 7, 10); the rest rides other slates
 
 ## 0. The asks
 
@@ -729,8 +730,8 @@ explain itself then I'd rather it be magic that can run on any epoch."* It needs
 
 ### 12.10 Reuse ledger for the plan — the Exchange build **[2026-11-29]**
 
-Requirements: [the-exchange-requirements](../../requirements/the-exchange-requirements.md). Every
-row is one the plan must account for.
+Requirements: the Exchange build's (retired at merge, MR !742; the built model is
+[exchange.md](../../subsystems/exchange.md)). Every row was one the plan accounted for.
 
 | concept | already does it | this build |
 |---|---|---|
