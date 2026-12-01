@@ -125,10 +125,13 @@ For each wave in order:
    often — never name a count, the roster is read from
    `package.json`).
 3. ⭐ **Check the build questions before committing** (review questions
-   B1, B4 — and ⛔ **P9–P14 for every addition the wave made**: a view or
-   schema field, a name, an Idea class, a caller branch on a mixin, a
-   member on a mixin whose header it does not fit, anything that moves or
-   decides invisibly; a failure is fixed in the wave, never relayed): did this wave add a mixin, Api, class, hook, registry or
+   B1, B4 — and ⛔ **P10–P13 for every addition the wave made** (an Idea
+   class, a caller branch on a mixin, a synonym for an existing call, a
+   member on a mixin whose header it does not fit) **and P16, the
+   boundary**: a command, option, output line, name or setting the
+   requirements' surface does not list is a **product gap** — stop and
+   ask the owner; never invent it in the wave. A failure is fixed in the
+   wave, never relayed): did this wave add a mixin, Api, class, hook, registry or
    document kind the plan's **New substrate** list does not have? If
    so, fold it into what already does the job, or re-plan the wave in
    place with a line saying why it is genuinely new — and re-check the
@@ -171,6 +174,21 @@ The description carries:
 ⚠⚠ **Anything the user waits on must justify itself in the message that
 makes them wait** — what it is, why their next step cannot start
 without it, how long. If you cannot write that sentence, hand over now.
+
+### ⭐⭐ A wave agent's brief carries the doctrine (2026-11-30)
+
+When a wave (or any piece of the build) is delegated to a subagent, **the subagent cannot read memory** and will not
+retrieve a rule buried in a long doc — the moderation build's wave agents never saw the command doctrine, and the
+process profile found this behind its repeat failures ([process-profile](../../../docs/process-profile.md), *why the
+rules did not hold* 5). So every delegated brief includes, inline:
+
+1. **The requirements' surface** that the wave touches — the command sheet rows and the transcript lines, verbatim.
+2. **The boundary** — anything perceivable not in the surface is a product gap: stop and report it, never invent it.
+3. **The review questions for the wave's phase** — P10–P13 and P16, B1–B4 — as the questions themselves, not a link.
+4. **The memories that bear on the wave** — read them yourself and paste the rules that apply (a command build gets the
+   command doctrine; a persistence change gets the persistence rules).
+5. **What to check before reporting** — the lint family, and that a red gate is its own work, never "pre-existing"
+   without proof.
 
 ### ⭐ Fix, fix, fix — then verify (2026-11-30)
 
