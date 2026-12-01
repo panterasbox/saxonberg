@@ -146,13 +146,23 @@ async function hours(n: number, ...readers: Session[]): Promise<void> {
   }
 }
 
+/** Moderation's first-hour bucket (burst 3, 4 a minute) would gate a
+ * drive's fresh characters talking; this drive is about sleep, so it is
+ * widened for the run and put back after. */
+const AUTOMOD: Array<[string, string, string]> = [
+  ['moderation.automod.newAccount.burst', '100', '3'],
+  ['moderation.automod.newAccount.perMinute', '100', '4'],
+];
+
 beforeAll(async () => {
   wiz = await Session.open('founder', { startLocation: HALL, wizard: true });
   opened.push(wiz);
   await wiz.drainProse();
+  for (const [key, wide] of AUTOMOD) expectOk(await wiz.cmd(`config ${key} ${wide}`));
 }, 300_000);
 
 afterAll(async () => {
+  for (const [key, , seed] of AUTOMOD) await wiz.cmd(`config ${key} ${seed}`).catch(() => undefined);
   await unpinWeather(YARD).catch(() => undefined);
   for (const s of opened) s.close();
 });
