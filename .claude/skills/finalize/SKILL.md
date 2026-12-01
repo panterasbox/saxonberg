@@ -65,6 +65,15 @@ read the code path) or PLAUSIBLE. Always include these asks:
 - **leftovers** — dead code and stale names from approaches review replaced;
 - **P5 and P17** — controllers deciding, and events or broadcasts wider than
   their audience.
+- ⭐ **Duck typing (P4)** — the owner's first pet peeve, and **especially the
+  shapes `lint:duck-typing` cannot see**: a truthiness probe (`if (x.getFoo)`,
+  `x.getFoo && x.getFoo()`), a method pulled out through a structural cast
+  (`const get = (x as { getHolder?: … }).getHolder`), a cast to a method shape
+  called without `?.`, `Reflect.has` / `hasOwnProperty` on a method name. Each
+  wants the predicate (`MixinApi.isX`), a protocol mixin with a refusing
+  default, or an interface the compiler checks. ⚠ The lint is a **ratchet**:
+  a branch can add a probe while removing one elsewhere and stay green — so
+  the audit reads the **diff**, not the count.
 
 Verify each CONFIRMED finding in the code yourself before acting on it, fix in
 place, and put any finding that needs a values call to the owner. *Evidence:*
