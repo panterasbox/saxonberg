@@ -36,6 +36,11 @@ async function sayAwaiting(page: Page, cmd: string, reply: RegExp, timeout = 40_
 /** The `which` card's line section, as a person reads it — and whether it is greyed. */
 async function lineSection(page: Page): Promise<{ text: string; dim: string }> {
   const section = page.getByTestId('which-line').last();
+  // Narrower than one card unit, the right column is a strip of chips: a
+  // person clicks the `which` chip to open the card beside the terminal.
+  if (!(await section.isVisible())) {
+    await page.getByTestId('glance-chip').filter({ hasText: /^which$/ }).last().click();
+  }
   await expect(section).toBeVisible({ timeout: 30_000 });
   return { text: await section.innerText(), dim: (await section.getAttribute('data-dim')) ?? '' };
 }
@@ -64,10 +69,17 @@ test.describe('the Exchange build, in a browser', () => {
       // ── 5. Buying: an account, the reserve's money, the price asked in the bar, `yes` ──
       await sayAwaiting(A, 'bank open', /account/i);
       const f = await openWorldAsFounder(browser, { startLocation: BANK });
-      await sayAwaiting(f.page, `reserve override 100 to ${w.handle} "e2e: the Exchange walk"`, /100/);
+      await sayAwaiting(f.page, `reserve override 100 to ${w.handle} "e2e: the Exchange walk"`, /mints 100 zorkmids/);
       await f.close();
-      await sayAwaiting(A, 'apps install testbed-notes', /Buy testbed-notes for 10z, yours to keep\?/);
-      expect(await sayAwaiting(A, 'yes', /You buy Notes for 10z/)).toMatch(/You buy Notes for 10z/);
+      // The price is asked IN THE COMMAND BAR (a prompt with Yes / No), never
+      // in the transcript: a person reads it there and clicks Yes.
+      const before = await transcript(A);
+      await runCommand(A, 'apps install testbed-notes');
+      await expect(A.getByText(/Buy (testbed-)?notes for 10z, yours to keep\?/i).first()).toBeVisible({ timeout: 40_000 });
+      await A.getByRole('button', { name: 'Yes', exact: true }).click();
+      await expect
+        .poll(async () => (await transcript(A)).slice(before.length), { timeout: 40_000 })
+        .toMatch(/You buy Notes for 10z/);
       expect(await sayAwaiting(A, 'apps', /Notes/)).toMatch(/Installed:.*Notes/);
 
       // ── 8. A dead phone: the refusal names the link; the card's section greys ──
