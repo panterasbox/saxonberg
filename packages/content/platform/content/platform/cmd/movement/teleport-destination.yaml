@@ -17,6 +17,7 @@ examples:
     note: Ride a travel network to a stop it serves
 validators:
   - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
 args:
   # Where to go. A node reads the RAW token as a local stop keyword;
   # free movement resolves it as an MQL target; the anchored spell

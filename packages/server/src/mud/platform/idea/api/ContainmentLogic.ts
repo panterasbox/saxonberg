@@ -522,6 +522,8 @@ function crossStory(item: ContainableStuff, wasOut: boolean, awaySince: number):
     return;
   }
   rebaseSubtree(item as unknown as Stuff, awaySince, now, 0);
+  // ⭐ Back in the story: the thing answers its return (an NPC slept there).
+  if (awaySince > 0 && now > awaySince) (item as unknown as Stuff).onReturnedToStory(now - awaySince);
 }
 
 /** Does anything in this subtree carry its own out-of-story stamp? */
@@ -541,16 +543,7 @@ function rebaseSubtree(node: Stuff, inheritedSince: number, now: number, depth: 
   const own = MixinApi.isContainable(node) ? node.getOutOfStorySinceS() : 0;
   const since = own > 0 ? own : inheritedSince;
   const delta = since > 0 ? Math.max(0, now - since) : 0;
-  if (delta > 0) {
-    const target = node as unknown as Record<string, unknown>;
-    const meta = MixinApi.getAllFieldMeta(node.constructor as never) as Record<string, { clock?: unknown }>;
-    for (const [field, entry] of Object.entries(meta)) {
-      if (entry?.clock !== 's') continue;
-      const v = target[field];
-      if (typeof v === 'number' && v > 0) target[field] = v + delta;
-    }
-    node.rebaseClocks(delta);
-  }
+  if (delta > 0) node.shiftOwnClocks(delta);
   if (since > 0) WorldClockApi.rebaseHost(node, delta);
   if (own > 0 && MixinApi.isContainable(node)) node._setOutOfStorySinceS(0);
   if (MixinApi.isContainer(node)) {

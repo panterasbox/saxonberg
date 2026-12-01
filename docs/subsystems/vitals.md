@@ -91,7 +91,7 @@ interface Vitals {
 
   // Derived readouts — computed every call, NEVER stored/cached
   getConditionBand(): ConditionBand;             // healthy…critical…dead
-  getConsciousness(): Consciousness;             // conscious/unconscious/dead
+  getConsciousness(): Consciousness;             // conscious/asleep/unconscious/dead (sleep.md)
 
   // Anatomy — resolves instance-delta → BodyPlan structure
   getParts(): ResolvedBodyPart[];
@@ -330,7 +330,7 @@ the row under `/platform/idea/Condition/pathogen/` declares
 `pathogenBehavior.reach: 'infect'`. `reconcileConditions` grows it at a
 NET rate — the organism's authored in-host growth against the body's own
 clearance — closed-form logistic, with full presence-freeze parity
-(linkdead re-stamp, far-past guard). See
+(linkdead re-stamp; the far-past guard is retired for every body (sleep D14)). See
 [spoilage.md](./spoilage.md).
 
 The distinction from `stage` is the whole of it: `stage` is the banded
@@ -513,8 +513,8 @@ The transition driver this doc deferred now exists — see
   (condition Kind E) + the `dying` `ConditionBand` between `critical` and
   `dead`. A floored vital reads `dying`, not `dead`: a rescued body must
   not still read as a corpse.
-- **The dying arm of `reconcileConditions` opts OUT of the linkdead freeze
-  and the far-past guard.** Every other arm opts in. Inheriting either
+- **The dying arm of `reconcileConditions` opts OUT of the linkdead freeze.**
+  Every other arm opts in (and the far-past guard is retired for every body (sleep D14)). Inheriting either
   would make disconnecting a cure for death; the divergence is commented at
   the site and pinned by a test that also asserts a bleeding body in the
   same fixture still freezes.
@@ -537,3 +537,4 @@ The transition driver this doc deferred now exists — see
   `needs`, stood at boot),
   the warm selects by infix + class so a pack may ship a condition, and the
   sync reads throw on a cold row (§ Conditions, kind A).
+- **Sleep build (2026-11-30, MR !756).** `Consciousness` gains `asleep` (an affliction declaring the `sleep` effect, read last before `conscious`); `fallAsleep`/`wake`/`isSleeping`/`restRead` on the mixin; the far-past guard is retired from every arm; the night is `Character.sleepThroughAbsence`. See [sleep.md](./sleep.md).

@@ -711,7 +711,7 @@ established as load-bearing, in both directions:
   chunk 3000 → 14400 changed the runtime by 0.1% (74.11s → 74.04s).
 - It also **broke the test**: gaps beyond
   `MAX_REASONABLE_GAP_SEC` (4 game-hours) hit the far-past absence
-  guard and integrate *nothing*, so the body never starved
+  guard (retired since, sleep D14) and integrate *nothing*, so the body never starved
   (`expected null to be 'starvation'`).
 
 One 60-second slice costs ~24ms. The test must cross a 24-game-hour
@@ -1314,8 +1314,8 @@ topping `satiation`, `hydration` and `vitamin-c` up — a balanced diet:
 fed bread and water through a game year, run 20's brickmaker and the
 founder both bled to death of **scurvy**). The founder is fed too: every
 drive's settle probe opens it where the drive works. ⚠ Why four hours:
-a body's heat regulation treats a gap past `MAX_REASONABLE_GAP_SEC` (4 h)
-as ABSENCE and sheds nothing over it, while a hyperthermia it already
+a body's heat regulation treated a gap past `MAX_REASONABLE_GAP_SEC` (4 h;
+the guard is retired since, sleep D14) as ABSENCE and sheds nothing over it, while a hyperthermia it already
 carried keeps counting — run 22's liner rested eight hours after a day
 at the pick and died of the work's own heat. ⛔ Not an `eval`, for the clock's
 reason: a reserve top-up reconciles the body, the reconcile reads the

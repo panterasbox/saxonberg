@@ -87,8 +87,6 @@ export interface FacultyView {
 
 /** Faculty dials with seeded-literal fallbacks (pre-warm / test safe). */
 const FACULTY_GUARDS = {
-  /** Far-past absence guard (game-seconds) — the metabolism/thermal guard. */
-  MAX_REASONABLE_GAP_SEC: 4 * 3600,
   OVERCHANNEL_CLEAR_THRESHOLD: 0.5,
   /**
    * Satiation (%) and hydration (%) spent per mana point recovered.
@@ -284,11 +282,7 @@ export function CasterMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.facultyClockStamp = nowS;
         return;
       }
-      // Far-past guard: absence, drop the gap.
-      if (elapsed > FACULTY_GUARDS.MAX_REASONABLE_GAP_SEC) {
-        this.facultyClockStamp = nowS;
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
 
       this._reconcilingFaculty = true;
       try {

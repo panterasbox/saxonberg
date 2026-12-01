@@ -1,0 +1,4 @@
+# Already asleep (sleep D3) — `sleep` again, or a body verb while asleep.
+facts: {}
+says: "You are asleep."
+topic: act.deed

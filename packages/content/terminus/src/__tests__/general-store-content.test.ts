@@ -435,6 +435,8 @@ describe("general-store content integrity", () => {
     "/system/transport/thing/HaulageRig",
     // The bed and the armchair are `Chair`s made of parts (frame + cushion).
     "/platform/thing/Chair",
+    // The sleep build's bedroll: a Chair that folds, carried (not fixed).
+    "/platform/thing/FoldingChair",
     "/platform/thing/Fitting",
     "/platform/thing/Chest",
     "/generic-objects/thing/SconceLamp",

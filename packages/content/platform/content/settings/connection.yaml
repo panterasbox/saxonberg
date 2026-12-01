@@ -1,0 +1,13 @@
+# connection — application settings shipped by the platform pack (the
+# `settings` kind: merge-missing — a key the app_settings singleton lacks is
+# merged in; a value the operator changed via `config` is never touched).
+settings:
+  # ⭐ A dropped connection is HELD (sleep D13, owner 2026-11-29): the body
+  # stands where it was, frozen as linkdead bodies always have been, for
+  # this many real milliseconds — two hours, the length of a livestream, so
+  # a streamer whose line drops mid-show keeps their place. A return inside
+  # it finds the same body. When it ends, the drop becomes a sign-out and
+  # the night is billed from the moment of the drop. See
+  # docs/subsystems/connection.md.
+  - key: connection.dropGraceMs
+    value: "7200000"

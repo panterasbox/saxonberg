@@ -20,6 +20,8 @@ examples:
     note: Go over your whole surroundings
   - cmd: search the bookshelf
     note: Rummage one thing deeply
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

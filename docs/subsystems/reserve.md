@@ -150,3 +150,7 @@ it.
 - [collections.md](./collections.md) — the keyed-Map surface
 - [magic.md](./magic.md) — mana as the shipped magic-side reserve on
   this axis (`CasterMixin`)
+
+## History
+
+- **Sleep build (2026-11-30, MR !756).** A `sleep` reserve (`SLEEP_RESERVE_KEY`, 100 = fully slept, no floor effect) installs on every `Character`, not in `defaultBiological()`: animals carry none yet (organism-sleep-slate). See [sleep.md](./sleep.md).

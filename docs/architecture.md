@@ -229,7 +229,10 @@ adding.
   words, and a vocabulary each pack declares for itself is two
   vocabularies. Success is deliberately *not* in the list: a working
   supply reports `null`, so "fine" can never be mistaken for a named
-  state. ⭐⭐ `lib/behavior/Urgency.ts` and
+  state. ⭐ `lib/creature/FeltLadder.ts` (the sleep build) is a value class
+  over an ordered band list: *speak once per worsening, once on recovery*,
+  the cue rule breath and sleepiness share (runtime state, never
+  persisted). ⭐⭐ `lib/behavior/Urgency.ts` and
   `lib/employment/CallPolicy.ts` (the agent-coordination build) are the pair
   that shows why both halves of this category are one category. `Urgency` is a
   **value class over a vocabulary**: four bands (`idle` · `wanted` ·

@@ -1,0 +1,18 @@
+verbs: [wake]
+category: posture
+controller: /platform/idea/cmd/posture/WakeController
+description: "Wake up — or shake a sleeper awake."
+help: |
+  Bare `wake` wakes you. Name someone (`wake ada`) to shake them
+  awake; you have to be awake yourself, and within reach.
+
+  A sleeper also wakes to their own name said aloud, or when they are
+  hurt. See `help sleep`.
+validators:
+  - /lib/command/validators/requiresAnimate
+args:
+  - name: target
+    type: object
+    required: false
+    scope: ["$focus", "~reachable"]
+    requires: [VitalsMixin]

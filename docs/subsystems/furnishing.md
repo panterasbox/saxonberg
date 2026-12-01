@@ -398,10 +398,12 @@ never who you are.
 
 ## Sleep as logout
 
-Metabolism already recovers by `posture × restQuality`, reconciled on read.
-The shipped rest model simply **does not stop at disconnect**: log out
-lying on a good bed and the next reconcile integrates the elapsed hours at
-that bed's multiplier. Parity, never a bonus, and never below the floor.
+⭐ Shipped as **logout is a night** ([sleep.md](./sleep.md)): at the return
+the away time is billed as at most one night asleep where the body lies, at
+the rest read of that place: the bed's `restQuality` as kept (soiled beds
+rest worse), what the body wears, and the night's heat (a bed's `warmth` is
+in its air). Then basal food and water to a floor. A bed you own is the
+better night, and the night's sweat lands on it.
 
 The one piece of engine work: `PosedMixin` persists the posture, but
 `getOccupiedHost()` is a **live scan**, so the bed was gone on restore and

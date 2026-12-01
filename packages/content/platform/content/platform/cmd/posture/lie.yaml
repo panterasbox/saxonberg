@@ -9,7 +9,8 @@ help: |
   lie on that instead, if it can hold someone lying down.
 
   Lying is a posture and stays put until you change it. Get back
-  up with `stand`, or shift to `sit` or `kneel`.
+  up with `stand`, or shift to `sit` or `kneel`. Lying down, you
+  can `sleep`.
 
   In deep water, `lie` lies you back on the water to rest:
   staying up costs nothing while you float, if you can swim at all and
@@ -20,6 +21,7 @@ validators:
   - /lib/command/validators/requiresPosed
   - /lib/command/validators/requiresSlottable
   - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

@@ -1,0 +1,7 @@
+# Asleep with only a phone to send through (sleep D6): a screen needs eyes.
+# An implant, a worn headset or your own attunement sends asleep.
+facts:
+  kept: text?
+  cap: text?
+says: "Your phone is in your hand, and you are asleep.{% if kept %} Held — it goes when you wake.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
+topic: speech.comms

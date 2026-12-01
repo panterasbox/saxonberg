@@ -397,7 +397,14 @@ export class Creature extends CreatureBase {
       read: (stuff) => {
         const c = stuff as Creature;
         const pain = PAIN_WORD[c.feltPain().band];
-        return { ...c.bodyState(), build: c.bodyBuildPhrase(), ...(pain ? { pain } : {}) };
+        // ⭐ Asleep shows first on the row (sleep D8).
+        const asleep = c.isSleeping() && c.getConsciousness() === 'asleep';
+        return {
+          ...c.bodyState(),
+          build: c.bodyBuildPhrase(),
+          ...(pain ? { pain } : {}),
+          ...(asleep ? { asleep: true } : {}),
+        };
       },
     },
   ];

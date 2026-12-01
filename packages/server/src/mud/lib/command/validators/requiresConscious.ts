@@ -68,6 +68,8 @@ const validator: CommandValidator = (context) => {
   if (torpid) {
     return `${name} is too cold and torpid to do that.`;
   }
+  // ⭐ Asleep (sleep D4) — its own wording, ahead of *not conscious enough*.
+  if (giver.isSleeping() && giver.getConsciousness() === "asleep") return "You are asleep.";
   return `${name} is not conscious enough to do that.`;
 };
 

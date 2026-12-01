@@ -255,9 +255,7 @@ the other. ⚠ A row's `commandContributions:` is dead silently.
   `intervene` alias.
 - **`name <animal> <name>`** — the name and the title in one act:
   `setName` (public to everybody — an animal's name is not a person's)
-  and `stampChattel` (title, chain of title, and the moment its clock
-  starts integrating your absences — `integratesLongAbsence() =
-  isChattel && isStamped`). ⭐ **Naming confers no persistence**
+  and `stampChattel` (title and chain of title). ⭐ **Naming confers no persistence**
   (persistence-model D8, 2026-11-24): the animal already keeps itself if
   it is kept (below), and the name is captured with it. Two gates, one sentence: bond ≥ `NAME_BOND` and *it has
   followed you home at least once* — *"It has not chosen you."* Witnessed

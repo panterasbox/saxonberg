@@ -223,3 +223,41 @@ describe('reading needs sight (D9)', () => {
     expect(ana.receptionRefusal(dmFrame('x'))).toBe('cannot-see');
   });
 });
+
+describe('asleep — the mind is open, a phone is not (sleep D6)', () => {
+  beforeEach(() => {
+    StuffApi.clearAll();
+    buildAllModalities();
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) =>
+      withPath(makeStuff(() => new App()), path)) as never);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  /** The fixture has no vitals: stand in a sleeper's read (the drive and
+   * `Vitals.sleep.test` stage the real condition). */
+  function asleep(p: Person): void {
+    const isVitals = MixinApi.isVitals.bind(MixinApi);
+    vi.spyOn(MixinApi, 'isVitals').mockImplementation(((o: Stuff) => o === (p as unknown as Stuff) || isVitals(o)) as never);
+    (p as unknown as { getConsciousness(): string }).getConsciousness = () => 'asleep';
+    (p as unknown as { isSleeping(): boolean }).isSleeping = () => true;
+  }
+
+  it('through a worn tuner that needs no eyes (known), a sleeper sends', async () => {
+    const ana = makePerson('Ana');
+    await seatImplant(ana);
+    asleep(ana);
+    expect(ana.sendOrHold('dm bob in my sleep')).toBeNull();
+  });
+
+  it('through only a phone (read), the send is held, named asleep', async () => {
+    const ana = makePerson('Ana');
+    const phone = await seatImplant(ana);
+    phone.manifestsAs = 'read';
+    asleep(ana);
+    expect(ana.sendOrHold('dm bob zzz')).toMatchObject({ ok: false, reason: 'aether-asleep', why: 'asleep', held: true });
+    expect(ana.receptionRefusal(dmFrame('x'))).toBe('cannot-see');
+  });
+});
