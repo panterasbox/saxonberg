@@ -516,6 +516,30 @@ a second *Moderators' Guild* ad; the three drive lines. Drive steps 10, 13, 16 a
 shop). Runs: farmstead, scan-sweep, repair, trades-and-labor, scaffold, controller-liquidity, carcass-chain.
 Commit `feat(hiring): W2 — an ad, an application`.
 
+✅ **done (`326118923`).** As planned, plus: `apply()`'s two verdicts are ActRefusal-shaped (`kind` + `reason` +
+`facts`) so the controller passes them to `refuse` unworded; the org face reaches them through a new OrgCallers-gated
+`EmploymentLogic.throughVerdict` (P5). `requires.member`'s refusal carries the guild's name and has its own row
+(`hiring-not-member`, the transcript's appoint line, `who` = *You* now, the person's name for W3); gigs/band through an
+ad are `hiring-requires`. `OpeningVia` is a tagged union (`lint:duck-typing` refused `'x' in`). `boardAt.openings`
+is every opening here plus the guild-hired seats anywhere; `job ads` hides the ones reached through an ad
+(`Opening.isThroughAd`). Bare `job apply` still reads only the openings here (`noticesAt`) — with guild seats on the
+board it would turn ambiguous at the bar (step 13); a named seat or house reads the board, so `job apply for
+constable at /compact/constabulary` (a path is matched exactly) points to the guild. `fileApplication` takes the
+ticked words and one flat answer list (shared, then supplements, as `Ad.questionsFor` orders them), not
+`{answers, supplements}`. D5's live notice is in (`hiring-applied-notice`, `toldAuthority`); the sign-in half is W3.
+G8 lines modeled here (record for the MR): `job ads`' *noun at employer* for a job not the poster's, *There's
+nothing to apply to from here.*, *hires on the spot* on an opening line; `job ad`'s *Jobs:* list and *Questions:
+none.* / *N, optional.*; *Which jobs? (any of: …)*; *Applying for: hand and porter (the testbed chandlery).*;
+*Applied for … at …* for a shop; `job application`'s *Your applications:* / *You have no applications.*; *Withdrew
+your application through <ad>: <jobs>.*; the 18 rows' words. ⚠ **Found:** the client never sends an empty text
+answer (`CommandBar.tsx` `if (!draft) return;`), so *Press enter to skip* works over the wire (unit-tested) but not
+in the browser — a client change for W6/the walk. The binder takes the greedy `ad` beside `for`/`at` and an
+apostrophe (view test). Staged: the market street west of the hut, the chandlery (testbed committee) and tannery
+(founder). `lint:act-nulls` read 171 at W1's commit; two `@nothing` marks bring it to 169. `lint:wire-content`
+119 → 120 (test-only: step 13 is the bar's). Drive steps written, not run (no world boots). Runs: unit and
+controller tests only (`hiring-apply`, `job-apply-view`, `apply-clock`, `help-wanted`, `work-verbs`); the census's
+drives were not booted. The branch is 3 behind `origin/master` — not merged in this wave.
+
 **W3 — deciding, and being told** (D4, D5). `applicationsAwaiting`, `applicationFor`, `decline`; `house
 applications|application|decline`; `appoint` asks `requires`, closes the waiting row — or writes the direct
 appointment's row (D1) — tells the appointee, new line; `owedHiringNotices` and the `Avatar.enter` loop; `endedAt` in `endEmploymentImpl`. Drive steps 11, 12.
