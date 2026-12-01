@@ -96,3 +96,36 @@ miss becomes a **category** in the surface section, never a one-off rule; a repe
 
 **G. Cross-cutting refactors census their consumers.** A plan that changes a shared mechanism lists every feature that
 reads it, and its drive touches each (class 5: load-on-use and size-and-carrying broke others, found only by soak).
+
+## Context and scope — measured (2026-11-30)
+
+Every compaction in the build worktrees' transcripts (build-1 to build-4, ~4.3 GB) was scanned: when it happened, how
+full the context was, and how long the session had sat idle before it.
+
+- **196 compactions, all manual** — autocompaction has never fired in a build.
+- **Builds rarely fit one context:** across 74 build branches the median is **2 compactions per build**; 23 needed 3 or
+  more (ceramics 10).
+- **Most compactions are at the wall:** median at **887k** of a ~1M window; **79** at 950k or more — the session had
+  run out and stopped.
+
+| how full when compacted | count | waited over an hour | idle before the compact |
+|---|---|---|---|
+| at the wall (≥950k) | 79 | 21 | **~133 h** |
+| 900–950k | 8 | 1 | ~2 h |
+| 700–900k | 31 | 5 | ~65 h |
+| a faultline the owner chose (<700k) | 71 | 9 | ~583 h (breaks and overnights — not a cost of the limit) |
+
+**The cost is the wall:** ~133 hours over three months of build sessions stopped at the limit, waiting for the owner
+to compact them. **What follows:**
+
+1. **Build sessions may autocompact** — the owner: *"if it's a build agent that would be the one time where
+   autocompacting would probably be okay. what else am I gonna do the thing has to finish."* `/build` does not stop,
+   and the plan's wave notes are written to survive a compaction. (The `/config` auto-compact toggle; whether it can be
+   set per worktree is to be checked.)
+2. **Delegate waves** (`/build`'s brief rule) so the main session holds the plan and the results, not every diff —
+   untested at scale (only the moderation build has done it); **re-run this scan after two or three builds** to see
+   whether it keeps sessions off the wall.
+3. **Do not shrink builds to avoid compaction** — mid-sized builds compact too, and a smaller build pays the test tax
+   again. Scope by verification (`/requirements` step 7).
+4. **Slates are graded before requirements** — seed · sketched · designed · mostly built (`/requirements` step 1½);
+   a mostly-built slate is compacted (`compact-slate`) before it is scoped.

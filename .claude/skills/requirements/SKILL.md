@@ -92,6 +92,22 @@ files live in those subfolders, not at the `docs/slates/` root.
 Multiple slates can feed one requirements doc when the features are
 tightly coupled — a single slate sized `a build` is the common case.
 
+### 1½. ⭐⭐ Grade the slate's maturity before anything else (2026-11-30)
+
+Slates vary from hours of discussion to a passing comment saved for later, and many are half built — they look big and
+turn out to hold little that is unbuilt. The owner: *"when we run requirements we're starting from a variety of
+different settings."* So grade each seed slate first, and let the grade decide what this phase does:
+
+| grade | means | what requirements does |
+|---|---|---|
+| **seed** | a passing idea, a paragraph or two | **not ready** — it goes back to a design conversation (a lens pass, the slate filled) before requirements |
+| **sketched** | some discussion, open questions | requirements, expecting the surface (step 6½) to take most of the time |
+| **designed** | hours of discussion, rulings recorded | requirements proper |
+| **mostly built** | large, little of it unbuilt | run **`compact-slate`** on it first, then scope what is left — often a tail joined to a related build |
+
+Write the grade as one line at the top of the slate (`> **Maturity:** designed · 2026-11-30`), so the next reader does
+not have to open it to know.
+
 ### 2. Survey what already exists — at the PRODUCT level
 
 ⭐ **The codebase is a product document, and it is now far too large to
@@ -229,7 +245,20 @@ it is built.
 ### 7. Converge on scope
 
 Before drafting, confirm what's *in* and what's *out*. Closed scope —
-no open questions left for the planner. ⚠ When a question survives
+no open questions left for the planner.
+
+⭐⭐ **Scope by verification, not by feature** (2026-11-30). Time goes to the suite, the drive and the walk — one
+verification cycle is a build's fixed cost, whatever its size — so:
+
+- **Join what shares a verification.** Work the same drive steps exercise belongs in one build; splitting it pays the
+  test tax twice (the owner's *"no small builds"*, with its reason).
+- **Split only where verification splits** — disjoint drives, no shared mechanism, different packs. Never split on size
+  alone.
+- **Write a one-line scope estimate** at the top of the doc: waves, blocking-drive steps, packs touched, and whether a
+  shared mechanism changes (which adds the plan's consumer census and its drive steps).
+- **Do not shrink a build to avoid compaction.** Builds compact (median twice — [process-profile](../../../docs/process-profile.md),
+  *Context*); the answer is delegated waves and letting the build session compact itself, not a smaller build that
+  pays the test tax again. ⚠ When a question survives
 into the plan it gets closed there anyway, at a worse moment: cooking
 shipped a commit literally titled `plan(cooking): close all seven open
 questions`.
