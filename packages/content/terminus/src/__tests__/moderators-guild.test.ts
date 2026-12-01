@@ -59,7 +59,7 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     expect(data.banksAt).toBe(budget.banksAt);
     const [seat, ...rest] = positionsOf(row);
     expect(rest).toEqual([]);
-    expect(seat).toMatchObject({ key: 'show-moderator', noun: 'show moderator', headcount: 3, hiring: 'members', wageRate: 1 });
+    expect(seat).toMatchObject({ key: 'show-moderator', noun: 'moderator', headcount: 3, hiring: 'members', wageRate: 1 });
     expect(seat!.requires).toEqual({ member: '/stuff/idea/Organization/the-moderators-guild' });
     expect(seat!.payPhrase()).toBe('1 zorkmid a game-hour');
   });

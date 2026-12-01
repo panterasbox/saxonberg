@@ -442,7 +442,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(ads.text, ads.text).toContain("constable — the Constabulary: hires members of the Moderators' Guild");
       // W5: the company's seat, its pay by the seat's own `payPhrase()` (G8).
       expect(ads.text, ads.text).toContain(
-        "show moderator — Bobalu Smallberries Productions: hires members of the Moderators' Guild · 1 zorkmid a game-hour",
+        "moderator — Bobalu Smallberries Productions: hires members of the Moderators' Guild · 1 zorkmid a game-hour",
       );
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
 
@@ -661,10 +661,10 @@ suite('hiring — an ad, an application (W2)', () => {
       const appointed = await say(founder, `house appoint ${iffy!.handle} to show-moderator at ${COMPANY}`);
       expectOk(appointed.r);
       expect(appointed.text, appointed.text).toMatch(
-        new RegExp(`${named(iffy!)} is now show moderator at Bobalu Smallberries Productions\\.`, 'i'),
+        new RegExp(`${named(iffy!)} is now moderator at Bobalu Smallberries Productions\\.`, 'i'),
       );
       const told = await iffy!.listen(800, { sinceDrain: true });
-      expect(told, told).toContain("You've been appointed show moderator at Bobalu Smallberries Productions.");
+      expect(told, told).toContain("You've been appointed moderator at Bobalu Smallberries Productions.");
 
       // Iffy's balance, read at a Goodkin branch (`bank` banks where you stand).
       const handle = iffy!.handle;
@@ -823,7 +823,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: false, line: 'keeping the peace as a constable' });
       expect(constabulary!.filled).toBeGreaterThanOrEqual(1);
       const company = guild!.employers.find((e) => e.name === 'Bobalu Smallberries Productions');
-      expect(company, text).toMatchObject({ seat: 'show moderator', of: 3, paid: true });
+      expect(company, text).toMatchObject({ seat: 'moderator', of: 3, paid: true });
       expect(company!.line, 'the seat authors no label, so the page draws no line').toBeUndefined();
       expect(company!.filled).toBeGreaterThanOrEqual(1);
       expect(hiring!.also.length).toBeLessThanOrEqual(3);

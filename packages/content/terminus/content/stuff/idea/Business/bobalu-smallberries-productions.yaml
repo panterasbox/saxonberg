@@ -27,7 +27,7 @@ data:
     # ⭐ Hired from the guild (D3): three seats, members only. `wageRate`
     # is minor units (zorkmids) per game-hour on shift — 1z an hour.
     - key: show-moderator
-      noun: show moderator
+      noun: moderator
       wageRate: 1
       headcount: 3
       hiring: members

@@ -1,6 +1,7 @@
 // EmploymentLogic — the hot-reloadable logic singleton behind EmploymentApi.
 // (Doc comment on the class below so @internal lands on the reflection.)
 
+import { DiagnosticApi } from '../../../api/diagnostics';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 import { NavigationApi } from '../../../api/navigation';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
@@ -3659,7 +3660,14 @@ export class EmploymentLogic extends ApiLogic {
       try {
         ads.push({ path: doc.getPath(), ad: new Ad(doc.getPath(), doc.getData()) });
       } catch (err) {
-        console.warn(`EmploymentLogic.frontHiring: the ad at ${doc.getPath()} is malformed; it is left off:`, err);
+        // A malformed ad is a content error: its title holder is told, and
+        // the page reads on without it (never a 500 on one row).
+        void DiagnosticApi.record({
+          path: doc.getPath(),
+          channel: 'content-error',
+          severity: 'error',
+          message: `the ad is malformed and is left off the front page: ${err instanceof Error ? err.message : String(err)}`,
+        }).catch(() => undefined);
       }
     }
     ads.sort((a, b) => a.ad.title.localeCompare(b.ad.title) || a.path.localeCompare(b.path));
