@@ -1641,3 +1641,23 @@ Research belongs to a lab, a guild or a firm, and the university teaches what th
 4. **Masters and authoring** — does a master need the university's credential too, or does mastery alone
    grant authoring rights in the region?
 5. **Mysteries as spoilers** — acceptable, or does a guild need something genuinely private?
+
+## ⭐⭐⭐ Ruled 2026-11-30 — private guilds, checked by competition, not procedure **[DECIDED — the owner]**
+
+Raised designing hiring ([hiring-requirements](../../requirements/hiring-requirements.md), the Moderators' Guild as a
+hiring hall). The owner: *"I want guilds to be totally private and able to make their own rules about how they're run.
+but I also want it to be very easy to start a competing guild if you can convince people to actually support it … someday
+there could be two mod guilds and each of the different top-level moderators have to decide which they hire from if
+any."*
+
+- **Supersedes § *Fair procedure — a middle tier*** above: a guild owes outsiders **no procedure** (no notice, hearing or
+  appeal is imposed on its admissions or expulsions), even when seats require its membership. Its own charter may adopt
+  any procedure it likes.
+- **The check is competition:** founding a rival guild must be easy (founding costs follow the grants claimed, never the
+  label — unchanged), and **each employer chooses which guild it hires from, or none** — a seat's `requires` names a
+  guild, the employer's own row, changeable at will. A guild's power over a livelihood is only as strong as employers'
+  continued choice of it.
+- **Nothing in the engine names "the" guild for anything** — no setting, no special case; two moderators' guilds are two
+  rows.
+- Hiring's first guild (the Moderators' Guild) is an institution with a `member` seat, a roster and a posting, and no
+  guild-specific grants yet — by § *The generic institution*, a club until those grants ship.

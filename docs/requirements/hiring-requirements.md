@@ -286,6 +286,10 @@ questions.
 - **An employer opts a job onto a posting** by naming the posting on its own seat (lens 7: nobody advertises someone
   else's job).
 - **Stated interests are visible to the employers who hire from the guild** — that is what the member said them for.
+- **Guilds are private and checked by competition** (the owner, 2026-11-30; guild-slate § *Ruled 2026-11-30*): a guild
+  makes its own rules and owes outsiders no procedure; each employer chooses which guild it hires from, or none, in its
+  own seat's `requires`; nothing names "the" guild, so a rival moderators' guild is another row. At launch the
+  Moderators' Guild has no guild-specific grants — an institution with a membership seat, a roster and a posting.
 - **The founding appropriation** is a real `treasury appropriate` of 500z to Bobalu Smallberries Productions, with a
   release from the Office of the Prime Minister stating the law — *500 zorkmids from the treasury to Bobalu Smallberries
   Productions, founding capital for the show's moderation; enacted by the founder, who owns the recipient; open to the
@@ -308,8 +312,9 @@ questions.
 6. **Economy** — produces staffed seats; the guild pays nothing and charges nothing at launch; wages come from the
    employer; the show's from a declared appropriation, never the stream's real money.
 7. **Governance** — admission and a decline judge a person: **criterion** the guild master's or employer's judgment (a
-   note when given); **appeal** none at launch, re-applying open; **tier** C. The guild master is the founder as
-   caretaker until the guild governs itself (§ 25h). ⚠ Gap: a written admission standard — the guild's to write.
+   note when given); **appeal** none — a guild is private and owes no procedure (the owner); the check is that a rival
+   guild is easy to found and employers choose which guild they hire from; **tier** C. The guild master is the founder
+   as caretaker until the guild governs itself (§ 25h).
 
 ## The drive
 
