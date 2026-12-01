@@ -148,10 +148,11 @@ a routine bug, and over-constraining the agents is its own failure.
    |---|---|
    | **a lint** (census, then ratchet — `docs/lint-family.md`) | it can be checked by code; nobody has to remember it |
    | **a review question** in the phase that should ask it (`docs/review-questions.md`) | a judgment call, caught in review twice |
-   | **an antipattern section** (`docs/antipatterns.md`) | a pattern worth explaining once |
+   | **an antipattern entry** — placed and ranked by its four fields ([antipatterns.md § The organizing principle](../../../docs/antipatterns.md)) | a pattern worth explaining once |
    | **a memory** | it is about how the agent works, not about the code |
 
-   ⚠ *Why missed* is usually retrieval, not a missing rule — a 7,000-line `antipatterns.md` is not read in full. So a
+   ⚠ *Why missed* is usually retrieval, not a missing rule — nobody reads every entry. So the entry's **reach** puts
+   it where that change's agent already reads (the universal list, the layer file, the subsystem's Pitfalls), and a
    repeat's fix is a rung that reaches the agent **at the moment it matters** (a lint at commit, a question at the
    phase), not another paragraph.
 4. **Report one short table** — each finding, its kind, and for a repeat or a candidate the proposed rung; **at most

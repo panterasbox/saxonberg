@@ -80,8 +80,9 @@ Then look for:
   ("Idempotent in spirit"), TODOs without owners, dead helpers
   left over from a removed approach.
 - **Antipattern violations.** Cross-reference
-  `docs/antipatterns.md` — 84 sections, so consult it **for the areas
-  the diff touches** rather than walking all of it. The judgment-greps
+  `docs/antipatterns.md` — the index: its Universal rules, then the
+  layer files and subsystem Pitfalls **for the areas the diff touches**
+  rather than walking all of it. The judgment-greps
   below are the recurring few; ⭐ when one keeps recurring, the fix is
   to give it a census and a ratchet (`docs/lint-family.md`), not to add
   another paragraph here. Direct calls into mechanism where an Api
