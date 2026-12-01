@@ -827,3 +827,41 @@ each a deliberate standalone sweep rather than piecemeal edits:
 
 `DormRoom`, `ColdRoom` and the holding rows (`/stuff/place/room/*`) are
 rooms by rule 1 and keep the word.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Water as a thing in a room
+> **ap** · reach `local:location` · guard `judgment` · caught `review` · live
+> **Rule:** Don't prop a water object into a place — make the place a water (Pool) or beside one (Shore/Quay) citing it via the water seam.
+
+**ANTIPATTERN**: propping a water object into a place so the place can be
+swum, fished or drawn from.
+
+```yaml
+# BAD — the estuary strand and pool, as maritime D27 shipped them
+props:
+  - /world/terminus/estuary/thing/still-water   # a SwimmableMixin(Good)
+```
+
+It was a static second copy of a water the world already models: fixed
+prose (*"cold to the touch"*), a hard-coded material, swum whether the
+water was frozen or not, nothing could draw from it, and it answered to
+`water` ahead of the place's own feature. ⚠ The shape came back THREE
+times — the reachability sweep's `OpenWater`, the water pack's `Shore`
+prop, D27's `StillWater` — because the ladder precedent looks like it
+applies. It does not: a ladder is an INSTRUMENT (bring it, take it away,
+knock it down), so *"no ladder, no climb"* is true of the world. Water is
+not something you set down.
+
+**INSTEAD**, water is a fact about the PLACE: the place IS a small water
+(`platform/place/Pool` — swimmable, and it cites the water it is) or
+the place is BESIDE one (`platform/place/Shore` / `Quay`, citing it
+under one of the place's own features). Both read the water through the
+water seam, so frozen, fouled, salt and fresh are derived. To swim INTO
+a pool from its shore, the locomotion gate reads the exit's far side —
+never the shore. See [location.md](./location.md) and
+[locomotion.md](./locomotion.md).
+
+---

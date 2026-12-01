@@ -510,3 +510,73 @@ widened the acquired leg to carried augments, gave `AugmentMixin`
 `conferralRefusal()`, made every shade the shade species (retiring the per-host conferral leg),
 and retired the free implant for everyone but
 guests. See [aether-devices.md](./aether-devices.md).
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Don't model augments by listing grants directly
+> **ap** · reach `local:augmentation` · guard `judgment` · caught `review` · live
+> **Rule:** Don't list grants on the augment — the augment confers mixins and each mixin declares its own _grants* fields.
+
+An augment names mixins it confers; the mixin declares its own
+grants. Decentralized declarations beat coupled lists.
+
+```ts
+// WRONG — augment owns the modality list directly
+class AetherImplant extends AugmentMixin(...) {
+  contributedModalities = ['verbal-esp', 'emotive-esp'];
+}
+
+// RIGHT — augment names mixins; the mixin owns its grants
+class AetherImplant extends AugmentMixin(...) {
+  override confers() { return ['AetherMixin']; }
+}
+// AetherMixin declares its own:
+class AetherMixin {
+  static _grantsModalities = ['verbal-esp', 'emotive-esp'];
+}
+```
+
+Each grant kind (`_grantsModalities`, future `_grantsLanguages` /
+`_grantsAttributeMasks` / `_grantsVitalFunctions` / `_grantsSlots`)
+is one field on the mixin; each consumer subsystem walks the
+active mixin set for its kind. New augments need no framework
+change — just a new Stuff template with a `confers` list. See
+[augmentation.md](./augmentation.md).
+
+### Augment-gated mixins MUST decorate their methods with @RequiresActive
+> **ap** · reach `local:augmentation` · guard `judgment` · caught `review` · live
+> **Rule:** Don't leave an augment-gated mixin's methods unguarded — decorate (or inline) @RequiresActive as the runtime backstop.
+
+A mixin with `_augmentGated: true` activates only when an augment
+confers it. The verb-level validator (`requiresVerbalESP` etc.) is
+the polite early-catch for command dispatch; the
+`@RequiresActive('<MixinName>')` decorator is the runtime backstop
+for any direct caller. Skipping the decorator leaves a gap any
+non-verb consumer hits.
+
+```ts
+// WRONG — gated mixin with unguarded method
+class AetherMixin extends ... {
+  static _augmentGated = true;
+  static _grantsModalities = ['verbal-esp', 'emotive-esp'];
+
+  tell(target, text) { ... }   // direct caller bypasses validator!
+}
+
+// RIGHT — decorator (or inlined equivalent for class-factory
+// mixins where TS1206 blocks the decorator)
+class AetherMixin extends ... {
+  static _augmentGated = true;
+  static _grantsModalities = ['verbal-esp', 'emotive-esp'];
+
+  tell(target, text) {
+    // Inlined @RequiresActive('AetherMixin') for class-factory mixins
+    if (!MixinApi.isActive(this, 'AetherMixin')) {
+      throw new InactiveCapabilityError('AetherMixin', 'tell');
+    }
+    ...
+  }
+}
+```
