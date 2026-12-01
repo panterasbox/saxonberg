@@ -573,6 +573,27 @@ the guild row (`founder` authority; `member` with `membership`, `ads`, `hiredBy`
 moderator entry lands with its row in W5), its ad (§ 25c's seven questions; `jobs`, `realm: ooc`); platform pack:
 the constable seat (`headcount: 5`, `hiring: members`, `requires.member`). Drive steps 1–9. Commit `feat(hiring): W4 — the Moderators' Guild`.
 
+✅ **done (`1c6bd11c4`).** As planned: `rosterOf` + `house roster at` (members from the appointed rows with `endedAt:
+null`, unioned with live holders; *wants* = every any-of answer, deduped and joined, G10), `vacateImpl`'s membership
+skip, the guild row + ad (terminus) and the constable seat. Decided here: **a choose-any-of answer keeps `kind: any-of`
+on the `hires` row** (the record is frozen at filing, so *wants* never re-reads an edited ad); **`rosterOf` takes a
+path or a name** and resolves it itself (`no-such-name` when it names nothing) — resolving in the controller tipped
+`lint:controller-resolution` 73→74; **the bare `house roster` routes through `rosterOf` too**, its readers = the
+shipped proprietor rule (`isProprietorOf`, which keeps the PM override) or any seat holder, plus for a guild the
+agreed employers' authorities; *since* is *today · yesterday · {month} {day}* on the game calendar (G8; the
+transcript gives *today*); the refusal reads *You can't read the roster of the Moderators' Guild.* (G8); a guild with
+other seats shows its members, then the shipped chart. **P4:** the platform's constable row naming a terminus row is a
+data reference followed at the act — precedent `Government/terminus-city` (`treasury: /world/terminus/budget`) and
+`Locality/terminus` (commons) — the platform imports nothing from terminus; a world without terminus appoints no
+constable (fail closed). ⚠ Drives that appoint constables must declare `terminus` and admit the person first:
+`moderation-go-live` (+ soak) now do. The shipped-rows test lives in terminus (`moderators-guild.test.ts`) because
+`lint:test-content` refuses a kernel test naming `/world/terminus`. **For W5/W6:** the guild seat's `hiredBy` needs
+the show-moderator entry; the constable seat's `label` is *keeping the peace as a constable* but the screen's line is
+*keeps the peace between players* (G16 reads the label — W6 must change the label or note it). Runs: `hiring-decide`
+(33, the four new logics each made to fail once), `house-hiring-view`, the employment/moderation/banking/work suites
+(43 files, 524), terminus (31 files incl. the new one), `test:near` (560 files green), tsc (server, wire), 60+ lint
+gates (none rose; `lint:openings` red on a one-sided `hiredBy`, then green). Drive steps 1, 2, 4, 6, 7 written, not run.
+
 **W5 — the show's company** (D11, D12). The Business row (`founder` authority; `show-moderator`: `headcount: 3`,
 `hiring: members`, 1z a game-hour in minor units — confirm against `Money.render`; `banksAt` as
 `/world/terminus/budget` authors it; `realm: ooc`) and its entry in the guild seat's `hiredBy`; `clockImpl`; the
