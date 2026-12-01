@@ -223,7 +223,9 @@ describe('the labour pool is content, and the hands have no brain', () => {
     for (const who of ['roustabout-a', 'roustabout-b']) {
       const d = data(`${REJECTION}agent/${who}.yaml`);
       expect(d.behaviors).toBeUndefined();
-      expect(d.lifecycleState).toBe('alive');
+      // Alive is the person kind's, inherited — not restated (agent-rows W2).
+      expect(d.lifecycleState).toBeUndefined();
+      expect(row(`${REJECTION}agent/${who}.yaml`).extends).toBe('/stuff/agent/person');
     }
   });
 
