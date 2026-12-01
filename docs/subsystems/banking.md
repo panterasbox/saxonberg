@@ -947,3 +947,46 @@ account's recorded owner — a person's identity path or an institution's;
 `heldBefore` (what the paying account held before the posting — the share
 of means a gift was). A `transfer` leg between two people is a `give` beat,
 a `sales` leg an `exchange` — see [narrative.md](./narrative.md).
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Custody Is a Relationship, Never a Default
+> **ap** · reach `local:banking` · guard `judgment` · caught `review` · live
+> **Rule:** Don't pass a default custodian bank at a call site — derive the custodian from who the account is for, and refuse when none derives.
+
+Every bank account names a real custodian **institution** — and *which*
+institution derives from who the account is FOR, never from a call-site
+constant.
+
+```typescript
+// WRONG — a call-site default silently makes one bank the custodian of
+// the whole economy (and hides an authoring decision inside code):
+const account = await BankingApi.ensureVenueAccount(
+  business.getAccountPath(),
+  BankingApi.defaultCustodianBank(),   // ← not yours to decide here
+  "",
+);
+
+// RIGHT — the business's authored custody term, through the one seam:
+const account = await EmploymentApi.operatingAccountOf(business);
+// (banksAt on the Business seed; missing = refused loudly)
+```
+
+The relationship table:
+
+| Account | Custodian derives from |
+|---|---|
+| A business's operating account | its authored `banksAt` (a term on the Business seed) |
+| An NPC worker/payee with no account | the **payer's** bank (employer's `banksAt`; a contract payout, the escrow's custodian) |
+| A **player** with no account | nobody — refuse; players open their own accounts (never silently signed up) |
+| Contract escrow | the **issuer's** funding account's bank |
+| The `treasury` (the one state account) | the CB (`Account.CENTRAL_BANK_INSTITUTION`) |
+
+`banking.defaultCustodianBank` exists for exactly one consumer: the boot
+restamp's last resort over legacy rows where no relationship is
+derivable. It is an AppSetting with **no code fallback** — unwarmed
+means *no default custodian*, and consumers refuse rather than invent a
+bank. See [banking.md](./banking.md) § Every account names a
+real custodian.

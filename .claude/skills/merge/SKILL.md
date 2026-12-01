@@ -51,7 +51,7 @@ decides whether the next step happens at all.
 | 1 | **worktree** | `./tools/wt-status` | on the MR's branch, nobody else holds it, clean |
 | 2 | **pushed** | `git fetch origin <branch>`; compare `HEAD` with `refs/remotes/origin/<branch>` | identical (⚠ not `@{u}`: a branch made from master tracks master) |
 | 3 | **master** | `git fetch origin master`; `git rev-list --left-right --count origin/master...HEAD` | left = 0. If left > 0 **and** `git diff --stat HEAD...origin/master` touches source (anything but `docs/` and `*.md`), it fails: master must be merged in and re-verified first. A docs-only lead passes, and say so |
-| 4 | **full suite** | `tools/source-fingerprint` against the first field of `.suite/green` | equal. Quote the line (sha, time). Absent or different fails, with no exceptions: a `test:near` run, a narrowed run or a run from before the last source commit is **not** the suite. ⭐ **Except a docs-only MR**: if `git diff --name-only origin/master...HEAD` touches nothing the fingerprint counts (only `docs/` and `*.md`), the MR lands no source and check 4 passes — say so (owner, 2026-11-25: *"docs only changes don't need the suite"*) |
+| 4 | **full suite** | `tools/source-fingerprint` against the first field of `.suite/green` | equal. Quote the line (sha, time). Absent or different fails, with no exceptions: a `test:near` run, a narrowed run or a run from before the last source commit is **not** the suite. ⭐ **Except a docs-only MR**: if `git diff --name-only origin/master...HEAD` touches nothing the fingerprint counts (only `docs/` and `*.md`), the MR lands no source and check 4 passes — say so (owner, 2026-11-25: *"docs only changes don't need the suite"*). ⭐ **A waiver line passes too** — `<fingerprint> <sha> waived: <what changed>; <why no test can see it>; <what covered it>` (`/finalize` § 5), written by the agent when the change is source the suite cannot exercise. Its fingerprint must equal the head's; quote the reason in the table so the owner sees it. Judge the reason, not the format: a waiver for code a test could reach is ✗ |
 | 5 | **lint family** | there is no record. Find the last `lint:family` run in this session and the last source commit | the run came after the last source commit. If you cannot show that, it is **unverified**, which is not a pass |
 | 6 | **drive** | `.suite/drive-green` (written by `/finalize` § 2: `<fingerprint> <sha> <time> drive <steps driven>/<steps in script> walk <n>/<m> [waived <steps>: "<owner's words>"]`) | its fingerprint equals `tools/source-fingerprint` **and** the drive count is the requirements doc's **steps** (check `m` against the blocking drive's step count in the doc, or in git history if the doc is retired; a count of tests is not this) **and** either `n = m` or every missing step is listed with the owner's waiver quoted. A missing step with no quoted waiver **fails**, however good the reason given for it. If the fingerprint differs, apply **§ 1b** — never fail it on timestamps alone |
 | 7 | **walk** | the same line's `walk` count | as 6 — the walk is recorded with the drive and judged with it |
@@ -148,10 +148,11 @@ a routine bug, and over-constraining the agents is its own failure.
    |---|---|
    | **a lint** (census, then ratchet — `docs/lint-family.md`) | it can be checked by code; nobody has to remember it |
    | **a review question** in the phase that should ask it (`docs/review-questions.md`) | a judgment call, caught in review twice |
-   | **an antipattern section** (`docs/antipatterns.md`) | a pattern worth explaining once |
+   | **an antipattern entry** — placed and ranked by its four fields ([antipatterns.md § The organizing principle](../../../docs/antipatterns.md)) | a pattern worth explaining once |
    | **a memory** | it is about how the agent works, not about the code |
 
-   ⚠ *Why missed* is usually retrieval, not a missing rule — a 7,000-line `antipatterns.md` is not read in full. So a
+   ⚠ *Why missed* is usually retrieval, not a missing rule — nobody reads every entry. So the entry's **reach** puts
+   it where that change's agent already reads (the universal list, the layer file, the subsystem's Pitfalls), and a
    repeat's fix is a rung that reaches the agent **at the moment it matters** (a lint at commit, a question at the
    phase), not another paragraph.
 4. **Report one short table** — each finding, its kind, and for a repeat or a candidate the proposed rung; **at most
