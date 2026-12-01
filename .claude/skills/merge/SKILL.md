@@ -134,6 +134,14 @@ a routine bug, and over-constraining the agents is its own failure.
    | **repeat** | already recorded — name where (an `antipatterns.md` section, a `review-questions.md` question, a lint, a memory) | say **why it was missed**, and propose moving it up the ladder |
    | **candidate** | a general pattern not recorded anywhere | propose the rung it starts on |
 
+   ⭐ **For every repeat and candidate, name the phase that OWNED the decision** — slate · requirements (anything a
+   person perceives) · plan (engineering) · build · drive · finalize — and the phase where it was actually caught. The
+   gap between the two is the finding ([process-profile](../../../docs/process-profile.md)).
+   - **Owned by requirements → the fix is a category, never the instance.** A missed command, output, name or default
+     becomes a new or sharper category in the requirements' **surface** (`/requirements` step 6½) — *"the words you
+     type: every subcommand with its exact syntax"*, not *"use subcommands"*.
+   - **Owned by plan → a P question or a lint**, the ladder below.
+
 3. **The ladder — a repeat climbs it rather than being written down twice:**
 
    | rung | when |

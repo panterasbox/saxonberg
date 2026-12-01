@@ -63,7 +63,7 @@ read the code path) or PLAUSIBLE. Always include these asks:
 - **open gates** — new Api statics or methods with no `@CallSecurity`, or a
   policy looser than its doc;
 - **leftovers** — dead code and stale names from approaches review replaced;
-- **P5 and P16** — controllers deciding, and events or broadcasts wider than
+- **P5 and P17** — controllers deciding, and events or broadcasts wider than
   their audience.
 
 Verify each CONFIRMED finding in the code yourself before acting on it, fix in

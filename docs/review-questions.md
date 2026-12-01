@@ -5,7 +5,8 @@ keep turning up the same defects. Asked at review, each one is a rewrite;
 asked at requirements or plan time, it is a sentence. This file is the list,
 with the evidence that put each one here and **the phase that must ask it**.
 
-⭐ **How the skills use it.** `/requirements` asks the R questions, `/plan`
+⭐ **How the skills use it.** `/requirements` asks the R questions (⭐ R6–R9 moved here from the plan on 2026-11-30 —
+they are product), `/plan`
 (and the `planner` agent) answers every P question in the plan, `/build`
 checks every B question at each wave and at the drive, and `/finalize`
 verifies all of them. A question answered *"not applicable"* says why in one
@@ -62,6 +63,58 @@ house, the colorman's shop and the ropewalk were pitch dark; ceramics read
 
 ---
 
+### R6. *(was P8)* Names
+A class is named for its composition, never a mixin's word; the common word
+wins a collision and the niche row is renamed; one verb per act; the
+collision ladder before first-come. *Evidence:* `NamedField` (*"terrible name
+… we have a Named mixin"*), the painter / bow line, `SeaRoom` / `RiverBed`.
+
+⭐ **P9–P14 were added 2026-11-16 from one review** (size and carrying,
+MR !576). It shipped every one of these defects, and each broke doctrine the
+owner had already set. Ask each of them of **every** item on the plan's
+new-substrate list, and of every wave's additions, *before* code. The answer
+goes in the plan.
+
+### R7. *(was P9)* Could a player predict it from the command def and `help`?
+The command def is the view and the help page. If a command does something
+its def and `help` don't say (moves a thing, swaps hands, chooses for you),
+it is wrong, however convenient. A convenience is the player's to express:
+options, the arg types, an explicit verb they already know, or a script or
+alias. Never a dispatcher flag. *Evidence:* the `readies:` view field (the
+dispatcher put the held thing away and drew the tool before the controller
+ran); "homes" (a hidden per-item memory the player had to track to predict
+`remove`); `inventory` duplicating `query`'s display options. All three were
+retired. *Gated by `lint:view-keys`*: every key a view, a subcommand, an arg
+or an option may carry is pinned by name with what it does; a new key fails
+until it is added in a reviewed change. Owner: *"the whole point of the command def is it's supposed to be
+the one document that, if you get your head around it, you can predict
+everything a command will do … if you're making help worse you're really
+doing something wrong."*
+
+### R8. *(was P14)* Does it move, retarget or decide on its own, invisibly?
+A primitive never lies (`move` to X ends in X, or every onward step is
+itself a true move). Selection happens only among things that are truly
+alike: ask when the choices differ in a way the world cares about. There
+is no "main" or default unless the author can see the reason for it.
+Delay is never a cost outside a budgeted clock (combat's beats). *Evidence:*
+`move(item, body)` silently became `move(item, bag)`; "fridge then freezer"
+as an invented main chamber; "closed is never a tier" erasing authored
+closures.
+
+### R9. *(was P15)* Is this fork really a choice to impose, or an option the player can pass?
+When a design lands on "should the verb do X or Y?", the answer is almost
+never to pick one for the player. The command definition is expressive
+enough to carry several intents: give the verb an **option** (`give … --lend`,
+`--keep-title`) and impose **nothing**. The only question left for the owner
+is **which behavior is the default** — ask that one, never "X or Y?".
+*Evidence (the owner, 2026-11-28):* *"over and over again you give me these
+choices where I don't even understand why you're forcing a choice in the
+first place … USE COMMAND LINE OPTIONS!!! … the only thing you could ask me
+about is what should be the default."* (The tropes plan asked whether `give`
+should pass title; the answer is an option.)
+
+---
+
 ## P — plan
 
 ### P1. Every new mixin, Api, class, hook, registry and document kind cites the ledger
@@ -102,8 +155,8 @@ touches](./antipatterns.md).
 
 ⛔ **An accepted "no" is the owner's to accept, never the plan's.** A plan that
 names the quiet-no risk and writes *"accepted"* has answered P2 by asserting
-it. List it on the once-over's for-the-owner's-eye list instead, with the host
-share that answers yes. *Evidence:* moderation go-live !755 put
+it. Put it on the `/plan` once-over's list of what needs the owner's eye, with
+the share of hosts that answers yes. *Evidence:* moderation go-live !755 put
 `moderationGrants()` on `EmployedMixin` — every Character, two seats ever
 answering yes — with *"quiet-no risk accepted"* in its host table; the owner:
 *"moderationGrants() on Employed is a little weird. how many jobs do you expect
@@ -141,33 +194,15 @@ the reference points the wrong way. A roster nothing warms is fixed by
 loading on use, not by a boot entry. *Evidence:* the scan sweep cut boot
 entries 128 → 83.
 
-### P8. Names
-A class is named for its composition, never a mixin's word; the common word
-wins a collision and the niche row is renamed; one verb per act; the
-collision ladder before first-come. *Evidence:* `NamedField` (*"terrible name
-… we have a Named mixin"*), the painter / bow line, `SeaRoom` / `RiverBed`.
+### P8. → moved to **R6** (2026-11-30)
 
-⭐ **P9–P14 were added 2026-11-16 from one review** (size and carrying,
-MR !576). It shipped every one of these defects, and each broke doctrine the
-owner had already set. Ask each of them of **every** item on the plan's
-new-substrate list, and of every wave's additions, *before* code. The answer
-goes in the plan.
+A product question — what a person types, reads or sees happen — so it is asked at requirements, not here
+([process-profile](./process-profile.md)). The planner holds the boundary instead: P16.
 
-### P9. Could a player predict it from the command def and `help`?
-The command def is the view and the help page. If a command does something
-its def and `help` don't say (moves a thing, swaps hands, chooses for you),
-it is wrong, however convenient. A convenience is the player's to express:
-options, the arg types, an explicit verb they already know, or a script or
-alias. Never a dispatcher flag. *Evidence:* the `readies:` view field (the
-dispatcher put the held thing away and drew the tool before the controller
-ran); "homes" (a hidden per-item memory the player had to track to predict
-`remove`); `inventory` duplicating `query`'s display options. All three were
-retired. *Gated by `lint:view-keys`*: every key a view, a subcommand, an arg
-or an option may carry is pinned by name with what it does; a new key fails
-until it is added in a reviewed change. Owner: *"the whole point of the command def is it's supposed to be
-the one document that, if you get your head around it, you can predict
-everything a command will do … if you're making help worse you're really
-doing something wrong."*
+### P9. → moved to **R7** (2026-11-30)
+
+A product question — what a person types, reads or sees happen — so it is asked at requirements, not here
+([process-profile](./process-profile.md)). The planner holds the boundary instead: P16.
 
 ### P10. Is new metadata a Document?
 A vocabulary or table that nothing writes and that is read by name or path
@@ -202,43 +237,34 @@ geometry added to `Tangible` (*"made of materials"*), then moved to
 `ShapedMixin`. Also a 35-member `Carrying` that answered every adjacent
 mixin's question.
 
-### P14. Does it move, retarget or decide on its own, invisibly?
-A primitive never lies (`move` to X ends in X, or every onward step is
-itself a true move). Selection happens only among things that are truly
-alike: ask when the choices differ in a way the world cares about. There
-is no "main" or default unless the author can see the reason for it.
-Delay is never a cost outside a budgeted clock (combat's beats). *Evidence:*
-`move(item, body)` silently became `move(item, bag)`; "fridge then freezer"
-as an invented main chamber; "closed is never a tier" erasing authored
-closures.
+### P14. → moved to **R8** (2026-11-30)
 
-### P15. Is this fork really a choice to impose, or an option the player can pass?
-When a design lands on "should the verb do X or Y?", the answer is almost
-never to pick one for the player. The command definition is expressive
-enough to carry several intents: give the verb an **option** (`give … --lend`,
-`--keep-title`) and impose **nothing**. The only question left for the owner
-is **which behavior is the default** — ask that one, never "X or Y?".
-*Evidence (the owner, 2026-11-28):* *"over and over again you give me these
-choices where I don't even understand why you're forcing a choice in the
-first place … USE COMMAND LINE OPTIONS!!! … the only thing you could ask me
-about is what should be the default."* (The tropes plan asked whether `give`
-should pass title; the answer is an option.)
+A product question — what a person types, reads or sees happen — so it is asked at requirements, not here
+([process-profile](./process-profile.md)). The planner holds the boundary instead: P16.
 
-### P16. Does each new event have a narrower audience than every listener?
-A global event (`EventApi.emit`) reaches whoever subscribes, and a broadcast to
-every connection reaches everyone. For each new one, name **who listens** and
-**who could hold the thing it is about**. If a narrower audience exists (the
-frame's holders, a channel's tuned viewers, a room's occupants, the object
-itself as a witness), deliver to that. An event is earned only at a real
-boundary (the mudlib telling `backend/`), and then it is OWNED by what produced
-the thing and scoped as the thing was. *Evidence:* moderation go-live !755
-emitted `Events.LineRetracted` for game lines overlays never showed, sent the
-swap to every connected screen, and had moderation emit what the relay owned;
-the owner: *"a lot of times you reach for global events when something more
-local would work."* Earlier: the NPC-behavior build's *witness pattern over
-global events*.
+### P15. → moved to **R9** (2026-11-30)
 
----
+A product question — what a person types, reads or sees happen — so it is asked at requirements, not here
+([process-profile](./process-profile.md)). The planner holds the boundary instead: P16.
+
+### P16. Does the plan introduce anything a person perceives that the requirements' surface does not list?
+
+List every perceivable thing the plan adds — a command, an option, an output line, a name, a setting, a default,
+something that happens on its own — and diff it against the requirements' **surface** (R6–R9 and the command sheet).
+**Anything not there is a product gap: return it to the owner; never decide it.** A plan has no *For the owner*
+section of product choices. *Evidence:* ~15 builds' plans carried "owner calls" — the planner had found product forks
+([process-profile](./process-profile.md), class 1).
+
+### P17. Does each new event or broadcast have a narrower audience than every listener?
+
+A global event (`EventApi.emit`) reaches whoever subscribes, and a send to every connection reaches everyone. For each
+new one, name **who listens** and **who could hold the thing it is about**. If a narrower audience exists (the frame's
+holders, a channel's tuned viewers, a room's occupants, the object itself as a witness), deliver to that. An event is
+earned only at a real boundary (the mudlib telling `backend/`), and then it is OWNED by what produced the thing and
+scoped as the thing was. *Evidence:* moderation go-live !755 emitted `Events.LineRetracted` for game lines overlays
+never showed, sent the swap to every connected screen, and had moderation emit what the relay owned; the owner: *"a
+lot of times you reach for global events when something more local would work."* Earlier: the NPC-behavior build's
+*witness pattern over global events*.
 
 ## B — build
 
