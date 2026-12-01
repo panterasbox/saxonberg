@@ -79,7 +79,17 @@ other surface (names, settings) as it proves itself.
 **D. Briefs carry the phase's doctrine.** A planner's and every wave agent's brief includes that phase's review
 questions and the memories that bear on the build — subagents cannot read memory.
 
-**E. Reconcile the contradictions** (drive in review, merge authority, suite timing, decide vs ask) into one rule each.
+**E. Reconcile the contradictions — done 2026-11-30, one rule each:**
+1. **Drive in review** — a review round never runs a drive; a fix that touches what the drive exercises marks those
+   steps **stale**; stale steps are re-driven **once, after the batch** of fixes; `/finalize` records no drive with
+   stale steps.
+2. **Merge authority** — a session merges only its own MR, and only when the owner says so in that session (`/merge`
+   or *"merge it"*); never at the end of `/finalize`, never on a standing go-ahead, never a sibling's.
+3. **Suite timing** — two moments: at code-complete **alongside** review (the MR opens READY first), and at
+   `/finalize`.
+4. **Decide vs ask** — inside a phase, decide what lenses 1–2 decide and name the limb; ask only lens-4 questions and
+   product gaps (P16). Between phases, stop for the owner. Inside `/build`, nothing stops but a product gap and the
+   skill's listed stops.
 
 **F. The retro feeds the phase.** `/merge`'s retro (2026-11-30) records **which phase owned** each finding; a product
 miss becomes a **category** in the surface section, never a one-off rule; a repeat climbs to a lint.

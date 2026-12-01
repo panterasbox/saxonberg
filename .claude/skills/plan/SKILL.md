@@ -163,6 +163,14 @@ thing doing an old job), P12 (a new name for an existing call) or P13
 - ⚠ **Names** — every new name checked against the existing vocabulary
   (subsystem docs, the command categories, other Apis) for a collision.
 
+## ⭐⭐ A shared mechanism changed — census its consumers (2026-11-30)
+
+When the build changes a mechanism other features read — a loader, a primitive like `move`, a persistence or
+size rule, a protocol, a document kind — the plan **lists every feature that reads it** (a grep, not a memory) and the
+**drive touches each one**, at least one step apiece. The process profile's class 5: load-on-use broke milking, cream,
+smelter fuel and tidal mud; size-and-carrying broke reeling and a login restore — all found only by the soak lane,
+after merge.
+
 ## ⭐⭐⭐ Convergence and divergence
 
 The owner asks this of every plan before the build (2026-11-28: *"what's
