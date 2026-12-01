@@ -13,8 +13,8 @@
  * the read path), so `getVitalSign` keeps its sync signature and the
  * whole vitals read surface — `getConditionBand`, the cockpit poll, the
  * MQL re-resolve — is unaffected. The reconcile sub-steps elapsed
- * game-time like metabolism's, with the same first-touch / linkdead /
- * far-past guards.
+ * game-time like metabolism's, with the same first-touch and linkdead
+ * guards (no far-past guard: sleep D14).
  *
  * ⭐⭐ **A heat budget, solved in closed form** (cast-in-winter D1, D2).
  * The body makes heat by what it is doing (`M`, rest plus the seat's

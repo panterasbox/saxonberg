@@ -183,7 +183,7 @@ sits above the spell's floor (`magic.potency.competenceFactor`).
   (`magic.recoveryPerMinBase` × `magic.serenityFactor.<band>`), scaled
   by the same rest inputs metabolism uses (posture base ×
   host `restQuality`), with the metabolism stamp guards (first-touch /
-  linkdead freeze / far-past). Depth × serenity are orthogonal — a big
+  linkdead freeze). Depth × serenity are orthogonal — a big
   tank refills no faster.
 - **overchannel** — completing a cast past empty floors the pool and
   afflicts `overchannel-strain` (stage from the deficit), which slows

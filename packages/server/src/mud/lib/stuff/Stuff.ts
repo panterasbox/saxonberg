@@ -1520,11 +1520,19 @@ export abstract class Stuff {
    * {@link rebaseClocks} hook for the clocks the meta cannot see. The one
    * per-node primitive of *out of the story is out of time* (cast-in-winter
    * D7, `ContainmentLogic`'s walk) and of the night a player's body is
-   * billed at its return (sleep D11, `Avatar`). Ungated, like the hook it
-   * drives: it moves a body's own cursors, never what they integrate.
+   * billed at its return (sleep D11, `Character`).
+   *
+   * Gated (found by the finalize audit: moving a cursor IS integration — a
+   * negative shift fast-forwards a cask or a crop): the body itself,
+   * cast-in-winter's walk, or a person's own night walking what it holds.
    *
    * @internal
    */
+  @CallSecurity(SecurityPolicies.AnyOf(
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.FromModule('/platform/idea/api/ContainmentLogic#ContainmentLogic'),
+    SecurityPolicies.FromModule('/lib/character/Character#Character', { includeSubclasses: true }),
+  ))
   public shiftOwnClocks(deltaS: number): void {
     if (deltaS === 0) return;
     const target = this as unknown as Record<string, unknown>;
@@ -1546,6 +1554,7 @@ export abstract class Stuff {
    *
    * @internal
    */
+  @CallSecurity(SecurityPolicies.SelfOnly)
   public shiftHeldClocks(deltaS: number): void {
     if (deltaS === 0) return;
     const walk = (node: Stuff, depth: number): void => {

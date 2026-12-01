@@ -479,9 +479,13 @@ export default abstract class Avatar extends AvatarBase {
       // @quiet no world clock (a bare test): nothing to bill.
       return;
     }
-    const left = this._leftAtS;
+    // ⚠ A record saved before this build has no `leftAtS` (found by the
+    // finalize audit): its own last metabolism stamp is when it left. With
+    // the far-past guards gone, treating it as "no gap" would bill the whole
+    // absence awake, with no floor.
+    const left = this._leftAtS > 0 ? this._leftAtS : this.metabolicClockStamp;
     const gap = left > 0 ? now - left : 0;
-    const night = this.sleepThroughAbsence(gap, { clocksAt: 'leaving' });
+    const night = this.sleepThroughAbsence(gap);
     if (night === null && gap <= this.sleepBlipSec()) return;
     this._leftAtS = now;
     if (night !== null) this._nightLine = night.line;
@@ -2047,10 +2051,17 @@ export default abstract class Avatar extends AvatarBase {
       // @quiet no world clock (a bare test): nothing to settle.
       return;
     }
+    // Every clock the BODY froze while linkdead, brought to now (the freeze
+    // integrates nothing), then wound back to the drop. ⚠ The body's own
+    // clocks only (found by the finalize audit): what it carries was never
+    // frozen (food spoiled through the window, honestly), and winding it
+    // back would bill the window twice.
     this.reconcileMetabolism();
     this.getConsciousness();
     if (MixinApi.isThermalRegulation(this)) this.reconcileThermalRegulation();
-    if (this._leftAtS > 0 && this._leftAtS < now) this.shiftHeldClocks(this._leftAtS - now);
+    if (MixinApi.isThermal(this)) this.reconcileThermal();
+    if (MixinApi.isCaster(this)) this.reconcileFaculty();
+    if (this._leftAtS > 0 && this._leftAtS < now) this.shiftOwnClocks(this._leftAtS - now);
   }
 
   /** Two real hours — the length of the livestream (sleep D13). */

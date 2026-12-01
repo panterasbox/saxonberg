@@ -144,12 +144,22 @@ describe('logout is a night', () => {
     a.reconcileMetabolism(); // cursors at the moment it left the story
     const away = 16 * HOUR;
     now += away;
-    // What cast-in-winter's walk does on the way back in: out of time.
-    a.shiftHeldClocks(away);
+    // Cast-in-winter's walk has moved its clocks (out of time); the return
+    // adds the night's sleep.
     a.onReturnedToStory(away);
     expect(pct(a, SLEEP_RESERVE_KEY)).toBeGreaterThan(99); // a full night in a bed of its own
     expect(a.getPosture()).toBe('stand'); // it woke where it came back
     expect(a.isSleeping()).toBe(false);
+  });
+
+  it('⚠ a record from before this build (no leftAtS) bills its absence as a night from its own last stamp', () => {
+    const a = body();
+    n(a)._leftAtS = 0; // what an old record restores as
+    now += 20 * 24 * HOUR; // away since before the deploy
+    n(a).wakeFromAbsence();
+    expect(pct(a, 'satiation')).toBeCloseTo(15, 0); // the floor, not starving
+    expect(a.isDying()).toBe(false);
+    expect(n(a)._nightLine).toMatch(/You slept/);
   });
 });
 

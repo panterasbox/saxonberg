@@ -305,8 +305,8 @@ export function WetMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
     /**
      * Dry over elapsed in-session game-time since the last reconcile.
-     * Freezes on absence (linkdead / logout via the far-past guard) — real
-     * absence never dries you — and no-ops when too little time has passed
+     * Freezes while its holder is linkdead (there is no far-past guard —
+     * sleep D14) and no-ops when too little time has passed
      * or no world clock is running. Warmth (the object's own Thermal
      * temperature above the reference) accelerates the drain.
      */
@@ -341,8 +341,9 @@ export function WetMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         this.wetnessClockStamp = nowS;
         return;
       }
-      // ⭐ No far-past guard (sleep D14): a player's things dry across the
-      // whole gap, as everything else does; the night bounds the body's.
+      // ⭐ No far-past guard (sleep D14): every gap is integrated. A
+      // signed-out player's worn things dry across the night their return
+      // bills (the night moves their stamps with the body's).
 
       // Nothing to dry — cheap out, but still advance the stamp.
       if (this._saturation <= 0) {

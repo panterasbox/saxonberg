@@ -64,7 +64,7 @@ import { Reserve, SLEEP_RESERVE_KEY } from '../reserve/Reserved';
 import { Quantity } from '../quantity';
 import { TemplatePaths } from '../paths';
 import { Postures } from '../slot/Postured';
-import type { RestReason } from '../vitals/Vitals';
+import type { RestReason, SleepAnswer, WakeCause } from '../vitals/Vitals';
 import type { MarkupAugmenter } from '../../api/mml';
 
 // Compose the PERSON mixins on top of the `Actor` rung.
@@ -385,6 +385,13 @@ export abstract class Character extends CharacterBase {
   /** Runtime: the death causes the night held off (sleep D11, S9). */
   private _nightHeld: string[] = [];
 
+  /** Inside the night, harm does not wake the body (found by the finalize
+   * audit): the night goes on asleep, and the return wakes it. */
+  public override wake(cause: WakeCause, by?: Stuff): SleepAnswer {
+    if (this._inNight && cause === 'harm') return { ok: true };
+    return super.wake(cause, by);
+  }
+
   /** Inside the night, a death is recorded and not opened (sleep S9): the
    * floor settles it, or it is reported. An absence never kills. */
   public override beginDying(cause: string, windowSec?: number, blame?: unknown): void {
@@ -415,16 +422,15 @@ export abstract class Character extends CharacterBase {
    *     survivable core), and a death the night held off is reported if
    *     nothing settled it. The body wakes.
    *
-   * `clocksAt` says where its clocks stand: `'leaving'` (a player's record,
-   * wound to the moment it left) or `'now'` (already moved by the gap).
-   * `mendedAt` is never moved: a wound mends across the whole gap. An NPC's
-   * night off stage is not this (see {@link onReturnedToStory}).
+   * Its clocks stand at the leaving (a player's record, wound to the moment it
+   * left). `mendedAt` is never moved: a wound mends across the whole gap. An
+   * NPC's night off stage is not this (see {@link onReturnedToStory}).
    */
-  public sleepThroughAbsence(gapS: number, opts: { clocksAt: 'leaving' | 'now' }): NightReport | null {
+  public sleepThroughAbsence(gapS: number): NightReport | null {
     if (!(gapS > this.sleepBlipSec())) return null;
     const night = Math.min(gapS, characterDial(AppSettingKeys.sleepNightSec, 28_800));
     if (!this.doesSleep()) {
-      if (opts.clocksAt === 'leaving') this.shiftHeldClocks(gapS);
+      this.shiftHeldClocks(gapS);
       return null;
     }
     const posture = this.getPosture();
@@ -436,7 +442,7 @@ export abstract class Character extends CharacterBase {
     if (!this.isSleeping()) {
       this.afflict({ kind: 'affliction', templatePath: TemplatePaths.dormancyAsleep, stage: 0, elapsed: 0 });
     }
-    this.shiftHeldClocks(opts.clocksAt === 'leaving' ? gapS - night : -night);
+    this.shiftHeldClocks(gapS - night);
     this._inNight = true;
     this._nightHeld = [];
     let report: NightReport;

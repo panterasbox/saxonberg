@@ -953,8 +953,7 @@ export interface Vitals {
    * reader scales by its own posture base. */
   restRead(): RestRead;
   /** ⭐ Hold the rest read for a span (sleep): a metabolism reconcile reads it
-   * once for all its slices; a night slept off stage holds the bed it slept
-   * in elsewhere. `null` releases it. The heat budget, the clothes and their
+   * once for all its slices. `null` releases it. The heat budget, the clothes and their
    * wetness are not per-minute reads. */
   holdRest(read: RestRead | null): void;
   /** Is a rest read held right now? */
@@ -2307,7 +2306,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public wake(cause: WakeCause, by?: Stuff): SleepAnswer {
       const self = this as unknown as Stuff;
-      if (this.getConsciousness() !== 'asleep') {
+      // A return always clears the record (found by the finalize audit): a
+      // body that comes back under (sedated, low blood) must not stay asleep.
+      if (this.getConsciousness() !== 'asleep' && !(cause === 'return' && this.isSleeping())) {
         const facts: Record<string, string> = cause === 'self' ? { self: 'yes' } : { who: self.getPresentation() };
         return { ok: false, reason: 'not-asleep', facts };
       }
@@ -4116,8 +4117,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `getConsciousness`, `getConditions`).
      *
      * **Presence-freeze parity** with `Metabolic.reconcileMetabolism`:
-     * first-touch stamp, linkdead re-stamp, `elapsed <= 0` guard, and the
-     * far-past guard (a logout/relog gap integrates nothing). Cheap no-op
+     * first-touch stamp, linkdead re-stamp and the `elapsed <= 0` guard
+     * (no far-past guard: sleep D14 — a logout is billed as a night). Cheap no-op
      * when no world clock runs (unit tests stay idle) or no trauma is
      * active. The `_reconcilingConditions` guard makes the vital-sign reads
      * this method performs non-reentrant.
@@ -4409,8 +4410,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // (D3a): recently harmed or in a live fight → nothing knits.
         const k = this.convalescenceFactor();
         for (const t of traumas) {
-          // ── The HARM arm (`tickedAt`) ── freezes on linkdead and drops
-          // a far-past gap: real-life absence never bleeds you.
+          // ── The HARM arm (`tickedAt`) ── freezes on linkdead; a long gap
+          // is lived (sleep D14: a logout is billed as a night, with a floor).
           if (t.tickedAt === undefined) {
             // First touch: seed the stamp so a fresh wound doesn't
             // integrate a giant gap from epoch.
@@ -4608,10 +4609,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
         // ── the afflictions, each under its own declared law ────────
         //
-        // ⚠ Full presence-freeze parity with trauma — the linkdead
-        // re-stamp and the far-past guard both apply. Being away must
-        // never cost a player anything, and this arm is not the dying
-        // clock. (Snapshot the list: a law may relieve its own record —
+        // ⚠ Presence-freeze parity with trauma — the linkdead re-stamp
+        // applies (a long gap is lived; sleep D14), and this arm is not the
+        // dying clock. (Snapshot the list: a law may relieve its own record —
         // a dread that fades to nothing, an infection the body cleared,
         // a `by: rest` condition reaching its `atStage`.)
         for (const a of [...afflictions]) {
@@ -4644,9 +4644,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
         // ── the dying clock ────────────────────────────────────────────
         // DELIBERATELY UNLIKE EVERY ARM ABOVE. This one does NOT re-stamp
-        // on `linkdead` and does NOT bail on the far-past guard. Both of
-        // those exist so that being away never costs you anything — which
-        // is right for hunger and wounds, and catastrophic here: a body
+        // on `linkdead`. The freeze exists so that a dropped line costs you
+        // nothing — which is right for hunger and wounds, and catastrophic
+        // here: a body
         // that has crossed a lethal threshold would stop dying the moment
         // its player disconnected, making Alt-F4 a cure for death.
         //
@@ -4655,11 +4655,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // whether or not anyone is watching; the answer to "I crashed
         // while bleeding out" is a medic, not a network stack.
         //
-        // The far-past guard is skipped for the same reason. Elsewhere a
-        // huge elapsed gap produces an absurd result, so it is dropped;
-        // here a huge gap produces the CORRECT result — you were dying,
-        // nobody came, and the reading resolves that when someone finally
-        // looks.
+        // A huge gap produces the CORRECT result — you were dying, nobody
+        // came, and the reading resolves that when someone finally looks.
         for (const d of dyings) {
           if (d.tickedAt === undefined) {
             d.tickedAt = nowS;

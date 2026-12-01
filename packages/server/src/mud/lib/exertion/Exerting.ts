@@ -176,7 +176,7 @@ export type ThirstBand = (typeof THIRST_BANDS)[number];
 
 /**
  * ⭐ How much the body asks for sleep (sleep D8) — the BODY row's fifth
- * word, read off the played body's `sleep` reserve. `none` says nothing.
+ * word, read off a person's `sleep` reserve. `none` says nothing.
  */
 export const SLEEPINESS_BANDS = ['none', 'drowsy', 'weary', 'exhausted'] as const;
 export type SleepinessBand = (typeof SLEEPINESS_BANDS)[number];

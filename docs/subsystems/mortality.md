@@ -97,8 +97,8 @@ strays; it is gone, because the world now keeps its cast alive honestly
 (see the history note below). A neglect death of a body nobody is playing
 is reported on its row's `content-error` channel, naming the place.
 
-⭐ It is metabolism's own line (`integratesLongAbsence`: *starving the
-world's cast would be a bug rather than a lesson*) carried to the short
+⭐ It is metabolism's own line (*starving the world's cast would be a
+bug rather than a lesson*) carried to the short
 gaps, because nothing in the world takes a Cast home at night, lights its
 fire or brings it water. Found by the soak lane (2026-11-26): once resident
 bodies integrated continuously, a running world lost its whole cast — the
@@ -157,12 +157,12 @@ Slow deaths leave the longest chance that someone reaches you.
 > easy, because it is the part that got written up.
 
 **The single most load-bearing divergence in this build.** Every other arm
-of `reconcileConditions` freezes while a player is linkdead and drops any
-gap longer than `MAX_REASONABLE_GAP_SEC`, so that being away never costs
-you anything. Applied to the dying clock, that same kindness makes Alt-F4 a
+of `reconcileConditions` freezes while a player is linkdead, so that
+being away never costs you anything (a long gap was also dropped until
+sleep D14 retired the far-past guard). Applied to the dying clock, that same kindness makes Alt-F4 a
 cure for death.
 
-So the dying arm opts out of **both**, commented loudly at the site.
+So the dying arm opts out of the freeze, commented loudly at the site.
 `Vitals.dying-disconnect.test.ts` pins it, and deliberately exercises a
 *bleeding* body in the same fixture: if someone ever "fixes" the divergence
 by copying the adjacent `if (linkdead)` block, the freeze assertions still
@@ -179,10 +179,10 @@ is at `beginDying` now; a reader that needs the expiry in the same
 dispatch asks `getDyingRemainingSec()` (the expiry's `ConditionApi.die`
 fires async, a beat later) and treats a window with nothing left as dead.
 
-The far-past guard is skipped for the same reason. Elsewhere a huge elapsed
-gap produces an absurd result, so it is dropped; here it produces the
-*correct* one — you were dying, nobody came, and the reading resolves that
-when someone finally looks.
+A long gap is honored for the same reason (the far-past guard that once
+dropped one elsewhere is retired, sleep D14): it produces the *correct*
+answer — you were dying, nobody came, and the reading resolves that when
+someone finally looks.
 
 ### Dying is incapacitation
 

@@ -450,8 +450,8 @@ alcohol), `vitamin-c` (linear drain, full to empty over
 and `protein` (now a real reserve the `protein` tag fills — the route
 table's `reserve` is an open string — with a basal turnover). Each step
 is a no-op on a host lacking its reserve, and each rides THIS clock, so
-the linkdead freeze and the far-past guard make *never tax absence* true
-for all of them for free. Every rate is a per-read `dial()` under
+the linkdead freeze (and, for a player, the night that bills an absence)
+holds for all of them for free. Every rate is a per-read `dial()` under
 `body.*` (`platform/content/settings/body.yaml`); `METABOLIC_DEFAULTS`
 is untouched. ⚠ `Vitals.getConditionBand` counts a floored reserve only
 when it HAS a `floorEffect` — `wind` and tolerance are seeded empty.

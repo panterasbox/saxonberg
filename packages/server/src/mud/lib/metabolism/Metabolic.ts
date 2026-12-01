@@ -696,10 +696,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * Integrate elapsed in-session game-time since the last reconcile.
      * Sub-steps the gap into fixed slices so the coupled flows (basal
      * drain, digestion absorption, recovery, burden clearance) stay
-     * honest over a long mixed-activity gap. Freezes on absence
-     * (linkdead now; logout via the far-past guard) — real-life
-     * absence never starves you. Cheap no-op when too little time has
-     * passed or the world clock isn't running.
+     * honest over a long mixed-activity gap. Freezes while linkdead; a
+     * logout is billed as one night at the return (sleep D11 — there is no
+     * far-past guard). Cheap no-op when too little time has passed or the
+     * world clock isn't running.
      */
     public reconcileMetabolism(): void {
       if (this._reconciling) return;
@@ -796,8 +796,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
         }
         // Beyond the step cap, collapse the remainder into one step —
         // long gaps are steady-state-dominated so the error is bounded
-        // and conservative. (Pre-empted by the far-past guard in
-        // practice.)
+        // and conservative.
         this._sliceAtS = null;
         if (remaining > 0) this.integrateSlice(remaining);
         this.reconcileCascade(elapsed);
@@ -849,11 +848,11 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * Step 11 — ⭐ **sleep pressure** (sleep D7). The played body's `sleep`
+     * Step 11 — ⭐ **sleep pressure** (sleep D7). A person's `sleep`
      * reserve drains while it is awake — faster in its species' rest phase —
      * and refills while it sleeps, at a rate scaled by how well it rests
      * (posture × the rest read) against the shipped bed, lying. No-op on a
-     * host lacking the reserve (every Cast member and animal), and for a
+     * host lacking the reserve (every animal), and for a
      * species that does not sleep. Rides THIS clock, like every slow stock.
      */
     protected restSleep(stepMin: number): void {
@@ -1248,16 +1247,6 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * Step 2 — basal metabolic drain on satiation + hydration, scaled
-     * by body mass and the (inert v1) thermal-strategy multiplier.
-     */
-    /**
-     * ⭐ **The time past a night** (sleep D11): a player's absence longer
-     * than the night its return bills costs basal food and water at the
-     * resting rate, down to `floorPct` and never below — and nothing else
-     * (no recovery, no slow stock). One caller: `Avatar`'s wake reconcile.
-     */
-    /**
      * ⭐ **A night slept off stage** (sleep, review of !756): an NPC's time out
      * of the story is out of time (cast-in-winter D7: no hunger, no clock),
      * so the only thing its night adds is the sleep. One step: the refill a
@@ -1285,6 +1274,12 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
     }
 
+    /**
+     * ⭐ **The time past a night** (sleep D11): a player's absence longer
+     * than the night its return bills costs basal food and water at the
+     * resting rate, down to `floorPct` and never below — and nothing else
+     * (no recovery, no slow stock). One caller: `Character.sleepThroughAbsence`.
+     */
     public drainFallow(sec: number, floorPct: number): void {
       if (!(sec > 0)) return;
       const self = this as unknown as MetabolicHost;
@@ -1300,6 +1295,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
     }
 
+    /**
+     * Step 2 — basal metabolic drain on satiation + hydration, scaled
+     * by body mass and the (inert v1) thermal-strategy multiplier.
+     */
     protected basalDrain(stepMin: number): void {
       const self = this as unknown as MetabolicHost;
       const D = METABOLIC_DEFAULTS;

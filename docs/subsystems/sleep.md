@@ -171,16 +171,17 @@ is an **accessor**: *now* while connected, so every capture path records it
 
 ## The night
 
-**A person away is a person asleep.** The night is `Character`'s
-(`sleepThroughAbsence(gapS, { clocksAt, elsewhere })`), and two triggers
-call it:
+**A person away is a person asleep**, by one of two paths:
 
-- **a player's return** (`Avatar.wakeFromAbsence`, in `onRestored`): `G`
-  is the game time since `leftAtS`; the clocks stand at the leaving; the
-  body sleeps where it lay;
+- **a player's return** (`Avatar.wakeFromAbsence`, in `onRestored`) calls
+  the night, `Character.sleepThroughAbsence(gapS)`: `G` is the game time
+  since `leftAtS` (a record older than this build falls back to its own
+  last metabolism stamp); the clocks stand at the leaving; the body sleeps
+  where it lay; inside the night harm does not wake it, and the return
+  does;
 - **an NPC back from off stage** (`onReturnedToStory`, the hook
-  cast-in-winter's walk calls after moving its clocks): the time out of the
-  story is its night. Its clocks are already out of time (no hunger, no
+  cast-in-winter's walk calls after moving its clocks) does not run the
+  night: the time out of the story is its night. Its clocks are already out of time (no hunger, no
   clock), so the night adds only the sleep: one step of a full night's
   refill in a bed of its own (`Metabolic.sleepOffStage`), and it stands
   where it came back. ⚠ One step, not a night of slices: every NPC back on
