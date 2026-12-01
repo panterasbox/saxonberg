@@ -26,6 +26,7 @@ import { MixinApi } from '../../../api/mixin';
 import { Postures } from '../../slot/Postured';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { standShippedConditions } from './conditions';
 
 const SCALE = 12;
 let real = 0;
@@ -67,7 +68,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('mending runs while you are away — harm still freezes', () => {
+describe('mending runs while you are away — harm bleeds across a long gap (sleep D14)', () => {
   it('⭐⭐ a linkdead body with a DRESSED wound knits — and never bleeds', () => {
     // Standing (k = the floor, 0.2), so it knits PARTIALLY over the gap
     // rather than clearing entirely — the read below needs it to survive.
@@ -136,7 +137,13 @@ describe('mending runs while you are away — harm still freezes', () => {
     expect(traumaOf(c)?.severity).toBe(sev0);
   });
 
-  it('⚠ a bleeding UNDRESSED wound across the same gap loses no blood, and does not knit', () => {
+  // ⭐ Rule changed (sleep D14): this was "a bleeding UNDRESSED wound across
+  // the same gap loses no blood" — the harm arm's far-past guard dropped the
+  // gap. A body that lived the gap bleeds across it; a player's absence is
+  // bounded by the night its return bills, with a blood floor.
+  it('a bleeding UNDRESSED wound across the same gap bleeds, and does not knit (sleep D14)', async () => {
+    // A gap that bleeds can tip the body into shock: the rows load with it.
+    await standShippedConditions();
     const c = lyingBody();
     const blood0 = c.getVitalSign('bloodVolume').rawValue();
     c.afflict({
@@ -150,13 +157,13 @@ describe('mending runs while you are away — harm still freezes', () => {
     advance(c, 1); // seed
     const sev0 = traumaOf(c)!.severity;
 
-    // A far-past gap (NOT linkdead — a genuine long absence): the harm arm
-    // drops it (no blood lost), and the mend arm holds an open bleed at its
-    // severity (nothing knits while it is still bleeding-undressed).
-    advance(c, HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC + 3600);
+    // A long gap (NOT linkdead): the harm arm bleeds across it, and the mend
+    // arm holds an open bleed at its severity (nothing knits while it is
+    // still bleeding-undressed).
+    advance(c, 5 * 3600);
 
     const t = traumaOf(c)!;
-    expect(c.getVitalSign('bloodVolume').rawValue()).toBe(blood0); // no blood lost
+    expect(c.getVitalSign('bloodVolume').rawValue()).toBeLessThan(blood0); // it bled
     expect(t.severity).toBe(sev0); // and it did not knit
     expect(t.bleeding).toBe(true); // still an open wound on return
   });

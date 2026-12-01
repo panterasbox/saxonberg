@@ -31,6 +31,7 @@ examples:
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
 args:
   - name: item
     type: object

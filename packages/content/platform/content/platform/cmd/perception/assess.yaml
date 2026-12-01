@@ -27,6 +27,8 @@ examples:
     note: Check your own condition
   - cmd: assess the guard
     note: Read another body's wounds
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

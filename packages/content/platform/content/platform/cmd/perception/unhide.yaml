@@ -11,3 +11,5 @@ help: |
 examples:
   - cmd: unhide
     note: Step back into plain sight
+validators:
+  - /lib/command/validators/requiresAwake

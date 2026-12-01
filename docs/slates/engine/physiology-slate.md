@@ -768,7 +768,7 @@ keeps recurring.
 > ⭐ **2026-10-18 (user): logout IS sleep** — on login your state is a
 > function of your state at logout + the time away (restful or not); the
 > shipped far-past freeze was never the design. Carried by
-> [sleep-slate](./sleep-slate.md), which also holds rest quality from what
+> [sleep.md](../../subsystems/sleep.md), which also holds rest quality from what
 > you wear and why pyjamas matter.
 
 **(User: sleep is currently ~"necessarily logged out", but it need not be

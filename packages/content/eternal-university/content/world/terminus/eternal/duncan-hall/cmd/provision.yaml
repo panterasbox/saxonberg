@@ -17,6 +17,8 @@ help: |
 examples:
   - cmd: provision alice
     note: Lease Alice the next free dorm room
+validators:
+  - /lib/command/validators/requiresAwake
 options:
   theme:
     short: t

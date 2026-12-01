@@ -63,9 +63,6 @@ class KeptCreature extends Creature {
    */
   public ration = 55;
 
-  protected override integratesLongAbsence(): boolean {
-    return true;
-  }
 
   protected override basalDrain(stepMin: number): void {
     super.basalDrain(stepMin);

@@ -1,0 +1,34 @@
+# The bedroll (sleep S15) — carried, unrolled where you are. A better night
+# than the bare ground, worse than a bed: the demand is the ROAD, signing
+# out away from home (absent-body-slate: *no bedroll exists, which gives it
+# demand from nothing*).
+#
+# A `FoldingChair` row, not a class: `FoldingChair` is Chair + Foldable, and
+# a folded host refuses its posture slot (`Slotted.canOccupy`), so `unfold`
+# and `lie` compose with no verb knowing about the other. It is sold ROLLED
+# (`folded: true`) and is NOT fixed in place (`fixedInPlace: false` lands
+# after the Chair constructor's default): you carry it. A bedroll on your
+# back is not a bed — a carried posture host refuses you (sleep D16).
+class: /platform/thing/FoldingChair
+data:
+  shortDescription: bedroll
+  keywords: [bedroll, roll, blanket]
+  register: indefinite
+  longDescription: |
+    A thick wool blanket rolled tight around a thin straw pad and bound with two leather straps — a bed you can carry, if not a good one.
+  folded: true
+  fixedInPlace: false
+  mass: 3
+  restQuality: 1.4
+  # A blanket, not a quilt: warm above ~20 °C (a bed's is 12).
+  warmth: 7
+  staticSlots:
+    - name: 'lie:1'
+      accepts: SlottableMixin
+      capacity: 1
+      postures: [lie, sit]
+      userFacingDetail: blanket
+  details:
+    blanket:
+      keywords: [blanket, wool, pad, straw, straps]
+      description: Rough grey wool over a straw pad, the straps worn soft where they buckle.

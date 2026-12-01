@@ -187,3 +187,4 @@ subcommands:
     description: "Concede the fight"
 validators:
   - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake

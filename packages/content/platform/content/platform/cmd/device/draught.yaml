@@ -41,6 +41,7 @@ help: |
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
 # ⭐⭐ The read's fire needs its PREPOSITION. A bare word after `draught`
 # is a setting, and a read shape that took one bound it to the fire —
 # the verb silently became a read and the draught never moved (three

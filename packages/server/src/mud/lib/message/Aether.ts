@@ -30,6 +30,16 @@ import type { MixinConstructor } from '../mixin';
  */
 export type Aether = object;
 
+/** The modalities that ride the aether (and so can wait) — the ones this
+ * sense grants. Read by the person's comms (what can be held) and by the
+ * sensor (what still reaches a SLEEPER, sleep D5). */
+export const AETHER_MODALITIES: ReadonlySet<string> = new Set(['verbal-esp', 'emotive-esp']);
+
+/** Topics whose aether frames are messages — a DM, a channel line, an
+ * emote at a distance. Each needs Messages on the receiving host, and each
+ * is what a sleeper's mind still receives (sleep D5). */
+export const AETHER_MESSAGE_TOPICS: readonly string[] = ['speech.comms', 'speech.channel', 'act.emote'];
+
 export function AetherMixin<TBase extends MixinConstructor>(Base: TBase) {
   class AetherMixin extends Base {
     static _mixinName = 'AetherMixin';

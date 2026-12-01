@@ -119,6 +119,8 @@ export const BROADCAST_DESK = "/world/testbed/thing/broadcast-desk";
 export const ON_AIR_SIGN = "/world/testbed/thing/on-air-sign";
 /** The hut's window onto the plaza (passes light and sight, never a body). */
 export const HUT_WINDOW = "/world/testbed/thing/hut-window";
+/** The hall's bed (sleep D17): the shipped bed row, lit, warm, soilable. */
+export const BED = "/world/testbed/thing/bed";
 /**
  * ⭐ The decomposition twins (decomposition D17) — cloned by the drive,
  * never standing in the world. One sword row and three histories (a peat

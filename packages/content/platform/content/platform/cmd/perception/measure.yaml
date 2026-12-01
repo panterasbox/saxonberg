@@ -51,6 +51,8 @@ examples:
   - cmd: measure strike with the dial
     note: Name the instrument when more than one is in reach
 controller: /platform/idea/cmd/perception/MeasureController
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   # The fact being read. A plain string, resolved against the installed
   # channel roster — never an enum, because the roster is whatever packs

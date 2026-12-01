@@ -13,6 +13,8 @@ help: |
   elsewhere in the room. Most look-style verbs nudge your focus
   for you, so reach for `focus` directly when you want to set the
   anchor deliberately.
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: fragment
     type: objects

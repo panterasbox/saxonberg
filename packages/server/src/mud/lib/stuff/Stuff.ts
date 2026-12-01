@@ -1515,6 +1515,66 @@ export abstract class Stuff {
   public rebaseClocks(_deltaS: number): void {}
 
   /**
+   * ⭐ Shift THIS node's game-time clocks by `deltaS` (signed): every field
+   * its class declares `clock: 's'` (a positive stamp only), then the
+   * {@link rebaseClocks} hook for the clocks the meta cannot see. The one
+   * per-node primitive of *out of the story is out of time* (cast-in-winter
+   * D7, `ContainmentLogic`'s walk) and of the night a player's body is
+   * billed at its return (sleep D11, `Character`).
+   *
+   * Gated (found by the finalize audit: moving a cursor IS integration — a
+   * negative shift fast-forwards a cask or a crop): the body itself,
+   * cast-in-winter's walk, or a person's own night walking what it holds.
+   *
+   * @internal
+   */
+  @CallSecurity(SecurityPolicies.AnyOf(
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.FromModule('/platform/idea/api/ContainmentLogic#ContainmentLogic'),
+    SecurityPolicies.FromModule('/lib/character/Character#Character', { includeSubclasses: true }),
+  ))
+  public shiftOwnClocks(deltaS: number): void {
+    if (deltaS === 0) return;
+    const target = this as unknown as Record<string, unknown>;
+    const meta = MixinApi.getAllFieldMeta(this.constructor as never) as Record<string, { clock?: unknown }>;
+    for (const [field, entry] of Object.entries(meta)) {
+      if (entry?.clock !== 's') continue;
+      const v = target[field];
+      if (typeof v === 'number' && v > 0) target[field] = v + deltaS;
+    }
+    this.rebaseClocks(deltaS);
+  }
+
+  /**
+   * ⭐ Shift every clock this thing holds — itself and everything inside it —
+   * by `deltaS` (signed), through {@link shiftOwnClocks}: the uniform walk a
+   * night uses (sleep D11). World-clock wakes do not move: a body billed a
+   * night was just materialized (its wakes are booked afresh) or has just
+   * come back into the story (cast-in-winter's walk moved them).
+   *
+   * @internal
+   */
+  @CallSecurity(SecurityPolicies.SelfOnly)
+  public shiftHeldClocks(deltaS: number): void {
+    if (deltaS === 0) return;
+    const walk = (node: Stuff, depth: number): void => {
+      if (depth > 32) return;
+      node.shiftOwnClocks(deltaS);
+      if (MixinApi.isContainer(node)) for (const c of node.getContents()) walk(c as unknown as Stuff, depth + 1);
+    };
+    walk(this, 0);
+  }
+
+  /**
+   * ⭐ This thing has come back into the story after `awayS` game seconds
+   * out of it (cast-in-winter D7) — after the walk has moved its clocks. A
+   * person slept there (sleep: an NPC's night off stage).
+   *
+   * @hook Override to answer a return; chain `super.onReturnedToStory(awayS)`.
+   */
+  public onReturnedToStory(_awayS: number): void {}
+
+  /**
    * Terminal `onCreate` no-op — the twin of `onDestruct` at the other
    * end of a Stuff's life. Every Stuff is registered, so the hook
    * bottoms out here and nothing composes a marker mixin to get it

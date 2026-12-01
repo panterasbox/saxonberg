@@ -29,6 +29,8 @@ examples:
   - cmd: readings acidity
     note: Why it is worth owning a soil kit
 controller: /platform/idea/cmd/perception/ReadingsController
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: channel
     type: string
