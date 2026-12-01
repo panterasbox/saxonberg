@@ -385,8 +385,20 @@ git status --short | grep -vE '^.. (docs/|CLAUDE\.md|.*\.md$|packages/content/)'
   it.** Cite the number it gave in the sweep commit and move on. A
   docs-only sweep rides CI's gate job; re-running locally is doing CI's
   work by hand.
-- **Non-empty** — the sweep touched code, so the full suite once, with
-  `tools/suite` (never a bare `pnpm test`; see `/build` § 4).
+- **Non-empty** — first ask, in one sentence: **what in this change could the suite catch?**
+  - Something → the full suite once, with `tools/suite` (never a bare `pnpm test`; see `/build` § 4).
+  - ⭐ Nothing (a tool nothing imports, a `package.json` script line, `e2e/`, `.claude/`) → **decide, don't ask**:
+    run the cheap check that does cover it (the new gate itself, `lint:family --list` for its enrollment, the walk
+    for `e2e/`), then record a **waiver line** in place of the run and move on:
+
+    ```bash
+    printf '%s %s waived: %s\n' "$(tools/source-fingerprint)" "$(git rev-parse --short HEAD)" \
+      "<what changed>; <why no test can see it>; <what covered it>" > .suite/green
+    ```
+
+    `/merge` check 4 accepts it and shows the reason to the owner, who can veto it after the fact. A wrong waiver
+    costs one suite later — the price of running it now — so the owner is never stopped to decide it (owner,
+    2026-12-01: *"I'm trying to make our processes more intelligent, not make them stop and have to ask"*).
 
 Either way:
 
