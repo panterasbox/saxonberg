@@ -4,7 +4,7 @@
 **Leads from:** kernel (first consumer: **the Moderators' Guild** — its membership ad, and the Constabulary and
 Bobalu Smallberries Productions hiring from its roster, go-live list row 5; the same build proves an in-fiction shop's
 ad)
-**Scope estimate:** about five waves · 17 blocking-drive steps · the platform pack plus the realm's content · one shared
+**Scope estimate:** about six waves · 19 blocking-drive steps · the platform pack, the realm's content and the client's front page · one shared
 mechanism changes (`job apply`), so the plan owes a census of every house and wire drive that hires today.
 
 Hiring is how a person comes to work for an employer — **any employer, in the fiction or out of it**: a moderator, a
@@ -69,9 +69,15 @@ company and its founding money.
 - Bobalu Smallberries Productions exists, pays show moderators about 1z an hour clocked on, and is funded by a 500z
   founding appropriation published with its conflict declared.
 
+- ⭐ **The front page shows how hiring works before anyone signs in** (the owner: *"no one really knows what a MUD is …
+  not tell them, show them"*): Make's hiring block draws the Moderators' Guild, the bodies that hire from it, their
+  seats and who pays — all read live — so the structure teaches the hiring hall with no explaining sentence.
+
 ## Non-goals
 
-- **The client web form** → the next client build; this build makes the commands and the ad it renders.
+- **The client web form for applying** → the next client build; this build makes the commands, the ad, and the front
+  page's hiring block.
+- **The monthly jobs report** (front-page-slate § 4b) → front-page-slate; the hiring block is what it would headline.
 - **Players writing their own ads in game** → a later employment build (an ad is a row today).
 - **NPC-run employers judging applicants** → moderation-slate § 28 gap line. NPC-run houses keep instant hire.
 - **The rest of the guild** — dues, its charter, self-government, benefits, its hall, other guilds → guild-slate. This
@@ -265,8 +271,34 @@ person is online, else at their next sign-in, once. Being admitted to a guild hi
 
 ### The screen
 
-None in this build; the client's web form (later) renders an ad as its title, a checkbox per job, then the
-questions.
+**The front page's Make block, hiring** (front-page-slate § 4b, revised) — read live by the anonymous front-page read,
+nothing typed onto the page:
+
+```
+01 MAKE   Build it with us …
+
+  THE MODERATORS' GUILD                               apply to join →
+  a private guild · 3 members · membership is unpaid
+      │
+      ├─ hired by  The Constabulary         constable · 1 of 5 seats filled
+      │                                     keeps the peace between players
+      └─ hired by  Bobalu Smallberries      show moderator · 0 of 3 seats filled
+                   Productions              paid by the hour
+
+  ALSO HIRING   Shop hands · the Wharfside chandlery
+```
+
+- **One box per guild that has an ad open to apply** (a second guild is a second box), with its member count and that
+  membership is unpaid; **under it, each employer whose seat hires from that guild**, its seat, *filled of total*, the
+  seat's one-line description, and *paid by the hour* or *unpaid* from the seat's wage.
+- **ALSO HIRING:** the other open ads, title and where (or *out of the fiction*), at most three.
+- **Real or absent** (§ 5): no guild with an open ad → no box; no other ads → no line; the Post and the floor do not
+  render until those bodies exist. No prose explaining the model.
+- **Apply to join →** sends a signed-out visitor to sign in, then shows the guild's ad (`job ad <#>`); a signed-in
+  visitor goes straight to it. Each ALSO HIRING line does the same for its ad.
+- Phone: the block stacks — the guild box, then its employers, then ALSO HIRING.
+
+The client's web form for applying is a later client build; until then *apply* opens the ad in the command line.
 
 ## Surface decisions
 
@@ -362,6 +394,11 @@ bar (NPC-run).
     no promise of instant hire at a person-run house remains.
 17. *staged* — **Restart the world.** A waiting application, its answers, interests and ticked jobs, decided jobs and
     their notes, guild membership, appointments, and waiting sign-in notices all read back as they were.
+18. *instant · player* — Signed out, the front page's Make block shows the Moderators' Guild with its member count and
+    *membership is unpaid*, the Constabulary and Bobalu Smallberries Productions hanging off it with *filled of total*
+    and pay, and the *Shop hands* ad under ALSO HIRING; the anonymous read carries no applicant, answer or member name.
+19. *instant · player* — *Apply to join →* signed out leads through sign-in to the guild's ad; signed in, straight to
+    it. With the staged guild's ad closed, the guild box is absent.
 
 ### Soak drive
 
@@ -383,6 +420,9 @@ None — nothing here runs on a long clock.
 - Bobalu Smallberries Productions holds 500z from a published, conflict-declared founding appropriation and pays a show
   moderator for hours clocked on.
 - After a restart, applications, outcomes, notes, memberships, appointments and owed notices are as they were.
+- Signed out, the front page shows the guild, the bodies that hire from it with their seats filled of total and their
+  pay, and the other open ads — live, real or absent — and reveals no applicant, answer or member's name; *apply*
+  leads to the ad.
 
 ## Cross-references
 

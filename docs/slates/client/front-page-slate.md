@@ -136,6 +136,16 @@ demand becomes labor demand. Two lines change:
   of the Capital House: name*). An open spending proposal from the books (§ 6, 3a) sits beside it.
   Before capital standing exists (the legal gate), the election line does not render.
 
+### ⭐⭐ Revised 2026-11-30 — the hiring block is the hiring hall **[DECIDED — the owner]**
+
+Hiring ([hiring-requirements](../../requirements/hiring-requirements.md)) replaced the pool this section assumed:
+moderators **apply to join the Moderators' Guild** through its ad (a private institution, unpaid membership), and
+**employers choose to hire from it** (the Constabulary, Bobalu Smallberries Productions; the Post and the floor when
+they exist). So: the `profile submit` pool is superseded; the High Constable row is not *open* (the founder holds it
+ex officio); the Sergeant at Arms and Editor in Chief rows are absent until their bodies exist; and the explaining line
+(*"Three separate authorities…"*) goes — the owner: *"not tell them, show them."* The block now draws the guild, the
+bodies hanging off it (*hired by*), seats filled of total, and where pay comes from, live. Built by the hiring build.
+
 ## 4c. Fund's goals, and a calendar **[DECIDED — the owner, 2026-11-20]**
 
 ### Fund shows plain goals and progress **[DECIDED — the owner]**
