@@ -545,4 +545,6 @@ Final run, owned world, on `38d107cff`+ (master's !755 merged in): **17/17 tests
 
 **Seen to fail (B2):** steps 2 (forge dark, wizard away), 5 (both checks), 10 (no jacket after a quit), content 2 (two jackets), content 3 (pitch dark), content 10 (staff by name), 9 (wrong line matched), and 8/9 against their two-row control. Steps 4, 6 and 7 were not seen red: 4 and 6 assert the kind's class and brain, which W2's tests already broke and fixed; 7 is agent-taxonomy's step 9 verbatim.
 
+**The full suite:** first run 54/56 (server 8, trade-drilling 1 — five tests reading a raw row this build thinned, fixed in `fix(agent-rows): five tests read a raw row…`); rerun **56/56 green** on `ce73328c4` (master's docs-only lead merged).
+
 **The walk:** `e2e/tests/agent-rows-walk.spec.ts`, one station (the bar), **1/1 green** against a kept test world (vite on 5173 → server on 2013). ⚠ Vite on another port fails at login: the server's client origin defaults to 5173.
