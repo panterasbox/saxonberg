@@ -267,6 +267,10 @@ On `/stuff/agent/person` and `/stuff/agent/animal`. Then `--fix` removes the lin
 
 **D17 (build, W0) — the gate reuses `ratchet()`.** Arm D is `ratchet(GATE, …, 0, …)` after W1, which can never fall below zero, so no zero-specific verdict was written.
 
+**D18 (build, drive) — the dairywoman's jacket is her seat's.** She wore two; the row's copy goes, the seat's `kit` dresses her. *Lens 3a:* nobody wears two identical jackets.
+
+**D19 (build, drive) — the kind-only person states its presence.** A seatless person is out of the story by default; the fixture says `offShift: here`, and the authoring rule now tells an author so. Arm P agent re-pinned 67 → 68 as a test-only rise.
+
 ## ⭐⭐ Host placement
 
 | item | host | what composing it claims about the host's other composers | guard needed? | "no" on most hosts? |
@@ -407,6 +411,8 @@ Implements D13. Documentation only, so the last green run stands.
 
 **Commit:** `docs(agent-rows): W3 — the authoring rule in templates, identity, antipatterns and CLAUDE.md`
 
+✅ **Done — `096b4a61b`.** As planned. Rule 3 later gained a sentence from the drive (a seatless person states where they are off shift).
+
 ### W4 — the drive and the walk
 
 Implements D14. See Test & gate strategy for the step table.
@@ -421,6 +427,8 @@ Implements D14. See Test & gate strategy for the step table.
 **Acceptance:** every blocking step green on an owned test world; the walk green; `lint:wire-content` and `lint:drive-scripts` green.
 
 **Commit:** `test(agent-rows): W4 — the drive, the two kind-only fixture rows, and the walk`
+
+✅ **Done — `3e01525fe`**, then five drive-fix commits (below). MR !757 opened at code-complete.
 
 Then code-complete: the MR opens ready, and `pnpm test` runs once, beside review.
 
@@ -525,4 +533,16 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)*
+Final run, owned world, on `38d107cff`+ (master's !755 merged in): **17/17 tests green, requirements steps 1–10 all driven** (step 11, light, is n/a: no new place). `agent-rows.dirty.wire.test.ts` (steps 2–10) and `agent-rows-content.dirty.wire.test.ts` (steps 1, 2, 3, 10). No soak drive.
+
+**What the drive found** (four runs before green, plus a probe of a standing world):
+
+1. ⭐ **A real defect, pre-existing since !695: the Hearts Delight dairywoman wore TWO field jackets.** The agents pass moved the jacket to her seat's `kit` ("moved from the holder's row") and left it on her row's `costume`. Her row no longer states it (D18). A census of every seat's kit against its assignee's costume found no other case. Agent pasted lines 68 → 67. `lint:row-repeats` cannot see this shape (the seat is not a parent); slated.
+2. ⭐ **A rule the authoring doc lacked: a person with no seat is out of the story** (cast-in-winter D17's default presence) — alive, and nowhere, so `fends` sees no thirst. The kind-only fixture states `presence: { offShift: here }`, and templates.md rule 3 says so. That line made a sixth `presence` row: agent 67 → 68, a test-only re-pin.
+3. Drive mistakes, fixed in the drive: the forge is tended only with someone in the works (`stokes` is presence-gated — the wizard now stands there); a stranger sees a named person by description until introduced ("a wiry gnome in a borrowed shirt"), and an introduced viewer by name ("Mara, behind the bar"); a drink reaches hydration through digestion (reconcile before reading); the outdoor animals are looked at by noon; a restart under load needs the 2,000,000 ms budget; the testbed smith quits for unpaid wages across staged days unless `employment.unpaidStandGameDays` is held at 60 (cast-in-winter's staging, both files restore 3).
+
+**R7, as found:** after the restart none of the three clones was kept (`n: 0` each) — the plaza and the works say *Not kept: what is left in this place is gone at the next restage*. Step 10 therefore proves nothing doubled, not that a clone persists; no persistence was added.
+
+**Seen to fail (B2):** steps 2 (forge dark, wizard away), 5 (both checks), 10 (no jacket after a quit), content 2 (two jackets), content 3 (pitch dark), content 10 (staff by name), 9 (wrong line matched), and 8/9 against their two-row control. Steps 4, 6 and 7 were not seen red: 4 and 6 assert the kind's class and brain, which W2's tests already broke and fixed; 7 is agent-taxonomy's step 9 verbatim.
+
+**The walk:** `e2e/tests/agent-rows-walk.spec.ts`, one station (the bar), **1/1 green** against a kept test world (vite on 5173 → server on 2013). ⚠ Vite on another port fails at login: the server's client origin defaults to 5173.
