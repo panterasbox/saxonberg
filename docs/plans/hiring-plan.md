@@ -623,6 +623,27 @@ block, the slice, the link; Make's block leaves the *still absent* list), `front
 Acceptance: the property test; drive steps 18, 19; the walk. Commit `feat(hiring): W6 — the front page shows the
 hiring hall`. Then the full drive, the walk, `pnpm test` once, the MR.
 
+✅ **done (`7c9c8ca1a`).** As planned: `frontHiring` (posters loaded per ad; jobs loaded only for a guild's ad or
+until ALSO HIRING has three — D15's *loading stops at the third*), the four wire types, the `hiring` memo slice +
+`hiringRow`, `job ad <path>`, `front/Hiring.tsx`, the `ad` fact in `arrival.ts` + the one send on `in-world`, the
+Lamplighters' Guild (test-fixtures: `headcount: 1`, an unscheduled roster line fills it — an organization's roster
+moves nobody). Decided here: **G15 rides `adNamed(here, text, { reading })`** — a path on your board is its listing,
+off it only when reading, so `job apply <path>` still needs the board (one option on an existing static, no new
+one); **ALSO HIRING's *out of the fiction*** = the ad is `realm: ooc` AND its poster agrees (G13's test) — a bare
+publisher defaults to `ooc`, so the poster's realm alone would have called the chandlery out of the fiction;
+**the link is `?ad=<path>#fp-signin`** (the page reloads with the ad and lands on sign-in; the client strips `ad`
+from the bar after keeping it); **an employer seat with no `headcount`** shows its noun with no *filled of* clause
+(G8 — the screen gives only the *n of m* form); **the prompt fix** is the `text` kind only (an empty Enter sends
+`''`; the server's validate re-asks a required question; `compose` unchanged). ⚠ The constable's `label` is
+*keeping the peace as a constable*, not the sketch's *keeps the peace between players* — rendered as authored (G16:
+the line IS the label); changing the row's label is the owner's call. Census: no "Make has no block" assertion in
+`FrontRoutes.test.ts`, `StartScreen.persistence-copy.test.tsx` or `front-page-sources-walk.spec.ts`; the old
+key-set tests now mock `frontHiring` to null. `lint:test-content` refused `/world/...` paths in kernel/client tests
+— synthetic `/test/...` paths instead. Runs: `FrontRoutes` (26, the property test made to fail once on a live-only
+count), `hiring-apply` (38), `job-apply-view` (10), client `FrontBlocks`/`CommandBar`/`arrival`/`App` (68 + 4),
+`test:near` (603 files green), tsc (server, client, wire, e2e), client eslint, 30 lint gates (none rose).
+Drive steps 18–19 and `e2e/tests/hiring-walk.spec.ts` written, not run.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
