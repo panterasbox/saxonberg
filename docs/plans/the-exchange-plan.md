@@ -1705,10 +1705,14 @@ W9c.
 **W9 drive (2026-11-30), on the merged tree:**
 - **Scaffold file: 9/9 green**, the restart included (Forums stays uninstalled across it:
   the body's snapshot, not the row). Step 5: publisher 7 + its lender 1 = 8, as diagnosed.
-- **Content file: not yet green.** Five runs on a shared box (load 8–110, one memory-pressure
-  episode, 20–38 min world reboots) failed mostly on 30 s reply timeouts. Drive-script defects
-  fixed: an act typed while the last is under way (retry; wait for the pack to be on), B never
-  had an account (X4), 40-min restart budgets. Passing on the clean window: 1–3, 5, 8–15, X14.
+- **Content file: green on a fresh database, 26/28 passing + 2 tracked as `it.fails`**
+  (drive run 18, at 37956d720, master 8141b650d merged in). The two tracked are pre-existing,
+  outside W9: step 4 (#181) and step 18 (#185, after a restart with nobody in Duncan Hall the
+  lobby has no way up — reproduced in isolation). Reaching green took a fresh database (boots
+  fell from 40+ to ~8 min) and drive-script fixes (a busy act, waiting for the pack to be on,
+  B's account, the shelf's Aevex in reach, the flush landing inside `say`). One product fix:
+  **B22**, the phone's stale `packed` memo.
+- **Scaffold file re-run on the same code: 9/9.**
 - ⚠ **Pre-existing, outside W9:** step 4 — an emote by bare name does not reach a contact in
   another room (`wave Probo` is undirected; `wave ~contacts` reaches him). `dm` scopes
   `~here` + `~contacts`; emote targeting got no `~contacts` when the naming overhaul retired
