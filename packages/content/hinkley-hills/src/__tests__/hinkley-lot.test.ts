@@ -23,9 +23,10 @@ import { parse } from "yaml";
 const SEEDS = fileURLToPath(new URL("../../content/", import.meta.url));
 const MANIFEST = fileURLToPath(new URL("../../pack.yaml", import.meta.url));
 
-const read = (rel: string): { class?: string; data?: Record<string, unknown> } =>
+const read = (rel: string): { class?: string; extends?: string; data?: Record<string, unknown> } =>
   parse(readFileSync(join(SEEDS, rel), "utf8")) as {
     class?: string;
+    extends?: string;
     data?: Record<string, unknown>;
   };
 
