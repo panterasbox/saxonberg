@@ -1,28 +1,45 @@
 # Hiring — implementation plan
 
 Executes [hiring-requirements](../requirements/hiring-requirements.md) (agreed 2026-11-30). **Kind:** feature ·
-**lead end:** kernel (employment is the platform's), first consumer the Moderators' Guild. Five waves, one drive
-(`packages/wire/tests/hiring.dirty.wire.test.ts`, 17 steps), one walk (`e2e/tests/hiring-walk.spec.ts`).
+**lead end:** kernel (employment is the platform's), first consumer the Moderators' Guild. Six waves, one drive
+(`packages/wire/tests/hiring.dirty.wire.test.ts`, 19 steps), one walk (`e2e/tests/hiring-walk.spec.ts`).
+**Revised 2026-12-01** against requirements `818ae1a9f`: the owner answered G1–G10; the three location-graph
+attachment kinds are gone, replaced by authored two-way references followed on use (D8); W6 is the front page's
+hiring block. The revision opened G11–G17.
 Reuse ledger: [moderation-slate § 28](../slates/society/moderation-slate.md),
 [guild-slate § *The guild as an institution*, § *Ruled 2026-11-30*](../slates/society/guild-slate.md).
 
 ## ⛔ Product gaps (P16) — for the owner, before `/build`
 
+### Open — created by the 2026-12-01 revision
+
 The plan needs each of these and the requirements' surface does not have it. None is decided here; each names the
-wave it blocks and the reading the plan is *written against* so the build is executable the moment it is confirmed.
+wave it blocks and the reading the plan is *written against*.
 
 | # | gap | blocks | the plan is written against |
 |---|---|---|---|
-| G1 | **A row cannot name "the founder's character" as a private owner.** The five authority kinds are entity (a path nobody can author for a player), office, seat, committee, owners (`lib/employment/Authority.ts`). "Guild master = the founder as caretaker" and "a Business owned by the owner's character" have no carrier. | W4, W5 rows | `{kind: office, office: prime-minister}` — the idiom most of the 25 office-authority rows use for "the operator runs it". ⚠ A Prime Minister handover would hand over the guild and the show's company. |
-| G2 | **No tag says "out of fiction".** `realm` is the press's broadcast realm (`lib/press/Publisher.ts`); it *defaults* to `ooc` on every Business, and the Office of the Prime Minister authors `realm: world`. | W1 (`job ads` from anywhere) | an **authored** `realm: ooc` on the row (what the Constabulary's own comment says it means). The Compact's press, treasury and trade rows author it too and would read from anywhere if they ever had an opening. |
-| G3 | **An ad row must say who posted it** (the transcript prints *by the Moderators' Guild*; a cross-employer ad has no single employer to derive it from). The author's surface lists title, lines, questions only. | W1 | `postedBy: <organization path>` on the ad row. |
-| G4 | **Absence vacates.** Shipped (economic bootstrap D16, `PlayerLogic.ts:357`): a player away `employment.absenceVacatesAfterDays` (14 real days) loses *every* seat on return — guild membership and the constable seat included. | — (shipped behavior stands) | unchanged. |
-| G5 | **Every business opens on the treasury's standing advance** (`EmploymentLogic.operatingAccountOfImpl`, a 0% loan repaid from inflows). Bobalu Smallberries Productions' balance after the appropriation will not read exactly 500z (drive step 14, AC 9). | W5 step 14 | the drive checks the 500z appropriation leg landed and the balance is at least 500z less the advance's repayment share. |
-| G6 | **`job withdraw <#>`** — which number, and `job application` is not said to print one. | W2 | the application's own number (the one `house application <#>` uses), printed by `job application`. |
-| G7 | **Leaving the guild while holding a guild-hired seat** (quit, dismissal, G4's vacancy). | — | `requires` is asked when a job is ticked or a person appointed, never afterwards (shipped semantics of `requires`). |
-| G8 | **Wording the transcript does not give:** the pointer at a *reviewed* opening; the help-wanted card's full sentence; `house appoint` refused for gigs or a band; *who reviews* for an office / committee / owners authority; the layouts of `job application`, `house applications` and `job withdraw`'s replies; the applicant's decline line; Bea's roster refusal; whether *about 1z an hour* is literal or the shipped `payPhrase()` (*… a game-hour*); *4 minutes ago* / *since today* (the plan uses the game clock — standing rule). | W2–W4 reason rows | each is a reason row or a one-line format (table in § Command layer) modeled on the nearest transcript line. |
-| G9 | **`help clock`** says *you must be somewhere the house operates*; a house with no premises now clocks on anywhere (a listed default). The sentence needs a clause. | W5 | one clause added. |
-| G10 | **The roster's *wants*** when a membership ad has two choose-any-of questions. | W4 | every choose-any-of answer, joined. |
+| G11 | **An ad row must list its jobs.** The author's surface gives an ad a title, lines and questions, and says a job appears *only if its seat names that ad*. With no reverse index (D8), reading an ad has to start from the ad. | W1 | `jobs: [{organization, position}]` on the ad row; a job shows only when that seat's `ads` names the ad back (the seat's naming stays the employer's consent). |
+| G12 | **A guild row must name the employers that hire from it.** The author's surface gives a guild a `member` seat, a guild master and its ad. The roster's readers and the front page ask guild → employers. | W1, W4, W6 | `hiredBy: [{organization, position}]` on the membership seat; an entry counts only when that seat's `requires.member` names the guild back. |
+| G13 | **An ad must say it is read from anywhere.** G2 puts *out of the fiction* on the organization; an ad is found by its own data. | W1, W2 | `realm: ooc` authored on the ad (the organization's word), honored only when `postedBy`'s row authors the same. |
+| G14 | **What makes an ad *open* or *closed*** (the screen; step 19's *the staged guild's ad closed*). No surface gives an ad a state. | W6 | derived, never authored: open while at least one of its agreed jobs can take an applicant — a seat with a `headcount` has an opening; a membership seat with no `headcount` always can. Step 19's staged guild has `headcount: 1` and is full. |
+| G15 | **The front page's link into the game.** The page cannot know `job ad <#>` (a number is computed where the reader stands, D9), and an in-fiction ALSO HIRING ad is not among *those you can see* from the lounge. | W6 | the link carries the ad's document path; `job ad` takes a path as a third form and reads any ad from anywhere (reading only — `job apply` still needs it on your board). The path shows in the command line. |
+| G16 | **Screen words and sources the sketch does not fix:** *a private guild* (on every guild's box?); the seat's one-line description (*keeps the peace between players* — a seat has a `label`, *keeping the peace as a constable*, and no description); *where* on an ALSO HIRING line; which three when there are more; whether the counts include people who are signed out. | W6 | the fixed words *a private guild*; the seat's `label` as shipped; the poster's name, or *out of the fiction*; the first three by title; counts are durable, signed-out people included (D7). |
+| G17 | **Who reviews, for the `founder` kind** (G8's class). | W2 | *the guild master* at an organization with a membership seat (the requirements' Names), else *the owner*. |
+
+### Answered by the owner, 2026-12-01 — closed
+
+| # | gap | ruling | where |
+|---|---|---|---|
+| G1 | a row cannot name the founder's character as a private owner | **a new authority kind, `founder`** — the founder credential the moderation judge uses (`CompactApi.isFounder`). The guild's appointing authority and the company's owner use it | D13 |
+| G2 | no tag says *out of the fiction* | **accepted** — an authored `realm: ooc` | D8 |
+| G3 | an ad must say who posted it | **accepted** — `postedBy` on the ad row | D2 |
+| G4 | absence vacates every seat | **membership seats do not vacate on absence** (they are not shifts); staff seats keep the 14-day rule | D14 |
+| G5 | the opening advance moves the 500z balance | accepted as read — the drive checks the appropriation leg and a floor | W5 |
+| G6 | `job withdraw <#>` | accepted — the application's own number, printed by `job application` | W2 |
+| G7 | leaving the guild while holding a guild-hired seat | accepted — `requires` is asked at tick and at appointment, never afterwards | D3 |
+| G8 | wording the transcript does not give | accepted — reason rows and one-line formats modeled on the nearest transcript line; pay reads *1z a game-hour* (the shipped `payPhrase()`); times are the game clock | W2–W4 |
+| G9 | `help clock` | accepted — one clause added | W5 |
+| G10 | the roster's *wants* with two choose-any-of questions | accepted — every answer, joined | W4 |
 
 Also for the owner's eye (decisions the brief delegated, not gaps): **all 39 person-run houses (58 seats) are stamped
 hires-on-the-spot** (D6 — no ad exists for any of them, players cannot write ads in this build, and placeholder
@@ -32,8 +49,8 @@ change to `job apply for …`.
 
 ## Grounding
 
-Verified by opening the file, 2026-11-30, branch `build/hiring-mods` at `0b361503a`. Paths under
-`packages/server/src/mud/` unless rooted.
+Verified by opening the file, 2026-11-30 (`0b361503a`) and 2026-12-01 (`818ae1a9f`), branch `build/hiring-mods`.
+Paths under `packages/server/src/mud/` unless rooted.
 
 **The seat.** `lib/employment/Position.ts` — a value object; `POSITION_REQUIREMENT_KEYS = ['gigs','discipline','band']`,
 `coerceRequires` **throws** on any other key. Seat grants are data on the seat (`purchases`, `fulfills`, `moderates`,
@@ -53,7 +70,11 @@ player holds nothing the organization can see (stated in the file: *"the record 
 
 **Authority.** `lib/employment/Authority.ts` — five kinds; `EmploymentLogic.holdsAuthorityImpl` dispatches on the
 tag; only `office` carries the founder default. `closedSignImpl` already tells a person from an NPC proprietor:
-`authority.kind === 'entity'` and `PlayerApi.isAvatarIdentityPath(path)` false ⇒ NPC.
+`authority.kind === 'entity'` and `PlayerApi.isAvatarIdentityPath(path)` false ⇒ NPC. ⚠ The file's header says
+*"there is deliberately no `author` kind … Five kinds, each with a consumer"* — D13 rewrites that paragraph.
+**The founder credential:** `api/compact.ts:217` `CompactApi.isFounder(subject)` → `CompactLogic.isFounderImpl`,
+which asks the office registry about the subject's **player id** — so every body of the founder's account passes;
+the judge's use is `ModerationLogic.ts:403`.
 
 **The verbs.** `platform/idea/cmd/work/JobApplyController.ts` — reads `EmploymentApi.noticesAt(here)`, names the
 house and seat, calls `house.apply()`; wording by `this.fail(string)`. View
@@ -72,11 +93,35 @@ organizations only** (`StuffApi.findByMixin`).
 **The sign.** `EmploymentLogic.noticesAt(here)` → houses attached to the place (`NavigationApi.attachedTo(path,'house')`)
 → `business.openings()`; `perception/LookController.ts:472,537` prints `A notice here: ${opening.describe()}`.
 
-**The one reverse index.** `platform/idea/LocationGraphRegistry.ts` `ensureAttachments` reads every row once (the one
-sanctioned scan in `scripts/check-template-scans.ts`) and derives `anchor → target → AttachmentKind`
-(`api/navigation.ts:42`: `house · structure · craft · institution · fixture`) from authored references
-(`operatingLocations`, `rosterSlots`, `parentExtent`, `seatIn`, …); marked dirty by a CMS save or pack go-live.
-`attachedAt` walks a path's ancestors.
+**The location graph — not touched.** `platform/idea/LocationGraphRegistry.ts` derives `anchor → target →
+AttachmentKind` (`house · structure · craft · institution · fixture`) from authored references; `noticesAt` reads
+its shipped `house` kind and that is the whole of hiring's contact with it. The first cut of this plan added three
+kinds there; an ad is not a place, and they are gone (D8).
+
+**Finding a document.** `api/document.ts`: `read(path)`; `list(prefix)` — *a range over the unique path index*;
+`listOfKind(kind)` — every document of a kind (the `{kind: 1}` index); `findByKey(kind, key, q)` — by one key of the
+document's **catalogue card**, which the kind derives from the document's own `data` on every write and one
+wildcard index serves ([document-store.md § The catalogue card](../subsystems/document-store.md)). A kind declares
+a card key on a field (`fields: pinned: { type: boolean, index: pinned }` — `kinds/release.yaml`). The press's
+newest-first read is `findByKey('release', 'date', …)`.
+
+**Absence.** `platform/idea/api/PlayerLogic.ts:357` → `EmploymentApi.vacate(avatar)` →
+`EmploymentLogic.vacateImpl` (`:766`), which ends **every** non-terminal employment through `endEmploymentImpl`.
+
+**The front door.** `backend/FrontRoutes.ts` — `GET /api/front`, anonymous by construction (no session, no cookie);
+`answer()` fans out to slices, each under `SLICE_BUDGET_MS` (4000) and absent alone, the non-show ones memoized
+15 s (`memoSlice`, keyed by `MemoSlices`); every row is **projected onto a frozen wire type** by a `*Row` function
+so a field an Api adds later cannot reach the open internet; any unknown query key is a 400. The staged twin is
+`GET /auth/test-front?now=` (`TestAuthRoutes`, no memo). Wire types: `packages/types/src/index.ts:3532`
+`FrontResponse { masthead?, show?, events?, links? }`. Client: `packages/client/src/components/StartScreen.tsx:473–490`
+maps `FRONT_CHAMBERS` (`front/Bands.tsx:583`) into `ChamberRow`s whose `ChamberBody` holds a comment where the
+blocks will go — *"no source yet … real or absent"*; sibling blocks `front/ShowTile.tsx`, `front/ComingUp.tsx`.
+`services/arrival.ts` keeps the came-from fact in `sessionStorage` *so it survives the provider's round trip*.
+Commands leave the client by `websocketClient.sendCommand(text)`. Tests: `backend/__tests__/FrontRoutes.test.ts`;
+`backend/__tests__/ModerationRoutes.test.ts:68` (*"each row on its frozen keys — never the person"* — the property
+test's shape); `front/__tests__/FrontBlocks.test.tsx`; `e2e/tests/front-page-sources-walk.spec.ts`;
+`packages/wire/tests/front-page-sources.dirty.wire.test.ts` reads the route from a drive.
+[client-shell.md § The front door](../subsystems/client-shell.md) lists Make's hiring block as *still absent*.
 
 **Notices at sign-in.** `lib/character/Avatar.ts:1051` — `for (const notice of await this.owedNotices())`;
 `lib/moderation/Moderated.ts:256` derives them from the account's acts in force; `ModerationLogic.noticeNow` tells
@@ -113,15 +158,17 @@ edit `Position.ts` and Business rows — a merge surface, never a gate.
 
 ## ⭐⭐ New substrate
 
-No new mixin, Api, logic singleton, Idea class, hook, registry, event, setting or boot entry.
+No new mixin, Api, logic singleton, Idea class, hook, registry, attachment kind, event, setting or boot entry.
 
 | new | what | ledger (§ 28) | P10 | P11 | P12 | P13 |
 |---|---|---|---|---|---|---|
-| document kind **`ad`** + value class `lib/employment/Ad.ts` | the form: title, lines, shared questions, `postedBy` | *the ad — genuinely new* (searched: kinds dir, `Opening`, `JobBoard`, forums, press) | a document: nothing writes it, read by path | n/a — no primitive | not `release` (dated, filed, one publisher) nor a gig (`job post`: escrowed work) | `lib/employment` — the form a seat is applied for through |
+| document kind **`ad`** + value class `lib/employment/Ad.ts` | the form: title, lines, shared questions, `postedBy`, `jobs` (G11), `realm` (G13) | *the ad — genuinely new* (searched: kinds dir, `Opening`, `JobBoard`, forums, press) | a document: nothing writes it, read by path | n/a — no primitive | not `release` (dated, filed, one publisher) nor a gig (`job post`: escrowed work) | `lib/employment` — the form a seat is applied for through |
 | value class `lib/employment/Question.ts` | one prompt: `text · yes-no · any-of`, `optional`; parses and checks an answer | *the questions — reuse the prompt* | data inside an ad / a seat, no rows of its own | n/a | not a dialogue node (`npc-dialogue.md` — a responder's tree, an engagement) | beside `Ad` |
 | collection **`job_applications`** + record `lib/employment/JobApplication.ts` | one row per **ticked job** of a filed ad | *the application — genuinely new* (searched: `contracts`, `moderation_events`, `forum_entries`, every doc in `src/schema/`) | fails the document rubric (D1) | n/a | not a `contract` (no clauses, escrow or condition) | `lib/employment`, written only by `EmploymentLogic` |
-| `Position` fields `hiring`, `ads`, `questions`, `membership`; `requires.member` | how the seat is filled | *a seat says reviewed or on the spot* / *`requires` may name membership* | data on a value object | n/a | `requires.member` is not `moderates` nor a group role (D3) | `Position` — *a job's terms* |
-| three `AttachmentKind`s: `employer`, `advertiser`, `hires-from` | the reverse of three authored references | generalizes the graph's `house` attachment | derived, never authored | n/a | not `house` (that stands a house up on every `look`) | ⚠ the registry's sentence is *what is attached to a place* — an ad is not a place: fault line 1 |
+| `Position` fields `hiring`, `ads`, `questions`, `membership`, `hiredBy` (G12); `requires.member` | how the seat is filled | *a seat says reviewed or on the spot* / *`requires` may name membership* | data on a value object | n/a | `requires.member` is not `moderates` nor a group role (D3) | `Position` — *a job's terms* |
+| **`PrincipalRef` kind `founder`** (`lib/employment/Authority.ts`) | *the founder appoints* — `{kind: founder}`, no other field | genuinely new (searched: the five kinds; `isProprietorOf`'s office arm; guild-slate) — G1, the owner | data on a row | the resolver's one `switch` in `holdsAuthorityImpl`; no caller asks the kind | not `office: prime-minister` (that moves with the seat; the credential does not) nor `entity` (a path no row can author for a player) | `Authority.ts` — *who may fill this position, as data*; its *no `author` kind* paragraph is rewritten: this names a private owner, it is not an operator override |
+| wire types **`FrontHiring`**, `FrontGuild`, `FrontEmployer`, `FrontAd` (`packages/types/src/index.ts`) + `FrontResponse.hiring?` | the front page's hiring block, frozen | extends `FrontResponse` (front-page-sources D28) | a projection, stored nowhere | n/a | not `AdListing` (a reader's board, numbered where they stand) | beside `FrontShow`/`FrontEvent` |
+| client `front/Hiring.tsx`; an ad intent in `services/arrival.ts` | the block; the link kept across sign-in | `front/ShowTile.tsx`, `front/ComingUp.tsx`; arrival's `sessionStorage` fact | — | — | not a second storage service — arrival already keeps what a visitor came for | `arrival.ts` — *what survives the provider's round trip* |
 | `EmploymentApi` statics (below) | filing, reading, deciding | extends `EmploymentApi`/`EmploymentLogic` | — | the organization decides inside `apply`/`appoint` | none duplicates `hire`/`apply` | employment's Api; ⚠ size: fault line 2 |
 
 ## ⭐⭐⭐ The surface, by kind
@@ -131,34 +178,39 @@ No new mixin, Api, logic singleton, Idea class, hook, registry, event, setting o
 
 | static | does |
 |---|---|
-| `boardAt(here)` → `{ ads: AdListing[], openings: Opening[] }` | `noticesAt(here)` plus the `employer` attachments; deterministic order (title, then poster path) — the numbers |
+| `boardAt(here)` → `{ ads: AdListing[], openings: Opening[] }` | the ads named by the seats of `noticesAt(here)`'s houses, plus the read-from-anywhere ads (D8); deterministic order (title, then poster path) — the numbers |
+| `jobsOf(adPath)` → the ad's agreed jobs | follows the ad's `jobs`, loads each organization, keeps a job whose seat names the ad back (D8) |
+| `frontHiring()` → `FrontHiring \| null` | W6's public read (D15): takes no actor, returns counts and authored words only |
 | `adNamed(here, text)` → `NameAnswer<AdListing>` | a number or a title among `boardAt(here)` |
 | `considerAd(adPath, ticked)` → verdict | already applied · no such job · `requires` · no opening — asked before any question |
 | `fileApplication({ ad, jobs, answers, supplements })` → `n` | re-asks `considerAd`, writes the rows, tells the authorities online |
 | `applicationsMine()` · `withdraw({ n?, position? })` | the applicant's side |
 | `applicationsAwaiting(organizationPath?)` · `applicationFor(n)` · `decline(n, { position?, note? })` | the authority's side; every read returns only rows the caller appoints for |
 | `owedHiringNotices(identityPath)` → `Mml[]` | the sign-in notices; gated to the body whose identity it is (the `ModerationApi.activeSanctions` gate's shape) |
-| `rosterOf(organizationPath)` → roster view or refusal | the chart, and for a membership seat the members |
+| `rosterOf(organizationPath)` → roster view or refusal | the chart, and for a membership seat the members (D7's durable read, which `frontHiring` counts with) |
 
 **Mixin methods** — `OrganizationMixin` (hosts: every organization): `hiringModeOf(positionKey)`,
 `requirementRefusal(applicant, positionKey)` (the `requires` half of `considerApplicant`, now shared with `appoint`),
-`membershipSeat()`, `reviewerWords()`. `considerApplicant`/`apply` gain verdict kinds `reviewed`, `members`,
+`membershipSeat()`, `reviewerWords()`, `hiringEmployers()` (the membership seat's `hiredBy`, as authored — the
+agreement check is `EmploymentLogic`'s, which can load the other row). `considerApplicant`/`apply` gain verdict kinds `reviewed`, `members`,
 `membership`. `appoint` returns a verdict instead of `Employment | null` (five callers: `HouseAppointController`,
 `Organization.apply`, `platform/idea/Ship.ts:1385`, `content/terminus/src/market/thing/MarketStalls.ts:292`,
 `content/trade-drilling/src/idea/DrillingOutfit.ts:91`). Nothing new on `EmployedMixin` (on every Character).
 
-**Value classes** — `Ad` (`fromData` throws on a malformed row; `questionsFor(seats)`; `validate(answers)`),
+**Value classes** — `Ad` (`fromData` throws on a malformed row; `jobs()`, `readFromAnywhere()`;
+`questionsFor(seats)`; `validate(answers)`),
 `Question`, `JobApplication` (record + `stateWords()`); `Opening` gains `via` (the ad titles, or the guild's name) and
 its `describe()` clause.
 
 **Documents** — kind `ad`: `shipped: { dir: ads }`, `titled: { field: title }`, `fields:` title · lines · questions ·
-postedBy. No `catalogued` trait and no catalogue: nothing caches an ad (`DocumentApi.read` at each use), and its
+postedBy · jobs · realm (`index: realm` — the kind's one card key, D8). No `catalogued` trait and no catalogue: nothing caches an ad (`DocumentApi.read` at each use), and its
 meaning is checked by `Ad.fromData` and, before boot, `lint:openings`. A document, not an Idea: no mutable state,
 nothing acts on it, not a query-chain link.
 
 **Fields, and who leaves them empty** (P2 — ⚠ for the owner's eye, each is optional data on a value object, the
 `exOfficio`/`moderates` precedent): `hiring` — stated on 58 + 4 of ~150 seats; `ads` — 4 seats (guild, three staged);
-`questions` — 1 staged seat; `membership` — 1 seat; `requires.member` — 2 seats.
+`questions` — 1 staged seat; `membership` — 1 seat (+1 staged); `hiredBy` — the same seats, and it throws without
+`membership`; `requires.member` — 2 seats. The `founder` authority — 2 rows of 100.
 
 **Retired** — nothing. `Organization.apply()` stays the instant hire (C2).
 
@@ -167,7 +219,7 @@ nothing acts on it, not a query-chain link.
 | sheet row | view | controller |
 |---|---|---|
 | `job ads` | `job.yaml` subcommand `ads` | new `work/JobAdsController` |
-| `job ad <#\|title>` | subcommand `ad`, arg `ad` (string, greedy) | new `work/JobAdController` |
+| `job ad <#\|title>` | subcommand `ad`, arg `ad` (string, greedy; a `/`-leading value is a document path — G15) | new `work/JobAdController` |
 | `job apply <#\|title> [--for]…` · legacy forms | `apply`: new first arg `ad` (string, greedy, optional — ends at `for`/`at`, the `job post` `condition` precedent); option `for` (`multiple: true`) | `work/JobApplyController` — asks the questions (`PromptApi.text`/`confirm`; any-of is a text prompt whose `validate` is `Question.accept`) |
 | `job application` | subcommand `application` | new `work/JobApplicationController` |
 | `job withdraw …` | subcommand `withdraw`, arg `application`, option `for` | new `work/JobWithdrawController` |
@@ -179,18 +231,23 @@ Reason rows (platform `content/reasons/`): `hiring-already-applied`, `hiring-thr
 `hiring-not-member`, `hiring-no-such-ad`, `hiring-ad-ambiguous`, `hiring-no-jobs-ticked`, `hiring-not-yours`,
 `hiring-none-waiting`, `hiring-roster-closed`, `hiring-requires` — the transcript's words where it gives them (G8).
 
+**The screen** (requirements § The screen → code): the slice `hiring` on `GET /api/front`; `front/Hiring.tsx` in
+Make's `ChamberBody`; the link `?ad=<path>` (D16). No setting, no query key on `/api/front` (an unknown key stays a
+400).
+
 **Names** — `ad` vs `release`, `job post` (a gig), `Opening`: distinct. `application` collides with nothing in
 `docs/subsystems/`. `member` is a seat key on one row, never an engine word (the engine's word is the field
 `membership`). `lint:subcommand-words` must hold at its ceiling (the requirements assert no new pair).
 
 ## ⭐⭐ A shared mechanism changed — the census
 
-Three shared mechanisms change: **`job apply`** (a person-run seat no longer hires on the spot), **`house appoint`**
-(asks `requires`; new success line), **`job apply <positional>`** (now an ad).
+Five shared mechanisms change: **`job apply`** (a person-run seat no longer hires on the spot), **`house appoint`**
+(asks `requires`; new success line), **`job apply <positional>`** (now an ad), **the absence rule** (D14) and
+**the front page's read** (W6).
 
 **Every organization row with a seat that can open** (98 rows with `positions:`; a script over
 `packages/content/*/content`): authority `entity` 42 — none can be a player (a row cannot author an avatar identity), **unchanged**; `office` 25,
-`committee` 24, `owners` 5 — of these, **39 rows / 58 seats** can open (a `headcount`, or a rostered seat a hand can
+`committee` 24, `owners` 5 (and, new in W4–W5, `founder` 2 — both reviewed or member-hired by their own rows) — of these, **39 rows / 58 seats** can open (a `headcount`, or a rostered seat a hand can
 walk off). Each of the 58 is stamped `hiring: on-the-spot` in W1 (D6), so no house and no drive changes behavior.
 `lint:openings` then holds it: a person-run seat that can open states `hiring` or names an ad.
 
@@ -209,17 +266,28 @@ the laundress, cobbler, tailor and the testbed's hand/attendant. W3 greps every 
 and the 13 test files that call `.appoint(` and runs each; `Ship.ts`, `MarketStalls.ts` and `DrillingOutfit.ts`
 appoint to seats with no `requires` (verify at W3).
 
+**The absence rule** (`vacateImpl`): its one caller is `PlayerLogic`'s return-from-absence (and the estate sweep
+beside it, `EmploymentLogic.ts:741`). No shipped seat is `membership`, so no shipped behavior moves; W4 greps
+`absenceVacates` and `vacate(` under `__tests__` and `packages/wire` and runs each, and adds the membership case.
+
+**The front page's read**: `FrontRoutes.test.ts` asserts the body's key set; `FrontBlocks.test.tsx`,
+`StartScreen.persistence-copy.test.tsx` and `e2e/tests/front-page-sources-walk.spec.ts` touch the `chambers` list —
+W6 reads each for an assertion that Make has no block, and runs `front-page-sources.dirty` and `stream-arrival`
+(the two drives that read `/api/front`). A realm with no guild ad reads exactly as today: the slice is absent.
+
 ## ⭐⭐⭐ Convergence and divergence
 
 - **C1** — beside: `Opening` (the derived vacancy — an ad *names* seats, an opening *counts* one), `considerApplicant`
   (reused as the gate at tick and at appoint), moderation's `owedNotices` (the shape, D5), `ModerationEvent` numbering
-  (copied), the graph's attachments (extended), `Company`'s filed cap table (the precedent D7 declines).
+  (copied), `Company`'s filed cap table (the precedent D7 declines), the front page's slices and frozen rows
+  (extended by one), `services/arrival.ts` (extended by one fact). The location graph is **not** beside this build.
 - **C2** — *reviewed hiring replaces instant hire* is **not** a replacement: `apply()` stays, chosen per seat. One
   door per mode; the mode is the model's (`hiringModeOf`), so no caller picks. No survivor to retire.
 - **C3** — `JobApplication` is specific. `Question` is generic on its face: dialogue nodes and `PromptApi` kinds
   carry prompt shapes; kept because it is *authored row data with answer checking*, which neither is.
 - **C4** — look-alikes after this build: `job_applications` and `contracts` (both "someone asked to do work");
-  `ad` and `release`; hiring's sign-in notice and moderation's. Intended — fault line 3 for the notices.
+  `ad` and `release`; hiring's sign-in notice and moderation's; `boardAt` (a reader's board) and `frontHiring` (the
+  public projection). Intended — fault line 3 for the notices.
 - **C5** — deliberate: no `Guild` class (guild-slate's `Guild` Idea waits for grants; this build's guild is an
   organization whose seat says `membership`); no group for membership (D3); no document for the application (D1).
 - **C6** — logged in [api-normalization-slate § 8.6](../slates/tech-debt/api-normalization-slate.md).
@@ -229,22 +297,31 @@ appoint to seats with no `requires` (verify at W3).
 **D1 — an application is a collection, one row per ticked job.** The rubric fails three ways: read by *who appoints*
 and *who applied* (1), grows with acts and each job is decided separately (2), no titled owner — it is private to two
 parties (5). `job_applications`: `n` (shared by one filing's rows), `ad`, `adTitle`, `applicant`, `applicantName`,
-`organization`, `position`, `authority` (the `PrincipalRef` at filing) + `authorityKey` (its string), `state`
+`organization`, `position`, `authority` (the `PrincipalRef` at filing) + `authorityKey` (its string; `founder` for
+that kind), `state`
 (`waiting · appointed · declined · withdrawn`), `filedAt`, `decidedAt`, `decidedBy`, `note`, `endedAt`, `answers`
 (shared, copied onto each row, frozen with the question text), `supplement`, `toldApplicant`, `toldAuthority[]`.
 **Why a row per job:** the row is exactly what one employer may read (never another's job — structural, not a
 filter), and `Document.save()` is whole-row, so two employers deciding one filing never write the same row.
 Schema doc `packages/server/src/schema/job_applications.yaml` (`sandbox: refuse`, `reset: keep`; indexes
 `{n, organization, position}` unique · `{applicant, state}` · `{authorityKey, state}` · `{organization, position,
-state}`), then `pnpm gen:schema`. Times are game seconds.
+state}`), then `pnpm gen:schema`. Times are game seconds. ⭐ **A direct appointment writes a row too**
+(`ad: null`, no answers, born `appointed`): when `appoint` fills a reviewed or member-hired seat and no waiting
+row exists — the founder appointing a constable from the roster — so every seat filled by a person's decision has
+a durable record an absent holder still appears in (D7, D15). ⚠ The record's name then covers an appointment with
+no application behind it — fault line 4.
 
-**D2 — an ad is a document kind**, read by path (P10). Paths: `<pack root>/ads/<leaf>`.
+**D2 — an ad is a document kind**, read by path (P10). Paths: `<pack root>/ads/<leaf>`. It names who posted it
+(`postedBy`, G3), its jobs (`jobs`, G11) and, when it is read from anywhere, `realm: ooc` (G13).
 
 **D3 — the seat says how it is filled.** `hiring: reviewed | on-the-spot | members` (absent ⇒ D6's default);
 `ads: [path]`; `questions: [Question]`; `requires.member: <organization path>` — passes when the person holds a
 non-exited seat marked `membership: true` there (read off the person's own record; the person is live whenever it is
 asked). `hiring: members` without `requires.member`, or `requires.member` naming an organization with no membership
-seat, throws in `fromData`/fails `lint:openings`. `POSITION_REQUIREMENT_KEYS` gains `member`. **Not a group:** § 25c's
+seat, throws in `fromData`/fails `lint:openings`. `POSITION_REQUIREMENT_KEYS` gains `member`. ⭐ **A `membership`
+seat with no `headcount` has no cap**: `considerAd` never answers *no opening* for it (today an absent `headcount`
+means *advertises nothing* — true of every other seat, and still true of this one on a help-wanted card).
+`hiredBy: [{organization, position}]` rides the membership seat (G12) and throws without `membership`. **Not a group:** § 25c's
 *the badge is a group* was superseded by § 25h/§ 28 (a seat, a roster, an appointing authority — the Office substrate
 guild-slate asks for), and a group has no appointing authority, no application and no roster verb.
 **"A guild" in the engine is an organization with a membership seat** — nothing names one.
@@ -253,7 +330,7 @@ guild-slate asks for), and a group has no appointing authority, no application a
 organization.getAppointingAuthority())` on the loaded organization, at every read and decision. `authorityKey` is
 only how the bare list finds candidates: `EmploymentLogic` keeps a memo of the distinct waiting keys (filled by one
 query on first use, maintained by its own writes — the `employeeRosters` shape: *a memo, never a warm*), asks
-`holdsAuthority` once per distinct key, then reads `{authorityKey ∈ mine, state: waiting}`. `at <organization>` reads
+`holdsAuthority` once per distinct key, then reads `{authorityKey ∈ mine, state: waiting}` (the `founder` kind is one key). `at <organization>` reads
 by organization instead, so a row whose authority was re-authored is still reachable. No boot entry, no scan.
 
 **D5 — the notices.** Live: at filing, each ticked job's authority holders among `PlayerApi.connectedAvatars()` are
@@ -268,26 +345,51 @@ broadcast — every line is addressed to a holder. `hireImpl` also tells an appo
 unauthored or an `entity` that is not an avatar identity (the test `closedSignImpl` already uses); else `reviewed`.
 Census answer: stamp the 58 seats (above).
 
-**D7 — the roster.** `house roster at <organization>`: for a membership seat, the rows `{organization, position,
-state: appointed, endedAt: null}` (name, `decidedAt`, the any-of answers) unioned with live holders who never
-applied (no *wants*). `endEmploymentImpl` — the one exit funnel (quit, fired, vacated) — stamps `endedAt` on that
-person's appointed rows at that organization. Who may read: the organization's authority, a holder of the
-membership seat, or the authority of any organization attached `hires-from` it (loaded on use). ⚠ A member appointed
-with no application is listed only while signed in — the shipped limit above, not widened here (fault line 4).
-Declined: a filed roll document (`Company`'s cap-table shape) — one row with concurrent appends, rubric test 2.
+**D7 — the roster, and the one durable count.** `house roster at <organization>`: for a membership seat, the rows
+`{organization, position, state: appointed, endedAt: null}` (name, `decidedAt`, the any-of answers; a direct
+appointment's row has no *wants*) unioned with live holders who have no row (members from before this build — none
+ship). `endEmploymentImpl` — the one exit funnel (quit, fired, vacated) — stamps `endedAt` on that person's
+appointed rows at that organization. The same read, counted, is the front page's *members* and *filled* (D15), so a
+signed-out constable still fills a seat on the page. Who may read the roster: the organization's authority, a
+holder of the membership seat, or the authority of an employer the guild's `hiredBy` names **and** whose seat
+requires the guild back (each loaded by path at the act — at most the entries one seat authors). ⚠ `openingsFor`
+and `holdersOf` themselves still read live bodies (fault line 4) — not widened here. Declined: a filed roll
+document (`Company`'s cap-table shape) — one row with concurrent appends, rubric test 2.
 
-**D8 — finding things without a search** (P7). Three `AttachmentKind`s derived in the graph's existing pass from raw
-row data: `employer` at a world anchor for a row that authors `realm: ooc` and `positions` (G2); `advertiser` at an
-ad's path for each row whose seat names it; `hires-from` at a guild's path for each row whose seat requires it.
-⚠ Raw rows: a seat inherited through `extends:` is not seen (the shipped limit for `operatingLocations`) —
-`lint:openings` requires `ads`/`requires.member` on the row itself.
+**D8 — authored references, both ways, followed on use** (P7). No reverse index and nothing derived: each
+direction of each relation is *authored on the row that is asked the question*, and a pair counts only when both
+rows agree.
+
+| relation | forward (shipped in D3) | back (new) | read when | agreement |
+|---|---|---|---|---|
+| job ↔ ad | the seat's `ads: [ad path]` — the employer's consent | the ad's `jobs: [{organization, position}]` | an ad is read or applied through: `jobsOf(ad)` loads each named organization by `StuffApi.singleton` | a job the seat does not name back is **not on the ad** — nobody advertises someone else's job |
+| employer ↔ guild | the employer seat's `requires.member: <guild path>` | the guild's membership seat's `hiredBy: [{organization, position}]` | the roster's reader check (D7), `job ads`' *hires members of …* line, the front page | an entry whose seat does not require the guild back is dropped |
+| ad ↔ *anywhere* | the poster's authored `realm: ooc` (G2) | the ad's `realm: ooc` (G13) | `boardAt` | an ad claiming it over an in-fiction poster is not listed from anywhere |
+
+A disagreement is silent at the act by design (an unanswered claim is not an error in the fiction) and **loud
+before boot**: `lint:openings` fails on any one-sided pair, in either direction, and on `realm` mismatch.
+
+*From anywhere* has no thing to hang a reference on — there is no place, and nothing names "every out-of-fiction
+body". `boardAt` therefore reads `DocumentApi.findByKey('ad', 'realm', { eq: 'ooc' })`: the document store's own
+finder over a key the kind declares, served by the shipped wildcard index, asked at the act. ⚠ **Whether that is a
+search under P7 — recorded, not hidden:** it is a find-by-declared-key, the call the press makes for its newest
+releases; it is not a row scan, not a boot entry, not a cache, and adds no index. It is *not* a followed reference
+either. Declined: a known directory read by `DocumentApi.list(prefix)` (the path decides whose pen writes there —
+a private guild's ad under `/compact/` would hand the Compact its pen); a setting listing the ads (a list an author
+of a second guild must also edit); `listOfKind('ad')` filtered by each poster's realm (loads every poster on every
+`job ads`).
+
+In-fiction ads are found as before, by reference from where you stand: `noticesAt(here)` → the houses → their
+seats' `ads`. A seat inherited through `extends:` is read off the loaded organization, so the first cut's raw-row
+limit is gone.
 
 **D9 — numbers are positions in a listing computed at the act**, never remembered (no hidden per-player state):
 `job apply 1` recomputes `boardAt(here)`. Application numbers are the record's `n`.
 
 **D10 — the realm's rows** ship in the **`terminus` pack** (it declares the realm root and already ships commons
 rows), at commons paths: `/stuff/idea/Organization/the-moderators-guild`,
-`/stuff/idea/Business/bobalu-smallberries-productions`, ad `/world/terminus/ads/moderators-guild` (the pack-root rule the platform's `reasons/` and `kinds/` follow —
+`/stuff/idea/Business/bobalu-smallberries-productions` (both `appointingAuthority: {kind: founder}`, D13), ad
+`/world/terminus/ads/moderators-guild` (the pack-root rule the platform's `reasons/` and `kinds/` follow —
 confirm at W1). Commons, not
 `/world/<place>`: neither is anywhere; and the platform's Constabulary row then cites a commons path, the normal
 direction, rather than reaching into a locality. ⚠ These paths key employment records and a bank account — moving
@@ -300,13 +402,60 @@ candidates still refuse `ambiguous-house` and `clock on at <house>` answers.
 **D12 — `treasury appropriate` to a business opens its account by the shipped door** (`operatingAccountOf`) before
 the leg, instead of failing *no account* (G5 is the visible consequence).
 
+**D13 — the `founder` authority kind** (G1, the owner). `{kind: founder}`; `PRINCIPAL_REF_KINDS` and the coercion
+gain it; `holdsAuthorityImpl`'s `founder` arm is `CompactApi.isFounder(subject)` — the account's credential, so any
+of the founder's bodies appoints (the judge's reading). `hiringModeOf` treats it as a person (reviewed by default);
+`closedSignImpl` is untouched; `reviewerWords` per G17. The header table in `Authority.ts` becomes six rows
+(*founder passes: yes — it is the founder*) and its *no `author` kind* paragraph is rewritten to say what this is
+not: an operator override. ⚠ It names exactly one person, by credential, with no handover — a private owner who
+is anyone else still has no kind (fault line 7).
+
+**D14 — a membership seat does not vacate on absence** (G4, the owner). `vacateImpl` loads each employment's
+organization by path (`StuffApi.singleton` — load on use) and skips a record whose seat says `membership: true`;
+every other seat keeps the 14-day rule. The seat's own `membership` field is the whole test — no list of guilds,
+no flag on the person, and an organization that fails to load is treated as staff (it vacates, as today).
+
+**D15 — the front page's read.** `EmploymentApi.frontHiring()` (no actor; nothing private is reachable from it):
+
+1. `DocumentApi.listOfKind('ad')`, ordered by title then path. ⚠ *Every open ad, wherever it is* is the question
+   the screen asks, so this is a listing of a kind, not a followed reference — the same P7 note as D8, and the
+   same answer: an indexed read at the act, bounded by the number of ad documents (4 ship). The route memoizes it
+   15 s, so it runs per quarter-minute, never per visitor.
+2. For each ad: `jobsOf(ad)` (D8) and *open* (G14).
+3. **A guild box** for an open ad whose poster has a membership seat that names the ad: the guild's name, the
+   member count (D7's read, counted), *membership is unpaid* or *paid* from the seat's wage, the ad's path; and
+   **each employer** from that seat's `hiredBy` that agrees (D8): its name, the seat's noun, filled (D7's read for
+   that seat) of `headcount`, the seat's `label` (G16), *paid by the hour* or *unpaid* from `wageRate`.
+4. **ALSO HIRING**: the other open ads, first three — title, the poster's name or *out of the fiction* (G16), path.
+   Loading stops at the third.
+5. Nothing to show → `null` → the slice is absent.
+
+`FrontRoutes.answer` adds `memoSlice('hiring', …)` and a `hiringRow` projection onto the frozen `FrontHiring`
+types — **counts, authored labels, titles and document paths; no person's name, no answer, no application
+number**. The types have no field a name could ride in. Organizations loaded for the read are ordinary
+singletons and evict as any cold Idea does.
+
+**D16 — the block and its link.** `front/Hiring.tsx` renders the slice inside Make's `ChamberBody`: a box per
+guild, its employers as *hired by* rows, the ALSO HIRING line; nothing on an absent slice, no explaining prose;
+one column under the phone breakpoint `Bands.tsx` already uses (guild, then employers, then ALSO HIRING).
+*apply to join →* and each ALSO HIRING line are links to `?ad=<document path>`. `services/arrival.ts` reads `ad`
+beside `from`, checks it against a path pattern (a link can only ever name an ad path — `job ad` then refuses one
+that names nothing), and keeps it in `sessionStorage` through the provider's round trip, character select and
+enrollment. On the first entry into the game the client sends `job ad <path>` once (`websocketClient.sendCommand`)
+and clears the fact; a visitor already signed in arrives at the same code with no round trip. The page links to
+`#fp-signin` when signed out — it does not start a provider on its own.
+
 ## ⭐⭐ Host placement
 
 | thing | host | what it claims about the rest |
 |---|---|---|
-| `hiring`, `ads`, `questions`, `membership`, `requires.member` | `Position` (value object) | every seat is filled *somehow*, so `hiring` is meant everywhere; the other four are the exception-as-data (shares above) |
-| `hiringModeOf`, `requirementRefusal`, `membershipSeat`, `reviewerWords` | `OrganizationMixin` | every organization fills seats and has a reviewer; `membershipSeat` answers "none" on all but one row — it is a read over the seats, no field |
-| filing, deciding, the memo, the counter | `EmploymentLogic` | the labor pipeline's singleton; no state on any body |
+| `hiring`, `ads`, `questions`, `membership`, `hiredBy`, `requires.member` | `Position` (value object) | every seat is filled *somehow*, so `hiring` is meant everywhere; the other five are the exception-as-data (shares above). `hiredBy` on the seat, not the organization: it is the membership seat that is hired from |
+| `jobs`, `realm`, `postedBy` | the `ad` document | every ad has a poster and jobs; `realm` is stated by the out-of-fiction few |
+| the `founder` kind | `PrincipalRef` | one more arm of a closed union every organization already carries; claims nothing about rows that name another kind |
+| `frontHiring` | `EmploymentLogic` | a read over rows and documents; no state |
+| the ad intent | the client's `arrival` service | every visitor has an arrival; most carry no ad |
+| `hiringModeOf`, `requirementRefusal`, `membershipSeat`, `hiringEmployers`, `reviewerWords` | `OrganizationMixin` | every organization fills seats and has a reviewer; `membershipSeat` and `hiringEmployers` answer "none" on all but one row — reads over the seats, no field |
+| filing, deciding, the memo, the counter, `jobsOf` | `EmploymentLogic` | the labor pipeline's singleton; no state on any body |
 | the sign-in loop | `Avatar.enter` | only an Avatar signs in |
 | nothing | `EmployedMixin` | on every Character — NPCs neither apply nor review |
 
@@ -319,18 +468,22 @@ module category; value classes in `lib/employment/`; controllers under `platform
 **P3** — every failure is a reason-row refusal, an empty list line, or a `fromData` throw; a prompt cancelled
 mid-application files nothing and says so. **P4** — the terminus and test-fixtures packs ship rows only. **P5** —
 the mode, the gate and the verdict are `OrganizationMixin`/`EmploymentLogic`'s; controllers ask questions and print.
-**P6** — applications are a collection, kept; rows are content; nothing new persists on a class. **P7** — D4, D8;
-organizations load by `StuffApi.singleton` at the act. Gates: `lint:family` whole; watch `lint:openings` (extended),
+**P6** — applications are a collection, kept; rows are content; nothing new persists on a class. **P7** — D4, D8, D15: authored references followed at the act; two indexed document reads, each flagged where it
+is made; no row scan, no boot entry, no graph kind; organizations load by `StuffApi.singleton` at the act. Gates: `lint:family` whole; watch `lint:openings` (extended),
 `lint:schema`, `lint:document-kinds`, `lint:view-keys`, `lint:command-views`, `lint:subcommand-words`,
-`lint:reason-rows`, `lint:object-verbs`, `lint:template-scans` (no rise), `lint:data-ideas`, `lint:lib-statics`.
+`lint:reason-rows`, `lint:object-verbs`, `lint:template-scans` (no rise — and now nothing to tempt one), `lint:data-ideas`,
+`lint:lib-statics`; the client's `lint` and the no-native-title gate for W6.
 
 ## Waves
 
-**W1 — the seat and the ad** (D2, D3, D6, D8; inert). `Position.ts` fields and coercions; `Ad.ts`, `Question.ts`;
-kind `ad`; the three attachments (`LocationGraphRegistry.ts`, `api/navigation.ts`); `hiringModeOf`,
-`requirementRefusal`, `membershipSeat`; `scripts/check-openings.ts` rules; stamp the 58 seats. Acceptance: unit
-tests for each coercion, mode and attachment; `lint:openings` green and red on a fixture; nothing reachable changed.
-Commit `feat(hiring): W1 — the seat says how it is filled`.
+**W1 — the seat, the ad, the founder** (D2, D3, D6, D8, D13; inert). `Position.ts` fields and coercions
+(`hiredBy` included); `Authority.ts` (`founder`) and `holdsAuthorityImpl`'s arm; `Ad.ts` (`jobs`, `realm`),
+`Question.ts`; kind `ad` with its `realm` card key; `hiringModeOf`, `requirementRefusal`, `membershipSeat`,
+`hiringEmployers`; `jobsOf`; `scripts/check-openings.ts` rules (the three agreements of D8, both directions);
+stamp the 58 seats. No file under `LocationGraphRegistry.ts` or `api/navigation.ts` changes. Acceptance: unit
+tests for each coercion, mode, the founder arm and each one-sided pair (dropped at the act); `lint:openings` green
+and red on a fixture per agreement; nothing reachable changed. Commit `feat(hiring): W1 — the seat says how it is
+filled`.
 
 **W2 — applying** (D1, D9). Schema doc + `gen:schema`; `JobApplication.ts`; `boardAt`, `adNamed`, `considerAd`,
 `fileApplication`, `applicationsMine`, `withdraw`; `job ads|ad|apply|application|withdraw`; `apply()`'s new verdicts;
@@ -340,45 +493,70 @@ shop). Runs: farmstead, scan-sweep, repair, trades-and-labor, scaffold, controll
 Commit `feat(hiring): W2 — an ad, an application`.
 
 **W3 — deciding, and being told** (D4, D5). `applicationsAwaiting`, `applicationFor`, `decline`; `house
-applications|application|decline`; `appoint` asks `requires`, closes the waiting row, tells the appointee, new
-line; `owedHiringNotices` and the `Avatar.enter` loop; `endedAt` in `endEmploymentImpl`. Drive steps 11, 12.
+applications|application|decline`; `appoint` asks `requires`, closes the waiting row — or writes the direct
+appointment's row (D1) — tells the appointee, new line; `owedHiringNotices` and the `Avatar.enter` loop; `endedAt` in `endEmploymentImpl`. Drive steps 11, 12.
 Commit `feat(hiring): W3 — the employer decides`.
 
-**W4 — the guild** (D7, D10). `rosterOf`, `house roster at`; terminus pack: the guild row, its ad (§ 25c's seven
-questions); platform pack: the constable seat (`headcount: 5`, `hiring: members`, `requires.member`). Drive steps
-1–9. Commit `feat(hiring): W4 — the Moderators' Guild`.
+**W4 — the guild** (D7, D10, D14). `rosterOf`, `house roster at`; `vacateImpl`'s membership skip; terminus pack:
+the guild row (`founder` authority; `member` with `membership`, `ads`, `hiredBy` naming the constable — the show
+moderator entry lands with its row in W5), its ad (§ 25c's seven questions; `jobs`, `realm: ooc`); platform pack:
+the constable seat (`headcount: 5`, `hiring: members`, `requires.member`). Drive steps 1–9. Commit `feat(hiring): W4 — the Moderators' Guild`.
 
-**W5 — the show's company** (D11, D12). The Business row (`show-moderator`: `headcount: 3`, `hiring: members`,
-1z a game-hour in minor units — confirm against `Money.render`; `banksAt` as `/world/terminus/budget` authors it;
-`realm: ooc`); `clockImpl`; the appropriation's account; steps 14, 15, 17; the walk; `employment.md`,
-`moderation.md`, `document-store.md` (the kind), the collection's help topic. Commit `feat(hiring): W5 — Bobalu
-Smallberries Productions`. Then the full drive, the walk, `pnpm test` once, the MR.
+**W5 — the show's company** (D11, D12). The Business row (`founder` authority; `show-moderator`: `headcount: 3`,
+`hiring: members`, 1z a game-hour in minor units — confirm against `Money.render`; `banksAt` as
+`/world/terminus/budget` authors it; `realm: ooc`) and its entry in the guild seat's `hiredBy`; `clockImpl`; the
+appropriation's account; steps 14, 15, 17; `employment.md`, `moderation.md`, `document-store.md` (the kind), the
+collection's help topic. Commit `feat(hiring): W5 — Bobalu Smallberries Productions`.
+
+**W6 — the front page's hiring block** (D15, D16). Server: `frontHiring`; the `FrontHiring` types;
+`FrontRoutes`' slice and `hiringRow`; `job ad`'s path form (G15). Client: `front/Hiring.tsx` in Make's
+`ChamberBody`; the `ad` fact in `services/arrival.ts` and the one send on entry. test-fixtures: a staged second
+guild whose `member` seat has `headcount: 1` (step 19's closed ad). Docs: `client-shell.md § The front door` (the
+block, the slice, the link; Make's block leaves the *still absent* list), `front-page-slate § 4b` (built).
+Acceptance: the property test; drive steps 18, 19; the walk. Commit `feat(hiring): W6 — the front page shows the
+hiring hall`. Then the full drive, the walk, `pnpm test` once, the MR.
 
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
-| read / apply through an ad | `job ads·ad·apply` | `Persona` already affords `job` | ad document; seat `ads` | `boardAt`: `noticesAt` + `employer` attachments → `StuffApi.singleton`; `advertiser` → each job's organization | `ad` optional, greedy; a number or title that names nothing refuses `hiring-no-such-ad` (never silent) |
+| read / apply through an ad | `job ads·ad·apply` | `Persona` already affords `job` | ad document (`jobs`, `realm`); seat `ads` | `boardAt`: `noticesAt` → seats' `ads`, plus `findByKey('ad','realm')`; `jobsOf` → each named organization by `StuffApi.singleton` | `ad` optional, greedy; a number, title or path that names nothing refuses `hiring-no-such-ad` (never silent) |
 | decide | `house applications·application·decline·appoint` | `Persona` affords `house` | `job_applications` | D4's memo; the organization loaded from the row | `organization` keeps `mustHoldAppointingAuthority`; `<#>` required |
 | told | — | — | `toldApplicant`, `toldAuthority` | `Avatar.enter` | — |
-| the roster | `house roster at` | as above | appointed rows; `hires-from` | the named organization by path, or by name among live ones | ⚠ a name resolves only a live organization — `job ads` stands the out-of-fiction ones up; the path always works |
+| the roster | `house roster at` | as above | appointed rows; the membership seat's `hiredBy` | the named organization by path, or by name among live ones; each `hiredBy` employer by path | ⚠ a name resolves only a live organization — `job ads` stands the out-of-fiction ones up; the path always works |
 | the show's wage | `clock on·off` | shipped | the Business row, `banksAt` | the actor's own employment | `at` optional |
+| the front page's block | — (`GET /api/front`) | the page itself, signed out | ad documents; seats; appointed rows | `listOfKind('ad')` → `jobsOf` → `hiredBy` employers, at the read, memoized 15 s | no query key; a slice that throws or overruns is absent and logged, never a 500 |
+| apply from the page | `job ad <path>` | the block's links | the `ad` fact in `sessionStorage` | sent once on entering the game | ⚠ a malformed `?ad=` is dropped by the pattern; a well-formed path naming nothing gets `hiring-no-such-ad` in the game — the two silent ends are each tested |
 
 ## Acceptance-criteria coverage
 
 AC 1–3 → W2 (steps 1, 2, 10, 11) · AC 4 → W3 (5, 8, 9, 12) · AC 5 → W3 (3) · AC 6 → W4 (5, 6) · AC 7 → W4 (6, 7, 8) ·
-AC 8 → W2 (13) · AC 9 → W5 (14, 15; G5) · AC 10 → W5 (17). Nothing unmapped.
+AC 8 → W2 (13) · AC 9 → W5 (14, 15; G5) · AC 10 → W5 (17) · AC 11 (the front page) → W6 (18, 19; the property
+test). The goal *the front page shows how hiring works before anyone signs in* → W6. Nothing unmapped.
 
 ## Test & gate strategy
 
 Unit: `Position` coercions and throws; `Ad`/`Question` parsing and answer checks; `hiringModeOf` over the five
 authority kinds; the verdicts; the one-application-per-ad rule; that a reader gets only its own rows (two employers,
-one filing); the told-once marks; the attachments. Wire: the drive, every step *instant* except 15 (*short* —
+one filing); the told-once marks; the three two-way agreements, each one-sided both ways; the `founder` arm; the
+membership seat surviving an absence that vacates a staff seat held by the same person. Wire: the drive, every step *instant* except 15 (*short* —
 `advanceWorldClock('2 hours')`, Iffy connected throughout or `leaveShifts` ends the shift) and 17 (*staged* —
 `restartWorld`). No span step, no soak drive. **B2:** each checkpoint is made to fail once — in particular the
 prompt answers (assert the stored answer text, not that a prompt arrived) and the privacy steps (assert the other
 employer's job is *absent*, not merely unlisted). Walk: `job ads` → apply → the founder's list → appoint → roster,
 in the browser, prompts answered in the prompt strip.
+
+**W6.** *The property test* (`FrontRoutes.test.ts`, the shape of `ModerationRoutes.test.ts:68`): with a waiting
+applicant, a declined one with a note, an admitted member and a seated constable — each with a distinctive name
+and answer text — the body's `hiring` has exactly the frozen keys at every depth, and its serialized text contains
+none of those names, answers, notes or application numbers; the counts are right with every one of them signed
+out. Also: no guild ad → no `hiring` key; `frontHiring` throwing → the other slices still answer. Client
+(`FrontBlocks.test.tsx`): the block from a fixture slice; nothing from an absent one; the stacked order at phone
+width. Drive step 18 reads the staged route signed out and asserts the guild, its member count, both employers
+with filled of total and pay, *Shop hands* under ALSO HIRING, and the absence of every participant's name; step 19
+the link's two paths (the session harness for the signed-in half, the walk for the round trip) and the staged
+full guild's box absent. The walk (`hiring-walk.spec.ts`) adds: signed out, the block as drawn at desktop and at
+phone width; *apply to join →* through sign-in to the ad in the command line; signed in, straight there.
 
 ## Risks & opens
 
@@ -390,11 +568,22 @@ in the browser, prompts answered in the prompt strip.
 - **A closed house.** `closedSignImpl` closes a house whose every person is 30 days away; the show's company has
   no NPC. Untouched here.
 - **`PromptApi.text` and an empty answer** (the optional question's *press enter to skip*) — verify.
-- G1–G10.
+- **The front read loads organizations nobody is standing in** — every ad's poster and employers, each quarter
+  minute while the page is polled. Four ads today. When players write ads this wants an authored or stamped
+  *open* on the ad so the read stops at documents (fault line 1).
+- **The slice's budget.** A cold first read loads several rows inside 4000 ms; over budget is absent, and the
+  block blinks. Measure at W6 on a cold world before trusting it.
+- **`job ad <path>` from the page** types a path into the command line (G15) — paths are hidden by default
+  elsewhere in the client.
+- **The ad intent across enrollment** — a brand-new visitor passes through intake before the game; the fact must
+  survive it and fire once. Walk it.
+- G11–G17.
 
 ## Deferred seams
 
-The client's web form reads `boardAt` and files through `fileApplication` (front-page-slate § 6). NPC employers
+The client's web form reads `boardAt` and files through `fileApplication` (front-page-slate § 6); the front
+page's link then opens the form instead of sending `job ad`. The monthly jobs report headlines `frontHiring`.
+The Post and the floor appear on the page as rows whose seats require the guild — no code. NPC employers
 reviewing → moderation-slate § 28's gap line: `hiringModeOf` is the one place the default lives. Players writing
 ads → an `ad` is already a document under a titled path. A durable holder index for every organization → fault
 line 4. The rest of the guild → guild-slate.
@@ -402,9 +591,11 @@ line 4. The rest of the guild → guild-slate.
 ## Critical files
 
 `lib/employment/{Position,Organization,Opening,Authority}.ts` · `platform/idea/api/EmploymentLogic.ts` (holders
-237–275, hire 501, clock 2058, notices 2221) · `api/employment.ts` · `platform/idea/cmd/work/JobApplyController.ts` ·
-`platform/idea/cmd/banking/House{Appoint,Roster,ControllerBase}.ts` · `platform/idea/LocationGraphRegistry.ts`
-(530–610) · `lib/character/Avatar.ts` (enter, 1000–1055) · `lib/moderation/{Moderated,ModerationEvent}.ts` ·
+237–275, hire 501, vacate 766, clock 2058, notices 2221) · `api/employment.ts` · `platform/idea/cmd/work/JobApplyController.ts` ·
+`platform/idea/cmd/banking/House{Appoint,Roster,ControllerBase}.ts` · `api/{compact,document}.ts` ·
+`backend/FrontRoutes.ts` · `packages/types/src/index.ts` (3505–3538) ·
+`packages/client/src/components/{StartScreen.tsx,front/Bands.tsx,front/ComingUp.tsx}` ·
+`packages/client/src/services/arrival.ts` · `lib/character/Avatar.ts` (enter, 1000–1055) · `lib/moderation/{Moderated,ModerationEvent}.ts` ·
 `packages/server/scripts/check-openings.ts` · `packages/content/platform/content/platform/cmd/{work/job,banking/house}.yaml` ·
 `packages/content/platform/content/compact/constabulary.yaml` · `packages/wire/tests/moderation-go-live.dirty.wire.test.ts`
 (the founder, Iffy, Bea, the restart).

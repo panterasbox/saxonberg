@@ -733,27 +733,34 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    had until D25 gated it to `StreamLogic` and the relay: anyone holding the relay can put a line
    on a channel's tuned screens and overlays as any chatter.
 
-## 8.6 Hiring (plan, 2026-11-30) — [employment.md](../../subsystems/employment.md)
+## 8.6 Hiring (plan, 2026-11-30; revised 2026-12-01) — [employment.md](../../subsystems/employment.md)
 
-1. **The location graph's attachments are becoming the general reverse index of authored references.** Hiring adds
-   `employer` (an out-of-fiction organization, anchored at the world), `advertiser` (seat → ad) and `hires-from`
-   (seat → guild). None is *attached to a place*. The registry holds the one sanctioned row scan and the dirty
-   wiring, which is why they went there; a named reverse-reference index would own all eight kinds.
+1. **Nothing answers "every open ad" without loading organizations.** (Revised 2026-12-01: the first cut put three
+   reverse-reference kinds on the location graph — `employer`, `advertiser`, `hires-from` — none of them *attached to
+   a place*; they were removed for authored two-way references followed on use: seat ↔ ad, employer seat ↔ guild
+   seat, each pair agreeing or not counted.) What remains: `job ads` finds read-from-anywhere ads by the `ad` kind's
+   one card key (`realm`), and the front page lists the kind and loads each ad's poster and employers to learn
+   whether it is open. Fine at four ads; an ad that carried its own *open* would let both reads stop at documents.
 2. **`EmploymentLogic` is one singleton for the chart, the roster tick, wages, the house's stock sheet and now
    applications** (2,544 lines before this build). Applications are a separable concern with their own record.
 3. **Two "told at sign-in" mechanisms** — moderation's `owedNotices` (derived from acts in force, printed every
    entry) and hiring's (told-once marks on the row) — beside the aether's held lines. One *owed to this person*
    read on entry would carry all three.
 4. **An organization cannot see its absent player holders** — `holdersOf`, `openingsFor` and `house roster` read
-   live bodies, because the `Employment` record lives on the person. Hiring's roster reads the application record
-   instead, which covers only seats filled through an application. A durable holder index is the real fix.
+   live bodies, because the `Employment` record lives on the person. Hiring's roster and the front page's counts read
+   `job_applications` instead, which now also takes a row for a direct appointment (no application behind it) so
+   every seat a person filled by decision is counted while its holder is away — the record is doing a holder index's
+   job under an application's name, and seats filled on the spot or from an authored roster are still live-only. A
+   durable holder index is the real fix.
 5. **`realm` is the publisher's field and is read as the organization's** (in or out of the fiction), and only when
-   authored — its default also says `ooc`.
+   authored — its default also says `ooc`. An ad repeats it (so the document can be found by it), checked against its
+   poster's by `lint:openings`.
 6. **An organization is named three ways**: by path, by `findOrganization` (live ones only, a global name read) and
    by `organizationNamed` among paths in hand. `treasury appropriate`, `house appoint` and `house roster at` each
    pick differently ([one-resolution-rule-slate](./one-resolution-rule-slate.md) § 7).
-7. **No authority kind says "this person's character owns it"** for an authored row — `entity` needs a path nobody
-   can write for a player, so private bodies run by the founder borrow `office: prime-minister`.
+7. **The `founder` authority kind names one person by credential** (added by this build for the guild master and the
+   show's company). It has no handover, and a private body owned by any *other* player still has no kind — `entity`
+   needs a path nobody can write for a player. A general *this person's character owns it* is the missing kind.
 8. **Refusal wording**: `JobApplyController`, `ClockController` and the `house` controllers still word refusals in
    code (`this.fail`); hiring's new refusals are reason rows, the old ones are not converted.
 
