@@ -172,6 +172,30 @@ The description carries:
 makes them wait** — what it is, why their next step cannot start
 without it, how long. If you cannot write that sentence, hand over now.
 
+### ⭐ Fix, fix, fix — then verify (2026-11-30)
+
+The owner: *"if you find one bug that's gonna take an hour test run to verify. maybe try to group it with some other
+bugfixes before you do the testing. instead of fix-test-fix-test do fix-fix-fix-test."* An agent cannot feel time, so
+read it off this table and **say the cost in minutes before choosing**:
+
+| check | costs about |
+|---|---|
+| `test:near`, a pack's own vitest, `lint:family` | a few minutes |
+| the full suite | ~15 min |
+| the drive and the walk | most of an hour |
+
+1. **Before any check that costs ~10 minutes or more, ask: is anything else pending that this run would verify?** If
+   so, finish those fixes first and run once. A re-drive after fixes is still owed (a record is not a record) — owed
+   **once, after the batch**, not after each fix.
+2. **A long run that fails: let it finish and collect every failure** before fixing any of them.
+3. **Late in the build, triage what you find:**
+   - **blocks the merge** — the feature's own behavior wrong, lost data, a gate red: fix it, in the batch;
+   - **does not block** — pre-existing, outside the build's scope, cosmetic: file a GitLab issue labeled `deferred`
+     (and the build's name), list it in the MR description, and keep going. A **bug-sweep build** takes the deferred
+     issues together.
+4. **Write the call down in one line** — *"pre-existing, outside scope; fixing it costs a 15-min suite and a re-drive of
+   steps 4–6 (~40 min) → deferred as #NNN."*
+
 ### 4. The full suite — once
 
 `echo suite > .build-phase` first (the guard refuses it otherwise).

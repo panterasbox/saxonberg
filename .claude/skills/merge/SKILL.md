@@ -116,6 +116,41 @@ It never replaces the table.
   drive's file. Use SendMessage, by name.
 - Update the build's memory file to MERGED with the sha and the lessons.
 
+## 4. The retro — what came up in review, and should any of it be a lesson
+
+Run it **after** the merge, so it never delays one. Skip it for a docs-only MR (one line: *"Docs only — no retro."*).
+The owner, 2026-11-29: *"some automatic process somewhere that asks the question 'what came up during the review
+process' and should we be flagging any of the responses as general antipatterns … and if there's already an antipattern
+logged for it, why didn't the agent catch it before it got to review."* Light on purpose: most of what review finds is
+a routine bug, and over-constraining the agents is its own failure.
+
+1. **Gather what review found** — the MR's discussions (`mcp__gitlab__mr_discussions`), the commits made after review
+   started (the fix commits), and the owner's corrections in this session.
+2. **Classify each finding — *routine* is the default:**
+
+   | kind | means | next |
+   |---|---|---|
+   | **routine** | a bug, fixed; nothing general about it | nothing |
+   | **repeat** | already recorded — name where (an `antipatterns.md` section, a `review-questions.md` question, a lint, a memory) | say **why it was missed**, and propose moving it up the ladder |
+   | **candidate** | a general pattern not recorded anywhere | propose the rung it starts on |
+
+3. **The ladder — a repeat climbs it rather than being written down twice:**
+
+   | rung | when |
+   |---|---|
+   | **a lint** (census, then ratchet — `docs/lint-family.md`) | it can be checked by code; nobody has to remember it |
+   | **a review question** in the phase that should ask it (`docs/review-questions.md`) | a judgment call, caught in review twice |
+   | **an antipattern section** (`docs/antipatterns.md`) | a pattern worth explaining once |
+   | **a memory** | it is about how the agent works, not about the code |
+
+   ⚠ *Why missed* is usually retrieval, not a missing rule — a 7,000-line `antipatterns.md` is not read in full. So a
+   repeat's fix is a rung that reaches the agent **at the moment it matters** (a lint at commit, a question at the
+   phase), not another paragraph.
+4. **Report one short table** — each finding, its kind, and for a repeat or a candidate the proposed rung; **at most
+   three candidates**. If everything is routine, say so in one line: *"Retro: 5 findings, all routine."*
+5. **Write nothing until the owner rules** on each repeat and candidate. Then record each where they said — a docs MR
+   for `antipatterns.md` or `review-questions.md`, an issue or a slate line for a lint, a memory for a working habit.
+
 ## Never
 
 - Merge with the git CLI (CLAUDE.md § Worktrees rule 8).
@@ -126,6 +161,7 @@ It never replaces the table.
 - Treat a check as passed because it passed earlier, because a sibling's
   run passed, or because "only docs changed" without running check 3's
   diff.
+- Write a retro finding into `antipatterns.md`, `review-questions.md`, a lint or a memory before the owner rules on it.
 - Start the full suite from this skill to make check 4 pass. Report it
   failed and give the time a run takes. Starting it is the owner's call,
   and it is never the moment to start it in the background.

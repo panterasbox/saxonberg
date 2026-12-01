@@ -425,6 +425,9 @@ function App() {
         ...(frame.meta?.commandId !== undefined
           ? { commandId: frame.meta.commandId }
           : {}),
+        ...(frame.meta?.relayId !== undefined
+          ? { relayId: frame.meta.relayId }
+          : {}),
         ...(frame.meta?.causingCommandId !== undefined
           ? { causingCommandId: frame.meta.causingCommandId }
           : {}),
@@ -467,10 +470,24 @@ function App() {
       });
     };
     websocketClient.onAnyTopic(handle);
+    // ⭐ A moderator removed a line (moderation-go-live D13): every copy
+    // in the buffer — terminal and phone read the same one — is replaced.
+    const retract = (env: import("@saxonberg/types").Envelope) => {
+      if (env.type !== "line-retracted") return;
+      useStore.getState().retractLine(
+        {
+          ...(env.commandId !== undefined ? { commandId: env.commandId } : {}),
+          ...(env.relayId !== undefined ? { relayId: env.relayId } : {}),
+        },
+        env.body,
+      );
+    };
+    websocketClient.onEnvelope("line-retracted", retract);
     registerReactionHandlers();
     registerForumHandlers();
     return () => {
       websocketClient.offAnyTopic(handle);
+      websocketClient.offEnvelope("line-retracted", retract);
     };
   }, []);
 

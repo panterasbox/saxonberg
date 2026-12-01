@@ -5,12 +5,16 @@
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
 import { ChatApi } from '../../../../api/chat';
+import { ModerationApi } from '../../../../api/moderation';
 import { ChatControllerBase, type ChatModel } from './ChatControllerBase';
 
 export default class ChatMakeController extends ChatControllerBase {
   async execute(model: ChatModel, context: CommandContext): Promise<void> {
     const name = (model.name ?? '').trim();
     if (!name) return this.fail(context, 'channel name required', 'name-required');
+    // A channel's name is the host filter's too (D12).
+    const filtered = ModerationApi.hostFilterRefusal(name);
+    if (filtered !== null) return this.refuse(context, filtered);
     const cat = await ChatApi.catalogue();
     if (cat.reservedNames().has(name.toLowerCase())) {
       return this.fail(

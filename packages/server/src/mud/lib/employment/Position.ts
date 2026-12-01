@@ -34,6 +34,12 @@ import type { LockType } from '../lock/Lock';
 import type { BehaviorSpec } from '../behavior/brain';
 import type { CostumeSpec } from '../stuff/Costumed';
 import type { CompetenceBandName } from '../advancement/CompetenceBand';
+import {
+  GRANTABLE_ACTS,
+  BAN_LEVELS,
+  type GrantableAct,
+  type BanLevel,
+} from '../moderation/Sanction';
 
 /**
  * ⛔ **The closed vocabulary of what a seat may ask of an applicant, and
@@ -224,6 +230,34 @@ export interface PositionData {
    * seat's own clothes, worn while held). Absent = no pegs.
    */
   pegs?: string;
+  /**
+   * ⭐ **What this seat may do under moderation** — the acts (`delete`,
+   * `mute`, `eject`, `ban`) and the ban levels (`character`, `account`,
+   * `network`). The exception, as `purchases` is: absent on every seat but
+   * the ones whose job it is. See {@link ModerationGrantData}.
+   */
+  moderates?: ModerationGrantData;
+  /**
+   * ⭐ **Held ex officio** — the organization's appointing authority holds
+   * this chair by virtue of holding that authority, with nobody appointed
+   * to it (the High Constable is the Constabulary's head chair). It is
+   * stated on the row, never inferred: everywhere else *the appointing
+   * authority appoints; the position acts*, and this field is the one
+   * declared exception. Absent = false.
+   */
+  exOfficio?: boolean;
+}
+
+/**
+ * ⭐ What a seat lets its holder do under moderation (moderation-go-live
+ * D5): the acts it grants and, for `ban`, the levels. Out of the fiction —
+ * the grant is not shift-bound and runs on real time. Its REACH is not
+ * here: it derives from the organization (the realm by setting, else the
+ * extents the organization holds title over).
+ */
+export interface ModerationGrantData {
+  acts: readonly GrantableAct[];
+  levels: readonly BanLevel[];
 }
 
 /** When a seat's duty runs: on shift (the default) or whenever the seat is held. */
@@ -281,6 +315,10 @@ export class Position {
     public readonly effort?: number,
     /** Where the seat's weather clothes hang, or undefined. See {@link PositionData.pegs}. */
     public readonly pegs?: string,
+    /** The moderation grant, or undefined. See {@link PositionData.moderates}. */
+    public readonly moderates?: ModerationGrantData,
+    /** Held by the appointing authority itself. See {@link PositionData.exOfficio}. */
+    public readonly exOfficio: boolean = false,
   ) {}
 
   /** Build a Position from an already-typed descriptor. */
@@ -303,6 +341,8 @@ export class Position {
       Position.coerceCover(data.coveredBy),
       Position.coerceEffort(data.effort),
       typeof data.pegs === 'string' && data.pegs.trim() !== '' ? data.pegs.trim() : undefined,
+      Position.coerceModerates(data.moderates),
+      data.exOfficio === true,
     );
   }
 
@@ -348,7 +388,49 @@ export class Position {
       Position.coerceCover(data.coveredBy),
       Position.coerceEffort(data.effort),
       typeof data.pegs === 'string' && data.pegs.trim() !== '' ? data.pegs.trim() : undefined,
+      Position.coerceModerates(data.moderates),
+      data.exOfficio === true,
     );
+  }
+
+  /**
+   * A seat's moderation grant, coerced; an unknown act or level THROWS
+   * (the `requires` precedent: a typo is not a seat that grants nothing,
+   * and it is certainly not a seat that grants something else).
+   */
+  private static coerceModerates(value: unknown): ModerationGrantData | undefined {
+    if (value == null) return undefined;
+    if (typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error(`Position.moderates: expected { acts, levels }, got ${JSON.stringify(value)}`);
+    }
+    const raw = value as { acts?: unknown; levels?: unknown };
+    const list = (v: unknown, what: string): string[] => {
+      if (v == null) return [];
+      if (!Array.isArray(v)) throw new Error(`Position.moderates.${what}: expected a list`);
+      return v.map(String);
+    };
+    const acts = list(raw.acts, 'acts');
+    for (const a of acts) {
+      if (!(GRANTABLE_ACTS as readonly string[]).includes(a)) {
+        throw new Error(
+          `Position.moderates.acts: '${a}' is not a moderation act ` +
+            `(expected one of ${GRANTABLE_ACTS.join(', ')})`,
+        );
+      }
+    }
+    const levels = list(raw.levels, 'levels');
+    for (const l of levels) {
+      if (!(BAN_LEVELS as readonly string[]).includes(l)) {
+        throw new Error(
+          `Position.moderates.levels: '${l}' is not a ban level ` +
+            `(expected one of ${BAN_LEVELS.join(', ')})`,
+        );
+      }
+    }
+    if (acts.length === 0) {
+      throw new Error('Position.moderates: a grant names no act');
+    }
+    return { acts: acts as GrantableAct[], levels: levels as BanLevel[] };
   }
 
   /**
@@ -590,6 +672,10 @@ export class Position {
       ...(this.coveredBy ? { coveredBy: this.coveredBy } : {}),
       ...(this.effort !== undefined ? { effort: this.effort } : {}),
       ...(this.pegs ? { pegs: this.pegs } : {}),
+      ...(this.moderates
+        ? { moderates: { acts: [...this.moderates.acts], levels: [...this.moderates.levels] } }
+        : {}),
+      ...(this.exOfficio ? { exOfficio: true } : {}),
     };
   }
 }

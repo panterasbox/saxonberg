@@ -77,7 +77,7 @@ vocabulary / registry" module category — one module, one concept).
   offices are stood up by the founder's pool-of-one power and are
   ordinary law (the polity may later charter, replace, or abolish them
   — Art. VIII §3).
-- **`OFFICE_APPARATUS`** — the five authored seats:
+- **`OFFICE_APPARATUS`** — the nine authored seats:
 
   | key | displayName | branch | origin |
   |---|---|---|---|
@@ -86,6 +86,10 @@ vocabulary / registry" module category — one module, one concept).
   | `speaker-capital-house` | Speaker of the Capital House | legislative | constituted |
   | `speaker-consumer-house` | Speaker of the Consumer House | legislative | constituted |
   | `central-bank-governor` | Governor of the Central Bank | executive | founder-established |
+  | `minister-of-finance` | Minister of Finance | executive | founder-established |
+  | `minister-of-trade` | Minister of Trade | executive | founder-established |
+  | `registrar-of-corporations` | Registrar of Corporations | executive | founder-established |
+  | `high-constable` | High Constable | executive | founder-established |
 
   The Governor's branch is **executive** (administering the economy is
   an executive function — Art. V §9 / VIII §4) and it carries **no
@@ -449,6 +453,17 @@ other's keys (app-settings.md § The tiers). The Prime Minister holds
 `config` — every Tier B dial (`requiresPrimeMinister`).
 Committees are title holders, players only — `lint:committees-are-players`
 holds the count at zero. See [credit.md](./credit.md).
+
+## The High Constable (moderation go-live, 2026-11)
+
+The ninth office, `high-constable` (`executive`, `founder-established`;
+the founder holds it as caretaker by default). It is the appointing
+authority of the Constabulary (`/compact/constabulary`, `realm: ooc`), whose
+head chair is held **ex officio** by the office holder and whose `constable`
+chairs it fills with `house appoint`. Both chairs carry a moderation grant.
+The office does not judge: a sentence (permanent, account, network) is the
+operator's, asked in one place. See [moderation.md](./moderation.md) and
+[employment.md](./employment.md) § The moderation grant.
 
 ## History
 

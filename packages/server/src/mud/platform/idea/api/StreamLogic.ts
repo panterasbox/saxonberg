@@ -6,6 +6,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
 import { MessageApi } from '../../../api/message';
+import { ModerationApi } from '../../../api/moderation';
 import { Mml } from '../../../api/mml';
 import { PlayerApi } from '../../../api/player';
 import { AppApi } from '../../../api/app';
@@ -46,6 +47,7 @@ import type {
   BroadcastTokenScope,
 } from '../../../lib/livestream/Broadcast';
 import { MixinApi } from '../../../api/mixin';
+import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import ProgramCatalogue from '../ProgramCatalogue';
 import {
@@ -69,6 +71,7 @@ import type {
   TuneResult,
   UntuneResult,
   NormalizedInbound,
+  InboundRetraction,
   YoutubeChannelResult,
 } from '../../../api/stream';
 
@@ -261,6 +264,10 @@ export class StreamLogic extends ApiLogic {
     const body = text.trim();
     if (!body) return { ok: false, reason: 'empty' };
 
+    // ⭐ The admission question (moderation-go-live D2): a game mute on the
+    // speaker's account, or one held in this relay chat, blocks `tune`
+    // too — asked before anything leaves for Twitch.
+    refuseIfModerated(speaker, body, new ModerationNode(`relay:twitch:${channel.key}`), `${channel.handle}'s Twitch chat`);
     if (!PlayerApi.isAvatarStuff(speaker)) {
       return { ok: false, reason: 'unlinked' };
     }
@@ -295,6 +302,8 @@ export class StreamLogic extends ApiLogic {
       { kind: 'in-game', ref: MessageApi.refOf(speaker) },
       body,
       true,
+      // Twitch's id for the sent line, so its own delete retracts the mirror too.
+      result.messageId ? `twitch:${result.messageId}` : undefined,
     );
     relay.noteEcho(profile.twitchUserId, body);
     return { ok: true };
@@ -311,8 +320,43 @@ export class StreamLogic extends ApiLogic {
     if (relay.isEcho(n.senderUserId, n.text)) return;
     const channel = relay.channelByKey(service, n.channelKey);
     if (!channel) return; // nobody tuned in to this channel
-    const speaker = await resolveSpeaker(service, n.senderUserId, n.senderDisplay);
-    relay.deliver(service, n.channelKey, channel.handle, speaker, n.text, false);
+    const linked = await linkedAccountOf(service, n.senderUserId);
+    // ⭐ The admission question for a speaker with no body (D2, D10): the
+    // host's filter (D12), then the acts on the chatter — their account
+    // when linked, else their platform id — that cover this relay chat, its
+    // mode and automod. A refused line is simply not relayed: nobody, the
+    // overlay included, receives it, and an external chatter has no body to
+    // tell.
+    const refused = await ModerationApi.admitExternal({
+      service,
+      externalId: n.senderUserId,
+      login: n.senderLogin,
+      display: n.senderDisplay,
+      subjectKey: linked ? `account:${linked}` : `${service}:${n.senderUserId}`,
+      node: `relay:${service}:${n.channelKey}`,
+      where: `${channel.handle}'s ${SERVICE_WORDS[service]} chat`,
+      text: n.text,
+    });
+    if (refused !== null) return;
+    const speaker = await resolveSpeaker(service, n.senderUserId, n.senderDisplay, linked);
+    const relayId = n.messageId ? `${service}:${n.messageId}` : undefined;
+    relay.deliver(service, n.channelKey, channel.handle, speaker, n.text, false, relayId);
+  }
+
+  /** See {@link StreamApi.retractInbound}. */
+  @CallSecurity(StreamApiCallers)
+  public async retractInbound(service: Service, r: InboundRetraction): Promise<number> {
+    const relay = await requireRelay();
+    const relayIds =
+      r.kind === 'message'
+        ? [`${service}:${r.messageId}`]
+        : relay.relayIdsBy(service, r.channelKey, r.chatterId);
+    if (relayIds.length === 0) return 0;
+    // The stored copies first, so a screen told below that reconnects
+    // backfills the replacement; then the relay tells the live side (D24).
+    const n = await ModerationApi.retractRelayed(relayIds);
+    relay.retractRelayed(service, r.channelKey, relayIds, Mml.em('removed by a moderator').toString());
+    return n;
   }
 
   /**
@@ -511,6 +555,8 @@ export class StreamLogic extends ApiLogic {
     if (!(await holdsPen(actor, owner, name))) {
       return refused('program-owner-refused', { owner });
     }
+    // A program's title is on the front page (D19).
+    if ((opts.title ?? '').trim() !== '') refuseIfModerated(actor, opts.title!, new ModerationNode('realm'));
     const program = new Program(name, {
       title: (opts.title ?? '').trim(),
       owner,
@@ -534,6 +580,9 @@ export class StreamLogic extends ApiLogic {
     if (!held.ok) return held;
     const { actor, program } = held;
     const next: Partial<ProgramData> = { ownerName: captionFor(actor, program.getOwner()) };
+    if (patch.title !== undefined && patch.title.trim() !== '') {
+      refuseIfModerated(actor, patch.title, new ModerationNode('realm'));
+    }
     if (patch.title !== undefined) next.title = patch.title.trim();
     // ⭐ The calendar is judged here, by its value object (W8, P5): the
     // controller binds words and passes them on unread; a refusal is thrown
@@ -952,6 +1001,17 @@ function refused(
  * execution context, never a parameter (P14): nobody can name somebody
  * else as the one acting.
  */
+/**
+ * ⭐ The admission question (moderation-go-live D2, D19) for what a
+ * streamer's audience reads — a relayed line, a program's title: asked of
+ * the speaker before anything leaves. Thrown; the command's root words it.
+ */
+function refuseIfModerated(speaker: Stuff, text: string, node: ModerationNode, where?: string): void {
+  if (!MixinApi.isModerated(speaker)) return;
+  const refused = speaker.expressionRefusal({ kind: 'speech', node, ...(where ? { where } : {}), text, freeSlots: [], private: false });
+  if (refused) throw refused;
+}
+
 function actingPlayer(): Avatar | null {
   const actor = ExecutionContextApi.getActor() as Stuff | null;
   if (!actor || !PlayerApi.isAvatarStuff(actor)) return null;
@@ -1425,43 +1485,47 @@ async function requireRelay(): Promise<StreamRelay> {
  * ref); otherwise → `external`. YouTube: always `external` (no channel
  * stored → no reverse link this cycle). Honest-to-origin either way.
  */
+/**
+ * The account a chatter's platform id is linked to, or null — what a
+ * linked chatter's relayed line answers to (moderation-go-live D10).
+ */
+async function linkedAccountOf(service: Service, senderUserId: string): Promise<string | null> {
+  if (!senderUserId) return null;
+  if (service === 'twitch') {
+    const profile = await TwitchProfile.findByTwitchUserId(senderUserId);
+    if (!profile?._id) return null;
+    const users = await User.find({ twitchProfileId: profile._id });
+    return users[0]?._id ?? null;
+  }
+  if (service === 'kick') {
+    const profile = await KickProfile.findByKickUserId(senderUserId);
+    if (!profile?._id) return null;
+    const users = await User.find({ kickProfileId: profile._id });
+    return users[0]?._id ?? null;
+  }
+  return null;
+}
+
 async function resolveSpeaker(
   service: Service,
   senderUserId: string,
   display: string,
+  linkedUserId: string | null,
 ): Promise<RelaySpeaker> {
-  if (service === 'twitch') {
-    const profile = await TwitchProfile.findByTwitchUserId(senderUserId);
-    if (profile?._id) {
-      const users = await User.find({ twitchProfileId: profile._id });
-      const linked = linkedOnlineAvatar(users[0]?._id);
-      if (linked) {
-        return {
-          kind: 'external-linked',
-          service: 'twitch',
-          externalName: display,
-          ref: linked,
-        };
-      }
+  // The chatter's platform id rides the speaker (N17): what a sanction on
+  // an unlinked chatter attaches to, and what a platform ban retracts by.
+  const externalId = senderUserId ? { externalId: senderUserId } : {};
+  if (service !== 'youtube') {
+    const linked = linkedOnlineAvatar(linkedUserId ?? undefined);
+    if (linked) {
+      return { kind: 'external-linked', service, externalName: display, ref: linked, ...externalId };
     }
   }
-  if (service === 'kick') {
-    const profile = await KickProfile.findByKickUserId(senderUserId);
-    if (profile?._id) {
-      const users = await User.find({ kickProfileId: profile._id });
-      const linked = linkedOnlineAvatar(users[0]?._id);
-      if (linked) {
-        return {
-          kind: 'external-linked',
-          service: 'kick',
-          externalName: display,
-          ref: linked,
-        };
-      }
-    }
-  }
-  return { kind: 'external', service, externalName: display };
+  return { kind: 'external', service, externalName: display, ...externalId };
 }
+
+/** How each platform is named in a notice (`bobalu's Twitch chat`). */
+const SERVICE_WORDS: Readonly<Record<Service, string>> = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick' };
 
 /** The online Avatar ref for a user id, or null. */
 function linkedOnlineAvatar(userId: string | undefined) {

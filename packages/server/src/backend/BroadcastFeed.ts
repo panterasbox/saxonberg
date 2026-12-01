@@ -33,6 +33,7 @@ import type {
   ControlResultEnvelope,
   ReactionDeltaEnvelope,
   RelayChatEnvelope,
+  LineRetractedEnvelope,
   StreamPanelRow,
   StreamBuild,
   Envelope,
@@ -41,7 +42,7 @@ import type {
 import { Backend } from './Backend';
 import { EventApi } from '../mud/api/event';
 import { Events } from '../mud/lib/events';
-import type { RelayMessageEvent } from '../mud/lib/events';
+import type { RelayMessageEvent, RelayRetractedEvent } from '../mud/lib/events';
 import { StreamApi } from '../mud/api/stream';
 import { PlayerApi } from '../mud/api/player';
 import { SocialApi } from '../mud/api/social';
@@ -242,25 +243,58 @@ export class BroadcastFeed {
     EventApi.on<RelayMessageEvent>(Events.RelayMessage, (payload) => {
       this.pushRelayChat(payload);
     });
+    // A retracted relayed line (moderation-go-live D24) leaves the overlays
+    // that showed it — scoped exactly like the chat itself.
+    EventApi.on<RelayRetractedEvent>(Events.RelayRetracted, (payload) => {
+      this.pushRelayRetracted(payload);
+    });
     this.subscribed = true;
   }
 
   private pushRelayChat(payload: RelayMessageEvent): void {
-    const handle = payload.channelHandle.trim().toLowerCase();
     const envelope: Omit<RelayChatEnvelope, 'frameId'> = {
       type: 'relay-chat',
       service: payload.service,
       channelHandle: payload.channelHandle,
       speaker: payload.speaker,
       text: payload.text,
+      // The line's platform id: a later `line-retracted` names it (D10).
+      ...(payload.relayId !== undefined ? { relayId: payload.relayId } : {}),
     };
+    for (const socketId of this.ownChannelSockets(payload.service, payload.channelHandle)) {
+      this.send(socketId, envelope);
+    }
+  }
+
+  /** One `line-retracted` per relay id, to the same overlays the chat reached. */
+  private pushRelayRetracted(payload: RelayRetractedEvent): void {
+    const sockets = this.ownChannelSockets(payload.service, payload.channelHandle);
+    if (sockets.length === 0) return;
+    for (const relayId of payload.relayIds) {
+      const envelope: Omit<LineRetractedEnvelope, 'frameId'> = {
+        type: 'line-retracted',
+        relayId,
+        body: payload.body,
+      };
+      for (const socketId of sockets) this.send(socketId, envelope);
+    }
+  }
+
+  /**
+   * The overlay sockets of the streamers whose OWN channel on `service` is
+   * `channelHandle` — a viewer's unrelated tune never matches.
+   */
+  private ownChannelSockets(service: RelayMessageEvent['service'], channelHandle: string): string[] {
+    const handle = channelHandle.trim().toLowerCase();
+    const out: string[] = [];
     for (const playerId of new Set(this.connections.values())) {
-      const own = StreamApi.channelsFor(playerId)[payload.service];
+      const own = StreamApi.channelsFor(playerId)[service];
       if (!own || own.trim().toLowerCase() !== handle) continue;
       for (const [socketId, pid] of this.connections) {
-        if (pid === playerId) this.send(socketId, envelope);
+        if (pid === playerId) out.push(socketId);
       }
     }
+    return out;
   }
 
   /** The resident streamer's show, or null — never a synthesized one. */

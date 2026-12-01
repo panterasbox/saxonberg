@@ -1,0 +1,7 @@
+# A node in slow mode (a seat's, or the circuit breaker's): everyone waits
+# between lines there.
+facts:
+  where: text
+  seconds: number
+says: "{{ where }} is in slow mode. You can speak again in {{ seconds }} seconds."
+topic: shell.error

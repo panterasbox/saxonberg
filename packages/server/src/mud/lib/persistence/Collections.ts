@@ -29,6 +29,11 @@
 
 export enum Collections {
   /**
+   * The raw network address an account signed up and signed in from, and the
+   * addresses a network ban holds.
+   */
+  AccountAddresses = 'account_addresses',
+  /**
    * The unified harm-consent ledger: who did what to whom, with blame left
    * underived.
    */
@@ -127,6 +132,11 @@ export enum Collections {
    * bytes went.
    */
   MediaAssets = 'media_assets',
+  /**
+   * The moderation record: every act, amendment, report, flag, appeal and
+   * resolution, append-only.
+   */
+  ModerationEvents = 'moderation_events',
   /**
    * Who currently holds which office — sparse, because absence means the
    * founder default.

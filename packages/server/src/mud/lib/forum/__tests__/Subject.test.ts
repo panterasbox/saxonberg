@@ -69,10 +69,10 @@ describe('Subject', () => {
 
   it('an open subject has an empty groupRef', async () => {
     const s = new Subject();
-    s.title = 'Global';
+    s.title = 'Lobby';
     s.groupRef = '';
     await s.save();
-    const [f] = await Subject.find({ title: 'Global' });
+    const [f] = await Subject.find({ title: 'Lobby' });
     expect(f!.isOpen()).toBe(true);
   });
 

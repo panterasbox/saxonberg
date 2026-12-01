@@ -3,8 +3,6 @@
  */
 
 import type { CommandContext } from '../../../../api/command';
-import { SecurityApi } from '../../../../api/security';
-import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { ChatApi } from '../../../../api/chat';
 import { MixinApi } from '../../../../api/mixin';
@@ -43,56 +41,10 @@ export default class ChatPostController extends ChatControllerBase {
       const ad = await speaker.resolveChatHandle(channelName);
       if (ad) {
         if (this.heldInstead(speaker, context)) return;
-        // For ad-hoc channels, audience = ad.members; route directly.
+        // The fan-out and its admission question live on the catalogue
+        // (moderation-go-live D2): a refused post reaches no member.
         const cat = await ChatApi.catalogue();
-        // Lazy-import to avoid circular: post via a synthesized
-        // pseudo-channel-shaped helper. For v1 we just iterate.
-        for (const m of ad.members) {
-          if (m === speaker) continue;
-          MessageApi.scene(speaker)
-            .topic('speech.channel')
-            .modality('verbal-esp')
-            .meta({ channelId: ad.handle })
-            // ⭐ The channel in a field the record layer keeps (D6): a
-            // backfilled frame filters into its channel's terminal too.
-            .tags([`channel:${ad.handle}`, MessageApi.Tags.Privacy.Private])
-            .toTarget(m, Mml.compose`[${ad.handle}] ${Mml.actor(speaker)}: ${body}`)
-            .payload({
-              channelId: ad.handle,
-              channelName: ad.handle,
-              speaker: MessageApi.refOf(speaker),
-              text: body,
-            })
-            .send();
-        }
-        // Speaker self frame
-        MessageApi.scene(speaker)
-          .topic('speech.channel')
-          .modality('verbal-esp')
-          .meta({ channelId: ad.handle })
-          .tags([`channel:${ad.handle}`, MessageApi.Tags.Privacy.Private])
-          .toSelf(Mml.compose`[${ad.handle}] You: ${body}`)
-          .payload({
-            channelId: ad.handle,
-            channelName: ad.handle,
-            speaker: MessageApi.refOf(speaker),
-            text: body,
-          })
-          .send();
-        // Append to history
-        cat.appendToHistory(ad.handle, {
-          id: SecurityApi.uuid(),
-          topic: 'speech.channel',
-          tags: ['audience:witness', MessageApi.Tags.Privacy.Private],
-          body: `[${ad.handle}] ${speaker.getPresentation()}: ${body}`,
-          meta: { timestamp: Date.now(), modality: 'verbal-esp', channelId: ad.handle },
-          payload: {
-            channelId: ad.handle,
-            channelName: ad.handle,
-            speaker: MessageApi.refOf(speaker),
-            text: body,
-          },
-        });
+        cat.postAdHoc(speaker, ad, body);
         return;
       }
       return this.fail(context, `No channel '${channelName}'.`, 'no-such-channel');

@@ -1,0 +1,6 @@
+# A name moderation could not resolve to an account (D4: accounts, never
+# belief — the words typed are what is echoed).
+facts:
+  name: text
+says: "No one called '{{ name }}' can be found to act on."
+topic: shell.error

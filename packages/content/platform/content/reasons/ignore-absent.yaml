@@ -1,0 +1,5 @@
+# `contacts ignore <who> --lift` for someone not on your ignored list.
+facts:
+  name: text
+says: "You weren't ignoring {{ name }}."
+topic: system

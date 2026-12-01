@@ -15,6 +15,7 @@ import { StuffApi } from '../../../api/stuff';
 import { SecurityApi } from '../../../api/security';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
+import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { MqlApi } from '../../../api/mql';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -199,6 +200,25 @@ function holdsAnyPublishingPositionImpl(principal: Stuff | null): boolean {
   return false;
 }
 
+/**
+ * ⭐ A release is durable text others read, so a mute reaches it too
+ * (moderation-go-live D19): asked of whoever is acting, before anything is
+ * minted. A feed lands at no place and no channel — only a realm-wide act
+ * covers it.
+ */
+function refuseIfModerated(text: string): void {
+  const actor = ExecutionContextApi.getActor() as Stuff | null;
+  if (actor === null || !MixinApi.isModerated(actor)) return;
+  const refused = actor.expressionRefusal({
+    kind: 'speech',
+    node: new ModerationNode('realm'),
+    text,
+    freeSlots: [],
+    private: false,
+  });
+  if (refused) throw refused;
+}
+
 async function publishImpl(req: PublishRequest): Promise<Release> {
   const acting = ExecutionContextApi.getActingAuthor() as Stuff | null;
   const author = resolveAuthorImpl();
@@ -236,6 +256,7 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
     );
   }
 
+  refuseIfModerated(`${req.headline}\n${req.body ?? ''}`);
   const releaseId = SecurityApi.uuid();
   const data: ReleaseData = {
     releaseId,
@@ -276,6 +297,9 @@ async function editImpl(
   if (!existing) return null;
   const publisher = await resolvePublisherImpl(existing.getOwner());
   if (!publisher) return null;
+  if (patch.headline !== undefined || patch.body !== undefined) {
+    refuseIfModerated(`${patch.headline ?? ''}\n${patch.body ?? ''}`);
+  }
   const updated = existing.withPatch({
     ...(patch.headline !== undefined ? { headline: patch.headline } : {}),
     ...(patch.body !== undefined ? { body: patch.body } : {}),

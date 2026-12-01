@@ -1,0 +1,9 @@
+# `mod dial <dial> --to <n>` outside the dial's bounds (or not a
+# whole number). `setting` hands the dial back to its setting.
+facts:
+  key: text
+  value: text
+  min: number
+  max: number
+says: "'{{ value }}' is out of bounds for {{ key }}: give a whole number from {{ min }} to {{ max }}, or `setting` to hand it back."
+topic: shell.error

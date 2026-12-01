@@ -71,6 +71,61 @@ export class Emote {
   valence: number = 0;
 
   /**
+   * The words of each vocabulary an `enum` slot names, by vocabulary
+   * path — read by the `SoulCatalogue` when it warms (D15) and never
+   * persisted: `toData()` writes the slot's `vocabulary` path, not its
+   * words. A vocabulary that was never attached admits nothing, so every
+   * fill of its slot reads as the person's own words (fail closed).
+   */
+  private vocabularyWords: Map<string, ReadonlySet<string>> = new Map();
+
+  /** The vocabulary paths this emote's `enum` slots name (distinct). */
+  vocabularyPaths(): string[] {
+    const out = new Set<string>();
+    for (const spec of Object.values(this.grammar.slots)) {
+      if (spec.kind === 'enum' && typeof spec.vocabulary === 'string') out.add(spec.vocabulary);
+    }
+    return [...out];
+  }
+
+  /** Attach one vocabulary's words (the catalogue's read of its document). */
+  attachVocabulary(path: string, words: readonly string[]): void {
+    this.vocabularyWords.set(path, new Set(words.map(normalizeWord).filter((w) => w !== '')));
+  }
+
+  /**
+   * Is `fill` one of the words an `enum` slot lists — inline `values`, or
+   * its vocabulary's? Case and surrounding space do not matter; a fill of
+   * several words is one of the list only if the list holds it whole.
+   * False for any other kind of slot.
+   */
+  slotAdmits(slot: string, fill: string): boolean {
+    const spec = this.grammar.slots[slot];
+    if (!spec || spec.kind !== 'enum') return false;
+    const word = normalizeWord(fill);
+    if (word === '') return false;
+    if ((spec.values ?? []).some((v) => normalizeWord(v) === word)) return true;
+    const vocab = spec.vocabulary !== undefined ? this.vocabularyWords.get(spec.vocabulary) : undefined;
+    return vocab?.has(word) ?? false;
+  }
+
+  /**
+   * ⭐ The slots of `fills` filled with the person's own words (D15): a
+   * `free` slot's non-empty fill, and an `enum` slot's fill from outside
+   * its list. A `stuff` fill is the target's presentation — never free.
+   */
+  freeSlotsOf(fills: Readonly<Record<string, string>>): string[] {
+    const out: string[] = [];
+    for (const [slot, fill] of Object.entries(fills)) {
+      const spec = this.grammar.slots[slot];
+      if (!spec || (fill ?? '').trim() === '') continue;
+      if (spec.kind === 'free') out.push(slot);
+      else if (spec.kind === 'enum' && !this.slotAdmits(slot, fill)) out.push(slot);
+    }
+    return out;
+  }
+
+  /**
    * Hydrate from a `kind: 'emote'` document. Validates the two required
    * fields (`data.verb`, `data.grammar.template`) so a malformed pack
    * file or document fails loudly at warm, not silently at dispatch;
@@ -93,6 +148,11 @@ export class Emote {
     const grammar = data.grammar as EmoteGrammar | undefined;
     if (!grammar || typeof grammar !== 'object' || typeof grammar.template !== 'string') {
       throw new Error(`Emote '${verb}' is missing required 'grammar.template'`);
+    }
+    for (const [name, spec] of Object.entries(grammar.slots ?? {})) {
+      if (spec?.kind === 'enum' && typeof spec.vocabulary !== 'string' && !Array.isArray(spec.values)) {
+        throw new Error(`Emote '${verb}': enum slot '${name}' names no vocabulary and no values`);
+      }
     }
     const e = new Emote();
     e.path = path;
@@ -121,6 +181,10 @@ export class Emote {
     if (this.disabled) data.disabled = true;
     return data;
   }
+}
+
+function normalizeWord(word: string): string {
+  return String(word ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 function stringList(value: unknown): string[] {

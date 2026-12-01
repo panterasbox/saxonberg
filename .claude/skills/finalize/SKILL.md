@@ -116,6 +116,10 @@ Fix issues in place. Don't open a separate branch.
 
 ### 2. The drive — prove it runs
 
+⭐ **Fix, fix, fix — then verify** ([build § *Fix, fix, fix*](../build/SKILL.md)): collect every failure the sweep
+finds, triage blocking vs deferred (a `deferred` issue for what does not block), fix the batch, and re-run each
+expensive check **once** after it — never fix-test-fix-test.
+
 ⭐⭐ **Tests build state; they never use it.** Every build that was
 driven found defects the suite could not: cooking 6, textiles 3, and
 metal-chain's drive surfaced `five pre-existing boot-breaking defects`

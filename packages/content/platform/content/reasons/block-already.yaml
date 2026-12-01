@@ -1,0 +1,5 @@
+# `contacts block <who>` for someone already on your blocked list.
+facts:
+  name: text
+says: "You already block {{ name }}."
+topic: system

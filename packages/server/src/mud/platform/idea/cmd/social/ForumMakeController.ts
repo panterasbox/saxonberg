@@ -30,7 +30,7 @@ export default class ForumMakeController extends ForumControllerBase {
         Mml.compose`\nCreated ${kind} '${subject.getTitle()}'.${hint}\n`,
       );
     } catch (err) {
-      return this.fail(context, (err as Error).message, 'make-failed');
+      return this.failFrom(context, err, 'make-failed');
     }
   }
 }

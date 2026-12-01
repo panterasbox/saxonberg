@@ -472,7 +472,14 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
       if (!guard.ok) return guard;
 
       const before = callTraverseHook<TraversalGuard>(this, 'beforeTraverse', [exit]);
-      if (before && !before.ok) return { mode, ...before };
+      if (before && !before.ok) {
+        // A sync hook hands its refusal over unworded; its row words it here.
+        const worded =
+          before.reason === undefined && before.refusal
+            ? await CommandApi.wordReason(before.refusal.reason, before.refusal.facts)
+            : null;
+        return { mode, ...before, ...(worded ? { reason: worded.line.toString() } : {}) };
+      }
 
       if (engaged.getPassthrough()) {
         const host = LocomotionApi.findConveyanceHost(this, engaged);

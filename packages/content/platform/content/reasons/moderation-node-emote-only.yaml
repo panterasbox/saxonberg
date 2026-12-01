@@ -1,0 +1,5 @@
+# A node held to emotes (a seat's, or the circuit breaker's).
+facts:
+  where: text
+says: "{{ where }} is held to emotes for now: catalog emotes work, with a manner from the manner vocabulary; words you type do not."
+topic: shell.error

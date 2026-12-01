@@ -1,0 +1,8 @@
+# `contacts ignore` / `contacts block` by a stream login (`twitch:<login>`,
+# `kick:<login>`): refused — answering it would tell anyone which character
+# a stream account belongs to (moderation-go-live D25). Ignoring a relayed
+# chatter is a recorded gap.
+facts:
+  name: text
+says: "A personal list names a character, not a stream login — {{ name }} can't go on it."
+topic: shell.error

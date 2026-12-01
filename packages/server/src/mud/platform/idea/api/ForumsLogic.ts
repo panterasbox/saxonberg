@@ -34,6 +34,8 @@ import type {
   ArgumentRelation,
 } from '../../../api/forums';
 import { AccessApi } from '../../../api/access';
+import { ModerationNode } from '../../../lib/moderation/ModerationNode';
+import { ModerationApi } from '../../../api/moderation';
 
 const ForumsApiCallers = SecurityPolicies.FromModule('/api/forums#ForumsApi');
 /** The F2 actor face (SubjectSubscriber hosts) forwards here as the actor. */
@@ -65,6 +67,24 @@ const ForumsActorCallers = SecurityPolicies.AnyOf(
  * only new bodies parse this way.
  */
 const FORUM_DIALECT = { longForm: true, tags: 'inert' } as const;
+
+/**
+ * ⭐ A forum post is durable text others read, so a mute reaches it too
+ * (moderation-go-live D19): asked of the author before anything is
+ * written. A board lands at no place and no channel — only a realm-wide act
+ * covers it. Thrown; the controller words it.
+ */
+function refuseIfModerated(actor: Stuff, text: string): void {
+  if (!MixinApi.isModerated(actor)) return;
+  const refused = actor.expressionRefusal({
+    kind: 'speech',
+    node: new ModerationNode('realm'),
+    text,
+    freeSlots: [],
+    private: false,
+  });
+  if (refused) throw refused;
+}
 
 /**
  * ForumsLogic — the hot-reloadable logic singleton behind {@link ForumsApi}.
@@ -104,6 +124,10 @@ export class ForumsLogic extends ApiLogic {
     // public method and this sugar route through the off-class
     // `buildBoard` helper, the ChatLogic precedent.
     const { description, organizer, ...subjectOpts } = opts;
+    // A forum's name is read by everyone: the host's filter (D12).
+    const filtered = ModerationApi.hostFilterRefusal(name);
+    if (filtered !== null) throw filtered;
+    if (description) refuseIfModerated(creator, description);
     const subject = await SubjectApi.makeSubject(creator, name, subjectOpts);
     const board = await buildBoard(subject, { description, organizer });
     return { board, subject };
@@ -162,6 +186,7 @@ export class ForumsLogic extends ApiLogic {
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
     await refuseUnlessAudience(actor, board._id!);
+    refuseIfModerated(actor, `${title}\n${body}`);
     const author = authorIdOf(actor);
     // On an argument board a root Entry is the prose **spine** — reputation-
     // blind, so it is never vote-seeded; the popularity thread is.
@@ -197,6 +222,7 @@ export class ForumsLogic extends ApiLogic {
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
     await refuseUnlessAudience(actor, parent.board);
+    refuseIfModerated(actor, body);
     if (parent.getState() === 'locked') {
       throw new Error('That thread is locked.');
     }
@@ -240,6 +266,7 @@ export class ForumsLogic extends ApiLogic {
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
     await refuseUnlessAudience(actor, parent.board);
+    refuseIfModerated(actor, body);
     if (parent.getState() === 'locked') {
       throw new Error('That claim is locked.');
     }
@@ -294,6 +321,7 @@ export class ForumsLogic extends ApiLogic {
     ) {
       throw new Refusal('not-entry-author');
     }
+    refuseIfModerated(actor, body);
     // Edit-in-place on the Entry; the prior body is captured into the
     // append-only `'entry-edited'` event so the trail is lossless (the
     // grounded source the deferred dedup/summarization LLM layer reads).

@@ -1,7 +1,7 @@
 verbs: [contacts]
 category: social
 controller: /platform/idea/cmd/social/ContactsListController
-description: "Manage personal named lists of other characters (friends, study-group, ignore — labels are free-form)"
+description: "Manage personal named lists of other characters (friends, study-group — labels are free-form); ignore or block someone"
 help: |
   Keep your own private lists of other characters. The labels are
   free-form — `friends`, `study-group`, `rivals`, whatever you find
@@ -11,11 +11,20 @@ help: |
   `contacts add` puts someone on a list and `contacts show` reads it
   back with their current names. Lists are durable: they remember a
   person even if they change how they look.
-validators:
-  - /lib/command/validators/requiresAnimate
+
+  Two lists are reserved, and kept by their own subcommands:
+  `contacts ignore` (their speech stops reaching you) and `contacts
+  block` (they cannot reach you privately, and read you as not there).
+  Neither is a moderation act, and neither is in any log.
+# ⚠ `requiresAnimate` is on each list-keeping subcommand, not the verb:
+# `ignore` and `block` (moderation-go-live W11, folded in from their own
+# verbs) are your attention and privacy, which a dead player keeps — the
+# platform half (`requiresEmbodied`'s doc) never costs a seat as a person.
 subcommands:
   add:
     controller: /platform/idea/cmd/social/ContactsAddController
+    validators:
+      - /lib/command/validators/requiresAnimate
     description: "Add a player or NPC to a labeled list. Default expands to every character of the target's user; --char stores only the matched character."
     help: |
       File someone under a label. By default this remembers every
@@ -42,6 +51,8 @@ subcommands:
         required: true
   remove:
     controller: /platform/idea/cmd/social/ContactsRemoveController
+    validators:
+      - /lib/command/validators/requiresAnimate
     description: "Remove a single entry from one of your lists"
     help: |
       Take one person off a list. Name them through the list —
@@ -66,6 +77,8 @@ subcommands:
         required: false
   show:
     controller: /platform/idea/cmd/social/ContactsShowController
+    validators:
+      - /lib/command/validators/requiresAnimate
     description: "Show the entries on a labeled list, with current names"
     help: |
       List everyone filed under a label, shown with their current
@@ -79,12 +92,16 @@ subcommands:
         required: true
   list:
     controller: /platform/idea/cmd/social/ContactsListController
+    validators:
+      - /lib/command/validators/requiresAnimate
     description: "Show the distinct labels you've used"
     help: |
       Show all the labels you've created, so you can remember what
       lists you're keeping before you `show` one.
   clear:
     controller: /platform/idea/cmd/social/ContactsClearController
+    validators:
+      - /lib/command/validators/requiresAnimate
     description: "Remove every entry of a labeled list"
     help: |
       Empty a whole label at once, removing every entry on it. The
@@ -95,6 +112,8 @@ subcommands:
         required: true
   rename:
     controller: /platform/idea/cmd/social/ContactsRenameController
+    validators:
+      - /lib/command/validators/requiresAnimate
     description: "Relabel every entry from one label to another"
     help: |
       Move every entry from one label to another in a single step —
@@ -107,3 +126,103 @@ subcommands:
       - name: new_label
         type: string
         required: true
+  ignore:
+    controller: /platform/idea/cmd/social/ContactsIgnoreController
+    description: "Stop someone's speech reaching you — they are never told (anyone)"
+    help: |
+      `contacts ignore` is your own attention, not a moderation act: it changes what
+      reaches YOU and nothing else, and it is in no log.
+
+      Once you ignore someone, nothing they say reaches you — `say`, `shout`
+      and `whisper` beside you, their emotes, their channel posts, their DMs.
+      It is dropped before it arrives, so it is not held for later either.
+      They are never told, and they see nothing different: everyone else
+      still hears them. A line posted anonymously names nobody, so it still
+      reaches you — ignoring someone never unmasks one.
+
+      It follows the person, not the character: every character of their
+      account answers for it, so a second character does not get round it.
+
+      Name them one of two ways:
+
+      - **by name** — `contacts ignore <name>` (a character's name, or
+        `twitch:<login>` / `kick:<login>` for a linked account);
+      - **by line** — `contacts ignore --msg <#>`, the number in the gutter beside one
+        of their recent lines on your screen.
+
+      `--lift` stops ignoring them. The list is yours, kept with your other
+      contact lists: `contacts show ignored` reads it back.
+
+      Not `chat mute` — that hides a whole channel from you. To stop someone
+      reaching you privately AND have it read to them as though you were not
+      there, see `contacts block`.
+    examples:
+      - cmd: contacts ignore iffy
+        note: Stop Iffy's speech reaching you
+      - cmd: contacts ignore --msg 14
+        note: Ignore whoever said line 14
+      - cmd: contacts ignore iffy --lift
+        note: Hear Iffy again
+    options:
+      msg:
+        short: m
+        type: string
+        field: msg
+        description: "The gutter number of one of their recent lines on your screen."
+      lift:
+        type: boolean
+        field: lift
+        description: "Stop ignoring them."
+    args:
+      - name: who
+        type: string
+        required: false
+  block:
+    controller: /platform/idea/cmd/social/ContactsBlockController
+    description: "Stop someone reaching you privately — to them you read as not there (anyone)"
+    help: |
+      `contacts block` is your own privacy, not a moderation act: it is in no log.
+
+      Once you block someone, they cannot reach you past the room: their DMs,
+      their emotes from somewhere else, and their group DMs do not reach you —
+      a group DM they start goes to everyone else in it, without you. To them
+      it reads exactly as though you were not in the world: the same answer,
+      word for word, as a DM to somebody who is signed out. They are never
+      told they are blocked.
+
+      It does not stop their speech beside you in a room — the room carries
+      what is said in it. To stop that reaching you, `contacts ignore` them too.
+
+      It follows the person, not the character: every character of their
+      account answers for it.
+
+      Name them one of two ways:
+
+      - **by name** — `contacts block <name>` (a character's name, or
+        `twitch:<login>` / `kick:<login>` for a linked account);
+      - **by line** — `contacts block --msg <#>`, the number in the gutter beside one
+        of their recent lines on your screen.
+
+      `--lift` unblocks them. The list is yours, kept with your other contact
+      lists: `contacts show blocked` reads it back.
+    examples:
+      - cmd: contacts block iffy
+        note: Stop Iffy's DMs and remote emotes reaching you
+      - cmd: contacts block --msg 14
+        note: Block whoever said line 14
+      - cmd: contacts block iffy --lift
+        note: Unblock Iffy
+    options:
+      msg:
+        short: m
+        type: string
+        field: msg
+        description: "The gutter number of one of their recent lines on your screen."
+      lift:
+        type: boolean
+        field: lift
+        description: "Unblock them."
+    args:
+      - name: who
+        type: string
+        required: false

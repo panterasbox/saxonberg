@@ -38,6 +38,8 @@ import type { Express, Request, Response } from 'express';
 import type { Application } from '../../backend/Application';
 import { TestHooks, type TestLinkedAccounts, type TestCast } from '../../backend/TestHooks';
 import { AuthRoutes } from './AuthRoutes';
+import { PassportConfig } from './PassportConfig';
+import { Refusal } from '../../mud/lib/errors';
 import { FrontRoutes } from '../../backend/FrontRoutes';
 
 const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
@@ -70,6 +72,7 @@ export class TestAuthRoutes {
             linked?: unknown;
             characters?: unknown;
             character?: unknown;
+            accountAgeS?: unknown;
           }
         | undefined;
       const handle = String(body?.handle ?? 'default');
@@ -144,15 +147,28 @@ export class TestAuthRoutes {
         res.status(400).json({ error: `character must be an index 0–${MAX_CHARACTERS - 1}` });
         return;
       }
+      // How old the account is, in seconds (moderation W6: automod's first hour).
+      const ageOk = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 10 * 365 * 86_400;
+      if (body?.accountAgeS !== undefined && !ageOk(body.accountAgeS)) {
+        res.status(400).json({ error: 'accountAgeS must be a number of seconds, 0 to ten years' });
+        return;
+      }
       const cast: TestCast = {
         ...(count(body?.characters) ? { characters: body.characters } : {}),
         ...(index(body?.character) ? { character: body.character } : {}),
+        ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),
       };
 
       void TestHooks.authenticate(
         application,
         handle,
         (err, user) => {
+          // ⭐ A refused sign-up (a network ban, moderation D7) is a 403
+          // naming its reason — the drive asserts it.
+          if (err instanceof Refusal) {
+            res.status(403).json({ error: `test-login refused: ${err.reason}`, refused: err.reason });
+            return;
+          }
           if (err || !user) {
             console.error('TestAuthRoutes: test-login failed:', err);
             // The message, not a bare 500 — a wrong parcel names the right one.
@@ -189,7 +205,10 @@ export class TestAuthRoutes {
         // handle, created and run by the character — typed, not granted.
         body?.streamer === true,
         linked,
-        cast
+        cast,
+        // The forged `X-Forwarded-For` a drive sends (test world only) is
+        // the sign-up address, as behind the real proxy.
+        PassportConfig.clientIpOf(req)
       );
     });
 
@@ -300,6 +319,27 @@ export class TestAuthRoutes {
       const query = FrontRoutes.parseQuery(rest, res);
       if (!query) return;
       res.json(await FrontRoutes.answer(query, { nowMs, memo: false }));
+    });
+
+    // ⭐ The staged Twitch (moderation-go-live N19): `{op, ...spec}` — see
+    // `TestHooks.stageTwitch`. The running relay talks to a fake Twitch
+    // over `TwitchClient`'s injected transport; this drives Twitch's side.
+    app.post('/auth/test-twitch', (req: Request, res: Response) => {
+      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (typeof body.op !== 'string') {
+        res.status(400).json({ error: "test-twitch wants {op: 'install' | 'say' | 'delete' | 'clear' | 'mods' | 'calls' | 'state', ...}" });
+        return;
+      }
+      void TestHooks.stageTwitch(body.op, body)
+        .then((report) => res.json(report))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-twitch failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
     });
 
     // ⭐ The weather pin. `type` present → pin; absent or null → unpin.

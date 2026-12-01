@@ -166,17 +166,17 @@ describe('flat-key over subjects', () => {
 
 describe('surface re-link before minting', () => {
   it('a Subject whose manifestations cache lost its ref re-links the channel that still points at it — no duplicate mint', async () => {
-    store.rows.push({ _id: 'ch-chat', __col: 'channels', name: 'Chat', kind: 'open-join-standalone', subject: 'subj-chat', procedure: 'open' });
+    store.rows.push({ _id: 'ch-lobby', __col: 'channels', name: 'Lobby', kind: 'open-join-standalone', subject: 'subj-lobby', procedure: 'open' });
     store.rows.push({
-      _id: 'subj-chat', __col: 'forum_subjects', title: 'Chat', owner: 'pack:platform', groupRef: '',
+      _id: 'subj-lobby', __col: 'forum_subjects', title: 'Lobby', owner: 'pack:platform', groupRef: '',
       lifecycleClass: 'standing', state: 'active', grain: 'venue', manifestations: [], sourcePack: 'platform',
     });
     const root = writePack('platform', [], { root: '/platform' });
-    writeSubjectFile(root, 'chat', { name: 'Chat', channel: true });
+    writeSubjectFile(root, 'lobby', { name: 'Lobby', channel: true });
     const [r] = await PackApi.install([root]);
     expect(r!.failure).toBeNull();
     expect(channels()).toHaveLength(1);
-    expect(refOf(subjectByTitle('Chat')!, 'open-chat')).toBe('ch-chat');
+    expect(refOf(subjectByTitle('Lobby')!, 'open-chat')).toBe('ch-lobby');
   });
 
 });

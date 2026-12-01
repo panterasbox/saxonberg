@@ -1,0 +1,5 @@
+# An entry number that is not in the record, or not one the verb can act on.
+facts:
+  entry: number
+says: "There is no entry {{ entry }} you can act on."
+topic: shell.error

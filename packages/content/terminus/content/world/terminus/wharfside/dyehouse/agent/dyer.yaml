@@ -22,3 +22,13 @@ data:
     Blue to the wrist, permanently, and she has stopped apologising for it. She can tell you what is wrong with a vat by leaning over it, and she will not tell you how.
   dispositions:
     - { disposition: diligence, valence: 75 }
+  # ── the dossier ─────────────────────────────────────────────────
+  # ⚠ `lint:dossiers` (identity-ledgers): a Cast row is a named person.
+  # She holds the dyehouse's wage seat (`dyer`), so `hand` — the shipped
+  # archetype for floor labour — as the mill's spinner and weaver are.
+  #
+  # ⭐ Proficient: eleven years of the same colour twice, which is the
+  # whole of what dyeing's competence buys (fastness and repeatability).
+  archetype: hand
+  competence:
+    - { discipline: dyeing, asserting: proficient }

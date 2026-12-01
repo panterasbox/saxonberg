@@ -1,0 +1,63 @@
+collection: moderation_events
+owner: ModerationEvent
+ownerModule: /lib/moderation/ModerationEvent
+subsystem: moderation.md
+summary: >-
+  The moderation record: every act, amendment, report, flag, appeal and
+  resolution, append-only.
+purpose: |
+  One row per moderation entry — the realm's enforcement record. A mute,
+  an eject, a ban or a deleted line is an `act` row; a lift, a new end or a
+  late citation is an `amend` row that `refers` to it; a report, an
+  automod flag and an appeal are entries too, and so is the handling of
+  one (`resolve` — dismissed, a false positive, a held line released) and a
+  node's slow or emote-only mode (`mode`), and a seat moving one of
+  automod's dials inside its bounds (`tune`). `n` is the entry number
+  people type.
+
+  It is read three ways: the public log (seat, rule, node, act and
+  duration — never the person), the person's own entries, and the history
+  inside a seat's reach. The live restrictions are a cache over it,
+  rebuilt from it on use.
+
+  ⚠ Out of the fiction: nothing in the world reads this record. It feeds
+  no belief, regard, renown or accountability row.
+invariants:
+  - >-
+    Append-only: a lift, an extension, a shortening and a citation are new
+    `amend` rows; nothing is ever edited or deleted.
+  - >-
+    No row holds a network address — those are `account_addresses`.
+  - >-
+    `n` is unique and increases with every entry.
+  - >-
+    The public read never carries `subjectKey`, `playerId`,
+    `actorPlayerId`, `note` or `evidence`.
+  - >-
+    REFUSE under the sandbox: a circle may not sanction anyone.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    a nightly reset must never lift a ban, unmute anyone or lose a report
+    or an appeal; the record is the realm's, not the day's
+indexes:
+  - keys: { n: 1 }
+    unique: true
+    why: |
+      The entry number people type — `conduct appeal 14`, `mod mute --entry 14 --lift`
+      — read one row at a time.
+  - keys: { subjectKey: 1, at: -1 }
+    why: |
+      An account's active restrictions (warmed when one of its bodies
+      enters) and the person's own entries, newest first.
+  - keys: { node: 1, at: -1 }
+    why: |
+      The history inside a seat's reach, newest first.
+  - keys: { kind: 1, at: -1 }
+    why: |
+      The queue (open reports, flags and appeals) and the public log, by
+      kind of entry.
+  - keys: { refers: 1 }
+    why: |
+      An entry's amendments, its reports' handling and its appeals.

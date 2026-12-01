@@ -36,6 +36,7 @@ import { CallSecurity } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Sensor } from '../../lib/message/Sensor';
+import type { PresentationForm } from '../../lib/description/NounPhrase';
 import type Interactive from './Interactive';
 import { MixinApi } from '../../api/mixin';
 import { MessageApi } from '../../api/message';
@@ -83,6 +84,8 @@ interface ActRecord {
   commandId: string;
   subjectId: string;
   scope: string;
+  /** The form that signed the line for everyone (`bare` · `handle`), when one did. */
+  form?: PresentationForm;
   createdAt: number;
   reactions: Map<string, ReactorReaction>;
   aggregated: boolean;
@@ -334,6 +337,7 @@ export default class ReactionRegistry extends Idea {
       commandId: req.commandId,
       subjectId,
       scope: req.scope,
+      ...(req.form !== undefined ? { form: req.form } : {}),
       createdAt: this.nowMs(),
       reactions: new Map(),
       aggregated: false,
@@ -351,9 +355,10 @@ export default class ReactionRegistry extends Idea {
   @CallSecurity(ReactionApiCallers)
   public actInfo(
     commandId: string,
-  ): { subjectId: string; scope: string } | null {
+  ): { subjectId: string; scope: string; form?: PresentationForm } | null {
     const act = this.acts.get(commandId);
-    return act ? { subjectId: act.subjectId, scope: act.scope } : null;
+    if (!act) return null;
+    return { subjectId: act.subjectId, scope: act.scope, ...(act.form !== undefined ? { form: act.form } : {}) };
   }
 
   @CallSecurity(ReactionCallers)

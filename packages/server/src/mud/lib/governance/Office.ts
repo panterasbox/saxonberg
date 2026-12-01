@@ -126,12 +126,14 @@ export class Office {
 }
 
 /**
- * The authored apparatus — the eight singular offices. Constitutional
+ * The authored apparatus — the nine singular offices. Constitutional
  * data, authored in code (not a seedable collection, not YAML). Four
  * `constituted` seats (Art. IV legislature + House names, Art. V
- * executive/PM) plus four `founder-established` seats (ordinary law per
- * Art. VIII §3): the Central-Bank Governor, and — the economic
- * bootstrap's three, named per `docs/compact/governance/glossary.md` — the
+ * executive/PM) plus five `founder-established` seats (ordinary law per
+ * Art. VIII §3): the Central-Bank Governor, the High Constable (the
+ * realm's enforcement seat — the Constabulary's appointing authority and,
+ * ex officio, its head chair; moderation, out of the fiction), and — the
+ * economic bootstrap's three, named per `docs/compact/governance/glossary.md` — the
  * Minister of Finance (the Treasury: appropriation, the Arrival Note's
  * counterparty, escheat's recipient), the Minister of Trade (the
  * Ministry of Trade: holds `/trade` and `/stuff` — the physics of trade
@@ -191,6 +193,12 @@ export const OFFICE_APPARATUS: readonly Office[] = [
   Office.from({
     key: 'registrar-of-corporations',
     displayName: 'Registrar of Corporations',
+    branch: 'executive',
+    origin: 'founder-established',
+  }),
+  Office.from({
+    key: 'high-constable',
+    displayName: 'High Constable',
     branch: 'executive',
     origin: 'founder-established',
   }),

@@ -120,7 +120,23 @@ export interface NormalizedInbound {
   senderLogin: string;
   senderDisplay: string;
   text: string;
+  /**
+   * The platform's id for the line (Twitch `message_id`), kept so a
+   * platform delete can retract it (moderation-go-live D10). Absent when
+   * the transport gives none.
+   */
+  messageId?: string;
 }
+
+/**
+ * ⭐ A platform's own removal of relayed lines (moderation-go-live D10):
+ * one line by its id (a Twitch *message delete*), or every line one
+ * chatter said in the channel (a Twitch *clear user messages* — a ban or
+ * timeout there).
+ */
+export type InboundRetraction =
+  | { kind: 'message'; channelKey: string; messageId: string }
+  | { kind: 'chatter'; channelKey: string; chatterId: string };
 
 /**
  * Why a program act was refused — each a reason row (`<platform>/reasons/`)
@@ -343,6 +359,22 @@ export class StreamApi {
     n: NormalizedInbound,
   ): Promise<void> {
     return logic().dispatchInbound(service, n);
+  }
+
+  /**
+   * ⭐ A platform removed relayed lines (moderation-go-live D10) — a
+   * backend reader's down-call, beside {@link dispatchInbound}: one line by
+   * its platform id, or every line one chatter said in the channel. Each is
+   * replaced with *removed by a moderator* wherever it was delivered — the
+   * channel's history, every tuned player's record and screen, and the
+   * overlay. Nothing is written to the moderation record: the act was the
+   * platform's, by the platform's own moderator.
+   */
+  static retractInbound(
+    service: 'twitch' | 'youtube' | 'kick',
+    r: InboundRetraction,
+  ): Promise<number> {
+    return logic().retractInbound(service, r);
   }
 
   /**
