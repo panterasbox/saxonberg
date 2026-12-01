@@ -1,5 +1,7 @@
 # Organism sleep — every body that sleeps, by its species
 
+> **Maturity:** designed · 2026-12-01
+
 > **Status: UNBUILT · opened 2026-11-30 (owner, review of the sleep MR !756).**
 > **Left:** sleep pressure and the night move from `Character` to the body
 > (`Creature`) · a body sleeps by its species' `circadianBand`, implicitly ·
@@ -154,6 +156,26 @@ over:
 3. Does a sleeping NPC on duty (a night porter) need a *watch* declaration,
    or is `remove: fends` enough? (Lean: a declared watch, since a porter
    who dozes is content.)
+
+## Reuse ledger for the plan
+
+| concept the build needs | what already does it | reuse or generalize |
+|---|---|---|
+| asleep as a state, waking, the senses asleep | `VitalsMixin` (`fallAsleep`, `wake`, `isSleeping`), `SensorMixin`'s sleeper filter | reuse, unchanged |
+| the pressure (the `sleep` reserve, words, throttle) | installed on `Character` | **generalize** to every body whose species sleeps |
+| the night (an absence slept as one) | `Character.sleepThroughAbsence`; `Metabolic.sleepOffStage` | reuse; player-only and off-stage paths stay where they are |
+| the rhythm | `Species.circadianBand`, `sleep.activeFactor`/`restFactor` | reuse |
+| the switch off | `Species.sleeps` | reuse; the shade's row declares it |
+| a person seeing to a need | `fends` + `NPC.discomfort` / `seeTo` / `answerFor` / `returnFromFending` | **generalize**: a fourth discomfort, `sleep` |
+| a routine to a place at hours | `frequents` (place, hours, a seat) | reuse; a bed is taken as a stool is |
+| an animal walking home | `homes` (memory trail) | reuse |
+| a wild animal's beat | `wary` | generalize: beds down in its rest phase |
+| a kept animal's beat | the kept-animal brain | generalize: sleeps in its bedding |
+| the rest read (surface × worn × heat) | `Vitals.restRead` | reuse for animals |
+| a working animal in harness | haulage / mount state | reuse as the refusal to lie down |
+| an author-visible signal | `DiagnosticApi.record` | reuse |
+| cover a species beds down in | — | genuinely new: a species row field |
+| a watch on a person | — | genuinely new: a person row declaration |
 
 ## See also
 
