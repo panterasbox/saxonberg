@@ -545,6 +545,29 @@ applications|application|decline`; `appoint` asks `requires`, closes the waiting
 appointment's row (D1) — tells the appointee, new line; `owedHiringNotices` and the `Avatar.enter` loop; `endedAt` in `endEmploymentImpl`. Drive steps 11, 12.
 Commit `feat(hiring): W3 — the employer decides`.
 
+✅ **done (`103024c00`).** As planned: the authority's three reads/acts, `appoint` → `AppointVerdict` (five callers;
+Ship/MarketStalls/DrillingOutfit seats have no `requires`, and the latter two now warn on a refusal rather than drop it),
+`owedHiringNotices` at `Avatar.enter` (topic `session.notice`; a records outage is logged and the notices wait —
+sign-in never fails on it), `endedAt`. Decided here: **records are players' only, and only at reviewed/members seats** —
+an on-the-spot seat reads and writes nothing (load on use; it is also what keeps the census's unit tests off the store),
+though anyone appointed by someone else is told whatever the seat (D5); the appointee's line lives in the logic's
+`appoint`, beside the record, not in `hireImpl`. A direct row takes its `n` from the application counter (the unique
+index needs one) — numbers people see may skip. An application with none of the reader's jobs refuses exactly as a
+missing one (privacy). *No applications are waiting for you.* is an empty-list line, so `hiring-none-waiting` was not
+needed. G8 lines (record for the MR): *Applications waiting for you:* / `  3  Iffy, through Moderators' Guild — member at
+the Moderators' Guild, 4 minutes ago`; a decided job on `house application`'s *For:* gains *(declined)* etc.; an
+unanswered optional question is omitted; *Your application through X was declined for J. The note: "…"*; *Application
+N is no longer waiting[ for X].*; *Their application is closed.* on any seat whose waiting row an appointment closed;
+*1 application is waiting…* singular; time as *just now · N minutes/hours/days ago*. ⚠ **Surprise:** unawaited
+`.appoint(` in unit tests leaks the record's DB work past the test once the seat is person-run — Publisher and
+corpo-organizations now install `installRecordTestDb()` and await. ⚠ **For W4:** `moderation-go-live.dirty` (line 753)
+and its soak (line 122) appoint constables who are not guild members — once the constable seat `requires.member`,
+those drives refuse unless they admit the person first; and the hiring drive's guild steps need `terminus` in `packs`,
+W4's steps 1–2 filling `guildRun` (`iffyApp`, `founderHeard`). Runs: `hiring-decide` (21, each privacy/endedAt check made
+to fail once), `house-hiring-view` (the quoted `--note`), the 26-file `.appoint(` census (336 tests, no unhandled
+errors), terminus (191), trade-drilling (93), trade-distilling, trade-farming, `test:near` (560 files, green — started
+before the last edit, which the census rerun covers), tsc, 60+ lint gates (none rose). Drive steps written, not run.
+
 **W4 — the guild** (D7, D10, D14). `rosterOf`, `house roster at`; `vacateImpl`'s membership skip; terminus pack:
 the guild row (`founder` authority; `member` with `membership`, `ads`, `hiredBy` naming the constable — the show
 moderator entry lands with its row in W5), its ad (§ 25c's seven questions; `jobs`, `realm: ooc`); platform pack:
