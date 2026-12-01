@@ -499,7 +499,7 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
     expect(rows()[0]).toMatchObject({
       authorityKey: 'founder',
       answers: [
-        { ask: 'What would you like to do?', answer: 'constable, show moderator' },
+        { ask: 'What would you like to do?', answer: 'constable, show moderator', kind: 'any-of' },
         { ask: 'Are you 18 or over?', answer: 'yes' },
         { ask: 'Off-platform handles (Twitch, Discord, YouTube)', answer: '' },
       ],
@@ -675,7 +675,7 @@ describe('`job apply` — the questions, asked, and the application filed', () =
       "Applied to join the Moderators' Guild. You'll hear back here — `job application` shows where it stands.",
     ]);
     expect(rows()[0]!.answers).toEqual([
-      { ask: 'What would you like to do?', answer: 'constable, show moderator' },
+      { ask: 'What would you like to do?', answer: 'constable, show moderator', kind: 'any-of' },
       { ask: 'Are you 18 or over?', answer: 'yes' },
       { ask: 'Off-platform handles (Twitch, Discord, YouTube)', answer: '' },
     ]);

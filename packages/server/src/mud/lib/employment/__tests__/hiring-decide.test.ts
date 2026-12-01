@@ -42,6 +42,7 @@ import ReasonCatalogue from '../../../platform/idea/ReasonCatalogue';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
+import HouseRosterController from '../../../platform/idea/cmd/banking/HouseRosterController';
 
 class Person extends EmployedMixin(ContainableMixin(NamedMixin(Idea))) {
   static _mixinName = 'HiringDecidePerson';
@@ -543,9 +544,154 @@ describe('`endedAt` — the one exit funnel stamps it (D7)', () => {
     expect(appointed().endedAt).not.toBeNull();
   });
 
-  it('on vacating', async () => {
+  it('on vacating — the staff seat only: a membership seat does not vacate (D14)', async () => {
     await EmploymentApi.vacate(iffy as never);
     expect(appointed().endedAt).not.toBeNull();
-    expect(rows().find((r) => r.organization === GUILD)!.endedAt).not.toBeNull();
+    expect(rows().find((r) => r.organization === GUILD)!.endedAt).toBeNull();
+  });
+});
+
+/* ─────────────────── the guild (W4 — D7, D14, D3) ─────────────────── */
+
+describe('`rosterOf` — who may read a guild\'s roster (D7)', () => {
+  beforeEach(async () => {
+    // The employer's authority is the shopkeeper's committee here, so the
+    // guild's authority (the founder) and the employer's are two people.
+    employer.appointingAuthority = { kind: 'committee', parcel: '/test' } as never;
+    await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
+    await as(founder, () => guild.appoint(iffy as never, 'member'));
+  });
+  const read = (who: Person) => as(who, () => EmploymentApi.rosterOf(GUILD));
+
+  it("the guild's appointing authority reads it — named by its path or by its key", async () => {
+    expect((await read(founder)).ok).toBe(true);
+    const byKey = await as(founder, () => EmploymentApi.rosterOf('test-guild'));
+    expect(byKey.ok && byKey.organizationLabel).toBe("the Moderators' Guild");
+  });
+
+  it('a name or path that names no organization refuses — never silent', async () => {
+    const r = await as(founder, () => EmploymentApi.rosterOf('/stuff/idea/Organization/nobody'));
+    expect(refused(r).reason).toBe('no-such-name');
+  });
+
+  it('a member reads it', async () => {
+    expect((await read(iffy)).ok).toBe(true);
+  });
+
+  it("⭐ the authority of an employer that hires from the guild — both rows agreeing — reads it", async () => {
+    expect((await read(shopkeeper)).ok).toBe(true);
+  });
+
+  it('⭐ an employer the guild names but whose seat does not require the guild back is refused (D8)', async () => {
+    employer.positions = [{ key: 'constable', label: 'keeping the peace', noun: 'constable', wageRate: 0, headcount: 5 }] as never;
+    const r = refused(await read(shopkeeper));
+    expect(r.reason).toBe('hiring-roster-closed');
+  });
+
+  it("⭐ anybody else — not a member, not an employer — is refused, in the row's words", async () => {
+    const r = await read(bea);
+    expect(refused(r).reason).toBe('hiring-roster-closed');
+    expect(worded(r)).toBe("You can't read the roster of the Moderators' Guild.");
+  });
+});
+
+describe('`rosterOf` — the members, from the durable record (D7, G10)', () => {
+  it("each member, since when, and what they said they want; a direct appointment wants nothing", async () => {
+    await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
+    await as(founder, () => guild.appoint(iffy as never, 'member'));
+    await as(founder, () => guild.appoint(bea as never, 'member'));
+    const r = await as(founder, () => EmploymentApi.rosterOf(GUILD));
+    expect(r.ok && r.members).toEqual({
+      noun: 'member',
+      people: [
+        { name: 'Iffy', since: 'today', wants: 'constable, show moderator' },
+        { name: 'Bea', since: 'today', wants: null },
+      ],
+    });
+    // The guild's one seat is its membership: no chart beside it.
+    expect(r.ok && r.chart).toEqual([]);
+  });
+
+  it('⭐ G10: two choose-any-of questions — every answer, joined, once each', async () => {
+    const ad = ADS[GUILD_AD]!;
+    const before = ad.questions;
+    ad.questions = [
+      ...(before as unknown[]),
+      { ask: 'Which hours suit you?', kind: 'any-of', choices: ['mornings', 'evenings', 'constable'] },
+    ];
+    try {
+      await file(iffy, GUILD_AD, [], ['constable, the Post', 'yes', '', 'evenings, constable']);
+    } finally {
+      ad.questions = before;
+    }
+    await as(founder, () => guild.appoint(iffy as never, 'member'));
+    const r = await as(founder, () => EmploymentApi.rosterOf(GUILD));
+    expect(r.ok && r.members!.people[0]!.wants).toBe('constable, the Post, evenings');
+  });
+
+  it('⭐ a member who is signed out is still on it — the record, not a live body', async () => {
+    col('hires').push({
+      _id: 'gone',
+      n: 9,
+      ad: GUILD_AD,
+      applicant: '/platform/agent/Avatar/gone',
+      applicantName: 'Gone',
+      organization: GUILD,
+      position: 'member',
+      state: 'appointed',
+      filedAt: 0,
+      decidedAt: 0,
+      endedAt: null,
+      answers: [{ ask: 'What would you like to do?', answer: 'the floor', kind: 'any-of' }],
+      supplement: [],
+    });
+    expect(guild.holdersOf('member')).toEqual([]);
+    const r = await as(founder, () => EmploymentApi.rosterOf(GUILD));
+    expect(r.ok && r.members!.people).toEqual([{ name: 'Gone', since: expect.any(String), wants: 'the floor' }]);
+  });
+
+  it('a membership that ended is off it', async () => {
+    await as(founder, () => guild.appoint(iffy as never, 'member'));
+    await as(iffy, () => iffy.quitJob(GUILD));
+    const r = await as(founder, () => EmploymentApi.rosterOf(GUILD));
+    expect(r.ok && r.members!.people).toEqual([]);
+  });
+
+  it("⭐ `house roster at` prints the transcript's lines", async () => {
+    await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
+    await as(founder, () => guild.appoint(iffy as never, 'member'));
+    told.length = 0;
+    const context = CommandApi.createCommandContext({
+      commandGiver: founder as never,
+      location: market as never,
+      commandText: `house roster at ${GUILD}`,
+      executionId: 'test',
+      commandId: 'test',
+      verb: 'house',
+    } as never);
+    const controller = makeStuff(() => new HouseRosterController());
+    await as(founder, () => controller.execute({ organization: GUILD } as never, context));
+    const said = told.filter((t) => t.to === founder).map((t) => Mml.flatten(t.line));
+    expect(said).toEqual(["The Moderators' Guild — 1 member\n  Iffy   since today   wants: constable, show moderator"]);
+  });
+});
+
+describe('absence — a membership seat does not vacate (D14, G4)', () => {
+  it("⭐ the same person's staff seat vacates; their guild membership survives", async () => {
+    await as(founder, () => guild.appoint(iffy as never, 'member'));
+    await as(founder, () => employer.appoint(iffy as never, 'constable'));
+    const vacated = await EmploymentApi.vacate(iffy as never);
+    expect(vacated).toEqual([EMPLOYER]);
+    expect(guild.holdersOf('member')).toEqual([IFFY]);
+    expect(employer.holdersOf('constable')).toEqual([]);
+    expect(iffy.getEmployment(GUILD)?.status).not.toBe('vacated');
+  });
+
+  it('an organization that fails to load is treated as staff: it vacates, as before', async () => {
+    await as(founder, () => guild.appoint(iffy as never, 'member'));
+    vi.spyOn(StuffApi, 'singleton').mockRejectedValue(new Error('gone'));
+    vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
+    const vacated = await EmploymentApi.vacate(iffy as never);
+    expect(vacated).toEqual([GUILD]);
   });
 });

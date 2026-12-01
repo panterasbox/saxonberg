@@ -4,7 +4,7 @@
  * decline <#> [--for <position>] [--note <text>]` — a quoted note with an
  * apostrophe in it, as the transcript types it. Run through the real binder
  * over the shipped view (a controller suite builds a model by hand and
- * would never see a binder defect).
+ * would never see a binder defect). W4 adds `house roster [at <organization>]`.
  */
 
 import '../../../../../../test-bootstrap';
@@ -66,5 +66,20 @@ describe('house applications · application · decline', () => {
     const bare = bind('house decline 3');
     expect(bare.position).toBeUndefined();
     expect(bare.note).toBeUndefined();
+  });
+});
+
+describe('house roster — bare, and `at` an organization (hiring W4)', () => {
+  it('the bare form binds as shipped: no organization', () => {
+    const m = bind('house roster');
+    expect(m.subcommand).toBe('roster');
+    expect(m.organization).toBeUndefined();
+  });
+
+  it("⭐ `house roster at the-moderators-guild` — the transcript's line — and a path", () => {
+    expect(bind('house roster at the-moderators-guild').organization).toBe('the-moderators-guild');
+    expect(bind('house roster at /stuff/idea/Organization/the-moderators-guild').organization).toBe(
+      '/stuff/idea/Organization/the-moderators-guild',
+    );
   });
 });

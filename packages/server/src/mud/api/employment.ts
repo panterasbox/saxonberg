@@ -75,6 +75,9 @@ export type {
   WaitingApplication,
   ApplicationRead,
   Declined,
+  RosterView,
+  RosterMember,
+  RosterSeat,
 } from '../platform/idea/api/EmploymentLogic';
 export type { AppointVerdict } from '../lib/employment/Organization';
 export type { Organization } from '../lib/employment/Organization';
@@ -93,6 +96,7 @@ import type {
   WaitingApplication,
   ApplicationRead,
   Declined,
+  RosterView,
 } from '../platform/idea/api/EmploymentLogic';
 import type { AnyActRefusal } from '../lib/craft/ActPlan';
 import type { PrincipalRef } from '../lib/employment/Authority';
@@ -312,6 +316,21 @@ export class EmploymentApi {
    */
   public static decline(n: string, how: { position?: string; note?: string }): Promise<Declined | AnyActRefusal> {
     return logic().decline(n, how);
+  }
+
+  /**
+   * ⭐⭐ **An organization's roster, as the acting person may read it**
+   * (hiring D7): for a guild, its members from the durable record — each
+   * with since when and the kinds of work they said they want — and the
+   * chart of every other seat. Read by the organization's keeper, anyone
+   * holding a seat there, or — for a guild — the appointing authority of
+   * an employer that hires from it (both rows agreeing, D8). Anyone else
+   * is refused (`hiring-roster-closed`). `organization` is a path, or a
+   * name among the live organizations; one that names nothing refuses
+   * (`no-such-name`). The actor is context-derived.
+   */
+  public static rosterOf(organization: string): Promise<RosterView | AnyActRefusal> {
+    return logic().rosterOf(organization);
   }
 
   /**

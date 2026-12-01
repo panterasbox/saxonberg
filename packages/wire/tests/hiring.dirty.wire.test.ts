@@ -27,6 +27,17 @@
  *   and step 12's tie need W4's guild rows (the `terminus` pack's guild,
  *   its ad, the constable's `requires.member`) and W4's steps 1–2, which
  *   fill `guildRun`; W4 adds `terminus` to `packs`.
+ * - **W4** — the guild's rows ship (the `terminus` pack's Moderators' Guild
+ *   and its ad; the constable seat's `requires.member`), and with them steps
+ *   1 (`job ads` lists the guild's ad and the constable seat as *hires
+ *   members of the Moderators' Guild*; `job ad` reads its job, its reviewer
+ *   and its questions), 2 (Iffy applies, answering each of § 25c's questions
+ *   once — fills `guildRun`), 4 (applying again is refused; the constable
+ *   seat points to the guild), 5's *Iffy holds no other seat* (the
+ *   Constabulary's chart), 6 (the guild's roster shows Iffy's *wants*; Bea is
+ *   refused it), 7 (Iffy appointed constable, told, and can `mod mute`) and
+ *   step 12's title tie with the guild's ad. ⚠ Written, NOT run in W4 (no
+ *   world boots in this phase). The show-moderator line of step 1 is W5's.
  *
  * People: the founder (owner of the staged tannery), the shopkeeper (a
  * player on the testbed committee — the staged chandlery's appointing
@@ -56,14 +67,35 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'hiring.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects'],
+  // `terminus` ships the Moderators' Guild, its ad and the realm's rows (W4).
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
   dirtyReason: DIRTY_REASON,
 });
 
 const MARKET = '/world/testbed/place/market';
 const CHANDLERY = '/world/testbed/idea/chandlery';
-/** Plan D10's paths (W4 ships the rows). */
+/** Plan D10's paths (W4 ships the rows, in the `terminus` pack). */
 const GUILD = '/stuff/idea/Organization/the-moderators-guild';
+/** What Iffy answers the guild's seven questions with, in order (§ 25c). */
+const IFFY_ANSWERS = [
+  'constable, show moderator',
+  'a Discord server, two years',
+  'to keep the conversation usable',
+  'step in, separate them, and ask each what happened',
+  'no',
+  'yes',
+  '',
+] as const;
+/** The guild's questions as they are asked (the transcript's words). */
+const GUILD_ASKS = [
+  'What would you like to do? (any of: constable, show moderator, the Post, the floor)',
+  'Have you moderated anywhere before? Where, and for how long — "never" is fine.',
+  'Why do you want to?',
+  'Two people are arguing in a public channel and it is turning personal. What do you do first?',
+  'Anything else we should know?',
+  'Are you 18 or over? (yes/no)',
+  'Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to skip.',
+] as const;
 const CONSTABULARY = '/compact/constabulary';
 const BAR = '/world/lounge/place/bar';
 const TESTBED = '/world/testbed';
@@ -318,8 +350,9 @@ suite('hiring — an ad, an application (W2)', () => {
     const again = await say(shopkeeper, `house decline ${shopHandsApp}`);
     expect(reasonOf(again.r)).toBe('hiring-decided');
 
-    // ⚠ Needs W4's guild ad (terminus): two ads titled *Moderators' Guild*
-    // are told apart by number and by who posted each.
+    // ⭐ The guild's ad (terminus, W4) and the chandlery's share a title:
+    // two ads titled *Moderators' Guild* are told apart by number and by
+    // who posted each.
     const tie = await say(bea, "job apply moderators' guild");
     expect(reasonOf(tie.r)).toBe('hiring-ad-ambiguous');
     expect(tie.text, tie.text).toMatch(/\d+ Moderators' Guild — by the testbed chandlery/);
@@ -353,16 +386,60 @@ suite('hiring — an ad, an application (W2)', () => {
   }, 60_000);
 
   /**
-   * ⭐ **The guild's decisions** (W3's steps 3, 5, 8 — W4 adds 1, 2, 4, 6, 7
-   * ahead of them and ships the rows: `GUILD`, its ad, the constable's
-   * `requires.member`). ⚠ W4's step 2 fills `guildRun` — `iffyApp` (Iffy's
-   * application number) and `founderHeard` (what the founder, signed in, heard
-   * when it landed). Written, not run.
+   * ⭐ **Iffy joins the guild** (steps 1–9, in order — W3's 3, 5, 8 and
+   * W4's 1, 2, 4, 6, 7; step 9 is the staged shop's, above). The rows:
+   * `GUILD`, its ad, the constable's `requires.member` (terminus +
+   * platform, W4). Step 2 fills `guildRun` — `iffyApp` (Iffy's application
+   * number) and `founderHeard` (what the founder, signed in, heard when it
+   * landed). Written, not run.
    */
-  suite('hiring — the guild decides (W3 steps; W4 adds 1, 2, 4, 6, 7)', () => {
+  suite('hiring — Iffy joins the guild (steps 1–8)', () => {
     beforeAll(async () => {
       iffy ??= await Session.open(uniqueHandle('hire-iffy'), { startLocation: MARKET });
     }, 120_000);
+
+    it("step 1 [instant · player] — `job ads` lists the guild's ad (numbered, by the guild) and the constable seat as *hires members of the Moderators' Guild*; `job ad` shows the job, who reviews it and the questions", async () => {
+      const ads = await say(iffy!, 'job ads');
+      expect(ads.text, ads.text).toContain('Ads you can apply to from here:');
+      expect(ads.text, ads.text).toMatch(/\d+ Moderators' Guild — by the Moderators' Guild: member/);
+      expect(ads.text, ads.text).toContain('Openings:');
+      expect(ads.text, ads.text).toContain("constable — the Constabulary: hires members of the Moderators' Guild");
+      // ⚠ The show moderator's line is W5's (its row lands there).
+      const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
+
+      const ad = await say(iffy!, `job ad ${n}`);
+      expect(ad.text, ad.text).toContain("Moderators' Guild — posted by the Moderators' Guild");
+      expect(ad.text, ad.text).toContain(
+        "Moderators keep conversations usable; they report, they don't punish — a constable acts on reports.",
+      );
+      expect(ad.text, ad.text).toContain(
+        "Members are hired from the guild's roster by the bodies that need moderators. The guild itself pays nothing.",
+      );
+      expect(ad.text, ad.text).toContain('Job: member — reviewed by the guild master.');
+      expect(ad.text, ad.text).toContain('Questions: 6, plus 1 optional.');
+      note(`step 1: the guild's ad is #${n} for Iffy; the constable seat hires members of the guild`);
+    }, 120_000);
+
+    it("step 2 [instant · player] — Iffy `job apply`s, picks constable and show moderator, answers each question once; told *Applied to join the Moderators' Guild*", async () => {
+      const ads = await say(iffy!, 'job ads');
+      const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
+      await founder.drainProse();
+      const applied = await applyWith(iffy!, `job apply ${n}`, IFFY_ANSWERS);
+      // ⭐ Each question once, in § 25c's order (B2: the words asked).
+      expect(applied.asked).toEqual([...GUILD_ASKS]);
+      expectOk(applied.r);
+      expect(applied.text, applied.text).toContain("Applying for: member (the Moderators' Guild).");
+      expect(applied.text, applied.text).toContain(
+        "Applied to join the Moderators' Guild. You'll hear back here — `job application` shows where it stands.",
+      );
+      const mine = await say(iffy!, 'job application');
+      guildRun.iffyApp =
+        /(\d+) Moderators' Guild — member at the Moderators' Guild: waiting/.exec(mine.text)?.[1] ?? '';
+      expect(guildRun.iffyApp, mine.text).not.toBe('');
+      // The founder, signed in, was told as it landed (step 3 asserts it).
+      guildRun.founderHeard = squash(await founder.listen(1_000, { sinceDrain: true }));
+      note(`step 2: Iffy applied through the guild's ad — application ${guildRun.iffyApp}`);
+    }, 180_000);
 
     it("step 3 [instant · player] — the founder, online, was told at once; `house applications` lists it; `house application <#>` shows Iffy's answers and interests", async () => {
       const { iffyApp, founderHeard } = guildRun;
@@ -387,6 +464,21 @@ suite('hiring — an ad, an application (W2)', () => {
       note(`step 3: the founder heard application ${iffyApp} at once; listed; read with Iffy's interests; the shopkeeper refused`);
     }, 120_000);
 
+    it('step 4 [instant · player] — Iffy applies again while waiting: refused, pointing at `job application`; the constable seat points to the guild', async () => {
+      const ads = await say(iffy!, 'job ads');
+      const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
+      const again = await say(iffy!, `job apply ${n}`);
+      expect(reasonOf(again.r)).toBe('hiring-already-applied');
+      expect(again.text, again.text).toContain("You've already applied through Moderators' Guild — `job application` shows it.");
+
+      const seat = await say(iffy!, `job apply for constable at ${CONSTABULARY}`);
+      expect(reasonOf(seat.r)).toBe('hiring-through-guild');
+      expect(seat.text, seat.text).toContain(
+        "Constable at the Constabulary hires members of the Moderators' Guild — apply to join: Moderators' Guild (`job ads` shows its number).",
+      );
+      note("step 4: a second application refused; the constable seat points to the guild");
+    }, 120_000);
+
     it("step 5 [instant · player] — the founder admits Iffy as `member`: Iffy told at once; the application reads *appointed*", async () => {
       const { iffyApp } = guildRun;
       const admitted = await say(founder, `house appoint ${iffy!.handle} to member at ${GUILD}`);
@@ -401,8 +493,46 @@ suite('hiring — an ad, an application (W2)', () => {
       // It has left the founder's list.
       const list = await say(founder, 'house applications');
       expect(list.text, list.text).not.toMatch(new RegExp(`(^| )${iffyApp} ${named(iffy!)}, through`, 'i'));
-      // ⚠ "Iffy holds no other seat" is W4's (its roster read).
-      note(`step 5: Iffy admitted on application ${iffyApp}, told at once, the application appointed`);
+      // ⭐ Admission hires nowhere: Iffy holds no other seat — the
+      // Constabulary's chart (the founder is its High Constable) has no Iffy.
+      const chart = await say(founder, `house roster at ${CONSTABULARY}`);
+      expect(chart.text, chart.text).toContain('The chart at the Constabulary:');
+      expect(chart.text, chart.text).not.toMatch(new RegExp(named(iffy!), 'i'));
+      note(`step 5: Iffy admitted on application ${iffyApp}, told at once, the application appointed; no other seat`);
+    }, 120_000);
+
+    it("step 6 [instant · player] — `house roster at` the guild shows Iffy with *wants: constable, show moderator*; Bea is refused it", async () => {
+      const roster = await say(founder, 'house roster at the-moderators-guild');
+      expectOk(roster.r);
+      // ⚠ A dirty world keeps earlier runs' members: the count is read, not fixed.
+      expect(roster.text, roster.text).toMatch(/The Moderators' Guild — \d+ members?/);
+      expect(roster.text, roster.text).toMatch(
+        new RegExp(`${named(iffy!)} since today wants: constable, show moderator`, 'i'),
+      );
+      // Bea is neither a member nor an employer's authority.
+      const refusedRoster = await say(bea, 'house roster at the-moderators-guild');
+      expect(reasonOf(refusedRoster.r)).toBe('hiring-roster-closed');
+      expect(refusedRoster.text, refusedRoster.text).toContain("You can't read the roster of the Moderators' Guild.");
+      expect(refusedRoster.text, refusedRoster.text).not.toMatch(new RegExp(named(iffy!), 'i'));
+      note("step 6: the roster shows Iffy's wants; Bea refused");
+    }, 120_000);
+
+    it("step 7 [instant · player] — the founder appoints Iffy constable; Iffy is told; Iffy can `mod mute` (the seat's grant works)", async () => {
+      const appointed = await say(founder, `house appoint ${iffy!.handle} to constable at ${CONSTABULARY}`);
+      expectOk(appointed.r);
+      expect(appointed.text, appointed.text).toMatch(new RegExp(`${named(iffy!)} is now constable at the Constabulary\\.`, 'i'));
+      const told = await iffy!.listen(800, { sinceDrain: true });
+      expect(told, told).toContain("You've been appointed constable at the Constabulary.");
+
+      // The seat's grant: a constable mutes in the realm (then lifts it).
+      const mute = await say(iffy!, `mod mute ${cal.handle} --realm --for 10m`);
+      expectOk(mute.r);
+      expect(mute.text, mute.text).toMatch(/a constable muted someone in the realm uncited for 10 minutes/);
+      const entry = /Entry (\d+):/.exec(mute.text)?.[1];
+      expect(entry, mute.text).toBeDefined();
+      expect(reasonOf((await say(cal, 'say am I muted?')).r)).toBe('moderation-muted');
+      expectOk(await founder.cmd(`mod mute --entry ${entry!} --lift`));
+      note(`step 7: Iffy appointed constable, told, and muted Cal (entry ${entry!}, lifted)`);
     }, 120_000);
 
     it('step 8 [instant · player] — Bea applies to the guild; declined with a note while signed out; reads it at sign-in, once; not a member, so not a constable', async () => {

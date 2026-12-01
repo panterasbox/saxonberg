@@ -1,0 +1,39 @@
+# ⭐ The Moderators' Guild (hiring W4; moderation-slate § 25c, § 28) — a
+# hiring hall: you apply to join through its ad, the guild master admits or
+# declines, and the employers that need moderators appoint members from its
+# roster. The guild pays nothing; between jobs a member is a member, not an
+# employee (`member` is unpaid and has no headcount, so it is always open).
+#
+# Nothing in the engine names "the" guild: a guild is any organization with
+# a `membership` seat, and a rival moderators' guild is another row.
+#
+# - Its guild master is the founder as caretaker (§ 25h) — `founder`, the
+#   account's credential (hiring D13), until the guild governs itself.
+# - `hiredBy` names each employer seat that hires its members; each of
+#   those seats names this guild back in `requires.member` (D8 — a pair
+#   counts only when both rows agree; `lint:openings` holds it). The show
+#   moderator's entry lands with its row (W5).
+# - Being admitted hires you nowhere, and being away never ends membership
+#   (D14 — a membership seat is not a shift).
+#
+# Commons, not a place: a guild is nowhere (D10). ⚠ The path keys
+# employment records — moving it later is a data migration.
+class: /platform/idea/Organization
+data:
+  label: "the Moderators' Guild"
+  description: a private guild
+  appointingAuthority:
+    kind: founder
+  positions:
+    - key: member
+      noun: member
+      label: a member of the guild
+      wageRate: 0
+      membership: true
+      hiring: reviewed
+      ads: [/world/terminus/ads/moderators-guild]
+      hiredBy:
+        - { organization: /compact/constabulary, position: constable }
+  rosterSlots: []
+  realm: ooc
+  visibility: public

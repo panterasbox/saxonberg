@@ -284,6 +284,21 @@ function agoWords(at: number, now: number): string {
   return unit(Math.floor(s / 86_400), 'day');
 }
 
+/**
+ * *today*, *yesterday*, or the date — on the game calendar — of a moment
+ * at or before `now` (the roster's *since*, hiring D7).
+ */
+function sinceWords(at: number, now: number): string {
+  const calendar = DefaultCalendar.singleton();
+  const day = (t: number): string => {
+    const d = calendar.decompose(Quantity.of(t, 's'));
+    return `${String(d.year)}-${String(d.month)}-${String(d.day)}`;
+  };
+  if (day(at) === day(now)) return 'today';
+  if (day(at) === day(now - calendar.hoursPerDay * 3_600)) return 'yesterday';
+  return calendar.formatDate(Quantity.of(at, 's'), '{month} {day}');
+}
+
 /** ⚠ An act with no acting person is a defect, not a refusal (P3). */
 function requireApplicant(what: string): Stuff {
   const actor: unknown = ExecutionContextApi.getActor();
@@ -1012,8 +1027,8 @@ function daysDial(key: string, floor: number): number {
 }
 
 /**
- * ⭐ Vacate every seat `actor` holds (economic bootstrap D16): each
- * non-exited record → `vacated`, a terminal exit the roster never
+ * ⭐ Vacate every seat `actor` holds (economic bootstrap D16) — but a
+ * membership seat (hiring D14): each other non-exited record → `vacated`, a terminal exit the roster never
  * resurrects, and the house account out of the wallet — the same path a
  * quit takes, with nobody choosing it. Returns the organizations vacated.
  */
@@ -1022,6 +1037,18 @@ async function vacateImpl(actor: Stuff): Promise<string[]> {
   const out: string[] = [];
   for (const record of (actor as EmployedActor).getEmployments()) {
     if (TERMINAL.includes(record.status)) continue;
+    // ⭐ A membership seat is not a shift (hiring D14, G4): being away
+    // never ends it. The seat's own `membership` is the whole test, read
+    // off the organization loaded at the act; one that fails to load is
+    // treated as staff and vacates, as before.
+    const organization = await organizationAt(record.organizationPath);
+    if (
+      organization !== null &&
+      MixinApi.isOrganization(organization) &&
+      organization.getPosition(record.positionKey)?.membership === true
+    ) {
+      continue;
+    }
     await endEmploymentImpl(actor, record.organizationPath, 'vacated');
     out.push(record.organizationPath);
   }
@@ -1188,6 +1215,38 @@ export interface Declined {
   ok: true;
   applicantName: string;
   jobs: readonly { noun: string; organizationLabel: string }[];
+}
+
+/** One member on a guild's roster (`rosterOf`, hiring D7). */
+export interface RosterMember {
+  /** What they were called when appointed — or, for a live holder with no record, now. */
+  name: string;
+  /** *today* · *yesterday* · a date, on the game calendar; `null` when nothing records it. */
+  since: string | null;
+  /** Every choose-any-of answer they gave, joined (G10); `null` for a direct appointment. */
+  wants: string | null;
+}
+
+/** One authored seat on the chart and who holds it (`rosterOf`, the shipped chart). */
+export interface RosterSeat {
+  key: string;
+  holders: readonly { who: string; shift: 'on shift' | 'off shift' | 'away' }[];
+}
+
+/**
+ * ⭐ An organization's roster as the reader may read it (`rosterOf`):
+ * for a guild, its members from the durable record (an absent member is
+ * still one); and the chart of every other seat, as shipped.
+ */
+export interface RosterView {
+  ok: true;
+  organizationLabel: string;
+  /** A Business whose keeper is away past the short clock. */
+  closed: boolean;
+  /** The membership seat's noun and its members; `null` when the organization has no membership seat. */
+  members: { noun: string; people: readonly RosterMember[] } | null;
+  /** Every other seat. */
+  chart: readonly RosterSeat[];
 }
 
 /** What a withdrawal took back (`withdraw`). */
@@ -3452,6 +3511,109 @@ export class EmploymentLogic extends ApiLogic {
         row.toldAuthority = [...row.toldAuthority, identityPath];
         await row.save();
       }
+    }
+    return out;
+  }
+
+  /* ─────────────────── the roster (W4, D7) ─────────────────── */
+
+  /**
+   * ⭐ May `reader` read `organization`'s roster? Its keeper (the appointing
+   * authority, by the shipped proprietor rule), anyone holding a seat there
+   * (a member of a guild among them), or — for a guild — the appointing
+   * authority of an employer its membership seat's `hiredBy` names AND
+   * whose seat requires the guild back (D8's agreement; each employer
+   * loaded by path at the act — at most the entries one seat authors).
+   */
+  private async mayReadRoster(reader: Stuff, organization: OrganizationStuff): Promise<boolean> {
+    if (await isProprietorOfImpl(reader, organization)) return true;
+    if (holdsPositionImpl(reader, organization)) return true;
+    const guildPath = organization.getOrganizationPath();
+    for (const h of organization.hiringEmployers()) {
+      const employer = await organizationAt(h.organization);
+      if (employer === null || !MixinApi.isOrganization(employer)) continue;
+      if (employer.getPosition(h.position)?.requires?.member !== guildPath) continue;
+      if (await holdsAuthorityImpl(reader, employer.getAppointingAuthority())) return true;
+    }
+    return false;
+  }
+
+  /** See {@link EmploymentApi.rosterOf}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async rosterOf(asked: string): Promise<RosterView | AnyActRefusal> {
+    const reader = requireApplicant('rosterOf');
+    const named = asked.trim();
+    // ⭐ A path is followed at the act (load on use); a name resolves among
+    // the live organizations by the one naming rule (`findOrganization`).
+    const organization = named.startsWith('/') ? await organizationAt(named) : EmploymentApi.findOrganization(named);
+    if (organization === null || !MixinApi.isOrganization(organization)) {
+      return { ok: false, reason: 'no-such-name', facts: { what: named, noun: 'house', offered: '' } };
+    }
+    const org = organization as unknown as OrganizationStuff;
+    const label = EmploymentApi.organizationLabel(organization);
+    if (!(await this.mayReadRoster(reader, org))) {
+      return { ok: false, reason: 'hiring-roster-closed', facts: { organization: label } };
+    }
+    // The chart is read CURRENT: absent holders vacated, the sign written.
+    let closed = false;
+    if (MixinApi.isBusiness(organization)) {
+      await closedSignImpl(organization as unknown as BusinessStuff);
+      closed = organization.isClosed();
+    }
+    const seat = org.membershipSeat();
+    const members = seat ? { noun: nounOf(seat), people: await this.membersOf(org, seat) } : null;
+    const chart: RosterSeat[] = [];
+    for (const position of org.getPositions()) {
+      if (seat !== undefined && position.key === seat.key) continue;
+      const holders: { who: string; shift: 'on shift' | 'off shift' | 'away' }[] = [];
+      for (const key of org.holdersOf(position.key)) {
+        const live = StuffApi.findByTemplatePath(key);
+        holders.push({
+          who: live?.getPresentation() ?? key,
+          shift: live && MixinApi.isEmployed(live) ? (live.isOnShift() ? 'on shift' : 'off shift') : 'away',
+        });
+      }
+      chart.push({ key: position.key, holders });
+    }
+    return { ok: true, organizationLabel: label, closed, members, chart };
+  }
+
+  /**
+   * ⭐⭐ **A guild's members — the one durable read** (D7): the appointed
+   * rows at its membership seat that have not ended (an absent member is
+   * still one — `holdersOf` reads live bodies only), unioned with live
+   * holders who have no row (members from before the record). Each with
+   * since when and every choose-any-of answer they gave (G10). The same
+   * read, counted, is the front page's *members* (W6).
+   */
+  private async membersOf(organization: OrganizationStuff, seat: Position): Promise<RosterMember[]> {
+    const path = organization.getOrganizationPath();
+    const rows = await Hire.find<Hire>(
+      { organization: path, position: seat.key, state: 'appointed', endedAt: null },
+      { sort: { decidedAt: 1 } },
+    );
+    const now = WorldClockApi.getNow().rawValue();
+    const seen = new Set<string>();
+    const out: RosterMember[] = [];
+    for (const row of rows) {
+      if (seen.has(row.applicant)) continue;
+      seen.add(row.applicant);
+      const wants: string[] = [];
+      for (const a of [...row.answers, ...row.supplement]) {
+        if (a.kind !== 'any-of') continue;
+        for (const w of a.answer.split(',').map((x) => x.trim())) if (w !== '' && !wants.includes(w)) wants.push(w);
+      }
+      out.push({
+        name: row.applicantName,
+        since: sinceWords(row.decidedAt ?? row.filedAt, now),
+        wants: wants.length > 0 ? wants.join(', ') : null,
+      });
+    }
+    for (const key of organization.holdersOf(seat.key)) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const live = StuffApi.findByTemplatePath(key);
+      out.push({ name: live ? personName(live) : key, since: null, wants: null });
     }
     return out;
   }

@@ -356,6 +356,28 @@ subcommands:
   roster:
     description: "The chart: every position, who holds it, on shift or not, or `vacant`"
     controller: /platform/idea/cmd/banking/HouseRosterController
+    help: |
+      The chart of the house you keep: every position, who holds it and
+      whether they are on shift — or `vacant`.
+
+      ⭐ `house roster at <organization>` reads a named one. For a
+      **guild** — an organization whose seat is membership — it is the
+      members: each one, since when, and the kinds of work they said they
+      want when they applied. A member who is signed out is still on it.
+      A guild's roster is read by its members and by whoever appoints for
+      an employer that hires members of it; an organization's own chart,
+      by those who keep it or hold a seat there.
+    examples:
+    - cmd: house roster
+      note: The chart of the house you keep here
+    - cmd: house roster at the-moderators-guild
+      note: A guild's members, and what each said they want
+    args:
+    - name: organization
+      type: string
+      required: false
+      prepositions:
+      - at
   stock:
     description: "The live stock sheet — the rail against par"
     controller: /trade/shopkeeping/idea/cmd/banking/HouseStockController

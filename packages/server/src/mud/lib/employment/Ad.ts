@@ -45,6 +45,13 @@ export interface AdData {
 export interface AnsweredQuestion {
   ask: string;
   answer: string;
+  /**
+   * ⭐ `any-of` when the question was a choose-any-of — the answer is then
+   * a stated interest, which a guild's roster shows as *wants* (hiring D7).
+   * Kept on the record for the same reason the words are: an edit to the
+   * ad later cannot change what somebody said they want. Absent otherwise.
+   */
+  kind?: 'any-of';
 }
 
 /** What {@link Ad.validate} answers: every answer as kept, or the first that is not one. */
@@ -170,7 +177,7 @@ export class Ad {
       const question = questions[i]!;
       const answer = question.accept(answers[i]!);
       if (!answer.ok) return { ok: false, at: i, question, answer };
-      kept.push({ ask: question.ask, answer: answer.value });
+      kept.push({ ask: question.ask, answer: answer.value, ...(question.kind === 'any-of' ? { kind: 'any-of' as const } : {}) });
     }
     return { ok: true, answers: kept };
   }

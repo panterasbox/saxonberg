@@ -35,7 +35,9 @@ invariants:
     filing, by the writer).
   - >-
     `answers` and `supplement` keep the question's words beside each answer,
-    so an edit to the ad later cannot change what somebody was asked.
+    so an edit to the ad later cannot change what somebody was asked. A
+    choose-any-of answer carries `kind: any-of` — a stated interest, which a
+    guild's roster shows as *wants*.
   - >-
     Written only by `EmploymentLogic`. Times are game seconds.
   - >-

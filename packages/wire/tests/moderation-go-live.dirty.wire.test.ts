@@ -101,7 +101,8 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'moderation-go-live.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects'],
+  // `terminus` ships the Moderators' Guild a constable is hired from (hiring W4).
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'terminus'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -750,6 +751,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const deeName = uniqueHandle('mgl-dee');
     dee = await Session.open(deeName, { startLocation: PLAZA });
     expectOk(await dee.cmd('introduce'));
+    // ⭐ A constable is hired from the Moderators' Guild (hiring W4): admit
+    // Dee as a member first — the founder is its guild master.
+    expectOk(await founder.cmd(`house appoint ${deeName} to member at /stuff/idea/Organization/the-moderators-guild`));
     expectOk(await founder.cmd(`house appoint ${deeName} to constable at /compact/constabulary`));
 
     const sentence = await say(dee, `mod ban ${beaName} --account --for 3d --yes`);
