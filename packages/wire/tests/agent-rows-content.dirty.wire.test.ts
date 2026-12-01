@@ -32,8 +32,13 @@ const POOL = '/world/terminus/hollow-mere/place/pool';
 const FROG = '/world/terminus/hollow-mere/agent/frog';
 const JACKET = '/stuff/thing/clothes/field-jacket';
 
-/** The bar staff's shipped words; whoever is on the rota is present. */
+/**
+ * The bar staff's shipped words — or their names, once the viewer has been
+ * introduced (a stranger sees the description; after `introduces` fires,
+ * the name). Whoever is on the rota is present.
+ */
 const STAFF = [
+  /── Here:[^\n]*\b(Augie|Mara|Remy|Sloane|Dave)\b/,
   /\bold, easy-handed half-orc\b/,
   /\bsteady, watchful dwarf tending bar\b/,
   /\bgrinning, fast-talking tiefling\b/,
