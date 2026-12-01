@@ -563,7 +563,7 @@ N is no longer waiting[ for X].*; *Their application is closed.* on any seat who
 corpo-organizations now install `installRecordTestDb()` and await. ⚠ **For W4:** `moderation-go-live.dirty` (line 753)
 and its soak (line 122) appoint constables who are not guild members — once the constable seat `requires.member`,
 those drives refuse unless they admit the person first; and the hiring drive's guild steps need `terminus` in `packs`,
-W4's steps 1–2 filling `guildRun` (`iffyApp`, `founderHeard`). Runs: `hiring-decide` (21, each privacy/endedAt check made
+W4's steps 1–2 filling `guildRun` (`iffyApp`, `founderHeard`). Runs: `hiring-decide` (20, each privacy/endedAt check made
 to fail once), `house-hiring-view` (the quoted `--note`), the 26-file `.appoint(` census (336 tests, no unhandled
 errors), terminus (191), trade-drilling (93), trade-distilling, trade-farming, `test:near` (560 files, green — started
 before the last edit, which the census rerun covers), tsc, 60+ lint gates (none rose). Drive steps written, not run.
