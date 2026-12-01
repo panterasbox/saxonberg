@@ -99,9 +99,9 @@ Productions and its seat in the realm's own content (the founder's business, not
 
 | command | who | what |
 |---|---|---|
-| `job openings` | anyone | what you can apply to from here: postings and instant-hire openings advertised where you stand, plus every out-of-fiction employer's postings (they have no place to walk to). Each posting line: its title and the jobs it covers. |
-| `job posting <posting>` | anyone | read a posting: title, the lines about the work, its jobs (position · employer · who reviews), and its questions. |
-| `job apply <posting> [--for <position>]…` | anyone | apply through a posting. `--for` ticks a job (repeat it for several); with none, you are asked which of its jobs you want (at least one). Then its shared questions, then the supplement questions of the jobs you ticked — each asked once. |
+| `job openings` | anyone | what you can apply to from here, **numbered**: postings and instant-hire openings advertised where you stand, plus every out-of-fiction employer's postings (they have no place to walk to). Each posting line: its number, title, **who posted it**, and the jobs it covers. |
+| `job posting <#\|title>` | anyone | read a posting: title, the lines about the work, its jobs (position · employer · who reviews), and its questions. |
+| `job apply <#\|title> [--for <position>]…` | anyone | apply through a posting — by its number in `job openings`, or its title when that is unambiguous among the postings you can see (two with one title: you are shown both, numbered, to pick). `--for` ticks a job (repeat it for several); with none, you are asked which of its jobs you want (at least one). Then its shared questions, then the supplement questions of the jobs you ticked — each asked once. |
 | `job apply` · `job apply for <position> [at <organization>]` | anyone | as today, for an **instant-hire** opening. At a reviewed opening it points you to its posting. |
 | `job application` | the applicant | your applications: the posting, each ticked job and its state (*waiting* · *appointed* · *declined* + note · *withdrawn*). |
 | `job withdraw [<posting>] [--for <position>]` | the applicant | withdraw one job, a whole application, or (bare) everything still waiting. |
@@ -120,15 +120,15 @@ Iffy reads the Moderators posting and applies for two of its jobs:
 ```
 > job openings
 Postings you can apply to from here:
-  Moderators — constable (the Constabulary) · show moderator (Bobalu Smallberries Productions)
-> job posting moderators
-Moderators
+  1  Moderators — by the Compact: constable (the Constabulary) · show moderator (Bobalu Smallberries Productions)
+> job posting 1
+Moderators — posted by the Compact
 Moderators keep conversations usable; they report, they don't punish — a constable acts on reports.
 Jobs:
   constable — the Constabulary, reviewed by the High Constable
   show moderator — Bobalu Smallberries Productions, reviewed by its owner · about 1z an hour
 Questions: 5, plus 1 optional.
-> job apply moderators --for constable --for show-moderator
+> job apply 1 --for constable --for show-moderator
 Applying for: constable (the Constabulary), show moderator (Bobalu Smallberries Productions).
 Have you moderated anywhere before? Where, and for how long — "never" is fine.
 > a Discord server, two years
@@ -145,7 +145,7 @@ Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to ski
 Applied for 2 jobs through Moderators. You'll hear back here — `job application` shows where it stands.
 ```
 
-Bare `job apply moderators` asks *Which jobs? constable, show moderator (one or more)* before the questions.
+Bare `job apply 1` asks *Which jobs? constable, show moderator (one or more)* before the questions.
 
 The founder, online when it lands, and at the next sign-in:
 
@@ -185,12 +185,12 @@ Moderators (4 minutes ago)
 The refusals and the empty cases:
 
 ```
-> job apply moderators --for constable                      (already applied, still waiting)
+> job apply 1 --for constable                               (already applied, still waiting)
 You've already applied for constable through Moderators — `job application` shows it.
-> job apply moderators --for janitor
+> job apply moderators --for janitor                         (a title works when it is unambiguous)
 Moderators has no janitor job. Its jobs: constable, show moderator.
 > job apply for constable at /compact/constabulary
-Constable at the Constabulary is reviewed — apply through its posting: `job apply moderators --for constable`.
+Constable at the Constabulary is reviewed — apply through its posting: Moderators (`job openings` shows its number).
 > house decline 3                                           (someone who appoints for none of its jobs)
 You don't appoint for any job on application 3.
 > house applications
@@ -206,7 +206,7 @@ Applications are private: only the applicant, and for each ticked job its appoin
 
 ### Names
 
-*posting*, *application*, *opening*, *job*; *reviewed* / *hires on the spot*; *waiting* · *appointed* · *declined* ·
+*posting* (a title, never a reserved word — postings are told apart by who posted them), *application*, *opening*, *job*; *reviewed* / *hires on the spot*; *waiting* · *appointed* · *declined* ·
 *withdrawn*; the posting **Moderators**; the employer **Bobalu Smallberries Productions** (the owner's name); the seat
 **show moderator**.
 
@@ -256,6 +256,10 @@ questions.
   job they did not tick (the owner: *"at the very least people should express the kind of job they want"*).
 - **Every person-run employer reviews** (the owner, 2026-11-30); moderation is not special.
 - **No auto-joining** (the owner: *"people join guilds themselves its a choice"*).
+- **A posting is addressed, never claimed** (the owner: *"why should you get to claim that word"*). A posting belongs to
+  whoever posted it; titles are not unique and reserve nothing. You pick one by its number in the list you just read, or
+  by its title when unambiguous among what you can see — the game's ordinary way of naming two things that share a word.
+  The listing names who posted each.
 - **An employer opts a job onto a posting** by naming the posting on its own seat — lens 7: nobody advertises
   someone else's job.
 - **The founding appropriation** is a real `treasury appropriate` of 500z to Bobalu Smallberries Productions, with a
@@ -290,21 +294,21 @@ seats on one posting, *Shop hands*, and the bar (NPC-run).
 
 ### Blocking drive
 
-1. *instant · player* — Iffy, anywhere: `job openings` lists the Moderators posting with its two jobs; `job posting
-   moderators` shows its jobs, who reviews each, and its questions.
-2. *instant · player* — Iffy `job apply moderators --for constable --for show-moderator`, answers each question once;
+1. *instant · player* — Iffy, anywhere: `job openings` lists the Moderators posting, numbered, by the Compact, with its two jobs; `job posting
+   1` shows its jobs, who reviews each, and its questions.
+2. *instant · player* — Iffy `job apply 1 --for constable --for show-moderator`, answers each question once;
    told *Applied for 2 jobs through Moderators*.
-3. *instant · player* — Bea runs bare `job apply moderators`: asked which jobs, ticks constable only; then `job
+3. *instant · player* — Bea runs bare `job apply moderators` (by title, unambiguous): asked which jobs, ticks constable only; then `job
    withdraw`s — her application reads *withdrawn* and leaves the founder's list.
 4. *instant · player* — The founder, online, was told at once of Iffy's application; `house applications` lists it.
 5. *instant · player* — `house application <#>` shows Iffy's answers and both jobs (the founder appoints for both).
-6. *instant · player* — Iffy tries `job apply moderators --for constable` again: refused, pointing at `job
+6. *instant · player* — Iffy tries `job apply 1 --for constable` again: refused, pointing at `job
    application`. `job apply for constable at /compact/constabulary` points to the posting.
 7. *instant · player* — The founder `house appoint`s Iffy to constable: Iffy told at once; `house roster` shows them;
    that job reads *appointed*. Iffy can `mod mute` (the seat's grant works).
 8. *instant · player* — The founder `house decline`s the show moderator job with a note; Iffy, logged out first, sees
    the decline and the note at sign-in, once.
-9. *instant · staged* — The shopkeeper's *Shop hands* posting lists two jobs at the one shop. Bea applies for both;
+9. *instant · staged* — The shopkeeper's *Shop hands* posting lists two jobs at the one shop; a second staged posting also titled *Moderators* (by the shopkeeper) makes `job apply moderators` show both, numbered, with who posted each. Bea applies for both;
    the shop's help-wanted card names the posting.
 10. *instant · player* — Each employer sees only its own: the shopkeeper cannot read or decide the Moderators
     application; the founder cannot read Bea's *Shop hands* application.
