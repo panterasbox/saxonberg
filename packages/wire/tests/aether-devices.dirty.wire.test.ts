@@ -346,11 +346,20 @@ suite('aether devices', () => {
     expect(t.status, `Katie: ${JSON.stringify(t.notes)} ${squash(await t.said())}`).toBe('ok');
     await choose(A, /need a room/i);
     await choose(A, /./);
-    await A.listen(6_000);
-    await say(A, 'go up');
-    const corridor = await say(A, 'look');
+    console.log('12 lease:', squash(await A.listen(6_000).catch(() => '')).slice(0, 600));
+    console.log('12 up:', await say(A, 'go up'));
+    // The first lease on a fresh world mints the floor's unit a beat after
+    // Katie answers: look again (as a player would) until a door is there.
+    let corridor = await say(A, 'look');
+    for (let i = 0; i < 8 && !/\bunit-\d+\b/i.test(corridor); i++) {
+      await new Promise((done) => setTimeout(done, 2_500));
+      corridor = await say(A, 'look');
+    }
+    console.log('12 corridor:', corridor.slice(0, 800));
     for (const u of [...corridor.matchAll(/\bunit-(\d+)\b/gi)].map((m) => `unit-${m[1]}`)) {
-      if (/dorm room|narrow single room/i.test(await say(A, `go ${u}`))) {
+      const went = await say(A, `go ${u}`);
+      console.log(`12 go ${u}:`, went.slice(0, 200));
+      if (/dorm room|narrow single room/i.test(went)) {
         dormUnit = u;
         break;
       }
