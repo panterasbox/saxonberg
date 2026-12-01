@@ -1,5 +1,7 @@
 # Moderation slate — what moderators can do, in a world that polices acts as well as words
 
+> **Maturity:** designed · 2026-11-30
+
 > **Status: PARTIAL** — designed with the owner 2026-11-05 → 11-07, one question at a time. ⭐ The
 > go-live list (§ 19, with § 25's host filter and the go-live slate's automod and emote-only) SHIPPED
 > in MR !755 (2026-11-30) → [moderation.md](../../subsystems/moderation.md); its sections here are
@@ -1426,6 +1428,27 @@ can"* (the owner).
 **Open:** what a maintainer is shown when their NPC is acted on; whether an NPC hold counts toward
 the maintainer's own history in reach; NPCs with no maintainer on record (shipped content: the
 operator answers).
+
+## 28. ⭐⭐ Hiring — reuse ledger for the plan, and what the requirements reconciled (2026-11-30)
+
+Requirements: [hiring-requirements](../../requirements/hiring-requirements.md) (go-live row 5). Rulings that refine
+§§ 25b–25d: *every* person-run employer reviews before hiring, moderators are not special (the owner: *"moderator or
+streetsweeper, you bet your ass I'm talking to them first"*); nobody is auto-joined to a guild; one application may
+name several openings.
+
+**Gap, preserved:** an **NPC employer reviewing applicants by its own temperament** (behavior.md's decision beat) —
+NPC-run houses keep instant hire until it is designed.
+
+| concept | already doing it | this build |
+|---|---|---|
+| an opening | `Position` headcount − holders, derived; the help-wanted card | reuse; a seat says reviewed or hires on the spot |
+| who may apply | `Position.requires` (gigs, band) | reuse, unchanged — eligibility, not a guarantee |
+| who decides | the appointing authority (`PrincipalRef`), `house appoint` | reuse; `house appoint` also closes a pending application |
+| the application | nothing (`JobApplyController` hires in one act) | **genuinely new** — the record of one application to several openings, its answers and per-opening outcome |
+| the questions | nothing (dialogue trees ask things of a player, `PromptApi.text`) | reuse the prompt; the questions are data on the seat row |
+| telling people later | the moderation build's sign-in notices; the aether's hold | reuse the shape |
+| the show's wages | `clock on/off` × `wageRate` | reuse |
+| the founding money | `treasury appropriate`; `press` releases | reuse both |
 
 ## Cross-references
 
