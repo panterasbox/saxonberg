@@ -202,6 +202,30 @@ build state and never use it:
   light — at night too, if anyone goes there at night. Three new
   premises shipped pitch dark.
 
+### 6½. ⭐⭐⭐ Write the surface — everything a person perceives (2026-11-30)
+
+The costliest class in our history is **product decided after requirements**
+([process-profile](../../../docs/process-profile.md), class 1): verbs and syntax, output, names, behavior that happens
+on its own — first decided by the planner or the builder, then rewritten in review. And *Surface decisions* answers
+only the questions the slate happened to ask. So the surface is **written by category**, every category filled or
+marked *none* — a category forces the question nobody thought to ask:
+
+| category | what it holds |
+|---|---|
+| **the command sheet** | every verb, subcommand and option the build adds or changes, with its **exact syntax** — each checked against the command doctrine: *one view, one word* · *verb subcommand target* (an institution transaction is a subcommand of its noun) · an option, never an imposed choice (R9) · predictable from the view and `help` (R7) |
+| **the transcript** | what a person types and what they see back, **as sample output** — the success lines, the refusals, the empty case |
+| **what others see** | the room's lines, a channel's, a card's — what a bystander perceives |
+| **names** | every name a player or author reads (R6) |
+| **defaults and settings** | what happens if nobody chooses, and what can be changed |
+| **costs and who may** | prices, time, permissions |
+| **what happens on its own** | anything that moves, retargets or decides without being asked (R8) |
+| **the author's surface** | where authors are the users: the call they write, the row they author |
+| **the screen** | for client work: a sketch of what is on it |
+
+The transcript is the most important row. Product described in prose does not survive seeing the build — requirements
+marked **[DECIDED]** were reversed once the owner used it — so the transcript is how a ruling meets the build *before*
+it is built.
+
 ### 7. Converge on scope
 
 Before drafting, confirm what's *in* and what's *out*. Closed scope —
@@ -211,6 +235,9 @@ shipped a commit literally titled `plan(cooking): close all seven open
 questions`.
 
 ### 8. Write the artifact, then stop
+
+⭐ **The owner reads the surface before `/plan`** — the command sheet and the transcript especially. Requirements are
+not agreed until they have.
 
 `docs/requirements/<feature>-requirements.md` in the shape below. Show
 the draft, iterate to alignment. Phase 1 ends with the artifact written
@@ -256,6 +283,13 @@ Host placement — which class carries which field — is the plan's.
 
 Which existing places, objects and NPCs this touches, and who
 already lives there.
+
+## The surface
+
+By category (step 6½), each filled or marked *none*: the command sheet ·
+the transcript · what others see · names · defaults and settings ·
+costs and who may · what happens on its own · the author's surface ·
+the screen.
 
 ## Surface decisions
 

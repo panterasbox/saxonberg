@@ -22,6 +22,15 @@ survives into planning it gets closed here at a worse moment; cooking
 shipped a commit titled `plan(cooking): close all seven open
 questions`, and that was a Phase 1 failure being paid for in Phase 2.
 
+### ⭐⭐⭐ The planner holds the boundary (2026-11-30 — P16)
+
+Every perceivable thing the plan introduces — a command, an option, an output line, a name, a setting, a default,
+something that happens on its own — is **diffed against the requirements' surface**. Anything not there is a **product
+gap**: list it and return it to the owner; **never decide it**, however obvious it looks. A plan has **no *For the
+owner* section of product choices** — about fifteen builds' plans did, and each one was the planner finding a product
+fork that requirements should have closed ([process-profile](../../../docs/process-profile.md), class 1). Engineering
+choices are the plan's to make and say; product choices are not.
+
 ## ⭐⭐ Planning runs on Fable
 
 Project convention: **Opus for most things, Fable for planning.**
@@ -144,10 +153,12 @@ thing doing an old job), P12 (a new name for an existing call) or P13
 - **Fields, per host row/class** — and the share of hosts for which the
   field is empty (the quiet form of P2).
 - **Retired** — every member, constant and dial deleted.
-- **The command layer** — one layer above the Standard Model, the CLI-MVC
-  surface: every verb, view (`*.yaml`), controller, option, argument,
-  affordance and dialogue effect the build adds or changes, and whether
-  the player sees the difference. Controllers stay IO (P5) — a row here
+- **The command layer** — the **engineering** of the requirements' command
+  sheet: for each command the sheet lists, its view (`*.yaml`), controller,
+  arguments and affordances. ⚠ The sheet decides **which** commands exist
+  and their syntax; the plan maps them to code. A view, verb, option or
+  output line the sheet does not have is a **product gap** (P16), not a
+  row here. Controllers stay IO (P5) — a row here
   that has a controller deciding something is a finding, not a change.
 - ⚠ **Names** — every new name checked against the existing vocabulary
   (subsystem docs, the command categories, other Apis) for a collision.
@@ -197,7 +208,7 @@ pools that all answered "no current", the paintable mountain peak).
 Which current conventions this build must satisfy, checked at plan
 time, not recalled: props:/cast:, Locations-not-rooms, the
 <root>/<branch>/ path pattern, module-scope, the import boundary,
-verbs-on-objects — and the review questions P3–P8, one line each:
+verbs-on-objects — and the review questions P3–P7, one line each (P8, names, moved to requirements as R6):
 refuse/skip/throw, no duck typing, the mixin decides, persistence per
 content, load on use, names. Name the lint gates this build must pass.
 
