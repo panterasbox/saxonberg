@@ -32,6 +32,7 @@ function makeFakeBackend(): FakeBackend {
       envelopes.push({ socketId, envelope });
     },
     async handleProviderAuth() {},
+    closeSocket() {},
   };
 }
 

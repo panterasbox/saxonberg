@@ -1,0 +1,38 @@
+collection: account_addresses
+owner: AccountAddress
+ownerModule: /lib/moderation/AccountAddress
+subsystem: moderation.md
+summary: >-
+  The raw network address an account signed up and signed in from, and
+  the addresses a network ban holds.
+purpose: |
+  What a network ban acts on (moderation-go-live D7). An account's signup
+  address and each sign-in address are noted; a network ban copies the
+  offender's rows to `ban` rows carrying the entry number, and a new
+  account from an address with an active ban is refused. Existing
+  accounts are never asked.
+
+  ⛔ No seat holder ever sees an address. The operator's read is a script
+  run on the box with the database credentials; nothing in the game
+  returns a row.
+invariants:
+  - >-
+    Read by `ModerationLogic` only; no Api returns a row.
+  - >-
+    A `ban` row names the moderation entry whose ban it carries.
+  - >-
+    REFUSE under the sandbox.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    a network ban outlives the day; wiping the addresses would quietly
+    lift every one of them
+indexes:
+  - keys: { userId: 1, kind: 1 }
+    why: |
+      One account's rows — what a network ban copies.
+  - keys: { address: 1, kind: 1 }
+    why: |
+      The signup refusal: the `ban` rows for the address a new account
+      comes from.

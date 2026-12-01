@@ -21,6 +21,10 @@ import {
   type PropValue,
 } from '../../lib/stuff/Propertied';
 import { SecurityError } from '../../lib/security/errors';
+import StreamRelay from '../../platform/idea/StreamRelay';
+import { StreamLogic } from '../../platform/idea/api/StreamLogic';
+import { ExecutionContextApi } from '../execution-context';
+import { PlayerApi } from '../player';
 
 async function makeRegistry(): Promise<EventRegistry> {
   const reg = await StuffApi.create(() => {
@@ -194,6 +198,28 @@ describe('EventApi', () => {
     expect(() =>
       EventApi.emit(Events.StuffCreated, { stuffId: 'x' })
     ).toThrow(SecurityError);
+  });
+
+  it('⛔ RelayRetracted is emitted by the relay only (moderation-go-live D25)', async () => {
+    await makeRegistry();
+    const payload = { service: 'twitch', channelKey: 'b1', channelHandle: 'x', relayIds: ['twitch:1'], body: 'x' };
+    expect(() => EventApi.emit(Events.RelayRetracted, payload)).toThrow(SecurityError);
+    // The relay itself, asked by its intake, emits it.
+    const seen: unknown[] = [];
+    EventApi.on(Events.RelayRetracted, (p) => {
+      seen.push(p);
+    });
+    const relay = await StuffApi.create(() => new StreamRelay());
+    relay.addTuned('p1', 'twitch', 'b1', 'x');
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
+    const intake = await StuffApi.create(() => new StreamLogic());
+    expect(() =>
+      ExecutionContextApi.runRoot(intake, 'test', () => relay.retractRelayed('twitch', 'b1', ['twitch:1'], 'x'), {
+        acting: { system: 'test' },
+      }),
+    ).not.toThrow();
+    await flushMicrotasks();
+    expect(seen).toHaveLength(1);
   });
 
   it('throws SecurityError when bypassing EventApi to call setProp directly', async () => {

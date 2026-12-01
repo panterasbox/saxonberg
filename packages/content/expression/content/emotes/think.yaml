@@ -4,6 +4,8 @@ tags:
 grammar:
   slots:
     manner:
-      kind: free
+      kind: enum
+      vocabulary: /expression/vocabularies/manners
+      open: true
       optional: true
   template: '{{ actor }} think{{ s }} carefully{% if manner %} {{ manner }}{% endif %}.'

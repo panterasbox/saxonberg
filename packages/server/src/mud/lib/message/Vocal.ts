@@ -161,6 +161,13 @@ function vocalEmit(
   text: string,
   opts: VocalEmitOptions,
 ): VocalResult {
+  // ⭐ The admission question (moderation-go-live D2), before a sound is
+  // made: a muted speaker's line reaches nobody, and the refusal is the
+  // notice. Thrown — the command's root words it from its row.
+  if (MixinApi.isModerated(speaker)) {
+    const refused = speaker.expressionRefusal({ kind: 'speech', text, freeSlots: [], private: false });
+    if (refused) throw refused;
+  }
   const can = (speaker as unknown as { canVocalize(): VocalResult }).canVocalize();
   if (!can.ok) {
     // What others see is the attempt: bubbles, or a mouth working at the

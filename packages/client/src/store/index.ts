@@ -248,6 +248,11 @@ export interface Frame {
    */
   commandId?: string;
   /**
+   * A relayed line's platform id (`meta.relayId`) — what a platform
+   * delete retracts by (moderation-go-live D13).
+   */
+  relayId?: string;
+  /**
    * ⭐ The command whose work composed this frame, even a beat later
    * (`meta.causingCommandId`) — what a changed card or pane's `causes`
    * name, so the change is tied to this line.
@@ -732,6 +737,15 @@ interface StoreState
    */
   lastFrameAt?: number;
   appendFrame: (frame: Frame) => void;
+  /**
+   * ⭐ A line was retracted (moderation-go-live D13, the `line-retracted`
+   * envelope): every buffered frame whose `commandId` (or `relayId`)
+   * matches now reads `body`, and loses the relay text it rendered from.
+   * The line is replaced, never dropped — so the terminal and the phone
+   * view, which both read this buffer, show *removed by a moderator* in
+   * its place.
+   */
+  retractLine: (key: { commandId?: string; relayId?: string }, body: string) => void;
   /** Empty the buffer; called on disconnect. */
   clearFrames: () => void;
 
@@ -1106,9 +1120,33 @@ function appendMissing(
   backfill: readonly Frame[],
 ): Frame[] {
   if (backfill.length === 0) return buffer as Frame[];
+  const stored = new Map(backfill.map((f) => [f.id, f]));
+  /*
+   * ⭐ The record is the truth for a line you already hold, too: a line a
+   * moderator removed while you were away comes back from the record
+   * already replaced (moderation-go-live D13), so a buffered copy whose
+   * body differs from its stored one takes the stored body.
+   */
+  let changed = false;
+  const kept = buffer.map((f) => {
+    const s = stored.get(f.id);
+    if (!s || s.body === f.body) return f;
+    changed = true;
+    return retracted(f, s.body);
+  });
   const have = new Set(buffer.map((f) => f.id));
   const missing = backfill.filter((f) => !have.has(f.id));
-  return missing.length === 0 ? (buffer as Frame[]) : [...buffer, ...missing];
+  if (missing.length === 0) return changed ? kept : (buffer as Frame[]);
+  return [...kept, ...missing];
+}
+
+/**
+ * A frame as it reads once retracted: the new body, and none of the
+ * structured fields a template would render the old words from.
+ */
+function retracted(frame: Frame, body: string): Frame {
+  const { relay: _relay, ...rest } = frame;
+  return { ...rest, body };
 }
 
 /**
@@ -1476,6 +1514,9 @@ export const useStore = create<StoreState>((set, get) => ({
       topic: f.topic,
       body: f.body,
       timestamp: f.at,
+      // The line's key, so a later retraction finds a backfilled line.
+      ...(f.commandId !== undefined ? { commandId: f.commandId } : {}),
+      ...(f.relayId !== undefined ? { relayId: f.relayId } : {}),
     }));
     set((state) => ({
       // Entering the world from char-gen or the roster starts a fresh
@@ -1839,6 +1880,17 @@ export const useStore = create<StoreState>((set, get) => ({
         ...(mutedSinceSessionStart !== state.mutedSinceSessionStart
           ? { mutedSinceSessionStart }
           : {}),
+      };
+    }),
+
+  retractLine: (key, body) =>
+    set((state) => {
+      const hit = (f: Frame): boolean =>
+        (key.commandId !== undefined && f.commandId === key.commandId) ||
+        (key.relayId !== undefined && f.relayId === key.relayId);
+      if (!state.frames.some(hit)) return {};
+      return {
+        frames: state.frames.map((f) => (hit(f) ? retracted(f, body) : f)),
       };
     }),
 

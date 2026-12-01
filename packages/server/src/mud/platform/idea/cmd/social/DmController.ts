@@ -17,9 +17,10 @@
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
-import type {
-  CommandContext,
-  CommandModel,
+import {
+  CommandApi,
+  type CommandContext,
+  type CommandModel,
 } from '../../../../api/command';
 import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
@@ -49,10 +50,29 @@ export default class DmController extends CommandController<DmModel> {
       return;
     }
     const comms = speaker;
+    let targets: readonly Stuff[] = model.target.stuff;
+    // ⭐ Someone who blocks you reads as a stranger (moderation-go-live
+    // D9): the person answers who is unreachable, and the binder's own
+    // shortage policy is re-run with them taken out — the same emitter,
+    // so `dm bea …` from someone Bea blocks is byte-identical to `dm bea
+    // …` while Bea is not in the world. Asked before anything else, as the
+    // binder is.
+    const unreachable = comms.unreachableAmong(targets);
+    if (unreachable.length > 0) {
+      const spec = context.command.args.find((a) => a.name === 'target') ?? { type: 'objects' };
+      const kept = await CommandApi.applyCardinalityPolicy(
+        spec,
+        targets.filter((t) => !unreachable.includes(t)),
+        'target',
+        context,
+        model.target.raw ? { raw: model.target.raw } : {},
+      );
+      if (kept === null) return;
+      targets = kept;
+    }
     const refusal = comms.sendOrHold(context.commandText);
     if (refusal) return this.refuse(context, refusal);
 
-    const targets = model.target.stuff;
     if (targets.length === 0) {
       context.note({ kind: 'empty-result', field: 'target', query: model.target.raw });
       return;

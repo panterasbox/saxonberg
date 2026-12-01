@@ -18,6 +18,12 @@ export interface TestLinkedAccounts {
 export interface TestCast {
   characters?: number;
   character?: number;
+  /**
+   * ⭐ How old the account is, in seconds (moderation-go-live W6): automod
+   * limits an account for its first hour, and a drive needs an older one
+   * beside a new one. Absent: the account is as old as it is.
+   */
+  accountAgeS?: number;
 }
 
 /**
@@ -68,6 +74,7 @@ import type { Application } from './Application';
 import { ExecutionContextApi } from '../mud/api/execution-context';
 import { User } from '../mud/lib/identity/User';
 import { TwitchProfile } from '../mud/lib/identity/TwitchProfile';
+import { TwitchStaging } from './TwitchStaging';
 import { KickProfile } from '../mud/lib/identity/KickProfile';
 import { GoogleProfile } from '../mud/lib/identity/GoogleProfile';
 import { PlayerApi } from '../mud/api/player';
@@ -152,7 +159,8 @@ export class TestHooks {
     offices: readonly string[] = [],
     streamer = false,
     linked: TestLinkedAccounts = {},
-    cast: TestCast = {}
+    cast: TestCast = {},
+    clientIp?: string
   ): Promise<void> {
     if (process.env.AUTH_MODE !== 'test') {
       done(new Error('TestHooks: test authentication is disabled'));
@@ -166,12 +174,15 @@ export class TestHooks {
         async () => {
           // The seam stays Google-shaped — passes provider: 'google'
           // through the same provider-parameterized creation path.
-          const id = await app.findOrCreateUserFromProvider('google', profile);
+          // The address rides through as an OAuth callback's would
+          // (moderation D7): a network ban refuses a new account from it.
+          const id = await app.findOrCreateUserFromProvider('google', profile, clientIp);
           // ⭐ Synthetic linked accounts (stream arrival A-12): the fields a
           // program's feed proof reads, on THIS user — a state nothing else
           // can stage, since a real Twitch / Kick / YouTube grant is a
           // provider round trip.
           await TestHooks.#linkAccounts(id, handle, linked);
+          if (cast.accountAgeS !== undefined) await TestHooks.#ageAccount(id, cast.accountAgeS);
           // Optionally provision a ready character so in-world E2E tests
           // skip char-gen. char-gen specs omit this (0 chars → intake).
           if (withCharacter) {
@@ -197,6 +208,18 @@ export class TestHooks {
       console.error('TestHooks: error in authenticate:', error);
       done(error);
     }
+  }
+
+  /**
+   * TEST-ONLY: make the account `ageS` seconds old (moderation-go-live W6) —
+   * its `createdAt`, the one stamp automod's first hour and a ban's evidence
+   * read. Real time: the sanction clock moves acts, not birthdays.
+   */
+  static async #ageAccount(userId: string, ageS: number): Promise<void> {
+    const user = await User.findById<User>(userId);
+    if (!user) return;
+    user.createdAt = new Date(Date.now() - ageS * 1000);
+    await user.save();
   }
 
   /**
@@ -609,6 +632,69 @@ export class TestHooks {
     return ExecutionContextApi.runRoot(TestHooks, 'stageShip', () =>
       TestHarnessApi.stageShip(handle, spec), { acting: { system: 'test-harness' } }
     );
+  }
+
+  /**
+   * ⭐ TEST-ONLY: drive the staged Twitch (moderation-go-live N19) — the
+   * fake the running relay's `TwitchClient` talks to once installed. Ops:
+   *
+   *   - `install` — swap the transport in, stand up the reader account;
+   *   - `say` — a chatter's line in `channel` (`{chatter: {id, login,
+   *     name}, text, messageId}`), as a `channel.chat.message` notification;
+   *   - `delete` — Twitch removed one line (`messageId`, `chatterId`);
+   *   - `clear` — Twitch banned or timed out `chatterId`, clearing their lines;
+   *   - `mods` — `twitchUserId` moderates these `channels` (logins);
+   *   - `calls` — the bans and timeouts the game asked Twitch for;
+   *   - `state` — open sockets and the subscriptions created.
+   *
+   * Same gates as the clock. A channel's broadcaster id is
+   * `e2e-chan:<login>`.
+   */
+  public static async stageTwitch(op: string, spec: Record<string, unknown>): Promise<Record<string, unknown>> {
+    TestHooks.#assertTestMode('stageTwitch');
+    const staged = TwitchStaging.get();
+    const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+    const channelId = TwitchStaging.channelId(str(spec.channel));
+    switch (op) {
+      case 'install':
+        return ExecutionContextApi.runRoot(TestHooks, 'stageTwitch', () => staged.install(), {
+          acting: { system: 'test-harness' },
+        });
+      case 'say': {
+        const chatter = (spec.chatter ?? {}) as Record<string, unknown>;
+        return staged.notify('channel.chat.message', {
+          broadcaster_user_id: channelId,
+          broadcaster_user_login: str(spec.channel).toLowerCase(),
+          chatter_user_id: str(chatter.id),
+          chatter_user_login: str(chatter.login),
+          chatter_user_name: str(chatter.name) || str(chatter.login),
+          message_id: str(spec.messageId),
+          message: { text: str(spec.text) },
+        });
+      }
+      case 'delete':
+        return staged.notify('channel.chat.message_delete', {
+          broadcaster_user_id: channelId,
+          target_user_id: str(spec.chatterId),
+          message_id: str(spec.messageId),
+        });
+      case 'clear':
+        return staged.notify('channel.chat.clear_user_messages', {
+          broadcaster_user_id: channelId,
+          target_user_id: str(spec.chatterId),
+        });
+      case 'mods': {
+        const channels = Array.isArray(spec.channels) ? spec.channels.map(str) : [];
+        staged.setModerated(str(spec.twitchUserId), channels);
+        return { ok: true };
+      }
+      case 'calls':
+        return { calls: staged.calls(spec.kind === 'ban' || spec.kind === 'chat' ? spec.kind : undefined) };
+      case 'state':
+        return staged.state();
+      default:
+        throw new Error(`TestHooks.stageTwitch: no op '${op}'`);
+    }
   }
 
   /** TEST-ONLY: purge what wire runs left (test-world-lifecycle D4) — `TestHarnessApi.purgeTestLitter`. */

@@ -67,6 +67,12 @@ export type ResetDisposition =
 export const RESET_DISPOSITIONS: Readonly<
   Record<Collections, ResetDisposition>
 > = {
+  [Collections.AccountAddresses]: {
+    verb: 'keep',
+    because:
+      'a network ban outlives the day; wiping the addresses would quietly ' +
+      'lift every one of them',
+  },
   [Collections.AccountabilityEvents]: { verb: 'wipe' },
   [Collections.AppSettings]: {
     verb: 'keep',
@@ -133,6 +139,12 @@ export const RESET_DISPOSITIONS: Readonly<
     because:
       'generated illustration provenance — written by an offline CLI, not ' +
       'reachable from play, and expensive to regenerate',
+  },
+  [Collections.ModerationEvents]: {
+    verb: 'keep',
+    because:
+      'a nightly reset must never lift a ban, unmute anyone or lose a ' +
+      'report or an appeal; the record is the realm\'s, not the day\'s',
   },
   [Collections.OfficeHolders]: { verb: 'wipe' },
   [Collections.PackInstalls]: {

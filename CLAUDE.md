@@ -168,6 +168,7 @@ behavior. Read the relevant doc before editing in its area.
   - [chat.md](./docs/subsystems/chat.md) — Channel Document, three kinds, ChannelCatalogue; rides the forums Subject layer
   - [contacts.md](./docs/subsystems/contacts.md) — per-Avatar named lists, durable identifiers only, owner-only privacy
   - [social-graph.md](./docs/subsystems/social-graph.md) — attention rules (NotifyPolicy), display-lensing, presence relay, the `notify` verb
+  - [moderation.md](./docs/subsystems/moderation.md) — the Constabulary seat and its grant, the append-only `moderation_events` record read three ways, `mod` (mute · eject · ban · delete · the queue), `conduct` (report · appeal · the public log), `contacts ignore|block`, the host's filter + automod, retraction, the relay's moderation half
   - [forums.md](./docs/subsystems/forums.md) — Subject layer, Board→Thread→Post + Entry tree, ordered/open organizers, `forum_events`
   - [press.md](./docs/subsystems/press.md) — publishers, releases, the news ticker: PublisherMixin, appointing-authority-appoints/position-publishes, Release docs, `press` verb, the anonymous press room
   - [shell-environment.md](./docs/subsystems/shell-environment.md) — EnvironmentMixin settings keyspace, lookup chain, `settings`/`var`

@@ -27,6 +27,7 @@ import type {
 import { Application } from './Application';
 import type { InboundClientMessage } from './inbound';
 import { ConnectionApi } from '../mud/api/connection';
+import { Refusal } from '../mud/lib/errors';
 import { ExecutionContextApi, type Acting } from '../mud/api/execution-context';
 import { SecurityApi } from '../mud/api/security';
 import { StreamApi } from '../mud/api/stream';
@@ -332,8 +333,9 @@ export class Backend implements IBackend {
     profile: ProviderProfile,
     done: (
       error: unknown,
-      user?: { id: string; authProvider: AuthProvider }
-    ) => void
+      user?: { id: string; authProvider: AuthProvider } | false
+    ) => void,
+    clientIp?: string
   ): Promise<void> {
     try {
       if (!this.application) {
@@ -343,12 +345,20 @@ export class Backend implements IBackend {
       const userId = await ExecutionContextApi.runRoot(
         Backend,
         'findOrCreateUserFromProvider',
-        () => app.findOrCreateUserFromProvider(provider, profile), { acting: { system: 'auth' } }
+        () => app.findOrCreateUserFromProvider(provider, profile, clientIp), { acting: { system: 'auth' } }
       );
       // Session principal carries authProvider for downstream
       // name-refraction (reserved this build).
       done(null, { id: userId, authProvider: provider });
     } catch (error) {
+      // ⭐ A network ban refused a new account (moderation D7): an
+      // authentication failure, not a server error — the strategy's
+      // failure redirect follows.
+      if (error instanceof Refusal) {
+        console.info(`Backend: sign-up refused (${error.reason})`);
+        done(null, false);
+        return;
+      }
       console.error('Backend: Error in handleProviderAuth:', error);
       done(error);
     }
@@ -447,6 +457,17 @@ export class Backend implements IBackend {
   /**
    * Close all WebSocket connections (for shutdown).
    */
+  /** See {@link IBackend.closeSocket}. */
+  public closeSocket(socketId: string): void {
+    const ws = this.socketsBySocketId.get(socketId);
+    if (!ws) return;
+    try {
+      ws.close();
+    } catch (error) {
+      console.error(`Backend: Error closing socket ${socketId}:`, error);
+    }
+  }
+
   public closeAllConnections(): void {
     for (const [socketId, ws] of this.socketsBySocketId.entries()) {
       try {

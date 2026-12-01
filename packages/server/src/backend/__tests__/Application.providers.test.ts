@@ -13,6 +13,7 @@ import "../../test-bootstrap";
 import { spySaveMany } from '../../mud/lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Application } from '../Application';
+import { ExecutionContextApi } from '../../mud/api/execution-context';
 import { PersistenceManager } from '../PersistenceManager';
 import { User } from '../../mud/lib/identity/User';
 import { TwitchProfile } from '../../mud/lib/identity/TwitchProfile';
@@ -110,6 +111,24 @@ function fakeUserStore() {
   };
 }
 
+
+/**
+ * Application is only ever called under the root frame `Backend` plants at
+ * the network edge (`runRoot(Backend, …)`) — the frame the sign-up door
+ * (`ModerationApi.signupRefusal` / `noteAddress`) admits (moderation D25).
+ */
+function fromBackend(app: Application) {
+  class Backend {}
+  const edge = <T>(fn: () => Promise<T>): Promise<T> =>
+    ExecutionContextApi.runRoot(Backend, 'test', fn, { acting: { system: 'auth' } });
+  return {
+    findOrCreateUserFromProvider: (...a: Parameters<Application['findOrCreateUserFromProvider']>) =>
+      edge(() => app.findOrCreateUserFromProvider(...a)),
+    findOrCreateUserFromGoogle: (...a: Parameters<Application['findOrCreateUserFromGoogle']>) =>
+      edge(() => app.findOrCreateUserFromGoogle(...a)),
+  };
+}
+
 describe('Application provider spine', () => {
   let app: Application;
 
@@ -174,11 +193,11 @@ describe('Application provider spine', () => {
         store.users.set(this._id, this as never);
       });
 
-      const first = await app.findOrCreateUserFromProvider(
+      const first = await fromBackend(app).findOrCreateUserFromProvider(
         'twitch',
         twitchProfile()
       );
-      const second = await app.findOrCreateUserFromProvider(
+      const second = await fromBackend(app).findOrCreateUserFromProvider(
         'twitch',
         twitchProfile()
       );
@@ -203,7 +222,7 @@ describe('Application provider spine', () => {
         store.users.set(this._id, this as never);
       });
 
-      const id = await app.findOrCreateUserFromGoogle(googleProfile());
+      const id = await fromBackend(app).findOrCreateUserFromGoogle(googleProfile());
       const user = store.users.get(id)!;
       expect((user as Record<string, unknown>).googleProfileId).toBe('gp-1');
     });
@@ -354,11 +373,11 @@ describe('Application provider spine', () => {
         store.users.set(this._id, this as never);
       });
 
-      const first = await app.findOrCreateUserFromProvider(
+      const first = await fromBackend(app).findOrCreateUserFromProvider(
         'kick',
         kickProfile()
       );
-      const second = await app.findOrCreateUserFromProvider(
+      const second = await fromBackend(app).findOrCreateUserFromProvider(
         'kick',
         kickProfile()
       );
@@ -460,7 +479,7 @@ describe('Application provider spine', () => {
         store.users.set(this._id, this as never);
       });
 
-      const id = await app.findOrCreateUserFromProvider(
+      const id = await fromBackend(app).findOrCreateUserFromProvider(
         'twitch',
         twitchProfile()
       );

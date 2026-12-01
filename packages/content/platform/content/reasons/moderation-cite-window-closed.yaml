@@ -1,0 +1,7 @@
+# Act now, cite after (D17): a citation after the window is refused; the act
+# stays uncited in the log.
+facts:
+  entry: number
+  window: text
+says: "Entry {{ entry }} can no longer be cited — a rule must be added within {{ window }} of the act. It stays uncited."
+topic: shell.error

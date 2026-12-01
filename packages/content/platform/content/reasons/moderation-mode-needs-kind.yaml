@@ -1,0 +1,6 @@
+# `--everyone` acts on a place or channel itself, for everyone there — and
+# only lightly (lens 2: never narrow everyone to restrain one). It holds the
+# node to emotes or slows it; it never mutes a node outright.
+facts: {}
+says: "--everyone puts a place or channel itself in a mode: add --emote-only, or --slow <seconds>."
+topic: shell.error

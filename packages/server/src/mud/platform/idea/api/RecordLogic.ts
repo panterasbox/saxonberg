@@ -100,7 +100,36 @@ function toRecord(raw: Record<string, unknown>): StoredFrameRecord {
     ...(Array.isArray(raw.tags) ? { tags: raw.tags as string[] } : {}),
     at: Number(raw.at ?? 0),
     seq: Number(raw.seq ?? 0),
+    ...(typeof raw.commandId === 'string' && raw.commandId !== ''
+      ? { commandId: raw.commandId }
+      : {}),
+    ...(typeof raw.relayId === 'string' && raw.relayId !== ''
+      ? { relayId: raw.relayId }
+      : {}),
   };
+}
+
+/**
+ * What a retraction names (moderation-go-live D13, D10): the command that
+ * composed a game line, or the platform ids of relayed lines (a platform's
+ * delete, or its ban clearing a chatter).
+ */
+export interface RetractKey {
+  /** The command that composed a game line. */
+  readonly commandId?: string;
+  /** Relayed lines' platform ids — used when `commandId` is absent. */
+  readonly relayIds?: readonly string[];
+}
+
+/**
+ * What a retraction changed (moderation-go-live D24): how many rows now
+ * read the replacement, and the distinct owners (playerIds) whose copy
+ * changed. The owner set goes only to the moderation record, to address
+ * those holders' screens — it is never a frame and never a read.
+ */
+export interface RetractResult {
+  readonly count: number;
+  readonly owners: string[];
 }
 
 /**
@@ -245,6 +274,8 @@ export class RecordLogic extends ApiLogic {
       ...(frame.tags && frame.tags.length ? { tags: [...frame.tags] } : {}),
       at: frame.meta?.timestamp ?? now,
       seq,
+      ...(frame.meta?.commandId ? { commandId: frame.meta.commandId } : {}),
+      ...(frame.meta?.relayId ? { relayId: frame.meta.relayId } : {}),
     });
     this.startWriter();
   }
@@ -336,6 +367,63 @@ export class RecordLogic extends ApiLogic {
         );
       },
     );
+  }
+
+  /* ─── retract ─── */
+
+  /**
+   * See {@link RecordApi.retract}. Every owner's copy of the line — the
+   * rows still in the write buffer and the stored ones — reads `body`
+   * from now on. ⚠ A **write across owners**, never a read: no frame is
+   * returned, so the owner-only read invariant is untouched. The owners
+   * whose copy changed come back (D24) so the moderation record can tell
+   * exactly those holders' screens.
+   *
+   * Two round trips (find the rows on the partial `commandId` index,
+   * then one batch of keyed partial updates) rather than an
+   * `updateMany`, which `PersistApi` does not offer; the batch form is
+   * the store's one bulk write.
+   */
+  @CallSecurity(RecordApiCallers)
+  public async retract(key: RetractKey, body: string): Promise<RetractResult> {
+    const commandId = key.commandId ?? '';
+    const relayIds = !commandId && key.relayIds ? new Set(key.relayIds.filter((id) => id !== '')) : null;
+    if (relayIds === null ? !commandId : relayIds.size === 0) return { count: 0, owners: [] };
+    const hit = (row: { commandId?: string; relayId?: string }): boolean =>
+      relayIds === null ? row.commandId === commandId : row.relayId !== undefined && relayIds.has(row.relayId);
+    let n = 0;
+    const owners = new Set<string>();
+    for (const row of this.buffer) {
+      if (!hit(row)) continue;
+      row.body = body;
+      owners.add(row.owner);
+      n++;
+    }
+    if (!connected()) return { count: n, owners: [...owners] };
+    try {
+      const rows = await PersistApi.find(
+        Collections.PlayerFrames,
+        relayIds === null ? { commandId } : { relayId: { $in: [...relayIds] } },
+      );
+      // Keyed by `{owner, seq}` — one row per owner per sequence number —
+      // as a partial update that never inserts.
+      const writes = rows.map((r) => ({
+        doc: { owner: r.owner, seq: r.seq, body } as Record<string, unknown>,
+        key: ['owner', 'seq'] as const,
+        insert: false,
+      }));
+      if (writes.length > 0) {
+        await PersistApi.saveMany(Collections.PlayerFrames, writes);
+      }
+      for (const r of rows) if (typeof r.owner === 'string') owners.add(r.owner);
+      n += writes.length;
+    } catch (err) {
+      // Loud: a retraction that did not reach the store would come back
+      // on the next reconnect's backfill.
+      console.error('[record] retraction write failed', err);
+      throw err;
+    }
+    return { count: n, owners: [...owners] };
   }
 
   /* ─── read ─── */

@@ -1,0 +1,12 @@
+title: Emote vocabulary
+traits:
+  # ⭐ A closed word list an emote's `enum` slot takes (moderation-go-live
+  # N12, D15). Nothing writes it at runtime; the SoulCatalogue reads it by
+  # PATH the first time a slot names it (`vocabulary: <path>`). A word from
+  # the list is authored bytes — the one manner a person held to emotes
+  # may still add.
+  shipped: { dir: vocabularies }
+  titled: { field: title }
+fields:
+  title: { type: string, required: true }
+  words: { type: list, required: true }

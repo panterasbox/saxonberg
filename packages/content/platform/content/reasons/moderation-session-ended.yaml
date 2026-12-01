@@ -1,0 +1,8 @@
+# Told as a session ends by `mod eject --realm` (moderation-go-live D8): the
+# body leaves the world; signing in again is not refused.
+facts:
+  seat: text
+  rule: text
+  where: text
+says: "{{ seat }} has removed you from Saxonberg ({{ rule }}). Your session is ending; you may sign in again."
+topic: shell.error

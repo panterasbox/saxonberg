@@ -171,7 +171,7 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('warms the eight offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
+  it('warms the nine offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
     const keys = OFFICE_APPARATUS.map((o) => o.getKey());
     expect(keys).toEqual([
       'prime-minister',
@@ -182,10 +182,11 @@ describe('OfficeRegistry', () => {
       'minister-of-finance',
       'minister-of-trade',
       'registrar-of-corporations',
+      'high-constable',
     ]);
     // The economic bootstrap's three executive seats, founder-established
     // like the Governor (ordinary law, Art. VIII §3).
-    for (const key of ['minister-of-finance', 'minister-of-trade', 'registrar-of-corporations']) {
+    for (const key of ['minister-of-finance', 'minister-of-trade', 'registrar-of-corporations', 'high-constable']) {
       expect(Office.byKey(key)!.getBranch(), key).toBe('executive');
       expect(Office.byKey(key)!.getOrigin(), key).toBe('founder-established');
     }

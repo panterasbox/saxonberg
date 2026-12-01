@@ -14,6 +14,8 @@
 > the Compact facility on its reserved site · the state-pen prototype as content · the prison
 > archetype · the ladder's rungs as rows · the two conversions · rehabilitation (its own
 > conversation) · phone monitoring (→ [privacy-slate](../platform/privacy-slate.md)) · § 12's open list
+> **Scheduled (2026-11-29):** the launch prison (§ 6a) is on the go-live build list after Court — it replaces the
+> character ban (moderation-slate § 8, *a stand-in*) for invested characters; rehabilitation stays its own conversation.
 > **Size:** a build
 
 **Captured 2026-08-01** out of the Saxonberg city design session; **rewritten 2026-11-07**. Related:

@@ -40,6 +40,14 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Moderation go-live (2026-11-30).**
+ *   - `ModerationEvent.*` and `AccountAddress.*` — level 0. Both are
+ *     out-of-fiction records (`moderation_events`, `account_addresses`);
+ *     nothing about them is discovered by playing, so there is no spoiler to
+ *     tag. Who may READ them is a privacy question answered elsewhere: the
+ *     public log is a fixed projection that never names the offender, and no
+ *     Api returns an address row at all (moderation.md, D7).
+ *
  * **Front-page sources, review (2026-11-29).**
  *   - `PersonaMixin.avatarImage` — level 0: the mark a player CHOSE to show
  *     for their character out of the fiction (a media key), shown to

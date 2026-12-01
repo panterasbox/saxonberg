@@ -5,6 +5,7 @@
 
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
+import { ModerationApi } from '../../../../api/moderation';
 import {
   ContactsControllerBase,
   type ContactsModel,
@@ -19,6 +20,9 @@ export default class ContactsRenameController extends ContactsControllerBase {
     if (!oldLabel || !newLabel) {
       return ContactsControllerBase.fail(context, 'both labels required', 'label-required');
     }
+    // A list's name is the host filter's too (D12).
+    const filtered = ModerationApi.hostFilterRefusal(newLabel);
+    if (filtered !== null) return this.refuse(context, filtered);
     const renamed = host.renameContactLabel(oldLabel, newLabel);
     ContactsControllerBase.send(
       context,

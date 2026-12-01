@@ -12,8 +12,9 @@ recipient frames produced by the messaging substrate.
 
 Diegetically every channel is a frequency on the baseline AetherImplant
 (see [augmentation.md](./augmentation.md)). There is no IC/OOC overlay
-and no `isIC` property; Help is a *mentor frequency*, Global is the
-*common band*, a player-made channel is a *private frequency*. The
+and no `isIC` property; Help is a *mentor frequency* and a player-made
+channel is a *private frequency*. (Global and Chat, the old common bands,
+were retired by the moderation go-live build — see § The standing channels.) The
 modality stamp on every chat frame is `'verbal-esp'`, so reception
 gates through the same `SensorMixin.filterMessage` modality check that
 governs `dm` — implant-less recipients miss chat without further
@@ -34,7 +35,7 @@ fixed origin story and lifetime:
   Persistent: stored as a `Channel` Document in the `channels`
   collection. Carries an explicit member roster (creator joins as
   `owner`); only members are eligible to post or receive.
-- **open-join-standalone** — engine-seeded (`Help`, `Global`, `Chat`)
+- **open-join-standalone** — engine-seeded (`Help` — the one standing channel)
   or, in time, committee-created. Persistent. Has no member
   roster at all — eligibility is universal. Audience is gated only
   by per-player subscription.
@@ -431,8 +432,8 @@ would collide with a subcommand keyword:
 ```ts
 // ChannelCatalogue.RESERVED_NAMES
 new Set([
-  'list', 'join', 'leave', 'mute', 'unmute', 'who',
-  'make', 'rename', 'disband', 'history', 'promote',
+  'anonymity', 'list', 'join', 'leave', 'mute', 'unmute', 'who',
+  'make', 'on', 'rename', 'disband', 'history', 'promote',
 ]);
 ```
 
@@ -477,7 +478,7 @@ The catalogue self-warms at registration time. Its `onCreate`
 hook awaits `Channel.find({})` and populates `byName`, so by the
 time any verb resolves a channel by name the cache is hot.
 
-The standing standalone channels — `Help`, `Global`, `Chat` — are the
+The standing standalone channel — `Help` — is the
 **`platform` content pack's `subject` kind** (content-packs wave 2; the
 former `ChannelSeeder` + `mud/config/channels.yaml` are gone):
 `packages/content/platform/content/subjects/<name>.yaml`:
@@ -498,6 +499,12 @@ skips on every read; the row, its history and its subscriptions stay
 (`Channel.isArchived()`). Subjects with an `audience: { group }` bind to
 a managed group **by name**. See
 [content-packs.md](./content-packs.md).
+
+⭐ **Global and Chat are retired** (moderation go-live, 2026-11): their
+subject files were deleted, so archive-never-reap archives them on the next
+boot and no later boot resurrects them; `chat join global` answers *No
+channel*. Help is the one standing channel — a room for new players, the
+one place a moderator has to watch at launch.
 
 After Wave 1, the standalone roster is runtime-mutable through the
 same wizard-tier verbs that manage player-created channels (`chat
@@ -525,8 +532,9 @@ in the design space that v1 deliberately defers:
 - **Group-projected channels** — guild chat and zone chat. Party chat
   and the committee channel shipped as **bound channels** (§ Bound
   channels); guilds and zones-as-social still have no source, and the
-  moderation **override layer** (mute/ban on the channel without touching
-  the group) and the **cached derived set** are unbuilt.
+  **cached derived set** is unbuilt. The moderation override (a person
+  muted or banned at a channel node) shipped with moderation go-live — see
+  [moderation.md](./moderation.md).
 - **Directory / search** beyond `chat list`.
 - **Cross-posting / channel bridging.**
 - **Anonymity / pseudonymity** — shipped (§ `anonymity`); the two seams

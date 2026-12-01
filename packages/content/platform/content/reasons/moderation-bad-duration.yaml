@@ -1,0 +1,6 @@
+# A length moderation cannot read. Durations are `10m`, `2h`, `7d`, `2w` or
+# `permanent`.
+facts:
+  duration: text
+says: "'{{ duration }}' is not a length. Give one like 10m, 2h, 7d or 2w — or permanent."
+topic: shell.error

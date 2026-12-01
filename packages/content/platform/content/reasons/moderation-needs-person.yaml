@@ -1,0 +1,6 @@
+# An act that names nobody (P15: never guessed): by name, or by one of their
+# lines on your screen.
+facts:
+  act: text
+says: "Say who to {{ act }}: a name, or --msg <#> for one of their lines on your screen."
+topic: shell.error

@@ -39,6 +39,12 @@ help: |
   she goes down at once), at a mud berth she settles onto the bottom.
   Options in any order; an `at <frame> <cite>` goes last.
 
+  `testharness sanction-clock <dur>` runs the moderation clock that far
+  ahead of the wall clock (10m, 2h, 1d), so an act can be seen to end
+  without waiting; `clear` sets it back. It survives a restart when you
+  may write the setting it keeps (the Prime Minister's). Only moderation
+  reads it — game time is `clock-advance`.
+
   `testharness gravity <m/s²>` sets the gravity of the place you stand in
   (or `--at <place>`) — `0` for none, `clear` to inherit again. What is
   no longer pressed into an open container leaves it at once.
@@ -128,6 +134,13 @@ subcommands:
       - name: value
         type: string
         required: false
+  sanction-clock:
+    controller: /platform/idea/cmd/system/TestHarnessSanctionClockController
+    description: "Run the moderation clock ahead of the wall clock (10m, 2h, 1d; `clear` resets) — acts end without waiting"
+    args:
+      - name: value
+        type: string
+        required: true
   weather:
     controller: /platform/idea/cmd/system/TestHarnessWeatherController
     description: "Read the pin and the weather (`weather-pin <kind>` / `weather-unpin` change it)"

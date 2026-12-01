@@ -1,0 +1,5 @@
+# A slow mode's wait, in whole seconds: from one second to an hour.
+facts:
+  seconds: text
+says: "'{{ seconds }}' is not a wait: give --slow a whole number of seconds, from 1 to 3600."
+topic: shell.error

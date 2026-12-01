@@ -1,0 +1,5 @@
+# The seat answered no (or nothing) to an account or network ban's
+# confirmation (D20): nothing was recorded.
+facts: {}
+says: "No ban was entered: nothing is recorded."
+topic: shell.error

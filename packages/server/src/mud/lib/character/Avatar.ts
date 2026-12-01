@@ -37,6 +37,7 @@ import WalletApp from "../../platform/idea/WalletApp";
 import ForumsApp from "../../platform/idea/ForumsApp";
 import CalendarApp from "../../platform/idea/CalendarApp";
 import { MessageApi } from "../../api/message";
+import { ModerationApi } from "../../api/moderation";
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -62,7 +63,8 @@ import { SaxonbergClientMixin } from "../connection/SaxonbergClient";
 import { AetherMixin } from "../message/Aether";
 import { AetherHostMixin } from "../augmentation/AetherHost";
 import { CommsMixin } from "../comms/Comms";
-import { ContactsMixin } from "../social/Contacts";
+import { ModeratedMixin } from "../moderation/Moderated";
+import { ContactsMixin, IGNORED_LIST } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
 import { CalendarMixin } from "../calendar/Calendar";
@@ -194,6 +196,12 @@ const AvatarBase = PersistableMixin(
         BroadcastMixin(
         ClientStateMixin(
           HasInteractiveMixin(
+            // ⭐ A player body answers for its account under moderation
+            // (moderation-go-live D2): the one admission question every
+            // producer asks of the speaker. Holds no state of its own — the
+            // record is the truth and the registry the cache — so its place
+            // in the stack is immaterial; it wraps the comms it gates.
+            ModeratedMixin(
             // ⭐ A person's comms — `dm`, `reply`, `broadcast`, `chat` and
             // what waits (aether-devices D2). On the person, never on an
             // app: Messages is what it looks for on the host that tunes.
@@ -225,6 +233,7 @@ const AvatarBase = PersistableMixin(
                           // reads "Welcome, ." with nothing thrown.
                           NamedMixin(ShelledCharacter),
                         ),
+                      ),
                       ),
                     ),
                   ),
@@ -1102,11 +1111,24 @@ export default abstract class Avatar extends AvatarBase {
     // read-modify-write with a write-through, so an unfilled map
     // overwrites a stored regard with a value derived from zero.
     await this.recordFirstArrival(startingLocation);
+    // ⭐ Load on use (moderation-go-live D3): the account's acts come into
+    // the live cache as one of its bodies enters, so the first line this
+    // body speaks is asked against them.
+    await ModerationApi.warm(this.moderationSubject().key);
+    // ⭐ A body restored into a place a ban now holds (W4 census: the login
+    // restore is one of the ways in that is not a walk) goes out by the
+    // eject walk before the player sees where they are.
+    await ModerationApi.enforcePlaceBan(this.stuffId);
     // ⭐ Your groups, resident (naming overhaul D-B11): read once here so
     // `~<group>` answers synchronously; a group that cannot be read is
     // logged and the session goes on without it.
     await this.refreshGroups().catch((err: unknown) =>
       console.warn(`Avatar.enter: could not read the groups of ${this.getIdentityPath() ?? '?'}`, err),
+    );
+    // ⭐ The line menu's Moderate item (moderation-go-live W9): in the
+    // welcome snapshot, so the first long press already knows.
+    await this.refreshModerates().catch((err: unknown) =>
+      console.warn(`Avatar.enter: could not read the moderation grants of ${this.getIdentityPath() ?? '?'}`, err),
     );
     const payload = await this.buildWelcomePayload(interactive);
     this.sendWelcome(payload, opts.firstArrival === true);
@@ -1118,6 +1140,12 @@ export default abstract class Avatar extends AvatarBase {
     if (arrival) await this.sayArrival(arrival);
     this.markSessionStarted(interactive);
     if (opts.firstArrival === true) this.announceFirstArrival(interactive);
+    // ⭐ The notice at the door (moderation-slate § 12): every act in force
+    // on the account says what, which rule, which seat, until when, and how
+    // to appeal — at once, and again at the next login.
+    for (const notice of await this.owedNotices()) {
+      MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
+    }
     // Whatever waited while you were gone (aether-devices D8).
     await this.flushHeld();
   }
@@ -1713,10 +1741,41 @@ export default abstract class Avatar extends AvatarBase {
    * can be. Every producer (a dm, a channel line, a remote emote, a forum
    * notice) is covered without being touched. Everything else falls
    * through to the sense gate unchanged.
+   *
+   * ⭐ Ignore goes first (moderation-go-live D9): a line from someone on
+   * your `ignored` list is dropped before anything else asks about it — so
+   * it is never held, never recorded, never delivered — and nobody is told.
    */
   protected override filterMessage(frame: MessageFrame): MessageFrame | null {
+    if (this.ignoresSpeakerOf(frame)) return null;
     if (this.holdIfUnreachable(frame)) return null;
     return super.filterMessage(frame);
+  }
+
+  /**
+   * Is this a communicative frame (speech, a channel line, a DM, an emote)
+   * from somebody this person ignores? The speaker is the act's (the
+   * reaction layer's line → speaker), else the frame's own `speaker` ref;
+   * a line that names nobody — an anonymous channel post — names nobody
+   * here either, so ignoring can never unmask one.
+   */
+  private ignoresSpeakerOf(frame: MessageFrame): boolean {
+    if (this.contactsByLabel(IGNORED_LIST).length === 0) return false;
+    if (frame.tags?.includes("audience:actor")) return false;
+    if (!MessageApi.isCommunicative(frame.topic)) return false;
+    const commandId = frame.meta?.commandId;
+    // ⛔ A channel line names its speaker on its payload or not at all: the
+    // act ring knows who posted an ANONYMOUS line, and reading it here would
+    // drop that line for whoever ignores its author — unmasking by omission.
+    const act =
+      commandId !== undefined && frame.meta?.channelId === undefined
+        ? ReactionApi.actInfo(commandId)
+        : null;
+    const ref = (frame.payload as { speaker?: { stuffId?: unknown } } | undefined)?.speaker;
+    const speakerId = act?.subjectId ?? (typeof ref?.stuffId === "string" ? ref.stuffId : null);
+    if (speakerId === null) return false;
+    const speaker = StuffApi.findById(speakerId);
+    return speaker !== undefined && this.ignores(speaker);
   }
 
   /**

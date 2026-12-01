@@ -127,6 +127,10 @@ function serverEnv(): NodeJS.ProcessEnv {
   // The founder handle resolves through the SHIPPED deploy contract —
   // `OfficeRegistry` reads it at boot exactly as production does.
   env.FOUNDER_GOOGLE_EMAIL = env.FOUNDER_GOOGLE_EMAIL ?? 'founder@e2e.local';
+  // ⭐ The host's filter reads the operator's file (moderation-go-live D12).
+  // A test world points it at a fixture of INVENTED tokens — no real slur is
+  // committed anywhere — exactly as deployment points it at the real list.
+  env.HOST_FILTER_FILE = env.HOST_FILTER_FILE ?? join(REPO_ROOT, 'packages', 'wire', 'fixtures', 'host-filter.txt');
   return env;
 }
 

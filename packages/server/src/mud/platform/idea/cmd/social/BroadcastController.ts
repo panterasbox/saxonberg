@@ -31,6 +31,7 @@ import { ParcelApi } from '../../../../api/parcel';
 import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { PlayerApi } from '../../../../api/player';
+import { ModerationNode } from '../../../../lib/moderation/ModerationNode';
 
 interface BroadcastModel extends CommandModel {
   message: string;
@@ -81,6 +82,19 @@ export default class BroadcastController extends CommandController<BroadcastMode
         .send();
       context.note({ kind: 'controller-rejected', reason: 'extent-not-held', detail });
       return;
+    }
+
+    // ⭐ The admission question (moderation-go-live D2), at the extent
+    // addressed — asked of the speaker, passed on unread.
+    if (MixinApi.isModerated(speaker)) {
+      const refused = speaker.expressionRefusal({
+        kind: 'speech',
+        node: new ModerationNode(`place:${extent}`),
+        text: body,
+        freeSlots: [],
+        private: false,
+      });
+      if (refused) return this.refuse(context, refused);
     }
 
     // The audience: every online Sensor standing under the extent.
