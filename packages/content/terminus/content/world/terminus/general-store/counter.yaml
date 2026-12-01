@@ -235,6 +235,10 @@ data:
     # Low par on purpose: a shop floor is not a warehouse, and the reset
     # sweep tops it back up.
     - { itemTemplatePath: /stuff/thing/fixture/bed, par: 1 }
+    # ⭐ Beside the bed (sleep S15): a bed you can carry for the road, and
+    # the shirt a night's sweat should go into instead of tomorrow's.
+    - { itemTemplatePath: /stuff/thing/gear/bedroll, par: 2 }
+    - { itemTemplatePath: /stuff/thing/clothes/nightshirt, par: 3 }
     - { itemTemplatePath: /stuff/thing/fixture/wardrobe, par: 1 }
     - { itemTemplatePath: /stuff/thing/fixture/table, par: 2 }
     - { itemTemplatePath: /stuff/thing/fixture/armchair, par: 2 }
@@ -591,6 +595,9 @@ data:
     # bed is a week of them. The bed is dearest by design; it is also the
     # one that pays back (`restQuality: 2.0` while you are away).
     /stuff/thing/fixture/bed: 45
+    # A bedroll is a blanket and a pad (sleep S15); a nightshirt is a shirt.
+    /stuff/thing/gear/bedroll: 12
+    /stuff/thing/clothes/nightshirt: 6
     /stuff/thing/fixture/wardrobe: 34
     /stuff/thing/fixture/armchair: 26
     /stuff/thing/fixture/table: 22

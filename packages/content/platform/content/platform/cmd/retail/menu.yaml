@@ -8,6 +8,7 @@ help: |
   if there's no menu where you are, there's nothing to read.
 validators:
   - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

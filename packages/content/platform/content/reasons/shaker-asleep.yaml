@@ -1,0 +1,4 @@
+# Shaking a sleeper awake while not awake yourself (sleep D3).
+facts: {}
+says: "You are in no state to wake anyone."
+topic: act.deed

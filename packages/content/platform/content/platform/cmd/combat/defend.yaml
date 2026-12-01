@@ -22,6 +22,7 @@ examples:
     note: Take a foe off a hard-pressed ally
 validators:
   - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

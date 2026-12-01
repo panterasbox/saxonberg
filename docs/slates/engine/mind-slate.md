@@ -946,7 +946,7 @@ they are read through two things that already exist:
 - **the traits** — *what the mind wants*: how much company, work done well, novelty weigh for this person.
 
 So a robot is not a special case in the mind code; it is a species whose body declares different states, and a person
-whose traits are authored like anyone's. This is the [every-X-needs-exceptions](./sleep-slate.md) rule applied
+whose traits are authored like anyone's. This is the [every-X-needs-exceptions](../../subsystems/sleep.md) rule applied
 properly: the exception is **declared on the row**, never an `if construct` in the kernel.
 
 #### Stew's tiers, derived
@@ -999,7 +999,7 @@ absent-body decision. **Every row below is handled on its row or its body — no
 | 8 | **a wild animal** — wolf, rat, cave-cricket, frog, the fish | not `sentient`; the `wary` brain | the same as 7: fear is already behavior's flee; the meter is what makes a cornered animal break. Lean: **yes, with no new content** — the wild animal's ladder is food, fear, rest | grain |
 | 9 | **a colony** — bees, silkworms in a tray | the colony is the animal; only the queen is an individual | **no meter** — a colony's state is the colony's (swarm, abscond, starve), already modeled | invariant |
 | 10 | **plants, fungi, yeast** | `diet: photosynthesis · saprotrophy · none` | **no meter** — no mind. ⚠ The meter needs the row to say *whether there is a mind*; `sentient` is not that flag (animals have minds and no sentience). Requirements names the declaration | invariant |
-| 11 | **an aperiodic body** — the sperm whale, the construct, every plant | `circadianBand: aperiodic` | ⚠ **a finding — aperiodic is not sleepless.** A whale has no daily rhythm and still sleeps. [sleep-slate](./sleep-slate.md)'s *"an aperiodic body feels none"* conflates the two: **whether a body sleeps** must be its own declaration, separate from the band. Stew does not sleep; the whale does | invariant |
+| 11 | **an aperiodic body** — the sperm whale, the construct, every plant | `circadianBand: aperiodic` | ⚠ **a finding — aperiodic is not sleepless.** A whale has no daily rhythm and still sleeps. [sleep.md](../../subsystems/sleep.md)'s *"an aperiodic body feels none"* conflates the two: **whether a body sleeps** must be its own declaration, separate from the band. Stew does not sleep; the whale does | invariant |
 | 12 | **an absent player** — logged out or linkdead | decided 2026-09-30, not built: **absence is sleep** ([metabolism](../../subsystems/metabolism.md), absent-body-slate) | the meter follows: away is asleep, and sleep restores at the place's rest quality — bed beats rough. A construct player (if one is ever a pick) would be **powered down at a charger** the same way | grain |
 | 13 | **the dying, the unconscious, the broken** | the rescuable dying clock; the faint; the break | the meter does not move while unconscious (no events reach a mind that is out); a break cannot fire while dying. Lean: **the break and the dying clock never stack** | grain |
 | 14 | **the dead** — a corpse | the Thing branch; a corpse is matter | **no meter** — the person is a shade (row 4); the body is a thing | invariant |

@@ -2438,3 +2438,94 @@ principal). `captureActor` / `runAsCaptured` are replaced by
 act. The two scope apertures (`asAuthorityQuery`, `boundary.project`)
 carry the running act instead of dropping the actor. See
 [narrative.md](./narrative.md).
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Proving per call what is fixed per call site
+> **ap** · reach `local:call-security` · guard `judgment` · caught `review` · live
+> **Rule:** Don't prove a per-call-site fact on every call (stack walk) — prove it once to claim a capability, then keep the raw operation.
+
+`ExecutionContextApi.run` proved, by walking the stack, that its caller
+was framework code — on every call. The fact cannot change between
+calls: the call site is in a file, and the file is either allowlisted or
+it is not. Measured at **88% of the call-security gate**, and the gate
+was 2000x a raw method call.
+
+The shape to reach for is a **capability taken once**: the same proof
+gates the claim, and what it yields is the raw operation, held by the
+one call site that proved it.
+
+#### BAD
+
+```ts
+// Every dispatch in the engine: new Error(), CallSite capture, regex.
+public static run<T>(caller, target, method, opts, fn): T {
+  _assertFrameMutatorAllowed('run');   // ← the stack walk
+  …
+}
+```
+
+#### GOOD
+
+```ts
+// execution-context.ts — the proof still gates the claim.
+public static claimFramePush(): FramePush {
+  _assertFrameMutatorAllowed('claimFramePush');
+  return _pushFrame;                    // module-private closure
+}
+
+// security.ts — claimed lazily at first use, then kept.
+static #framePush: FramePush | null = null;
+static #pushFrame(): FramePush {
+  return (SecurityApi.#framePush ??= ExecutionContextApi.claimFramePush());
+}
+```
+
+Applies to any per-call proof of a per-site fact: caller identity,
+module provenance, "am I inside a test". It does **not** apply to proofs
+of things that genuinely vary per call — who the *actor* is, what the
+receiver holds, whether a scope is in effect.
+
+### A gate that gates its own collaborators
+> **ap** · reach `local:call-security` · guard `judgment` · caught `review` · live
+> **Rule:** Don't route the security gate's per-dispatch helpers through gated statics — capture ungated bound entries before decoration.
+
+The security gate's first act was `ShadowApi._consumeBypass()` and its
+last `_shadowsFor()`. Both are statics on a decorated Api class, so each
+resolved a policy, read the current target and pushed a call frame —
+**twice, before the gate could decide anything about the call it was
+there to gate.** Neither buys anything: both are `@internal` helpers
+under the Public fallback, and nothing anywhere reads a
+`ShadowApi._shadowsFor` frame.
+
+The framework paying its own toll is not defence in depth; it is the
+toll booth queueing for itself.
+
+#### BAD
+
+```ts
+static #securityGate = (ctx, next) => {
+  if (SecurityApi.#shadowApi?._consumeBypass()) return next();  // gated static
+  …
+  const shadows = shadowApi?._shadowsFor(ctx.proxy, ctx.prop);  // gated static
+```
+
+#### GOOD
+
+```ts
+// shadow.ts — captured in the one window where these are still the
+// functions and not the wrappers.
+const GATE_ENTRIES = {
+  consumeBypass: ShadowApi._consumeBypass.bind(ShadowApi),
+  shadowsFor: ShadowApi._shadowsFor.bind(ShadowApi),
+};
+SecurityApi.decorateApiClass(ShadowApi);
+```
+
+⚠ Narrow it to the methods the gate calls **per dispatch**. The rare
+collaborators (`_withDispatch`, `_invokeOnShadow` — only when a shadow
+is actually attached) stay gated: they are the ones a frame is worth
+having. And never expose the unwrapped original *on the wrapper* — that
+would un-gate every Api in the engine, not just these two.

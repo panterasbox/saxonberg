@@ -17,6 +17,8 @@ help: |
 examples:
   - cmd: unprovision alice
     note: End Alice's dorm lease and free the slot
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: player
     type: object

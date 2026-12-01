@@ -14,3 +14,4 @@ validators:
   - /lib/command/validators/requiresPosed
   - /lib/command/validators/requiresSlottable
   - /lib/command/validators/requiresMounted
+  - /lib/command/validators/requiresAwake

@@ -718,7 +718,7 @@ The lounge needs pizza (*"at the very least we want pizza so people can feed the
   content pass's (a record for the jukebox, a tip into the bartenders' jar, savings).
 - **The named exception** — anything applied to every agent needs exceptions: **sleep** (sleep pressure must read the
   species — aperiodic feels none), **hunger** (no diet, no hunger), **exertion** (wind and lean are animal biology; his are
-  charge and wear) — recorded in [sleep-slate](../engine/sleep-slate.md) so the mind sequence designs for him.
+  charge and wear) — recorded in [sleep.md](../../subsystems/sleep.md) so the mind sequence designs for him.
 - **Players may call him what they like** (a personal nickname, shown only to them — whether the shipped belief or contacts
   systems already carry personal labels is for requirements; pets' *naming as the promotion* is the precedent).
 - **Tips: individual** — he is the only kitchen staff, so a jar in the kitchen and `tip Stew`; no open-matter guard

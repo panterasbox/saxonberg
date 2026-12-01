@@ -49,6 +49,7 @@ examples:
     note: Ride a travel network to a stop it serves
 validators:
   - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
 # ⚠ Declared here too, though the board ignores them: an option a view
 # does not declare is a BIND error, which ends the line before the hop's
 # shape (`teleport-destination.yaml`) is tried.

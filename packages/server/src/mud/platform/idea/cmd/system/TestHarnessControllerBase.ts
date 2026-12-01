@@ -68,6 +68,8 @@ export interface TestHarnessModel extends CommandModel {
   amount?: string;
   /** A condition's template path (`afflict`). */
   condition?: string;
+  /** A dirt kind — a word (`sweat`) or a `/platform/dirt/…` path (`soil`). */
+  kind?: string;
 }
 
 export abstract class TestHarnessControllerBase extends CommandController<TestHarnessModel> {

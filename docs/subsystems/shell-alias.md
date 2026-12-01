@@ -418,3 +418,46 @@ inside a circle discards with it). The vessel is a baseline body, and
 maker who has to retype full verbs, re-pick a theme, or re-open a
 layout inside their own workshop is being punished for using it. See
 [sandbox.md](./sandbox.md) § the crossing.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Reaching Into Raw Alias Storage
+> **ap** · reach `local:shell-alias` · guard `judgment` · caught `review` · live
+> **Rule:** Don't mutate aliases stores or call ShellApi.expandAliases from a controller — use setAlias/removeAlias and aliasExpansion.
+
+**ANTIPATTERN**: Mutating `aliases` / `aliasesSession` directly,
+manually writing tombstone nulls, or calling `ShellApi.expandAliases`
+from a controller.
+
+The `setAlias` / `removeAlias` mutators on `AliasMixin` are
+`@Unshadowable`, validate body shape and name shape at set-time, and
+correctly handle tombstones for default-suppression. Bracket access
+on the raw stores bypasses every guarantee.
+
+#### BAD
+
+```typescript
+// Manual store mutation — skips validation, skips shadow-resistance,
+// skips the tombstone semantics removeAlias provides.
+avatar.aliases['l'] = 'look';
+delete avatar.aliasesSession['foo'];
+avatar.aliases['s'] = null; // hand-rolled tombstone
+```
+
+#### GOOD
+
+```typescript
+avatar.setAlias('l', 'look', { actor: avatar });
+avatar.setAlias('foo', 'bar', { lifetime: 'session', actor: avatar });
+avatar.removeAlias('s', avatar); // tombstones a default automatically
+```
+
+`ShellApi.expandAliases` is a substrate-pipeline helper invoked by
+`CommandGiverMixin.executeCommand`. Controllers should not call it —
+they receive the post-expansion `CommandContext.aliasExpansion`
+record when they need to know an alias fired.
+
+See [subsystems/shell-alias.md](./shell-alias.md) for
+the full design.

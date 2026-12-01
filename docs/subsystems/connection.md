@@ -544,10 +544,11 @@ aren't currently used.
 adds **no connection-layer work**: its lazy reconcile checks
 `isHasInteractive(self) && isLinkdead()` to freeze the in-session
 metabolic clock (a linkdead body lingers in-world but doesn't tick), and
-logout state rides the existing `Avatar` save/restore (a far-past-gap
-guard drops the away time on relog). There is no `logout` command, no
-sleep flag, and no voluntary-vs-involuntary distinction — both absences
-just stop the clock.
+logout state rides the `Avatar` save/restore. ⭐ At the return the away
+time is billed as **a night** (at most 8 game hours asleep where the body
+lies, then basal food and water to a floor — `Avatar.wakeFromAbsence`,
+[sleep.md](./sleep.md)); the old far-past guard is retired for a player's
+body.
 
 ### Client state — three mixins, and the line between them
 
@@ -879,7 +880,7 @@ later is a drop, and closing one of several tabs does nothing to the body.
 
 | the last connection | the body |
 |---|---|
-| **dropped** (a tab closed, a network failure) | stays where it stands, linkdead, registered with `PlayerApi`, and still receives frames for the record layer. The next socket reconnects to this instance; `PlayerReconnected`. |
+| **dropped** (a tab closed, a network failure) | stays where it stands, linkdead, registered with `PlayerApi`, and still receives frames for the record layer, **for `connection.dropGraceMs`** (two real hours — the length of a livestream; sleep D13). The next socket inside the window reconnects to this instance; `PlayerReconnected`. When the window ends with the body still linkdead, the drop becomes a sign-out (`PlayerLoggedOut`, then the row below), billed as a night from the moment of the drop. |
 | **signed out** (close code 4000: sign out, switch character) | is saved and then destructed. A return is a fresh login that materializes it from the record; `PlayerLoggedIn`. |
 
 `Avatar.retireSignedOutBody` holds the order:
@@ -930,9 +931,10 @@ The character-select roster stands up every character a user has in order to
 describe them. The ones not chosen go back when the screen ends
 (`Login.onDestruct` → `retireIfSessionless`).
 
-A linkdead body is still bounded by nothing: the registry grows by one per
-dropped session until a restart (see
-[lifecycle.md § Open Design — Idle Eviction](./lifecycle.md#open-design--idle-eviction)).
+A linkdead body is bounded by the drop window (`connection.dropGraceMs`,
+sleep D13): when it ends, the body signs out through the path above, holds
+and all. `leftAtS` is the game second a live session last had the body (the
+drop's moment, stamped once in `onLinkdead`); the night is billed from it.
 
 ⚠ **Who cannot find a signed-out person.** `PlayerApi.find*` and
 `findByIdentityPath` answer for bodies in the world, exactly as they did after a
@@ -1246,3 +1248,4 @@ in this subsystem:
   ungateable, and `Avatar.onLinkdead` has a real body.
 
 See [sandbox.md](./sandbox.md).
+- **Sleep build (2026-11-30, MR !756).** A dropped connection is held `connection.dropGraceMs` (two real hours), then signs out from the drop; `Avatar.leftAtS` (an accessor, `clock: false`) anchors the night a return bills. See [sleep.md](./sleep.md).

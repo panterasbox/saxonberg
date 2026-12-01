@@ -6,6 +6,7 @@
 // the face is `@TestOnly`, so outside a test world none of this is
 // reachable at all. See docs/testing.md § The soak lane.
 
+import { SLEEP_RESERVE_KEY } from '../../../lib/reserve/Reserved';
 import type { HeatBudgetReport } from '../../../lib/thermal/ThermalRegulation';
 import { Mixins } from '../../../lib/mixin';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
@@ -230,6 +231,14 @@ export interface GravityReport {
   readonly now: number;
 }
 
+/** What `testharness soil` did (sleep D17). */
+export interface SoilReport {
+  readonly thing: string;
+  readonly kind: string;
+  /** The thing's soil band after the deposit. */
+  readonly band: string;
+}
+
 /** What `testharness afflict` did (size and carrying drive 15). */
 export interface AfflictReport {
   readonly character: string;
@@ -260,6 +269,10 @@ export interface BodyReport {
   readonly capacities: Readonly<Record<string, string>>;
   readonly missing: readonly string[];
   readonly massKg: number | null;
+  /** ⭐ How well it rests where it is (sleep D9): the quality and its reasons. */
+  readonly rest: { quality: number; reasons: readonly string[]; on: string | null } | null;
+  /** The `sleep` reserve, % (sleep D7) — null on a body that carries none. */
+  readonly sleepPct: number | null;
   /** ⭐ The heat budget as it stands (cast-in-winter W1): air, clo, watts made and lost, regime. */
   readonly budget?: HeatBudgetReport | null;
   /** Present iff `perceiving` was named: does this body perceive it? */
@@ -586,6 +599,18 @@ export class TestHarnessLogic extends ApiLogic {
       capacities,
       missing: vitals?.getMissingParts().map((p) => p.key) ?? [],
       massKg: MixinApi.isTangible(body) ? body.getMass().rawValue() : null,
+      rest: vitals
+        ? (() => {
+            const r = vitals.restRead();
+            return { quality: Math.round(r.quality * 1000) / 1000, reasons: r.reasons, on: r.host?.getPresentation() ?? null };
+          })()
+        : null,
+      sleepPct: MixinApi.isReserved(body)
+        ? (() => {
+            const r = body.getReserve(SLEEP_RESERVE_KEY);
+            return r ? Math.round(r.current.rawValue() * 10) / 10 : null;
+          })()
+        : null,
       budget: MixinApi.isThermalRegulation(body) ? body.heatBudget() : null,
     };
     if (other === null) return report;
@@ -747,6 +772,27 @@ export class TestHarnessLogic extends ApiLogic {
    * instance, a `/`-path for a template's live instance, else a resident
    * character's name.
    */
+  /** See {@link TestHarnessApi.soil}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async soil(handle: string, kindWord: string, amount: number): Promise<SoilReport> {
+    if (!(Number.isFinite(amount) && amount >= 0)) throw new Error(`testharness soil: an amount is a load, 0 to clean it off (got ${amount})`);
+    const thing = await this.bodyByHandle(handle, 'soil');
+    if (!MixinApi.isSoilable(thing)) throw new Error(`testharness soil: '${thing.getPresentation()}' keeps no dirt`);
+    const kind = kindWord.startsWith('/') ? kindWord : `/platform/dirt/${kindWord}`;
+    // 0 cleans that kind off everywhere (the staged twin of a wash): a
+    // drive's bed keeps last run's sweat in the worktree's database.
+    // `all` with 0 cleans every kind (the room's floor collects mud and blood).
+    if (amount === 0) {
+      for (const site of thing.soilSites()) {
+        for (const k of kindWord === 'all' ? thing.soilKinds(site) : [kind]) thing.removeSoil(k, 1, site);
+      }
+    } else {
+      if (kindWord === 'all') throw new Error('testharness soil: `all` only cleans (amount 0)');
+      thing.soil(kind, amount, null);
+    }
+    return { thing: thing.getPresentation(), kind, band: thing.soilBand() };
+  }
+
   private async bodyByHandle(handle: string, verb: string): Promise<Stuff> {
     if (handle.startsWith('#')) {
       const hit = StuffApi.findById(handle.slice(1));

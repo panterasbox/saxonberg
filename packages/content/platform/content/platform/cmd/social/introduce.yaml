@@ -13,6 +13,7 @@ help: |
   it's still public, but framed as spoken to them.
 validators:
   - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
 options:
   to:
     short: t

@@ -27,4 +27,9 @@ data:
       # cot un-liable — the convalescence demo depends on lying on it.
       postures: [lie, sit]
   restQuality: 1.5
+  # ⭐ The blankets (sleep D9): kelvin added to the air a body lying here
+  # reads — a quilt is the night's heat. 12, so a sleeper in a shirt sleeps
+  # warm in a room above ~15 °C: a body shivers below ~300 K of air at
+  # 0.5 clo (found by the finalize drive: at 5 a 21 °C room was a cold night).
+  warmth: 12
   convalescence: 2.0

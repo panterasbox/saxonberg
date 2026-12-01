@@ -283,8 +283,8 @@ the gas, and warms the swimming and diving bands the hot ticks read.
 - **engage** — "not exchanging" starts a **`RespirationDrain`** with a
   cause: `'medium'`, `'supply'` (a worn supply present, with or without
   air) or `'channel'` (accepted, never fired — no struggle substrate).
-- **tick-drain** — re-stamp the clock (the linkdead / far-past freeze,
-  metabolism's guard), skip silently when the body is actually at the
+- **tick-drain** — re-stamp the clock (the linkdead freeze; the far-past
+  guard is retired, sleep D14), skip silently when the body is actually at the
   surface (a tick between arrival and reassess is not a crisis), **burn
   the store first** (and raise the urge), then tap a worn supply, then
   `spo2 −= DRAIN_PER_SEC_BY_CAUSE[cause] × (1 − intake) × Δt`.
@@ -362,8 +362,8 @@ fraction (an MQL-projected field; live push on debit is deferred).
 
 ## Presence freeze + persistence
 
-Every beat inherits metabolism's **linkdead / far-past freeze** (re-stamp,
-integrate nothing). The only persistent field is `respirationClockStamp`.
+Every beat inherits metabolism's **linkdead freeze** (re-stamp, integrate
+nothing); the far-past guard is retired (sleep D14). The only persistent field is `respirationClockStamp`.
 Everything the underwater build added — the store, the urge, cold shock,
 the ears, the gas load, the tread state, the hold — is **runtime**: a
 reloaded body has been breathing. `spo2` rides Avatar save/restore.
@@ -377,7 +377,7 @@ reloaded body has been breathing. `spo2` rides Avatar save/restore.
 `COLD_SHOCK_SEC`, `EFFORT_W_PER_DOUBLING`, `TREAD_W`,
 `DROWNING_RESPONSE_SEC`, `FLOAT_SUPPORT_N`, `SQUEEZE_AT_M`,
 `EARS_CLEAR_MPS`, `GAS_HALF_TIMES_S`, `GAS_M_VALUES`, `RECOVER_PER_SEC`,
-`ANOXIA_FLOOR_PCT`, `ANOXIA_LETHAL_SEC`, `MAX_REASONABLE_GAP_SEC`,
+`ANOXIA_FLOOR_PCT`, `ANOXIA_LETHAL_SEC`,
 `TANK_TAP_PER_SEC`, `DEATH_CAUSE_BY_CAUSE`, `DYING_WINDOW_SEC`; plus the
 module tables `URGE_CUES`, `WIND_BURN`, `VERTICAL_MPS`, `SWIM_TECHNIQUE`,
 `EARS_CLEARED_ON_THE_WAY`. All playtest-tuned. The const-object's header
