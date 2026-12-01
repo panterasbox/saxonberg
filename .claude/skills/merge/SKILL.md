@@ -156,7 +156,10 @@ a routine bug, and over-constraining the agents is its own failure.
    phase), not another paragraph.
 4. **Report one short table** — each finding, its kind, and for a repeat or a candidate the proposed rung; **at most
    three candidates**. If everything is routine, say so in one line: *"Retro: 5 findings, all routine."*
-5. **Write nothing until the owner rules** on each repeat and candidate. Then record each where they said — a docs MR
+5. **Write nothing until the owner rules** on each repeat and candidate. ⛔ **The retro lands as DOCS ONLY, the same
+   day** — review questions, antipatterns, skill text, memories. A lint is never built in the retro: it is an issue
+   (with any draft parked on a branch) for the next build that runs the full suite anyway, so the retro never waits on a
+   suite (owner, 2026-11-30: *"it's supposed to be 'what did we learn, document it and move on'"*). Then record each where they said — a docs MR
    for `antipatterns.md` or `review-questions.md`, an issue or a slate line for a lint, a memory for a working habit.
 
 ## Never
