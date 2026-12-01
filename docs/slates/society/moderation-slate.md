@@ -1435,7 +1435,12 @@ Requirements: [hiring-requirements](../../requirements/hiring-requirements.md) (
 §§ 25b–25d: *every* person-run employer reviews before hiring, moderators are not special (the owner: *"moderator or
 streetsweeper, you bet your ass I'm talking to them first"*); nobody is auto-joined to a guild; the unit is a
 **posting** that knows its jobs — several at one employer, the same job across employers, or kinds to be placed among —
-and an applicant fills it once and ticks the jobs they want (the Common App's shape).
+and an applicant fills it once and ticks the jobs they want (the Common App's shape). ⭐ **Moderators are hired through a hiring
+hall** (the owner: *"it should come from the moderators guild … then from there you'll get hired into one or more
+specific positions"*): you apply to join the Moderators' Guild (a minimal organization with an unpaid `member` seat, the
+founder as caretaker guild master); employers whose seats require guild membership appoint members from its roster,
+which shows each member's stated interests; the employer pays, the guild pays nothing. Employers appoint from the
+roster at launch (the owner).
 
 **Gap, preserved:** an **NPC employer reviewing applicants by its own temperament** (behavior.md's decision beat) —
 NPC-run houses keep instant hire until it is designed.
@@ -1445,6 +1450,7 @@ NPC-run houses keep instant hire until it is designed.
 | an opening | `Position` headcount − holders, derived; the help-wanted card | reuse; a seat says reviewed or hires on the spot |
 | who may apply | `Position.requires` (gigs, band) | reuse, unchanged — eligibility, not a guarantee |
 | who decides | the appointing authority (`PrincipalRef`), `house appoint` | reuse; `house appoint` also closes a pending application |
+| a guild | nothing (guild-slate UNBUILT) | **minimal** — an organization with a `member` seat and a roster; `requires` may name membership; the rest stays in guild-slate |
 | the posting | nothing (the help-wanted card is derived per seat) | **genuinely new** — a form row: title, lines, shared questions; seats name the postings they appear on |
 | the application | nothing (`JobApplyController` hires in one act) | **genuinely new** — one filled posting: ticked jobs, answers, a per-job outcome |
 | the questions | nothing (dialogue trees ask things of a player, `PromptApi.text`) | reuse the prompt; shared questions on the posting, supplements on the seat |
