@@ -179,6 +179,25 @@ suite('aether devices', () => {
   let dormUnit = '';
 
   /** Re-open A where it is (or at `where`), as a wizard when staging needs one. */
+  /**
+   * ⭐ Across a long clock jump both bodies are OFFLINE, and so frozen. Since
+   * cast-in-winter the world is cold, and a body standing online through
+   * days of jumps in thin clothes froze to death (found by the /finalize
+   * drive: core 294.6 K, then `alive: false`). `close()` only sends the
+   * frame, so wait for the logout to land before jumping.
+   */
+  async function awayFor(jump: () => Promise<unknown>): Promise<void> {
+    A.close();
+    B.close();
+    await new Promise((done) => setTimeout(done, 2_500));
+    await jump();
+    B = await Session.open(handleB);
+    await B.drainProse();
+    A = await Session.open(handleA);
+    await A.drainProse();
+    await say(A, 'wake');
+  }
+
   async function reopenA(opts: { where?: string } = {}): Promise<void> {
     A.close();
     A = await Session.open(handleA, opts.where ? { startLocation: opts.where } : {});
@@ -247,10 +266,10 @@ suite('aether devices', () => {
   it('5 · the room carries emotes to NPCs: Remy reacts', async () => {
     expect(await say(A, 'north')).toMatch(/Dave/i);
     // Remy works the swing shift on weekdays: an evening he is behind the bar.
-    await toHour(18, 22);
+    await awayFor(() => toHour(18, 22));
     for (let d = 0; d < 7 && !/tiefling|Remy/i.test(await say(A, 'look')); d++) {
       await nourish({ handle: nameA } as unknown as Session).catch(() => undefined);
-      await advanceWorldClock('24 hours');
+      await awayFor(() => advanceWorldClock('24 hours'));
     }
     expect(await say(A, 'look'), 'Remy is at the bar').toMatch(/tiefling|Remy/i);
     // Remy's greeting takes his attention as A walks in; let it pass.
@@ -345,7 +364,7 @@ suite('aether devices', () => {
 
   it('12 · a dorm room of A\'s own, its charger, and the charge rises', async () => {
     await funded(handleA, nameA);
-    await toHour(10, 14);
+    await awayFor(() => toHour(10, 14));
     await reopenA({ where: HALL_LOBBY });
     let t = await A.cmd('talk katie');
     if (t.status !== 'ok') t = await A.cmd('talk super');
@@ -517,7 +536,7 @@ suite('aether devices', () => {
 
   it('X12 · keys still open their doors; `wallet` lists the keychain on A\'s line', async () => {
     expect(await say(A, 'wallet')).toMatch(/Your line holds .*key/);
-    await toHour(10, 14);
+    await awayFor(() => toHour(10, 14));
     await reopenA({ where: HALL_LOBBY });
     // A reopened body may stand where it was saved (the corridor, or its own
     // room) rather than the lobby asked for: walk from wherever it is.
@@ -549,7 +568,7 @@ suite('aether devices', () => {
   }, 2_400_000); // a whole-world reboot: ~20 min on this machine
 
   it('X16 · light and look: the TPA terminal reads as before', async () => {
-    await toHour(10, 14);
+    await awayFor(() => toHour(10, 14));
     await reopenA({ where: GATE_A });
     expect(await say(A, 'look')).toMatch(/terminal/i);
   });
@@ -560,7 +579,7 @@ suite('aether devices', () => {
   it.fails('18 · light: the dorm room shows its charger by day', async () => {
     // ⚠ By day only: at night the dorm is pitch dark — its mana lamp ships
     // with an empty bay by design (TPA reform D5), before this build.
-    await toHour(10, 14);
+    await awayFor(() => toHour(10, 14));
     await reopenA({ where: HALL_LOBBY });
     // A reopened body may stand where it was saved (the corridor, or its own
     // room) rather than the lobby asked for: walk from wherever it is.
