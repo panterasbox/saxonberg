@@ -732,3 +732,28 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 6. **`StreamRelay.deliver` and `Events.RelayMessage` are open** — the same hole the retraction pair
    had until D25 gated it to `StreamLogic` and the relay: anyone holding the relay can put a line
    on a channel's tuned screens and overlays as any chatter.
+
+## 8.6 Hiring (plan, 2026-11-30) — [employment.md](../../subsystems/employment.md)
+
+1. **The location graph's attachments are becoming the general reverse index of authored references.** Hiring adds
+   `employer` (an out-of-fiction organization, anchored at the world), `advertiser` (seat → ad) and `hires-from`
+   (seat → guild). None is *attached to a place*. The registry holds the one sanctioned row scan and the dirty
+   wiring, which is why they went there; a named reverse-reference index would own all eight kinds.
+2. **`EmploymentLogic` is one singleton for the chart, the roster tick, wages, the house's stock sheet and now
+   applications** (2,544 lines before this build). Applications are a separable concern with their own record.
+3. **Two "told at sign-in" mechanisms** — moderation's `owedNotices` (derived from acts in force, printed every
+   entry) and hiring's (told-once marks on the row) — beside the aether's held lines. One *owed to this person*
+   read on entry would carry all three.
+4. **An organization cannot see its absent player holders** — `holdersOf`, `openingsFor` and `house roster` read
+   live bodies, because the `Employment` record lives on the person. Hiring's roster reads the application record
+   instead, which covers only seats filled through an application. A durable holder index is the real fix.
+5. **`realm` is the publisher's field and is read as the organization's** (in or out of the fiction), and only when
+   authored — its default also says `ooc`.
+6. **An organization is named three ways**: by path, by `findOrganization` (live ones only, a global name read) and
+   by `organizationNamed` among paths in hand. `treasury appropriate`, `house appoint` and `house roster at` each
+   pick differently ([one-resolution-rule-slate](./one-resolution-rule-slate.md) § 7).
+7. **No authority kind says "this person's character owns it"** for an authored row — `entity` needs a path nobody
+   can write for a player, so private bodies run by the founder borrow `office: prime-minister`.
+8. **Refusal wording**: `JobApplyController`, `ClockController` and the `house` controllers still word refusals in
+   code (`this.fail`); hiring's new refusals are reason rows, the old ones are not converted.
+
