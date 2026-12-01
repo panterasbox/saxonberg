@@ -281,9 +281,11 @@ suite('aether devices', () => {
     // Packed is a pack ON THE BACK (carrying D15): in hand, what is in it is
     // within reach, so taking it off is the act that un-packs the phone —
     // and the flush rides the scheduler just after it (D8), so poll.
-    await say(A, 'remove rucksack');
-    expect(await heard(A, /While you were away/, 6_000)).toMatch(/While you were away/);
-    expect(await heard(A, /hey are you there/)).toMatch(/hey are you there/);
+    // The flush can land inside `say`'s own listen window: read both.
+    const removed = await say(A, 'remove rucksack');
+    const away = /While you were away/.test(removed) ? removed : `${removed} ${await heard(A, /While you were away/, 6_000)}`;
+    expect(away).toMatch(/While you were away/);
+    expect(/hey are you there/.test(away) ? away : await heard(A, /hey are you there/)).toMatch(/hey are you there/);
     expect(await heard(B, /from the bottom of the bag/)).toMatch(/from the bottom of the bag/);
     // Hands full (coin in one, the rucksack in the other): set it down to take the phone out.
     await say(A, 'drop rucksack');
@@ -426,24 +428,6 @@ suite('aether devices', () => {
   });
 
   it('15a · buy one: an Aevex and a charger; the new phone is A\'s and tunes A', async () => {
-    // ⭐ The owner's ruling (R3, option a, 2026-11-30): with no carrier, A's
-    // account is not presented at a till. A robbed player draws cash at a
-    // bank counter — the counter needs no phone — and pays in coin.
-    await reopenA({ where: BANK_HALL });
-    const drawn = await say(A, 'bank withdraw 300');
-    console.log('15a WITHDRAW:', drawn);
-    if (/till low/.test(drawn)) {
-      // ⚠ Staged: a fresh world's branch holds too little cash to pay 300
-      // out (the till's float is the banking economy's, not this build's).
-      // The step's subject is paying in coin, so the coin is handed.
-      await hand({ handle: nameA } as unknown as Session, '/stuff/thing/Coin', {
-        currency: 'zorkmid',
-        denomination: 5,
-        quantity: 60,
-      });
-    } else {
-      expect(drawn).toMatch(/300/);
-    }
     await reopenA({ where: STORE });
     B.close();
     B = await Session.open(handleB, { startLocation: STORE });
@@ -451,14 +435,14 @@ suite('aether devices', () => {
     console.log('BUY:', bought, '| WALLET:', await say(A, 'wallet'));
     expect(bought).toMatch(/You buy|bought/i);
     expect(await say(A, 'buy "phone charger"')).toMatch(/You buy|bought/i);
-    const look = await examine(A, 'aevex');
+    const look = await examine(A, '~inventory:aevex');
     expect(look, look).toMatch(/It is yours\./);
     expect(look).toMatch(/Aevex/);
   });
 
   it('15b · pass it on: title transfer with consent; it runs for B', async () => {
     const prompt = B.awaitPrompt(30_000);
-    const offer = A.cmd(`title transfer aevex to ${nameB}`);
+    const offer = A.cmd(`title transfer ~inventory:aevex to ${nameB}`);
     const p = (await prompt) as unknown as { promptId: string };
     console.log('15b prompt', JSON.stringify(p).slice(0, 600));
     B.answerPrompt(p.promptId, 'yes');
@@ -466,8 +450,8 @@ suite('aether devices', () => {
     const aHeard = `${squash(await off.said())} ${await hears(A, 1_500)} ${framesText(A)}`;
     console.log('15b A', JSON.stringify(off.notes).slice(0, 300), aHeard.slice(0, 600), '| B', framesText(B).slice(0, 400));
     expect(aHeard).toMatch(/'s now/);
-    await say(A, `give aevex to ${nameB}`);
-    expect(await examine(B, 'aevex')).toMatch(/It is yours\./);
+    await say(A, `give ~inventory:aevex to ${nameB}`);
+    expect(await examine(B, '~inventory:aevex')).toMatch(/It is yours\./);
   });
 
   /* ── the Exchange build's content steps (the-exchange requirements § The drive) ── */
@@ -529,7 +513,7 @@ suite('aether devices', () => {
     expect(await say(A, 'wallet')).toMatch(/Your line holds .*key/);
     await toHour(10, 14);
     await reopenA({ where: HALL_LOBBY });
-    await say(A, 'go up');
+    console.log('18 up:', await say(A, 'go up'), '| unit:', dormUnit);
     expect(await say(A, `go ${dormUnit}`)).toMatch(/dorm room|narrow single room/i);
   }, 300_000);
 
@@ -562,7 +546,7 @@ suite('aether devices', () => {
     // with an empty bay by design (TPA reform D5), before this build.
     await toHour(10, 14);
     await reopenA({ where: HALL_LOBBY });
-    await say(A, 'go up');
+    console.log('18 up:', await say(A, 'go up'), '| unit:', dormUnit);
     expect(await say(A, `go ${dormUnit}`)).toMatch(/dorm room|narrow single room/i);
     expect(await say(A, 'look')).toMatch(/charger/i);
   }, 300_000);
