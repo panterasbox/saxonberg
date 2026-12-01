@@ -591,3 +591,25 @@ yet) is not judged by weight. The combat seconds are app settings
   cuts · `ShapedMixin` · `inventory` retired for `query --ledger` ·
   `directMove` retired · `shape` documents · `lint:data-ideas` /
   `lint:view-keys`) are recorded above and in the build's commits.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Moving a thing onto a body — `move` just works; a synonym for it does not exist
+> **ap** · reach `local:carrying` · guard `lint:carry-moves` · caught `commit` · live
+> **Rule:** Don't invent a synonym or branch around move for putting a thing on a body — ContainmentApi.move routes; seatInSlots to wear.
+
+| Don't | Do |
+|---|---|
+| A synonym for `move` (`receive`, `deliver`, `routeMove`, a `receive*` family, a helper that "puts it on a body properly") | `ContainmentApi.move(x, dest)` — **`move` is the one call; a carrier routes what arrives** (owner, 2026-11-13): it reaches the body — a hand, a pocket, a hook — and, when nothing on it takes the thing, the body moves it on into a bag it carries, else sets it down at its feet with a line; every step a true move with its own witnesses, nothing retargeted. A non-carrier destination is exact. |
+| Choosing a method by what the destination is (`isCarrying(dest) ? … : move(…)`), a pre-check (`canReceive`, deleted), or a `try/catch` around `move` to find out | just `move`. **Nothing goes around the routing** (owner, 2026-11-15: `directMove` retired; a refusing form and any new name for it rejected). A handed act (`buy`, `give`, a withdrawal, a reclaim) writes the money, then `move`s the goods; what the recipient cannot carry is set down at their feet with the routing's line — honest, nothing lost. To ASK, `carrier.wouldSetDown(x)` (`get`'s refusal of a pick-up that would only be set back down). `lint:carry-moves` holds the name and the `isCarrying(x) ? … : move(…, x)` branch at 0. |
+| Hand-writing a made thing's fallback (`move to the maker, else move here` + a *you set it down* line) | plain `move(made, maker)` — the routing sets it down and says so; a path that wants somewhere else (the bench) moves it there explicitly |
+| `move` then `occupyAll` to put a garment on | `body.seatInSlots(garment, claim)` — *wear it* is a seating, said exactly |
+
+Owner (size and carrying W8): *"every time you invent a synonym for
+`move()` you're making it harder for everyone else in the game"* — and
+*"the one thing I don't want is for move to lie."* Nothing sits loose on a
+body (`Creature.arrivalFor`, every body, fail closed); a body that does
+not carry (a fish, a wolf) has no honest place, so `move` throws. See
+[carrying.md](./carrying.md).

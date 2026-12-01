@@ -59,8 +59,9 @@ behavior. Read the relevant doc before editing in its area.
   slate checklist and the two ratified essence sentences).
 - [docs/architecture.md](./docs/architecture.md) — three-layer
   architecture, Manager vs Api, mixin organization, file structure
-- [docs/antipatterns.md](./docs/antipatterns.md) — patterns to avoid,
-  with the correct alternative for each (lookup-table style)
+- [docs/antipatterns.md](./docs/antipatterns.md) — patterns to avoid:
+  the INDEX (read its Universal rules in full, then the layer you touch);
+  each entry ranked by reach · caught · guard and kept in its home
 - [docs/ref-shapes.md](./docs/ref-shapes.md) — how a field points at
   other Stuff, declared in `static fieldMeta` on two axes (`ref` —
   **identity** path-string vs **instance** live ref — and, for

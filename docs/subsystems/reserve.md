@@ -154,3 +154,40 @@ it.
 ## History
 
 - **Sleep build (2026-11-30, MR !756).** A `sleep` reserve (`SLEEP_RESERVE_KEY`, 100 = fully slept, no floor effect) installs on every `Character`, not in `defaultBiological()`: animals carry none yet (organism-sleep-slate). See [sleep.md](./sleep.md).
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Raw keyed reserve reads outside the owning substrate
+> **ap** · reach `local:reserve` · guard `judgment` · caught `review` · live
+> **Rule:** Don't read getReserve('key') from outside its owner — call the owner's reconciled domain reader (getMana, getEndurance, ...).
+
+**Don't:**
+
+```typescript
+// another subsystem / authored content reading a body's pool
+const pool = target.getReserve('mana');       // stale — skips the recovery reconcile
+const tired = actor.getReserve('endurance');  // key + unit are tribal knowledge
+```
+
+**Do:**
+
+```typescript
+const pool = target.getMana();          // CasterMixin — reconciled, key-free, null for a non-caster
+const tired = actor.getEndurance();     // Creature — the biological trio (satiation/hydration too)
+const fuel = log.getFuelRemaining();    // Combustible — the original exemplar
+```
+
+The keyed `Reserved` surface (`getReserve`/`adjustReserve`) is each
+owning substrate's **internal plumbing** — some owners hook it with
+their reconcile (metabolism), some don't (magic), so an outside caller
+can't know whether a raw read is fresh. The **contract surface** is the
+owner's domain reader, which bundles whatever reconcile-on-read the
+owner needs and is what the author-facing docs surface
+(`callable == visible`). The full instance → owner → reader index lives
+in the reserve landscape table at the top of `lib/reserve/Reserved.ts`; a new
+authored reserve ("charge", "essence") installs in its owning mixin,
+fronts itself with a reader, and adds a row there. Same-host sibling
+drains (Vitals' limp cost, LoadBearing's traversal drain spending
+`endurance`) are the body's own internal economy and stay keyed.
