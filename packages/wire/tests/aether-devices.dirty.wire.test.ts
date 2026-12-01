@@ -183,6 +183,10 @@ suite('aether devices', () => {
     A.close();
     A = await Session.open(handleA, opts.where ? { startLocation: opts.where } : {});
     await A.drainProse();
+    // ⭐ Since the sleep build an offline body sleeps through its absence,
+    // and this drive jumps the clock while A is away: A wakes, as a player
+    // coming back would (a no-op when already awake).
+    await say(A, 'wake');
   }
 
   beforeAll(async () => {
@@ -391,6 +395,7 @@ suite('aether devices', () => {
     // charge across the gap must survive that (found by this step).
     await advanceWorldClock('2 hours');
     A = await Session.open(handleA);
+    await say(A, 'wake'); // slept through the absence (the sleep build)
     await say(A, 'get phone');
     expect(chargeOf(await examine(A, 'phone'))).toBe(100);
   });
@@ -404,6 +409,7 @@ suite('aether devices', () => {
     // B first: A's held line re-runs at A's enter, and must find B there.
     B = await Session.open(handleB);
     A = await Session.open(handleA);
+    await say(A, 'wake'); // slept through the absence (the sleep build)
     expect(await examine(A, 'phone')).toMatch(/Hollis Pal/i);
     B.clearCaptures();
     const back = `${await say(A, 'switch phone on', 2_000)} ${framesText(A)}`;
@@ -533,6 +539,7 @@ suite('aether devices', () => {
     B.close();
     await restartWorld();
     A = await Session.open(handleA, { startLocation: GATE_A });
+    await say(A, 'wake'); // slept through the absence (the sleep build)
     const apps = await say(A, 'apps');
     expect(apps).toMatch(/Installed: .*Goodkin/);
     expect(apps).not.toMatch(/Messages.*Messages/);
