@@ -358,18 +358,29 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   it.skipIf(!NIGHT)('11 · logout is a night', async () => {
     await say(wiz, 'testharness soil bed all 0');
     await say(wiz, 'testharness soil floor all 0');
-    const dee = await person('dee', HALL);
-    await nourish(dee.s);
-    await hours(15, dee.s);
-    expectOk(await dee.s.cmd('lie bed'));
-    await signOut(dee.s);
-    await advanceWorldClock('8 hours');
-    const back = await reopen(dee.handle);
-    const said = await told(back);
-    log('11', said);
-    expect(said).toMatch(/You slept well\./);
-    expect((await row(back)).sleepiness).toBeUndefined();
-    expect(await say(back, 'look')).toMatch(/bed/);
+    // ⭐ A good night is a warm one: the testbed's own air runs 5–12 °C,
+    // cold enough to spoil a night even in the bed (step 10 reads `cold`),
+    // so the room is held at a mild 20 °C for this night (found by the
+    // finalize drive). Step 12 is the cold night.
+    expectOk(await wiz.cmd(`testharness air-pin 293 --at ${HALL}`));
+    try {
+      const dee = await person('dee', HALL);
+      await nourish(dee.s);
+      await hours(15, dee.s);
+      expectOk(await dee.s.cmd('lie bed'));
+      await signOut(dee.s);
+      await advanceWorldClock('8 hours');
+      const back = await reopen(dee.handle);
+      const said = await told(back);
+      log('11', said);
+      expect(said).toMatch(/You slept well\./);
+      expect((await row(back)).sleepiness).toBeUndefined();
+      expect(await say(back, 'look')).toMatch(/bed/);
+      // Up and out of the bed: the next steps lie in it.
+      await say(back, 'stand');
+    } finally {
+      await wiz.cmd(`testharness air-unpin --at ${HALL}`).catch(() => undefined);
+    }
   }, 600_000);
 
   it.skipIf(!NIGHT)('12 · a bad night — on the ground, in your armor, cold', async () => {
@@ -378,12 +389,17 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     await nourish(eve.s);
     await hand(eve.s, MAIL);
     expectOk(await eve.s.cmd('wear hauberk'));
+    // ⚠ Dressing takes time (an engagement): the command answers at once and
+    // the mail goes on after. Lying down first interrupts it, and the night
+    // is slept holding the hauberk (found by the finalize drive).
+    expect(await awaitFrame(eve.s, /You put on .*hauberk/, 60_000)).toMatch(/You put on .*hauberk/);
     expectOk(await eve.s.cmd('lie'));
     await signOut(eve.s);
     await advanceWorldClock('8 hours');
     const back = await reopen(eve.handle);
     const said = await told(back);
     log('12', said);
+    expect(await say(back, 'inventory')).toMatch(/Worn:.*hauberk/s);
     expect(said).toMatch(/You slept badly/);
     expect(said).toMatch(/on the ground/);
     expect(said).toMatch(/in your armor/);

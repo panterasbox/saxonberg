@@ -9,7 +9,8 @@ data:
   register: indefinite
   longDescription: A plain bed with a deep mattress and heavy blankets.
   restQuality: 2.0
-  warmth: 5
+  # The shipped bed's quilt (sleep D9; see stuff/thing/fixture/bed).
+  warmth: 12
   mass: 80
   staticSlots:
     - name: 'lie:1'
