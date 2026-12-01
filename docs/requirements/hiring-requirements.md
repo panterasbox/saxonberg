@@ -308,8 +308,9 @@ seats on one posting, *Shop hands*, and the bar (NPC-run).
    that job reads *appointed*. Iffy can `mod mute` (the seat's grant works).
 8. *instant · player* — The founder `house decline`s the show moderator job with a note; Iffy, logged out first, sees
    the decline and the note at sign-in, once.
-9. *instant · staged* — The shopkeeper's *Shop hands* posting lists two jobs at the one shop; a second staged posting also titled *Moderators* (by the shopkeeper) makes `job apply moderators` show both, numbered, with who posted each. Bea applies for both;
-   the shop's help-wanted card names the posting.
+9. *instant · staged* — The shopkeeper's *Shop hands* posting lists two jobs at the one shop; the shop's help-wanted
+   card names it. Bea applies through it for both jobs. A second staged posting the shopkeeper also titles
+   *Moderators* makes `job apply moderators` show both, numbered, each with who posted it — the title reserves nothing.
 10. *instant · player* — Each employer sees only its own: the shopkeeper cannot read or decide the Moderators
     application; the founder cannot read Bea's *Shop hands* application.
 11. *instant · player* — The shopkeeper appoints Bea to one job and declines the other with no note: Bea is told both;
