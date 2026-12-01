@@ -600,6 +600,21 @@ gates (none rose; `lint:openings` red on a one-sided `hiredBy`, then green). Dri
 appropriation's account; steps 14, 15, 17; `employment.md`, `moderation.md`, `document-store.md` (the kind), the
 collection's help topic. Commit `feat(hiring): W5 — Bobalu Smallberries Productions`.
 
+✅ **done (`525bb5704`).** As planned: the company row (terminus; `label`, `founder`, `realm: ooc`, `banksAt: goodkin`
+as the city budget authors it, no premises; `show-moderator` with `wageRate: 1` — minor units are whole zorkmids, so
+`payPhrase()` reads *1 zorkmid a game-hour*, G8) and its `hiredBy` entry; D11 in `clockImpl`; D12 in
+`BankingLogic.appropriateImpl` (P5 — the logic, not the controller; it loads the payee by identity path and opens
+by `EmploymentApi.operatingAccountOf`), which also widens **`Locality`'s street-lighting appropriation** (the one other
+caller) to a supplier that never traded — the same door, intended. The seat has **no `label`**: the screen shows no
+line under the company (G16 reads the label), so W6 renders none. The `hires` help topic is harvested from
+`schema/hires.yaml` (W2) — nothing to add. ⚠ **P16 gap:** no player read shows a premises-less business's balance
+(`house pnl`/`book` resolve the house where you stand; `wallet use house` is ambiguous for the founder), so step 14
+proves the leg by the treasury's fall (500 + advances) and step 15 by Iffy's wage, read at the Goodkin hall; a name
+resolves only a live organization, so step 14 runs `job ads` first. Runs: `apply-clock` (24; the four D11 tests fail
+without the change), `bootstrap.reserve` (15; the D12 test fails without it), terminus (31 files, 195),
+`test:near` (561 files green), tsc (server, wire), 25 lint gates (none rose; `lint:openings` red on a one-sided
+`requires.member`, then green). Drive steps 1's line, 14, 15, 16's `help clock`, 17 written, not run.
+
 **W6 — the front page's hiring block** (D15, D16). Server: `frontHiring`; the `FrontHiring` types;
 `FrontRoutes`' slice and `hiringRow`; `job ad`'s path form (G15). Client: `front/Hiring.tsx` in Make's
 `ChamberBody`; the `ad` fact in `services/arrival.ts` and the one send on entry. test-fixtures: a staged second
