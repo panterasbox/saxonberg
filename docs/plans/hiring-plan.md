@@ -498,6 +498,17 @@ tests for each coercion, mode, the founder arm and each one-sided pair (dropped 
 and red on a fixture per agreement; nothing reachable changed. Commit `feat(hiring): W1 — the seat says how it is
 filled`.
 
+✅ **done (`863975db0`).** As planned, plus: `Ad`/`Question` validate in a public **constructor**, not `fromData`
+(`lint:lib-statics` ratchet — the `Opening` precedent); an ad's `realm` accepts only `ooc` (absent = in the fiction),
+because refusing against `RELEASE_REALMS` rose `lint:closed-vocabularies`; any-of answers name a choice through
+`GrammarApi.nameAmong` (`lint:hand-matchers` refused a hand compare). `Question` data is `{ask, kind?, choices?,
+optional?}`; `accept()` returns a structured failure (`empty · not-yes-no · not-a-choice`) and **no words** — W2
+words them (G8). `requirementRefusal` adds verdict kind `member` (`JobApplyController`'s `default` arm words it until
+W2). `lint:openings` also refuses two membership seats on one row and reads every seat/ad through the runtime
+classes; `check-openings.ts` now exports `hiringFindings` and runs `main()` only as a script. Ad paths confirmed:
+`<pack root>/ads/<leaf>` (`PackLogic`: `root + /ads/…`), so terminus ships `/world/terminus/ads/…`. Census
+re-derived by script: 58 seats / 39 rows, all stamped. No drive steps (inert); the drive file starts in W2.
+
 **W2 — applying** (D1, D9). Schema doc + `gen:schema`; `Hire.ts`; `boardAt`, `adNamed`, `considerAd`,
 `fileApplication`, `applicationsMine`, `withdraw`; `job ads|ad|apply|application|withdraw`; `apply()`'s new verdicts;
 `Opening.via` and the card; `job.yaml` help; test-fixtures: two staged shops, *Shop hands*, *Market Street hands*,
