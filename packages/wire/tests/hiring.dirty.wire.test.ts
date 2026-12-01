@@ -37,7 +37,17 @@
  *   Constabulary's chart), 6 (the guild's roster shows Iffy's *wants*; Bea is
  *   refused it), 7 (Iffy appointed constable, told, and can `mod mute`) and
  *   step 12's title tie with the guild's ad. ⚠ Written, NOT run in W4 (no
- *   world boots in this phase). The show-moderator line of step 1 is W5's.
+ *   world boots in this phase).
+ * - **W5** — Bobalu Smallberries Productions (the `terminus` pack's company,
+ *   founder-owned, no premises, one show-moderator seat hired from the
+ *   guild), and with it step 1's show-moderator line, steps 14 (the
+ *   founding appropriation opens the company's account — G5: the opening
+ *   advance may land beside it — and the Office of the Prime Minister's
+ *   release declares the conflict), 15 (*short*: Iffy appointed show
+ *   moderator, clocks on from the lounge, two game-hours pass with Iffy
+ *   connected, `clock off` pays about 2z), step 16's `help clock` clause,
+ *   and 17 (*staged*: a restart; every hiring fact reads back).
+ *   ⚠ Written, NOT run in W5 (no world boots in this phase).
  *
  * People: the founder (owner of the staged tannery), the shopkeeper (a
  * player on the testbed committee — the staged chandlery's appointing
@@ -58,7 +68,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, expectOk } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, restartWorld, SERVER_URL } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -97,6 +107,19 @@ const GUILD_ASKS = [
   'Off-platform handles (Twitch, Discord, YouTube) — optional. Press enter to skip.',
 ] as const;
 const CONSTABULARY = '/compact/constabulary';
+/** Plan D10's path for the show's company (W5, the `terminus` pack). */
+const COMPANY = '/stuff/idea/Business/bobalu-smallberries-productions';
+/** The Office of the Prime Minister — it publishes the founding release. */
+const EXECUTIVE = '/compact/executive';
+/** Where Iffy clocks on from: the lounge, which the company does not operate. */
+const LOUNGE = '/world/lounge/place/lounge';
+/** A Goodkin branch, where a worker's balance is read (`bank` banks here). */
+const BANK_HALL = '/world/terminus/counting-houses/banking-hall';
+/** The founding release (requirements § Surface decisions; moderation-slate § 25d). */
+const FOUNDING_HEADLINE = 'Founding appropriation to Bobalu Smallberries Productions';
+const FOUNDING_BODY =
+  "500 zorkmids from the treasury to Bobalu Smallberries Productions, founding capital for the show's moderation; " +
+  'enacted by the founder, who owns the recipient; open to the first legislature\'s review.';
 const BAR = '/world/lounge/place/bar';
 const TESTBED = '/world/testbed';
 
@@ -163,6 +186,10 @@ let bea: Session;
 let cal: Session;
 let bartender: Session | undefined;
 let iffy: Session | undefined;
+/** W5's step 17: an applicant whose application is still waiting at the restart. */
+let dee: Session | undefined;
+/** Bea's *Market Street hands* application (step 11) — step 17 reads it back. */
+let marketStreetApp = '';
 /** Bea's *Shop hands* application (step 10). */
 let shopHandsApp = '';
 /** ⚠ Filled by W4's step 2: Iffy's guild application, and what the founder heard when it landed. */
@@ -186,9 +213,9 @@ suite('hiring — an ad, an application (W2)', () => {
   afterAll(async () => {
     // Whatever is still waiting from this run is withdrawn, so a rerun's
     // one-application-per-ad check starts clean.
-    for (const s of [bea, cal]) await s?.cmd('job withdraw').catch(() => undefined);
+    for (const s of [bea, cal, dee]) await s?.cmd('job withdraw').catch(() => undefined);
     await bartender?.cmd('job quit').catch(() => undefined);
-    for (const s of [founder, shopkeeper, bea, cal, bartender, iffy]) if (s?.isOpen()) s.close();
+    for (const s of [founder, shopkeeper, bea, cal, bartender, iffy, dee]) if (s?.isOpen()) s.close();
     console.log(`\n── hiring drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -289,6 +316,7 @@ suite('hiring — an ad, an application (W2)', () => {
       mine.text,
     )?.[1];
     expect(app, mine.text).toBeDefined();
+    marketStreetApp = app!;
 
     // ⭐ The shopkeeper: the chandlery's runner, and NOTHING of the tannery.
     const shopList = await say(shopkeeper, 'house applications');
@@ -382,7 +410,10 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(t, t).not.toMatch(/Nobody sizes you up/);
       expect(t, t).not.toMatch(/could also pass you over/);
     }
-    note('step 16: the help describes ads, reviewed hiring and guild-hired seats');
+    // G9: one clause — a house with no premises clocks on from anywhere.
+    const clock = await say(bea, 'help clock', 1_000);
+    expect(clock.text, clock.text).toMatch(/unless it has no premises at all, when you clock on from anywhere/);
+    note('step 16: the help describes ads, reviewed hiring and guild-hired seats; `help clock` says a house with no premises clocks on anywhere');
   }, 60_000);
 
   /**
@@ -393,7 +424,7 @@ suite('hiring — an ad, an application (W2)', () => {
    * number) and `founderHeard` (what the founder, signed in, heard when it
    * landed). Written, not run.
    */
-  suite('hiring — Iffy joins the guild (steps 1–8)', () => {
+  suite('hiring — Iffy joins the guild (steps 1–8), and the show pays her (14, 15)', () => {
     beforeAll(async () => {
       iffy ??= await Session.open(uniqueHandle('hire-iffy'), { startLocation: MARKET });
     }, 120_000);
@@ -404,7 +435,10 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(ads.text, ads.text).toMatch(/\d+ Moderators' Guild — by the Moderators' Guild: member/);
       expect(ads.text, ads.text).toContain('Openings:');
       expect(ads.text, ads.text).toContain("constable — the Constabulary: hires members of the Moderators' Guild");
-      // ⚠ The show moderator's line is W5's (its row lands there).
+      // W5: the company's seat, its pay by the seat's own `payPhrase()` (G8).
+      expect(ads.text, ads.text).toContain(
+        "show moderator — Bobalu Smallberries Productions: hires members of the Moderators' Guild · 1 zorkmid a game-hour",
+      );
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
 
       const ad = await say(iffy!, `job ad ${n}`);
@@ -417,7 +451,7 @@ suite('hiring — an ad, an application (W2)', () => {
       );
       expect(ad.text, ad.text).toContain('Job: member — reviewed by the guild master.');
       expect(ad.text, ad.text).toContain('Questions: 6, plus 1 optional.');
-      note(`step 1: the guild's ad is #${n} for Iffy; the constable seat hires members of the guild`);
+      note(`step 1: the guild's ad is #${n} for Iffy; the constable and show-moderator seats hire members of the guild`);
     }, 120_000);
 
     it("step 2 [instant · player] — Iffy `job apply`s, picks constable and show moderator, answers each question once; told *Applied to join the Moderators' Guild*", async () => {
@@ -583,5 +617,168 @@ suite('hiring — an ad, an application (W2)', () => {
       );
       note(`step 8: Bea's application ${app!} declined with a note while signed out; told once at sign-in; refused the constable seat`);
     }, 240_000);
+
+    it("step 14 [instant · player] — the founder appropriates 500z to Bobalu Smallberries Productions; the Office of the Prime Minister's release declares the conflict", async () => {
+      // ⚠ A payee is named among LIVE organizations (plan § Reachability
+      // wiring): `job ads` stands the out-of-fiction employers up.
+      await say(founder, 'job ads');
+      const held = (t: string): number => Number(/holds: (\d+)/.exec(t)?.[1] ?? NaN);
+      const advanced = (t: string): number => Number(/opening advances outstanding: (\d+)/.exec(t)?.[1] ?? NaN);
+      const book0 = (await say(founder, 'treasury')).text;
+      const appropriated = await say(founder, 'treasury appropriate 500 to bobalu-smallberries-productions');
+      expectOk(appropriated.r);
+      expect(appropriated.text, appropriated.text).toContain(
+        'The Treasury appropriates 500 zorkmids to Bobalu Smallberries Productions. The supply is unchanged.',
+      );
+      // ⭐ D12: the company had no account; the appropriation opened it by
+      // the shipped door. G5: the opening advance may land beside the leg,
+      // so the treasury falls by the 500 plus whatever it advanced.
+      const book1 = (await say(founder, 'treasury')).text;
+      expect(held(book0) - held(book1), `${book0}\n${book1}`).toBe(500 + (advanced(book1) - advanced(book0)));
+
+      // The public record: the Office publishes the law, the conflict declared.
+      await founder.cmd(`house appoint me to communications-director at ${EXECUTIVE}`);
+      expectOk(await founder.cmd(`press post "${FOUNDING_HEADLINE}" --as ${EXECUTIVE} --body "${FOUNDING_BODY}"`));
+      const room = (await (await fetch(`${SERVER_URL()}/api/press/releases`)).json()) as Array<{
+        headline: string;
+        body: string;
+        publisher: string;
+      }>;
+      const release = room.find((r) => r.headline === FOUNDING_HEADLINE);
+      expect(release, JSON.stringify(room.map((r) => r.headline))).toBeDefined();
+      expect(release!.publisher).toBe(EXECUTIVE);
+      expect(release!.body).toContain('enacted by the founder, who owns the recipient');
+      expect(release!.body).toContain("open to the first legislature's review");
+      note('step 14: 500z appropriated to Bobalu Smallberries Productions (its account opened at the act); the founding release is in the press room');
+    }, 120_000);
+
+    it('step 15 [short · player] — the founder appoints Iffy show moderator; Iffy clocks on from the lounge; two hours pass; `clock off` pays about 2z', async () => {
+      const appointed = await say(founder, `house appoint ${iffy!.handle} to show-moderator at ${COMPANY}`);
+      expectOk(appointed.r);
+      expect(appointed.text, appointed.text).toMatch(
+        new RegExp(`${named(iffy!)} is now show moderator at Bobalu Smallberries Productions\\.`, 'i'),
+      );
+      const told = await iffy!.listen(800, { sinceDrain: true });
+      expect(told, told).toContain("You've been appointed show moderator at Bobalu Smallberries Productions.");
+
+      // Iffy's balance, read at a Goodkin branch (`bank` banks where you stand).
+      const handle = iffy!.handle;
+      const balance = async (): Promise<number> => {
+        if (iffy?.isOpen()) iffy.close();
+        iffy = await Session.open(handle, { startLocation: BANK_HALL });
+        const said = (await say(iffy, 'bank')).text;
+        return Number(/balance is (\d+)/i.exec(said)?.[1] ?? 0);
+      };
+      const before = await balance();
+
+      // ⭐ D11: the company has no premises, so the lounge is as good as anywhere.
+      iffy!.close();
+      iffy = await Session.open(handle, { startLocation: LOUNGE });
+      const on = await say(iffy, 'clock on');
+      expectOk(on.r);
+      expect(on.text, on.text).toContain('You clock on at Bobalu Smallberries Productions. 1 zorkmid a game-hour.');
+      // Two game-hours, Iffy connected throughout (signing out ends the shift).
+      await advanceWorldClock('2 hours');
+      expect(iffy.isOpen()).toBe(true);
+      const off = await say(iffy, 'clock off');
+      expectOk(off.r);
+      expect(off.text, off.text).toContain('You clock off at Bobalu Smallberries Productions. The wage settles to your account');
+      const after = await balance();
+      // About 2z: the rate times the game-hours stood (the clock may run a little past two).
+      expect(after - before, `before ${before}, after ${after}`).toBeGreaterThanOrEqual(2);
+      expect(after - before, `before ${before}, after ${after}`).toBeLessThanOrEqual(3);
+      iffy.close();
+      iffy = await Session.open(handle, { startLocation: MARKET });
+      note(`step 15: Iffy appointed show moderator, clocked on from the lounge, paid ${after - before}z for two game-hours`);
+    }, 240_000);
+  });
+  /**
+   * ⭐ **Step 17 — a restart** (*staged*). Set up first, so every kind of
+   * fact is standing when the world stops: a waiting application with its
+   * answers (Dee, to the guild), a waiting sign-in notice (Dee files while
+   * the founder is signed out), a decided job with a note not yet told
+   * (the shopkeeper declines Bea's runner while she is signed out). Then
+   * everything reads back: those, Bea's decided jobs, Iffy's membership and
+   * her two appointments.
+   */
+  suite('hiring — a restart (step 17)', () => {
+    it('step 17 [staged] — restart the world; applications, answers, interests, ticked and decided jobs, notes, membership, appointments and waiting notices all read back', async () => {
+      expect(marketStreetApp, 'step 11 sets it').not.toBe('');
+      expect(guildRun.iffyApp, 'step 2 sets it').not.toBe('');
+      const deeHandle = uniqueHandle('hire-dee');
+      dee = await Session.open(deeHandle, { startLocation: MARKET });
+
+      // The founder signs out; Dee applies to the guild — owed a sign-in count.
+      founder.close();
+      const ads = await say(dee, 'job ads');
+      const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
+      const applied = await applyWith(dee, `job apply ${n}`, [
+        'the floor',
+        'a forum, a year',
+        'the regulars deserve a quiet room',
+        'mute the louder one and ask both what happened',
+        'no',
+        'yes',
+        'dee on Twitch',
+      ]);
+      expectOk(applied.r);
+      const deeApp = /(\d+) Moderators' Guild — member at the Moderators' Guild: waiting/.exec(
+        (await say(dee, 'job application')).text,
+      )?.[1];
+      expect(deeApp).toBeDefined();
+
+      // Bea signs out; the shopkeeper declines her runner with a note.
+      const beaHandle = bea.handle;
+      bea.close();
+      const declined = await say(shopkeeper, `house decline ${marketStreetApp} --note "We filled the mornings."`);
+      expectOk(declined.r);
+
+      const iffyHandle = iffy!.handle;
+      for (const s of [shopkeeper, cal, dee, iffy, bartender]) if (s?.isOpen()) s.close();
+      const stop = await restartWorld();
+      expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
+
+      // The founder: the count line at sign-in, once; Dee's application whole.
+      founder = await Session.open('founder', { startLocation: MARKET });
+      const atDoor = squash(`${founder.arrival()} ${await founder.listen(1_000, { sinceDrain: true })}`);
+      expect(atDoor, atDoor).toMatch(/\d+ applications? (is|are) waiting for you\. \(`house applications`\)/);
+      const read = await say(founder, `house application ${deeApp!}`);
+      expect(read.text, read.text).toContain("For: member at the Moderators' Guild");
+      expect(read.text, read.text).toContain('What would you like to do? the floor');
+      expect(read.text, read.text).toContain('Why do you want to? the regulars deserve a quiet room');
+      expect(read.text, read.text).toContain('dee on Twitch');
+
+      // Bea: the decline and its note at sign-in; every decided job as it was.
+      bea = await Session.open(beaHandle, { startLocation: MARKET });
+      const beaDoor = squash(`${bea.arrival()} ${await bea.listen(1_000, { sinceDrain: true })}`);
+      expect(beaDoor, beaDoor).toContain(
+        'Your application through Market Street hands was declined for runner at the testbed chandlery. The note: "We filled the mornings."',
+      );
+      const beaMine = await say(bea, 'job application');
+      expect(beaMine.text, beaMine.text).toContain(
+        `${shopHandsApp} Shop hands — hand at the testbed chandlery: appointed; porter at the testbed chandlery: declined`,
+      );
+      expect(beaMine.text, beaMine.text).toContain(
+        `${marketStreetApp} Market Street hands — runner at the testbed chandlery: declined; hand at the testbed tannery: declined`,
+      );
+      expect(beaMine.text, beaMine.text).toContain("Moderators' Guild — member at the Moderators' Guild: declined");
+
+      // Iffy: still a member, with her stated interests; both appointments hold.
+      iffy = await Session.open(iffyHandle, { startLocation: MARKET });
+      const iffyMine = await say(iffy, 'job application');
+      expect(iffyMine.text, iffyMine.text).toContain(
+        `${guildRun.iffyApp} Moderators' Guild — member at the Moderators' Guild: appointed`,
+      );
+      const roster = await say(founder, 'house roster at the-moderators-guild');
+      expect(roster.text, roster.text).toMatch(new RegExp(`${named(iffy)} since .+? wants: constable, show moderator`, 'i'));
+      const constables = await say(founder, `house roster at ${CONSTABULARY}`);
+      expect(constables.text, constables.text).toMatch(new RegExp(named(iffy), 'i'));
+      const company = await say(founder, `house roster at ${COMPANY}`);
+      expect(company.text, company.text).toMatch(new RegExp(named(iffy), 'i'));
+      const on = await say(iffy, 'clock on');
+      expect(on.text, on.text).toContain('You clock on at Bobalu Smallberries Productions.');
+      expectOk(await iffy.cmd('clock off'));
+      note(`step 17: after a restart — Dee's application ${deeApp!} with its answers, the founder's waiting count, Bea's decided jobs and her note, Iffy's membership and both seats all read back`);
+    }, 600_000);
   });
 });

@@ -166,6 +166,7 @@ becomes a tagged `PrincipalRef`:
 | `seat` | `GovernmentApi.holdsSeat` | no |
 | `committee` | `CompactApi.isCommitteeMember` | **no** — the founder sits on no committee (wizard-axis D18); an organization-held extent resolves through the organization's chart, so the executive's committee passes its PM |
 | `owners` | the majority holder of an organization's cap table | only if the majority holder's own authority does |
+| `founder` | `CompactApi.isFounder` — the account's credential, so any of the founder's bodies | **yes — it is the founder** |
 
 ⭐ **Staff follows the seat.** Because the authority *is* the office, a
 handover moves who may appoint **with no employment or roster record
@@ -194,6 +195,14 @@ operator override is the PM seat, below.)
 override layered *on top of* an authority (`isProprietorOf`'s
 `CompactApi.holdsOffice(subject, 'prime-minister')` arm — the Prime
 Minister as operator), never an appointing authority in its own right.
+
+⭐ **`founder` names a private owner, not an operator override** (hiring
+D13, 2026-12). `{kind: founder}` carries no other field; it is how a row
+says *the founder owns this* — the Moderators' Guild and Bobalu
+Smallberries Productions — because no row can author a player's avatar
+identity as an `entity`. It does not move with a seat (that is `office`)
+and it has no handover. ⚠ A private owner who is anyone else still has no
+kind.
 
 ⚠ **No seed edits were needed.** `Authority.fromData` reads a bare string
 as `{kind: 'entity', path}` — the legacy shape, same value under the new
@@ -631,7 +640,8 @@ nothing can decrement it wrong: a hire closes it, a `job quit` reopens it, a
 ever advertised, which is every seat that does not author it.
 
 `Position.requires` is what the seat asks of an applicant, and ⛔ **the
-vocabulary is CLOSED**: `{ gigs, discipline, band }`. A hiring criterion
+vocabulary is CLOSED**: `{ gigs, discipline, band, member }` (`member` —
+membership of a guild — since the hiring build; below). A hiring criterion
 judges a PERSON, so lens 7 (governance) applies — name the criterion
 and name the appeal (⭐ this closed vocabulary is the worked example in
 [lenses/25-judgment.md](../lenses/25-judgment.md), and its refusal of
@@ -695,6 +705,105 @@ browser until the live drive found it. See
   through the roster tick's own off-transition, invoked by the holder.
   ⚠ A rostered NPC is untouched: the tick iterates assignments and an
   applicant has none.
+- ⭐ **A house with no premises clocks on anywhere** (hiring D11). The
+  candidates are the houses operating the room, plus the actor's employers
+  that are Businesses with an empty `operatingLocations` (each loaded off
+  the actor's own record). Two candidates still refuse `ambiguous-house`,
+  and `clock on at <house>` answers it. Bobalu Smallberries Productions is
+  the shipped one: its show moderators clock on from wherever they are.
+
+## ⭐⭐ Hiring — ads, applications and guilds (the hiring build, 2026-12)
+
+**A seat says how it is filled** — `Position.hiring`:
+
+| mode | who fills it |
+|---|---|
+| `on-the-spot` | `job apply` takes the first opening at once (the shipped behavior) |
+| `reviewed` | an application through an ad that names the seat; its appointing authority decides |
+| `members` | the employer appoints from a guild's members; nobody applies to the seat itself |
+
+Absent, `hiringModeOf` derives it: **on the spot** when the authority is
+unauthored or an `entity` that is not an avatar identity (an NPC
+proprietor — the test `closedSignImpl` uses), **reviewed** otherwise. The
+58 person-run seats that could open when the build landed are stamped
+`hiring: on-the-spot`; `lint:openings` holds that a person-run seat that
+can open states its mode or names an ad.
+
+**An ad** is a document of kind `ad` (`lib/employment/Ad.ts`), shipped at
+`<pack root>/ads/<leaf>`: a `title`, its `lines`, shared `questions`
+(`lib/employment/Question.ts` — `text`, `yes-no`, `any-of`; `optional`),
+`postedBy`, `jobs: [{organization, position}]` and, for an ad read from
+anywhere, `realm: ooc`. ⭐ **Every relation is authored on both rows and
+counts only when both agree** (D8): a job is on an ad only when its seat's
+`ads` names the ad back; an ad is read from anywhere only when its poster's
+row is `realm: ooc` too. A one-sided pair is silent at the act and fails
+`lint:openings` before boot. In the fiction, ads are found by reference
+from where you stand (`noticesAt(here)` → the houses → their seats'
+`ads`); the out-of-fiction ones by `DocumentApi.findByKey('ad', 'realm')`.
+
+**Applying** — `job ads` lists what you can apply to from here
+(numbered at the act, never remembered) and the openings; `job ad <#|title>`
+reads one; `job apply <#|title> [--for <job>]…` checks every ticked job
+(`considerAd`: already applied, no such job, `requires`, no opening)
+**before** asking a question, then asks the ad's questions once and files.
+`job application` and `job withdraw` are the applicant's side. One
+application per ad at a time.
+
+**The `hires` collection** (`lib/employment/Hire.ts`; schema
+`src/schema/hires.yaml`) holds **one row per ticked job**, every row of
+one filing sharing its number `n`. The row is exactly what that job's
+authority may read — another employer's job is structurally absent — and a
+whole-row save means two employers deciding one filing never write the
+same row. A direct appointment to a reviewed or guild-hired seat writes a
+row too (`ad: null`, born `appointed`), so every seat a person's decision
+filled has a durable record an absent holder still appears in.
+`endEmploymentImpl` stamps `endedAt` on it.
+
+**Deciding** — `house applications [at <organization>]`, `house
+application <#>`, `house decline <#> [--for <job>] [--note …]` and `house
+appoint`. The gate is always live (`holdsAuthority` on the loaded
+organization); `authorityKey` on the row is only how the bare list finds
+candidates. `appoint` now asks `requires` too (`requirementRefusal`, shared
+with `considerApplicant`) and returns a verdict. Notices: an authority
+online is told as an application lands; an applicant online is told of a
+decision; whoever was not is told once at sign-in
+(`EmploymentApi.owedHiringNotices` from `Avatar.enter`), marked on the row.
+
+**Guilds.** A guild is **any organization with a `membership` seat** —
+nothing names "the" guild. Its seat may list `hiredBy: [{organization,
+position}]`, the employer seats that hire its members, each of which names
+the guild back in `requires: { member: <guild path> }` (D8, held by
+`lint:openings`). A membership seat with no `headcount` has no cap.
+Admission hires nobody anywhere; an employer then `house appoint`s a
+member. ⭐ **A membership seat does not vacate on absence** (D14):
+`vacateImpl` loads each employment's organization and skips a record whose
+seat says `membership: true` — it is not a shift. Every other seat keeps the
+absence rule.
+
+**The roster** — `house roster at <organization>` (a path or a name). For
+a membership seat it lists the members from the appointed `hires` rows
+still open (an absent member is still one), each with *since* and the
+*wants* of every choose-any-of answer, unioned with live holders who have no
+row. Read by the organization's authority, a seat holder, or the authority
+of an employer the guild's `hiredBy` names **and** whose seat requires the
+guild back; refused (`hiring-roster-closed`) otherwise. ⚠ `openingsFor` and
+`holdersOf` still read live bodies only.
+
+**Shipped:** the Moderators' Guild (`/stuff/idea/Organization/the-moderators-guild`,
+the `terminus` pack, `founder`, `realm: ooc`) and its ad
+(`/world/terminus/ads/moderators-guild`); the Constabulary's constable
+(headcount 5, `hiring: members`); Bobalu Smallberries Productions
+(`/stuff/idea/Business/bobalu-smallberries-productions`, `founder`, no
+premises, `banksAt: goodkin`) and its show moderator (headcount 3,
+`hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
+(and the company's account) — moving them is a data migration.
+
+⭐ **An appropriation opens a business's account** (D12): `treasury
+appropriate` to a business that has never traded opens its account by the
+shipped door (`operatingAccountOf` — its `banksAt`, and the opening advance
+a history-less account is owed) before the leg, rather than refusing
+*no account to receive into*. The opening advance may therefore land beside
+the appropriation.
 
 ## Wage settlement at shift-end
 

@@ -25,7 +25,15 @@ authority is the office. Two positions carry a moderation grant
   office (`Position.exOfficio` — stated on the row, never inferred); the log
   labels its acts *the High Constable*;
 - `constable` — filled by `house appoint <person> to constable at
-  /compact/constabulary`; labeled *a constable*.
+  /compact/constabulary`; labeled *a constable*. ⭐ **Constables come from
+  the Moderators' Guild** (the hiring build, 2026-12): five seats, `hiring:
+  members`, `requires: { member: /stuff/idea/Organization/the-moderators-guild }`
+  — only a guild member may be appointed, and nobody applies to the seat
+  itself; a person applies to join the guild through its ad, and the High
+  Constable appoints from the guild's roster (`house roster at` the guild).
+  The guild row is the realm's (`terminus` pack); a world without it
+  appoints no constable (fail closed). See
+  [employment.md § Hiring](./employment.md).
 
 The grant is data on the seat; the READ is moderation's own —
 `ModerationLogic` walks the person's employments (`getEmployments()`), and a

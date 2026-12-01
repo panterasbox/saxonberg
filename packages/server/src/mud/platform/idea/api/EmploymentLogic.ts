@@ -2609,6 +2609,17 @@ export class EmploymentLogic extends ApiLogic {
       if (key) operatingHere.add(key);
     }
     const onPremises = held.filter((e) => operatingHere.has(e.organizationPath));
+    // ⭐ A house with no premises clocks on anywhere (hiring D11): it has
+    // no room to stand in, so every room is as good as any. Loaded off the
+    // actor's own records (load on use); two candidates still refuse
+    // `ambiguous-house`, and `clock on at <house>` answers it.
+    for (const e of held) {
+      if (operatingHere.has(e.organizationPath)) continue;
+      const house = await StuffApi.singleton(e.organizationPath).catch(() => null);
+      if (house && MixinApi.isBusiness(house) && house.getOperatingLocations().length === 0) {
+        onPremises.push(e);
+      }
+    }
     if (onPremises.length === 0) {
       return {
         ok: false,

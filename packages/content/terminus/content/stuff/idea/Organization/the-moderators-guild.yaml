@@ -11,8 +11,9 @@
 #   account's credential (hiring D13), until the guild governs itself.
 # - `hiredBy` names each employer seat that hires its members; each of
 #   those seats names this guild back in `requires.member` (D8 — a pair
-#   counts only when both rows agree; `lint:openings` holds it). The show
-#   moderator's entry lands with its row (W5).
+#   counts only when both rows agree; `lint:openings` holds it): the
+#   Constabulary's constable and Bobalu Smallberries Productions' show
+#   moderator.
 # - Being admitted hires you nowhere, and being away never ends membership
 #   (D14 — a membership seat is not a shift).
 #
@@ -34,6 +35,7 @@ data:
       ads: [/world/terminus/ads/moderators-guild]
       hiredBy:
         - { organization: /compact/constabulary, position: constable }
+        - { organization: /stuff/idea/Business/bobalu-smallberries-productions, position: show-moderator }
   rosterSlots: []
   realm: ooc
   visibility: public
