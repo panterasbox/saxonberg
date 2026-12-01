@@ -142,10 +142,6 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // cites, followed by a refusal to say "honey is a different
     // sweetener". A rowless one silently loses the sentence.
     '_familyPath',
-    // ⭐ `authority` (the Exchange build) — the Business the Exchange's works
-    // pay its cut to. A rowless one is a sale the works refuse
-    // (`no-exchange`) for a reason no author could find.
-    'authority',
     // ⭐ The mana-device citations (TPA reform W5/W6). `mainsRef` names
     // the line a device is wired to and `bornWithCell` the cell a gate
     // shipped with — both resolved live, so a rowless one is a device

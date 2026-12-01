@@ -7,16 +7,16 @@ description: >-
   aether credentials are their own (the kernel's `HasLineMixin`, on the
   character); the kernel owns the shapes — the line, the carriers that show
   it, the apps and the `apps` verb — and meets this pack over the
-  `AppWorks` protocol, the way `teleport` meets `TravelNode`. This pack
-  owns the WORKS the apps ride on (up or down; Messages rides the field
-  itself) and the SALE of an app (the publisher's leg, the Exchange's cut,
-  the carriers' makers' royalty). A public utility like the TPA: not the
+  `AppWorks` protocol, the way `teleport` meets `TravelNode`. This pack is
+  ONE object, the Exchange: a Business whose WORKS the apps ride on (up or
+  down; Messages rides the field itself) and which settles the SALE of an
+  app (the publisher's leg, its own cut, the carriers' makers' royalty). A public utility like the TPA: not the
   state, not a corpo, banking commercially, appointed by the committee over
   its own extent. Nothing here names a realm.
 requires:
   groups:
     - name: exchange
-      purpose: the exchange pack's own body — the register of lines and the works
+      purpose: the exchange pack's own body — the Exchange
       owner: { office: prime-minister }
   title:
     - { extent: /system/exchange, holder: { group: exchange } }

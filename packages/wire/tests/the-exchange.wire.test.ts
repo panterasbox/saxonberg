@@ -46,7 +46,6 @@ declareFile({
   packs: ['platform', 'test-fixtures', 'exchange', 'generic-objects', 'corpo-hollis', 'corpo-aevex'],
 });
 
-const WORKS = '/system/exchange/idea/works';
 const MERIDIAN = '/stuff/thing/gear/aevex-meridian';
 const PUBLISHER = '/world/testbed/idea/works';
 const EXCHANGE = '/system/exchange/idea/exchange';
@@ -304,7 +303,7 @@ suite('the Exchange — scaffold', () => {
   });
 
   it('9 · the works go down: every app refuses but Messages, which still arrives', async () => {
-    await stage(WORKS, 'setWorksUp', false);
+    await stage(EXCHANGE, 'setWorksUp', false);
     try {
       expect(await say(A, 'calendar')).toMatch(/Calendar can't run: the Exchange's works are down/);
       expect(await say(A, 'program')).toMatch(/Plus can't run: the Exchange's works are down/);
@@ -312,7 +311,7 @@ suite('the Exchange — scaffold', () => {
       await say(A, `dm #${bId} while the works are down`);
       expect(await heard(B, /while the works are down/)).toMatch(/while the works are down/);
     } finally {
-      await stage(WORKS, 'setWorksUp', true);
+      await stage(EXCHANGE, 'setWorksUp', true);
     }
     expect(await say(A, 'calendar')).not.toMatch(/works are down/);
   });

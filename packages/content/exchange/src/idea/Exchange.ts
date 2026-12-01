@@ -1,12 +1,20 @@
 /**
- * ExchangeWorks — **the Exchange's works**: the up-or-down state the apps ride
- * on, and the sale of an app (the Exchange build, aether-devices-slate § 12).
+ * Exchange — **the Exchange**: the phone company and app store, a `Business`
+ * (everything is a business) whose works the apps ride on and which settles
+ * the sale of an app (the Exchange build, aether-devices-slate § 12).
  *
  * A person's apps and credentials are the person's own (`HasLineMixin`, on
  * the body's snapshot). The kernel meets the Exchange through this one
  * object, over the kernel protocol `AppWorksMixin` (found by the setting
  * `exchange.worksPath`) — the way `teleport` meets a TPA node over
  * `TravelNode`. The kernel never names `/system/exchange`.
+ *
+ * ⭐ One object (owner, review of !742): the Business that takes the cut IS
+ * the works. It was two rows — a plain `Business` and an `ExchangeWorks`
+ * pointing back at it through an `authority` field — copied from the TPA's
+ * shape, where the network's nodes really are separate things placed in the
+ * world. The Exchange's works are its own state, so they live on it
+ * (`CarrierBusiness` is the precedent for a pack's own Business class).
  *
  * ## The works
  *
@@ -27,7 +35,7 @@
  * earns nothing; its share, and any remainder, stays with the Exchange.
  */
 
-import { Idea } from "@saxonberg/server/mud/lib/stuff/Idea";
+import BusinessEntity from "@saxonberg/server/mud/platform/idea/Business";
 import { AppWorksMixin, type AppSale } from "@saxonberg/server/mud/lib/augmentation/AppWorks";
 import { Refusal, type VetoResult } from "@saxonberg/server/mud/lib/errors";
 import { AppApi } from "@saxonberg/server/mud/api/app";
@@ -37,7 +45,6 @@ import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { BankingApi } from "@saxonberg/server/mud/api/banking";
 import { EmploymentApi } from "@saxonberg/server/mud/api/employment";
 import type { Stuff, EvictionContext } from "@saxonberg/server/mud/lib/stuff/Stuff";
-import type { FieldMeta } from "@saxonberg/server/mud/lib/mixin";
 import type { Charge, RemittanceSplit, SettlementReceipt } from "@saxonberg/server/mud/lib/banking/Charge";
 import { Money } from "@saxonberg/server/mud/lib/banking/Money";
 
@@ -52,23 +59,9 @@ function dial(key: string, fallback: number): number {
   }
 }
 
-export default class ExchangeWorks extends AppWorksMixin(Idea) {
-  static fieldMeta: FieldMeta = {
-    authority: { persistent: true, authorable: true },
-  };
-
-  /** The Exchange Business — whose operating account takes the Exchange's cut. */
-  protected authority = "";
-
+export default class Exchange extends AppWorksMixin(BusinessEntity) {
   /** Up or down. Runtime only: nothing sets it in the game yet, and a restart brings the works up. */
   private _worksUp = true;
-
-  public getAuthority(): string {
-    return this.authority;
-  }
-  public setAuthority(value: string): void {
-    this.authority = typeof value === "string" ? value : "";
-  }
 
   public isWorksUp(): boolean {
     return this._worksUp;
@@ -81,7 +74,7 @@ export default class ExchangeWorks extends AppWorksMixin(Idea) {
 
   /** The works' up-or-down state is held here — never evicted. */
   public canEvict(_context: EvictionContext): VetoResult {
-    return { ok: false, reason: "the Exchange's works hold the works' state" };
+    return { ok: false, reason: "the Exchange holds the works' state" };
   }
 
   /* ───────────── the works ───────────── */
@@ -96,7 +89,7 @@ export default class ExchangeWorks extends AppWorksMixin(Idea) {
   public override async sell(sale: AppSale): Promise<SettlementReceipt> {
     const price = sale.price.minor;
     const publisher = await this.operatingAccount(sale.publisher);
-    const exchange = await this.operatingAccount(this.authority);
+    const exchange = await EmploymentApi.operatingAccountOf(this).catch(() => null);
     if (publisher === null || exchange === null) {
       throw new Refusal("no-exchange", { app: sale.listing });
     }
@@ -109,7 +102,7 @@ export default class ExchangeWorks extends AppWorksMixin(Idea) {
     const splits: RemittanceSplit[] = [];
     let paidOn = 0;
     if (share > 0) {
-      const bank = await this.exchangeBank();
+      const bank = this.getBanksAt();
       for (const corpo of sale.makers) {
         const treasury = await BankingApi.ensureCorpoTreasury(corpo, bank, sale.price.currency);
         if (treasury === publisher || treasury === exchange) continue;
@@ -138,11 +131,5 @@ export default class ExchangeWorks extends AppWorksMixin(Idea) {
     const business = await StuffApi.singleton<Stuff>(path).catch(() => null);
     if (!business || !MixinApi.isBusiness(business)) return null;
     return EmploymentApi.operatingAccountOf(business).catch(() => null);
-  }
-
-  /** The bank the Exchange banks at — where it pays the makers' treasuries. */
-  private async exchangeBank(): Promise<string> {
-    const business = await StuffApi.singleton<Stuff>(this.authority).catch(() => null);
-    return business && MixinApi.isBusiness(business) ? business.getBanksAt() : "";
   }
 }

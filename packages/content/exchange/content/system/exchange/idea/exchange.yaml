@@ -1,6 +1,8 @@
 # The Exchange — the phone company and app store, as a Business (everything
-# is a business): the entity that takes the Exchange's cut of every paid app
-# sale (`exchange.cutBase` + `exchange.cutRate`), landing on this Business's
+# is a business), and the ONE object the kernel meets it through
+# (`AppWorksMixin`, found by the setting `exchange.worksPath`): its works are
+# up or down (every app but Messages rides them), and it settles the sale of
+# an app, its cut (`exchange.cutBase` + `exchange.cutRate`) landing on its own
 # operating account. Shaped exactly like the Teleport Authority: a public
 # utility, not the state and not a corpo, appointed by the committee over its
 # OWN extent (which names no realm, so the row ships inside the mechanism
@@ -8,7 +10,7 @@
 #
 # No positions yet: the Exchange's building and its operators (app review,
 # line support) are the Saxonberg City slate's (aether-devices-slate § 12.2).
-class: /platform/idea/Business
+class: /system/exchange/idea/Exchange
 data:
   appointingAuthority:
     kind: committee

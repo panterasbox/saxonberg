@@ -8,9 +8,9 @@
 # install splits 8 to the publisher · 1 to the Exchange · 1 to the carriers'
 # makers. The numbers are the owner's to set.
 settings:
-  # The Exchange's works — the AppWorks that settles every paid install.
+  # The Exchange — the AppWorks the kernel's apps ride on and every paid install settles through.
   - key: exchange.worksPath
-    value: /system/exchange/idea/works
+    value: /system/exchange/idea/exchange
 
   # The Exchange's cut of a paid app: min(price, base + floor(price × rate)),
   # the TPA network fee's formula.

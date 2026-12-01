@@ -1,5 +1,5 @@
 /**
- * ExchangeWorks (the Exchange build) — the works and the sale. (W9: the
+ * Exchange (the Exchange build) — one object, a Business: the works and the sale. (W9: the
  * register of lines is retired — the line is the character's, on the body's
  * snapshot.)
  *
@@ -21,15 +21,15 @@ import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import { Money } from '@saxonberg/server/mud/lib/banking/Money';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import type { Charge } from '@saxonberg/server/mud/lib/banking/Charge';
-import ExchangeWorks from '../ExchangeWorks';
+import Exchange from '../Exchange';
 
-const WORKS = '/system/exchange/idea/works';
 const EXCHANGE = '/system/exchange/idea/exchange';
 const PUBLISHER = '/world/testbed/idea/works';
 
-function works(): ExchangeWorks {
-  const w = makeStuffAtPath(() => new ExchangeWorks(), WORKS) as ExchangeWorks;
-  w.setAuthority(EXCHANGE);
+/** The Exchange — one object: the Business that takes the cut IS the works. */
+function works(): Exchange {
+  const w = makeStuffAtPath(() => new Exchange(), EXCHANGE) as Exchange;
+  vi.spyOn(w, 'getBanksAt').mockReturnValue('goodkin');
   return w;
 }
 
@@ -67,8 +67,9 @@ describe('the sale', () => {
     vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
       ({ path, getBanksAt: () => 'goodkin' }) as never) as never);
     vi.spyOn(MixinApi, 'isBusiness').mockReturnValue(true);
-    vi.spyOn(EmploymentApi, 'operatingAccountOf').mockImplementation((async (b: { path: string }) =>
-      b.path === EXCHANGE ? 'acct-exchange' : 'acct-publisher') as never);
+    // The Exchange's own account (asked of itself), or the publisher's (found by path).
+    vi.spyOn(EmploymentApi, 'operatingAccountOf').mockImplementation((async (b: { path?: string; getTemplatePath?: () => string }) =>
+      (b.getTemplatePath?.() ?? b.path) === EXCHANGE ? 'acct-exchange' : 'acct-publisher') as never);
     vi.spyOn(BankingApi, 'ensureCorpoTreasury').mockImplementation(async (corpo: string) => `acct-${corpo}`);
     vi.spyOn(BankingApi, 'settle').mockImplementation(async (charge: Charge) => {
       charged.push(charge);

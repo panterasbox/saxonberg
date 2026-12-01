@@ -1,7 +1,0 @@
-# The Exchange's works — the one object the kernel meets the Exchange through
-# (`AppWorksMixin`, found by the setting `exchange.worksPath`). It says
-# whether the works are up (every app but Messages rides them) and settles
-# the sale of an app; the Exchange Business (`authority`) takes the cut.
-class: /system/exchange/idea/ExchangeWorks
-data:
-  authority: /system/exchange/idea/exchange

@@ -10,7 +10,7 @@
  * TPA node over `TravelNode`. With no works standing, free apps install and a
  * priced one is refused `no-exchange`.
  *
- * One implementer by design (`ExchangeWorks`): the alternative is the kernel
+ * One implementer by design (the exchange pack's `Exchange`, a Business): the alternative is the kernel
  * naming `/system/exchange`. Found by the setting `exchange.worksPath`.
  */
 

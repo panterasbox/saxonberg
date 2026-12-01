@@ -19,7 +19,7 @@ the phone, buy another, and everything is still there.
 | `LineCarrierMixin` | `lib/augmentation/LineCarrier.ts`, on `Phone`, `AetherImplant` (`Headset`), `TravelCard` | borne, this shows its bearer's line: `manifestsAs` (`known` · `read` · `none`), `lineRefusalFor(bearer, reader)` |
 | `LineReach` | `lib/augmentation/LineReach.ts` | how the line reaches a person for one reader: `through` (every working carrier — never a pick), `byNature`, `blocked`; words the refusal, the `which` heading and mark, and who earns a royalty (`makers`) |
 | `AppWorksMixin` | `lib/augmentation/AppWorks.ts` | the kernel shape the Exchange's works answer (the `TravelNode` precedent): `worksRefusal`, `sell` |
-| `ExchangeWorks` | `packages/content/exchange/src/idea/ExchangeWorks.ts`, row `/system/exchange/idea/works` | the one works: up/down state, and the sale (the split below) |
+| `Exchange` | `packages/content/exchange/src/idea/Exchange.ts`, row `/system/exchange/idea/exchange` | ONE object: the Exchange is a `Business` (its cut lands on its own operating account) composing `AppWorksMixin` — up/down state, and the sale (the split below) |
 | `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `BroadcastApp`, `BankApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6) |
 | `LicenseCredential` | `lib/credential/Credential.ts`, kind `license` | the licenses a person holds — owned, or a subscription paid through a game second |
 | `App.floor` | `platform/idea/App.ts`, authored on the app row | a floor app (`isFloorApp()`) can't be uninstalled |
@@ -77,7 +77,7 @@ default `free`), `termDays` and `publisher` (a Business row).
 
 `apps install <app>`: `quoteInstall` (every refusal before any money moves —
 unknown, `shade-cannot-spend`, `no-exchange`, `app-unaffordable`) → the price
-question (`--yes` skips it) → `ExchangeWorks.sell` → the license → install →
+question (`--yes` skips it) → `Exchange.sell` → the license → install →
 the body captured at once (a license never trails the ledger).
 
 **The split** — one charge from the buyer's payment credential (coin cannot
@@ -149,6 +149,13 @@ snapshot and the fork slices already solve, so it got no feature-specific
 persistence path; and the carrier rule is a **check** asked where a
 credential is presented, not an object layout — *"working around UX issues
 with architectural solutions."*
+
+Review also merged the pack's two rows into one. The Exchange had been a
+plain `Business` plus an `ExchangeWorks` that pointed back at it through an
+`authority` field. That shape was copied from the TPA, where the network's
+nodes really are separate things placed in the world. The Exchange's works
+are its own state, so the Business that takes the cut now IS the works
+(`Exchange`, a `Business` subclass, as `CarrierBusiness` is).
 
 ## Deferred
 
