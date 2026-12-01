@@ -210,6 +210,12 @@ repo.** Two tests: if a guard is needed to re-narrow the host set,
 the host is wrong — ⭐ and if an honest default answers "no" on most
 of the hosts, the host is wrong too (review question P2; the river's
 pools that all answered "no current", the paintable mountain peak).
+⭐ **And a third (P13), for anything a body or a person has: what a person has, an
+NPC has too, unless the row says why not.** A player-only host (`Avatar`) is for
+what only a connection can mean (the socket, the drop, the session); a state of the
+body or the person goes on `Character` (or `Creature`), and the player's trigger
+calls it. (Sleep, MR !756: pressure and the night were built on `Avatar`, and the
+owner's first review question moved them to `Character` and gave NPCs the night.)
 
 ## Convention conformance
 

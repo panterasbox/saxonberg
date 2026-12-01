@@ -236,6 +236,7 @@ marked *none* — a category forces the question nobody thought to ask:
 | **costs and who may** | prices, time, permissions |
 | **what happens on its own** | anything that moves, retargets or decides without being asked (R8) |
 | **the author's surface** | where authors are the users: the call they write, the row they author |
+| **who carries it** | for each new state of a body or a person: which kinds carry it — player · Cast · Extra · animal · construct — and, for each that does not, why not, as a row value or a deferral with its slate. ⚠ A state only players carry leaves the world's people unable to meet it (sleep, !756: no NPC had pressure or a night until review) |
 | **the screen** | for client work: a sketch of what is on it |
 
 The transcript is the most important row. Product described in prose does not survive seeing the build — requirements
@@ -317,7 +318,7 @@ already lives there.
 
 By category (step 6½), each filled or marked *none*: the command sheet ·
 the transcript · what others see · names · defaults and settings ·
-costs and who may · what happens on its own · the author's surface ·
+costs and who may · what happens on its own · who carries it · the author's surface ·
 the screen.
 
 ## Surface decisions

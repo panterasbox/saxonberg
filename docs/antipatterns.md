@@ -6962,3 +6962,19 @@ joint's or an operation's `competence` + `difficulty`, a host kind's
 `exercises:`) and `actor.recordExercise(Exercise.from(path, row), {
 outcome })`. A failure is credited too. `lint:discipline-by-name` holds the
 legacy count falling. See [advancement.md](./subsystems/advancement.md).
+
+## `onRestored` Reading a Runtime Cache Before Re-Deriving It
+
+**Don't:** compute anything in `onRestored` that reads a runtime-only cache
+(a field with no `persistent` meta, derived at a re-stamp or an event):
+`ThermalRegulation._ambientOffsetK`, the seat's warmth folded into the air,
+is `0` on a just-restored body, so a computation there meets the room bare.
+
+**Do:** re-derive the cache first, in the hook, then compute —
+`if (MixinApi.isThermalRegulation(this)) await this.refreshAmbient();` before
+the night is billed (sleep, MR !756: every logout night in a bed was slept
+without its quilt until the finalize drive found it). When a cache's resolve
+is welded to a reconcile (`restamp` freezes the clock first), split the
+resolve out as its own method rather than calling the reconcile from a
+restore. See [thermal.md](./subsystems/thermal.md) and
+[sleep.md](./subsystems/sleep.md).
