@@ -11,7 +11,6 @@ data:
   # `handle` (a keyword fills a part slot of that name — a froe's handle).
   keywords: [haft, pick-haft, shaped, "pick haft", "shaped pick haft"]
   shortDescription: shaped pick haft
-  register: indefinite
   longDescription: >-
     A length of close-grained wood, shaved oval and swelled at the butt
     so a wet hand does not lose it.

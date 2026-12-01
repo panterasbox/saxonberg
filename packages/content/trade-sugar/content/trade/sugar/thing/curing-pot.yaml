@@ -4,7 +4,6 @@ class: /trade/sugar/thing/CuringPot
 data:
   shortDescription: curing pot
   keywords: [pot, "curing pot", "molasses pot"]
-  register: indefinite
   longDescription: >-
     A squat glazed pot with a wide mouth sized to take the point of a sugar
     cone, its inside black with molasses.

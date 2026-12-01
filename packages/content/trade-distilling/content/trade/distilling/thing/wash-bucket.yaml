@@ -4,7 +4,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: wash bucket
   keywords: [bucket, pail, "wash bucket", wash]
-  register: indefinite
   longDescription: A dented steel pail smelling of sour grain.
   category: wash-bucket
   interiorBulk: true

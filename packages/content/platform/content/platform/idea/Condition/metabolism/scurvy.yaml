@@ -33,4 +33,3 @@ data:
   resolution:
     by: food
   observableSigns: [bleeding-gums, bruising, listless, old-wounds-opening]
-  contagion: null

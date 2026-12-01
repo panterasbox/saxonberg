@@ -8,7 +8,6 @@ class: /platform/thing/Tool
 data:
   keywords: [sledge, hammer, maul, wedge]
   shortDescription: long-hafted sledge
-  register: indefinite
   longDescription: >-
     A twelve-pound head on a hickory haft as long as your arm, for driving
     wedges into a block until it decides where it wants to break.

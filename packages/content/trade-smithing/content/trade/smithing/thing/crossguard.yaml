@@ -4,7 +4,6 @@ class: /platform/thing/Tool
 data:
   keywords: [guard, crossguard, cross-guard]
   shortDescription: crossguard
-  register: indefinite
   longDescription: >-
     A short straight bar of iron, thicker at the middle where a slot is
     cut through it for a tang, the ends filed round.

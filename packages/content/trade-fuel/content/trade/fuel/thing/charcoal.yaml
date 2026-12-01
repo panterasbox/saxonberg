@@ -7,13 +7,11 @@ class: /platform/thing/Provision
 data:
   shortDescription: basket of charcoal
   keywords: [charcoal, char, coal, basket]
-  register: indefinite
   longDescription: >-
     Black, light and startlingly clean-breaking. A lump rings faintly when
     you knock two together, which is how a collier tells a good burn from
     a rushed one.
   _materialPath: /stuff/idea/material/organic/charcoal
-  gradeBand: fair
   mass: 8
   # ⭐⭐⭐ **Bone dry, SEEDED — and the fire build's drive is why.**
   #

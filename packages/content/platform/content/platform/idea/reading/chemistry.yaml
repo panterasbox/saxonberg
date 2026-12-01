@@ -5,10 +5,8 @@
 class: /platform/idea/reading/ChemistryReading
 data:
   channel: chemistry
-  kind: fact
   scope: [subject]
   discipline: chemistry
-  instrument: ""
   eyeCeiling: competent
   improves: >-
     what a thing is actually made of — the metal in an ore, the alloy in a blade, what is in your food

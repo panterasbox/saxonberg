@@ -4,7 +4,6 @@ class: /platform/thing/Casting
 data:
   shortDescription: lump of ebonite
   keywords: [ebonite, vulcanite, lump]
-  register: indefinite
   longDescription: |
     A hard, glossy black lump that does not give at all. Tap it and it
     rings like horn.

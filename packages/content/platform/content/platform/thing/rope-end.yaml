@@ -5,7 +5,6 @@ class: /platform/thing/RopeEnd
 data:
   shortDescription: end of a rope
   keywords: [end, rope, line, "rope end", "line end"]
-  register: indefinite
   longDescription: The end of a rope with a bowline in it, the rest of it going away to whoever, or whatever, has the other end.
   _materialPath: /stuff/idea/material/textile/hemp
   mass: 0.3

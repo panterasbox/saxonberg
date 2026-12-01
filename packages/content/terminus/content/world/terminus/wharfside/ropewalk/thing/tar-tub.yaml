@@ -6,7 +6,6 @@ class: /platform/thing/GlazeTub
 data:
   shortDescription: tar tub
   keywords: [tub, "tar tub", tar, pitch]
-  register: indefinite
   longDescription: >-
     An iron-hooped tub of black pitch on a brazier, the surface wrinkling as it bubbles, a stick across it furred with tar.
   _materialPath: /stuff/idea/material/wood/oak

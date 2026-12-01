@@ -3,7 +3,6 @@
 class: /platform/thing/Provision
 data:
   shortDescription: fold of dark offal
-  register: indefinite
   primaryKeyword: offal
   keywords: [offal, organ, liver, pluck]
   _materialPath: /stuff/idea/material/food/offal

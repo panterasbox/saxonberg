@@ -17,7 +17,6 @@ class: /trade/smithing/thing/Stock
 data:
   shortDescription: pig of cast iron
   keywords: [pig, cast-iron, "cast iron", iron, ingot]
-  register: indefinite
   longDescription: >-
     A blunt grey bar with the runner still on one end where it was broken
     off the sow. The fracture is coarse and glittering, nothing like the

@@ -6,7 +6,6 @@ class: /platform/thing/ServingVessel
 data:
   shortDescription: coupe
   keywords: [coupe, glass, cocktail, cocktail-glass]
-  register: indefinite
   longDescription: A stemmed cocktail glass, its bowl a shallow saucer.
   category: coupe
   interiorBulk: true

@@ -5,7 +5,6 @@ class: /platform/thing/Timber
 data:
   keywords: [handle, handles, grip]
   shortDescription: wooden handle
-  register: indefinite
   longDescription: >-
     A short grip of wood, shaved round and bored down its length
     for a tang.

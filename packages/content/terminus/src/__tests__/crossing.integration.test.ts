@@ -51,11 +51,17 @@ function seed(relFromSeeds: string, path: string): Doc {
   const file = ROOTS.map((r) => `${r}/${relFromSeeds}`).find((f) => existsSync(f));
   if (!file) throw new Error(`no pack ships ${relFromSeeds}`);
   const parsed = YAML.parse(readFileSync(file, "utf-8")) as Record<string, unknown>;
-  return {
-    path,
-    class: parsed.class as string,
-    data: (parsed.data as Record<string, unknown>) ?? {},
-  };
+  const own = (parsed.data as Record<string, unknown>) ?? {};
+  // ⭐ A child row states only what is its own (agent-rows): a child that
+  // states no class takes its class down its `extends:` chain (the campus
+  // gate's door, a door). This stand-up seeds a flat store of what each
+  // row AUTHORS, so it folds the class only — the parent's data would
+  // need rows this store does not seed.
+  if (typeof parsed.extends === "string" && typeof parsed.class !== "string") {
+    const parent = seed(`${parsed.extends.replace(/^\//, "")}.yaml`, parsed.extends);
+    return { path, class: parent.class, data: own };
+  }
+  return { path, class: parsed.class as string, data: own };
 }
 
 const CROSSING = "/world/terminus/university-avenue/place/crossing";

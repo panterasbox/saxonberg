@@ -4,7 +4,6 @@ class: /platform/thing/Tool
 data:
   keywords: [head, axe-head]
   shortDescription: axe head
-  register: indefinite
   longDescription: >-
     A wedge of iron with a steel edge welded in, an eye through the poll for the helve.
   mass: 1.6

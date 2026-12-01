@@ -11,12 +11,9 @@
 class: /platform/idea/reading/ConditionReading
 data:
   channel: condition
-  kind: fact
   scope: [subject]
   subjectRequires: [DurableMixin]
   discipline: appraisal
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     whether a second-hand tool is worth its price, and whose hand to send
     it back to

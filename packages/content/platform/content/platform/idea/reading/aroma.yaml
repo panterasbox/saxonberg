@@ -6,12 +6,9 @@
 class: /platform/idea/reading/AromaReading
 data:
   channel: aroma
-  kind: fact
   scope: [here, subject]
-  discipline: ""
   instrument: gas-analysis
   instrumentNoun: a gas analyzer
-  eyeCeiling: expert
   improves: >-
     how many smells you can pull apart, and how exactly you can name each
   stakes: >-

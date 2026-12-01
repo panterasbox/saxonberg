@@ -10,7 +10,6 @@
 class: /platform/idea/Discipline
 data:
   key: baking
-  channel: skill
   label: Baking
   description: >-
     Bread, and the judgment of a ferment you cannot hurry. Reading a

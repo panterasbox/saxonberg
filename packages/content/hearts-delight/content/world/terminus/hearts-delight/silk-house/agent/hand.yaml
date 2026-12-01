@@ -7,13 +7,11 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Tobin Ash
   keywords: [tobin, ash, hand, "rearing hand", lad]
   alternateNames: ["tobin"]
   pronouns: he
   shortDescription: rearing hand with an armful of leaf
-  register: indefinite
   longDescription: >-
     A gangling boy with leaf in his hair and green on his shirt, who moves
     along the racks laying leaf down like a man dealing cards.

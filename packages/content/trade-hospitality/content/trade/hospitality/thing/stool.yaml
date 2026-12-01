@@ -4,7 +4,6 @@ class: /platform/thing/Chair
 data:
   shortDescription: bar stool
   keywords: [stool, seat, bar-stool, bar]
-  register: indefinite
   longDescription: A tall stool with a worn leather seat, shaped by whoever sits there most.
   restQuality: 0.8
   mass: 6

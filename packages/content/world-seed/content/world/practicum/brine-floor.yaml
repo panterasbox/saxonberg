@@ -5,7 +5,6 @@ data:
   shortDescription: brine-flooded stone floor
   # `ground` added by `lint:ground` clause (d) — see the gate.
   keywords: [floor, ground, brine-flooded, stone]
-  register: indefinite
   longDescription: A stone floor under a sheet of ankle-deep brine.
   # Granite, dressed — a gallery floor. ⚠ `onGrade` is left to derive
   # (indoor, at datum → false), so this reads as `slab` rather than paving:

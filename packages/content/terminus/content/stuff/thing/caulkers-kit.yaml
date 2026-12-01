@@ -11,7 +11,6 @@ class: /system/residence/thing/HouseholdersKit
 data:
   shortDescription: caulker's kit
   keywords: [kit, caulker, caulkers, "caulker's", "caulker's kit", irons, mallet]
-  register: indefinite
   longDescription: |
     A canvas roll tied with a thong, holding a caulking mallet with iron hoops on its head, three caulking irons of different widths, a reefing hook for raking old oakum out of a seam, a twist of oakum and a pitch ladle black to the handle.
   mass: 5

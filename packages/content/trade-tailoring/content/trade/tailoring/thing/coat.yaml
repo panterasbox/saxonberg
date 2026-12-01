@@ -7,14 +7,12 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: linen coat
   keywords: [coat, linen]
-  register: indefinite
   longDescription: |
     A long coat, close-woven and lined at the shoulders. It is the most cloth anybody puts on at one time, which is why it costs what it costs.
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 1.2
   # ⭐ Two outer patch pockets, a buttoned breast pocket (a cork stays in it
   # when you swim; it floats out of an open side pocket) and a covered

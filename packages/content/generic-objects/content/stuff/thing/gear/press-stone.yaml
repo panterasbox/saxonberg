@@ -9,7 +9,6 @@ class: /platform/thing/Good
 data:
   shortDescription: press stone
   keywords: [stone, press-stone, weight]
-  register: indefinite
   longDescription: |
     A squared block of grey granite with an iron ring let into the top,
     worn smooth where hands have lifted it.

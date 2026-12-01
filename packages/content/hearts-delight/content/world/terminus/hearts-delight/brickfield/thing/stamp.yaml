@@ -4,7 +4,6 @@
 # then reads whose mark it is and when it was fired.
 extends: /trade/ceramics/thing/stamp
 data:
-  shortDescription: potter's stamp
   longDescription: >-
     A little plug of hard-fired clay, the size of a thumb, cut with a
     running hare inside a ring — the Delight pottery's mark.

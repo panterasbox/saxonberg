@@ -4,7 +4,6 @@ class: /trade/medicine/thing/Syringe
 data:
   shortDescription: brass-and-glass syringe
   keywords: [syringe, needle, brass, glass]
-  register: indefinite
   longDescription: |
     A brass syringe with a glass barrel and a fine steel needle, kept in a
     slip of oiled cloth.

@@ -4,7 +4,6 @@ class: /trade/quarrying/thing/Lump
 data:
   keywords: [ochre, clay, lump, "ochre clay", "lump of ochre"]
   shortDescription: lump of ochre clay
-  register: indefinite
   longDescription: >-
     A crumbly lump of mustard-yellow earth that leaves its color on your hands.
   _materialPath: /stuff/idea/material/mineral/ochre-clay

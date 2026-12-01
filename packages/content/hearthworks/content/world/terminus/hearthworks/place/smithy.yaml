@@ -26,7 +26,6 @@ data:
     thicknessM: 0.45
   shortDescription: smithy
   keywords: [smithy]
-  register: indefinite
   longDescription: |
     A soot-blackened smithy, an anvil squat on its stump and a great stone forge banked along the wall. A leather bellows hangs ready at its side, a workbench under racked stock along the other wall, and a slate of chalked prices by the door.
   # ⚠⚠ **An interior with no authored ambient and nothing lit inside it

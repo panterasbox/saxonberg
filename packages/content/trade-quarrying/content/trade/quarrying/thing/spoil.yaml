@@ -10,7 +10,6 @@ class: /trade/quarrying/thing/Lump
 data:
   keywords: [spoil, drift, waste, muck]
   shortDescription: load of spoil
-  register: indefinite
   longDescription: >-
     Clay, gravel, stones and roots, thrown together. Nobody wants it and it
     had to come off before anything worth having came out.

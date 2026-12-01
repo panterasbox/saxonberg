@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: crock
   keywords: [crock, pot]
-  register: indefinite
   longDescription: >-
     A heavy, wide-mouthed clay crock for keeping things in.
   interiorBulk: true

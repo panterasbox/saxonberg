@@ -7,13 +7,11 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Emmet Crane
   keywords: [emmet, crane, setter]
   alternateNames: ["emmet", "crane"]
   pronouns: he
   shortDescription: setter with scorched eyebrows
-  register: indefinite
   longDescription: >-
     A quiet grey man with no eyebrows to speak of and a leather apron gone
     stiff with heat, who lays a course of green bricks without looking at

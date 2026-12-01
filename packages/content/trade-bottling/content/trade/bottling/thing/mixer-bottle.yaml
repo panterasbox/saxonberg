@@ -24,7 +24,6 @@ data:
   _materialPath: /stuff/idea/material/glass/glass
   shortDescription: "mixer bottle"
   keywords: [bottle, mixer, empty, "mixer bottle"]
-  register: indefinite
   longDescription: "A one-litre bottle, straight-sided, with a screw cap."
   # The VESSEL KIND — the tie between this row and every product
   # that is this vessel filled (an emptied one counts and reads as this).

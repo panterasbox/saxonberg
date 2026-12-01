@@ -12,7 +12,6 @@ data:
     water inside is never far off the boil.
   interiorBulk: true
   interiorMaterial: /stuff/idea/material/bulk/water
-  copperLit: true
   heatsToK: 330
   fixedInPlace: true
   mass: 300

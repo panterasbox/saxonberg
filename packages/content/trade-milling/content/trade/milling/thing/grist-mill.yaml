@@ -28,7 +28,6 @@ data:
   mass: 900
   capabilities:
     - { kind: millstone, control: fine }
-  throughputKgPerMin: 0
   kgPerMinPerKw: 0.5
   maxThroughputKgPerMin: 10
   extractionMin: 0.55

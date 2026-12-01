@@ -4,8 +4,6 @@ class: /platform/idea/Condition
 data:
   name: laying
   signature: []
-  progression: null
   resolution:
     by: season
   observableSigns: [red-comb, broad-vent]
-  contagion: null

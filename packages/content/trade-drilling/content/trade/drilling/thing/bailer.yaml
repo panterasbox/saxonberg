@@ -26,7 +26,6 @@ data:
   # the general store's `"dog loaf"` and `"mana cell"`.
   keywords: [bailer, bucket, bail, sandpump, "well bailer"]
   shortDescription: well bailer
-  register: indefinite
   longDescription: >-
     A tube of stiffened hide three feet long with an iron hoop at the
     mouth and a leather flap in the bottom that opens going down and

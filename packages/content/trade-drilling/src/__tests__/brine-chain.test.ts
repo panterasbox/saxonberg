@@ -223,7 +223,9 @@ describe('the labour pool is content, and the hands have no brain', () => {
     for (const who of ['roustabout-a', 'roustabout-b']) {
       const d = data(`${REJECTION}agent/${who}.yaml`);
       expect(d.behaviors).toBeUndefined();
-      expect(d.lifecycleState).toBe('alive');
+      // Alive is the person kind's, inherited — not restated (agent-rows W2).
+      expect(d.lifecycleState).toBeUndefined();
+      expect(row(`${REJECTION}agent/${who}.yaml`).extends).toBe('/stuff/agent/person');
     }
   });
 
@@ -249,7 +251,7 @@ describe('the labour pool is content, and the hands have no brain', () => {
     // concern, and the mint adds it.
     expect(positions[0]!.headcount).toBeUndefined();
     // ⚠ Empty on purpose — overlaid at mint from whoever sited the hole.
-    expect(seed.banksAt).toBe('');
+    expect(seed.banksAt ?? '').toBe(''); // the engine default
   });
 
   it('⭐ the MINT adds the headcount, and reads the seat off the seed', () => {

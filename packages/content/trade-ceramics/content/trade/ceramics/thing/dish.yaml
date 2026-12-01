@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: dish
   keywords: [dish, plate]
-  register: indefinite
   longDescription: >-
     A flat clay dish with a low rim.
   _materialPath: /stuff/idea/material/earth/clay

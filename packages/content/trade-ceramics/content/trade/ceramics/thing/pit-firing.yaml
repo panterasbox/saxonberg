@@ -5,7 +5,6 @@ class: /trade/ceramics/thing/BrickClamp
 data:
   shortDescription: firing pit
   keywords: [pit, firing, smother]
-  register: indefinite
   longDescription: >-
     A shallow scoop in the ground ringed with blackened stones, ashy at the
     bottom, for burying pots in fuel and firing them under turf.

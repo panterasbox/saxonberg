@@ -6,7 +6,6 @@ class: /platform/thing/Menu
 data:
   shortDescription: kitchen board
   keywords: [board, menu, kitchen-board, kitchen]
-  register: indefinite
   longDescription: |
     A floury board chalked with the day's cooking, prices smudged by a thumb.
   offeredRecipes:

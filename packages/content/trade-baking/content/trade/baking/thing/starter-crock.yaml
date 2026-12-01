@@ -6,7 +6,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: starter crock
   keywords: [crock, starter, levain, leaven, sourdough]
-  register: indefinite
   longDescription: A squat stoneware crock with a cloth tied over its mouth, the levain inside creamed and bubbling and smelling of apples.
   category: culture-jar
   interiorBulk: true

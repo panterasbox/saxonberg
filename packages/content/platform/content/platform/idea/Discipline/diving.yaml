@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: diving
-  channel: skill
   label: Diving
   iscedf: "1014"
   requires: [swimming]

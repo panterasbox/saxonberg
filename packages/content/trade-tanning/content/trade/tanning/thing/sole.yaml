@@ -7,7 +7,6 @@ class: /platform/thing/Tool
 data:
   keywords: [sole, soles, sole-leather, "boot sole", "leather sole"]
   shortDescription: leather sole
-  register: indefinite
   longDescription: >-
     A boot-shaped cut of bend leather as thick as a finger, oak-tanned
     to the colour of strong tea and hard enough to ring when you rap it.

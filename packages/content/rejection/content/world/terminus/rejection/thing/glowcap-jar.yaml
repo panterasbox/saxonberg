@@ -19,7 +19,6 @@ class: /platform/thing/equipment/PortableLight
 data:
   shortDescription: stoppered jar of glowcap
   keywords: [jar, glowcap, lamp, light, stoppered]
-  register: indefinite
   longDescription: >-
     A wide-mouthed jar packed with rotted wood and a crop of pale
     mushrooms, stoppered with waxed cloth punched through for air. It

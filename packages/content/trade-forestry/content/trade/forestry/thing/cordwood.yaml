@@ -13,10 +13,8 @@ class: /platform/thing/Crop
 data:
   shortDescription: length of cordwood
   keywords: [cordwood, wood, pole, billet, length, hazel, length of cordwood]
-  register: indefinite
   longDescription: "A straight length of hazel, barked and cut to an arm's length."
   _materialPath: /stuff/idea/material/wood/hazel
-  gradeBand: fair
   mass: 3.2
   # ⭐ SEASONED (the potash drive): cordwood is cut and stacked a year to
   # dry before anybody sells or stacks it as fuel, and a prop has no

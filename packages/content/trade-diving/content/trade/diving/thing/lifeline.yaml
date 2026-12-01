@@ -7,7 +7,6 @@ class: /platform/thing/Rope
 data:
   shortDescription: lifeline
   keywords: [lifeline, line, rope]
-  register: indefinite
   longDescription: >-
     Twenty meters of tarred rope coiled down neat, a bowline already in
     the end of it. It smells of tar and the river.

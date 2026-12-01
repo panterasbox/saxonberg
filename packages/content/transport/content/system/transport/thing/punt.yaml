@@ -5,7 +5,6 @@ class: /system/transport/thing/Boat
 data:
   shortDescription: punt
   keywords: [punt, boat]
-  register: indefinite
   longDescription: |
     A square-ended punt, flat-bottomed and broad, made for shallow water and a man standing up at the stern with a pole.
   eyeHeightM: 1

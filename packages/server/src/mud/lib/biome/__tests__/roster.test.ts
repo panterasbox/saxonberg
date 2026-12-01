@@ -99,13 +99,16 @@ describe('Biome roster — slim demonstrative inventory', () => {
 
   it('outdoor/meadow is SkyExposed and extends outdoor/baseline (3-deep chain)', () => {
     const seed = loadSeed('outdoor/meadow.yaml');
-    expect(seed.class).toBe('/platform/idea/SkyExposedBiome');
+    // Its class is outdoor/baseline's, inherited — not restated (agent-rows W1).
+    expect(seed.class).toBeUndefined();
     expect(seed.extends).toBe('/stuff/idea/biome/outdoor/baseline');
   });
 
   it('indoor/baseline is plain Biome and extends universe', () => {
     const seed = loadSeed('indoor/baseline.yaml');
-    expect(seed.class).toBe('/platform/idea/Biome');
+    // Plain Biome is the universe's class, inherited — not restated (agent-rows W1).
+    expect(seed.class).toBeUndefined();
+    expect(loadSeed('universe.yaml').class).toBe('/platform/idea/Biome');
     expect(seed.extends).toBe('/stuff/idea/biome/universe');
   });
 

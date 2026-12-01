@@ -12,7 +12,6 @@
 class: /platform/idea/Discipline
 data:
   key: founding
-  channel: skill
   label: Founding
   iscedf: "0715"
   description: >-

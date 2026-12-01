@@ -4,11 +4,9 @@ class: /platform/thing/CompoundingVessel
 data:
   shortDescription: cement pot
   keywords: [pot, "cement pot"]
-  register: indefinite
   longDescription: A small earthenware pot with a stirring stick.
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 1
   interiorBulk: true
   interiorCapacity: 3
-  closure: liquidTight
   productMaterial: /trade/painting/idea/material/rubber-cement

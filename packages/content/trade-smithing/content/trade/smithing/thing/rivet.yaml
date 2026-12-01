@@ -5,7 +5,6 @@ class: /platform/thing/Tool
 data:
   keywords: [rivet, rivets]
   shortDescription: iron rivet
-  register: indefinite
   longDescription: >-
     A short iron pin with a domed head, its tail left long to be peened over.
   mass: 0.01

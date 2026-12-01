@@ -7,7 +7,6 @@ class: /platform/thing/Oven
 data:
   shortDescription: stifling oven
   keywords: [oven, "stifling oven", kiln]
-  register: indefinite
   longDescription: >
     A squat brick oven with a cold-iron door and three slatted shelves
     inside, built to be fired low and left. The bricks hold a warmth you

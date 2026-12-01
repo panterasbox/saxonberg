@@ -6,7 +6,6 @@ class: /platform/thing/Assembly
 data:
   keywords: [head, "cask head", cask-head]
   shortDescription: cask head
-  register: indefinite
   longDescription: >-
     A disc of oak heading — two staves' worth, dowelled edge to edge, bevelled round the rim so
     it will seat in a croze.

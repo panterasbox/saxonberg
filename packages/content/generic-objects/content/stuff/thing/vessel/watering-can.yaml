@@ -10,7 +10,6 @@ class: /platform/thing/WateringCan
 data:
   shortDescription: tin watering can
   keywords: [can, "watering can", watering, tin]
-  register: indefinite
   longDescription: |
     A dented tin can with a long spout and a wire handle, sized for reaching over a windowsill without soaking the sill.
   _materialPath: /stuff/idea/material/alloy/steel

@@ -5,7 +5,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: snake plant seed
   keywords: [seed, "snake plant seed", "snake seed", snake, plant]
-  register: indefinite
   longDescription: |
     A flat pale seed in a paper sleeve, with a pencilled note that reads: hard to kill.
   growsIntoPath: /trade/farming/thing/plant/snake-plant

@@ -14,7 +14,6 @@ data:
   resolution:
     by: fresh-air
   observableSigns: [dizzy, confused]
-  contagion: null
   toxinBehavior:
     toxinType: turpentine
     absorptionRate: 1

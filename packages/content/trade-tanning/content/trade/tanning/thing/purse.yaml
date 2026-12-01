@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: drawstring purse
   keywords: [purse, drawstring, "coin purse", leather, "drawstring purse"]
-  register: indefinite
   longDescription: >
     A soft leather purse gathered at the neck by a thong, small enough to
     close a fist round.

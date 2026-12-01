@@ -6,7 +6,6 @@ class: /system/transport/thing/Boat
 data:
   shortDescription: ferry
   keywords: [ferry, scow, flat, boat]
-  register: indefinite
   longDescription: |
     A broad flat scow of tarred planking with a ramp at each end and a rail down both sides, big enough for a loaded wagon and its team, and a long ash pole lying along the rail.
   eyeHeightM: 1

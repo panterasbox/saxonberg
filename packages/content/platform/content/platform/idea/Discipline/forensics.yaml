@@ -13,7 +13,6 @@
 class: /platform/idea/Discipline
 data:
   key: forensics
-  channel: skill
   label: Forensics
   iscedf: "0912"
   specializes:

@@ -6,7 +6,6 @@ class: /platform/thing/Assembly
 data:
   shortDescription: wool mattress
   keywords: [mattress, mattresses, tick]
-  register: indefinite
   longDescription: >-
     A long flat sack of striped ticking packed hard with wool, tufted
     through at a handspan's intervals so the fill cannot drift to one end.

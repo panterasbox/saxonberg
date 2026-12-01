@@ -34,7 +34,6 @@ data:
   longDescription: |
     A long trestle stall under canvas, its boards stained fruit-dark by years of trade. Whatever is in season is ranked in open flats — citrus in bright rows, mint in wet bundles, cherries by the scoop — each flat chalked with its grower's name and ask.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [clerk]
   businessPath: /world/terminus/market/business

@@ -17,7 +17,6 @@ data:
   longDescription: |
     A trestle under a brown awning stacked with pots — crocks and jars on the ground, mugs and jugs on the boards, a pyramid of flower pots at one end. A painted board over it shows a running hare: the Delight pottery.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [monger]
   businessPath: /world/terminus/market/business

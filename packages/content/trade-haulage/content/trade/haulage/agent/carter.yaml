@@ -19,7 +19,6 @@ data:
   # ⭐ The base three come from the parent; this row adds what is
   # different about THIS person.
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   keywords: [carter, driver, teamster]
   shortDescription: carter
   register: definite

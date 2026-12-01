@@ -9,7 +9,6 @@ data:
   keywords: [keepnet, keep-net, net-bag]
   primaryKeyword: keepnet
   shortDescription: keepnet
-  register: indefinite
   longDescription: >-
     A long bag of knotted net on a wooden hoop, with a cord to stake it
     to the bank. In the water it hangs open; what is put in it swims,
@@ -17,7 +16,6 @@ data:
   mass: 1.2
   capabilities: [trapping]
   epoch: medieval
-  drawPerHour: 0
   takesRoles: []
   capacity: 12
   interiorBulk: true

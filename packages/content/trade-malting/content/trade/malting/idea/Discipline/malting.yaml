@@ -17,7 +17,6 @@
 class: /platform/idea/Discipline
 data:
   key: malting
-  channel: skill
   label: Malting
   iscedf: "0721"  # ISCED-F 2013: food processing
   description: Waking a grain and stopping it — the steep, the floor, and the moment to kiln. Improves by doing, where there is a malting floor to do it on.

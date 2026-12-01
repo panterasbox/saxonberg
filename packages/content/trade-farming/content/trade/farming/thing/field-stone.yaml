@@ -10,7 +10,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: heap of field stone
   keywords: [stone, stones, field-stone, rubble, heap, field]
-  register: indefinite
   longDescription: >-
     Rough grey stone off the ground it was in, every piece a different
     size and none of them square. It is heavy out of all proportion to

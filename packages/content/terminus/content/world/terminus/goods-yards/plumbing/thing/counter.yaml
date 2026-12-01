@@ -9,7 +9,6 @@ data:
     A plank on two barrels under a painted price board, with a tin cash box chained to it and the racks of pipe behind.
   _materialPath: /stuff/idea/material/wood/pine
   mass: 50
-  attendDurationMs: 0
   staffingPolicy: self-service
   businessPath: /world/terminus/goods-yards/plumbing/idea/outfit
   stockLines:

@@ -4,7 +4,6 @@ data:
   censusKey: spirit:volk
   shortDescription: "bottle of Volk vodka"
   keywords: [volk, vodka, bottle, spirit, "bottle of volk vodka"]
-  register: indefinite
   longDescription: "A grey-labelled bottle of Volk \u2014 the well-rail vodka, industrially perfect."
   category: spirit-bottle
   interiorBulk: true
@@ -12,6 +11,5 @@ data:
   interiorMaterial: /trade/distilling/idea/material/vodka
   interiorAmount: 0.75
   closure: sealed
-  gradeBand: fair
   brand: volk
   materialTags: ["spirit", "vodka"]

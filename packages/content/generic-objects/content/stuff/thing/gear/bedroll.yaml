@@ -13,7 +13,6 @@ class: /platform/thing/FoldingChair
 data:
   shortDescription: bedroll
   keywords: [bedroll, roll, blanket]
-  register: indefinite
   longDescription: |
     A thick wool blanket rolled tight around a thin straw pad and bound with two leather straps — a bed you can carry, if not a good one.
   folded: true

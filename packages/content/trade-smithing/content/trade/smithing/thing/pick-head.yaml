@@ -9,7 +9,6 @@ data:
   # ⚠ Not bare `pick`: a head in reach made `fit pick` bind the head.
   keywords: [pick-head, head, forged, "pick head"]
   shortDescription: forged pick head
-  register: indefinite
   longDescription: >-
     A drawn-out head with an eye through the middle, one point and one
     chisel edge, still carrying the hammer marks. It wants a haft.

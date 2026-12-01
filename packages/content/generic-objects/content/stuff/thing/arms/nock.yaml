@@ -8,7 +8,6 @@ class: /platform/thing/Tool
 data:
   keywords: [nock, nocks, horn-nock, "horn nock"]
   shortDescription: horn nock
-  register: indefinite
   longDescription: >-
     A thumb-sized cap of polished cow horn, hollowed to fit over the tip
     of a bow and cut across with a groove for the string.

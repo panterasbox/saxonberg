@@ -24,7 +24,6 @@ data:
   longDescription: |
     A scrubbed plank counter across the front of the shop with the day's bread standing on end in a rack behind it, and a cloth over the ones that have been there since morning.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [baker]
   businessPath: /world/terminus/market/idea/bakery-business

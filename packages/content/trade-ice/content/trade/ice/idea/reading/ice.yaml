@@ -5,7 +5,6 @@
 class: /trade/ice/idea/reading/IceReading
 data:
   channel: ice
-  kind: fact
   scope: [here]
   discipline: ice-harvesting
   instrument: spudding

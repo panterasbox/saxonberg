@@ -5,7 +5,6 @@ class: /platform/thing/Firewood
 data:
   shortDescription: split oak log
   keywords: [split, log, oak, firewood, wood]
-  register: indefinite
   _materialPath: /stuff/idea/material/wood/oak
   # ⭐⭐ **A mass, and the fire build's drive is why it is here.** ⛔
   # `lint:mass` accepts a row that states `_materialPath` INSTEAD of a

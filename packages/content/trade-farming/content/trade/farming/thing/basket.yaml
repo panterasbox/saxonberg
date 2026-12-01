@@ -5,5 +5,4 @@ class: /platform/thing/Crate
 data:
   shortDescription: wicker basket
   keywords: [basket, wicker, empty]
-  register: indefinite
   longDescription: A wide wicker basket with a bent-cane handle.

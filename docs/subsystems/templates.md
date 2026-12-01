@@ -108,8 +108,14 @@ somebody could clone (an empty can, an empty crate). A row marked
 never inherited — is a **kind**: rows extend it and nothing clones it
 (agent-taxonomy, 2026-11).
 
-⭐ **The person kind, `/stuff/agent/person`** (generic-objects), is the
-one shipped kind: every NPC person row extends it. It states the three
+⭐ **Three kinds ship for creatures.** The person kind,
+`/stuff/agent/person` (generic-objects), is the one every NPC person
+row extends; the **animal kind**, `/stuff/agent/animal` (generic-objects,
+class `Beast`), is the one every authored animal extends; and the **fish
+kind**, `/trade/fishing/agent/fish` (trade-fishing, under the animal
+kind), states the feeding brain every fish shares. The person kind and
+the animal kind each state `lifecycleState: alive` once, so no creature
+row does (agent-rows, 2026-11-30). The person kind It states the three
 plain garments, each with an `as` (`shirt`, `trousers`, `shoes`), and
 nothing a person would want to differ on — a person's row adds a
 jacket, puts boots `as: shoes` in place of the canvas ones, or removes
@@ -178,6 +184,18 @@ The field's **owner** declares the rule, so a pack's field and biome's
 fields say their own with no edit to `Template`, which holds no list of
 field names.
 
+⭐ **`lint:row-repeats` needs nothing declared** (agent-rows review,
+2026-12-01: the owner would rather the gate carry its knowledge than every
+mixin). A field's **engine default** is derived from source — the literal
+initializer of the property in the nearest class that initializes it, when
+that is a neutral value (`0`, `false`, `null`, `''`) or a word; a
+non-zero number is a calibration the row owns, a template path a reference
+it states, and a value set at construction or mint not the initializer's; and a field whose row value
+is not inert (`runtimeState`, `birthOnly`, `seed`, `instruction`) has none. The fields that say **which one this
+is** — name, pronouns, species, the words, the dossier — are a list in
+the gate (`INDIVIDUAL_FIELDS`), not a declaration on the field. Neither
+changes the merge.
+
 ⭐⭐ **Entry identity (`as`) is the PRECONDITION for `by-entry`, not a
 nicety.** Append and replace are each right about half the time, and
 the wrong one fails silently — a doubled jacket, a missing pair of
@@ -235,6 +253,52 @@ thing.
 for `rm`, `mv`, the CMS and `pack sync` alike; the pack installer
 additionally plans a `deleted-vs-extended` conflict rather than
 blocking the boot.
+
+## ⭐ A row states only what is its own
+
+A row is the difference between a kind and one individual. Write that
+difference and nothing else.
+
+1. **Start from a kind.** Every creature row extends one:
+   `/stuff/agent/person`, `/stuff/agent/animal`, or a kind under them
+   such as `/trade/fishing/agent/fish`. A named person also states
+   `class: /platform/agent/Cast`, because the person kind is the unnamed
+   rung ([identity.md](identity.md)).
+2. **Never restate what the row already gets.** A value its parent chain
+   supplies, a `class:` equal to its parent's, or the engine's default
+   for the field (`register: indefinite`, `closure: liquidTight` — the
+   class's own initial value, when it is a word or a zero; a measured
+   number is the row's own) is a **dead line**. `lint:row-repeats` fails on it and names it;
+   `pnpm -C packages/server lint:row-repeats --fix` deletes it.
+3. **Choose the per-individual fields for this one.** Name, pronouns,
+   species, keywords, the short and long description and its register,
+   alternate names, and the dossier (archetype, dispositions, competence,
+   prologue, renown). No kind supplies them. ⚠ Most shipped content is placeholder:
+   ninety-six people are `homo sapiens` because test content stood up one
+   species everywhere. That is not a pattern to copy. A person who holds
+   no seat also says where they are off shift (`presence:`), or they are
+   out of the story — alive, and nowhere
+   ([employment.md](employment.md)).
+4. **Anything else you are about to write on a third row belongs on a
+   parent.** Find the kind those rows share, or make one: an
+   `abstract: true` row named for what its own header calls it, which
+   earns its place by the lines it removes from two or more rows.
+   `lint:row-repeats` counts every such line on the agent branch, and the
+   count may fall and never rise. The twenty-five field jackets are a
+   known placeholder in that count.
+5. **Copy the structure of the reference rows, never their values.** The
+   bar's five staff,
+   `packages/content/saxonberg-lounge/content/world/lounge/agent/`, are
+   the rows to read first.
+
+The gate's two arms: **D** — a dead line, at zero with no ceiling (the
+agent-rows build deleted 2,287 across the tree); **P** — one
+`(field, value)` stated in the own data of three or more rows of one
+branch, skipping the per-individual fields and `never` fields, counted
+in lines.
+Arm P is armed for `agent` and measured for `thing`, `idea` and `place`
+until each of those passes declares its per-individual fields. See
+[lint-family.md](../lint-family.md).
 
 ### Zone field lookup is a different mechanism
 
@@ -932,3 +996,4 @@ left for future work:
 ## History
 
 - **2026-11-28 — the agents pass** (MR !695): `behaviors` merges by entry (`FieldMetaEntry.entryKey`), the removal marker `{ remove, why }`, abstract rows (`abstract: true`, the one refusal in `StuffApi.#cloneInner`, invariants 16–18), and the person kind replaced `/stuff/agent/costume/student`.
+- **2026-12-01 — agent rows** (MR !757): `lint:row-repeats` and § A row states only what is its own; the animal and fish kinds; 2,287 dead lines deleted tree-wide. ⭐ The build first shipped two `fieldMeta` declarations for the gate (`individual`, `omitDefault`); review removed both — the owner would rather the linter carry its own knowledge — so the engine default is derived from source (with the calibration and cast exclusions) and the per-individual fields are a list in the gate.

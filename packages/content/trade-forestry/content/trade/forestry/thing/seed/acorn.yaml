@@ -6,7 +6,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: acorn
   keywords: [acorn, seed, oak, nut]
-  register: indefinite
   longDescription: |
     An acorn, fat and brown, the cup still on it.
   growsIntoPath: /trade/forestry/thing/plant/oak-standard

@@ -12,7 +12,6 @@ class: /platform/thing/DryingRack
 data:
   shortDescription: hack
   keywords: [hack, wall, "drying wall", row]
-  register: indefinite
   longDescription: >-
     A long low wall of green bricks set on edge with a brick's width
     between each, under a strip of tarred canvas. There is room along it

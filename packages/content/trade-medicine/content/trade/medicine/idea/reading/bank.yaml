@@ -14,8 +14,6 @@ data:
   kind: record
   scope: [subject, here]
   discipline: nursing
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     which types are short, who is registered to give them, and who has
     given what

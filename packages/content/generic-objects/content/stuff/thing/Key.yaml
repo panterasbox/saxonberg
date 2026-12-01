@@ -7,4 +7,3 @@ class: /platform/thing/Key
 data:
   shortDescription: key
   keywords: [key]
-  register: indefinite

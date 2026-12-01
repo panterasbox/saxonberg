@@ -7,7 +7,6 @@ class: /platform/thing/Thing
 data:
   keywords: [wax, beeswax, cake, block]
   shortDescription: cake of beeswax
-  register: indefinite
   longDescription: >-
     A pale yellow disc of rendered wax, still smelling faintly of honey and
     slightly sticky where a thumb has been on it.

@@ -7,7 +7,6 @@ class: /platform/place/Location
 data:
   shortDescription: reach of Hinkley Lane
   keywords: [lane, reach, hinkley]
-  register: indefinite
   alternateNames: [road, reach, street]
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 600

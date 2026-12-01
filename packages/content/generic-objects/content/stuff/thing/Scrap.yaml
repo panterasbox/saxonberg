@@ -5,5 +5,4 @@ class: /platform/thing/Scrap
 data:
   shortDescription: heap of scrap
   keywords: [of, scrap, heap, salvage]
-  register: indefinite
   mass: 0.1

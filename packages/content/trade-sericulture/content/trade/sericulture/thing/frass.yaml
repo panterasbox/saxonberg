@@ -5,7 +5,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: sack of frass
   keywords: [frass, sack, droppings]
-  register: indefinite
   longDescription: A small sack of dry, dark frass, smelling faintly of tea.
   interiorBulk: true
   interiorCapacity: 4

@@ -3,7 +3,6 @@ class: /trade/medicine/thing/SutureKit
 data:
   shortDescription: suture kit
   keywords: [suture, kit, needle, thread, linen]
-  register: indefinite
   longDescription: |
     A small tin of curved needles and waxed linen thread, for closing a
     wound the neat way.

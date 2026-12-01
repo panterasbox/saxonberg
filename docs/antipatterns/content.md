@@ -364,3 +364,24 @@ backwards — deleting them does not unbreak the room, it un-houses it.
 
 Enforced by `pnpm lint:locations` (`unplottedLocations`), whose exemption
 list is the two rosters a reviewer already reads.
+
+## Copying a Neighbor Row's Lines
+> **ap** · reach `layer:content` · guard `lint:row-repeats` · caught `commit` · live
+> **Rule:** Don't start a row by pasting a neighbor's — extend the kind, state only what differs, and choose name, species, words and dossier for this one.
+
+**Don't:** start a new NPC, animal or thing by pasting a neighbor's row and
+editing the name. The copy carries every line the neighbor never needed —
+its `register: indefinite` (the engine default), its `lifecycleState: alive`
+(the kind's), a `class:` equal to its parent's — and teaches the next
+author to copy them too. Before the agent-rows build, **1,196** rows stated
+`register: indefinite` and **148** agent rows stated `lifecycleState:
+alive`; ninety-six people were `homo sapiens` because test content stood up
+one species everywhere, and that repetition read like a pattern.
+
+**Do:** extend the kind (`/stuff/agent/person`, `/stuff/agent/animal`, or a
+kind under them), state only what differs, and choose the per-individual
+fields — name, species, words, the dossier — for this one. A value you are
+about to write on a third row belongs on a parent. `lint:row-repeats`
+refuses a dead line (arm D, at zero; `--fix` deletes it) and counts pasted
+lines on the agent branch (arm P, a ratchet). See
+[templates.md § A row states only what is its own](../subsystems/templates.md).

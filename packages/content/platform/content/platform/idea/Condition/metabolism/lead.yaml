@@ -21,7 +21,6 @@ data:
   resolution:
     by: chelation
   observableSigns: [pallid, confused, aching]
-  contagion: null
   toxinBehavior:
     toxinType: lead
     absorptionRate: 1

@@ -7,7 +7,6 @@ class: /trade/textiles/thing/Copper
 data:
   shortDescription: copper
   keywords: [copper, pan, "copper pan", boiler]
-  register: indefinite
   longDescription: |
     A wide, deep pan of beaten copper with iron handles, its bottom black from the fire and its inside scoured bright.
   _materialPath: /stuff/idea/material/element/copper

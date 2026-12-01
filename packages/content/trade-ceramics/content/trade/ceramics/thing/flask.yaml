@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: flask
   keywords: [flask, bottle]
-  register: indefinite
   longDescription: >-
     A small clay flask with a narrow neck.
   interiorBulk: true

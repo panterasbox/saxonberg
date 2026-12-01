@@ -4,7 +4,6 @@
 # is disinfected; hold the surgeon's kit in the coals (`heat kit`) and it
 # is sterile. A brazier, not a hearth: a basket of coals with no flue,
 # breathing into a room with a door and a shuttered window.
-class: /platform/thing/Brazier
 extends: /stuff/thing/brazier
 data:
   shortDescription: brazier

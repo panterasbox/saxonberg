@@ -9,14 +9,11 @@ class: /trade/carpentry/thing/Sawmill
 data:
   shortDescription: pit saw
   keywords: [saw, pit-saw, pitsaw, "pit saw", whipsaw, blade]
-  register: indefinite
   longDescription: |
     A blade longer than a man is tall, with a cross handle at the top end and a box handle at the bottom, the teeth raked to cut on the down stroke only. It takes two to work it and one of them stands in a pit.
   mass: 7
   capabilities: [sawing]
   epoch: medieval
   throughputKgPerHour: 30
-  kgPerHourPerKw: 0
-  maxThroughputKgPerHour: 0
   # The kerf: what the blade turns to sawdust (storage-and-ice D18).
   kerfM: 0.005

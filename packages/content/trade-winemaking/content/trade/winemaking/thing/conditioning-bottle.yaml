@@ -7,7 +7,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: heavy conditioning bottle
   keywords: [bottle, "conditioning bottle", fizz, heavy, conditioning]
-  register: indefinite
   longDescription: |
     A thick-walled green bottle with a wired cork, built to hold pressure.
   category: wine-bottle

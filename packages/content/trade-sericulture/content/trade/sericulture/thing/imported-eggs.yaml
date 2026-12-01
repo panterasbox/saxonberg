@@ -1,7 +1,6 @@
 # Imported eggs — ⭐ the grainer's clean lot from over the mountains: a
 # fine one-brood white, wintered by the seller, and (though nothing about
 # the card says so) almost free of disease. Dear, and worth it.
-class: /trade/sericulture/thing/EggLot
 extends: /trade/sericulture/thing/egg-lot
 data:
   shortDescription: card of imported silkworm eggs

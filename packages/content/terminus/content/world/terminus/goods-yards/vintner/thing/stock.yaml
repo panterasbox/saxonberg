@@ -9,7 +9,6 @@ data:
   register: definite
   longDescription: "Cases of corked bottles on a cool stone floor, straw between the necks."
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/vintner/idea/outfit

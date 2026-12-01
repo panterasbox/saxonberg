@@ -7,11 +7,9 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: belt knife
   keywords: [knife, belt-knife, blade, belt]
-  register: indefinite
   longDescription: |
     A plain single-edged working knife, full-tang, its grip wrapped in cord. The sort of blade a smith makes early and a traveller carries forever.
   constructionForm: bladed
-  gradeBand: fair
   mass: 0.2
   length: 0.2
   slotClaims:

@@ -5,7 +5,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: grape cutting
   keywords: [seed, cutting, "grape cutting", grape]
-  register: indefinite
   longDescription: |
     A pencil-thick grapevine cutting, two buds showing — the way vines have always travelled.
   growsIntoPath: /trade/farming/thing/plant/grape

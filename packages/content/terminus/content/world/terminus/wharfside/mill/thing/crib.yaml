@@ -13,7 +13,6 @@ data:
   register: definite
   longDescription: "A slatted bin by the basin, lined with sacking, for cocoons waiting to be reeled."
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
   mass: 20

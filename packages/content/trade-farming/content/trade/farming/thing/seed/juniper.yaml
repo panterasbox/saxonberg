@@ -5,7 +5,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: packet of juniper seed
   keywords: [seed, seeds, "juniper seed", juniper, packet]
-  register: indefinite
   longDescription: |
     A paper packet of juniper seed.
   growsIntoPath: /trade/farming/thing/plant/juniper
