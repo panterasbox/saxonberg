@@ -8,3 +8,5 @@ help: |
   command set once your Mixology competence crosses the 'competent'
   band, and not before. Advancement as the visible shadow of measured
   competence — the door opens, you didn't buy a rank.
+validators:
+  - /lib/command/validators/requiresAwake

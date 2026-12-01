@@ -10,6 +10,8 @@ help: |
 
   For a quick sense of how heavy something feels without a
   balance, `feel` may serve; `weigh` is for the precise figure.
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

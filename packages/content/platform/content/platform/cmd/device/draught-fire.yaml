@@ -18,6 +18,7 @@ examples:
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
 args:
   # ⭐ `prepositions` without `prepositionRequired`: the fire binds bare
   # (`draught forge low`) or after its word (`draught low at forge`), so

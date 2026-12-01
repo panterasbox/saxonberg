@@ -20,6 +20,7 @@
  * confers); the line is `HasLineMixin`.
  */
 
+import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from "../message/Aether";
 import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import { MessageApi } from "../../api/message";
@@ -159,7 +160,11 @@ export type AetherRefusalReason =
   | "dead"
   | "not-yours"
   | "card-only"
-  | "no-messages";
+  | "no-messages"
+  // ⭐ Asleep with only a screen to read it on (sleep D6): a screen needs
+  // eyes, so the send is held until you wake. An implant (`known`) or your
+  // own nature needs none, and sends asleep.
+  | "asleep";
 
 /** Why a frame over the aether waits: a send reason, or the eyes (D9). */
 export type ReceptionRefusalReason = AetherRefusalReason | "cannot-see";
@@ -188,10 +193,8 @@ export interface AetherRefusal {
 const HELD_OUTBOUND_CAP = 50;
 /** The most frames a person holds; past it the oldest are kept and the rest counted. */
 const HELD_INBOUND_CAP = 200;
-/** The modalities that ride the aether (and so can wait). */
-const AETHER_MODALITIES = new Set(["verbal-esp", "emotive-esp"]);
 /** Topics whose frames need Messages on the receiving host (D9). */
-const MESSAGES_TOPICS = ["speech.comms", "speech.channel", "act.emote"];
+const MESSAGES_TOPICS = AETHER_MESSAGE_TOPICS;
 
 /** The key Messages is installed under (its row's last segment). */
 const MESSAGES = "messages";
@@ -210,6 +213,7 @@ const REFUSAL_LINES: Record<AetherRefusalReason, string> = {
   "not-yours": "Messages can't reach your line: that {carrier} runs only for its owner.",
   "card-only": "Messages can't reach your line: a travel card shows it only at a terminal.",
   "no-messages": "Messages isn't on your line — `apps install messages`.",
+  asleep: "Messages can't reach your line: your {carrier} needs your eyes, and you are asleep.",
 };
 
 /** Why nothing can go, and the carrier whose state is the fix. */
@@ -466,7 +470,10 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     }
 
     receptionRefusal(frame: MessageFrame): ReceptionRefusalReason | null {
-      const block = this.sendBlock();
+      // Asleep is a SEND rule (a screen can't be worked); for what arrives,
+      // the line still reaches — the screen check below holds it.
+      const sent = this.sendBlock();
+      const block = sent?.why === "asleep" ? null : sent;
       if (block !== null && block.why !== "no-messages") return block.why;
       const topic = frame.topic ?? "";
       if (block !== null && MESSAGES_TOPICS.some((t) => topic.startsWith(t))) {
@@ -599,7 +606,20 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         return { why: b.why, carrier: reach.nameOf(b.carrier) };
       }
       const me = this as unknown as Stuff;
-      return MixinApi.isAetherHost(me) && me.hasApp(MESSAGES) ? null : { why: "no-messages" };
+      if (!(MixinApi.isAetherHost(me) && me.hasApp(MESSAGES))) return { why: "no-messages" };
+      // ⭐ Asleep, a screen cannot be worked (sleep D6): held while every
+      // carrier reaching you must be read off a screen. Narrowed to ASLEEP
+      // on purpose: an unconscious body sending from a phone is a shipped
+      // hole the sleep build records (R8) and does not widen.
+      if (
+        !reach.byNature &&
+        reach.through.length > 0 &&
+        reach.through.every((c) => c.getManifestsAs() !== "known") &&
+        MixinApi.isVitals(me) && me.isSleeping() && me.getConsciousness() === "asleep"
+      ) {
+        return { why: "asleep", carrier: reach.nameOf(reach.through[0]!) };
+      }
+      return null;
     }
   }
   return CommsMixin;

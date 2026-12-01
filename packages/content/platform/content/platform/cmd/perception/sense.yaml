@@ -17,6 +17,8 @@ help: |
   Name a target to take it in across all your senses at once,
   rather than running `look`, `listen`, and `smell` one after
   another. Senses you've lost simply drop out of the report.
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

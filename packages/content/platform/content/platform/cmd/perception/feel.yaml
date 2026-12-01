@@ -14,6 +14,7 @@ help: |
   reported separately when they matter.
 validators:
   - /lib/command/validators/requiresTouch
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

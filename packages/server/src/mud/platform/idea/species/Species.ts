@@ -978,6 +978,14 @@ export default class Species extends SingletonMixin(
   protected sentient: boolean = false;
 
   /**
+   * ⭐ Whether members of this species **sleep** (sleep N3, S12). Default
+   * true; a construct's row says false. A body that does not sleep carries
+   * no sleepiness and refuses `sleep` (*"You do not sleep."*); its time
+   * away is out of time rather than a night. Read by `Vitals.doesSleep`.
+   */
+  protected sleeps: boolean = true;
+
+  /**
    * How far this species can be handled, and how far it slides back.
    * `null` — the default — means *not in the conversation*: a wolf.
    * See {@link HandlingRange}.
@@ -1148,6 +1156,7 @@ export default class Species extends SingletonMixin(
     palate: { persistent: true },
     nameBanks: { persistent: true },
     sentient: { persistent: true },
+    sleeps: { persistent: true },
     // ⭐ Level 0: natural history a player is MEANT to learn — the whole
     // pedagogy claim of the fishery is that where a species is found is
     // derivable from what it needs (fishing D4). The game shows the
@@ -1327,6 +1336,9 @@ export default class Species extends SingletonMixin(
 
   public isSentient(): boolean { return this.sentient; }
   public setSentient(value: boolean): void { this.sentient = value; }
+  /** @see sleeps */
+  public doesSleep(): boolean { return this.sleeps; }
+  public setSleeps(value: boolean): void { this.sleeps = value; }
 
 
 

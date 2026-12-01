@@ -61,9 +61,9 @@ const gameNow = (): number => WorldClockApi.getNow().rawValue();
 
 /**
  * Live through `gameSeconds` of world time, reading as you go — the
- * `Vitals.infection.test` idiom. Every reconcile arm but the dying clock
- * drops a gap longer than `MAX_REASONABLE_GAP_SEC`, so a test that jumps
- * an hour in one bound tests the guard rather than the mechanism.
+ * `Vitals.infection.test` idiom: a body read as it lives, in steps, rather
+ * than one bound (the far-past guard that once dropped a long bound is
+ * retired — sleep D14).
  */
 function live(body: Creature, gameSeconds: number, step = 2000): void {
   body.getConditions();

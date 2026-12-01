@@ -166,6 +166,8 @@ export const TemplatePaths = {
   metabolismScurvy: "/platform/idea/Condition/metabolism/scurvy",
   /** The body a player's death leaves behind (mortality.md). */
   mortalityCorpse: "/stuff/thing/Corpse",
+  /** ⭐ Sleep (sleep D1) — the wakeable state of consciousness. */
+  dormancyAsleep: "/platform/idea/Condition/dormancy/asleep",
   /** What coming back the cheap way costs you (mortality.md). */
   mortalityRecovering: "/platform/idea/Condition/mortality/recovering",
 

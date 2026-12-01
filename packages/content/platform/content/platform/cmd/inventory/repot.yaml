@@ -17,6 +17,7 @@ examples:
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresEmbodied
+  - /lib/command/validators/requiresAwake
 args:
   - name: plant
     type: object

@@ -30,6 +30,7 @@
  * `docs/subsystems/metabolism.md`.
  */
 
+import { DirtKinds } from '../cleanliness/DirtKind';
 import type { Containable } from '../spatial/Containable';
 import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { CommandContributions } from "../../api/command";
@@ -37,7 +38,7 @@ import type { Stuff } from "../stuff/Stuff";
 import { Quantity } from "../quantity";
 import type { Unit } from "../quantity";
 import type { Reserved } from "../reserve/Reserved";
-import { Reserve } from "../reserve/Reserved";
+import { Reserve, SLEEP_RESERVE_KEY } from "../reserve/Reserved";
 import type { Vitals } from "../vitals/Vitals";
 import type { Organism } from "../species/Organism";
 import type { Posed } from "../character/Posed";
@@ -213,15 +214,6 @@ export const METABOLIC_DEFAULTS = {
   STEP_SEC: 60,
   /** Max fixed slices before collapsing the remainder into one step. */
   MAX_STEPS: 720,
-  /**
-   * Gaps longer than this (game-seconds) are treated as absence (a
-   * logged-out body, a paused server) and integrate NOTHING — the
-   * fairness override: real-life absence never starves you. ~4
-   * game-hours; a continuously-observed session (the cockpit polls
-   * reserves) never approaches it, so only logout/relog and
-   * long-unobserved bodies trip it.
-   */
-  MAX_REASONABLE_GAP_SEC: 4 * 3600,
 
   /** Digestion buffer sub-capacities (litres), verb-determined. */
   SOLID_CAP_LITRES: 1.5,
@@ -486,6 +478,12 @@ export interface Metabolic {
   ): number;
   /** Lazy reconcile — integrate elapsed in-session game-time. */
   reconcileMetabolism(): void;
+  /** Basal food and water past a night, down to a floor (sleep D11). */
+  drainFallow(sec: number, floorPct: number): void;
+  /** The starvation and dehydration dwell cleared (sleep D11). */
+  clearNeglectDwell(): void;
+  /** One step: the sleep a night off stage gives (sleep). */
+  sleepOffStage(sec: number): void;
   /** Derived blood-alcohol concentration (Widmark) from the ethanol burden. */
   getBAC(): Quantity<"g/dL">;
   /** Last-eaten material name — for vomit prose (read surface). */
@@ -698,10 +696,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * Integrate elapsed in-session game-time since the last reconcile.
      * Sub-steps the gap into fixed slices so the coupled flows (basal
      * drain, digestion absorption, recovery, burden clearance) stay
-     * honest over a long mixed-activity gap. Freezes on absence
-     * (linkdead now; logout via the far-past guard) — real-life
-     * absence never starves you. Cheap no-op when too little time has
-     * passed or the world clock isn't running.
+     * honest over a long mixed-activity gap. Freezes while linkdead; a
+     * logout is billed as one night at the return (sleep D11 — there is no
+     * far-past guard). Cheap no-op when too little time has passed or the
+     * world clock isn't running.
      */
     public reconcileMetabolism(): void {
       if (this._reconciling) return;
@@ -756,20 +754,10 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.metabolicClockStamp = nowS;
         return;
       }
-      // Far-past guard: a gap this long means absence (logout/relog, a
-      // paused server) — drop it, integrate nothing.
-      //
-      // ⚠⚠ **Not for a body somebody OWNS** (farmstead W7). The family
-      // clock's rule is that owned things integrate the full elapsed gap
-      // and *only the inhabited body gets the guard*: it exists because
-      // real-life absence must never starve YOU. A kept animal
-      // inheriting it would gain nothing across any absence longer than
-      // lunch, and the whole winter-feed budget — the thing the design
-      // is built on — would quietly never bite.
-      if (elapsed > D.MAX_REASONABLE_GAP_SEC && !this.integratesLongAbsence()) {
-        this.metabolicClockStamp = nowS;
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14): every body integrates its whole gap.
+      // A player's absence is bounded by the night its return is billed as
+      // (`Avatar.wakeFromAbsence`), with a floor; every other body's by being
+      // out of the story (cast-in-winter D7) or, in the story, by the honest gap.
 
       // ⭐⭐ Below the model's own resolution, do nothing YET — and
       // deliberately do not re-stamp, so the elapsed time accumulates
@@ -786,25 +774,38 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (elapsed < D.STEP_SEC) return;
 
       this._reconciling = true;
+      // ⭐ The rest read once for the whole reconcile, held for every slice
+      // and every read the slices make (convalescence included) — unless a
+      // night already holds one (sleep; found by the finalize drive: per
+      // slice it was the heat budget, the clothes and their wetness, 480
+      // times a night, for every NPC back on shift).
+      const vitals = MixinApi.isVitals(self) ? self : null;
+      const holding = vitals !== null && !vitals.isRestHeld();
+      if (holding) vitals.holdRest(vitals.restRead());
       try {
         let remaining = elapsed;
         let steps = 0;
         while (remaining > 0 && steps < D.MAX_STEPS) {
           const slice = Math.min(D.STEP_SEC, remaining);
+          // The slice's own game-second, for a read that depends on the
+          // hour (sleep D7's circadian factor) across a long gap.
+          this._sliceAtS = this.metabolicClockStamp + (elapsed - remaining);
           this.integrateSlice(slice);
           remaining -= slice;
           steps++;
         }
         // Beyond the step cap, collapse the remainder into one step —
         // long gaps are steady-state-dominated so the error is bounded
-        // and conservative. (Pre-empted by the far-past guard in
-        // practice.)
+        // and conservative.
+        this._sliceAtS = null;
         if (remaining > 0) this.integrateSlice(remaining);
         this.reconcileCascade(elapsed);
         this.metabolicClockStamp = nowS;
       } finally {
         this._reconciling = false;
+        if (holding) vitals.holdRest(null);
       }
+      this.sweatTheNight();
       this.onMetabolismReconciled();
     }
 
@@ -819,32 +820,6 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       // no-op terminal — overriders compose via super
     }
 
-    /**
-     * @hook Does this body integrate an absence longer than the far-past
-     * guard?
-     *
-     * ⭐ **The answer is "yes, unless it is a player's"** (cast-in-winter
-     * D8; until then it was "yes iff somebody owns it", which spared every
-     * NPC and stray). A kept animal's clock running while its keeper is
-     * away is what D29 rests on; an NPC's now does too.
-     *
-     * ⚠ Ownership is read through the chattel stamp, which is a
-     * **synchronous** check by design: this sits on the reconcile-on-read
-     * path and must not await anything.
-     *
-     * ⚠ In the wave this shipped in, `ChattelMixin` was still Thing-only,
-     * so nothing answered true and the behaviour was byte-identical. It
-     * starts mattering the moment livestock exist, which is the wave
-     * after — deliberate sequencing, not an accident.
-     */
-    protected integratesLongAbsence(): boolean {
-      // ⭐⭐ Every body but a player's (cast-in-winter D8). A player's
-      // absence is real life and is never billed. An NPC is no longer
-      // spared: off shift it is out of the story, which has no clock at
-      // all (its stamps shift on its return, D7), and in a room nobody is
-      // in it is IN the story, where an honest gap is a lesson, not a bug.
-      return !MixinApi.isHasInteractive(this as unknown as Stuff);
-    }
 
     /**
      * One integration slice (game-seconds), flows in fixed order:
@@ -869,6 +844,108 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.decayTolerance(stepMin);
       this.drainMicronutrients(stepMin);
       this.regrowMarrow(stepMin);
+      this.restSleep(stepMin);
+    }
+
+    /**
+     * Step 11 — ⭐ **sleep pressure** (sleep D7). A person's `sleep`
+     * reserve drains while it is awake — faster in its species' rest phase —
+     * and refills while it sleeps, at a rate scaled by how well it rests
+     * (posture × the rest read) against the shipped bed, lying. No-op on a
+     * host lacking the reserve (every animal), and for a
+     * species that does not sleep. Rides THIS clock, like every slow stock.
+     */
+    protected restSleep(stepMin: number): void {
+      const self = this as unknown as MetabolicHost;
+      if (!self.hasReserve(SLEEP_RESERVE_KEY)) return;
+      const me = this as unknown as Stuff;
+      if (MixinApi.isVitals(me) && !me.doesSleep()) return;
+      const hours = stepMin / 60;
+      let delta: number;
+      if (MixinApi.isVitals(me) && me.isSleeping()) {
+        const D = METABOLIC_DEFAULTS;
+        const base = D.POSTURE_BASE[self.getPosture()] ?? D.POSTURE_BASE.stand!;
+        const reference = dial(AppSettingKeys.sleepReferenceQuality, 2) || 1;
+        delta = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * hours * (base * this.currentRestQuality()) / reference;
+        this._sleptSec += stepMin * 60;
+      } else {
+        delta = -dial(AppSettingKeys.sleepDrainPctPerH, 3.704) * hours * this.circadianDrain(stepMin);
+      }
+      if (delta !== 0) self.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(delta, '%'));
+    }
+
+    /** The game-second the slice being integrated starts at — runtime only
+     * (`null` outside a reconcile's sliced loop). */
+    private _sliceAtS: number | null = null;
+
+    /** Game-seconds slept since the last reconcile's sweat — runtime
+     * only; the night's sweat reads it (sleep D10). */
+    private _sleptSec = 0;
+
+    /**
+     * ⭐ **The night's sweat** (sleep D10) — the hours slept across the
+     * last reconcile deposit sweat into the innermost layer at the trunk
+     * (the producer `exert` uses: `soilBodyPart(trunk, SWEAT, …, 'inner')`)
+     * and a share of it on the bed, when the bed keeps dirt. Logged in or
+     * out, the same slices run, so the same sweat lands. One night marks a
+     * clean shirt; about four unwashed nights soil a bed.
+     */
+    private sweatTheNight(): void {
+      const sec = this._sleptSec;
+      this._sleptSec = 0;
+      if (sec <= 0) return;
+      const self = this as unknown as Stuff;
+      // A sweating heat regime doubles it (sleep D10).
+      const regime = MixinApi.isThermalRegulation(self) ? self.heatBudget().regime : 'neutral';
+      const hot = regime === 'sweat' || regime === 'overheating' ? 2 : 1;
+      const load = (sec / 3600) * dial(AppSettingKeys.sleepSweatLoadPerH, 0.02) * hot;
+      if (load <= 0) return;
+      if (MixinApi.isHygienic(self)) {
+        const trunk = self.trunkSite();
+        if (trunk) self.soilBodyPart(trunk, DirtKinds.SWEAT, load, null, 'inner');
+      }
+      const host = MixinApi.isVitals(self) ? self.restRead().host : null;
+      if (host && MixinApi.isSoilable(host)) {
+        host.soil(DirtKinds.SWEAT, load * dial(AppSettingKeys.sleepBedShare, 0.7), null);
+      }
+    }
+
+
+    /**
+     * The drain's circadian factor for a slice (sleep D7): the species'
+     * active phase costs `activeFactor`, its rest phase `restFactor`, read
+     * off the calendar hour (day 06–18). Cathemeral, aperiodic and unset
+     * bodies — and a slice longer than an hour — read 1.
+     */
+    private circadianDrain(stepMin: number): number {
+      if (stepMin > 60) return 1;
+      const me = this as unknown as Stuff;
+      const band = MixinApi.isOrganism(me) ? (me.getSpecies()?.getCircadianBand() ?? '') : '';
+      const dayActive = band === 'diurnal' ? true : band === 'nocturnal' ? false : null;
+      if (dayActive === null) return 1;
+      const nowS = this._sliceAtS ?? this.metabolicNowSeconds();
+      if (nowS === null) return 1;
+      const hour = (((nowS % 86_400) + 86_400) % 86_400) / 3600;
+      const day = hour >= 6 && hour < 18;
+      return day === dayActive
+        ? dial(AppSettingKeys.sleepActiveFactor, 1)
+        : dial(AppSettingKeys.sleepRestFactor, 1.25);
+    }
+
+    /**
+     * ⭐ Exhaustion slows recovery and nothing else (sleep S7): the coupled-
+     * recovery gain is multiplied by 1 above *weary*, `wearyRecovery` at
+     * weary and `exhaustedRecovery` at exhausted. 1 with no reserve.
+     */
+    protected sleepThrottle(): number {
+      const self = this as unknown as MetabolicHost;
+      if (!self.hasReserve(SLEEP_RESERVE_KEY)) return 1;
+      const me = this as unknown as Stuff;
+      if (MixinApi.isVitals(me) && !me.doesSleep()) return 1;
+      const pct = this.reserveCurrent(SLEEP_RESERVE_KEY);
+      if (pct < dial(AppSettingKeys.sleepExhaustedPct, 10)) return dial(AppSettingKeys.sleepExhaustedRecovery, 0.5);
+      if (pct < dial(AppSettingKeys.sleepWearyPct, 40)) return dial(AppSettingKeys.sleepWearyRecovery, 0.75);
+      return 1;
     }
 
     /**
@@ -1170,6 +1247,55 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
+     * ⭐ **A night slept off stage** (sleep, review of !756): an NPC's time out
+     * of the story is out of time (cast-in-winter D7: no hunger, no clock),
+     * so the only thing its night adds is the sleep. One step: the refill a
+     * night of `sec` (at most one night) gives lying in a bed of its own
+     * (`sleep.referenceQuality`, so the rate is the full one). No-op without
+     * the reserve, or for a body that does not sleep.
+     */
+    public sleepOffStage(sec: number): void {
+      const self = this as unknown as MetabolicHost;
+      if (!self.hasReserve(SLEEP_RESERVE_KEY)) return;
+      const me = this as unknown as Stuff;
+      if (MixinApi.isVitals(me) && !me.doesSleep()) return;
+      const hours = Math.min(sec, dial(AppSettingKeys.sleepNightSec, 28_800)) / 3600;
+      const gain = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * hours;
+      if (gain > 0) self.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(gain, '%'));
+    }
+
+    /** ⭐ A night's floor clears the neglect dwell (sleep D11): a body raised
+     * to the floor starts its hunger and thirst clocks again from zero. */
+    public clearNeglectDwell(): void {
+      for (const effect of Object.keys(LETHAL_SEC)) {
+        const path = CONDITION_PATHS[effect];
+        const record = path ? this.findAffliction(path) : undefined;
+        if (record) record.elapsed = 0;
+      }
+    }
+
+    /**
+     * ⭐ **The time past a night** (sleep D11): a player's absence longer
+     * than the night its return bills costs basal food and water at the
+     * resting rate, down to `floorPct` and never below — and nothing else
+     * (no recovery, no slow stock). One caller: `Character.sleepThroughAbsence`.
+     */
+    public drainFallow(sec: number, floorPct: number): void {
+      if (!(sec > 0)) return;
+      const self = this as unknown as MetabolicHost;
+      const D = METABOLIC_DEFAULTS;
+      const stepMin = sec / 60;
+      const massFactor = self.getMass().rawValue() / D.REFERENCE_MASS_KG || 1;
+      for (const [key, perMin] of [['satiation', D.BASAL_SATIATION_PER_MIN], ['hydration', D.BASAL_HYDRATION_PER_MIN]] as const) {
+        const cur = this.reserveCurrent(key);
+        if (cur <= floorPct) continue;
+        const want = perMin * stepMin * massFactor;
+        const take = Math.min(want, cur - floorPct);
+        if (take > 0) self.adjustReserve(key, Quantity.of(-take, '%'));
+      }
+    }
+
+    /**
      * Step 2 — basal metabolic drain on satiation + hydration, scaled
      * by body mass and the (inert v1) thermal-strategy multiplier.
      */
@@ -1299,6 +1425,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
 
       const restQuality = this.currentRestQuality();
       const spo2 = this.spo2Throttle();
+      const sleep = this.sleepThrottle();
 
       // Tank state is read once and decremented locally, so consumers
       // later in the list see what earlier ones left them — within one
@@ -1314,7 +1441,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
           Math.min(1, hydration / D.RECOVERY_HYDRATION_THROTTLE_PCT),
         );
         let gain =
-          consumer.maxPerMin * stepMin * base * restQuality * throttle * spo2;
+          consumer.maxPerMin * stepMin * base * restQuality * throttle * spo2 * sleep;
         if (gain <= 0) continue;
 
         // Don't recover what the body can't hold. Capacity is read off
@@ -2045,27 +2172,11 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
      * Creature reads the default.
      */
     protected currentRestQuality(): number {
+      // ⭐ The body's one rest read (sleep D9): the surface it rests on, what
+      // it wears and the heat. A body standing on nothing reads the ground.
+      // Held once per reconcile (see reconcileMetabolism).
       const self = this as unknown as Stuff;
-      if (!MixinApi.isSlottable(self)) return 1.0;
-      // ⭐⭐ The body already RECORDS where it rests, so ask it before
-      // going looking. This chain runs constantly:
-      //
-      //   getConditionBand → getReserves → reconcileMetabolism
-      //   → integrateSlice → coupledRecovery → currentRestQuality
-      //   → getOccupiedHost
-      //
-      // and a live drive once found the server pinned at a core with
-      // five of five debugger pauses in it, because `getOccupiedHost()`
-      // was a world-wide read of every `Slotted` host. ⭐ It is now the
-      // candidate's own back-reference (`Slottable._occupancy`), so the
-      // inverse lookup costs a map read — but the short-circuit stays:
-      // an actor resting on nothing is the overwhelming common case
-      // (standing is the default posture) and `getRestingOnPath()`
-      // answers it in one field read without touching the map at all.
-      if (MixinApi.isPosed(self) && !self.getRestingOnPath()) return 1.0;
-      const host = self.getOccupiedHost();
-      if (host && MixinApi.isPostured(host)) return host.restQualityAsKept();
-      return 1.0;
+      return MixinApi.isVitals(self) ? self.restRead().quality : 1.0;
     }
   };
 }

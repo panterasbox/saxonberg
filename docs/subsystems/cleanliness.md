@@ -477,3 +477,4 @@ before.
 (`Faced.washAbsorbed`, at most `faces.washClears` a wash, never the wall's
 own give); `Vat` composes `SoilableMixin`, so casks, coppers and hoppers
 wash.
+- **Sleep build (2026-11-30, MR !756).** A night sweats the innermost layer at the trunk and the bed it was slept in (`sleep.sweatLoadPerH`, `sleep.bedShare`); a soiled bed rests worse; the dorm `Bed` keeps dirt; `testharness soil` stages and cleans. See [sleep.md](./sleep.md).

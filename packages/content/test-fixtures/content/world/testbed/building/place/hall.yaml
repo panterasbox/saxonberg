@@ -22,6 +22,7 @@ data:
     - { template: /platform/thing/book, count: 3, on: shelf }
     - /world/testbed/thing/tablet
     - { template: /world/testbed/thing/chair, count: 3 }
+    - /world/testbed/thing/bed
     - /world/testbed/thing/lamp
     - { template: /world/testbed/thing/lockers, as: lockers }
   cast:

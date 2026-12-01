@@ -50,10 +50,21 @@ const TAPS: TapSpec[] = [
 class TestBeast extends ProducingMixin(Creature) {
   // ⚠ These tests read the TAPS' arithmetic across game years. Since
   // cast-in-winter D8 an unfed body nobody owns bills its whole gap and
-  // starves in days — honest, and not what these tests are about — so this
-  // beast's metabolism keeps the old far-past guard.
-  protected override integratesLongAbsence(): boolean {
-    return false;
+  // starves in days — honest, and not what these tests are about. The
+  // far-past guard it used to keep is retired from the engine (sleep D14),
+  // so this beast keeps a copy of it, here: a gap over four hours is dropped.
+  public override reconcileMetabolism(): void {
+    let now: number;
+    try {
+      now = WorldClockApi.getNow().rawValue();
+    } catch {
+      return super.reconcileMetabolism();
+    }
+    if (this.metabolicClockStamp > 0 && now - this.metabolicClockStamp > 4 * 3600) {
+      this.metabolicClockStamp = now;
+      return;
+    }
+    super.reconcileMetabolism();
   }
 }
 

@@ -264,6 +264,17 @@ describe('Shelf', () => {
       expect(groupFor('BODY').getAttribute('aria-label')).toBe('BODY: fresh · hurting');
     });
 
+    it('⭐ leads with asleep, and adds the sleepiness word while it says something (sleep D8)', () => {
+      useStore.setState({
+        shelfFigures: {
+          stuffId: 'me',
+          bodyState: { breath: 'fresh', hunger: 'fed', thirst: 'fine', build: 'wiry', sleepiness: 'weary', asleep: true },
+        },
+      });
+      render(<Shelf />);
+      expect(groupFor('BODY').getAttribute('aria-label')).toBe('BODY: asleep · fresh · weary');
+    });
+
     it('is empty, not unwired, before the body has been read', () => {
       useStore.setState({ shelfFigures: { stuffId: 'me' } });
       render(<Shelf />);

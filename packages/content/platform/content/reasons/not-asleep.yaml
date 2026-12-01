@@ -1,0 +1,7 @@
+# `wake` on a body that is not asleep (sleep D3) — yourself, or the one you
+# tried to shake.
+facts:
+  self: text?
+  who: text?
+says: "{% if self %}You are{% else %}{{ who | cap }} is{% endif %} not asleep."
+topic: act.deed

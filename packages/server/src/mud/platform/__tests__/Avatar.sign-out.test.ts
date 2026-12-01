@@ -219,3 +219,71 @@ describe("signing out", () => {
     expect(destruct.mock.calls[0]?.[0]).toBe(unchosen);
   });
 });
+
+describe("a dropped connection is held, then signs out (sleep D13)", () => {
+  /** Capture the booked window instead of waiting two real hours. */
+  async function dropped(id: string): Promise<{ a: Avatar; expire: () => Promise<void>; booked: number[] }> {
+    const { ScheduleApi } = await import("../../api/schedule");
+    const { WorldClockApi } = await import("../../api/worldclock");
+    const { Quantity } = await import("../../lib/quantity");
+    let t = 1_000;
+    vi.spyOn(WorldClockApi, "getNow").mockImplementation(() => Quantity.of(t, "s"));
+    const booked: number[] = [];
+    let cb: (() => void) | null = null;
+    vi.spyOn(ScheduleApi, "schedule").mockImplementation(((ms: number, fn: () => void) => {
+      booked.push(ms);
+      cb = fn;
+      return { id: booked.length } as never;
+    }) as never);
+    vi.spyOn(ScheduleApi, "cancel").mockImplementation((() => { cb = null; }) as never);
+    const a = body(id);
+    (a as unknown as { sessionActive: boolean }).sessionActive = true;
+    a.onLinkdead();
+    t = 5_000; // the world goes on while the body stands held
+    await settle();
+    return {
+      a,
+      booked,
+      expire: async () => {
+        const f = cb as (() => void) | null;
+        cb = null;
+        f?.();
+        await settle();
+      },
+    };
+  }
+
+  it("a drop stamps leftAtS once, and books the two-hour window", async () => {
+    const { a, booked } = await dropped("dg-stamp");
+    expect(booked).toContain(7_200_000);
+    expect(a.getLeftAtS()).toBe(1_000);
+    // A save while linkdead records the drop, not now.
+    expect((a as unknown as { leftAtS: number }).leftAtS).toBe(1_000);
+  });
+
+  it("at the window's end the body signs out — the sign-out path whole", async () => {
+    const { a, expire } = await dropped("dg-expire");
+    const destruct = vi.spyOn(StuffApi, "destruct").mockImplementation(() => undefined);
+    expect(destruct).not.toHaveBeenCalled();
+    await expire();
+    expect(destruct).toHaveBeenCalledTimes(1);
+    expect(a.hasLiveSession()).toBe(false);
+  });
+
+  it("a return inside the window cancels it: the same body stays", async () => {
+    const { a, expire } = await dropped("dg-return");
+    const destruct = vi.spyOn(StuffApi, "destruct").mockImplementation(() => undefined);
+    a.claimForLogin();
+    await expire();
+    expect(destruct).not.toHaveBeenCalled();
+  });
+
+  it("a held reason at the window's end keeps the body, and rechecks", async () => {
+    const { a, expire } = await dropped("dg-fight");
+    vi.spyOn(CombatApi, "sessionFor").mockReturnValue({} as never);
+    const destruct = vi.spyOn(StuffApi, "destruct").mockImplementation(() => undefined);
+    await expire();
+    expect(destruct).not.toHaveBeenCalled();
+    expect(a.isDestroyed()).toBe(false);
+  });
+});

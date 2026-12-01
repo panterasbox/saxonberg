@@ -65,7 +65,8 @@ describe("every worn row is a real physical object", () => {
     // ⚠ 12 → 13: the cleanliness build's wool jumper (the felting wash).
     // ⚠ 13 → 20: cast-in-winter W3's winter pieces (cap, scarf, socks,
     // mittens, oilskin, work shirt, work jacket).
-    expect(CLOTHING).toHaveLength(20);
+    // ⚠ 20 → 21: the sleep build's nightshirt.
+    expect(CLOTHING).toHaveLength(21);
     expect(ARMOUR).toHaveLength(6);
   });
 

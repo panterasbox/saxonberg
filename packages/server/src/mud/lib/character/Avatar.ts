@@ -10,6 +10,9 @@
  * connection drops.
  */
 
+import { AppApi } from '../../api/app';
+import { AppSettingKeys } from '../config/AppSettings';
+import { Quantity } from '../quantity';
 import { ShelledCharacter } from "../shell/ShelledCharacter";
 import { NamedMixin } from "../description/Named";
 import { PlayerApi } from "../../api/player";
@@ -434,8 +437,63 @@ export default abstract class Avatar extends AvatarBase {
     playerId: { persistent: true, runtimeState: true },
     mortalArc: { persistent: true },
     lastSeen: { persistent: true },
+    // ⭐ The game second a live session last had this body (sleep D11).
+    // `clock: false`: it is the ANCHOR the night is billed from — the
+    // night's own shifts move the body's clocks against it, never it.
+    leftAtS: { persistent: true, clock: false },
     startLocation: { instruction: true },
   };
+
+  /**
+   * @hook A return is billed as a night (sleep D11) — here, once per
+   * materialize, so the clocks are right whatever reads the body next (the
+   * character-select screen stands up every character).
+   */
+  public override async onRestored(): Promise<void> {
+    await super.onRestored();
+    // The air the night is slept in, quilt and all: the seat's warmth is a
+    // runtime offset nothing has re-derived yet on a body just restored.
+    if (MixinApi.isThermalRegulation(this)) await this.refreshAmbient();
+    this.wakeFromAbsence();
+  }
+
+  /** Runtime: how the night went, told when the session starts (R17). */
+  private _nightLine: string | null = null;
+
+  /** ⚠ A just-materialized body has no socket yet (W0 probe 10): inside the
+   * night it is not linkdead, or the freeze would hold its own night. */
+  public override isLinkdead(): boolean {
+    return this._inNight ? false : super.isLinkdead();
+  }
+
+  /**
+   * ⭐⭐ **Logout is a night** (sleep D11, S8–S9) — the player's trigger. The
+   * gap since a live session last had this body (`leftAtS`) is slept through
+   * by the general night every character has
+   * ({@link Character.sleepThroughAbsence}): its clocks were wound to the
+   * leaving, so the night counts from it. Under the blip (a restart, a quick
+   * relog) the body resumes as saved. How the night went is told when the
+   * session starts.
+   */
+  private wakeFromAbsence(): void {
+    let now: number;
+    try {
+      now = WorldClockApi.getNow().rawValue();
+    } catch {
+      // @quiet no world clock (a bare test): nothing to bill.
+      return;
+    }
+    // ⚠ A record saved before this build has no `leftAtS` (found by the
+    // finalize audit): its own last metabolism stamp is when it left. With
+    // the far-past guards gone, treating it as "no gap" would bill the whole
+    // absence awake, with no floor.
+    const left = this._leftAtS > 0 ? this._leftAtS : this.metabolicClockStamp;
+    const gap = left > 0 ? now - left : 0;
+    const night = this.sleepThroughAbsence(gap);
+    if (night === null && gap <= this.sleepBlipSec()) return;
+    this._leftAtS = now;
+    if (night !== null) this._nightLine = night.line;
+  }
 
   /**
    * Epoch ms of this character's last logout, or 0 for never-played.
@@ -454,6 +512,50 @@ export default abstract class Avatar extends AvatarBase {
    * name; other Stuff use `getLastSeen` / `markSeen`.
    */
   public lastSeen: number = 0;
+
+  /**
+   * ⭐ **The game second a live session last had this body** (sleep D11) —
+   * the one stored fact the night is billed from. An ACCESSOR: read while
+   * connected it answers *now*, so every capture path (the autosave, the
+   * linkdead save, the shutdown sweep — which does not go through
+   * {@link save}) records it with no hook; read while linkdead it answers
+   * the moment of the drop, which {@link onLinkdead} stamps once and nothing
+   * moves after. `0` on a record older than this build: no gap.
+   *
+   * Game time, not wall clock: the game clock stands still while the server
+   * is down, so a restart is no night (`lastSeen` is the wall-clock one).
+   */
+  public get leftAtS(): number {
+    if (this.isConnected()) {
+      try {
+        return WorldClockApi.getNow().rawValue();
+      } catch {
+        // @quiet no world clock (a bare test): the stored stamp stands.
+      }
+    }
+    return this._leftAtS;
+  }
+  public set leftAtS(value: number) {
+    this._leftAtS = value;
+  }
+  private _leftAtS = 0;
+
+  /** The game second this body was last had by a live session (sleep D11). */
+  public getLeftAtS(): number {
+    return this.leftAtS;
+  }
+
+  /**
+   * ⭐ The dropped connection's window (sleep D13): booked at a drop,
+   * cancelled by a return. When it ends with the body still linkdead, the
+   * drop becomes a sign-out.
+   */
+  private dropGrace: ScheduleHandle | null = null;
+
+  private clearDropGrace(): void {
+    if (this.dropGrace) ScheduleApi.cancel(this.dropGrace);
+    this.dropGrace = null;
+  }
 
   /** Epoch ms of the last logout, or `undefined` if never played. */
   public getLastSeen(): number | undefined {
@@ -1375,10 +1477,21 @@ export default abstract class Avatar extends AvatarBase {
     // A returning connection cancels any pending deliberate-leave intent.
     this.leaveIntent = false;
     this.clearSignOutRecheck();
+    // ⭐ Back inside the window: the drop never became a sign-out (sleep D13).
+    this.clearDropGrace();
     // ⭐ Back in control: the water lets go of a body it was holding up
     // (underwater D11). You are treading water again.
     if (MixinApi.isRespiration(this)) this.releaseHold();
     this.announceSessionPresence(reconnect, interactive);
+    // ⭐ How the night went (sleep D11), after the arrival's own text.
+    if (!reconnect && this._nightLine !== null) {
+      const line = this._nightLine;
+      this._nightLine = null;
+      ScheduleApi.schedule(0, () => {
+        if (this.isDestroyed()) return;
+        MessageApi.scene(this).topic('self.body').toSelf(Mml.compose`${line}`).send();
+      });
+    }
   }
 
   /**
@@ -1852,6 +1965,14 @@ export default abstract class Avatar extends AvatarBase {
     // real-world question the character-select screen asks before the
     // world clock is even relevant to the reader.
     this.markSeen(Date.now());
+    // ⭐ The moment the session left (sleep D11) — once, on either path.
+    // Nothing moves it while the body stands linkdead, so after a drop it
+    // is the moment of the drop however long the window runs.
+    try {
+      this._leftAtS = WorldClockApi.getNow().rawValue();
+    } catch {
+      // @quiet no world clock (a bare test): the last stamp stands.
+    }
 
     if (this.leaveIntent) {
       this.leaveIntent = false;
@@ -1865,7 +1986,72 @@ export default abstract class Avatar extends AvatarBase {
     EventApi.emit(Events.PlayerDisconnected, { playerId: this.playerId });
     // Persist the stamp; a save failure must not break teardown.
     this.save().catch(() => undefined);
+    this.bookDropGrace();
   }
+
+  /**
+   * ⭐ **A dropped connection is held, then signs out** (sleep D13, owner
+   * 2026-11-29). The body stands held, exactly as linkdead always has (the
+   * freeze is bounded, not retired), for `connection.dropGraceMs` — two
+   * real hours by default, the length of a livestream. A return inside it
+   * finds this very body. When it ends with the body still linkdead, the
+   * drop becomes a sign-out: the sign-out path whole, its holds rechecked
+   * (fighting, dying, in water, carried, parked: the body stays, as today),
+   * and the night billed from {@link leftAtS} — the drop.
+   */
+  private bookDropGrace(): void {
+    this.clearDropGrace();
+    const graceMs = Avatar.dropGraceMs();
+    this.dropGrace = ExecutionContextApi.runAsSelf(() => ScheduleApi.schedule(
+      graceMs,
+      () => {
+        this.dropGrace = null;
+        if (this.isDestroyed() || this.isConnected() || !this.sessionActive) return;
+        this.sessionActive = false;
+        EventApi.emit(Events.PlayerLoggedOut, { playerId: this.playerId });
+        this.retireSignedOutBody().catch((err: unknown) =>
+          console.error(`Avatar: the drop window ended for playerId=${this.playerId}; the sign-out failed:`, err),
+        );
+      },
+      { propagateAttribution: false },
+    ));
+  }
+
+  /** The drop window, ms — a missing or unreadable seed is the default, never 0. */
+  private static dropGraceMs(): number {
+    try {
+      const raw = AppApi.setting(AppSettingKeys.connectionDropGraceMs);
+      const n = raw === '' || raw == null ? NaN : Number.parseFloat(raw);
+      return Number.isFinite(n) && n >= 0 ? n : Avatar.DROP_GRACE_MS;
+    } catch {
+      // @quiet no AppSettings singleton (a bare test): the default.
+      return Avatar.DROP_GRACE_MS;
+    }
+  }
+
+  private settleToLeaving(): void {
+    let now: number;
+    try {
+      now = WorldClockApi.getNow().rawValue();
+    } catch {
+      // @quiet no world clock (a bare test): nothing to settle.
+      return;
+    }
+    // Every clock the BODY froze while linkdead, brought to now (the freeze
+    // integrates nothing), then wound back to the drop. ⚠ The body's own
+    // clocks only (found by the finalize audit): what it carries was never
+    // frozen (food spoiled through the window, honestly), and winding it
+    // back would bill the window twice.
+    this.reconcileMetabolism();
+    this.getConsciousness();
+    if (MixinApi.isThermalRegulation(this)) this.reconcileThermalRegulation();
+    if (MixinApi.isThermal(this)) this.reconcileThermal();
+    if (MixinApi.isCaster(this)) this.reconcileFaculty();
+    if (this._leftAtS > 0 && this._leftAtS < now) this.shiftOwnClocks(this._leftAtS - now);
+  }
+
+  /** Two real hours — the length of the livestream (sleep D13). */
+  static DROP_GRACE_MS = 7_200_000;
 
   /**
    * ⭐⭐ **Teach a rule once, then never nag** (persistence-model N11/D12):
@@ -1965,6 +2151,11 @@ export default abstract class Avatar extends AvatarBase {
         this.recheckSignOutLater();
         return;
       }
+      // ⭐ Settle the record to the moment the session left (sleep D11): the
+      // body is linkdead here, so one reconcile restamps every cursor to now
+      // (the freeze integrates nothing), and the held window of a drop is
+      // wound back out of its clocks — the saved body is the body that left.
+      this.settleToLeaving();
       // A shift ends with the sign-out, before the save: the record must say so,
       // or the return reads on-shift and `clock off` pays the whole absence.
       if (MixinApi.isEmployed(this)) await this.leaveShifts();
@@ -2003,6 +2194,7 @@ export default abstract class Avatar extends AvatarBase {
   public claimForLogin(): void {
     this.signOutRetirement += 1;
     this.clearSignOutRecheck();
+    this.clearDropGrace();
   }
 
   private recheckSignOutLater(): void {

@@ -96,7 +96,7 @@ export type BloodDrawRefusal = ActRefusal<
 >;
 import type { Dressing } from './Dressing';
 import type { OperationDescriptor } from './Operation';
-import { Postures } from '../slot/Postured';
+import { Postures, type Postured } from '../slot/Postured';
 import { DaylengthBand } from '../time/DaylengthBand';
 import { CelestialApi } from '../../api/celestial';
 import { LIFE_STAGES } from '../../platform/idea/species/Species';
@@ -158,7 +158,7 @@ import { SubscriptionApi } from '../../api/subscription';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { Mml } from '../../api/mml';
 import { POSTURE_REST_BASE } from '../character/Posed';
-import { CLEAN_TIERS, type CleanTier } from '../cleanliness/Soilable';
+import { CLEAN_TIERS, SOIL_BANDS, type CleanTier } from '../cleanliness/Soilable';
 import { DirtKinds } from '../cleanliness/DirtKind';
 import { AccessApi } from '../../api/access';
 
@@ -302,8 +302,41 @@ export interface PainRead {
   dulled: boolean;
 }
 
-/** A second derived state below death; recoverable. */
-export type Consciousness = 'conscious' | 'unconscious' | 'dead';
+/**
+ * A second derived state below death; recoverable. ⭐ `asleep` (sleep D1)
+ * is the shallowest non-conscious state: the body is taken (`requiresAwake`
+ * refuses its verbs) and the room unseen, but it is WAKEABLE, still feels
+ * pain, keeps its grip, and counts as conscious on the operating table.
+ */
+export type Consciousness = 'conscious' | 'asleep' | 'unconscious' | 'dead';
+
+/** Why a night rested worse than it could (sleep D9) — each told in words. */
+export type RestReason = 'ground' | 'soiled' | 'armor' | 'wet' | 'cold' | 'hot';
+
+/**
+ * ⭐ How well this body rests where it is, now (sleep D9) — the one rest
+ * read, `quality = surface × worn × heat`, with the reasons it falls short.
+ * `host` is the rest surface occupied, if any (its `convalescence` is the
+ * wound driver's own read).
+ */
+export interface RestRead {
+  quality: number;
+  reasons: RestReason[];
+  host: (Stuff & Postured) | null;
+}
+
+/** What woke a sleeper (sleep D3) — each has its own told line. */
+export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return';
+
+/** The answer to `fallAsleep` / `wake` (sleep D3): a refusal names its
+ * reason row (`reasons/<reason>.yaml`). */
+export type SleepAnswer =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: 'does-not-sleep' | 'sleep-standing' | 'asleep' | 'not-asleep' | 'shaker-asleep';
+      facts: Record<string, string>;
+    };
 
 /**
  * Per-part instance delta — only what differs from the shared BodyPlan
@@ -914,6 +947,28 @@ export interface Vitals {
   getConditionBand(): ConditionBand;
   getConsciousness(): Consciousness;
 
+  // ---------- ⭐ sleep (sleep D3) ----------
+  /** ⭐ How well this body rests where it is (sleep D9): the surface it
+   * lies or sits on, what it wears, and the heat. Not posture — each
+   * reader scales by its own posture base. */
+  restRead(): RestRead;
+  /** ⭐ Hold the rest read for a span (sleep): a metabolism reconcile reads it
+   * once for all its slices. `null` releases it. The heat budget, the clothes and their
+   * wetness are not per-minute reads. */
+  holdRest(read: RestRead | null): void;
+  /** Is a rest read held right now? */
+  isRestHeld(): boolean;
+  /** Is an asleep record active (no reconcile; a deeper state may also hold)? */
+  isSleeping(): boolean;
+  /** Does this body's species sleep at all (`Species.sleeps`, default true)? */
+  doesSleep(): boolean;
+  /** Fall asleep where you are — refused standing, mounted, already asleep,
+   * or by a body that does not sleep. Changes no posture. */
+  fallAsleep(): SleepAnswer;
+  /** Wake — yourself, shaken by `by`, by your name, by harm, or at a
+   * return. Relieves every affliction declaring `sleep`, and narrates. */
+  wake(cause: WakeCause, by?: Stuff): SleepAnswer;
+
   // ---------- locomotion coupling (the limp) ----------
   /**
    * Traversal endurance drain from locomotor wounds — the limp. A
@@ -1462,6 +1517,30 @@ function painAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/** Numeric AppSetting read for the sleep dials, falling back to the seed. */
+function sleepDial(key: string, fallback: number): number {
+  try {
+    const raw = AppApi.setting(key);
+    if (raw === '' || raw == null) return fallback;
+    const n = Number.parseFloat(raw);
+    return Number.isFinite(n) ? n : fallback;
+  } catch {
+    // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
+    return fallback;
+  }
+}
+
+/**
+ * ⭐ **A sleeper on `look`** (sleep S5). Anyone else sees *"They are
+ * asleep."*; yourself, nothing — the BODY row says it.
+ */
+function sleepAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  if (host === viewer || !MixinApi.isVitals(host)) return text;
+  if (!host.isSleeping() || host.getConsciousness() !== 'asleep') return text;
+  const line = 'They are asleep.';
+  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
 export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
   // A class DECLARATION, not an expression: legacy decorators are only
   // valid on declarations, and `adoptMaterialState` carries a security
@@ -1477,6 +1556,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       scarsAugmenter,
       shellAugmenter,
       painAugmenter,
+      sleepAugmenter,
     ];
 
     /**
@@ -1499,6 +1579,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         'platform/cmd/medical/undress.yaml',
         'platform/cmd/medical/dose.yaml',
         'platform/cmd/medical/tend.yaml',
+        // ⭐ Sleep (sleep N12) — a body with a consciousness can let it go,
+        // and come back (or shake someone else back).
+        'platform/cmd/posture/sleep.yaml',
+        'platform/cmd/posture/wake.yaml',
       ],
     };
 
@@ -2092,6 +2176,186 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return false;
     }
 
+    /** ⭐ Is the body SLEEPING — does an active affliction declare `sleep`
+     * (sleep D1)? The raw record, with no reconcile: a sleeper who is also
+     * sedated is still sleeping, though {@link getConsciousness} answers
+     * the deeper state. What the night's slices read. */
+    public isSleeping(): boolean {
+      for (const c of this.conditions) {
+        if (c.kind !== 'affliction') continue;
+        const row = ConditionApi.conditions().need(c.templatePath);
+        if ((row?.getSignature() ?? []).some((e) => e.kind === 'sleep')) return true;
+      }
+      return false;
+    }
+
+    // ---------- ⭐ sleep (sleep D3) ----------
+
+    /** The rest read held for a span (a reconcile's slices, a night slept
+     * elsewhere) — runtime only. */
+    private _restHeld: RestRead | null = null;
+
+    public holdRest(read: RestRead | null): void {
+      this._restHeld = read;
+    }
+
+    public isRestHeld(): boolean {
+      return this._restHeld !== null;
+    }
+
+    public restRead(): RestRead {
+      if (this._restHeld !== null) return this._restHeld;
+      const self = this as unknown as Stuff;
+      const reasons: RestReason[] = [];
+      // The surface: the host occupied, as kept; else the ground.
+      let surface = 1.0;
+      let host: (Stuff & Postured) | null = null;
+      const restingOnNothing = MixinApi.isPosed(self) && !self.getRestingOnPath();
+      if (MixinApi.isSlottable(self) && !restingOnNothing) {
+        const h = self.getOccupiedHost();
+        if (h && MixinApi.isPostured(h)) host = h;
+      }
+      if (host) {
+        surface = host.restQualityAsKept();
+        const dirty = (o: Stuff | null): boolean =>
+          o !== null && MixinApi.isSoilable(o) && SOIL_BANDS.indexOf(o.soilBand()) >= SOIL_BANDS.indexOf('soiled');
+        const room = MixinApi.isContainable(host) ? host.getContainer() : null;
+        const floor = room && MixinApi.isAdornable(room) ? (room.getFloor() as unknown as Stuff | null) : null;
+        if (dirty(host) || dirty(floor)) reasons.push('soiled');
+      } else if (MixinApi.isPosed(self) && self.getPosture() !== Postures.Stand) {
+        reasons.push('ground');
+      }
+      // What it wears (S11, derived — no flag on a garment): plate is rigid;
+      // past a weight, heavy; anything wet, wet. Loose dry clothes cost nothing.
+      let worn = 1.0;
+      if (MixinApi.isAttired(self)) {
+        const stack = self.wornStack();
+        let kg = 0;
+        let rigid = false;
+        let wet = false;
+        for (const g of stack) {
+          if (MixinApi.isConstructed(g) && g.getConstruction()?.getForm() === 'plate') rigid = true;
+          if (MixinApi.isTangible(g)) kg += g.getMass().rawValue();
+          if (MixinApi.isWet(g)) {
+            const band = g.getWetnessBand();
+            if (band === 'wet' || band === 'soaked') wet = true;
+          }
+        }
+        if (rigid) worn *= sleepDial(AppSettingKeys.sleepRigidComfort, 0.5);
+        else if (kg > sleepDial(AppSettingKeys.sleepHeavyWornKg, 8)) worn *= sleepDial(AppSettingKeys.sleepHeavyComfort, 0.7);
+        if (rigid || kg > sleepDial(AppSettingKeys.sleepHeavyWornKg, 8)) reasons.push('armor');
+        if (wet) {
+          worn *= sleepDial(AppSettingKeys.sleepWetComfort, 0.6);
+          reasons.push('wet');
+        }
+      }
+      // The heat — the body's heat budget where it lies (sleep D9, W7): a
+      // bed's warmth is already in its air term. Cold and hot rest worse.
+      // ⚠ Only for a sleeper (B15): the heat is the NIGHT's term — awake,
+      // recovery and convalescence read the surface and the clothes as they
+      // always did, and thermal regulation prices the cold on its own.
+      let heat = 1.0;
+      if (MixinApi.isThermalRegulation(self) && this.isSleeping()) {
+        const regime = self.heatBudget().regime;
+        if (regime === 'shiver') heat = sleepDial(AppSettingKeys.sleepShiverRest, 0.7);
+        else if (regime === 'losing') heat = sleepDial(AppSettingKeys.sleepLosingRest, 0.4);
+        else if (regime === 'sweat') heat = sleepDial(AppSettingKeys.sleepSweatRest, 0.8);
+        else if (regime === 'overheating') heat = sleepDial(AppSettingKeys.sleepOverheatingRest, 0.6);
+        if (regime === 'shiver' || regime === 'losing') reasons.push('cold');
+        if (regime === 'sweat' || regime === 'overheating') reasons.push('hot');
+      }
+      return { quality: surface * worn * heat, reasons, host };
+    }
+
+    public doesSleep(): boolean {
+      const self = this as unknown as Stuff;
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
+      return species ? species.doesSleep() : true;
+    }
+
+    public fallAsleep(): SleepAnswer {
+      const self = this as unknown as Stuff;
+      const no = (reason: Extract<SleepAnswer, { ok: false }>['reason']): SleepAnswer => ({
+        ok: false,
+        reason,
+        facts: {},
+      });
+      if (!this.doesSleep()) return no('does-not-sleep');
+      if (this.getConsciousness() === 'asleep') return no('asleep');
+      if (MixinApi.isPosed(self)) {
+        const posture = self.getPosture();
+        if (posture === Postures.Stand || posture === Postures.Mounted) return no('sleep-standing');
+      }
+      // ⭐ Settle the clocks up to the moment the rates change (found by the
+      // drive): nothing a sleeper does reconciles its metabolism — every body
+      // verb refuses first, and a card's read holds the world still — so the
+      // next reconcile would bill the whole night at whatever state holds
+      // THEN. Reconcile-on-read means reconcile at the change.
+      this.settleBeforeSleepChange();
+      this.afflict({ kind: 'affliction', templatePath: TemplatePaths.dormancyAsleep, stage: 0, elapsed: 0 });
+      if (MixinApi.isSensor(self)) {
+        MessageApi.scene(self)
+          .topic('self.body')
+          .toSelf(Mml.compose`You fall asleep.`)
+          .toPeers(Mml.compose`${Mml.actor(self)} falls asleep.`)
+          .send();
+      }
+      this.pokeBodyRow();
+      return { ok: true };
+    }
+
+    public wake(cause: WakeCause, by?: Stuff): SleepAnswer {
+      const self = this as unknown as Stuff;
+      // A return always clears the record (found by the finalize audit): a
+      // body that comes back under (sedated, low blood) must not stay asleep.
+      if (this.getConsciousness() !== 'asleep' && !(cause === 'return' && this.isSleeping())) {
+        const facts: Record<string, string> = cause === 'self' ? { self: 'yes' } : { who: self.getPresentation() };
+        return { ok: false, reason: 'not-asleep', facts };
+      }
+      if (by !== undefined && MixinApi.isVitals(by) && by.getConsciousness() !== 'conscious') {
+        return { ok: false, reason: 'shaker-asleep', facts: {} };
+      }
+      // The night is billed asleep up to now, before the record goes.
+      this.settleBeforeSleepChange();
+      for (const c of [...this.conditions]) {
+        if (c.kind !== 'affliction') continue;
+        const row = ConditionApi.conditions().need(c.templatePath);
+        if ((row?.getSignature() ?? []).some((e) => e.kind === 'sleep')) this.relieve(c);
+      }
+      // Eyes again: what a phone held while you slept can move now.
+      if (MixinApi.isComms(self)) self.noticeTuning();
+      if (cause !== 'return' && MixinApi.isSensor(self)) {
+        const line =
+          cause === 'shaken' && by !== undefined
+            ? Mml.compose`${Mml.actor(by)} shakes you awake.`
+            : cause === 'name'
+              ? Mml.compose`Someone says your name, and you wake.`
+              : cause === 'harm'
+                ? Mml.compose`You wake, hurt.`
+                : Mml.compose`You wake.`;
+        MessageApi.scene(self)
+          .topic('self.body')
+          .toSelf(line)
+          .toPeers(Mml.compose`${Mml.actor(self)} wakes.`)
+          .send();
+      }
+      this.pokeBodyRow();
+      return { ok: true };
+    }
+
+    /** Integrate the body's metabolism up to now, at the old rates (sleep). */
+    private settleBeforeSleepChange(): void {
+      const self = this as unknown as Stuff;
+      if (MixinApi.isMetabolic(self)) self.reconcileMetabolism();
+    }
+
+
+    /** Repaint this body's BODY row (its live subscription). */
+    private pokeBodyRow(): void {
+      const subject = (this as unknown as Stuff).getIdentityPath();
+      if (subject) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
+    }
+
     /** ⭐ The antibiotic multiplier on infection clearance (D10) — the
      * product of `clearance` `factor` over active afflictions (default 1).
      * Folded into `progressInfection`'s clearance term; NOT an arm. */
@@ -2187,7 +2451,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const was = this._reconcilingConditions;
       this._reconcilingConditions = true;
       try {
-        if (this.consciousnessRead() !== 'conscious') {
+        // ⭐ A sleeper still feels (sleep S13): only the unconscious and the
+        // dead are numb.
+        const state = this.consciousnessRead();
+        if (state !== 'conscious' && state !== 'asleep') {
           return { conscious: false, relief: 0, undulled: 'none', read: none };
         }
         const self = this as unknown as Stuff;
@@ -2506,6 +2773,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       ) {
         return 'unconscious';
       }
+      // ⭐ Sleep (sleep D1) — LAST, so the answer is always the deepest true
+      // one: a sleeper who bleeds out or is sedated reads `unconscious`.
+      if (this.isSleeping()) return 'asleep';
       return 'conscious';
     }
 
@@ -2554,17 +2824,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // AND its separate `convalescence` (read only here). Same three reads
       // `Metabolic.currentRestQuality` makes, so the two drivers agree on
       // which surface a body is on, without Vitals importing metabolism.
-      let restQuality = 1.0;
-      let clinical = 1.0;
-      const restingOnNothing =
-        MixinApi.isPosed(self) && !self.getRestingOnPath();
-      if (MixinApi.isSlottable(self) && !restingOnNothing) {
-        const host = self.getOccupiedHost();
-        if (host && MixinApi.isPostured(host)) {
-          restQuality = host.restQualityAsKept();
-          clinical = host.getConvalescence();
-        }
-      }
+      // ⭐ One rest read (sleep D9): the surface, what the body wears and the
+      // heat — so a patient in plate convalesces worse too.
+      const rest = this.restRead();
+      const restQuality = rest.quality;
+      const clinical = rest.host ? rest.host.getConvalescence() : 1.0;
 
       // The carer term (D8) — a live tending engagement adds `1 + bonus`;
       // the conditions term (D12) — the product of every active affliction's
@@ -3316,7 +3580,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         return no('unskilled', { label: op.label, band: op.competence.band });
       }
       if (!hand.capabilities.includes(op.instrument)) return no('wrong-kit', { label: op.label });
-      const conscious = this.getConsciousness() === 'conscious';
+      // ⭐ The knife wakes a sleeper (sleep D2): asleep counts as conscious.
+      const state = this.getConsciousness();
+      const conscious = state === 'conscious' || state === 'asleep';
       if (op.anaesthesia === 'required' && conscious) return no('needs-anaesthesia');
       // ⭐ Pain D12 — the body decides what its state costs the table.
       const D = HARM_DEFAULTS;
@@ -3851,8 +4117,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
      * `getConsciousness`, `getConditions`).
      *
      * **Presence-freeze parity** with `Metabolic.reconcileMetabolism`:
-     * first-touch stamp, linkdead re-stamp, `elapsed <= 0` guard, and the
-     * far-past guard (a logout/relog gap integrates nothing). Cheap no-op
+     * first-touch stamp, linkdead re-stamp and the `elapsed <= 0` guard
+     * (no far-past guard: sleep D14 — a logout is billed as a night). Cheap no-op
      * when no world clock runs (unit tests stay idle) or no trauma is
      * active. The `_reconcilingConditions` guard makes the vital-sign reads
      * this method performs non-reentrant.
@@ -3894,9 +4160,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       } finally {
         this._reconcilingConditions = false;
       }
+      // ⭐ A sleeper keeps its grip (sleep D2): only going under lets go.
+      const holds = state === 'conscious' || state === 'asleep';
       const was = this._wasConscious;
-      this._wasConscious = state === 'conscious';
-      if (state !== 'conscious' && was !== false) {
+      this._wasConscious = holds;
+      if (!holds && was !== false) {
         self.releaseHeld();
       }
     }
@@ -4142,8 +4410,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // (D3a): recently harmed or in a live fight → nothing knits.
         const k = this.convalescenceFactor();
         for (const t of traumas) {
-          // ── The HARM arm (`tickedAt`) ── freezes on linkdead and drops
-          // a far-past gap: real-life absence never bleeds you.
+          // ── The HARM arm (`tickedAt`) ── freezes on linkdead; a long gap
+          // is lived (sleep D14: a logout is billed as a night, with a floor).
           if (t.tickedAt === undefined) {
             // First touch: seed the stamp so a fresh wound doesn't
             // integrate a giant gap from epoch.
@@ -4153,9 +4421,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           } else {
             const elapsed = nowS - t.tickedAt;
             t.tickedAt = nowS;
-            // Integrate only a real, bounded interval; a far-past gap means
-            // absence, and absence never bleeds you.
-            if (elapsed > 0 && elapsed <= HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+            // ⭐ Every body bills its whole gap (sleep D14): a player's absence
+            // is bounded by the night its return bills; an NPC off stage is out
+            // of time (cast-in-winter D7); in the story, a gap is time lived.
+            if (elapsed > 0) {
               // ⚠ The intensity is the severity the wound had **during**
               // the interval, not after the tick healed it — read post-mend
               // (below), a wound that cleared in the same slice would
@@ -4264,10 +4533,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
             s.tickedAt = nowS;
             continue;
           }
-          if (elapsed > HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
-            s.tickedAt = nowS;
-            continue;
-          }
+          // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
           s.tickedAt = nowS;
           // A live circuit (a flooded cell, a downed line) re-probes as
           // current-carrying and self-sustains; a discrete contact (a
@@ -4343,10 +4609,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
         // ── the afflictions, each under its own declared law ────────
         //
-        // ⚠ Full presence-freeze parity with trauma — the linkdead
-        // re-stamp and the far-past guard both apply. Being away must
-        // never cost a player anything, and this arm is not the dying
-        // clock. (Snapshot the list: a law may relieve its own record —
+        // ⚠ Presence-freeze parity with trauma — the linkdead re-stamp
+        // applies (a long gap is lived; sleep D14), and this arm is not the
+        // dying clock. (Snapshot the list: a law may relieve its own record —
         // a dread that fades to nothing, an infection the body cleared,
         // a `by: rest` condition reaching its `atStage`.)
         for (const a of [...afflictions]) {
@@ -4360,7 +4625,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           }
           const elapsed = nowS - a.tickedAt;
           a.tickedAt = nowS;
-          if (elapsed <= 0 || elapsed > HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+          // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
+          if (elapsed <= 0) {
             continue;
           }
           this.progressAffliction(a, elapsed, nowS);
@@ -4378,9 +4644,9 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
         // ── the dying clock ────────────────────────────────────────────
         // DELIBERATELY UNLIKE EVERY ARM ABOVE. This one does NOT re-stamp
-        // on `linkdead` and does NOT bail on the far-past guard. Both of
-        // those exist so that being away never costs you anything — which
-        // is right for hunger and wounds, and catastrophic here: a body
+        // on `linkdead`. The freeze exists so that a dropped line costs you
+        // nothing — which is right for hunger and wounds, and catastrophic
+        // here: a body
         // that has crossed a lethal threshold would stop dying the moment
         // its player disconnected, making Alt-F4 a cure for death.
         //
@@ -4389,11 +4655,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         // whether or not anyone is watching; the answer to "I crashed
         // while bleeding out" is a medic, not a network stack.
         //
-        // The far-past guard is skipped for the same reason. Elsewhere a
-        // huge elapsed gap produces an absurd result, so it is dropped;
-        // here a huge gap produces the CORRECT result — you were dying,
-        // nobody came, and the reading resolves that when someone finally
-        // looks.
+        // A huge gap produces the CORRECT result — you were dying, nobody
+        // came, and the reading resolves that when someone finally looks.
         for (const d of dyings) {
           if (d.tickedAt === undefined) {
             d.tickedAt = nowS;
@@ -4743,6 +5006,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // D19 — a new condition may move the notify horizon (e.g. a sepsis
       // seed with a symptomsAt). Rebook the one-shot alarm.
       this.rescheduleNotify();
+      // ⭐ Harm wakes a sleeper (sleep D3) — at the one door every harm
+      // driver uses. A poison (an affliction) does not: it is slow harm.
+      if ((condition.kind === 'trauma' || condition.kind === 'shock') && this.isSleeping()) {
+        this.wake('harm');
+      }
       return true;
     }
 

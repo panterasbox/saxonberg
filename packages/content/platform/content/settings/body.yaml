@@ -142,6 +142,88 @@ settings:
   - key: exertion.freshPct
     value: "70"
 
+  # ⭐ Sleep (sleep D5) — the loudness at or above which a sleeper's own
+  # name, said aloud as a whole word, wakes them: speaking (60 dB) does, a
+  # whisper (30 dB) does not.
+  - key: sleep.wakeNameDb
+    value: "60"
+
+  # ⭐ Sleep pressure (sleep D7) — the played body's `sleep` reserve, 100 =
+  # fully slept. Awake it drains by the hour, faster in the species' rest
+  # phase; asleep it refills at a rate scaled by how well you rest (the
+  # posture, the surface, what you wear, the heat) against the shipped bed,
+  # lying. Constraints pinned by unit tests: a diurnal body up from dawn is
+  # weary at 16 h and at 0 by 24 h; eight hours in the bed refill it from 0.
+  - key: sleep.drainPctPerH
+    value: "3.704"
+  - key: sleep.activeFactor
+    value: "1"
+  - key: sleep.restFactor
+    value: "1.25"
+  - key: sleep.refillPctPerH
+    value: "12.5"
+  - key: sleep.referenceQuality
+    value: "2"
+  # The words, by reserve %: drowsy · weary · exhausted. Never a number.
+  - key: sleep.drowsyPct
+    value: "70"
+  - key: sleep.wearyPct
+    value: "40"
+  - key: sleep.exhaustedPct
+    value: "10"
+  # Exhaustion slows recovery and nothing else (S7): the coupled-recovery
+  # gain at weary, at exhausted.
+  - key: sleep.wearyRecovery
+    value: "0.75"
+  - key: sleep.exhaustedRecovery
+    value: "0.5"
+
+  # What you wear (sleep D9, S11 — derived, no flag on a garment): rigid
+  # armor (a plate layer) rests worst; past a worn weight, heavy; a wet or
+  # soaked layer, wet. Loose dry clothes cost nothing.
+  - key: sleep.rigidComfort
+    value: "0.5"
+  - key: sleep.heavyWornKg
+    value: "8"
+  - key: sleep.heavyComfort
+    value: "0.7"
+  - key: sleep.wetComfort
+    value: "0.6"
+
+  # The night's sweat (sleep D10): per game hour asleep, on the innermost
+  # layer at the trunk — a night marks a clean shirt — and a share on the
+  # bed when it keeps dirt (about four unwashed nights soil it).
+  - key: sleep.sweatLoadPerH
+    value: "0.02"
+  - key: sleep.bedShare
+    value: "0.7"
+
+  # The night's heat (sleep D9): the rest read's factor in each heat-budget
+  # regime — a bed's warmth is already in its air.
+  - key: sleep.shiverRest
+    value: "0.7"
+  - key: sleep.losingRest
+    value: "0.4"
+  - key: sleep.sweatRest
+    value: "0.8"
+  - key: sleep.overheatingRest
+    value: "0.6"
+  # Logout is a night (sleep D11): an absence bills at most this much asleep
+  # (8 game hours); under the blip (1 game hour — a restart, a quick relog)
+  # it is no night; past the night, basal drain to the floor (inside hungry
+  # and thirsty), blood no lower than 0.75 of baseline — never dying.
+  - key: sleep.nightSec
+    value: "28800"
+  - key: sleep.blipSec
+    value: "3600"
+  - key: sleep.nightFloorPct
+    value: "15"
+  - key: sleep.nightBloodFrac
+    value: "0.75"
+  # The rest read at or above which the return says "You slept well."
+  - key: sleep.goodNight
+    value: "1.5"
+
   # Endurance % a projected step may not leave the body under — the
   # double-shift refusal ("You're too tired for that.").
   - key: exertion.exhaustionFloorPct

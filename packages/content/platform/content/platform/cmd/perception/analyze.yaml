@@ -46,6 +46,8 @@ examples:
   - cmd: analyze patient the miner
     note: Read a person's condition, in words
 controller: /platform/idea/cmd/perception/AnalyzeController
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   - name: channel
     type: string

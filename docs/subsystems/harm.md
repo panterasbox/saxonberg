@@ -381,8 +381,8 @@ reads that must reflect the current bleed — `getVitalSign('bloodVolume')`,
 - **Presence-freeze parity.** The integration copies the
   `reconcileMetabolism` discipline: first-touch stamp, linkdead re-stamp
   (`isHasInteractive && isLinkdead`), `elapsed <= 0` guard, and the
-  far-past guard (`MAX_REASONABLE_GAP_SEC`, 4h — a logout/relog gap
-  integrates nothing). Cheap no-op when no world clock runs (unit tests
+  no far-past guard (retired by sleep D14: a player's absence is bounded by
+  the night its return bills — [sleep.md](./sleep.md)). Cheap no-op when no world clock runs (unit tests
   stay idle) or no trauma is active. A `_reconcilingConditions` reentrancy
   guard keeps the vital-sign reads the method performs from re-triggering
   it.
@@ -762,8 +762,9 @@ identically online, linkdead or logged off. See the
 
 `Trauma` carries TWO stamps. **Both** freeze on linkdead — the broad "a
 linkdead body integrates nothing" invariant every other arm (dying,
-electricity) keeps — but they differ on the FAR-PAST gap: the **harm arm**
-(`tickedAt`) drops it (*being away must never bleed you*), the **mend arm**
+electricity) keeps. ⚠ Until sleep D14 they differed on the FAR-PAST gap
+(the harm arm dropped it); now **both integrate the whole gap** — absence is
+bounded by the night a return bills, not by a guard. The **mend arm**
 (`mendedAt`) INTEGRATES it (*being away must never cost you, and mending is
 never a cost*). So offline mend is the LOGGED-OFF reconnect: an evicted
 body is not reconciled while away, so on return (no longer linkdead) its
@@ -1006,3 +1007,4 @@ what it is (`isDressing`, a Bulkable with something in it, or bare hands);
 `TreatController` words `TreatmentReason` and `TreatmentDone`, and holds the
 mismatch vocabulary. `treat X --with bandage --for salmonellosis`: no preposition
 form is kept.
+- **Sleep build (2026-11-30, MR !756).** Harm wakes a sleeper at `afflict`'s door; a sleeper feels pain and counts as awake on the table; the harm arm's far-past guard is retired. See [sleep.md](./sleep.md).

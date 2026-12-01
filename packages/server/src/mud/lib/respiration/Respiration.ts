@@ -150,8 +150,6 @@ export const RESPIRATION_DEFAULTS = {
   ANOXIA_FLOOR_PCT: 5,
   /** Dwell at/below the floor before the death seam fires (game-seconds). */
   ANOXIA_LETHAL_SEC: 30,
-  /** Far-past guard (reuse metabolism's 4h) — a gap this long = absence. */
-  MAX_REASONABLE_GAP_SEC: 4 * 3600,
   /**
    * W2: units of air a worn tank yields per REAL second at the surface
    * under supply — faster with depth (Boyle: each breath at depth is
@@ -934,10 +932,7 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.respirationClockStamp = nowS;
         return;
       }
-      if (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
-        this.respirationClockStamp = nowS;
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
       this.respirationClockStamp = nowS;
 
       // ⭐ Under water the hold IS the store, and it is silent: nobody
@@ -1036,10 +1031,7 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.respirationClockStamp = nowS;
         return;
       }
-      if (elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
-        this.respirationClockStamp = nowS;
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
       this.respirationClockStamp = nowS;
 
       const baseline = host.getVitalBand('spo2').baseline;
@@ -1113,7 +1105,8 @@ export function RespirationMixin<TBase extends MixinConstructor>(Base: TBase) {
         return;
       }
       const elapsed = nowS - this.respirationClockStamp;
-      if (elapsed <= 0 || elapsed > RESPIRATION_DEFAULTS.MAX_REASONABLE_GAP_SEC) {
+      // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
+      if (elapsed <= 0) {
         this.respirationClockStamp = nowS;
         return;
       }

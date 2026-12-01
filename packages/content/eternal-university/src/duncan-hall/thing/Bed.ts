@@ -3,7 +3,7 @@
  * (invariant, respawned from template), seeded into each `DormRoom` via its `props:` data (the spine's
  * seed-once). A rest surface; no `Named` (a generic labelled thing).
  *
- *   Postured → Slotted → Placing → Detailed → Thing
+ *   Soilable → Postured → Slotted → Placing → Detailed → Thing
  *     (Thing already carries Tangible/Visible)
  *
  * ## Why it gained a posture slot
@@ -30,9 +30,13 @@ import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { PlacingMixin } from '@saxonberg/server/mud/lib/spatial/Placing';
 import { SlottedMixin } from '@saxonberg/server/mud/lib/slot/Slotted';
 import { PosturedMixin } from '@saxonberg/server/mud/lib/slot/Postured';
+import { SoilableMixin } from '@saxonberg/server/mud/lib/cleanliness/Soilable';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
-const BedBase = PosturedMixin(SlottedMixin(PlacingMixin(Good)));
+// ⭐ Soilable OUTERMOST, as on `Chair` (cleanliness D16): a night's sweat
+// lands on the bed you slept in, and about four unwashed nights soil it —
+// and a soiled bed rests you worse (sleep D10).
+const BedBase = SoilableMixin(PosturedMixin(SlottedMixin(PlacingMixin(Good))));
 
 export default class Bed extends BedBase {
   static fieldMeta: FieldMeta = {};
