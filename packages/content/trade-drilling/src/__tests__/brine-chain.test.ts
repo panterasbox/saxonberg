@@ -251,7 +251,7 @@ describe('the labour pool is content, and the hands have no brain', () => {
     // concern, and the mint adds it.
     expect(positions[0]!.headcount).toBeUndefined();
     // ⚠ Empty on purpose — overlaid at mint from whoever sited the hole.
-    expect(seed.banksAt).toBe('');
+    expect(seed.banksAt ?? '').toBe(''); // the engine default
   });
 
   it('⭐ the MINT adds the headcount, and reads the seat off the seed', () => {

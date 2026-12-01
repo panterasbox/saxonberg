@@ -1,7 +1,6 @@
 class: /platform/idea/Discipline
 data:
   key: medicine
-  channel: skill
   label: Medicine
   iscedf: "0912"  # ISCED-F 2013 — Medicine (the doctor's anchor)
   description: The physician's craft — diagnosis, operations, prescribing, and the cross-match decision. The judgement that decides what to do to a body, and who may cut. Improves by doing, in context.

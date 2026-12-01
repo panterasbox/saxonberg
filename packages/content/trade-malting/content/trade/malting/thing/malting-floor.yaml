@@ -36,5 +36,4 @@ data:
   mass: 900
   interiorBulk: true
   interiorCapacity: 60
-  closure: liquidTight
   open: true

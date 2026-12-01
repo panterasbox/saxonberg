@@ -184,18 +184,16 @@ The field's **owner** declares the rule, so a pack's field and biome's
 fields say their own with no edit to `Template`, which holds no list of
 field names.
 
-⭐ **Two more declarations sit in the same entry, and neither changes the
-merge** (agent-rows, 2026-11-30). **`individual: true`** says the field
-says *which one this is* — name, alternate names, pronouns, species,
-keywords, the short and long description and its register, and the
-dossier (archetype, prologue, competence, renown, dispositions). An
-author chooses it for each row, so its repetition is never evidence of a
-missing parent; a row may still inherit it, and restating a parent's
-value is still a dead line. **`omitDefault: true`** says a row stating
-the field's engine default — the class's own literal initializer, the
-one source for the value — is a dead line; today only `Visible.register`
-(`indefinite`) declares it. `lint:row-repeats` reads both; see the next
-section.
+⭐ **`lint:row-repeats` needs nothing declared** (agent-rows review,
+2026-12-01: the owner would rather the gate carry its knowledge than every
+mixin). A field's **engine default** is derived from source — the literal
+initializer of the property in the nearest class that initializes it, when
+that is a neutral value (`0`, `false`, `null`, `''`) or a string; a
+non-zero number is a calibration the row owns, and a field whose row value
+is not inert (`runtimeState`, `birthOnly`, `seed`, `instruction`) has none. The fields that say **which one this
+is** — name, pronouns, species, the words, the dossier — are a list in
+the gate (`INDIVIDUAL_FIELDS`), not a declaration on the field. Neither
+changes the merge.
 
 ⭐⭐ **Entry identity (`as`) is the PRECONDITION for `by-entry`, not a
 nicety.** Append and replace are each right about half the time, and
@@ -267,14 +265,14 @@ difference and nothing else.
    rung ([identity.md](identity.md)).
 2. **Never restate what the row already gets.** A value its parent chain
    supplies, a `class:` equal to its parent's, or the engine's default
-   for a field that declares one (`register: indefinite`) is a **dead
-   line**. `lint:row-repeats` fails on it and names it;
+   for the field (`register: indefinite`, `closure: liquidTight` — the
+   class's own initial value, when it is a word or a zero; a measured
+   number is the row's own) is a **dead line**. `lint:row-repeats` fails on it and names it;
    `pnpm -C packages/server lint:row-repeats --fix` deletes it.
 3. **Choose the per-individual fields for this one.** Name, pronouns,
    species, keywords, the short and long description and its register,
    alternate names, and the dossier (archetype, dispositions, competence,
-   prologue, renown). These are declared `individual: true` on their
-   fields. No kind supplies them. ⚠ Most shipped content is placeholder:
+   prologue, renown). No kind supplies them. ⚠ Most shipped content is placeholder:
    ninety-six people are `homo sapiens` because test content stood up one
    species everywhere. That is not a pattern to copy. A person who holds
    no seat also says where they are off shift (`presence:`), or they are
@@ -293,9 +291,10 @@ difference and nothing else.
    the rows to read first.
 
 The gate's two arms: **D** — a dead line, at zero with no ceiling (the
-agent-rows build deleted 1,412 across the tree); **P** — one
+agent-rows build deleted 2,287 across the tree); **P** — one
 `(field, value)` stated in the own data of three or more rows of one
-branch, skipping `individual` and `never` fields, counted in lines.
+branch, skipping the per-individual fields and `never` fields, counted
+in lines.
 Arm P is armed for `agent` and measured for `thing`, `idea` and `place`
 until each of those passes declares its per-individual fields. See
 [lint-family.md](../lint-family.md).

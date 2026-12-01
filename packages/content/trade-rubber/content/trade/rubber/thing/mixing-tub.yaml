@@ -14,6 +14,5 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   mass: 30
   fixedInPlace: true
-  interiorBulk: false
   productMaterial: /stuff/idea/material/organic/compounded-rubber
   productTemplate: /trade/rubber/thing/compounded-stock

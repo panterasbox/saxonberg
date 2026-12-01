@@ -28,8 +28,6 @@ data:
     the damp has taken it, it has eaten pale channels into the stone.
   fixedInPlace: true
   # ⚠ NOT concealed. `concealment` is absent on purpose — see the header.
-  trigger: traversal
-  groundTriggered: true
   delivery:
     channel: corrosion
     energy: 1.5

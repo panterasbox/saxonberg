@@ -13,9 +13,7 @@ data:
     hubbed pipe and its dry-sand core inside.
   interiorBulk: true
   interiorCapacity: 2.6
-  closure: liquidTight
   castTemplate: /trade/plumbing/thing/iron-pipe
-  reusable: true
   discipline: founding
   _materialPath: /stuff/idea/material/alloy/cast-iron
   mass: 60

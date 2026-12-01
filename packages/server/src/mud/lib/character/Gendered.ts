@@ -36,7 +36,7 @@ export function GenderedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * Used by PersistApi for automatic synchronization.
      */
     static fieldMeta: FieldMeta = {
-      pronouns: { persistent: true, authorable: true, individual: true },
+      pronouns: { persistent: true, authorable: true },
     };
 
     protected pronouns: Pronouns = Pronouns.They;

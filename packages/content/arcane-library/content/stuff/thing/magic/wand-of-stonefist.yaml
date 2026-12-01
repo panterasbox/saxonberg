@@ -13,7 +13,6 @@ data:
   makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.4
   capacityTau: 900
-  alwaysOn: false
   censusKey: wand
   materialTags: [stone, wood]
   regionTarget: 2

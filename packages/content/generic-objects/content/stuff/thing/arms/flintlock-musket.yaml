@@ -23,7 +23,6 @@ data:
   # ⚠ `hafted` for the same reason as the bow — a musket-butt is a club,
   # which is both true and historically what they were used as.
   constructionForm: hafted
-  gradeBand: fair
   mass: 4.5
   energySource: chemical
   muzzleSpeed: 316

@@ -13,7 +13,6 @@
 class: /platform/idea/Discipline
 data:
   key: butchery
-  channel: skill
   label: Butchery
   iscedf: "0811"  # ISCED-F 2013: crop and livestock production
   specializes:

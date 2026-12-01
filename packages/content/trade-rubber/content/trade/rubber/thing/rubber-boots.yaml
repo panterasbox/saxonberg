@@ -18,5 +18,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [feet]
   _materialPath: /stuff/idea/material/organic/rubber
   constructionForm: hide
-  gradeBand: fair
   mass: 1.6

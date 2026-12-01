@@ -1187,52 +1187,76 @@ export interface FieldRule {
    */
   ref?: string;
   /**
-   * `individual: true` — the field says which one this is (a name, a
-   * species, the words, the dossier). `lint:row-repeats`' pasted-line
-   * census skips it (agent-rows D2).
+   * The entry says the value is not inert on a row: `runtimeState` (the
+   * engine writes it), `birthOnly`, `seed` (handed to a ledger at mint) or
+   * `instruction` (an applier act). Such a field has no dead default.
    */
-  individual?: true;
-  /** `omitDefault: true` — a row stating the engine default is a dead line (D1). */
-  omitDefault?: true;
+  stateBearing?: true;
   /**
-   * For an `omitDefault` field: the literal initializer of the property
-   * of the same name in the declaring file — the engine default. `undefined`
-   * when the file has none (`lint:field-meta` fails that case).
+   * ⭐ The engine default, DERIVED (agent-rows review): the literal
+   * initializer of the property in the nearest class of the chain that
+   * initializes it. `undefined` when the field is state-bearing, the
+   * nearest initializer is not a plain literal, or a constructor assigns
+   * it. A row stating it is a dead line (`lint:row-repeats` arm D).
    */
   default?: string | number | boolean | null;
 }
 
+/** A property whose initial value is not a plain literal (or a constructor sets it). */
+const UNKNOWN_DEFAULT = Symbol("unknown-default");
+type Initial = string | number | boolean | null | typeof UNKNOWN_DEFAULT;
+
 /**
- * The literal initializer of the instance property `name` in a source
- * file — a string, number, boolean or `null` — or `undefined` when there
- * is none. ⭐ The ONE reader of an engine default (agent-rows D1):
- * `lint:field-meta` and `lint:row-repeats` both come through here.
+ * Every instance property a source file initializes, with its literal value
+ * — or {@link UNKNOWN_DEFAULT} when the initializer is not a string, number,
+ * boolean or `null` literal, when two classes in the file disagree, or when
+ * a constructor assigns `this.<name>`. ⭐ The ONE reader of an engine default.
  */
-export function literalInitializer(
-  source: string,
-  name: string,
-): string | number | boolean | null | undefined {
+export function fileInitializers(source: string): Map<string, Initial> {
   const sf = ts.createSourceFile("x.ts", source, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
-  let out: string | number | boolean | null | undefined;
+  const out = new Map<string, Initial>();
+  const put = (name: string, v: Initial): void => {
+    const had = out.get(name);
+    out.set(name, had === undefined || had === v ? v : UNKNOWN_DEFAULT);
+  };
   const visit = (node: ts.Node): void => {
-    if (out !== undefined) return;
     if (
       ts.isPropertyDeclaration(node) &&
       !node.modifiers?.some((m) => m.kind === ts.SyntaxKind.StaticKeyword) &&
       (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
-      node.name.text === name &&
       node.initializer
     ) {
       let v: ts.Expression = node.initializer;
+      // ⭐ An initializer written through a cast (`'kg' as U`) is a typed
+      // placeholder, not a default: the row that states it is saying which
+      // one it is (agent-rows review — the `kg` marshaller row).
+      let cast = false;
       while (ts.isAsExpression(v) || ts.isParenthesizedExpression(v) || ts.isSatisfiesExpression(v)) {
+        if (ts.isAsExpression(v)) cast = true;
         v = v.expression;
       }
-      if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) out = v.text;
-      else if (ts.isNumericLiteral(v)) out = Number(v.text);
-      else if (v.kind === ts.SyntaxKind.TrueKeyword) out = true;
-      else if (v.kind === ts.SyntaxKind.FalseKeyword) out = false;
-      else if (v.kind === ts.SyntaxKind.NullKeyword) out = null;
-      return;
+      let lit: Initial = UNKNOWN_DEFAULT;
+      if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) lit = v.text;
+      else if (ts.isNumericLiteral(v)) lit = Number(v.text);
+      else if (ts.isPrefixUnaryExpression(v) && v.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(v.operand)) lit = -Number(v.operand.text);
+      else if (v.kind === ts.SyntaxKind.TrueKeyword) lit = true;
+      else if (v.kind === ts.SyntaxKind.FalseKeyword) lit = false;
+      else if (v.kind === ts.SyntaxKind.NullKeyword) lit = null;
+      put(node.name.text, cast ? UNKNOWN_DEFAULT : lit);
+    }
+    if (ts.isConstructorDeclaration(node) && node.body) {
+      const inCtor = (n: ts.Node): void => {
+        if (
+          ts.isBinaryExpression(n) &&
+          n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+          ts.isPropertyAccessExpression(n.left) &&
+          n.left.expression.kind === ts.SyntaxKind.ThisKeyword
+        ) {
+          out.set(n.left.name.text, UNKNOWN_DEFAULT);
+        }
+        ts.forEachChild(n, inCtor);
+      };
+      inCtor(node.body);
     }
     ts.forEachChild(node, visit);
   };
@@ -1240,19 +1264,47 @@ export function literalInitializer(
   return out;
 }
 
+/** One parse per file per run: a mixin file is shared by hundreds of classes. */
+const fileInitCache = new Map<string, Map<string, Initial>>();
+
+/** The literal default of `name` in one file, or `undefined` (see {@link fileInitializers}). */
+export function literalInitializer(source: string, name: string): string | number | boolean | null | undefined {
+  const v = fileInitializers(source).get(name);
+  return v === UNKNOWN_DEFAULT ? undefined : v;
+}
+
 /**
- * Every `omitDefault` field the class at `classPath` declares (its own,
- * its bases', its mixins'), with the engine default each points at.
+ * Every property the class at `classPath` initializes, NEAREST class first —
+ * its own file, then each `extends` expression's identifiers in order (the
+ * outer mixin is the nearer one), the first hit winning.
  */
-export function declaredDefaults(
+export function chainInitializers(
   classPath: string,
   sources: readonly PackSource[],
-  cache: Map<string, Map<string, FieldRule>> = new Map(),
-): Map<string, string | number | boolean | null> {
-  const out = new Map<string, string | number | boolean | null>();
-  for (const [k, r] of declaredFieldRules(classPath, sources, cache)) {
-    if (r.omitDefault && r.default !== undefined) out.set(k, r.default);
+  cache: Map<string, Map<string, Initial>> = new Map(),
+  seen: Set<string> = new Set(),
+): Map<string, Initial> {
+  const cached = cache.get(classPath);
+  if (cached) return cached;
+  if (seen.has(classPath)) return new Map();
+  seen.add(classPath);
+  const out = new Map<string, Initial>();
+  const file = classFileOf(classPath, sources);
+  if (!existsSync(file)) return out;
+  const source = readFileSync(file, "utf8");
+  let own = fileInitCache.get(file);
+  if (!own) fileInitCache.set(file, (own = fileInitializers(source)));
+  for (const [k, v] of own) out.set(k, v);
+  for (const expr of extendsExpressions(source)) {
+    for (const id of new Set(expr.match(/[A-Za-z_$][\w$]*/g) ?? [])) {
+      const base = importedClassPath(source, id, file, sources);
+      if (!base) continue;
+      for (const [k, v] of chainInitializers(base, sources, cache, seen)) {
+        if (!out.has(k)) out.set(k, v);
+      }
+    }
   }
+  cache.set(classPath, out);
   return out;
 }
 
@@ -1282,11 +1334,41 @@ export function declaredFieldRules(
       const base = importedClassPath(source, id, file, sources);
       if (!base) continue;
       for (const [k, v] of declaredFieldRules(base, sources, cache, seen)) {
-        if (!out.has(k)) out.set(k, v);
+        const near = out.get(k);
+        if (!near) out.set(k, v);
+        // A field state-bearing anywhere in the chain stays so (agent-rows).
+        else if (v.stateBearing && !near.stateBearing) out.set(k, { ...near, stateBearing: true });
       }
     }
   }
   cache.set(classPath, out);
+  return out;
+}
+
+/**
+ * {@link declaredFieldRules} with each field's derived engine default
+ * attached (`FieldRule.default`): the nearest class's literal initializer,
+ * unless the field is state-bearing or its initial value is not a literal.
+ */
+export function fieldRulesWithDefaults(
+  classPath: string,
+  sources: readonly PackSource[],
+  ruleCache: Map<string, Map<string, FieldRule>> = new Map(),
+  initCache: Map<string, Map<string, Initial>> = new Map(),
+): Map<string, FieldRule> {
+  const rules = declaredFieldRules(classPath, sources, ruleCache);
+  const inits = chainInitializers(classPath, sources, initCache);
+  const out = new Map<string, FieldRule>();
+  for (const [k, r] of rules) {
+    const v = inits.get(k);
+    // ⭐ A NON-ZERO number is a calibration, not a dead default: a strain's
+    // shell weight, a deposit's water table, a zone's cell size are the
+    // row's own facts even where they equal the class's initial value
+    // (which was often copied from that very row). Neutral values (0,
+    // false, null, '') and enum strings are the default (agent-rows review).
+    const calibration = typeof v === "number" && v !== 0;
+    out.set(k, !r.stateBearing && !calibration && v !== undefined && v !== UNKNOWN_DEFAULT ? { ...r, default: v } : r);
+  }
   return out;
 }
 
@@ -1356,20 +1438,12 @@ export function fieldMetaEntries(source: string): Map<string, FieldRule> {
       const key = (rm[1] ?? rm[2])!;
       out.set(key, { ...out.get(key), ref: rm[3] });
     }
-    // agent-rows D1/D2 — the two flags, read the way `ref` is.
-    for (const fm of body.matchAll(
-      /(?:['"]([^'"]+)['"]|([A-Za-z_$][\w$]*))\s*:\s*\{[^{}]*\b(individual|omitDefault):\s*true\b[^{}]*\}/g,
+    // agent-rows — a field whose row value is not inert has no dead default.
+    for (const sm of body.matchAll(
+      /(?:['"]([^'"]+)['"]|([A-Za-z_$][\w$]*))\s*:\s*\{[^{}]*\b(runtimeState|birthOnly|seed|instruction):\s*true\b/g,
     )) {
-      const key = (fm[1] ?? fm[2])!;
-      const entry = fm[0];
-      const rule: FieldRule = { ...out.get(key) };
-      if (/\bindividual:\s*true\b/.test(entry)) rule.individual = true;
-      if (/\bomitDefault:\s*true\b/.test(entry)) {
-        rule.omitDefault = true;
-        const d = literalInitializer(source, key);
-        if (d !== undefined) rule.default = d;
-      }
-      out.set(key, rule);
+      const key = (sm[1] ?? sm[2])!;
+      out.set(key, { ...out.get(key), stateBearing: true });
     }
   }
   return out;
@@ -1397,9 +1471,15 @@ export function inheritanceIndex(
   for (const [path, row] of rows) byFile.set(row.file, path);
   let sources: PackSource[] | null = null;
   const cache = new Map<string, Map<string, FieldRule>>();
+  const inits = new Map<string, Map<string, Initial>>();
+  const withDefaults = new Map<string, Map<string, FieldRule>>();
   const rules = (classPath: string): Map<string, FieldRule> => {
+    const hit = withDefaults.get(classPath);
+    if (hit) return hit;
     sources ??= packSources(contentDir);
-    return declaredFieldRules(classPath, sources, cache);
+    const out = fieldRulesWithDefaults(classPath, sources, cache, inits);
+    withDefaults.set(classPath, out);
+    return out;
   };
   return { rows, byFile, rules };
 }

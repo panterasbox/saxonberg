@@ -19,6 +19,4 @@ data:
   portionKg: 5.7
   tissues:
     - /stuff/idea/material/tissue/muscles/loin
-  cutting: boneless
-  difficulty: standard
   mass: 1.0

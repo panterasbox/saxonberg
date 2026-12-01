@@ -32,4 +32,3 @@ data:
   # from what was standing. The authored values are the fallback for a
   # fleece somebody clones by hand.
   quantity: 1
-  gradeBand: fair

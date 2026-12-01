@@ -21,5 +21,4 @@ data:
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/whiskey
   interiorAmount: 0.75
-  gradeBand: fair
   materialTags: [spirit, whiskey]

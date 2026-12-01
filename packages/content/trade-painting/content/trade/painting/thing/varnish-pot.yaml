@@ -9,5 +9,4 @@ data:
   mass: 1.5
   interiorBulk: true
   interiorCapacity: 4
-  closure: liquidTight
   productMaterial: /trade/painting/idea/material/varnish

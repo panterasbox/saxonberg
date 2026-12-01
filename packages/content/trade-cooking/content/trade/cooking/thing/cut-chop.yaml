@@ -21,5 +21,4 @@ data:
     - /stuff/idea/material/tissue/muscles/loin
     - /stuff/idea/material/tissue/muscles/rib
   cutting: chop
-  difficulty: standard
   mass: 1.0

@@ -12,6 +12,5 @@ data:
   portionKg: 500
   tissues:
     - /stuff/idea/material/tissue/muscle
-  cutting: boneless
   difficulty: easy
   mass: 20

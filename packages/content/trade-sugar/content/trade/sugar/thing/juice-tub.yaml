@@ -11,6 +11,5 @@ data:
   category: tub
   interiorBulk: true
   interiorCapacity: 40
-  closure: liquidTight
   open: true
   mass: 15

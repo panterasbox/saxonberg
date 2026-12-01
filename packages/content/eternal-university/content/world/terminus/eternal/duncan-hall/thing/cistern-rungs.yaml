@@ -14,4 +14,3 @@ data:
   mass: 40
   fixedInPlace: true
   axes: [up]
-  difficulty: null

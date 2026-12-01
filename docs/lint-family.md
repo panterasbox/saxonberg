@@ -476,24 +476,36 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
     leaves the effective row unchanged (recomputed through the merge, so
     the gate cannot disagree with it: a `never` field is never dead
     against a parent, and a `by-entry` list restating exactly its
-    parent's entries is); or a value equal to the engine default of a
-    field that declares `omitDefault` (the class's literal initializer —
-    `Visible.register`'s `indefinite` today). Top-level keys only. It
-    began as a census of **1,412** (1,179 `register: indefinite`, 108
-    restated classes, 125 restated parent values) and
-    `lint:row-repeats --fix` deleted them all, proven by an empty
-    `rows:diff` under `rows:dump --fold-defaults`.
+    parent's entries is); or a value equal to the field's engine default —
+    DERIVED, never declared: the literal initializer of the property in
+    the nearest class that initializes it, skipping a field whose entry
+    is `runtimeState`, `birthOnly`, `seed` or `instruction` (stating it
+    is not inert), any field a constructor assigns or whose nearest
+    initializer is not a plain literal, and ⭐ any NON-ZERO number — a
+    calibration (a strain's shell weight, a deposit's water table, a
+    zone's cell size) is the row's own fact even where it equals the
+    initializer, which was often copied from that row. Top-level keys only. It began as
+    a census of **1,412** (1,179 `register: indefinite`, 108 restated
+    classes, 125 restated parent values); deriving the default in review
+    added **875** more across 111 fields (`gradeBand: fair` 104,
+    `channel: skill` 86, `lifespanMin: 0` 84 lead). `lint:row-repeats
+    --fix` deleted all 2,287, each pass proven by an empty `rows:diff`
+    under `rows:dump --fold-defaults`. ⚠ The proof cannot see a SETTER
+    with a side effect (the applier prefers `set<Field>`): the setters
+    among those fields were read, and the three that do more than
+    validate and store were cleared by value.
   - **Arm P — pasted lines, a ratchet per branch.** One
     `(field, canonical value)` stated in the OWN data of three or more
     rows of one branch (the effective class's `agent` · `thing` · `idea`
-    · `place` segment), skipping fields declared `individual` or
-    `inherit: 'never'`. Counted in **lines**, so a 26th field jacket
+    · `place` segment), skipping the gate's `INDIVIDUAL_FIELDS`
+    (name, pronouns, species, the words, the dossier) and
+    `inherit: 'never'` fields. Counted in **lines**, so a 26th field jacket
     raises it. ⚠ Armed for `agent` only; `thing`, `idea` and `place`
     print *measured, not armed* (4,098 · 4,666 · 993 lines at the
     census) because their per-individual fields — measurements,
-    coordinates, addresses — are not declared yet, and armed they would
+    coordinates, addresses — are not in the list yet, and armed they would
     fail an author for writing `mass: 0.35` on a third row. Each later
-    pass declares its fields and replaces its `null`.
+    pass adds its fields to the list and replaces its `null`.
 
   Modes: `--fix` (whole-line text edits, each file re-parsed and required
   to equal the old parse minus the cut keys, or it throws and writes
@@ -504,8 +516,10 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   `class: /platform/agent/Extra` and `register: indefinite` took arm D
   from 1,412 to 1,414; three planted rows sharing a new `behaviors` block
   and an institution took agent from 219 to 225, the planted cluster
-  named. ⭐ The `individual` declaration is what keeps placeholder
-  repetition (ninety-six `homo sapiens`) from reading as a missing kind.
+  named. ⭐ The per-individual list is what keeps placeholder
+  repetition (ninety-six `homo sapiens`) from reading as a missing kind;
+  it lives in the gate, not on the fields, by the owner's choice — a new
+  per-individual field missing from it shows up as a pasted-line finding.
 
 - **`lint:census`** — every template-path-valued field in every shipped
   row resolves to a real row, and `clone()`'s `asTemplatePath` channel

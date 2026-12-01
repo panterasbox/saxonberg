@@ -14,6 +14,5 @@ data:
   portionKg: 1000
   tissues:
     - /trade/fishing/idea/material/blubber
-  cutting: boneless
   difficulty: easy
   mass: 20

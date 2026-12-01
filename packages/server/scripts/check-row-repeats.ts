@@ -7,13 +7,15 @@
  * - **Arm D — dead lines.** A line that restates what the row already
  *   gets: a `class:` equal to its parent's effective class, a data key whose
  *   removal leaves the effective row unchanged, or a value equal to the
- *   engine default of a field that declares `omitDefault`. Zero is the
+ *   field's engine default — its class's literal initializer, derived from
+ *   the source; nothing declares it (a field whose row value is not inert,
+ *   `runtimeState` / `birthOnly` / `seed` / `instruction`, has none). Zero is the
  *   only acceptable number — there is no ceiling constant: any dead line
  *   fails, and `--fix` deletes them.
  * - **Arm P — pasted lines.** One `(field, value)` stated in the OWN data
- *   of three or more rows of one branch: the rows want a parent. Fields
- *   declared `individual` (which one this is: names, species, words, the
- *   dossier) or `inherit: 'never'` are skipped. The count is LINES in such
+ *   of three or more rows of one branch: the rows want a parent. The
+ *   fields in {@link INDIVIDUAL_FIELDS} (which one this is: names, species,
+ *   words, the dossier) and `inherit: 'never'` fields are skipped. The count is LINES in such
  *   clusters, so a 26th field jacket raises it. A census-then-ratchet per
  *   branch: `agent` is armed; `thing`, `idea` and `place` are measured and
  *   printed until their own pass declares what is per-individual there.
@@ -64,6 +66,43 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   place: null,
 };
 
+
+/**
+ * ⭐ The fields that say WHICH ONE a row is — a name, a species, the words,
+ * the dossier. An author chooses them for each row, so their repetition is
+ * never evidence of a missing parent (ninety-six `homo sapiens` are
+ * placeholder, not a kind). Arm P skips them; arm D does not (restating a
+ * parent's value is still dead). A list here, not a declaration on the
+ * fields: the owner would rather the gate carry it than every mixin
+ * (agent-rows review, 2026-12-01). A new per-individual field that is
+ * missing here shows up as a pasted-line finding, which is loud.
+ */
+export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
+  // the name (NamedMixin)
+  "honorific",
+  "name",
+  "surname",
+  "nameSuffix",
+  "alternateNames",
+  // pronouns (GenderedMixin)
+  "pronouns",
+  // species (OrganismMixin)
+  "_speciesPath",
+  // the words (PerceptibleMixin, VisibleMixin) — register is the short
+  // description's article, and lint:identity requires `definite` on a
+  // nameless Cast
+  "keywords",
+  "primaryKeyword",
+  "shortDescription",
+  "longDescription",
+  "register",
+  // the dossier (CastMixin, BehavedMixin)
+  "archetype",
+  "prologue",
+  "competence",
+  "renown",
+  "dispositions",
+]);
 
 /** The three ways a line can be dead. */
 export type DeadReason = "class" | "inherited" | "default";
@@ -172,8 +211,7 @@ export function deadLines(idx: InheritanceIndex): DeadLine[] {
       // 3. The engine default, where nothing above supplies the key.
       const rule = rules.get(key);
       if (
-        rule?.omitDefault &&
-        rule.default !== undefined &&
+        rule?.default !== undefined &&
         !(key in without) &&
         canon(own[key]) === canon(rule.default)
       ) {
@@ -200,7 +238,7 @@ export function pastedClusters(idx: InheritanceIndex): PastedCluster[] {
     const rules = eff.class ? idx.rules(eff.class) : new Map();
     for (const [field, value] of Object.entries(ownData(row.raw))) {
       const rule = rules.get(field);
-      if (rule?.individual || rule?.inherit === "never") continue;
+      if (INDIVIDUAL_FIELDS.has(field) || rule?.inherit === "never") continue;
       const v = canon(value);
       const id = `${branch}\u0000${field}\u0000${v}`;
       let g = groups.get(id);
@@ -458,8 +496,8 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
         ceiling,
         findings,
         "The same line on three or more rows wants a parent: find the kind these " +
-          "rows share, or make one. If the field is who this one is, its owner " +
-          "declares it individual. " +
+          "rows share, or make one. If the field is who this one is, it " +
+          "belongs in INDIVIDUAL_FIELDS (scripts/check-row-repeats.ts). " +
           RULE,
       ) && ok;
   }

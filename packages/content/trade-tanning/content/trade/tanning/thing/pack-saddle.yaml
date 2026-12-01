@@ -15,4 +15,3 @@ data:
   placements: [/platform/placements/from]
   dimensions: { width: 0.6, depth: 0.5, height: 0.35 }
   constructionForm: hide
-  gradeBand: fair

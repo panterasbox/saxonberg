@@ -19,6 +19,5 @@ data:
   portionKg: 8
   tissues:
     - /stuff/idea/material/tissue/muscles/neck
-  cutting: boneless
   difficulty: easy
   mass: 1.0

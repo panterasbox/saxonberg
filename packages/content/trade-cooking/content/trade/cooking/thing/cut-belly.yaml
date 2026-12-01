@@ -19,6 +19,5 @@ data:
   portionKg: 7.6
   tissues:
     - /stuff/idea/material/tissue/muscles/belly
-  cutting: boneless
   difficulty: easy
   mass: 1.0

@@ -13,9 +13,7 @@ data:
     point with a plug of rag, glazed inside and dark with old sugar.
   interiorBulk: true
   interiorCapacity: 8
-  closure: liquidTight
   castTemplate: /trade/sugar/thing/sugar-loaf
-  reusable: true
   discipline: sugar-refining
   _materialPath: /stuff/idea/material/ceramic/ceramic
   mass: 4

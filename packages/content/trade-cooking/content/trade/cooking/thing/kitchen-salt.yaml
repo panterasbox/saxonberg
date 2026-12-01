@@ -22,6 +22,4 @@ data:
   interiorMaterial: /stuff/idea/material/food/salt
   interiorAmount: 4
   _materialPath: /stuff/idea/material/textile/jute
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["food", "salt"]

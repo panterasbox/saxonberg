@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: magic-sense
-  channel: skill
   label: Sense
   iscedf: "0288"  # ISCED-F 2013 — Inter-disciplinary (an invented science)
   description: >-

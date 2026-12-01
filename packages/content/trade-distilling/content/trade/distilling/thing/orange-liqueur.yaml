@@ -19,5 +19,4 @@ data:
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/orange-liqueur
   interiorAmount: 0.75
-  gradeBand: fair
   materialTags: [spirit, liqueur, orange-liqueur]

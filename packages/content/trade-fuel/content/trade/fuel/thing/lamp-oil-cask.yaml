@@ -29,7 +29,6 @@ data:
   interiorCapacity: 40
   interiorMaterial: /stuff/idea/material/bulk/lamp-oil
   interiorAmount: 40
-  gradeBand: fair
   materialTags: [lamp-oil, fuel]
   # A week of an oil-lit town's demand as buffer (6 L/night × 7 ≈ one cask a
   # week); the sweep keeps a few on the floor for the public-works buyer.

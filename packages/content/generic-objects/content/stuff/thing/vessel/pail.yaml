@@ -64,5 +64,5 @@ data:
   # and since the fire build's `none → open` fix this pail — and every
   # `milk` into it — poured straight through. A pail holds water and has
   # no lid: that is exactly `liquidTight`.
-  closure: liquidTight
+  # (`closure` is the engine default, so the row no longer states it.)
   mass: 1.2

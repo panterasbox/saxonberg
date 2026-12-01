@@ -12,7 +12,6 @@ data:
     cream comes up.
   interiorBulk: true
   interiorCapacity: 10
-  closure: liquidTight
   # ⭐ Brown-GLAZED earthenware, as the prose says. The ceramics build
   # pointed it at bare terracotta, and a porous pan wept the milk set in it
   # (the ceramics finalize). The brown glaze of a milk pan was a lead one —

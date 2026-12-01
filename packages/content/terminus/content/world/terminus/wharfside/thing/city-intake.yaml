@@ -22,7 +22,6 @@ data:
   longDescription: |
     A screened mouth of riveted iron on a stone pillar out in the current, with a plank walkway to it and a housing on the bank where the pump lives.
   conduitKey: terminus-intake
-  direction: supply
   reachRef: kestrel:confluence
   # ⭐ Where on the line it sits (the river build, D3) — the node above
   # keeps the works' index; this is its own place on the river.
@@ -56,8 +55,6 @@ data:
   # then the trades, then the houses (Vitruvius's order, off each premises'
   # land use).
   demandM3S: 0.4
-  shares: priority
-  treatmentFactor: 0
   ownerRef: "group:terminus"
   fixedInPlace: true
   # ⭐⭐ Its pump is a THING now (the pump build) — the engine in the

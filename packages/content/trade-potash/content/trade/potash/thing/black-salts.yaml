@@ -15,8 +15,6 @@ data:
     A round cake of crude salts the shape of the bottom of a pot, brown
     going on black, hard as fired clay and faintly greasy to the touch.
   _materialPath: /trade/potash/idea/material/black-salts
-  gradeBand: fair
-  gradedByStrength: false
   makeup:
     - materialPath: /stuff/idea/material/mineral/potash
       fraction: 0.65

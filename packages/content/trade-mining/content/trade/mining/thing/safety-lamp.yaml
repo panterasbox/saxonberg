@@ -38,7 +38,6 @@ data:
   interiorCapacity: 0.4
   interiorMaterial: /stuff/idea/material/bulk/lamp-oil
   interiorAmount: 0.4
-  closure: liquidTight
   maxBurnPowerW: 240
   # Dimmer than a lantern, and the gauze is why. ⭐ The ceiling is scaled
   # like every other burner's (the darkness sweep's 1/0.6) and then cut

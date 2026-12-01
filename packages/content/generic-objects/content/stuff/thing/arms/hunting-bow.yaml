@@ -22,9 +22,7 @@ data:
   # true and what keeps `lint:inert-weapon` satisfied without a special
   # case for launchers.
   constructionForm: hafted
-  gradeBand: fair
   mass: 0.9
-  energySource: stored-elastic
   muzzleSpeed: 55
   projectileTemplate: /stuff/thing/arms/arrow
   readySeconds: 3

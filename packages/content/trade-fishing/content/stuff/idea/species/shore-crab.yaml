@@ -25,7 +25,6 @@ data:
   reproductiveMode: sexual
   adultMass: 0.1
   stature: 0.08
-  lifespanMin: 0
   lifespanMax: 5
   ageCurve: { weanedAt: 10, matureAt: 400, agedAt: 1400, senescentAt: 1700 }
   circadianBand: crepuscular

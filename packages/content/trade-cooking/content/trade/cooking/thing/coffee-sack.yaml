@@ -11,6 +11,4 @@ data:
   interiorMaterial: /trade/cooking/idea/material/coffee
   interiorAmount: 5
   _materialPath: /stuff/idea/material/textile/jute
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["coffee"]

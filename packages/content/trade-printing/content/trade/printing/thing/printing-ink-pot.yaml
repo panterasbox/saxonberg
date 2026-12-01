@@ -11,4 +11,3 @@ data:
   interiorCapacity: 2
   interiorMaterial: /trade/printing/idea/material/printing-ink
   interiorAmount: 1.5
-  closure: liquidTight

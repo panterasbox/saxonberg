@@ -16,6 +16,4 @@ data:
   interiorCapacity: 0.5
   interiorMaterial: /trade/cooking/idea/material/simple-syrup
   interiorAmount: 0.5
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["food", "syrup"]

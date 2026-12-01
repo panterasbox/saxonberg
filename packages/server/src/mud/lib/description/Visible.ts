@@ -168,9 +168,9 @@ export function VisibleMixin<TBase extends MixinConstructor>(Base: TBase) {
      * Used by PersistApi for automatic synchronization.
      */
     static fieldMeta: FieldMeta = {
-      shortDescription: { persistent: true, authorable: true, individual: true },
-      register: { persistent: true, authorable: true, individual: true, omitDefault: true },
-      longDescription: { persistent: true, authorable: true, individual: true },
+      shortDescription: { persistent: true, authorable: true },
+      register: { persistent: true, authorable: true },
+      longDescription: { persistent: true, authorable: true },
       illustration: { persistent: true, authorable: true },
       illustrationShape: { persistent: true, authorable: true },
     };

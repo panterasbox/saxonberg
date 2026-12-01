@@ -7,12 +7,9 @@
 class: /trade/ceramics/idea/reading/ClayReading
 data:
   channel: clay
-  kind: fact
   scope: [subject]
   subjectRequires: [CompositionMixin]
   discipline: brickmaking
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     whether a clay will throw, how it will dry, what colour it will fire
     and how much heat it will stand

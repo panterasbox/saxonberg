@@ -15,7 +15,6 @@ data:
   lifecycleState: alive
   seedTemplatePath: /trade/farming/thing/seed/clover
   harvestTemplatePath: /trade/farming/thing/crop/clover
-  nutrientDraw: 0
   profile:
     moistureHappyAt: 0.3
     moistureWiltAt: 0.05

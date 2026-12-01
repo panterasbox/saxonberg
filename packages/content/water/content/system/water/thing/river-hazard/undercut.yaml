@@ -10,7 +10,6 @@ data:
   hazardKind: undercut
   holdFactor: 2
   trigger: proximity
-  traverseConsequence: none
   groundTriggered: false
   fixedInPlace: true
   mass: 500

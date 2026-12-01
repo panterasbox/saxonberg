@@ -16,8 +16,6 @@ data:
   mass: 5
   interiorBulk: true
   interiorCapacity: 0.8
-  closure: liquidTight
-  reusable: true
   pressKind: press
   castTemplate: /trade/ceramics/thing/tile
   discipline: pottery

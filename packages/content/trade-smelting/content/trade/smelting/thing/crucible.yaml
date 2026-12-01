@@ -12,6 +12,5 @@ data:
     outside glazed in drips of old slag.
   interiorBulk: true
   interiorCapacity: 1.5
-  closure: liquidTight
   _materialPath: /stuff/idea/material/ceramic/refractory
   mass: 4

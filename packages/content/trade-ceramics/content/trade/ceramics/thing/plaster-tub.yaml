@@ -13,5 +13,4 @@ data:
   fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 10
-  closure: liquidTight
   productMaterial: /trade/ceramics/idea/material/plaster-slurry

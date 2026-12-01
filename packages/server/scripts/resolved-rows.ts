@@ -67,9 +67,10 @@ export interface DumpOptions {
   /** Fold each person's Business seats into the person. */
   composeSeats?: boolean;
   /**
-   * ⭐ Write each absent `omitDefault` field with its engine default
-   * (agent-rows D9), so a row that stated `register: indefinite` and one
-   * that leaves it out dump identically.
+   * ⭐ Write each absent field that has a derived engine default (its
+   * class's literal initializer — `FieldRule.default`) with that default,
+   * so a row that stated `register: indefinite` and one that leaves it out
+   * dump identically (agent-rows).
    */
   foldDefaults?: boolean;
   /** Is a class a Business (whose roster materializes employment)? Defaults to a source read. */
@@ -183,7 +184,7 @@ export function dumpRows(idx: InheritanceIndex, opts: DumpOptions = {}): RowDump
     let data = eff.data;
     if (opts.foldDefaults && eff.class && !eff.error) {
       for (const [k, r] of idx.rules(eff.class)) {
-        if (r.omitDefault && r.default !== undefined && !(k in data)) {
+        if (r.default !== undefined && !(k in data)) {
           data = { ...data, [k]: r.default };
         }
       }

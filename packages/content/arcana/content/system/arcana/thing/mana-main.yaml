@@ -19,8 +19,6 @@ data:
     into the wall, humming faintly to itself. A stopcock the size of a
     fist sits where it turns.
   capacityTau: 100000
-  severed: false
-  closed: false
   details:
     stopcock:
       keywords: [stopcock, valve, tap]

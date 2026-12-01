@@ -13,5 +13,4 @@ data:
   interiorCapacity: 3
   interiorMaterial: /trade/painting/idea/material/starch-paste
   interiorAmount: 2
-  closure: liquidTight
   productMaterial: /trade/painting/idea/material/starch-paste

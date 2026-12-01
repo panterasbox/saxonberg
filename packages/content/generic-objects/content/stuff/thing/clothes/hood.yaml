@@ -16,5 +16,4 @@ data:
   # Coarse wool, as the prose already said.
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.3

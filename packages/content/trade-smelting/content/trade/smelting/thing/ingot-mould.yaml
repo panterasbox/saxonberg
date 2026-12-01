@@ -14,9 +14,7 @@ data:
     blackened inside from the metal that has been poured into it.
   interiorBulk: true
   interiorCapacity: 0.6
-  closure: liquidTight
   castTemplate: /trade/smelting/thing/ingot
-  reusable: true
   discipline: smelting
   _materialPath: /stuff/idea/material/ceramic/refractory
   mass: 6

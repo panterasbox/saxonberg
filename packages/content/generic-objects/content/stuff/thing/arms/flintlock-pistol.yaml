@@ -12,7 +12,6 @@ data:
     somebody reloads it.
   _materialPath: /stuff/idea/material/wood/oak
   constructionForm: hafted
-  gradeBand: fair
   mass: 1.2
   energySource: chemical
   muzzleSpeed: 250

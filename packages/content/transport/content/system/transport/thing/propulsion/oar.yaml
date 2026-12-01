@@ -8,6 +8,4 @@ data:
   _materialPath: /stuff/idea/material/wood/pine
   mass: 3
   propulsionKind: oar
-  needs: water
-  crewPowered: true
   efficiency: 0.6

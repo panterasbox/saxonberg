@@ -14,9 +14,7 @@ data:
     old dried latex.
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
   castTemplate: /trade/rubber/thing/raw-rubber-sheet
-  reusable: true
   discipline: chemistry
   gradeBand: fine
   _materialPath: /stuff/idea/material/element/iron

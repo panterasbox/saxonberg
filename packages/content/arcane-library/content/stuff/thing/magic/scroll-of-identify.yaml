@@ -19,7 +19,6 @@ data:
   markText: >-
     a dense column of glyphs that will not hold still long enough to be
     copied
-  markForm: inked
   carriedSpellPath: /stuff/idea/magic/Spell/identify
   usesRemaining: 1
   censusKey: scroll

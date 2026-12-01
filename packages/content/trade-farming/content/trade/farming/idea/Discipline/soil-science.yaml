@@ -20,7 +20,6 @@
 class: /platform/idea/Discipline
 data:
   key: soil-science
-  channel: skill
   label: Soil science
   iscedf: "0811"  # ISCED-F 2013: crop and livestock production
   description: >-

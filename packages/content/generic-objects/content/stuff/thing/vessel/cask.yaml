@@ -30,7 +30,6 @@ data:
   mass: 50
   interiorBulk: true
   interiorCapacity: 25
-  closure: liquidTight
   open: true
   bill:
     refire: /stuff/idea/material/wood/charred-oak

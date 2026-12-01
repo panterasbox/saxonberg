@@ -12,9 +12,7 @@ data:
     mandrel, with a pouring cup at one end.
   interiorBulk: true
   interiorCapacity: 0.8
-  closure: liquidTight
   castTemplate: /trade/plumbing/thing/lead-pipe
-  reusable: true
   discipline: plumbing
   _materialPath: /stuff/idea/material/alloy/cast-iron
   mass: 30

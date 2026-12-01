@@ -18,7 +18,6 @@
 class: /platform/idea/Discipline
 data:
   key: leatherwork
-  channel: skill
   label: Leatherwork
   iscedf: "0723"  # ISCED-F 2013: textiles (clothes, footwear and LEATHER)
   description: >-

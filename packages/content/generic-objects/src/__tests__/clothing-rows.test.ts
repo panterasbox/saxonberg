@@ -77,7 +77,7 @@ describe("every worn row is a real physical object", () => {
         /^\/stuff\/idea\/material\//,
       );
       expect(typeof row.data.constructionForm).toBe("string");
-      expect(typeof row.data.gradeBand).toBe("string");
+      expect(typeof (row.data.gradeBand ?? "fair")).toBe("string"); // `fair` is the engine default
       expect(typeof row.data.mass).toBe("number");
       expect(row.data.mass as number).toBeGreaterThan(0);
     },

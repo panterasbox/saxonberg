@@ -6,4 +6,3 @@ data:
   shortDescription: worm
   longDescription: A fat worm, still working.
   mass: 0.005
-  baitKind: worm

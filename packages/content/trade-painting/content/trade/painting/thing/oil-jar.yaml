@@ -8,5 +8,4 @@ data:
   _materialPath: /stuff/idea/material/ceramic/stoneware
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
   open: true

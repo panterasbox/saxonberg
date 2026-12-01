@@ -13,7 +13,5 @@ data:
   lifecycleStates: ["powered", "unpowered", "destroyed"]
   sexDeterminationSystem: none
   reproductiveMode: manufactured
-  lifespanMin: 0
   lifespanMax: 100
   circadianBand: aperiodic
-  diet: ~

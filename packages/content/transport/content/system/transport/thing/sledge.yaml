@@ -30,7 +30,6 @@ data:
   mass: 60
   draftFactor: 0.35
   handedness: 2
-  passageMode: wheeled
   interiorBulk: true
   interiorCapacity: 250
   # ⭐ Riding in it is SITTING in it (size and carrying D38): the bed is a

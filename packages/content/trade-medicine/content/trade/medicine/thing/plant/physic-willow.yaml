@@ -12,7 +12,6 @@ data:
   mass: 1.5
   lifecycleState: alive
   harvestTemplatePath: /trade/medicine/thing/willow-bark
-  harvestTool: ""
   discipline: medicine
   nutrientDraw: 2
   growthStage: mature

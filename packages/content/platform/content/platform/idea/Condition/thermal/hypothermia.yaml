@@ -11,8 +11,6 @@ data:
   # this row says is what CARRYING the cold does to you.
   signature:
     - { kind: reserve, reserve: endurance, pctPerHour: -5 }
-  progression: null
   resolution:
     by: warmth
   observableSigns: [shivering, pale, sluggish]
-  contagion: null

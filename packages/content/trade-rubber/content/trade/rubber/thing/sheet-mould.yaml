@@ -12,9 +12,7 @@ data:
     A shallow bronze tray with a lid that clamps down flat, for pressing a sheet.
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
   castTemplate: /trade/rubber/thing/rubber-sheet
-  reusable: true
   discipline: chemistry
   gradeBand: fine
   _materialPath: /stuff/idea/material/alloy/bronze

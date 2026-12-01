@@ -11,4 +11,3 @@ data:
   interiorCapacity: 0.1
   interiorMaterial: /trade/printing/idea/material/iron-gall-ink
   interiorAmount: 0.08
-  closure: liquidTight

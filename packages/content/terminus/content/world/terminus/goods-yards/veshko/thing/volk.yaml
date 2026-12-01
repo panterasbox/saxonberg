@@ -11,6 +11,5 @@ data:
   interiorMaterial: /trade/distilling/idea/material/vodka
   interiorAmount: 0.75
   closure: sealed
-  gradeBand: fair
   brand: volk
   materialTags: ["spirit", "vodka"]

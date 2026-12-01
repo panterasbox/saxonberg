@@ -8,6 +8,5 @@ data:
   interiorCapacity: 0.5
   interiorMaterial: /trade/chandlery/idea/material/glycerin
   interiorAmount: 0.3
-  closure: liquidTight
   _materialPath: /stuff/idea/material/glass/glass
   mass: 0.6

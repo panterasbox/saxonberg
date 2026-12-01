@@ -12,5 +12,4 @@ data:
   pairing: staff
   shows:
     - card
-  principal: ''
   mass: 0.5

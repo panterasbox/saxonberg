@@ -20,13 +20,10 @@ data:
   mass: 290
   growthStage: mature
   lifecycleState: alive
-  harvestTemplatePath: null
   discipline: silviculture
   # ⚠ No rubberwood row exists; a felled Hevea saws like beech, the
   # nearest pale close-grained hardwood the commons carries.
   standardMaterialPath: /stuff/idea/material/wood/beech
-  seedTemplatePath: null
-  nutrientDraw: 0
   # ⭐ A grown tree under the knife: two cuts already open (the slanting
   # scars in its prose), so `tap` draws the milk into a vessel.
   spiles: 2

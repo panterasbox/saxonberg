@@ -11,4 +11,3 @@ data:
   mass: 3
   interiorBulk: true
   interiorCapacity: 4
-  closure: liquidTight

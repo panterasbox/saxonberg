@@ -12,5 +12,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [hands]
   _materialPath: /stuff/idea/material/organic/rubber
   constructionForm: hide
-  gradeBand: fair
   mass: 0.3

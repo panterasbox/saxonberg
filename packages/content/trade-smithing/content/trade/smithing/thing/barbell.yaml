@@ -18,7 +18,6 @@ data:
     - { kind: load }
   _materialPath: /stuff/idea/material/element/iron
   mass: 20
-  gradeBand: fair
   loadMinKg: 20
   loadMaxKg: 160
   wattsPerKg: 15

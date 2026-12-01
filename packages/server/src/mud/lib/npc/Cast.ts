@@ -128,15 +128,15 @@ export function CastMixin<TBase extends MixinConstructor>(Base: TBase) {
     static _mixinName = 'CastMixin';
 
     static fieldMeta: FieldMeta = {
-      archetype: { persistent: true, authorable: true, individual: true },
+      archetype: { persistent: true, authorable: true },
       // ⭐ The three dossier channels are `seed: true` — the template
       // applier's phase 3 hands each to the ledger that owns the truth,
       // at mint only. They stay `persistent` as well, because the
       // authored value is what the row round-trips and what
       // `getRenownClaims()` / `getCompetenceClaims()` read back.
-      prologue: { persistent: true, authorable: true, individual: true, seed: true },
-      competence: { persistent: true, authorable: true, individual: true, seed: true },
-      renown: { persistent: true, authorable: true, individual: true, seed: true },
+      prologue: { persistent: true, authorable: true, seed: true },
+      competence: { persistent: true, authorable: true, seed: true },
+      renown: { persistent: true, authorable: true, seed: true },
     };
 
     /**

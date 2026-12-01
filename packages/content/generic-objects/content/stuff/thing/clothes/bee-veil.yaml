@@ -20,5 +20,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [head]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.3

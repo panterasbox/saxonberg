@@ -23,7 +23,6 @@ data:
   _materialPath: /stuff/idea/material/wood/pine
   mass: 40
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [keeper]
   businessPath: /world/terminus/rejection/put-in/idea/outfit

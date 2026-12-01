@@ -12,7 +12,6 @@ data:
   mass: 0.15
   pageCount: 16
   roomPerPage: 600
-  sizedLeaves: true
   charMaterialPath: /stuff/idea/material/organic/ash
   reserves:
     fuel:

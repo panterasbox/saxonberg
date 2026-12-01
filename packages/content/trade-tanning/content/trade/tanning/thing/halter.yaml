@@ -15,4 +15,3 @@ data:
     "/stuff/idea/species/BodyPlan/quadruped": [collar]
   placements: [/platform/placements/from]
   constructionForm: hide
-  gradeBand: fair

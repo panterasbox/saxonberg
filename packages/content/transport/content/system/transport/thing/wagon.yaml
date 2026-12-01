@@ -40,7 +40,6 @@ data:
   mass: 180
   draftFactor: 0.03
   handedness: 2
-  passageMode: wheeled
   # The Bulkable interior: continuous matter — grain, ore, water — in
   # litres, beside the discrete cargo the Vessel already holds. Half of
   # freight is not countable, and neither half needed a new mechanism.

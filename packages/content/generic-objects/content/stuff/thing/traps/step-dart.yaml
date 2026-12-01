@@ -13,7 +13,6 @@ data:
     A flagstone rigged over a spring: tread it and a poisoned needle drives up through a slot no wider than a straw. The venom is old but not dead.
   concealment: hidden
   concealmentHint: one flagstone sits a hair proud, ringed by a too-clean seam
-  trigger: traversal
   delivery:
     channel: point
     energy: 2

@@ -10,7 +10,6 @@ data:
   mass: 4
   propulsionKind: pole
   needs: bottom
-  crewPowered: true
   efficiency: 0.5
   reachM: 2.5
   # ⭐ Its size (size and carrying drive, step 8): twelve feet of ash is a

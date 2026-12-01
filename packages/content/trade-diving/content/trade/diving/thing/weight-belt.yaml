@@ -12,5 +12,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [torso]
   _materialPath: /stuff/idea/material/element/lead
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 6

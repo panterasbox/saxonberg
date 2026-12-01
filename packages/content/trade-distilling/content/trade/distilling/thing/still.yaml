@@ -23,7 +23,6 @@ data:
   # than the Lounge's six-litre par line wants.
   interiorBulk: true
   interiorCapacity: 60
-  closure: liquidTight
   # ⚠ `burnTemperatureK: 358` and NOT the 800 K default. The pot's working
   # heat is a little over ethanol's boiling point and a long way under
   # spirit's autoignition at 636 K; the default would have landed every

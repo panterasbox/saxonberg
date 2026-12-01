@@ -9,4 +9,3 @@ data:
   # An aether host (aether-devices D2): it runs Messages for the person it
   # is seated in. What arrives through it is KNOWN, not read — no screen.
   installedApps: [/platform/idea/app/messages]
-  manifestsAs: known

@@ -15,9 +15,8 @@ data:
   interiorCapacity: 40
   # ⚠ liquidTight, not open: an open vessel lets a poured liquid run
   # through (the closure ladder). The steam leaves by the boil.
-  closure: liquidTight
+  # (`closure` is the engine default, so the row no longer states it.)
   castTemplate: /trade/potash/thing/black-salts
-  reusable: true
   discipline: ashery
   _materialPath: /stuff/idea/material/alloy/cast-iron
   mass: 40

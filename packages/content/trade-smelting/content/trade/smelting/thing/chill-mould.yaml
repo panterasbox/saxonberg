@@ -15,7 +15,5 @@ data:
   mass: 25
   interiorBulk: true
   interiorCapacity: 0.6
-  closure: liquidTight
   castTemplate: /trade/smelting/thing/ingot
-  reusable: true
   discipline: founding

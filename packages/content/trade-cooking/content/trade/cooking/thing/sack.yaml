@@ -20,5 +20,4 @@ data:
   _materialPath: /stuff/idea/material/textile/jute
   interiorBulk: true
   interiorCapacity: 20
-  closure: liquidTight
   open: true

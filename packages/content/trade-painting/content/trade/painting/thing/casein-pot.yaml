@@ -9,5 +9,4 @@ data:
   mass: 1
   interiorBulk: true
   interiorCapacity: 3
-  closure: liquidTight
   productMaterial: /trade/painting/idea/material/casein-glue

@@ -13,7 +13,6 @@
 class: /platform/idea/reading/ElevationReading
 data:
   channel: elevation
-  kind: fact
   scope: [here]
   discipline: awareness
   instrument: sighting

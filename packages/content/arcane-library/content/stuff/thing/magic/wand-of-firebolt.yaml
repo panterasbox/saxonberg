@@ -26,7 +26,6 @@ data:
   makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.4
   capacityTau: 900
-  alwaysOn: false
   # ── distribution (D21) ──
   # Material tags weigh PLACE AFFINITY; effect tags are READ from
   # Arcane and never repeated here — a copy would drift from the spell

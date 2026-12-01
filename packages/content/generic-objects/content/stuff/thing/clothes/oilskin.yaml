@@ -13,5 +13,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [torso, arms, legs]
   _materialPath: /stuff/idea/material/textile/oilskin
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 1.6

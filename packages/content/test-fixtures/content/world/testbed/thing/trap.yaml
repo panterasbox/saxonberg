@@ -10,7 +10,6 @@ data:
     A proud flag wired to a blade housed in the wall: tread the flag and the blade sweeps out low on a short arc at ankle height.
   concealment: subtle
   concealmentHint: a single flag sits proud before a coin-thin slot in the wall
-  trigger: traversal
   traverseConsequence: trip
   delivery:
     channel: edge

@@ -23,8 +23,7 @@ data:
   mass: 14
   # Shipped EMPTY. A hive you buy is a box; the bees are a separate
   # purchase, a caught swarm or a split, which is AC 1's three costs.
-  strength: 0
-  hasQueen: false
+  # (`strength` is the engine default, so the row no longer states it.)
   lifecycleState: ""
   open: false
   broodVolumeM3: 0.045

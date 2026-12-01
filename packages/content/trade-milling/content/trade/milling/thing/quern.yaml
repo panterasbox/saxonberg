@@ -19,8 +19,6 @@ data:
   mass: 14
   capabilities: [millstone]
   throughputKgPerMin: 0.25
-  kgPerMinPerKw: 0
-  maxThroughputKgPerMin: 0
   extractionMin: 0.55
   extractionMax: 1
   extractionDefault: 0.8
@@ -57,7 +55,5 @@ data:
   residueMaterial: /stuff/idea/material/food/bran
   productVessel: /trade/milling/thing/flour-sack
   residueVessel: /trade/milling/thing/bran-sack
-  tollFraction: 0
-  tollBinPath: ""
   # ⭐ The dust a grind throws into a shut room (cleanliness D22).
   dustMaterial: /stuff/idea/material/gas/flour-dust

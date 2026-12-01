@@ -12,7 +12,6 @@ data:
   mass: 8
   fixedInPlace: true
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [glassblower]
   businessPath: /world/terminus/rejection/idea/glasshouse-business

@@ -26,7 +26,6 @@ class: /trade/chandlery/thing/Candle
 data:
   keywords: [candle, taper]
   shortDescription: candle
-  longDescription: ""
   # ⚠ No `_materialPath`. The dip stamps it, and a candle that arrived
   # any other way is honestly made of nothing in particular.
   mass: 0.12

@@ -35,7 +35,6 @@ data:
   castingProfile:
     requiredBand: competent
     castSeconds: 3
-  targeting: none
   durationSeconds: 1800
   effects:
     # ⭐ The executor requires only `isLightSource` of a locus, so a

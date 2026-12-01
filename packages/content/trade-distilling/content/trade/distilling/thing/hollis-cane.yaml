@@ -11,6 +11,5 @@ data:
   interiorMaterial: /trade/distilling/idea/material/rum-dark
   interiorAmount: 0.75
   closure: sealed
-  gradeBand: fair
   brand: hollis-cane
   materialTags: ["spirit", "rum"]

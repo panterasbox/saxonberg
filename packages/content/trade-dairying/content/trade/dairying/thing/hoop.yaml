@@ -17,9 +17,8 @@ data:
   # ⚠ liquidTight: the whey leaves by the SET (the curd's drain clock), not
   # through the drain-through arm, which would empty the curd onto the
   # floor the way the pail once emptied its milk.
-  closure: liquidTight
+  # (`closure` is the engine default, so the row no longer states it.)
   castTemplate: /trade/dairying/thing/wheel
-  reusable: true
   discipline: dairying
   placements: [/platform/placements/on]
   _materialPath: /stuff/idea/material/wood/beech

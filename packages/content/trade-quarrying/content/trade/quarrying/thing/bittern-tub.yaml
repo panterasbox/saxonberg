@@ -17,6 +17,5 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   interiorBulk: true
   interiorCapacity: 40
-  closure: liquidTight
   fixedInPlace: true
   mass: 30

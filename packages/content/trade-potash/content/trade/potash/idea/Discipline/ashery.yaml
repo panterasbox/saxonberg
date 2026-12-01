@@ -4,7 +4,6 @@
 class: /platform/idea/Discipline
 data:
   key: ashery
-  channel: skill
   label: Ashery
   iscedf: "0711"
   description: >-

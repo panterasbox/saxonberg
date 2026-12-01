@@ -13,9 +13,7 @@ data:
     rubbed white with old soap.
   interiorBulk: true
   interiorCapacity: 4
-  closure: liquidTight
   castTemplate: /trade/chandlery/thing/soap-bar
-  reusable: true
   discipline: chemistry
   _materialPath: /stuff/idea/material/wood/pine
   mass: 3

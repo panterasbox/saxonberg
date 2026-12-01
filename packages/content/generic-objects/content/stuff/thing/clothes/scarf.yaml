@@ -12,5 +12,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [head]
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/knit
-  gradeBand: fair
   mass: 0.15

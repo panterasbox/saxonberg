@@ -16,6 +16,5 @@ data:
   _materialPath: /stuff/idea/material/tissue/muscles/breast-white
   tissues:
     - /stuff/idea/material/tissue/muscles/breast-white
-  cutting: boneless
   difficulty: easy
   mass: 1.0

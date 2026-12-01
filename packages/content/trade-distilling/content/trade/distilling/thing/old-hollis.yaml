@@ -11,6 +11,5 @@ data:
   interiorMaterial: /trade/distilling/idea/material/whiskey
   interiorAmount: 0.75
   closure: sealed
-  gradeBand: fair
   brand: old-hollis
   materialTags: ["spirit", "whiskey"]

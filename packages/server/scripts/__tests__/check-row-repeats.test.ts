@@ -20,7 +20,8 @@ import {
 } from "../check-row-repeats";
 import {
   fieldMetaEntries,
-  declaredDefaults,
+  fileInitializers,
+  fieldRulesWithDefaults,
   packSources,
   type FieldRule,
   type InheritanceIndex,
@@ -29,8 +30,8 @@ import {
 import { dumpRows } from "../resolved-rows";
 
 const RULES = new Map<string, FieldRule>([
-  ["register", { individual: true, omitDefault: true, default: "indefinite" }],
-  ["name", { individual: true }],
+  ["register", { default: "indefinite" }],
+  ["name", {}],
   ["exits", { inherit: "never" }],
   ["costume", { inherit: "by-entry" }],
   ["behaviors", { inherit: "by-entry", entryKey: "brain" }],
@@ -110,7 +111,7 @@ describe("arm D — dead lines", () => {
     expect(dead.map((d) => d.key)).toEqual(["costume"]);
   });
 
-  it("reports a restated per-individual value: individual does not stop inheritance", () => {
+  it("reports a restated per-individual value: the list does not stop inheritance", () => {
     const dead = deadLines(
       index({
         "/k": { class: "/platform/agent/Extra", data: { name: "Ann" } },
@@ -268,30 +269,49 @@ describe("--fix — whole lines, proven by re-parse", () => {
 });
 
 describe("the readers", () => {
-  it("fieldMetaEntries reads individual and omitDefault, under a JSDoc block too", () => {
+  it("fieldMetaEntries marks a state-bearing field, under a JSDoc block too", () => {
     const src = `class X {
       static fieldMeta = {
         /** the article */
-        register: { persistent: true, individual: true, omitDefault: true },
-        name: { persistent: true, individual: true },
-        mass: { persistent: true },
+        register: { persistent: true, authorable: true },
+        lit: { persistent: true, runtimeState: true },
+        quantity: { persistent: true, birthOnly: true },
       };
-      protected register: string = 'indefinite';
     }`;
     const e = fieldMetaEntries(src);
-    expect(e.get("register")).toEqual({
-      individual: true,
-      omitDefault: true,
-      default: "indefinite",
-    });
-    expect(e.get("name")).toEqual({ individual: true });
-    expect(e.get("mass")).toEqual({});
+    expect(e.get("register")).toEqual({});
+    expect(e.get("lit")).toEqual({ stateBearing: true });
+    expect(e.get("quantity")).toEqual({ stateBearing: true });
   });
 
-  it("declaredDefaults reads indefinite off VisibleMixin for a person", () => {
-    expect(
-      declaredDefaults("/platform/agent/Extra", packSources()).get("register"),
-    ).toBe("indefinite");
+  it("fileInitializers reads literals and refuses what it cannot know", () => {
+    const m = fileInitializers(`class X {
+      protected register: string = 'indefinite';
+      open = true;
+      grade = -1;
+      shape = SHAPES[0];
+      seen: number = 0;
+      constructor() { super(); this.seen = Date.now(); }
+    }`);
+    expect(m.get("register")).toBe("indefinite");
+    expect(m.get("open")).toBe(true);
+    expect(m.get("grade")).toBe(-1);
+    expect(typeof m.get("shape")).toBe("symbol");
+    expect(typeof m.get("seen")).toBe("symbol");
+  });
+
+  it("a non-zero number is a calibration, never a dead default", () => {
+    // Deposit's waterTable initializer is -45, Ferrow's authored figure.
+    const r = fieldRulesWithDefaults("/system/ground/idea/Deposit", packSources());
+    expect(r.get("waterTable")).toBeDefined();
+    expect(r.get("waterTable")?.default).toBeUndefined();
+  });
+
+  it("the nearest class's initializer wins; a person's register defaults to indefinite", () => {
+    const r = fieldRulesWithDefaults("/platform/agent/Extra", packSources());
+    expect(r.get("register")?.default).toBe("indefinite");
+    // A runtime-state field has no dead default.
+    expect(r.get("lifecycleState")?.default).toBeUndefined();
   });
 });
 

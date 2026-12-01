@@ -8,8 +8,6 @@ data:
   name: denning
   signature:
     - { kind: sedation, atStage: 0 }
-  progression: null
   resolution:
     by: spring
   observableSigns: [curled-up, deeply-asleep, slow-breathing]
-  contagion: null

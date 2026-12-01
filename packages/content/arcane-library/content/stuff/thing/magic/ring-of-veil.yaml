@@ -35,7 +35,7 @@ data:
   identifiedName: a ring of veil
   # The wearer feels nothing; watchers see someone else. Not
   # self-identifying — the mirror is the only tell.
-  selfIdentifying: false
+  # (`selfIdentifying` is the engine default, so the row no longer states it.)
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": ["finger:left"]
   blessingOdds: { cursed: 3, uncursed: 95, blessed: 2 }

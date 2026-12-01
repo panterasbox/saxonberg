@@ -10,5 +10,4 @@ data:
   interiorCapacity: 1
   interiorMaterial: /trade/painting/idea/material/turpentine
   interiorAmount: 1
-  closure: liquidTight
   open: true

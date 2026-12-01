@@ -19,5 +19,4 @@ data:
   interiorCapacity: 0.2
   interiorMaterial: /trade/distilling/idea/material/bitters
   interiorAmount: 0.2
-  gradeBand: fair
   materialTags: [spirit, bitters]

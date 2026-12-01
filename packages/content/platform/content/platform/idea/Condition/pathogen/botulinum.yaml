@@ -30,7 +30,6 @@ data:
   resolution:
     by: antitoxin
   observableSigns: [slack-faced, weak, blurred-sighted]
-  contagion: null
   pathogenBehavior:
     reach: intoxicate
     muMaxPerHour: 0.35

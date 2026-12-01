@@ -10,7 +10,6 @@ data:
     hooked to the windlass chain.
   interiorBulk: true
   interiorCapacity: 20
-  closure: liquidTight
   _materialPath: /stuff/idea/material/ceramic/refractory
   mass: 60
   fixedInPlace: true

@@ -10,5 +10,4 @@ data:
   # Canvas is linen woven heavy and close; the sole is the same cloth stiffened.
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.6

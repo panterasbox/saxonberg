@@ -17,6 +17,5 @@ data:
   interiorCapacity: 600
   initialLevelL: 0
   standsM: 6
-  fillsFrom: ''
   _materialPath: /stuff/idea/material/wood/oak
   mass: 140

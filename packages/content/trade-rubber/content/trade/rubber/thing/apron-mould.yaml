@@ -12,9 +12,7 @@ data:
     A broad bronze plate cut to an apron's outline, with a clamped lid.
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
   castTemplate: /trade/rubber/thing/rubber-apron
-  reusable: true
   discipline: chemistry
   gradeBand: fine
   _materialPath: /stuff/idea/material/alloy/bronze

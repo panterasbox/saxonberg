@@ -16,6 +16,5 @@ data:
   _materialPath: /stuff/idea/material/tissue/muscles/shank
   tissues:
     - /stuff/idea/material/tissue/muscles/shank
-  cutting: boneless
   difficulty: easy
   mass: 1.0

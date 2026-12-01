@@ -13,6 +13,4 @@ data:
   interiorMaterial: /trade/cooking/idea/material/sugar
   interiorAmount: 6.25
   _materialPath: /stuff/idea/material/textile/jute
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["food", "sugar"]

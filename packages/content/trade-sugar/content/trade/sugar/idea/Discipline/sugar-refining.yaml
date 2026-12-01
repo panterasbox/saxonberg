@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: sugar-refining
-  channel: skill
   label: Sugar refining
   description: >-
     Dissolving, tempering and boiling a sugar liquor down to the strike,

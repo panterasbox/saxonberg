@@ -42,5 +42,4 @@ data:
         levels: [character, account, network]
   rosterSlots: []
   label: "the Constabulary"
-  realm: ooc
   visibility: public

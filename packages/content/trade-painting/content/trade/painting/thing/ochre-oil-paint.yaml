@@ -12,7 +12,6 @@ data:
   mass: 0.8
   interiorBulk: true
   interiorCapacity: 6
-  closure: liquidTight
   productMaterial: /trade/painting/idea/material/paint
   interiorMaterial: /trade/painting/idea/material/paint
   interiorAmount: 5

@@ -24,7 +24,6 @@ data:
   mass: 12
   interiorBulk: true
   interiorCapacity: 3
-  closure: liquidTight
   reusable: false
   impressible: true
   absorbent: true

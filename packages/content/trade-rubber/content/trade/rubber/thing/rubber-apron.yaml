@@ -12,5 +12,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [torso, legs]
   _materialPath: /stuff/idea/material/organic/rubber
   constructionForm: hide
-  gradeBand: fair
   mass: 1.2

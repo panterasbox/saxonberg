@@ -36,9 +36,7 @@ data:
   _materialPath: /stuff/idea/material/element/lead
   interiorBulk: true
   interiorCapacity: 40
-  closure: liquidTight
   # ⭐ The shape the salt sets in: the crop is kept in the pan until it is
   # raked out (`get crystals from pan`), and the pan is used again.
   castTemplate: /stuff/thing/salt-crystals
-  reusable: true
   mass: 90

@@ -16,6 +16,5 @@ data:
   _materialPath: /stuff/idea/material/tissue/muscles/leg
   tissues:
     - /stuff/idea/material/tissue/muscles/leg
-  cutting: boneless
   difficulty: easy
   mass: 1.0

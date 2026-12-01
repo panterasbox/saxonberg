@@ -20,5 +20,4 @@ data:
   tissues:
     - /stuff/idea/material/tissue/muscles/rib
   cutting: bone-in
-  difficulty: standard
   mass: 1.0

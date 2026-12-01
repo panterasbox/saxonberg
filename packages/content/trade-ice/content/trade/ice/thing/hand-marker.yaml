@@ -11,5 +11,4 @@ data:
   mass: 9
   capabilities: ["marking"]
   gridM: 0.3
-  draught: hand
   _materialPath: /stuff/idea/material/element/iron

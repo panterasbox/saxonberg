@@ -13,7 +13,6 @@ data:
   _materialPath: /stuff/idea/material/glass/glass
   mass: 0.4
   stampedTemperatureK: 1450
-  form: gather
   # ⭐ What working a gather exercises (tropes D9) — from the first dip, so a
   # gather that chills on the pipe and one later cracked off as a piece are
   # the same work. Hot glass is HARD: the window closes on you.

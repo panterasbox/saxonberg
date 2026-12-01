@@ -12,6 +12,5 @@ data:
   mass: 3
   interiorBulk: true
   interiorCapacity: 4
-  closure: liquidTight
   interiorMaterial: /trade/painting/idea/material/hide-glue
   interiorAmount: 2

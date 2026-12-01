@@ -6,7 +6,6 @@ data:
   key: hollowmere
   name: Hollow Mere
   basin: hollowmere
-  branchesFrom: null
   water: { pH: 7.0, hardnessDgh: 4, nitrateMgL: 0.4 }
   clarityM: 8
   site: { latitudeDeg: -58, continentality: 1, offsetK: -12 }

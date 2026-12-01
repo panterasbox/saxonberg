@@ -20,7 +20,6 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [torso, legs]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /trade/textiles/fabrics/sackcloth
-  gradeBand: fair
   mass: 0.6
   # ⭐ A deep bib pocket across the front (size and carrying D26).
   placements:

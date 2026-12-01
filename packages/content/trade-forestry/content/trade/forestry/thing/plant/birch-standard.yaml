@@ -25,12 +25,9 @@ data:
   _materialPath: /stuff/idea/material/tissue/plant-tissue
   mass: 2
   lifecycleState: alive
-  harvestTemplatePath: null
   discipline: silviculture
   standardMaterialPath: /stuff/idea/material/wood/birch
   seedTemplatePath: /trade/forestry/thing/seed/birch-seed
-  nutrientDraw: 0
-  spiles: 0
   profile:
     moistureHappyAt: 0.25
     moistureWiltAt: 0.05

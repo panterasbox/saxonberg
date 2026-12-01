@@ -17,7 +17,5 @@ data:
   mass: 3
   interiorBulk: true
   interiorCapacity: 1
-  closure: liquidTight
-  reusable: true
   absorbent: true
   discipline: pottery

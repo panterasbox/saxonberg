@@ -13,7 +13,6 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [legs]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.5
   # ⭐ Two side pockets (size and carrying D26): a key, a coin or a matchbox
   # goes in; a mug's 9 cm does not pass a 3.5 cm mouth.

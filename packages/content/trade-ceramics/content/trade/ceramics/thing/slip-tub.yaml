@@ -14,5 +14,4 @@ data:
   fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 20
-  closure: liquidTight
   productMaterial: /trade/ceramics/idea/material/slip

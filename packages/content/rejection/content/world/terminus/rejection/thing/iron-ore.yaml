@@ -22,6 +22,5 @@ data:
     be, and it leaves your palms orange.
   _materialPath: /stuff/idea/material/mineral/goethite
   gangueMaterialPath: /stuff/idea/material/mineral/quartz
-  grade: 0
   quantity: 1
   mass: 1.4

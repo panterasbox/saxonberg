@@ -167,32 +167,6 @@ export interface FieldMetaEntry {
   entryKey?: string;
 
   /**
-   * ⭐ **This field says WHICH ONE this is** — a name, a species, the
-   * words, the dossier. An author chooses it for each row, so its
-   * repetition across rows is never evidence of a missing parent:
-   * `lint:row-repeats`' pasted-line census skips it.
-   *
-   * ⚠ It does NOT change inheritance. A row may still inherit it from a
-   * parent, and a line that restates a parent's value is still a dead
-   * line. See templates.md § A row states only what is its own.
-   */
-  individual?: true;
-
-  /**
-   * ⭐ **A row stating this field's engine default is a dead line.** The
-   * default is the class's own literal property initializer of the same
-   * name — one source for the value; this flag only points at it
-   * (`lint:field-meta` fails a flag with no literal initializer).
-   * `lint:row-repeats` fails a row that states it, and its `--fix`
-   * deletes the line.
-   *
-   * ⚠ Opt-in, never derived from every initializer: stating a default is
-   * NOT always a no-op (`quantity` is birth-only, `lit` is runtime
-   * state). Declare it only where a row's line is inert.
-   */
-  omitDefault?: true;
-
-  /**
    * **Axis 1** — what this field points at when it points at other
    * Stuff.
    *

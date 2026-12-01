@@ -20,7 +20,6 @@ data:
     A dressed-stone block hangs in a ceiling recess on a frayed counterweight, cocked over the passage. Tread the wrong flag and it comes down on whatever is under it — a leg, if you are lucky.
   concealment: hidden
   concealmentHint: a hairline seam rings a flagstone, and grit sifts now and then from the dark above
-  trigger: traversal
   delivery:
     channel: blunt
     energy: 6

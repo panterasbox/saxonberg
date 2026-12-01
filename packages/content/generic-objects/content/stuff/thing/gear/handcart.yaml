@@ -25,7 +25,6 @@ data:
   dimensions: { width: 0.9, depth: 1.6, height: 0.7 }
   draftFactor: 0.04
   handedness: 2
-  passageMode: wheeled
   # ⭐ Riding in it is SITTING in it (size and carrying D38): the bed is a
   # posture-bearing slot like a bench's — `sit in handcart`, `lie in …`, `stand`.
   staticSlots:

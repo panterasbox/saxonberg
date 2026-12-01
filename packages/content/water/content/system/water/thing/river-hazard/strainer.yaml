@@ -7,10 +7,8 @@ data:
   keywords: [strainer, tree, trunk, branches, snag]
   longDescription: >-
     A whole tree, roots and all, gone over into the river off the bank and lying out across the current. The water goes through its branches. Anything else the water carries stays there.
-  hazardKind: strainer
   holdFactor: 4
   trigger: proximity
-  traverseConsequence: none
   groundTriggered: false
   fixedInPlace: true
   mass: 500

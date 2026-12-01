@@ -12,5 +12,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [legs]
   _materialPath: /stuff/idea/material/element/lead
   constructionForm: hide
-  gradeBand: fair
   mass: 36

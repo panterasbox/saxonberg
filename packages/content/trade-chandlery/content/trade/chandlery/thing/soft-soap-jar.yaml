@@ -8,7 +8,6 @@ data:
   interiorCapacity: 1
   interiorMaterial: /trade/chandlery/idea/material/soft-soap
   interiorAmount: 0.8
-  closure: liquidTight
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 0.8
   # ⭐ (ceramics S1, M6) A fused lead glaze — glossy, and (M7) it gives
