@@ -1059,7 +1059,7 @@ const UNREAD_PATH_FIELDS: readonly string[] = [
   'lobbyPath', 'makerId', 'parLines',
   'parentExtent', 'roadTemplate',
   'rosterSlots', 'routes', 'seatIn', 'seats', 'seedTemplatePath',
-  'teachesSpellPath', 'treasury',
+  'teachesSpellPath', 'trapTemplate', 'treasury',
 ];
 
 function checkPathFieldCoverage(

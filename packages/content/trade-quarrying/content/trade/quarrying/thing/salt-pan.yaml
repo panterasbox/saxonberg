@@ -20,6 +20,7 @@
 # ⭐ `closure: liquidTight` — closure is whether liquid stays IN, and a pan
 # with no lid holds brine (`open` is a SIEVE: the brine ran to the floor).
 # The pan stands open to the sky because nothing covers it.
+# (`liquidTight` is the engine default, so the row no longer states it.)
 class: /trade/quarrying/thing/SaltPan
 data:
   # A stock mould passes a batch up to fine (D3: a cast is min(batch, mould)).

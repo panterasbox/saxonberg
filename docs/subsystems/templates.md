@@ -188,8 +188,9 @@ field names.
 2026-12-01: the owner would rather the gate carry its knowledge than every
 mixin). A field's **engine default** is derived from source — the literal
 initializer of the property in the nearest class that initializes it, when
-that is a neutral value (`0`, `false`, `null`, `''`) or a string; a
-non-zero number is a calibration the row owns, and a field whose row value
+that is a neutral value (`0`, `false`, `null`, `''`) or a word; a
+non-zero number is a calibration the row owns, a template path a reference
+it states, and a value set at construction or mint not the initializer's; and a field whose row value
 is not inert (`runtimeState`, `birthOnly`, `seed`, `instruction`) has none. The fields that say **which one this
 is** — name, pronouns, species, the words, the dossier — are a list in
 the gate (`INDIVIDUAL_FIELDS`), not a declaration on the field. Neither
@@ -995,3 +996,4 @@ left for future work:
 ## History
 
 - **2026-11-28 — the agents pass** (MR !695): `behaviors` merges by entry (`FieldMetaEntry.entryKey`), the removal marker `{ remove, why }`, abstract rows (`abstract: true`, the one refusal in `StuffApi.#cloneInner`, invariants 16–18), and the person kind replaced `/stuff/agent/costume/student`.
+- **2026-12-01 — agent rows** (MR !757): `lint:row-repeats` and § A row states only what is its own; the animal and fish kinds; 2,287 dead lines deleted tree-wide. ⭐ The build first shipped two `fieldMeta` declarations for the gate (`individual`, `omitDefault`); review removed both — the owner would rather the linter carry its own knowledge — so the engine default is derived from source (with the calibration and cast exclusions) and the per-individual fields are a list in the gate.

@@ -484,7 +484,10 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
     initializer is not a plain literal, and ⭐ any NON-ZERO number — a
     calibration (a strain's shell weight, a deposit's water table, a
     zone's cell size) is the row's own fact even where it equals the
-    initializer, which was often copied from that row. Top-level keys only. It began as
+    initializer, which was often copied from that row; a template PATH (a
+    reference the content graph must see); a cast placeholder (`'kg' as
+    U`); and a field a constructor, `onCreate` or `postRegister` sets
+    (`this.foo =` or `this.setFoo(…)`). Top-level keys only. It began as
     a census of **1,412** (1,179 `register: indefinite`, 108 restated
     classes, 125 restated parent values); deriving the default in review
     added **875** more across 111 fields (`gradeBand: fair` 104,

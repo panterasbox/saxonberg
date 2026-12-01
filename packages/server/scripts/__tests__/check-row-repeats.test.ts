@@ -300,6 +300,24 @@ describe("the readers", () => {
     expect(typeof m.get("seen")).toBe("symbol");
   });
 
+  it("a value set at construction or mint is not the initializer's", () => {
+    const m = fileInitializers(`class X {
+      closure = 'liquidTight';
+      on = false;
+      kind = 'fact';
+      constructor() { super(); this.setClosure('sealed'); }
+      onCreate() { this.setOn(true); }
+    }`);
+    expect(typeof m.get("closure")).toBe("symbol");
+    expect(typeof m.get("on")).toBe("symbol");
+    expect(m.get("kind")).toBe("fact");
+  });
+
+  it("a template path is a reference the row states, never a dead default", () => {
+    const r = fieldRulesWithDefaults("/platform/thing/TrapKit", packSources());
+    expect(r.get("trapTemplate")?.default).toBeUndefined();
+  });
+
   it("a non-zero number is a calibration, never a dead default", () => {
     // Deposit's waterTable initializer is -45, Ferrow's authored figure.
     const r = fieldRulesWithDefaults("/system/ground/idea/Deposit", packSources());

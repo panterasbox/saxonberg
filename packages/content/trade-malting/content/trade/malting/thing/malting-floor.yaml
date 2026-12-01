@@ -15,6 +15,7 @@
 # but the steeped bed is wet enough that an `open` vessel drains it to the
 # ground. `liquidTight` is the honest compromise and the prose says why:
 # it is a trough sunk in the stone, not the stone itself.
+# (`liquidTight` is the engine default, so the row no longer states it.)
 class: /platform/thing/Vat
 data:
   shortDescription: malting floor

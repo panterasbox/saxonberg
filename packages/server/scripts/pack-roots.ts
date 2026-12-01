@@ -1244,7 +1244,17 @@ export function fileInitializers(source: string): Map<string, Initial> {
       else if (v.kind === ts.SyntaxKind.NullKeyword) lit = null;
       put(node.name.text, cast ? UNKNOWN_DEFAULT : lit);
     }
-    if (ts.isConstructorDeclaration(node) && node.body) {
+    // A value set at construction or mint is not the initializer's: a
+    // constructor, `onCreate` or `postRegister` that assigns `this.foo` or
+    // calls `this.setFoo(…)` makes `foo` unknown (the finalize audit:
+    // `SpiritBottle` seals what its mixin leaves liquid-tight).
+    const ctorLike =
+      (ts.isConstructorDeclaration(node) ||
+        (ts.isMethodDeclaration(node) &&
+          ts.isIdentifier(node.name) &&
+          (node.name.text === "onCreate" || node.name.text === "postRegister"))) &&
+      node.body;
+    if (ctorLike) {
       const inCtor = (n: ts.Node): void => {
         if (
           ts.isBinaryExpression(n) &&
@@ -1254,9 +1264,20 @@ export function fileInitializers(source: string): Map<string, Initial> {
         ) {
           out.set(n.left.name.text, UNKNOWN_DEFAULT);
         }
+        if (
+          ts.isCallExpression(n) &&
+          ts.isPropertyAccessExpression(n.expression) &&
+          n.expression.expression.kind === ts.SyntaxKind.ThisKeyword &&
+          /^set[A-Z]/.test(n.expression.name.text)
+        ) {
+          const f = n.expression.name.text.slice(3);
+          const field = f.charAt(0).toLowerCase() + f.slice(1);
+          out.set(field, UNKNOWN_DEFAULT);
+          out.set("_" + field, UNKNOWN_DEFAULT);
+        }
         ts.forEachChild(n, inCtor);
       };
-      inCtor(node.body);
+      inCtor((node as ts.FunctionLikeDeclaration).body!);
     }
     ts.forEachChild(node, visit);
   };
@@ -1266,12 +1287,6 @@ export function fileInitializers(source: string): Map<string, Initial> {
 
 /** One parse per file per run: a mixin file is shared by hundreds of classes. */
 const fileInitCache = new Map<string, Map<string, Initial>>();
-
-/** The literal default of `name` in one file, or `undefined` (see {@link fileInitializers}). */
-export function literalInitializer(source: string, name: string): string | number | boolean | null | undefined {
-  const v = fileInitializers(source).get(name);
-  return v === UNKNOWN_DEFAULT ? undefined : v;
-}
 
 /**
  * Every property the class at `classPath` initializes, NEAREST class first —
@@ -1366,7 +1381,11 @@ export function fieldRulesWithDefaults(
     // row's own facts even where they equal the class's initial value
     // (which was often copied from that very row). Neutral values (0,
     // false, null, '') and enum strings are the default (agent-rows review).
-    const calibration = typeof v === "number" && v !== 0;
+    // …and a template PATH is a reference to another row, which the row
+    // states so the content graph can see it (the finalize audit: a trap
+    // kit's `trapTemplate`).
+    const calibration =
+      (typeof v === "number" && v !== 0) || (typeof v === "string" && v.startsWith("/"));
     out.set(k, !r.stateBearing && !calibration && v !== undefined && v !== UNKNOWN_DEFAULT ? { ...r, default: v } : r);
   }
   return out;

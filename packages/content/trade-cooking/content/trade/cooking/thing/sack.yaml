@@ -9,6 +9,7 @@
 # honestly-`open` sack could not be filled or drawn from at all. When the
 # granular phase lands, every sack row here becomes `closure: open` and
 # nothing else changes.
+# (`liquidTight` is the engine default, so the row no longer states it.)
 class: /platform/thing/Bottle
 data:
   shortDescription: "sack"
