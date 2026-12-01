@@ -100,6 +100,15 @@ about something else, copied onto each one. *Evidence:* navigation-server
 [antipatterns.md § A fact about one thing, stamped onto everything it
 touches](./antipatterns.md).
 
+⛔ **An accepted "no" is the owner's to accept, never the plan's.** A plan that
+names the quiet-no risk and writes *"accepted"* has answered P2 by asserting
+it. List it on the once-over's for-the-owner's-eye list instead, with the host
+share that answers yes. *Evidence:* moderation go-live !755 put
+`moderationGrants()` on `EmployedMixin` — every Character, two seats ever
+answering yes — with *"quiet-no risk accepted"* in its host table; the owner:
+*"moderationGrants() on Employed is a little weird. how many jobs do you expect
+to grant moderation?"* The read moved to `ModerationLogic`.
+
 ### P3. Refuse, skip or throw — never silent
 For every path that can fail: the world says no → a refusal; a read finds
 nothing → a skip; code asked the impossible → a typed throw, checked first.
@@ -214,6 +223,20 @@ choices where I don't even understand why you're forcing a choice in the
 first place … USE COMMAND LINE OPTIONS!!! … the only thing you could ask me
 about is what should be the default."* (The tropes plan asked whether `give`
 should pass title; the answer is an option.)
+
+### P16. Does each new event have a narrower audience than every listener?
+A global event (`EventApi.emit`) reaches whoever subscribes, and a broadcast to
+every connection reaches everyone. For each new one, name **who listens** and
+**who could hold the thing it is about**. If a narrower audience exists (the
+frame's holders, a channel's tuned viewers, a room's occupants, the object
+itself as a witness), deliver to that. An event is earned only at a real
+boundary (the mudlib telling `backend/`), and then it is OWNED by what produced
+the thing and scoped as the thing was. *Evidence:* moderation go-live !755
+emitted `Events.LineRetracted` for game lines overlays never showed, sent the
+swap to every connected screen, and had moderation emit what the relay owned;
+the owner: *"a lot of times you reach for global events when something more
+local would work."* Earlier: the NPC-behavior build's *witness pattern over
+global events*.
 
 ---
 

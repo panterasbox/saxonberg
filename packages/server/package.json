@@ -91,6 +91,7 @@
     "lint:mixin-files": "tsx scripts/check-mixin-files.ts",
     "lint:one-word": "tsx scripts/check-one-word.ts",
     "lint:subcommand-words": "tsx scripts/check-subcommand-words.ts",
+    "lint:top-level-verbs": "tsx scripts/check-top-level-verbs.ts",
     "lint:institution-verbs": "tsx scripts/check-institution-verbs.ts",
     "lint:ground": "tsx scripts/check-ground.ts",
     "lint:identity-mints": "tsx scripts/check-identity-mints.ts",
