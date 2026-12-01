@@ -3,7 +3,6 @@ class: /platform/thing/Tool
 data:
   keywords: [head, mace-head]
   shortDescription: mace head
-  register: indefinite
   longDescription: >-
     A flanged iron head the size of a fist, bored through for a haft.
   mass: 0.8

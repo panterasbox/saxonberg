@@ -33,6 +33,7 @@ const ROW: Record<string, string> = {
 
 interface Seed {
   class?: string;
+  extends?: string;
   data?: Record<string, unknown>;
 }
 
@@ -133,8 +134,12 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       "/platform/thing/Tool",
     ]);
     for (const file of readdirSync(join(SEEDS, "stuff/thing/fixture"))) {
-      const seed = read(`stuff/thing/fixture/${file}`);
-      expect(shipped.has(seed.class ?? "")).toBe(true);
+      // A child row inherits its class down `extends:` (agent-rows W1).
+      let seed = read(`stuff/thing/fixture/${file}`);
+      for (let i = 0; i < 8 && !seed.class && seed.extends; i++) {
+        seed = read(`${seed.extends.slice(1)}.yaml`);
+      }
+      expect(shipped.has(seed.class ?? ""), file).toBe(true);
     }
   });
 });

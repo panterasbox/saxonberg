@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: hand-bearing compass
   keywords: [compass, hand-bearing, bearing compass]
-  register: indefinite
   longDescription: >-
     A palm-sized compass in a rubber-shod bowl, its card floating in
     spirit under a sighting prism. Hold it to your eye, lay the thing on

@@ -6,7 +6,6 @@ class: /trade/smelting/thing/Bell
 data:
   shortDescription: hand bell
   keywords: [bell, "hand bell", handbell]
-  register: indefinite
   longDescription: >-
     A small cast bell with a flared lip and a turned handle, its waist
     still showing the file marks where the casting fins came off.

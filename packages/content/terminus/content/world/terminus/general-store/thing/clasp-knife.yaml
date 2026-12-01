@@ -9,12 +9,10 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: folding clasp knife
   keywords: [knife, clasp, tool, blade, pocketknife, folding]
-  register: indefinite
   longDescription: |
     A workmanlike clasp knife, the sort that cuts rope and whittles a peg and opens a ration pack — and, unfolded, will hold off a rat or worse in a pinch. The bone handle is worn smooth by someone else's thumb.
   _materialPath: /stuff/idea/material/alloy/steel
   constructionForm: bladed
-  gradeBand: fair
   # A small, light folding blade — short reach, quick.
   mass: 0.12
   length: 0.1

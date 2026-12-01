@@ -8,7 +8,6 @@ class: /platform/thing/Phone
 data:
   shortDescription: Hollis Pal phone
   keywords: [phone, pal, "hollis pal", "hollis phone", "hollis pal phone"]
-  register: indefinite
   longDescription: >
     A palm-sized slab of toughened glass in a rubbery grey shell, the
     Hollis lion stamped small on the back. The screen wakes when you

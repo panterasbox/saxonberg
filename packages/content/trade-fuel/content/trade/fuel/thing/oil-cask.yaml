@@ -30,7 +30,6 @@ data:
   # is on a counter now, so a buyer reads the name off the shelf and
   # types it (`lint:reachability` arm naming).
   keywords: [cask, oil-cask, barrel, "oak cask"]
-  register: indefinite
   longDescription: >-
     A squat, iron-hooped oak cask, liquid-tight, the size a strong back can
     still roll. The bung smells of oil even when it is dry.

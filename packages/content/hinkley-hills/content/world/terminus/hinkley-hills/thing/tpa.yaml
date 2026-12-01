@@ -10,7 +10,6 @@ data:
   seatIn: /world/terminus/hinkley-hills/place/arrival
   shortDescription: Teleport Authority post
   keywords: [authority, post, terminal, tpa, hinkley, teleport]
-  register: indefinite
   directionality: both
   status: operational
   # ── the mana leg (TPA reform W6) ──

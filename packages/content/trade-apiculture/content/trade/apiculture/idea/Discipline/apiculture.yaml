@@ -15,7 +15,6 @@
 class: /platform/idea/Discipline
 data:
   key: apiculture
-  channel: skill
   label: Apiculture
   iscedf: "0811"
   description: >-

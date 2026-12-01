@@ -12,7 +12,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: greatsword
   keywords: [greatsword, sword, great]
-  register: indefinite
   longDescription: >
     A broad, heavy blade on a long grip, with a wide crossguard and a
     ricasso wrapped in leather below it. It is made for someone big, or

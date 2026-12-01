@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/FlowerPot
 data:
   shortDescription: small plant pot
   keywords: [pot, "plant pot", "small plant pot", "flower pot", "small pot", small, "clay pot"]
-  register: indefinite
   longDescription: >-
     A clay flower pot with a hole in the bottom.
   # ⭐ (ceramics W6, D28) The row is the FIRED good: a bare clone is an

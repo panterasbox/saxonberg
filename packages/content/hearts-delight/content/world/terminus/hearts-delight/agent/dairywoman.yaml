@@ -4,10 +4,10 @@
 class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
-  costume:
-    - /stuff/thing/clothes/field-jacket
+  # ⭐ Her field jacket is her SEAT's kit (the dairy's dairyhand), not her
+  # row's: the agents pass moved it to the seat and left it here too, and
+  # she wore two (agent-rows drive, 2026-11-30).
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   name: Hesper Vane
   keywords: [hesper, vane, dairywoman, dairymaid]
   shortDescription: brisk dairywoman

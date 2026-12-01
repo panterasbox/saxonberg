@@ -4,7 +4,6 @@ class: /trade/medicine/thing/Simple
 data:
   shortDescription: wardmoss
   keywords: [wardmoss,moss, simple, herb]
-  register: indefinite
   longDescription: |
     a cushion of wardmoss, cut for steeping.
   _materialPath: /trade/medicine/idea/material/wardmoss

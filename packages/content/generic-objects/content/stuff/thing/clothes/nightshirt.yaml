@@ -8,7 +8,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: linen nightshirt
   keywords: [nightshirt, nightgown, linen, "linen nightshirt"]
-  register: indefinite
   longDescription: >
     A long, loose shirt of soft linen, cut to the knee and generous in the
     sleeve — nothing to sleep in but itself.
@@ -16,5 +15,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [torso]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.3

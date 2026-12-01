@@ -29,7 +29,6 @@ class: /platform/thing/equipment/PortableLight
 data:
   shortDescription: bed of glowcap in a niche
   keywords: [glowcap, niche, fungus, light, bed]
-  register: indefinite
   longDescription: >-
     A shallow niche cut into the wall and packed with damp rotted wood,
     out of which grows a close crop of pale mushrooms. They give off a

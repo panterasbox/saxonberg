@@ -3,7 +3,6 @@
 # the plan rooms under its extent — the one barn room. Its own coat
 # and its own condition, kept apart from the farmhouse's; the yard between
 # them lies under neither, so it is open ground and no building's.
-class: /system/residence/idea/HoldingBuilding
 extends: /system/residence/idea/holding-building
 data:
   extent: /world/terminus/hearts-delight/farmstead/place/barn

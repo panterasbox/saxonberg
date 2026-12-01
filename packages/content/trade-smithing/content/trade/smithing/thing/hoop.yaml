@@ -5,7 +5,6 @@ class: /platform/thing/Tool
 data:
   keywords: [hoop, hoops, band]
   shortDescription: iron hoop
-  register: indefinite
   longDescription: >-
     A flat iron band riveted into a ring, a little narrower at one edge than the other so it drives down a taper.
   mass: 1.4

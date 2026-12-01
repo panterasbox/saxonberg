@@ -4,7 +4,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: rigging knife
   keywords: [knife, "rigging knife", blade]
-  register: indefinite
   longDescription: |
     A short, thick blade with a blunt nose so it will not stab whoever is in the rigging with you, and an edge kept for rope.
   _materialPath: /stuff/idea/material/alloy/steel

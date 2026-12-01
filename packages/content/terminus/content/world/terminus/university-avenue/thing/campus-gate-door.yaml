@@ -4,14 +4,11 @@
 # entirely off this Door — the destination is never resolved on the veto.
 # Keys are a future model; for now the gate is permanently locked and Gus
 # soft-walls it in dialogue ("the gate's for the gown, not yet").
-class: /platform/thing/Door
 extends: /platform/thing/boundaries/door
 data:
   shortDescription: university gate
   keywords: [gate, university]
-  register: definite
   longDescription: >
     Tall iron gates in a low stone wall, the university's pale terraces
     behind them. Shut, chained, and locked — the gown's, not the town's.
-  open: false
   locked: true

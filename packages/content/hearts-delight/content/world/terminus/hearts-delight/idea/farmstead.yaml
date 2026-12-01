@@ -29,7 +29,6 @@
 # barn (150) stand on, which no tract covers.
 class: /system/residence/idea/HoldingWarren
 data:
-  upkeepTerm: owner-all
   zoneNaming: key
   joins: parcel
   extent: /world/terminus/hearts-delight/farmstead

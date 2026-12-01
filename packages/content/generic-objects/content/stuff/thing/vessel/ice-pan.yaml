@@ -14,12 +14,10 @@ data:
   gradeBand: fine
   shortDescription: ice pan
   keywords: [pan, ice-pan, tray, ice-tray]
-  register: indefinite
   longDescription: |
     A shallow tin pan, its edges turned up a finger's width — made to be
     filled with water and set in a freezer until it carries a block of ice.
   interiorBulk: true
   interiorCapacity: 4.0
-  closure: liquidTight
   castTemplate: /stuff/thing/ice-block
   mass: 0.6

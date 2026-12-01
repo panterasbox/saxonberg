@@ -9,7 +9,6 @@ class: /trade/quarrying/thing/Tub
 data:
   shortDescription: bittern tub
   keywords: [tub, "bittern tub", sump]
-  register: indefinite
   longDescription: >-
     A squat oak tub sunk to its rim in the ground under the pan's lip, its
     staves crusted white and its bottom dark with something thicker than
@@ -18,6 +17,5 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   interiorBulk: true
   interiorCapacity: 40
-  closure: liquidTight
   fixedInPlace: true
   mass: 30

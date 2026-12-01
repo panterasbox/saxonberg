@@ -6,7 +6,6 @@ class: /trade/fishing/thing/Trap
 data:
   keywords: [net, seine, trap]
   shortDescription: net
-  register: indefinite
   longDescription: >-
     A seine net, corks along the top and lead along the foot, bundled
     for carrying. Laid across a reach it takes what swims into it.

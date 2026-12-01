@@ -12,7 +12,6 @@ class: /platform/thing/Pump
 data:
   keywords: [pump, "bilge pump", brake, barrel]
   shortDescription: bilge pump
-  register: indefinite
   longDescription: >-
     A barrel bored out of an elm trunk, stepped down into the well with its
     top at knee height and a long iron brake pivoted across it. A lead spout

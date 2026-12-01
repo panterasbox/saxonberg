@@ -7,7 +7,6 @@ class: /trade/glass/thing/GlassBottle
 data:
   keywords: [bottle, "glass bottle", flask]
   shortDescription: glass bottle
-  register: indefinite
   longDescription: >-
     A blown bottle, the glass thinner at the shoulder where it was worked,
     a pontil mark on the base.

@@ -41,7 +41,6 @@ data:
   # roster said otherwise. It is on that roster for exactly this reason.
   shortDescription: kitchen
   keywords: [kitchen, room]
-  register: indefinite
   longDescription: |
     A working kitchen — a range against one wall, a counter down the other, a larder in the corner and a basin under the window. It smells of woodsmoke and yesterday's cooking.
   # ⚠ A FLUX, read over the room's area — its zone's 3 m cell in /trade/cooking

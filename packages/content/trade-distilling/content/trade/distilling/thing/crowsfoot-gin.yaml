@@ -7,7 +7,6 @@ data:
   censusKey: spirit:crowsfoot-gin
   shortDescription: bottle of Crowsfoot gin
   keywords: [crowsfoot, gin, bottle, spirit, "bottle of crowsfoot gin"]
-  register: indefinite
   longDescription: A bottle of Crowsfoot gin — a hand-numbered label, a crow's foot pressed into the wax.
   category: spirit-bottle
   interiorBulk: true

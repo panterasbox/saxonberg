@@ -6,6 +6,5 @@ class: /platform/thing/Provision
 data:
   shortDescription: fillet of fish
   keywords: [fillet, fish, flesh, meat]
-  register: indefinite
   _materialPath: /stuff/idea/material/food/fish-flesh
   mass: 0.3

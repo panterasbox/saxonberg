@@ -15,7 +15,6 @@
 class: /trade/mining/idea/reading/StrikeReading
 data:
   channel: strike
-  kind: fact
   scope: [here]
   discipline: geology
   instrument: surveying

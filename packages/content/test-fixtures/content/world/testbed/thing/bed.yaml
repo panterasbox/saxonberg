@@ -6,7 +6,6 @@ class: /platform/thing/Chair
 data:
   shortDescription: bed
   keywords: [bed, mattress, bedding]
-  register: indefinite
   longDescription: A plain bed with a deep mattress and heavy blankets.
   restQuality: 2.0
   # The shipped bed's quilt (sleep D9; see stuff/thing/fixture/bed).

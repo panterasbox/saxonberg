@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: hemp lanyard
   keywords: [lanyard, cord, loop, sling, wrist, "hemp lanyard"]
-  register: indefinite
   longDescription: >
     A short loop of braided hemp cord with a wooden toggle, sized to go
     over a wrist and fasten round the handle of whatever you are holding.

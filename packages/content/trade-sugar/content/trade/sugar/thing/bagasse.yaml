@@ -5,7 +5,6 @@ class: /trade/sugar/thing/Bagasse
 data:
   shortDescription: heap of bagasse
   keywords: [bagasse, megass, trash, heap, "heap of bagasse"]
-  register: indefinite
   longDescription: |
     A heap of crushed cane, shredded flat and pale, steaming faintly and smelling of the juice that was in it.
   _materialPath: /trade/sugar/idea/material/cane-fibre

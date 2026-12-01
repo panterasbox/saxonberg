@@ -11,7 +11,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of work gloves
   keywords: [gloves, "work gloves", gauntlets]
-  register: indefinite
   longDescription: >
     Long leather gloves with canvas cuffs that come up past the wrist,
     stiff across the knuckles and shiny where they have been gripped.
@@ -21,5 +20,4 @@ data:
   # ⭐ `hide` — the kernel covering form for leather, and the honest one:
   # what stops a sting is the thickness of the skin, not a weave.
   constructionForm: hide
-  gradeBand: fair
   mass: 0.4

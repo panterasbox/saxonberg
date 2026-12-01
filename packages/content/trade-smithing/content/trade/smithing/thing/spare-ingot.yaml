@@ -6,6 +6,5 @@ class: /trade/smithing/thing/Stock
 data:
   shortDescription: iron ingot
   keywords: [billet, ingot, iron, bar]
-  register: indefinite
   _materialPath: /stuff/idea/material/element/iron
   mass: 0.5

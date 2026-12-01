@@ -2,7 +2,6 @@ class: /platform/thing/equipment/DisguiseGarment
 data:
   shortDescription: deep grey hood
   keywords: [hood, deep, grey]
-  register: indefinite
   longDescription: >
     A plain grey hood of coarse wool, cut deep enough to throw a face
     into shadow. Drawn up, it leaves little to recognize but a shape.
@@ -17,5 +16,4 @@ data:
   # Coarse wool, as the prose already said.
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.3

@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: leather quiver
   keywords: [quiver, leather, "leather quiver"]
-  register: indefinite
   longDescription: >
     A stiff leather tube closed at the bottom with a wooden disc, long
     enough to keep a score of arrows' fletchings clear of the rain.

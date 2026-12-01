@@ -4,7 +4,6 @@ class: /trade/quarrying/thing/Lump
 data:
   keywords: [gypsum, alabaster, lump, stone]
   shortDescription: lump of gypsum
-  register: indefinite
   longDescription: >-
     A soft white stone that glitters faintly where it broke, and takes a
     thumbnail's scratch.

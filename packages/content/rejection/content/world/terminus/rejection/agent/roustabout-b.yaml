@@ -3,13 +3,11 @@
 # twice the wage*, which is the decision the trade is actually about.
 #
 # ⚠ No brain — see `roustabout-a.yaml` for why that is deliberate.
-class: /platform/agent/Extra
 extends: /stuff/agent/person
 data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   # ⭐ He answers to the co-op (lint:identity — a sentient Extra must
   # answer to someone): Rejection's one standing body of working men, the
   # pool a hand waits in between outfits. NOT its roster — he is unhired
@@ -17,7 +15,6 @@ data:
   institution: /world/terminus/rejection/idea/coop-business
   keywords: [roustabout, hand, driller, squat]
   shortDescription: squat roustabout
-  register: indefinite
   longDescription: >-
     Short, wide and entirely unhurried, sitting on the end of a bench
     with his boots off and his socks steaming. He has the look of

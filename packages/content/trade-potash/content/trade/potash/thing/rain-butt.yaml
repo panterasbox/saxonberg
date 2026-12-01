@@ -8,7 +8,6 @@ class: /platform/thing/WaterStore
 data:
   shortDescription: rain butt
   keywords: ["rain butt", butt, barrel, rainwater, water]
-  register: indefinite
   longDescription: >-
     A tarred barrel under the eaves of the lean-to, fed by a wooden gutter
     and brimming with rainwater the colour of weak tea.

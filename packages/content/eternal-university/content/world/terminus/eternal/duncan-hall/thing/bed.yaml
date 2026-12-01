@@ -21,7 +21,6 @@ class: /world/terminus/eternal/duncan-hall/thing/Bed
 data:
   shortDescription: narrow bed
   keywords: [bed, narrow]
-  register: indefinite
   longDescription: |
     A university-issue single bed — a steel frame, a thin mattress, a folded blanket squared off at the foot.
   restQuality: 1.5

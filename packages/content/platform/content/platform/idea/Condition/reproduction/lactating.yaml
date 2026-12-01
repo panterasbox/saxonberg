@@ -6,8 +6,6 @@ class: /platform/idea/Condition
 data:
   name: lactating
   signature: []
-  progression: null
   resolution:
     by: drying-off
   observableSigns: [full-udder, in-milk]
-  contagion: null

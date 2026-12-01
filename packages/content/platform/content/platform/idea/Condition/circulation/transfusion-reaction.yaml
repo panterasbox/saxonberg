@@ -32,4 +32,3 @@ data:
   resolution:
     by: rest
   observableSigns: [feverish, shivering, faint, flushed]
-  contagion: null

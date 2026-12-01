@@ -4,8 +4,6 @@ class: /platform/idea/ExpanseNode
 data:
   name: Gannet Rock
   alternateNames: [gannet, rock, gannet rock]
-  kind: passage
-  passage: areal
   destination: /world/terminus/gannet-rock/landing
   # Eighteen miles out, bearing 053 — the stack, and the water you lie
   # in off its landing.

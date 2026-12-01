@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [body, lantern-body, case, tin]
   shortDescription: tin lantern body
-  register: indefinite
   longDescription: >-
     A pierced tin cylinder with a conical hood and a wire bail, its seams
     run with solder and a frame at the front for a pane.

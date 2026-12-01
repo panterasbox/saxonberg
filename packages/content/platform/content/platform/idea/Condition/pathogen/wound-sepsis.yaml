@@ -32,7 +32,6 @@ data:
   resolution:
     by: medicine
   observableSigns: [feverish, swollen, foul-smelling]
-  contagion: null
   pathogenBehavior:
     reach: infect
     # Arrhenius food-growth block — required by lint:pathogens, unexercised

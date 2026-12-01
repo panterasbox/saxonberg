@@ -9,7 +9,6 @@ class: /system/water/agent/Pilot
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   name: Nell Abery
   keywords: [nell, abery, pilot]
   shortDescription: pilot

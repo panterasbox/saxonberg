@@ -10,12 +10,9 @@
 class: /platform/idea/reading/CleanlinessReading
 data:
   channel: cleanliness
-  kind: fact
   scope: [subject]
   subjectRequires: [SoilableMixin]
   discipline: domestic-services
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     knowing what a stain wants before you ruin the cloth, and whether a
     dressing or a board is fit to use

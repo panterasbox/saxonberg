@@ -8,7 +8,6 @@ class: /platform/thing/Good
 data:
   shortDescription: bundle of oakum
   keywords: [oakum, bundle, fiber, tow, "bundle of oakum"]
-  register: indefinite
   longDescription: >-
     A loose bundle of brown hemp fiber, teased out of old rope and still
     smelling of the tar it was laid up in.

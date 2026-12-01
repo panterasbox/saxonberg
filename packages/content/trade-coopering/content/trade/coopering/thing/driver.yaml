@@ -4,7 +4,6 @@ class: /platform/thing/Tool
 data:
   keywords: [driver, "hoop driver", "cooper's driver"]
   shortDescription: cooper's driver
-  register: indefinite
   longDescription: >-
     A short bar of iron with a grooved, blunt edge and a battered head,
     for setting on a hoop and striking it down.

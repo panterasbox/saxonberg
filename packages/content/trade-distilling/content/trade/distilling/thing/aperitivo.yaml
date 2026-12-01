@@ -13,12 +13,10 @@ data:
   censusKey: spirit:aperitivo
   shortDescription: bottle of aperitivo
   keywords: [aperitivo, bottle, liqueur, spirit, "bottle of aperitivo"]
-  register: indefinite
   longDescription: A bright red bottle of aperitivo.
   category: spirit-bottle
   interiorBulk: true
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/aperitivo
   interiorAmount: 0.75
-  gradeBand: fair
   materialTags: [spirit, liqueur, aperitivo]

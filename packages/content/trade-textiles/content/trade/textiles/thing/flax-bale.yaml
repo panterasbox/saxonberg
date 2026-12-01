@@ -29,7 +29,6 @@ class: /platform/thing/GradedReceptacle
 data:
   shortDescription: bale of retted flax
   keywords: [bale, retted, bundle, flaxbale, flax]
-  register: indefinite
   # ⚠ NOT `stricks` — `line` answers to `strick`, and a bale that
   # answers to it too puts the wrong thing under the spinner's hand.
   longDescription: |
@@ -46,7 +45,6 @@ data:
   interiorMaterial: /stuff/idea/material/textile/linen
   interiorAmount: 12
   closure: open
-  gradeBand: fair
   # ⚠ NO `censusKey` / `regionTarget` / `container`. That is the OTHER
   # shipped faucet — the spawn table — and it wants a `Circulating`
   # class and distributes a good across regions by material tags, which

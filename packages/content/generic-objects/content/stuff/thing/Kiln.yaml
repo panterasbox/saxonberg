@@ -25,7 +25,6 @@ class: /platform/thing/Oven
 data:
   shortDescription: brick kiln
   keywords: [brick, kiln, furnace, oven]
-  register: indefinite
   longDescription: >
     A domed brick kiln with a low stoking door, its inner walls glazed by
     countless firings.

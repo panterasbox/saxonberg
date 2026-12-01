@@ -4,7 +4,6 @@ data:
   censusKey: pantry:salt
   shortDescription: "sack of salt"
   keywords: [salt, sack, "sack of salt"]
-  register: indefinite
   longDescription: "A ten-kilo hessian sack of salt, stencilled."
   category: sack
   interiorBulk: true
@@ -12,6 +11,4 @@ data:
   interiorMaterial: /stuff/idea/material/food/salt
   interiorAmount: 4.63
   _materialPath: /stuff/idea/material/textile/jute
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["food", "salt"]

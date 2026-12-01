@@ -12,7 +12,6 @@ class: /platform/thing/Good
 data:
   shortDescription: bundle of brash
   keywords: [brash, bundle, faggot, twigs, lop, "bundle of brash"]
-  register: indefinite
   longDescription: >-
     An armful of trimmed twigs and small limbs, bound round the middle
     with a twist of withy. Leaves still cling to some of it.

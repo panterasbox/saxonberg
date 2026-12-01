@@ -414,7 +414,9 @@ describe('AC35 — every potion declares a route', () => {
       // kills the throw-everything case without needing a rule: an
       // ingestion-only potion is a wasted flask. The DELIVERY half
       // (throwing, breakage, splash) defers whole to the ranged build.
-      expect(['oral', 'contact', 'vapour']).toContain(doc.data?.route);
+      // A potion that states no route is `oral`, the engine default — a row
+      // states only what is its own (agent-rows).
+      expect(['oral', 'contact', 'vapour']).toContain(doc.data?.route ?? 'oral');
     }
   });
 });

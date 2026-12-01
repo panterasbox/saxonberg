@@ -14,7 +14,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: frame of capped comb
   keywords: [comb, honeycomb, frame, honey]
-  register: indefinite
   longDescription: >-
     A frame heavy with sealed comb, every cell capped over in pale wax and
     the whole slab smelling of warm flowers.

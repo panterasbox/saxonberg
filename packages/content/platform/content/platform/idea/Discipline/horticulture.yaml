@@ -25,7 +25,6 @@
 class: /platform/idea/Discipline
 data:
   key: horticulture
-  channel: skill
   label: Horticulture
   iscedf: "0812"  # ISCED-F 2013 detailed field: Horticulture
   description: Keeping plants alive and getting them to grow — reading a dry pot, a dim corner or a bound root, and knowing which one you are looking at. Improves by doing, in soil.

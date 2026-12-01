@@ -1,6 +1,5 @@
 # The loft's lantern — the room's light: a lit fixture, so the loft needs
 # no authored ambient and no skylit-interior entry.
-class: /generic-objects/thing/SconceLamp
 extends: /stuff/thing/fixture/sconce-lamp
 data:
   shortDescription: horn lantern

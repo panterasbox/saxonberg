@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/BrickTable
 data:
   shortDescription: moulding table
   keywords: [table, "brick table", "moulding table", bench]
-  register: indefinite
   longDescription: >-
     A stout bench with a wooden brick mould on it, a heap of sand to dust the
     mould and a strike to cut the clay off level.

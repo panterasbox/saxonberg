@@ -6,8 +6,6 @@ data:
   name: pregnant
   signature:
     - { kind: reserve, reserve: satiation, pctPerHour: -0.5 }
-  progression: null
   resolution:
     by: birth
   observableSigns: [heavy-bellied, slow]
-  contagion: null

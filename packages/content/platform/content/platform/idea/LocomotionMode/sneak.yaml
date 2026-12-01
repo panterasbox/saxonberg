@@ -13,7 +13,6 @@ data:
   speed: 0.5
   noiseLevel: quiet
   bodyProfile: crouched
-  groundContact: full
   requiresBodyPlanMode: [walk]
   requiresPosture: []
   # ⚠ 1.0, not more: `costMultiplier` scales the WALK'S metabolic watts
@@ -22,7 +21,4 @@ data:
   # sit here was a movement-point guess nobody read; as watts it would
   # have made a fresh body's sneak exceed what it can sustain.
   costMultiplier: 1.0
-  passthrough: false
-  conveyanceMixin: null
-  enablementMixin: null
   medium: ground

@@ -12,7 +12,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: glass culture jar
   keywords: [jar, "culture jar", crock, glass, culture]
-  register: indefinite
   longDescription: |
     A squat glass jar with a wired lid, the kind a cellar keeps its yeast alive in. A pale sediment settles at the bottom of whatever it holds.
   interiorBulk: true

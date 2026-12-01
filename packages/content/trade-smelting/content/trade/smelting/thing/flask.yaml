@@ -17,7 +17,6 @@ data:
   gradeBand: fine
   shortDescription: moulding flask
   keywords: [flask, "moulding flask", "molding flask", "sand mould", mould, mold]
-  register: indefinite
   longDescription: >-
     An open iron-bound box in two halves, packed with dark, damp moulding
     sand that holds the print of a thumb.
@@ -25,7 +24,6 @@ data:
   mass: 12
   interiorBulk: true
   interiorCapacity: 3
-  closure: liquidTight
   reusable: false
   impressible: true
   absorbent: true

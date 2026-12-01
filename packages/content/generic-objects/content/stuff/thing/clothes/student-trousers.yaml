@@ -2,7 +2,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of sturdy trousers
   keywords: [trousers, pair, sturdy]
-  register: indefinite
   longDescription: >
     Plain, hard-wearing trousers in a neutral weave — the kind issued by
     the bushel to every incoming class and quietly worn to graduation.
@@ -11,7 +10,6 @@ data:
   # Issued by the bushel, so: hard-wearing, close-woven, and nobody's best work.
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.5
   # ⭐ Two side pockets with realistic mouths (size and carrying D26/D29):
   # the first small thing a newcomer picks up goes in one.

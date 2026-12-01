@@ -5,7 +5,6 @@ class: /platform/thing/Phone
 data:
   shortDescription: Aevex Meridian phone
   keywords: [phone, meridian, aevex, "aevex meridian", "aevex phone", "aevex meridian phone"]
-  register: indefinite
   longDescription: >
     A slim pane of dark glass in a thin sheath of matte black rubber, so
     thin it seems to be mostly screen. The Aevex mark glows faintly on the back whenever it

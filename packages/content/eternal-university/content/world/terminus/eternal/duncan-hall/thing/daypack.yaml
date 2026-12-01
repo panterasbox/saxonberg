@@ -16,7 +16,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: Eternal U daypack
   keywords: [daypack, backpack, pack, eternal, canvas]
-  register: indefinite
   longDescription: >
     A small canvas daypack with ETERNAL UNIVERSITY stitched across the flap
     in plain capitals and a pair of webbing straps down the front to clip

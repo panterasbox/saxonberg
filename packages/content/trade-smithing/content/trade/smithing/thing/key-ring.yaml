@@ -6,7 +6,6 @@ class: /platform/thing/Fitting
 data:
   shortDescription: iron key ring
   keywords: [ring, "key ring", keyring, iron, "iron key ring"]
-  register: indefinite
   longDescription: >
     A split ring of springy iron wire, wide enough for a thumb, made to
     be prised open with a fingernail and to close on whatever is hung

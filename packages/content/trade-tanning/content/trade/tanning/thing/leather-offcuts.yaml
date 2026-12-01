@@ -7,7 +7,6 @@ class: /platform/thing/Scrap
 data:
   shortDescription: box of leather offcuts
   keywords: [offcuts, leather, scraps, trimmings, "leather offcuts"]
-  register: indefinite
   longDescription: >-
     A shallow box of leather trimmings, the curved ends of soles and the
     strips cut off uppers, sorted roughly by thickness.

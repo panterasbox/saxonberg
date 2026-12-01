@@ -7,7 +7,6 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Orrin Nesbit
   keywords: [orrin, nesbit, ferryman]
   shortDescription: ferryman

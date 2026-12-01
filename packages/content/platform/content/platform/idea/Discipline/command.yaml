@@ -11,7 +11,6 @@
 class: /platform/idea/Discipline
 data:
   key: command
-  channel: skill
   label: Command
   iscedf: "0413"  # ISCED-F 2013 — Management and administration
   synergizes: [melee-combat]

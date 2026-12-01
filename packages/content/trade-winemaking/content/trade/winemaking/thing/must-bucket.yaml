@@ -7,7 +7,6 @@ class: /platform/thing/CraftVessel
 data:
   shortDescription: must bucket
   keywords: [bucket, tub, "must bucket", must]
-  register: indefinite
   longDescription: A deep wooden bucket, purple to the rim.
   category: must-bucket
   interiorBulk: true

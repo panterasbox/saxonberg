@@ -6,7 +6,6 @@ data:
   censusKey: vessel:keg
   shortDescription: "keg"
   keywords: [keg, barrel, empty]
-  register: indefinite
   longDescription: "A thirty-litre steel keg, a tap-coupler on the crown."
   # The VESSEL KIND — the tie between this row and every product
   # that is this vessel filled (an emptied one counts and reads as this).

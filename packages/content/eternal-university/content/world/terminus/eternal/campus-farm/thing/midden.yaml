@@ -5,7 +5,6 @@ class: /platform/thing/Midden
 data:
   shortDescription: steaming midden
   keywords: [midden, steaming]
-  register: indefinite
   longDescription: >-
     A heap of straw and dung with the rain steaming off it, turned at one end and settled at the other.
   # ⭐ A bulk holder of compost (cleanliness D15): what `dispose` adds to and

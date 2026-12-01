@@ -8,7 +8,6 @@ class: /trade/cooking/thing/KitchenTool
 data:
   shortDescription: meat saw
   keywords: [saw, "meat saw", bonesaw]
-  register: indefinite
   longDescription: >-
     A short stiff saw with a coarse blade and a brass-ferruled handle, the teeth set wide to clear bone dust.
   capabilities: [saw]

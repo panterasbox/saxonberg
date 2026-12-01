@@ -7,7 +7,6 @@ data:
   key: terminus-main
   name: the Terminus main
   source: /world/terminus/wharfside/thing/aqueduct-house
-  branchesFrom: null
   nodes:
     - { name: bank, at: /world/terminus/wharfside/bank }
     - { name: square, at: /world/terminus/market/square }

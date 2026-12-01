@@ -11,7 +11,6 @@ data:
   # the older Stock rows predate the gate and are its ceiling).
   _materialPath: /stuff/idea/material/wood/oak
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/oilworks/idea/outfit

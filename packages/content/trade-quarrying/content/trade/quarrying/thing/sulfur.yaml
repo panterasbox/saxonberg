@@ -10,7 +10,6 @@ class: /platform/thing/Firewood
 data:
   keywords: [sulfur, sulphur, brimstone, nodule, "sulfur nodule", "nodule of sulfur"]
   shortDescription: nodule of sulfur
-  register: indefinite
   longDescription: >-
     A crumbly nodule of bright yellow crystals, glittering where it broke.
     It smells faintly of struck matches.

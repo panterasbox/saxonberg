@@ -9,7 +9,6 @@ data:
   travelMode: wheeled
   shortDescription: travois
   keywords: [travois, drag, poles, frame]
-  register: indefinite
   longDescription: |
     Two long ash poles lashed together at one end, spreading to drag along the ground at the other, with a stiff hide laced across the gap between them to carry the load.
   _materialPath: /stuff/idea/material/wood/ash

@@ -19,4 +19,3 @@ data:
   resolution:
     by: medicine
   observableSigns: [aching-joints, stooped, numb, staggering]
-  contagion: null

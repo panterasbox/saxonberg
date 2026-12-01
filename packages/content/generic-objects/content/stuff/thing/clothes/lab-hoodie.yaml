@@ -2,7 +2,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: faded lab hoodie
   keywords: [hoodie, faded, lab]
-  register: indefinite
   longDescription: >
     A soft, faded hoodie with a half-scrubbed equation inked on one
     cuff. It has the look of someone who codes through the night and
@@ -12,7 +11,6 @@ data:
   # Knit, not woven: the loops are why it is soft and why it lets the wind straight through.
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/knit
-  gradeBand: fair
   mass: 0.7
   # ⭐ One front pouch pocket, open both ends (size and carrying D29).
   placements:

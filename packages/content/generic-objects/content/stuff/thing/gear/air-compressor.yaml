@@ -6,7 +6,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: air compressor
   keywords: [compressor, air]
-  register: indefinite
   longDescription: >
     A squat electric air compressor bolted to the wall, a coiled fill hose
     hanging from its manifold. A sticker reads FILL CYLINDERS HERE.

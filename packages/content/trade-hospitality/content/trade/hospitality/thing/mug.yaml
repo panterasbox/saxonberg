@@ -4,7 +4,6 @@ class: /platform/thing/ServingVessel
 data:
   shortDescription: mug
   keywords: [mug, cup]
-  register: indefinite
   longDescription: A heavy ceramic mug, glazed a chipped blue.
   category: mug
   interiorBulk: true

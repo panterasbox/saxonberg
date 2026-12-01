@@ -13,7 +13,6 @@ data:
   gradeBand: fine
   shortDescription: plaster case
   keywords: [case, "plaster case", "mould case", cottle]
-  register: indefinite
   longDescription: >-
     Two shallow boxes of planed board that close face to face on wooden
     keys, white to the brim with old plaster splashes.
@@ -21,8 +20,6 @@ data:
   mass: 4
   interiorBulk: true
   interiorCapacity: 2
-  closure: liquidTight
-  reusable: true
   impressible: true
   # What a cured fill in the case IS: a plaster mould, which takes the
   # case's impression as its own cavity.

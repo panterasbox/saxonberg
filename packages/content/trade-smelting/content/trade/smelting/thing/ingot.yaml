@@ -12,7 +12,6 @@ class: /trade/smithing/thing/Stock
 data:
   shortDescription: ingot
   keywords: [ingot, bar, billet]
-  register: indefinite
   longDescription: >-
     A squared bar of metal with a rounded top, the shape of the mould it
     was poured into.

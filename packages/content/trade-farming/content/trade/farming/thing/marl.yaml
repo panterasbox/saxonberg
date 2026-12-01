@@ -16,7 +16,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: barrowload of marl
   keywords: [marl, clay, calcareous-clay, barrowload]
-  register: indefinite
   longDescription: >-
     Pale grey-white clay, greasy to the touch and studded with the
     broken shells of something that lived here a very long time ago. It

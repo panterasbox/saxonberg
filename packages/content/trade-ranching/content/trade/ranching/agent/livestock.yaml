@@ -11,10 +11,10 @@
 # its temper, its age — is derived from the seed and the register, and
 # reads as prose rather than as fields.
 class: /trade/ranching/agent/Livestock
+extends: /stuff/agent/animal
 data:
   shortDescription: head of stock
   keywords: [of, head, stock, animal, beast]
-  register: indefinite
   longDescription: >-
     One of the herd, standing where you cut it out and watching you
     sideways.

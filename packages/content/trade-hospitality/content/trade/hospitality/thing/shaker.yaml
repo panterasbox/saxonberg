@@ -3,7 +3,6 @@ class: /platform/thing/CocktailShaker
 data:
   shortDescription: cocktail shaker
   keywords: [cocktail, shaker]
-  register: indefinite
   longDescription: A dented steel cocktail shaker, cold to the touch.
   capabilities:
     # ⭐ The tool is what knows what the working does. Shaking with ice

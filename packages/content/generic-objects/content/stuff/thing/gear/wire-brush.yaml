@@ -7,7 +7,6 @@ class: /platform/thing/SweepingTool
 data:
   shortDescription: wire brush
   keywords: [brush, "wire brush", "wire-brush"]
-  register: indefinite
   longDescription: >-
     A block of beech bristling with short steel wires, bent and splayed at
     the ends from use. The kind of brush you take to iron, not to a coat.

@@ -3,5 +3,4 @@
 class: /platform/idea/modalities/SoundModality
 data:
   name: sound
-  family: field
   modality: hearing

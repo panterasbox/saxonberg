@@ -5,7 +5,6 @@ class: /trade/fishing/thing/Trap
 data:
   keywords: [pot, crab-pot, trap]
   shortDescription: crab pot
-  register: indefinite
   longDescription: >-
     A wicker pot weighted with a stone, with a funnel mouth things go
     into and do not come out of. A rope on a ring at the top.

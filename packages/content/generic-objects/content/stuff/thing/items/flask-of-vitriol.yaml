@@ -13,7 +13,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: flask of vitriol
   keywords: [flask, vitriol, acid, glass]
-  register: indefinite
   longDescription: >-
     A heavy glass flask, waxed at the stopper, holding an oily liquid that
     fumes faintly against the glass. It is not meant to be opened — it is

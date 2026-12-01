@@ -16,7 +16,6 @@ data:
   # ⚠ `"hand pump"` is the printed name, so it is a keyword too.
   keywords: [pump, handle, barrel, cylinder, "hand pump"]
   shortDescription: hand pump
-  register: indefinite
   longDescription: >-
     A barrel of cast iron the length of a forearm on top of a wooden post,
     with a spout on one side and a long iron handle on the other. A pipe

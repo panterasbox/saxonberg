@@ -12,7 +12,6 @@ class: /platform/place/Locale
 data:
   shortDescription: warming hut
   keywords: [hut, shelter, "warming hut", shanty]
-  register: indefinite
   longDescription: |
     A board hut no bigger than a cart, tarred against the weather, with a brazier on a slab in the middle, a bench round three walls and a row of pegs by the door. It smells of smoke and wet wool, and it is warm.
   # Tarred boards, walls and roof: not much of a wall, but a wall, and the

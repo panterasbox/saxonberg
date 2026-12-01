@@ -11,7 +11,6 @@ data:
   _materialPath: /stuff/idea/material/wood/pine
   mass: 60
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [keeper]
   businessPath: /world/terminus/hollow-mere/idea/ice-company

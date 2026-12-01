@@ -7,7 +7,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: starter crock
   keywords: [crock, "starter crock", starter, whey]
-  register: indefinite
   longDescription: >-
     A lidded stoneware crock with a sour, clean smell. Whatever is in it is
     alive, and the cheesemaker would rather you did not let it get warm.

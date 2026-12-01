@@ -13,7 +13,6 @@ data:
   longDescription: |
     A long scarred counter with a till at one end and a chalkboard of consignors' asks above it — every case on the shelves behind came in on somebody's dray and goes out on somebody else's. Bottles stand ranked by house: the plain paper labels of the floor generics, a few hand-numbered small-batch bottles, and whatever the corpos' hands brought in this morning.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [clerk]
   businessPath: /world/terminus/counting-houses/distributor/idea/business

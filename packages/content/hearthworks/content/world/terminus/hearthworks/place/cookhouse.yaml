@@ -15,7 +15,6 @@ data:
   ambientOpening: window
   shortDescription: cookhouse
   keywords: [cookhouse]
-  register: indefinite
   longDescription: |
     A low cookhouse warm with woodsmoke, a clay hearth glowing along one wall and a scrubbed table down the middle. A pantry chest stands against the wall, and the smell of stew never quite leaves the rafters.
   # ⚠⚠ **An interior with no authored ambient and nothing lit inside it
