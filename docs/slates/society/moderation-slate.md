@@ -1433,8 +1433,9 @@ operator answers).
 
 Requirements: [hiring-requirements](../../requirements/hiring-requirements.md) (go-live row 5). Rulings that refine
 §§ 25b–25d: *every* person-run employer reviews before hiring, moderators are not special (the owner: *"moderator or
-streetsweeper, you bet your ass I'm talking to them first"*); nobody is auto-joined to a guild; one application may
-name several openings.
+streetsweeper, you bet your ass I'm talking to them first"*); nobody is auto-joined to a guild; the unit is a
+**posting** that knows its jobs — several at one employer, the same job across employers, or kinds to be placed among —
+and an applicant fills it once and ticks the jobs they want (the Common App's shape).
 
 **Gap, preserved:** an **NPC employer reviewing applicants by its own temperament** (behavior.md's decision beat) —
 NPC-run houses keep instant hire until it is designed.
@@ -1444,8 +1445,9 @@ NPC-run houses keep instant hire until it is designed.
 | an opening | `Position` headcount − holders, derived; the help-wanted card | reuse; a seat says reviewed or hires on the spot |
 | who may apply | `Position.requires` (gigs, band) | reuse, unchanged — eligibility, not a guarantee |
 | who decides | the appointing authority (`PrincipalRef`), `house appoint` | reuse; `house appoint` also closes a pending application |
-| the application | nothing (`JobApplyController` hires in one act) | **genuinely new** — the record of one application to several openings, its answers and per-opening outcome |
-| the questions | nothing (dialogue trees ask things of a player, `PromptApi.text`) | reuse the prompt; the questions are data on the seat row |
+| the posting | nothing (the help-wanted card is derived per seat) | **genuinely new** — a form row: title, lines, shared questions; seats name the postings they appear on |
+| the application | nothing (`JobApplyController` hires in one act) | **genuinely new** — one filled posting: ticked jobs, answers, a per-job outcome |
+| the questions | nothing (dialogue trees ask things of a player, `PromptApi.text`) | reuse the prompt; shared questions on the posting, supplements on the seat |
 | telling people later | the moderation build's sign-in notices; the aether's hold | reuse the shape |
 | the show's wages | `clock on/off` × `wageRate` | reuse |
 | the founding money | `treasury appropriate`; `press` releases | reuse both |
