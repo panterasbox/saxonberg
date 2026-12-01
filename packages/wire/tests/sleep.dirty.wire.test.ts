@@ -81,6 +81,16 @@ async function told(s: Session): Promise<string> {
   return `${s.arrival()}\n${frames(s)}`;
 }
 
+/** Sign out and let the sign-out land before anything else happens. ⚠
+ * `close()` only sends the frame: a clock jump sent straight after it can
+ * reach the server first, and the body then leaves AFTER the jump — its
+ * leaving stamped past the gap, so no night (found by the finalize drive,
+ * server log order). The 8 s is the logout-save settle other drives use. */
+async function signOut(s: Session): Promise<void> {
+  s.close();
+  await new Promise((r) => setTimeout(r, 8_000));
+}
+
 /** Reopen `handle` where its body is (never re-homed). */
 async function reopen(handle: string): Promise<Session> {
   const s = await Session.open(handle);
@@ -352,7 +362,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     await nourish(dee.s);
     await hours(15, dee.s);
     expectOk(await dee.s.cmd('lie bed'));
-    dee.s.close();
+    await signOut(dee.s);
     await advanceWorldClock('8 hours');
     const back = await reopen(dee.handle);
     const said = await told(back);
@@ -369,7 +379,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     await hand(eve.s, MAIL);
     expectOk(await eve.s.cmd('wear hauberk'));
     expectOk(await eve.s.cmd('lie'));
-    eve.s.close();
+    await signOut(eve.s);
     await advanceWorldClock('8 hours');
     const back = await reopen(eve.handle);
     const said = await told(back);
@@ -426,7 +436,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   it.skipIf(!NIGHT)('15 · the floor of a long absence', async () => {
     const hal = await person('hal', HALL);
     await nourish(hal.s);
-    hal.s.close();
+    await signOut(hal.s);
     for (let d = 0; d < 3; d++) await advanceWorldClock('1 day');
     const back = await reopen(hal.handle);
     const r = await row(back);
@@ -441,7 +451,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     await nourish(ivy.s);
     await say(wiz, `testharness body-wound ${ivy.handle} body.arm.left edge 4`);
     expectOk(await ivy.s.cmd('lie'));
-    ivy.s.close();
+    await signOut(ivy.s);
     await advanceWorldClock('8 hours');
     const back = await reopen(ivy.handle);
     const a = (await say(back, 'assess')).toLowerCase();
