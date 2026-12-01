@@ -3,7 +3,7 @@
 **Kind:** feature
 **Leads from:** kernel (first consumers: the world's living animals — the cat, the sheepdog Moss, the farm dog, the
 wolf, the frog, the pit pony and canary, the ox, the draft horse, the mule — and every on-stage person through `fends`)
-**Scope estimate:** about five waves · 16 blocking-drive steps · the platform pack, species-and-names, generic-objects,
+**Scope estimate:** about six waves · 18 blocking-drive steps · the platform pack, species-and-names, generic-objects,
 test-fixtures and the animal-bearing packs' rows · one shared mechanism changes (`fends`, the deliberation every person
 runs), so the plan owes a census of every person row that removes or overrides it.
 
@@ -50,15 +50,25 @@ cover; and the census fixes (the whale sleeps; the shade does not).
 - A person who must not sleep on duty says so on their row (a watch), and stays up through it.
 - An animal sleeps in its rest phase when tired — where it stands, or in its kind's cover if any is in reach — and a
   kept animal in its bedding.
-- A sleeping animal is a sleeping body: it does not perceive the room, and a name, a shake or harm wakes it.
+- **Sleep is honest to the animal** (owner, 2026-12-01: *"it should at least be honest as best we can"*): each species
+  sleeps its own daily amount (a horse about 3 hours, cattle about 4, a dog 12–14, a cat 12–16, a person about 8), in
+  its own bouts (a cat naps through the afternoon, a person sleeps once), and a horse dozes standing.
+- **A body sleeps when its clock and its pressure agree** — person and animal alike: in its species' rest phase, tired
+  enough is enough; outside it, only exhaustion puts it to sleep. A drowsy person at two in the afternoon does not go
+  to bed.
+- **A sleeping animal wakes as its kind does**: a light sleeper (most prey, a dog, a cat) wakes when someone comes near
+  at a walk; sneaking gets you close; a deep sleeper (a big predator) wakes only to a shake, harm or a loud noise. A
+  name said aloud wakes a pet that knows it.
 - The world tells the truth about a sleeping body everywhere a player looks: `look`, the room, the BODY row for a
   player's own animal (`assess` on a pet).
 - A content author can see when their person sleeps rough because nothing gave them a home.
 
 ## Non-goals
 
-- **The hunt's own mechanics** — the stealth contest against a sleeper, the first blow on an unready body →
-  hunting-and-foraging design (open), named in organism-sleep-slate D5 as left for that build.
+- **The rest of the hunt** — the first blow on an unready body, tracking a sleeper to its bed, the kill → the
+  hunting-and-foraging design (open). ⚠ The *approach* is in this build (a light sleeper wakes to a walk, sneaking gets
+  close), because without it every sleeping animal would be dishonestly easy to walk up to.
+- **Herd sentinels, one-hemisphere sleep (dolphins, some birds), dreaming** → noted in the slate, nowhere now.
 - **New animals or new wild places** (a deer, a wood with cover for it) → the hunting build's content; this build's
   first consumers are the animals that live in the world today.
 - **A home for every NPC** → nowhere, deliberately (owner, 2026-12-01): off stage is an acceptable answer, and a person
@@ -84,10 +94,13 @@ species row says when its kind sleeps and where it beds down. A second sleepless
   watch.
 - **The cat, the sheepdog Moss, the farm dog** (kept, `homes`): they sleep at night — Moss at Hearts Delight, the cat
   where its home is. A pet's owner finds it asleep.
-- **The wolf** (newbie wilds, `wary`, nocturnal): it sleeps by day. Players who meet it at noon find it asleep.
+- **The wolf** (newbie wilds, `wary`): its row says `nocturnal`, but wolves are mostly **crepuscular** (dawn and dusk,
+  shifting to night near people) — the row is corrected. Players who meet it at midday or midnight may find it asleep,
+  and it sleeps deep enough that a quiet approach can reach it.
 - **The frog** (Hollow Mere, nocturnal), **the canary and the pit pony** (the mine), **the ox, the draft horse, the
-  mule** (ranching, transport): they sleep on their rhythm. ⚠ A draft animal in harness or under a rider does not lie
-  down (it is working); a horse may sleep standing.
+  mule** (ranching, transport): they sleep on their rhythm and their own amounts (the horses and the mule about three
+  hours, in short bouts, mostly standing). ⚠ In harness or under a rider an animal does not **lie down**, but a horse
+  or mule dozes standing in the shafts, as it really does.
 - **The fishery's fish and the whale**: fish rows are crepuscular and sleep; a fish in a keepnet or a tank sleeps where
   it is. The whale is aperiodic and sleeps when its pressure says.
 - **The shade** (`ShadeAvatar`): inherits a human's rhythm today and must not sleep.
@@ -117,8 +130,18 @@ The farmyard
 > wake moss
 You shake Moss gently. Moss wakes, and looks at you.
 
-> look wolf                                   (noon, the newbie wilds)
+> look wolf                                   (midday, the newbie wilds)
 A grey wolf, lying in the bracken, asleep.
+
+> look                                        (walking into the farmyard)
+... Moss lifts his head from the straw, awake.   (a dog sleeps light: your footsteps woke him)
+
+> sneak                                       (the newbie wilds, the wolf asleep)
+> look wolf
+A grey wolf, lying in the bracken, asleep.       (a wolf sleeps deep; you came softly)
+
+> look horse
+The draft horse stands hipshot in the shafts, dozing.
 
 > assess cat
 The cat is well fed, and drowsy.
@@ -153,6 +176,10 @@ like a player).
 ### Names
 
 - **watch** — the row declaration that a person stays awake on duty. *(It replaces the slate's "declared watch".)*
+- **sleep need** — a species' hours of sleep a day.
+- **bout** — how long one sleep lasts for a species (a cat's nap, a person's night).
+- **sleeps standing** — a species that dozes on its feet (horse, mule), lying down only for a short deep sleep.
+- **light · deep** — a species' sleep depth: what it takes to wake it.
 - **cover** — what a species beds down in (*bracken*, *straw*, *a burrow*), a species row's list of place or fixture
   kinds.
 - The words stay the sleep build's: *drowsy · weary · exhausted*, *asleep*.
@@ -160,6 +187,9 @@ like a player).
 ### Defaults and settings
 
 - A species sleeps unless its row says `sleeps: false`. Aperiodic species sleep when their pressure says, at any hour.
+- Sleep need, bout length, standing and depth default **by class** (mammal, bird, fish, insect…) and a species row may
+  say its own; a person's defaults are the shipped sleep build's (about 8 hours, one bout, lying, a name wakes them).
+- Sleep depth defaults to **light**; a species says `deep` (the wolf, a big cat).
 - A species with no cover named sleeps where it stands.
 - A person with no watch sleeps when exhaustion wins over work (urgency: drowsy → wanted, weary → pressing, exhausted
   → critical — the same bands `fends` gives thirst).
@@ -171,17 +201,26 @@ None. Waking an animal is anyone's act, as waking a person is. A kept animal's b
 
 ### What happens on its own
 
-- **A person** (every beat of the one deliberation): when tired and not on a watch, sees to sleep — goes off stage if
+- **When a body sleeps** — one rule, person and animal: in its rest phase and tired, it sleeps; out of it, only when
+  exhausted. It sleeps a bout of its kind's length and wakes; it sleeps again while still tired.
+- **What wakes an animal** — the person rules (a shake, harm, a loud noise, its name if it is a pet that knows it),
+  and for a **light** sleeper someone coming into its place at a walk or run; sneaking does not. A **deep** sleeper
+  wakes only to the person rules.
+- **A person** (every beat of the one deliberation): when the rule above says sleep and not on a watch, sees to sleep — goes off stage if
   the routine ends the shift; else goes to a bed the house or town provides, lies down, sleeps; else lies down where
   they are and sleeps. Wakes rested, and returns to their post as from the fire.
-- **An animal** (its brain's beat): in its rest phase and tired, beds down — into its kind's cover if one is within
-  reach, else where it stands — and sleeps until rested or woken. Out of its rest phase it sleeps only when exhausted.
+- **An animal** (its brain's beat): when the rule says sleep, beds down — into its kind's cover if one is within
+  reach, else where it stands (standing, for a kind that sleeps standing) — for a bout. In harness or ridden it never
+  lies down; a kind that sleeps standing dozes there.
 - **The author's signal**: a person sleeping rough because neither a routine nor a bed answered records one
   author-visible diagnostic naming the row (once per row per day, not per night).
 
 ### The author's surface
 
-- A **species row** gains `cover: [<kinds>]` (optional) beside `sleeps` and `circadianBand`.
+- A **species row** may say, beside `sleeps` and `circadianBand`: its daily **sleep need**, its **bout** length,
+  **sleeps standing**, its sleep **depth** (`light` · `deep`) and its **cover** — every one optional, defaulted by
+  class. The shipped animal rows are given honest values (the census the plan owes), and the wolf's band becomes
+  `crepuscular`.
 - A **person row** may declare a **watch** (hours on which they stay awake), or remove `fends` as today.
 - A **routine** that includes sleep is a `frequents` row naming a bed's place and the night's hours, taking a bed as it
   takes a stool.
@@ -205,9 +244,19 @@ limits (code never legislates the author's choice).
 reachable; an author who never meant their porter to be homeless needs to learn it without walking the streets at
 night.
 
-### Does an animal use the same reserve and throttle as a person? — Yes (slate open question 1).
+### Does an animal use the same reserve and throttle as a person? — Yes, with its own amounts (slate open question 1).
 **Why:** lens 1 — one model; a tired animal recovers slower exactly as a tired person does, and the mind's census gives
-animals the same body half of the meter.
+animals the same body half of the meter. But the amount is the species': daily need and bout length are row values,
+because a cat sleeping a person's single eight hours is the first thing a cat owner would see is false.
+
+### When does a body sleep? — When its clock and its pressure agree.
+**Why:** lens 1 — sleep is set by two processes, the pressure and the body clock; a person does not go to bed drowsy
+at two in the afternoon, and a night-shift sleeper struggles by day. One rule for every body.
+
+### What wakes a sleeping animal? — Its kind's depth (owner, 2026-12-01: in this build).
+**Answer:** light sleepers (the default; most prey, dogs, cats) wake when someone comes near at a walk; sneaking
+reaches them; deep sleepers wake only as a person does. **Why:** lens 1 — prey sleep lightly because they are prey;
+lens 3a — without it every sleeping animal is dishonestly easy to walk up to. The rest of the hunt stays with hunting.
 
 ### Is cover authored or derived from habitat? — Authored on the species row (slate open question 2).
 **Why:** lens 2 — the ordinary case (no cover named) needs nothing: the animal sleeps where it stands; naming cover is
@@ -218,9 +267,10 @@ changing the field.
 **Why:** removing `fends` also stops them drinking and warming. A watch keeps them answering every other need and
 staying up through their hours — and a porter who dozes past a watch is content a row can choose.
 
-### A working animal: does it sleep in harness? — No.
-**Answer:** an animal in harness, under a rider or led does not lie down; it sleeps when released. A horse may sleep
-standing where its row says so. **Why:** lens 3a — the mule does not drop in the shafts.
+### A working animal: does it sleep in harness? — It dozes, it does not lie down.
+**Answer:** in harness, ridden or led, no animal lies down; a kind that sleeps standing (horse, mule) dozes where it
+stands. **Why:** lens 1 — a horse's stay apparatus lets it sleep on its feet and it lies down only briefly for deep
+sleep; lens 3a — the mule does not drop in the shafts.
 
 ## Lens pass
 
@@ -250,28 +300,33 @@ the walk's.
    none, where it stands.
 3. **Its rhythm decides** — `short · staged`. A nocturnal animal, equally tired: at noon it sleeps, at midnight it
    stays up (until exhausted).
-4. **Asleep, it does not see you** — `instant · player`. A player walks in beside the sleeping cat: it does not react;
-   the room's events do not reach it.
-5. **Woken** — `instant · player`. `wake cat` wakes it; another sleeping animal wakes when harmed (staged) and when its
-   name is said (a named pet).
-6. **Rested** — `short · staged`. Hours later the cat wakes on its own; its pressure is gone; it goes about its brain.
-7. **A kept animal in its bedding** — `short · staged`. A kept animal with straw in its home sleeps on it; `assess` on
+4. **A light sleeper hears you** — `instant · player`. A player walks into the sleeping cat's place: it wakes. Again
+   asleep, the player `sneak`s in: it sleeps on, and the room's events do not reach it.
+5. **A deep sleeper does not** — `instant · staged`. A deep-sleeping kind (the wolf's row): a player walks in beside it
+   and it sleeps on; a shout, `wake wolf` or harm wakes it.
+6. **Woken by name** — `instant · player`. A named pet asleep wakes when its keeper says its name aloud.
+7. **Its own amount, in bouts** — `short · staged`. Over a staged day the cat sleeps many short bouts adding up to its
+   kind's need; a person sleeps one bout of about eight hours.
+8. **The clock and the pressure** — `short · staged`. A drowsy person at two in the afternoon stays up; the same person
+   at night goes to bed; exhausted at noon, they sleep.
+9. **A kept animal in its bedding** — `short · staged`. A kept animal with straw in its home sleeps on it; `assess` on
    it reads its tiredness before and none after.
-8. **Not in harness** — `short · staged`. A tired draft animal, hitched: it does not lie down; unhitched, it sleeps.
-9. **A person with a bed** — `short · staged`. A Cast member with a bed in their routine, tired at night: says they are
+10. **Standing in the shafts** — `short · staged`. A tired draft horse, hitched: it dozes standing (`look` reads
+   *dozing*), never lies down; a hitched ox (lies-down kind) stays awake until unhitched, then lies down.
+11. **A person with a bed** — `short · staged`. A Cast member with a bed in their routine, tired at night: says they are
    going, goes, lies on the bed, sleeps, wakes rested, comes back to the post.
-10. **A person with nothing** — `short · staged`. A Cast member with no routine and no bed, exhausted: lies down where
+12. **A person with nothing** — `short · staged`. A Cast member with no routine and no bed, exhausted: lies down where
     they are and sleeps; a passer-by sees them asleep on the floor; the author's diagnostics name the row, once.
-11. **A watch** — `short · staged`. A person with a watch, exhausted during it: stays awake at the post; `look` reads
+13. **A watch** — `short · staged`. A person with a watch, exhausted during it: stays awake at the post; `look` reads
     *exhausted*; after the watch ends, they sleep.
-12. **Off stage still counts** — `short · staged`. A Cast member whose shift ends goes off stage and returns rested (the
+14. **Off stage still counts** — `short · staged`. A Cast member whose shift ends goes off stage and returns rested (the
     shipped path, unchanged).
-13. **Thirst still wins** — `short · staged`. A person both parched and drowsy drinks first; urgency, not order.
-14. **The switch off** — `instant · staged`. A construct and the shade: never tired, never sleep, `sleep` refused as
+15. **Thirst still wins** — `short · staged`. A person both parched and drowsy drinks first; urgency, not order.
+16. **The switch off** — `instant · staged`. A construct and the shade: never tired, never sleep, `sleep` refused as
     today; the whale (aperiodic) does get tired and sleeps.
-15. **Restart** — `short · staged`. A sleeping animal and a sleeping person across a world restart: both still asleep
+17. **Restart** — `short · staged`. A sleeping animal and a sleeping person across a world restart: both still asleep
     where they lay; a weary animal still weary.
-16. **Light** — `instant · player`. A sleeper in a dark room: the room still lists it *asleep* to whoever can see; in no
+18. **Light** — `instant · player`. A sleeper in a dark room: the room still lists it *asleep* to whoever can see; in no
     light, as the room says for anything unseen.
 
 ### Soak drive
@@ -283,7 +338,10 @@ the walk's.
 ## Acceptance criteria
 
 - Walking the world at night, a player finds diurnal animals asleep and nocturnal ones awake, and at noon the reverse;
-  each is listed *asleep* where it lies.
+  each is listed *asleep* where it lies, a horse dozing on its feet.
+- A cat naps through the day; a horse sleeps a few short hours; a person sleeps once, at night.
+- Walking up to a sleeping dog or cat wakes it; sneaking does not; a wolf asleep in the bracken can be reached at a
+  walk.
 - A player can wake any sleeping animal by `wake`, by saying a pet's name, or by hurting it.
 - A sleeping animal does not see, follow or react to a player beside it.
 - On-stage people are never seen exhausted except on a declared watch: they sleep off stage, in a bed, or where they

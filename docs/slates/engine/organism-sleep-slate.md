@@ -157,6 +157,13 @@ over:
    or is `remove: fends` enough? (Lean: a declared watch, since a porter
    who dozes is content.)
 
+## Honest biology left out (requirements, 2026-12-01)
+
+Checked against real animal sleep at requirements; these are true and not modeled yet:
+- **Herd sentinels** — some herds sleep while one or two watch.
+- **One-hemisphere sleep** — dolphins and some birds sleep half a brain at a time, staying partly alert.
+- **Dreaming / REM as its own stage** — a horse lies down only for it; modeled only as "lies down briefly".
+
 ## Reuse ledger for the plan
 
 | concept the build needs | what already does it | reuse or generalize |
