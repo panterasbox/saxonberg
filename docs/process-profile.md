@@ -66,7 +66,13 @@
 requirements' surface; anything not there is a **product gap**, returned to the owner, never decided. A plan has no
 *For the owner* section of product choices.
 
-**C. Make the boundary mechanical where it can be.** A lint that every command view a build branch adds appears in its
+**C. Make the boundary mechanical where it can be.** *(Specified 2026-11-30; a code build — the master worktree only
+writes documents.)* **`lint:command-sheet`**: for a build branch, every command view it **adds or renames**
+(`git diff --diff-filter=AR origin/master... -- '**/cmd/**/*.yaml'`) must appear by its verb (and subcommand) in the
+command sheet of that build's requirements doc (`docs/requirements/<feature>-requirements.md`, the *command sheet*
+table). A view with no row fails the gate with *"a product gap: <verb> is not in the requirements' command sheet"*.
+Scope it to branches whose requirements doc exists (design and docs branches skip); it runs in `lint:family` like any
+gate. The original sentence follows. A lint that every command view a build branch adds appears in its
 requirements' command sheet — the class-1 failure becomes a red gate, not a review round. The same shape can grow for
 other surface (names, settings) as it proves itself.
 

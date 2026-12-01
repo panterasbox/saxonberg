@@ -210,7 +210,7 @@ time, not recalled: props:/cast:, Locations-not-rooms, the
 <root>/<branch>/ path pattern, module-scope, the import boundary,
 verbs-on-objects — and the review questions P3–P7, one line each (P8, names, moved to requirements as R6):
 refuse/skip/throw, no duck typing, the mixin decides, persistence per
-content, load on use, names. Name the lint gates this build must pass.
+content, load on use. Name the lint gates this build must pass.
 
 ## Waves
 
