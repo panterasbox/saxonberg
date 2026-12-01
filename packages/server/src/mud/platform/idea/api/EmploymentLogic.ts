@@ -13,6 +13,9 @@ import type { CelestialProfile, Season } from '../../../lib/time/CelestialProfil
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { Opening } from '../../../lib/employment/Opening';
+import { Ad } from '../../../lib/employment/Ad';
+import { DocumentApi } from '../../../api/document';
+import type { Position } from '../../../lib/employment/Position';
 import { CategoryMeasure } from '../../../lib/employment/CategoryMeasure';
 import { MqlApi } from '../../../api/mql';
 // ⭐ The own-Api self-import (the `PressLogic` precedent). A free
@@ -127,8 +130,9 @@ type EmployedActor = Stuff & Employed;
  *
  * Fails **closed** throughout: an unauthored (`null`) authority refuses
  * everyone, and each delegate already fails closed with no registry. The
- * founder passes `office` and `committee` only; see {@link PrincipalRef}
- * for why that column decides what a cold box can do at all.
+ * founder passes `office`, `committee` and — by name — `founder`; see
+ * {@link PrincipalRef} for why that column decides what a cold box can do
+ * at all.
  */
 async function holdsAuthorityImpl(
   principal: Stuff | null,
@@ -154,6 +158,10 @@ async function holdsAuthorityImpl(
         : false;
     case 'owners':
       return holdsOwnersAuthority(principal, ref.organization ?? '', depth);
+    case 'founder':
+      // ⭐ The account's credential (hiring D13) — the moderation judge's
+      // reading, so every body of the founder's account appoints.
+      return CompactApi.isFounder(principal);
   }
 }
 
@@ -821,6 +829,17 @@ async function buysForImpl(
 }
 
 /** One line of the live stock sheet — a par line against what is on hand. */
+/**
+ * ⭐ One job an ad is for, AGREED (hiring D8): the ad names it and its
+ * seat names the ad back. The organization is the live one, loaded at the
+ * act.
+ */
+export interface AdJob {
+  organizationPath: string;
+  organization: OrganizationStuff;
+  position: Position;
+}
+
 export interface StockSheetLine {
   line: ParLine;
   /** On hand, in the line's unit, over what the viewer perceives. */
@@ -2234,6 +2253,25 @@ export class EmploymentLogic extends ApiLogic {
       // no business asking it.
       if (business.isClosed()) continue;
       out.push(...business.openings());
+    }
+    return out;
+  }
+
+  /** See {@link EmploymentApi.jobsOf}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async jobsOf(adPath: string): Promise<readonly AdJob[] | null> {
+    const doc = await DocumentApi.read(adPath);
+    if (doc === null || doc.getKind() !== 'ad') return null;
+    const ad = new Ad(adPath, doc.getData());
+    const out: AdJob[] = [];
+    for (const job of ad.jobs()) {
+      // ⭐ Followed on use (P7): each named organization loaded by its
+      // path at the act, and a job kept only where its seat consents.
+      const organization = await organizationAt(job.organization);
+      if (organization === null || !MixinApi.isOrganization(organization)) continue;
+      const position = organization.getPosition(job.position);
+      if (!position || !position.ads.includes(adPath)) continue;
+      out.push({ organizationPath: job.organization, organization, position });
     }
     return out;
   }

@@ -44,6 +44,7 @@ export type {
   OfficePrincipalRef,
   SeatPrincipalRef,
   CommitteePrincipalRef,
+  FounderPrincipalRef,
 } from '../lib/employment/Authority';
 export { Authority, PRINCIPAL_REF_KINDS } from '../lib/employment/Authority';
 export type { WagePayment };
@@ -61,12 +62,12 @@ export type {
 export type { Business } from '../platform/idea/Business';
 export type { ParLine, ParLineData, ParUnit } from '../lib/employment/ParLine';
 export { PAR_UNITS } from '../lib/employment/ParLine';
-export type { StockSheetLine } from '../platform/idea/api/EmploymentLogic';
+export type { StockSheetLine, AdJob } from '../platform/idea/api/EmploymentLogic';
 export type { Organization } from '../lib/employment/Organization';
 export type { Employed } from '../lib/employment/Employed';
 
 import type { Employment } from '../lib/employment/Employment';
-import type { StockSheetLine } from '../platform/idea/api/EmploymentLogic';
+import type { StockSheetLine, AdJob } from '../platform/idea/api/EmploymentLogic';
 import type { PrincipalRef } from '../lib/employment/Authority';
 import type { RemittanceSplit, SettlementReceipt } from './banking';
 import { SecurityApi } from './security';
@@ -162,6 +163,17 @@ export class EmploymentApi {
    */
   public static noticesAt(here: Stuff | null): Promise<Opening[]> {
     return logic().noticesAt(here);
+  }
+
+  /**
+   * ⭐ **The jobs an ad is for** (hiring D8) — every `{organization,
+   * position}` the ad at `adPath` names whose seat names the ad back,
+   * each organization loaded by its path at the act. A claim the seat
+   * does not return is not on the ad: nobody advertises someone else's
+   * job. `null` when no ad stands at `adPath`; a malformed ad throws.
+   */
+  public static jobsOf(adPath: string): Promise<readonly AdJob[] | null> {
+    return logic().jobsOf(adPath);
   }
 
   /**

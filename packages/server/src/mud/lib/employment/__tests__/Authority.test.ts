@@ -223,6 +223,10 @@ describe('Authority.fromData', () => {
       kind: 'committee',
       parcel: '/p',
     });
+    // ⭐ `founder` (hiring D13) carries nothing: the founder is one
+    // person, named by the credential. A field riding along is refused.
+    expect(Authority.fromData({ kind: 'founder' })).toEqual({ kind: 'founder' });
+    expect(Authority.fromData({ kind: 'founder', path: '/x' })).toBeNull();
     // ⚠ No `author` kind — the operator axis is an override on top of an
     // authority, never an authority in its own right.
     expect(Authority.fromData({ kind: 'author' })).toBeNull();
@@ -293,6 +297,26 @@ describe('EmploymentApi.holdsAuthority — the four-kind matrix', () => {
       true,
     );
     await expect(EmploymentApi.holdsAuthority(bob, ref)).resolves.toBe(false);
+  });
+
+  it('⭐ founder — the founder credential, every body of the account; nobody else (hiring D13)', async () => {
+    seedGoogleUser('fp', FOUNDER_EMAIL);
+    seedGoogleUser('bp', 'bob@example.com');
+    await bootOfficeRegistry();
+    const founder = makeAvatar('fp');
+    const bob = makeAvatar('bp');
+    const ref: PrincipalRef = { kind: 'founder' };
+    await expect(EmploymentApi.holdsAuthority(founder, ref)).resolves.toBe(true);
+    await expect(EmploymentApi.holdsAuthority(bob, ref)).resolves.toBe(false);
+    // An NPC has no account, so it is never the founder.
+    const dave = makeStuffAtPath(() => new EmployedHost(), '/npc/dave');
+    await expect(EmploymentApi.holdsAuthority(dave as unknown as Stuff, ref)).resolves.toBe(false);
+  });
+
+  it('founder — with NO registry standing, the founder too is refused (fail closed)', async () => {
+    seedGoogleUser('fp', FOUNDER_EMAIL);
+    const founder = makeAvatar('fp');
+    await expect(EmploymentApi.holdsAuthority(founder, { kind: 'founder' })).resolves.toBe(false);
   });
 
   it('office — with NO registry standing, everybody is refused', async () => {

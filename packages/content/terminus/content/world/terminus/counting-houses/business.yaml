@@ -39,6 +39,7 @@ data:
   parentOrganization: /corpo/goodkin
   positions:
     - key: teller
+      hiring: on-the-spot
       noun: teller
       label: working the Goodkin counter
       wageRate: 5
@@ -46,6 +47,7 @@ data:
       kit:
         - /stuff/thing/clothes/blazer
     - key: officer
+      hiring: on-the-spot
       noun: officer
       label: hosting the Goodkin Circle
       wageRate: 6
@@ -54,6 +56,7 @@ data:
         - /stuff/thing/clothes/blazer
     # ⭐ The man on the arch (cleanliness D29) — he judges only on shift.
     - key: doorman
+      hiring: on-the-spot
       noun: doorman
       label: on the Goodkin door
       wageRate: 3

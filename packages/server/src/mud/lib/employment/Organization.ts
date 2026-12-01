@@ -34,7 +34,12 @@ import { GrammarApi } from '../../api/grammar';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Authority, type PrincipalRef } from './Authority';
-import { Position, type PositionData } from './Position';
+import {
+  Position,
+  type HiringMode,
+  type PositionData,
+  type SeatRef,
+} from './Position';
 import { Opening } from './Opening';
 import { ContractApi } from '../../api/contract';
 import { MixinApi } from '../../api/mixin';
@@ -59,6 +64,7 @@ import type {
 import { EmploymentLogic } from '../../platform/idea/api/EmploymentLogic';
 import { EmploymentApi } from '../../api/employment';
 import { AccessApi } from '../../api/access';
+import { PlayerApi } from '../../api/player';
 
 /**
  * The organization's own mutation surface: itself, or the employment engine
@@ -85,6 +91,15 @@ export type ApplicationVerdict =
   | { ok: false; kind: 'already-held' }
   | { ok: false; kind: 'no-opening' }
   | { ok: false; kind: 'not-employable' }
+  | RequirementRefusal;
+
+/**
+ * ⭐ Why a seat's `requires` turns a person away — the half of
+ * {@link Organization.considerApplicant} that asks what the PERSON has
+ * done, shared by `apply` and `appoint` (hiring D3). Each names what
+ * lifts it.
+ */
+export type RequirementRefusal =
   | { ok: false; kind: 'gigs'; wanted: number; held: number }
   | {
       ok: false;
@@ -92,7 +107,16 @@ export type ApplicationVerdict =
       discipline: string;
       wanted: CompetenceBandName;
       held: CompetenceBandName;
+    }
+  | {
+      ok: false;
+      kind: 'member';
+      /** The guild's path the seat asks membership of. */
+      organization: string;
     };
+
+/** What a guild says its reviewer is called (hiring G17). */
+export type ReviewerWords = 'the guild master' | 'the owner';
 
 export interface Organization {
   /** How the organization is called in prose; `''` when unnamed. */
@@ -163,6 +187,37 @@ export interface Organization {
   openingsFor(positionKey: string): number;
   /** Every seat here with an unfilled place, as {@link Opening}s. */
   openings(): Opening[];
+  /**
+   * ⭐ How `positionKey` is filled (hiring D6): the seat's stated
+   * `hiring`; else **on the spot** where no person appoints — nothing
+   * authored, or an `entity` that is not a player (an NPC proprietor, the
+   * test the closed sign uses); else **reviewed** (an office, a seat, a
+   * committee, owners, the founder). `null` for a seat not on the chart.
+   */
+  hiringModeOf(positionKey: string): HiringMode | null;
+  /**
+   * ⭐ Does `applicant` lack what `positionKey` requires — gigs, a band,
+   * membership of a guild? `null` when they have it all (or the seat asks
+   * nothing). The `requires` half of {@link considerApplicant}, asked
+   * again at `appoint`.
+   */
+  requirementRefusal(
+    applicant: Stuff,
+    positionKey: string,
+  ): Promise<RequirementRefusal | null>;
+  /** The seat whose holders are this organization's members (`membership: true`), or undefined. */
+  membershipSeat(): Position | undefined;
+  /**
+   * The employers that hire from this guild, as its membership seat
+   * authors them (`hiredBy`). ⚠ As authored: a pair counts only when the
+   * employer's seat requires this guild back, which `EmploymentLogic`
+   * checks — it can load the other row.
+   */
+  hiringEmployers(): readonly SeatRef[];
+  /** Who reviews applications here, in words (G17): *the guild master* for a guild, else *the owner*. */
+  reviewerWords(): ReviewerWords;
+  /** The organization's own one line about itself (B-D1), or `''`. */
+  getDescription(): string;
   /**
    * ⭐ Would this house take `applicant` for `positionKey`? The verdict
    * carries WHY and BY HOW MUCH, because a refusal that names no number
@@ -277,6 +332,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       rosterSlots: { persistent: true, authorable: true },
       startsShiftOnHire: { persistent: true, authorable: true },
       name: { persistent: true, authorable: true },
+      description: { persistent: true, authorable: true },
     };
 
     /**
@@ -293,6 +349,28 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
 
     public setName(value: string): void {
       this.name = typeof value === 'string' ? value.trim() : '';
+    }
+
+    /**
+     * ⭐ The organization's own one line about itself (hiring B-D1) — the
+     * front page's *a private guild* is the Moderators' Guild row's words,
+     * so a rival guild says its own. Optional; empty = it says nothing.
+     */
+    public description: string = '';
+
+    public getDescription(): string {
+      return this.description;
+    }
+
+    public setDescription(value: string): void {
+      if (value != null && typeof value !== 'string') {
+        throw new Error(`Organization.description: expected one line of words, got ${JSON.stringify(value)}`);
+      }
+      const line = (value ?? '').trim();
+      if (line.includes('\n')) {
+        throw new Error('Organization.description: one line, not several');
+      }
+      this.description = line;
     }
 
     /**
@@ -675,8 +753,17 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       if (this.openingsFor(positionKey) <= 0) {
         return { ok: false, kind: 'no-opening' };
       }
+      return (await this.requirementRefusal(applicant, positionKey)) ?? { ok: true };
+    }
+
+    /** See {@link Organization.requirementRefusal}. */
+    public async requirementRefusal(
+      applicant: Stuff,
+      positionKey: string,
+    ): Promise<RequirementRefusal | null> {
       const requires = this.getPosition(positionKey)?.requires;
-      if (!requires) return { ok: true };
+      if (!requires) return null;
+      const who = applicant.getIdentityPath() ?? '';
       // ⭐ Gigs before band, deliberately: one refusal names ONE number,
       // and the cheaper lift goes first — a newcomer can complete a gig
       // this afternoon, where a band takes practice.
@@ -701,7 +788,51 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
           };
         }
       }
-      return { ok: true };
+      // ⭐ Membership (D3): a non-exited seat marked `membership` at the
+      // guild, read off the person's own record against the guild's chart
+      // — the guild loaded by its path at the act (load on use). A guild
+      // that will not stand is a membership nobody can show.
+      if (requires.member) {
+        const guild = await StuffApi.singleton<Stuff>(requires.member).catch(() => null);
+        const member =
+          guild !== null &&
+          MixinApi.isOrganization(guild) &&
+          MixinApi.isEmployed(applicant) &&
+          guild.seatsOf(applicant).some((seat) => seat.membership);
+        if (!member) return { ok: false, kind: 'member', organization: requires.member };
+      }
+      return null;
+    }
+
+    /** See {@link Organization.hiringModeOf}. */
+    public hiringModeOf(positionKey: string): HiringMode | null {
+      const position = this.getPosition(positionKey);
+      if (!position) return null;
+      if (position.hiring) return position.hiring;
+      // ⭐ Nobody is a person here → on the spot, exactly as shipped: an
+      // unauthored authority, or an entity that is not a player's identity
+      // (the closed sign's own test). `founder` IS a person (D13).
+      const authority = this.getAppointingAuthority();
+      if (authority === null) return 'on-the-spot';
+      if (authority.kind === 'entity' && !PlayerApi.isAvatarIdentityPath(authority.path)) {
+        return 'on-the-spot';
+      }
+      return 'reviewed';
+    }
+
+    /** See {@link Organization.membershipSeat}. */
+    public membershipSeat(): Position | undefined {
+      return this.getPositions().find((p) => p.membership);
+    }
+
+    /** See {@link Organization.hiringEmployers}. */
+    public hiringEmployers(): readonly SeatRef[] {
+      return this.membershipSeat()?.hiredBy ?? [];
+    }
+
+    /** See {@link Organization.reviewerWords}. */
+    public reviewerWords(): ReviewerWords {
+      return this.membershipSeat() ? 'the guild master' : 'the owner';
     }
 
     /** See {@link Organization.apply}. Sealed: the criteria ARE the gate. */

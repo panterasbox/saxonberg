@@ -40,6 +40,7 @@ import {
   type GrantableAct,
   type BanLevel,
 } from '../moderation/Sanction';
+import { Question, type QuestionData } from './Question';
 
 /**
  * ⛔ **The closed vocabulary of what a seat may ask of an applicant, and
@@ -47,9 +48,9 @@ import {
  *
  * A hiring criterion is a judgement about a PERSON, so lens 6's
  * governance limb applies: name the criterion, and name the appeal.
- * Both of these are things a player can go and DO — complete gigs,
- * practise a discipline — which is what makes the refusal honest rather
- * than a wall. Nothing here can read species, lineage, trait, renown or
+ * Each of these is something a player can go and DO — complete gigs,
+ * practice a discipline, apply to join a guild (`member`, hiring D3) —
+ * which is what makes the refusal honest rather than a wall. Nothing here can read species, lineage, trait, renown or
  * wealth, and `fromData` THROWS on an unknown key rather than silently
  * coercing it away, so a row cannot invent a third criterion quietly.
  */
@@ -57,6 +58,7 @@ export const POSITION_REQUIREMENT_KEYS = [
   'gigs',
   'discipline',
   'band',
+  'member',
 ] as const;
 export type PositionRequirementKey = (typeof POSITION_REQUIREMENT_KEYS)[number];
 
@@ -68,6 +70,32 @@ export interface PositionRequirementData {
   discipline?: string;
   /** The band `discipline` must be held at or above. Default: the floor. */
   band?: CompetenceBandName;
+  /**
+   * ⭐ An organization's path whose **membership** the applicant must hold
+   * (hiring D3) — a non-exited seat marked `membership: true` there, read
+   * off the person's own record. Something a player can go and do: apply
+   * to join. *"A guild"* in the engine is exactly an organization with a
+   * membership seat; nothing names one.
+   */
+  member?: string;
+}
+
+/**
+ * ⭐ **How a seat is filled** (hiring D3, D6): `reviewed` — through an ad,
+ * its appointing authority deciding; `on-the-spot` — `job apply` hires at
+ * once if the seat would take you; `members` — no ad, its employer
+ * appoints members of the guild `requires.member` names. Absent = the
+ * default by authority (`OrganizationMixin.hiringModeOf`).
+ */
+export const HIRING_MODES = ['reviewed', 'on-the-spot', 'members'] as const;
+export type HiringMode = (typeof HIRING_MODES)[number];
+
+/** One job a guild's membership seat is hired from by (hiring G12). */
+export interface SeatRef {
+  /** The employer's organization path. */
+  organization: string;
+  /** The seat's key there. */
+  position: string;
 }
 
 /** The stored / wire shape of a {@link Position}. */
@@ -246,6 +274,39 @@ export interface PositionData {
    * declared exception. Absent = false.
    */
   exOfficio?: boolean;
+  /**
+   * ⭐ **How this seat is filled** — see {@link HIRING_MODES}. Absent = the
+   * default by authority: on the spot where nobody is a person (an NPC
+   * proprietor, or nothing authored), reviewed where a person appoints.
+   * ⚠ `members` without `requires.member` THROWS: a guild-hired seat must
+   * name its guild.
+   */
+  hiring?: HiringMode;
+  /**
+   * The ads this seat appears on, by document path (`<pack root>/ads/<leaf>`)
+   * — the employer's consent (D8). A job is on an ad only when the ad's
+   * `jobs` names it back. Absent = on no ad.
+   */
+  ads?: readonly string[];
+  /**
+   * The seat's **supplement** questions, asked after an ad's shared ones
+   * when this job is ticked. Absent = none.
+   */
+  questions?: readonly QuestionData[];
+  /**
+   * ⭐ A **membership** seat — holding it is being a member of this
+   * organization, which another seat's `requires.member` may ask for. Not a
+   * shift: it does not vacate on absence (D14), and with no `headcount` it
+   * has no cap. Absent = false.
+   */
+  membership?: boolean;
+  /**
+   * The employers that hire from this guild (G12): `{organization,
+   * position}` of each seat whose `requires.member` names this
+   * organization back. Only on a `membership` seat — it THROWS anywhere
+   * else. Absent = none.
+   */
+  hiredBy?: readonly SeatRef[];
 }
 
 /**
@@ -319,7 +380,31 @@ export class Position {
     public readonly moderates?: ModerationGrantData,
     /** Held by the appointing authority itself. See {@link PositionData.exOfficio}. */
     public readonly exOfficio: boolean = false,
-  ) {}
+    /** How the seat is filled, or undefined (= the default by authority). See {@link PositionData.hiring}. */
+    public readonly hiring?: HiringMode,
+    /** The ads the seat appears on. See {@link PositionData.ads}. */
+    public readonly ads: readonly string[] = [],
+    /** The seat's supplement questions. See {@link PositionData.questions}. */
+    public readonly questions: readonly Question[] = [],
+    /** Is this a membership seat? See {@link PositionData.membership}. */
+    public readonly membership: boolean = false,
+    /** The employers that hire from this guild. See {@link PositionData.hiredBy}. */
+    public readonly hiredBy: readonly SeatRef[] = [],
+  ) {
+    // ⭐ The cross-field rules of D3, here so both factories hold them.
+    if (hiring === 'members' && !requires?.member) {
+      throw new Error(
+        `Position '${key}': \`hiring: members\` names no guild — ` +
+          `add \`requires: { member: <organization path> }\``,
+      );
+    }
+    if (hiredBy.length > 0 && !membership) {
+      throw new Error(
+        `Position '${key}': \`hiredBy\` is a guild's list of who hires its ` +
+          `members, so it belongs on a \`membership: true\` seat`,
+      );
+    }
+  }
 
   /** Build a Position from an already-typed descriptor. */
   public static of(data: PositionData): Position {
@@ -343,6 +428,11 @@ export class Position {
       typeof data.pegs === 'string' && data.pegs.trim() !== '' ? data.pegs.trim() : undefined,
       Position.coerceModerates(data.moderates),
       data.exOfficio === true,
+      Position.coerceHiring(data.hiring),
+      Position.coerceAds(data.ads),
+      Position.coerceQuestions(data.questions),
+      Position.coerceMembership(data.membership),
+      Position.coerceHiredBy(data.hiredBy),
     );
   }
 
@@ -390,7 +480,79 @@ export class Position {
       typeof data.pegs === 'string' && data.pegs.trim() !== '' ? data.pegs.trim() : undefined,
       Position.coerceModerates(data.moderates),
       data.exOfficio === true,
+      Position.coerceHiring(data.hiring),
+      Position.coerceAds(data.ads),
+      Position.coerceQuestions(data.questions),
+      Position.coerceMembership(data.membership),
+      Position.coerceHiredBy(data.hiredBy),
     );
+  }
+
+  /** How the seat is filled, coerced; an unknown word THROWS. */
+  private static coerceHiring(value: unknown): HiringMode | undefined {
+    if (value == null) return undefined;
+    if (typeof value === 'string' && (HIRING_MODES as readonly string[]).includes(value)) {
+      return value as HiringMode;
+    }
+    throw new Error(
+      `Position.hiring: '${String(value)}' — a seat is filled ${HIRING_MODES.join(', ')}`,
+    );
+  }
+
+  /** The ads a seat names, coerced; anything but a list of document paths THROWS. */
+  private static coerceAds(value: unknown): readonly string[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+      throw new Error(`Position.ads: expected a list of ad paths, got ${typeof value}`);
+    }
+    return value.map((a, i) => {
+      if (typeof a !== 'string' || !a.startsWith('/') || a.trim() !== a || a.length < 2) {
+        throw new Error(`Position.ads[${i}]: expected an ad's document path, got ${JSON.stringify(a)}`);
+      }
+      return a;
+    });
+  }
+
+  /** A seat's supplement questions, coerced; a malformed one THROWS. */
+  private static coerceQuestions(value: unknown): readonly Question[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+      throw new Error(`Position.questions: expected a list of questions, got ${typeof value}`);
+    }
+    return value.map((q) => new Question(q));
+  }
+
+  /** The membership flag, coerced; anything but a boolean THROWS. */
+  private static coerceMembership(value: unknown): boolean {
+    if (value == null) return false;
+    if (typeof value !== 'boolean') {
+      throw new Error(`Position.membership: expected true or false, got ${JSON.stringify(value)}`);
+    }
+    return value;
+  }
+
+  /** A guild's employers, coerced; a malformed entry THROWS. */
+  private static coerceHiredBy(value: unknown): readonly SeatRef[] {
+    if (value == null) return [];
+    if (!Array.isArray(value)) {
+      throw new Error(`Position.hiredBy: expected a list of { organization, position }, got ${typeof value}`);
+    }
+    return value.map((e, i) => {
+      const raw = (e ?? {}) as Record<string, unknown>;
+      const extra = Object.keys(raw).filter((k) => k !== 'organization' && k !== 'position');
+      if (
+        typeof raw.organization !== 'string' ||
+        !raw.organization.startsWith('/') ||
+        typeof raw.position !== 'string' ||
+        raw.position === '' ||
+        extra.length > 0
+      ) {
+        throw new Error(
+          `Position.hiredBy[${i}]: expected { organization: <path>, position: <key> }, got ${JSON.stringify(e)}`,
+        );
+      }
+      return { organization: raw.organization, position: raw.position };
+    });
   }
 
   /**
@@ -583,8 +745,8 @@ export class Position {
         throw new Error(
           `Position.requires: '${key}' is not a hiring criterion ` +
             `(expected one of ${POSITION_REQUIREMENT_KEYS.join(', ')}). ` +
-            `A seat may ask for work done or competence held — never who ` +
-            `somebody is.`,
+            `A seat may ask for work done, competence held or a membership ` +
+            `applied for — never who somebody is.`,
         );
       }
     }
@@ -601,6 +763,14 @@ export class Position {
     if (raw.discipline != null) {
       const d = String(raw.discipline).trim();
       if (d.length > 0) out.discipline = d;
+    }
+    if (raw.member != null) {
+      if (typeof raw.member !== 'string' || !raw.member.startsWith('/') || raw.member.trim() !== raw.member) {
+        throw new Error(
+          `Position.requires.member: expected an organization's path, got ${JSON.stringify(raw.member)}`,
+        );
+      }
+      out.member = raw.member;
     }
     if (raw.band != null) {
       if (!CompetenceBand.isBand(raw.band)) {
@@ -676,6 +846,11 @@ export class Position {
         ? { moderates: { acts: [...this.moderates.acts], levels: [...this.moderates.levels] } }
         : {}),
       ...(this.exOfficio ? { exOfficio: true } : {}),
+      ...(this.hiring ? { hiring: this.hiring } : {}),
+      ...(this.ads.length > 0 ? { ads: [...this.ads] } : {}),
+      ...(this.questions.length > 0 ? { questions: this.questions.map((q) => q.serialize()) } : {}),
+      ...(this.membership ? { membership: true } : {}),
+      ...(this.hiredBy.length > 0 ? { hiredBy: this.hiredBy.map((h) => ({ ...h })) } : {}),
     };
   }
 }

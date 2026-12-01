@@ -17,6 +17,7 @@ data:
     parcel: /world/terminus/eternal/duncan-hall
   positions:
     - key: hall-manager
+      hiring: on-the-spot
       noun: hall-manager
       label: managing Duncan Hall's dorms
       wageRate: 0

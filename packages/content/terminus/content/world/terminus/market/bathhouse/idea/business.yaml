@@ -9,6 +9,7 @@ data:
   call: rota
   positions:
     - key: attendant
+      hiring: on-the-spot
       noun: attendant
       label: at the baths
       wageRate: 3
