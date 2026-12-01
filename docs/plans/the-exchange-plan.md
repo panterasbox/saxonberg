@@ -1713,6 +1713,12 @@ W9c.
   B's account, the shelf's Aevex in reach, the flush landing inside `say`). One product fix:
   **B22**, the phone's stale `packed` memo.
 - **Scaffold file re-run on the same code: 9/9.**
+- **Walk** (`e2e/tests/the-exchange-walk.spec.ts`): **green** (601de4e19). The walk's expectations
+  were fixed, not the product: a narrow right column shows cards as chips, so it opens `which`
+  by its chip; the price question is a command-bar prompt (Yes / No) named for the app.
+- **Full suite** (`tools/suite`): **all 57 packages pass**, 29 min, green for source
+  `d931b1375`. **`lint:family`: all 126 gates pass.**
+- ✅ **W9 code-complete, 2026-11-30.**
 - ⚠ **Pre-existing, outside W9:** step 4 — an emote by bare name does not reach a contact in
   another room (`wave Probo` is undirected; `wave ~contacts` reaches him). `dm` scopes
   `~here` + `~contacts`; emote targeting got no `~contacts` when the naming overhaul retired
