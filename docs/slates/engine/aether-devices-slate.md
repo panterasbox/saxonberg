@@ -13,7 +13,7 @@
 > **built** by the Exchange build, MR !742, 2026-12-01: apps, licenses and aether credentials are
 > the character's, a carrier shows them, installing is buying; reference
 > [exchange.md](../../subsystems/exchange.md) § Deferred, and the follow-ups in issue #191).
-> **Size:** design (§§ 7, 10); the rest rides other slates
+> **Size:** a wave (§§ 7, 10 — design, then a small build); the rest rides other slates
 
 ## 0. The asks
 
