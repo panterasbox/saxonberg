@@ -33,6 +33,34 @@ async function hand(handle: string, template: string): Promise<void> {
 }
 
 test.describe('sleep — what a person sees', () => {
+  // ⚠ One at a time (found by the finalize walk): the night's clock jump
+  // lands on the other station's sleeper mid-test when they run in
+  // parallel (the config is fullyParallel), and eight hours flattened its
+  // headset before the DM.
+  test.describe.configure({ mode: 'serial' });
+
+  // Moderation's first-hour bucket (burst 3, 4 a minute) gates a fresh
+  // character's third line in a minute — the friend's DM here (found by the
+  // finalize walk). This walk is about sleep: widened for it, put back after,
+  // as the wire drive does.
+  const AUTOMOD: Array<[string, string, string]> = [
+    ['moderation.automod.newAccount.burst', '100', '3'],
+    ['moderation.automod.newAccount.perMinute', '100', '4'],
+  ];
+  async function dials(browser: import('@playwright/test').Browser, which: 1 | 2): Promise<void> {
+    const wiz = await openWorldAs(browser, 'sleepwalkcfg', { startLocation: STORE, wizard: true });
+    try {
+      for (const row of AUTOMOD) {
+        await runCommand(wiz.page, `config ${row[0]} ${row[which]}`);
+        await expect(wiz.page.getByTestId('terminal')).toContainText(row[0], { timeout: 20_000 });
+      }
+    } finally {
+      await wiz.close();
+    }
+  }
+  test.beforeAll(async ({ browser }) => dials(browser, 1));
+  test.afterAll(async ({ browser }) => dials(browser, 2));
+
   test('the store sells the goods; asleep the row says so and the room is quiet; a DM reaches you; wake', async ({ browser }) => {
     test.setTimeout(600_000);
     const me = await openWorldAs(browser, 'sleepwalk', { startLocation: STORE });
@@ -69,7 +97,15 @@ test.describe('sleep — what a person sees', () => {
       await expect(transcript).not.toContainText('nobody hears this');
 
       // A DM over the headset arrives.
-      await runCommand(friend.page, `dm ${me.handle} are you awake`);
+      // ⚠ By id, read off the name's link: `dm <name>` binds nobody for
+      // these test handles, awake or asleep (a binder finding, not sleep's;
+      // the wire drive's step 3 does the same).
+      const meId = await friend.page
+        .locator('[data-stuff-id]', { hasText: me.handle })
+        .first()
+        .getAttribute('data-stuff-id');
+      expect(meId, 'the friend sees my name as a link').toBeTruthy();
+      await runCommand(friend.page, `dm #${meId} are you awake`);
       await expect(transcript).toContainText(/are you awake/, { timeout: 30_000 });
 
       // Wake.
@@ -89,6 +125,12 @@ test.describe('sleep — what a person sees', () => {
     const handle = first.handle;
     await runCommand(first.page, 'lie');
     await expect(first.page.getByTestId('terminal')).toContainText('You lie down', { timeout: 20_000 });
+    // ⚠ Sign out as a player does (found by the finalize walk): closing the
+    // page is a DROPPED connection, which the body waits out for two hours
+    // (sleep D13), so the return reconnected to it and there was no night.
+    await first.page.locator('[aria-haspopup="menu"]', { hasText: handle }).first().click();
+    await first.page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await first.page.waitForTimeout(8_000); // the sign-out's save lands
     await first.close();
     // Eight game hours pass (the founder's staging clock).
     const founder = await openWorldAs(browser, 'sleepwalkwiz', { startLocation: STORE, wizard: true });
