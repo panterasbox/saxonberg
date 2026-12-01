@@ -92,6 +92,22 @@ files live in those subfolders, not at the `docs/slates/` root.
 Multiple slates can feed one requirements doc when the features are
 tightly coupled — a single slate sized `a build` is the common case.
 
+### 1½. ⭐⭐ Grade the slate's maturity before anything else (2026-11-30)
+
+Slates vary from hours of discussion to a passing comment saved for later, and many are half built — they look big and
+turn out to hold little that is unbuilt. The owner: *"when we run requirements we're starting from a variety of
+different settings."* So grade each seed slate first, and let the grade decide what this phase does:
+
+| grade | means | what requirements does |
+|---|---|---|
+| **seed** | a passing idea, a paragraph or two | **not ready** — it goes back to a design conversation (a lens pass, the slate filled) before requirements |
+| **sketched** | some discussion, open questions | requirements, expecting the surface (step 6½) to take most of the time |
+| **designed** | hours of discussion, rulings recorded | requirements proper |
+| **mostly built** | large, little of it unbuilt | run **`compact-slate`** on it first, then scope what is left — often a tail joined to a related build |
+
+Write the grade as one line at the top of the slate (`> **Maturity:** designed · 2026-11-30`), so the next reader does
+not have to open it to know.
+
 ### 2. Survey what already exists — at the PRODUCT level
 
 ⭐ **The codebase is a product document, and it is now far too large to
@@ -202,15 +218,55 @@ build state and never use it:
   light — at night too, if anyone goes there at night. Three new
   premises shipped pitch dark.
 
+### 6½. ⭐⭐⭐ Write the surface — everything a person perceives (2026-11-30)
+
+The costliest class in our history is **product decided after requirements**
+([process-profile](../../../docs/process-profile.md), class 1): verbs and syntax, output, names, behavior that happens
+on its own — first decided by the planner or the builder, then rewritten in review. And *Surface decisions* answers
+only the questions the slate happened to ask. So the surface is **written by category**, every category filled or
+marked *none* — a category forces the question nobody thought to ask:
+
+| category | what it holds |
+|---|---|
+| **the command sheet** | every verb, subcommand and option the build adds or changes, with its **exact syntax** — each checked against the command doctrine: *one view, one word* · *verb subcommand target* (an institution transaction is a subcommand of its noun) · an option, never an imposed choice (R9) · predictable from the view and `help` (R7) |
+| **the transcript** | what a person types and what they see back, **as sample output** — the success lines, the refusals, the empty case |
+| **what others see** | the room's lines, a channel's, a card's — what a bystander perceives |
+| **names** | every name a player or author reads (R6) |
+| **defaults and settings** | what happens if nobody chooses, and what can be changed |
+| **costs and who may** | prices, time, permissions |
+| **what happens on its own** | anything that moves, retargets or decides without being asked (R8) |
+| **the author's surface** | where authors are the users: the call they write, the row they author |
+| **the screen** | for client work: a sketch of what is on it |
+
+The transcript is the most important row. Product described in prose does not survive seeing the build — requirements
+marked **[DECIDED]** were reversed once the owner used it — so the transcript is how a ruling meets the build *before*
+it is built.
+
 ### 7. Converge on scope
 
 Before drafting, confirm what's *in* and what's *out*. Closed scope —
-no open questions left for the planner. ⚠ When a question survives
+no open questions left for the planner.
+
+⭐⭐ **Scope by verification, not by feature** (2026-11-30). Time goes to the suite, the drive and the walk — one
+verification cycle is a build's fixed cost, whatever its size — so:
+
+- **Join what shares a verification.** Work the same drive steps exercise belongs in one build; splitting it pays the
+  test tax twice (the owner's *"no small builds"*, with its reason).
+- **Split only where verification splits** — disjoint drives, no shared mechanism, different packs. Never split on size
+  alone.
+- **Write a one-line scope estimate** at the top of the doc: waves, blocking-drive steps, packs touched, and whether a
+  shared mechanism changes (which adds the plan's consumer census and its drive steps).
+- **Do not shrink a build to avoid compaction.** Builds compact (median twice — [process-profile](../../../docs/process-profile.md),
+  *Context*); the answer is delegated waves and letting the build session compact itself, not a smaller build that
+  pays the test tax again. ⚠ When a question survives
 into the plan it gets closed there anyway, at a worse moment: cooking
 shipped a commit literally titled `plan(cooking): close all seven open
 questions`.
 
 ### 8. Write the artifact, then stop
+
+⭐ **The owner reads the surface before `/plan`** — the command sheet and the transcript especially. Requirements are
+not agreed until they have.
 
 `docs/requirements/<feature>-requirements.md` in the shape below. Show
 the draft, iterate to alignment. Phase 1 ends with the artifact written
@@ -256,6 +312,13 @@ Host placement — which class carries which field — is the plan's.
 
 Which existing places, objects and NPCs this touches, and who
 already lives there.
+
+## The surface
+
+By category (step 6½), each filled or marked *none*: the command sheet ·
+the transcript · what others see · names · defaults and settings ·
+costs and who may · what happens on its own · the author's surface ·
+the screen.
 
 ## Surface decisions
 
