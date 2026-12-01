@@ -72,7 +72,11 @@ export type {
   ApplicationFiled,
   ApplicationLine,
   Withdrawn,
+  WaitingApplication,
+  ApplicationRead,
+  Declined,
 } from '../platform/idea/api/EmploymentLogic';
+export type { AppointVerdict } from '../lib/employment/Organization';
 export type { Organization } from '../lib/employment/Organization';
 export type { Employed } from '../lib/employment/Employed';
 
@@ -86,11 +90,18 @@ import type {
   ApplicationFiled,
   ApplicationLine,
   Withdrawn,
+  WaitingApplication,
+  ApplicationRead,
+  Declined,
 } from '../platform/idea/api/EmploymentLogic';
 import type { AnyActRefusal } from '../lib/craft/ActPlan';
 import type { PrincipalRef } from '../lib/employment/Authority';
 import type { RemittanceSplit, SettlementReceipt } from './banking';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
+import type { Mml } from './mml';
 
 const LOGIC_PATH = '/platform/idea/api/employment';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -113,6 +124,15 @@ function logic(): EmploymentLogic {
       ) as typeof EmploymentLogic | null) ?? EmploymentLogic)(),
   );
 }
+
+/**
+ * A body asks about ITSELF: the caller composes `EmployedMixin` and the
+ * identity it names is its own (`Avatar.enter`, for the notices it is
+ * owed) — never another person's applications.
+ */
+const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Employed, {
+  where: (caller, _target, _method, args) => (caller as Stuff).getIdentityPath() === args[0],
+});
 
 export class EmploymentApi {
   /**
@@ -258,6 +278,52 @@ export class EmploymentApi {
    */
   public static withdraw(which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
     return logic().withdraw(which);
+  }
+
+  /**
+   * ⭐⭐ **What waits on the jobs the acting person appoints for** (hiring
+   * W3, D4): each waiting application with only the reader's jobs on it —
+   * never another employer's. Bare, it finds them by every authority the
+   * reader holds; `organizationPath` reads one organization's instead (a
+   * row whose authority was re-authored since filing is still reachable
+   * there). Every row is admitted by the live gate — the reader holds the
+   * loaded organization's appointing authority now. The actor is
+   * context-derived.
+   */
+  public static applicationsAwaiting(organizationPath?: string): Promise<readonly WaitingApplication[]> {
+    return logic().applicationsAwaiting(organizationPath);
+  }
+
+  /**
+   * ⭐ Application `n` as the acting person may read it: the reader's jobs
+   * on it and where each stands, the shared answers and the reader's jobs'
+   * supplements. One with none of the reader's jobs on it refuses exactly
+   * as one that does not exist (`hiring-not-yours`).
+   */
+  public static applicationFor(n: string): Promise<ApplicationRead | AnyActRefusal> {
+    return logic().applicationFor(n);
+  }
+
+  /**
+   * ⭐ Decline application `n`'s waiting jobs that the acting person
+   * appoints for — or one of them (`position`) — with an optional `note`
+   * the applicant reads. The applicant is told at once if signed in, else
+   * at their next sign-in.
+   */
+  public static decline(n: string, how: { position?: string; note?: string }): Promise<Declined | AnyActRefusal> {
+    return logic().decline(n, how);
+  }
+
+  /**
+   * ⭐ The hiring notices owed at sign-in (D5), once each: the person's
+   * decided jobs not yet told, then one count of the applications waiting
+   * on jobs they appoint for that they have not been told of. Gated to the
+   * body whose identity it is (the `ModerationApi.activeSanctions` shape) —
+   * `Avatar.enter`, for itself.
+   */
+  @CallSecurity(FromTheBodyItself)
+  public static owedHiringNotices(identityPath: string): Promise<Mml[]> {
+    return logic().owedHiringNotices(identityPath);
   }
 
   /**

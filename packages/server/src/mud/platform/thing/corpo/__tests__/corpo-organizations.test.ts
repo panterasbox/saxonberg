@@ -45,6 +45,7 @@ import { ShadowApi } from '../../../../api/shadow';
 import type { ParcelOwner } from '../../../../lib/parcel/ParcelRecord';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { installRecordTestDb } from '../../../../lib/persistence/__tests__/record-test-db';
 
 const SEEDS = fileURLToPath(new URL('../../../../../../../content/terminus/content/', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../../../../../content/', import.meta.url));
@@ -224,6 +225,9 @@ describe('⭐ the authority actually separates the company from the city', () =>
     ShadowApi._clearAllForTesting();
     CompactApi._resetOfficeRegistryRefForReload();
     stubTitle();
+    // ⭐ A person appoints a chief executive, so the appointment keeps a
+    // hiring record (hiring W3, D1) — in memory here.
+    installRecordTestDb();
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -254,7 +258,7 @@ describe('⭐ the authority actually separates the company from the city', () =>
     // job. Running Goodkin (the chief executive) confers NO seat on the
     // committee — being hired never makes you an author of the bank.
     await expect(EmploymentApi.holdsAuthority(banker, authority)).resolves.toBe(false);
-    goodkin.appoint(banker as never, 'chief-executive');
+    await goodkin.appoint(banker as never, 'chief-executive');
     await expect(EmploymentApi.holdsAuthority(banker, authority)).resolves.toBe(false);
     // ⚠ THE assertion. The city owns the ground this counter stands on,
     // and that buys it nothing here — which is the whole reason the corpo
@@ -276,16 +280,16 @@ describe('⭐ the authority actually separates the company from the city', () =>
     const banker = makeAvatar('banker');
     const authority = goodkin.getAppointingAuthority();
     await expect(EmploymentApi.holdsAuthority(banker, authority)).resolves.toBe(false);
-    goodkin.appoint(banker as never, 'chief-executive');
+    await goodkin.appoint(banker as never, 'chief-executive');
     await expect(EmploymentApi.holdsAuthority(banker, authority)).resolves.toBe(true);
   });
 
-  it('⭐ answers "who runs Veshko?" — empty now, a name once appointed', () => {
+  it('⭐ answers "who runs Veshko?" — empty now, a name once appointed', async () => {
     const veshko = stand(() => new OrganizationEntity(), '/corpo/veshko', readChart('veshko'));
     expect(veshko.holdersOf('chief-executive')).toEqual([]);
 
     const boss = makeAvatar('boss');
-    veshko.appoint(boss as never, 'chief-executive');
+    await veshko.appoint(boss as never, 'chief-executive');
     expect(veshko.holdersOf('chief-executive')).toEqual([
       '/platform/agent/Avatar/boss',
     ]);

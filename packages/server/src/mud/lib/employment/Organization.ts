@@ -53,6 +53,7 @@ import {
   type EmploymentStatus,
 } from './Employment';
 import type { Employed } from './Employed';
+import type { AnyActRefusal } from '../craft/ActPlan';
 import { StuffApi } from '../../api/stuff';
 import { Final, Unshadowable } from '../security/decorators';
 import type {
@@ -138,6 +139,31 @@ export type RequirementRefusal =
       guild: string;
     };
 
+/**
+ * ⭐ What `appoint` did (hiring W3, D1, D3) — a verdict, never `null`: the
+ * seat's `requires` is asked first (the person's name in the refusal, the
+ * transcript's *Bea can't be constable at the Constabulary: …*), then the
+ * hire; then the person's waiting application for that job is closed as
+ * appointed, or — at a reviewed or guild-hired seat with none — a direct
+ * appointment is recorded. The words the success line needs ride along.
+ */
+export type AppointVerdict =
+  | {
+      ok: true;
+      employment: Employment;
+      /** The appointee as an employer's line names them. */
+      name: string;
+      /** The seat's noun. */
+      noun: string;
+      /** What the organization is called in prose. */
+      organizationLabel: string;
+      /** A membership seat: *a member of*, *admitted to*. */
+      membership: boolean;
+      /** The waiting applications this closed as appointed, by number. */
+      closed: readonly number[];
+    }
+  | AnyActRefusal;
+
 /** What a guild says its reviewer is called (hiring G17). */
 export type ReviewerWords = 'the guild master' | 'the owner';
 
@@ -145,8 +171,11 @@ export interface Organization {
   /** How the organization is called in prose; `''` when unnamed. */
   getName(): string;
   // The org face (F4) — forwards into EmploymentLogic.
-  /** Hire `actor` into `positionKey` (the `appoint` verb's act). */
-  appoint(actor: Stuff, positionKey: string): Promise<Employment | null>;
+  /**
+   * Hire `actor` into `positionKey` (the `appoint` verb's act): asks the
+   * seat's `requires`, then closes or records the hire (hiring W3).
+   */
+  appoint(actor: Stuff, positionKey: string): Promise<AppointVerdict>;
   /** Fire `actor` (status → fired; history preserved). */
   dismiss(actor: Stuff): Promise<void>;
   /** Does `subject` hold ANY non-exited position here? */
@@ -687,8 +716,8 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
     public appoint(
       actor: Stuff,
       positionKey: string,
-    ): Promise<Employment | null> {
-      return employmentLogic().hire(
+    ): Promise<AppointVerdict> {
+      return employmentLogic().appoint(
         this as unknown as OrganizationStuff,
         actor,
         positionKey,
@@ -889,7 +918,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       const verdict = await this.considerApplicant(applicant, positionKey);
       if (!verdict.ok) return verdict;
       const hired = await this.appoint(applicant, positionKey);
-      return hired ? verdict : { ok: false, kind: 'not-employable' };
+      return hired.ok ? verdict : { ok: false, kind: 'not-employable' };
     }
 
     /** Every actor holding `positionKey` here (durable templatePaths). */

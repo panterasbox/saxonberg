@@ -18,7 +18,13 @@ import Hire from '../../../lib/employment/Hire';
 import type { OpeningVia } from '../../../lib/employment/Opening';
 import type { Question } from '../../../lib/employment/Question';
 import type { HiringMode } from '../../../lib/employment/Position';
-import type { RequirementRefusal, ReviewerWords, ThroughVerdict } from '../../../lib/employment/Organization';
+import type {
+  AppointVerdict,
+  RequirementRefusal,
+  ReviewerWords,
+  ThroughVerdict,
+} from '../../../lib/employment/Organization';
+import type { AnsweredQuestion } from '../../../lib/employment/Ad';
 import type { AnyActRefusal } from '../../../lib/craft/ActPlan';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { CommandApi } from '../../../api/command';
@@ -246,6 +252,36 @@ function seatOpen(organization: OrganizationStuff, position: Position): boolean 
 function personName(body: Stuff): string {
   if (MixinApi.isNamed(body) && body.getName() !== '') return body.getName();
   return body.getPresentation();
+}
+
+/** Who is acting, as an identity path — `''` when nobody is (a roster, a boot). */
+function actingIdentity(): string {
+  const actor: unknown = ExecutionContextApi.getActor();
+  return actor instanceof Stuff ? (actor.getIdentityPath() ?? '') : '';
+}
+
+/**
+ * The person's signed-in body, or `null` (D5: a notice is told at once
+ * only to a body that is there to read it).
+ *
+ * @nothing nobody with that identity is signed in.
+ */
+function liveBodyOf(identityPath: string): Stuff | null {
+  for (const body of PlayerApi.connectedAvatars()) {
+    const stuff = body as unknown as Stuff;
+    if (stuff.getIdentityPath() === identityPath) return stuff;
+  }
+  return null;
+}
+
+/** *just now*, *4 minutes ago*, *2 hours ago*, *3 days ago* — on the game clock. */
+function agoWords(at: number, now: number): string {
+  const s = Math.max(0, Math.floor(now - at));
+  if (s < 60) return 'just now';
+  const unit = (n: number, word: string): string => `${String(n)} ${n === 1 ? word : `${word}s`} ago`;
+  if (s < 3_600) return unit(Math.floor(s / 60), 'minute');
+  if (s < 86_400) return unit(Math.floor(s / 3_600), 'hour');
+  return unit(Math.floor(s / 86_400), 'day');
 }
 
 /** ⚠ An act with no acting person is a defect, not a refusal (P3). */
@@ -863,6 +899,30 @@ async function endEmploymentImpl(
     );
     if (account) BankingApi.unlinkAccount(actor, account);
   }
+  // ⭐ Only a seat a person's decision fills has rows to stamp; one filled
+  // on the spot has none (and reads nothing).
+  const positionKey = (actor as EmployedActor).getEmployment(organizationPath)?.positionKey ?? '';
+  const onTheSpot =
+    organization !== null &&
+    MixinApi.isOrganization(organization) &&
+    organization.hiringModeOf(positionKey) === 'on-the-spot';
+  if (!onTheSpot) await stampEndedImpl(actor, organizationPath);
+}
+
+/**
+ * ⭐ The one exit funnel stamps `endedAt` on the person's appointed rows at
+ * the organization (hiring D7) — quit, fired or vacated — so the durable
+ * roster stops counting them. Only a player has rows.
+ */
+async function stampEndedImpl(actor: Stuff, organizationPath: string): Promise<void> {
+  const who = actor.getIdentityPath() ?? '';
+  if (!PlayerApi.isAvatarIdentityPath(who)) return;
+  const at = WorldClockApi.getNow().rawValue();
+  for (const row of await Hire.find<Hire>({ applicant: who, organization: organizationPath, state: 'appointed' })) {
+    if (row.endedAt !== null && row.endedAt !== undefined) continue;
+    row.endedAt = at;
+    await row.save();
+  }
 }
 
 /**
@@ -1091,6 +1151,43 @@ export interface ApplicationLine {
   n: number;
   adTitle: string;
   jobs: readonly { noun: string; organizationLabel: string; state: string }[];
+}
+
+/**
+ * ⭐ One application waiting on jobs the reader appoints for (`house
+ * applications`, hiring W3): only the reader's jobs on it, never another
+ * employer's.
+ */
+export interface WaitingApplication {
+  n: number;
+  applicantName: string;
+  adTitle: string;
+  jobs: readonly { noun: string; organizationLabel: string }[];
+  /** *4 minutes ago*, on the game clock. */
+  ago: string;
+}
+
+/**
+ * ⭐ One application as the reader may read it (`house application <#>`):
+ * the reader's jobs on it and where each stands, the shared answers and
+ * the reader's jobs' supplements — never another employer's job or
+ * supplement (D1: the rows are the privacy).
+ */
+export interface ApplicationRead {
+  ok: true;
+  n: number;
+  applicantName: string;
+  adTitle: string;
+  ago: string;
+  jobs: readonly { noun: string; organizationLabel: string; state: string }[];
+  answers: readonly AnsweredQuestion[];
+}
+
+/** What a decline decided (`decline`). */
+export interface Declined {
+  ok: true;
+  applicantName: string;
+  jobs: readonly { noun: string; organizationLabel: string }[];
 }
 
 /** What a withdrawal took back (`withdraw`). */
@@ -2285,14 +2382,111 @@ export class EmploymentLogic extends ApiLogic {
     return holdersOfImpl(organization, positionKey);
   }
 
-  /** See {@link EmploymentApi.hire}. */
+  /**
+   * ⭐ The org face's `appoint` (hiring W3): the seat's `requires` asked
+   * first, then the hire, then the record — the person's waiting
+   * application for that job closed as appointed, or a direct appointment
+   * written at a reviewed or guild-hired seat (D1) — and the appointee
+   * told when someone else appointed them (D5).
+   *
+   * ⚠ Synchronous up to the hire when the seat requires nothing: callers
+   * that do not await (a roster, a test) still see the hire land.
+   */
   @CallSecurity(OrgCallers)
-  public async hire(
+  public async appoint(
     organization: OrganizationStuff,
     actor: Stuff,
     positionKey: string,
-  ): Promise<Employment | null> {
-    return hireImpl(organization, actor, positionKey);
+  ): Promise<AppointVerdict> {
+    const position = organization.getPosition(positionKey);
+    const noun = position ? nounOf(position) : positionKey;
+    const organizationLabel = EmploymentApi.organizationLabel(organization);
+    const name = personName(actor);
+    if (position?.requires) {
+      const lacks = await organization.requirementRefusal(actor, positionKey);
+      if (lacks !== null) return requirementRefusalOf(lacks, name, noun, organizationLabel);
+    }
+    const employment = await hireImpl(organization, actor, positionKey);
+    if (employment === null) return { ok: false, reason: 'hiring-appoint-failed', facts: {} };
+    const membership = position?.membership === true;
+    const closed = await this.recordAppointment(organization, actor, positionKey, { noun, organizationLabel, membership });
+    return { ok: true, employment, name, noun, organizationLabel, membership, closed };
+  }
+
+  /**
+   * The hiring record of an appointment (D1, D5): a player's waiting rows
+   * for the job → `appointed`; none, at a reviewed or guild-hired seat → a
+   * direct appointment's row (`ad: null`, born `appointed`). The appointee
+   * is told when someone else appointed them and they are signed in; else
+   * the row owes it at their next sign-in. ⚠ Only a player has rows: an
+   * NPC neither applies nor is ever absent from a roster.
+   */
+  private async recordAppointment(
+    organization: OrganizationStuff,
+    actor: Stuff,
+    positionKey: string,
+    words: { noun: string; organizationLabel: string; membership: boolean },
+  ): Promise<number[]> {
+    const who = actor.getIdentityPath() ?? '';
+    if (!PlayerApi.isAvatarIdentityPath(who)) return [];
+    const by = actingIdentity();
+    const self = by === who;
+    // ⭐ Told when someone else appointed them, whatever the seat (D5) —
+    // the transcript's constable line has no application behind it.
+    const body = self ? null : liveBodyOf(who);
+    if (body !== null) {
+      const worded = await CommandApi.wordReason(
+        words.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
+        words.membership
+          ? { organization: words.organizationLabel }
+          : { position: words.noun, organization: words.organizationLabel },
+      );
+      if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
+    }
+    const told = self || body !== null;
+    // ⭐ A seat filled on the spot keeps no hiring record: nothing is
+    // applied for there and nobody decides — so nothing is read or written.
+    const mode = organization.hiringModeOf(positionKey);
+    if (mode !== 'reviewed' && mode !== 'members') return [];
+    const organizationPath = organization.getOrganizationPath();
+    const at = WorldClockApi.getNow().rawValue();
+    const waiting = await Hire.find<Hire>({
+      applicant: who,
+      organization: organizationPath,
+      position: positionKey,
+      state: 'waiting',
+    });
+    for (const row of waiting) {
+      row.state = 'appointed';
+      row.decidedAt = at;
+      row.decidedBy = by || null;
+      row.toldApplicant = told;
+      await row.save();
+    }
+    if (waiting.length > 0) return [...new Set(waiting.map((r) => r.n))];
+    // ⭐ A direct appointment writes a row too (D1): every seat a person's
+    // decision filled has a durable record an absent holder appears in.
+    const authority = organization.getAppointingAuthority();
+    const row = new Hire();
+    Object.assign(row, {
+      n: await this.claimHire(),
+      ad: null,
+      adTitle: '',
+      applicant: who,
+      applicantName: personName(actor),
+      organization: organizationPath,
+      position: positionKey,
+      authority,
+      authorityKey: authorityKeyOf(authority),
+      state: 'appointed',
+      filedAt: at,
+      decidedAt: at,
+      decidedBy: by || null,
+      toldApplicant: told,
+      toldAuthority: [],
+    });
+    await row.save();
+    return [];
   }
 
   /** See {@link EmploymentApi.fire}. */
@@ -2845,6 +3039,7 @@ export class EmploymentLogic extends ApiLogic {
         toldAuthority: [],
       });
       await row.save();
+      this.rememberWaiting(row);
       rows.push(row);
     }
     await this.tellAuthorities(applicant, rows, considered.title);
@@ -2998,6 +3193,267 @@ export class EmploymentLogic extends ApiLogic {
       entry.jobs.push(await this.jobWords(row));
     }
     return { ok: true, withdrawn };
+  }
+
+  /* ─────────────────── the authority's side (W3) ─────────────────── */
+
+  /**
+   * ⭐ D4's memo: every distinct `authorityKey` a waiting row carries, with
+   * the authority it names — filled by ONE query on first use and kept by
+   * this singleton's own writes (the `employeeRosters` shape: a memo, never
+   * a warm, no boot entry). ⚠ A key whose last waiting row was decided
+   * stays until a reload: it costs one authority check and finds nothing.
+   */
+  private waitingKeys: Map<string, PrincipalRef> | null = null;
+
+  private async waitingAuthorities(): Promise<Map<string, PrincipalRef>> {
+    if (this.waitingKeys === null) {
+      const keys = new Map<string, PrincipalRef>();
+      for (const row of await Hire.find<Hire>({ state: 'waiting' })) {
+        if (row.authority !== null && row.authorityKey !== '') keys.set(row.authorityKey, row.authority);
+      }
+      if (this.waitingKeys === null) this.waitingKeys = keys;
+    }
+    return this.waitingKeys;
+  }
+
+  /** A waiting row was written: its key joins the memo (if the memo is filled). */
+  private rememberWaiting(row: Hire): void {
+    if (row.authority !== null && row.authorityKey !== '') this.waitingKeys?.set(row.authorityKey, row.authority);
+  }
+
+  /**
+   * ⭐⭐ **The gate, always live** (D4): of `rows`, the ones whose job the
+   * `reader` appoints for NOW — `holdsAuthority(reader,
+   * organization.getAppointingAuthority())` on each loaded organization,
+   * asked once per organization. A row's stored authority finds
+   * candidates; it never admits one. A direct appointment's row (no ad) is
+   * no application and is never read here.
+   */
+  private async rowsReaderAppoints(reader: Stuff, rows: readonly Hire[]): Promise<Hire[]> {
+    const verdicts = new Map<string, boolean>();
+    const out: Hire[] = [];
+    for (const row of rows) {
+      if (row.ad === null) continue;
+      let allowed = verdicts.get(row.organization);
+      if (allowed === undefined) {
+        const organization = await organizationAt(row.organization);
+        allowed =
+          organization !== null &&
+          MixinApi.isOrganization(organization) &&
+          (await holdsAuthorityImpl(reader, organization.getAppointingAuthority()));
+        verdicts.set(row.organization, allowed);
+      }
+      if (allowed) out.push(row);
+    }
+    return out;
+  }
+
+  /** The waiting rows `reader` appoints for — by organization (`at`), or every key they hold (D4). */
+  private async waitingFor(reader: Stuff, organizationPath?: string): Promise<Hire[]> {
+    let candidates: Hire[];
+    if (organizationPath !== undefined && organizationPath !== '') {
+      // ⭐ By organization: a row whose authority was re-authored since
+      // filing is still reachable here.
+      candidates = await Hire.find<Hire>({ organization: organizationPath, state: 'waiting' }, { sort: { n: 1 } });
+    } else {
+      candidates = [];
+      for (const [key, ref] of await this.waitingAuthorities()) {
+        if (!(await holdsAuthorityImpl(reader, ref))) continue;
+        candidates.push(...(await Hire.find<Hire>({ authorityKey: key, state: 'waiting' }, { sort: { n: 1 } })));
+      }
+    }
+    return this.rowsReaderAppoints(reader, candidates);
+  }
+
+  /** See {@link EmploymentApi.applicationsAwaiting}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async applicationsAwaiting(organizationPath?: string): Promise<readonly WaitingApplication[]> {
+    const reader = requireApplicant('applicationsAwaiting');
+    const rows = await this.waitingFor(reader, organizationPath);
+    const now = WorldClockApi.getNow().rawValue();
+    const byN = new Map<number, Hire[]>();
+    for (const row of rows) byN.set(row.n, [...(byN.get(row.n) ?? []), row]);
+    const out: WaitingApplication[] = [];
+    for (const n of [...byN.keys()].sort((a, b) => a - b)) {
+      const mine = byN.get(n)!;
+      const first = mine[0]!;
+      const jobs: { noun: string; organizationLabel: string }[] = [];
+      for (const row of mine) jobs.push(await this.jobWords(row));
+      out.push({ n, applicantName: first.applicantName, adTitle: first.adTitle, jobs, ago: agoWords(first.filedAt, now) });
+    }
+    return out;
+  }
+
+  /** The rows of application `asked` whose jobs `reader` appoints for (any state). */
+  private async applicationRowsFor(reader: Stuff, asked: string): Promise<{ n: number; rows: Hire[] }> {
+    const typed = asked.trim();
+    const n = /^\d+$/.test(typed) ? Number(typed) : NaN;
+    if (!Number.isFinite(n)) return { n: NaN, rows: [] };
+    const all = await Hire.find<Hire>({ n });
+    return { n, rows: await this.rowsReaderAppoints(reader, all) };
+  }
+
+  /** See {@link EmploymentApi.applicationFor}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async applicationFor(asked: string): Promise<ApplicationRead | AnyActRefusal> {
+    const reader = requireApplicant('applicationFor');
+    const { n, rows } = await this.applicationRowsFor(reader, asked);
+    // ⭐ An application with none of the reader's jobs on it reads exactly
+    // as one that does not exist: its existence is not the reader's.
+    if (rows.length === 0) return { ok: false, reason: 'hiring-not-yours', facts: { n: asked.trim() } };
+    const first = rows[0]!;
+    const jobs: { noun: string; organizationLabel: string; state: string }[] = [];
+    const answers: AnsweredQuestion[] = [...first.answers];
+    const asks = new Set(answers.map((a) => a.ask));
+    for (const row of rows) {
+      jobs.push({ ...(await this.jobWords(row)), state: row.stateWords() });
+      for (const a of row.supplement) {
+        if (asks.has(a.ask)) continue;
+        asks.add(a.ask);
+        answers.push(a);
+      }
+    }
+    return {
+      ok: true,
+      n,
+      applicantName: first.applicantName,
+      adTitle: first.adTitle,
+      ago: agoWords(first.filedAt, WorldClockApi.getNow().rawValue()),
+      jobs,
+      answers,
+    };
+  }
+
+  /** See {@link EmploymentApi.decline}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async decline(asked: string, how: { position?: string; note?: string }): Promise<Declined | AnyActRefusal> {
+    const reader = requireApplicant('decline');
+    const { rows } = await this.applicationRowsFor(reader, asked);
+    if (rows.length === 0) return { ok: false, reason: 'hiring-not-yours', facts: { n: asked.trim() } };
+    let chosen = rows;
+    const position = (how.position ?? '').trim();
+    if (position !== '') {
+      chosen = [];
+      const words: { noun: string; organizationLabel: string }[] = [];
+      for (const row of rows) {
+        const w = await this.jobWords(row);
+        words.push(w);
+        const named = GrammarApi.nameAmong(position, [
+          { value: row, keywords: [row.position, row.position.replace(/-/g, ' '), w.noun.toLowerCase()], title: w.noun },
+        ]);
+        if (named.kind === 'one') chosen.push(row);
+      }
+      if (chosen.length === 0) {
+        return {
+          ok: false,
+          reason: 'hiring-no-such-job',
+          facts: { what: position, ad: rows[0]!.adTitle, jobs: GrammarApi.joinList(words.map((w) => w.noun)) },
+        };
+      }
+    }
+    const waiting = chosen.filter((r) => r.state === 'waiting');
+    if (waiting.length === 0) {
+      return {
+        ok: false,
+        reason: 'hiring-decided',
+        facts: { n: asked.trim(), ...(position !== '' ? { what: position } : {}) },
+      };
+    }
+    const at = WorldClockApi.getNow().rawValue();
+    const note = (how.note ?? '').trim();
+    const by = reader.getIdentityPath() ?? '';
+    const applicant = waiting[0]!.applicant;
+    const body = liveBodyOf(applicant);
+    const jobs: { noun: string; organizationLabel: string }[] = [];
+    for (const row of waiting) jobs.push(await this.jobWords(row));
+    if (body !== null) {
+      const worded = await CommandApi.wordReason('hiring-declined-notice', {
+        ad: waiting[0]!.adTitle,
+        jobs: jobsInWords(jobs),
+        ...(note !== '' ? { note } : {}),
+      });
+      if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
+    }
+    for (const row of waiting) {
+      row.state = 'declined';
+      row.decidedAt = at;
+      row.decidedBy = by || null;
+      row.note = note !== '' ? note : null;
+      row.toldApplicant = body !== null;
+      await row.save();
+    }
+    return { ok: true, applicantName: waiting[0]!.applicantName, jobs };
+  }
+
+  /**
+   * See {@link EmploymentApi.owedHiringNotices}. ⭐ Once each, persisted on
+   * the row (D5): the applicant's decided jobs not yet told (an appointment,
+   * an admission, a decline with its note), then ONE count of the
+   * applications waiting on jobs this person appoints for that they have
+   * not been told of. Reading marks them told.
+   */
+  @CallSecurity(EmploymentApiCallers)
+  public async owedHiringNotices(identityPath: string): Promise<Mml[]> {
+    const out: Mml[] = [];
+    if (identityPath === '') return out;
+    const say = async (code: string, facts: Record<string, unknown>): Promise<void> => {
+      const worded = await CommandApi.wordReason(code, facts);
+      if (worded !== null) out.push(worded.line);
+    };
+
+    // The applicant's side: decided, not yet told.
+    const owed = (await Hire.find<Hire>({ applicant: identityPath, toldApplicant: false }, { sort: { n: 1 } })).filter(
+      (r) => r.state === 'appointed' || r.state === 'declined',
+    );
+    const declines = new Map<string, Hire[]>();
+    for (const row of owed) {
+      if (row.state === 'declined') {
+        const key = `${String(row.n)}\u0000${row.note ?? ''}`;
+        declines.set(key, [...(declines.get(key) ?? []), row]);
+        continue;
+      }
+      // ⭐ An appointment that has since ended is history, not news.
+      if (row.endedAt === null || row.endedAt === undefined) {
+        const organization = await organizationAt(row.organization);
+        const seat =
+          organization !== null && MixinApi.isOrganization(organization) ? organization.getPosition(row.position) : undefined;
+        const words = await this.jobWords(row);
+        await say(
+          seat?.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
+          seat?.membership
+            ? { organization: words.organizationLabel }
+            : { position: words.noun, organization: words.organizationLabel },
+        );
+      }
+    }
+    for (const rows of declines.values()) {
+      const jobs: { noun: string; organizationLabel: string }[] = [];
+      for (const row of rows) jobs.push(await this.jobWords(row));
+      const note = rows[0]!.note ?? '';
+      await say('hiring-declined-notice', {
+        ad: rows[0]!.adTitle,
+        jobs: jobsInWords(jobs),
+        ...(note !== '' ? { note } : {}),
+      });
+    }
+    for (const row of owed) {
+      row.toldApplicant = true;
+      await row.save();
+    }
+
+    // The authority's side: one count of what waits on their jobs, untold.
+    const body = StuffApi.findByIdentityPath<Stuff>(identityPath).find((b) => !b.isDestroyed());
+    if (body !== undefined) {
+      const untold = (await this.waitingFor(body)).filter((r) => !r.toldAuthority.includes(identityPath));
+      const count = new Set(untold.map((r) => r.n)).size;
+      if (count > 0) await say('hiring-waiting-notice', { count });
+      for (const row of untold) {
+        row.toldAuthority = [...row.toldAuthority, identityPath];
+        await row.save();
+      }
+    }
+    return out;
   }
 
   /**
