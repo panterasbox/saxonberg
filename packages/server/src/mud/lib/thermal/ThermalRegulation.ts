@@ -263,6 +263,9 @@ export interface ThermalRegulation {
   sustainedEffort(): number;
   /** ⭐ The heat budget as it stands — a read (D1). */
   heatBudget(): HeatBudgetReport;
+  /** Resolve the air this body meets (a seat's warmth included) without
+   * moving its clock — a restored body's first read (sleep). */
+  refreshAmbient(): Promise<void>;
 }
 
 function assertFiniteNonNeg(value: number, what: string): void {
@@ -1297,6 +1300,22 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
      * re-anchor. Chains the passive `ThermalMixin.restamp` (the corpse-
      * drift substrate) first.
      */
+    /**
+     * ⭐ Resolve the effective ambient and its offset (a seat's warmth, the
+     * wind, the wet) WITHOUT reconciling or moving the clock. The offset is
+     * runtime, so a body just restored meets its room bare until something
+     * re-stamps it — and the night a return bills reads the air before
+     * anything has (found by the sleep finalize drive: a bed's quilt was
+     * missing from every logout night). A body in the water is left to
+     * {@link restamp}, which owns the soak.
+     */
+    public async refreshAmbient(): Promise<void> {
+      const eff = await this.effectiveAmbient();
+      if (eff === undefined || this._immersed) return;
+      this.effectiveAmbientK = eff.rawValue();
+      this._ambientOffsetK = eff.rawValue() - (await this.baseAmbientK());
+    }
+
     public async restamp(): Promise<void> {
       const sup = (Base.prototype as { restamp?: () => Promise<void> }).restamp;
       if (typeof sup === "function") await sup.call(this);

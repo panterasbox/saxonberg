@@ -450,6 +450,9 @@ export default abstract class Avatar extends AvatarBase {
    */
   public override async onRestored(): Promise<void> {
     await super.onRestored();
+    // The air the night is slept in, quilt and all: the seat's warmth is a
+    // runtime offset nothing has re-derived yet on a body just restored.
+    if (MixinApi.isThermalRegulation(this)) await this.refreshAmbient();
     this.wakeFromAbsence();
   }
 
