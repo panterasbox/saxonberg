@@ -25,7 +25,7 @@ Read first, every time:
 > **The requirements doc says what the product needs. Your plan says
 > what the code needs.**
 
-Concretely, four things nobody else in the loop owns:
+Concretely, the things nobody else in the loop owns:
 
 1. **Grounding** — the file-level survey. What exists today, verified,
    with paths. Not from memory: a fact you did not open a file to
@@ -46,15 +46,26 @@ Concretely, four things nobody else in the loop owns:
    review they cost a rewrite. The slate's **reuse ledger** is the input
    to P1: every new mixin, Api, class, hook, registry and document kind
    cites its row, or says *genuinely new* and what was searched.
-   ⛔ **P9–P14 are checked per item, not per plan.** For EVERY entry
+   ⛔ **P10–P13 (and P17 for every new event or broadcast) are checked per item, not per plan.** For EVERY entry
    on the new-substrate list (class, mixin, Api static, view or schema
-   field, name, document kind), write one line answering P9 (predictable
-   from the def and help), P10 (metadata is a Document), P11 (no caller
-   branching on the destination), P12 (no synonym for an existing call),
-   P13 (on the mixin whose header sentence it fits) and P14 (nothing moves,
-   retargets or decides invisibly). An item that fails one does not go in
-   the plan. Size and carrying shipped six such items in one review,
-   2026-11-16; each broke a ruling the owner had already made.
+   field, document kind), write one line answering P10 (metadata is a
+   Document), P11 (no caller branching on the destination), P12 (no
+   synonym for an existing call) and P13 (on the mixin whose header
+   sentence it fits). An item that fails one does not go in the plan.
+   Size and carrying shipped six such items in one review, 2026-11-16;
+   each broke a ruling the owner had already made. (P8, P9, P14 and P15
+   moved to requirements as R6–R9 on 2026-11-30 — they are product; the
+   plan checks them only through the boundary, P16.)
+6. ⭐⭐⭐ **The boundary (P16).** You make **engineering** choices, never
+   **product** ones. Every perceivable thing your plan introduces — a
+   command, an option, an output line, a name, a setting, a default,
+   something that happens on its own — is diffed against the
+   requirements' **surface** (the command sheet, the transcript, the
+   names). Anything not there is a **product gap**: list it at the top of
+   the plan and stop for the owner; never fill it in, however obvious. No
+   *For the owner* section of product choices — about fifteen past plans
+   had one, and each was a product fork the requirements missed
+   (`docs/process-profile.md`, class 1).
 
 ## ⭐⭐ Host placement — the rework class
 
