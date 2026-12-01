@@ -51,6 +51,7 @@ import type {
   SettlementReceipt,
 } from '../../../api/banking';
 import { WorldClockApi } from '../../../api/worldclock';
+import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring } from '@saxonberg/types';
 import { ContractApi } from '../../../api/contract';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
@@ -2922,9 +2923,26 @@ export class EmploymentLogic extends ApiLogic {
 
   /** See {@link EmploymentApi.adNamed}. */
   @CallSecurity(EmploymentApiCallers)
-  public async adNamed(here: Stuff | null, text: string): Promise<NameAnswer<AdListing>> {
+  public async adNamed(
+    here: Stuff | null,
+    text: string,
+    how: { reading?: boolean } = {},
+  ): Promise<NameAnswer<AdListing>> {
     const { ads } = await this.boardAtImpl(here);
     const typed = text.trim();
+    if (typed.startsWith('/')) {
+      // ⭐ G15 — a document path (the front page's link): the board's own
+      // listing when it is here; off the board, read from anywhere only
+      // when reading (applying still needs the ad on your board).
+      const onBoard = ads.find((a) => a.path === typed);
+      if (onBoard) return { kind: 'one', one: onBoard };
+      const listing = how.reading ? await this.listingOf(typed).catch(() => null) : null;
+      if (listing === null || listing.jobs.length === 0) {
+        return { kind: 'none', offered: ads.map((a) => a.ad.title) };
+      }
+      // Not on this board, so it has no number here (`job ad` prints none).
+      return { kind: 'one', one: { ...listing, n: 0 } };
+    }
     if (/^\d+$/.test(typed)) {
       const hit = ads.find((a) => a.n === Number(typed));
       return hit ? { kind: 'one', one: hit } : { kind: 'none', offered: ads.map((a) => a.ad.title) };
@@ -3627,6 +3645,87 @@ export class EmploymentLogic extends ApiLogic {
       out.push({ name: live ? personName(live) : key, since: null, wants: null });
     }
     return out;
+  }
+
+  /** See {@link EmploymentApi.frontHiring}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async frontHiring(): Promise<FrontHiring | null> {
+    // ⚠ D15 step 1 — *every open ad, wherever it is* is a listing of a
+    // kind (the recorded P7 note): one indexed read, memoized by the route.
+    // A malformed row is left off and logged — the page never 500s on one.
+    const ads: { path: string; ad: Ad }[] = [];
+    for (const doc of await DocumentApi.listOfKind('ad')) {
+      if (doc.getKind() !== 'ad') continue;
+      try {
+        ads.push({ path: doc.getPath(), ad: new Ad(doc.getPath(), doc.getData()) });
+      } catch (err) {
+        console.warn(`EmploymentLogic.frontHiring: the ad at ${doc.getPath()} is malformed; it is left off:`, err);
+      }
+    }
+    ads.sort((a, b) => a.ad.title.localeCompare(b.ad.title) || a.path.localeCompare(b.path));
+
+    const guilds: FrontGuild[] = [];
+    const also: FrontAd[] = [];
+    // G14: open while one of its agreed jobs has an opening (D8's jobs).
+    const isOpen = async (path: string): Promise<boolean> => {
+      const read = await agreedJobs(path).catch(() => null);
+      return read !== null && read.jobs.some((j) => seatOpen(j.organization, j.position));
+    };
+    for (const { path, ad } of ads) {
+      const poster = await organizationAt(ad.postedBy);
+      const posterOrg = poster !== null && MixinApi.isOrganization(poster) ? poster : null;
+      const seat = posterOrg?.membershipSeat();
+      if (posterOrg && seat && seat.ads.includes(path)) {
+        // D15 step 3: a guild box for the guild's own open ad.
+        if (await isOpen(path)) guilds.push(await this.guildBox(posterOrg, seat, path));
+        continue;
+      }
+      // D15 step 4 / B-D2: the first three others, by title — loading
+      // stops at the third.
+      if (also.length >= 3 || !(await isOpen(path))) continue;
+      // *Where* is the poster's name, or nothing when the ad is out of the
+      // fiction (the page reads *out of the fiction*) — G16: read from
+      // anywhere, with its poster agreeing (G13, the board's own test).
+      const out =
+        ad.readFromAnywhere() && poster !== null && MixinApi.isPublisher(poster) && poster.getRealm() === 'ooc';
+      const where = posterOrg ? EmploymentApi.organizationLabel(posterOrg) : ad.postedBy;
+      also.push({ title: ad.title, ...(out ? {} : { where }), path });
+    }
+    return guilds.length === 0 && also.length === 0 ? null : { guilds, also };
+  }
+
+  /**
+   * One guild box (D15 step 3): counts and authored words only. Members
+   * and *filled* are D7's durable read, counted — a member signed out is
+   * still one.
+   */
+  private async guildBox(guild: OrganizationStuff, seat: Position, adPath: string): Promise<FrontGuild> {
+    const guildPath = guild.getOrganizationPath();
+    const employers: FrontEmployer[] = [];
+    for (const ref of guild.hiringEmployers()) {
+      const employer = await organizationAt(ref.organization);
+      if (employer === null || !MixinApi.isOrganization(employer)) continue;
+      const hires = employer.getPosition(ref.position);
+      // D8: an entry whose seat does not require the guild back is dropped.
+      if (!hires || hires.requires?.member !== guildPath) continue;
+      employers.push({
+        name: EmploymentApi.organizationLabel(employer),
+        seat: nounOf(hires),
+        filled: (await this.membersOf(employer, hires)).length,
+        ...(hires.headcount !== undefined ? { of: hires.headcount } : {}),
+        ...(hires.label !== '' ? { line: hires.label } : {}),
+        paid: hires.wageRate > 0,
+      });
+    }
+    const description = guild.getDescription();
+    return {
+      name: EmploymentApi.organizationLabel(guild),
+      ...(description !== '' ? { description } : {}),
+      members: (await this.membersOf(guild, seat)).length,
+      paid: seat.wageRate > 0,
+      ad: adPath,
+      employers,
+    };
   }
 
   /**

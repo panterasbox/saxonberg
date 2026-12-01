@@ -3529,6 +3529,64 @@ export interface FrontLinks {
 }
 
 /**
+ * ⭐ One employer hanging off a guild box (hiring D15): the employer's
+ * name, its seat's noun, how many of its seats are filled (the durable
+ * appointed record — a holder signed out still fills one) of how many,
+ * the seat's own one-line `label`, and whether it is paid. Counts and
+ * authored words only — no field a person's name could ride in.
+ */
+export interface FrontEmployer {
+  name: string;
+  seat: string;
+  filled: number;
+  /** The seat's `headcount`; absent when it authors none. */
+  of?: number;
+  /** The seat's authored one-line `label`; absent when it has none. */
+  line?: string;
+  /** *paid by the hour* (true) or *unpaid*. */
+  paid: boolean;
+}
+
+/**
+ * ⭐ A guild with an ad open to apply (hiring D15): its name, its own
+ * one-line `description`, its member count (signed-out members included),
+ * whether membership is paid, the ad's document path, and the employers
+ * whose seats hire from it (both rows agreeing).
+ */
+export interface FrontGuild {
+  name: string;
+  /** The guild row's authored `description`; absent when it has none. */
+  description?: string;
+  members: number;
+  /** *membership is paid* (true) or *membership is unpaid*. */
+  paid: boolean;
+  /** The ad's document path — the link's `?ad=`. */
+  ad: string;
+  employers: FrontEmployer[];
+}
+
+/** One open ad under ALSO HIRING (hiring D15): its title, where, its path. */
+export interface FrontAd {
+  title: string;
+  /** The poster's name; absent when the poster is out of the fiction. */
+  where?: string;
+  /** The ad's document path — the link's `?ad=`. */
+  path: string;
+}
+
+/**
+ * ⭐ The front page's hiring block (hiring D15, front-page-slate § 4b): a
+ * box per guild with an ad open to apply, and up to three other open ads.
+ * A projection, stored nowhere: counts, authored words, titles and
+ * document paths — never a person's name, an answer or an application
+ * number.
+ */
+export interface FrontHiring {
+  guilds: FrontGuild[];
+  also: FrontAd[];
+}
+
+/**
  * The anonymous front-page read, `GET /api/front` (stream arrival D14,
  * front-page-sources D28). ⭐ **Every slice is independently absent**: a
  * read that throws or overruns its budget drops its own slice and the
@@ -3545,6 +3603,8 @@ export interface FrontResponse {
   show?: FrontShow;
   events?: FrontEvent[];
   links?: FrontLinks;
+  /** Make's hiring block (hiring D15) — absent when no ad is open. */
+  hiring?: FrontHiring;
 }
 
 /** The running build's identity — null when the deploy did not stamp one. */

@@ -4,7 +4,8 @@
  * who reviews it) and how many questions it asks.
  *
  * Input and output only: the ad named on the board where you stand
- * (`EmploymentApi.adNamed` — a number, or a title unambiguous here), laid
+ * (`EmploymentApi.adNamed` — a number, or a title unambiguous here — or
+ * by its document path from anywhere, the front page's link, G15), laid
  * out in the transcript's shape. A name that is no ad here, or a title two
  * ads share, is refused by its reason row.
  */
@@ -24,7 +25,8 @@ interface AdModel extends CommandModel {
 export default class JobAdController extends JobControllerBase<AdModel> {
   async execute(model: AdModel, context: CommandContext): Promise<void> {
     const what = (model.ad ?? '').trim();
-    const named = await EmploymentApi.adNamed(context.location ?? null, what);
+    // G15: a `/`-leading value is the ad's document path, read from anywhere.
+    const named = await EmploymentApi.adNamed(context.location ?? null, what, { reading: true });
     if (named.kind === 'none') return this.refuse(context, new Refusal('hiring-no-such-ad', { what }));
     if (named.kind === 'tie') {
       return this.refuse(context, new Refusal('hiring-ad-ambiguous', { what, ads: named.titles.join('; ') }));

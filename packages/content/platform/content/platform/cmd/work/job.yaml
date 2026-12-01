@@ -255,7 +255,8 @@ subcommands:
       Read an ad: its title, who posted it, what it says about the work, its
       jobs (each with its employer and who reviews it) and how many questions
       it asks. Name it by its number in `job ads`, or by its title when only
-      one ad here has that title.
+      one ad here has that title — or by its path, from anywhere (the front
+      page's *apply* links send `job ad <path>`).
     examples:
     - cmd: job ad 1
       note: Read the first ad `job ads` lists

@@ -48,6 +48,10 @@
  *   connected, `clock off` pays about 2z), step 16's `help clock` clause,
  *   and 17 (*staged*: a restart; every hiring fact reads back).
  *   ⚠ Written, NOT run in W5 (no world boots in this phase).
+ * - **W6** — steps 18 (the front page's hiring block, read signed out from
+ *   the staged route: counts, authored words, no participant) and 19 (the
+ *   session half of the link: `job ad <path>` from anywhere; the staged
+ *   full Lamplighters' Guild has no box). ⚠ Written, NOT run in W6.
  *
  * People: the founder (owner of the staged tannery), the shopkeeper (a
  * player on the testbed committee — the staged chandlery's appointing
@@ -70,6 +74,7 @@
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import { Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, restartWorld, SERVER_URL } from '../src/harness';
 import type { CommandResult } from '../src/harness';
+import type { FrontHiring as FrontHiringBody } from '@saxonberg/types';
 
 export const DIRTY_REASON =
   'writes `hires` rows — an application is kept by a nightly reset — and ' +
@@ -780,5 +785,92 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(await iffy.cmd('clock off'));
       note(`step 17: after a restart — Dee's application ${deeApp!} with its answers, the founder's waiting count, Bea's decided jobs and her note, Iffy's membership and both seats all read back`);
     }, 600_000);
+  });
+
+  /**
+   * ⭐ **The front page's hiring block** (W6 — D15, D16). Step 18 reads the
+   * staged anonymous route (`/auth/test-front` — the real route's own
+   * fan-out, no memo) signed out: the guild's box with its member count and
+   * *membership is unpaid*, both employers with *filled of total* and pay,
+   * *Shop hands* under ALSO HIRING, and no participant's name, answer or
+   * note anywhere in it. Step 19 is the session half of the link — `job ad
+   * <path>` signed in, from anywhere — and the staged Lamplighters' Guild
+   * (full, its ad closed) has no box. The round trip through sign-in is the
+   * walk's (`e2e/tests/hiring-walk.spec.ts`). ⚠ Written, NOT run in W6.
+   */
+  suite('hiring — the front page (steps 18, 19)', () => {
+    /** The staged route's hiring slice, anonymous. */
+    async function frontHiring(): Promise<{ text: string; hiring: FrontHiringBody | undefined }> {
+      const res = await fetch(`${SERVER_URL()}/auth/test-front?now=${Date.now()}`);
+      expect(res.status, 'GET /auth/test-front').toBe(200);
+      expect(res.headers.get('set-cookie'), 'the front page sets no cookie').toBeNull();
+      const hiring = (JSON.parse(await res.text()) as { hiring?: FrontHiringBody }).hiring;
+      // Only the hiring slice: the masthead names the founder by design.
+      return { text: JSON.stringify(hiring ?? null), hiring };
+    }
+
+    it("step 18 [instant · player] — signed out, Make's block: the guild, its members, both employers with filled of total and pay, *Shop hands* under ALSO HIRING; no participant's name", async () => {
+      const { text, hiring } = await frontHiring();
+      expect(hiring, text).toBeDefined();
+      const guild = hiring!.guilds.find((g) => g.name === "the Moderators' Guild");
+      expect(guild, text).toBeDefined();
+      expect(guild!.description).toBe('a private guild');
+      // Iffy at least — every member counts, signed in or not (D7).
+      expect(guild!.members).toBeGreaterThanOrEqual(1);
+      expect(guild!.paid).toBe(false);
+      expect(guild!.ad).toBe('/world/terminus/ads/moderators-guild');
+      const constabulary = guild!.employers.find((e) => e.name === 'the Constabulary');
+      expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: false, line: 'keeping the peace as a constable' });
+      expect(constabulary!.filled).toBeGreaterThanOrEqual(1);
+      const company = guild!.employers.find((e) => e.name === 'Bobalu Smallberries Productions');
+      expect(company, text).toMatchObject({ seat: 'show moderator', of: 3, paid: true });
+      expect(company!.line, 'the seat authors no label, so the page draws no line').toBeUndefined();
+      expect(company!.filled).toBeGreaterThanOrEqual(1);
+      expect(hiring!.also.length).toBeLessThanOrEqual(3);
+      expect(hiring!.also, text).toContainEqual({
+        title: 'Shop hands',
+        where: 'the testbed chandlery',
+        path: '/world/testbed/ads/shop-hands',
+      });
+      // ⭐ The anonymous read carries no participant: no handle, no answer, no note.
+      for (const word of [
+        founder.handle,
+        shopkeeper.handle,
+        bea.handle,
+        cal.handle,
+        iffy?.handle,
+        dee?.handle,
+        ...IFFY_ANSWERS.filter((a) => a.length > 3),
+        'We filled the mornings.',
+        'dee on Twitch',
+      ]) {
+        if (word) expect(text.toLowerCase(), `the front page names ${word}`).not.toContain(word.toLowerCase());
+      }
+      note(`step 18: the front page shows the guild (${guild!.members} members, unpaid), the Constabulary ${constabulary!.filled} of 5 and the company ${company!.filled} of 3 (paid by the hour), Shop hands under ALSO HIRING; no participant named`);
+    }, 120_000);
+
+    it("step 19 [instant · player] — the link's session half: `job ad <path>` signed in, from anywhere; a path naming nothing refused; the full guild's box absent", async () => {
+      // The front page's link sends `job ad <path>` (G15).
+      const reader = bea.isOpen() ? bea : founder;
+      const ad = await say(reader, 'job ad /world/terminus/ads/moderators-guild');
+      expectOk(ad.r);
+      expect(ad.text, ad.text).toContain("Moderators' Guild — posted by the Moderators' Guild");
+      // ⭐ From anywhere: the Lamplighters' ad is on nobody's board (its one
+      // seat is full), yet its path still reads.
+      const closed = await say(reader, 'job ad /world/testbed/ads/lamplighters-guild');
+      expectOk(closed.r);
+      expect(closed.text, closed.text).toContain("Lamplighters' Guild — posted by the Lamplighters' Guild");
+      const none = await say(reader, 'job ad /world/terminus/ads/no-such-ad');
+      expect(reasonOf(none.r), none.text).toBe('hiring-no-such-ad');
+      expect(none.text, none.text).toContain("There is no ad '/world/terminus/ads/no-such-ad' you can apply to from here");
+      // Reading is not applying: the path does not apply from off the board.
+      const apply = await say(reader, 'job apply /world/testbed/ads/lamplighters-guild');
+      expect(reasonOf(apply.r), apply.text).toBe('hiring-no-such-ad');
+
+      const { text, hiring } = await frontHiring();
+      expect(hiring!.guilds.map((g) => g.name), text).not.toContain("the Lamplighters' Guild");
+      expect(text, 'a closed ad is listed nowhere').not.toContain('/world/testbed/ads/lamplighters-guild');
+      note("step 19: `job ad <path>` read the guild's ad and the closed Lamplighters' ad by path; a path naming nothing refused, and no apply off the board; the full Lamplighters' Guild has no box");
+    }, 120_000);
   });
 });

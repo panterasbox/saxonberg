@@ -1,0 +1,30 @@
+# The Lamplighters' Guild (hiring W6) — a staged SECOND guild, so a drive can
+# prove the front page's hiring block shows a box only for a guild whose ad
+# is open (G14): its `member` seat has `headcount: 1` and the roster already
+# names the testbed greeter, so the seat is full and the ad is closed — the
+# box is absent. A guild is any organization with a `membership` seat; this
+# one shows a rival guild is just another row. ⚠ TEST-ONLY.
+class: /platform/idea/Organization
+data:
+  label: "the Lamplighters' Guild"
+  description: a staged guild with no room
+  appointingAuthority:
+    kind: committee
+    parcel: /world/testbed
+  positions:
+    - key: member
+      noun: member
+      label: a member of the guild
+      wageRate: 0
+      headcount: 1
+      membership: true
+      hiring: reviewed
+      ads: [/world/testbed/ads/lamplighters-guild]
+  # The one place is taken: an unscheduled roster line (an organization's
+  # roster moves nobody — the tick walks businesses only).
+  rosterSlots:
+    - positionKey: member
+      assignee: /world/testbed/agent/greeter
+      schedule: []
+  realm: ooc
+  visibility: public

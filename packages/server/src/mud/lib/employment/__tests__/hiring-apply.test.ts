@@ -360,6 +360,17 @@ describe('boardAt — what can be applied to from here, numbered (D8, D9)', () =
     ]);
     expect((await as(iffy, () => EmploymentApi.adNamed(market as never, '9'))).kind).toBe('none');
   });
+
+  it('⭐ adNamed by document path (G15): on the board, its listing; off it, only when reading', async () => {
+    const here = await as(iffy, () => EmploymentApi.adNamed(market as never, SHOP_HANDS));
+    expect(here.kind === 'one' && here.one.n).toBe(4);
+    // Read from anywhere — the front page's link — but never applied through from there.
+    const read = await as(iffy, () => EmploymentApi.adNamed(null, SHOP_HANDS, { reading: true }));
+    expect(read.kind === 'one' && read.one.ad.title).toBe('Shop hands');
+    expect((await as(iffy, () => EmploymentApi.adNamed(null, SHOP_HANDS))).kind).toBe('none');
+    // A well-formed path naming nothing is `none` (`hiring-no-such-ad`), never silent.
+    expect((await as(iffy, () => EmploymentApi.adNamed(null, '/test/ads/nothing', { reading: true }))).kind).toBe('none');
+  });
 });
 
 /* ───────────────────────── apply()'s new verdicts ───────────────────────── */

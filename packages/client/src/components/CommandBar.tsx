@@ -699,7 +699,15 @@ export function CommandBar({
     }
     const draft = promptDrafts[activeSlot] ?? '';
     switch (activeEntry.kind) {
-      case 'text':
+      case 'text': {
+        // ⭐ An empty Enter at a text prompt IS an answer (hiring W6): an
+        // optional question's *press enter to skip* is the empty string,
+        // and a required one is re-asked by the server's own validate —
+        // the bar never decides for it.
+        onSendPromptResponse(activeEntry.promptId, draft);
+        setDraft(activeSlot, '');
+        return;
+      }
       case 'compose': {
         if (!draft) return;
         onSendPromptResponse(activeEntry.promptId, draft);

@@ -144,7 +144,10 @@ moderators **apply to join the Moderators' Guild** through its ad (a private ins
 they exist). So: the `profile submit` pool is superseded; the High Constable row is not *open* (the founder holds it
 ex officio); the Sergeant at Arms and Editor in Chief rows are absent until their bodies exist; and the explaining line
 (*"Three separate authorities…"*) goes — the owner: *"not tell them, show them."* The block now draws the guild, the
-bodies hanging off it (*hired by*), seats filled of total, and where pay comes from, live. Built by the hiring build.
+bodies hanging off it (*hired by*), seats filled of total, and where pay comes from, live. ✅ **Built** by the hiring
+build (W6, 2026-12-01): the `hiring` slice on `GET /api/front`, `front/Hiring.tsx` in Make's chamber, *apply to
+join →* → `job ad <path>` after sign-in — see [client-shell.md § The front door](../../subsystems/client-shell.md).
+ALSO HIRING lists the first three open ads **by title**, not the newest (an ad carries no date — B-D2).
 
 ## 4c. Fund's goals, and a calendar **[DECIDED — the owner, 2026-11-20]**
 

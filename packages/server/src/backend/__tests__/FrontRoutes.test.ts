@@ -22,6 +22,24 @@ import { StreamApi } from "../../mud/api/stream";
 import { PressApi } from "../../mud/api/press";
 import { CompactApi } from "../../mud/api/compact";
 import { AppApi } from "../../mud/api/app";
+import { EmploymentApi } from "../../mud/api/employment";
+import { StuffApi } from "../../mud/api/stuff";
+import { DocumentApi } from "../../mud/api/document";
+import { PlayerApi } from "../../mud/api/player";
+import { MessageApi } from "../../mud/api/message";
+import { ExecutionContextApi } from "../../mud/api/execution-context";
+import { Idea } from "../../mud/lib/stuff/Idea";
+import { EmployedMixin } from "../../mud/lib/employment/Employed";
+import { NamedMixin } from "../../mud/lib/description/Named";
+import { ContainableMixin } from "../../mud/lib/spatial/Containable";
+import OrganizationRow from "../../mud/platform/idea/Organization";
+import BusinessEntity from "../../mud/platform/idea/Business";
+import { PersistenceManager } from "../PersistenceManager";
+import { withSaveMany } from "../../mud/lib/persistence/__tests__/pm-fake";
+import { Document } from "../../mud/lib/persistence/Document";
+import { makeStuffAtPath } from "../../mud/lib/security/__tests__/test-setup";
+import type { StoredDocument } from "../../mud/lib/document/StoredDocument";
+import type { Stuff } from "../../mud/lib/stuff/Stuff";
 
 const SHOW: FrontShow = {
   name: "cafe-hour",
@@ -53,6 +71,7 @@ beforeEach(() => {
   vi.spyOn(PressApi, "comingUp").mockResolvedValue([EVENT]);
   vi.spyOn(StreamApi, "comingUp").mockResolvedValue([]);
   vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => settings[k] ?? "") as never);
+  vi.spyOn(EmploymentApi, "frontHiring").mockResolvedValue(null);
   app = express();
   FrontRoutes.setup(app);
 });
@@ -118,12 +137,22 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
       [StreamApi, "frontListing"],
       [PressApi, "comingUp"],
       [StreamApi, "comingUp"],
+      [EmploymentApi, "frontHiring"],
     ] as const) {
       vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
     }
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({});
+  });
+
+  it("the hiring read throws → only the hiring block is absent, and it is logged", async () => {
+    vi.spyOn(EmploymentApi, "frontHiring").mockRejectedValue(new Error("down"));
+    const warn = quiet();
+    const res = await request(app).get("/api/front");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ show: SHOW, events: [EVENT] });
+    expect(warn).toHaveBeenCalled();
   });
 
   it("an empty slice is not sent", async () => {
@@ -282,5 +311,280 @@ describe("GET /api/front — frozen rows, no credential (D11, D27, D29)", () => 
       discord: "https://discord.gg/abc",
       privacy: "https://example.org/privacy",
     });
+  });
+});
+
+/* ─────────── ⭐⭐ the hiring block (hiring W6 — D15, the property test) ─────────── */
+
+class Person extends EmployedMixin(ContainableMixin(NamedMixin(Idea))) {
+  static _mixinName = "FrontHiringPerson";
+}
+
+const GUILD = "/stuff/idea/Organization/test-guild";
+const CONSTABULARY = "/compact/test-constabulary";
+const COMPANY = "/stuff/idea/Business/test-productions";
+const SHOP = "/stuff/idea/Business/test-chandlery";
+const GUILD_AD = "/test/ads/guild";
+const SHOP_AD = "/test/ads/shop-hands";
+
+/** Every distinctive word a participant wrote or was given — none may reach the page. */
+const PRIVATE = [
+  "Quillon", "Marisol", "Thaddeus", "Ondine",
+  "ZEPHYR-FORUM-ANSWER", "OBSIDIAN-ANSWER", "TANGERINE-ANSWER", "VERMILION-ANSWER",
+  "NOTE-CORAL-DECLINE", "handle-quillon",
+];
+
+describe("GET /api/front — Make's hiring block (hiring D15)", () => {
+  type Doc = Record<string, unknown> & { _id?: string };
+  let store: Map<string, Doc[]>;
+  let ads: Record<string, Record<string, unknown>>;
+  let founder: Person;
+
+  const col = (c: string): Doc[] => {
+    if (!store.has(c)) store.set(c, []);
+    return store.get(c)!;
+  };
+  const matches = (doc: Doc, query: Record<string, unknown>): boolean =>
+    Object.entries(query).every(([k, v]) => (v === null ? doc[k] == null : doc[k] === v));
+  const as = <T>(actor: Stuff, fn: () => Promise<T>): Promise<T> =>
+    ExecutionContextApi.runRoot(actor, "test", fn, { acting: { actor } });
+  const person = (name: string): Person => {
+    const p = makeStuffAtPath(() => new Person(), `/platform/agent/Avatar/${name.toLowerCase()}`);
+    p.setName(name);
+    return p;
+  };
+  const doc = (path: string): StoredDocument =>
+    ({ getKind: () => "ad", getData: () => ads[path], getPath: () => path }) as unknown as StoredDocument;
+
+  /** Every key at every depth, as `a.b.c` (array indices folded). */
+  const keyPaths = (value: unknown, at = ""): string[] => {
+    if (Array.isArray(value)) return [...new Set(value.flatMap((v) => keyPaths(v, at)))];
+    if (value === null || typeof value !== "object") return [];
+    return Object.entries(value).flatMap(([k, v]) => {
+      const here = at ? `${at}.${k}` : k;
+      return [here, ...keyPaths(v, here)];
+    });
+  };
+
+  beforeEach(() => {
+    vi.mocked(EmploymentApi.frontHiring).mockRestore();
+    StuffApi.clearAll();
+    store = new Map();
+    let ids = 0;
+    const save = vi.fn(async (collection: string, d: Doc) => {
+      const arr = col(collection);
+      const id = d._id ?? String(++ids);
+      const idx = arr.findIndex((x) => x._id === id);
+      if (idx >= 0) arr[idx] = { ...d, _id: id };
+      else arr.push({ ...d, _id: id });
+      return id;
+    });
+    const find = vi.fn(
+      async (collection: string, query: Record<string, unknown>, options?: { sort?: Record<string, 1 | -1>; limit?: number }) => {
+        let rows = col(collection).filter((d) => matches(d, query));
+        const sort = options?.sort;
+        if (sort) {
+          const [[key, dir]] = Object.entries(sort) as [[string, 1 | -1]];
+          rows = rows.slice().sort((a, b) => (Number(a[key]) - Number(b[key])) * dir);
+        }
+        if (options?.limit !== undefined) rows = rows.slice(0, options.limit);
+        return rows.map((r) => ({ ...r }));
+      },
+    );
+    const findById = vi.fn(async (collection: string, id: string) => col(collection).find((d) => d._id === id) ?? null);
+    vi.spyOn(PersistenceManager, "get").mockReturnValue(
+      withSaveMany({ save, find, findById, delete: vi.fn(), isConnected: () => true }) as unknown as PersistenceManager,
+    );
+    Document.setMarshallerResolver(() => undefined, async () => undefined);
+
+    ads = {
+      [GUILD_AD]: {
+        title: "Moderators' Guild",
+        postedBy: GUILD,
+        realm: "ooc",
+        jobs: [{ organization: GUILD, position: "member" }],
+        questions: [
+          { ask: "What would you like to do?", kind: "any-of", choices: ["constable", "show moderator"] },
+          { ask: "Why do you want to?" },
+          { ask: "Off-platform handles", optional: true },
+        ],
+      },
+      [SHOP_AD]: {
+        title: "Shop hands",
+        postedBy: SHOP,
+        jobs: [{ organization: SHOP, position: "hand" }],
+      },
+    };
+    vi.spyOn(DocumentApi, "read").mockImplementation(async (path: string) => (ads[path] ? doc(path) : null));
+    vi.spyOn(DocumentApi, "listOfKind").mockImplementation(async (kind: string) =>
+      kind === "ad" ? Object.keys(ads).map(doc) : [],
+    );
+    vi.spyOn(DocumentApi, "findByKey").mockResolvedValue([]);
+    vi.spyOn(PlayerApi, "isAvatarStuff").mockImplementation(((x: unknown) => x instanceof Person) as never);
+    vi.spyOn(PlayerApi, "connectedAvatars").mockReturnValue([]);
+    vi.spyOn(MessageApi, "scene").mockImplementation(() => {
+      const b: Record<string, unknown> = {};
+      for (const m of ["topic", "toSelf", "toPeers"]) b[m] = () => b;
+      b.send = () => {};
+      return b as never;
+    });
+
+    const guild = makeStuffAtPath(() => new OrganizationRow(), GUILD);
+    guild.label = "the Moderators' Guild";
+    guild.setDescription("a private guild");
+    guild.appointingAuthority = { kind: "founder" } as never;
+    guild.positions = [
+      {
+        key: "member",
+        noun: "member",
+        label: "a member of the guild",
+        wageRate: 0,
+        membership: true,
+        hiring: "reviewed",
+        ads: [GUILD_AD],
+        hiredBy: [
+          { organization: CONSTABULARY, position: "constable" },
+          { organization: COMPANY, position: "show-moderator" },
+        ],
+      },
+    ] as never;
+    const constabulary = makeStuffAtPath(() => new OrganizationRow(), CONSTABULARY);
+    constabulary.label = "the Constabulary";
+    constabulary.appointingAuthority = { kind: "founder" } as never;
+    constabulary.positions = [
+      {
+        key: "constable",
+        noun: "constable",
+        label: "keeping the peace as a constable",
+        wageRate: 0,
+        headcount: 5,
+        hiring: "members",
+        requires: { member: GUILD },
+      },
+    ] as never;
+    const company = makeStuffAtPath(() => new BusinessEntity(), COMPANY);
+    company.label = "Bobalu Smallberries Productions";
+    company.appointingAuthority = { kind: "founder" } as never;
+    company.positions = [
+      { key: "show-moderator", noun: "show moderator", label: "", wageRate: 1, headcount: 3, hiring: "members", requires: { member: GUILD } },
+    ] as never;
+    const shop = makeStuffAtPath(() => new BusinessEntity(), SHOP);
+    shop.setName("the testbed chandlery");
+    shop.appointingAuthority = { kind: "founder" } as never;
+    shop.positions = [
+      { key: "hand", noun: "hand", label: "minding the counter", wageRate: 4, headcount: 1, hiring: "reviewed", ads: [SHOP_AD] },
+    ] as never;
+    founder = person("Bobalu");
+    vi.spyOn(CompactApi, "isFounder").mockImplementation(async (x) => x === founder);
+  });
+
+  afterEach(() => {
+    StuffApi.clearAll();
+  });
+
+  /** The four people of D15's property test, each with distinctive words, then every one signed out. */
+  async function peopleThenSignOut(): Promise<void> {
+    const quillon = person("Quillon");
+    const marisol = person("Marisol");
+    const thaddeus = person("Thaddeus");
+    const ondine = person("Ondine");
+    const file = (who: Person, answers: string[]) =>
+      as(who, () => EmploymentApi.fileApplication({ ad: GUILD_AD, jobs: [], answers }));
+    await file(quillon, ["constable", "ZEPHYR-FORUM-ANSWER", "handle-quillon"]); // waiting
+    await file(marisol, ["show moderator", "OBSIDIAN-ANSWER", ""]);
+    await file(thaddeus, ["constable", "TANGERINE-ANSWER", ""]);
+    await file(ondine, ["constable", "VERMILION-ANSWER", ""]);
+    const n = (who: string): string => String(col("hires").find((r) => r.applicantName === who)!.n);
+    expect(await as(founder, () => EmploymentApi.decline(n("Marisol"), { note: "NOTE-CORAL-DECLINE" }))).toMatchObject({ ok: true });
+    const guild = StuffApi.findByTemplatePath(GUILD) as unknown as OrganizationRow;
+    const constabulary = StuffApi.findByTemplatePath(CONSTABULARY) as unknown as OrganizationRow;
+    expect((await as(founder, () => guild.appoint(thaddeus as never, "member"))).ok).toBe(true);
+    expect((await as(founder, () => guild.appoint(ondine as never, "member"))).ok).toBe(true);
+    expect((await as(founder, () => constabulary.appoint(ondine as never, "constable"))).ok).toBe(true);
+    // ⭐ Every one of them signed out: the counts are the durable record's.
+    for (const p of [quillon, marisol, thaddeus, ondine]) await StuffApi.destruct(p);
+    expect(StuffApi.findByTemplatePath("/platform/agent/Avatar/ondine")).toBeFalsy();
+  }
+
+  it("⭐⭐ exactly the frozen keys at every depth; no name, answer, note or number; counts right signed out", async () => {
+    await peopleThenSignOut();
+    const res = await request(app).get("/api/front");
+    expect(res.status).toBe(200);
+    const hiring = res.body.hiring;
+    expect(keyPaths(hiring).sort()).toEqual(
+      [
+        "guilds", "guilds.name", "guilds.description", "guilds.members", "guilds.paid", "guilds.ad",
+        "guilds.employers", "guilds.employers.name", "guilds.employers.seat", "guilds.employers.filled",
+        "guilds.employers.of", "guilds.employers.line", "guilds.employers.paid",
+        "also", "also.title", "also.where", "also.path",
+      ].sort(),
+    );
+    expect(hiring).toEqual({
+      guilds: [
+        {
+          name: "the Moderators' Guild",
+          description: "a private guild",
+          members: 2,
+          paid: false,
+          ad: GUILD_AD,
+          employers: [
+            { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeping the peace as a constable", paid: false },
+            { name: "Bobalu Smallberries Productions", seat: "show moderator", filled: 0, of: 3, paid: true },
+          ],
+        },
+      ],
+      also: [{ title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD }],
+    });
+    const text = res.text;
+    for (const word of PRIVATE) expect(text).not.toContain(word);
+    // No application number rides anywhere: no key could carry one.
+    expect(text).not.toMatch(/"n"\s*:/);
+  });
+
+  it("a frozen row drops whatever the Api's row grows (a person, an answer)", async () => {
+    vi.spyOn(EmploymentApi, "frontHiring").mockResolvedValue({
+      guilds: [
+        {
+          name: "g", members: 1, paid: false, ad: GUILD_AD, applicants: ["Quillon"],
+          employers: [{ name: "e", seat: "s", filled: 0, paid: true, holders: ["Ondine"] }],
+        },
+      ],
+      also: [{ title: "t", path: SHOP_AD, poster: "Marisol" }],
+    } as never);
+    const text = (await request(app).get("/api/front")).text;
+    for (const word of PRIVATE) expect(text).not.toContain(word);
+  });
+
+  it("no guild ad, nothing else open → no `hiring` key", async () => {
+    delete ads[GUILD_AD];
+    delete ads[SHOP_AD];
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.hiring).toBeUndefined();
+    expect(body.show).toEqual(SHOW);
+  });
+
+  it("no guild ad → no box; the other ads still list", async () => {
+    delete ads[GUILD_AD];
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.hiring).toEqual({ guilds: [], also: [{ title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD }] });
+  });
+
+  it("a guild whose membership seat is full has no box (G14); ALSO HIRING stops at three, by title", async () => {
+    const guild = StuffApi.findByTemplatePath(GUILD) as unknown as OrganizationRow;
+    guild.positions = [{ ...(guild.positions[0] as object), headcount: 1 }] as never;
+    guild.rosterSlots = [{ positionKey: "member", assignee: "/test/agent/somebody", schedule: [] }] as never;
+    for (const t of ["Zeta", "Alpha", "Mid"]) {
+      ads[`/test/ads/${t}`] = { title: t, postedBy: GUILD, realm: "ooc", jobs: [{ organization: SHOP, position: "hand" }] };
+    }
+    const shop = StuffApi.findByTemplatePath(SHOP) as unknown as BusinessEntity;
+    shop.positions = [{ ...(shop.positions[0] as object), ads: [SHOP_AD, "/test/ads/Zeta", "/test/ads/Alpha", "/test/ads/Mid"] }] as never;
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.hiring.guilds).toEqual([]);
+    // Posted by a guild that is out of the fiction: no *where* (the page reads *out of the fiction*).
+    expect(body.hiring.also).toEqual([
+      { title: "Alpha", path: "/test/ads/Alpha" },
+      { title: "Mid", path: "/test/ads/Mid" },
+      { title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD },
+    ]);
   });
 });

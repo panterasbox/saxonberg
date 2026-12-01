@@ -41,6 +41,14 @@ function bind(text: string): Record<string, unknown> {
   return r.model as Record<string, unknown>;
 }
 
+describe('job ad — a number, a title, or a document path (G15)', () => {
+  it("⭐ the front page's link: `job ad <path>` binds the path whole", () => {
+    const m = bind("job ad /test/ads/moderators-guild");
+    expect(m.subcommand).toBe('ad');
+    expect(m.ad).toBe('/test/ads/moderators-guild');
+  });
+});
+
 describe('job apply — the ad, the legacy forms, and --for', () => {
   it('an ad by number', () => {
     const m = bind('job apply 1');

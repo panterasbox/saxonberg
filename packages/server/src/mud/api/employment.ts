@@ -106,6 +106,7 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import type { Mml } from './mml';
+import type { FrontHiring } from '@saxonberg/types';
 
 const LOGIC_PATH = '/platform/idea/api/employment';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -237,10 +238,18 @@ export class EmploymentApi {
   /**
    * The ad `text` names on `here`'s board — its number, or a title that
    * is unambiguous there (two with one title tie, each titled with its
-   * number and who posted it).
+   * number and who posted it). ⭐ A `/`-leading `text` is the ad's
+   * document path (hiring G15 — the front page's link): the board's
+   * listing when it is on the board, and — only when `reading` — from
+   * anywhere (reading an ad needs no board; applying still does). A path
+   * naming no ad, or an ad with no agreed job, is `none`.
    */
-  public static adNamed(here: Stuff | null, text: string): Promise<NameAnswer<AdListing>> {
-    return logic().adNamed(here, text);
+  public static adNamed(
+    here: Stuff | null,
+    text: string,
+    how: { reading?: boolean } = {},
+  ): Promise<NameAnswer<AdListing>> {
+    return logic().adNamed(here, text, how);
   }
 
   /**
@@ -331,6 +340,26 @@ export class EmploymentApi {
    */
   public static rosterOf(organization: string): Promise<RosterView | AnyActRefusal> {
     return logic().rosterOf(organization);
+  }
+
+  /**
+   * ⭐⭐ **The front page's hiring block** (hiring D15) — takes no actor and
+   * reaches nothing private: every ad, by title then path; for each ad
+   * that is open (G14) and whose poster's membership seat names it, a
+   * guild box (its name, its own `description`, its member count from the
+   * durable record, whether membership is paid, the ad's path) with each
+   * employer that hires from it where both rows agree (name, seat noun,
+   * filled of `headcount`, the seat's `label`, paid or not); and up to
+   * three other open ads (title, the poster's name — absent out of the
+   * fiction — and path). Counts and authored words only: no person's
+   * name, answer or application number. `null` when nothing is open.
+   *
+   * ⚠ *Every open ad, wherever it is* is a listing of a kind, not a
+   * followed reference (D15's recorded P7 note): one indexed read at the
+   * act, which the front route memoizes.
+   */
+  public static frontHiring(): Promise<FrontHiring | null> {
+    return logic().frontHiring();
   }
 
   /**
