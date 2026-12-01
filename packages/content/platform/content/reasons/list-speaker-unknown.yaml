@@ -1,0 +1,7 @@
+# `contacts ignore` / `contacts block` aimed by line (`--msg <#>`) at a line
+# that did not tell you who spoke: an anonymous channel post, a stranger you
+# have not been introduced to, or someone disguised. A list names only a
+# person you could name yourself (moderation-go-live D25).
+facts: {}
+says: "You can't tell who said that."
+topic: shell.error

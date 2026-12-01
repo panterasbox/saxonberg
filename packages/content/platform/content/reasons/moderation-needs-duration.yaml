@@ -1,0 +1,6 @@
+# An act with no default length asked without one — an account ban (P15:
+# the default is listed in `help ban`; an account ban has none).
+facts:
+  act: text
+says: "An {{ act }} has no default length. Say how long with --for."
+topic: shell.error

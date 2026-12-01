@@ -7,6 +7,7 @@
 import type { CommandContext } from '../../../../api/command';
 import { Mml } from '../../../../api/mml';
 import { ChatApi } from '../../../../api/chat';
+import { ModerationApi } from '../../../../api/moderation';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { ChatControllerBase, type ChatModel } from './ChatControllerBase';
 
@@ -18,6 +19,9 @@ export default class ChatRenameController extends ChatControllerBase {
     if (!oldName || !newName) {
       return this.fail(context, 'old and new names required', 'name-required');
     }
+    // A channel's name is the host filter's too (D12).
+    const filtered = ModerationApi.hostFilterRefusal(newName);
+    if (filtered !== null) return this.refuse(context, filtered);
     const res = await ChatApi.renamePlayerChannel(actor, oldName, newName);
     if (!res.ok) {
       const named =

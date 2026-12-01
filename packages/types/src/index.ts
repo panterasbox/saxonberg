@@ -142,6 +142,12 @@ export interface MessageFrame<T = unknown> {
      * gives.
      */
     feeds?: FeedDestination[];
+    /**
+     * The relayed line's own id on its platform (a Twitch `message_id`),
+     * on a relay frame only — what a platform delete retracts by
+     * (moderation-go-live D13). Absent on every game frame.
+     */
+    relayId?: string;
   };
 }
 
@@ -322,6 +328,55 @@ export interface PublicReleaseRow {
    */
   publishedAtMs?: number;
   pinned: boolean;
+}
+
+/**
+ * ⭐ One row of the PUBLIC moderation log (moderation-go-live W5) — what
+ * `GET /api/moderation/log` serves, anonymous. A standalone frozen row (the
+ * {@link PublicReleaseRow} precedent): the seat, the act, where, the rule
+ * and how long — ⛔ never the person acted on, never who acted, never a
+ * note, evidence or address.
+ */
+export interface PublicModerationRow {
+  /** The entry number (the cursor: `?before=<entry>`). */
+  entry: number;
+  /** When it was recorded, epoch ms. */
+  at: number;
+  /** `delete · mute · emote-only · eject · ban · slow`. */
+  act: string;
+  /** The seat's words (`the High Constable`). */
+  seat: string;
+  /** The conduct code rule cited, or null — *uncited*. */
+  rule: number | null;
+  /** Where, in words (`Help`, `the realm`). */
+  where: string;
+  /** When it ends, epoch ms; null when permanent. */
+  until: number | null;
+  /** `hold` ends itself; `sentence` was entered by the operator as judge. */
+  class: "hold" | "sentence";
+  lifted: boolean;
+  /** The sentence the log reads. */
+  line: string;
+}
+
+/** One rule of the conduct code, as served publicly. Numbers are never reused. */
+export interface PublicConductRule {
+  number: number;
+  title: string;
+  text: string;
+  retired?: true;
+}
+
+/** ⭐ The conduct code (`GET /api/conduct`, anonymous) — the canonical text. */
+export interface PublicConductCode {
+  title: string;
+  version: string;
+  status: string;
+  applies: string;
+  preamble: string;
+  rules: PublicConductRule[];
+  notCovered: string;
+  enforcement: string;
 }
 
 /**
@@ -3086,10 +3141,15 @@ export interface WhichSubscriptionParams {
  */
 export interface EmoteSlotSpec {
   name: string;
-  kind: 'stuff' | 'free';
+  kind: 'stuff' | 'free' | 'enum';
   required: boolean;
   /** MQL resolution scope for a `stuff` slot; absent for `free`. */
   scope?: string;
+  /**
+   * An `enum` slot that also takes words outside its list (the manner
+   * vocabulary): typed like a free slot. Absent on a closed list.
+   */
+  open?: true;
 }
 
 /**
@@ -3562,6 +3622,30 @@ export interface RelayChatEnvelope {
   channelHandle: string;
   speaker: RelaySpeaker;
   text: string;
+  /** The line's platform id (`twitch:<message id>`) — a later `line-retracted` names it. */
+  relayId?: string;
+}
+
+/**
+ * ⭐ A line was **retracted** (moderation-go-live D13, D24): a moderator's
+ * `delete`, or the platform's own delete of a relayed line. A game line's
+ * retraction (`commandId`) goes only to the screens of the players who hold
+ * it; a relayed line's (`relayId`) to the screens tuned to its channel and
+ * that channel's own overlays. A surface replaces each line it holds whose
+ * `meta.commandId` (or relay id) matches with `body` — the line is
+ * replaced, never silently removed. The record layer and the
+ * channel history are rewritten the same way, so a reconnect's backfill
+ * already carries the replacement.
+ */
+export interface LineRetractedEnvelope {
+  type: 'line-retracted';
+  frameId: number;
+  /** The command that composed the line — a game line. */
+  commandId?: string;
+  /** The platform's id for a relayed line. */
+  relayId?: string;
+  /** What the line now reads: *removed by a moderator*. MML. */
+  body: string;
 }
 
 export type Envelope =
@@ -3587,7 +3671,8 @@ export type Envelope =
   | CardTouchedEnvelope
   | CardClosedEnvelope
   | CardPinnedEnvelope
-  | CardArrangedEnvelope;
+  | CardArrangedEnvelope
+  | LineRetractedEnvelope;
 
 /**
  * Envelope shape pre-`frameId`-stamp. Producers build this; the
@@ -3616,7 +3701,8 @@ export type EnvelopeTemplate =
   | Omit<CardTouchedEnvelope, 'frameId'>
   | Omit<CardClosedEnvelope, 'frameId'>
   | Omit<CardPinnedEnvelope, 'frameId'>
-  | Omit<CardArrangedEnvelope, 'frameId'>;
+  | Omit<CardArrangedEnvelope, 'frameId'>
+  | Omit<LineRetractedEnvelope, 'frameId'>;
 
 // ============================================================================
 // Identity Types (Persistent Objects)
@@ -4699,6 +4785,18 @@ export interface StoredFrameRecord {
   tags?: string[];
   /** `meta.timestamp` of the delivered frame. */
   at: number;
+  /**
+   * The command that composed the frame (`meta.commandId`), when one did
+   * — the key a moderator's `delete` retracts by, so a line removed while
+   * you were away comes back from the record already replaced, and one
+   * removed while you are connected is found in your buffer.
+   */
+  commandId?: string;
+  /**
+   * A relayed line's platform id (`meta.relayId`), when the frame is one —
+   * what a platform delete (or ban) retracts by, the same way.
+   */
+  relayId?: string;
   /**
    * Per-owner monotonic order key.
    *
@@ -6162,6 +6260,20 @@ export const TWITCH_SCOPE_READ_CHAT = 'user:read:chat';
 export const TWITCH_SCOPE_WRITE_CHAT = 'user:write:chat';
 
 /**
+ * ⭐ The two moderation scopes (moderation-go-live D10, verified against
+ * dev.twitch.tv 2026-11-30): a seat holder who is one of the owner's Twitch
+ * mods grants them through the same incremental re-consent. Helix *Get
+ * Moderated Channels* (`GET /helix/moderation/channels`) needs
+ * `user:read:moderated_channels` on the mod's own token — it answers
+ * "is this person a mod of that channel" without the broadcaster's token;
+ * Helix *Ban User* (`POST /helix/moderation/bans`) needs
+ * `moderator:manage:banned_users`. The delete and clear-user-messages
+ * EventSub subscriptions need nothing new: `user:read:chat`, the reader's.
+ */
+export const TWITCH_SCOPE_READ_MODERATED = 'user:read:moderated_channels';
+export const TWITCH_SCOPE_BAN = 'moderator:manage:banned_users';
+
+/**
  * Kick OAuth scopes the provider spends: both the login and link flows
  * request identity + own-channel read (the owner-channel fetch needs
  * `channel:read`; it feeds the relay's character-form resolve). The
@@ -6186,12 +6298,21 @@ export type RelaySpeaker =
       kind: 'external';
       service: 'twitch' | 'youtube' | 'kick';
       externalName: string;
+      /**
+       * The chatter's stable id on the platform (a Twitch user id) — what
+       * a sanction on an unlinked chatter attaches to and what a platform
+       * ban retracts by (moderation-go-live N17). Absent when the transport
+       * gave none.
+       */
+      externalId?: string;
     }
   | {
       kind: 'external-linked';
       service: 'twitch' | 'youtube' | 'kick';
       externalName: string;
       ref: StuffRef;
+      /** See the `external` arm. */
+      externalId?: string;
     };
 
 /**
@@ -6210,4 +6331,10 @@ export interface RelayMessagePayload {
   speaker: RelaySpeaker;
   text: string;
   egress?: boolean;
+  /**
+   * The line's own id on its platform, service-prefixed (`twitch:<message
+   * id>`) — what a platform delete retracts by (moderation-go-live D10).
+   * Also on the frame's `meta.relayId`.
+   */
+  relayId?: string;
 }

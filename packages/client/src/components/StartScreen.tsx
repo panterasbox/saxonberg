@@ -95,6 +95,8 @@ import {
 import { Latest } from "./front/Latest";
 import { ComingUp } from "./front/ComingUp";
 import { Archive } from "./front/Archive";
+import { Conduct } from "./front/Conduct";
+import { ModerationLog } from "./front/ModerationLog";
 import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
@@ -363,6 +365,11 @@ export const StartScreen: React.FC = () => {
   // ⭐ `?archive` shows every notice in place of the bands (D31) — read
   // once, at mount: the archive and its back link are full navigations.
   const [archive] = useState(() => new URLSearchParams(window.location.search).has("archive"));
+  // ⭐ `?conduct` and `?moderation` (moderation-go-live W5): the conduct code
+  // and the public moderation log, readable signed out — the same views of
+  // the front page, read once at mount.
+  const [conduct] = useState(() => new URLSearchParams(window.location.search).has("conduct"));
+  const [moderation] = useState(() => new URLSearchParams(window.location.search).has("moderation"));
   const cameFrom = cameFromLine();
   const order = providerOrder(arrival().carrier, lastProvider());
   const guestWatches = arrivalWatching(show, useStore((s) => s.playerClosed)) !== null;
@@ -449,12 +456,10 @@ export const StartScreen: React.FC = () => {
         </FrontInner>
       </IdentityBand>
 
-      {archive ? (
+      {archive || conduct || moderation ? (
         <NewsBand id="fp-archive-band">
           <FrontInner>
-            <NewsMain>
-              <Archive />
-            </NewsMain>
+            <NewsMain>{archive ? <Archive /> : conduct ? <Conduct /> : <ModerationLog />}</NewsMain>
           </FrontInner>
         </NewsBand>
       ) : (
@@ -574,6 +579,14 @@ export const StartScreen: React.FC = () => {
             : null}
           <a href="https://gitlab.com/panterasbox/saxonberg" target="_blank" rel="noreferrer">
             Source (AGPL)
+          </a>
+          {/* ⭐ The conduct code and the public log (moderation-go-live W5):
+              always real — the game serves both. */}
+          <a href="/?conduct" data-testid="footer-conduct">
+            Conduct code
+          </a>
+          <a href="/?moderation" data-testid="footer-moderation-log">
+            Moderation log
           </a>
           {/* ⭐ Operator-set (front-page-sources D29): each only when its
               front.* setting holds an https: URL — never a placeholder. */}

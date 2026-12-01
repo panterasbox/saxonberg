@@ -242,6 +242,22 @@ streamer's client redacts exactly these while on air
 ([livestream.md](./livestream.md)), and the record layer keeps tags, so a
 backfilled tell redacts too.
 
+## Moderation — asked by the speaker, before the send
+
+Every send here asks the speaker's own admission question first
+(`ModeratedMixin`; see [moderation.md](./moderation.md)): the host's filter
+(a **1:1 `dm` is exempt**; a group DM is not), any act covering the speaker
+at the node (a `dm` lands at `realm`), node modes, automod. The refusal is
+thrown before anything is delivered or held.
+
+**Block** is answered by the model: `CommsMixin.unreachableAmong(targets)`
+names the recipients who block the sender, and `dm` (asked **before**
+`sendOrHold`, re-running the view's own target spec through the cardinality
+policy), `tell`, `reply` (blockers dropped) and a group-DM invitation each
+read **exactly as for someone not in the world** — the envelopes are equal.
+**Ignore** is the recipient's: the frame is dropped in `Avatar.filterMessage`
+and never held, recorded or backfilled. See [contacts.md](./contacts.md).
+
 ## Relation to messaging and chat
 
 Comms is a **source** feeding the [messaging](./messaging.md)

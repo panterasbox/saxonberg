@@ -39,6 +39,7 @@ import { StuffApi } from '../../api/stuff';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
 import { SchemaDoc } from '../../lib/persistence/SchemaDoc';
 import type { FieldMeta } from '../../lib/mixin';
+import type { ConductCode } from '../../api/moderation';
 
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 // ── The parsed shape of `author-surface.json` (the build artifact the
@@ -1148,5 +1149,62 @@ async function loadConceptTopics(): Promise<HelpTopic[]> {
       source: { subdivision: "commands", ref: `concept:${key}` },
     });
   }
+  // ⭐ `help conduct` — now bare `conduct` (moderation-go-live W5, W11): the conduct code is a
+  // second harvested document — read by PATH through `ModerationApi`, the
+  // one reader that knows which path is in force — so the rulebook and the
+  // code a sanction cites are one text, never a copy.
+  if (!out.some((t) => t.id === "concept.conduct")) {
+    const conduct = await loadConductTopic();
+    if (conduct) out.push(conduct);
+  }
   return out;
+}
+
+/**
+ * The conduct code as the `concept.conduct` topic: its preamble, every
+ * rule by its number (a retired rule keeps its number, marked), what it
+ * does not cover and how it is enforced. Absent before the code is
+ * installed.
+ *
+ * @nothing no store (a unit world, pre-boot) or no code installed at the path the setting names.
+ */
+async function loadConductTopic(): Promise<HelpTopic | null> {
+  let code: ConductCode | null = null;
+  try {
+    const { ModerationApi } = await import("../../api/moderation");
+    code = await ModerationApi.conduct();
+  } catch {
+    // @quiet no store (pre-boot, a unit test): the rulebook goes on without it.
+    return null;
+  }
+  if (code === null) return null;
+  const rules = code.rules.map((r) =>
+    r.retired ? `${r.number}. (retired) ${r.title}` : `${r.number}. ${r.title} ${r.text}`.trim(),
+  );
+  const body = [
+    `${code.title} — ${code.status}`,
+    "",
+    code.applies,
+    "",
+    code.preamble,
+    "",
+    ...rules,
+    "",
+    `What this code does not cover: ${code.notCovered}`,
+    "",
+    `How it's enforced: ${code.enforcement}`,
+    "",
+    "Cite a rule by its number: `conduct report --rule 2`, `mod mute --rule 2`. The public log of every act is `conduct log`.",
+  ].join("\n");
+  return {
+    id: "concept.conduct",
+    kind: "concept",
+    title: code.title,
+    summary: "The rules every place Saxonberg gathers keeps, by number — what a report and a sanction cite.",
+    keywords: ["conduct", "rules", "code", "moderation"],
+    body: Mml.escape(body),
+    relations: [],
+    spoiler: false,
+    source: { subdivision: "commands", ref: "concept:conduct" },
+  };
 }

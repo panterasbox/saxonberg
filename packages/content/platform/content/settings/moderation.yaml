@@ -1,0 +1,72 @@
+# moderation — application settings shipped by the platform pack (the
+# `settings` kind: merge-missing — a key the app_settings singleton lacks is
+# merged in; a value the operator changed via `config` is never touched).
+#
+# Every one is the code's (tier B), set through the Prime Minister's
+# `config`. Durations are written as moderation writes them: `10m`, `1d`,
+# `2w`. See docs/subsystems/moderation.md.
+settings:
+  # The realm's enforcer (D5): the organization whose seats reach
+  # everywhere. Named TO it here, never declared by a row.
+  - key: moderation.realmOrganization
+    value: /compact/constabulary
+  # The conduct code, read by path.
+  - key: moderation.conductPath
+    value: /platform/conduct/current
+
+  # Holds and sentences (moderation-slate § 14a): no hold outlives the
+  # backstop; the judge's act over `sentenceOver` is a sentence.
+  - key: moderation.holdBackstop
+    value: 14d
+  - key: moderation.sentenceOver
+    value: 1d
+  # Act now, cite after (D17).
+  - key: moderation.citeWindow
+    value: 10m
+
+  # The defaults `help` names (P15).
+  - key: moderation.default.mute
+    value: 10m
+  - key: moderation.default.ban
+    value: 1d
+  - key: moderation.default.network
+    value: 7d
+
+  # A report copies this many of the reporter's own delivered lines (D14).
+  - key: moderation.report.evidenceLines
+    value: "20"
+
+  # Automod (D16). Flood: a bucket per person per node.
+  - key: moderation.automod.flood.burst
+    value: "5"
+  - key: moderation.automod.flood.perMinute
+    value: "12"
+  # A first-hour account: a smaller bucket, and no links.
+  - key: moderation.automod.newAccount.burst
+    value: "3"
+  - key: moderation.automod.newAccount.perMinute
+    value: "4"
+  - key: moderation.automod.newAccount.window
+    value: 1h
+  - key: moderation.automod.repeats
+    value: "3"
+  - key: moderation.automod.window
+    value: 1m
+  - key: moderation.automod.slowHold
+    value: 1m
+  # The circuit breaker: a node's rate, or its new-account rate, over these.
+  - key: moderation.automod.breaker.nodePerMinute
+    value: "60"
+  - key: moderation.automod.breaker.newAccountsPerMinute
+    value: "20"
+  - key: moderation.automod.breaker.mode
+    value: slow
+  - key: moderation.automod.hostFilterFlags
+    value: "3"
+  # The bounds `mod dial` moves the numeric automod dials within.
+  - key: moderation.automod.bounds
+    value: '{"moderation.automod.flood.burst":[1,50],"moderation.automod.flood.perMinute":[1,120],"moderation.automod.newAccount.burst":[1,20],"moderation.automod.newAccount.perMinute":[1,60],"moderation.automod.repeats":[2,20],"moderation.automod.breaker.nodePerMinute":[5,1000],"moderation.automod.breaker.newAccountsPerMinute":[2,500],"moderation.automod.hostFilterFlags":[1,20]}'
+
+  # How long a seat holder's Twitch-moderator read is cached (D10).
+  - key: moderation.twitch.modCacheS
+    value: "300"

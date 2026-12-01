@@ -1,0 +1,8 @@
+# `mod ban` / `mod mute` given two options that ask for different things —
+# `--account` with `--network` (or `--character` with either), `--slow` with
+# `--emote-only`: refused rather than one quietly winning
+# (moderation-go-live D25).
+facts:
+  flags: text
+says: "{{ flags }} ask for different things — give one."
+topic: shell.error

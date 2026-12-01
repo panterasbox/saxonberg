@@ -46,7 +46,34 @@ are a fresh reviewer who has not seen the build*. ⭐ Start with
 and B question, checked against the diff — above all P1, *every new
 mixin, Api, class, hook, registry and document kind, and what was
 already doing its job*. A question the build skipped is found here or
-in the owner's review; here is cheaper. Then look for:
+in the owner's review; here is cheaper.
+
+⭐⭐ **And spawn an independent audit — every time, unprompted.** The session
+that built the branch reads it anchored on its own intent; a fresh reader does
+not. Start one read-only agent (it edits nothing, runs no suite, boots
+nothing) in parallel with your own pass. Give it the diff, `review-questions.md`
+and the antipatterns for the areas touched — **the code, not your conclusions**
+— and ask it for findings ranked most severe first, each marked CONFIRMED (it
+read the code path) or PLAUSIBLE. Always include these asks:
+
+- **privacy** — any path by which a person's identity, account, address, a
+  reporter, or someone's private lines reach a reader who should not have
+  them (an Api return, a route, a log line, an envelope, a reply that names
+  someone);
+- **open gates** — new Api statics or methods with no `@CallSecurity`, or a
+  policy looser than its doc;
+- **leftovers** — dead code and stale names from approaches review replaced;
+- **P5 and P17** — controllers deciding, and events or broadcasts wider than
+  their audience.
+
+Verify each CONFIRMED finding in the code yourself before acting on it, fix in
+place, and put any finding that needs a values call to the owner. *Evidence:*
+moderation go-live !755 — after review and a 24/24 drive, the audit found that
+ignoring someone by line printed an anonymous speaker's real name, five
+ungated statics that let any script link alts by account key, and other
+people's DMs copied into report evidence.
+
+Then look for:
 
 - **Bad smells that crept in during MR iteration.** Casts (`as any`,
   `as unknown as X`), commented-out code, stub comments
@@ -115,6 +142,10 @@ in the owner's review; here is cheaper. Then look for:
 Fix issues in place. Don't open a separate branch.
 
 ### 2. The drive — prove it runs
+
+⭐ **Fix, fix, fix — then verify** ([build § *Fix, fix, fix*](../build/SKILL.md)): collect every failure the sweep
+finds, triage blocking vs deferred (a `deferred` issue for what does not block), fix the batch, and re-run each
+expensive check **once** after it — never fix-test-fix-test.
 
 ⭐⭐ **Tests build state; they never use it.** Every build that was
 driven found defects the suite could not: cooking 6, textiles 3, and

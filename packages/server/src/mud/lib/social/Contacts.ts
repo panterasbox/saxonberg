@@ -36,6 +36,7 @@ import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
 import { StuffApi } from '../../api/stuff';
+import { PlayerApi } from '../../api/player';
 import type { Stuff } from '../stuff/Stuff';
 import { Group } from './Group';
 import type { GroupChangeHandle } from './GroupProvider';
@@ -109,7 +110,41 @@ export interface Contacts {
   renameContactLabel(oldLabel: string, newLabel: string): number;
   /** All stored entries (read-only snapshot). */
   allContacts(): readonly ContactEntry[];
+  /**
+   * ⭐ Is `speaker` on your `ignored` list (moderation-go-live D9)? Their
+   * speech stops reaching you, and they are never told. Matched through
+   * the speaker's OWN account — any character of theirs answers for an
+   * entry for one — so an alt does not evade, and nothing about another
+   * account is stored on yours.
+   */
+  ignores(speaker: Stuff): boolean;
+  /**
+   * Put one character on a list, or (`lift`) take them off it — what
+   * `contacts ignore` and `contacts block` ask (D9). The answer says what changed:
+   * `added`, `already` (on it before), `lifted`, `absent` (was not on it).
+   */
+  listPerson(label: string, playerId: string, lift?: boolean): ListOutcome;
+  /**
+   * ⭐ Is `sender` on your `blocked` list (D9)? Their DMs, their emotes
+   * from elsewhere and their group-DM invitations do not reach you, and
+   * to them it reads exactly as though you were not in the world. Matched
+   * the way {@link Contacts.ignores} is.
+   */
+  blocks(sender: Stuff): boolean;
 }
+
+/** What {@link Contacts.listPerson} did. */
+export type ListOutcome = 'added' | 'already' | 'lifted' | 'absent';
+
+/**
+ * The two lists that change DELIVERY rather than display (D9). Reserved:
+ * each stands even empty, beside `friends` and `foes` (which are lenses).
+ */
+export const IGNORED_LIST = 'ignored';
+export const BLOCKED_LIST = 'blocked';
+
+/** Lists that stand even with nobody on them. */
+const RESERVED_LISTS: ReadonlySet<string> = new Set(['friends', 'foes', IGNORED_LIST, BLOCKED_LIST]);
 
 export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class ContactsMixin extends RelatingMixin(Base) implements Contacts {
@@ -221,6 +256,45 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this._contacts;
     }
 
+    /* ── ignore and block: two lists that change delivery (moderation-go-live D9) ── */
+
+    public listPerson(label: string, playerId: string, lift = false): ListOutcome {
+      if (lift) return this.removeContact('avatar', playerId, label) ? 'lifted' : 'absent';
+      return this.addContact({ kind: 'avatar', playerId, label, source: 'self', addedAt: Date.now() })
+        ? 'added'
+        : 'already';
+    }
+
+    public ignores(speaker: Stuff): boolean {
+      return this.lists(IGNORED_LIST, speaker);
+    }
+
+    public blocks(sender: Stuff): boolean {
+      return this.lists(BLOCKED_LIST, sender);
+    }
+
+    /**
+     * Is `who` on the list `label`? A player matches by any character of
+     * their account (their own `getUser().playerIds`, read off them — the
+     * entry itself names one character); anyone else by identity path.
+     * Asked on every delivery, so the empty list answers first.
+     */
+    private lists(label: string, who: Stuff): boolean {
+      const entries = this.contactsByLabel(label);
+      if (entries.length === 0) return false;
+      if (who === (this as unknown as Stuff)) return false;
+      const identity = who.getIdentityPath() ?? '';
+      const ids = new Set<string>();
+      if (identity.startsWith(`${AVATAR_IDENTITY_ROOT}/`)) {
+        ids.add(identity.slice(AVATAR_IDENTITY_ROOT.length + 1));
+      }
+      if (PlayerApi.isAvatarStuff(who)) {
+        ids.add(who.getPlayerId());
+        for (const id of who.getUser()?.playerIds ?? []) ids.add(id);
+      }
+      return entries.some((e) => (e.kind === 'avatar' ? ids.has(e.playerId) : e.templatePath === identity));
+    }
+
     /* ── the managed groups you belong to, resident (D-B11) ── */
 
     /** The groups as last read — transient, never captured. */
@@ -296,11 +370,12 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * A list's durable group ref (`contacts:<you>:<label>`) — what `notify`
-     * stores. `friends` and `foes` are reserved lists and stand even empty.
+     * stores. `friends`, `foes`, `ignored` and `blocked` are reserved lists
+     * and stand even empty.
      */
     public groupRefOf(name: string, asker: Stuff | null): string | null {
       const self = this as unknown as Stuff;
-      if (asker === self && (this.contactsByLabel(name).length > 0 || name === 'friends' || name === 'foes')) {
+      if (asker === self && (this.contactsByLabel(name).length > 0 || RESERVED_LISTS.has(name))) {
         const playerId = self.getPlayerId();
         if (playerId) return `contacts:${playerId}:${name}`;
       }

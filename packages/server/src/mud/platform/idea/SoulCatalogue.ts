@@ -117,6 +117,14 @@ export default class SoulCatalogue extends SoulCatalogueBase {
   /** Search term (verb, tag, or `searchTerms` entry) → canonical verbs. */
   private bySearchTerm: Map<string, Set<string>> = new Map();
 
+  /**
+   * ⭐ Vocabulary path → its words (moderation-go-live D15): an `enum`
+   * slot's `emote-vocabulary` document, read by path the first time a slot
+   * names it and kept here. Dropped with the emote cache, so `soul reload`
+   * (or a live edit of an emote) re-reads it.
+   */
+  private vocabularies: Map<string, readonly string[]> = new Map();
+
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.warmCache();
   }
@@ -138,6 +146,7 @@ export default class SoulCatalogue extends SoulCatalogueBase {
         console.warn(`SoulCatalogue: skipping ${doc.getPath()}: ${(err as Error).message}`);
         continue;
       }
+      await this.attachVocabularies(e);
       map.set(e.verb, e);
     }
     this.cache = map;
@@ -151,11 +160,13 @@ export default class SoulCatalogue extends SoulCatalogueBase {
   @CallSecurity(SoulApiCallers)
   public invalidateCache(): void {
     this.cache = null;
+    this.vocabularies = new Map();
   }
 
   /** ⭐ The emote kind's service: an edited emote drops the cache; the next read re-warms. */
   public forget(_paths?: readonly string[]): void {
     this.cache = null;
+    this.vocabularies = new Map();
   }
 
   /** An emote document's meaning, checked at install and at every save. */
@@ -279,6 +290,7 @@ export default class SoulCatalogue extends SoulCatalogueBase {
         name,
         kind: spec.kind,
         required: spec.optional !== true,
+        ...(spec.kind === 'enum' && spec.open === true ? { open: true } : {}),
         ...(spec.scope !== undefined ? { scope: spec.scope } : {}),
       })),
     }));
@@ -309,6 +321,7 @@ export default class SoulCatalogue extends SoulCatalogueBase {
     record.valence = spec.valence ?? 0;
     record.path = `${EMOTE_MINT_BRANCH}/${record.verb}`;
     await DocumentApi.save(record.path, EMOTE_KIND, record.toData());
+    await this.attachVocabularies(record);
     map.set(record.verb, record);
     this.bySearchTerm = buildSearchIndex(map);
     return record;
@@ -353,6 +366,7 @@ export default class SoulCatalogue extends SoulCatalogueBase {
     const next = Emote.fromData(data, existing.path);
 
     await DocumentApi.save(next.path, EMOTE_KIND, next.toData());
+    await this.attachVocabularies(next);
     map.set(next.verb, next);
     this.bySearchTerm = buildSearchIndex(map);
     return next;
@@ -385,6 +399,29 @@ export default class SoulCatalogue extends SoulCatalogueBase {
         'SoulCatalogue is a system singleton and cannot be destructed; ' +
         'use forceDestruct (admin-gated) if you really mean it',
     };
+  }
+
+  /**
+   * Give an emote the words of every vocabulary its `enum` slots name. A
+   * vocabulary that is not installed is said once and admits nothing —
+   * every fill of its slot then reads as the person's own words, which
+   * fails closed for an emote-only hold and changes nothing for anyone
+   * else.
+   */
+  private async attachVocabularies(e: Emote): Promise<void> {
+    for (const path of e.vocabularyPaths()) {
+      let words = this.vocabularies.get(path);
+      if (words === undefined) {
+        const doc = await DocumentApi.read(path);
+        const raw = doc?.getData().words;
+        words = Array.isArray(raw) ? raw.filter((w): w is string => typeof w === 'string') : [];
+        if (doc === null) {
+          console.warn(`SoulCatalogue: vocabulary ${path} (named by '${e.verb}') is not installed; it admits no word`);
+        }
+        this.vocabularies.set(path, words);
+      }
+      e.attachVocabulary(path, words);
+    }
   }
 
   private async ensureCache(): Promise<Map<string, Emote>> {

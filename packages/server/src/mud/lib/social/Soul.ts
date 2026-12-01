@@ -254,6 +254,19 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     emote(emote: Emote, opts?: EmoteOptions): void {
+      // ⭐ The admission question (moderation-go-live D2): a catalog emote's
+      // bytes are authored, but a slot filled with the person's own words
+      // is not — those are the free slots an emote-only hold refuses.
+      const actor = this as unknown as Stuff;
+      if (MixinApi.isModerated(actor)) {
+        // A `free` fill, or an open enum's fill from outside its list
+        // (D15) — a manner from the vocabulary is authored bytes.
+        const freeSlots = emote.freeSlotsOf(opts?.fills ?? {});
+        // The words in those slots are the person's own: the host's filter reads them.
+        const fills = freeSlots.map((slot) => opts?.fills?.[slot] ?? '');
+        const refused = actor.expressionRefusal({ kind: 'emote', text: null, freeSlots, fills, private: false });
+        if (refused) throw refused;
+      }
       this.sendEmoteScenes(
         this.renderEmote(emote, opts),
         { verb: emote.verb, emoji: emote.emoji, tags: emote.tags },
@@ -268,6 +281,12 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     emoteFree(text: string, target?: Stuff, inReactionTo?: string): void {
+      // A free-form emote is every byte typed (D2).
+      const actor = this as unknown as Stuff;
+      if (MixinApi.isModerated(actor)) {
+        const refused = actor.expressionRefusal({ kind: 'emote', text, freeSlots: [], private: false });
+        if (refused) throw refused;
+      }
       this.sendEmoteScenes(
         this.renderFreeForm(text, target),
         { freeForm: true, text },
@@ -345,6 +364,10 @@ export function SoulMixin<TBase extends MixinConstructor>(Base: TBase) {
         // The sender's half of "a tuner at both ends". Skip, not refuse:
         // an untuned actor here is an NPC (players are refused upstream).
         if (!MixinApi.isActive(actor, 'AetherMixin')) return;
+        // ⭐ Never to someone elsewhere who blocks the actor (moderation-go-
+        // live D9). The binder already treats them as not in the world; this
+        // is the model's own floor for a caller that bound the target itself.
+        if (MixinApi.isContacts(target) && target.blocks(actor)) return;
         MessageApi.scene(actor)
           .topic('act.emote')
           .modality('emotive-esp')

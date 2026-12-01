@@ -281,7 +281,8 @@ describe('the real tree', () => {
 
   it('describes every collection in the vocabulary', () => {
     expect(audit()).toEqual([]);
-    // 49 since the location-graph build added `location_graph`.
-    expect(Object.values(Collections).length).toBe(49);
+    // 51 since moderation-go-live W0 added `moderation_events` and
+    // `account_addresses` (49 since the location-graph build).
+    expect(Object.values(Collections).length).toBe(51);
   });
 });

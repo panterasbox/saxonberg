@@ -4,11 +4,12 @@ controller: /platform/idea/cmd/governance/OfficeListController
 description: "Inspect government offices; the founder hands seats off"
 help: |
   The seats of government — a fixed apparatus of named offices, each held
-  by a single officeholder. There are eight: the Prime Minister, the three
+  by a single officeholder. There are nine: the Prime Minister, the three
   House Speakers (Producer / Capital / Consumer), the Governor of the
   Central Bank, the Minister of Finance (the Treasury), the Minister of
-  Trade (the trades and the commons) and the Registrar of Corporations
-  (the corpos' committees). Offices seat characters, never accounts. Every
+  Trade (the trades and the commons), the Registrar of Corporations (the
+  corpos' committees) and the High Constable (the Constabulary — see
+  `help mute`). Offices seat characters, never accounts. Every
   office is held by default by the founder's Compact character (see
   `help compact`) until it is explicitly handed off; vacating a seat
   reverts it to that default.

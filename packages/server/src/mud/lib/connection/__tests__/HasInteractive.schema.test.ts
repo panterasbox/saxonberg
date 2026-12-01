@@ -71,6 +71,7 @@ const DECLARED = [
   'cockpit.shelf',
   'stream.state',
   'stream.foreground',
+  'moderates',
 ];
 
 /** Keys that live with the session, never with the character. */
@@ -81,6 +82,7 @@ const TRANSIENT = [
   'cockpit.tuned',
   'stream.state',
   'stream.foreground',
+  'moderates',
 ];
 
 /**
@@ -94,13 +96,13 @@ const walked = (
 ): ClientStateSchemaEntry[] => host.walkedSchema();
 
 describe('⭐ the client-state schema', () => {
-  it('our client declares exactly the nineteen keys', () => {
+  it('our client declares exactly the twenty keys', () => {
     expect(walked(makeStuff(() => new ClientHostFixture())).map((e) => e.key).sort()).toEqual(
       [...DECLARED].sort(),
     );
   });
 
-  it('six keys are transient and the rest persist', () => {
+  it('seven keys are transient and the rest persist', () => {
     const transient = walked(makeStuff(() => new ClientHostFixture()))
       .filter((e) => e.transient === true)
       .map((e) => e.key)

@@ -16,6 +16,7 @@ import { FieldWorkController, FIELD_TOPIC } from './FieldWorkController';
 import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/command';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
+import { ModerationApi } from '@saxonberg/server/mud/api/moderation';
 import { Share } from '../../../lib/Share';
 
 interface MarkModel extends CommandModel {
@@ -42,6 +43,9 @@ export default class MarkController extends FieldWorkController {
       this.decline(context, Mml.compose`Mark a field called what?`, 'no-name');
       return;
     }
+    // A field's name is read by everyone who walks it: the host's filter (moderation D12).
+    const filtered = ModerationApi.hostFilterRefusal(name);
+    if (filtered !== null) return this.refuse(context, filtered);
     const share = new Share(model.share);
     if (!share.isReadable()) {
       this.decline(

@@ -2692,6 +2692,54 @@ export const AppSettingKeys = {
   /** Potash — the share of a leach's alkali each °dH of the water wastes
    * (potash D6): hard water spends alkali on its own lime. */
   potashLyeHardnessWastePerDgh: "potash.lye.hardnessWastePerDgh",
+  /** Moderation — the organization whose seats reach the REALM (D5). Named TO the Constabulary by a setting rather than declared BY a row, so no row's author can grant themselves the realm. */
+  moderationRealmOrganization: "moderation.realmOrganization",
+  /** Moderation — the conduct code's document path, read by path (D21). */
+  moderationConductPath: "moderation.conductPath",
+  /** Moderation — the two-week backstop: no hold outlives it (a duration, `14d`). */
+  moderationHoldBackstop: "moderation.holdBackstop",
+  /** Moderation — an act by the judge longer than this is a sentence (a duration, `1d`). */
+  moderationSentenceOver: "moderation.sentenceOver",
+  /** Moderation — act now, cite after: how long an act may gain its rule (D17; `10m`). */
+  moderationCiteWindow: "moderation.citeWindow",
+  /** Moderation — a mute's length when `--for` is not given (`10m`). */
+  moderationDefaultMute: "moderation.default.mute",
+  /** Moderation — a character or place ban's length when `--for` is not given (`1d`). */
+  moderationDefaultBan: "moderation.default.ban",
+  /** Moderation — a network ban's length when `--for` is not given (`7d`). */
+  moderationDefaultNetwork: "moderation.default.network",
+  /** Moderation — how many of the reporter's delivered lines a report copies (D14). */
+  moderationReportEvidenceLines: "moderation.report.evidenceLines",
+  /** Automod — lines one person may send to one node in a burst. */
+  moderationAutomodFloodBurst: "moderation.automod.flood.burst",
+  /** Automod — the flood bucket's refill, in lines a minute. */
+  moderationAutomodFloodPerMinute: "moderation.automod.flood.perMinute",
+  /** Automod — a first-hour account's smaller burst. */
+  moderationAutomodNewAccountBurst: "moderation.automod.newAccount.burst",
+  /** Automod — a first-hour account's refill, in lines a minute. */
+  moderationAutomodNewAccountPerMinute: "moderation.automod.newAccount.perMinute",
+  /** Automod — how long an account counts as new (`1h`): the smaller bucket, and no links. */
+  moderationAutomodNewAccountWindow: "moderation.automod.newAccount.window",
+  /** Automod — the same line this many times inside the window is a repeat. */
+  moderationAutomodRepeats: "moderation.automod.repeats",
+  /** Automod — the window the repeat and the host-filter counts look back over (`1m`). */
+  moderationAutomodWindow: "moderation.automod.window",
+  /** Automod — how long the self-ending slow hold on a flooder lasts (`1m`). */
+  moderationAutomodSlowHold: "moderation.automod.slowHold",
+  /** Automod — the circuit breaker: lines a minute at one node that trip it. */
+  moderationAutomodBreakerNodePerMinute: "moderation.automod.breaker.nodePerMinute",
+  /** Automod — the circuit breaker: new-account lines a minute at one node that trip it. */
+  moderationAutomodBreakerNewAccountsPerMinute: "moderation.automod.breaker.newAccountsPerMinute",
+  /** Automod — what a tripped breaker puts the node in: `slow` or `emote-only`. */
+  moderationAutomodBreakerMode: "moderation.automod.breaker.mode",
+  /** Automod — host-filter refusals inside the window that write a flag. */
+  moderationAutomodHostFilterFlags: "moderation.automod.hostFilterFlags",
+  /** Automod — the `[min, max]` each numeric automod dial may be tuned within by `mod dial` (JSON, keyed by the dial's key). */
+  moderationAutomodBounds: "moderation.automod.bounds",
+  /** Moderation — seconds a seat holder's Twitch-moderator read is cached (D10). */
+  moderationTwitchModCacheS: "moderation.twitch.modCacheS",
+  /** Moderation — TEST WORLD ONLY: ms the moderation clock runs ahead of the wall clock (`testharness sanction-clock`). Never read outside a test world, and never seeded. */
+  moderationTestClockOffset: "moderation.testClockOffset",
 } as const;
 
 /**
@@ -3399,6 +3447,33 @@ export const AppSettingTiers: Readonly<
   waterWeakDrawL: "B",
   waterMainPressureHeadM: "B",
   constructionStoreyHeightM: "B",
+  // Moderation (moderation-go-live): every dial is the code's (B) — the
+  // Prime Minister's `config`; `mod dial` moves the automod dials only
+  // inside `moderation.automod.bounds`, and logs it.
+  moderationRealmOrganization: "B",
+  moderationConductPath: "B",
+  moderationHoldBackstop: "B",
+  moderationSentenceOver: "B",
+  moderationCiteWindow: "B",
+  moderationDefaultMute: "B",
+  moderationDefaultBan: "B",
+  moderationDefaultNetwork: "B",
+  moderationReportEvidenceLines: "B",
+  moderationAutomodFloodBurst: "B",
+  moderationAutomodFloodPerMinute: "B",
+  moderationAutomodNewAccountBurst: "B",
+  moderationAutomodNewAccountPerMinute: "B",
+  moderationAutomodNewAccountWindow: "B",
+  moderationAutomodRepeats: "B",
+  moderationAutomodWindow: "B",
+  moderationAutomodSlowHold: "B",
+  moderationAutomodBreakerNodePerMinute: "B",
+  moderationAutomodBreakerNewAccountsPerMinute: "B",
+  moderationAutomodBreakerMode: "B",
+  moderationAutomodHostFilterFlags: "B",
+  moderationAutomodBounds: "B",
+  moderationTwitchModCacheS: "B",
+  moderationTestClockOffset: "B",
 };
 
 export type AppSettingKey =

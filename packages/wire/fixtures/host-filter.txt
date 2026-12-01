@@ -1,0 +1,10 @@
+# The host-filter FIXTURE (moderation-go-live D12): INVENTED tokens only.
+# ⛔ No real slur is committed anywhere in this repository. The wire world
+# points HOST_FILTER_FILE here (packages/wire/src/runner/boot.ts); the real
+# list is the operator's file, set in deployment and never checked in.
+#
+# The Scunthorpe case is `Scunzorpe`: a town whose name contains `zorp`
+# must pass — whole tokens, never substrings.
+zorp
+blicket
+quazzle

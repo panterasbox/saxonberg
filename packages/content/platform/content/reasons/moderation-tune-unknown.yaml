@@ -1,0 +1,7 @@
+# `mod dial <dial>` naming something that is not one of automod's
+# tunable dials (the keys of `moderation.automod.bounds`).
+facts:
+  key: text
+  keys: text
+says: "'{{ key }}' is not a dial you can tune. Automod's dials: {{ keys }}."
+topic: shell.error

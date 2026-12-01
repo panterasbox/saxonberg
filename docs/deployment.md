@@ -523,6 +523,28 @@ KICK_WEBHOOK_URL         # the public webhook URL for Kick chat delivery —
                          #   tunnel needed.
 ```
 
+Moderation (see [moderation.md](./subsystems/moderation.md)):
+
+```
+HOST_FILTER_FILE         # path to the host's slur list on the box, one
+                         #   entry a line (`#` comments). Kept OUT of the
+                         #   repo. Read once per process; unset warns once
+                         #   and filters nothing; unreadable logs an error
+                         #   once and filters nothing. SSM-materialized
+                         #   with the rest of the config.
+```
+
+⛔ **Addresses are the operator's alone.** `account_addresses` (the signup
+address and the last sign-in, per account) has no Api read and no verb. The
+one read is a script run on the box with the database credentials:
+
+```bash
+cd packages/server && npx tsx scripts/moderation-addresses.ts <character name>
+```
+
+It prints every account answering to the stored name, its addresses and the
+network bans that hold them.
+
 Test/E2E-only (never set in production):
 
 ```

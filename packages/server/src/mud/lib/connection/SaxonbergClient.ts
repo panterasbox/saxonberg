@@ -677,6 +677,21 @@ export function SaxonbergClientMixin<
             : 'must be null or a stream-state object',
       },
       {
+        key: 'moderates',
+        // ⭐ Whether the person holds a seat with a moderation grant
+        // (moderation-go-live W9) — the line menu offers **Moderate** when
+        // it does. Server-written by `Avatar.refreshModerates` at entry and
+        // at a hire; transient because the seat is the truth and this is
+        // its projection for one client. A hint only: every act is gated
+        // on the seat again, so a client that writes it gains nothing.
+        transient: true,
+        defaultValue: false,
+        description:
+          'Whether you hold a seat that may moderate — the line menu ' +
+          'offers Moderate when you do. Server-written; transient.',
+        validator: (v) => (typeof v === 'boolean' ? true : 'must be a boolean'),
+      },
+      {
         key: 'stream.foreground',
         // ⭐ What the client reports about where it is (broadcast-ready D6)
         // — Saxonberg in front, another tab, another app — and nothing

@@ -1,0 +1,5 @@
+# An act by name with no node named (P15: never guessed).
+facts:
+  act: text
+says: "Say where to {{ act }} them: --in <channel>, --at <place>, or --realm."
+topic: shell.error

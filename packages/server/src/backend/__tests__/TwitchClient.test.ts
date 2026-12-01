@@ -224,4 +224,53 @@ describe('TwitchClient', () => {
     fetchMock.mockResolvedValueOnce(okJson({ data: [] }));
     expect(await client.resolveUser('nope', 'tok')).toBeNull();
   });
+
+  // ⭐ moderation-go-live D10 — the two Helix moderation calls.
+
+  it('moderates: the channel login when Get Moderated Channels lists the channel (by id or login), paging on', async () => {
+    fetchMock
+      .mockResolvedValueOnce(okJson({ data: [{ broadcaster_id: 'b-1', broadcaster_login: 'other' }], pagination: { cursor: 'c1' } }))
+      .mockResolvedValueOnce(okJson({ data: [{ broadcaster_id: 'b-2', broadcaster_login: 'Bobalu' }], pagination: {} }));
+    expect(await client.moderates('mod-1', { login: 'bobalu' }, 'mod-tok')).toBe('Bobalu');
+    const first = String(fetchMock.mock.calls[0]![0]);
+    expect(first).toContain('/helix/moderation/channels?user_id=mod-1');
+    expect(String(fetchMock.mock.calls[1]![0])).toContain('after=c1');
+    const init = fetchMock.mock.calls[0]![1] as RequestInit;
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer mod-tok');
+  });
+
+  it('moderates: false when the list ends without it; null when Twitch will not say', async () => {
+    fetchMock.mockResolvedValueOnce(okJson({ data: [{ broadcaster_id: 'b-1' }], pagination: {} }));
+    expect(await client.moderates('mod-1', { id: 'b-9' }, 'tok')).toBe(false);
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({}) } as unknown as Response);
+    expect(await client.moderates('mod-1', { id: 'b-9' }, 'tok')).toBeNull();
+  });
+
+  it('banUser: a timeout carries its duration (clamped to two weeks), a ban none; never throws', async () => {
+    fetchMock.mockResolvedValueOnce(okJson({ data: [] }));
+    const r = await client.banUser({ broadcasterId: 'b-1', moderatorId: 'm-1', userId: 'u-1', token: 't', durationS: 99_999_999, reason: 'rule 2' });
+    expect(r).toEqual({ ok: true, status: 200 });
+    const [url, init] = fetchMock.mock.calls[0]! as [string, RequestInit];
+    expect(url).toContain('/helix/moderation/bans?broadcaster_id=b-1&moderator_id=m-1');
+    expect(JSON.parse(String(init.body))).toEqual({ data: { user_id: 'u-1', duration: 1_209_600, reason: 'rule 2' } });
+
+    fetchMock.mockResolvedValueOnce(okJson({ data: [] }));
+    await client.banUser({ broadcasterId: 'b-1', moderatorId: 'm-1', userId: 'u-1', token: 't' });
+    expect(JSON.parse(String((fetchMock.mock.calls[1]![1] as RequestInit).body))).toEqual({ data: { user_id: 'u-1' } });
+
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({}) } as unknown as Response);
+    expect(await client.banUser({ broadcasterId: 'b-1', moderatorId: 'm-1', userId: 'u-1', token: 't' })).toEqual({ ok: false, status: 403 });
+    fetchMock.mockRejectedValueOnce(new Error('network'));
+    expect(await client.banUser({ broadcasterId: 'b-1', moderatorId: 'm-1', userId: 'u-1', token: 't' })).toEqual({ ok: false, status: 0 });
+  });
+
+  it('setTransportForTest refuses outside a test world', () => {
+    const was = process.env.AUTH_MODE;
+    delete process.env.AUTH_MODE;
+    try {
+      expect(() => client.setTransportForTest(transport)).toThrow(/test worlds only/);
+    } finally {
+      if (was !== undefined) process.env.AUTH_MODE = was;
+    }
+  });
 });

@@ -32,6 +32,12 @@ export interface IBackend {
   sendEnvelopeToSocket(socketId: string, envelope: Envelope): void;
 
   /**
+   * Close one socket (moderation-go-live D8 — ending a session). The
+   * ordinary disconnect handling follows from the close.
+   */
+  closeSocket(socketId: string): void;
+
+  /**
    * Handle a successful provider authentication (login). Called by a
    * Passport strategy's verify callback after the provider OAuth
    * succeeds; the find-or-create path is parameterized by `provider`.
@@ -45,7 +51,8 @@ export interface IBackend {
     profile: ProviderProfile,
     done: (
       error: unknown,
-      user?: { id: string; authProvider: AuthProvider }
-    ) => void
+      user?: { id: string; authProvider: AuthProvider } | false
+    ) => void,
+    clientIp?: string
   ): Promise<void>;
 }

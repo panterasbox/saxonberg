@@ -273,6 +273,7 @@ export async function runCrowd(label: string, opts: CrowdOptions = {}): Promise<
   await mark('loginsEnd');
   const first = crowd[0]!;
   const stop = sampleLoop();
+  let restoreAutomod: (() => Promise<void>) | null = null;
   try {
     // ── arrivals, one at a time. A walk's envelope is the arrival. ──
     const walks: number[] = [];
@@ -303,6 +304,12 @@ export async function runCrowd(label: string, opts: CrowdOptions = {}): Promise<
     const idleLinesPerMinute = quiet.split('\n').filter(Boolean).length * 2;
 
     await mark('quietEnd');
+    // ⭐ Thirty people speaking this fast IS a flood by automod's own dials
+    // (moderation-go-live W6): one body's twenty lines would be slowed after
+    // five and the room's eighty in a minute would trip the circuit breaker.
+    // This run measures speech, not automod, so the dials are raised for it
+    // — by the founder, as Prime Minister, with `config` — and put back.
+    restoreAutomod = await raiseAutomodDials();
     // ── one person types in a crowd. ──
     const one: number[] = [];
     for (let i = 0; i < 20; i++) one.push(await timed(first, `say hello number ${i}`));
@@ -360,7 +367,27 @@ export async function runCrowd(label: string, opts: CrowdOptions = {}): Promise<
   } finally {
     await stop();
     for (const s of crowd) s.close();
+    if (restoreAutomod) await restoreAutomod();
   }
+}
+
+/** Automod's dials a crowd's speech would trip, and the values they ship at. */
+const AUTOMOD_DIALS: ReadonlyArray<[string, string, string]> = [
+  ['moderation.automod.flood.burst', '50', '5'],
+  ['moderation.automod.flood.perMinute', '600', '12'],
+  ['moderation.automod.repeats', '20', '3'],
+  ['moderation.automod.breaker.nodePerMinute', '10000', '60'],
+  ['moderation.automod.breaker.newAccountsPerMinute', '10000', '20'],
+];
+
+/** Raise automod's dials for a crowd run; resolves to the call that puts them back. */
+async function raiseAutomodDials(): Promise<() => Promise<void>> {
+  const founder = await Session.open('founder', { startLocation: STAGING });
+  for (const [key, high] of AUTOMOD_DIALS) await founder.cmd(`config ${key} ${high}`);
+  return async () => {
+    for (const [key, , shipped] of AUTOMOD_DIALS) await founder.cmd(`config ${key} ${shipped}`);
+    founder.close();
+  };
 }
 
 function report(label: string, record: CrowdRecord): void {

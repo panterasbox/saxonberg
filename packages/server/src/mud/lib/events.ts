@@ -54,6 +54,8 @@ export const Events = {
   /** A player's body arrived in the world for the first time (broadcast-ready D7). */
   PlayerFirstArrival: 'player.firstArrival',
   RelayMessage: 'stream.relayMessage',
+  /** Relayed lines the platform removed, retracted by the relay (moderation-go-live D24). */
+  RelayRetracted: 'stream.relayRetracted',
   Diagnostic: 'diagnostic.recorded',
 } as const;
 
@@ -147,6 +149,27 @@ export interface EventPayloads {
    * nothing.
    */
   [Events.Diagnostic]: DiagnosticEvent;
+  /**
+   * Relayed lines the platform removed (moderation-go-live D10, D24),
+   * fired once per retraction by `StreamRelay.retractRelayed` after it
+   * rewrote its history ring and told the tuned players' screens — the
+   * mirror of {@link Events.RelayMessage}. The backend `BroadcastFeed`
+   * forwards it only to the overlays whose own channel it is.
+   */
+  [Events.RelayRetracted]: RelayRetractedEvent;
+}
+
+/** Payload of {@link Events.RelayRetracted}. */
+export interface RelayRetractedEvent {
+  service: 'twitch' | 'youtube' | 'kick';
+  /** Transport channel key (broadcasterId / liveChatId). */
+  channelKey: string;
+  /** Display handle for the channel. */
+  channelHandle: string;
+  /** The retracted lines' platform ids (`twitch:<message id>`). */
+  relayIds: string[];
+  /** What the lines now read (MML). */
+  body: string;
 }
 
 /** Payload of {@link Events.RelayMessage}. */
@@ -158,5 +181,7 @@ export interface RelayMessageEvent {
   channelHandle: string;
   speaker: RelaySpeaker;
   text: string;
+  /** The line's platform id (`twitch:<message id>`), when it has one. */
+  relayId?: string;
 }
 

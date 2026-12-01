@@ -1,0 +1,9 @@
+# Told to someone put out of a place or a channel (moderation-slate § 9):
+# who did it, under which rule — and that they may come back, unless also
+# banned there.
+facts:
+  seat: text
+  rule: text
+  where: text
+says: "{{ seat }} has put you out of {{ where }} ({{ rule }}). You may come back unless you are banned there."
+topic: shell.error

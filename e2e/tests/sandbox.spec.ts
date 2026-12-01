@@ -193,8 +193,8 @@ test.describe('sandbox: the wardrobe crossing', () => {
         'look',
         whereHeading(outside.page, ALCOVE_HEADING)
       );
-      await runCommand(inside.page, 'chat join global');
-      await runCommand(outside.page, 'chat join global');
+      await runCommand(inside.page, 'chat join help');
+      await runCommand(outside.page, 'chat join help');
 
       await runCommand(inside.page, 'go wardrobe');
       await expect(whereHeading(inside.page, CIRCLE_HEADING)).toBeVisible({
@@ -203,7 +203,7 @@ test.describe('sandbox: the wardrobe crossing', () => {
 
       // Comms are seamless: the audience is the field identity, and the
       // delivery seam forwards to whatever body that person is wearing.
-      await runCommand(outside.page, 'chat global knock knock');
+      await runCommand(outside.page, 'chat help knock knock');
 
       // The person inside hears it, in the circle.
       await expect(
@@ -248,8 +248,8 @@ test.describe('sandbox: the wardrobe crossing', () => {
       // And it WORKS: tuning in is the verb-level ESP gate.
       await sendUntil(
         page,
-        'chat join global',
-        page.getByText(/tuned in to global/i).first()
+        'chat join help',
+        page.getByText(/tuned in to help/i).first()
       );
       await expect(page.getByText(/no way to send a thought/i)).toHaveCount(0);
     } finally {
@@ -339,13 +339,13 @@ test.describe('sandbox: the wardrobe crossing', () => {
       );
       await sendUntil(
         inside.page,
-        'chat join global',
-        inside.page.getByText(/tuned in to global/i).first()
+        'chat join help',
+        inside.page.getByText(/tuned in to help/i).first()
       );
       await sendUntil(
         outside.page,
-        'chat join global',
-        outside.page.getByText(/tuned in to global/i).first()
+        'chat join help',
+        outside.page.getByText(/tuned in to help/i).first()
       );
 
       await runCommand(inside.page, 'go wardrobe');
@@ -355,12 +355,12 @@ test.describe('sandbox: the wardrobe crossing', () => {
 
       // Sent ONCE — deliberately not `sendUntil`, because a re-send
       // would manufacture the very duplicate this test rules out.
-      await runCommand(inside.page, `chat global ${PHRASE}`);
+      await runCommand(inside.page, `chat help ${PHRASE}`);
 
-      // Match the DELIVERED line (`[Global] …`), not the bare phrase:
+      // Match the DELIVERED line (`[Help] …`), not the bare phrase:
       // the scrollback also carries the command echo the player typed,
       // which contains the phrase too and would make every count 2.
-      const delivered = new RegExp(`\\[Global\\].*${PHRASE}`, 'i');
+      const delivered = new RegExp(`\\[Help\\].*${PHRASE}`, 'i');
 
       // It got out of the circle, once.
       await expect(outside.page.getByText(delivered).first()).toBeVisible({

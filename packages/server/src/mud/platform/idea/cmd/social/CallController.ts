@@ -61,6 +61,17 @@ export default class CallController extends CommandController<CallModel> {
     if (!MixinApi.isContainable(actor)) return;
     const here = actor.getContainer();
     if (!here || !MixinApi.isContainer(here)) return;
+    // ⭐ A call is the voice (moderation-go-live D2): a name called is typed
+    // words, asked of the caller before the sound goes out.
+    if (MixinApi.isModerated(actor)) {
+      const refused = actor.expressionRefusal({
+        kind: 'speech',
+        text: wanted !== '' ? wanted : null,
+        freeSlots: [],
+        private: false,
+      });
+      if (refused) return this.refuse(context, refused);
+    }
 
     MessageApi.scene(actor)
       .topic(TOPIC)

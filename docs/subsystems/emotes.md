@@ -128,29 +128,39 @@ Cross-process cache invalidation is a known v1 limitation.
 ## The grammar substrate
 
 `EmoteGrammar.ts` defines the authoring vocabulary and the runtime
-binder + renderer. Two slot kinds: `stuff` slots resolve via MQL to
+binder + renderer. Three slot kinds: `stuff` slots resolve via MQL to
 a `Stuff` ref (typically the emote target), `free` slots accept
-arbitrary text (manner clauses, adjectives, fragments).
+arbitrary text (manner clauses, adjectives, fragments), and `enum` slots
+take a word from a list — inline `values`, or an `emote-vocabulary`
+document named by path (`vocabulary:`).
 
-Why two, not the slate's four. The slate's `literal` and `enum` kinds
-were dropped when this shipped (`EmoteGrammar.ts`): `literal` is
-redundant — it is the template text the author already writes — and
-`enum` (a closed manner vocabulary the user picks from, supplying no
-text) existed only as the **moderation foundation**, the slot kind that
-lets a strict emote-only mode admit no user bytes at all; moderation
-was deferred, so the kind went with it. A moderation build that wants
-that structural guarantee revives `enum` as a third `SlotKind` beside a
-per-actor expression-policy gate — the design is still in
-[emotes-slate.md](../slates/engine/emotes-slate.md) § Typed grammar
-slots and § Moderation.
+⭐ **`enum` is the moderation foundation** (moderation-go-live D15,
+revived by its W2). A fill from the list is authored bytes; a fill from
+outside it is the person's own words. An `open: true` enum takes both,
+so nobody else notices it — but a person held to emotes (`mod mute
+--emote-only`, or a node put in emote-only) may use only the list. The
+seven emotes that take a `manner` (bow, cry, dance, ponder, sigh, think,
+yawn) name the manner vocabulary, `/expression/vocabularies/manners`
+(about thirty adverbs, a draft for the owner to edit), with `open: true`.
+The `SoulCatalogue` reads each vocabulary by path the first time a slot
+names it, keeps its words beside the emote cache (never written back
+into the emote row), and drops them with the cache; a vocabulary that is
+not installed admits no word, which fails closed. `Emote.freeSlotsOf(fills)`
+is the one classification — the binder reports it and `Soul.emote` asks
+it again for the admission question. A closed enum (no `open`) refuses an
+outside word at bind. The slate's `literal` stays dropped: it is the
+template text the author already writes.
 
 ```typescript
-export type SlotKind = 'stuff' | 'free';
+export type SlotKind = 'stuff' | 'free' | 'enum';
 
 export interface EmoteSlot {
   kind: SlotKind;
   optional?: boolean;
-  scope?: string;  // for `stuff` slots; default 'online'
+  scope?: string;       // for `stuff` slots; default 'online'
+  vocabulary?: string;  // for `enum`: an emote-vocabulary document's path
+  values?: string[];    // for `enum`: words inline
+  open?: boolean;       // for `enum`: also take other words (as free fills)
 }
 
 export interface EmoteGrammar {

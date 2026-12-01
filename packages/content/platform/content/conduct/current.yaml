@@ -1,0 +1,72 @@
+# ⭐ The Saxonberg Conduct Code — draft v0 (moderation-slate § 15), verbatim.
+#
+# Canonical here, at /platform/conduct/current (the setting
+# `moderation.conductPath` names it); mirrored to panterasbox.com, Discord's
+# rules screen, Twitch's chat rules and the YouTube channel description —
+# the mirrors follow this source.
+#
+# ⛔ Rule numbers are NEVER reused. A rule that is retired keeps its number
+# (and stays here, marked), so an old log entry always points at the rule
+# it cited. A new rule takes the next number.
+title: Saxonberg Conduct Code
+version: v0
+status: provisional · v0 · set by the operator, amendable by the Compact
+applies: >-
+  This code applies everywhere Saxonberg gathers: the game, Discord, Twitch
+  and YouTube. The rules and their numbers are the same in every place.
+preamble: >-
+  Argue about anything. This is a game about governing, and disagreement is
+  the point. These rules cover how you treat people, not what you believe.
+rules:
+  - number: 1
+    title: Go after ideas, not people.
+    text: >-
+      No slurs, and no attacking anyone for their race, ethnicity, religion,
+      gender, sexuality, disability or nationality. A space may allow quoted
+      media if it says so.
+  - number: 2
+    title: No harassment.
+    text: >-
+      Don't single out someone who doesn't want your attention — repeated
+      messages, following them around, dogpiling, or using the game's
+      mechanics to target them.
+  - number: 3
+    title: No raids or brigading.
+    text: >-
+      Don't bring a crowd to swamp a channel, a vote or a person, here or
+      elsewhere, and don't organize one here.
+  - number: 4
+    title: Keep real lives out of it.
+    text: >-
+      No doxxing — real names, addresses, workplaces, photos or private
+      accounts, for anyone. Criticizing public figures is fine; their private
+      details are not. No threats of violence against anyone.
+  - number: 5
+    title: No hate movements or violent extremism.
+    text: >-
+      No recruiting, promoting or symbols. Holding political views is fine;
+      organizing harm is not.
+  - number: 6
+    title: No spam, scams, flooding or ban evasion.
+    text: >-
+      An alt used to dodge a sanction extends it.
+  - number: 7
+    title: Nothing illegal, and no sexual content involving minors, ever.
+    text: >-
+      The legal floor; not amendable.
+  - number: 8
+    title: Play your own character.
+    text: >-
+      Scripts and tools you operate are fine; nothing — an AI agent or a
+      hidden script — plays a character for you. Want work done by an agent?
+      Hire an NPC.
+    added: "2026-11-29"
+notCovered: >-
+  crime inside the fiction. Muggings, theft, burglary and fights between
+  characters outside the lounge are a matter for that place's law in the
+  game, or for nobody. The world is dangerous by design. Being disagreed
+  with, even loudly, is not harassment.
+enforcement: >-
+  moderators act immediately and cite a rule number. If you're sanctioned
+  you'll see what was done, why, by which seat, for how long, and how to
+  appeal. Every action goes into a public log without your name on it.

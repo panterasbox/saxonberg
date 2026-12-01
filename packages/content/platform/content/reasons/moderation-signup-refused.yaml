@@ -1,0 +1,7 @@
+# A new account (or a guest) from an address a network ban holds
+# (moderation-go-live D7). The address is never named — not even to its
+# owner — and an existing account is never asked.
+facts:
+  until: text
+says: "New accounts cannot be made from where you are connecting, {{ until }}. An account you already have can still sign in."
+topic: shell.error

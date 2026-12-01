@@ -54,9 +54,21 @@ export default class ReplyController extends CommandController<ReplyModel> {
     // `--one` reply: just the original sender. Cohort[0] is the
     // sender per the Comms.tell convention (inbound cohort is
     // `[sender, ...siblings]`).
-    const targets: readonly Stuff[] = model.one
+    const asked: readonly Stuff[] = model.one
       ? [inbound[0]!]
       : inbound;
+    // ⭐ Whoever has since blocked you is out of the reply (moderation-go-live
+    // D9) — the person's answer, never named as a block. Nobody left reads
+    // as nothing to reply to.
+    const unreachable = comms.unreachableAmong(asked);
+    const targets = asked.filter((t) => !unreachable.includes(t));
+    if (targets.length === 0) {
+      return this.fail(
+        context,
+        "You haven't received any DMs to reply to.",
+        'no-inbound-cohort',
+      );
+    }
 
     if (targets.length === 1) {
       comms.tell(targets[0]!, model.message);

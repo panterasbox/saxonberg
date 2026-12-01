@@ -1,0 +1,11 @@
+# The notice for the lightest hold: catalog emotes still work; a manner must
+# be a word from the manner vocabulary.
+facts:
+  entry: number
+  seat: text
+  rule: text
+  until: text
+  where: text
+  seconds: number
+says: "You are held to emotes in {{ where }} by {{ seat }} ({{ rule }}), {{ until }}: catalog emotes work, with a manner from the manner vocabulary; words you type do not. To appeal, type `conduct appeal {{ entry }}`."
+topic: shell.error
