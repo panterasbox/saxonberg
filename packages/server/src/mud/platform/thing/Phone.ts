@@ -77,8 +77,11 @@ export default class Phone extends PhoneBase {
    */
   ownerLocked = false;
 
-  /** Memo of `conferralRefusal()`, for one game second. Runtime only. */
-  private _refusalMemo: { at: number; refusal: AugmentRefusal | null } | null = null;
+  /**
+   * Memo of `conferralRefusal()`, for one game second AND one carrying
+   * position (the bearer and the tier it carries this phone at). Runtime only.
+   */
+  private _refusalMemo: { at: number; where: string; refusal: AugmentRefusal | null } | null = null;
 
   override confers(): readonly string[] {
     return this.conferralRefusal() === null ? CONFERS : [];
@@ -86,16 +89,22 @@ export default class Phone extends PhoneBase {
 
   override conferralRefusal(): AugmentRefusal | null {
     const at = Math.floor(WorldClockApi.getNow().value);
-    if (this._refusalMemo !== null && this._refusalMemo.at === at) {
+    const bearer = this.getBearer();
+    // ⚠ The memo keys on WHERE the phone is carried, not only on the second.
+    // Taking a pack off moves the pack, not the phone, so no hook of the
+    // phone's fires; a memo keyed on the second alone answered `packed` for
+    // the rest of that second and the held line never flushed (the Exchange
+    // build's drive, aether-devices step 7 — one run in two).
+    const where = bearer !== null && MixinApi.isCarrying(bearer) ? `${bearer.stuffId}:${bearer.tierOf(this)}` : '';
+    if (this._refusalMemo !== null && this._refusalMemo.at === at && this._refusalMemo.where === where) {
       return this._refusalMemo.refusal;
     }
     // ⭐ The battery settles here (D5): once a game second, for whoever
     // bears it. A live body that asks is the drawer; an offline body never
     // asks, so it draws nothing; a clock jump while online drains the jump.
-    const bearer = this.getBearer();
     this.settleBattery(at, bearer !== null && this.isOn() ? bearer.stuffId : null);
     const refusal = this.decideRefusal(bearer, at);
-    this._refusalMemo = { at, refusal };
+    this._refusalMemo = { at, where, refusal };
     return refusal;
   }
 

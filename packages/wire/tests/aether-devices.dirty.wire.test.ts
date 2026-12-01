@@ -513,8 +513,14 @@ suite('aether devices', () => {
     expect(await say(A, 'wallet')).toMatch(/Your line holds .*key/);
     await toHour(10, 14);
     await reopenA({ where: HALL_LOBBY });
-    console.log('18 up:', await say(A, 'go up'), '| unit:', dormUnit);
-    expect(await say(A, `go ${dormUnit}`)).toMatch(/dorm room|narrow single room/i);
+    // A reopened body may stand where it was saved (the corridor, or its own
+    // room) rather than the lobby asked for: walk from wherever it is.
+    const here = await say(A, 'look');
+    console.log('18 here:', here.slice(0, 200), '| unit:', dormUnit);
+    if (!/dorm room|narrow single room/i.test(here)) {
+      if (!/dorm corridor/i.test(here)) await say(A, 'go up');
+      expect(await say(A, `go ${dormUnit}`)).toMatch(/dorm room|narrow single room/i);
+    }
   }, 300_000);
 
   it('X14 · NPCs untouched: Dave emotes in the room, and nobody behind the bar has a line', async () => {
@@ -546,8 +552,14 @@ suite('aether devices', () => {
     // with an empty bay by design (TPA reform D5), before this build.
     await toHour(10, 14);
     await reopenA({ where: HALL_LOBBY });
-    console.log('18 up:', await say(A, 'go up'), '| unit:', dormUnit);
-    expect(await say(A, `go ${dormUnit}`)).toMatch(/dorm room|narrow single room/i);
+    // A reopened body may stand where it was saved (the corridor, or its own
+    // room) rather than the lobby asked for: walk from wherever it is.
+    const here = await say(A, 'look');
+    console.log('18 here:', here.slice(0, 200), '| unit:', dormUnit);
+    if (!/dorm room|narrow single room/i.test(here)) {
+      if (!/dorm corridor/i.test(here)) await say(A, 'go up');
+      expect(await say(A, `go ${dormUnit}`)).toMatch(/dorm room|narrow single room/i);
+    }
     expect(await say(A, 'look')).toMatch(/charger/i);
   }, 300_000);
   it('16 · cannot see (staged): a dm waits, and arrives when A can see', async () => {

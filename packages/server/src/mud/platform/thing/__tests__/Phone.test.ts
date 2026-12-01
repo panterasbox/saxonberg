@@ -101,9 +101,10 @@ describe('Phone', () => {
     ContainmentApi.move(p, bag);
     expect(tuned(me)).toBe(true);
     ContainmentApi.move(bag, room); // set the satchel down, phone inside
-    // The phone's answer is memoized for one game second (D1's hot path);
-    // the bag moved, not the phone, so the next second reads it fresh.
-    WorldClockApi.advance('1 second');
+    // ⭐ The phone's answer is memoized for one game second (D1's hot path),
+    // but keyed on WHERE it is carried: the bag moved, not the phone, and the
+    // same second reads it fresh (the Exchange build's drive: a pack taken
+    // off left `packed` memoized and the held line never flushed).
     expect(tuned(me)).toBe(false);
     expect(p.conferralRefusal()).toBe('not-borne');
   });

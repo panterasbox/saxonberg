@@ -618,6 +618,13 @@ sentence. No rise. ⚠ A gate's rule changes (reported).
 - **B21 — R3 holds for payment (owner, 2026-11-30, option a).** With no carrier a person's
   account is not presented at a till; the counter needs no phone, so cash is the way back. No
   physical bank card, and no payment exemption.
+- **B22 — a phone's refusal memo keys on where it is carried** (found by the drive,
+  aether-devices step 7, failing one run in two). The memo lasted one game second (~83 ms at
+  12×) keyed on the second alone. Taking a pack off moves the pack, not the phone, so the
+  phone's hooks never fire. A `packed` answer computed during the act was served to the
+  flush check on the next tick, and the held line sat until the next act. The memo now
+  keys on `bearer:tier` as well. `Phone.test` asserts the same-second re-read, and goes red
+  without the fix. The memo is pre-existing (aether-devices); the Exchange's flush reads it.
 - **B20 — the commit hook's override was not used.** The flip deletes files while the branch
   is behind master; the hook counted only master's own deletions ("carried, not counted") and
   let the commit through without `SAXONBERG_ALLOW`.
