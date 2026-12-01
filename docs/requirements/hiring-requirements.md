@@ -1,9 +1,9 @@
 # Hiring — requirements
 
 **Kind:** feature
-**Leads from:** kernel (first consumer: **the Moderators' Guild** — its membership posting, and the Constabulary and
+**Leads from:** kernel (first consumer: **the Moderators' Guild** — its membership ad, and the Constabulary and
 Bobalu Smallberries Productions hiring from its roster, go-live list row 5; the same build proves an in-fiction shop's
-posting)
+ad)
 **Scope estimate:** about five waves · 17 blocking-drive steps · the platform pack plus the realm's content · one shared
 mechanism changes (`job apply`), so the plan owes a census of every house and wire drive that hires today.
 
@@ -13,10 +13,10 @@ constable, a street sweeper, a hand at a shop. Today `job apply` hires on the sp
 *"if I'm hiring for any position in my staff, moderator or streetsweeper, you bet your ass I'm talking to them first and
 judging their temperament … if that runs risk of nepotism so be it."*
 
-The unit of hiring is the **posting**: a form with a title, a few lines about the work, its questions, and **the jobs
-it is for** — several at one employer, the same job at several employers, or kinds of work. A person fills a posting in
+The unit of hiring is the **ad**: a form with a title, a few lines about the work, its questions, and **the jobs
+it is for** — several at one employer, the same job at several employers, or kinds of work. A person fills an ad in
 once, **ticks which of its jobs they want**, and each job's employer decides its own (the US college Common App's shape:
-one core form, an optional supplement per college, each deciding alone). The client will render a posting as a web
+one core form, an optional supplement per college, each deciding alone). The client will render an ad as a web
 form; the commands carry the same model.
 
 **Moderators are hired the way a union hiring hall works** (longshoremen, IATSE stagehands, the Hollywood guilds): you
@@ -49,7 +49,7 @@ Seeds: [go-live-slate](../slates/platform/go-live-slate.md) row 5; [moderation-s
 - **Slates:** front-page-slate § 6's "appointment-mode openings" for the Make hiring block — this build is that
   mechanism. Its older idea that a profile *is* the application (front-page-slate:120–124) is superseded.
 
-Therefore what is genuinely new here is **the posting and the application** — a form that knows its jobs, one filled-in
+Therefore what is genuinely new here is **the ad and the application** — a form that knows its jobs, one filled-in
 form per applicant with the jobs they ticked, each employer reviewing and deciding its own, both sides told — and **a
 first, minimal guild** whose membership is applied for and whose roster employers hire from; plus the seats, the show's
 company and its founding money.
@@ -57,12 +57,12 @@ company and its founding money.
 ## Goals
 
 - Any person-run employer reviews before hiring: read the application, talk to the person, appoint or decline.
-- A posting knows which jobs it is for; an applicant fills it in once and ticks the jobs they want; each employer sees
+- An ad knows which jobs it is for; an applicant fills it in once and ticks the jobs they want; each employer sees
   and decides only its own.
 - Every application ends visibly for each ticked job — appointed, declined (with the employer's note if written), or
   withdrawn — told at once or at the next sign-in.
 - An employer learns an application arrived, at once or at the next sign-in, and can list and read what waits.
-- A person joins the Moderators' Guild by applying through its posting, saying what kinds of moderation they want to
+- A person joins the Moderators' Guild by applying through its ad, saying what kinds of moderation they want to
   do; the guild master reviews and admits or declines.
 - Employers hire moderators from the guild's roster: the constable and show-moderator seats require guild membership,
   and the roster shows each member's stated interests to the employers who hire from it.
@@ -71,12 +71,12 @@ company and its founding money.
 
 ## Non-goals
 
-- **The client web form** → the next client build; this build makes the commands and the posting it renders.
-- **Players writing their own postings in game** → a later employment build (a posting is a row today).
+- **The client web form** → the next client build; this build makes the commands and the ad it renders.
+- **Players writing their own ads in game** → a later employment build (an ad is a row today).
 - **NPC-run employers judging applicants** → moderation-slate § 28 gap line. NPC-run houses keep instant hire.
 - **The rest of the guild** — dues, its charter, self-government, benefits, its hall, other guilds → guild-slate. This
   build's guild is an organization with a membership seat and a roster, nothing more.
-- **Members applying to an employer's own posting** (e.g. a *Constables* posting requiring membership) → nothing
+- **Members applying to an employer's own ad** (e.g. a *Constables* ad requiring membership) → nothing
   prevents it later; at launch employers appoint from the roster (the owner, 2026-11-30).
 - **The ladder and the placement exam** → moderation-slate §§ 25e–25f.
 - **The Post's moderators and the floor's deputies** → journalism-slate / the legislature; their seats will require
@@ -87,7 +87,7 @@ company and its founding money.
 
 ## Placement
 
-Kernel: hiring is employment's, and employment is the platform's. A second employer, posting or guild needs **zero
+Kernel: hiring is employment's, and employment is the platform's. A second employer, ad or guild needs **zero
 code** — rows. Content: the constable seat's requirement in the platform pack (it owns `/compact`); the Moderators'
 Guild, Bobalu Smallberries Productions and its seat in the realm's own content (neither is the Compact's).
 
@@ -101,7 +101,7 @@ Guild, Bobalu Smallberries Productions and its seat in the realm's own content (
   what the seat requires (guild membership included).
 - **`house roster`** of a guild shows each member's stated interests to the employers who hire from it.
 - **The Constabulary's constable seat** gains headcount and a guild-membership requirement.
-- **The help-wanted card** names a reviewed opening's posting, and a guild-hired seat's guild.
+- **The help-wanted card** names a reviewed opening's ad, and a guild-hired seat's guild.
 - **Sign-in** gains up to two notices (applications waiting for you; your application decided).
 
 ## The surface
@@ -110,19 +110,19 @@ Guild, Bobalu Smallberries Productions and its seat in the realm's own content (
 
 | command | who | what |
 |---|---|---|
-| `job openings` | anyone | what you can apply to from here, **numbered**: postings and instant-hire openings advertised where you stand, plus every out-of-fiction employer's and guild's (they have no place to walk to). A posting line: number, title, who posted it, its jobs. A seat hired from a guild says so (*constable — the Constabulary: hires members of the Moderators' Guild*). |
-| `job posting <#\|title>` | anyone | read a posting: title, who posted it, its lines, its jobs (position · employer · who reviews), its questions. |
-| `job apply <#\|title> [--for <position>]…` | anyone | apply through a posting, by its number in `job openings` or its title when unambiguous among those you can see (two with one title: shown numbered, with who posted each). `--for` ticks a job, repeatable; with none and more than one job, you are asked which (at least one). Then the shared questions, then the ticked jobs' supplements — each once. |
-| `job apply` · `job apply for <position> [at <organization>]` | anyone | as today, for an **instant-hire** opening. At a reviewed opening it points to the posting; at a guild-hired seat, to the guild. |
-| `job application` | the applicant | your applications: the posting, each ticked job and its state (*waiting* · *appointed* · *declined* + note · *withdrawn*). |
+| `job ads` | anyone | what you can apply to from here, **numbered**: ads and instant-hire openings advertised where you stand, plus every out-of-fiction employer's and guild's (they have no place to walk to). An ad line: number, title, who posted it, its jobs. A seat hired from a guild says so (*constable — the Constabulary: hires members of the Moderators' Guild*). |
+| `job ad <#\|title>` | anyone | read an ad: title, who posted it, its lines, its jobs (position · employer · who reviews), its questions. |
+| `job apply <#\|title> [--for <position>]…` | anyone | apply through an ad, by its number in `job ads` or its title when unambiguous among those you can see (two with one title: shown numbered, with who posted each). `--for` ticks a job, repeatable; with none and more than one job, you are asked which (at least one). Then the shared questions, then the ticked jobs' supplements — each once. |
+| `job apply` · `job apply for <position> [at <organization>]` | anyone | as today, for an **instant-hire** opening. At a reviewed opening it points to the ad; at a guild-hired seat, to the guild. |
+| `job application` | the applicant | your applications: the ad, each ticked job and its state (*waiting* · *appointed* · *declined* + note · *withdrawn*). |
 | `job withdraw [<#\|title>] [--for <position>]` | the applicant | withdraw one job, a whole application, or (bare) everything still waiting. |
-| `house applications [at <organization>]` | an appointing authority | what waits on the jobs you appoint for: number, applicant, posting, the jobs of yours they ticked, when. |
+| `house applications [at <organization>]` | an appointing authority | what waits on the jobs you appoint for: number, applicant, ad, the jobs of yours they ticked, when. |
 | `house application <#>` | an appointing authority | one application: the applicant, the jobs of **yours** they ticked (never others), the shared answers and your jobs' supplements. |
 | `house appoint <person> to <position> at <organization>` | an appointing authority | as shipped; refused if the person lacks what the seat requires; closes their waiting application for that job as appointed. For a guild, the position is `member`. |
 | `house decline <#> [--for <position>] [--note <text>]` | an appointing authority | decline the application's jobs at your employers (or one, with `--for`); the applicant reads the note if written. |
 | `house roster at <organization>` | as shipped, plus: for a **guild**, its members and any appointing authority of a seat that requires membership | for a guild: each member, since when, and the kinds of work they said they want. |
 
-`posting`, `openings`, `application`, `applications`, `withdraw`, `decline` are not flat verbs — no new flat verb, no
+`ad`, `openings`, `application`, `applications`, `withdraw`, `decline` are not flat verbs — no new flat verb, no
 new subcommand-word pair. Every row is `verb subcommand target`; every fork is an option.
 
 ### The transcript
@@ -130,13 +130,13 @@ new subcommand-word pair. Every row is `verb subcommand target`; every fork is a
 Iffy joins the guild:
 
 ```
-> job openings
-Postings you can apply to from here:
+> job ads
+Ads you can apply to from here:
   1  Moderators' Guild — by the Moderators' Guild: member
 Openings:
   constable — the Constabulary: hires members of the Moderators' Guild
   show moderator — Bobalu Smallberries Productions: hires members of the Moderators' Guild · about 1z an hour
-> job posting 1
+> job ad 1
 Moderators' Guild — posted by the Moderators' Guild
 Moderators keep conversations usable; they report, they don't punish — a constable acts on reports.
 Members are hired from the guild's roster by the bodies that need moderators. The guild itself pays nothing.
@@ -202,7 +202,7 @@ Declined Bea for member at the Moderators' Guild.
 > house appoint bea to constable at /compact/constabulary
 Bea can't be constable at the Constabulary: it hires members of the Moderators' Guild.
 > job apply for constable at /compact/constabulary
-Constable at the Constabulary hires members of the Moderators' Guild — apply to join: Moderators' Guild (`job openings` shows its number).
+Constable at the Constabulary hires members of the Moderators' Guild — apply to join: Moderators' Guild (`job ads` shows its number).
 > job apply 1                                                (already applied, still waiting)
 You've already applied through Moderators' Guild — `job application` shows it.
 > house decline 3                                            (someone who appoints for none of its jobs)
@@ -215,16 +215,16 @@ At the bar (NPC-run), `job apply` hires on the spot, exactly as today.
 
 ### What others see
 
-Nothing new in rooms or channels. The help-wanted card names a reviewed opening's posting (*apply through "Shop
+Nothing new in rooms or channels. The help-wanted card names a reviewed opening's ad (*apply through "Shop
 hands"*) or a guild-hired seat's guild. Applications are private: only the applicant, and for each ticked job its
 appointing authority, read one. A guild's roster (with stated interests) is read by its members and by the employers
 who hire from it.
 
 ### Names
 
-*posting* (a title, never a reserved word — postings are told apart by who posted them), *application*, *opening*,
+*ad* (a title, never a reserved word — ads are told apart by who posted them), *application*, *opening*,
 *job*; *reviewed* / *hires on the spot* / *hires members of <guild>*; *waiting* · *appointed* · *declined* ·
-*withdrawn*; **the Moderators' Guild**, its seat **member**, its reviewer **the guild master**; the posting
+*withdrawn*; **the Moderators' Guild**, its seat **member**, its reviewer **the guild master**; the ad
 **Moderators' Guild**; the employer **Bobalu Smallberries Productions** (the owner's name); the seat **show
 moderator**.
 
@@ -232,8 +232,8 @@ moderator**.
 
 - **A seat with a person as appointing authority is reviewed by default**; a row may say it hires on the spot. **A seat
   whose authority is an NPC proprietor hires on the spot** (unchanged).
-- A reviewed seat is applied for through a posting that lists it; a seat may appear on several postings. A seat may
-  instead be **hired from a guild** — no posting; its employer appoints members.
+- A reviewed seat is applied for through an ad that lists it; a seat may appear on several ads. A seat may
+  instead be **hired from a guild** — no ad; its employer appoints members.
 - A seat's `requires` (gigs, a band, now **membership of a guild**) decides who may tick or be appointed to it.
 - Applying asks which jobs when there is more than one and `--for` is not given; at least one is required.
 - An application waits until each ticked job is decided or withdrawn; it does not expire.
@@ -243,10 +243,10 @@ moderator**.
 
 ### Costs and who may
 
-Applying is free; guild membership is free and unpaid. A job appears on a posting only if **its seat names that
-posting** — the employer's own choice. Only a job's appointing authority reads that part of an application and decides
+Applying is free; guild membership is free and unpaid. A job appears on an ad only if **its seat names that
+ad** — the employer's own choice. Only a job's appointing authority reads that part of an application and decides
 it (whoever holds the office, the proprietor, the guild master — the staff follows the seat). One application per
-posting at a time.
+ad at a time.
 
 ### What happens on its own
 
@@ -255,17 +255,17 @@ person is online, else at their next sign-in, once. Being admitted to a guild hi
 
 ### The author's surface
 
-- **A posting row:** title, lines about the work, **shared questions** — each a prompt: free text, yes/no, or
+- **An ad row:** title, lines about the work, **shared questions** — each a prompt: free text, yes/no, or
   **choose any of** a list; optional or not.
-- **A seat row:** reviewed, hires on the spot, or **hired from a guild**; the postings it appears on; optional
+- **A seat row:** reviewed, hires on the spot, or **hired from a guild**; the ads it appears on; optional
   **supplement questions**; and `requires`, which may now name **membership of a guild**.
-- **A guild row:** an organization with a `member` seat, its guild master as appointing authority, and its posting.
-- The Moderators' Guild posting carries moderation-slate § 25c's questions; *"which would you like to do?"* is a
+- **A guild row:** an organization with a `member` seat, its guild master as appointing authority, and its ad.
+- The Moderators' Guild ad carries moderation-slate § 25c's questions; *"which would you like to do?"* is a
   choose-any-of question — a stated interest, not a job.
 
 ### The screen
 
-None in this build; the client's web form (later) renders a posting as its title, a checkbox per job, then the
+None in this build; the client's web form (later) renders an ad as its title, a checkbox per job, then the
 questions.
 
 ## Surface decisions
@@ -275,21 +275,23 @@ questions.
   union hiring hall, not a contract agency — an agency employs and pays you and takes a cut; a hall vets members whom
   employers hire and pay.
 - **Employers appoint from the roster at launch** (the owner, 2026-11-30); members applying to an employer's own
-  posting stays possible later.
-- **The posting is the unit** (the owner: *"surely an application knows what job(s) it's an application for"*; lens 1 —
+  ad stays possible later.
+- **The form is called an ad** (the owner chose *ad*; *posting* collided with `job post` — a gig on the board — and
+  *call* with the flat verb `call` and employment's shift call).
+- **The ad is the unit** (the owner: *"surely an application knows what job(s) it's an application for"*; lens 1 —
   the Common App).
-- **A posting is addressed, never claimed** (the owner: *"why should you get to claim that word"*): it belongs to who
+- **An ad is addressed, never claimed** (the owner: *"why should you get to claim that word"*): it belongs to who
   posted it; you pick by number, or by an unambiguous title.
 - **Every person-run employer reviews** (the owner, 2026-11-30); moderation is not special.
 - **No auto-joining** (the owner: *"people join guilds themselves its a choice"*): you apply to the guild yourself, and
   being admitted hires you nowhere; being hired never enrolls you in a guild.
-- **An employer opts a job onto a posting** by naming the posting on its own seat (lens 7: nobody advertises someone
+- **An employer opts a job onto an ad** by naming the ad on its own seat (lens 7: nobody advertises someone
   else's job).
 - **Stated interests are visible to the employers who hire from the guild** — that is what the member said them for.
 - **Guilds are private and checked by competition** (the owner, 2026-11-30; guild-slate § *Ruled 2026-11-30*): a guild
   makes its own rules and owes outsiders no procedure; each employer chooses which guild it hires from, or none, in its
   own seat's `requires`; nothing names "the" guild, so a rival moderators' guild is another row. At launch the
-  Moderators' Guild has no guild-specific grants — an institution with a membership seat, a roster and a posting.
+  Moderators' Guild has no guild-specific grants — an institution with a membership seat, a roster and an ad.
 - **The founding appropriation** is a real `treasury appropriate` of 500z to Bobalu Smallberries Productions, with a
   release from the Office of the Prime Minister stating the law — *500 zorkmids from the treasury to Bobalu Smallberries
   Productions, founding capital for the show's moderation; enacted by the founder, who owns the recipient; open to the
@@ -298,17 +300,17 @@ questions.
 
 ## Lens pass
 
-1. **Pedagogy** — postings, applications, interviews and the hiring hall are real labor-market practice; the Common
+1. **Pedagogy** — ads, applications, interviews and the hiring hall are real labor-market practice; the Common
    App and the union hall are the derivable precedents. *Grain.*
-2. **Expression** — postings, seats and guilds are rows; a second guild (smiths, nurses) or a cross-employer posting is
+2. **Expression** — ads, seats and guilds are rows; a second guild (smiths, nurses) or a cross-employer ad is
    content only. *Invariant:* every employer on one mechanism.
-3a. **Immersion** — an in-fiction posting is a help-wanted bill where the house is; out-of-fiction employers and guilds
-   have no place, and their postings read from anywhere.
+3a. **Immersion** — an in-fiction ad is a help-wanted bill where the house is; out-of-fiction employers and guilds
+   have no place, and their ads read from anywhere.
 3b. **Participation** — players become employers and guild masters who hire people; the profession has a door that is
    not any one employer's.
 4. **Values** — the owner accepts nepotism as the price of judgment; an applicant is never placed somewhere they did not
    ask for, and never left without an answer. *Title:* each employer's and guild's own standards.
-5. **Continuity** — a paper form at a counter and the web form are the same posting; a guild is epoch-free.
+5. **Continuity** — a paper form at a counter and the web form are the same ad; a guild is epoch-free.
 6. **Economy** — produces staffed seats; the guild pays nothing and charges nothing at launch; wages come from the
    employer; the show's from a declared appropriation, never the stream's real money.
 7. **Governance** — admission and a decline judge a person: **criterion** the guild master's or employer's judgment (a
@@ -324,8 +326,8 @@ bar (NPC-run).
 
 ### Blocking drive
 
-1. *instant · player* — Iffy, anywhere: `job openings` lists the Moderators' Guild posting (numbered, by the guild) and
-   the constable and show-moderator seats as *hires members of the Moderators' Guild*; `job posting 1` shows the job,
+1. *instant · player* — Iffy, anywhere: `job ads` lists the Moderators' Guild ad (numbered, by the guild) and
+   the constable and show-moderator seats as *hires members of the Moderators' Guild*; `job ad 1` shows the job,
    who reviews it, and the questions.
 2. *instant · player* — Iffy `job apply 1`, picks constable and show moderator for *what would you like to do*, answers
    each question once; told *Applied to join the Moderators' Guild*.
@@ -343,20 +345,20 @@ bar (NPC-run).
    reads the decline and the note at sign-in, once. `house appoint bea to constable …` is refused: not a member.
 9. *instant · player* — A second applicant applies and `job withdraw`s: it reads *withdrawn* and leaves the founder's
    list.
-10. *instant · staged* — The shopkeeper's *Shop hands* posting lists two reviewed jobs at the one shop; the shop's
+10. *instant · staged* — The shopkeeper's *Shop hands* ad lists two reviewed jobs at the one shop; the shop's
     help-wanted card names it. Bea applies through it for both.
-11. *instant · staged* — A staged *Market Street hands* posting lists one job at the shopkeeper's shop and one at a
+11. *instant · staged* — A staged *Market Street hands* ad lists one job at the shopkeeper's shop and one at a
     second staged shop the founder owns. Bea applies for both: each owner sees only their own job on the application
     and decides it; the shopkeeper cannot read the guild application, nor the founder Bea's *Shop hands* one.
 12. *instant · player* — The shopkeeper appoints Bea to one *Shop hands* job and declines the other with no note: Bea is
-    told both; no note shown. A second staged posting the shopkeeper titles *Moderators' Guild* makes `job apply
+    told both; no note shown. A second staged ad the shopkeeper titles *Moderators' Guild* makes `job apply
     moderators' guild` show both, numbered, with who posted each.
 13. *instant · player* — At the bar (NPC-run), `job apply` hires on the spot, as today.
 14. *instant · player* — The founder `treasury appropriate`s 500z to Bobalu Smallberries Productions; its account shows
     500z; the Office's press archive holds the founding release with the conflict declared.
 15. *short · player* — The founder appoints Iffy as show moderator; Iffy `clock on`s from the lounge; two hours pass;
     `clock off` pays about 2z from the company's account.
-16. *instant · player* — `help job` and the `job apply` help describe postings, reviewed hiring and guild-hired seats;
+16. *instant · player* — `help job` and the `job apply` help describe ads, reviewed hiring and guild-hired seats;
     no promise of instant hire at a person-run house remains.
 17. *staged* — **Restart the world.** A waiting application, its answers, interests and ticked jobs, decided jobs and
     their notes, guild membership, appointments, and waiting sign-in notices all read back as they were.
@@ -367,9 +369,9 @@ None — nothing here runs on a long clock.
 
 ## Acceptance criteria
 
-- A posting shows its jobs, who reviews each, and its questions, to anyone who can apply through it.
-- A person applies through a posting once, ticks one or more of its jobs, and answers each question once.
-- A job appears on a posting only by its own employer's choice; each employer sees and decides only its own jobs.
+- An ad shows its jobs, who reviews each, and its questions, to anyone who can apply through it.
+- A person applies through an ad once, ticks one or more of its jobs, and answers each question once.
+- A job appears on an ad only by its own employer's choice; each employer sees and decides only its own jobs.
 - Every ticked job ends visibly for the applicant — appointed, declined with the note if written, or withdrawn — at once
   or at the next sign-in.
 - An employer learns an application arrived, at once or at the next sign-in, and can list and read what waits.

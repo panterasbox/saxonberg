@@ -1659,5 +1659,5 @@ any."*
   continued choice of it.
 - **Nothing in the engine names "the" guild for anything** — no setting, no special case; two moderators' guilds are two
   rows.
-- Hiring's first guild (the Moderators' Guild) is an institution with a `member` seat, a roster and a posting, and no
+- Hiring's first guild (the Moderators' Guild) is an institution with a `member` seat, a roster and an ad, and no
   guild-specific grants yet — by § *The generic institution*, a club until those grants ship.
