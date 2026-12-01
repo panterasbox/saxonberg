@@ -127,7 +127,8 @@ For each wave in order:
 3. ⭐ **Check the build questions before committing** (review questions
    B1, B4 — and ⛔ **P10–P13 for every addition the wave made** (an Idea
    class, a caller branch on a mixin, a synonym for an existing call, a
-   member on a mixin whose header it does not fit) **and P16, the
+   member on a mixin whose header it does not fit; P17 for any new event
+   or broadcast) **and P16, the
    boundary**: a command, option, output line, name or setting the
    requirements' surface does not list is a **product gap** — stop and
    ask the owner; never invent it in the wave. A failure is fixed in the

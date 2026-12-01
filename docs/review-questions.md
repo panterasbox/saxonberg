@@ -153,6 +153,15 @@ about something else, copied onto each one. *Evidence:* navigation-server
 [antipatterns.md § A fact about one thing, stamped onto everything it
 touches](./antipatterns.md).
 
+⛔ **An accepted "no" is the owner's to accept, never the plan's.** A plan that
+names the quiet-no risk and writes *"accepted"* has answered P2 by asserting
+it. Put it on the `/plan` once-over's list of what needs the owner's eye, with
+the share of hosts that answers yes. *Evidence:* moderation go-live !755 put
+`moderationGrants()` on `EmployedMixin` — every Character, two seats ever
+answering yes — with *"quiet-no risk accepted"* in its host table; the owner:
+*"moderationGrants() on Employed is a little weird. how many jobs do you expect
+to grant moderation?"* The read moved to `ModerationLogic`.
+
 ### P3. Refuse, skip or throw — never silent
 For every path that can fail: the world says no → a refusal; a read finds
 nothing → a skip; code asked the impossible → a typed throw, checked first.
@@ -245,6 +254,17 @@ something that happens on its own — and diff it against the requirements' **su
 **Anything not there is a product gap: return it to the owner; never decide it.** A plan has no *For the owner*
 section of product choices. *Evidence:* ~15 builds' plans carried "owner calls" — the planner had found product forks
 ([process-profile](./process-profile.md), class 1).
+
+### P17. Does each new event or broadcast have a narrower audience than every listener?
+
+A global event (`EventApi.emit`) reaches whoever subscribes, and a send to every connection reaches everyone. For each
+new one, name **who listens** and **who could hold the thing it is about**. If a narrower audience exists (the frame's
+holders, a channel's tuned viewers, a room's occupants, the object itself as a witness), deliver to that. An event is
+earned only at a real boundary (the mudlib telling `backend/`), and then it is OWNED by what produced the thing and
+scoped as the thing was. *Evidence:* moderation go-live !755 emitted `Events.LineRetracted` for game lines overlays
+never showed, sent the swap to every connected screen, and had moderation emit what the relay owned; the owner: *"a
+lot of times you reach for global events when something more local would work."* Earlier: the NPC-behavior build's
+*witness pattern over global events*.
 
 ## B — build
 

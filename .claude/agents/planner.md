@@ -46,7 +46,7 @@ Concretely, the things nobody else in the loop owns:
    review they cost a rewrite. The slate's **reuse ledger** is the input
    to P1: every new mixin, Api, class, hook, registry and document kind
    cites its row, or says *genuinely new* and what was searched.
-   ⛔ **P10–P13 are checked per item, not per plan.** For EVERY entry
+   ⛔ **P10–P13 (and P17 for every new event or broadcast) are checked per item, not per plan.** For EVERY entry
    on the new-substrate list (class, mixin, Api static, view or schema
    field, document kind), write one line answering P10 (metadata is a
    Document), P11 (no caller branching on the destination), P12 (no
