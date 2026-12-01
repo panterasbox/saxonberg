@@ -353,7 +353,7 @@ plan should reuse it or generalize it.
 
 ## Reuse ledger for the plan (agent rows: dedupe and guardrails, 2026-11-30)
 
-For [agent-rows-requirements](../../requirements/agent-rows-requirements.md). Each row is one the plan must account for.
+For the agent-rows build (MR !757; its requirements and plan were retired at its sweep). Each row was one the plan accounted for.
 
 | concept | what already does it | reuse / generalize / new |
 |---|---|---|
