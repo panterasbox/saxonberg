@@ -3213,7 +3213,7 @@ export class EmploymentLogic extends ApiLogic {
     const who = requireApplicant('applicationsMine').getIdentityPath() ?? '';
     if (who === '') return [];
     // ⭐ Only the reader's own rows — the query is the privacy.
-    const rows = await Hire.find<Hire>({ applicant: who }, { sort: { n: 1 } });
+    const rows = await Hire.find<Hire>({ applicant: who }, { sort: { n: 1, _id: 1 } });
     const out: ApplicationLine[] = [];
     for (const row of rows) {
       if (row.ad === null) continue; // a direct appointment is no application
@@ -3235,7 +3235,7 @@ export class EmploymentLogic extends ApiLogic {
   public async withdraw(which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
     const applicant = requireApplicant('withdraw');
     const who = applicant.getIdentityPath() ?? '';
-    let rows = who === '' ? [] : await Hire.find<Hire>({ applicant: who, state: 'waiting' }, { sort: { n: 1 } });
+    let rows = who === '' ? [] : await Hire.find<Hire>({ applicant: who, state: 'waiting' }, { sort: { n: 1, _id: 1 } });
     const asked = (which.application ?? '').trim();
     if (asked !== '') {
       if (/^\d+$/.test(asked)) {
@@ -3344,12 +3344,12 @@ export class EmploymentLogic extends ApiLogic {
     if (organizationPath !== undefined && organizationPath !== '') {
       // ⭐ By organization: a row whose authority was re-authored since
       // filing is still reachable here.
-      candidates = await Hire.find<Hire>({ organization: organizationPath, state: 'waiting' }, { sort: { n: 1 } });
+      candidates = await Hire.find<Hire>({ organization: organizationPath, state: 'waiting' }, { sort: { n: 1, _id: 1 } });
     } else {
       candidates = [];
       for (const [key, ref] of await this.waitingAuthorities()) {
         if (!(await holdsAuthorityImpl(reader, ref))) continue;
-        candidates.push(...(await Hire.find<Hire>({ authorityKey: key, state: 'waiting' }, { sort: { n: 1 } })));
+        candidates.push(...(await Hire.find<Hire>({ authorityKey: key, state: 'waiting' }, { sort: { n: 1, _id: 1 } })));
       }
     }
     return this.rowsReaderAppoints(reader, candidates);
@@ -3492,7 +3492,7 @@ export class EmploymentLogic extends ApiLogic {
     };
 
     // The applicant's side: decided, not yet told.
-    const owed = (await Hire.find<Hire>({ applicant: identityPath, toldApplicant: false }, { sort: { n: 1 } })).filter(
+    const owed = (await Hire.find<Hire>({ applicant: identityPath, toldApplicant: false }, { sort: { n: 1, _id: 1 } })).filter(
       (r) => r.state === 'appointed' || r.state === 'declined',
     );
     const declines = new Map<string, Hire[]>();
