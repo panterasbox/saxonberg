@@ -1,0 +1,11 @@
+# The only carrier is a travel card, which shows your line to a terminal
+# and to nobody else — not to you (the Exchange build; `LineCarrierMixin`'s
+# `card-only`). Raised by a held send whose only carrier is the card.
+facts:
+  app: text?
+  carrier: text?
+  why: text?
+  kept: text?
+  cap: text?
+says: "{% if app %}{{ app }}{% else %}That{% endif %} can't reach your line: your {{ carrier }} shows it only at a terminal. A phone shows it to you.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
+topic: speech.comms

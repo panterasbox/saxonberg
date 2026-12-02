@@ -251,7 +251,7 @@ it. One protocol (`ForkableMixin`), complementary slice families:
 
 | | sandbox | death |
 |---|---|---|
-| slices | `Presentation`, `Embodiment`, `ClientState`, `Environment`, `Alias` — the **shell** | `Vitals`, `Trauma`, `CauseOfDeath`, `Anatomy` — the **material record** |
+| slices | `Presentation`, `Embodiment`, `ClientState`, `Environment`, `Alias` — the **shell**; `Line` — the character's apps and credentials (the Exchange build) | `Vitals`, `Trauma`, `CauseOfDeath`, `Anatomy` — the **material record** |
 | merge path | epistemic only (`Contacts`) | **none** |
 
 ### Un-reanimatable by protocol, not policy

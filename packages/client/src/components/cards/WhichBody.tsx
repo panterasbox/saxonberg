@@ -71,6 +71,17 @@ const Muted = styled.span`
   color: ${tokens.color.fgMuted};
 `;
 
+/** Your line's section — greyed while no carrier shows it (the Exchange build). */
+const LineSection = styled.div<{ $dim: boolean }>`
+  margin-top: 4px;
+  opacity: ${(p) => (p.$dim ? 0.55 : 1)};
+`;
+
+const LineHeading = styled.div`
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.fgMuted};
+`;
+
 const Details = styled.details`
   margin-top: 4px;
   font-size: ${tokens.font.small};
@@ -84,6 +95,8 @@ const Details = styled.details`
 function sourcePhrase(s: WhichSource): string {
   if (s.place === "") return s.name;
   if (s.place === "where you are") return `${s.name}, where you are`;
+  // ⭐ *Messages, on your line, through your Hollis Pal* (the Exchange build).
+  if (s.place.startsWith("on your line") || s.place.startsWith("on someone else's line")) return `${s.name}, ${s.place}`;
   return `${s.name} ${s.place}`;
 }
 
@@ -324,6 +337,26 @@ export function WhichBody({
           ))}
         </tbody>
       </Table>
+      {answer.line ? (
+        <LineSection $dim={answer.line.dim} data-testid="which-line" data-dim={answer.line.dim ? "yes" : "no"}>
+          <LineHeading data-testid="which-line-heading">
+            {answer.line.heading}
+            {answer.line.mark ? ` — ${answer.line.mark}` : null}
+          </LineHeading>
+          <Table>
+            <tbody>
+              {answer.line.apps.map((g) => (
+                <GroupRow key={g.key} g={{ ...g, source: { ...g.source, place: "" } }} size={size} clicks={clicks} />
+              ))}
+            </tbody>
+          </Table>
+        </LineSection>
+      ) : null}
+      {answer.carries && answer.carries.apps.length > 0 ? (
+        <div data-testid="which-carries">
+          <Muted>and it carries your line: {answer.carries.apps.join(", ")}</Muted>
+        </div>
+      ) : null}
       {answer.common ? (
         <Details data-testid="which-common">
           <summary>anything you&apos;re carrying: {answer.common.verbs.join(", ")}</summary>

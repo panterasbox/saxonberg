@@ -276,7 +276,8 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   // rowless one exempts nobody and every city craft pays dues.
   // ⭐ A charter book's `ships` — the ships a line's desk lets;
   // a rowless one is a charter for a ship that is not there.
-  // ⭐ An aether host's `installedApps` (aether-devices D2) — the app rows
+  // ⭐ A person's `installedApps` (aether-devices D2, the Exchange build) —
+  // the app rows
   // it clones at birth; a rowless one is a phone whose Messages throws at
   // the clone. (`offersApps` retired: the app store is the published rows,
   // stream arrival D21.)

@@ -1,6 +1,8 @@
 # An app listing — a pack PUBLISHING an app to the one app store (stream
-# arrival D21): `content/apps/<key>.yaml`, naming the App row a device
-# installs (`app:`). The listing's leaf is the word `apps install <key>`
+# arrival D21, the Exchange build): `content/apps/<key>.yaml`, naming the App
+# row a line installs (`app:`) and how it is sold — `free` (the default),
+# `owned` (one payment, kept) or `subscription` (a `termDays` term that
+# renews) — at a `price` in z, paid to its `publisher` (a Business row). The listing's leaf is the word `apps install <key>`
 # types, and it is unique: a second pack listing the same word is refused at
 # install — the collision is settled when the app is published.
 title: App listing
@@ -8,3 +10,9 @@ traits:
   shipped: { dir: apps }
   catalogued: { by: /platform/idea/AppStore, load: whole }
   keyworded: { unique: true }
+fields:
+  app: { type: string, required: true }
+  price: { type: number, default: 0 }
+  license: { type: string, default: free }
+  termDays: { type: number }
+  publisher: { type: string }

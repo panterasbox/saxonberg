@@ -1,5 +1,14 @@
 # Fast travel (the Teleport Authority)
 
+> ⭐ **Since the Exchange build (MR !742):** clearance lives on the
+> traveller's LINE at the Exchange. `register` writes it there (no carrier
+> needed); `teleport` needs a carrier that shows the line to the terminal — a
+> phone, an implant, or the travel card, which is now a carrier
+> (`LineCarrierMixin`, `manifestsAs: none`) that shows the line to a travel
+> node and nothing else. A lent card rides on the borrower's clearance; with
+> no carrier the ride refuses `travel-no-carrier`. The fare reads the line the
+> terminal is shown (`Charge.reader`). See [exchange.md](./exchange.md).
+
 The teleport-based transit network — content-named the **Teleport
 Authority (TPA)**. A directed graph of public **terminals** you teleport
 between, gated by a **scan-to-register** credential and now **powered by

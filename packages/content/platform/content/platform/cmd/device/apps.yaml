@@ -1,69 +1,55 @@
-# apps — the software on a device you carry (aether-devices D3). A device
-# hands this verb to whoever bears it; the host decides.
+# apps — the software on your line at the Exchange (the Exchange build,
+# aether-devices-slate § 12). Your apps live on your line, never on a device:
+# any phone, implant or headset you bear shows the same ones. The line decides.
 verbs: [apps]
 category: device
 controller: /platform/idea/cmd/device/AppsListController
-description: "The apps on a device you carry — list / install / uninstall"
+description: "The apps on your line — list / install / uninstall"
 help: |
-  A phone or an implant runs apps. Bare `apps` lists what is installed
-  on the device you carry and what else the app store has — any device
-  installs any app in the store. `apps install messages` puts Messages
-  back; `apps install broadcast` gets you `program` and `rodney`; `apps
-  uninstall messages` takes one off.
-  Without Messages a device cannot carry a `dm`, a `reply` or a `chat`
-  line — it says so, and tells you how to fix it.
+  Your apps live on your line at the Exchange, not on a device. Any phone,
+  implant or headset you bear shows the same line — buy a new phone and
+  everything is still there. Bare `apps` lists what is installed and what
+  else the store has.
 
-  Carrying two devices? Name one: `apps on implant`, `apps install
-  messages on phone`. Installing and uninstalling are free and instant.
-  Your own wallet, calendar and forums are not apps on a device — `apps`
-  never lists or removes them.
+  Installing is buying. A listing is free, owned (one payment, yours to
+  keep) or a subscription (a term that renews). `apps install <app>` names
+  the price and asks before anything is charged — `--yes` skips the
+  question — then pays from the account your wallet links. Uninstalling
+  keeps the license, so putting an app back is free. A subscription renews
+  at its term's end from that account; if it can't, the app stays on your
+  line but refuses until you `apps install` it again.
+
+  `apps install broadcast` gets you `program` and `rodney`; `apps
+  uninstall calendar` takes one off, and `apps install calendar` puts it
+  back. Messages and the Wallet are on every line and can't be uninstalled.
+
+  To manage your apps you need something that reaches your line — a phone,
+  an implant. A travel card shows your line only at a TPA terminal.
 examples:
   - cmd: apps
-    note: List what your device runs and what the app store has
-  - cmd: apps install messages
-    note: Install Messages
+    note: List the apps on your line and what the store has
+  - cmd: apps install broadcast
+    note: Install Broadcast
 validators:
   - /lib/command/validators/requiresAnimate
-# Bare `apps [on <device>]` lists; a first word that is not a subcommand
-# falls through to the list.
-fallthrough: true
-args:
-  - name: device
-    type: object
-    required: false
-    prepositionRequired: true
-    prepositions:
-      - "on"
-    scope: "~person"
-    requires: AetherHostMixin
+# Bare `apps` lists.
 subcommands:
   install:
     controller: /platform/idea/cmd/device/AppsInstallController
-    description: "Install an app from the app store"
+    description: "Install (buy) an app from the store"
     args:
       - name: app
         type: string
         required: true
-      - name: device
-        type: object
-        required: false
-        prepositionRequired: true
-        prepositions:
-          - "on"
-        scope: "~person"
-        requires: AetherHostMixin
+    options:
+      "yes":
+        short: "y"
+        type: boolean
+        description: "Buy without being asked to confirm the price"
   uninstall:
     controller: /platform/idea/cmd/device/AppsUninstallController
-    description: "Uninstall an app from the device"
+    description: "Uninstall an app from your line"
     args:
       - name: app
         type: string
         required: true
-      - name: device
-        type: object
-        required: false
-        prepositionRequired: true
-        prepositions:
-          - "on"
-        scope: "~person"
-        requires: AetherHostMixin

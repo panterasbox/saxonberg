@@ -1,0 +1,5 @@
+# A `bank` verb with no counter here and no bank's app on your line to answer
+# it — or cash away from the counter (the Exchange build: a bank's app reads
+# your account from anywhere, and moves no coin).
+says: "There's no bank here."
+topic: act.deed
