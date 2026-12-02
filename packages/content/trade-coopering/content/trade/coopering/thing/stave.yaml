@@ -8,7 +8,6 @@ class: /platform/thing/Timber
 data:
   keywords: [stave, staves, "oak stave"]
   shortDescription: oak stave
-  register: indefinite
   longDescription: >-
     A riven length of oak, shaved hollow on the inside and backed round
     on the outside, broad at the middle and narrowing to both ends so

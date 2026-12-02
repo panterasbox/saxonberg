@@ -9,7 +9,6 @@ data:
   wallMaterial: /stuff/idea/material/wood/pine
   shortDescription: blood fridge
   keywords: [fridge, refrigerator, blood-fridge, bloodfridge]
-  register: indefinite
   longDescription: |
     A white-enamelled cabinet wired into the ward's line, a gauge on its
     door. The fridge compartment holds the blood bank cold; a smaller

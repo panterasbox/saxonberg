@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: crucible
   keywords: [crucible, pot]
-  register: indefinite
   longDescription: >-
     A thick-walled clay crucible, squat and heavy, made to stand in a furnace.
   interiorBulk: true

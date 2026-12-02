@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: magic-light
-  channel: skill
   label: Light
   iscedf: "0288"  # ISCED-F 2013 — Inter-disciplinary (an invented science)
   description: >-

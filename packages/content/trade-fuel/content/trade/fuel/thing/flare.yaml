@@ -29,7 +29,6 @@ data:
   fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 400
-  closure: liquidTight
   # Bright and hot, which is what makes it both the cheap answer and the
   # conspicuous one.
   burnTemperatureK: 1400
@@ -37,4 +36,4 @@ data:
   # ⚠ No `fuelCapacityKg` and no fuel bed: a flare's fuel is its TANK,
   # which `Lamp.fuelSlot()` answers with. A bed as well would make
   # `stoke flare` a thing, and you do not put wood in a flare.
-  fuelCapacityKg: 0
+  # (`fuelCapacityKg` is the engine default, so the row no longer states it.)

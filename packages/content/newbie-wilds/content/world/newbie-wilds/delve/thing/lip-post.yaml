@@ -6,7 +6,6 @@ class: /platform/thing/Thing
 data:
   shortDescription: timber post
   keywords: [post, timber, stake]
-  register: indefinite
   longDescription: >-
     A stub of black oak driven hard into a crack in the floor at the edge of
     the boards, worn smooth on one side where ropes have run round it.

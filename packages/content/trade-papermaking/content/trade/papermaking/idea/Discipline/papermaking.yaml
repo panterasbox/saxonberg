@@ -2,7 +2,6 @@
 class: /platform/idea/Discipline
 data:
   key: papermaking
-  channel: skill
   label: Papermaking
   iscedf: "0723"
   description: >-

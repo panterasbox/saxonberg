@@ -12,7 +12,6 @@ class: /trade/apiculture/thing/Smoker
 data:
   keywords: [smoker, tin, smoke]
   shortDescription: bee smoker
-  register: indefinite
   longDescription: >-
     A tin canister with a spout and a leather bellows riveted to its side,
     scorched black inside and smelling permanently of burnt sacking.

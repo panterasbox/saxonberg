@@ -453,6 +453,6 @@ describe('the venue itself', () => {
     expect(ore.class).toBe('/trade/mining/thing/Ore');
     // A row that authored a grade would be a second source of truth for a
     // number the deposit already knows.
-    expect(ore.data!.grade).toBe(0);
+    expect(ore.data!.grade ?? 0).toBe(0); // the engine default
   });
 });

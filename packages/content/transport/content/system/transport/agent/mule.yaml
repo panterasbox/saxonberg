@@ -5,12 +5,11 @@
 # model; overloaded, *the mule won't take more*). Tie a rope to its halter
 # and hold the end, and it comes with you through the next way.
 class: /platform/agent/DraftAnimal
+extends: /stuff/agent/animal
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/asinus-mulus
-  lifecycleState: alive
   keywords: [mule, "pack mule", animal]
   shortDescription: pack mule
-  register: indefinite
   longDescription: >-
     A rangy brown mule with long ears and a pale muzzle, standing hipshot
     with the air of an animal that has carried more than this and knows

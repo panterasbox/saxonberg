@@ -4,7 +4,6 @@ class: /platform/thing/ServingVessel
 data:
   shortDescription: collins glass
   keywords: [collins, glass]
-  register: indefinite
   longDescription: A tall, narrow glass, taller than a highball.
   category: collins
   interiorBulk: true

@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [upper, uppers, boot-upper, "boot upper"]
   shortDescription: leather boot upper
-  register: indefinite
   longDescription: >-
     The cut and closed leather of one boot, shaped over a last and still
     holding the shape of it, open along the bottom edge where a sole is

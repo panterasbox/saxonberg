@@ -5,7 +5,6 @@ class: /platform/thing/PlantableCrop
 data:
   shortDescription: sack of barley
   keywords: [barley, crop, sack]
-  register: indefinite
   longDescription: |
     Threshed grain, still with a little chaff in it, heavy in the sack and cool to the hand.
   _materialPath: /stuff/idea/material/food/barley-grain

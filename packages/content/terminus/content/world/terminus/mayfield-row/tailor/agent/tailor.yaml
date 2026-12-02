@@ -21,10 +21,8 @@ data:
   keywords: [tailor, vasca, idrin, pins, down, one, cuff, tape, round, neck]
   pronouns: she
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   alternateNames: ["vasca", "idrin"]
   shortDescription: "tailor with pins down one cuff and a tape round her neck"
-  register: indefinite
   longDescription: |
     Pins down one cuff, a tape round her neck, and the particular way of looking at somebody that means she is not looking at their face. She has your measurements written down somewhere, and if she has not, she would like to.
   dispositions:

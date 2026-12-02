@@ -6,7 +6,6 @@ class: /platform/thing/Timber
 data:
   shortDescription: plough beam
   keywords: [plough-beam, "plough beam", ploughbeam, beam]
-  register: indefinite
   longDescription: |
     A long hewn timber of ash, squared with the axe and curved down at the back where the share is fitted, with a hitch hole bored through the front end.
   _materialPath: /stuff/idea/material/wood/ash

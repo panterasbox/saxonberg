@@ -2,7 +2,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: crisp white coat
   keywords: [coat, crisp, white]
-  register: indefinite
   longDescription: >
     A clean white clinical coat, pockets still stiff. It lends the
     wearer an air of competence they may not yet have earned — but
@@ -12,7 +11,6 @@ data:
   # Bleached linen. ⭐ It is white for a REASON: the coat is sacrificial, and a stain shows.
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 0.7
   # ⭐ Two deep patch pockets (size and carrying D29).
   placements:

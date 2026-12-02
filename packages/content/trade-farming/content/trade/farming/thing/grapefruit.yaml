@@ -5,8 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: grapefruit
   keywords: [grapefruit, grapefruits, produce]
-  register: indefinite
   longDescription: "A heavy pink grapefruit."
   _materialPath: /trade/farming/idea/material/grapefruit
-  gradeBand: fair
   mass: 0.3

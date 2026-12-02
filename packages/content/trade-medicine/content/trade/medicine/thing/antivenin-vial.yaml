@@ -8,7 +8,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: small stoppered vial
   keywords: [vial, antivenin, antivenom, stoppered, small]
-  register: indefinite
   longDescription: >
     A small stoppered glass vial, its pale amber contents catching the light. A paper label reads ANTIVENIN in a careful hand.
   interiorBulk: true

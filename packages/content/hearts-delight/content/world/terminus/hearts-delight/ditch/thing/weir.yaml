@@ -11,7 +11,6 @@ data:
     the water sliding over it in a clean sheet onto a stone apron.
   reachRef: delight:flats
   at: "delight:flats+0.1"
-  controlKind: weir
   passFraction: 1
   mass: 800
   _materialPath: /stuff/idea/material/wood/oak

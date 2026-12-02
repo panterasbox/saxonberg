@@ -4,7 +4,6 @@ class: /platform/thing/ServingVessel
 data:
   shortDescription: juice bottle
   keywords: [juice-bottle, bottle, juice]
-  register: indefinite
   longDescription: A half-litre glass bottle with a pouring spout, for the day's pressed juice.
   category: juice-bottle
   interiorBulk: true

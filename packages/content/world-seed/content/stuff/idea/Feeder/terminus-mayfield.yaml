@@ -5,7 +5,6 @@ class: /system/energy/idea/Feeder
 data:
   key: terminus-mayfield
   name: the Mayfield spur
-  source: null
   branchesFrom: terminus-main:avenue
   nodes:
     - { name: mayfield, at: /world/terminus/mayfield-row/street }

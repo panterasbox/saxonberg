@@ -6,7 +6,6 @@ class: /platform/thing/Ingot
 data:
   shortDescription: pig of lead
   keywords: [lead, pig, ingot, bar, "pig of lead", "lead pig"]
-  register: indefinite
   longDescription: >-
     A dull grey bar of lead, soft enough to mark with a thumbnail and far
     heavier than it looks.

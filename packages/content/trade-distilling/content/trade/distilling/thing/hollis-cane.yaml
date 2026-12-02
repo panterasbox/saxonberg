@@ -4,7 +4,6 @@ data:
   censusKey: spirit:hollis-cane
   shortDescription: "bottle of Hollis Cane"
   keywords: [hollis-cane, hollis, rum, bottle, spirit, cane, "bottle of hollis cane"]
-  register: indefinite
   longDescription: "A red-labelled bottle of Hollis Cane dark rum. The liquid is Veshko's."
   category: spirit-bottle
   interiorBulk: true
@@ -12,6 +11,5 @@ data:
   interiorMaterial: /trade/distilling/idea/material/rum-dark
   interiorAmount: 0.75
   closure: sealed
-  gradeBand: fair
   brand: hollis-cane
   materialTags: ["spirit", "rum"]

@@ -22,7 +22,6 @@ class: /world/terminus/university-avenue/thing/Watch
 data:
   shortDescription: plain brass pocket-watch
   keywords: [watch, pocketwatch, "pocket watch", brass, hunter, pocket-watch]
-  register: indefinite
   longDescription: |
     A plain brass hunter-cased watch, new enough that the lid still takes a thumbnail to open. The dial is honest about what it is: a clean face, no maker's name, and a hand that will not keep the hour unless somebody tells it what the hour is.
   # 11:12 — not the civic time, and nobody on the shelf has set it.

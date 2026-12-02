@@ -9,7 +9,6 @@ class: /platform/thing/Vat
 data:
   shortDescription: jar of rennet
   keywords: [jar, rennet, "rennet jar"]
-  register: indefinite
   longDescription: A small corked jar of clear brown liquid, smelling of salt and something animal.
   category: rennet-jar
   interiorBulk: true

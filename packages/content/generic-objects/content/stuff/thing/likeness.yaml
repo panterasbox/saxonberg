@@ -6,7 +6,6 @@ class: /platform/thing/Thing
 data:
   shortDescription: likeness
   keywords: [likeness, mask, "death mask", "life mask", face]
-  register: indefinite
   longDescription: >-
     The shape of a face, eyes shut, every line of it caught where the mould
     took it.

@@ -12,7 +12,6 @@ class: /trade/quarrying/thing/Lump
 data:
   keywords: [limestone, lime, stone, lump]
   shortDescription: lump of limestone
-  register: indefinite
   longDescription: >-
     A fist of pale grey stone, faintly gritty, with a shell's ghost in one
     face of it.

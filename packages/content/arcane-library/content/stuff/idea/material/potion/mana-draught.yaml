@@ -27,7 +27,6 @@ data:
   nutrients: [water, sugar, carb]
   tags: [liquid, drinkable]
   deliveryEfficiency: 1
-  route: oral
   dose:
     response: graded
     referenceLitres: 0.25
@@ -35,4 +34,4 @@ data:
   identifiedName: a mana draught
   # Nothing announces it — you feel better after a while, which is what
   # a sweet drink does. The identify scroll is the tell.
-  selfIdentifying: false
+  # (`selfIdentifying` is the engine default, so the row no longer states it.)

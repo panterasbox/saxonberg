@@ -4,7 +4,6 @@ class: /trade/papermaking/thing/Packet
 data:
   shortDescription: carton
   keywords: [carton, box, "paper box", cardboard]
-  register: indefinite
   longDescription: A box of grey pasteboard, its seams glued and its flaps folded in.
   _materialPath: /stuff/idea/material/organic/board
   mass: 0.4

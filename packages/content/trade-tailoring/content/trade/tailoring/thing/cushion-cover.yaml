@@ -8,7 +8,6 @@ class: /platform/thing/Tool
 data:
   keywords: [cover, covers, cushion-cover, ticking]
   shortDescription: linen cushion cover
-  register: indefinite
   longDescription: >-
     A square of heavy linen ticking, striped grey on cream, its edges
     turned and pressed ready to be sewn to its pair.

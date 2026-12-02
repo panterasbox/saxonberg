@@ -4,7 +4,6 @@ class: /trade/painting/thing/Pigment
 data:
   shortDescription: paper of malachite green
   keywords: [paper, pigment, "malachite green", malachite, green, "paper of malachite green"]
-  register: indefinite
   longDescription: A twist of paper holding a gritty deep-green powder.
   _materialPath: /trade/painting/idea/material/malachite-green
   mass: 0.25

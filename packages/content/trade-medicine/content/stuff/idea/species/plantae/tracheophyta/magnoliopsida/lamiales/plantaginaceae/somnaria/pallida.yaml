@@ -12,7 +12,6 @@ data:
   lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: hermaphroditic
   reproductiveMode: sexual
-  lifespanMin: 0
   lifespanMax: 3
   circadianBand: aperiodic
   diet: photosynthesis

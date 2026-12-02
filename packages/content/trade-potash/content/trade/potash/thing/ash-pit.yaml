@@ -6,7 +6,6 @@ class: /trade/potash/thing/AshPit
 data:
   shortDescription: ash pit
   keywords: ["ash pit", pit, fire, hollow]
-  register: indefinite
   longDescription: >-
     A broad scraped hollow ringed with blackened stones, grey to the
     knee with old ash, where a fire is kept big and open and fed until it

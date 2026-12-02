@@ -6,7 +6,6 @@ class: /system/energy/thing/Charger
 data:
   shortDescription: phone charger
   keywords: [charger, "phone charger", pad]
-  register: indefinite
   longDescription: >
     A flat pad of grey composite the size of a saucer, a braided lead
     trailing from it to the wall, and a small light set into one edge.

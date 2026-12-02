@@ -11,7 +11,6 @@ class: /platform/thing/Key
 data:
   shortDescription: heavy ring of master keys
   keywords: [of, ring, keys, master, key, heavy]
-  register: indefinite
   credentials:
     - kind: key
       masterTechs: [pin-tumbler]

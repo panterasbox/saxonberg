@@ -36,7 +36,6 @@ data:
   longDescription: |
     A stone channel on piers, running out of the north-west in a line so nearly level that the water in it looks still. It comes off the fell above Rejection, crosses two valleys on arches, and enters the city here without a pump anywhere on it. At the last drop before the reservoir there is a house with a wheel in it.
   conduitKey: cold-fell-aqueduct
-  direction: supply
   reachRef: cold-fell:cascade
   # ⭐ Where on the line it sits (the river build, D3) — the node above
   # keeps the works' index; this is its own place on the river.

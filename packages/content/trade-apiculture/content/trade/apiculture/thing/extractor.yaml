@@ -13,7 +13,6 @@ class: /platform/thing/Tool
 data:
   keywords: [extractor, drum, spinner, "honey extractor"]
   shortDescription: honey extractor
-  register: indefinite
   longDescription: >-
     A tinned drum on three legs with a geared crank on top and a tap at the
     bottom, sticky to the touch however well it was washed.

@@ -9,8 +9,6 @@ data:
   name: sluggish
   signature:
     - { kind: expression, bands: 1 }
-  progression: null
   resolution:
     by: warmth
   observableSigns: [slow, stiff, cold-to-the-touch]
-  contagion: null

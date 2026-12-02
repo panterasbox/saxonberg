@@ -13,7 +13,6 @@ class: /trade/smelting/thing/Bloom
 data:
   keywords: [bloom, iron, "hot-short"]
   shortDescription: hot-short bloom
-  register: indefinite
   longDescription: >-
     A spongy mass of iron, grey and porous, with a faint yellow sheen where it
     has been broken. It rings dull.

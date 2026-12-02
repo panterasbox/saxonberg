@@ -6,7 +6,6 @@ class: /platform/thing/GlazeTub
 data:
   shortDescription: slip tub
   keywords: [tub, "slip tub"]
-  register: indefinite
   longDescription: >-
     A half-barrel crusted grey to the rim with dried slip, a paddle across
     the top.
@@ -15,5 +14,4 @@ data:
   fixedInPlace: true
   interiorBulk: true
   interiorCapacity: 20
-  closure: liquidTight
   productMaterial: /trade/ceramics/idea/material/slip

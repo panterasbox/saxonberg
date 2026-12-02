@@ -5,7 +5,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: grapefruit tree
   keywords: ["grapefruit tree", grapefruit, tree, citrus, plant]
-  register: indefinite
   longDescription: |
     A grapefruit tree, broad-leaved, its fruit hanging in heavy pairs.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi

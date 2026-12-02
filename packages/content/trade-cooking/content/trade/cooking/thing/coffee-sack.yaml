@@ -4,7 +4,6 @@ data:
   censusKey: pantry:coffee
   shortDescription: "sack of coffee"
   keywords: [coffee, sack, beans, "sack of coffee"]
-  register: indefinite
   longDescription: "A five-kilo sack of roasted coffee, still warm-smelling."
   category: sack
   interiorBulk: true
@@ -12,6 +11,4 @@ data:
   interiorMaterial: /trade/cooking/idea/material/coffee
   interiorAmount: 5
   _materialPath: /stuff/idea/material/textile/jute
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["coffee"]

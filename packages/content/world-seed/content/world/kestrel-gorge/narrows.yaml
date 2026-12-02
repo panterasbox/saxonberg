@@ -14,7 +14,6 @@ data:
   coords: { x: 3, y: 0, z: 0 }
   water: { of: "kestrel:gorge+4.5", depthM: 2 }
   river: { course: kestrel, at: "gorge+4.5", span: 0.3, name: narrows }
-  current: inherit
   details:
     walls:
       keywords: [walls, wall, rock, limestone, cliff]

@@ -13,7 +13,6 @@
 class: /platform/idea/Discipline
 data:
   key: tailoring
-  channel: skill
   label: Tailoring
   iscedf: "0723"  # ISCED-F 2013: textiles (clothes, footwear and leather)
   description: >-

@@ -48,7 +48,6 @@ data:
   lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: zw
   reproductiveMode: sexual
-  lifespanMin: 0
   lifespanMax: 8
   circadianBand: diurnal
   diet: omnivore

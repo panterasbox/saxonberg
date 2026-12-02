@@ -10,14 +10,12 @@ class: /system/residence/idea/PlatBook
 data:
   label: Hinkley Hills
   parentExtent: /world/terminus/hinkley-hills
-  lotBranch: lots
-  lotPrefix: lot-
   # A real sum for an early character and nowhere near a fortune.
   priceMinor: 4000
   # 1000 m² — a quarter-acre, which is what the `lot` tag-table calls it.
   areaM2: 1000
   # Residential: admits a garden bed, refuses a field.
-  landUse: residential
+  # (`landUse` is the engine default, so the row no longer states it.)
   # ⭐ A sold lot is UNSERVICED (water-supply D1): its house taps read
   # `unplumbed` until a plumber's service run cites the district's main.
   lotWaterSource: none

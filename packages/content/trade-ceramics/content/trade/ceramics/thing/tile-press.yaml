@@ -5,7 +5,6 @@ class: /platform/thing/ScrewPress
 data:
   shortDescription: tile press
   keywords: [press, "tile press", "screw press"]
-  register: indefinite
   longDescription: >-
     A squat oak frame with an iron screw through its crosshead and a bar
     through the screw, the platen worn bright where it bears.

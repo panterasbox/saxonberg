@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [compass-needle, "compass needle"]
   shortDescription: compass needle
-  register: indefinite
   longDescription: >-
     A slender lozenge of blued steel as long as a finger, one end painted
     red, balanced on a tiny agate cap at its centre.

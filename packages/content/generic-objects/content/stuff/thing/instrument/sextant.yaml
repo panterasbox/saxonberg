@@ -9,7 +9,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: brass sextant
   keywords: [sextant, arc, mirror]
-  register: indefinite
   longDescription: >-
     A heavy brass frame with a graduated arc, a shaded index mirror and
     a small telescope. Bring the sun down to the horizon, clamp the

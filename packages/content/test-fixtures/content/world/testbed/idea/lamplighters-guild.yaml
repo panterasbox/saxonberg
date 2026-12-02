@@ -26,5 +26,4 @@ data:
     - positionKey: member
       assignee: /world/testbed/agent/greeter
       schedule: []
-  realm: ooc
   visibility: public

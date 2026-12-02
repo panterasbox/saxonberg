@@ -5,7 +5,6 @@ class: /platform/thing/Crop
 data:
   shortDescription: bag of kermes grains
   keywords: [kermes, grains, bag, "kermes grains", dyestuff]
-  register: indefinite
   longDescription: |
     A small cloth bag of hard round grains the size of peppercorns, dull outside and a startling crimson where one has cracked.
   _materialPath: /trade/farming/idea/material/kermes

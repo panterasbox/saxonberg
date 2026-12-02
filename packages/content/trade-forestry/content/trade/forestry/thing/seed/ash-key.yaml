@@ -4,7 +4,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: ash key
   keywords: [key, "ash key", seed, ash, keys]
-  register: indefinite
   longDescription: |
     A bunch of ash keys, the papery wings still on them.
   growsIntoPath: /trade/forestry/thing/plant/ash-standard

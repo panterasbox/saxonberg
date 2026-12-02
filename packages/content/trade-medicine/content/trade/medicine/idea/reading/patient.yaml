@@ -14,11 +14,8 @@
 class: /trade/medicine/idea/reading/PatientReading
 data:
   channel: patient
-  kind: fact
   scope: [subject]
   discipline: medicine
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     whether this person can be moved, treated here, or is dying
   stakes: >-

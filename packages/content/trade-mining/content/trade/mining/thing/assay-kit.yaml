@@ -13,7 +13,6 @@ class: /trade/mining/thing/instrument/AssayKit
 data:
   keywords: [assay, assay-kit, balance, scale, "assayer's", assayer, kit]
   shortDescription: assayer's kit
-  register: indefinite
   longDescription: >-
     A folding balance in a fitted case, a nest of brass weights, a
     handful of bone-ash cupels and a small furnace with a bellows the

@@ -9,8 +9,6 @@ data:
   name: asleep
   signature:
     - { kind: sleep }
-  progression: null
   resolution:
     by: waking
   observableSigns: [asleep, slow-breathing]
-  contagion: null

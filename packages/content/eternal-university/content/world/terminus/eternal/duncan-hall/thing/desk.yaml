@@ -5,6 +5,5 @@ class: /world/terminus/eternal/duncan-hall/thing/Desk
 data:
   shortDescription: plain desk
   keywords: [desk, plain]
-  register: indefinite
   longDescription: |
     A laminate desk with one shallow drawer and a lamp bolted to the corner. A ring from a mug that isn't there marks the surface.

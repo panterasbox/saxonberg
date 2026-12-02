@@ -10,7 +10,6 @@ class: /platform/thing/Rag
 data:
   shortDescription: rag
   keywords: [rag, rags, cloth, "paint rag"]
-  register: indefinite
   longDescription: A square of old linen, stiff in places with paint.
   _materialPath: /stuff/idea/material/textile/linen
   mass: 0.05

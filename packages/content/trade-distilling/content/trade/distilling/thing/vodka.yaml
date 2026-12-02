@@ -15,12 +15,10 @@ data:
   censusKey: spirit:vodka
   shortDescription: bottle of vodka
   keywords: [vodka, bottle, spirit, "bottle of vodka"]
-  register: indefinite
   longDescription: A plain bottle of vodka, unbranded, the seal still on.
   category: spirit-bottle
   interiorBulk: true
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/vodka
   interiorAmount: 0.75
-  gradeBand: fair
   materialTags: [spirit, vodka]

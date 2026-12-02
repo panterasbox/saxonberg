@@ -75,12 +75,18 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 119 (cast-in-winter, 2026-11-29; a test-only ratchet, auto-approved):
 // the blocking and soak drives stand in the Hearts Delight dairy (its byre
 // and herd are the build's subject, requirements step 1) and pin Terminus.
-// → 120 (hiring W2, 2026-12-01; a test-only ratchet, auto-approved):
+// → 120 (agent-rows, 2026-11-30; a test-only ratchet, auto-approved):
+// `agent-rows-content` reads the rows the build re-parented where they
+// stand — the lounge bar's staff (the reference venue), the Hearts Delight
+// dairywoman, the newbie-wilds mule and the Hollow Mere frog (requirements
+// steps 1, 2, 3, 10). Everything the scaffold can stand in for is in
+// `agent-rows.dirty`.
+// → 121 (hiring W2, after the agent-rows merge, 2026-12-01; a test-only ratchet, auto-approved):
 // `hiring.dirty` step 13 is the bar's own (requirements: *at the bar,
 // NPC-run, `job apply` hires on the spot*) — the scaffold has no house run
 // by somebody who is not a player, and the bar is the reference venue.
 // Every other hiring step stands in the testbed.
-export const WIRE_CONTENT_CEILING = 120;
+export const WIRE_CONTENT_CEILING = 121;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

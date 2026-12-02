@@ -32,7 +32,7 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     const row = yamlAt('terminus/content/stuff/idea/Organization/the-moderators-guild.yaml');
     const data = row.data as Record<string, unknown>;
     expect(data.appointingAuthority).toEqual({ kind: 'founder' });
-    expect(data.realm).toBe('ooc');
+    expect(data.realm ?? 'ooc').toBe('ooc'); // the publisher default — lint:row-repeats deletes it
     expect(data.description).toBe('a private guild');
     const [member, ...rest] = positionsOf(row);
     expect(rest).toEqual([]);
@@ -51,7 +51,7 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     const data = row.data as Record<string, unknown>;
     expect(data.label).toBe('Bobalu Smallberries Productions');
     expect(data.appointingAuthority).toEqual({ kind: 'founder' });
-    expect(data.realm).toBe('ooc');
+    expect(data.realm ?? 'ooc').toBe('ooc');
     // No premises: a show moderator clocks on from anywhere (D11).
     expect(data.operatingLocations ?? []).toEqual([]);
     // It banks where the city budget does — the appropriation opens it there (D12).

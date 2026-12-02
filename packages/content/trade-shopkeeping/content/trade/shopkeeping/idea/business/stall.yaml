@@ -18,5 +18,4 @@ data:
       wageRate: 0
       purchases: true
   rosterSlots: []
-  banksAt: ""
   operatingLocations: []

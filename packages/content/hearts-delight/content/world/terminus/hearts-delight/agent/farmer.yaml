@@ -18,7 +18,6 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   name: Odell Quist
   keywords: [odell, quist, farmer]
   shortDescription: weathered farmer

@@ -5,7 +5,6 @@ class: /platform/thing/WaterFixture
 data:
   shortDescription: washbasin
   keywords: [basin, sink, washbasin, tap, water]
-  register: indefinite
   longDescription: |
     A shallow stone basin with a single tap above it.
   interiorBulk: true

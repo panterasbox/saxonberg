@@ -5,7 +5,6 @@ data:
   key: blackmere
   name: blackmere
   basin: blackmere
-  branchesFrom: null
   water: { pH: 6.8, hardnessDgh: 2, nitrateMgL: 0.3 }
   # Where on the world it lies (the climate build). Wide and deep, so the
   # water is still and a sheet can form on it.

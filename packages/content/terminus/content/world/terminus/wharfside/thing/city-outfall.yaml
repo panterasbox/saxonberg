@@ -27,7 +27,6 @@ data:
   extent: /world/terminus
   capacityM3S: 0.9
   dischargeLoadPerSecond: 0.6
-  dischargeKind: organic
   ownerRef: "group:terminus"
   fixedInPlace: true
   # ⚠ RUNNING. `Switchable` is off by default and a conduit that is off

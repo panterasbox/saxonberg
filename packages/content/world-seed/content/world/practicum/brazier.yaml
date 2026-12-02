@@ -4,7 +4,6 @@ class: /platform/thing/Campfire
 data:
   shortDescription: bronze brazier
   keywords: [bronze, brazier, fire, flames]
-  register: indefinite
   longDescription: >
     A waist-high bronze brazier on three claw feet, its coals banked to
     burn all day.

@@ -22,15 +22,12 @@ class: /platform/thing/Trap
 data:
   shortDescription: seep of white crust
   keywords: [seep, crust, lime, quicklime, caustic, white]
-  register: indefinite
   longDescription: >
     Water weeps out of the mortar here and dries into a white, powdery
     crust across the low end of the floor. It crunches underfoot. Where
     the damp has taken it, it has eaten pale channels into the stone.
   fixedInPlace: true
   # ⚠ NOT concealed. `concealment` is absent on purpose — see the header.
-  trigger: traversal
-  groundTriggered: true
   delivery:
     channel: corrosion
     energy: 1.5

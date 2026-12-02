@@ -43,8 +43,8 @@
  *      - **employer ↔ guild**: a seat's `requires.member` names a guild
  *        whose membership seat's `hiredBy` names the seat back, and every
  *        `hiredBy` entry is a seat that requires the guild;
- *      - **ad ↔ anywhere**: an ad's `realm: ooc` matches its poster's own
- *        authored `realm: ooc`, either way round.
+ *      - **ad ↔ anywhere**: an ad's `realm: ooc` needs a poster whose realm
+ *        (authored, or the publisher default `ooc`) is `ooc` too.
  *    Plus every seat and every ad parses (`Position`, `Ad` — the runtime's
  *    own throws, caught before boot), an organization has at most one
  *    membership seat, and an ad's poster is an organization row.
@@ -138,15 +138,17 @@ export function hiringFindings(orgRows: readonly HiringOrgRow[], adRows: readonl
     if (!poster) {
       say(row.file, `posted by '${ad.postedBy}', which is no organization row`);
     } else {
-      const posterOoc = poster.row.data.realm === 'ooc';
-      if (ad.readFromAnywhere() !== posterOoc) {
+      // ⚠ A publisher's realm DEFAULTS to `ooc` (`Publisher.realm`), and
+      // `lint:row-repeats` deletes an authored default — so the poster's
+      // realm is its authored value or the default, and the ad's own
+      // `realm: ooc` is the switch: an ad read from anywhere needs a poster
+      // that is out of the fiction too (D8, G13).
+      const posterRealm = (poster.row.data.realm as string | undefined) ?? 'ooc';
+      if (ad.readFromAnywhere() && posterRealm !== 'ooc') {
         say(
           row.file,
-          ad.readFromAnywhere()
-            ? `says \`realm: ooc\` but its poster ${ad.postedBy} does not — an ad over an ` +
-                `in-fiction poster is never read from anywhere (D8)`
-            : `its poster ${ad.postedBy} is \`realm: ooc\` but the ad does not say so — ` +
-                `an out-of-fiction poster has no place to be read at (D8)`,
+          `says \`realm: ooc\` but its poster ${ad.postedBy} is \`realm: ${posterRealm}\` — an ad over an ` +
+            `in-fiction poster is never read from anywhere (D8)`,
         );
       }
     }

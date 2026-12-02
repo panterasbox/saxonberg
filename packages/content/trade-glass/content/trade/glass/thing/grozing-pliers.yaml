@@ -5,7 +5,6 @@ class: /trade/glass/thing/GrozingPliers
 data:
   keywords: [pliers, "grozing pliers", groziers, nippers]
   shortDescription: grozing pliers
-  register: indefinite
   longDescription: >-
     Stout iron pliers with notched, blunted jaws, for nibbling glass away
     an edge at a time rather than cutting it.

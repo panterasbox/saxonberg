@@ -7,7 +7,6 @@ class: /platform/thing/Good
 data:
   shortDescription: length of green timber
   keywords: [timber, length, wood, round, green]
-  register: indefinite
   longDescription: |
     A round length of green timber, the bark still on it, cut square at both ends and heavy with sap.
   _materialPath: /stuff/idea/material/wood/oak

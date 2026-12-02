@@ -5,7 +5,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: bed of russian dandelion
   keywords: [dandelion, "russian dandelion", kok-saghyz, crop, bed]
-  register: indefinite
   longDescription: |
     Low rosettes of grey-green, deeply toothed leaves and a few yellow flower heads. Snap a leaf and the stalk bleeds a white milk that sets tacky on your fingers.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/asterales/asteraceae/taraxacum/kok-saghyz

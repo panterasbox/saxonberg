@@ -6,7 +6,6 @@
 class: /platform/idea/Discipline
 data:
   key: fermenting
-  channel: skill
   label: Fermenting
   iscedf: "0721"  # ISCED-F 2013: food processing
   description: Reading a batch — must and wort, the bands a ferment likes, the moment to rack and seal, what a culture needs to stay alive. Improves by doing, wherever something bubbles.

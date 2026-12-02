@@ -8,13 +8,11 @@
 class: /platform/thing/Feeder
 data:
   shortDescription: glass fish bowl
-  register: indefinite
   primaryKeyword: bowl
   keywords: [bowl, fish-bowl, fishbowl, glass]
   longDescription: >-
     A round glass bowl, a little green at the base, big enough for a
     fish that does not want to go anywhere.
   mass: 1.5
-  feederKind: bowl
   interiorBulk: true
   interiorCapacity: 4

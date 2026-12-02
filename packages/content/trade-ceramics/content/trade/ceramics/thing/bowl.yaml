@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: bowl
   keywords: [bowl]
-  register: indefinite
   longDescription: >-
     A clay bowl, wide and shallow.
   interiorBulk: true

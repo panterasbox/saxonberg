@@ -28,7 +28,6 @@ class: /platform/thing/Firewood
 data:
   shortDescription: bundle of tinder
   keywords: [tinder, bundle, shavings, kindling]
-  register: indefinite
   longDescription: >
     A loose twist of dry shavings and birch bark, no heavier than a letter,
     set on a flat stone a little apart from the dummy. It is there to be

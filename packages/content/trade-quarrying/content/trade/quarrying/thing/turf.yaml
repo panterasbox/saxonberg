@@ -13,7 +13,6 @@ class: /trade/quarrying/thing/Turf
 data:
   keywords: [turf, peat, sod, brick]
   shortDescription: turf
-  register: indefinite
   longDescription: >-
     A cut brick of black peat, fibrous at the broken edge and heavy with the
     water still in it. It smells of the bank it came out of.

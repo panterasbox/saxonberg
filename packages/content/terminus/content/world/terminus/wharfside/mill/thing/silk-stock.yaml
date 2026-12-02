@@ -8,7 +8,6 @@ data:
   register: definite
   longDescription: "A cupboard shelf with a cloth hung over it to keep the dust off, and under the cloth, folded bolts that catch the light."
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
   mass: 20

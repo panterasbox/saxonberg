@@ -4,7 +4,6 @@ class: /trade/painting/thing/Pigment
 data:
   shortDescription: paper of lead white
   keywords: [paper, pigment, "lead white", "white lead", white, "paper of lead white"]
-  register: indefinite
   longDescription: A heavy little twist of paper, far heavier than it looks, brilliant white at the fold.
   _materialPath: /trade/painting/idea/material/lead-white
   mass: 0.25

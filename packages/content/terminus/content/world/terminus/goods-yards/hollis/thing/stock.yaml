@@ -6,7 +6,6 @@ data:
   register: proper
   longDescription: Cases of Old Hollis and Hollis Cane, the labels louder than the liquid.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/hollis/idea/outfit

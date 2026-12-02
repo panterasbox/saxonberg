@@ -319,15 +319,15 @@ describe('the rows author what the trade needs', () => {
     // ⭐ The ladder is the NUMBERS. The quern has a rate and no power
     // coefficient; the mill has a power coefficient and no rate.
     expect(q.throughputKgPerMin).toBeGreaterThan(0);
-    expect(q.kgPerMinPerKw).toBe(0);
-    expect(m.throughputKgPerMin).toBe(0);
+    expect(q.kgPerMinPerKw ?? 0).toBe(0); // the engine default
+    expect(m.throughputKgPerMin ?? 0).toBe(0); // the engine default
     expect(m.kgPerMinPerKw).toBeGreaterThan(0);
   });
 
   it('⭐ only the water mill takes a toll, and only it floors the grade', () => {
     const q = row(join(ROWS, 'thing', 'quern.yaml'));
     const m = row(join(ROWS, 'thing', 'grist-mill.yaml'));
-    expect(q.tollFraction).toBe(0);
+    expect(q.tollFraction ?? 0).toBe(0); // the engine default
     expect(m.tollFraction).toBeGreaterThan(0);
     expect(JSON.stringify(q.capabilities)).not.toContain('control');
     expect(JSON.stringify(m.capabilities)).toContain('fine');

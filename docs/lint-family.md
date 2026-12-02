@@ -466,6 +466,64 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   gate cheerfully reported that file as minting nothing. **A stripper
   that over-strips is a gate that passes** — the failure mode this
   family exists to prevent, produced by the gate itself.
+- ⭐ **`lint:row-repeats`** — **a row states only what is its own**
+  (agent-rows, 2026-11-30; the rule is [templates.md § A row states only
+  what is its own](subsystems/templates.md)). Two arms over every
+  template row, both through `effectiveRow`:
+
+  - **Arm D — dead lines, at zero with no ceiling.** A row's `class:`
+    equal to its parent's effective class; a data key whose removal
+    leaves the effective row unchanged (recomputed through the merge, so
+    the gate cannot disagree with it: a `never` field is never dead
+    against a parent, and a `by-entry` list restating exactly its
+    parent's entries is); or a value equal to the field's engine default —
+    DERIVED, never declared: the literal initializer of the property in
+    the nearest class that initializes it, skipping a field whose entry
+    is `runtimeState`, `birthOnly`, `seed` or `instruction` (stating it
+    is not inert), any field a constructor assigns or whose nearest
+    initializer is not a plain literal, and ⭐ any NON-ZERO number — a
+    calibration (a strain's shell weight, a deposit's water table, a
+    zone's cell size) is the row's own fact even where it equals the
+    initializer, which was often copied from that row; a template PATH (a
+    reference the content graph must see); a cast placeholder (`'kg' as
+    U`); and a field a constructor, `onCreate` or `postRegister` sets
+    (`this.foo =` or `this.setFoo(…)`). Top-level keys only. It began as
+    a census of **1,412** (1,179 `register: indefinite`, 108 restated
+    classes, 125 restated parent values); deriving the default in review
+    added **875** more across 111 fields (`gradeBand: fair` 104,
+    `channel: skill` 86, `lifespanMin: 0` 84 lead). `lint:row-repeats
+    --fix` deleted all 2,287, each pass proven by an empty `rows:diff`
+    under `rows:dump --fold-defaults`. ⚠ The proof cannot see a SETTER
+    with a side effect (the applier prefers `set<Field>`): the setters
+    among those fields were read, and the three that do more than
+    validate and store were cleared by value.
+  - **Arm P — pasted lines, a ratchet per branch.** One
+    `(field, canonical value)` stated in the OWN data of three or more
+    rows of one branch (the effective class's `agent` · `thing` · `idea`
+    · `place` segment), skipping the gate's `INDIVIDUAL_FIELDS`
+    (name, pronouns, species, the words, the dossier) and
+    `inherit: 'never'` fields. Counted in **lines**, so a 26th field jacket
+    raises it. ⚠ Armed for `agent` only; `thing`, `idea` and `place`
+    print *measured, not armed* (4,098 · 4,666 · 993 lines at the
+    census) because their per-individual fields — measurements,
+    coordinates, addresses — are not in the list yet, and armed they would
+    fail an author for writing `mass: 0.35` on a third row. Each later
+    pass adds its fields to the list and replaces its `null`.
+
+  Modes: `--fix` (whole-line text edits, each file re-parsed and required
+  to equal the old parse minus the cut keys, or it throws and writes
+  nothing; it prints every cut beside a comment for a human to read) and
+  `--also <dir>` (plants `<dir>`'s yaml as rows, path = path under
+  `<dir>`), which is how the drive proves the gate fires without writing
+  into the tree. Seen to fail at W0: one planted row restating
+  `class: /platform/agent/Extra` and `register: indefinite` took arm D
+  from 1,412 to 1,414; three planted rows sharing a new `behaviors` block
+  and an institution took agent from 219 to 225, the planted cluster
+  named. ⭐ The per-individual list is what keeps placeholder
+  repetition (ninety-six `homo sapiens`) from reading as a missing kind;
+  it lives in the gate, not on the fields, by the owner's choice — a new
+  per-individual field missing from it shows up as a pasted-line finding.
+
 - **`lint:census`** — every template-path-valued field in every shipped
   row resolves to a real row, and `clone()`'s `asTemplatePath` channel
   stays retired. A path naming no row cannot be edited, addressed or

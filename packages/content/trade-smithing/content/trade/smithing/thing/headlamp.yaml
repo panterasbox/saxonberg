@@ -7,7 +7,6 @@ class: /platform/thing/equipment/PortableLight
 data:
   shortDescription: tin headlamp
   keywords: [headlamp, lamp, light, tin, head, "tin headlamp"]
-  register: indefinite
   longDescription: >
     A small tin housing with a glass front, riveted to a leather band
     that buckles round the head. A shutter over the glass opens on a pale,

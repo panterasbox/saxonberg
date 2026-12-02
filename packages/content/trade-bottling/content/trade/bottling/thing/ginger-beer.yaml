@@ -6,13 +6,10 @@ data:
   censusKey: mixer:ginger-beer
   shortDescription: "bottle of ginger beer"
   keywords: [ginger-beer, ginger, bottle, mixer, beer, "bottle of ginger beer"]
-  register: indefinite
   longDescription: "A one-litre screw-capped bottle of ginger beer, the bottling floor's plain label."
   category: mixer-bottle
   interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/ginger-beer
   interiorAmount: 1
-  closure: liquidTight
-  gradeBand: fair
   materialTags: ["mixer", "ginger-beer"]

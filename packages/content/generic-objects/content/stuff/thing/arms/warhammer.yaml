@@ -14,7 +14,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: war-hammer
   keywords: [war-hammer]
-  register: indefinite
   longDescription: >
     A brutal wedge of metal on a long two-handed haft. It is all commitment
     — slow to bring round, punishing to answer, and it breaks a guard by

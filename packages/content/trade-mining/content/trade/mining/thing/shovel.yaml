@@ -3,7 +3,6 @@ class: /platform/thing/Spade
 data:
   keywords: [shovel, spade, short-handled]
   shortDescription: short-handled shovel
-  register: indefinite
   longDescription: >-
     A worn steel blade on a short handle — short because a long one has
     nowhere to go in a drift.

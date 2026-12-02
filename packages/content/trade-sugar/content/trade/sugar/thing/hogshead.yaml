@@ -7,15 +7,12 @@ data:
   gradeBand: fine
   shortDescription: curing hogshead
   keywords: [hogshead, cask, "curing hogshead", barrel]
-  register: indefinite
   longDescription: >-
     A big rough cask with its head knocked out and holes bored in its floor,
     stopped with cane stalks, black with molasses below.
   interiorBulk: true
   interiorCapacity: 40
-  closure: liquidTight
   castTemplate: /trade/sugar/thing/raw-sugar-block
-  reusable: true
   discipline: sugar-refining
   _materialPath: /stuff/idea/material/wood/oak
   mass: 25

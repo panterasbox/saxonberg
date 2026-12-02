@@ -35,5 +35,4 @@ data:
   # of it (matter-model-overlaps D8); with none, `repair` refuses the patch.
   hull: { draftM: 1.8, beamM: 5, lengthM: 20, material: /stuff/idea/material/wood/oak }
   # The gangway: no keyway, never bolted — the line's ships are open.
-  gangwayKeyway: ""
-  gangwayLocked: false
+  # (`gangwayKeyway` is the engine default, so the row no longer states it.)

@@ -4,7 +4,6 @@ class: /trade/ceramics/thing/ClayVessel
 data:
   shortDescription: jar
   keywords: [jar, pot]
-  register: indefinite
   longDescription: >-
     A clay jar with a narrow mouth and a shoulder to take a cord or a cover.
   interiorBulk: true

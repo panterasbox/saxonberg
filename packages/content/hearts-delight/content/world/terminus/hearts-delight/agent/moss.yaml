@@ -17,7 +17,6 @@
 # to have chosen you (`hasChosen`); this row is the authored case, not a
 # way round the gate.
 extends: /trade/ranching/agent/farm-dog
-class: /trade/ranching/agent/WorkingAnimal
 data:
   name: Moss
   shortDescription: old collie
@@ -27,8 +26,6 @@ data:
     A grizzled collie going white around the muzzle, lying in the one
     patch of sun with her chin on her paws. She gets up for the gate and
     for nothing else any more, and she gets up slowly.
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/carnivora/canidae/canis/familiaris
-  lifecycleState: alive
   sex: female
   # ⭐ A long-worked dog. She is the one the farmer trusts, which is also
   # why she is the one he named.

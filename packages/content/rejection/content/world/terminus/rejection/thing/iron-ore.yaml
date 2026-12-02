@@ -15,7 +15,6 @@ class: /trade/mining/thing/Ore
 data:
   shortDescription: lump of rusty ironstone
   keywords: [ore, ironstone, rock, lump, goethite, rusty]
-  register: indefinite
   longDescription: >-
     Slate gone rotten and rust-brown right through, with a boxwork of
     harder ribs standing proud where the softer stuff has weathered out
@@ -23,6 +22,5 @@ data:
     be, and it leaves your palms orange.
   _materialPath: /stuff/idea/material/mineral/goethite
   gangueMaterialPath: /stuff/idea/material/mineral/quartz
-  grade: 0
   quantity: 1
   mass: 1.4

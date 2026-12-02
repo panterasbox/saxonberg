@@ -3,7 +3,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: bar spoon
   keywords: [bar-spoon, spoon, bar]
-  register: indefinite
   longDescription: A long twisted-stem bar spoon.
   # A bar spoon builds in the glass: no chill, no dilution from the
   # working itself (the ice does that over time). It names the working

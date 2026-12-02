@@ -12,7 +12,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: crust of salt crystals
   keywords: [salt, crystals, "salt crystals", crust, crop]
-  register: indefinite
   longDescription: |
     A crust of white salt crystals, coarse and square-edged, still damp where they grew against each other.
   _materialPath: /stuff/idea/material/food/salt

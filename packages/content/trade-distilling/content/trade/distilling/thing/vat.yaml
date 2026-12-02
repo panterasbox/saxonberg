@@ -5,7 +5,6 @@ data:
   _materialPath: /trade/distilling/idea/material/mash-oak
   shortDescription: oak wash vat
   keywords: [vat, "wash vat", back, oak, wash]
-  register: indefinite
   longDescription: |
     A waist-high oak vat crusted at the tide line, a bung at the shoulder.
   category: vat

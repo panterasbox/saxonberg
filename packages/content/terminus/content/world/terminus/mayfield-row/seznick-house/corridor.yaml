@@ -5,7 +5,6 @@ class: /platform/place/Room
 data:
   shortDescription: Seznick House landing
   keywords: [landing, seznick, house]
-  register: indefinite
   alternateNames: [corridor, hallway]
   # ⭐ DARK, on purpose. An interior landing with no window. Dark, and the let rooms either side of it are where the light is.
   longDescription: |

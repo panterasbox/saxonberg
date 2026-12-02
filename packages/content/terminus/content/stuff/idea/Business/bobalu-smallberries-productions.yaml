@@ -37,5 +37,4 @@ data:
   # Where the company banks — a commercial bank like any private account
   # (the city budget's `banksAt`).
   banksAt: goodkin
-  realm: ooc
   visibility: public

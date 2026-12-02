@@ -5,12 +5,10 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: wool cap
   keywords: [cap, "wool cap", hat, wool, knit]
-  register: indefinite
   longDescription: >
     A close-knitted cap of oiled grey wool, long enough to pull down over the ears.
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": [head]
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/knit
-  gradeBand: fair
   mass: 0.08

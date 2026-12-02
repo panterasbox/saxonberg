@@ -10,7 +10,6 @@ class: /platform/thing/PermanentBed
 data:
   shortDescription: orchard bed
   keywords: [bed, "orchard bed", ground, rows]
-  register: indefinite
   longDescription: |
     Bare trodden ground between the trees, swept, with the leaf litter raked under them.
   _materialPath: /stuff/idea/material/wood/pine

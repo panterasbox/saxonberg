@@ -8,7 +8,6 @@ class: /trade/smelting/thing/Die
 data:
   shortDescription: token die
   keywords: [die, "token die", stamp]
-  register: indefinite
   longDescription: >-
     A squat block of dark steel with a small round device cut into its
     face — a bell, and a ring of letters too worn to read.

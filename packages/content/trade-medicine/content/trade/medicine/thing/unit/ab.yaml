@@ -7,7 +7,6 @@ class: /trade/medicine/thing/BloodUnit
 data:
   shortDescription: labelled unit of type AB blood
   keywords: [unit, blood, bag, ab, "type ab blood", "labelled unit of type ab blood"]
-  register: indefinite
   longDescription: >-
     A flat, sealed pouch of waxed cloth, cold to the touch, its label
     marked AB. A unit of donated blood.
@@ -17,4 +16,3 @@ data:
   mass: 0.5
   bloodType: AB
   bloodSystem: hominid
-  labelled: true

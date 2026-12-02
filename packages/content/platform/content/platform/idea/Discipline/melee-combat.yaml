@@ -7,7 +7,6 @@
 class: /platform/idea/Discipline
 data:
   key: melee-combat
-  channel: skill
   label: Melee Combat
   iscedf: "1014"
   description: >-

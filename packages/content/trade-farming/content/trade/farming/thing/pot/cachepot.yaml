@@ -11,7 +11,6 @@ class: /platform/thing/PlantPot
 data:
   shortDescription: glazed cachepot
   keywords: [pot, cachepot, "glazed pot", "glazed cachepot", planter, glazed]
-  register: indefinite
   longDescription: |
     A heavy pot glazed a deep bottle green, handsome on a sill and sealed all the way round: no hole in the base, no saucer, nowhere for the water to go but the soil.
   _materialPath: /stuff/idea/material/ceramic/stoneware

@@ -4,7 +4,6 @@ class: /platform/thing/Tool
 data:
   keywords: [nips, "sugar nips", nippers, pincers]
   shortDescription: pair of sugar nips
-  register: indefinite
   longDescription: >-
     A pair of heavy iron pincers with blades ground sharp at the tip,
     sprung so they open on their own.

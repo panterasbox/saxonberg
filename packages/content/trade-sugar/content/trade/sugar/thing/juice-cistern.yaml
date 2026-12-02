@@ -13,7 +13,6 @@ data:
   # The vessel's kind — what an empty one says it is ("The cistern is empty").
   category: cistern
   primaryKeyword: cistern
-  register: indefinite
   longDescription: >-
     A deep cistern of mortared brick sunk at the head of the floor, where
     the juice from the mill stands until the pan is ready for it. It smells
@@ -21,7 +20,6 @@ data:
   _materialPath: /stuff/idea/material/ceramic/brick
   interiorBulk: true
   interiorCapacity: 300
-  closure: liquidTight
   open: true
   fixedInPlace: true
   mass: 400

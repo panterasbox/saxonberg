@@ -24,7 +24,6 @@ data:
   resolution:
     by: rest
   observableSigns: [cramping, pallid, dehydrated]
-  contagion: null
   pathogenBehavior:
     reach: infect
     muMaxPerHour: 0.8

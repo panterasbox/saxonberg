@@ -11,11 +11,8 @@
 class: /trade/medicine/idea/reading/BloodReading
 data:
   channel: blood
-  kind: fact
   scope: [subject, self]
   discipline: medicine
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     whom this blood can be given to, whom it can receive from, and which
     peoples share its system

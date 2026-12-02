@@ -6,7 +6,6 @@ class: /trade/mining/place/MineRoom
 data:
   shortDescription: junction
   keywords: [junction, crossing, meeting]
-  register: indefinite
   longDescription: |
     A place where ways meet, cut wider than either of them and timbered heavier for it.
   oreRow: /world/terminus/rejection/thing/copper-ore

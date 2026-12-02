@@ -4,7 +4,6 @@ class: /platform/thing/Vessel
 data:
   shortDescription: hay barn
   keywords: [barn, "hay barn", rick, store]
-  register: indefinite
   longDescription: >-
     An open-sided barn with a stone floor and a roof on posts, a bay for
     hay at one end and room for a cart at the other.

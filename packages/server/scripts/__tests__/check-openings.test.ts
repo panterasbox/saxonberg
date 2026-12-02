@@ -145,18 +145,23 @@ describe('check-openings — the hiring arms', () => {
   });
 
   describe('ad ↔ anywhere (realm)', () => {
-    it('RED: the ad says ooc, its poster does not', () => {
+    it('RED: the ad says ooc, its poster is in the fiction', () => {
       const w = agreed();
-      delete w.orgs[0]!.data.realm;
+      w.orgs[0]!.data.realm = 'world';
       const f = hiringFindings(w.orgs, w.ads).join('\n');
-      expect(f).toMatch(/says `realm: ooc` but its poster/);
+      expect(f).toMatch(/says `realm: ooc` but its poster .* is `realm: world`/);
     });
 
-    it('RED: the poster is ooc, the ad does not say so', () => {
+    it("GREEN: a poster with no authored realm is the publisher default, `ooc` (lint:row-repeats deletes it)", () => {
+      const w = agreed();
+      delete w.orgs[0]!.data.realm;
+      expect(hiringFindings(w.orgs, w.ads).join('\n')).not.toMatch(/realm/);
+    });
+
+    it('GREEN: an ad that does not say ooc is read where its houses are, whatever the poster', () => {
       const w = agreed();
       delete w.ads[0]!.data.realm;
-      const f = hiringFindings(w.orgs, w.ads).join('\n');
-      expect(f).toMatch(/is `realm: ooc` but the ad does not say so/);
+      expect(hiringFindings(w.orgs, w.ads).join('\n')).not.toMatch(/realm/);
     });
 
     it('RED: an ad posted by no organization row', () => {

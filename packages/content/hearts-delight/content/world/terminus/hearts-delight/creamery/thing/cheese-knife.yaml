@@ -7,7 +7,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: cheese knife
   keywords: [knife, "cheese knife", cheese-knife, blade]
-  register: indefinite
   longDescription: |
     A long, thin steel blade with a wooden grip at each end, so the cut goes down through the wheel square and even. It hangs on a peg by the racks.
   _materialPath: /stuff/idea/material/alloy/steel

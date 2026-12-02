@@ -6,7 +6,6 @@
 # ⚠ It is not a tech unlock and there is no recipe gate on it: a thicker
 # box is more wood, and whether it is worth the wood depends on how cold
 # the winters are where you keep bees. That judgement is the mechanism.
-class: /trade/apiculture/thing/Hive
 extends: /trade/apiculture/thing/hive
 data:
   keywords: [hive, beehive, box, "double-walled hive", "thick hive"]

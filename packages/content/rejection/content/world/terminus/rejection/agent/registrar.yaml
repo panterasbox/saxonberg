@@ -15,7 +15,6 @@ data:
   costume:
     - /stuff/thing/clothes/blazer
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   keywords: [recorder, registrar, clerk, claims]
   shortDescription: claims recorder
   register: definite
