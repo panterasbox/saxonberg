@@ -451,7 +451,7 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
 
 ## Waves
 
-### W0 — How a kind sleeps (rows + the value class)
+### W0 — How a kind sleeps (rows + the value class) — ✅ done (`00c391d79`)
 
 *Implements D3 (the scales), D7, D8, D13, D21.* Independently landable: nothing reads the habit yet but its tests.
 
@@ -470,6 +470,16 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
   D3 bound holds for each on bare ground; `lint:anatomy`, `lint:scaling`, `lint:kept-animals`, `lint:instanceable`
   green; the species-and-names and each touched pack's vitest.
 - **Commit:** `feat(organism-sleep): W0 — a species says how its kind sleeps`.
+- **Notes (W0):** `SleepHabit` takes the shipped dials as arguments (`SleepDials`, `SHIPPED_SLEEP_DIALS`; `wakesTo` a
+  `WakeDials` with the pace's exposure computed by the caller, since the class may not call `PerceptionApi`);
+  `WakeCause` gained `disturbed` now (N5's type, no caller yet). `lint:row-repeats` (landed on master mid-wave) made
+  every species row drop its `class:` line — it inherits it from the kind — so three tests that selected species by
+  raw `class` now resolve `extends:` (golden, authoredMass, fishing rows; mining's haulage asserts the kind).
+  The D3 bound is measured LYING, as D3 states; a standing kind dozing at 0.6 settles longer (cricket/trout/whale
+  ≈ 12 h) — by design, not a row bug. People are out of the bound (their sleep is chosen, in a bed). R4: no runtime
+  reader enumerates species rows (the fishery reads the species a reach names; char-gen its list); the build gates
+  already skip abstract rows or need a `_bodyPlanPath` a kind lacks. `transport` and `rejection` gained the
+  species-and-names dependency their rows now extend.
 
 ### W1 — The stock on the body's clock (people only, behavior-identical)
 
