@@ -333,34 +333,37 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
   it('7 · its own amount, in bouts — the cat naps; a person sleeps once', async () => {
     await toHour(6);
     await rouse(CAT);
-    await rouse(SLEEP.porter);
-    await tire(SLEEP.porter, 100); // a staged day: he starts it rested
+    // ⭐ The person is the keeper, who has a bed: the porter has none, and on
+    // the ground a night's bout rests him by half, so he honestly sleeps
+    // twice (the third run: one 8 h block, up three hours, down again).
+    await rouse(SLEEP.keeper);
+    await tire(SLEEP.keeper, 100); // a staged day: she starts it rested
     await tire(CAT, 100);
     const satBefore = await ev<number>(`${byPath(CAT)}.reserves['satiation']?.currentValue ?? -1`);
     const cat: boolean[] = [];
-    const porter: boolean[] = [];
+    const person: boolean[] = [];
     for (let h = 0; h < 24; h++) {
-      // 22:00: weary, if his own day has not already sent him to bed.
-      if (h === 16 && !(await asleep(SLEEP.porter))) await tire(SLEEP.porter, 35);
+      // 22:00: weary, if her own day has not already sent her to bed.
+      if (h === 16 && !(await asleep(SLEEP.keeper))) await tire(SLEEP.keeper, 35);
       await advanceWorldClock('1 hour');
       await feed();
       cat.push(await asleep(CAT));
-      porter.push(await asleep(SLEEP.porter));
+      person.push(await asleep(SLEEP.keeper));
     }
     const bouts = (xs: boolean[]): number => xs.filter((a, i) => a && !xs[i - 1]).length;
     const asleepH = cat.filter(Boolean).length;
     log('7 cat', `${cat.map((a) => (a ? 'z' : '.')).join('')} — ${asleepH} h in ${bouts(cat)} bouts`);
-    log('7 porter', porter.map((a) => (a ? 'z' : '.')).join(''));
+    log('7 keeper', person.map((a) => (a ? 'z' : '.')).join(''));
     expect(asleepH).toBeGreaterThanOrEqual(10);
     expect(asleepH).toBeLessThanOrEqual(18);
     expect(bouts(cat)).toBeGreaterThanOrEqual(3);
     // The stray's metabolism is never read (pets.md § the guard): a day of sleep did not starve it.
     const satAfter = await ev<number>(`${byPath(CAT)}.reserves['satiation']?.currentValue ?? -1`);
     expect(satAfter).toBeGreaterThanOrEqual(satBefore - 1);
-    // The porter: over the staged day, one block of about eight hours
-    // (requirements step 7) — whenever his own day sent him to bed.
-    expect(bouts(porter)).toBe(1);
-    const block = porter.filter(Boolean).length;
+    // The person: over the staged day, one block of about eight hours
+    // (requirements step 7) — whenever her own day sent her to bed.
+    expect(bouts(person)).toBe(1);
+    const block = person.filter(Boolean).length;
     expect(block).toBeGreaterThanOrEqual(7);
     expect(block).toBeLessThanOrEqual(9);
   }, 1_800_000);
@@ -461,7 +464,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     log('11 told', frames(eye));
     expect(frames(eye)).toMatch(/heads off home|goes to bed/);
     expect(await placeOf(who)).toBe(SHAFT_FOOT);
-    expect(await say(foot, 'look tamsin')).toMatch(/asleep/i);
+    expect(await say(foot, 'look keeper')).toMatch(/asleep/i);
     await advanceWorldClock('9 hours');
     await feed();
     expect(await until(() => asleep(who).then((a) => !a), 60_000)).toBe(true);
@@ -477,7 +480,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await tire(who, 5);
     expect(await until(() => asleep(who))).toBe(true);
     expect(await placeOf(who)).toBe(SHAFT_HEAD);
-    const seen = await say(passer, 'look hobb');
+    const seen = await say(passer, 'look porter');
     log('12 look', seen);
     expect(seen).toMatch(/asleep/i);
     const count = async (): Promise<number> => {
@@ -504,7 +507,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await pause(45_000);
     expect(await asleep(who)).toBe(false);
     expect(await placeOf(who)).toBe(SHAFT_HEAD);
-    const seen = await say(wiz, 'look corrie');
+    const seen = await say(wiz, 'look watchman');
     log('13 look', seen);
     expect(seen).toMatch(/exhausted/i);
     await toHour(18);
@@ -517,6 +520,9 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await toHour(17);
     await tire(CLERK, 40);
     await toHour(9); // through the night, off stage, and back on shift
+    // Back on stage is the roster's tick after the jump — wait for her at
+    // the counter (the second run read her still off stage, stamp unmoved).
+    await until(async () => (await placeOf(CLERK)) !== '', 120_000);
     await pause(10_000);
     const l = await level(CLERK);
     log('14 clerk', String(l));
