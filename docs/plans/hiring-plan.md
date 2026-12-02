@@ -780,3 +780,7 @@ Gaps for the owner (P16):
   `hires` read now sorts `{ n, _id }`, the ticking order (`6e1e0b3535`).
 - Step 17 timed out (600 s) waiting for the restarted world under load average ~8 (four worlds up), and steps 18–19
   failed on the dead connection — no finding; re-run in a quiet window (build-1 asked for one, granted).
+
+**Owner rulings at review (2026-12-01):** the company seat's noun is **`show-moderator`** (one hyphenated word passes
+`lint:presentation`); everything else stays as built — `house appoint` keeps the shipped reach (nearby or in your
+contacts), the constable's front-page line is its label, and drive step 14 checks the 500z by the treasury's fall.
