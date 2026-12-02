@@ -5,7 +5,7 @@
 **Scope estimate:** 3 waves · 8 blocking-drive steps · every pack that ships places (terminus, hearts-delight, newbie-wilds, testbed, water, the trades with premises) · one shared mechanism changes (how a sky-lit place's light gets its color), which adds a consumer census of every row that states a color
 
 The second pass of the template taxonomy (agents → **places** → things → ideas). It is the agent-rows build
-again, on the place branch. Of 197 place rows only 7 use `extends:`, and the branch carries **975 pasted
+again, on the place branch. Of 350 place rows only 9 use `extends:`, and the branch carries **975 pasted
 lines in 88 clusters**. The rooms of one building each restate the building's walls, roof, biome and
 window; outdoor ground restates "no walls, no roof" place by place; and sky-lit rows type in the sun's
 color. This build gives places the parents they are missing and arms the place branch of
@@ -34,7 +34,7 @@ is built of** (walls and roof — construction.md: owned by the place itself), *
 
 ## What already exists
 
-- **`extends:`** resolves at read, one parent per row, and is already used by 7 place rows (the room
+- **`extends:`** resolves at read, one parent per row, and is already used by 9 place rows (the room
   archetypes `/stuff/place/room/*`, the warming hut, the smack's three spaces).
 - **`lint:row-repeats`** (agent-rows !757): arm D holds dead lines at zero tree-wide, place included. Arm P
   is armed for `agent` and *measured, not armed* for `place`. It has a per-individual field list.
@@ -123,10 +123,12 @@ and daylight's color read from the sky. Everything else is deletion.
   … The light is cold and blue, the colour of a north window.
   ```
 
-  The ~76 sky-lit rows at 5500 K or above read exactly as before. The ~20 that typed less (5400, 5200,
-  5000, 4800, 4200, mostly in Hearts Delight and the room archetypes) change from *near white* or
-  *slightly yellow* to *cold and blue*; that is the one intended visible change. At midnight every
-  sky-lit room reads dark, as before.
+  Measured at plan time: the 83 sky-lit rows that typed a color in the same band read exactly as before;
+  31 change band (mostly *near white* or *slightly yellow* → *cold and blue*: Hearts Delight, the room
+  archetypes, and two hearth-lit rooms with a window — the Hearthworks cookhouse and smithy, whose typed
+  fire color was standing in for a hearth). The 109 sky-lit places that typed no color gain the color line
+  they lacked. At midnight every sky-lit room reads dark, as before.
+
 - **What others see** — *none* beyond the room descriptions, which do not change.
 - **Names** — *construction kind* (a way of building: walls and roof) and *premises row* (the parent of
   one building's rooms) for authors. The kinds are named for what they are built of: `open-ground`,
