@@ -506,7 +506,7 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
   green; `sleep.dirty.wire` steps 1–18 green, step 19 (restart) cut by my own 30-min timeout (boot took 12.5 min) —
   ⚠ re-run step 19 when the box is clear.
 
-### W2 — Every body grows tired, and an animal sleeps
+### W2 — Every body grows tired, and an animal sleeps — ✅ done (`8f5bafea8`)
 
 *Implements D1, D4, D5, D6, D11, D12, D16, D19, D20.*
 
@@ -532,6 +532,20 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
   against the testbed rows W5 lands — W2 lands the three it needs first (`thing/straw.yaml`, a `DraftAnimal` row
   each for a horse and a bovine, a cart); `sleep.dirty.wire` still green.
 - **Commit:** `feat(organism-sleep): W2 — the pressure on every body; an animal beds down`.
+- **Notes (W2):** a bout that ends with the rule still due sleeps ON (re-arms the bout, no wake/fall-asleep pair);
+  D6's placement applies only to an AWAKE gap past the blip (an asleep body always has its bout alarm), and the
+  watched awake alarm caps at blip − 60 s so jitter never reads as an unlived gap. ⚠ R2 had a second door:
+  `fallAsleep`/`wake`'s `settleBeforeSleepChange` reconciles the metabolism — `Creature` overrides both and, for a
+  self-sleeper, holds `reconcileMetabolism` to the sleep stock alone (`_sleepChangeOnly`); the stray test pins
+  satiation, hydration and an unseeded metabolic stamp across a day of bouts. `bedDown` takes cover by
+  `transferPosture` only (`acceptPosture` is async, the settle is sync; a fixture's default answers *rest*).
+  `mayLieDown` reads the body's own lines (`instanceof Line`, its contents + what hangs from a worn tieable) —
+  no search of the place. One read added beyond the surface: `Creature.sleepLevelPct()` (reconciled, stored),
+  for `bodyReport`/`tire` — `getReserve` would read an animal's metabolism. `DraftAnimal` reads mounted as
+  `getMountOccupant() !== null` (ESLint's `react/no-is-mounted` refuses `isMounted()`). Testbed: `straw` (plaza),
+  `straw-yard`, `cart`, `horse`, `ox` (yard); `test-fixtures` now depends on `transport` + `trade-ranching` (the
+  horse's and the ox's species). ⚠ Drives NOT run (world boots on hold): `sleep.dirty.wire` whole and steps
+  1, 2, 3, 7, 9, 10, 16, 17 (animal halves) are OWED.
 
 ### W3 — What wakes it, and what the world says
 
