@@ -276,6 +276,13 @@ interface Row {
   data: Record<string, unknown>;
   /** The row's OWN `data:` — what its file states (clause (i)). */
   own: Record<string, unknown>;
+  /**
+   * `abstract: true` — a KIND rows extend (a construction kind, a
+   * building's premises), never a place. Clauses (a)–(d) judge places and
+   * skip it; clause (i) still reads it, because a color a kind states
+   * would reach every place that extends it (place-rows W2).
+   */
+  abstract: boolean;
 }
 
 function* walkYaml(dir: string): Generator<string> {
@@ -315,6 +322,7 @@ function contentRows(): Map<string, Row> {
         own:
           ((doc as Record<string, unknown>).data as Record<string, unknown>) ??
           {},
+        abstract: (doc as Record<string, unknown>).abstract === true,
       });
     }
   }
@@ -425,11 +433,16 @@ interface Reading {
   ambient: number;
 }
 
-function readings(): { readings: Reading[]; rows: Map<string, Row>; sources: readonly PackSource[] } {
+/**
+ * Every atmospheric PLACE row and how it is lit. ⭐ An abstract row is a
+ * kind, not a place, and is left out unless `withKinds` (clause (i)).
+ */
+function readings(withKinds = false): { readings: Reading[]; rows: Map<string, Row>; sources: readonly PackSource[] } {
   const rows = contentRows();
   const sources = packSources();
   const out: Reading[] = [];
   for (const row of rows.values()) {
+    if (row.abstract && !withKinds) continue;
     if (!isAtmosphericRow(row, sources)) continue;
     out.push({
       row,
@@ -484,7 +497,7 @@ export function skyColorFinding(r: {
 }
 
 function skyColorReadings(): Reading[] {
-  const { readings: rs, sources } = readings();
+  const { readings: rs, sources } = readings(true);
   return rs.filter(
     (r) => isAmbientLitRow(r.row, sources) && skyColorFinding(r) !== null,
   );
@@ -820,8 +833,13 @@ function lint(): void {
 
   // (i) ⭐ a row the sky lights types no color of its own (place-rows D3)
   let skyLit = 0;
-  for (const r of rs) {
+  for (const r of readings(true).readings) {
     if (!isAmbientLitRow(r.row, sources)) continue;
+    if (r.row.abstract) {
+      const f = skyColorFinding(r);
+      if (f) failures.push(f);
+      continue;
+    }
     if (r.source === "sky" || (r.source === null && r.skyExposed)) skyLit++;
     const f = skyColorFinding(r);
     if (f) failures.push(f);

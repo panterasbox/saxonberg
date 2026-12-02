@@ -1,18 +1,14 @@
 # The boiling floor — ⭐ a PersistentLocale (sugar D20): a copper left on
 # the lit arch mid-boil is the same pan, at the same strength and the same
 # heat, after a restart. A Locale would forget it.
-class: /platform/place/PersistentHall
+extends: /world/terminus/goods-yards/sugar-house/place/premises
 data:
   coords: { x: 0, y: 0, z: 0 }
   shortDescription: "boiling floor"
   keywords: [floor, "boiling floor", boiling-house]
   register: definite
   _biomePath: /stuff/idea/biome/indoor/baseline
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
-  # ⭐ Lit by the sky through a named opening (found by the live walk:
-  # brick and slate with no opening, it was pitch dark at noon).
-  ambientSource: sky
+  # ⭐ Its opening is the louvre in the roof, not the premises' window.
   ambientOpening: louvre
   ambientIntensity: 1500
   longDescription: |

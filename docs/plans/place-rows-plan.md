@@ -415,7 +415,45 @@ Checked 2026-12-01 against `CLAUDE.md` and the gates' own headers.
 **Acceptance:** diff as stated; `lint:light-sources` green with (g) at 0; place arm P reads about 555.
 **Commit:** `feat(light): daylight's color is the sky's — one setting, no row states it`.
 
-### W2 — an abstract row is never a place; kinds; premises; every place re-parented
+### W2 — an abstract row is never a place; kinds; premises; every place re-parented ✅
+
+> **Done 2026-12-01.** W2.1 `ba4529d8f` (no graph ceiling moved; the warming hut stopped being a node).
+> The probe found the two gates the plan predicted judging a kind as a place — `lint:light-sources`
+> (clauses a–d skip an abstract row; clause (i) still reads kinds, since a kind's color would reach
+> every child) and `lint:ground` (skips it; 346 → 345, the hut). `lint:presentation`, `lint:envelope`,
+> `lint:location-graph` needed nothing. `rows:diff` against W1's *after*: **exactly the 13 new rows**,
+> every existing row resolving as before. Place arm P **555 → 433** (R1 estimated ~430).
+> ⚠ Four terminus integration tests hand-load YAML and dropped `extends:`/`abstract:`; they pass both
+> now and load the commons' kinds (`destination-naming` drops an `extends:` whose parent it did not
+> load, as it always effectively did for agent kinds).
+>
+> **Decided in the wave** (D4's evidence rule, lens 2):
+> - **Two kinds the plan did not list**, each meeting D4's 3-rows-2-directories rule:
+>   `granite-and-slate` (granite 0.4 · slate 0.01 — Waponi's store and boiling house) and
+>   `thick-brick-and-slate` (brick 0.35 · slate 0.02 — the pump house and the testbed building).
+> - **No premises for ships** (smack, *Ostrander*): a ship is a Structure, not a building, and the
+>   requirements' premises is a building's; the word would mislead an author on a ship, and their
+>   two-row clusters are not counted. Recorded for the slate.
+> - **The testbed's granite rooms** (cellar, passage, shaft-foot) are not one working: left stated.
+> - Construction comments that carried a reason moved above `extends:`; the bare "what it is made of"
+>   comments were deleted.
+>
+> | parent | rows that extend it |
+> |---|---|
+> | `open-ground` | water's 6 (D7: `water` now depends on `generic-objects`), Kestrel Gorge 5, the steading's 6 open places, rubber-works terrace, colorman yard, Wharfside intake mouth |
+> | `brick-and-slate` | gazette office, Hallett's booth, the dairy byre, Hinkley bathroom, cobbler's shop, colorman's shop, Wharfside cottage room, lavoir laundry; premises of the sugar house, rubber works, bathhouse, terminal |
+> | `timber-shed` | warming hut (still a kind), harbor yard shed, colorman shed |
+> | `stone-steading` | steading barn, cottage, hayloft |
+> | `sawdust-packed` | Hollow Mere icehouse, shed, small house |
+> | `granite-and-slate` | Waponi store; boiling-house premises |
+> | `thick-brick-and-slate` | Wharfside pump house; testbed building premises |
+> | sugar-house premises (PersistentHall · sky · window) | boiling floor (louvre), curing house, store (Hall) |
+> | rubber-works premises (Hall · sky · window) | wing store, works floor (windows), loft (dormer), tower |
+> | bathhouse premises (Hall · sky · windows) | baths (PersistentHall), gym, vestibule |
+> | terminal premises (Hall · brick 0.35) | arrival gate, gates A–C, office, hall (glass roof) |
+> | boiling-house premises (PersistentHall) | curing house, train floor |
+> | testbed building premises (Hall) | bank, hall, shop |
+
 
 *Implements D1, D4, D5, D7, D10.*
 

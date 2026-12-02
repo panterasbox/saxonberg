@@ -3,6 +3,10 @@
 # door; the milking is done by daylight.
 # ⭐ Persistent (cleanliness D31): a kept place — its floor, its fire,
 # what is curing on its shelves — outlives a restart.
+# ⭐ What it is made of (cast-in-winter W8): whitewashed brick under a
+# slate roof — so the heat its herd gives off stays in long enough to
+# matter (the byre warms with its cattle, D6).
+extends: /stuff/place/brick-and-slate
 class: /platform/place/PersistentHall
 data:
   shortDescription: byre
@@ -18,11 +22,6 @@ data:
 
     A three-legged stool stands by the first stall, worn dark on the seat. By the door, a scrubbed block and a knife on a nail: a dairy's bull calves do not go out to grass.
   coords: { x: 1, y: -6, z: 0 }
-  # ⭐ What it is made of (cast-in-winter W8): whitewashed brick under a
-  # slate roof — so the heat its herd gives off stays in long enough to
-  # matter (the byre warms with its cattle, D6).
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
   # ⭐ Its own floor row: the stalls foul by the animal-day (cleanliness D20).
   floor: { template: /world/terminus/hearts-delight/dairy/thing/byre-floor }
   exits:

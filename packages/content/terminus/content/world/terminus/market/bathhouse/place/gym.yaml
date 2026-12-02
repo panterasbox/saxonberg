@@ -2,15 +2,10 @@
 # sweat here and wash it off next door.
 # ⚠ NOT persistent (tracts build review): nothing here is state an act
 # makes that a restart must keep. Persistence is the exception.
-class: /platform/place/Hall
+extends: /world/terminus/market/bathhouse/place/premises
 data:
   coords: { x: 1, y: 0, z: 0 }
   # ⭐ Daylight through the high windows (the light-sources rule).
-  # What it is made of (rubber's construction: walls and roof).
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
-  ambientSource: sky
-  ambientOpening: windows
   shortDescription: gymnasium
   keywords: [gym, gymnasium, weights]
   register: definite

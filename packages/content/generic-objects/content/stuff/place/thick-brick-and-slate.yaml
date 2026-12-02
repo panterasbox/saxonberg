@@ -1,0 +1,11 @@
+# Thick brick and slate — a construction kind: brick walls a brick and a
+# half thick (0.35 m) under a heavy slate roof (0.02 m). The town's
+# public brick — a pump house, a bank. It says only what is over and
+# around a place, never its floor, its window or its words.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Location
+data:
+  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.35 }
+  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }

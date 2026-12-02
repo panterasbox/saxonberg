@@ -2,6 +2,7 @@
 # whole weight of the water. Its row authors no floor, so the place mints
 # the default ground, and its depth below the surface puts it on grade.
 # What sinks lies here.
+extends: /stuff/place/open-ground
 class: /system/water/place/Band
 data:
   shortDescription: bottom
@@ -10,5 +11,3 @@ data:
   longDescription: >-
     You are down on the bottom, under the whole weight of the water. Silt lifts round you at every movement and hangs, slow to settle.
   _biomePath: /stuff/idea/biome/water/under
-  enclosure: none
-  roof: none

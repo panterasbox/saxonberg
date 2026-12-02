@@ -1,0 +1,12 @@
+# Open ground — a construction kind: no walls and no roof. A place built
+# this way stands under the open sky — a yard, a riverbank, a reach of
+# water, a paddock. It is about what is over and around a place, never
+# what you stand on (the ground under you is the floor's, ground.md): a
+# pond is open ground, and so is a river.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Location
+data:
+  enclosure: none
+  roof: none

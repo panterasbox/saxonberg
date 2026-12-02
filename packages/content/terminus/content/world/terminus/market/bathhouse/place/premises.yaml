@@ -1,0 +1,11 @@
+# The bathhouse's premises — what every room of the bathhouse states
+# alike: brick under slate, and the sky let in through its windows. A
+# room `extends:` this and states its place, its words and its light.
+#
+# ABSTRACT: a premises row is never a place and never a room (place-rows D5).
+abstract: true
+extends: /stuff/place/brick-and-slate
+class: /platform/place/Hall
+data:
+  ambientSource: sky
+  ambientOpening: windows
