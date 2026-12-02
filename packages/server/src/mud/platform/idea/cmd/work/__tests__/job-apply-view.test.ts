@@ -82,6 +82,14 @@ describe('job apply — the ad, the legacy forms, and --for', () => {
     expect(b.position).toBe('hand');
   });
 
+  it('⭐ a house named in several words is QUOTED, as every name with a space is (hiring drive)', () => {
+    const m = bind('job apply for hand at "the testbed chandlery"');
+    expect(m.ad ?? '').toBe('');
+    expect(m.position).toBe('hand');
+    expect(m.organization).toBe('the testbed chandlery');
+    expect(() => bind('job apply for hand at the testbed chandlery')).toThrow(/bind failed/);
+  });
+
   it('bare `job apply` binds nothing', () => {
     const m = bind('job apply');
     expect(m.ad ?? '').toBe('');

@@ -320,7 +320,8 @@ suite('hiring — an ad, an application (W2)', () => {
     expect(ad.text, ad.text).toContain('Questions: 2, plus 1 optional.');
 
     // ⭐ A reviewed seat takes nobody on the spot: it points to its ad.
-    const legacy = await say(bea, 'job apply for hand at the testbed chandlery');
+    // A house named in several words is quoted, as every name with a space is.
+    const legacy = await say(bea, 'job apply for hand at "the testbed chandlery"');
     expect(reasonOf(legacy.r)).toBe('hiring-through-ad');
     expect(legacy.text, legacy.text).toContain('Hand at the testbed chandlery is reviewed — apply through "Shop hands"');
 
