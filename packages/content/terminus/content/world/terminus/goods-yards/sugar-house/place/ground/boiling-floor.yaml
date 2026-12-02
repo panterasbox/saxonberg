@@ -15,7 +15,6 @@ data:
   ambientSource: sky
   ambientOpening: louvre
   ambientIntensity: 1500
-  ambientColorTemperature: 5500
   longDescription: |
     A hot, high room with a brick arch squatting in the middle of it and a great copper set in its mouth. Everything is sticky: the floor, the rails, the ladle hooks. A water butt stands by the wall, a quern for breaking sugar sits on a bench, and a coal heap is banked against the arch's firedoor. The curing house is through the door north and the store south; west, a door goes through to Veshko's distillery.
   exits:

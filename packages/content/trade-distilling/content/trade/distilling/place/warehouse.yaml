@@ -28,7 +28,6 @@ data:
   longDescription: |
     A bare warehouse floor under a corrugated roof, racking down one wall and a roller door down the other, the concrete stained in rings where casks once stood.
   ambientIntensity: 25
-  ambientColorTemperature: 4200
   props:
     - /trade/distilling/thing/racking
   details:

@@ -27,7 +27,6 @@ data:
   _address: terminus/hinkley-hills/lane
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 600
-  ambientColorTemperature: 5800
   # ⭐ *"A made road"* — graded dirt, not stone. Loam that somebody worked
   # flat reads as `beaten-floor`, which is exactly what an unmetalled
   # surveyed lane is, and it is a different answer from the city's paving

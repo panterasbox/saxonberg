@@ -28,7 +28,6 @@ data:
   # ⚠ A FLUX, read over the room's area — its zone's 6 m cell in the Hinkley lots
   # (36 m²): 720 reads the 20 lux this row was tuned to (B54).
   ambientIntensity: 720
-  ambientColorTemperature: 4000
   props:
     - /stuff/thing/fixture/toilet
     - /stuff/thing/fixture/basin

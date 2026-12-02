@@ -8,7 +8,6 @@ data:
   _address: terminus/hearts-delight/valley-lane
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   longDescription: |
     A cart track running north along the valley floor between staked-out farmsteads, a gate in the hedge on either side wherever a farm has been sold. Back to the southeast it joins the bench lane.
   coords: { x: -13, y: 1, z: 6 }

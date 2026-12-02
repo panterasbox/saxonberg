@@ -15,7 +15,6 @@ data:
   ambientSource: sky
   ambientOpening: window
   ambientIntensity: 400
-  ambientColorTemperature: 5500
   longDescription: |
     A long dim room racked from end to end with stands, made to hold clay cones point-down over pots. It smells of molasses, and the floor under the racks is dark with it. The boiling floor is back through the door south.
   props:

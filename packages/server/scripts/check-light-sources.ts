@@ -75,15 +75,23 @@
  *       `BurnerMixin.lit` defaults **true**, so a lantern row that
  *       forgets it ships burning, with its fuel draining, on a shelf in a
  *       shop.
+ *   (h) a burner row has a fuel path and a power (see the clause).
+ *   (i) ⭐ a row the SKY lights (`derived:sky` or `declared:sky`) does not
+ *       state an `ambientColorTemperature` in its own data. Daylight's
+ *       color is the realm's — one setting, `light.sky.colorK` — and the
+ *       place answers it whatever the row typed, so a typed color would be
+ *       a line the engine ignores in silence (place-rows D2/D3). Ceiling 0,
+ *       no list; `--fix` deletes the lines.
  *
  * ## Usage
  *
- *   pnpm lint:light-sources            # the gate (clauses a–g)
+ *   pnpm lint:light-sources            # the gate (clauses a–i)
+ *   pnpm lint:light-sources --fix      # delete clause (i)'s lines
  *   pnpm lint:light-sources --report   # every Location row and its source
  *   pnpm lint:light-sources --seed     # candidates for list (a), to curate
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from "fs";
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from "fs";
 import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
 import { parse as parseYaml } from "yaml";
@@ -97,6 +105,7 @@ import {
   inheritanceIndex,
   type InheritanceIndex,
 } from "./pack-roots";
+import { fixText } from "./check-row-repeats";
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -263,7 +272,10 @@ interface Row {
   path: string;
   file: string;
   class: string;
+  /** The EFFECTIVE data — the row's own keys over its `extends:` chain. */
   data: Record<string, unknown>;
+  /** The row's OWN `data:` — what its file states (clause (i)). */
+  own: Record<string, unknown>;
 }
 
 function* walkYaml(dir: string): Generator<string> {
@@ -300,6 +312,9 @@ function contentRows(): Map<string, Row> {
         file: relative(REPO, file),
         class: d.class,
         data: (d.data as Record<string, unknown>) ?? {},
+        own:
+          ((doc as Record<string, unknown>).data as Record<string, unknown>) ??
+          {},
       });
     }
   }
@@ -307,6 +322,12 @@ function contentRows(): Map<string, Row> {
 }
 
 const atmosphericCache = new Map<string, boolean>();
+const ambientLitCache = new Map<string, boolean>();
+
+/** A scope whose light the place itself answers — `AmbientLitMixin`. */
+function isAmbientLitRow(row: Row, sources: readonly PackSource[]): boolean {
+  return composesMixin(row.class, "AmbientLitMixin", sources, ambientLitCache);
+}
 const skyBiomeCache = new Map<string, boolean>();
 const burnerCache = new Map<string, boolean>();
 
@@ -438,6 +459,49 @@ function report(): void {
     console.log(`  ${r.row.path}  — ${how}${cal}`);
   }
   console.log();
+}
+
+/**
+ * ⭐ Clause (i): is this row lit by the sky AND typing its own color?
+ * `skyExposed`/`source` are the reading's — the static form of the
+ * runtime's `isSkyLit()`: a declared `sky`, or no declaration and open to
+ * the sky. Returns the finding, or `null`.
+ */
+export function skyColorFinding(r: {
+  row: Pick<Row, "file" | "own">;
+  skyExposed: boolean;
+  source: string | null;
+}): string | null {
+  const skyLit = r.source === "sky" || (r.source === null && r.skyExposed);
+  if (!skyLit) return null;
+  if (r.row.own.ambientColorTemperature === undefined) return null;
+  return (
+    `${r.row.file}: states \`ambientColorTemperature\`, but this place is ` +
+    `lit by the sky, whose color is the realm's (\`light.sky.colorK\`) — ` +
+    `the line is ignored. Delete it (pnpm -C packages/server ` +
+    `lint:light-sources --fix).`
+  );
+}
+
+function skyColorReadings(): Reading[] {
+  const { readings: rs, sources } = readings();
+  return rs.filter(
+    (r) => isAmbientLitRow(r.row, sources) && skyColorFinding(r) !== null,
+  );
+}
+
+/** `--fix`: delete every clause-(i) line, through row-repeats' `fixText`. */
+function fix(): void {
+  const hits = skyColorReadings();
+  const flagged: string[] = [];
+  for (const r of hits) {
+    const abs = join(REPO, r.row.file);
+    const res = fixText(readFileSync(abs, "utf8"), ["ambientColorTemperature"], false);
+    writeFileSync(abs, res.text);
+    for (const f of res.flagged) flagged.push(`${r.row.file}: ${f}`);
+  }
+  console.log(`lint:light-sources --fix: deleted ${hits.length} line(s).`);
+  for (const f of flagged) console.log(`  ⚠ read: ${f}`);
 }
 
 function seed(): void {
@@ -754,6 +818,15 @@ function lint(): void {
     }
   }
 
+  // (i) ⭐ a row the sky lights types no color of its own (place-rows D3)
+  let skyLit = 0;
+  for (const r of rs) {
+    if (!isAmbientLitRow(r.row, sources)) continue;
+    if (r.source === "sky" || (r.source === null && r.skyExposed)) skyLit++;
+    const f = skyColorFinding(r);
+    if (f) failures.push(f);
+  }
+
   for (const w of warnings) console.warn(`  ⚠ ${w}\n`);
   if (failures.length) {
     console.error(`\n✖ lint:light-sources — ${failures.length} finding(s):\n`);
@@ -773,7 +846,8 @@ function lint(): void {
       `anywhere; ${profiles} celestial profile(s) authored; ` +
       `${furnaceRows} furnace row(s) all declare \`lit:\`; ` +
       `${fuelled} carry both a fuel path and a power ` +
-      `(${NO_FUEL_OF_ITS_OWN.length} exempt — no fuel of its own).`,
+      `(${NO_FUEL_OF_ITS_OWN.length} exempt — no fuel of its own); ` +
+      `${skyLit} sky-lit place(s), none typing a color of its own.`,
   );
 }
 
@@ -781,6 +855,7 @@ function main(): void {
   const mode = process.argv.find((a) => a.startsWith("--")) ?? "--lint";
   if (mode === "--report") return report();
   if (mode === "--seed") return seed();
+  if (mode === "--fix") return fix();
   lint();
 }
 

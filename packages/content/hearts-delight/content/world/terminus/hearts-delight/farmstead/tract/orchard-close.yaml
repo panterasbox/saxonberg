@@ -15,7 +15,6 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/meadow
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   legumeFraction: 0.3
   longDescription: |
     A sheltered close below the bench, deep soil and a stone wall on the weather side — ground somebody might plant with trees.

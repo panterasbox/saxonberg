@@ -22,6 +22,7 @@ import { installV1QuantityTagTables } from '../../../../lib/persistence/__tests_
 import { buildAllModalities } from '../../../../lib/perception/modalities/__tests__/test-helpers';
 import { PerceptionApi } from '../../../../api/perception';
 import { Light } from '../../../../lib/perception/Light';
+import { Quantity } from '../../../../lib/quantity';
 
 const vision = (): VisionModality =>
   PerceptionApi.modalityByName('vision') as VisionModality;
@@ -271,5 +272,30 @@ describe('the sky leg', () => {
       atGameSecond(h * 3600);
       expect(vision().bandAt(loc)).toBe('pitch-black');
     }
+  });
+
+  it('⭐ daylight has the SKY\'s color — a row\'s own typed color is not read while the sky lights it (place-rows D2)', () => {
+    const loc = skyLitCell();
+    (loc as unknown as Record<string, unknown>).ambientColorTemperature = 2700;
+    atGameSecond(DAY / 2);
+    expect(vision().lightAt(loc).colorTemperature!.rawValue()).toBe(5800);
+  });
+
+  it('a lamp in a sky-lit room mixes with daylight by flux: by day the sky outweighs it', async () => {
+    const loc = skyLitCell();
+    const { ContainableMixin } = await import('../../../../lib/spatial/Containable');
+    const { LightSourceMixin } = await import('../../../../lib/perception/LightSource');
+    const { ContainmentApi } = await import('../../../../api/containment');
+    const Thing = (await import('../../../../lib/stuff/Thing')).default;
+    class Lamp extends LightSourceMixin(ContainableMixin(Thing)) {}
+    const lamp = makeStuff(() => new Lamp());
+    lamp.setEmittedFlux(90);
+    lamp.setEmittedColorTemperature(Quantity.of(2200, 'K'));
+    ContainmentApi.move(lamp as never, loc as never);
+    atGameSecond(DAY / 2);
+    const k = vision().lightAt(loc).colorTemperature!.rawValue();
+    expect(k).toBeGreaterThan(2200);
+    expect(k).toBeLessThan(5800);
+    expect(k).toBeGreaterThan(4000); // the sky's flux dominates at noon
   });
 });

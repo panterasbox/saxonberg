@@ -23,7 +23,6 @@ data:
   # Lux is lumens over the cell's area, and this zone's cells are 10 m:
   # 8000 lm is 80 lux over 100 m² — open hillside under the sun.
   ambientIntensity: 8000
-  ambientColorTemperature: 5800
   longDescription: |
     A bite out of the hillside, squared off where somebody has been working it and ragged everywhere else. The bench underfoot is swept bare by boots and weather, and there is a limekiln built into the spoil at the low end with its mouth facing away from the wind.
 

@@ -14,7 +14,6 @@ data:
   ambientSource: sky
   ambientOpening: window
   ambientIntensity: 6000
-  ambientColorTemperature: 5500
   longDescription: |
     A dim stone shed where hogsheads stand on beams over a cistern, their holes stopped with cane, molasses dripping slowly through into pots. It smells like the inside of a cake. The train floor is back west.
   props:

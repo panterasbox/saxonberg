@@ -15,7 +15,8 @@
  * - **Arm P — pasted lines.** One `(field, value)` stated in the OWN data
  *   of three or more rows of one branch: the rows want a parent. The
  *   fields in {@link INDIVIDUAL_FIELDS} (which one this is: names, species,
- *   words, the dossier) and `inherit: 'never'` fields are skipped. The count is LINES in such
+ *   words, the dossier; a place's coords, address and light calibration)
+ *   and `inherit: 'never'` fields are skipped. The count is LINES in such
  *   clusters, so a 26th field jacket raises it. A census-then-ratchet per
  *   branch: `agent` is armed; `thing`, `idea` and `place` are measured and
  *   printed until their own pass declares what is per-individual there.
@@ -102,6 +103,13 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "competence",
   "renown",
   "dispositions",
+  // which place this is, and how bright this one is (place-rows D9):
+  // where a place sits in its zone, the address it answers to, and the
+  // noon calibration of its own light — two rooms that agree on any of
+  // these agree by coincidence, not because they share a parent
+  "coords",
+  "_address",
+  "ambientIntensity",
 ]);
 
 /** The three ways a line can be dead. */
