@@ -384,6 +384,20 @@ For [place-rows-requirements](../../requirements/place-rows-requirements.md). Ev
 | walls and roof | `enclosure:` / `roof:` on the place (construction.md) | reuse — the kinds carry the same keys |
 | a building as one thing | `Structure` / `Building` (membership, storeys) | ⚠ NOT reused and not touched — a premises row is not a Structure; the word *building* stays the Structure's |
 
+## What the place-rows build left (2026-12-01)
+
+The place-rows build armed arm P for `place` (433), added seven construction kinds at `/stuff/place/` and six building premises rows, moved daylight's color onto the sky (`light.sky.colorK`), and made an abstract row never a place ([construction.md](../../subsystems/construction.md), [templates.md § A row states only what is its own](../../subsystems/templates.md)). What it left, itemized from the ceiling:
+
+- **`_biomePath` — 222 lines.** The biome build's (biome-normalization-slate D2/D13): a locality cites the biome, indoors is never one.
+- **`ambientSource` 33 + `ambientOpening` 27.** Single-room buildings with a window. A kind is a way of building and carries no window, so these stay until a kind may carry one — an open question for whoever arms it: *may a construction kind state a window, or is a window always the room's?*
+- **`enclosure` 29 + `roof` 28.** One layer shared across buildings of different fabric (granite walls under three different roofs), and the kinds' own lines inside clusters their restaters join.
+- **Rooms that want two parents** — evidence for the composition primitive: the Hinkley house's bedroom and living room and the farmstead house extend a room archetype (`/stuff/place/room/*`, for its window and plumbing) and so cannot also extend `brick-and-slate`; Seznick House's bathroom the same.
+- **Ships.** The smack's and the *Ostrander*'s cabin and hold share oak-under-pine, but a ship is a Structure, not a building, and *premises* is a building's word. If ships want a shared-fabric parent, it wants its own name.
+- **The testbed's granite rooms** (cellar, passage, shaft-foot) share granite all round but are not one working; left stated.
+- **The trade-field tail, ~94 lines** — `fields`, `oreRow`, `legumeFraction`, `groundSpotX/Y`, `harbor`, `faceRunM`, `areaM2`, `woodName`, `waters`, `publicLighting`, a shared `details` entry. Which of these are measurements (per-individual) and which want a parent (a tract kind, a working kind, the harbor) is each trade's question.
+- **Dead sub-keys in `details`** — still top-level keys only.
+- **C4 — a Structure supplying its rooms' fabric.** A `Building` row already knows its storeys; if it ever supplies its rooms' walls and roof, it replaces the premises row.
+
 ## What the agent-rows build left (2026-11-30)
 
 The agent-rows build shipped `lint:row-repeats` (dead lines at zero tree-wide; pasted lines armed for `agent`), a derived engine default and a per-individual field list in the gate (review: no field declarations), and the animal and fish kinds ([templates.md § A row states only what is its own](../../subsystems/templates.md)). What it deliberately left:

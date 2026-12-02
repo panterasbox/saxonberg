@@ -732,3 +732,11 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 6. **`StreamRelay.deliver` and `Events.RelayMessage` are open** — the same hole the retraction pair
    had until D25 gated it to `StreamLogic` and the relay: anyone holding the relay can put a line
    on a channel's tuned screens and overlays as any chatter.
+
+## 8.6 Place rows (2026-12-01) — [light.md](../../subsystems/light.md)
+
+1. **The realm's sky dials are read in three places** — `CelestialLogic` for the curve,
+   module functions in `AmbientLit.ts` for the noon lux and now daylight's color
+   (`light.sky.colorK`), and `PublicLightingMixin` for dusk. Daylight that changes color through
+   the day would move the color read onto `CelestialApi` beside `skyFactorNow`; the pass should
+   decide whether all the sky's dials belong there.
