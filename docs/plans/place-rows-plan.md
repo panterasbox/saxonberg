@@ -376,7 +376,16 @@ Checked 2026-12-01 against `CLAUDE.md` and the gates' own headers.
 
 ## Waves
 
-### W1 — the sky owns daylight's color; the place branch's individual fields
+### W1 — the sky owns daylight's color; the place branch's individual fields ✅ `330c0217a`
+
+> **Done 2026-12-01.** As planned: 107 lines cut by `lint:light-sources --fix`, `rows:diff` exactly the
+> 114 effective `ambientColorTemperature` removals; place arm P 975 → 652 (D9) → 555 (the colors);
+> `agent` 68 unmoved; 223 sky-lit places. ⚠ The plan's *clause (g)* is **clause (i)** — (g) (`lit:`) and
+> (h) (fuel path) were already taken. The fix flagged no comments; one comment was wrong by meaning
+> (`hearthworks/place/cookhouse` called its window light "fire-glow, warm and low") and was rewritten.
+> ⚠ `.build-phase` = `build` refuses `lint:family` (the hook allows it only in `suite`): each wave runs
+> the plan's named gates one by one instead; the family runs at code-complete.
+
 
 *Implements D2, D3, D6, D9, D10.*
 
