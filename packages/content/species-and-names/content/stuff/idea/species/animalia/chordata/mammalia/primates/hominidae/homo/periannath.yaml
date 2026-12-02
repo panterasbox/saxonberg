@@ -1,7 +1,7 @@
 # Homo periannath — fantasy halfling. Same biped anatomy as sapiens,
 # scaled small; vision and lifespan stay close to human (~150 years).
 # Quick, comfortable, fond of a good meal and a warm hole.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/periannath.png
   binomial: Homo periannath

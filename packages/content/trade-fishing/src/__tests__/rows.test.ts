@@ -56,7 +56,12 @@ const SPECIES_DIR = join(CONTENT, 'stuff', 'idea', 'species');
  */
 const GILLED = new Set(['/stuff/idea/species/BodyPlan/fish', '/stuff/idea/species/BodyPlan/crustacean']);
 const species = () =>
-  rowsUnder(SPECIES_DIR).filter((r) => r.row.class === '/platform/idea/species/Species' && GILLED.has(r.row.data._bodyPlanPath as string));
+  rowsUnder(SPECIES_DIR).filter(
+    (r) =>
+      // A species row inherits its class from its sleep kind (organism-sleep D13).
+      (r.row.class === '/platform/idea/species/Species' || String((r.row as { extends?: unknown }).extends).startsWith('/stuff/idea/species/kind/')) &&
+      GILLED.has(r.row.data._bodyPlanPath as string),
+  );
 
 describe('the species rows', () => {
   it('ships six, in the commons, each naming a body plan, a material and cuts that exist', () => {

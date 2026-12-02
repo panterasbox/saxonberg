@@ -7,7 +7,7 @@
 # omnivore). The stigmatized death-caste allegory. See
 # docs/staging/eternal-university/npcs/medical-examiner.md (Dr. Vance)
 # and docs/slates/world/species-expansion-slate.md.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/ghulius.png
   binomial: Homo ghulius

@@ -326,7 +326,7 @@ export interface RestRead {
 }
 
 /** What woke a sleeper (sleep D3) — each has its own told line. */
-export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return';
+export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return' | 'disturbed';
 
 /** The answer to `fallAsleep` / `wake` (sleep D3): a refusal names its
  * reason row (`reasons/<reason>.yaml`). */

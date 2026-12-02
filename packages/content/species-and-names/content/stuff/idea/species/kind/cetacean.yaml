@@ -1,0 +1,11 @@
+# ⭐ The CETACEAN kind — how a whale sleeps (organism-sleep D13, D21): two
+# hours a day in short drifts at the surface, never lying down, deeply.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+abstract: true
+extends: /stuff/idea/species/kind/mammal
+data:
+  sleepNeed: 2
+  sleepBout: 0.2
+  sleepsStanding: true
+  sleepDepth: deep

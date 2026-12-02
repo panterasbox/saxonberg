@@ -1,0 +1,11 @@
+# ⭐ The MAMMAL kind — how a mammal sleeps before it is any mammal in
+# particular (organism-sleep D13, D21): ten hours a day in two-hour bouts,
+# lightly — a footstep wakes it. Every mammal species row extends it and
+# states only what differs.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+abstract: true
+class: /platform/idea/species/Species
+data:
+  sleepNeed: 10
+  sleepBout: 2

@@ -1,7 +1,7 @@
 # Homo draconicus — fantasy dragonborn. Same biped anatomy as sapiens,
 # clad in scales with a keen draconic nose; vision stays close to human.
 # Proud, short-lived (~80 years), with the bearing of an elder wyrm.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/draconicus.png
   binomial: Homo draconicus

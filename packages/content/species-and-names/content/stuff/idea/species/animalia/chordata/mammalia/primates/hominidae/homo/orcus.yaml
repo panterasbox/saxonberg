@@ -2,7 +2,7 @@
 # Same biped anatomy as sapiens, built broad and powerful; a keen nose and
 # low-light eyes, short and intense of life. Playable. See
 # docs/slates/world/species-expansion-slate.md.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/orcus.png
   binomial: Homo orcus

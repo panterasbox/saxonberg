@@ -14,7 +14,7 @@
 # — the mechanism is a number in content, not a special case in code,
 # which is why a second mine can use a different animal by writing a
 # different row.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/bird
 data:
   smells: [{ aroma: /base-library/aromas/animal/fowl, strength: 3 }]
   binomial: Serinus canaria

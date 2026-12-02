@@ -37,6 +37,7 @@ import { Faculty } from '../../../lib/magic/Faculty';
 import type { NaturalAttackSpec } from '../../../lib/combat/NaturalAttack';
 import { NaturalAttack } from '../../../lib/combat/NaturalAttack';
 import type { FieldMeta } from '../../../lib/mixin';
+import { SleepHabit, SLEEP_DEPTHS, type SleepDepth } from '../../../lib/creature/SleepHabit';
 import type { Season } from '../../../lib/time/CelestialProfile';
 import { ConditionApi } from '../../../api/condition';
 import { SpeciesApi } from '../../../api/species';
@@ -859,7 +860,7 @@ export default class Species extends SingletonMixin(
 
   /**
    * `'diurnal'`, `'nocturnal'`, `'crepuscular'`, `'cathemeral'`,
-   * `'aperiodic'`. v1 has no consumer (sleep / circadian deferred).
+   * `'aperiodic'`. Read by the sleep drain and `SleepHabit` (organism-sleep D7).
    */
   protected circadianBand: string = '';
 
@@ -984,6 +985,22 @@ export default class Species extends SingletonMixin(
    * away is out of time rather than a night. Read by `Vitals.doesSleep`.
    */
   protected sleeps: boolean = true;
+
+  /**
+   * ⭐ **How this kind sleeps** (organism-sleep D3, D21) — hours a day,
+   * hours a bout, whether on its feet, how deeply, and the words of what
+   * it beds down in. Defaults are the person's (8 · 8 · lying · `light`);
+   * the class defaults live on the abstract kind rows
+   * (`/stuff/idea/species/kind/*`) that animal rows extend. Read through
+   * {@link getSleepHabit}.
+   */
+  protected sleepNeed: number = 8;
+  protected sleepBout: number = 8;
+  protected sleepsStanding: boolean = false;
+  protected sleepDepth: SleepDepth = 'light';
+  protected cover: string[] = [];
+  /** Runtime cache of the habit built from the fields above. */
+  private _sleepHabit: SleepHabit | null | undefined = undefined;
 
   /**
    * How far this species can be handled, and how far it slides back.
@@ -1157,6 +1174,11 @@ export default class Species extends SingletonMixin(
     nameBanks: { persistent: true },
     sentient: { persistent: true },
     sleeps: { persistent: true },
+    sleepNeed: { persistent: true, authorable: true },
+    sleepBout: { persistent: true, authorable: true },
+    sleepsStanding: { persistent: true, authorable: true },
+    sleepDepth: { persistent: true, authorable: true },
+    cover: { persistent: true, authorable: true },
     // ⭐ Level 0: natural history a player is MEANT to learn — the whole
     // pedagogy claim of the fishery is that where a species is found is
     // derivable from what it needs (fishing D4). The game shows the
@@ -1338,7 +1360,54 @@ export default class Species extends SingletonMixin(
   public setSentient(value: boolean): void { this.sentient = value; }
   /** @see sleeps */
   public doesSleep(): boolean { return this.sleeps; }
-  public setSleeps(value: boolean): void { this.sleeps = value; }
+  public setSleeps(value: boolean): void { this.sleeps = value; this._sleepHabit = undefined; }
+
+  /**
+   * ⭐ How this kind sleeps — built once from the row (cached); `null`
+   * when the species does not sleep. Throws on an inconsistent row (a
+   * bout longer than the need) rather than reading a wrong habit.
+   */
+  public getSleepHabit(): SleepHabit | null {
+    if (this._sleepHabit === undefined) {
+      this._sleepHabit = this.sleeps
+        ? new SleepHabit({
+            needH: this.sleepNeed,
+            boutH: this.sleepBout,
+            standing: this.sleepsStanding,
+            depth: this.sleepDepth,
+            cover: this.cover,
+            band: this.circadianBand,
+          })
+        : null;
+    }
+    return this._sleepHabit;
+  }
+  /** @see sleepNeed — hours a day, above 0 and under 24. */
+  public setSleepNeed(value: number): void {
+    if (typeof value !== 'number' || !(value > 0 && value < 24)) throw new Error(`sleepNeed: ${String(value)} — hours a day, above 0 and under 24`);
+    this.sleepNeed = value;
+    this._sleepHabit = undefined;
+  }
+  /** @see sleepNeed — hours a bout, above 0. */
+  public setSleepBout(value: number): void {
+    if (typeof value !== 'number' || !(value > 0 && value < 24)) throw new Error(`sleepBout: ${String(value)} — hours, above 0 and under 24`);
+    this.sleepBout = value;
+    this._sleepHabit = undefined;
+  }
+  /** @see sleepNeed */
+  public setSleepsStanding(value: boolean): void { this.sleepsStanding = value === true; this._sleepHabit = undefined; }
+  /** @see sleepNeed — `light` or `deep`; a typo throws. */
+  public setSleepDepth(value: string): void {
+    if (!(SLEEP_DEPTHS as readonly string[]).includes(value)) throw new Error(`sleepDepth: '${value}' — a sleeper is \`light\` or \`deep\``);
+    this.sleepDepth = value as SleepDepth;
+    this._sleepHabit = undefined;
+  }
+  /** @see sleepNeed — the words of what this kind beds down in. */
+  public setCover(value: string[]): void {
+    if (!Array.isArray(value) || value.some((w) => typeof w !== 'string' || w === '')) throw new Error(`cover: expected a list of words, got ${JSON.stringify(value)}`);
+    this.cover = [...value];
+    this._sleepHabit = undefined;
+  }
 
 
 
@@ -1849,7 +1918,7 @@ export default class Species extends SingletonMixin(
   public setLifespanMax(value: number): void { this.lifespanMax = value; }
 
   public getCircadianBand(): string { return this.circadianBand; }
-  public setCircadianBand(value: string): void { this.circadianBand = value; }
+  public setCircadianBand(value: string): void { this.circadianBand = value; this._sleepHabit = undefined; }
 
   public getDiet(): string | null { return this.diet; }
   public setDiet(value: string | null): void { this.diet = value; }

@@ -5,7 +5,7 @@
 # prejudice, NOT biology — the overlooked-caretaker-caste allegory. See
 # docs/staging/eternal-university/npcs/property-manager.md (Katie) and
 # docs/slates/world/species-expansion-slate.md.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/trollius.png
   binomial: Homo trollius

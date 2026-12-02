@@ -2,7 +2,7 @@
 # in flavor; the pastoral hedonist and reveler (Dave's-bar texture),
 # long-lived and warm-natured. NPC-first. See
 # docs/slates/world/species-expansion-slate.md.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/satyrus.png
   binomial: Homo satyrus

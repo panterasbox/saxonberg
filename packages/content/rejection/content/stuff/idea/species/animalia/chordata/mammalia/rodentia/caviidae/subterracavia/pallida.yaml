@@ -7,8 +7,10 @@
 # fixture lit is a small ongoing fight with an animal rather than a line
 # item. Cave fauna really do go blind and pale; the invention is only
 # which fungus.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 6
+  sleepBout: 0.25
   smells: [{ aroma: /base-library/aromas/animal, strength: 5 }]
   binomial: Subterracavia pallida
   commonNames: ["pale grazer", "grazer"]

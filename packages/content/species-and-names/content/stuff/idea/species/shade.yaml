@@ -9,6 +9,8 @@
 # Not a char-gen pick: `char-gen.yaml` lists the species a player chooses.
 extends: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
 data:
+  # ⭐ A shade does not sleep (organism-sleep D21): no pressure, no night.
+  sleeps: false
   binomial: Umbra
   commonNames: ["shade", "ghost", "spirit"]
   innateMixins: ["AetherMixin"]

@@ -3,7 +3,7 @@
 # the recipe that renders its blubber. No source changed for it. What comes
 # off a whale derives from its body like any other animal's: blubber,
 # spermaceti, teeth, meat.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/cetacean
 data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 200 }]
   binomial: Physeter macrocephalus

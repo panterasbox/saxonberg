@@ -10,8 +10,12 @@
 # reason the pit pony ships in the mining trade: a draft animal is a need
 # every ROAD has, and the functional half of an ecology belongs with the
 # system that needs it. A realm's own beasts belong to the realm.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 3
+  sleepBout: 0.25
+  sleepsStanding: true
+  cover: [straw]
   smells: [{ aroma: /base-library/aromas/animal/horse, strength: 15 }]
   binomial: Equus caballus major
   commonNames: ["draft horse", "carthorse", "horse", "shire"]

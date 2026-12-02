@@ -6,8 +6,10 @@
 # been for: the animal that turns what nothing else will eat into meat.
 # It is the clearest instance in the build of a byproduct finding its
 # consumer rather than a consumer being invented for it.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 8
+  cover: [straw]
   smells: [{ aroma: /base-library/aromas/animal/hog, strength: 40 }]
   binomial: Sus domesticus
   commonNames: ["pig", "hog", "swine"]

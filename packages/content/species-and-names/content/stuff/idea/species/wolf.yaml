@@ -12,8 +12,10 @@
 # the wolf wore a single legacy `naturalAttackChannel` on its NPC row,
 # which is the wrong home — what a wolf's mouth does is a fact about
 # wolves, not about this particular animal in this particular wood.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepDepth: deep
+  cover: [bracken, den]
   smells: [{ aroma: /base-library/aromas/animal/dog, strength: 10 }]
   binomial: Canis lupus
   commonNames: ["wolf", "grey wolf", "wolfshead", "beast"]
@@ -43,7 +45,9 @@ data:
   sexDeterminationSystem: xy
   reproductiveMode: sexual
   lifespanMax: 15
-  circadianBand: nocturnal
+  # ⭐ Crepuscular (organism-sleep D21): a wolf hunts at dusk and dawn and
+  # lies up through the day and the dead of night, not the whole dark.
+  circadianBand: crepuscular
   diet: carnivore
   visionProfile:
     scotopicMin: pitch-black

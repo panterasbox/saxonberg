@@ -11,8 +11,11 @@
 # the sheep: her window is the whole year, so calving is a decision
 # rather than a date, and the calendar teaches by CONTRAST between the
 # two species rather than by a rule about either.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 4
+  sleepBout: 0.5
+  cover: [straw]
   smells: [{ aroma: /base-library/aromas/animal/cattle, strength: 20 }]
   binomial: Bos taurus
   commonNames: ["cow", "cattle", "beast"]

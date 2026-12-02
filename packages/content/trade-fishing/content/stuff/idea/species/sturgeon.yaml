@@ -6,7 +6,7 @@
 # ⭐ `role: apex` is what the read calls *something large* until a
 # practised eye names it. Nothing else makes it special — its fight
 # does.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/fish
 data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Acipenser sturio

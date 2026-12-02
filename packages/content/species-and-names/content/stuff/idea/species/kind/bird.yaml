@@ -1,0 +1,9 @@
+# ⭐ The BIRD kind — how a bird sleeps (organism-sleep D13, D21): eleven
+# hours a day in one bout, lightly — the long roost from dusk.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+abstract: true
+class: /platform/idea/species/Species
+data:
+  sleepNeed: 11
+  sleepBout: 11

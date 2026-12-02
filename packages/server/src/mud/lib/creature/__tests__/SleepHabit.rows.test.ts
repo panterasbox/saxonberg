@@ -1,0 +1,116 @@
+/**
+ * ⭐ The shipped species rows say how their kind sleeps (organism-sleep
+ * W0: D3, D13, D21). Every animal row extends a kind; every row that
+ * sleeps resolves a habit; and a body that sleeps whenever the rule says
+ * settles, on bare ground, within `[0.7, 1.4] × need` hours a day.
+ */
+import { describe, expect, it } from 'vitest';
+import { effectiveRow, inheritanceIndex, isAbstractRow } from '../../../../../scripts/pack-roots';
+import { SHIPPED_SLEEP_DIALS as D, SleepHabit, type SleepDepth } from '../SleepHabit';
+
+const SPECIES = '/platform/idea/species/Species';
+const KIND = '/stuff/idea/species/kind/';
+
+interface Row { path: string; data: Record<string, unknown>; chain: string[] }
+
+function speciesRows(): Row[] {
+  const idx = inheritanceIndex();
+  const out: Row[] = [];
+  for (const [path, row] of idx.rows) {
+    const eff = effectiveRow(path, idx.rows, idx.rules);
+    if (eff.error || eff.class !== SPECIES) continue;
+    if (isAbstractRow(path, idx.rows)) continue;
+    const chain: string[] = [];
+    let p = row.raw.extends;
+    while (typeof p === 'string') { chain.push(p); p = idx.rows.get(p)?.raw.extends; }
+    out.push({ path, data: eff.data as Record<string, unknown>, chain });
+  }
+  return out;
+}
+
+function habitOf(d: Record<string, unknown>): SleepHabit | null {
+  if (d.sleeps === false) return null;
+  return new SleepHabit({
+    needH: (d.sleepNeed as number | undefined) ?? 8,
+    boutH: (d.sleepBout as number | undefined) ?? 8,
+    standing: d.sleepsStanding === true,
+    depth: ((d.sleepDepth as SleepDepth | undefined) ?? 'light'),
+    cover: (d.cover as string[] | undefined) ?? [],
+    band: (d.circadianBand as string | undefined) ?? '',
+  });
+}
+
+/**
+ * Hours a day asleep for a body that sleeps whenever the rule says, lying
+ * on bare ground — the case D3 states (*horse lying 3.5 h*). A standing
+ * kind dozing on its feet rests shallower and so sleeps longer, by design.
+ */
+function settledHours(h: SleepHabit): number {
+  const dt = 1 / 60;
+  const days = 30;
+  const quality = 1 / 2; // bare ground against the reference bed
+  let level = 100;
+  let boutLeft = 0;
+  const base = 1; // lying
+  let asleepH = 0;
+  for (let t = 0; t < days * 24; t += dt) {
+    const hour = (6 + t) % 24;
+    if (boutLeft > 0) {
+      level = Math.min(100, level + D.refillPctPerH * h.refillScale() * base * quality * dt);
+      boutLeft -= dt;
+      if (t >= 5 * 24) asleepH += dt;
+    } else if (h.due(level, hour, D)) {
+      boutLeft = h.boutH;
+    } else {
+      level = Math.max(0, level - h.drainPerH(hour, D) * dt);
+    }
+  }
+  return asleepH / (days - 5);
+}
+
+describe('species rows — how a kind sleeps', () => {
+  const rows = speciesRows();
+  const animals = rows.filter((r) => r.path.includes('/animalia/') || r.chain.some((c) => c.startsWith(KIND)));
+
+  it('finds the census', () => {
+    expect(animals.length).toBeGreaterThanOrEqual(38);
+  });
+
+  it('every animal row extends a kind, except the two that are not bodies', () => {
+    const loose = animals.filter((r) => !r.chain.some((c) => c.startsWith(KIND))).map((r) => r.path);
+    // The silkworm is a tray's state and the honeybee a colony: neither is a Creature.
+    expect(loose.sort()).toEqual([
+      '/stuff/idea/species/animalia/arthropoda/insecta/hymenoptera/apidae/apis/mellifera',
+      '/stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori',
+    ]);
+  });
+
+  it('every homo row is a deep sleeper (D8); the shade does not sleep', () => {
+    for (const r of rows.filter((x) => x.path.includes('/hominidae/homo/'))) {
+      expect(habitOf(r.data)?.depth, r.path).toBe('deep');
+    }
+    expect(habitOf(rows.find((r) => r.path === '/stuff/idea/species/shade')!.data)).toBeNull();
+  });
+
+  it('the wolf is crepuscular and beds in bracken', () => {
+    const w = habitOf(rows.find((r) => r.path === '/stuff/idea/species/wolf')!.data)!;
+    expect(w.band).toBe('crepuscular');
+    expect(w.cover).toEqual(['bracken', 'den']);
+  });
+
+  // ⚠ People are out of the bound: a person's sleep is chosen and taken in a
+  // bed (D4), never the animal's rule on bare ground. Each still resolves.
+  it('every kind-backed animal row resolves a habit inside the D3 bound on bare ground', () => {
+    for (const r of animals.filter((x) => x.chain.some((c) => c.startsWith(KIND)))) {
+      if (r.chain.includes(`${KIND}hominid`)) {
+        expect(habitOf(r.data) === null || habitOf(r.data)!.needH === 8, r.path).toBe(true);
+        continue;
+      }
+      const h = habitOf(r.data);
+      if (h === null) continue;
+      const got = settledHours(h);
+      expect(got, `${r.path}: ${got.toFixed(1)} h against a need of ${h.needH}`).toBeGreaterThanOrEqual(0.7 * h.needH);
+      expect(got, `${r.path}: ${got.toFixed(1)} h against a need of ${h.needH}`).toBeLessThanOrEqual(1.4 * h.needH);
+    }
+  });
+});

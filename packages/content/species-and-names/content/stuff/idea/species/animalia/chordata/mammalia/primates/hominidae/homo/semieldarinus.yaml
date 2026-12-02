@@ -2,7 +2,7 @@
 # split the difference between human and elf — a mild low-light edge and
 # a stretched (but mortal) lifespan, at home in neither world fully.
 # Playable. See docs/slates/world/species-expansion-slate.md.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/semieldarinus.png
   binomial: Homo semieldarinus

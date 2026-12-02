@@ -1,0 +1,9 @@
+# ⭐ The ARTHROPOD kind — how an arthropod rests (organism-sleep D13,
+# D21): eight hours a day in half-hour torpors, where it stands, lightly.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+abstract: true
+class: /platform/idea/species/Species
+data:
+  sleepBout: 0.5
+  sleepsStanding: true

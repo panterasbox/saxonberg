@@ -10,7 +10,7 @@
 #
 # ⚠ And it accrues rather than expires, which is D93 and the same reason
 # it is the on-ramp: a hen forgives an absence that a dairy cow does not.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/bird
 data:
   binomial: Gallus domesticus
   commonNames: ["chicken", "fowl", "bird"]

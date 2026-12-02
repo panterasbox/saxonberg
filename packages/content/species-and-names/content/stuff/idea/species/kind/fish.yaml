@@ -1,0 +1,10 @@
+# ⭐ The FISH kind — how a fish sleeps (organism-sleep D13, D21): eight
+# hours a day in half-hour rests, holding station rather than lying down,
+# lightly.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it. Sleep fields only.
+abstract: true
+class: /platform/idea/species/Species
+data:
+  sleepBout: 0.5
+  sleepsStanding: true

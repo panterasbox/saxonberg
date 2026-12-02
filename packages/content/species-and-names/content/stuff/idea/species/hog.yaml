@@ -6,8 +6,10 @@
 # first**. A carcass hanging in the Hearthworks cookhouse is a hog, and a
 # cook who has never held a bow can still find out what a knife does to
 # one — which is how the trade actually works.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/mammal
 data:
+  sleepNeed: 8
+  cover: [straw]
   smells: [{ aroma: /base-library/aromas/animal/hog, strength: 40 }]
   binomial: Sus domesticus
   commonNames: ["hog", "pig", "swine", "boar"]

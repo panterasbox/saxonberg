@@ -1,7 +1,7 @@
 # Grey mullet — the fish of the brackish reach: the estuary, the
 # confluence below the tide's reach, the wharf. Wants salt, wants slow
 # water, and is not there in winter.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/fish
 data:
   smells: [{ aroma: /base-library/aromas/flesh/fish, strength: 30 }]
   binomial: Chelon labrosus

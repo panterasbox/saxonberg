@@ -1,7 +1,7 @@
 # Homo infernalis — fantasy tiefling. Same biped anatomy as sapiens,
 # marked by an old infernal heritage: horns, ember eyes, a vision
 # profile that leans low-light. Modestly long-lived (~120 years).
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/infernalis.png
   binomial: Homo infernalis

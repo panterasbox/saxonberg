@@ -1,7 +1,7 @@
 # Homo semiorcus — fantasy half-orc. Same biped anatomy as sapiens,
 # built broad and powerful; a keen nose (orcish smell) and a vision
 # profile that leans low-light. Shorter-lived (~80 years), quietly steady.
-class: /platform/idea/species/Species
+extends: /stuff/idea/species/kind/hominid
 data:
   illustration: species/semiorcus.png
   binomial: Homo semiorcus
