@@ -773,3 +773,10 @@ Gaps for the owner (P16):
 - **`clock off` with no account.** It says *"The wage settles to your account — `bank` reads it"* when the worker has
   no account at the employer's bank, and the wage is forfeited with only a server warning — a silent skip (P3), shipped
   before this build. The drive opens Iffy's account; the line is unchanged.
+  Filed as #193 (`deferred`) — outside hiring's scope.
+
+**Run 4** (`d35d4fc081`, 2026-12-01, the build session): **15/19**. Steps 10 and 12 green (run 3's fixes hold).
+- Step 11 — a real defect: an application's jobs printed in store order (rows shared `n`, sorted by `n` alone). Every
+  `hires` read now sorts `{ n, _id }`, the ticking order (`6e1e0b3535`).
+- Step 17 timed out (600 s) waiting for the restarted world under load average ~8 (four worlds up), and steps 18–19
+  failed on the dead connection — no finding; re-run in a quiet window (build-1 asked for one, granted).
