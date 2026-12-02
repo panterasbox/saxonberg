@@ -90,15 +90,16 @@ Verified this cycle by opening the files (paths under `packages/server/src/mud/`
 - `generic-objects/content/stuff/agent/person.yaml` (`abstract: true`) is the one row that lists `fends`.
 - `lib/behavior/frequents.ts`: `place`, `visits` (the roster's `{days, hours}`), `sit` (a seat keyword, taken by
   `sit #id`), `callsAt`; its switch lines are bar-worded (*heads out for a drink*).
-- **Census (128 person rows; none removes or overrides `fends` today).** Rows no Business row names — they never
-  leave the stage: `newbie-wilds/duelist`, `sentry`; `hesper/lookout`; `rejection/registrar`, `roustabout-a`, `-b`;
-  `waponi-woo/smallholder-a`, `-b`; `wharfside/fisher`; `infirmary/donor`; `wharfside/lavoir/washerwoman`;
-  `university-avenue/gus`; testbed `stand-in`, `stray`, `kind-fixture`. Rows with `presence: { offShift: here }`:
-  `hollow-mere/cutter`, `house-hand`, `ice-boss`, `keeper`; testbed `smith`. **These 16 world rows are who will be
-  seen asleep on stage** (in a bed if a place they may use has one, else where they stand, with the author's
-  diagnostic). The rest leave the story off shift and sleep there (shipped). ⚠ Heuristic (a text join of
-  person paths against rows carrying `positions:`/`roster:`); W4 re-derives it from the resolved rows and corrects
-  this list in place.
+- **Census — re-derived in W4 from the resolved rows** (`pnpm -C packages/server rows:dump --agents-and-houses`,
+  joining every non-abstract row whose `extends:` chain reaches `/stuff/agent/person` to the persons any row's
+  `positions:`/`roster:` names): **130 person rows; every one resolves `fends`; none carries a `watch`.** Rows no
+  Business names — they never leave the stage: `newbie-wilds/duelist`, `sentry`; `hesper/lookout`;
+  `infirmary/donor`; `rejection/registrar`, `roustabout-a`, `-b`; `university-avenue/gus`; `waponi-woo/smallholder-a`,
+  `-b`; `wharfside/fisher`; `wharfside/lavoir/washerwoman`; testbed `kind-child-own`, `kind-child-removes`,
+  `stand-in`, `stray`. Rows with `presence: { offShift: here }`: `hollow-mere/cutter`, `house-hand`, `ice-boss`,
+  `keeper`; testbed `kind-only-person`, `smith`. **These 22 rows (16 world, 6 testbed) are who will be seen asleep on
+  stage** (in a bed if a place they may use has one, else where they stand, with the author's diagnostic). The rest
+  leave the story off shift and sleep there (shipped). (The W0 heuristic missed the three testbed `kind-*` rows.)
 
 **Species**
 
@@ -571,7 +572,7 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
   via `Creature.sleepinessBand` (sleep stock only). ⚠ Drives OWED (world boots on hold): steps 4, 5, 6, 18 and
   `sleep.dirty.wire` 5–7.
 
-### W4 — A person on stage sleeps
+### W4 — A person on stage sleeps — ✅ done (`8605f6692`)
 
 *Implements D14, D15, D17, D18.*
 
@@ -586,6 +587,13 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
 - **Acceptance:** the tests; drive steps 8, 11, 12, 13, 14, 15, 17 (person half);
   `cast-in-winter.dirty.wire` green whole.
 - **Commit:** `feat(organism-sleep): W4 — a person on stage answers tiredness`.
+- **Notes (W4):** the shared window check needed no new static — `ShiftSchedule.covers` already IS the roster's one
+  reading; `frequents.inVisit` and `NPC.onWatch` both use it, so a regular's night window `[22, 6)` now runs into the
+  small hours (it read nothing past midnight before). A chosen sleep's bout end now wakes the body in
+  `Creature.reconcileSleep` (only `seeTo` begins a bout for a person; a player's sleep has none). Rung 1 needs the
+  host to take lying, else it falls to rung 2; a bed is a free `lie` slot with `restQualityAsKept() > 1`. Census
+  re-derived (§ Grounding): 130 rows, 22 on stage. ⚠ OWED (world boots on hold): `cast-in-winter.dirty.wire` whole
+  and drive steps 8, 11–15, 17 (person half).
 
 ### W5 — The world's bedding, the drive, the docs
 
