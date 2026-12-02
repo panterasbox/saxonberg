@@ -18,19 +18,21 @@
  */
 
 /**
- * The branch of government an office belongs to. Executive +
- * legislative only in v1 — there is no `judiciary` branch because there
- * is no judiciary office: a jury is a *selection from a pool*, not a
- * seat, and that machinery (plus any judiciary seat) is deferred to the
- * political-machinery build. The Governor of the Central Bank is
- * `executive` (administering the economy is an executive function —
- * Art. V §9 / VIII §4).
+ * The branch of government an office belongs to. The Governor of the
+ * Central Bank is `executive` (administering the economy is an executive
+ * function — Art. V §9 / VIII §4). `judiciary` arrived with its first
+ * office, the Magistrate (hiring review, 2026-12-02): it decides
+ * moderation appeals, which judge the High Constable's own seat's acts —
+ * so it cannot honestly sit in the branch it judges. A jury is still a
+ * *selection from a pool*, not a seat, and that machinery is deferred to
+ * the political-machinery build.
  */
-export type OfficeBranch = 'executive' | 'legislative';
+export type OfficeBranch = 'executive' | 'legislative' | 'judiciary';
 
 export const OFFICE_BRANCHES: readonly OfficeBranch[] = [
   'executive',
   'legislative',
+  'judiciary',
 ] as const;
 
 /**
@@ -126,10 +128,10 @@ export class Office {
 }
 
 /**
- * The authored apparatus — the nine singular offices. Constitutional
+ * The authored apparatus — the twelve singular offices. Constitutional
  * data, authored in code (not a seedable collection, not YAML). Four
  * `constituted` seats (Art. IV legislature + House names, Art. V
- * executive/PM) plus five `founder-established` seats (ordinary law per
+ * executive/PM) plus eight `founder-established` seats (ordinary law per
  * Art. VIII §3): the Central-Bank Governor, the High Constable (the
  * realm's enforcement seat — the Constabulary's appointing authority and,
  * ex officio, its head chair; moderation, out of the fiction), and — the
@@ -140,12 +142,22 @@ export class Office {
  * and the commons, a seat and never a committee) and the Registrar of
  * Corporations (owns every corpo's `<key>-committee` group and seats it).
  *
+ * ⭐ Three more arrived at the hiring review (2026-12-02, the owner:
+ * *"things should only check real offices and institutions and those get
+ * filled by the founder tentatively until there's a userbase"*). Two are
+ * **caretaker** seats over an organization the founder runs until there
+ * is somebody to hand it to — the Guild Master of the Moderators' Guild
+ * (its appointing authority) and the Owner of Bobalu Smallberries
+ * Productions (the show's company's) — and one is the Magistrate, who
+ * decides moderation appeals (`judiciary`). Nothing asks whether a
+ * person is the founder; it asks the office, and the founder holds it by
+ * default like every other seat here.
+ *
  * The Governor's branch is `executive` (monetary policy is an executive
  * function — Art. V §9 / VIII §4) and it carries no constitutional
  * independence (that would be a legislative choice, unmade); the
  * independence the bootstrap gives it is in code — only this seat
- * writes the `reserve.*` Schedule rows. No jury / judiciary office
- * exists in v1 (deferred).
+ * writes the `reserve.*` Schedule rows. No jury exists in v1 (deferred).
  */
 export const OFFICE_APPARATUS: readonly Office[] = [
   Office.from({
@@ -200,6 +212,24 @@ export const OFFICE_APPARATUS: readonly Office[] = [
     key: 'high-constable',
     displayName: 'High Constable',
     branch: 'executive',
+    origin: 'founder-established',
+  }),
+  Office.from({
+    key: 'guild-master',
+    displayName: "Guild Master of the Moderators' Guild",
+    branch: 'executive',
+    origin: 'founder-established',
+  }),
+  Office.from({
+    key: 'show-owner',
+    displayName: 'Owner of Bobalu Smallberries Productions',
+    branch: 'executive',
+    origin: 'founder-established',
+  }),
+  Office.from({
+    key: 'magistrate',
+    displayName: 'Magistrate',
+    branch: 'judiciary',
     origin: 'founder-established',
   }),
 ] as const;

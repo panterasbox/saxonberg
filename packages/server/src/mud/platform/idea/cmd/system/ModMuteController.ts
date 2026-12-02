@@ -100,9 +100,9 @@ export default class ModMuteController extends ModControllerBase<MuteModel> {
     if (answer instanceof Refusal) return this.refuse(context, answer);
     const lines = [`${head}. Entry ${answer.entry}: ${answer.publicLine}.`];
     if (answer.clamped) {
-      lines.push('Cut to the two-week backstop: only the operator, as judge, enters a longer sentence.');
+      lines.push('Cut to the two-week backstop: only the Magistrate enters a longer sentence.');
     }
-    if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by the operator.');
+    if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by the Magistrate.');
     if (answer.twitch) lines.push(this.twitchLine(answer.twitch));
     MessageApi.scene(context.commandGiver)
       .topic('shell.result')

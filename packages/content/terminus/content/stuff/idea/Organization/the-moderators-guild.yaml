@@ -7,8 +7,10 @@
 # Nothing in the engine names "the" guild: a guild is any organization with
 # a `membership` seat, and a rival moderators' guild is another row.
 #
-# - Its guild master is the founder as caretaker (§ 25h) — `founder`, the
-#   account's credential (hiring D13), until the guild governs itself.
+# - Its appointing authority is the Guild Master's OFFICE (`guild-master`),
+#   which the founder holds as caretaker (§ 25h) by the founder default
+#   until it is handed off with `office assign` — nothing asks whether a
+#   person is the founder (the owner, 2026-12-02).
 # - `hiredBy` names each employer seat that hires its members; each of
 #   those seats names this guild back in `requires.member` (D8 — a pair
 #   counts only when both rows agree; `lint:openings` holds it): the
@@ -24,7 +26,8 @@ data:
   label: "the Moderators' Guild"
   description: a private guild
   appointingAuthority:
-    kind: founder
+    kind: office
+    office: guild-master
   positions:
     - key: member
       noun: member

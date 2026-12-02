@@ -53,7 +53,8 @@
  *   session half of the link: `job ad <path>` from anywhere; the staged
  *   full Lamplighters' Guild has no box). ⚠ Written, NOT run in W6.
  *
- * People: the founder (owner of the staged tannery), the shopkeeper (a
+ * People: the founder (by default the Minister of Trade — the staged
+ * tannery's appointing authority — and the Guild Master), the shopkeeper (a
  * player on the testbed committee — the staged chandlery's appointing
  * authority), Bea and Cal (players).
  *

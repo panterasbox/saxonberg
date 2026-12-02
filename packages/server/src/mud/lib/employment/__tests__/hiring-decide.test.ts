@@ -191,11 +191,11 @@ function standUp(): void {
   shop.setOperatingLocations([MARKET]);
   other = makeStuffAtPath(() => new BusinessEntity(), OTHER);
   other.setName('the testbed tannery');
-  other.appointingAuthority = { kind: 'founder' } as never;
+  other.appointingAuthority = { kind: 'office', office: 'minister-of-trade' } as never;
   other.positions = [seat({ key: 'hand', noun: 'hand', ads: [MARKET_HANDS] })] as never;
   guild = makeStuffAtPath(() => new OrganizationRow(), GUILD);
   guild.label = "the Moderators' Guild";
-  guild.appointingAuthority = { kind: 'founder' } as never;
+  guild.appointingAuthority = { kind: 'office', office: 'guild-master' } as never;
   guild.positions = [
     {
       key: 'member',
@@ -209,7 +209,7 @@ function standUp(): void {
   ] as never;
   employer = makeStuffAtPath(() => new OrganizationRow(), EMPLOYER);
   employer.label = 'the Constabulary';
-  employer.appointingAuthority = { kind: 'founder' } as never;
+  employer.appointingAuthority = { kind: 'office', office: 'high-constable' } as never;
   employer.positions = [
     {
       key: 'constable',
@@ -259,7 +259,9 @@ beforeEach(() => {
       ? [{ getKind: () => 'ad', getPath: () => GUILD_AD } as unknown as StoredDocument]
       : [],
   );
-  vi.spyOn(CompactApi, 'isFounder').mockImplementation(async (s) => s === founder);
+  // The founder holds every office by the founder default — and nothing
+  // here asks whether anyone IS the founder (the owner, 2026-12-02).
+  vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s) => s === founder);
   vi.spyOn(CompactApi, 'isCommitteeMember').mockImplementation(async (s) => s === shopkeeper);
   // The committee arm asks a player body; these people stand in for them.
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Person) as never);
@@ -556,7 +558,7 @@ describe('`endedAt` — the one exit funnel stamps it (D7)', () => {
 describe('`rosterOf` — who may read a guild\'s roster (D7)', () => {
   beforeEach(async () => {
     // The employer's authority is the shopkeeper's committee here, so the
-    // guild's authority (the founder) and the employer's are two people.
+    // guild's authority (the guild master — the founder) and the employer's are two people.
     employer.appointingAuthority = { kind: 'committee', parcel: '/test' } as never;
     await file(iffy, GUILD_AD, [], ['constable, show moderator', 'yes', '']);
     await as(founder, () => guild.appoint(iffy as never, 'member'));

@@ -29,7 +29,7 @@ function agreed(): World {
         path: GUILD,
         file: 'guild.yaml',
         data: {
-          appointingAuthority: { kind: 'founder' },
+          appointingAuthority: { kind: 'office', office: 'guild-master' },
           realm: 'ooc',
           positions: [
             {
@@ -184,12 +184,12 @@ describe('check-openings — the hiring arms', () => {
       expect(f).toMatch(/can open and a person appoints here \(office\)/);
     });
 
-    it('RED: a founder-run seat a rostered hand can walk off', () => {
+    it('RED: a committee-run seat a rostered hand can walk off', () => {
       const f = hiringFindings(
-        [shop({ kind: 'founder' }, hand(), [{ positionKey: 'hand', assignee: '/npc/x', schedule: [] }])],
+        [shop({ kind: 'committee', parcel: '/p' }, hand(), [{ positionKey: 'hand', assignee: '/npc/x', schedule: [] }])],
         [],
       ).join('\n');
-      expect(f).toMatch(/\(founder\)/);
+      expect(f).toMatch(/\(committee\)/);
     });
 
     it('green: stated, or an NPC proprietor, or a seat that cannot open', () => {

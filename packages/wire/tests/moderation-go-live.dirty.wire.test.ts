@@ -78,8 +78,8 @@
  *   proves the door refuses `conduct report`.
  *   ⚠ Rewritten, NOT run in W11 (no world boots in this phase).
  *
- * People: the founder (operator, Prime Minister and — ex officio — High
- * Constable, by default), Iffy (the offender), Bea (an ordinary player).
+ * People: the founder (operator, Prime Minister, Magistrate and — ex
+ * officio — High Constable, by default), Iffy (the offender), Bea (an ordinary player).
  *
  * ⚠ Every checkpoint asserts the SENTENCE, never only "not refused" (B2).
  *
@@ -730,7 +730,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(r);
     const text = squash(await r.said());
     expect(text, text).toMatch(/the High Constable banned someone in the realm under rule 2 for 3 days/);
-    expect(text, text).toMatch(/Recorded as a sentence — reviewed by the operator/);
+    expect(text, text).toMatch(/Recorded as a sentence — reviewed by the Magistrate/);
     live.push(entryOf(text));
     accountBan = entryOf(text);
 
@@ -747,7 +747,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     note(`15 green: entry ${entryOf(text)} a sentence; session ended; the door shows the notice and no roster`);
   }, 180_000);
 
-  it('step 16 [instant · staged] — a second seat (not the operator) is refused an account ban; its three-week mute is cut to the two-week backstop', async () => {
+  it('step 16 [instant · staged] — a second seat (not the Magistrate) is refused an account ban; its three-week mute is cut to the two-week backstop', async () => {
     const deeName = uniqueHandle('mgl-dee');
     dee = await Session.open(deeName, { startLocation: PLAZA });
     expectOk(await dee.cmd('introduce'));
@@ -758,7 +758,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     const sentence = await say(dee, `mod ban ${beaName} --account --for 3d --yes`);
     expect(reasonOf(sentence.r), JSON.stringify(sentence.r.notes)).toBe('moderation-needs-judge');
-    expect(sentence.text, sentence.text).toMatch(/Only the operator, as judge, may enter an account ban/);
+    expect(sentence.text, sentence.text).toMatch(/Only the Magistrate may enter an account ban/);
 
     const hold = await say(dee, `mod mute ${beaName} --realm --for 3w`);
     expectOk(hold.r);

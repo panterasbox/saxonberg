@@ -166,7 +166,6 @@ becomes a tagged `PrincipalRef`:
 | `seat` | `GovernmentApi.holdsSeat` | no |
 | `committee` | `CompactApi.isCommitteeMember` | **no** — the founder sits on no committee (wizard-axis D18); an organization-held extent resolves through the organization's chart, so the executive's committee passes its PM |
 | `owners` | the majority holder of an organization's cap table | only if the majority holder's own authority does |
-| `founder` | `CompactApi.isFounder` — the account's credential, so any of the founder's bodies | **yes — it is the founder** |
 
 ⭐ **Staff follows the seat.** Because the authority *is* the office, a
 handover moves who may appoint **with no employment or roster record
@@ -196,13 +195,17 @@ override layered *on top of* an authority (`isProprietorOf`'s
 `CompactApi.holdsOffice(subject, 'prime-minister')` arm — the Prime
 Minister as operator), never an appointing authority in its own right.
 
-⭐ **`founder` names a private owner, not an operator override** (hiring
-D13, 2026-12). `{kind: founder}` carries no other field; it is how a row
-says *the founder owns this* — the Moderators' Guild and Bobalu
-Smallberries Productions — because no row can author a player's avatar
-identity as an `entity`. It does not move with a seat (that is `office`)
-and it has no handover. ⚠ A private owner who is anyone else still has no
-kind.
+⛔ **There is no `founder` kind** (hiring review, 2026-12-02, replacing
+D13). The owner: *"things should only check real offices and institutions
+and those get filled by the founder tentatively until there's a userbase.
+but besides seating those offices nothing should be looking at whether
+someone is founder or not."* An organization the founder runs before there
+is anyone to hand it to names a **caretaker office** — the Moderators'
+Guild `{kind: office, office: guild-master}`, Bobalu Smallberries
+Productions `{kind: office, office: show-owner}` — which the founder holds
+by default and hands off with `office assign` (governance.md § Offices,
+not the founder). ⚠ A private owner who is a player other than an office
+holder is still an `entity` no row can author — the open fault line.
 
 ⚠ **No seed edits were needed.** `Authority.fromData` reads a bare string
 as `{kind: 'entity', path}` — the legacy shape, same value under the new
@@ -790,10 +793,10 @@ guild back; refused (`hiring-roster-closed`) otherwise. ⚠ `openingsFor` and
 `holdersOf` still read live bodies only.
 
 **Shipped:** the Moderators' Guild (`/stuff/idea/Organization/the-moderators-guild`,
-the `terminus` pack, `founder`, `realm: ooc`) and its ad
+the `terminus` pack, `office: guild-master`, `realm: ooc`) and its ad
 (`/world/terminus/ads/moderators-guild`); the Constabulary's constable
 (headcount 5, `hiring: members`); Bobalu Smallberries Productions
-(`/stuff/idea/Business/bobalu-smallberries-productions`, `founder`, no
+(`/stuff/idea/Business/bobalu-smallberries-productions`, `office: show-owner`, no
 premises, `banksAt: goodkin`) and its show moderator (headcount 3,
 `hiring: members`, 1z a game-hour). ⚠ Both paths key employment records
 (and the company's account) — moving them is a data migration.

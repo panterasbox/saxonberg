@@ -1,13 +1,15 @@
 # The testbed tannery (hiring W2) — a second shop on the market street, the
-# FOUNDER's (`appointingAuthority: { kind: founder }`, D13), trading from a
-# stall. Its one seat is on the `Market Street hands` ad beside the
+# Minister of Trade's (`appointingAuthority: { kind: office }`), an office
+# the founder holds by default — so the drive's founder decides it. Trading
+# from a stall. Its one seat is on the `Market Street hands` ad beside the
 # chandlery's runner, so one filing ticks jobs at two employers and each
 # sees only its own. ⚠ TEST-ONLY.
 class: /platform/idea/Business
 data:
   name: "the testbed tannery"
   appointingAuthority:
-    kind: founder
+    kind: office
+    office: minister-of-trade
   positions:
     - key: hand
       hiring: reviewed

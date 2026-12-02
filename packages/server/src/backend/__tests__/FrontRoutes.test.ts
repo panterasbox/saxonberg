@@ -432,7 +432,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     const guild = makeStuffAtPath(() => new OrganizationRow(), GUILD);
     guild.label = "the Moderators' Guild";
     guild.setDescription("a private guild");
-    guild.appointingAuthority = { kind: "founder" } as never;
+    guild.appointingAuthority = { kind: "office", office: "guild-master" } as never;
     guild.positions = [
       {
         key: "member",
@@ -450,7 +450,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     ] as never;
     const constabulary = makeStuffAtPath(() => new OrganizationRow(), CONSTABULARY);
     constabulary.label = "the Constabulary";
-    constabulary.appointingAuthority = { kind: "founder" } as never;
+    constabulary.appointingAuthority = { kind: "office", office: "high-constable" } as never;
     constabulary.positions = [
       {
         key: "constable",
@@ -464,18 +464,19 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     ] as never;
     const company = makeStuffAtPath(() => new BusinessEntity(), COMPANY);
     company.label = "Bobalu Smallberries Productions";
-    company.appointingAuthority = { kind: "founder" } as never;
+    company.appointingAuthority = { kind: "office", office: "show-owner" } as never;
     company.positions = [
       { key: "show-moderator", noun: "show moderator", label: "", wageRate: 1, headcount: 3, hiring: "members", requires: { member: GUILD } },
     ] as never;
     const shop = makeStuffAtPath(() => new BusinessEntity(), SHOP);
     shop.setName("the testbed chandlery");
-    shop.appointingAuthority = { kind: "founder" } as never;
+    shop.appointingAuthority = { kind: "office", office: "minister-of-trade" } as never;
     shop.positions = [
       { key: "hand", noun: "hand", label: "minding the counter", wageRate: 4, headcount: 1, hiring: "reviewed", ads: [SHOP_AD] },
     ] as never;
     founder = person("Bobalu");
-    vi.spyOn(CompactApi, "isFounder").mockImplementation(async (x) => x === founder);
+    // The founder holds every office by default; nothing asks who IS the founder.
+    vi.spyOn(CompactApi, "holdsOffice").mockImplementation(async (x) => x === founder);
   });
 
   afterEach(() => {

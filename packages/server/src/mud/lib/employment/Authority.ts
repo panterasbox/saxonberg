@@ -14,35 +14,29 @@
  * press secretary. So nothing in this file is ever consulted by a
  * do-the-work check — see `mayPublishAs` for the other half.
  *
- * ## The six kinds
+ * ## The five kinds
  *
  * | kind | resolves through | founder passes? |
  * |---|---|---|
  * | `entity` | templatePath match — the shipped proprietor edge | no |
  * | `office` | `CompactApi.holdsOffice` | **yes — founder default** |
  * | `seat` | `GovernmentApi.holdsSeat` | no |
- * | `committee` | `CompactApi.isCommitteeMember` | **yes — pool-of-one** |
+ * | `committee` | `CompactApi.isCommitteeMember` | no — the founder sits on no committee (wizard-axis D18) |
  * | `owners` | the majority holder of an organization's cap table (`CapTableMixin`) | only if the majority holder's own authority does |
- * | `founder` | `CompactApi.isFounder` — the account's founder credential | **yes — it is the founder** |
  *
- * ⚠ The *founder passes* column is load-bearing, not trivia. Only `office`
- * and `committee` carry the Art. XI default (and `founder` names the
- * founder outright), so **an authority the founder cannot satisfy is one
- * nobody can satisfy on a cold box** until a human edits a group by hand.
- * That is why the Compact's own press office names a committee rather
+ * ⚠ The *founder passes* column is load-bearing, not trivia. Only
+ * `office` carries the founder default, so **an authority
+ * the founder cannot satisfy is one nobody can satisfy on a cold box**
+ * until a human edits a group by hand. That is why the Compact's own press office names a committee rather
  * than a group that could seed empty.
  *
- * ⭐ **`founder` names a private owner — it is not an operator override**
- * (hiring D13, the owner's G1). A row cannot author a player's identity
- * path, so before it an organization the founder owns *as a person* —
- * the Moderators' Guild, the show's company — had no way to say so. It is
- * the credential the moderation judge already reads, so every body of the
- * founder's account appoints. It is NOT an "author tier": the operator
- * override is still the Prime Minister's SEAT (`isProprietorOf`'s
- * `holdsOffice` arm — the accountable person), never an appointing
- * authority in its own right, and nothing here asks "is this an author?".
- * ⚠ It names exactly one person, by credential, with no handover — a
- * private owner who is anyone else still has no kind (fault line 7).
+ * ⭐ **There is no `founder` kind** (hiring review, 2026-12-02, the
+ * owner: *"things should only check real offices and institutions and
+ * those get filled by the founder tentatively until there's a userbase"*).
+ * An organization the founder runs before there is anyone to hand it to
+ * names a caretaker OFFICE — the Moderators' Guild `guild-master`, the
+ * show's company `show-owner` — which the founder holds by default and
+ * hands off with `office assign`, like every other seat.
  *
  * ⭐ `owners` (the institutions slate's cap table) is
  * *whoever holds a majority of this organization's table appoints*: a
@@ -66,8 +60,7 @@ export type PrincipalRefKind =
   | 'office'
   | 'seat'
   | 'committee'
-  | 'owners'
-  | 'founder';
+  | 'owners';
 
 /** The blessed kind vocabulary (validation array). */
 export const PRINCIPAL_REF_KINDS: readonly PrincipalRefKind[] = [
@@ -76,7 +69,6 @@ export const PRINCIPAL_REF_KINDS: readonly PrincipalRefKind[] = [
   'seat',
   'committee',
   'owners',
-  'founder',
 ] as const;
 
 /** A specific entity, by durable templatePath — the shipped proprietor edge. */
@@ -119,19 +111,13 @@ export interface OwnersPrincipalRef {
   organization?: string;
 }
 
-/** The founder, by the account's credential (hiring D13) — no other field. */
-export interface FounderPrincipalRef {
-  kind: 'founder';
-}
-
 /** Who may fill an organization's positions. */
 export type PrincipalRef =
   | EntityPrincipalRef
   | OfficePrincipalRef
   | SeatPrincipalRef
   | CommitteePrincipalRef
-  | OwnersPrincipalRef
-  | FounderPrincipalRef;
+  | OwnersPrincipalRef;
 
 /**
  * Coerce a seed / hydrated blob into a {@link PrincipalRef}, or `null`
@@ -176,10 +162,6 @@ export class Authority {
         return typeof r.organization === 'string' && r.organization.length > 0
           ? { kind: 'owners', organization: r.organization }
           : { kind: 'owners' };
-      case 'founder':
-        // ⚠ Nothing rides with it: the founder is one person, named by the
-        // credential. A field here would read as a parameter it is not.
-        return Object.keys(r).length === 1 ? { kind: 'founder' } : null;
       default:
         return null;
     }

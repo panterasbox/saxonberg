@@ -146,7 +146,7 @@ type EmployedActor = Stuff & Employed;
  *
  * Fails **closed** throughout: an unauthored (`null`) authority refuses
  * everyone, and each delegate already fails closed with no registry. The
- * founder passes `office`, `committee` and — by name — `founder`; see
+ * founder passes `office` only (the founder default); see
  * {@link PrincipalRef} for why that column decides what a cold box can do
  * at all.
  */
@@ -174,10 +174,6 @@ async function holdsAuthorityImpl(
         : false;
     case 'owners':
       return holdsOwnersAuthority(principal, ref.organization ?? '', depth);
-    case 'founder':
-      // ⭐ The account's credential (hiring D13) — the moderation judge's
-      // reading, so every body of the founder's account appoints.
-      return CompactApi.isFounder(principal);
   }
 }
 
@@ -322,8 +318,6 @@ function authorityKeyOf(ref: PrincipalRef | null): string {
       return `committee:${ref.parcel}`;
     case 'owners':
       return `owners:${ref.organization ?? ''}`;
-    case 'founder':
-      return 'founder';
   }
 }
 

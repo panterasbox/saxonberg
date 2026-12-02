@@ -44,7 +44,6 @@ export type {
   OfficePrincipalRef,
   SeatPrincipalRef,
   CommitteePrincipalRef,
-  FounderPrincipalRef,
 } from '../lib/employment/Authority';
 export { Authority, PRINCIPAL_REF_KINDS } from '../lib/employment/Authority';
 export type { WagePayment };

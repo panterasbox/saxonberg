@@ -244,7 +244,7 @@ export interface Organization {
    * `hiring`; else **on the spot** where no person appoints — nothing
    * authored, or an `entity` that is not a player (an NPC proprietor, the
    * test the closed sign uses); else **reviewed** (an office, a seat, a
-   * committee, owners, the founder). `null` for a seat not on the chart.
+   * committee, owners). `null` for a seat not on the chart.
    */
   hiringModeOf(positionKey: string): HiringMode | null;
   /**
@@ -873,7 +873,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       if (position.hiring) return position.hiring;
       // ⭐ Nobody is a person here → on the spot, exactly as shipped: an
       // unauthored authority, or an entity that is not a player's identity
-      // (the closed sign's own test). `founder` IS a person (D13).
+      // (the closed sign's own test).
       const authority = this.getAppointingAuthority();
       if (authority === null) return 'on-the-spot';
       if (authority.kind === 'entity' && !PlayerApi.isAvatarIdentityPath(authority.path)) {

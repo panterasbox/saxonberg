@@ -33,7 +33,7 @@ The player-facing word stays **application** (`job application`, `house applicat
 
 | # | gap | ruling | where |
 |---|---|---|---|
-| G1 | a row cannot name the founder's character as a private owner | **a new authority kind, `founder`** — the founder credential the moderation judge uses (`CompactApi.isFounder`). The guild's appointing authority and the company's owner use it | D13 |
+| G1 | a row cannot name the founder's character as a private owner | **a new authority kind, `founder`** — the founder credential the moderation judge uses (`CompactApi.isFounder`). The guild's appointing authority and the company's owner use it — ⛔ replaced at review by the caretaker offices `guild-master` / `show-owner` | D13 |
 | G2 | no tag says *out of the fiction* | **accepted** — an authored `realm: ooc` | D8 |
 | G3 | an ad must say who posted it | **accepted** — `postedBy` on the ad row | D2 |
 | G4 | absence vacates every seat | **membership seats do not vacate on absence** (they are not shifts); staff seats keep the 14-day rule | D14 |
@@ -169,7 +169,7 @@ No new mixin, Api, logic singleton, Idea class, hook, registry, attachment kind,
 | value class `lib/employment/Question.ts` | one prompt: `text · yes-no · any-of`, `optional`; parses and checks an answer | *the questions — reuse the prompt* | data inside an ad / a seat, no rows of its own | n/a | not a dialogue node (`npc-dialogue.md` — a responder's tree, an engagement) | beside `Ad` |
 | collection **`hires`** + record `lib/employment/Hire.ts` | one row per **ticked job** of a filed ad | *the application — genuinely new* (searched: `contracts`, `moderation_events`, `forum_entries`, every doc in `src/schema/`) | fails the document rubric (D1) | n/a | not a `contract` (no clauses, escrow or condition) | `lib/employment`, written only by `EmploymentLogic` |
 | `Position` fields `hiring`, `ads`, `questions`, `membership`, `hiredBy` (G12); `requires.member` | how the seat is filled | *a seat says reviewed or on the spot* / *`requires` may name membership* | data on a value object | n/a | `requires.member` is not `moderates` nor a group role (D3) | `Position` — *a job's terms* |
-| **`PrincipalRef` kind `founder`** (`lib/employment/Authority.ts`) | *the founder appoints* — `{kind: founder}`, no other field | genuinely new (searched: the five kinds; `isProprietorOf`'s office arm; guild-slate) — G1, the owner | data on a row | the resolver's one `switch` in `holdsAuthorityImpl`; no caller asks the kind | not `office: prime-minister` (that moves with the seat; the credential does not) nor `entity` (a path no row can author for a player) | `Authority.ts` — *who may fill this position, as data*; its *no `author` kind* paragraph is rewritten: this names a private owner, it is not an operator override |
+| ⛔ ~~**`PrincipalRef` kind `founder`**~~ (deleted at review, 2026-12-02 — three offices instead; *Owner rulings at review*) (`lib/employment/Authority.ts`) | *the founder appoints* — `{kind: founder}`, no other field | genuinely new (searched: the five kinds; `isProprietorOf`'s office arm; guild-slate) — G1, the owner | data on a row | the resolver's one `switch` in `holdsAuthorityImpl`; no caller asks the kind | not `office: prime-minister` (that moves with the seat; the credential does not) nor `entity` (a path no row can author for a player) | `Authority.ts` — *who may fill this position, as data*; its *no `author` kind* paragraph is rewritten: this names a private owner, it is not an operator override |
 | wire types **`FrontHiring`**, `FrontGuild`, `FrontEmployer`, `FrontAd` (`packages/types/src/index.ts`) + `FrontResponse.hiring?` | the front page's hiring block, frozen | extends `FrontResponse` (front-page-sources D28) | a projection, stored nowhere | n/a | not `AdListing` (a reader's board, numbered where they stand) | beside `FrontShow`/`FrontEvent` |
 | client `front/Hiring.tsx`; an ad intent in `services/arrival.ts` | the block; the link kept across sign-in | `front/ShowTile.tsx`, `front/ComingUp.tsx`; arrival's `sessionStorage` fact | — | — | not a second storage service — arrival already keeps what a visitor came for | `arrival.ts` — *what survives the provider's round trip* |
 | `EmploymentApi` statics (below) | filing, reading, deciding | extends `EmploymentApi`/`EmploymentLogic` | — | the organization decides inside `apply`/`appoint` | none duplicates `hire`/`apply` | employment's Api; ⚠ size: fault line 2 |
@@ -391,7 +391,7 @@ limit is gone.
 
 **D10 — the realm's rows** ship in the **`terminus` pack** (it declares the realm root and already ships commons
 rows), at commons paths: `/stuff/idea/Organization/the-moderators-guild`,
-`/stuff/idea/Business/bobalu-smallberries-productions` (both `appointingAuthority: {kind: founder}`, D13), ad
+`/stuff/idea/Business/bobalu-smallberries-productions` (both `appointingAuthority: {kind: founder}`, D13 — now the caretaker offices `guild-master` / `show-owner`, see *Owner rulings at review*), ad
 `/world/terminus/ads/moderators-guild` (the pack-root rule the platform's `reasons/` and `kinds/` follow —
 confirm at W1). Commons, not
 `/world/<place>`: neither is anywhere; and the platform's Constabulary row then cites a commons path, the normal
@@ -405,7 +405,7 @@ candidates still refuse `ambiguous-house` and `clock on at <house>` answers.
 **D12 — `treasury appropriate` to a business opens its account by the shipped door** (`operatingAccountOf`) before
 the leg, instead of failing *no account* (G5 is the visible consequence).
 
-**D13 — the `founder` authority kind** (G1, the owner). `{kind: founder}`; `PRINCIPAL_REF_KINDS` and the coercion
+**D13 — the `founder` authority kind** (G1, the owner). ⛔ **REPLACED at review (2026-12-02)** — see *Owner rulings at review* below; the kind is gone, as built: `{kind: founder}`; `PRINCIPAL_REF_KINDS` and the coercion
 gain it; `holdsAuthorityImpl`'s `founder` arm is `CompactApi.isFounder(subject)` — the account's credential, so any
 of the founder's bodies appoints (the judge's reading). `hiringModeOf` treats it as a person (reviewed by default);
 `closedSignImpl` is untouched; `reviewerWords` per G17. The header table in `Authority.ts` becomes six rows
@@ -784,6 +784,23 @@ Gaps for the owner (P16):
 **Owner rulings at review (2026-12-01):** the company seat's noun is **`show-moderator`** (one hyphenated word passes
 `lint:presentation`); everything else stays as built — `house appoint` keeps the shipped reach (nearby or in your
 contacts), the constable's front-page line is its label, and drive step 14 checks the 500z by the treasury's fall.
+
+**Owner rulings at review (2026-12-02) — offices, not the founder; D13 replaced.** The owner: *"generally things
+should only check real offices and institutions and those get filled by the founder tentatively until there's a
+userbase. but besides seating those offices nothing should be looking at whether someone is founder or not."* —
+*"caretaker office for both, fix the judge here too."* So: the `founder` `PrincipalRef` kind is **deleted** (the
+type, the coercion — `{kind: founder}` now coerces to `null` and fails closed — the resolver and waiting-list key
+arms, the tests). Three `founder-established` offices join `OFFICE_APPARATUS` (nine → twelve), each the founder's by
+default until `office assign` hands it off: **`guild-master`** (*Guild Master of the Moderators' Guild*, executive —
+the guild's appointing authority), **`show-owner`** (*Owner of Bobalu Smallberries Productions*, executive — the
+company's), and **`magistrate`** (*Magistrate*, the first **`judiciary`** office — the moderation judge:
+`mayJudge` is `CompactApi.holdsOffice(actor, 'magistrate')`, and the sentence lines say *the Magistrate* where they
+said *the operator*). Decided: `judiciary` was added because an office must have a branch and the judge cannot
+honestly sit in the executive whose seats' acts it judges (lens 1 — separation of powers is the course); the two
+caretaker seats are `executive`, the branch that administers. The test-fixtures tannery names
+`minister-of-trade` (a trade shop; the drive's founder still decides it). G17's reviewer words are untouched
+(`reviewerWords` reads the membership seat, not the authority). `isFounder` is left only where it SEATS: the
+`requiresFoundingAuthority` gate on `office assign`/`vacate`, and the registry's founder-default resolution.
 
 **Runs 5–8** (the build session, 2026-12-01):
 - Run 5 (`6e1e0b3535`): 16/19 — step 11's ordering fix holds; step 17 timed out again. Cause: a cold boot here takes

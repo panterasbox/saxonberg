@@ -256,7 +256,6 @@ describe('OrganizationMixin.hiringModeOf — reviewed by default where a person 
     ['a government seat', { kind: 'seat', government: 'terminus-city', seat: 'magistrate' }, 'reviewed'],
     ['a committee', { kind: 'committee', parcel: '/test/parcel' }, 'reviewed'],
     ['owners', { kind: 'owners' }, 'reviewed'],
-    ['⭐ the founder (a person)', { kind: 'founder' }, 'reviewed'],
   ];
   for (const [what, authority, mode] of cases) {
     it(`${what} → ${mode}`, () => {
@@ -274,7 +273,7 @@ describe('OrganizationMixin.hiringModeOf — reviewed by default where a person 
     );
     StuffApi.clearAll();
     expect(
-      org(SHOP, { kind: 'founder' }, [seat({ hiring: 'members', requires: { member: GUILD } })]).hiringModeOf('hand'),
+      org(SHOP, { kind: 'office', office: 'minister-of-trade' }, [seat({ hiring: 'members', requires: { member: GUILD } })]).hiringModeOf('hand'),
     ).toBe('members');
   });
 
@@ -288,14 +287,14 @@ describe('OrganizationMixin.hiringModeOf — reviewed by default where a person 
 describe('the guild — a membership seat, its employers, its reviewer', () => {
   it('membershipSeat / hiringEmployers / reviewerWords (G17)', () => {
     const hiredBy = [{ organization: SHOP, position: 'hand' }];
-    const guild = org(GUILD, { kind: 'founder' }, [
+    const guild = org(GUILD, { kind: 'office', office: 'guild-master' }, [
       seat({ key: 'treasurer' }),
       seat({ key: 'member', membership: true, hiredBy }),
     ]);
     expect(guild.membershipSeat()?.key).toBe('member');
     expect(guild.hiringEmployers()).toEqual(hiredBy);
     expect(guild.reviewerWords()).toBe('the guild master');
-    const shop = org(SHOP, { kind: 'founder' }, [seat()]);
+    const shop = org(SHOP, { kind: 'office', office: 'minister-of-trade' }, [seat()]);
     expect(shop.membershipSeat()).toBeUndefined();
     expect(shop.hiringEmployers()).toEqual([]);
     expect(shop.reviewerWords()).toBe('the owner');
@@ -318,8 +317,8 @@ describe('OrganizationMixin.requirementRefusal — membership of a guild (D3)', 
     return p;
   }
   const setup = (): OrganizationRow => {
-    org(GUILD, { kind: 'founder' }, [seat({ key: 'treasurer' }), seat({ key: 'member', membership: true })]);
-    return org(SHOP, { kind: 'founder' }, [seat({ hiring: 'members', requires: { member: GUILD } }), seat({ key: 'sweeper' })]);
+    org(GUILD, { kind: 'office', office: 'guild-master' }, [seat({ key: 'treasurer' }), seat({ key: 'member', membership: true })]);
+    return org(SHOP, { kind: 'office', office: 'minister-of-trade' }, [seat({ hiring: 'members', requires: { member: GUILD } }), seat({ key: 'sweeper' })]);
   };
 
   it('refuses a person who holds no seat at the guild, naming the guild', async () => {

@@ -171,7 +171,7 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('warms the nine offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
+  it('warms the twelve offices with correct branch + origin; no jury, no cardinality', () => {
     const keys = OFFICE_APPARATUS.map((o) => o.getKey());
     expect(keys).toEqual([
       'prime-minister',
@@ -183,10 +183,22 @@ describe('OfficeRegistry', () => {
       'minister-of-trade',
       'registrar-of-corporations',
       'high-constable',
+      'guild-master',
+      'show-owner',
+      'magistrate',
     ]);
     // The economic bootstrap's three executive seats, founder-established
     // like the Governor (ordinary law, Art. VIII §3).
-    for (const key of ['minister-of-finance', 'minister-of-trade', 'registrar-of-corporations', 'high-constable']) {
+    // ⭐ The two caretaker seats (hiring review, 2026-12-02) are executive
+    // and founder-established like the rest.
+    for (const key of [
+      'minister-of-finance',
+      'minister-of-trade',
+      'registrar-of-corporations',
+      'high-constable',
+      'guild-master',
+      'show-owner',
+    ]) {
       expect(Office.byKey(key)!.getBranch(), key).toBe('executive');
       expect(Office.byKey(key)!.getOrigin(), key).toBe('founder-established');
     }
@@ -201,10 +213,11 @@ describe('OfficeRegistry', () => {
     expect(Office.byKey('central-bank-governor')!.getOrigin()).toBe(
       'founder-established',
     );
-    // No judiciary branch / jury office exists.
-    expect(keys.some((k) => k.includes('jury') || k.includes('judic'))).toBe(
-      false,
-    );
+    // ⭐ The Magistrate is the first judiciary seat (it judges the High
+    // Constable's seat's acts); still no jury office.
+    expect(Office.byKey('magistrate')!.getBranch()).toBe('judiciary');
+    expect(Office.byKey('magistrate')!.getOrigin()).toBe('founder-established');
+    expect(keys.some((k) => k.includes('jury'))).toBe(false);
     // The value-object carries no cardinality / mustBeFilled.
     const pm = Office.byKey('prime-minister')! as unknown as Record<
       string,

@@ -191,11 +191,11 @@ function standUp(): void {
   shop.setOperatingLocations([MARKET]);
   other = makeStuffAtPath(() => new BusinessEntity(), OTHER);
   other.setName('the testbed tannery');
-  other.appointingAuthority = { kind: 'founder' } as never;
+  other.appointingAuthority = { kind: 'office', office: 'minister-of-trade' } as never;
   other.positions = [seat({ key: 'hand', noun: 'hand', ads: [MARKET_HANDS] })] as never;
   guild = makeStuffAtPath(() => new OrganizationRow(), GUILD);
   guild.label = "the Moderators' Guild";
-  guild.appointingAuthority = { kind: 'founder' } as never;
+  guild.appointingAuthority = { kind: 'office', office: 'guild-master' } as never;
   guild.positions = [
     {
       key: 'member',
@@ -209,7 +209,7 @@ function standUp(): void {
   ] as never;
   employer = makeStuffAtPath(() => new OrganizationRow(), EMPLOYER);
   employer.label = 'the Constabulary';
-  employer.appointingAuthority = { kind: 'founder' } as never;
+  employer.appointingAuthority = { kind: 'office', office: 'high-constable' } as never;
   employer.positions = [
     {
       key: 'constable',
@@ -258,7 +258,9 @@ beforeEach(() => {
       ? [{ getKind: () => 'ad', getPath: () => GUILD_AD } as unknown as StoredDocument]
       : [],
   );
-  vi.spyOn(CompactApi, 'isFounder').mockImplementation(async (s) => s === founder);
+  // The founder holds every office by the founder default — and nothing
+  // here asks whether anyone IS the founder (the owner, 2026-12-02).
+  vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s) => s === founder);
   vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([]);
   vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, unknown>) => ({
     line: wordRow(code, facts),
@@ -508,7 +510,7 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
     expect(filed.joins).toEqual(["the Moderators' Guild"]);
     expect(filed.jobs).toEqual([]);
     expect(rows()[0]).toMatchObject({
-      authorityKey: 'founder',
+      authorityKey: 'office:guild-master',
       answers: [
         { ask: 'What would you like to do?', answer: 'constable, show moderator', kind: 'any-of' },
         { ask: 'Are you 18 or over?', answer: 'yes' },

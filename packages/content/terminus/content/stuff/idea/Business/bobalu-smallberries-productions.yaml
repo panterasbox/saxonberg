@@ -5,8 +5,10 @@
 # one back in its `hiredBy` (D8 — a pair counts only when both rows
 # agree; `lint:openings` holds it).
 #
-# - Its owner is the founder (`founder`, the account's credential — hiring
-#   D13): the founder appoints, from any of the account's bodies.
+# - Its appointing authority is the Owner's OFFICE (`show-owner`), which
+#   the founder holds by the founder default until it is handed off with
+#   `office assign` — an office, never the founder's credential (the
+#   owner, 2026-12-02).
 # - No `operatingLocations`: the company has no place yet, so a show
 #   moderator clocks on from anywhere (D11). The wage is the seat's rate
 #   times the game-hours clocked on, out of the company's own account.
@@ -22,7 +24,8 @@ class: /platform/idea/Business
 data:
   label: Bobalu Smallberries Productions
   appointingAuthority:
-    kind: founder
+    kind: office
+    office: show-owner
   positions:
     # ⭐ Hired from the guild (D3): three seats, members only. `wageRate`
     # is minor units (zorkmids) per game-hour on shift — 1z an hour.

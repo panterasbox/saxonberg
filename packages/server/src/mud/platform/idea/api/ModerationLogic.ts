@@ -398,9 +398,14 @@ async function coveringGrant(
   return new Refusal('moderation-out-of-reach', { act, where: node.label() });
 }
 
-/** ⭐ The pool-of-one judiciary (Art. XI), asked in ONE place — the Court build replaces it. */
+/**
+ * ⭐ The judge, asked in ONE place: the holder of the Magistrate's OFFICE
+ * (hiring review, 2026-12-02 — nothing asks whether a person is the
+ * founder; the founder holds the seat by default until it is handed off).
+ * The Court build widens it.
+ */
 async function mayJudge(actor: Stuff): Promise<boolean> {
-  return CompactApi.isFounder(actor);
+  return CompactApi.holdsOffice(actor, 'magistrate');
 }
 
 /* ─────────────────────────── the record ───────────────────────────── */

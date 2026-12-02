@@ -28,10 +28,10 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     expect(constable.requires).toEqual({ member: '/stuff/idea/Organization/the-moderators-guild' });
   });
 
-  it("the guild: a founder's private guild with one unpaid membership seat, hired from by the constable", () => {
+  it("the guild: a private guild under a caretaker office with one unpaid membership seat, hired from by the constable", () => {
     const row = yamlAt('terminus/content/stuff/idea/Organization/the-moderators-guild.yaml');
     const data = row.data as Record<string, unknown>;
-    expect(data.appointingAuthority).toEqual({ kind: 'founder' });
+    expect(data.appointingAuthority).toEqual({ kind: 'office', office: 'guild-master' });
     expect(data.realm ?? 'ooc').toBe('ooc'); // the publisher default — lint:row-repeats deletes it
     expect(data.description).toBe('a private guild');
     const [member, ...rest] = positionsOf(row);
@@ -45,12 +45,12 @@ describe('the shipped rows — the guild, its ad, the constable seat and the sho
     ]);
   });
 
-  it("⭐ Bobalu Smallberries Productions (W5 — D10, D11): the founder's company, nowhere, paying a show moderator 1z a game-hour", () => {
+  it("⭐ Bobalu Smallberries Productions (W5 — D10, D11): the show's company, under a caretaker office, nowhere, paying a show moderator 1z a game-hour", () => {
     const row = yamlAt('terminus/content/stuff/idea/Business/bobalu-smallberries-productions.yaml');
     expect(row.class).toBe('/platform/idea/Business');
     const data = row.data as Record<string, unknown>;
     expect(data.label).toBe('Bobalu Smallberries Productions');
-    expect(data.appointingAuthority).toEqual({ kind: 'founder' });
+    expect(data.appointingAuthority).toEqual({ kind: 'office', office: 'show-owner' });
     expect(data.realm ?? 'ooc').toBe('ooc');
     // No premises: a show moderator clocks on from anywhere (D11).
     expect(data.operatingLocations ?? []).toEqual([]);
