@@ -547,7 +547,7 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
   horse's and the ox's species). ⚠ Drives NOT run (world boots on hold): `sleep.dirty.wire` whole and steps
   1, 2, 3, 7, 9, 10, 16, 17 (animal halves) are OWED.
 
-### W3 — What wakes it, and what the world says
+### W3 — What wakes it, and what the world says — ✅ done (`976c43930`)
 
 *Implements D9, D10.*
 
@@ -563,6 +563,13 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
   both; `say` does not; a named kept animal wakes to its name; a sleeping person is unchanged by footsteps.
 - **Acceptance:** the tests; drive steps 4, 5, 6, 18; `sleep.dirty.wire` 5–7 unchanged.
 - **Commit:** `feat(organism-sleep): W3 — a sleeper wakes as its kind does`.
+- **Notes (W3):** `sleepWhere()` landed on `Vitals`, not `Creature`: `RecognitionLogic` may not statically import
+  `Creature` (its boot-order comment), and every Creature composes Vitals, so `MixinApi.isVitals` reaches it. A body
+  with no species row rouses by a person's habit (deep, D8). `wakesTo`'s name match took the Sensor's hyphen-aware
+  whole-word rule (`wire-ada-3` is one name); the Sensor's `dial`/`saysName` are gone. `meta.pace` added to the
+  frame type in `@saxonberg/types`. `assess` words *"<X> is drowsy."* (the file's own *X is* form) for another body
+  via `Creature.sleepinessBand` (sleep stock only). ⚠ Drives OWED (world boots on hold): steps 4, 5, 6, 18 and
+  `sleep.dirty.wire` 5–7.
 
 ### W4 — A person on stage sleeps
 
