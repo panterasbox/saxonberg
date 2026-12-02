@@ -14,6 +14,8 @@ import { StuffApi } from '../../../api/stuff';
 import { BehavedMixin } from '../../behavior/Behaved';
 import { MixinApi } from '../../../api/mixin';
 import type { FieldMeta } from '../../mixin';
+import { PersistableMixin } from '../../persistence/Persistable';
+import { PersistableApi } from '../../../api/persistable';
 
 /**
  * StagedMixin tests — exercises the Phase-2 cascade end-to-end via
@@ -89,6 +91,10 @@ const NonSingletonContainerBase = ContainableMixin(ContainerMixin(Idea));
 // A Behaved containable — the cast shape (the designation-gate tests).
 const BehavedAgentBase = BehavedMixin(ContainableMixin(ContainerMixin(Idea)));
 class BehavedAgentTest extends BehavedAgentBase {
+  static fieldMeta: FieldMeta = {};
+}
+// A Behaved containable that keeps itself — a kept animal's shape.
+class PersistableAgentTest extends PersistableMixin(BehavedAgentBase) {
   static fieldMeta: FieldMeta = {};
 }
 class NonSingletonContainerTest extends NonSingletonContainerBase {
@@ -416,6 +422,21 @@ describe('StagedMixin', () => {
       );
       expect(cloneSpy).not.toHaveBeenCalled();
       expect(host.isStaged()).toBe(false);
+    });
+
+    it('applyCast mints no second stray for a line that became a kept animal', async () => {
+      // Found by the organism-sleep drive's restart: the plaza's named cat
+      // (pinned, stood up by the pin roll) came back beside a fresh stray.
+      seedStore();
+      vi.spyOn(StuffApi, 'loadClassByPath').mockImplementation(
+        async () => PersistableAgentTest as unknown as new (...a: unknown[]) => Stuff,
+      );
+      vi.spyOn(PersistableApi, 'pinned').mockResolvedValue([{ scope: '/test/agent-child', key: 'k1' }]);
+      const cloneSpy = vi.spyOn(StuffApi, 'clone');
+      const host = await StuffApi.create(() => new StagedHostTest());
+      await host.applyCast(['/test/agent-child']);
+      expect(cloneSpy).not.toHaveBeenCalled();
+      expect(host.getContents().length).toBe(0);
     });
 
     it('applyCast mints a Behaved entry into the host', async () => {

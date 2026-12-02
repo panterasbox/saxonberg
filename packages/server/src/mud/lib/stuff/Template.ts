@@ -764,6 +764,15 @@ export abstract class Template extends Document {
             `can only ever be one of.`,
         );
       }
+      // ⭐ A cast line that BECAME a kept animal (pets.md: a stray that
+      // followed somebody keeps itself, keyed, pinned) is that animal: the
+      // pin roll stands it back up where it stood, so the line mints no
+      // second stray beside it. Found by the organism-sleep drive's
+      // restart: the plaza's named cat came back twice.
+      if (kind === 'cast' && !singleton && MixinApi.hasMixin(cls, Mixins.Persistable)) {
+        const { PersistableApi } = await import('../../api/persistable');
+        if ((await PersistableApi.pinned()).some((p) => p.scope === path)) continue;
+      }
       // ⭐ `count: N` mints N clones of one line. Ten identical crate
       // lines and six identical stool lines were the same authoring
       // gesture written out longhand; the entry is the same in every
