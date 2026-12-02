@@ -2404,9 +2404,26 @@ export interface WhichAsk {
  * gives (*and anything you're carrying: throw, ring*); `usual` the body's
  * own verbs (*and the usual: look, say, go, … (you)*).
  */
+/**
+ * ⭐ Your apps in `which`, in their own section headed by how your line at
+ * the Exchange reaches you (the Exchange build): *Your line, through your
+ * Hollis Pal*. Greyed (`dim`) with its `mark` (*dead — charge it*) when no
+ * carrier shows it — still listed, so the fix is in reach.
+ */
+export interface WhichLine {
+  heading: string;
+  mark?: string;
+  dim: boolean;
+  apps: WhichGroup[];
+}
+
 export interface WhichAnswer {
   ask: WhichAsk;
   groups: WhichGroup[];
+  /** Your line's apps, under the carrier they come through (`which`, bare). */
+  line?: WhichLine;
+  /** For `which <carrier>`: the apps it carries — your line's, shown through it. */
+  carries?: { apps: string[] };
   common?: { verbs: string[]; sources: WhichSource[] };
   usual?: { verbs: string[] };
   /** `which ~` / `which ~ <thing>`. */

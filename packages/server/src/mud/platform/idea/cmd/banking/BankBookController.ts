@@ -5,7 +5,7 @@
  * read.
  */
 
-import { BankControllerBase, TOPIC, type BankModel } from "./BankControllerBase";
+import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
 import { ContractApi } from "../../../../api/contract";
 import { EmploymentApi } from "../../../../api/employment";
@@ -15,7 +15,9 @@ import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../lib/banking/Bank";
 
 export default class BankBookController extends BankControllerBase {
-  protected async atBank(bank: Stuff & Bank, _model: BankModel, context: CommandContext): Promise<void> {
+  protected async atBank(at: BankAt, _model: BankModel, context: CommandContext): Promise<void> {
+    const bank = this.counterOf(at, context);
+    if (!bank) return;
     const giver = context.commandGiver;
     const counterPath = bank.getTemplatePath() ?? "";
     const lender = counterPath ? await EmploymentApi.ensureOperatorAt(counterPath) : null;

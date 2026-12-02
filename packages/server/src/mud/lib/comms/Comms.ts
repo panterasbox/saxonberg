@@ -8,15 +8,16 @@
  * state. The sender of every frame is the person (`this`).
  *
  * **What the person's comms asks before a message goes** (aether-devices
- * D2, D8): `sendOrHold` — is there a host that would carry it right now
- * (`aetherHostNow`: the first augment it bears that confers the aether
- * sense and hosts apps; else the body itself when tuned by nature), and does
- * that host have **Messages** installed? Messages is an app
- * (`/platform/idea/app/messages`) that does nothing by itself: it is what
- * this mixin looks for. Controllers ask and render; none decides.
+ * D8, the Exchange build): `sendOrHold` — does the person's line reach them
+ * right now (`HasLineMixin.lineReach`: every working carrier they bear, or
+ * their own nature), and does the line run **Messages**? The verbs are
+ * Messages' (`MessagesApp`); what is the PERSON's stays here — the held
+ * lines, the cohorts, reception. Every working carrier shows a message and
+ * spends one use of its battery (§ 12.1: an honest cost of carrying two).
+ * Controllers ask and render; none decides.
  *
  * Perceiving the aether is `AetherMixin` (the gated sense a tuner
- * confers); hosting software is `AetherHostMixin`.
+ * confers); the line is `HasLineMixin`.
  */
 
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from "../message/Aether";
@@ -24,7 +25,6 @@ import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
-import type { CommandContributions } from "../../api/command";
 import { ScheduleApi } from "../../api/schedule";
 import { WorldClockApi } from "../../api/worldclock";
 import { SubscriptionApi, type SubscribableFieldDescriptor } from "../../api/subscription";
@@ -33,8 +33,7 @@ import type { FieldMeta } from "../mixin";
 import { SUBSCRIPTION_SOURCES, type MessageFrame } from "@saxonberg/types";
 import { InactiveCapabilityError } from "../security/RequiresActive";
 import { MixinApi } from "../../api/mixin";
-import type { AetherHost } from "../augmentation/AetherHost";
-import type { Augment } from "../augmentation/Augment";
+import type { LineReach } from "../augmentation/LineReach";
 import { ModerationNode } from "../moderation/ModerationNode";
 
 /**
@@ -151,13 +150,6 @@ export interface Comms {
    * the act says something; never a timer).
    */
   noticeTuning(): void;
-
-  /**
-   * Is this body its own aether host — tuned by its nature (a shade, a
-   * born-attuned species: the gated sense active with no device
-   * conferring it)? Derived from the gating, never declared.
-   */
-  isOwnAetherHost(): boolean;
 }
 
 /** Why a message cannot leave (or arrive) right now. */
@@ -167,10 +159,11 @@ export type AetherRefusalReason =
   | "off"
   | "dead"
   | "not-yours"
+  | "card-only"
   | "no-messages"
-  // ⭐ Asleep with a phone (sleep D6): a screen needs eyes, so the send is
-  // held until you wake. An implant, a worn headset or your own nature
-  // needs none, and sends asleep.
+  // ⭐ Asleep with only a screen to read it on (sleep D6): a screen needs
+  // eyes, so the send is held until you wake. An implant (`known`) or your
+  // own nature needs none, and sends asleep.
   | "asleep";
 
 /** Why a frame over the aether waits: a send reason, or the eyes (D9). */
@@ -186,8 +179,12 @@ export interface AetherRefusal {
   reason: `aether-${AetherRefusalReason}`;
   /** Why, in the person's own vocabulary. */
   why: AetherRefusalReason;
-  /** `kept`: held to run when it can go; `cap`: not kept, past the cap. */
-  facts: { kept?: string; cap?: string };
+  /**
+   * `kept`: held to run when it can go; `cap`: not kept, past the cap;
+   * `app`: the app that could not reach the line (Messages); `carrier`:
+   * the carrier whose state is the fix.
+   */
+  facts: { kept?: string; cap?: string; app?: string; carrier?: string };
   /** Was the command kept to run when it can go? (`false` past the cap.) */
   held: boolean;
 }
@@ -199,9 +196,6 @@ const HELD_INBOUND_CAP = 200;
 /** Topics whose frames need Messages on the receiving host (D9). */
 const MESSAGES_TOPICS = AETHER_MESSAGE_TOPICS;
 
-/** Which device reasons are easiest to fix, first (D2): the fix is a word. */
-const FIXABILITY: readonly AetherRefusalReason[] = ["off", "packed", "dead", "not-yours"];
-
 /** The key Messages is installed under (its row's last segment). */
 const MESSAGES = "messages";
 
@@ -212,14 +206,21 @@ const MESSAGES = "messages";
  */
 const REFUSAL_LINES: Record<AetherRefusalReason, string> = {
   none:
-    "You have nothing that reaches past this room. A phone does — the general store sells one.",
-  packed: "Your phone is in your pack — ready it to send.",
-  off: "Your phone is off — `switch phone on`.",
-  dead: "Your phone is dead — charge it.",
-  "not-yours": "That phone runs only for its owner.",
-  "no-messages": "Messages isn't installed — `apps install messages`.",
-  asleep: "Your phone is in your hand, and you are asleep.",
+    "Nothing you carry reaches your line. A phone does — the general store sells one.",
+  packed: "Messages can't reach your line: your {carrier} is in your pack — ready it.",
+  off: "Messages can't reach your line: your {carrier} is off — `switch {carrier} on`.",
+  dead: "Messages can't reach your line: your {carrier} is dead. Charge it.",
+  "not-yours": "Messages can't reach your line: that {carrier} runs only for its owner.",
+  "card-only": "Messages can't reach your line: a travel card shows it only at a terminal.",
+  "no-messages": "Messages isn't on your line — `apps install messages`.",
+  asleep: "Messages can't reach your line: your {carrier} needs your eyes, and you are asleep.",
 };
+
+/** Why nothing can go, and the carrier whose state is the fix. */
+interface SendBlock {
+  why: AetherRefusalReason;
+  carrier?: string;
+}
 
 export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   class CommsMixin extends Base implements Comms {
@@ -229,18 +230,6 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     static subscribableFields: SubscribableFieldDescriptor[] = [
       { name: "aetherState", read: (stuff) => (stuff as unknown as Comms).aetherWord() },
     ];
-
-    /** A person's own distance verbs. */
-    static commandContributions: CommandContributions = {
-      self: [
-        "platform/cmd/social/dm.yaml",
-        "platform/cmd/social/reply.yaml",
-        "platform/cmd/social/broadcast.yaml",
-        "platform/cmd/social/chat.yaml",
-      ],
-      peers: [],
-      environment: [],
-    };
 
     static fieldMeta: FieldMeta = {
       heldOutbound: { persistent: true },
@@ -419,24 +408,30 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       this.spendOnHost();
     }
 
-    isOwnAetherHost(): boolean {
-      const me = this as unknown as Stuff;
-      if (!MixinApi.isAetherHost(me) || !MixinApi.isActive(me, "AetherMixin")) return false;
-      // Tuned, and no borne device is what tunes it: tuned by nature.
-      return !this.borneAugments().some(
-        (a) => a.conferralRefusal() === null && a.confers().includes("AetherMixin"),
-      );
-    }
-
     aetherWord(): string {
-      const now = this.aetherHostNow();
-      if (!now.ok) {
-        return now.reason === "none" ? "no tuner" : now.reason === "not-yours" ? "not yours" : now.reason;
+      const block = this.sendBlock();
+      if (block !== null) {
+        switch (block.why) {
+          case "none":
+            return "no tuner";
+          case "not-yours":
+            return "not yours";
+          case "card-only":
+            return "card only";
+          case "no-messages":
+            return "no Messages";
+          default:
+            return block.why;
+        }
       }
-      if (!now.host.hasApp(MESSAGES)) return "no Messages";
-      if (!MixinApi.isBattery(now.host)) return "tuned";
-      const pct = now.host.chargeFraction(Math.floor(WorldClockApi.getNow().value));
-      return `tuned ${Math.floor(pct * 10) * 10}%`;
+      const at = Math.floor(WorldClockApi.getNow().value);
+      let best: number | null = null;
+      for (const c of this.reach()?.through ?? []) {
+        if (!MixinApi.isBattery(c)) continue;
+        const pct = c.chargeFraction(at);
+        if (best === null || pct > best) best = pct;
+      }
+      return best === null ? "tuned" : `tuned ${Math.floor(best * 10) * 10}%`;
     }
 
     /**
@@ -456,37 +451,46 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
     /** @nothing a line that can go now is not held — the send proceeds. */
     sendOrHold(commandText: string): AetherRefusal | null {
-      const why = this.sendRefusal();
-      if (why === null) return null;
+      const block = this.sendBlock();
+      if (block === null) return null;
+      const { why } = block;
       const reason = `aether-${why}` as const;
+      const about = { app: "Messages", ...(block.carrier ? { carrier: block.carrier } : {}) };
       if (this.heldOutbound.length >= HELD_OUTBOUND_CAP) {
-        return { ok: false, reason, why, facts: { cap: String(HELD_OUTBOUND_CAP) }, held: false };
+        return { ok: false, reason, why, facts: { ...about, cap: String(HELD_OUTBOUND_CAP) }, held: false };
       }
       this.heldOutbound.push(commandText);
-      return { ok: false, reason, why, facts: { kept: "yes" }, held: true };
+      return { ok: false, reason, why, facts: { ...about, kept: "yes" }, held: true };
     }
 
     cannotSendLine(): string | null {
-      const now = this.aetherHostNow();
-      return !now.ok ? REFUSAL_LINES[now.reason] : null;
+      const block = this.sendBlock();
+      if (block === null || block.why === "no-messages") return null;
+      return REFUSAL_LINES[block.why].replace(/\{carrier\}/g, block.carrier ?? "phone");
     }
 
     receptionRefusal(frame: MessageFrame): ReceptionRefusalReason | null {
-      const now = this.aetherHostNow();
-      if (!now.ok) return now.reason;
+      // Asleep is a SEND rule (a screen can't be worked); for what arrives,
+      // the line still reaches — the screen check below holds it.
+      const sent = this.sendBlock();
+      const block = sent?.why === "asleep" ? null : sent;
+      if (block !== null && block.why !== "no-messages") return block.why;
       const topic = frame.topic ?? "";
-      if (
-        MESSAGES_TOPICS.some((t) => topic.startsWith(t)) &&
-        !now.host.hasApp(MESSAGES)
-      ) {
+      if (block !== null && MESSAGES_TOPICS.some((t) => topic.startsWith(t))) {
         return "no-messages";
       }
       // D9: what a screen shows needs eyes and a waking mind. Sight is an
       // organ question with no light in it — a lit screen reads in the
       // dark. A blindness condition meets this rule with no change here.
-      if (now.host.getManifestsAs() === "read" && !this.canReadAScreen()) {
-        return "cannot-see";
-      }
+      // ⭐ Only when EVERY way the line reaches the person is a screen: a
+      // borne implant, or a body tuned by nature, knows it straight.
+      const reach = this.reach();
+      const onlyScreens =
+        reach !== null &&
+        !reach.byNature &&
+        reach.through.length > 0 &&
+        reach.through.every((c) => c.getManifestsAs() !== "known");
+      if (onlyScreens && !this.canReadAScreen()) return "cannot-see";
       return null;
     }
 
@@ -511,15 +515,17 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     }
 
     /**
-     * A message sent or read through a host with a battery spends `useWh`
-     * of it (D5). A host without one (an implant, a body tuned by nature)
+     * A message sent or read spends `useWh` of EVERY working carrier with a
+     * battery (D5, § 12.1: both screens show it — an honest cost of
+     * carrying two). One without (an implant, a body tuned by nature)
      * spends nothing.
      */
     private spendOnHost(): void {
-      const now = this.aetherHostNow();
-      if (!now.ok || !MixinApi.isBattery(now.host)) return;
       const me = this as unknown as Stuff;
-      now.host.spendUse(Math.floor(WorldClockApi.getNow().value), me.stuffId);
+      const at = Math.floor(WorldClockApi.getNow().value);
+      for (const c of this.reach()?.through ?? []) {
+        if (MixinApi.isBattery(c)) c.spendUse(at, me.stuffId);
+      }
     }
 
     async flushHeld(): Promise<void> {
@@ -539,7 +545,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         if (MixinApi.isSensor(me)) for (const f of ready) me.onMessage(f);
       }
       // Outbound: the lines typed while nothing could carry them.
-      if (this.heldOutbound.length > 0 && this.sendRefusal() === null) {
+      if (this.heldOutbound.length > 0 && this.sendBlock() === null) {
         const lines = this.heldOutbound;
         this.heldOutbound = [];
         if (!MixinApi.isCommandGiver(me)) return;
@@ -566,7 +572,7 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     private scheduleFlushIfMovable(): void {
       if (this._flushScheduled) return;
       if (this.heldOutbound.length === 0 && this.heldInbound.length === 0) return;
-      const outboundCan = this.heldOutbound.length > 0 && this.sendRefusal() === null;
+      const outboundCan = this.heldOutbound.length > 0 && this.sendBlock() === null;
       const inboundCan = this.heldInbound.some((f) => this.receptionRefusal(f) === null);
       if (!outboundCan && !inboundCan) return;
       this._flushScheduled = true;
@@ -580,73 +586,40 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       return PerceptionApi.canPerceive(me, PerceptionApi.modalityByName("vision"));
     }
 
-    /** Why a message cannot leave right now, or `null`. */
-    private sendRefusal(): AetherRefusalReason | null {
-      const now = this.aetherHostNow();
-      if (!now.ok) return now.reason;
-      if (!now.host.hasApp(MESSAGES)) return "no-messages";
-      // ⭐ Asleep, a screen cannot be worked (sleep D6). Narrowed to ASLEEP
-      // on purpose: an unconscious body sending from a phone is a shipped
-      // hole this build records (R8) and does not widen.
+    /** How this person's line reaches them for their own use, or `null` with no line. */
+    private reach(): LineReach | null {
       const me = this as unknown as Stuff;
+      return MixinApi.isHasLine(me) ? me.lineReach(null) : null;
+    }
+
+    /**
+     * Why a message cannot leave right now — the line does not reach the
+     * person (the most fixable carrier named), or it runs no Messages — or
+     * `null`.
+     */
+    private sendBlock(): SendBlock | null {
+      const reach = this.reach();
+      if (reach === null) return { why: "none" };
+      if (!reach.ok()) {
+        const b = reach.mostFixable();
+        if (b === null || b.why === "not-borne") return { why: "none" };
+        return { why: b.why, carrier: reach.nameOf(b.carrier) };
+      }
+      const me = this as unknown as Stuff;
+      if (!(MixinApi.isAetherHost(me) && me.hasApp(MESSAGES))) return { why: "no-messages" };
+      // ⭐ Asleep, a screen cannot be worked (sleep D6): held while every
+      // carrier reaching you must be read off a screen. Narrowed to ASLEEP
+      // on purpose: an unconscious body sending from a phone is a shipped
+      // hole the sleep build records (R8) and does not widen.
       if (
-        now.host.getManifestsAs() === "read" &&
+        !reach.byNature &&
+        reach.through.length > 0 &&
+        reach.through.every((c) => c.getManifestsAs() !== "known") &&
         MixinApi.isVitals(me) && me.isSleeping() && me.getConsciousness() === "asleep"
       ) {
-        return "asleep";
+        return { why: "asleep", carrier: reach.nameOf(reach.through[0]!) };
       }
       return null;
-    }
-
-    /**
-     * The host whose Messages would carry a message right now (D2): the
-     * first augment this body bears that nothing stops
-     * (`conferralRefusal() === null`), that confers the aether sense and
-     * that hosts apps; else the body itself when it is tuned by nature.
-     * None → the most fixable reason among the devices it bears, or
-     * `none`.
-     */
-    private aetherHostNow():
-      | { ok: true; host: Stuff & AetherHost }
-      | { ok: false; reason: AetherRefusalReason } {
-      const me = this as unknown as Stuff;
-      let best: AetherRefusalReason | null = null;
-      for (const augment of this.borneAugments()) {
-        if (!MixinApi.isAetherHost(augment)) continue;
-        const why = augment.conferralRefusal();
-        if (why === null) {
-          if (augment.confers().includes("AetherMixin")) return { ok: true, host: augment };
-          continue;
-        }
-        if (why === "not-borne") continue;
-        if (best === null || FIXABILITY.indexOf(why) < FIXABILITY.indexOf(best)) best = why;
-      }
-      // No device tunes it: is the body tuned by its own nature?
-      if (MixinApi.isAetherHost(me) && MixinApi.isActive(me, "AetherMixin")) {
-        return { ok: true, host: me };
-      }
-      return { ok: false, reason: best ?? "none" };
-    }
-
-    /**
-     * The augments this body bears (D1): what its slots hold, and what it
-     * carries — the carried devices whose verbs sit on its recency stack.
-     */
-    private borneAugments(): (Stuff & Augment)[] {
-      const me = this as unknown as Stuff;
-      const out: (Stuff & Augment)[] = [];
-      const add = (o: Stuff): void => {
-        if (MixinApi.isAugment(o) && !out.includes(o)) out.push(o);
-      };
-      if (MixinApi.isSlotted(me)) {
-        for (const occupants of me.getAllOccupants().values()) {
-          for (const o of occupants) add(o);
-        }
-      }
-      if (MixinApi.isCommandGiver(me)) {
-        for (const o of me.getCommandSources("environment")) add(o);
-      }
-      return out;
     }
   }
   return CommsMixin;

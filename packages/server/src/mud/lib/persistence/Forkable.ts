@@ -90,18 +90,26 @@ export function ForkableMixin<TBase extends MixinConstructor<Stuff>>(
      * rejoin). `allowlist` — when given — names the only slices applied
      * (the consumer's merge policy); omitted = permissive (the mint
      * direction).
+     *
+     * ⭐ An applier may be asynchronous (the Exchange build: standing an
+     * app up is a clone). Its promise is collected, and the returned
+     * promise resolves when every applier has — `void` when none was.
      */
     public applyForkedState(
       slices: Record<string, unknown>,
       allowlist?: readonly string[]
-    ): void {
+    ): void | Promise<void> {
       const self = this as unknown as Record<string, unknown>;
+      const pending: Promise<unknown>[] = [];
       for (const [name, slice] of Object.entries(slices)) {
         if (allowlist && !allowlist.includes(name)) continue;
         const fn = self[MERGE_PREFIX + name];
         if (typeof fn !== 'function') continue;
-        (fn as (s: unknown) => void).call(this, slice);
+        const out = (fn as (s: unknown) => unknown).call(this, slice);
+        if (out instanceof Promise) pending.push(out);
       }
+      if (pending.length === 0) return;
+      return Promise.all(pending).then(() => undefined);
     }
   };
 }

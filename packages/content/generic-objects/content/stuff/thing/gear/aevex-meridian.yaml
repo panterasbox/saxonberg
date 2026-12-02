@@ -18,7 +18,6 @@ data:
     "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
   brand: aevex-meridian
   on: true
-  installedApps: [/platform/idea/app/messages]
   manifestsAs: read
   capacityWh: 16
   standbyW: 0.10

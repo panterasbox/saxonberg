@@ -55,6 +55,12 @@ export interface Charge {
    * Absent = nothing to keep (issue #128).
    */
   taxableMinor?: number;
+  /**
+   * ⭐ The reader the payer shows their line to (the Exchange build, D4): a
+   * terminal a restricted carrier — a travel card — shows the line to. Set
+   * by one caller (the TPA fare); absent means the payer's own use.
+   */
+  reader?: Stuff | null;
 }
 
 /**

@@ -1,11 +1,9 @@
 /**
- * Avatar.installDefaultLoadout — attune-by-any-source + inject the
- * default apps (comms + travel credential).
- *
- * Covers: an ordinary-species avatar attunes via the cranial implant
- * then hosts both updates; a born-attuned-species avatar skips the
- * implant but still hosts both updates and is attuned; idempotency on
- * re-entry; the implant no longer composes TravelCredentialMixin.
+ * Avatar.installDefaultLoadout — the guest's implant, then the person's
+ * line (the Exchange build, W9: the line is the character's): Messages, the
+ * Wallet, Calendar and Forums installed on the PERSON (the row's defaults,
+ * the snapshot after), never on a device. The payment link relinks to every
+ * account the person holds.
  */
 
 import "../../../test-bootstrap";
@@ -16,17 +14,17 @@ import Species from "../idea/species/Species";
 import BodyPlan from "../idea/species/BodyPlan";
 import AetherImplant from "../thing/AetherImplant";
 import App from "../idea/App";
+import MessagesApp from "../idea/MessagesApp";
 import WalletApp from "../idea/WalletApp";
 import ForumsApp from "../idea/ForumsApp";
+import CalendarApp from "../idea/CalendarApp";
 import { StuffApi } from "../../api/stuff";
 import { SpeciesApi } from "../../api/species";
 import { MixinApi } from "../../api/mixin";
 import { MqlApi } from "../../api/mql";
 import { BankingApi } from "../../api/banking";
 import type { CommandGiver } from "../../lib/command/CommandGiver";
-import type { AetherHost } from "../../lib/augmentation/AetherHost";
 import type { Comms } from "../../lib/comms/Comms";
-import type { CredentialWallet } from "../../lib/credential/CredentialWallet";
 import type { Forums } from "../../lib/forum/Forums";
 import {
   makeStuff,
@@ -66,38 +64,32 @@ function makeAvatarOfSpecies(innate: string[], opts: { guest?: boolean } = {}): 
   return avatar;
 }
 
-function runLoadout(avatar: Avatar): Promise<void> {
+/**
+ * The row's default apps (`PrimaryAvatar.yaml`'s `installedApps`, applied
+ * by the template pipeline a unit fixture skips), then the loadout.
+ */
+async function runLoadout(avatar: Avatar): Promise<void> {
+  if (avatar.getInstalledApps().length === 0) await avatar.setInstalledApps(LINE_APPS);
   return (
     avatar as unknown as { installDefaultLoadout(): Promise<void> }
   ).installDefaultLoadout();
 }
 
-function hostedApps(avatar: Avatar): Stuff[] {
-  return (avatar as unknown as AetherHost).getHostedApps() as unknown as Stuff[];
-}
-
-/** Messages instances running on the PERSON's own host. */
-function hostedMessages(avatar: Avatar): Stuff[] {
-  return hostedApps(avatar).filter(
-    (u) => u.getTemplatePath() === App.MESSAGES_PATH,
-  );
+/** The apps on the person — their line. */
+function lineApps(avatar: Avatar): Stuff[] {
+  return avatar.getHostedApps() as unknown as Stuff[];
 }
 
 function implantOf(avatar: Avatar): AetherImplant | null {
   return ([...avatar.getOccupants("cranial")][0] ?? null) as AetherImplant | null;
 }
 
-function hostedCredentials(avatar: Avatar): (Stuff & CredentialWallet)[] {
-  return hostedApps(avatar).filter((u): u is Stuff & CredentialWallet =>
-    MixinApi.isCredentialWallet(u),
-  );
-}
-
-function hostedForums(avatar: Avatar): (Stuff & Forums)[] {
-  return hostedApps(avatar).filter((u): u is Stuff & Forums =>
-    MixinApi.isForums(u),
-  );
-}
+const LINE_APPS = [
+  App.MESSAGES_PATH,
+  WalletApp.TEMPLATE_PATH,
+  CalendarApp.TEMPLATE_PATH,
+  ForumsApp.TEMPLATE_PATH,
+];
 
 describe("Avatar.installDefaultLoadout", () => {
   beforeEach(() => {
@@ -106,13 +98,13 @@ describe("Avatar.installDefaultLoadout", () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (async (path: string): Promise<any> => {
         if (path === AetherImplant.TEMPLATE_PATH) {
-          // The implant row installs Messages (its `installedApps`).
-          const implant = makeStuff(() => new AetherImplant());
-          await implant.installApp(App.MESSAGES_PATH);
-          return implant;
+          return makeStuff(() => new AetherImplant());
         }
         if (path === App.MESSAGES_PATH) {
-          return withPath(makeStuff(() => new App()), path);
+          return withPath(makeStuff(() => new MessagesApp()), path);
+        }
+        if (path === CalendarApp.TEMPLATE_PATH) {
+          return withPath(makeStuff(() => new CalendarApp()), path);
         }
         if (path === WalletApp.TEMPLATE_PATH) {
           return withPath(makeStuff(() => new WalletApp()), path);
@@ -130,20 +122,17 @@ describe("Avatar.installDefaultLoadout", () => {
     StuffApi.clearAll();
   });
 
-  it("a GUEST: attuned by the implant, which runs Messages; the person runs the rest", async () => {
+  it("a GUEST: attuned by the implant, which shows the line; the four apps are on the line", async () => {
     const avatar = makeAvatarOfSpecies([], { guest: true });
     await runLoadout(avatar);
 
     expect(avatar.getOccupants("cranial").size).toBe(1); // implant installed
-    expect(MixinApi.isActive(avatar as unknown as Stuff, "AetherMixin")).toBe(
-      true,
-    );
-    // ⭐ Messages is on the device that tunes, not on the person (D2).
-    expect(hostedMessages(avatar)).toHaveLength(0);
-    expect(implantOf(avatar)!.hasApp("messages")).toBe(true);
-    expect(MixinApi.isComms(avatar as unknown as Stuff)).toBe(true);
-    expect(hostedCredentials(avatar)).toHaveLength(1);
-    expect(hostedForums(avatar)).toHaveLength(1);
+    expect(MixinApi.isActive(avatar as unknown as Stuff, "AetherMixin")).toBe(true);
+    // ⭐ Every app is on the line, none on the implant (the Exchange build).
+    expect(MixinApi.isAetherHost(implantOf(avatar)! as unknown as Stuff)).toBe(false);
+    expect(MixinApi.isLineCarrier(implantOf(avatar)! as unknown as Stuff)).toBe(true);
+    expect(lineApps(avatar).map((a) => a.getTemplatePath())).toEqual(LINE_APPS);
+    expect(avatar.lineReach().ok()).toBe(true);
   });
 
   it("⭐ a player is seated NO implant — the phone in their pocket tunes them (D11)", async () => {
@@ -151,32 +140,29 @@ describe("Avatar.installDefaultLoadout", () => {
     await runLoadout(avatar);
     expect(avatar.getOccupants("cranial").size).toBe(0);
     expect(MixinApi.isActive(avatar as unknown as Stuff, "AetherMixin")).toBe(false);
-    expect(hostedMessages(avatar)).toHaveLength(0);
-    expect(hostedCredentials(avatar)).toHaveLength(1);
-    expect(hostedForums(avatar)).toHaveLength(1);
+    expect(lineApps(avatar)).toHaveLength(4);
+    expect(avatar.lineReach().ok()).toBe(false);
   });
 
-  it("⭐ the wallet app links again every account its person holds — primary active (harbors B6: after a restart it held none)", async () => {
+  it("⭐ the line links again every account its person holds — primary active (harbors B6: after a restart it held none)", async () => {
     const avatar = makeAvatarOfSpecies([]);
     const ids = vi.spyOn(BankingApi, "accountIdsOf").mockResolvedValue(["acct-primary", "acct-other"]);
     await runLoadout(avatar);
     expect(ids).toHaveBeenCalledWith(avatar.getIdentityPath());
-    const pay = hostedCredentials(avatar)[0]!.getCredential("payment")!;
+    const pay = avatar.getCredential("payment")!;
     expect([...pay.getLinkedAccounts()]).toEqual(["acct-primary", "acct-other"]);
     expect(pay.getActiveAccount()).toBe("acct-primary");
   });
 
-  it("born-attuned species: skips the implant; Messages runs on the person", async () => {
+  it("born-attuned species: skips the implant; reaches the line by nature", async () => {
     const avatar = makeAvatarOfSpecies(["AetherMixin"]);
-    expect(MixinApi.isActive(avatar as unknown as Stuff, "AetherMixin")).toBe(
-      true,
-    );
+    expect(MixinApi.isActive(avatar as unknown as Stuff, "AetherMixin")).toBe(true);
     await runLoadout(avatar);
 
     expect(avatar.getOccupants("cranial").size).toBe(0); // no implant
-    expect(hostedMessages(avatar)).toHaveLength(1);
-    expect(hostedCredentials(avatar)).toHaveLength(1);
-    expect(hostedForums(avatar)).toHaveLength(1);
+    expect(avatar.tunedByNature()).toBe(true);
+    expect(avatar.lineReach().byNature).toBe(true);
+    expect(lineApps(avatar)).toHaveLength(4);
   });
 
   // The reachable pool anchored on the avatar (the MQL `reachable` seed —
@@ -214,14 +200,14 @@ describe("Avatar.installDefaultLoadout", () => {
     expect(after).not.toBeNull();
   });
 
-  it("is idempotent on re-entry (installApp is idempotent by path)", async () => {
+  it("is idempotent on re-entry (one implant, the apps not doubled)", async () => {
     const avatar = makeAvatarOfSpecies([], { guest: true });
     await runLoadout(avatar);
+    const apps = lineApps(avatar);
     await runLoadout(avatar);
     expect(avatar.getOccupants("cranial").size).toBe(1);
-    expect(implantOf(avatar)!.getHostedApps()).toHaveLength(1);
-    expect(hostedCredentials(avatar)).toHaveLength(1);
-    expect(hostedForums(avatar)).toHaveLength(1);
+    expect(lineApps(avatar)).toEqual(apps);
+    expect(lineApps(avatar)).toHaveLength(4);
   });
 
   it("the implant no longer composes any credential mixin", () => {

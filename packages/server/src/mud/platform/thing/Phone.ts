@@ -7,17 +7,19 @@
  * a pocket, a belt — and on nobody else. Packed in a rucksack, switched
  * off, or with nobody carrying it, it confers nothing, and says why
  * (`conferralRefusal`), so the person's comms can name the fix. The
- * conferral substrate finds it on its own: a phone is an aether host,
- * hosts hand `apps` outward to whoever bears them, and so it sits on its
- * bearer's recency stack — which is what the conferral leg reads.
+ * conferral substrate finds it on its own: a phone switches, its `switch`
+ * reaches whoever bears it, and so it sits on its bearer's recency stack —
+ * which is what the conferral leg reads.
  *
  * It runs on a **battery** (`BatteryMixin`, D5): it drains while a live
  * body bears it switched on, charges resting on a powered charger, and
  * when it is dead it confers nothing (`dead`).
  *
- * It is an **aether host** (`AetherHostMixin`): it runs apps — Messages
- * from day one, installed from its row — and what arrives through it is
- * READ off the screen (`manifestsAs: read`, D9). It switches (`switch
+ * It is a **line carrier** (`LineCarrierMixin`, the Exchange build): it
+ * hosts no apps — borne and working, it shows its bearer's line, every app
+ * on it — and what arrives through it is READ off the screen
+ * (`manifestsAs: read`, D9). It shows the line to a reader (a terminal) on
+ * exactly the terms it tunes its bearer. It switches (`switch
  * phone off`, `SwitchableMixin`), and it carries its maker's mark
  * (`BrandedMixin` — phone brands are corpos).
  *
@@ -33,7 +35,7 @@
 
 import Good from '../../lib/stuff/Good';
 import { AugmentMixin, type AugmentRefusal } from '../../lib/augmentation/Augment';
-import { AetherHostMixin } from '../../lib/augmentation/AetherHost';
+import { LineCarrierMixin, type CarrierRefusal } from '../../lib/augmentation/LineCarrier';
 import { SwitchableMixin } from '../../lib/boundary/Switchable';
 import { BrandedMixin } from '../../lib/corpo/Branded';
 import { BatteryMixin } from '../../lib/supply/Battery';
@@ -49,7 +51,7 @@ import type { FieldMeta } from '../../lib/mixin';
 // Wieldable: a hand takes a phone (a biped's hands accept `WieldableMixin`).
 const PhoneBase = BatteryMixin(
   ReservedMixin(
-    AetherHostMixin(
+    LineCarrierMixin(
       SwitchableMixin(BrandedMixin(AugmentMixin(WieldableMixin(Good)))),
     ),
   ),
@@ -75,8 +77,11 @@ export default class Phone extends PhoneBase {
    */
   ownerLocked = false;
 
-  /** Memo of `conferralRefusal()`, for one game second. Runtime only. */
-  private _refusalMemo: { at: number; refusal: AugmentRefusal | null } | null = null;
+  /**
+   * Memo of `conferralRefusal()`, for one game second AND one carrying
+   * position (the bearer and the tier it carries this phone at). Runtime only.
+   */
+  private _refusalMemo: { at: number; where: string; refusal: AugmentRefusal | null } | null = null;
 
   override confers(): readonly string[] {
     return this.conferralRefusal() === null ? CONFERS : [];
@@ -84,17 +89,28 @@ export default class Phone extends PhoneBase {
 
   override conferralRefusal(): AugmentRefusal | null {
     const at = Math.floor(WorldClockApi.getNow().value);
-    if (this._refusalMemo !== null && this._refusalMemo.at === at) {
+    const bearer = this.getBearer();
+    // ⚠ The memo keys on WHERE the phone is carried, not only on the second.
+    // Taking a pack off moves the pack, not the phone, so no hook of the
+    // phone's fires; a memo keyed on the second alone answered `packed` for
+    // the rest of that second and the held line never flushed (the Exchange
+    // build's drive, aether-devices step 7 — one run in two).
+    const where = bearer !== null && MixinApi.isCarrying(bearer) ? `${bearer.stuffId}:${bearer.tierOf(this)}` : '';
+    if (this._refusalMemo !== null && this._refusalMemo.at === at && this._refusalMemo.where === where) {
       return this._refusalMemo.refusal;
     }
     // ⭐ The battery settles here (D5): once a game second, for whoever
     // bears it. A live body that asks is the drawer; an offline body never
     // asks, so it draws nothing; a clock jump while online drains the jump.
-    const bearer = this.getBearer();
     this.settleBattery(at, bearer !== null && this.isOn() ? bearer.stuffId : null);
     const refusal = this.decideRefusal(bearer, at);
-    this._refusalMemo = { at, refusal };
+    this._refusalMemo = { at, where, refusal };
     return refusal;
+  }
+
+  /** A phone shows the line exactly when it tunes its bearer. */
+  override lineRefusalFor(_bearer: Stuff, _reader: Stuff | null): CarrierRefusal | null {
+    return this.conferralRefusal();
   }
 
   /** Spend one message's energy (sent or read through this phone). */
@@ -183,8 +199,8 @@ export default class Phone extends PhoneBase {
 }
 
 /**
- * `look phone` (D13): on or off, the apps it runs, and whose it is to the
- * one looking — *bound to you*, *yours*, *not yours*. The brand line is
+ * `look phone` (D13): on or off, whether it shows the viewer's line, and
+ * whose it is to the one looking — *bound to you*, *yours*, *not yours*. The brand line is
  * `BrandedMixin`'s; the charge is the battery's.
  */
 function phoneLineAugmenter(
@@ -199,8 +215,10 @@ function phoneLineAugmenter(
   if (!host.isOn()) {
     lines.push('It is switched off — its screen is dark.');
   } else {
-    const apps = host.getHostedApps().map((a) => a.getAppName());
-    lines.push(apps.length > 0 ? `It runs ${apps.join(', ')}.` : 'It runs no apps.');
+    // ⭐ A phone hosts nothing: it is a window onto its bearer's line.
+    if (host.getBearer()?.stuffId === viewer.stuffId && host.conferralRefusal() === null) {
+      lines.push('It shows your line.');
+    }
   }
   const owner = host.stampedOwner();
   if (owner !== null && owner.kind === 'player') {

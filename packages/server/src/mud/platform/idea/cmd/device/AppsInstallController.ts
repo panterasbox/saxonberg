@@ -1,38 +1,75 @@
 /**
- * AppsInstallController — `apps install <app>` on the device you carry
- * (aether-devices D3). The host decides; free and instant.
+ * AppsInstallController — `apps install <app> [--yes]` (the Exchange build):
+ * installing is buying. The line quotes it (every refusal before any money
+ * moves); a price due is confirmed — naming the price and the term — unless
+ * `--yes`; then the line settles, licenses and installs. A free install, or
+ * one whose license is already held, says *free* and asks nothing. The line
+ * decides; this controller asks and says.
  */
 
-import type { CommandContext } from '../../../../api/command';
 import { AppsControllerBase, type AppsModel } from './AppsControllerBase';
+import type { CommandContext } from '../../../../api/command';
+import { MixinApi } from '../../../../api/mixin';
+import type { InstallQuote } from '../../../../lib/augmentation/HasLine';
 
 export default class AppsInstallController extends AppsControllerBase {
   async execute(model: AppsModel, context: CommandContext): Promise<void> {
-    const device = this.deviceFor(model, context);
-    if (!device) return;
+    const line = this.lineFor(context);
+    if (!line) return;
     // ⭐ The app, named by the one rule (naming overhaul D-C5 rule 5):
     // `apps install Messages`; an unknown word lists what the store has.
-    const key = model.app ?? '';
-    // The pool is what it runs and what the app store has (stream arrival D21).
-    const path = await this.named(context, device.appNamed(key, 'any', await device.availableApps()), 'app', key);
+    const typed = model.app ?? '';
+    const answer = await line.appNamed(typed, 'any');
+    if (answer.kind === 'none') return this.refuse(context, await line.unknownApp(typed));
+    const path = await this.named(context, answer, 'app', typed);
     if (path === null) return;
-    const result = await device.installByKey(path);
-    if (!result.ok) {
-      const offered = result.offered.length
-        ? `The app store has: ${result.offered.join(', ')}.`
-        : 'The app store has nothing else.';
-      return this.refuse(context, {
-        ok: false,
-        reason: 'unknown-app',
-        facts: { device, app: key, offered },
-      });
+    const quote = await line.quoteInstall(path);
+    if (!quote.ok) return this.refuse(context, quote);
+    const name = line.nameOf(path);
+    if (quote.already) return this.say(context, `${name} is already on your line.`);
+    if (quote.due !== null && model.yes !== true) {
+      const yes = await this.confirm(context, this.priceLine(name, quote));
+      if (yes !== true) {
+        return this.refuse(context, { ok: false, reason: 'app-declined', facts: { app: name } });
+      }
     }
-    const name = this.nameOf(device, result.app.getTemplatePath() ?? key);
-    this.say(
-      context,
-      result.already
-        ? `${name} is already installed on ${this.deviceName(device)}.`
-        : `You install ${name} on ${this.deviceName(device)}.`,
-    );
+    const done = await line.install(path);
+    if (!done.ok) return this.refuse(context, done);
+    // Named now it runs: the app's own name (*Calendar*), not its key.
+    this.say(context, this.doneLine(done.app.getAppName(), quote));
+  }
+
+  /** *Buy Notes for 10z, yours to keep?* — the question a price due asks. */
+  private priceLine(name: string, quote: InstallQuote): string {
+    const price = `${quote.due!.minor}z`;
+    const l = quote.listing;
+    if (l?.license === 'subscription') {
+      return quote.renewal
+        ? `Renew ${name} for ${price}, another ${l.termDays} days?`
+        : `Subscribe to ${name} for ${price} every ${l.termDays} days?`;
+    }
+    return `Buy ${name} for ${price}, yours to keep?`;
+  }
+
+  private doneLine(name: string, quote: InstallQuote): string {
+    if (quote.due === null) return `You install ${name} — free.`;
+    const price = `${quote.due.minor}z`;
+    if (quote.renewal) return `You renew ${name} for ${price}.`;
+    return quote.listing?.license === 'subscription'
+      ? `You subscribe to ${name} for ${price} and install it.`
+      : `You buy ${name} for ${price} and install it.`;
+  }
+
+  /** Ask the actor yes or no on their own screen; `null` when nobody can be asked. */
+  private async confirm(context: CommandContext, label: string): Promise<boolean | null> {
+    const who = context.commandGiver;
+    const interactive = MixinApi.isHasInteractive(who) ? [...who.getInteractives()][0] : undefined;
+    if (!interactive) return null;
+    try {
+      return await interactive.promptConfirm(label, 'no');
+    } catch {
+      // @quiet a prompt that fails (the client went away) is a no.
+      return false;
+    }
   }
 }

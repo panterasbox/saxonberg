@@ -4,7 +4,7 @@
  * primary account. No account number is ever typed.
  */
 
-import { BankControllerBase, TOPIC, type BankModel } from "./BankControllerBase";
+import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
 import { BankingApi, Money } from "../../../../api/banking";
 import { MessageApi } from "../../../../api/message";
@@ -13,7 +13,7 @@ import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../lib/banking/Bank";
 
 export default class BankTransferController extends BankControllerBase {
-  protected async atBank(bank: Stuff & Bank, model: BankModel, context: CommandContext): Promise<void> {
+  protected async atBank(at: BankAt, model: BankModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const minor = Number(model.amount);
     if (!Number.isInteger(minor) || minor <= 0) {
@@ -29,7 +29,7 @@ export default class BankTransferController extends BankControllerBase {
       context.note({ kind: "empty-result", field: "recipient", query: model.recipient?.raw ?? "" });
       return;
     }
-    const fromAccount = await this.accountHere(bank, context, "transfer");
+    const fromAccount = await this.accountHere(at.bank, context, "transfer");
     if (!fromAccount) return;
     const toAccount = await BankingApi.primaryAccountIdOf(payeeKey);
     if (!toAccount) {

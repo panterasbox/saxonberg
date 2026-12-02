@@ -25,6 +25,8 @@ export default class WhichController extends CommandController<WhichModel> {
   static sourcePhrase(s: WhichSource): string {
     if (s.place === '') return s.name;
     if (s.place === 'where you are') return `${s.name}, where you are`;
+    // ⭐ *Messages, on your line, through your Hollis Pal* (the Exchange build).
+    if (s.place.startsWith('on your line') || s.place.startsWith("on someone else's line")) return `${s.name}, ${s.place}`;
     return `${s.name} ${s.place}`;
   }
 
@@ -58,6 +60,16 @@ export default class WhichController extends CommandController<WhichModel> {
     const mode = a.ask.mode;
     const lines: string[] = mode === 'all' ? ['What you can type here:'] : [];
     for (const g of a.groups) lines.push(...WhichController.groupLines(g));
+    if (a.line) {
+      // ⭐ Your apps, under how your line reaches you (the Exchange build).
+      lines.push(`${a.line.heading}${a.line.mark ? ` (${a.line.mark})` : ''}:`);
+      for (const g of a.line.apps) {
+        lines.push(...WhichController.groupLines({ ...g, source: { ...g.source, place: '' } }));
+      }
+    }
+    if (a.carries && a.carries.apps.length > 0) {
+      lines.push(`and it carries your line: ${a.carries.apps.join(', ')}`);
+    }
     if (a.common) lines.push(`and anything you're carrying: ${a.common.verbs.join(', ')}`);
     if (a.usual && a.usual.verbs.length > 0) {
       // ⭐ The body's verbs are the bulk of any answer: on the whole read they

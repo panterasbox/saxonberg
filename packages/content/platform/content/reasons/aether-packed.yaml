@@ -1,6 +1,9 @@
-# The phone is packed — on the back, out of reach (aether-devices D8).
+# The carrier is packed — on the back, out of reach (aether-devices D8, the Exchange build).
 facts:
+  app: text?
+  carrier: text?
+  why: text?
   kept: text?
   cap: text?
-says: "Your phone is in your pack — ready it to send.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
+says: "{% if app %}{{ app }}{% else %}That{% endif %} can't reach your line: your {{ carrier }} is in your pack. Ready it.{% if kept %} Held — it goes when you can send.{% endif %}{% if cap %} You are already holding {{ cap }} — this one was not kept.{% endif %}"
 topic: speech.comms

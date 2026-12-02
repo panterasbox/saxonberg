@@ -23,6 +23,9 @@ import type { CoinLine, CoinSupply } from "../../../lib/banking/Coinage";
 import { BankTransaction } from "../../../lib/banking/Transaction";
 import type { LedgerLeg } from "../../../lib/banking/Transaction";
 import type { Bank } from "../../../lib/banking/Bank";
+import { GrammarApi } from "../../../api/grammar";
+import BankApp from "../BankApp";
+import type { BankAnswer } from "../../../api/banking";
 import type { PaymentCredential } from "../../../lib/credential/Credential";
 import type { CredentialWallet } from "../../../lib/credential/CredentialWallet";
 import PaymentCard from "../../thing/PaymentCard";
@@ -1324,31 +1327,89 @@ async function transferFeeFor(
 }
 
 /**
- * The actor's routing payment credential (implant-first via the MQL
- * `reachable` pool's on-person-first ordering — self-hosted wallet, then
- * carried cards). A **frozen** credential is skipped — a revoked card is
- * not a usable routing credential, so a reissued card is found in its
- * place even while the dead one is still carried.
+ * The actor's routing payment credential (line-first via the MQL `~person`
+ * pool's on-person-first ordering — the person's line at the Exchange when a
+ * carrier shows it, then carried cards). A **frozen** credential is skipped
+ * — a revoked card is not a usable routing credential, so a reissued card is
+ * found in its place even while the dead one is still carried.
+ *
+ * ⭐ `reader` (the Exchange build, D4): a terminal that a restricted carrier
+ * shows the line to (a TPA node reads a travel card) names itself, and the
+ * line shown to it is tried first.
  */
-function reachableCredential(actor: Stuff): PaymentCredential | null {
+function reachableCredential(actor: Stuff, reader?: Stuff | null): PaymentCredential | null {
+  const shown = (s: Stuff): PaymentCredential | undefined =>
+    MixinApi.isCredentialWallet(s) ? s.presentCredential("payment", reader ?? null) : undefined;
   const holder =
     MqlApi.resolveMany("~person", {
       // The settling actor is a Character (a CommandGiver); the static
       // type at this seam is only `Stuff`.
       commandGiver: actor as Stuff & CommandGiver,
       scope: "~person",
-    }).stuff.find((s): s is Stuff & CredentialWallet => {
-      if (!MixinApi.isCredentialWallet(s)) return false;
-      const pay = s.getCredential("payment");
+    }).stuff.find((s) => {
+      const pay = shown(s);
       return !!pay && !pay.isFrozen();
     }) ?? null;
-  return holder?.getCredential("payment") ?? null;
+  return holder ? (shown(holder) ?? null) : null;
 }
 
-/** Link a freshly-opened account onto the owner's implant wallet (best-effort). */
+/**
+ * The payment credential an ISSUER writes (the Exchange build, D4): a
+ * person's line, directly — the Exchange issues, no carrier is involved —
+ * else (an NPC) the card in reach. Keeps the line after.
+ */
+function issuedPaymentCredential(actor: Stuff): { cred: PaymentCredential | null } {
+  if (MixinApi.isHasLine(actor)) {
+    // The bank issues: the person's own wallet, no carrier needed. It rides
+    // the body's snapshot; the link is rebuilt from the accounts at login.
+    return { cred: actor.ensureCredential("payment") };
+  }
+  return { cred: reachableCredential(actor) };
+}
+
+/**
+ * ⭐ Which bank a `bank` verb means (the Exchange build, D9): a bank NAMED
+ * (`at goodkin`) among the counter here and the bank apps on the acting
+ * person's line; else the counter here, as it always meant; else the one
+ * bank app; two apps and no name refuses `bank-which`, naming them — `bank`
+ * never picks between two banks. The app needs only the institution key, so
+ * no branch has to be loaded.
+ */
+function bankForImpl(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+  const actor = ExecutionContextApi.getActor() as Stuff | null;
+  // A person's line is their own (a `HasLine` is the apps' host); only the
+  // apps a carrier shows count.
+  const line = actor !== null && MixinApi.isHasLine(actor) && actor.lineReach(null).ok() ? actor : null;
+  const apps: string[] = [];
+  for (const a of line?.getHostedApps() ?? []) {
+    if (a instanceof BankApp && !apps.includes(a.getBank())) apps.push(a.getBank());
+  }
+  const list = (keys: string[]): string =>
+    keys.length <= 1 ? (keys[0] ?? "") : `${keys.slice(0, -1).join(", ")} and ${keys[keys.length - 1]}`;
+  if (word !== undefined && word.trim() !== "") {
+    // ⭐ The one naming rule (naming overhaul D-C5): the bank by its key.
+    const banks = [...new Set([...(counter ? [counter.getBank()] : []), ...apps])];
+    const answer = GrammarApi.nameAmong(
+      word,
+      banks.map((key) => ({ value: key, keywords: [key, key.replace(/-/g, " ")], title: key })),
+    );
+    if (answer.kind === "one") {
+      const bank = answer.one;
+      return { ok: true, bank, counter: counter !== null && counter.getBank() === bank ? counter : null };
+    }
+    if (answer.kind === "tie") return { ok: false, reason: "bank-which", facts: { banks: list(answer.tie) } };
+    return { ok: false, reason: "bank-unknown", facts: { bank: word.trim(), banks: list(banks) } };
+  }
+  if (counter !== null) return { ok: true, bank: counter.getBank(), counter };
+  if (apps.length === 1) return { ok: true, bank: apps[0]!, counter: null };
+  if (apps.length > 1) return { ok: false, reason: "bank-which", facts: { banks: list(apps) } };
+  return { ok: false, reason: "no-bank-here", facts: {} };
+}
+
+/** Link a freshly-opened account onto the owner's line (best-effort). */
 function autoLinkToWallet(actor: Stuff | null, accountId: string): void {
   if (!actor) return;
-  const cred = reachableCredential(actor);
+  const { cred } = issuedPaymentCredential(actor);
   if (cred) cred.linkAccount(accountId);
 }
 
@@ -1466,7 +1527,7 @@ async function settleLegs(
   }
 
   // credential method
-  const cred = reachableCredential(payer);
+  const cred = reachableCredential(payer, charge.reader ?? null);
   if (!cred)
     throw new Error("BankingLogic.settle: you have no payment credential");
   let routingAccount: string | null;
@@ -2866,10 +2927,16 @@ export class BankingLogic extends ApiLogic {
     return account?.owner ?? null;
   }
 
+  /** See {@link BankingApi.bankFor}. */
+  @CallSecurity(BankingApiCallers)
+  public bankFor(word: string | undefined, counter: (Stuff & Bank) | null): BankAnswer {
+    return bankForImpl(word, counter);
+  }
+
   /** See {@link BankingApi.linkAccount}. */
   @CallSecurity(BankingApiCallers)
   public linkAccount(actor: Stuff, accountId: string): boolean {
-    const cred = reachableCredential(actor);
+    const { cred } = issuedPaymentCredential(actor);
     if (!cred) return false;
     cred.linkAccount(accountId);
     return true;
@@ -2878,7 +2945,9 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.unlinkAccount}. */
   @CallSecurity(BankingApiCallers)
   public unlinkAccount(actor: Stuff, accountId: string): void {
-    reachableCredential(actor)?.unlinkAccount(accountId);
+    const { cred } = issuedPaymentCredential(actor);
+    if (!cred) return;
+    cred.unlinkAccount(accountId);
   }
 
   /** See {@link BankingApi.deposit}. Coin → vault, balance credited (1:1). */
