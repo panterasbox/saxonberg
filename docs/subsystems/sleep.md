@@ -95,7 +95,8 @@ A person who does not sleep carries the reserve and never reads it.
 to): it drains toward *exhausted*, which slows its recovery and nothing
 else. A brain that lies down and sleeps is npc-behavior's next step.
 
-Metabolism's eleventh slice step, `restSleep`:
+The stock keeps its own clock, `Creature.reconcileSleep` (organism-sleep
+D2; integrated in closed form, by the hour, reading the stored reserve):
 
 - **awake** it drains `sleep.drainPctPerH` (3.704) × the circadian factor:
   `sleep.activeFactor` (1) in the species' active phase,
@@ -183,7 +184,7 @@ is an **accessor**: *now* while connected, so every capture path records it
   cast-in-winter's walk calls after moving its clocks) does not run the
   night: the time out of the story is its night. Its clocks are already out of time (no hunger, no
   clock), so the night adds only the sleep: one step of a full night's
-  refill in a bed of its own (`Metabolic.sleepOffStage`), and it stands
+  refill in a bed of its own (`Creature.sleepOffStage`, at its kind's refill scale), and it stands
   where it came back. ⚠ One step, not a night of slices: every NPC back on
   shift in a clock jump pays it (the finalize drive wedged a world on 480
   slices each).

@@ -466,6 +466,20 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
+   * ⭐ The linkdead freeze for the sleep stock (organism-sleep D2), on the
+   * class that owns linkdead: the body lingers but its clock is paused —
+   * re-stamp so the away-gap never accumulates (the metabolism's rule).
+   */
+  public override reconcileSleep(): void {
+    if (this.isLinkdead()) {
+      const now = this.metabolicNowSeconds();
+      if (now !== null) this.sleepStampS = now;
+      return;
+    }
+    super.reconcileSleep();
+  }
+
+  /**
    * ⭐⭐ **Logout is a night** (sleep D11, S8–S9) — the player's trigger. The
    * gap since a live session last had this body (`leftAtS`) is slept through
    * by the general night every character has

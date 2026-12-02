@@ -206,7 +206,8 @@ with a price, and the freeze is bounded rather than gone.
   the night bounds the gap. A present body lives every gap it is in.
 
 Recovery accrues while present and at rest, and across the night a return
-bills (`restSleep`, the eleventh slice step, refills the `sleep` reserve).
+bills (the `sleep` reserve keeps its own clock, `Creature.reconcileSleep` —
+organism-sleep D2 — brought current before each metabolic reconcile).
 
 ## Rates — what the shipped defaults actually mean
 

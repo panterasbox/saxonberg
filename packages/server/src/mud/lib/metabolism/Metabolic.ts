@@ -482,8 +482,6 @@ export interface Metabolic {
   drainFallow(sec: number, floorPct: number): void;
   /** The starvation and dehydration dwell cleared (sleep D11). */
   clearNeglectDwell(): void;
-  /** One step: the sleep a night off stage gives (sleep). */
-  sleepOffStage(sec: number): void;
   /** Derived blood-alcohol concentration (Widmark) from the ethanol burden. */
   getBAC(): Quantity<"g/dL">;
   /** Last-eaten material name — for vomit prose (read surface). */
@@ -787,9 +785,6 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
         let steps = 0;
         while (remaining > 0 && steps < D.MAX_STEPS) {
           const slice = Math.min(D.STEP_SEC, remaining);
-          // The slice's own game-second, for a read that depends on the
-          // hour (sleep D7's circadian factor) across a long gap.
-          this._sliceAtS = this.metabolicClockStamp + (elapsed - remaining);
           this.integrateSlice(slice);
           remaining -= slice;
           steps++;
@@ -797,7 +792,6 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
         // Beyond the step cap, collapse the remainder into one step —
         // long gaps are steady-state-dominated so the error is bounded
         // and conservative.
-        this._sliceAtS = null;
         if (remaining > 0) this.integrateSlice(remaining);
         this.reconcileCascade(elapsed);
         this.metabolicClockStamp = nowS;
@@ -844,39 +838,20 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.decayTolerance(stepMin);
       this.drainMicronutrients(stepMin);
       this.regrowMarrow(stepMin);
-      this.restSleep(stepMin);
+      this.countSleptSlice(sliceSec);
     }
 
     /**
-     * Step 11 — ⭐ **sleep pressure** (sleep D7). A person's `sleep`
-     * reserve drains while it is awake — faster in its species' rest phase —
-     * and refills while it sleeps, at a rate scaled by how well it rests
-     * (posture × the rest read) against the shipped bed, lying. No-op on a
-     * host lacking the reserve (every animal), and for a
-     * species that does not sleep. Rides THIS clock, like every slow stock.
+     * A slice slept counts toward the night's sweat (sleep D10). The stock
+     * itself keeps its own clock (`Creature.reconcileSleep`, organism-sleep
+     * D2); this only notes that the slice was spent asleep.
      */
-    protected restSleep(stepMin: number): void {
+    private countSleptSlice(sliceSec: number): void {
       const self = this as unknown as MetabolicHost;
       if (!self.hasReserve(SLEEP_RESERVE_KEY)) return;
       const me = this as unknown as Stuff;
-      if (MixinApi.isVitals(me) && !me.doesSleep()) return;
-      const hours = stepMin / 60;
-      let delta: number;
-      if (MixinApi.isVitals(me) && me.isSleeping()) {
-        const D = METABOLIC_DEFAULTS;
-        const base = D.POSTURE_BASE[self.getPosture()] ?? D.POSTURE_BASE.stand!;
-        const reference = dial(AppSettingKeys.sleepReferenceQuality, 2) || 1;
-        delta = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * hours * (base * this.currentRestQuality()) / reference;
-        this._sleptSec += stepMin * 60;
-      } else {
-        delta = -dial(AppSettingKeys.sleepDrainPctPerH, 3.704) * hours * this.circadianDrain(stepMin);
-      }
-      if (delta !== 0) self.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(delta, '%'));
+      if (MixinApi.isVitals(me) && me.doesSleep() && me.isSleeping()) this._sleptSec += sliceSec;
     }
-
-    /** The game-second the slice being integrated starts at — runtime only
-     * (`null` outside a reconcile's sliced loop). */
-    private _sliceAtS: number | null = null;
 
     /** Game-seconds slept since the last reconcile's sweat — runtime
      * only; the night's sweat reads it (sleep D10). */
@@ -910,27 +885,6 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
     }
 
-
-    /**
-     * The drain's circadian factor for a slice (sleep D7): the species'
-     * active phase costs `activeFactor`, its rest phase `restFactor`, read
-     * off the calendar hour (day 06–18). Cathemeral, aperiodic and unset
-     * bodies — and a slice longer than an hour — read 1.
-     */
-    private circadianDrain(stepMin: number): number {
-      if (stepMin > 60) return 1;
-      const me = this as unknown as Stuff;
-      const band = MixinApi.isOrganism(me) ? (me.getSpecies()?.getCircadianBand() ?? '') : '';
-      const dayActive = band === 'diurnal' ? true : band === 'nocturnal' ? false : null;
-      if (dayActive === null) return 1;
-      const nowS = this._sliceAtS ?? this.metabolicNowSeconds();
-      if (nowS === null) return 1;
-      const hour = (((nowS % 86_400) + 86_400) % 86_400) / 3600;
-      const day = hour >= 6 && hour < 18;
-      return day === dayActive
-        ? dial(AppSettingKeys.sleepActiveFactor, 1)
-        : dial(AppSettingKeys.sleepRestFactor, 1.25);
-    }
 
     /**
      * ⭐ Exhaustion slows recovery and nothing else (sleep S7): the coupled-
@@ -1244,24 +1198,6 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
         TemplatePathPrefixes.metabolismCondition + type,
       );
       return cond?.getToxinBehavior() ?? null;
-    }
-
-    /**
-     * ⭐ **A night slept off stage** (sleep, review of !756): an NPC's time out
-     * of the story is out of time (cast-in-winter D7: no hunger, no clock),
-     * so the only thing its night adds is the sleep. One step: the refill a
-     * night of `sec` (at most one night) gives lying in a bed of its own
-     * (`sleep.referenceQuality`, so the rate is the full one). No-op without
-     * the reserve, or for a body that does not sleep.
-     */
-    public sleepOffStage(sec: number): void {
-      const self = this as unknown as MetabolicHost;
-      if (!self.hasReserve(SLEEP_RESERVE_KEY)) return;
-      const me = this as unknown as Stuff;
-      if (MixinApi.isVitals(me) && !me.doesSleep()) return;
-      const hours = Math.min(sec, dial(AppSettingKeys.sleepNightSec, 28_800)) / 3600;
-      const gain = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * hours;
-      if (gain > 0) self.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(gain, '%'));
     }
 
     /** ⭐ A night's floor clears the neglect dwell (sleep D11): a body raised

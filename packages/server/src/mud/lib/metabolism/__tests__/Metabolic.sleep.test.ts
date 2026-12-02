@@ -1,6 +1,6 @@
 /**
- * ⭐ Sleep pressure (sleep D7, D8) — the played body's `sleep` reserve on
- * the metabolism clock. The constraints the dials are FOR, pinned:
+ * ⭐ Sleep pressure (sleep D7, D8) — the played body's `sleep` reserve on its
+ * own clock (organism-sleep D2, `Creature.reconcileSleep`). The constraints the dials are FOR, pinned:
  *
  * - a diurnal body awake from dawn reads `weary` at dusk-plus (16 h) and
  *   is at 0 by the next dawn (24 h), where it reads `exhausted`;
@@ -88,7 +88,7 @@ describe('sleep pressure — the played body asks for sleep', () => {
     if (opts.reserve !== false) {
       c.setReserve(new Reserve(SLEEP_RESERVE_KEY, Quantity.of(100, '%'), Quantity.of(100, '%'), 'biological', null));
     }
-    c.reconcileMetabolism(); // first touch seeds the stamp
+    c.reconcileSleep(); // first touch seeds the stamp
     return c;
   }
 
@@ -96,7 +96,7 @@ describe('sleep pressure — the played body asks for sleep', () => {
   function pass(c: Sleeper, h: number): void {
     for (let i = 0; i < h; i++) {
       now += HOUR;
-      c.reconcileMetabolism();
+      c.reconcileSleep();
     }
   }
 

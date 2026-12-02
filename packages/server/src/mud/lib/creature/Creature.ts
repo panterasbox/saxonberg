@@ -54,7 +54,7 @@ import { SoilableMixin, WHOLE_SITE } from '../cleanliness/Soilable';
 import { HygieneMixin } from '../cleanliness/Hygiene';
 import type { Stuff } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
-import { ReservedMixin, Reserve } from '../reserve/Reserved';
+import { ReservedMixin, Reserve, SLEEP_RESERVE_KEY } from '../reserve/Reserved';
 import { LoadBearingMixin } from '../encumbrance/LoadBearing';
 import { MetabolicMixin } from '../metabolism/Metabolic';
 import { EatingMixin } from '../metabolism/Eating';
@@ -63,6 +63,11 @@ import { ThermalMixin } from '../thermal/Thermal';
 import { AttendedMixin } from './Attended';
 import { ThermalRegulationMixin } from '../thermal/ThermalRegulation';
 import { ExertingMixin } from '../exertion/Exerting';
+import type { SleepinessBand } from '../exertion/Exerting';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { SHIPPED_SLEEP_DIALS, type SleepDials } from './SleepHabit';
+import type { FieldMeta } from '../mixin';
+import { POSTURE_REST_BASE } from '../character/Posed';
 import { RespirationMixin } from '../respiration/Respiration';
 import { DisguisableMixin } from '../disguise/Disguisable';
 import { ConcealableMixin } from '../concealment/Concealable';
@@ -426,6 +431,114 @@ export class Creature extends CreatureBase {
     // satiation / hydration) at full. Idempotent — hydration overwrites
     // from stored values afterward.
     this.installBiologicalReserves();
+  }
+
+  // ── sleep pressure on the body's own clock (organism-sleep D2) ──
+
+  /**
+   * `sleepStampS` — the game second the `sleep` stock was last brought
+   * current. `clock: 's'`: a night and cast-in-winter's walk move it with
+   * the body's other clocks.
+   */
+  static fieldMeta: FieldMeta = {
+    sleepStampS: { persistent: true, runtimeState: true, clock: 's' },
+  };
+
+  /** The game second the `sleep` stock was last integrated to (`0` unseeded). */
+  public sleepStampS = 0;
+
+  /**
+   * ⭐ **The `sleep` stock on its own clock** (organism-sleep D2). Integrates
+   * the reserve from its stamp to now in closed form — awake it drains at the
+   * kind's rate for each hour's phase (`SleepHabit.drainPerH`), asleep it
+   * refills at the kind's rate × posture × the rest read against the shipped
+   * bed — reading and writing the STORED reserve, never `getReserve` (an
+   * animal's metabolism must not be read). Honors what the metabolism
+   * honors: out of the story, a world held still, no clock — nothing; a body
+   * not living re-stamps. Below one game-minute it batches, as the
+   * metabolism does (the rest read is not cheap).
+   */
+  public reconcileSleep(): void {
+    if (this.awayFromStorySinceS() > 0) return;
+    if (ExecutionContextApi.worldHeldStill) return;
+    const nowS = this.metabolicNowSeconds();
+    if (nowS === null) return;
+    if (this.sleepStampS === 0) {
+      // A record from before this build carries the metabolism's stamp.
+      this.sleepStampS = this.metabolicClockStamp > 0 && this.metabolicClockStamp <= nowS ? this.metabolicClockStamp : nowS;
+      if (this.sleepStampS === nowS) return;
+    }
+    const from = this.sleepStampS;
+    if (nowS - from < 60) {
+      if (nowS < from) this.sleepStampS = nowS;
+      return;
+    }
+    this.sleepStampS = nowS;
+    if (!this.isLivingBody()) return;
+    if (!this.reserves[SLEEP_RESERVE_KEY]) return;
+    const habit = this.doesSleep() ? (this.getSpecies()?.getSleepHabit() ?? null) : null;
+    if (!habit) return;
+    const hours = (nowS - from) / 3600;
+    let delta: number;
+    if (this.isSleeping()) {
+      const base = POSTURE_REST_BASE[this.getPosture()] ?? POSTURE_REST_BASE.stand!;
+      const reference = dial(AppSettingKeys.sleepReferenceQuality, 2) || 1;
+      delta =
+        dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * habit.refillScale() * hours *
+        (base * this.currentRestQuality()) / reference;
+    } else {
+      const dials = this.sleepDials();
+      delta = 0;
+      // Piecewise by the calendar hour: the phase changes only on the hour.
+      let t = from;
+      while (t < nowS) {
+        const next = Math.min(nowS, (Math.floor(t / 3600) + 1) * 3600);
+        const hour = (((t % 86_400) + 86_400) % 86_400) / 3600;
+        delta -= habit.drainPerH(hour, dials) * ((next - t) / 3600);
+        t = next;
+      }
+    }
+    if (delta !== 0) this.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(delta, '%'));
+  }
+
+  /**
+   * ⭐ **A night slept off stage** (sleep, review of !756): an NPC's time out
+   * of the story is out of time (cast-in-winter D7), so the only thing its
+   * night adds is the sleep: one step of the refill a night of `sec` (at
+   * most one night) gives in a bed of its own, at its kind's rate. No-op
+   * without the reserve, or for a body that does not sleep.
+   */
+  public sleepOffStage(sec: number): void {
+    if (!this.reserves[SLEEP_RESERVE_KEY]) return;
+    const habit = this.doesSleep() ? (this.getSpecies()?.getSleepHabit() ?? null) : null;
+    if (!habit) return;
+    const hours = Math.min(sec, dial(AppSettingKeys.sleepNightSec, 28_800)) / 3600;
+    const gain = dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * habit.refillScale() * hours;
+    if (gain > 0) this.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(gain, '%'));
+  }
+
+  /** Sleep is brought current before its word is read (D2). */
+  public override sleepinessBand(): SleepinessBand {
+    this.reconcileSleep();
+    return super.sleepinessBand();
+  }
+
+  /** Sleep is brought current first, so recovery's throttle reads a fresh level (D2). */
+  public override reconcileMetabolism(): void {
+    this.reconcileSleep();
+    super.reconcileMetabolism();
+  }
+
+  /** The shipped `sleep.*` dials, as the settings stand. */
+  private sleepDials(): SleepDials {
+    return {
+      drainPctPerH: dial(AppSettingKeys.sleepDrainPctPerH, SHIPPED_SLEEP_DIALS.drainPctPerH),
+      refillPctPerH: dial(AppSettingKeys.sleepRefillPctPerH, SHIPPED_SLEEP_DIALS.refillPctPerH),
+      activeFactor: dial(AppSettingKeys.sleepActiveFactor, SHIPPED_SLEEP_DIALS.activeFactor),
+      restFactor: dial(AppSettingKeys.sleepRestFactor, SHIPPED_SLEEP_DIALS.restFactor),
+      drowsyPct: dial(AppSettingKeys.sleepDrowsyPct, SHIPPED_SLEEP_DIALS.drowsyPct),
+      exhaustedPct: dial(AppSettingKeys.sleepExhaustedPct, SHIPPED_SLEEP_DIALS.exhaustedPct),
+    };
   }
 
   // ── dirt on the body (cleanliness D4) ──
