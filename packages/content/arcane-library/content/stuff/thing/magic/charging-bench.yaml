@@ -25,7 +25,6 @@ class: /system/arcana/thing/Conduit
 data:
   shortDescription: charging bench
   keywords: [bench, cradle, apparatus, charging]
-  register: indefinite
   longDescription: >
     A slab of slate bedded on brass, with a sink of coiled pipe beneath
     it that stays cold to the touch no matter what has been done on top.

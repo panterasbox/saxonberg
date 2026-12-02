@@ -12,7 +12,6 @@ class: /platform/thing/Chair
 data:
   shortDescription: bed
   keywords: [bed, mattress, bedding]
-  register: indefinite
   longDescription: |
     A proper bed — a wooden frame, a deep mattress, blankets turned down at one corner. It looks like somewhere you could actually sleep.
   # An authored constant, deliberately: making it DERIVE from bedding
@@ -20,6 +19,11 @@ data:
   # every other condition read, and it needs the condition model this build
   # does not ship. A four-poster is simply better than a cot.
   restQuality: 2.0
+  # ⭐ The blankets (sleep D9): kelvin added to the air a body lying here
+  # reads — a quilt is the night's heat. 12, so a sleeper in a shirt sleeps
+  # warm in a room above ~15 °C: a body shivers below ~300 K of air at
+  # 0.5 clo (found by the finalize drive: at 5 a 21 °C room was a cold night).
+  warmth: 12
   # A fixture by encumbrance (the anvil rule) as well as by title.
   mass: 80
   staticSlots:

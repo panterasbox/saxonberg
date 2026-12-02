@@ -8,7 +8,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: longsword
   keywords: [longsword, sword, long]
-  register: indefinite
   longDescription: >
     A straight, double-edged blade a little longer than an arm, with a
     plain crossguard and a grip long enough for a second hand when it is

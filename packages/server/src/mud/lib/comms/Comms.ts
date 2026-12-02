@@ -19,6 +19,7 @@
  * confers); hosting software is `AetherHostMixin`.
  */
 
+import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from "../message/Aether";
 import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import { MessageApi } from "../../api/message";
@@ -166,7 +167,11 @@ export type AetherRefusalReason =
   | "off"
   | "dead"
   | "not-yours"
-  | "no-messages";
+  | "no-messages"
+  // ⭐ Asleep with a phone (sleep D6): a screen needs eyes, so the send is
+  // held until you wake. An implant, a worn headset or your own nature
+  // needs none, and sends asleep.
+  | "asleep";
 
 /** Why a frame over the aether waits: a send reason, or the eyes (D9). */
 export type ReceptionRefusalReason = AetherRefusalReason | "cannot-see";
@@ -191,10 +196,8 @@ export interface AetherRefusal {
 const HELD_OUTBOUND_CAP = 50;
 /** The most frames a person holds; past it the oldest are kept and the rest counted. */
 const HELD_INBOUND_CAP = 200;
-/** The modalities that ride the aether (and so can wait). */
-const AETHER_MODALITIES = new Set(["verbal-esp", "emotive-esp"]);
 /** Topics whose frames need Messages on the receiving host (D9). */
-const MESSAGES_TOPICS = ["speech.comms", "speech.channel", "act.emote"];
+const MESSAGES_TOPICS = AETHER_MESSAGE_TOPICS;
 
 /** Which device reasons are easiest to fix, first (D2): the fix is a word. */
 const FIXABILITY: readonly AetherRefusalReason[] = ["off", "packed", "dead", "not-yours"];
@@ -215,6 +218,7 @@ const REFUSAL_LINES: Record<AetherRefusalReason, string> = {
   dead: "Your phone is dead — charge it.",
   "not-yours": "That phone runs only for its owner.",
   "no-messages": "Messages isn't installed — `apps install messages`.",
+  asleep: "Your phone is in your hand, and you are asleep.",
 };
 
 export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -580,7 +584,18 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     private sendRefusal(): AetherRefusalReason | null {
       const now = this.aetherHostNow();
       if (!now.ok) return now.reason;
-      return now.host.hasApp(MESSAGES) ? null : "no-messages";
+      if (!now.host.hasApp(MESSAGES)) return "no-messages";
+      // ⭐ Asleep, a screen cannot be worked (sleep D6). Narrowed to ASLEEP
+      // on purpose: an unconscious body sending from a phone is a shipped
+      // hole this build records (R8) and does not widen.
+      const me = this as unknown as Stuff;
+      if (
+        now.host.getManifestsAs() === "read" &&
+        MixinApi.isVitals(me) && me.isSleeping() && me.getConsciousness() === "asleep"
+      ) {
+        return "asleep";
+      }
+      return null;
     }
 
     /**

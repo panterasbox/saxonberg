@@ -5,7 +5,6 @@ class: /platform/thing/Tool
 data:
   keywords: [blade, billhook-blade, "billhook blade", hook]
   shortDescription: billhook blade
-  register: indefinite
   longDescription: >-
     A broad iron blade that curves into a hook at its end, ground on the
     inside of the curve, with a short spike of tang at its heel for a

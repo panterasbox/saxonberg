@@ -20,7 +20,6 @@ data:
   lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: monoecious
   reproductiveMode: sexual
-  lifespanMin: 0
   lifespanMax: 2
   circadianBand: aperiodic
   diet: photosynthesis

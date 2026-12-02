@@ -1,7 +1,6 @@
 class: /platform/idea/Discipline
 data:
   key: appraisal
-  channel: skill
   label: Appraisal
   iscedf: "0416"  # ISCED-F 2013 field-of-education code
   specializes:

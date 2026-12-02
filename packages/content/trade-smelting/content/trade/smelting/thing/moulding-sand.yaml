@@ -5,7 +5,6 @@ class: /platform/thing/Thing
 data:
   shortDescription: heap of moulding sand
   keywords: [sand, "moulding sand", "molding sand", heap]
-  register: indefinite
   longDescription: >-
     A heap of dark, fine sand, burnt black where it lay against the metal,
     that still holds a shape when you squeeze it.

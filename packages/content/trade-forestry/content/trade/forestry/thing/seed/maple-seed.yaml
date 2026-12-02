@@ -6,7 +6,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: maple key
   keywords: [key, seed, maple, "maple key", samara]
-  register: indefinite
   longDescription: |
     A paired winged key, one half heavier than the other so it spins as it goes down.
   # ⚠ Stated, because `lint:mass` counts a tangible row that does not.

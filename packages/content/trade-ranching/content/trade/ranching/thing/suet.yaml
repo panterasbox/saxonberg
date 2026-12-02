@@ -18,7 +18,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: lump of suet
   keywords: [suet, fat, leaf, kidney, lump]
-  register: indefinite
   longDescription: >-
     Hard white fat off the kidneys and the loin, cut away clean. Raw, and
     not much use as it is. It will render down to something that keeps for

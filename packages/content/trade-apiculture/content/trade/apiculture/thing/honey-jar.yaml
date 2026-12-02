@@ -8,7 +8,6 @@ class: /platform/thing/Vat
 data:
   keywords: [jar, honey, pot]
   shortDescription: jar of honey
-  register: indefinite
   longDescription: >-
     A squat glazed jar with a waxed cloth over the mouth, tied down at the
     neck.

@@ -82,7 +82,8 @@ import {
   MUD,
   classFileOf,
   packSources,
-  templateRows,
+  effectiveRow,
+  inheritanceIndex,
   walkYamlFiles,
   declaredMixins,
 } from "./pack-roots";
@@ -204,10 +205,11 @@ async function composition(): Promise<{
   const failed: string[] = [];
   const perClass = new Map<string, string[]>();
 
-  for (const row of templateRows().values()) {
-    const classPath = String(
-      (row.raw as { class?: unknown }).class ?? "",
-    );
+  // ⭐ The EFFECTIVE class: a child row states none of its own (agent-rows
+  // deleted 117 restated class lines; counting raw `class:` dropped them).
+  const idx = inheritanceIndex();
+  for (const row of idx.rows.values()) {
+    const classPath = effectiveRow(row.path, idx.rows, idx.rules).class ?? "";
     if (classPath === "") continue;
     if (!perClass.has(classPath)) {
       let names: string[] = [];

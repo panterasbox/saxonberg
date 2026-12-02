@@ -2,9 +2,9 @@
  * Disconnecting is not a cure for dying.
  *
  * Every other arm of `reconcileConditions` deliberately freezes while a
- * player is linkdead, and drops any gap longer than
- * `MAX_REASONABLE_GAP_SEC` — both so that being away never costs you
- * anything. Applied to the dying clock, that same kindness becomes an
+ * player is linkdead (and, until sleep D14, dropped any gap longer than
+ * four game hours) — so that being away never costs you anything.
+ * Applied to the dying clock, that same kindness becomes an
  * exploit: cross a lethal threshold, pull the plug, come back healthy.
  *
  * So the dying arm opts out of both, and this file is what keeps it opted
@@ -18,7 +18,6 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../../creature/Creature';
-import { HARM_DEFAULTS } from '../../../platform/idea/Condition';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/WorldClockRegistry';
 import { MixinApi } from '../../../api/mixin';
@@ -99,10 +98,10 @@ describe('the dying clock runs while disconnected', () => {
     c.beginDying('hypothermia', 120);
     advance(c, 1);
 
-    // One step bigger than the guard that makes every other arm integrate
-    // nothing. Here the long gap is not absurd — it is the answer: you
+    // A long gap (over the four game hours the retired far-past guard once
+    // dropped). Here the long gap is not absurd — it is the answer: you
     // were dying, nobody came.
-    advance(c, HARM_DEFAULTS.MAX_REASONABLE_GAP_SEC + 600);
+    advance(c, 4 * 3600 + 600);
 
     expect(c.getLifecycleState()).toBe('dead');
     expect(c.getCauseOfDeath()).toBe('hypothermia');

@@ -4,7 +4,6 @@ class: /platform/thing/PlantableCrop
 data:
   shortDescription: sack of wheat
   keywords: [wheat, corn, crop, sack]
-  register: indefinite
   longDescription: |
     Threshed wheat, hard amber grain that rattles when the sack is moved, with the dust of the flail still on it.
   # ⚠⚠ `_materialPath`, not `material:`. The applier writes only the

@@ -7,7 +7,6 @@ class: /trade/quarrying/thing/Lump
 data:
   keywords: [breeze, cinders, "sack of breeze"]
   shortDescription: sack of breeze
-  register: indefinite
   longDescription: >-
     A sack of gritty black-grey cinders and coal ash, still smelling of the
     fire it came out of.

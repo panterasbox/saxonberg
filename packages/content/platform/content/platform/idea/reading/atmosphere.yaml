@@ -8,7 +8,6 @@
 class: /platform/idea/reading/AtmosphereReading
 data:
   channel: atmosphere
-  kind: fact
   scope: [here]
   discipline: awareness
   instrument: gas-analysis

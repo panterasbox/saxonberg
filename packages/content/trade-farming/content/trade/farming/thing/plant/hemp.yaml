@@ -5,7 +5,6 @@ class: /platform/thing/Plant
 data:
   shortDescription: stand of hemp
   keywords: [hemp, stalks, crop, stand]
-  register: indefinite
   longDescription: |
     Tall straight stalks standing shoulder to shoulder and well over head height, the narrow leaves fanned at the top and the lower stems bare. Crowded on purpose: a branch is a break in the fiber.
   _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa

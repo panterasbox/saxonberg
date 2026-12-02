@@ -21,7 +21,6 @@ class: /system/arcana/thing/Spellbook
 data:
   shortDescription: slim grey primer
   keywords: [primer, slim, grey]
-  register: indefinite
   longDescription: >
     A thin volume in grey board, the spine cracked from being opened flat
     too often. Someone has pencilled corrections in the margins.
@@ -32,7 +31,6 @@ data:
   gradeBand: fine
   markText: >-
     a patient walk through the shaping of a held light, with diagrams
-  markForm: inked
   censusKey: spellbook
   materialTags: [paper, board]
   # ⭐ Paper: it burns, and the working goes with the pages.
@@ -46,4 +44,4 @@ data:
   # the losing outcome is a defective copy you BELIEVE is correct —
   # so the act cannot also tell you what you got. That is the whole
   # reason a library's product is the catalog.
-  selfIdentifying: false
+  # (`selfIdentifying` is the engine default, so the row no longer states it.)

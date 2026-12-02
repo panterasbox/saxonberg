@@ -2,7 +2,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: rugged field jacket
   keywords: [jacket, rugged, field]
-  register: indefinite
   longDescription: >
     A heavy, many-pocketed field jacket built for weather and work. It
     has the quiet competence of something meant to stand between you and
@@ -12,7 +11,6 @@ data:
   # Heavy close-woven duck. The weight IS the weather-proofing — a dense weave is what breaks a wind.
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair
   mass: 1.4
   # ⭐ Four flapped pockets — two at the chest, two at the hip (size and
   # carrying D29). Flapped, so they close.

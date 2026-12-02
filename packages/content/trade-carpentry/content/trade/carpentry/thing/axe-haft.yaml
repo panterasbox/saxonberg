@@ -5,7 +5,6 @@ class: /platform/thing/Timber
 data:
   keywords: [haft, axe-haft, "axe haft", handle, helve]
   shortDescription: axe haft
-  register: indefinite
   longDescription: >-
     A wooden helve with a gentle double curve, thinned at the neck
     where it meets the head and swelled to a knob at the end.

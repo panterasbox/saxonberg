@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [canister, smoker-canister, "smoker canister", "fire box"]
   shortDescription: tin smoker canister
-  register: indefinite
   longDescription: >-
     A tin cylinder the size of a large mug, a grate fixed across the
     bottom and a conical lid with a spout hinged on top, its seams run

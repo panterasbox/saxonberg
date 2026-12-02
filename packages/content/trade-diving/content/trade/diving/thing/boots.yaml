@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Garment
 data:
   shortDescription: pair of lead diving boots
   keywords: [boots, "lead boots", "diving boots"]
-  register: indefinite
   longDescription: >-
     A pair of boots with thick lead soles strapped to leather uppers. You
     can barely lift them on land.
@@ -13,5 +12,4 @@ data:
     "/stuff/idea/species/BodyPlan/biped": [legs]
   _materialPath: /stuff/idea/material/element/lead
   constructionForm: hide
-  gradeBand: fair
   mass: 36

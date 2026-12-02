@@ -5,7 +5,6 @@ class: /platform/thing/Tool
 data:
   keywords: [croze]
   shortDescription: croze
-  register: indefinite
   longDescription: >-
     A curved wooden fence with a narrow iron cutter set through it, for
     running round the inside of a cask's end.

@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [drawknife, draw-knife, drawshave, "draw knife"]
   shortDescription: drawknife
-  register: indefinite
   longDescription: >-
     A straight blade as long as a forearm, bevelled on one side, with a
     turned ash handle set at each end and bent toward you.

@@ -10,7 +10,6 @@ data:
   _materialPath: /stuff/idea/material/wood/mahogany
   mass: 80
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/waponi-woo/idea/estate

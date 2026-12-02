@@ -6,7 +6,6 @@ class: /platform/thing/Crop
 data:
   shortDescription: cut of clover hay
   keywords: [clover, crop, cut, hay]
-  register: indefinite
   longDescription: |
     Clover hay, leafier and sweeter-smelling than grass hay, and worth more per pound to anything that eats it.
   _materialPath: /stuff/idea/material/food/hay

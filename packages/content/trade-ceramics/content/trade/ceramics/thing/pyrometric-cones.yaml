@@ -8,7 +8,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: set of pyrometric cones
   keywords: [cones, cone, pyrometric]
-  register: indefinite
   longDescription: >-
     Three slender clay cones stood in a wad of clay at a slant, each a
     little different in color — they bend over, one by one, as a kiln

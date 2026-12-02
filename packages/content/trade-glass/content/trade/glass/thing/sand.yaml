@@ -6,7 +6,6 @@ class: /trade/glass/thing/Sand
 data:
   keywords: [sand, "glass sand", grit]
   shortDescription: load of glass sand
-  register: indefinite
   longDescription: >-
     A heap of pale, sharp sand, the sort that melts to glass. Whether it
     makes clear ware or green depends on the iron in it, which you cannot

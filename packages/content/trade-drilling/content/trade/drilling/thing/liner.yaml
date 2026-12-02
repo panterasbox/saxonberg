@@ -10,7 +10,6 @@ data:
   # ⚠ The printed name is a phrase, so it is a keyword — see bailer.yaml.
   keywords: [liner, tube, pipe, lining, "well liner", "length of well liner"]
   shortDescription: length of well liner
-  register: indefinite
   longDescription: >-
     A yard of staved timber tube, hooped at both ends and tarred along
     the joints. It is meant to go down a hole and never come back.

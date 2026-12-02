@@ -6,7 +6,6 @@ class: /trade/cordage/thing/RopeJack
 data:
   shortDescription: rope jack
   keywords: [jack, "rope jack", wheel, whirls]
-  register: indefinite
   longDescription: |
     A heavy oak frame bolted to the floor at the head of the walk, a great wheel at its back driving a row of iron whirls, each with its hook polished bright by yarn.
   _materialPath: /stuff/idea/material/wood/oak

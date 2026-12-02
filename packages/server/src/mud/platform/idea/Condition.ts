@@ -293,8 +293,6 @@ export const HARM_DEFAULTS = {
    * clock by this step; the DRAIN is computed in game-time.
    */
   TICK_INTERVAL_MS: 5_000,
-  /** Presence far-past guard (game-seconds) — mirrors the metabolism guard. */
-  MAX_REASONABLE_GAP_SEC: 4 * 60 * 60,
   /** Laceration bleed: blood litres lost per game-second per unit severity. */
   BLEED_PER_SEC: 0.002,
   /** ⭐ Foreign-body bleed (D6): fraction of the laceration rate an
@@ -887,6 +885,17 @@ export type VitalEffect =
        */
       kind: 'sedation';
       atStage: number;
+    }
+  | {
+      /**
+       * ⭐ **Sleep** (sleep D1) — READ, never integrated. While an active
+       * affliction declares this, `getConsciousness` returns `asleep` —
+       * the LAST read before `conscious`, so a sleeper who bleeds out, is
+       * sedated or is dying reads the deeper state. Unlike `sedation`, it
+       * is wakeable: `Vitals.wake` relieves every affliction declaring it
+       * (a shake, your name, harm, or your own `wake`).
+       */
+      kind: 'sleep';
     }
   | {
       /**

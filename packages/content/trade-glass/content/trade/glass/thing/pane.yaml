@@ -6,7 +6,6 @@ class: /trade/glass/thing/Sheet
 data:
   keywords: [pane, "glass pane", sheet, light]
   shortDescription: glass pane
-  register: indefinite
   longDescription: >-
     A flat sheet of glass, faintly rippled where it was opened out, the
     edges still raw until they are grozed.

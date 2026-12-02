@@ -4,11 +4,8 @@
 class: /trade/medicine/idea/reading/PostmortemReading
 data:
   channel: postmortem
-  kind: fact
   scope: [subject]
   discipline: forensics
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     what killed somebody, and roughly when
   stakes: >-

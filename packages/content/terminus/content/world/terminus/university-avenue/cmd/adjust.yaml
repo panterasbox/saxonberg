@@ -10,6 +10,7 @@ help: |
   you last told it.
 validators:
   - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

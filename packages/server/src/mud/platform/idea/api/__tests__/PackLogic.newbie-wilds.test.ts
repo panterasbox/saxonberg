@@ -74,6 +74,12 @@ describe('the newbie-wilds pack (real root, real class resolution)', () => {
         class: '/platform/agent/Extra',
         data: {},
       },
+      // …and the wolf extends the ANIMAL kind (agent-rows W2).
+      {
+        rel: 'stuff/agent/animal.yaml',
+        class: '/platform/agent/Beast',
+        data: {},
+      },
     ]);
     // ⭐ The steading pond's watercourse (size and carrying W6) is a COMMONS
     // row (`/stuff/idea/Watercourse/steading`), covered at boot by the

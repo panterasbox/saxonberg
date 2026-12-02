@@ -139,8 +139,6 @@ declare module "../bulk/Bulkable" {
  * not plan decisions.** Times are GAME-seconds.
  */
 export const THERMAL_DEFAULTS = {
-  /** Far-past absence guard (game-seconds) — reuse metabolism's. */
-  MAX_REASONABLE_GAP_SEC: 4 * 3600,
 
   /**
    * ⭐ How long contents must be HELD at their boiling point before a
@@ -1458,19 +1456,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
         this.thermalClockStamp = nowS;
         return;
       }
-      // ⭐ Far-past absence guard, **narrowed to a living/regulated body**
-      // (plan F5). A logout is a body's gap to drop — it never "cooled"
-      // while away. Dead matter has no such excuse: a corpse, a loaf, a
-      // blood bag integrates its absence, which is exactly what makes a
-      // fridge losing power for a week spoil its contents. The old guard
-      // fired for every Thermal thing and silently under-aged matter.
-      if (
-        MixinApi.isThermalRegulation(self) &&
-        elapsed > D.MAX_REASONABLE_GAP_SEC
-      ) {
-        this.thermalClockStamp = nowS;
-        return;
-      }
+      // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
 
       this._thermalReconciling = true;
       try {

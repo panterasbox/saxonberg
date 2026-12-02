@@ -5,7 +5,6 @@ class: /system/arcana/thing/Wand
 data:
   shortDescription: stubby glass-tipped wand
   keywords: [wand, stubby, glass-tipped, "stubby glass-tipped wand", "glass-tipped wand"]
-  register: indefinite
   longDescription: >
     A short rod of dark wood with a bead of clouded glass set in its tip
     and a cord loop at the butt, made to be carried on a wrist.
@@ -15,7 +14,6 @@ data:
   makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.2
   capacityTau: 300
-  alwaysOn: false
   censusKey: wand
   materialTags: [wood, glass]
   regionTarget: 1

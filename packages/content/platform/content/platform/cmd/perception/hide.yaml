@@ -20,3 +20,5 @@ help: |
 examples:
   - cmd: hide
     note: Slip out of sight where you stand
+validators:
+  - /lib/command/validators/requiresAwake

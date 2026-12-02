@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [share, plough-share, "plough share", ploughshare, plowshare]
   shortDescription: plough share
-  register: indefinite
   longDescription: >-
     A pointed iron blade the shape of a spade turned on its side, worn bright along the cutting edge.
   mass: 4.5

@@ -5,8 +5,6 @@ class: /platform/idea/Condition
 data:
   name: in season
   signature: []
-  progression: null
   resolution:
     by: season
   observableSigns: [restless, bellowing, seeking-the-male]
-  contagion: null

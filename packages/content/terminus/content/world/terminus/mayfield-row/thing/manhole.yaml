@@ -5,7 +5,6 @@ class: /system/energy/thing/LineAccess
 data:
   shortDescription: iron manhole cover
   keywords: [manhole, cover, hatch, line, cable, access, grid]
-  register: indefinite
   longDescription: >-
     A heavy cast-iron cover set flush in the paving, CITY OF TERMINUS raised
     around its rim, with a lifting slot a lineman's bar hooks into — the way

@@ -11,11 +11,9 @@
 class: /trade/glass/idea/reading/IronReading
 data:
   channel: iron
-  kind: fact
   scope: [subject]
   subjectRequires: [CompositionMixin]
   discipline: glasswork
-  instrument: ''
   eyeCeiling: proficient
   improves: >-
     what the glass will come out — whether a sand will take clear ware or

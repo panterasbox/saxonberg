@@ -76,7 +76,9 @@ export default class OperateController extends CommandController<OperateModel> {
     if (!answer.ok) return this.refuse(context, answer);
     const match = answer;
     const op = match.op;
-    const conscious = body.getConsciousness() === 'conscious';
+    // A sleeper counts as awake on the table (sleep D2): the knife wakes.
+    const state = body.getConsciousness();
+    const conscious = state === 'conscious' || state === 'asleep';
 
     // Compute the durative act.
     const rank = CompetenceBand.rank(band);

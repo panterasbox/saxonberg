@@ -9,7 +9,6 @@ class: /platform/thing/Scrap
 data:
   shortDescription: handful of sherds
   keywords: [sherds, sherd, potsherd, potsherds, broken, pieces, shards]
-  register: indefinite
   longDescription: >-
     Sharp-edged pieces of fired clay, the glaze still bright on some of
     them and the break showing the body beneath.

@@ -13,7 +13,6 @@ data:
   # ⚠ `"force pump"` is the printed name, so it is a keyword too.
   keywords: [pump, handle, barrel, cylinder, plunger, "force pump"]
   shortDescription: force pump
-  register: indefinite
   longDescription: >-
     A long iron barrel meant to stand down in the shaft, with a rod coming
     up out of it to a rocking handle on a frame. The pipe leaves it from

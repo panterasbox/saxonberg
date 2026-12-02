@@ -4,7 +4,6 @@ class: /platform/thing/Flag
 data:
   shortDescription: Terminus ensign
   keywords: [flag, ensign, colors, "terminus ensign"]
-  register: indefinite
   longDescription: >-
     A square of gray bunting with a white tower sewn over three wavy bars of
     blue, its hoist bound with tarred line.

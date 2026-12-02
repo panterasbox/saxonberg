@@ -4,7 +4,6 @@ data:
   censusKey: spirit:old-hollis
   shortDescription: "bottle of Old Hollis"
   keywords: [old-hollis, hollis, whiskey, bottle, spirit, old, "bottle of old hollis"]
-  register: indefinite
   longDescription: "A red-labelled bottle of Old Hollis whiskey \u2014 cheap, cheerful, proud of it. The fine print says the liquid is Veshko's."
   category: spirit-bottle
   interiorBulk: true
@@ -12,6 +11,5 @@ data:
   interiorMaterial: /trade/distilling/idea/material/whiskey
   interiorAmount: 0.75
   closure: sealed
-  gradeBand: fair
   brand: old-hollis
   materialTags: ["spirit", "whiskey"]

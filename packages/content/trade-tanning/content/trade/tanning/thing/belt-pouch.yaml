@@ -6,7 +6,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: leather belt pouch
   keywords: [pouch, "belt pouch", leather, "leather belt pouch"]
-  register: indefinite
   longDescription: >
     A small pouch of stiff leather with a flap that tucks under a strap,
     and a loop on the back for a belt.

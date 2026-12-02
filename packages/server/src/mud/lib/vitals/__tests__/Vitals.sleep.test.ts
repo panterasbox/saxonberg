@@ -1,0 +1,234 @@
+/**
+ * ⭐ Asleep — the third state of consciousness (sleep D1–D3). A body
+ * reads `asleep` while an affliction declaring `sleep` is active, LAST
+ * before `conscious`, so a deeper state always wins. A sleeper still feels
+ * pain, keeps its grip and counts as awake on the operating table; harm
+ * wakes it, a poison does not; a species that does not sleep cannot.
+ */
+
+import '../../../../test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { Creature } from '../../creature/Creature';
+import Species from '../../../platform/idea/species/Species';
+import BodyPlan from '../../../platform/idea/species/BodyPlan';
+import Condition from '../../../platform/idea/Condition';
+import { StuffApi } from '../../../api/stuff';
+import { TemplatePaths } from '../../paths';
+import { Quantity } from '../../quantity';
+import { Postures } from '../../slot/Postured';
+import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
+import { standMaterials, TEST_TISSUES } from '../../material/__tests__/materials';
+import { setFlatParts } from '../../species/__tests__/flat-body';
+import { NamedMixin } from '../../description/Named';
+import { SensorMixin } from '../../message/Sensor';
+import type { MessageFrame } from '@saxonberg/types';
+import requiresAwake from '../../command/validators/requiresAwake';
+import requiresConscious from '../../command/validators/requiresConscious';
+
+const KNOCKOUT = '/platform/idea/Condition/test/sleep-knockout';
+const VENOM = '/platform/idea/Condition/test/sleep-venom';
+
+function seedRow(path: string, signature: unknown[]): void {
+  if (StuffApi.findByTemplatePath(path)) return;
+  const c = makeStuff(() => new Condition());
+  c.setSignature(signature as never);
+  stampTemplatePathForTest(c, path);
+}
+
+/** A body with a name and senses (the Avatar's Named + Sensor), for the
+ * name that wakes and the room it no longer hears. */
+class NamedCreature extends SensorMixin(NamedMixin(Creature)) {
+  public got: MessageFrame[] = [];
+  protected override handleMessage(f: MessageFrame): void {
+    this.got.push(f);
+  }
+}
+
+let seq = 0;
+function person(opts: { sleeps?: boolean; named?: boolean } = {}): Creature {
+  const id = seq++;
+  const plan = makeStuff(() => new BodyPlan());
+  plan.setName('sleep-person');
+  setFlatParts(plan, [
+    { key: 'body.torso', parent: null, tissues: [] },
+    { key: 'body.head', parent: 'body.torso', tissues: [] },
+    { key: 'body.arm.left', parent: 'body.torso', tissues: [] },
+    { key: 'body.arm.left.hand', parent: 'body.arm.left', serves: ['manipulation'], tissues: [] },
+  ]);
+  stampTemplatePathForTest(plan, `/stuff/idea/species/BodyPlan/sleep-${id}`);
+  const species = makeStuff(() => new Species());
+  species.setBodyPlan(plan);
+  if (opts.sleeps === false) species.setSleeps(false);
+  stampTemplatePathForTest(species, `/stuff/idea/species/test/sleep-${id}`);
+  const c = makeStuff(() => (opts.named ? new NamedCreature() : new Creature()));
+  c.setSpecies(species);
+  return c;
+}
+
+function lieDown(c: Creature): void {
+  c.setPosture(Postures.Lie);
+}
+
+describe('asleep — a state of consciousness', () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    standMaterials(TEST_TISSUES);
+    seedRow(TemplatePaths.dormancyAsleep, [{ kind: 'sleep' }]);
+    seedRow(KNOCKOUT, [{ kind: 'sedation', atStage: 0 }]);
+    seedRow(VENOM, [{ kind: 'pain', perSeverity: 0.5, character: 'a burning ache' }]);
+    seedRow('/platform/idea/Condition/circulation/hypovolemic-shock', []);
+  });
+  afterEach(() => StuffApi.clearAll());
+
+  it('lying down, sleep reads asleep; wake reads conscious again', () => {
+    const c = person();
+    lieDown(c);
+    expect(c.fallAsleep()).toEqual({ ok: true });
+    expect(c.getConsciousness()).toBe('asleep');
+    expect(c.wake('self')).toEqual({ ok: true });
+    expect(c.getConsciousness()).toBe('conscious');
+  });
+
+  it('sitting is allowed; standing and mounted are refused', () => {
+    const c = person();
+    expect(c.fallAsleep()).toMatchObject({ ok: false, reason: 'sleep-standing' });
+    c.setPosture(Postures.Mounted);
+    expect(c.fallAsleep()).toMatchObject({ ok: false, reason: 'sleep-standing' });
+    c.setPosture(Postures.Sit);
+    expect(c.fallAsleep().ok).toBe(true);
+  });
+
+  it('refuses a second sleep, and a wake of the awake', () => {
+    const c = person();
+    expect(c.wake('self')).toMatchObject({ ok: false, reason: 'not-asleep', facts: { self: 'yes' } });
+    lieDown(c);
+    c.fallAsleep();
+    expect(c.fallAsleep()).toMatchObject({ ok: false, reason: 'asleep' });
+  });
+
+  it('a body that does not sleep cannot', () => {
+    const c = person({ sleeps: false });
+    lieDown(c);
+    expect(c.doesSleep()).toBe(false);
+    expect(c.fallAsleep()).toMatchObject({ ok: false, reason: 'does-not-sleep' });
+    expect(c.getConsciousness()).toBe('conscious');
+  });
+
+  it('the answer is the deepest true state: sedation and blood loss read under asleep', () => {
+    const c = person();
+    lieDown(c);
+    c.fallAsleep();
+    c.afflict({ kind: 'affliction', templatePath: KNOCKOUT, stage: 0, elapsed: 0 });
+    expect(c.getConsciousness()).toBe('unconscious');
+    const k = c.getConditions().find((x) => x.kind === 'affliction' && x.templatePath === KNOCKOUT)!;
+    c.relieve(k);
+    expect(c.getConsciousness()).toBe('asleep');
+    const band = c.getVitalBand('bloodVolume');
+    c.setVitalSign('bloodVolume', Quantity.of(band.baseline * 0.5, 'L'));
+    expect(c.getConsciousness()).toBe('unconscious');
+  });
+
+  it('harm wakes a sleeper; a poison does not', () => {
+    const c = person();
+    lieDown(c);
+    c.fallAsleep();
+    c.afflict({ kind: 'affliction', templatePath: VENOM, stage: 0, elapsed: 0 });
+    expect(c.getConsciousness()).toBe('asleep');
+    c.afflict({ kind: 'trauma', type: 'contusion', site: 'body.arm.left', severity: 1 });
+    expect(c.getConsciousness()).toBe('conscious');
+  });
+
+  it('a sleeper still feels pain', () => {
+    const c = person();
+    lieDown(c);
+    c.afflict({ kind: 'trauma', type: 'laceration', site: 'body.arm.left', severity: 1.5 });
+    const awake = c.feltPain().band;
+    c.fallAsleep();
+    expect(awake).not.toBe('none');
+    expect(c.feltPain().band).toBe(awake);
+  });
+
+  it('the asleep record round-trips with the conditions', () => {
+    const c = person();
+    lieDown(c);
+    c.fallAsleep();
+    const saved = JSON.parse(JSON.stringify(c.getConditions()));
+    const d = person();
+    d.setConditions(saved);
+    expect(d.getConsciousness()).toBe('asleep');
+  });
+});
+
+
+function said(text: string, db: number, extra: Partial<MessageFrame> = {}): MessageFrame {
+  return {
+    id: `f-${seq++}`,
+    topic: 'speech.vocal',
+    body: text,
+    payload: { text },
+    meta: { timestamp: 0, modality: 'hearing', acousticDb: db } as MessageFrame['meta'],
+    ...extra,
+  } as MessageFrame;
+}
+
+describe("asleep — a sleeper's senses, and the body taken (sleep D4, D5)", () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    standMaterials(TEST_TISSUES);
+    seedRow(TemplatePaths.dormancyAsleep, [{ kind: 'sleep' }]);
+  });
+  afterEach(() => StuffApi.clearAll());
+
+  function sleeper(): { c: NamedCreature; got: MessageFrame[] } {
+    const c = person({ named: true }) as NamedCreature;
+    c.setName('ada');
+    lieDown(c);
+    c.fallAsleep();
+    c.got.length = 0;
+    return { c, got: c.got };
+  }
+
+  it('the room is dropped: an unrelated say, an emote, a broadcast', () => {
+    const { c, got } = sleeper();
+    c.onMessage(said('the kettle is on', 60));
+    c.onMessage({ id: 'e', topic: 'act.emote', body: 'Bo waves.', meta: { timestamp: 0 } } as MessageFrame);
+    c.onMessage({ id: 'b', topic: 'session.notice', body: 'The world restarts soon.', meta: { timestamp: 0 } } as MessageFrame);
+    expect(got).toEqual([]);
+    expect(c.getConsciousness()).toBe('asleep');
+  });
+
+  it("a self cue passes; a DM over the aether passes", () => {
+    const { c, got } = sleeper();
+    c.onMessage({ id: 's', topic: 'self.body', body: 'You are weary.', tags: ['audience:actor'], meta: { timestamp: 0 } } as MessageFrame);
+    c.onMessage({ id: 'd', topic: 'speech.comms', body: 'hi', meta: { timestamp: 0, modality: 'verbal-esp' } } as MessageFrame);
+    expect(got.map((f) => f.id)).toEqual(['s', 'd']);
+    expect(c.getConsciousness()).toBe('asleep');
+  });
+
+  it('your name said aloud wakes you; whispered, or inside another word, it does not', () => {
+    const { c, got } = sleeper();
+    c.onMessage(said('psst, ada', 30));
+    c.onMessage(said('the adage holds', 60));
+    expect(c.getConsciousness()).toBe('asleep');
+    expect(got).toEqual([]);
+    c.onMessage(said('Ada, wake up', 60));
+    expect(c.getConsciousness()).toBe('conscious');
+    expect(got.some((f) => f.body === 'Ada, wake up')).toBe(true);
+  });
+
+  it('requiresAwake refuses a sleeper only; requiresConscious words the asleep case', () => {
+    const awake = person();
+    expect(requiresAwake({ commandGiver: awake } as never)).toBeUndefined();
+    const { c } = sleeper();
+    expect(requiresAwake({ commandGiver: c } as never)).toBe('You are asleep.');
+    expect(requiresConscious({ commandGiver: c } as never)).toBe('You are asleep.');
+  });
+
+  it('a sleeper cannot shake another awake', () => {
+    const { c: a } = sleeper();
+    const { c: b } = sleeper();
+    expect(b.wake('shaken', a)).toMatchObject({ ok: false, reason: 'shaker-asleep' });
+    expect(b.getConsciousness()).toBe('asleep');
+  });
+});

@@ -8,7 +8,6 @@ class: /trade/smithing/thing/Stock
 data:
   shortDescription: copper ingot
   keywords: [ingot, copper, bar, billet]
-  register: indefinite
   longDescription: >-
     A rough bar of red metal, still carrying the shape of the sand it was
     poured into and a bloom of black scale down one face.

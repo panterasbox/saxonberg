@@ -7,7 +7,6 @@ class: /platform/thing/WaterHose
 data:
   shortDescription: length of rubber hose
   keywords: [hose, "rubber hose", tube, rubber]
-  register: indefinite
   longDescription: >
     A coil of black rubber hose as thick as a thumb, that kinks if you bend
     it too hard and straightens when you let it go.

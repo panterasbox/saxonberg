@@ -5,7 +5,6 @@ class: /platform/thing/equipment/Pack
 data:
   shortDescription: leather bumbag
   keywords: [bumbag, pouch, "waist pouch", leather, "leather bumbag"]
-  register: indefinite
   longDescription: >
     A curved leather pouch on a strap that buckles round the waist, the
     flap held down by a brass stud.

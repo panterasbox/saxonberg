@@ -14,9 +14,6 @@ data:
   channel: response
   kind: preview
   scope: [subject]
-  discipline: ""
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     what a made thing will do before anybody is hurt by it
   stakes: >-

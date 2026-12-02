@@ -14,6 +14,7 @@ help: |
   taste.
 validators:
   - /lib/command/validators/requiresTaste
+  - /lib/command/validators/requiresAwake
 args:
   - name: target
     type: object

@@ -8,7 +8,6 @@ data:
   shortDescription: ash-glaze tub
   # ⚠ Never bare `ash`: `put ash in ash tub` must bind the ASH to the ash.
   keywords: [tub, "ash tub", "ash-glaze tub", "glaze tub"]
-  register: indefinite
   longDescription: >-
     A lidded oak tub crusted grey-green round the rim, a paddle across it.
   _materialPath: /stuff/idea/material/wood/oak

@@ -4,7 +4,6 @@
 class: /platform/thing/UnboundedReceptacle
 data:
   shortDescription: formless vessel
-  register: indefinite
   keywords: [vessel, receptacle]
   # ⚠⚠ AN INTERIOR, and the row shipped without one (found by the dairy
   # drive). This is the transient SOURCE a take pours N litres out of

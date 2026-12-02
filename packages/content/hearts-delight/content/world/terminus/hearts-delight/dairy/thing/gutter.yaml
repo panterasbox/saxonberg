@@ -4,7 +4,6 @@ class: /platform/thing/Thing
 data:
   shortDescription: gutter
   keywords: [gutter, muck, channel]
-  register: indefinite
   longDescription: >-
     A brick channel along the foot of the stalls, swilled twice a day and never
     quite clean.

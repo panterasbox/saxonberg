@@ -17,7 +17,6 @@ class: /trade/forestry/thing/Panel
 data:
   shortDescription: panel of coppiced hazel
   keywords: [panel, coppice, hazel, stools, cant]
-  register: indefinite
   longDescription: |
     A block of hazel stools set out in rough rows, all cut to the same knuckle in the same year and all standing at the same height because of it. The ground between them is a litter of old chips and last season's tops.
   _materialPath: /stuff/idea/material/wood/hazel

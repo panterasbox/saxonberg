@@ -13,12 +13,10 @@ data:
   censusKey: spirit:bitter-liqueur
   shortDescription: bottle of bitter liqueur
   keywords: [amaro, bottle, liqueur, bitter, spirit, "bottle of bitter liqueur"]
-  register: indefinite
   longDescription: A dark bottle of bitter liqueur with a florid old label.
   category: spirit-bottle
   interiorBulk: true
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/bitter-liqueur
   interiorAmount: 0.75
-  gradeBand: fair
   materialTags: [spirit, liqueur, bitter-liqueur]

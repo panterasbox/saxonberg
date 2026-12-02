@@ -40,9 +40,6 @@ const DAY = 86_400;
 /** A fed, watered body somebody owns — integrates every gap. */
 class FedCreature extends Creature {
   public ration = 55;
-  protected override integratesLongAbsence(): boolean {
-    return true;
-  }
   protected override basalDrain(stepMin: number): void {
     super.basalDrain(stepMin);
     const sat = this.getReserve('satiation')?.current.rawValue() ?? 0;

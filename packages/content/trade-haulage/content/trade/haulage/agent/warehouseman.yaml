@@ -17,7 +17,6 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   keywords: [warehouseman, clerk, counter]
   shortDescription: warehouseman
   register: definite

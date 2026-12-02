@@ -13,7 +13,6 @@ class: /platform/thing/Tool
 data:
   keywords: [auger, bit, brace, "tapping auger"]
   shortDescription: tapping auger
-  register: indefinite
   longDescription: >-
     A spoon-bit auger with a cross handle, the bit about the thickness of
     your little finger and polished bright from use. It cuts a clean hole

@@ -13,7 +13,6 @@ class: /trade/carpentry/thing/Blank
 data:
   shortDescription: riven blank
   keywords: [blank, blanks, riven-blank, "riven blank", riven]
-  register: indefinite
   longDescription: |
     A split length of wood a little longer than a forearm, roughly squared by the froe, the grain running straight from one end to the other.
   _materialPath: /stuff/idea/material/wood/ash

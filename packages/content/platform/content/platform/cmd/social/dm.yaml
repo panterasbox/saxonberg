@@ -17,6 +17,10 @@ help: |
   it is held, never lost: you're told why and how to fix it, and it
   goes the moment you can send. Messages to you that couldn't arrive
   wait the same way, under "While you were away…".
+
+  Asleep, a phone needs eyes: what you send and what comes in wait
+  until you wake. An implant, a worn headset, or being attuned by
+  nature needs none — you can `dm` in your sleep.
 examples:
   - cmd: dm alice bob the plan is set
     note: Message several people; they share an ad-hoc thread

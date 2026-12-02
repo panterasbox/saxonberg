@@ -7,7 +7,6 @@ class: /platform/thing/Tool
 data:
   keywords: [rose, compass-rose, "compass rose", "compass card"]
   shortDescription: compass rose
-  register: indefinite
   longDescription: >-
     A disc of stiffened rag paper printed with a compass rose and ruled
     round its rim in single degrees, every tenth one numbered.

@@ -45,4 +45,3 @@ data:
     # six, then it clears itself and you are exactly who you were.
     atStage: 12
   observableSigns: [unsteady, hollow, newly-made]
-  contagion: null

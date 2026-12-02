@@ -16,4 +16,3 @@ data:
   resolution:
     by: time
   observableSigns: [vertigo, bleeding-ear, unsteady]
-  contagion: null

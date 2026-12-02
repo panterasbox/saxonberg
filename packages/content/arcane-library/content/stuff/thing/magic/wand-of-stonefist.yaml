@@ -6,7 +6,6 @@ class: /system/arcana/thing/Wand
 data:
   shortDescription: squat granite-capped rod
   keywords: [wand, rod, granite, stonefist]
-  register: indefinite
   longDescription: >
     A short, heavy rod capped with a knuckle of grey granite. It sits in
     the hand like a thing that wants to be swung.
@@ -14,7 +13,6 @@ data:
   makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.4
   capacityTau: 900
-  alwaysOn: false
   censusKey: wand
   materialTags: [stone, wood]
   regionTarget: 2

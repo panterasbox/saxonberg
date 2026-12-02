@@ -18,7 +18,6 @@ class: /trade/smelting/thing/Bloom
 data:
   shortDescription: iron bloom
   keywords: [bloom, iron, sponge, mass]
-  register: indefinite
   longDescription: >-
     A lump the size of a loaf and the wrong weight for it, grey where it
     is iron and glassy black where it is not, pocked all over with holes

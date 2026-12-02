@@ -82,6 +82,15 @@ export const BIOLOGICAL_RESERVE_KEYS = [
 ] as const;
 
 /**
+ * ⭐ The sleep reserve's key (sleep D7) — 100 is fully slept, 0 exhausted
+ * (and nothing worse: it has no floor effect). Installed on every person
+ * (`Character`: players and the Cast), not in {@link Reserve.defaultBiological}:
+ * an animal would carry a need nothing lets it meet yet
+ * (organism-sleep-slate).
+ */
+export const SLEEP_RESERVE_KEY = 'sleep';
+
+/**
  * The runtime value — a reserve with real-units capacity + current.
  * A value class (peer of `Quantity` / `Light`): immutable readonly
  * fields set through the constructor. Built via `new Reserve(...)` or

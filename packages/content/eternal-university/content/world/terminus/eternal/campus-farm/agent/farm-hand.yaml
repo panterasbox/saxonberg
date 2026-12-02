@@ -12,7 +12,6 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
-  lifecycleState: alive
   name: Maud Hollis
   keywords: [maud, hollis, hand, "farm hand"]
   shortDescription: weathered farm hand

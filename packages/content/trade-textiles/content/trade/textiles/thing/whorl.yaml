@@ -7,7 +7,6 @@ class: /platform/thing/Tool
 data:
   keywords: [whorl, whorls, spindle-whorl, "spindle whorl"]
   shortDescription: slate spindle whorl
-  register: indefinite
   longDescription: >-
     A disc of grey slate the width of a palm, ground round at the rim and
     bored through the centre, one face scratched with a ring of notches.

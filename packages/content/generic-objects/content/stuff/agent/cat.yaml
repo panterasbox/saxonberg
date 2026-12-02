@@ -12,11 +12,10 @@
 # reach it after you step back, which is the ladder: food on the ground,
 # then food from the hand, then a hand, then it follows you.
 class: /platform/agent/KeptAnimal
+extends: /stuff/agent/animal
 data:
   _speciesPath: /stuff/idea/species/cat
-  lifecycleState: alive
   shortDescription: thin cat
-  register: indefinite
   primaryKeyword: cat
   keywords: [cat, thin, stray, moggy]
   longDescription: >-

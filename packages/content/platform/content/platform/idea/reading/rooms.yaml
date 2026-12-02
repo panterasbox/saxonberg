@@ -10,11 +10,7 @@
 class: /platform/idea/reading/RoomsReading
 data:
   channel: rooms
-  kind: fact
   scope: [here]
-  discipline: ""
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     what a place is short of before you furnish it — which room it already
     is, by what, and who owes its upkeep

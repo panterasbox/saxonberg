@@ -3,13 +3,11 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: flask of lye
   keywords: [lye, jar, flask, "flask of lye"]
-  register: indefinite
   longDescription: A stoppered stone flask, its label a skull scratched into the glaze.
   interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/fuel/idea/material/lye
   interiorAmount: 0.5
-  closure: liquidTight
   _materialPath: /stuff/idea/material/ceramic/earthenware
   mass: 0.8
   # ⭐ (ceramics S1, M6) A fused lead glaze — glossy, and (M7) it gives

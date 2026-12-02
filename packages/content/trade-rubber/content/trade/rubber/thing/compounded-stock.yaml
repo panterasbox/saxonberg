@@ -6,7 +6,6 @@ class: /platform/thing/Casting
 data:
   shortDescription: lump of compounded rubber
   keywords: [stock, compound, "compounded rubber", rubber, lump]
-  register: indefinite
   longDescription: |
     A grey-brown lump of rubber milled through with yellow sulfur, tacky to
     the touch and smelling faintly of matches.

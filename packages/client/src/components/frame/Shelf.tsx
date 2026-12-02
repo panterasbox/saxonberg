@@ -149,7 +149,7 @@ export const SHELF_CATALOGUE: readonly ShelfRow[] = [
   {
     id: "body",
     label: "BODY",
-    desc: "what your body is telling you — breath, hunger, thirst, pain",
+    desc: "what your body is telling you — breath, hunger, thirst, pain, sleep",
     // ⭐ Live from the nutrition-and-fitness build: `bodyState` on the
     // self card, poked when a band turns over. Words, never a gauge.
     source: "live",
@@ -356,11 +356,14 @@ export function figureFor(
       // The breath word leads; hunger and thirst only when they are
       // saying something. `fresh · fed · fine` would be three words of
       // nothing, and *fresh* is the whole of it.
-      const parts = [b.breath];
+      // ⭐ Asleep (sleep D8) leads when it is true.
+      const parts = b.asleep ? ["asleep", b.breath] : [b.breath];
       if (b.hunger !== "full" && b.hunger !== "fed") parts.push(b.hunger);
       if (b.thirst !== "fine") parts.push(b.thirst);
       // ⭐ Pain (pain D9) rides only while there is some.
       if (b.pain) parts.push(b.pain);
+      // ⭐ Sleepiness (sleep D8) — drowsy · weary · exhausted — the same.
+      if (b.sleepiness) parts.push(b.sleepiness);
       return { state: "live", value: parts.join(" · ") };
     }
     default:

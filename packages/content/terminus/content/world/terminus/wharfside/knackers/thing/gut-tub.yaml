@@ -4,7 +4,6 @@ class: /platform/thing/Thing
 data:
   shortDescription: gut tub
   keywords: [tub, gut, guts, offal]
-  register: indefinite
   longDescription: >-
     A half-barrel by the wall, black with old blood, waiting on the cart.
   fixedInPlace: true

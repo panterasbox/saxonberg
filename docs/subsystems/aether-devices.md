@@ -231,3 +231,4 @@ starting brand (lineage-slate).
   closing the first deferred seam; the app store became `app-listing` documents a pack publishes
   (`AppStore`, `TemplateApi.appStore()`), `offersApps` deleted; the first lending app is
   **Broadcast** (`program` + `rodney`).
+- **Sleep build (2026-11-30, MR !756).** Asleep, a phone (`manifestsAs: read`) holds both ways — the send refusal gains `asleep` (`reasons/aether-asleep.yaml`); an implant, a worn headset or attunement sends and receives. `AETHER_MODALITIES` and `AETHER_MESSAGE_TOPICS` live on `lib/message/Aether.ts`. See [sleep.md](./sleep.md).

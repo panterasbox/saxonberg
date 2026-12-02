@@ -15,7 +15,6 @@ class: /trade/textiles/thing/ClothBolt
 data:
   shortDescription: bolt of linen
   keywords: [bolt, cloth, web, length, linen]
-  register: indefinite
   # ⚠⚠ NOT `linen`. `line` is a PREFIX of it, and the resolver matches on
   # prefixes — so a spinner holding both line and this answered `spin
   # line` with THIS, and the mill deadlocked at
@@ -27,4 +26,3 @@ data:
   _materialPath: /stuff/idea/material/textile/linen
   mass: 2
   constructionForm: /platform/fabrics/woven
-  gradeBand: fair

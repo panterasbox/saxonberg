@@ -14,7 +14,6 @@ class: /platform/thing/equipment/Weapon
 data:
   shortDescription: flail
   keywords: [flail]
-  register: indefinite
   longDescription: >
     A spiked head on a length of chain. Its blow whips round a shield's
     edge and can't be parried away — but the same chain that makes it

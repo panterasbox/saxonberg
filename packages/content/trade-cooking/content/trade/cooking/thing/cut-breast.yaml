@@ -11,12 +11,10 @@ class: /platform/thing/Cut
 data:
   shortDescription: breast
   keywords: [breast, cut]
-  register: indefinite
   longDescription: >-
     The whole pale breast off a bird, close-grained and dry-looking.
   _materialPath: /stuff/idea/material/tissue/muscles/breast-white
   tissues:
     - /stuff/idea/material/tissue/muscles/breast-white
-  cutting: boneless
   difficulty: easy
   mass: 1.0

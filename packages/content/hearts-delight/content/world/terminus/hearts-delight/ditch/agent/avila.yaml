@@ -5,12 +5,10 @@ class: /platform/agent/Cast
 extends: /stuff/agent/person
 data:
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   name: Rosa Avila
   keywords: [rosa, avila, irrigator, farmer]
   pronouns: she
   shortDescription: wiry irrigator with a lantern hooked on her belt
-  register: indefinite
   longDescription: >-
     A wiry, sunburnt woman with a lantern hooked on her belt and a shovel
     over her shoulder, who has the look of somebody who does most of her

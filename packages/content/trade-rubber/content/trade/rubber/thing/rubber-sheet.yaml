@@ -5,7 +5,6 @@ class: /platform/thing/Thing
 data:
   shortDescription: sheet of rubber
   keywords: [sheet, "rubber sheet", rubber, mat]
-  register: indefinite
   longDescription: >
     A flat black sheet of cured rubber, a finger thick, that rolls up and
     springs back flat.

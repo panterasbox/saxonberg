@@ -6,7 +6,6 @@ class: /platform/thing/Tool
 data:
   keywords: [blade, sword-blade, "sword blade"]
   shortDescription: sword blade
-  register: indefinite
   longDescription: >-
     A straight double-edged blade drawn down to a narrow tang, the tang
     longer than your hand and threaded at its end. Without a hilt it is

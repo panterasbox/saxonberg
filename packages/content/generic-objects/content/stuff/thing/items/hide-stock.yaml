@@ -5,7 +5,6 @@ class: /platform/thing/Good
 data:
   shortDescription: folded tanned hide
   keywords: [hide, leather, skin, folded, tanned]
-  register: indefinite
   longDescription: |
     A supple tanned hide folded square, edges trimmed, smelling of the tannery.
   _materialPath: /stuff/idea/material/organic/leather

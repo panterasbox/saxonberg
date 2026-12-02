@@ -12,7 +12,6 @@ class: /trade/farming/thing/Rick
 data:
   shortDescription: hay rick
   keywords: [rick, hayrick, hay-rick, "hay rick"]
-  register: indefinite
   longDescription: >-
     A stack of hay built up square on a bed of brush to keep it off the
     wet ground, its top raked down and thatched against the rain. Bales

@@ -31,6 +31,8 @@ examples:
     note: Examine one object up close
   - cmd: look --peek sign
     note: Read the sign without changing focus
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   # ⭐ ONE thing (maritime revision 2′): *what is this like?* A name that
   # matches several asks which (`onExcess: prompt`); a SET (`look ~horizon`,

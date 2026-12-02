@@ -97,8 +97,8 @@ strays; it is gone, because the world now keeps its cast alive honestly
 (see the history note below). A neglect death of a body nobody is playing
 is reported on its row's `content-error` channel, naming the place.
 
-⭐ It is metabolism's own line (`integratesLongAbsence`: *starving the
-world's cast would be a bug rather than a lesson*) carried to the short
+⭐ It is metabolism's own line (*starving the world's cast would be a
+bug rather than a lesson*) carried to the short
 gaps, because nothing in the world takes a Cast home at night, lights its
 fire or brings it water. Found by the soak lane (2026-11-26): once resident
 bodies integrated continuously, a running world lost its whole cast — the
@@ -157,12 +157,12 @@ Slow deaths leave the longest chance that someone reaches you.
 > easy, because it is the part that got written up.
 
 **The single most load-bearing divergence in this build.** Every other arm
-of `reconcileConditions` freezes while a player is linkdead and drops any
-gap longer than `MAX_REASONABLE_GAP_SEC`, so that being away never costs
-you anything. Applied to the dying clock, that same kindness makes Alt-F4 a
+of `reconcileConditions` freezes while a player is linkdead, so that
+being away never costs you anything (a long gap was also dropped until
+sleep D14 retired the far-past guard). Applied to the dying clock, that same kindness makes Alt-F4 a
 cure for death.
 
-So the dying arm opts out of **both**, commented loudly at the site.
+So the dying arm opts out of the freeze, commented loudly at the site.
 `Vitals.dying-disconnect.test.ts` pins it, and deliberately exercises a
 *bleeding* body in the same fixture: if someone ever "fixes" the divergence
 by copying the adjacent `if (linkdead)` block, the freeze assertions still
@@ -179,10 +179,10 @@ is at `beginDying` now; a reader that needs the expiry in the same
 dispatch asks `getDyingRemainingSec()` (the expiry's `ConditionApi.die`
 fires async, a beat later) and treats a window with nothing left as dead.
 
-The far-past guard is skipped for the same reason. Elsewhere a huge elapsed
-gap produces an absurd result, so it is dropped; here it produces the
-*correct* one — you were dying, nobody came, and the reading resolves that
-when someone finally looks.
+A long gap is honored for the same reason (the far-past guard that once
+dropped one elsewhere is retired, sleep D14): it produces the *correct*
+answer — you were dying, nobody came, and the reading resolves that when
+someone finally looks.
 
 ### Dying is incapacitation
 
@@ -1066,3 +1066,90 @@ places a hand may use and the towns' commons, `fends`), not by a rule. A body
 nobody is playing that dies of neglect is reported once on its row's
 `content-error` channel (`errors`), naming the place (D16), and that is how
 the next gap in a post's supply is found.
+
+## Pitfalls
+
+Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).
+
+### Persisting death as a dead lifecycle on a player body
+> **ap** · reach `local:mortality` · guard `judgment` · caught `after-merge` · live
+> **Rule:** Don't let lifecycleState 'dead' persist on a body a player re-enters — record death on the identity (Avatar.mortalArc).
+
+**Don't.** Never let `lifecycleState: 'dead'` round-trip through
+`holder_snapshots` for a body a player re-enters.
+
+**Why.** `lifecycleState` is a declared persistent field on
+`OrganismMixin`, so it captures and materializes like any other. A restored
+dead body cannot act — `requiresAnimate` refuses every verb — and the dead
+state is itself what gets restored, so the next login restores it again,
+forever. This was a live defect: a player who died was permanently bricked.
+
+**Instead.** Record the death on the **identity**, as `Avatar.mortalArc`.
+The two look alike and behave oppositely: arc position always has
+re-embodiment as an exit; a dead lifecycle on a body is a dead end. It must
+still be durable — without it, logging out would mint a fresh body and
+death would cost nothing.
+
+Non-player organisms are unaffected: a dead plant or beast legitimately
+persists as dead, because nothing is waiting to re-enter it.
+
+### `!isDead()` or `isAlive()` where you mean "is this a living body?"
+> **ap** · reach `local:mortality` · guard `judgment` · caught `drive` · live
+> **Rule:** Don't gate living processes on !isDead() or isAlive() — use isLivingBody(), which handles undead and unhydrated state.
+
+**Don't.** Both spellings are wrong for a survival driver, and each has
+already caused a real defect.
+
+```ts
+if (host.getLifecycleState() === 'dead') return;   // misses `undead`
+if (!host.isAlive()) return;                       // catches unhydrated ''
+```
+
+**Why.** `undead` is animate *without* being alive — it is the shade's
+state — so `!isDead()` lets a bodiless self starve, suffocate, freeze and
+die a second time. And `lifecycleState` defaults to the **empty string**,
+so `isAlive()` reads `false` for any body whose state was never hydrated:
+switching metabolism off for fixtures and partially-constructed clones
+alike (this regressed 34 tests when tried).
+
+**Instead.** `Organism.isLivingBody()` — everything runs living processes
+except the two states that explicitly mean it does not.
+
+```ts
+if (!host.isLivingBody()) return;
+```
+
+The reading predicates (`getConditionBand`, `getConsciousness`) are the
+exception: they legitimately ask "is this a corpse", and `=== 'dead'` is
+correct there. See [mortality.md](./mortality.md) § *Reading
+lifecycle state*.
+
+### A `mergeSlice_` for a material fork slice
+> **ap** · reach `local:mortality` · guard `judgment` · caught `suite` · live
+> **Rule:** Don't add a mergeSlice_ for a material fork slice (Vitals, Trauma...) — material state reaches a body only via gated adoptMaterialState.
+
+**Don't.** Never add `mergeSlice_Vitals`, `mergeSlice_Trauma`,
+`mergeSlice_CauseOfDeath` or `mergeSlice_Anatomy` — nor a `mergeSlice_` for
+anything added to `MATERIAL_FORK_SLICES` — to any host.
+
+**Why.** `ForkableMixin.applyForkedState` applies a slice by calling
+`mergeSlice_<Name>` **on the target**. Material body-state travelling that
+route would need such a method on every `VitalsMixin` host, corpse and
+living body alike — and that method is the "trusted mixin escape" the fork
+protocol explicitly forbids. One call and a corpse walks again.
+
+Today the guarantee is structural rather than procedural:
+`forkRuntimeState(corpse, freshBody)` is a **no-op because there is no
+applier to find**. Nobody has to remember a rule; there is nothing to call.
+Adding one `mergeSlice_` silently converts a protocol guarantee into a
+policy someone has to enforce.
+
+**Instead.** Material state reaches a body through
+`Vitals.adoptMaterialState(slices)`, which is gated
+(`FromTemplate('/platform/idea/api/condition')`) so only the death choreography can
+call it, and deliberately **not** named `mergeSlice_` so it stays off the
+protocol.
+
+Pinned by `lib/persistence/__tests__/material-slices.no-merge.test.ts`,
+which walks the prototype chains and fails on any addition. See
+[mortality.md](./mortality.md).

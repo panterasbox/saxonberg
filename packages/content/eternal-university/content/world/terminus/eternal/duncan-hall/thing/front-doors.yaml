@@ -8,12 +8,10 @@
 # open", so the seed reflects that as the initial state. Closing
 # them at runtime via the `close` verb stops light and movement
 # through this boundary per the Door substrate doc.
-class: /platform/thing/Door
 extends: /platform/thing/boundaries/door
 data:
   shortDescription: front doors
   keywords: [doors, front]
-  register: definite
   longDescription: >
     Tall paneled doors of dark wood. The hinges look heavy but
     travel smoothly. Right now they're propped open, letting the

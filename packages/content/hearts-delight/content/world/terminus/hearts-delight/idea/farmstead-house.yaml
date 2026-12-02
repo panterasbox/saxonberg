@@ -3,7 +3,6 @@
 # rooms the plan rooms under its extent — the one farmhouse room. A
 # copy is minted per farm at the holding's wake; this is "the home you
 # hold", the one the ascent gate reads.
-class: /system/residence/idea/HoldingBuilding
 extends: /system/residence/idea/holding-building
 data:
   extent: /world/terminus/hearts-delight/farmstead/place/house

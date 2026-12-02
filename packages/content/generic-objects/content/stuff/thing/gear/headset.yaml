@@ -7,7 +7,6 @@ class: /generic-objects/thing/Headset
 data:
   shortDescription: comms headset
   keywords: [headset, comms, earpiece, aether, "comms headset"]
-  register: indefinite
   longDescription: >
     A brass band that sits over the crown, with a padded cup at one ear
     and a short silvered stalk curving toward the mouth. It hums faintly
@@ -18,4 +17,3 @@ data:
   mass: 0.15
   # An aether host like the implant it is (aether-devices D2): Messages.
   installedApps: [/platform/idea/app/messages]
-  manifestsAs: known

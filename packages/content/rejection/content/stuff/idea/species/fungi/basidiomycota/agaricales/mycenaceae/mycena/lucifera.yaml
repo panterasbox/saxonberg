@@ -36,7 +36,6 @@ data:
   lifecycleStates: ["alive", "dead"]
   sexDeterminationSystem: none
   reproductiveMode: asexual
-  lifespanMin: 0
   lifespanMax: 1
   circadianBand: cathemeral
   diet: saprotrophic

@@ -1,0 +1,11 @@
+# An animal from the kind alone (agent-rows drive step 6): it extends the
+# animal kind and states only which one this is — a species and its words.
+# Its class (a wild animal, `Beast`) and its being alive are the kind's.
+# Placed nowhere; a drive clones it. ⚠ TEST-ONLY.
+extends: /stuff/agent/animal
+data:
+  _speciesPath: /stuff/idea/species/hog
+  keywords: [hog, boar, animal]
+  shortDescription: bristly hog
+  longDescription: >-
+    A bristly hog, rooting at nothing in particular.

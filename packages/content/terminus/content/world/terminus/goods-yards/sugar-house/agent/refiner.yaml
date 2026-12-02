@@ -9,10 +9,8 @@ data:
   keywords: [refiner, boiler, ezra, candlish, apron]
   pronouns: he
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
-  lifecycleState: alive
   alternateNames: [ezra, candlish]
   shortDescription: sweating refiner in a sugar-stiff apron
-  register: indefinite
   longDescription: |
     A thin, red-faced man in a canvas apron gone stiff and brown with sugar, a long skimmer in one hand. He watches the copper the way other men watch weather.
   dispositions:

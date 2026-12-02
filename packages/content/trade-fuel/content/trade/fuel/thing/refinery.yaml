@@ -33,7 +33,6 @@ data:
   # litres of something nobody will buy.
   interiorBulk: true
   interiorCapacity: 320
-  closure: liquidTight
   # ⚠ The column's working heat, and it has to clear the TOP fraction's
   # own gate (the wax comes over at 620 K) or the heavy ends never come
   # off and the schedule's own clamp stops the run early — which is the

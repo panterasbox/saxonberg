@@ -207,8 +207,7 @@ describe("W6b — bodies wake on the game clock", () => {
     absent.setThermalWakeAtS(0); // a body stood up with no wake (a fresh load)
     const before = core(absent);
 
-    jump(24 * 3600); // past MAX_REASONABLE_GAP_SEC, nothing fired
-    expect(24 * 3600).toBeGreaterThan(THERMAL_DEFAULTS.MAX_REASONABLE_GAP_SEC);
+    jump(24 * 3600); // a day, nothing fired
     billed.reconcileThermalRegulation();
     absent.reconcileThermalRegulation();
 
@@ -216,7 +215,10 @@ describe("W6b — bodies wake on the game clock", () => {
     expect(core(absent)).toBeGreaterThan(before); // so was this one: only a player is spared
   });
 
-  it("⭐ a player's body is never billed for a gap — its absence is a logout", () => {
+  // ⭐ Rule changed (sleep D14): this was "a player's body is never billed
+  // for a gap — its absence is a logout". A logout is billed as a night at
+  // the return now (`Avatar.wakeFromAbsence`); a connected body lives its gap.
+  it("⭐ a connected player's body is billed its whole gap (sleep D14)", () => {
     const p = hotDry(() => new PlayerBody() as unknown as RegBody & PlayerBody);
     p.addInteractive({} as unknown as Interactive); // connected
     p.reconcileThermalRegulation();
@@ -225,7 +227,7 @@ describe("W6b — bodies wake on the game clock", () => {
     const before = core(p);
     jump(24 * 3600);
     p.reconcileThermalRegulation();
-    expect(core(p)).toBe(before);
+    expect(core(p)).not.toBe(before);
   });
 
   it("⭐ linkdead disarms and does not re-arm — frozen until the reconnect's re-stamp", () => {

@@ -63,6 +63,8 @@ const EFFECT_KINDS = [
   "clearance",
   // Pain (pain D2) — read by `Vitals.feltPain`, never integrated.
   "pain",
+  // Sleep (sleep D1) — read by `Vitals.getConsciousness`, never integrated.
+  "sleep",
 ];
 
 const CONTENT_DIR = fileURLToPath(new URL("../../content", import.meta.url));

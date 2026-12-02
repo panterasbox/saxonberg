@@ -20,7 +20,6 @@ data:
   # ⚠ `"leather packing"` is the printed name, so it is a keyword too.
   keywords: [packing, seal, leather, cup, "leather packing"]
   shortDescription: leather packing
-  register: indefinite
   longDescription: >-
     A thick cup of oiled leather, cut round and crimped to fit over the
     end of a plunger. It is stiff when dry and swells tight when wet,

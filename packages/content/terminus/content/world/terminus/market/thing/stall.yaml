@@ -18,14 +18,11 @@ class: /trade/shopkeeping/thing/Stock
 data:
   shortDescription: rented stall
   keywords: [stall, counter, trestle]
-  register: indefinite
   longDescription: |
     A trestle under canvas, its boards still pale — rented by the week, chalked with whatever its keeper has to sell.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: []
-  businessPath: ""
   purchasing: terms
   stockLines: []
   prices: {}

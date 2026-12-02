@@ -6,7 +6,6 @@ class: /platform/thing/Receptacle
 data:
   shortDescription: cake of pomace
   keywords: [pomace, cake, marc, skins]
-  register: indefinite
   longDescription: |
     A dense pressed cake of grape skins and stems, still weeping pink at the edges.
   interiorBulk: true

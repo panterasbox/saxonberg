@@ -17,7 +17,6 @@ class: /platform/thing/Tariff
 data:
   shortDescription: mending slate
   keywords: [mending, slate, repairs, tariff]
-  register: indefinite
   longDescription: |
     A slate propped against the anvil's block, chalked in a hand that gave up on neatness some years ago. MENDING, it says, and a figure. Underneath, smaller: NO CREDIT.
   prices:

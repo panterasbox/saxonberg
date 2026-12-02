@@ -19,7 +19,6 @@ class: /system/arcana/thing/Wand
 data:
   shortDescription: slender ashwood wand
   keywords: [wand, slender, ashwood]
-  register: indefinite
   longDescription: >
     A finger-length rod of pale ash, banded at the grip with tarnished
     brass. Held still, it is faintly warm.
@@ -27,7 +26,6 @@ data:
   makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.4
   capacityTau: 900
-  alwaysOn: false
   # ── distribution (D21) ──
   # Material tags weigh PLACE AFFINITY; effect tags are READ from
   # Arcane and never repeated here — a copy would drift from the spell

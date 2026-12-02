@@ -27,7 +27,6 @@
 # ⚠ This row is the PLAIN cask and `charred-cask.yaml` the toasted one.
 # ⭐ The KIND is the commons cask (assembly D10): the bill, the charred
 # profile a re-fire reveals, and the cooper's recipe that makes one.
-class: /platform/thing/Vat
 extends: /stuff/thing/vessel/cask
 data:
   shortDescription: "whiskey cask"
@@ -46,15 +45,7 @@ data:
   # sight. `still-book` and `malt-sack` both carry their two-word form
   # for the same reason; these rows did not.
   keywords: [cask, barrel, oak, whiskey, empty, plain, "plain cask"]
-  register: indefinite
   longDescription: >-
     A plain oak cask on a low stillage, hooped in black iron, the
     bung-hole sitting up and the head stencilled with a date nobody has
     filled in. The staves are pale inside, raised but never fired.
-  category: cask
-  _materialPath: /stuff/idea/material/wood/oak
-  mass: 50
-  interiorBulk: true
-  interiorCapacity: 25
-  closure: liquidTight
-  open: true

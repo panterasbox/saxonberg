@@ -6,7 +6,6 @@ class: /platform/thing/Timber
 data:
   shortDescription: frame bar
   keywords: [frame-bar, "frame bar", lath, laths]
-  register: indefinite
   longDescription: |
     A thin sawn strip of pine about a forearm long, a notch cut in each end so it locks square against its neighbour.
   _materialPath: /stuff/idea/material/wood/pine

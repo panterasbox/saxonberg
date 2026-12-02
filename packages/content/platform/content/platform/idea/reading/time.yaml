@@ -11,11 +11,8 @@
 class: /platform/idea/reading/TimeReading
 data:
   channel: time
-  kind: fact
   scope: [here]
   discipline: awareness
-  instrument: ""
-  eyeCeiling: expert
   improves: >-
     what hour and what date it is
   stakes: >-

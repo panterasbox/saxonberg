@@ -5,9 +5,6 @@
 extends: /stuff/thing/firebrick
 class: /trade/ceramics/thing/Brick
 data:
-  shortDescription: firebrick
-  keywords: [firebrick, brick, firebricks]
-  register: indefinite
   longDescription: >-
     A pale, gritty brick of fireclay, heavier than it looks.
   # ⭐ (ceramics W6, D28) No `_materialPath`: the row inherits the commons

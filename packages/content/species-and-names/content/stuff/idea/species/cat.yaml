@@ -35,7 +35,6 @@ data:
   sexDeterminationSystem: xy
   reproductiveMode: sexual
   adultMass: 4
-  lifespanMin: 0
   lifespanMax: 15
   ageCurve: { weanedAt: 8, matureAt: 120, agedAt: 1300, senescentAt: 1600 }
   circadianBand: crepuscular

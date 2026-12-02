@@ -43,7 +43,6 @@ data:
   resolution:
     by: time
   observableSigns: [nauseous, dizzy, blurred-sighted]
-  contagion: null
   toxinBehavior:
     toxinType: methanol
     absorptionRate: 1.5

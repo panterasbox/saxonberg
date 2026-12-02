@@ -5,8 +5,6 @@ class: /platform/thing/Provision
 data:
   shortDescription: olive
   keywords: [olive, olives, produce]
-  register: indefinite
   longDescription: "A green olive, brine-wet."
   _materialPath: /trade/farming/idea/material/olive
-  gradeBand: fair
   mass: 0.004

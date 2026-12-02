@@ -5,7 +5,6 @@ class: /platform/thing/Bollard
 data:
   shortDescription: bollard
   keywords: [bollard, post, "mooring post"]
-  register: indefinite
   longDescription: >-
     A squat iron post bolted into the edge of the landing, its waist worn
     bright where lines have been dropped over it and hauled taut.

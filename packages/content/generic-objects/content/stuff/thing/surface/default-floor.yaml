@@ -27,7 +27,6 @@ class: /platform/thing/Floor
 data:
   shortDescription: featureless plain floor
   keywords: [floor, ground, featureless, plain, underfoot]
-  register: indefinite
   longDescription: A featureless plain floor.
   # Surface-bulk: an uncapped puddle slot. Spills, over-pours, and
   # open-vessel drain-through pool here as the floor's surface bulk

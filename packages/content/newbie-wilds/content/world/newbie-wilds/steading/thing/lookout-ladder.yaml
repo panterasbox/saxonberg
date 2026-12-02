@@ -16,4 +16,3 @@ data:
     both hands to go up it.
   mass: 25
   axes: [up, down]
-  difficulty: null

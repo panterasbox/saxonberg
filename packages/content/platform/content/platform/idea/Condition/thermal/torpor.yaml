@@ -11,8 +11,6 @@ data:
   signature:
     - { kind: expression, bands: 1 }
     - { kind: reserve, reserve: endurance, pctPerHour: -3 }
-  progression: null
   resolution:
     by: warmth
   observableSigns: [torpid, motionless, cold-to-the-touch]
-  contagion: null

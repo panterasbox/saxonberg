@@ -25,6 +25,7 @@ import {
   type ShipStageReport,
   type GravityReport,
   type AfflictReport,
+  type SoilReport,
   type BodyReport,
   type BodyWoundReport,
   type DaylightPinReport,
@@ -44,6 +45,7 @@ export type {
   ShipStageReport,
   GravityReport,
   AfflictReport,
+  SoilReport,
   BodyReport,
   BodyWoundReport,
   DaylightPinReport,
@@ -224,6 +226,18 @@ export class TestHarnessApi {
    * (anaesthesia) dosed to its top band, any other afflicted at `stage` —
    * and read the body once, so going under happens now (its hands let go).
    */
+  /**
+   * ⭐ Soil a thing that keeps dirt (sleep D17): deposit `amount` of a dirt
+   * kind (`sweat`, or a `/platform/dirt/…` path) on it — the staged twin of
+   * nights slept unwashed in a bed.
+   */
+  @TestOnly('In a test world, soil a thing with `testharness soil <thing> <kind> <amount>`.')
+  public static soil(thing: string, kind: string, amount: number): Promise<SoilReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'soil', () =>
+      logic().soil(thing, kind, amount), { acting: { system: 'test-harness' } },
+    );
+  }
+
   @TestOnly('In a test world, afflict a body with `testharness afflict <body> <condition> [stage]`.')
   public static afflict(body: string, conditionPath: string, stage?: number): Promise<AfflictReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'afflict', () =>

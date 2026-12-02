@@ -43,6 +43,8 @@ examples:
   - cmd: 'sample wheat at the "top end"'
     note: A stem from the stand at one end of a field, to read its roots
 controller: /platform/idea/cmd/inventory/SampleController
+validators:
+  - /lib/command/validators/requiresAwake
 args:
   # ⭐ Unresolved text is the PARAMETER path: `sample "north face"`
   # binds nothing (a face is not an object), so the raw words reach the

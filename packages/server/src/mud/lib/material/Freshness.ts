@@ -50,8 +50,8 @@
  *
  * **Two divergences from `WetMixin`, both deliberate:**
  *
- *   1. **No far-past guard.** Wetness drops a long gap because real
- *      absence never dries you; food rots over the *whole* absence.
+ *   1. **No far-past guard** (none anywhere now: sleep D14); food rots
+ *      over the *whole* absence.
  *      Coming back to a week-old stew is the point.
  *   2. **No linkdead freeze.** An item has no `Interactive`, and a
  *      carried ration does not stop rotting because its owner dropped

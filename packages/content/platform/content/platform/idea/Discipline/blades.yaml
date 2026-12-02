@@ -5,7 +5,6 @@
 class: /platform/idea/Discipline
 data:
   key: blades
-  channel: skill
   label: Blades
   iscedf: "1014"
   specializes:

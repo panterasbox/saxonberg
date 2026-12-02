@@ -5,7 +5,6 @@ class: /platform/thing/Seed
 data:
   shortDescription: packet of cranberry seed
   keywords: [seed, seeds, "cranberry seed", cranberry, packet]
-  register: indefinite
   longDescription: |
     A paper packet of cranberry seed.
   growsIntoPath: /trade/farming/thing/plant/cranberry

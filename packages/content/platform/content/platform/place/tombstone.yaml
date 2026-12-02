@@ -22,6 +22,5 @@ data:
   shortDescription: bare marker
   primaryKeyword: marker
   keywords: [marker, tombstone, stone, nothing]
-  register: indefinite
   longDescription: |
     Bare ground, and a marker standing in it. Whatever was here has been taken down.

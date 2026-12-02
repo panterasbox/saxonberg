@@ -1,15 +1,11 @@
 # The BEDROOM — the archetype with an internal FUNCTION (D10).
 #
-# Sleep is this game's logout state, and the shipped rest model does not
-# stop at disconnect: metabolism recovers by `posture × restQuality`,
-# reconciled on read from a persisted clock stamp. Log out lying on a good
-# bed and tomorrow's reconcile integrates the elapsed hours at THAT BED'S
-# multiplier; log out standing in the street and it integrates at 1.0. The
-# delta between those two is the entire mechanic, and it is why a residence
-# is worth having before condition or decoration exist.
-#
-# Parity, not a bonus: offline time is treated the same as online time,
-# never better, and never worse than the floor.
+# Logout is a night (the sleep build, docs/subsystems/sleep.md): a return
+# bills the time away as at most one night asleep where the body lay, at
+# that place's rest read: the bed (as kept), what you wore, the night's
+# heat. Then basal food and water to a floor. Sign out in a good bed and
+# you slept well; on the street floor, badly. That delta is why a
+# residence is worth having before condition or decoration exist.
 #
 # This is the one archetype expected to earn a class eventually — the
 # mirror's instrumented bedroom is behaviour its contents cannot carry.
@@ -24,7 +20,6 @@ data:
   ambientOpening: window
   shortDescription: bedroom
   keywords: [bedroom, bed, room]
-  register: indefinite
   longDescription: |
     A quiet room with a bed against the far wall and a window that catches the last of the afternoon. There is space for more than this, if you have it.
   # ⚠ A FLUX, read over the room's area — its zone's cell; on a 6 m cell

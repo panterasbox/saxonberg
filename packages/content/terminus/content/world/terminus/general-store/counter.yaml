@@ -23,7 +23,6 @@ data:
   longDescription: |
     A long plank counter worn pale by decades of elbows, and behind it shelves stacked to the ceiling with the honest gear of getting by underground: torches and waterskins, ration packs and a tray of clasp knives, a row of tin lanterns catching the light. Along the back wall, where the ceiling gives them room, stand the furnishings — a bed frame on its end, a pine wardrobe, tables and chairs stacked two deep, and a card of brass sconces hung up like fish. A chalk slate by the till lists the prices in a plain hand. Nothing here is fine; everything here works.
   discipline: scrum
-  attendDurationMs: 0
   staffingPolicy: self-service
   serverPositionKeys: [clerk]
   businessPath: /world/terminus/general-store/business
@@ -236,6 +235,10 @@ data:
     # Low par on purpose: a shop floor is not a warehouse, and the reset
     # sweep tops it back up.
     - { itemTemplatePath: /stuff/thing/fixture/bed, par: 1 }
+    # ⭐ Beside the bed (sleep S15): a bed you can carry for the road, and
+    # the shirt a night's sweat should go into instead of tomorrow's.
+    - { itemTemplatePath: /stuff/thing/gear/bedroll, par: 2 }
+    - { itemTemplatePath: /stuff/thing/clothes/nightshirt, par: 3 }
     - { itemTemplatePath: /stuff/thing/fixture/wardrobe, par: 1 }
     - { itemTemplatePath: /stuff/thing/fixture/table, par: 2 }
     - { itemTemplatePath: /stuff/thing/fixture/armchair, par: 2 }
@@ -592,6 +595,9 @@ data:
     # bed is a week of them. The bed is dearest by design; it is also the
     # one that pays back (`restQuality: 2.0` while you are away).
     /stuff/thing/fixture/bed: 45
+    # A bedroll is a blanket and a pad (sleep S15); a nightshirt is a shirt.
+    /stuff/thing/gear/bedroll: 12
+    /stuff/thing/clothes/nightshirt: 6
     /stuff/thing/fixture/wardrobe: 34
     /stuff/thing/fixture/armchair: 26
     /stuff/thing/fixture/table: 22

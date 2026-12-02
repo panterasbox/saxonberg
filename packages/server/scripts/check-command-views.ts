@@ -39,6 +39,12 @@
  *    a nested stanza. ⭐ The zero is structural: there is no ceiling to
  *    raise, because nesting is not a census being burned down — it was
  *    reversed.
+ * 4. **The sleeper (HARD, zero since sleep W2, D4).** Asleep, the body is
+ *    taken — so every view lists `requiresConscious` or `requiresAwake`
+ *    (top level, or on every subcommand stanza), unless its category is
+ *    one the body never enters ({@link SLEEP_EXEMPT_CATEGORIES}) or its
+ *    verb is on the mind's list ({@link SLEEP_MIND_VERBS}, each with its
+ *    reason). A verb added next month cannot silently work asleep.
  */
 
 import { readFileSync } from "fs";
@@ -52,6 +58,65 @@ import { allViews } from "./check-verb-collisions";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCHEMA = join(HERE, "..", "src", "mud", "lib", "command", "command.schema.json");
+
+/**
+ * ⭐ Categories whose verbs are never the body's (sleep D4): the shell, the
+ * author's tools, the system's own verbs, the stream, and the character's
+ * own record (`charactergen` — enrolment, your chronicle and traits).
+ */
+export const SLEEP_EXEMPT_CATEGORIES: readonly string[] = [
+  "shell", "author", "system", "stream", "charactergen",
+];
+
+/**
+ * ⭐ The mind's verbs (sleep D4, S2): what a sleeper may still do, because
+ * it needs no eyes, voice or hands. The aether (`dm` · `reply` · `chat`,
+ * held by a phone, open through an implant); your own records and lists;
+ * institutions you run through an app; `wake` itself.
+ */
+export const SLEEP_MIND_VERBS: Readonly<Record<string, string>> = {
+  dm: "the aether — held by a phone, open through a tuner that needs no eyes",
+  reply: "the aether",
+  chat: "the aether",
+  broadcast: "the aether, to an extent you hold",
+  status: "your own presence line",
+  who: "who is on the aether",
+  score: "your own record",
+  standing: "your own record",
+  profile: "your own record",
+  calendar: "your own diary",
+  contacts: "your own lists",
+  group: "your own lists",
+  party: "your party, over the aether",
+  notify: "your attention rules",
+  forum: "the boards, over the aether",
+  subject: "a subject you own, over the aether",
+  soul: "the emote catalogue (a list, not an emote)",
+  spells: "the spells you know",
+  map: "your memory of the ways",
+  route: "planning from your map",
+  apps: "the apps on your tuner",
+  wallet: "your accounts, through an app",
+  reserve: "a reserve's books, through an app",
+  treasury: "a treasury's books, through an app",
+  house: "the house app",
+  office: "an office you hold, on the record",
+  government: "a government's record",
+  title: "the title register",
+  help: "the rulebook",
+  cancel: "stopping what you are doing",
+  wake: "waking is how a sleeper stops",
+};
+
+/** Does a parsed view refuse a sleeper — itself, or on every stanza? */
+export function refusesSleeper(doc: unknown): boolean {
+  const lists = (vs: unknown): boolean =>
+    Array.isArray(vs) && vs.some((v) => typeof v === "string" && /\/requires(Conscious|Awake)$/.test(v));
+  const d = doc as { validators?: unknown; subcommands?: Record<string, { validators?: unknown }> } | null;
+  if (lists(d?.validators)) return true;
+  const subs = d?.subcommands ? Object.values(d.subcommands) : [];
+  return subs.length > 0 && subs.every((st) => lists(st?.validators));
+}
 
 /** W6 flipped this (D24): a category disagreement fails the gate. */
 export const CATEGORY_REQUIRED = true;
@@ -106,6 +171,8 @@ export interface ViewsReport {
   noCategoryDir: ViewFinding[];
   /** Subcommand stanzas that nest a second level (must be none). */
   nested: ViewFinding[];
+  /** Body verbs that would work asleep (sleep D4; must be none). */
+  sleeper: ViewFinding[];
 }
 
 /** The stanzas of a parsed view that declare `subcommands:` of their own. */
@@ -125,6 +192,7 @@ export function run(contentDir: string = CONTENT): ViewsReport {
     category: [],
     noCategoryDir: [],
     nested: [],
+    sleeper: [],
   };
   const known = new Set(files.map(categoryDirOf).filter((d): d is string => d !== null));
   for (const file of files) {
@@ -141,6 +209,19 @@ export function run(contentDir: string = CONTENT): ViewsReport {
         file: rel,
         detail: `subcommand '${name}' declares subcommands: — a command is \`verb subcommand target\`, never deeper`,
       });
+    }
+    {
+      const verb = (doc as { verbs?: unknown[] } | null)?.verbs?.[0];
+      const cat = (doc as { category?: unknown } | null)?.category;
+      const exempt =
+        (typeof cat === "string" && SLEEP_EXEMPT_CATEGORIES.includes(cat)) ||
+        (typeof verb === "string" && verb in SLEEP_MIND_VERBS);
+      if (!exempt && !refusesSleeper(doc)) {
+        report.sleeper.push({
+          file: rel,
+          detail: `'${String(verb)}' works asleep — list requiresAwake (or requiresConscious), or name it on SLEEP_MIND_VERBS with its reason`,
+        });
+      }
     }
     const trail = schemaTrail(doc);
     if (trail !== null) report.schema.push({ file: rel, detail: trail });
@@ -175,9 +256,16 @@ function main(): void {
     `check-command-views: ${r.views} view(s); schema ${r.schema.length} failure(s) (must be 0); ` +
       `category ${r.category.length} disagreement(s) + ${r.noCategoryDir.length} domain-local ` +
       `with no real category (${CATEGORY_REQUIRED ? "REQUIRED" : "warning"}); ` +
-      `nested ${r.nested.length} (must be 0).`,
+      `nested ${r.nested.length} (must be 0); sleeper ${r.sleeper.length} (must be 0).`,
   );
   let failed = false;
+  if (r.sleeper.length > 0) {
+    failed = true;
+    console.error(
+      `\ncheck-command-views: ✗ ${r.sleeper.length} body verb(s) would work asleep (sleep D4):\n`,
+    );
+    for (const f of r.sleeper) console.error(`  ✗ ${f.file}: ${f.detail}`);
+  }
   if (r.nested.length > 0) {
     failed = true;
     console.error(

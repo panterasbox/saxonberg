@@ -6,7 +6,6 @@ class: /trade/ceramics/thing/Wheel
 data:
   shortDescription: potter's wheel
   keywords: [wheel, "potter's wheel", kickwheel]
-  register: indefinite
   longDescription: >-
     A heavy wooden kick-wheel, its head crusted with dried slip.
   _materialPath: /stuff/idea/material/wood/oak

@@ -284,7 +284,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
     const intake = data('world/terminus/wharfside/thing/city-intake.yaml');
     const outfall = data('world/terminus/wharfside/thing/city-outfall.yaml');
     expect(intake.reachRef).toBe(outfall.reachRef);
-    expect(intake.direction).toBe('supply');
+    expect(intake.direction ?? 'supply').toBe('supply'); // the engine default
     expect(outfall.direction).toBe('disposal');
   });
 
@@ -315,7 +315,7 @@ describe('⭐ Terminus drinks and discharges into the same water', () => {
   });
 
   it('the intake ships UNTREATED — treatment is what a town decides to buy', () => {
-    expect(data('world/terminus/wharfside/thing/city-intake.yaml').treatmentFactor).toBe(0);
+    expect(data('world/terminus/wharfside/thing/city-intake.yaml').treatmentFactor ?? 0).toBe(0); // the engine default
   });
 });
 
@@ -448,7 +448,7 @@ describe("⭐ Hinkley's is a HEAD problem, not a rights problem (D20 / D27)", ()
     // Its first real job, and nothing else about it changed: no
     // charter, no treasury, no seats. Water scarcity gave a paper
     // institution something to do; it did not charter a new authority.
-    expect(gov.charter).toBe('');
+    expect(gov.charter ?? '').toBe(''); // the engine default
     expect(gov.seats).toEqual([]);
   });
 });

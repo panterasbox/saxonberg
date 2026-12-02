@@ -2,7 +2,6 @@
 class: /platform/idea/Discipline
 data:
   key: painting
-  channel: skill
   label: Painting
   iscedf: "0732"
   description: >-

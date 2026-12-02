@@ -10,7 +10,6 @@ data:
   shortDescription: flooded concrete floor
   # `ground` added by `lint:ground` clause (d) — see the gate.
   keywords: [floor, ground, flooded, concrete]
-  register: indefinite
   longDescription: A concrete floor under a skin of brackish standing water.
   # ⭐ Concrete, cast and laid — `slab` indoors. The row has said "concrete"
   # in its keywords and its prose since it shipped and carried no material;

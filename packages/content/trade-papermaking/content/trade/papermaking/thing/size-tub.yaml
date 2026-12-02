@@ -5,7 +5,6 @@ class: /platform/thing/GlazeTub
 data:
   shortDescription: size tub
   keywords: [tub, "size tub", size, sizing]
-  register: indefinite
   longDescription: A shallow copper-bound tub of warm amber size, steaming faintly.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 25

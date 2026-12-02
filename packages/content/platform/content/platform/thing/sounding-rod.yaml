@@ -8,7 +8,6 @@ class: /platform/thing/Tool
 data:
   shortDescription: sounding rod
   keywords: [rod, "sounding rod", sounding]
-  register: indefinite
   longDescription: >-
     A rod of ash a forearm long, notched every inch and blackened with
     chalk-rubbed tar so the wet shows on it, on a length of cod line to let

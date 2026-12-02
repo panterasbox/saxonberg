@@ -120,18 +120,26 @@ describe('the body plans', () => {
 
 describe('the agent rows', () => {
   it('six Fish rows, one per species, each naming its species and no walking brain', () => {
-    const agents = rowsUnder(join(CONTENT, 'trade', 'fishing', 'agent')).filter((a) => a.row.class !== '/platform/agent/Beast');
+    // ⭐ The fish KIND states the class and the feeding brain once (agent-rows
+    // W2); each fish extends it and states only who it is.
+    const kind = YAML.parse(readFileSync(join(CONTENT, 'trade', 'fishing', 'agent', 'fish.yaml'), 'utf8'));
+    expect(kind.abstract).toBe(true);
+    expect(kind.class).toBe('/trade/fishing/agent/Fish');
+    expect(kind.extends).toBe('/stuff/agent/animal');
+    expect((kind.data.behaviors as Array<{ brain: string }>).map((b) => b.brain)).toEqual(['/lib/behavior/feeds']);
+    const agents = rowsUnder(join(CONTENT, 'trade', 'fishing', 'agent')).filter(
+      (a) => (a.row as { extends?: string }).extends === '/trade/fishing/agent/fish',
+    );
     expect(agents).toHaveLength(6);
     const named = new Set<string>();
     for (const { file, row } of agents) {
-      expect(row.class).toBe('/trade/fishing/agent/Fish');
+      expect(row.class, `${file}: the class is the kind's`).toBeUndefined();
       const sp = row.data._speciesPath as string;
       expect(rowExists(sp), `${file}: species`).toBe(true);
       named.add(sp);
-      const brains = (row.data.behaviors as Array<{ brain: string }>).map((b) => b.brain);
+      const brains = ((row.data.behaviors as Array<{ brain: string }> | undefined) ?? []).map((b) => b.brain);
       expect(brains).not.toContain('/lib/behavior/follows');
       expect(brains).not.toContain('/lib/behavior/homes');
-      expect(brains).toContain('/lib/behavior/feeds');
     }
     expect(named.size).toBe(6);
   });
@@ -143,7 +151,9 @@ describe('the whale (organism-biology D13)', () => {
     expect(whale.row.data._bodyPlanPath).toBe('/stuff/idea/species/BodyPlan/cetacean');
     expect(rowExists(whale.row.data._bodyPlanPath as string)).toBe(true);
     const agent = YAML.parse(readFileSync(join(CONTENT, 'trade', 'fishing', 'agent', 'sperm-whale.yaml'), 'utf8'));
-    expect(agent.class).toBe('/platform/agent/Beast');
+    // A wild animal: its class is the animal kind's (`Beast`), inherited.
+    expect(agent.extends).toBe('/stuff/agent/animal');
+    expect(agent.class).toBeUndefined();
     expect((agent.data.behaviors as Array<{ brain: string }>).map((b) => b.brain)).toContain('/lib/behavior/surfaces');
     const recipe = YAML.parse(readFileSync(join(CONTENT, 'recipes', 'render-blubber.yaml'), 'utf8'));
     expect(recipe.outputMaterial).toBe('/trade/fishing/idea/material/whale-oil');

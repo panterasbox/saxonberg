@@ -4,7 +4,6 @@ class: /platform/thing/Chair
 data:
   shortDescription: wooden chair
   keywords: [chair, seat, wooden]
-  register: indefinite
   longDescription: A plain wooden chair.
   restQuality: 0.8
   mass: 6

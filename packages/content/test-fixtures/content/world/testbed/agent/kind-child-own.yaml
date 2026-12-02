@@ -3,9 +3,9 @@
 # step 7). Placed nowhere; a drive clones it. ⚠ TEST-ONLY.
 extends: /world/testbed/agent/kind-fixture
 data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   keywords: [kind-child-own, extra, person]
   shortDescription: humming regular
-  register: indefinite
   longDescription: |
     Somebody who hums, and talks, in about equal measure.
   behaviors:

@@ -35,13 +35,11 @@ data:
   requiredBand: competent
   shortDescription: four-wheeled wagon
   keywords: [wagon, cart, rig, waggon, four-wheeled]
-  register: indefinite
   longDescription: |
     A plank-bed wagon on four iron-shod wheels, the fore pair on a turning bolster, with a hooped tilt frame over the bed and no cloth on it. The shafts are long enough for two abreast. Someone has painted a number on the tailboard and someone else has painted over it.
   mass: 180
   draftFactor: 0.03
   handedness: 2
-  passageMode: wheeled
   # The Bulkable interior: continuous matter — grain, ore, water — in
   # litres, beside the discrete cargo the Vessel already holds. Half of
   # freight is not countable, and neither half needed a new mechanism.

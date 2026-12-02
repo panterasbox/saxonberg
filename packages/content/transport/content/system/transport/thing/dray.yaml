@@ -22,13 +22,11 @@ data:
   requiredBand: novice
   shortDescription: low flat dray
   keywords: [dray, wagon, flat, cart, low]
-  register: indefinite
   longDescription: |
     A flat bed on four low wheels with no sides at all, only a row of iron stanchion sockets down each edge and a coil of rope through the front two. Barrels roll onto it and off it without anybody lifting anything, which is the whole idea.
   mass: 140
   draftFactor: 0.03
   handedness: 2
-  passageMode: wheeled
   interiorBulk: true
   interiorCapacity: 400
   # ⭐ Riding in it is SITTING in it (size and carrying D38): the bed is a

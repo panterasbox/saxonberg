@@ -6,7 +6,6 @@ class: /platform/thing/DryingRack
 data:
   shortDescription: cheese rack
   keywords: [rack, "cheese rack", shelf, shelves, slats]
-  register: indefinite
   longDescription: |
     Shelves of thin pine slats on oak uprights, the slats stained pale yellow where wheels have stood on them.
   _materialPath: /stuff/idea/material/wood/pine

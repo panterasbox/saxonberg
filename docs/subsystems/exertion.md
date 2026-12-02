@@ -50,8 +50,9 @@ migration):
 
 Every sink is a step in `Metabolic.integrateSlice` (steps 6–9 after
 `partitionFlesh`), a no-op on a host lacking its reserve, and riding the
-metabolism clock — so the linkdead freeze and the far-past guard make
-*never tax absence* true of all of them with no wiring of their own.
+metabolism clock — so the linkdead freeze holds all of them with no wiring
+of their own, and a logout bills them as one night at the return
+([sleep.md](./sleep.md); the far-past guard is retired, sleep D14).
 `NutrientRoute.reserve` is an open string now, so a new stock gets a
 route by adding a row, never by widening a type. ⚠ `Vitals.
 getConditionBand` counts a floored reserve only when it **has** a
@@ -303,3 +304,4 @@ A spell at a pump handle is a `ManualBuildStep` whose `effortW` is derived
 from the work done — `ρ·g·h·Q/η_pump` over `exertion.efficiency`, floored
 by `pump.handFloorW` — so deeper water is harder pumping with no table.
 The `pace` slot stays vacant. See [pump.md](./pump.md).
+- **Sleep build (2026-11-30, MR !756).** The BODY row's fifth word, sleepiness (drowsy · weary · exhausted), from the `sleep` reserve every person carries; breath's cue and sleepiness's both speak by `FeltLadder` (`lib/creature/FeltLadder.ts`), the one speak-once-per-worsening rule. See [sleep.md](./sleep.md).

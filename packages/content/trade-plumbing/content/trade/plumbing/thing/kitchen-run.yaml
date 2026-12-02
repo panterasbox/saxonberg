@@ -14,7 +14,6 @@ data:
     where the pipe comes up to the sink, held to the wall in iron
     brackets.
   _materialPath: /stuff/idea/material/element/lead
-  runKind: room
   unlaid: true
   mass: 20
   lengthM: 6
