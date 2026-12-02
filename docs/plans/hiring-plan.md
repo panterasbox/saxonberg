@@ -731,3 +731,45 @@ line 4. The rest of the guild → guild-slate.
 ## Drive record
 
 *(appended at build time)*
+
+**2026-12-01 — the blocking drive** (`packages/wire/tests/hiring.dirty.wire.test.ts`, port 2019, fresh world each run).
+
+| run | sha | passed |
+|---|---|---|
+| 1 | ea1c9abe5b | 4/19 (1, 9-withdraw, 13, 14) |
+| 2 | eb8b907fd2 | 13/19 |
+| 3 | 5c3138a77d | 15/19 — red: 10, and 11, 12, 17 behind it |
+
+Findings and fixes — every one was the drive's or the staging's; **no product code changed**:
+
+1. *`job apply` → `prompt-validation-failed`* (steps 2, 4, 8, 19). The prompt queue carries each answered question's
+   `prompt-dismissed` frame, and `applyWith` read it as the next question, so answers slid one late and the optional
+   handle's `''` landed on a required question. `applyWith` skips dismissals and FAILS on a re-ask, cancelling the prompt
+   so nothing cascades (eb8b907fd2).
+2. *`house appoint` → `no-target`* (5, 7, 12, 15). The target is `~reachable,~contacts`, and by name only a person you
+   know (identity.md): the drive's people `introduce` themselves on the street, as the moderation drive does. Step 5
+   now names the guild by its key, as the transcript does — it resolves (eb8b907fd2).
+3. *The staged market pitch dark* (10). A lamp lights it (R5), test-fixtures (eb8b907fd2).
+4. *`shape-fall-through`, not `hiring-not-yours`* (11). Not a refusal bug: `house application ` with an empty number,
+   because step 10 never set it. Step 11 now asserts the number first.
+5. *`help job apply`* (16). Not a line: `help <verb>` is one word; the `job apply` help is its section of `help job`,
+   asserted there. The words match step 16 (ads, reviewed hiring, guild-hired seats, no instant-hire promise).
+6. *Step 18* was the cascade (no member); green at run 2. 3, 6, 17 likewise.
+7. Run 2's: `look`'s notices carry `"` as MML's `&quot;` (the client decodes; the harness's `plain` does not) — `squash`
+   decodes; a sign-in notice can land during the harness's `look` probe — the door is read from every frame, and a
+   sign-out waits for the leaving to land before the employer decides; a player's wage is paid into their OWN account
+   at the employer's bank — Iffy opens hers at the Goodkin branch, and the balance read now fails when `bank` names no
+   balance (it read 0 on both sides before, silently — B2) (5c3138a77d).
+8. Run 3's: `job apply for hand at the testbed chandlery` failed to BIND — a name with a space is quoted (`help`'s own
+   rule). The drive types `at "the testbed chandlery"`; `job-apply-view.test.ts` pins quoted-binds / bare-does-not
+   (d35d4fc081). ⚠ **Not re-run** — the round's run budget was spent; steps 10, 11, 12, 17 are UNVERIFIED on a live world.
+
+Gaps for the owner (P16):
+
+- **`house appoint` "from anywhere".** The sheet and transcript have the founder `house appoint iffy …` with Iffy
+  elsewhere; as shipped the person must be reachable or in your contacts, and named only once you know them. The drive
+  stands them together. Widening who `house appoint` can name (e.g. anyone with an application waiting on a job you
+  appoint for) is a product decision, not taken.
+- **`clock off` with no account.** It says *"The wage settles to your account — `bank` reads it"* when the worker has
+  no account at the employer's bank, and the wage is forfeited with only a server warning — a silent skip (P3), shipped
+  before this build. The drive opens Iffy's account; the line is unchanged.
