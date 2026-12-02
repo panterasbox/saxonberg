@@ -204,7 +204,7 @@ describe("⭐ the kind rule (place-rows D8)", () => {
   const room = (data: Record<string, unknown>) => ({ class: "/platform/place/Hall", data });
 
   it("a line a commons kind states is pasted from the SECOND row, and the kind is named", () => {
-    const idx = index({ "/stuff/place/brick": kind, "/world/v/place/shop": room({ enclosure: BRICK }) });
+    const idx = index({ "/stuff/place/brick": kind, "/test/v/place/shop": room({ enclosure: BRICK }) });
     const cs = pastedClusters(idx);
     expect(cs.map((c) => [c.branch, c.field, c.rows.length])).toEqual([["place", "enclosure", 2]]);
     expect(cs[0]!.kinds).toEqual(["/stuff/place/brick"]);
@@ -213,16 +213,16 @@ describe("⭐ the kind rule (place-rows D8)", () => {
   it("a row that EXTENDS the kind states nothing and counts nothing", () => {
     const idx = index({
       "/stuff/place/brick": kind,
-      "/world/v/place/shop": { extends: "/stuff/place/brick", class: "/platform/place/Hall", data: {} },
+      "/test/v/place/shop": { extends: "/stuff/place/brick", class: "/platform/place/Hall", data: {} },
     });
     expect(pastedClusters(idx)).toEqual([]);
   });
 
   it("a venue's premises is for that venue's rows only", () => {
-    expect(kindIsFor("/world/v/place/premises", "/world/v/place/ground/room")).toBe(true);
-    expect(kindIsFor("/world/v/place/premises", "/world/w/place/room")).toBe(false);
-    expect(kindIsFor("/stuff/place/brick", "/world/w/place/room")).toBe(true);
-    const idx = index({ "/world/v/place/premises": kind, "/world/w/place/room": room({ enclosure: BRICK }) });
+    expect(kindIsFor("/test/v/place/premises", "/test/v/place/ground/room")).toBe(true);
+    expect(kindIsFor("/test/v/place/premises", "/test/w/place/room")).toBe(false);
+    expect(kindIsFor("/stuff/place/brick", "/test/w/place/room")).toBe(true);
+    const idx = index({ "/test/v/place/premises": kind, "/test/w/place/room": room({ enclosure: BRICK }) });
     expect(pastedClusters(idx)).toEqual([]);
   });
 
@@ -235,16 +235,16 @@ describe("⭐ the kind rule (place-rows D8)", () => {
     const idx = index({
       "/stuff/place/brick": kind,
       "/stuff/place/brick-hut": { abstract: true, extends: "/stuff/place/brick", data: { extent: 2 } },
-      "/world/v/place/shop": room({ enclosure: BRICK }),
+      "/test/v/place/shop": room({ enclosure: BRICK }),
     });
     expect(pastedClusters(idx)[0]!.kinds).toEqual(["/stuff/place/brick"]);
   });
 
   it("⭐ the live tree: a planted room pasting brick and slate fails and names the kind", () => {
     const dir = mkdtempSync(join(tmpdir(), "row-repeats-"));
-    mkdirSync(join(dir, "world/planted/place"), { recursive: true });
+    mkdirSync(join(dir, "test/planted/place"), { recursive: true });
     writeFileSync(
-      join(dir, "world/planted/place/shop.yaml"),
+      join(dir, "test/planted/place/shop.yaml"),
       [
         "class: /platform/place/Hall",
         "data:",
@@ -264,7 +264,7 @@ describe("⭐ the kind rule (place-rows D8)", () => {
       l.mockRestore();
     }
     const out = lines.join("\n");
-    expect(out).toMatch(/\/world\/planted\/place\/shop.*extend `\/stuff\/place\/brick-and-slate`/);
+    expect(out).toMatch(/\/test\/planted\/place\/shop.*extend `\/stuff\/place\/brick-and-slate`/);
   }, 120_000);
 });
 

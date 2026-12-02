@@ -428,6 +428,8 @@ function daylightK(): number {
     const n = Number.parseFloat(raw);
     return Number.isFinite(n) && n > 0 ? n : 5800;
   } catch {
+    // @quiet a read before the settings singleton warms (a pre-warm light
+    // read) answers the seeded default; nothing is lost, nothing to report.
     return 5800;
   }
 }
