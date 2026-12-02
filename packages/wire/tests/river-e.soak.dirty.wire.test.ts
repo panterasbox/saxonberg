@@ -171,7 +171,7 @@ suite('stage E — the ferry, and the sea', () => {
       if (/Nesbit's landing/i.test(await roomName(s))) break;
     }
     expect(there, there).toMatch(/Nesbit's landing|hard of packed gravel/i);
-  }, 1_200_000); // the season climb (morning) runs in this step
+  }, 2_400_000); // the season climb (morning) runs in this step
 
   it('33. from the far bank the ferry is across; ring the bell, and the ferryman brings her over', async () => {
     // The rider goes back across with him, and a second person on the

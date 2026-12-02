@@ -137,7 +137,9 @@ main() {
   SOAK_GLAB=${SOAK_GLAB:-glab}
   SOAK_INSTALL_CMD=${SOAK_INSTALL_CMD:-pnpm install --frozen-lockfile --prefer-offline}
   SOAK_RESET_CMD=${SOAK_RESET_CMD:-pnpm -C packages/server reset:db}
-  SOAK_RUN_CMD=${SOAK_RUN_CMD:-"WIRE_BOOT=1 WIRE_PORT=$SOAK_PORT pnpm -C packages/wire wire:soak"}
+  # ⚠ A 30-minute boot budget (the wire default is 15): four builds share the
+  # box, and a cold soak boot under that load ran past 15 (build-3, 11-29).
+  SOAK_RUN_CMD=${SOAK_RUN_CMD:-"WIRE_BOOT=1 WIRE_PORT=$SOAK_PORT WIRE_BOOT_TIMEOUT=1800000 pnpm -C packages/wire wire:soak"}
   SOAK_DIR="$SOAK_WORKTREE/.soak"
   RESULT="$SOAK_WORKTREE/packages/wire/.wire/result.json"
   SERVER_LOG="$SOAK_WORKTREE/packages/wire/.wire/server.log"
