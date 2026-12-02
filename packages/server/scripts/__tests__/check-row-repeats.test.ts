@@ -8,12 +8,16 @@
  */
 
 import "../../src/test-bootstrap";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { mkdtempSync, mkdirSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
 import {
   deadLines,
   pastedClusters,
   pastedLines,
   fixText,
+  kindIsFor,
   branchOf,
   main,
   PASTED_CEILINGS,
@@ -194,10 +198,81 @@ describe("arm P — pasted lines", () => {
   });
 });
 
+describe("⭐ the kind rule (place-rows D8)", () => {
+  const BRICK = { material: "/m/brick", thicknessM: 0.23 };
+  const kind = { abstract: true, class: "/platform/place/Location", data: { enclosure: BRICK } };
+  const room = (data: Record<string, unknown>) => ({ class: "/platform/place/Hall", data });
+
+  it("a line a commons kind states is pasted from the SECOND row, and the kind is named", () => {
+    const idx = index({ "/stuff/place/brick": kind, "/world/v/place/shop": room({ enclosure: BRICK }) });
+    const cs = pastedClusters(idx);
+    expect(cs.map((c) => [c.branch, c.field, c.rows.length])).toEqual([["place", "enclosure", 2]]);
+    expect(cs[0]!.kinds).toEqual(["/stuff/place/brick"]);
+  });
+
+  it("a row that EXTENDS the kind states nothing and counts nothing", () => {
+    const idx = index({
+      "/stuff/place/brick": kind,
+      "/world/v/place/shop": { extends: "/stuff/place/brick", class: "/platform/place/Hall", data: {} },
+    });
+    expect(pastedClusters(idx)).toEqual([]);
+  });
+
+  it("a venue's premises is for that venue's rows only", () => {
+    expect(kindIsFor("/world/v/place/premises", "/world/v/place/ground/room")).toBe(true);
+    expect(kindIsFor("/world/v/place/premises", "/world/w/place/room")).toBe(false);
+    expect(kindIsFor("/stuff/place/brick", "/world/w/place/room")).toBe(true);
+    const idx = index({ "/world/v/place/premises": kind, "/world/w/place/room": room({ enclosure: BRICK }) });
+    expect(pastedClusters(idx)).toEqual([]);
+  });
+
+  it("two KINDS sharing a line are single inheritance, not pasting", () => {
+    const idx = index({ "/stuff/place/brick": kind, "/stuff/place/brick-too": kind });
+    expect(pastedClusters(idx)).toEqual([]);
+  });
+
+  it("names the kind the value comes FROM, not one that inherits it", () => {
+    const idx = index({
+      "/stuff/place/brick": kind,
+      "/stuff/place/brick-hut": { abstract: true, extends: "/stuff/place/brick", data: { extent: 2 } },
+      "/world/v/place/shop": room({ enclosure: BRICK }),
+    });
+    expect(pastedClusters(idx)[0]!.kinds).toEqual(["/stuff/place/brick"]);
+  });
+
+  it("⭐ the live tree: a planted room pasting brick and slate fails and names the kind", () => {
+    const dir = mkdtempSync(join(tmpdir(), "row-repeats-"));
+    mkdirSync(join(dir, "world/planted/place"), { recursive: true });
+    writeFileSync(
+      join(dir, "world/planted/place/shop.yaml"),
+      [
+        "class: /platform/place/Hall",
+        "data:",
+        "  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }",
+        "  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }",
+        "",
+      ].join("\n"),
+    );
+    const lines: string[] = [];
+    const grab = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
+    const e = vi.spyOn(console, "error").mockImplementation(grab);
+    const l = vi.spyOn(console, "log").mockImplementation(grab);
+    try {
+      expect(main(["--also", dir])).toBe(1);
+    } finally {
+      e.mockRestore();
+      l.mockRestore();
+    }
+    const out = lines.join("\n");
+    expect(out).toMatch(/\/world\/planted\/place\/shop.*extend `\/stuff\/place\/brick-and-slate`/);
+  }, 120_000);
+});
+
 describe("the ratchet", () => {
   it("holds the tree at or below its marks, above zero where armed", () => {
     // The invariant, never the number (lint-family.md, lesson 2).
     expect(PASTED_CEILINGS.agent).toBeGreaterThan(0);
+    expect(PASTED_CEILINGS.place).toBeGreaterThan(0);
     expect(main([])).toBe(0);
   }, 120_000);
 });
