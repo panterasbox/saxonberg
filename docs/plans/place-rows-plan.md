@@ -11,11 +11,16 @@ correction this plan found (an abstract row is projected as a place today).
 
 | # | what a person perceives | what the requirements say | what is missing |
 |---|---|---|---|
-| G1 | the daylight-color setting's **key**, as an operator types it in `config` | "one realm setting beside the sky's noon brightness, defaulting to 5800 K" | the key's spelling. The family is `light.sky.<word>` with a unit suffix (`light.sky.noonLux`, `light.solar.noonIrradianceWm2`). This plan writes **`light.sky.colorK`** as a working name everywhere; a different word is a rename in three files (D2). **Confirm or replace before `/build`.** |
+| G1 | the daylight-color setting's **key**, as an operator types it in `config` | "one realm setting beside the sky's noon brightness, defaulting to 5800 K" | the key's spelling. The family is `light.sky.<word>` with a unit suffix (`light.sky.noonLux`, `light.solar.noonIrradianceWm2`). This plan writes **`light.sky.colorK`** as a working name everywhere; a different word is a rename in three files (D2). ✅ **Closed 2026-12-01 — the owner: `light.sky.colorK` is fine.** |
 
 Nothing else the plan introduces is perceivable beyond the requirements' surface. Listed under *Risks & opens* for the owner's eye rather than here, because the requirements' words
 cover them: the `lint:light-sources` line that refuses a color on a sky-lit row (R4), the transcript's
 undercount (R3), and the word *premises* (R9).
+
+✅ **Owner rulings, 2026-12-01:** `light.sky.colorK` confirmed (G1); both new gate lines accepted —
+`lint:light-sources` clause (g) (D3) and arm P's name-the-kind count from two rows (D8); the word
+*premises* kept despite water-supply's and energy's use (R9). The transcript undercount (R3) is fixed in
+the requirements (`9b94eea61`).
 
 ## Grounding
 
@@ -373,7 +378,7 @@ Checked 2026-12-01 against `CLAUDE.md` and the gates' own headers.
 
 ### W1 — the sky owns daylight's color; the place branch's individual fields
 
-*Implements D2, D3, D6, D9, D10.* Blocked on G1 only for the key's spelling.
+*Implements D2, D3, D6, D9, D10.*
 
 1. Baseline: `pnpm -C packages/server -s rows:dump --fold-defaults > $SCRATCH/before-w1.json`, and save
    `lint:light-sources --report`.
