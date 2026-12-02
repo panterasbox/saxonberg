@@ -102,6 +102,11 @@ heat budget, the places it may use and the towns' commons, and
   walking to warmth and back, 8 six unwatched hours of needs and supplies,
   11 summer shedding layers, 12 a newcomer's first winter (the dorm room is
   a minted unit with no standing path), 13 the cold bench (the gym job).
+  ⚠ Step 12 is spreading as workarounds (2026-12-02): !742's
+  `aether-devices.dirty` drive now takes its players OFFLINE across long
+  clock jumps *"because the winter world froze them"* (build-1), on top of
+  the soak drives that dress their characters in a greatcoat. Each such
+  workaround hides a newcomer's winter rather than answering it.
 - **The tinker's round has no fire of its own**: his `stokes` duty went with
   the first-burner fallback (he lit the smelter's).
 - **Off-shift clothes** (D14): a seat's kit stays on while the seat is
