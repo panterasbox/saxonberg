@@ -145,7 +145,12 @@ export class KeptAnimal extends KeptAnimalBase {
    * bonded to, or earned a home), never its name.
    */
   public override shouldPersist(): boolean {
-    return super.shouldPersist() && this.isKept();
+    // ⭐ …or it carries its explicit key: the key is minted when it becomes
+    // kept (`keepSelf`), and a body stood back up by its key (the pin roll)
+    // is NOT kept until its record restores — asking `isKept` alone opted it
+    // out of its own restore, and it came back a nameless stray standing
+    // nowhere (found by the organism-sleep drive's restart).
+    return super.shouldPersist() && (this.isKept() || this.isPersistenceKeyExplicit());
   }
 
   /**

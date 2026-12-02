@@ -10,3 +10,7 @@ data:
   longDescription: >-
     A big olive bullfrog with gold-ringed eyes.
   mass: 0.5
+  # ⭐ A grown frog: a body with no birthday reads day 0 — a TADPOLE on
+  # gills — and the first drive found it dead of asphyxiation on the dry
+  # shaft head. Born before the world's clock began (a negative stamp).
+  bornAt: -40000000

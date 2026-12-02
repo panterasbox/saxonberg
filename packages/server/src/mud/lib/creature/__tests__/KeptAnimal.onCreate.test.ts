@@ -98,3 +98,15 @@ describe('KeptAnimal.onCreate reaches Bonded', () => {
     expect(cat.isHungry()).toBe(true);
   });
 });
+
+describe('KeptAnimal.shouldPersist', () => {
+  it('a stray keeps nothing; a body stood up by its key restores before it is kept', async () => {
+    const cat = await StuffApi.create(() => new KeptAnimal());
+    expect(cat.isKept()).toBe(false);
+    expect(cat.shouldPersist()).toBe(false);
+    // The pin roll's stand-up: the key first, the record after.
+    cat.setPersistenceKey('k-1');
+    expect(cat.isKept()).toBe(false);
+    expect(cat.shouldPersist()).toBe(true);
+  });
+});
