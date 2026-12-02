@@ -183,6 +183,37 @@ describe('a person on stage answers tiredness', () => {
     expect(record).not.toHaveBeenCalled();
   });
 
+  it('a bed whose free slot this body may not take is no bed (found by the drive)', async () => {
+    const { p } = person();
+    const room = makeStuffAtPath(() => new TestRoom(), '/test/npc-sleep/place/bathhouse');
+    const tub = bed(room);
+    ContainmentApi.move(p as never, room as never);
+    vi.spyOn(p, 'calledToAt').mockReturnValue('/test/npc-sleep/place/bathhouse');
+    vi.spyOn(tub, 'canOccupy').mockReturnValue(false);
+    setLevel(p, 30);
+    expect(await p.answerFor('sleep')).toBeNull();
+  });
+
+  it('a refused lie on a bed does not ask for sleep standing; it falls to the ground', async () => {
+    const { p, lines } = person();
+    const room = makeStuffAtPath(() => new TestRoom(), '/test/npc-sleep/place/loft2');
+    const b = bed(room);
+    ContainmentApi.move(p as never, room as never);
+    vi.spyOn(p, 'calledToAt').mockReturnValue('/test/npc-sleep/place/loft2');
+    vi.spyOn(DiagnosticApi, 'record').mockImplementation(() => undefined as never);
+    (p.forceCommand as unknown as { mockImplementation(f: (l: string) => Promise<never>): void }).mockImplementation(
+      async (line: string) => {
+        lines.push(line);
+        if (line === 'lie') p.setPosture(Postures.Lie); // the bed's `lie #id` is refused
+        if (line === 'sleep') p.fallAsleep();
+        return { ok: true } as never;
+      },
+    );
+    setLevel(p, 30);
+    expect(await p.seeTo('sleep')).toBe(true);
+    expect(lines).toEqual([`lie #${b.stuffId}`, 'lie', 'sleep']);
+  });
+
   it('rung 3: no bed anywhere — the ground, and the diagnostic once a game day', async () => {
     const { p, lines } = person();
     const room = makeStuff(() => new TestRoom());

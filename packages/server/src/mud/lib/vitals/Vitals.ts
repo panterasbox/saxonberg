@@ -2285,6 +2285,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public doesSleep(): boolean {
       const self = this as unknown as Stuff;
+      // ⭐ Only a living body sleeps (found by the organism-sleep drive): a
+      // shade's species row may not be warm when its body is read, and the
+      // unread default would give the undead a night.
+      if (MixinApi.isOrganism(self) && !self.isLivingBody()) return false;
       const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
       return species ? species.doesSleep() : true;
     }

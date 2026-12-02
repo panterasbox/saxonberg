@@ -116,6 +116,16 @@ describe('asleep — a state of consciousness', () => {
     expect(c.getConsciousness()).toBe('conscious');
   });
 
+  it('only a living body sleeps: a shade whose species row is cold has no night', () => {
+    // Found by the organism-sleep drive: the undead read `exhausted`
+    // because an unread species defaulted to sleeping.
+    const c = makeStuff(() => new Creature());
+    c.setLifecycleState('undead');
+    expect(c.getSpecies()).toBeNull();
+    expect(c.doesSleep()).toBe(false);
+    expect(c.sleepinessBand()).toBe('none');
+  });
+
   it('the answer is the deepest true state: sedation and blood loss read under asleep', () => {
     const c = person();
     lieDown(c);

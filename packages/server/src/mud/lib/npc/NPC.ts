@@ -530,16 +530,19 @@ export class NPC extends NPCBase {
       this.beginBout();
       return true;
     };
+    // Lying down is the step `sleep` needs: a rung whose `lie` was refused
+    // does not ask for sleep standing (found by the drive), it falls through.
+    const lying = (): boolean => this.getPosture() === Postures.Lie;
     const rest = this.currentRest();
     if (rest && MixinApi.isPostured(rest.host) && rest.host.getSlotsAcceptingPosture(Postures.Lie).length > 0) {
       await self.forceCommand(`lie #${rest.host.stuffId}`);
-      await self.forceCommand('sleep');
+      if (lying()) await self.forceCommand('sleep');
       if (asleep()) return true;
     }
     const bed = await this.answerFor('sleep');
     if (bed && this.goToAnswer(bed)) {
       await self.forceCommand(`lie #${bed.stuffId}`);
-      await self.forceCommand('sleep');
+      if (lying()) await self.forceCommand('sleep');
       if (asleep()) return true;
     }
     await self.forceCommand('lie');
@@ -761,11 +764,14 @@ export class NPC extends NPCBase {
         if (!usable(place, thing)) continue;
         if (kind === 'thirst' && MixinApi.isWaterDrawable(thing)) return thing;
         if (kind === 'hunger' && MixinApi.isPricedOffer(thing) && (await this.chooseFood(thing))) return thing;
-        // A bed (D14): something it can lie on, free, that rests better than the ground.
+        // A bed (D14): something it can lie on, free, that rests better than
+        // the ground — and a slot this body may take (found by the drive:
+        // a free slot it could not occupy sent a town to queue at one tub).
         if (
           kind === 'sleep' &&
           MixinApi.isPostured(thing) &&
-          thing.getSlotsAcceptingPosture(Postures.Lie).some((s) => !thing.isSlotFull(s)) &&
+          MixinApi.isSlottable(self) &&
+          thing.getSlotsAcceptingPosture(Postures.Lie).some((s) => !thing.isSlotFull(s) && thing.canOccupy(self, s)) &&
           thing.restQualityAsKept() > 1
         ) {
           return thing;
