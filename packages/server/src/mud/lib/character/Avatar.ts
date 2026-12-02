@@ -20,7 +20,6 @@ import { SandboxApi } from "../../api/sandbox";
 import { ConnectionApi } from "../../api/connection";
 import { EventApi } from "../../api/event";
 import { StuffApi } from "../../api/stuff";
-import { BankingApi } from "../../api/banking";
 import { ContainmentApi } from "../../api/containment";
 import { MixinApi } from "../../api/mixin";
 import { BiomeApi } from "../../api/biome";
@@ -32,10 +31,6 @@ import type { Stuff, EvictionContext } from "../stuff/Stuff";
 import type { VetoResult } from "../errors";
 import { SpeciesApi } from "../../api/species";
 import AetherImplant from "../../platform/thing/AetherImplant";
-import App from "../../platform/idea/App";
-import WalletApp from "../../platform/idea/WalletApp";
-import ForumsApp from "../../platform/idea/ForumsApp";
-import CalendarApp from "../../platform/idea/CalendarApp";
 import { MessageApi } from "../../api/message";
 import { ModerationApi } from "../../api/moderation";
 import { MagicApi } from "../../api/magic";
@@ -61,7 +56,9 @@ import { ClientStateMixin } from "../connection/ClientState";
 import { BroadcastMixin } from "../livestream/Broadcast";
 import { SaxonbergClientMixin } from "../connection/SaxonbergClient";
 import { AetherMixin } from "../message/Aether";
+import { HasLineMixin } from "../augmentation/HasLine";
 import { AetherHostMixin } from "../augmentation/AetherHost";
+import { CredentialWalletMixin } from "../credential/CredentialWallet";
 import { CommsMixin } from "../comms/Comms";
 import { ModeratedMixin } from "../moderation/Moderated";
 import { ContactsMixin, IGNORED_LIST } from "../social/Contacts";
@@ -165,8 +162,9 @@ export interface AvatarInitContext {
 }
 
 // AetherMixin composes onto Avatar — every played body can perceive the
-// aether once a tuner confers it; no NPC ever does. AetherHostMixin beside
-// it: a person hosts their own apps (the wallet, calendar and forums).
+// aether once a tuner confers it; no NPC ever does. HasLineMixin beside it:
+// a person has a line at the Exchange — every app and aether credential they
+// hold — reached through whatever carrier they bear (the Exchange build).
 // PersistableMixin is composed **outermost** so its persistence-host
 // behaviors (materialize/seed on `onCreate`, capture-on-destruct
 // backstop, the persistable `canEvict` fall-through) wrap the rest. Avatar
@@ -206,7 +204,7 @@ const AvatarBase = PersistableMixin(
             // what waits (aether-devices D2). On the person, never on an
             // app: Messages is what it looks for on the host that tunes.
             CommsMixin(
-            AetherHostMixin(
+            HasLineMixin(
             AetherMixin(
               // ⭐ A played person keeps a personal calendar (D12) — dated
               // reminders in the calendar app on the person. Inside PersistableMixin, so the
@@ -231,7 +229,10 @@ const AvatarBase = PersistableMixin(
                           // TRIP — embody → `holder_snapshots` → reconnect. A
                           // missing field hydrates as empty and the banner
                           // reads "Welcome, ." with nothing thrown.
-                          NamedMixin(ShelledCharacter),
+                          // ⭐ A person hosts their apps and holds their aether
+                          // credentials (the Exchange build): their line,
+                          // `HasLineMixin` above, is built on these two.
+                          NamedMixin(AetherHostMixin(CredentialWalletMixin(ShelledCharacter))),
                         ),
                       ),
                       ),
@@ -939,6 +940,7 @@ export default abstract class Avatar extends AvatarBase {
     return this.isGuest;
   }
 
+
   /**
    * Multiplexing storage (`interactives: Set<Interactive>`),
    * `addInteractive` / `removeInteractive` / `getInteractives` /
@@ -1592,9 +1594,9 @@ export default abstract class Avatar extends AvatarBase {
 
   /**
    * Install the default loadout — the guest's implant, then the person's
-   * own apps (forums, the wallet, the calendar; Messages too when the
-   * person is tuned by nature). Called from `onCreate`, and again after a
-   * returning player's materialize.
+   * line at the Exchange (`openLine`: its apps and credentials, restored
+   * from its record). Called from `onCreate`, and again after a returning
+   * player's materialize.
    *
    * Attunement (aether-devices D11): a GUEST is seated an `AetherImplant`
    * in an empty cranial slot (a guest's phone would leak into the
@@ -1602,9 +1604,8 @@ export default abstract class Avatar extends AvatarBase {
    * their pocket, or by their nature; a circle body gets no tuner.
    *
    * ⭐ Every step is idempotent, so there is no "already ran" guard: the
-   * implant only fills an empty slot, and `installApp` returns an app
-   * already installed (aether-devices D2) — a restored person's installed
-   * list stands their apps up first. The wallet relinks every time.
+   * implant only fills an empty slot, and `openLine` stands one line per
+   * body. The payment link relinks every time the line is opened.
    *
    * Defensive wrapper around the whole body so a missing seed / species /
    * body plan in a fresh dev DB doesn't crash the clone cascade — failures
@@ -1662,29 +1663,11 @@ export default abstract class Avatar extends AvatarBase {
         }
       }
 
-      // Install the default apps through the one way software gets onto a
-      // host (aether-devices D2). Messages goes on the person only when the
-      // person is their own host — tuned by nature (a shade, a born-attuned
-      // species); everyone else finds it on the device that tunes them.
-      if (this.isOwnAetherHost()) await this.installApp(App.MESSAGES_PATH);
-      await this.installApp(ForumsApp.TEMPLATE_PATH);
-      // One wallet app holds every credential kind (payment + travel),
-      // replacing the per-credential implant twins. Its seed ships an empty
-      // payment record and a floored travel record.
-      const wallet = (await this.installApp(
-        WalletApp.TEMPLATE_PATH,
-      )) as unknown as WalletApp;
-      // ⭐ The accounts are the record; the wallet app is re-cloned every
-      // login, so it links again whatever this person banks with — after
-      // a server restart it held none, and nothing they bought anywhere
-      // could be paid for (found by the drive's restart).
-      const me = this.getIdentityPath();
-      if (me && !this.isGuest) {
-        const pay = wallet.ensureCredential("payment");
-        for (const id of await BankingApi.accountIdsOf(me)) pay.linkAccount(id);
-      }
-      // ⭐ The personal calendar surface (D12) — beside comms/forums/wallet.
-      await this.installApp(CalendarApp.TEMPLATE_PATH);
+      // ⭐ The person's line (the Exchange build): every app and aether
+      // credential they hold is theirs, on no device — the row's defaults at
+      // birth, the snapshot after. Opening it finds the works, relinks the
+      // payment credential and renews what is due.
+      await this.openLine();
     } catch (err) {
       console.warn(
         `Avatar.installDefaultLoadout skipped for ${this.stuffId}:`,

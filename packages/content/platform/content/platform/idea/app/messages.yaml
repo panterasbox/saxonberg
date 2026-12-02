@@ -1,7 +1,10 @@
-# Messages — the app the person's comms looks for (aether-devices D2).
-# It does nothing by itself: with it installed on the host that tunes you,
-# `dm`, `reply` and `chat` can send; without it they say to install it.
+# Messages — the open standard for talking at a distance (the Exchange
+# build): `dm`, `reply`, `chat` and `broadcast` are its verbs. On the floor of
+# every line — free, preinstalled, can't be uninstalled. It rides the field
+# itself, so it keeps working when the Exchange's works are down.
 # No brand — Messages is no corpo's; it is the open standard.
-class: /platform/idea/App
+class: /platform/idea/MessagesApp
 data:
   appName: Messages
+  ridesField: true
+  floor: true

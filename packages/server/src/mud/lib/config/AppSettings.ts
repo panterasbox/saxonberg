@@ -502,6 +502,18 @@ export const AppSettingKeys = {
    */
   fasttravelTpaBusinessPath: "fasttravel.tpaBusinessPath",
   /**
+   * ⭐ The Exchange's works (the Exchange build) — the `AppWorks` that
+   * refuses and settles a sale of an app, by templatePath. Unset (no
+   * exchange pack): the free apps still install and nothing is sold.
+   */
+  exchangeWorksPath: "exchange.worksPath",
+  /** The flat base (minor units) of the Exchange's cut of a paid app: `min(price, base + floor(price × rate))`. */
+  exchangeCutBase: "exchange.cutBase",
+  /** The percentage of the Exchange's cut of a paid app. */
+  exchangeCutRate: "exchange.cutRate",
+  /** The share of the Exchange's cut paid on to the makers of the carriers a sale reached the buyer through. */
+  exchangeRoyaltyRate: "exchange.royaltyRate",
+  /**
    * Fast-travel — the **born-with registration floor**: a comma-separated
    * list of node template paths every fresh travel credential starts
    * registered for, so a realm's interchange and social hub are
@@ -2913,6 +2925,10 @@ export const AppSettingTiers: Readonly<
   fasttravelNetworkFeeRate: "B",
   fasttravelNetworkFeeBase: "B",
   fasttravelTpaBusinessPath: "B",
+  exchangeWorksPath: "B",
+  exchangeCutBase: "B",
+  exchangeCutRate: "B",
+  exchangeRoyaltyRate: "B",
   fasttravelBornWithNodes: "B",
   tpaManaRateMains: "B",
   tpaManaRateCell: "B",

@@ -19,9 +19,10 @@ import RegisterController from "../idea/cmd/movement/RegisterController";
 import { FastTravelMixin } from "../lib/FastTravel";
 import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import { Agent } from "@saxonberg/server/mud/lib/stuff/Agent";
-import WalletApp from "@saxonberg/server/mud/platform/idea/WalletApp";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
+import { HasLineMixin } from "@saxonberg/server/mud/lib/augmentation/HasLine";
 import { AetherHostMixin } from "@saxonberg/server/mud/lib/augmentation/AetherHost";
+import { CredentialWalletMixin } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
 import { CommandGiverMixin } from "@saxonberg/server/mud/lib/command/CommandGiver";
@@ -39,7 +40,6 @@ import {
   type CommandModel,
 } from "@saxonberg/server/mud/api/command";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
-import type { AetherHosted } from "@saxonberg/server/mud/lib/augmentation/AetherHosted";
 import type { CredentialWallet } from "@saxonberg/server/mud/lib/credential/CredentialWallet";
 import {
   makeStuff,
@@ -52,11 +52,11 @@ const NODE = "/system/tpa/thing/test-gate";
 class Node extends FastTravelMixin(NamedMixin(Good)) {
   static _mixinName = "Node";
 }
-class Traveller extends AetherHostMixin(AetherMixin(
+class Traveller extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(AetherMixin(
   SensorMixin(
     CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
   ),
-)) {
+)))) {
   static _mixinName = "Traveller";
 }
 
@@ -76,28 +76,20 @@ function ctx(giver: Stuff, location: Stuff, source: Stuff): CommandContext {
   });
 }
 
-function makeTraveller(): Traveller {
+/** A traveller with a line — their own credentials, where `register` writes. */
+async function makeTraveller(): Promise<Traveller> {
   const t = makeStuff(() => {
     const a = new Traveller();
     a.setName("alice");
     return a;
   });
-  const wallet = makeStuff(() => new WalletApp());
-  (t as unknown as { hostApp(u: Stuff): void }).hostApp(wallet);
+  await t.openLine();
   return t;
 }
 
-function travelCredential(t: Stuff): CredentialWallet {
-  const w = MixinApi.isAetherHost(t)
-    ? (t
-        .getHostedApps()
-        .find(
-          (s): s is Stuff & AetherHosted & CredentialWallet =>
-            MixinApi.isCredentialWallet(s) && !!s.getCredential("travel"),
-        ) ?? null)
-    : null;
-  if (!w) throw new Error("no identity wallet");
-  return w;
+/** The traveller's line — the one holder of their credentials. */
+function travelCredential(t: Traveller): CredentialWallet {
+  return t;
 }
 
 describe("RegisterController — AC14, registering costs nothing", () => {
@@ -108,7 +100,7 @@ describe("RegisterController — AC14, registering costs nothing", () => {
     "a %s node registers for FREE — no money leaves by any door",
     async (directionality) => {
       const loc = makeStuff(() => new Place());
-      const giver = makeTraveller();
+      const giver = await makeTraveller();
       const node = makeStuff(() => {
         const n = new Node();
         n.setName("the test gate");
@@ -142,7 +134,7 @@ describe("RegisterController — AC14, registering costs nothing", () => {
 
   it("a departures-only node has nothing to register, and still charges nothing", async () => {
     const loc = makeStuff(() => new Place());
-    const giver = makeTraveller();
+    const giver = await makeTraveller();
     const node = makeStuff(() => {
       const n = new Node();
       n.setName("the one-way gate");

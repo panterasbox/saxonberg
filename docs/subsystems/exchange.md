@@ -1,0 +1,166 @@
+# The Exchange — your line, the app store, credentials on the line
+
+**Status:** shipped by the Exchange build (MR !742). Seeded by
+[aether-devices-slate](../slates/engine/aether-devices-slate.md) § 12.
+
+The Exchange is the in-game phone company and app store in one. Every player
+has a **line**: the apps they've installed, the licenses they've bought, and
+every aether credential an institution has issued them. ⭐ The line is the
+**character's own state** — held on the body and persisted with it, like
+contacts — not a record kept anywhere else. A phone, the guest's implant, the
+headset or a travel card is only a **carrier** — a window onto the line. Lose
+the phone, buy another, and everything is still there.
+
+## The pieces
+
+| piece | where | what it is |
+|---|---|---|
+| `HasLineMixin` | `lib/augmentation/HasLine.ts`, on `Avatar` over `AetherHostMixin` + `CredentialWalletMixin` | the person IS the line: hosts their apps, holds their credentials; `openLine`, `lineReach(reader)`, `presentCredential(kind, reader)`, `appRefusal(app)`, `tunedByNature`; the purchase (`quoteInstall` / `install` / `uninstall`) and renewal (`renewDue`); the fork slice `Line` |
+| `LineCarrierMixin` | `lib/augmentation/LineCarrier.ts`, on `Phone`, `AetherImplant` (`Headset`), `TravelCard` | borne, this shows its bearer's line: `manifestsAs` (`known` · `read` · `none`), `lineRefusalFor(bearer, reader)` |
+| `LineReach` | `lib/augmentation/LineReach.ts` | how the line reaches a person for one reader: `through` (every working carrier — never a pick), `byNature`, `blocked`; words the refusal, the `which` heading and mark, and who earns a royalty (`makers`) |
+| `AppWorksMixin` | `lib/augmentation/AppWorks.ts` | the kernel shape the Exchange's works answer (the `TravelNode` precedent): `worksRefusal`, `sell` |
+| `Exchange` | `packages/content/exchange/src/idea/Exchange.ts`, row `/system/exchange/idea/exchange` | ONE object: the Exchange is a `Business` (its cut lands on its own operating account) composing `AppWorksMixin` — up/down state, and the sale (the split below) |
+| `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `BroadcastApp`, `BankApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6) |
+| `LicenseCredential` | `lib/credential/Credential.ts`, kind `license` | the licenses a person holds — owned, or a subscription paid through a game second |
+| `App.floor` | `platform/idea/App.ts`, authored on the app row | a floor app (`isFloorApp()`) can't be uninstalled |
+
+The kernel keeps the line, the shapes (carriers, apps, the `apps` verb, the
+reach) and the persistence; the pack keeps the works and the sale. With no
+works standing — no `exchange` pack, or the setting `exchange.worksPath`
+unset — free apps install and uninstall as ever, a priced one is refused
+`no-exchange`, and `dm` never notices.
+
+## How an app's verb reaches a person
+
+1. The person hosts their own apps. Hosting an app pushes its `self` verbs
+   onto that person's command line, once — no device lends anything.
+2. Whether the verb **runs** is asked at the match (`CommandGiver`'s pass-over):
+   `HasLineMixin.appRefusal(app)` — does a carrier show the line (the most
+   fixable blocked carrier is named: *Calendar can't reach your line: your
+   Hollis Pal is dead. Charge it.*), are the Exchange's works up, is the
+   license good (`license-lapsed`).
+3. ⭐ **Messages rides the field** (`ridesField: true` on its row, `App`): it is
+   never gated there. Its verbs ask the person's comms (`sendOrHold`), which
+   HOLDS a line that cannot go and sends it when a carrier shows the line again
+   — held, never silent. The works going down never stops a `dm`.
+4. Every working carrier shows a message and spends one battery use (§ 12.1:
+   *an honest cost of carrying two*). A screen-only reach needs sight; an
+   implant, or a body tuned by nature, knows it straight.
+
+The carriers are DERIVED, as borne augments are: what the body's slots hold,
+plus the carried goods on its recency stack (every good lends `ring` outward).
+
+## Credentials
+
+- **Issuing** writes the person directly (`ensureCredential`) — the Exchange
+  issues, no carrier is needed: the bank's account link, the TPA's
+  `register`, a lock's key, a license. It persists with the body.
+- **Presenting** needs a carrier, and is asked explicitly:
+  `presentCredential(kind, reader)` answers the credential only while
+  `lineReach(reader).ok()` — a dead phone's keychain opens no door. Every
+  reader asks it: a lock (`presentCredential('key', null)`), a till's payment
+  scan, the TPA node (`presentCredential('travel', node)`). A reader a
+  restricted carrier shows the line to names itself — the TPA fare sets
+  `Charge.reader`, and the travel card shows the line to a travel node and to
+  nothing else. The `~person` pool is not involved.
+- A lent travel card rides on the **borrower's** clearance: clearance is the
+  credential of whoever bears the card.
+- ⚠ The pin-tumbler keychain entry beside the brass `Key` is a known duplicate,
+  kept as the owner ruled; the locks build retires it with aether locks.
+- NPCs have no line: their payment is the physical house card.
+
+## Installing is buying
+
+A listing (`content/apps/<key>.yaml`, kind `app-listing`) names its App row,
+and — for a paid one — its `price` (z), `license` (`owned` · `subscription`,
+default `free`), `termDays` and `publisher` (a Business row).
+
+`apps install <app>`: `quoteInstall` (every refusal before any money moves —
+unknown, `shade-cannot-spend`, `no-exchange`, `app-unaffordable`) → the price
+question (`--yes` skips it) → `Exchange.sell` → the license → install →
+the body captured at once (a license never trails the ledger).
+
+**The split** — one charge from the buyer's payment credential (coin cannot
+cross the aether): the publisher's operating account takes the main leg; the
+Exchange's cut is `min(price, cutBase + floor(price × cutRate))`; the makers'
+royalty `floor(cut × royaltyRate)` is divided equally among the corpos whose
+carriers the line reached the buyer through, into each maker's treasury at
+the Exchange's own bank. A makerless carrier earns nothing; the share stays
+with the Exchange. ⚠ The rates (`exchange.cutBase` 1, `exchange.cutRate`
+0.15, `exchange.royaltyRate` 0.5) are placeholders: no paid app ships.
+
+**Licenses.** Uninstalling keeps one, so reinstalling is free. A subscription
+past its term is tried ONCE for renewal (at login, at `apps`, and at the first
+app verb after it falls due), through `now + term` — no charge for time away;
+failing, it lapses: installed, refusing, and `apps install` renews it.
+
+**A shade cannot spend** (R8): a priced install is refused
+`shade-cannot-spend`, and its renewals are not attempted — a subscription
+reads lapsed until the character has a body again.
+
+**The floor.** Messages and the Wallet are floor apps (`floor: true` on the
+app row) and can't be uninstalled (`app-floor`). The default apps are
+authored on the body's row — `PrimaryAvatar.yaml` installs Messages, Wallet,
+Calendar and Forums; the shade and sandbox wire-body rows install the floor.
+Calendar and Forums are removable, and listed so they can come back.
+
+## Bank apps
+
+`BankApp` names its institution (`bank: goodkin`). Installed, `bank balance`,
+`statement` and `transfer` answer for that bank from anywhere; cash, `open`,
+`borrow` and `book` stay at the counter (*There's no bank here.*).
+`BankingApi.bankFor(word, counter)` decides: a bank named `at <bank>`, else the
+counter here, else the one bank app; two apps and no name refuse `bank-which`
+— `bank` never picks between two banks. Goodkin's app is two rows in
+`corpo-goodkin`; a second bank's is two more.
+
+## `which`
+
+`which` lists your apps in their own section headed by how your line reaches
+you (*Your line, through your Hollis Pal*), greyed with its mark (*dead —
+charge it*) when nothing shows it. `which --verb dm` answers *dm — Messages,
+on your line, through your Hollis Pal*; a shade's reads *by nature*. `which
+<carrier>` names what it is and what it carries.
+
+## Persistence
+
+The line is the body's own state: `installedApps` (`AetherHostMixin`) and
+`credentials` (`CredentialWalletMixin`) are persistent fields, captured into
+the body's snapshot (`holder_snapshots`) with everything else and
+materialized on the next body — the apps re-hosted from the list. A paid
+install, a renewal and `setLicenseTerm` capture at once. `openLine` (at
+loadout) finds the works, relinks the payment credential from the person's
+accounts, and runs any renewal due.
+
+⭐ **Another body of the same character** — the shade, a circle's wire body —
+gets the line by the fork slice `Line` (`forkSlice_Line` / `mergeSlice_Line`:
+the installed list and the credentials), the way contacts travel. Nothing
+merges back: what the shade does to its apps stays with the shade. The
+works' up/down state is not persisted: a restart brings them up.
+
+## History
+
+W1–W7 built the line as a separate object (`AetherLine`, an Idea filed as the
+Exchange's `line` document through a `LineKeeper` register), and gated
+presenting by which objects sat in the `~person` reach pool. Review retired
+both (W9). The owner: *"the account means the character."* Carrying a slice
+of a character's state across bodies is a general problem the identity
+snapshot and the fork slices already solve, so it got no feature-specific
+persistence path; and the carrier rule is a **check** asked where a
+credential is presented, not an object layout — *"working around UX issues
+with architectural solutions."*
+
+Review also merged the pack's two rows into one. The Exchange had been a
+plain `Business` plus an `ExchangeWorks` that pointed back at it through an
+`authority` field. That shape was copied from the TPA, where the network's
+nodes really are separate things placed in the world. The Exchange's works
+are its own state, so the Business that takes the cut now IS the works
+(`Exchange`, a `Business` subclass, as `CarrierBusiness` is).
+
+## Deferred
+
+The Exchange's Terms as a posted document · a corpo publishing a PAID app ·
+a credential kind made of rows · cutting a line, delisting an app (and the
+criterion, appeal and tier owed with them) · the works on the grid · aether
+locks and the fob · the message-frame tooltip · an app degrading on a carrier
+that cannot show it · `wallet grant`. See aether-devices-slate § 12.

@@ -3,7 +3,7 @@
  * counter into the giver's account.
  */
 
-import { BankControllerBase, TOPIC, type BankModel } from "./BankControllerBase";
+import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
 import { MessageApi } from "../../../../api/message";
 import { MixinApi } from "../../../../api/mixin";
@@ -12,7 +12,9 @@ import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../lib/banking/Bank";
 
 export default class BankDepositController extends BankControllerBase {
-  protected async atBank(bank: Stuff & Bank, model: BankModel, context: CommandContext): Promise<void> {
+  protected async atBank(at: BankAt, model: BankModel, context: CommandContext): Promise<void> {
+    const bank = this.counterOf(at, context);
+    if (!bank) return;
     const giver = context.commandGiver;
     const coins = model.coins?.stuff;
     if (!coins || !MixinApi.isStackable(coins)) {

@@ -1,0 +1,6 @@
+# Testbed Plus — a test-only SUBSCRIPTION app (the Exchange build). It gives
+# `program` (it is a Broadcast app), so a lapse has a verb to refuse — the
+# drive's subscriber does not install Broadcast itself. ⚠ TEST-ONLY.
+class: /platform/idea/BroadcastApp
+data:
+  appName: Plus

@@ -6,7 +6,7 @@
  * `finance` is credited either way: the refusal is the lesson.
  */
 
-import { BankControllerBase, TOPIC, type BankModel } from "./BankControllerBase";
+import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
 import { BankingApi, Money } from "../../../../api/banking";
 import { ContractApi } from "../../../../api/contract";
@@ -16,7 +16,9 @@ import type { Stuff } from "../../../../lib/stuff/Stuff";
 import type { Bank } from "../../../../lib/banking/Bank";
 
 export default class BankBorrowController extends BankControllerBase {
-  protected async atBank(bank: Stuff & Bank, model: BankModel, context: CommandContext): Promise<void> {
+  protected async atBank(at: BankAt, model: BankModel, context: CommandContext): Promise<void> {
+    const bank = this.counterOf(at, context);
+    if (!bank) return;
     const giver = context.commandGiver;
     const minor = Number(model.amount);
     if (!Number.isInteger(minor) || minor <= 0) {

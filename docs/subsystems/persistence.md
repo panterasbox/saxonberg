@@ -1024,10 +1024,13 @@ orders the two paths differently: a **fresh signup** runs the born-with
 loadout first, then `capture`; a **returning login** runs `materialize`
 first, then re-runs the loadout **on top** — the snapshot carries the worn
 cranial implant (Container + Slotted slices), so loadout-first would
-double-occupy the slot, while the aether-hosted apps (comms / forums / the
-credential wallet) are deliberately session-scoped and *not* in the
-snapshot, so they must re-provision every login (the loadout's own
-occupancy + hosted-app guards make the re-run idempotent; ⚠ an implant
+double-occupy the slot. The person's apps and aether credentials ARE in the
+snapshot — since the Exchange build (W9) they are the character's line,
+`installedApps` and `credentials` as persistent fields on the body
+(`HasLineMixin`; see [exchange.md](./exchange.md)), re-hosted from the list
+on materialize and forked to a shade or wire body by the `Line` slice; the
+loadout's `openLine` then finds the Exchange's works and runs any renewal due
+(the loadout's own occupancy + hosted-app guards make the re-run idempotent; ⚠ an implant
 the record left CARRIED is re-occupied, never re-cloned — that guard
 missing cloned a second implant every boot until 2026-10-18). Two restore
 subtleties the ordering implies: `materialize` preloads the organism's

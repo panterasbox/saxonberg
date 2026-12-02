@@ -1765,7 +1765,7 @@ export class PersistableLogic extends ApiLogic {
     // crossing) — the fork and any shadow followers are minted/mutated
     // in-scope, so followers are circle-stamped and die with the vessel.
     if (collected.slices && MixinApi.isForkable(fork)) {
-      fork.applyForkedState(collected.slices);
+      await fork.applyForkedState(collected.slices);
     }
     for (const factory of collected.factories) {
       const follower = await StuffApi.create(factory);
@@ -1791,7 +1791,12 @@ export class PersistableLogic extends ApiLogic {
       null,
       'fork.merge',
       () => {
-        source.applyForkedState(fork.collectForkSlices(), allowlist);
+        const out = source.applyForkedState(fork.collectForkSlices(), allowlist);
+        // The merge is synchronous by contract (the sandbox exit): an
+        // allowlisted applier that is asynchronous is a caller bug (P3).
+        if (out instanceof Promise) {
+          throw new TypeError(`mergeRuntimeState: an allowlisted slice (${allowlist.join(', ')}) merged asynchronously`);
+        }
       },
       { acting: { system: 'persistence' }, circleScope: '*' }
     );

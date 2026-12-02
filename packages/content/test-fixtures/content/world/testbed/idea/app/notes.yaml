@@ -1,0 +1,6 @@
+# Testbed Notes — a test-only app that does nothing (the Exchange build): a
+# priced, OWNED listing, so the drive can buy an app, see the three legs of
+# the sale, uninstall it and reinstall it free. ⚠ TEST-ONLY.
+class: /platform/idea/App
+data:
+  appName: Notes
