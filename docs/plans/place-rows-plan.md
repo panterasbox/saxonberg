@@ -673,4 +673,43 @@ card and confirm the rooms are on the map and no `premises` entry is.
 
 ## Drive record
 
-*(appended at build time)*
+**2026-12-01, at code-complete** — `packages/wire/tests/place-rows.dirty.wire.test.ts`, an owned world
+on 2013, a fresh DB each run. **Blocking drive: 8/8 steps + the gate, green.**
+
+| step | result |
+|---|---|
+| 1 curing house by day | ✓ prose as before; `analyze light` *good working light* and *cold and blue, the colour of a north window* |
+| 2 its walls and roof | ✓ brick under slate (from the premises → `brick-and-slate`); rain does not reach it |
+| 3 the same room at midnight | ✓ too dark to work in |
+| 4 the farmstead yard by day | ✓ the sky's color; sky visible, rain reaches |
+| 5 the steading yard at midnight | ✓ dark; `enclosure: none`, `roof: none` (from `open-ground`) |
+| 6 the rubber works floor | ✓ brick under slate, lit through its windows, the sky's color |
+| 7 no parent is a place | ✓ none of the 12 kinds and premises is live; `clone <premises>` refused *a kind, not a thing*; the walked map lists no premises; `route to the curing house` plans a route |
+| 8 restart | ✓ steps 1, 2 and 4 read the same |
+| + the gate | ✓ a planted room pasting brick and slate fails, naming `/stuff/place/brick-and-slate` |
+
+Steps 1–4, 6, 8 and the gate went green in run 3, steps 5 and 7 in run 4, after fixes to the drive itself.
+Runs 1–3 found no product defect, only drive defects:
+- `goto` and `weather-pin --at` find only a live place, so an unloaded place is entered by logging in there;
+- the sandbox refuses `NavigationApi` and loading a place from inside a parcel eval;
+- ⚠ a body kept awake across about 36 game hours of clock jumps **fell asleep**, after which `analyze`
+  read *"I don't understand"*. The drive now logs the body out across each jump.
+
+**What the drive cannot show, recorded rather than hidden.** The sugar house's rooms carry no address, so
+the player's `map` lists them under no locality, as shipped. That no kind is a map node or a way's
+destination is proven by the registry's and the graph gate's unit tests, not by the drive.
+
+**B2 (each check made to fail once).** Shown by the runs themselves, not by deliberate breakage:
+- the light checks went red against a sleeping body;
+- the map check went red before it was reworded;
+- the gate check fails by construction (the planted row is red).
+
+The deliberate breaks the plan named (a warm glow for step 1, the yard for step 2, a real room for step 7)
+were not run separately. Step 7's "not live" check is answered `false` only by abstract rows, because
+every room it would be compared with is live.
+
+**Walk** — `e2e/tests/place-rows-walk.spec.ts`, **1/1 green**, on a stack of this worktree's own (server
+2033, client 5183, `CLIENT_URL` set so CORS admits the client). Its first run read the boiling floor
+*pitch dark* because the world was at night, which is correct, so the walk sets noon first.
+
+**Soak drive:** none.

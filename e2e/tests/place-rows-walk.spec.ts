@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openWorldAs, runCommand } from './helpers';
+import { openWorldAsFounder, runCommand } from './helpers';
 
 /**
  * ⭐ Place rows, WALKED (review question B3) — the player-facing steps of
@@ -14,9 +14,10 @@ import { openWorldAs, runCommand } from './helpers';
  *      `look` and `analyze light`; walk back south;
  *   2. open the Explore card: the rooms are on the map, and no premises is.
  *
- * Time-independent on purpose: the light's words depend on the hour, so the
- * walk asserts that `analyze light` answers for this place, and leaves the
- * band to the wire drive, which sets the clock.
+ * Read by day: the walk sets the clock to noon first (`testharness`, the
+ * founder's in a test world) — at night a window-lit room with no lamp is
+ * pitch dark, correctly, and there is nothing to read. The light's band is
+ * the wire drive's; the walk asserts `analyze light` answers for the place.
  */
 
 const BOILING = '/world/terminus/goods-yards/sugar-house/place/ground/boiling-floor';
@@ -36,11 +37,14 @@ test.describe('place rows — walked', () => {
   test.describe.configure({ timeout: 300_000 });
 
   test('⭐ the sugar house reads as before, and no parent row is anywhere to see', async ({ browser }) => {
-    const { page, close } = await openWorldAs(browser, 'pr-walk', {
-      startLocation: BOILING,
-      contextOptions: { viewport: { width: 2048, height: 1100 } },
-    });
+    const { page, close } = await openWorldAsFounder(browser, { startLocation: BOILING });
     try {
+      // ── noon, so there is daylight to read the rooms by ──
+      const clock = await sayAwaiting(page, 'testharness clock', /\d\d:\d\d/);
+      const hour = Number(/(\d\d):\d\d/.exec(clock)![1]);
+      const by = (12 - hour + 24) % 24;
+      if (by > 0) await sayAwaiting(page, `testharness clock-advance ${by}h`, /\d\d:\d\d|advanced|moved/i);
+
       // ── 1. the rooms, as a person walks them ──
       await sayAwaiting(page, 'look', /boiling floor/i);
       await sayAwaiting(page, 'north', /curing house/i);
