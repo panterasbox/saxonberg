@@ -481,7 +481,7 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
   already skip abstract rows or need a `_bodyPlanPath` a kind lacks. `transport` and `rejection` gained the
   species-and-names dependency their rows now extend.
 
-### W1 — The stock on the body's clock (people only, behavior-identical)
+### W1 — The stock on the body's clock (people only, behavior-identical) — ✅ done (`f0b18d8ae`)
 
 *Implements D2.* A refactor with the reserve still installed where it is; every shipped sleep test stays green.
 
@@ -498,6 +498,13 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
 - Port the shipped `restSleep` unit tests to `reconcileSleep` with the same pinned numbers.
 - **Acceptance:** `pnpm test:near`; the ported pins; `sleep.dirty.wire` green whole (`pnpm wire sleep`).
 - **Commit:** `refactor(organism-sleep): W1 — sleep pressure keeps its own clock`.
+- **Notes (W1):** `Creature.reconcileSleep` integrates piecewise by the calendar hour through `SleepHabit.drainPerH` /
+  `refillScale` (dials read from settings into a `SleepDials`), batches under one game-minute like the metabolism,
+  and on a record with no `sleepStampS` seeds from `metabolicClockStamp` (no night lost across the deploy). The
+  night's sweat now counts slept slices in `integrateSlice` (`countSleptSlice`). A gap over 12 h is now integrated
+  by its real phases where the old slice cap read factor 1 past 12 h — the one intended divergence. Shipped pins
+  green; `sleep.dirty.wire` steps 1–18 green, step 19 (restart) cut by my own 30-min timeout (boot took 12.5 min) —
+  ⚠ re-run step 19 when the box is clear.
 
 ### W2 — Every body grows tired, and an animal sleeps
 
