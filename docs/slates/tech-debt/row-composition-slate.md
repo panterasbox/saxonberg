@@ -1,5 +1,7 @@
 # Row composition slate — what `extends:` is actually doing, and why the next step is a measurement
 
+> **Maturity:** designed (the rule and the agent pass) · sketched (the place, thing and idea passes) · 2026-12-01
+
 > **Status: MEASURED, NOT READY — and the measurement says wait.** Items 1–4
 > (the student row, abstract rows, the naming rule, removal) ✅ **BUILT by the
 > agents pass** (2026-11-28): `/stuff/agent/person` (abstract) replaced the
@@ -365,6 +367,22 @@ For the agent-rows build (MR !757; its requirements and plan were retired at its
 | a field's engine default | the class's own field initializer | **genuinely new to read statically**: the plan must say how the gate learns a default (the `register` default `'indefinite'` is the first case) without instancing |
 | census, then ratchet | `lint:object-verbs` and the ceilings in `docs/lint-family.md` | **reuse the pattern**: the missing-parent census is a ceiling that may fall, never rise |
 | job clothes and work | a seat's `kit` / `duties` (employment) | **reuse; nothing moves**: the placeholder field jackets stay on the person rows (non-goal) |
+
+## Reuse ledger for the plan (place rows, 2026-12-01)
+
+For [place-rows-requirements](../../requirements/place-rows-requirements.md). Every row is one the plan accounts for.
+
+| concept the build needs | what already does it | reuse or generalize |
+|---|---|---|
+| a parent for rows that share lines | `extends:` (templates.md), resolved at read; 7 place rows use it | reuse — construction kinds and premises rows are ordinary rows |
+| a non-instanced parent | the agent kinds (`/stuff/agent/person`, animal, fish) are rows nothing places | reuse — ⚠ check how places load (zone membership, path walk, location graph): a premises row under `place/` must never be minted as a room |
+| the pasted-line count and its ceiling | `lint:row-repeats` arm P, `PASTED_CEILINGS.place: null` | reuse — arm it at the count left |
+| which fields are who a row is | `INDIVIDUAL_FIELDS` in the gate | reuse — add `coords`, `_address`, `ambientIntensity` |
+| proof a re-parenting changes nothing | `rows:dump --fold-defaults` + `rows:diff` | reuse; the only expected diff is dropped sky colors |
+| gates that read a raw row | `effectiveDoc` (agent-rows fixed five gates) | reuse — census the place readers: `lint:envelope`, `lint:biome-sky`, `lint:light-sources`, `lint:ground`, `lint:location-graph`, construction's own |
+| a realm-wide sky value | `light.sky.noonLux` (AppSetting read by `AmbientLitMixin.skyNoonFlux`) | generalize — a sibling setting for daylight's color, read where `VisionModality` takes a sky-lit place's color |
+| walls and roof | `enclosure:` / `roof:` on the place (construction.md) | reuse — the kinds carry the same keys |
+| a building as one thing | `Structure` / `Building` (membership, storeys) | ⚠ NOT reused and not touched — a premises row is not a Structure; the word *building* stays the Structure's |
 
 ## What the agent-rows build left (2026-11-30)
 
