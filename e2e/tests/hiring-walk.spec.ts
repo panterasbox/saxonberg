@@ -67,12 +67,14 @@ async function transcript(page: Page): Promise<string> {
 }
 
 /** Answer the open prompt in the prompt strip — an empty `answer` is a bare Enter. */
-async function answer(page: Page, text: string): Promise<void> {
+async function answer(page: Page, question: string, text: string): Promise<void> {
+  // Wait for THIS question in the prompt strip — under load the next prompt
+  // lands after a fixed pause, and an early answer meets the last one.
+  await expect(page.getByTestId('prompt-question')).toContainText(question, { timeout: 20_000 });
   const input = page.locator('input[placeholder="Type your answer..."], input[placeholder="y / n (or click)"]').first();
   await expect(input).toBeVisible({ timeout: 20_000 });
   if (text !== '') await input.fill(text);
   await input.press('Enter');
-  await page.waitForTimeout(400);
 }
 
 test.describe('hiring — the walk', () => {
@@ -86,7 +88,7 @@ test.describe('hiring — the walk', () => {
     await expect(desk.getByTestId('hiring-guild-meta')).toContainText(/a private guild · \d+ members? · membership is unpaid/);
     const employers = await desk.getByTestId('hiring-employer').allInnerTexts();
     expect(employers.join('\n')).toMatch(/The Constabulary[\s\S]*constable · \d+ of 5 seats filled[\s\S]*unpaid/);
-    expect(employers.join('\n')).toMatch(/Bobalu Smallberries Productions[\s\S]*show moderator · \d+ of 3 seats filled[\s\S]*paid by the hour/);
+    expect(employers.join('\n')).toMatch(/Bobalu Smallberries Productions[\s\S]*show-moderator · \d+ of 3 seats filled[\s\S]*paid by the hour/);
     await expect(desk.getByTestId('hiring-also')).toContainText('Shop hands · the testbed chandlery');
     // The block sits in Make's chamber, and nothing in it is a person.
     await expect(desk.getByTestId('chambers').locator('li', { hasText: 'Make' }).getByTestId('hiring')).toBeVisible();
@@ -112,7 +114,7 @@ test.describe('hiring — the walk', () => {
     await desk.getByTestId('hiring-apply').click();
     await expect(desk).toHaveURL(/#fp-signin$/);
     // The link names the ad by path; the page kept it and took it out of the bar.
-    expect(desk.url()).not.toContain('ad=');
+    await expect(desk).not.toHaveURL(/[?&]ad=/); // retried: the reloaded page strips it after mount
     await desk.getByTestId('provider-google').click();
     const confirm = desk.getByTestId('chargen-confirm');
     await expect(confirm).toBeVisible({ timeout: 60_000 });
@@ -148,23 +150,27 @@ test.describe('hiring — the walk', () => {
 
     // ── 5: job ads → job apply, answered in the prompt strip ──
     await runCommand(iffy, 'job ads');
-    await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toMatch(/\d+ Moderators' Guild — by the Moderators' Guild/);
-    const n = /(\d+) Moderators' Guild — by the Moderators' Guild/.exec(await transcript(iffy))![1]!;
+    await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toMatch(/\d+\s+Moderators' Guild — by the Moderators' Guild/);
+    const n = /(\d+)\s+Moderators' Guild — by the Moderators' Guild/.exec(await transcript(iffy))![1]!;
     await runCommand(iffy, `job apply ${n}`);
-    await answer(iffy, 'constable, show moderator');
-    await answer(iffy, 'a walk server, a week');
-    await answer(iffy, 'to keep the walk usable');
-    await answer(iffy, 'separate them and ask each');
-    await answer(iffy, 'no');
-    await answer(iffy, 'yes');
+    await answer(iffy, "What would you like to do?", 'constable, show moderator');
+    await answer(iffy, "Have you moderated", 'a walk server, a week');
+    await answer(iffy, "Why do you want to?", 'to keep the walk usable');
+    await answer(iffy, "Two people are arguing", 'separate them and ask each');
+    await answer(iffy, "Anything else", 'no');
+    await answer(iffy, "18 or over", 'yes');
     // ⭐ The optional handles question: an EMPTY Enter skips it (W6's fix).
-    await answer(iffy, '');
+    await answer(iffy, "Off-platform handles", '');
     await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toContain("Applied to join the Moderators' Guild");
 
     // ── 6: the founder decides; the roster names her ──
     const founderSession = await mintSession({ handle: 'founder', withCharacter: true, startLocation: MARKET });
     const founder = await enterWorld(browser, founderSession.state);
     try {
+      // A person is named once you know them (the shipped reach, kept by the
+      // owner): Iffy, in the same market, introduces herself.
+      await runCommand(iffy, 'introduce');
+      await expect.poll(() => transcript(founder.page), { timeout: 15_000 }).toMatch(new RegExp(`introduces themselves as ${iffyHandle}`, 'i'));
       await runCommand(founder.page, 'house applications');
       await expect.poll(() => transcript(founder.page), { timeout: 15_000 }).toMatch(new RegExp(iffyHandle, 'i'));
       await runCommand(founder.page, `house appoint ${iffyHandle} to member at ${GUILD}`);
@@ -174,7 +180,7 @@ test.describe('hiring — the walk', () => {
       await runCommand(founder.page, `house roster at ${GUILD}`);
       await expect
         .poll(() => transcript(founder.page), { timeout: 15_000 })
-        .toMatch(new RegExp(`${iffyHandle} since .+? wants: constable, show moderator`, 'i'));
+        .toMatch(new RegExp(`${iffyHandle}\\s+since .+?\\s+wants: constable, show moderator`, 'i'));
     } finally {
       await founder.context.close();
       await iffyCtx.close();

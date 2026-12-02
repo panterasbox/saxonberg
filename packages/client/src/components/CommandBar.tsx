@@ -943,7 +943,7 @@ export function CommandBar({
   return (
     <BarContainer $promptMode={promptMode}>
       {promptMode && activeEntry?.label ? (
-        <PromptContext>{activeEntry.label}</PromptContext>
+        <PromptContext data-testid="prompt-question">{activeEntry.label}</PromptContext>
       ) : null}
 
       {hasChips || hasValidationError ? (
