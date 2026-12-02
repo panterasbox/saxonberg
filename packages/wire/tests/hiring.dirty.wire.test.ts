@@ -155,9 +155,22 @@ function labelOf(prompt: unknown): string {
   return m ? (JSON.parse(`"${m[1]!}"`) as string) : '';
 }
 
+/** The `prompt-*` note a prompt frame carries (`prompt-text`, `prompt-dismissed`, …). */
+function promptNote(prompt: unknown): { kind: string; message?: string } {
+  const notes = (prompt as { outcome?: { notes?: Array<{ kind?: string; message?: string }> } }).outcome?.notes ?? [];
+  const n = notes.find((x) => x.kind?.startsWith('prompt-'));
+  return { kind: n?.kind ?? '', ...(n?.message !== undefined ? { message: n.message } : {}) };
+}
+
 /**
  * ⭐ Run an application, answering each question it asks with the next of
  * `answers` in turn; returns what was asked and everything said.
+ *
+ * ⚠ The prompt queue also carries each answered question's `prompt-dismissed`
+ * frame and a refused answer's `prompt-validation-failed` re-ask: a dismissal
+ * is skipped, and a refused answer FAILS here, naming the question and the
+ * refusal — the prompt is cancelled first, so one wrong answer never leaves
+ * a question open for the steps after it.
  */
 async function applyWith(
   s: Session,
@@ -169,9 +182,35 @@ async function applyWith(
   const pending = s.cmd(line);
   const asked: string[] = [];
   for (const answer of answers) {
-    const prompt = await s.awaitPrompt(20_000);
+    let prompt = await s.awaitPrompt(20_000);
+    while (promptNote(prompt).kind === 'prompt-dismissed') prompt = await s.awaitPrompt(20_000);
+    const note = promptNote(prompt);
+    if (note.kind === 'prompt-validation-failed') {
+      s.cancelPrompt(prompt.promptId);
+      await pending.catch(() => undefined);
+      throw new Error(
+        `'${line}': the answer to "${asked[asked.length - 1] ?? '?'}" was refused — ${note.message ?? '(no message)'}`,
+      );
+    }
     asked.push(labelOf(prompt));
     s.answerPrompt(prompt.promptId, answer);
+  }
+  // The last answer may be refused too: wait for its dismissal, or fail on the re-ask.
+  for (;;) {
+    const next = await Promise.race([
+      s.awaitPrompt(2_000).catch(() => null),
+      pending.then(() => null),
+    ]);
+    if (next === null) break;
+    const note = promptNote(next);
+    if (note.kind === 'prompt-dismissed') continue;
+    s.cancelPrompt(next.promptId);
+    await pending.catch(() => undefined);
+    throw new Error(
+      note.kind === 'prompt-validation-failed'
+        ? `'${line}': the answer to "${asked[asked.length - 1] ?? '?'}" was refused — ${note.message ?? '(no message)'}`
+        : `'${line}': asked one more question than answered — "${labelOf(next)}" (asked so far: ${asked.join(' | ')})`,
+    );
   }
   const r = await pending;
   const text = squash(`${await r.said()} ${await s.listen(600).catch(() => '')}`);
@@ -213,6 +252,10 @@ suite('hiring — an ad, an application (W2)', () => {
     shopkeeper = await Session.open(uniqueHandle('hire-shop'), { startLocation: MARKET, committees: [TESTBED] });
     bea = await Session.open(uniqueHandle('hire-bea'), { startLocation: MARKET });
     cal = await Session.open(uniqueHandle('hire-cal'), { startLocation: MARKET });
+    // ⭐ They meet on the street: `house appoint <person>` names somebody
+    // reachable or in your contacts, and by name only a person you know
+    // (identity.md) — a stranger is "No such person." (drive finding 2).
+    for (const s of [bea, cal]) expectOk(await s.cmd('introduce'));
   }, 300_000);
 
   afterAll(async () => {
@@ -311,6 +354,7 @@ suite('hiring — an ad, an application (W2)', () => {
   }, 120_000);
 
   it("step 11 [instant · staged] — *Market Street hands*: Bea applies for both shops' jobs; each owner sees and decides only their own", async () => {
+    expect(shopHandsApp, 'step 10 sets the Shop hands application number').not.toBe('');
     const ads = await say(bea, 'job ads');
     const n = numberOf(ads.text, 'Market Street hands', 'the testbed chandlery');
     const applied = await applyWith(bea, `job apply ${n} --for runner --for hand`, ['Weekdays, mornings']);
@@ -406,10 +450,14 @@ suite('hiring — an ad, an application (W2)', () => {
     expect(job.text, job.text).toMatch(/job ads/);
     expect(job.text, job.text).toMatch(/review/);
     expect(job.text, job.text).toMatch(/members of a guild/);
-    const apply = await say(bea, 'help job apply', 1_000);
-    expect(apply.text, apply.text).toMatch(/Apply through an ad/);
-    expect(apply.text, apply.text).toMatch(/reviews/);
-    expect(apply.text, apply.text).toMatch(/hires members of a guild/);
+    // ⚠ There is no `help job apply`: `help <verb>` is one word, and the
+    // `job apply` help is its section of `help job` (under Subcommands).
+    const at = job.text.indexOf('Apply through an ad —');
+    expect(at, job.text).toBeGreaterThanOrEqual(0);
+    const apply = { text: job.text.slice(at) };
+    expect(apply.text, job.text).toMatch(/^Apply through an ad — `?job apply/);
+    expect(apply.text, apply.text).toMatch(/Every employer run by a person \**reviews/);
+    expect(apply.text, apply.text).toMatch(/A seat that \**hires members of a guild/);
     // ⚠ The old promise is gone: a person-run house does not hire on the spot.
     for (const t of [job.text, apply.text]) {
       expect(t, t).not.toMatch(/Nobody sizes you up/);
@@ -432,6 +480,9 @@ suite('hiring — an ad, an application (W2)', () => {
   suite('hiring — Iffy joins the guild (steps 1–8), and the show pays her (14, 15)', () => {
     beforeAll(async () => {
       iffy ??= await Session.open(uniqueHandle('hire-iffy'), { startLocation: MARKET });
+      // The founder appoints her by name, and she mutes Cal by his (step 7),
+      // so they meet here (see the outer beforeAll).
+      for (const s of [iffy, cal]) expectOk(await s.cmd('introduce'));
     }, 120_000);
 
     it("step 1 [instant · player] — `job ads` lists the guild's ad (numbered, by the guild) and the constable seat as *hires members of the Moderators' Guild*; `job ad` shows the job, who reviews it and the questions", async () => {
@@ -520,7 +571,9 @@ suite('hiring — an ad, an application (W2)', () => {
 
     it("step 5 [instant · player] — the founder admits Iffy as `member`: Iffy told at once; the application reads *appointed*", async () => {
       const { iffyApp } = guildRun;
-      const admitted = await say(founder, `house appoint ${iffy!.handle} to member at ${GUILD}`);
+      // The transcript's words: the guild named by its key, not its path.
+      expect(iffyApp, 'step 2 sets the application number').not.toBe('');
+      const admitted = await say(founder, `house appoint ${iffy!.handle} to member at the-moderators-guild`);
       expectOk(admitted.r);
       expect(admitted.text, admitted.text).toMatch(
         new RegExp(`${named(iffy!)} is now a member of the Moderators' Guild\\. Their application is closed\\.`, 'i'),
