@@ -595,7 +595,7 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
   re-derived (§ Grounding): 130 rows, 22 on stage. ⚠ OWED (world boots on hold): `cast-in-winter.dirty.wire` whole
   and drive steps 8, 11–15, 17 (person half).
 
-### W5 — The world's bedding, the drive, the docs
+### W5 — The world's bedding, the drive, the docs — ✅ written (`d35b97fc8`); drive + walk OWED
 
 - Content: `/stuff/thing/fixture/straw-bedding` (generic-objects; a `Chair`-class row, `keywords: [straw,
   bedding]`, a `lie` slot, `restQuality` 1.4, not fixed in place) and a `props:` entry where a kept or draft
@@ -613,6 +613,17 @@ No guard re-narrows a host. `MixinApi.isHasInteractive` appears in no new line.
 - **Acceptance:** the blocking drive green, each checkpoint made to fail once (B2); the walk; `lint:family`; then
   the one `pnpm test` of code-complete.
 - **Commit:** `feat(organism-sleep): W5 — bedding, the drive, the docs`.
+- **Notes (W5):** no transport place casts the draft horse (only the haulage archetype names it), so the bedding
+  went to Hearts Delight's farmyard, the newbie-wilds steading (the mule) and the Ferrow drift (the pit pony). The
+  bedding row test defines *bedding* as `straw-bedding` and every row extending it (the testbed's straw, and the
+  wolf's bracken, which extend it). Testbed sleepers stand at the shaft head (the one place almost no drive uses);
+  the keeper's bed is a `cot` at the shaft foot, so the hall's host (entitled to the hall bed) never takes it. Three
+  unseated Cast rows tripped `lint:row-repeats` (`presence: { offShift: here }` ×3) → a new abstract
+  `/world/testbed/agent/unseated` the smith also extends. The whale is cloned by the drive (`clone … --here`), so
+  `test-fixtures` gains no `trade-fishing` dependency. Steps read state through a wizard `eval` (the cast-in-winter
+  `ev`); step 5's harm is `body-wound … body.head blunt 1` (a part name to confirm on the run). ⚠ OWED: the blocking
+  drive, `sleep.dirty.wire` + `cast-in-winter.dirty.wire` regressions, the walk, B2 (each checkpoint made to fail once),
+  `lint:family` and the code-complete `pnpm test`.
 
 ## Reachability wiring
 
