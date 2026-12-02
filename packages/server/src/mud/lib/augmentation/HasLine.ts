@@ -1,0 +1,674 @@
+/**
+ * HasLineMixin — **this person has a line — the apps installed, the
+ * credentials issued — and reaches it through what they bear.**
+ *
+ * The Exchange build (aether-devices-slate § 12; re-planned as W9): the
+ * "account" is the character. A person HOSTS their apps (`AetherHostMixin`)
+ * and HOLDS their aether credentials (`CredentialWalletMixin` — the payment
+ * link, TPA clearance, the keychain, app licenses); there is no separate line
+ * object. Both ride the body's own snapshot, and reach the person's other
+ * bodies (a shade, a circle's wire body) by the fork slice `Line`, the way
+ * contacts do. Nothing forked merges back.
+ *
+ * A phone, the guest's implant or a travel card is a CARRIER
+ * (`LineCarrierMixin`): it shows the line. The rule *no working carrier, no
+ * line* is asked explicitly, in two places:
+ * - **running an app's verb** — `appRefusal(app)`, asked by the dispatcher;
+ * - **presenting a credential** — `presentCredential(kind, reader)`, asked
+ *   by every lock, till and terminal. Issuers write the credential directly.
+ *
+ * Composed on `Avatar` — every player body. ⚠ Never on an NPC (`Cast`,
+ * `Extra`): NPCs have no line, and pay with physical cards.
+ *
+ * The carriers are DERIVED, the way the conferral substrate finds a borne
+ * augment: what the body's slots hold, and the carried goods whose verbs sit
+ * on its recency stack (every good lends `ring` outward). Nothing registers
+ * itself.
+ */
+
+import type { FieldMeta } from '../mixin';
+import type { Stuff } from '../stuff/Stuff';
+import type { CommandContributions } from '../../api/command';
+import { CommandApi } from '../../api/command';
+import { MixinApi } from '../../api/mixin';
+import { StuffApi } from '../../api/stuff';
+import { AppApi } from '../../api/app';
+import { WorldClockApi } from '../../api/worldclock';
+import { MessageApi } from '../../api/message';
+import { Mml } from '../../api/mml';
+import { PersistableApi } from '../../api/persistable';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { GrammarApi, type NameAnswer } from '../../api/grammar';
+import { AppSettingKeys } from '../config/AppSettings';
+import { Money } from '../banking/Money';
+import { Refusal, type RefusalFacts } from '../errors';
+import { SecurityError } from '../security/errors';
+import type { AetherHost } from './AetherHost';
+import type { CredentialByKind, CredentialWallet } from '../credential/CredentialWallet';
+import type { CredentialKind, LicenseState, SerializedCredential } from '../credential/Credential';
+import type { AetherHosted } from './AetherHosted';
+import type { LineCarrier } from './LineCarrier';
+import type { AppWorks } from './AppWorks';
+import { LineReach, type BlockedCarrier } from './LineReach';
+import type { StoreApp, LicenseKind } from '../../platform/idea/AppStore';
+import App from '../../platform/idea/App';
+
+/** An app's key is the last segment of its row path (`…/app/messages`). */
+function keyOf(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1);
+}
+
+/** What each listed App row gives — its name and its verbs — read once per row. */
+const APP_VERBS: Map<string, { name: string; verbs: readonly string[] }> = new Map();
+
+/** A game day, in game seconds — a subscription's term is counted in them. */
+const GAME_DAY_S = 86_400;
+
+/** One installed app as `apps` shows it. */
+export interface StoreInstalled {
+  readonly path: string;
+  readonly name: string;
+  /** `lapsed` when its subscription is past its term. */
+  readonly license: LicenseState;
+  /** The listing it was bought from, when it was bought. */
+  readonly listing?: string;
+}
+
+/** One app the store offers that the line does not run. */
+export interface StoreOffered {
+  /** What `apps install <key>` types — the listing's word. */
+  readonly key: string;
+  /** The App row it installs. */
+  readonly path: string;
+  /** The price in z (0 free). */
+  readonly price: number;
+  /** How it is sold. */
+  readonly license: LicenseKind;
+  /** A subscription's term in game days. */
+  readonly termDays: number;
+  /** A license already held for it (reinstalling is free). */
+  readonly held: boolean;
+}
+
+/** What installing an app would cost, before any money moves. */
+export interface InstallQuote {
+  readonly ok: true;
+  readonly path: string;
+  /** The listing it is sold from, or `null` for an installed app no listing names. */
+  readonly listing: StoreApp | null;
+  /** It is already on the line and runs (nothing to do). */
+  readonly already: boolean;
+  /** What is due now, or `null` — free, or a license already held. */
+  readonly due: Money | null;
+  /** It renews a lapsed subscription. */
+  readonly renewal: boolean;
+}
+
+/** What `apps` prints: the line's apps, then the store. */
+export interface StoreView {
+  readonly installed: readonly StoreInstalled[];
+  readonly offered: readonly StoreOffered[];
+}
+
+/** Why the line will not do an act — its reason row words it. */
+export interface LineRefusal {
+  readonly ok: false;
+  readonly reason: string;
+  readonly facts: RefusalFacts;
+}
+
+/** A refusal answered by the line. */
+function refused(reason: string, facts: RefusalFacts): LineRefusal {
+  return { ok: false, reason, facts };
+}
+
+/** What an install did. */
+export interface InstallDone {
+  readonly ok: true;
+  readonly app: Stuff & AetherHosted;
+  /** It was already on the line. */
+  readonly already: boolean;
+}
+
+/** What an uninstall did. */
+export interface UninstallDone {
+  readonly ok: true;
+  readonly name: string;
+}
+
+/** The `Line` fork slice: what a person's other body is handed. */
+interface LineSlice {
+  installedApps: string[];
+  credentials: SerializedCredential[];
+}
+
+/** The public shape of a person with a line: a host of apps and a holder of credentials. */
+export interface HasLine extends AetherHost, CredentialWallet {
+  /** Find the Exchange's works, relink the payment credential, renew what is due. Idempotent. */
+  openLine(): Promise<void>;
+  /** ⭐ How the line reaches this person right now, for `reader` (`null`: their own use). */
+  lineReach(reader?: Stuff | null): LineReach;
+  /** Why `app`'s verb will not run now — reach first, then the works, then the license — or `null`. */
+  appRefusal(app: Stuff & AetherHosted): Refusal | null;
+  /** The aether sense active with no working borne tuner conferring it (a shade). */
+  tunedByNature(): boolean;
+  /** The carriers borne, working or not. */
+  getCarriers(): readonly (Stuff & LineCarrier)[];
+  /** The Exchange's works, or `null` with no exchange pack. */
+  getWorks(): (Stuff & AppWorks) | null;
+  offered(): Promise<readonly StoreOffered[]>;
+  appGiving(verb: string): Promise<{ name: string; key: string } | null>;
+  appNamed(text: string, among: 'installed' | 'any'): Promise<NameAnswer<string>>;
+  storeView(): Promise<StoreView>;
+  licenseStates(): { listing: string; kind: 'owned' | 'subscription'; state: LicenseState }[];
+  quoteInstall(path: string): Promise<InstallQuote | LineRefusal>;
+  install(path: string): Promise<InstallDone | LineRefusal>;
+  uninstall(key: string): Promise<UninstallDone | LineRefusal>;
+  unknownApp(typed: string): Promise<LineRefusal>;
+  nameOf(path: string): string;
+  hasRenewalDue(): boolean;
+  renewDue(): Promise<void>;
+  setLicenseTerm(listing: string, paidThroughS: number): Promise<boolean>;
+}
+
+/**
+ * ⚠ Composed OVER `AetherHostMixin` and `CredentialWalletMixin` (`Avatar`'s
+ * chain composes them beneath it): its base already hosts and holds. One
+ * ABSTRACT construct signature, not `MixinConstructor`'s union — the union
+ * drops the base's members (see `NestingConstructor`) — because `Avatar`'s
+ * chain runs through the abstract `Character`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type LineBase = abstract new (...args: any[]) => Stuff & AetherHost & CredentialWallet;
+
+export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
+  abstract class HasLineMixin extends Base implements HasLine {
+    static _mixinName = 'HasLineMixin';
+
+    /** `apps` is the person's verb: their line, whatever carries it. */
+    static commandContributions: CommandContributions = {
+      self: ['platform/cmd/device/apps.yaml'],
+      peers: [],
+      environment: [],
+    };
+
+    /** A person is born holding an (empty) payment link, a floored travel record, an (empty) keychain and no licenses. */
+    static defaultCredentialKinds: readonly CredentialKind[] = ['payment', 'travel', 'key', 'license'];
+
+    static fieldMeta: FieldMeta = {
+      // The Exchange's works — weak: a singleton nobody owns through a person.
+      _works: { ref: 'instance', lifetime: 'weak' },
+    };
+
+    /** The works found at `openLine` (`exchange.worksPath`), or `null`. Runtime. */
+    private _works: (Stuff & AppWorks) | null = null;
+
+    /** Subscriptions already tried at their current term's end — one attempt each. Runtime. */
+    private _renewalTried: Set<string> = new Set();
+
+    /* ── the line, and how it reaches you ── */
+
+    async openLine(): Promise<void> {
+      this._works = await this.findWorks();
+      const id = (this as unknown as Stuff).getIdentityPath();
+      if (id) {
+        const { BankingApi } = await import('../../api/banking');
+        const pay = this.ensureCredential('payment');
+        for (const accountId of await BankingApi.accountIdsOf(id)) pay.linkAccount(accountId);
+      }
+      await this.renewDue();
+    }
+
+    /** The Exchange's works, by the setting `exchange.worksPath`, or `null` (no exchange pack). */
+    private async findWorks(): Promise<(Stuff & AppWorks) | null> {
+      let path = '';
+      try {
+        path = AppApi.setting(AppSettingKeys.exchangeWorksPath) || '';
+      } catch {
+        // @quiet settings unwarmed (unit fixtures): no works, free apps only.
+        return null;
+      }
+      if (!path) return null;
+      const works = await StuffApi.singleton<Stuff>(path).catch(() => null);
+      return works !== null && MixinApi.isAppWorks(works) ? works : null;
+    }
+
+    getWorks(): (Stuff & AppWorks) | null {
+      return this._works !== null && !this._works.isDestroyed() ? this._works : null;
+    }
+
+    lineReach(reader: Stuff | null = null): LineReach {
+      const me = this as unknown as Stuff;
+      const through: (Stuff & LineCarrier)[] = [];
+      const blocked: BlockedCarrier[] = [];
+      for (const carrier of this.getCarriers()) {
+        const why = carrier.lineRefusalFor(me, reader);
+        if (why === null) through.push(carrier);
+        else blocked.push({ carrier, why });
+      }
+      const byNature = through.length === 0 && this.tunedByNature();
+      return new LineReach(through, byNature, blocked);
+    }
+
+    /**
+     * ⭐ A person's wallet presents a credential only while something they
+     * bear shows their line to `reader` (the Exchange build, R3) — a dead
+     * phone's keychain opens no door. Issuers write `ensureCredential`
+     * directly and need no carrier.
+     *
+     * @nothing no carrier shows the line to this reader.
+     */
+    override presentCredential<K extends CredentialKind>(
+      kind: K,
+      reader: Stuff | null,
+    ): CredentialByKind[K] | undefined {
+      return this.lineReach(reader).ok() ? this.getCredential(kind) : undefined;
+    }
+
+    /**
+     * Why `app`'s verb will not run now — reach first, then the works, then
+     * the license — or `null`.
+     *
+     * @nothing the app rides the field, or reaches and runs.
+     */
+    appRefusal(app: Stuff & AetherHosted): Refusal | null {
+      // ⭐ An app that rides the field (Messages) is never gated here: its
+      // verbs ask the person's comms, which HOLDS a line that cannot go yet
+      // and sends it when it can (held, never silent — D8).
+      if (app instanceof App && app.ridesTheField()) return null;
+      const why = this.lineReach(null).refusal(app);
+      if (why !== null) return why;
+      const works = this.getWorks()?.worksRefusal(app.getAppName()) ?? null;
+      if (works !== null) return works;
+      const licenses = this.getCredential('license');
+      const license = licenses?.forApp(app.getTemplatePath() ?? '');
+      if (license && licenses!.stateOf(license.listing, this.nowS()) === 'lapsed') {
+        return new Refusal('license-lapsed', { app: app.getAppName(), listing: license.listing });
+      }
+      return null;
+    }
+
+    tunedByNature(): boolean {
+      const me = this as unknown as Stuff;
+      if (!MixinApi.isActive(me, 'AetherMixin')) return false;
+      // Tuned, and no borne device is what tunes it: tuned by nature.
+      return !this.borne().some(
+        (a) =>
+          MixinApi.isAugment(a) &&
+          a.conferralRefusal() === null &&
+          a.confers().includes('AetherMixin'),
+      );
+    }
+
+    getCarriers(): readonly (Stuff & LineCarrier)[] {
+      return this.borne().filter((o): o is Stuff & LineCarrier => MixinApi.isLineCarrier(o));
+    }
+
+    /**
+     * What this body bears: what its slots hold, and the carried things
+     * whose verbs sit on its recency stack.
+     */
+    private borne(): Stuff[] {
+      const me = this as unknown as Stuff;
+      const out: Stuff[] = [];
+      const add = (o: Stuff): void => {
+        if (!out.includes(o)) out.push(o);
+      };
+      if (MixinApi.isSlotted(me)) {
+        for (const occupants of me.getAllOccupants().values()) {
+          for (const o of occupants) add(o);
+        }
+      }
+      if (MixinApi.isCommandGiver(me)) {
+        for (const o of me.getCommandSources('environment')) add(o);
+      }
+      return out;
+    }
+
+    /* ── the fork slice: a person's other bodies get the line ── */
+
+    forkSlice_Line(): unknown {
+      const slice: LineSlice = {
+        installedApps: [...this.getInstalledApps()],
+        credentials: this.getCredentials().map((c) => c.toData()),
+      };
+      return slice;
+    }
+
+    mergeSlice_Line(slice: unknown): Promise<void> | void {
+      if (typeof slice !== 'object' || slice === null) return;
+      const s = slice as Partial<LineSlice>;
+      // Host-internal: the wallet's persistence accessor, on this same body.
+      if (Array.isArray(s.credentials)) {
+        (this as unknown as { credentials: SerializedCredential[] }).credentials = s.credentials.map((c) => ({ ...c }));
+      }
+      if (Array.isArray(s.installedApps)) return this.setInstalledApps(s.installedApps);
+    }
+
+    /* ── the store ── */
+
+    /** Every listing in the store. */
+    private async listings(): Promise<StoreApp[]> {
+      const { TemplateApi } = await import('../../api/template');
+      return TemplateApi.appStore().published();
+    }
+
+    /** The listing that sells the App row `path`, or `null`. */
+    private async listingFor(path: string): Promise<StoreApp | null> {
+      return (await this.listings()).find((l) => l.path === path) ?? null;
+    }
+
+    async offered(): Promise<readonly StoreOffered[]> {
+      const installed = this.getInstalledApps();
+      const now = this.nowS();
+      const licenses = this.getCredential('license');
+      return (await this.listings())
+        .filter((a) => !installed.includes(a.path))
+        .map((a) => ({
+          key: a.key,
+          path: a.path,
+          price: a.price,
+          license: a.license,
+          termDays: a.termDays,
+          held: licenses?.stateOf(a.key, now) === 'held',
+        }));
+    }
+
+    /**
+     * ⭐ The store app that gives `verb`, when this person does not run it —
+     * so a verb typed for an app you uninstalled names the app and how to get
+     * it, instead of *I don't understand*. Each listed row is read once (a
+     * clone, its verbs, destroyed), then remembered.
+     *
+     * @nothing no app the store lists gives that verb.
+     */
+    async appGiving(verb: string): Promise<{ name: string; key: string } | null> {
+      const installed = this.getInstalledApps();
+      for (const listing of await this.listings()) {
+        if (installed.includes(listing.path)) continue;
+        let known = APP_VERBS.get(listing.path);
+        if (known === undefined) {
+          const app = await StuffApi.clone<Stuff & AetherHosted>(listing.path).catch(() => null);
+          if (app === null) continue;
+          const verbs = CommandApi.collectSelfDefs(app.constructor).map((d) => d.getPrimaryVerb());
+          known = { name: app.getAppName(), verbs };
+          APP_VERBS.set(listing.path, known);
+          StuffApi.destruct(app);
+        }
+        if (known.verbs.includes(verb)) return { name: known.name, key: listing.key };
+      }
+      return null;
+    }
+
+    /**
+     * ⭐ The app a player's words name (naming overhaul D-C5 rule 5) — by the
+     * listing's word (`testbed-plus`), the row's key (`plus`) or the running
+     * name (`Plus`), through the one rule. Paths.
+     */
+    async appNamed(text: string, among: 'installed' | 'any'): Promise<NameAnswer<string>> {
+      const listings = await this.listings();
+      const installed = this.getInstalledApps();
+      const pool = among === 'installed' ? [...installed] : [...new Set([...installed, ...listings.map((l) => l.path)])];
+      return GrammarApi.nameAmong(
+        text,
+        pool.map((path) => {
+          const listing = listings.find((l) => l.path === path);
+          const words = [keyOf(path), this.nameOf(path), ...(listing ? [listing.key] : [])];
+          return {
+            value: path,
+            keywords: [...new Set(words.flatMap((w) => [w.toLowerCase(), w.toLowerCase().replace(/-/g, ' ')]))],
+            title: listing?.key ?? this.nameOf(path),
+          };
+        }),
+      );
+    }
+
+    async storeView(): Promise<StoreView> {
+      const now = this.nowS();
+      const licenses = this.getCredential('license');
+      return {
+        installed: this.getInstalledApps().map((path) => {
+          const l = licenses?.forApp(path);
+          return {
+            path,
+            name: this.nameOf(path),
+            license: l ? licenses!.stateOf(l.listing, now) : 'none',
+            ...(l ? { listing: l.listing } : {}),
+          };
+        }),
+        offered: await this.offered(),
+      };
+    }
+
+    licenseStates(): { listing: string; kind: 'owned' | 'subscription'; state: LicenseState }[] {
+      const licenses = this.getCredential('license');
+      if (!licenses) return [];
+      const now = this.nowS();
+      return licenses.getLicenses().map((l) => ({ listing: l.listing, kind: l.kind, state: licenses.stateOf(l.listing, now) }));
+    }
+
+    nameOf(path: string): string {
+      const running = this.getHostedApps().find((a) => a.getTemplatePath() === path);
+      return running ? running.getAppName() : keyOf(path);
+    }
+
+    /** Game seconds now. */
+    private nowS(): number {
+      return Math.floor(WorldClockApi.getNow().value);
+    }
+
+    /** A shade is incorporeal: a ghost cannot spend (the owner, 2026-10-01; R8). */
+    private cannotSpend(): boolean {
+      return MixinApi.isIncorporeal(this as unknown as Stuff);
+    }
+
+    /* ── installing is buying ── */
+
+    /**
+     * ⭐ What installing the app at `path` would cost — a pure read, every
+     * refusal before any money moves (D6): an unknown app; a shade buying
+     * (`shade-cannot-spend`, R8); a priced listing with no Exchange
+     * (`no-exchange`); a price the buyer cannot pay (`app-unaffordable`).
+     * Free, already running, or a license already held: nothing is due. A
+     * lapsed subscription is quoted as its renewal.
+     */
+    async quoteInstall(path: string): Promise<InstallQuote | LineRefusal> {
+      const listing = await this.listingFor(path);
+      const installed = this.getInstalledApps().includes(path);
+      if (!installed && listing === null) return this.unknownApp(keyOf(path));
+      const state = listing ? (this.getCredential('license')?.stateOf(listing.key, this.nowS()) ?? 'none') : 'none';
+      const free = listing === null || listing.price === 0 || state === 'held';
+      if (installed && (free || listing === null)) {
+        return { ok: true, path, listing, already: true, due: null, renewal: false };
+      }
+      if (free) return { ok: true, path, listing, already: false, due: null, renewal: false };
+      const due = Money.of(listing!.price, await this.currency());
+      if (this.cannotSpend()) return refused('shade-cannot-spend', { app: this.nameOf(path), price: `${due.minor}z` });
+      if (this.getWorks() === null) return refused('no-exchange', { app: this.nameOf(path) });
+      const { BankingApi } = await import('../../api/banking');
+      if (!BankingApi.canSettle(due)) {
+        return refused('app-unaffordable', { app: this.nameOf(path), price: `${due.minor}z` });
+      }
+      return { ok: true, path, listing, already: false, due, renewal: state === 'lapsed' };
+    }
+
+    /** The compact currency — what an app is priced in. */
+    private async currency(): Promise<string> {
+      const { BankingApi } = await import('../../api/banking');
+      return BankingApi.compactCurrency();
+    }
+
+    /**
+     * Can this person be charged right now? Only by their own act (the
+     * settlement charges the ACTOR — never let another's act pay for this
+     * line), and only while something shows their line (no carrier, no
+     * account at a till).
+     */
+    private canBeCharged(): boolean {
+      const actor = ExecutionContextApi.getActor() as Stuff | null;
+      return actor !== null && actor.stuffId === (this as unknown as Stuff).stuffId && this.lineReach(null).ok();
+    }
+
+    /**
+     * Sell the license `listing` costs now, through the Exchange (the
+     * publisher's leg, its cut, the makers' royalty — one charge), then
+     * grant it. Returns a `Refusal` when the sale cannot clear — raised
+     * BEFORE anything posts (the settlement posts all its legs or none).
+     * ⚠ Anything thrown after posting propagates as it is: it is never
+     * re-worded into "nothing was charged".
+     *
+     * @nothing the sale cleared and the license is granted.
+     */
+    private async buy(listing: StoreApp): Promise<Refusal | null> {
+      const works = this.getWorks();
+      if (works === null) return new Refusal('no-exchange', { app: this.nameOf(listing.path) });
+      if (!this.canBeCharged()) return new Refusal('app-unaffordable', { app: this.nameOf(listing.path), price: `${listing.price}z` });
+      const price = Money.of(listing.price, await this.currency());
+      try {
+        await works.sell({
+          listing: listing.key,
+          price,
+          publisher: listing.publisher,
+          makers: this.lineReach(null).makers(),
+          reason: `app: ${this.nameOf(listing.path)}`,
+        });
+      } catch (err) {
+        if (err instanceof Refusal) return err;
+        throw err;
+      }
+      const licenses = this.ensureCredential('license');
+      if (listing.license === 'subscription') {
+        licenses.grant({
+          listing: listing.key,
+          app: listing.path,
+          kind: 'subscription',
+          paidThroughS: this.nowS() + listing.termDays * GAME_DAY_S,
+        });
+      } else {
+        licenses.grant({ listing: listing.key, app: listing.path, kind: 'owned' });
+      }
+      return null;
+    }
+
+    /**
+     * Install the app at `path`: quote it again, settle what is due, issue
+     * the license, then install. A sale that does not clear installs nothing
+     * (`app-unaffordable`); one that does is captured at once — a license
+     * never trails the ledger.
+     */
+    async install(path: string): Promise<InstallDone | LineRefusal> {
+      const quote = await this.quoteInstall(path);
+      if (!quote.ok) return quote;
+      if (quote.due !== null && quote.listing !== null) {
+        // A sale that does not clear (no account linked, too little in it,
+        // another's act, no carrier) has moved nothing, and says so.
+        if ((await this.buy(quote.listing)) !== null) {
+          return refused('app-unaffordable', { app: this.nameOf(path), price: `${quote.due.minor}z` });
+        }
+        // ⭐ Paid: the license is captured BEFORE the app stands up, so a
+        // failure installing it never leaves a license trailing the ledger.
+        await PersistableApi.captureHostOf(this as unknown as Stuff);
+      }
+      const app = await this.installApp(path);
+      if (quote.due !== null) await PersistableApi.captureHostOf(this as unknown as Stuff);
+      return { ok: true, app, already: quote.already && !quote.renewal };
+    }
+
+    /**
+     * Uninstall the app keyed `key`. Refuses an app on the floor (`app-floor`,
+     * the app's own `floor`) and one not installed (`not-installed`).
+     */
+    async uninstall(key: string): Promise<UninstallDone | LineRefusal> {
+      const path = this.getInstalledApps().find((p) => keyOf(p) === key);
+      if (path === undefined) return refused('not-installed', { app: key });
+      const name = this.nameOf(path);
+      const running = this.getHostedApps().find((a) => a.getTemplatePath() === path);
+      if (running instanceof App && running.isFloorApp()) return refused('app-floor', { app: name });
+      this.uninstallApp(key);
+      return { ok: true, name };
+    }
+
+    async unknownApp(typed: string): Promise<LineRefusal> {
+      const offered = (await this.offered()).map((o) => o.key);
+      return refused('unknown-app', {
+        app: typed,
+        offered: offered.length ? `The store has: ${offered.join(', ')}.` : 'The store has nothing else.',
+      });
+    }
+
+    /* ── renewal ── */
+
+    /** The installed subscriptions past their term not yet tried, as `listing@paidThrough`. */
+    private dueUntried(): { listing: string; mark: string }[] {
+      const licenses = this.getCredential('license');
+      if (!licenses) return [];
+      const installed = this.getInstalledApps();
+      return licenses
+        .due(this.nowS())
+        .map((listing) => ({ listing, l: licenses.get(listing)! }))
+        .filter(({ l }) => installed.includes(l.app))
+        .map(({ listing, l }) => ({ listing, mark: `${listing}@${l.paidThroughS ?? 0}` }))
+        .filter(({ mark }) => !this._renewalTried.has(mark));
+    }
+
+    hasRenewalDue(): boolean {
+      return !this.cannotSpend() && this.dueUntried().length > 0;
+    }
+
+    /**
+     * Try ONCE to renew each installed subscription past its term (D6), at
+     * the listing's current price, through the Exchange — so the royalty is
+     * paid again, to the carriers then. Success pays it through `now + term`
+     * and tells the person; failure leaves it lapsed. A shade makes no
+     * attempt (R8): its subscription reads lapsed until it has a body.
+     */
+    async renewDue(): Promise<void> {
+      if (this.cannotSpend()) return;
+      // Only by the person's own act, with their line shown (no renewal at
+      // login, none charged to whoever else is acting): left untried, it is
+      // attempted at their next command.
+      if (!this.canBeCharged()) return;
+      const due = this.dueUntried();
+      if (due.length === 0 || this.getWorks() === null) return;
+      // ⚠ Marked tried BEFORE the first await: two overlapping calls never
+      // buy the same term twice.
+      for (const { mark } of due) this._renewalTried.add(mark);
+      let changed = false;
+      for (const { listing } of due) {
+        const row = (await this.listings()).find((l) => l.key === listing);
+        if (!row || row.license !== 'subscription') continue;
+        if ((await this.buy(row)) === null) {
+          changed = true;
+          this.tellSelf(`Your ${this.nameOf(row.path)} subscription renewed: ${row.price}z for ${row.termDays} days.`);
+        } else {
+          this.tellSelf(`Your ${this.nameOf(row.path)} subscription lapsed — your account couldn't cover ${row.price}z. \`apps install ${listing}\` renews it.`);
+        }
+      }
+      if (changed) await PersistableApi.captureHostOf(this as unknown as Stuff);
+    }
+
+    /**
+     * Set the subscription bought from `listing` paid through `paidThroughS`
+     * — the drive stages a term's end with it (`testharness stage`). Captured.
+     *
+     * ⚠ A staging seam ONLY: in a world somebody plays in it is refused
+     * (it would be a free subscription forever). `@TestOnly` cannot mark an
+     * instance method, so it asks the same question itself.
+     */
+    async setLicenseTerm(listing: string, paidThroughS: number): Promise<boolean> {
+      const { SecurityApi } = await import('../../api/security');
+      if (!SecurityApi.isTestEnvironment()) {
+        throw new SecurityError('HasLine.setLicenseTerm is a test seam (`testharness stage`): refused in a world somebody plays in.');
+      }
+      const ok = this.getCredential('license')?.setPaidThrough(listing, paidThroughS) ?? false;
+      if (ok) await PersistableApi.captureHostOf(this as unknown as Stuff);
+      return ok;
+    }
+
+    /** Say a line to this person. */
+    private tellSelf(line: string): void {
+      MessageApi.scene(this as unknown as Stuff).topic('act.deed').toSelf(Mml.fromMarkup(`\n${line}\n`)).send();
+    }
+  }
+  return HasLineMixin;
+}

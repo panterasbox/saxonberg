@@ -39,6 +39,10 @@ import type { Vocal } from '../lib/message/Vocal';
 import type { Aether } from '../lib/message/Aether';
 import type { AetherHosted } from '../lib/augmentation/AetherHosted';
 import type { AetherHost } from '../lib/augmentation/AetherHost';
+import type { HasLine } from '../lib/augmentation/HasLine';
+import type { LineCarrier } from '../lib/augmentation/LineCarrier';
+import type { AppWorks } from '../lib/augmentation/AppWorks';
+import type { Branded } from '../lib/corpo/Branded';
 import type { Battery } from '../lib/supply/Battery';
 import type { Comms } from '../lib/comms/Comms';
 import type { Forums } from '../lib/forum/Forums';
@@ -1202,6 +1206,26 @@ export class MixinApi {
   /** Does `obj` host aether software (apps)? Composition, not tuning. */
   public static isAetherHost(obj: Stuff): obj is Stuff & AetherHost {
     return this.hasMixin(obj, Mixins.AetherHost);
+  }
+
+  /** ⭐ Does `obj` have a line at the Exchange (a player body)? */
+  public static isHasLine(obj: Stuff): obj is Stuff & HasLine {
+    return this.hasMixin(obj, Mixins.HasLine);
+  }
+
+  /** ⭐ Borne by a person, does `obj` show their line (a phone, an implant, a travel card)? */
+  public static isLineCarrier(obj: Stuff): obj is Stuff & LineCarrier {
+    return this.hasMixin(obj, Mixins.LineCarrier);
+  }
+
+  /** ⭐ Is `obj` the works apps ride on, and that sells them (`AppWorksMixin`, a protocol)? */
+  public static isAppWorks(obj: Stuff): obj is Stuff & AppWorks {
+    return this.hasMixin(obj, Mixins.AppWorks);
+  }
+
+  /** Does `obj` carry a maker's mark? */
+  public static isBranded(obj: Stuff): obj is Stuff & Branded {
+    return this.hasMixin(obj, Mixins.Branded);
   }
 
   public static isAetherHosted(obj: Stuff): obj is Stuff & AetherHosted {
@@ -3224,7 +3248,7 @@ function collectAugmentConferralNames(stuff: Stuff): Set<string> {
   // containment chokepoint, so the body's recency stack is the record of
   // what it bears — an array scan, no walk of the carried tree. ⚠ A carried
   // augment with no `environment` verb is invisible here; every device
-  // today is an aether host and affords `apps`.
+  // today switches (`switch`) and is a good (`ring`), so each is on it.
   if (MixinApi.isCommandGiver(stuff)) {
     let carried: readonly Stuff[] = [];
     try {

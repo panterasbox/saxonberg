@@ -1,0 +1,8 @@
+# A paid app, asked for by a shade (the Exchange build, R8): a ghost cannot
+# spend (the owner, 2026-10-01) — and a license bought now would never reach
+# the next body. A free app installs.
+facts:
+  app: text
+  price: text
+says: "{{ app }} costs {{ price }}, and a shade can't spend. Free apps still install."
+topic: act.deed

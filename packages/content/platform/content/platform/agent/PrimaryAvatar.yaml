@@ -27,6 +27,15 @@
 #
 class: /platform/agent/PrimaryAvatar
 data:
+  # ⭐ The four apps a new character's line opens with (the Exchange build):
+  # Messages and the Wallet are the floor (`floor: true` on their app rows);
+  # Calendar and Forums are removable. A returning player's snapshot replaces
+  # this list, so an uninstalled app stays uninstalled.
+  installedApps:
+    - /platform/idea/app/messages
+    - /platform/idea/app/wallet
+    - /platform/idea/app/calendar
+    - /platform/idea/app/forums
   pronouns: they
   # NOTE: `startLocation` is no longer a seed literal. Every avatar-mint
   # site (EmbodyController.commit, Login.mintRandomGuestAvatar — and

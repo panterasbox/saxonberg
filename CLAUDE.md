@@ -166,6 +166,7 @@ behavior. Read the relevant doc before editing in its area.
   - [grouping.md](./docs/subsystems/grouping.md) — GroupApi facade over three GroupProvider impls, GroupRef typed strings
   - [comms.md](./docs/subsystems/comms.md) — acoustic Vocal speech vs aether comms (dm/tell), the person's `CommsMixin`
   - [aether-devices.md](./docs/subsystems/aether-devices.md) — reaching past the room: tuners (the phone, the implant, the shade species), apps on `AetherHostMixin`, held-never-silent, the battery + charger, ownership as the lock
+  - [exchange.md](./docs/subsystems/exchange.md) — the Exchange: your apps, licenses and aether credentials are your character's (on the body's snapshot, forked to its other bodies), a carrier only shows them, installing is buying, the Exchange Business is the works and the sale
   - [chat.md](./docs/subsystems/chat.md) — Channel Document, three kinds, ChannelCatalogue; rides the forums Subject layer
   - [contacts.md](./docs/subsystems/contacts.md) — per-Avatar named lists, durable identifiers only, owner-only privacy
   - [social-graph.md](./docs/subsystems/social-graph.md) — attention rules (NotifyPolicy), display-lensing, presence relay, the `notify` verb

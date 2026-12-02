@@ -12,3 +12,8 @@
 class: /platform/agent/ShadeAvatar
 data:
   playerId: ""
+  # The Exchange build: the floor of every line, on this body's own row, so
+  # it can always talk; the fork from the body it came from brings the rest.
+  installedApps:
+    - /platform/idea/app/messages
+    - /platform/idea/app/wallet

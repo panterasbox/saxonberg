@@ -51,9 +51,10 @@ export interface AetherHosted {
   /** The name a player reads (`Messages`); the row's key when none is authored. */
   getAppName(): string;
   /**
-   * ⭐ Where this app is, in `viewer`'s words (the `which` build): `''`
-   * when it is the viewer's own (*your calendar*), *on your phone* when a
-   * device the viewer carries hosts it, *on the phone here* otherwise.
+   * ⭐ Where this app is, in `viewer`'s words (the `which` build, the
+   * Exchange build): *on your line, through your Hollis Pal*, *on your line,
+   * by nature*, or *on your line* when nothing shows it now; `''` for an
+   * app on nobody's line.
    */
   whereFor(viewer: Stuff): string;
 }
@@ -98,12 +99,12 @@ export function AetherHostedMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     whereFor(viewer: Stuff): string {
-      const host = this._host;
-      if (host === null || host.stuffId === viewer.stuffId) return "";
-      const device = host.handlePhrase().bare();
-      const where = MixinApi.isContainable(host) ? host.whereFor(viewer) : "";
-      if (where === "you're carrying" || where.startsWith("in your ")) return `on your ${device}`;
-      return where ? `on the ${device} ${where}` : `on the ${device}`;
+      const user = this._host;
+      if (user === null) return "";
+      if (user.stuffId !== viewer.stuffId) return "on someone else's line";
+      if (!MixinApi.isHasLine(user)) return "on your line";
+      const through = user.lineReach(null).throughPhrase(viewer);
+      return through ? `on your line, ${through}` : "on your line";
     }
 
     /**

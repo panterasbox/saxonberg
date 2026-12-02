@@ -47,9 +47,20 @@ describe('the app store', () => {
 
   it('looks a key up by its word, and names the App row to install', async () => {
     expect(await TemplateApi.appStore().lookup('Broadcast')).toEqual({
-      found: { key: 'broadcast', path: '/platform/idea/app/broadcast' },
+      found: { key: 'broadcast', path: '/platform/idea/app/broadcast', price: 0, license: 'free', termDays: 0, publisher: '' },
     });
     expect(await TemplateApi.appStore().lookup('wallet')).toEqual({ missing: true });
+  });
+
+  it('a listing\'s price, license and publisher must agree (the Exchange build)', () => {
+    const store = TemplateApi.appStore();
+    const at = '/platform/apps/x';
+    expect(() => store.parse({ app: '/a/b', price: 10 }, at)).toThrow(/free listing has price 0/);
+    expect(() => store.parse({ app: '/a/b', price: 10, license: 'owned' }, at)).toThrow(/names its publisher/);
+    expect(() => store.parse({ app: '/a/b', price: 10, license: 'subscription', publisher: '/p' }, at)).toThrow(/names its term/);
+    expect(store.parse({ app: '/a/b', price: 10, license: 'subscription', termDays: 30, publisher: '/p' }, at)).toEqual({
+      key: 'x', path: '/a/b', price: 10, license: 'subscription', termDays: 30, publisher: '/p',
+    });
   });
 
   it('a listing that names no App row is malformed', () => {

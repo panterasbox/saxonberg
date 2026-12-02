@@ -1,0 +1,7 @@
+# `apps uninstall` of an app on the floor of every line (the Exchange build):
+# Messages and the Wallet can't be removed — uninstalling Messages could leave
+# someone unable to talk.
+facts:
+  app: text
+says: "{{ app }} can't be uninstalled — Messages and the Wallet are on every line."
+topic: act.deed

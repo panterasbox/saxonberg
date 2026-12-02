@@ -48,6 +48,7 @@ export interface SandboxAvatarInitContext extends AvatarInitContext {
 }
 
 export default class SandboxAvatar extends Avatar {
+
   /*
    * ⚠⚠ **There is deliberately NO `getIdentityPath()` override here**,
    * and this comment exists because its absence looks like a bug.

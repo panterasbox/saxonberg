@@ -1,0 +1,7 @@
+# A paid app the account your wallet links can't cover (the Exchange build):
+# refused before any money moves, and nothing installs.
+facts:
+  app: text
+  price: text
+says: "{{ app }} costs {{ price }}, and the account your wallet links can't cover it. Nothing was charged."
+topic: act.deed

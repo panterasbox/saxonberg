@@ -244,7 +244,8 @@ describe("Banking controllers — verb wiring", () => {
       bankSub({} as never, ctx)
     );
     expect(ctx.getNotes()).toContainEqual(
-      expect.objectContaining({ kind: "controller-rejected", reason: "no-bank-here" })
+      // ⭐ A refusal now, worded by the `no-bank-here` row (the Exchange build).
+      expect.objectContaining({ kind: "refused", reason: "no-bank-here" })
     );
   });
 });
