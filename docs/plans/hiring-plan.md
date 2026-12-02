@@ -784,3 +784,20 @@ Gaps for the owner (P16):
 **Owner rulings at review (2026-12-01):** the company seat's noun is **`show-moderator`** (one hyphenated word passes
 `lint:presentation`); everything else stays as built — `house appoint` keeps the shipped reach (nearby or in your
 contacts), the constable's front-page line is its label, and drive step 14 checks the 500z by the treasury's fall.
+
+**Runs 5–8** (the build session, 2026-12-01):
+- Run 5 (`6e1e0b3535`): 16/19 — step 11's ordering fix holds; step 17 timed out again. Cause: a cold boot here takes
+  470–930 s, and step 17 (stop + boot) had 600 s → given the moderation drive's 1,500 s (`d8945930d4`).
+- Run 6: no tests — the harness's own 900 s boot budget expired (boot 900+ s under load). Re-run with
+  `WIRE_BOOT_TIMEOUT=1500000`.
+- Run 7: 18/19 — the restart reads everything back; step 17 expected a decline with no note where `job application`
+  correctly prints *declined — "We filled the mornings."* (requirements: *declined* + note) → the drive's expectation
+  (`bd8298d258`).
+- **Run 8 (`bd8298d258`): 19/19 green.** ✅
+
+**The walk** (`e2e/tests/hiring-walk.spec.ts`, against run 8's kept world; vite on 5173 — the server's CORS allows only
+that origin): 6/6 stations, **2/2 runs green with no retries** (`867f0fcc89`). It found nothing in the product; its own
+fixes: answers now wait for their question (`data-testid="prompt-question"` on the prompt strip — a fixed pause sent an
+answer to the previous question under load), a retrying check for the stripped `?ad=`, padded columns, the
+`show-moderator` noun, and Iffy's introduction before the founder names her (the shipped reach). Noted, not ours: the
+shared `enterWorld` helper can send a second `play <id>` after entry (*I don't understand 'play'*).
