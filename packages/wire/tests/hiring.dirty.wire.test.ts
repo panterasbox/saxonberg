@@ -128,7 +128,40 @@ const FOUNDING_BODY =
 const BAR = '/world/lounge/place/bar';
 const TESTBED = '/world/testbed';
 
-const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
+/**
+ * Plain, one-spaced text. ⚠ An interpolated `"` reaches the wire as MML's
+ * `&quot;` (the client decodes it; `plain` does not), so the few entities
+ * MML escapes are decoded here — a player reads `apply through "Shop hands"`.
+ */
+const squash = (t: string): string =>
+  plain(t)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * ⭐ Everything said to a session as it signed in: the arrival, every frame
+ * since (the sign-in notices ride `session.notice` and can land after the
+ * arrival settles, during the harness's own `look` probe), and a moment more.
+ */
+async function atTheDoor(s: Session): Promise<string> {
+  const later = await s.listen(1_000, { sinceDrain: true });
+  return squash(`${s.arrival()} ${s.allFrames().map((f) => String(f.body ?? '')).join(' ')} ${later}`);
+}
+
+/**
+ * Sign out and wait for the leaving to land — a sign-out saves the body and
+ * takes it out of the world, and until it has, the world still counts the
+ * person signed in (and tells them at once rather than at the door).
+ */
+async function signOut(s: Session): Promise<void> {
+  s.close();
+  await new Promise((res) => setTimeout(res, 3_000));
+}
 
 /** The refusal reason a dispatch carried, if any. */
 function reasonOf(r: CommandResult): string | null {
@@ -648,7 +681,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // Bea signs out; the founder declines with the transcript's note.
       const handle = bea.handle;
-      bea.close();
+      await signOut(bea);
       const declined = await say(
         founder,
         `house decline ${app!} --note "Come back when you've moderated somewhere for a few months."`,
@@ -658,13 +691,13 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // At sign-in: the decline and the note, once.
       bea = await Session.open(handle, { startLocation: MARKET });
-      const atDoor = `${bea.arrival()} ${await bea.listen(1_000, { sinceDrain: true })}`;
-      expect(squash(atDoor), atDoor).toContain(
+      const atDoor = await atTheDoor(bea);
+      expect(atDoor, atDoor).toContain(
         "Your application through Moderators' Guild was declined for member at the Moderators' Guild. The note: \"Come back when you've moderated somewhere for a few months.\"",
       );
-      bea.close();
+      await signOut(bea);
       bea = await Session.open(handle, { startLocation: MARKET });
-      const again = `${bea.arrival()} ${await bea.listen(1_000, { sinceDrain: true })}`;
+      const again = await atTheDoor(bea);
       expect(again, again).not.toContain('was declined for member');
 
       // Not a member: the constable seat refuses her, in the transcript's words.
@@ -721,11 +754,21 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // Iffy's balance, read at a Goodkin branch (`bank` banks where you stand).
       const handle = iffy!.handle;
+      let opened = false;
       const balance = async (): Promise<number> => {
         if (iffy?.isOpen()) iffy.close();
         iffy = await Session.open(handle, { startLocation: BANK_HALL });
+        // ⚠ A player's wage is paid into their OWN account at the employer's
+        // bank, which they open themselves (banking.md — never signed up for
+        // them); the company banks at Goodkin, and this is a Goodkin branch.
+        if (!opened) {
+          await say(iffy, 'bank open');
+          opened = true;
+        }
         const said = (await say(iffy, 'bank')).text;
-        return Number(/balance is (\d+)/i.exec(said)?.[1] ?? 0);
+        const held = /Your balance is (\d+) zorkmids?/.exec(said)?.[1];
+        expect(held, said).toBeDefined();
+        return Number(held);
       };
       const before = await balance();
 
@@ -767,7 +810,7 @@ suite('hiring — an ad, an application (W2)', () => {
       dee = await Session.open(deeHandle, { startLocation: MARKET });
 
       // The founder signs out; Dee applies to the guild — owed a sign-in count.
-      founder.close();
+      await signOut(founder);
       const ads = await say(dee, 'job ads');
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
       const applied = await applyWith(dee, `job apply ${n}`, [
@@ -787,7 +830,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // Bea signs out; the shopkeeper declines her runner with a note.
       const beaHandle = bea.handle;
-      bea.close();
+      await signOut(bea);
       const declined = await say(shopkeeper, `house decline ${marketStreetApp} --note "We filled the mornings."`);
       expectOk(declined.r);
 
@@ -798,7 +841,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // The founder: the count line at sign-in, once; Dee's application whole.
       founder = await Session.open('founder', { startLocation: MARKET });
-      const atDoor = squash(`${founder.arrival()} ${await founder.listen(1_000, { sinceDrain: true })}`);
+      const atDoor = await atTheDoor(founder);
       expect(atDoor, atDoor).toMatch(/\d+ applications? (is|are) waiting for you\. \(`house applications`\)/);
       const read = await say(founder, `house application ${deeApp!}`);
       expect(read.text, read.text).toContain("For: member at the Moderators' Guild");
@@ -808,7 +851,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // Bea: the decline and its note at sign-in; every decided job as it was.
       bea = await Session.open(beaHandle, { startLocation: MARKET });
-      const beaDoor = squash(`${bea.arrival()} ${await bea.listen(1_000, { sinceDrain: true })}`);
+      const beaDoor = await atTheDoor(bea);
       expect(beaDoor, beaDoor).toContain(
         'Your application through Market Street hands was declined for runner at the testbed chandlery. The note: "We filled the mornings."',
       );
