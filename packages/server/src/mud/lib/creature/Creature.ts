@@ -528,6 +528,12 @@ export class Creature extends CreatureBase {
       this.sleepStampS = nowS;
     }
     if (placeable) this.settleSleep();
+    else if (this.boutOver()) {
+      // ⭐ A chosen sleep with a bout — an NPC gone to bed (D14, D16) —
+      // ends at the bout's end; a player's sleep has none.
+      this.setSleepNextAtS(0);
+      this.wake('self');
+    }
   }
 
   /** The stock from `from` to `to` (D2): drained awake, refilled asleep. */

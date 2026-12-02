@@ -1,6 +1,6 @@
 /**
  * `fends` brain — ⭐⭐ **a person looks after their own body** (cast-in-winter
- * D12): cold, thirst and hunger as candidates in the one deliberation every
+ * D12): cold, thirst, hunger and tiredness (organism-sleep D14) as candidates in the one deliberation every
  * NPC already has, weighed against its work by urgency.
  *
  * The brain decides nothing: `NPC.worstDiscomfort()` says which presses and
@@ -32,8 +32,8 @@ export const brain = class {
   static summary =
     'Looks after its own body: dresses for the cold from the house pegs, ' +
     'goes to the fire when chilled, drinks and eats where its house or ' +
-    'town provides, and goes back to its post.';
-  static consumes: readonly string[] = ['water', 'food', 'warmth'];
+    'town provides, goes to bed when tired (unless on watch), and goes back to its post.';
+  static consumes: readonly string[] = ['water', 'food', 'warmth', 'rest'];
   static claims: readonly EngagementSlot[] = ['body'];
   static presenceGated = false;
   static ambient = false;
