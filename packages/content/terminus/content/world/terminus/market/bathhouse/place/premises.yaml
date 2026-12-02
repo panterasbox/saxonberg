@@ -7,5 +7,6 @@ abstract: true
 extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
 data:
+  # ⭐ Daylight through the high windows (the light-sources rule).
   ambientSource: sky
   ambientOpening: windows

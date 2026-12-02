@@ -276,6 +276,8 @@ describe('the sky leg', () => {
 
   it('⭐ daylight has the SKY\'s color — a row\'s own typed color is not read while the sky lights it (place-rows D2)', () => {
     const loc = skyLitCell();
+    // Bracket-assigned as the applier assigns a row's data (the same seam
+    // `skyLitCell` uses for `ambientSource`): a row that typed a warm color.
     (loc as unknown as Record<string, unknown>).ambientColorTemperature = 2700;
     atGameSecond(DAY / 2);
     expect(vision().lightAt(loc).colorTemperature!.rawValue()).toBe(5800);

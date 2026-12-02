@@ -489,7 +489,7 @@ export function skyColorFinding(r: {
   if (!skyLit) return null;
   if (r.row.own.ambientColorTemperature === undefined) return null;
   return (
-    `${r.row.file}: states \`ambientColorTemperature\`, but this place is ` +
+    `${r.row.file}: states \`ambientColorTemperature\`, but this row is ` +
     `lit by the sky, whose color is the realm's (\`light.sky.colorK\`) — ` +
     `the line is ignored. Delete it (pnpm -C packages/server ` +
     `lint:light-sources --fix).`
@@ -835,12 +835,9 @@ function lint(): void {
   let skyLit = 0;
   for (const r of readings(true).readings) {
     if (!isAmbientLitRow(r.row, sources)) continue;
-    if (r.row.abstract) {
-      const f = skyColorFinding(r);
-      if (f) failures.push(f);
-      continue;
-    }
-    if (r.source === "sky" || (r.source === null && r.skyExposed)) skyLit++;
+    // A kind is read for its color too (it reaches every child); only a
+    // place is counted.
+    if (!r.row.abstract && (r.source === "sky" || (r.source === null && r.skyExposed))) skyLit++;
     const f = skyColorFinding(r);
     if (f) failures.push(f);
   }

@@ -1,12 +1,14 @@
 # Row composition slate — what `extends:` is actually doing, and why the next step is a measurement
 
-> **Maturity:** designed (the rule and the agent pass) · sketched (the place, thing and idea passes) · 2026-12-01
+> **Maturity:** designed (the rule, the agent pass and the place pass — both built) · sketched (the thing and idea passes) · 2026-12-02
 
 > **Status: MEASURED, NOT READY — and the measurement says wait.** Items 1–4
 > (the student row, abstract rows, the naming rule, removal) ✅ **BUILT by the
 > agents pass** (2026-11-28): `/stuff/agent/person` (abstract) replaced the
 > student row; `abstract: true` and invariants 17–18; `{ remove, why }`
-> in every by-entry list; `behaviors` merges by entry. What stays here: the
+> in every by-entry list; `behaviors` merges by entry. The **place pass** ✅
+> **BUILT** (place-rows, 2026-12-01): construction kinds, premises rows, the
+> sky's color, place arm P armed at 433 (§ *What the place-rows build left*). What stays here: the
 > composition primitive (still gated on volume), field-level removal, deep
 > `by-key`.
 > `extends:` shipped 2026-09-25 (legibility slate Parts A+B) and is in
@@ -370,7 +372,7 @@ For the agent-rows build (MR !757; its requirements and plan were retired at its
 
 ## Reuse ledger for the plan (place rows, 2026-12-01)
 
-For [place-rows-requirements](../../requirements/place-rows-requirements.md). Every row is one the plan accounts for.
+For the place-rows build (requirements and plan retired at its sweep, 2026-12-02; what it left is § *What the place-rows build left*).
 
 | concept the build needs | what already does it | reuse or generalize |
 |---|---|---|

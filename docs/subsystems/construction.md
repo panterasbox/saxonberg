@@ -67,8 +67,8 @@ what is its own](templates.md)), so walls and roof are usually
   have none — a ship is a Structure, not a building.
 - ⚠ **An abstract row is never a place**: no node in the location graph,
   no room a plan follows, refused by `clone` (`abstract-row`). The graph
-  registry, `lint:location-graph`, `lint:light-sources` and `lint:ground`
-  all skip it.
+  registry, `lint:location-graph`, `lint:light-sources`, `lint:ground` and
+  `lint:biome-sky` all skip it.
 
 ## A structure is a set of places — and made of materials, as an Idea is
 

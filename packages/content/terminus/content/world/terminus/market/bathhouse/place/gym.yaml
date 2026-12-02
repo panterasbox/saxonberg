@@ -5,7 +5,6 @@
 extends: /world/terminus/market/bathhouse/place/premises
 data:
   coords: { x: 1, y: 0, z: 0 }
-  # ⭐ Daylight through the high windows (the light-sources rule).
   shortDescription: gymnasium
   keywords: [gym, gymnasium, weights]
   register: definite

@@ -5,7 +5,6 @@ extends: /world/terminus/market/bathhouse/place/premises
 class: /platform/place/PersistentHall
 data:
   coords: { x: 0, y: 1, z: 0 }
-  # ⭐ Daylight through the high windows (the light-sources rule).
   shortDescription: baths
   keywords: [baths, bath-room, tubs, steam]
   register: definite
