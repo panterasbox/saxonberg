@@ -127,7 +127,7 @@ describe('species rows — how a kind sleeps', () => {
       let isBedding = false;
       while (typeof p === 'string') {
         if (p === BEDDING) { isBedding = true; break; }
-        p = idx.rows.get(p)?.raw.extends;
+        p = idx.rows.get(p)?.raw.extends as string | undefined;
       }
       if (!isBedding) continue;
       bedding.push(path);
