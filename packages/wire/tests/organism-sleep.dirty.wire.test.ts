@@ -143,7 +143,7 @@ function frames(s: Session): string {
  */
 async function feed(): Promise<void> {
   for (const s of opened) await nourish(s).catch(() => undefined);
-  for (const p of [SLEEP.keeper, SLEEP.porter, SLEEP.watchman, CLERK]) await nourishCast(p).catch(() => undefined);
+  for (const p of [SLEEP.keeper, SLEEP.porter, SLEEP.watchman]) await nourishCast(p).catch(() => undefined);
 }
 
 /** Stage the hour, then feed (a clock hop integrates the whole gap). */
@@ -215,10 +215,12 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     const t = await tire(CAT, 50);
     log('1 tire', JSON.stringify(t));
     expect(await until(() => asleep(CAT))).toBe(true);
+    // Read what the room heard BEFORE the look: a `cmd()` clears captures.
+    const heard = frames(plaza);
     const seen = await say(plaza, 'look cat');
     log('1 look', seen);
     expect(seen).toMatch(/asleep|dozing/i);
-    expect(frames(plaza)).toMatch(/falls asleep/i);
+    expect(heard).toMatch(/falls asleep/i);
   }, 600_000);
 
   it('2 · cover when it has it — the bracken; with none, where it stands', async () => {
@@ -332,12 +334,14 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await toHour(6);
     await rouse(CAT);
     await rouse(SLEEP.porter);
+    await tire(SLEEP.porter, 100); // a staged day: he starts it rested
     await tire(CAT, 100);
     const satBefore = await ev<number>(`${byPath(CAT)}.reserves['satiation']?.currentValue ?? -1`);
     const cat: boolean[] = [];
     const porter: boolean[] = [];
     for (let h = 0; h < 24; h++) {
-      if (h === 16) await tire(SLEEP.porter, 35); // 22:00, weary
+      // 22:00: weary, if his own day has not already sent him to bed.
+      if (h === 16 && !(await asleep(SLEEP.porter))) await tire(SLEEP.porter, 35);
       await advanceWorldClock('1 hour');
       await feed();
       cat.push(await asleep(CAT));
@@ -353,10 +357,10 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     // The stray's metabolism is never read (pets.md § the guard): a day of sleep did not starve it.
     const satAfter = await ev<number>(`${byPath(CAT)}.reserves['satiation']?.currentValue ?? -1`);
     expect(satAfter).toBeGreaterThanOrEqual(satBefore - 1);
-    // The porter: one block, about eight hours.
-    const night = porter.slice(16);
-    expect(bouts(night)).toBe(1);
-    const block = night.filter(Boolean).length;
+    // The porter: over the staged day, one block of about eight hours
+    // (requirements step 7) — whenever his own day sent him to bed.
+    expect(bouts(porter)).toBe(1);
+    const block = porter.filter(Boolean).length;
     expect(block).toBeGreaterThanOrEqual(7);
     expect(block).toBeLessThanOrEqual(9);
   }, 1_800_000);
@@ -391,9 +395,19 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     const before = await say(plaza, `assess ${catName}`);
     log('9 before', before);
     expect(before).toMatch(/drowsy|weary/i);
-    await advanceWorldClock('6 hours'); // to 18:00: the bout ends and the rule is not due
-    await feed();
-    await rouse(CAT);
+    // ⭐ "After" is the moment it wakes OF ITSELF — a bout ends and the rule
+    // is no longer due (D4) — so the clock is moved to each bout's end in
+    // turn (the first run jumped six hours to 18:00 and read a cat that had
+    // woken rested, then drained awake back under the drowsy line).
+    let woke = false;
+    for (let i = 0; i < 12 && !woke; i++) {
+      const left = await ev<number>(`${byPath(CAT)}.sleepNextAtS - WorldClockApi.getNow().rawValue()`);
+      await advanceWorldClock(`${Math.max(60, Math.ceil(left) + 30)} seconds`);
+      await feed();
+      await level(CAT);
+      woke = !(await asleep(CAT));
+    }
+    expect(woke).toBe(true);
     const after = await say(plaza, `assess ${catName}`);
     log('9 after', after);
     expect(await level(CAT)).toBeGreaterThanOrEqual(70);
@@ -439,11 +453,13 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await toHour(22); // her routine's window is open
     await rouse(who);
     expect(await placeOf(who)).toBe(SHAFT_HEAD);
-    wiz.clearCaptures();
+    // A watcher who types nothing: the wizard's every `ev` clears its captures.
+    const eye = await person('headeye', SHAFT_HEAD);
+    eye.clearCaptures();
     await tire(who, 35);
     expect(await until(() => asleep(who))).toBe(true);
-    log('11 told', frames(wiz));
-    expect(frames(wiz)).toMatch(/heads off home|goes to bed/);
+    log('11 told', frames(eye));
+    expect(frames(eye)).toMatch(/heads off home|goes to bed/);
     expect(await placeOf(who)).toBe(SHAFT_FOOT);
     expect(await say(foot, 'look tamsin')).toMatch(/asleep/i);
     await advanceWorldClock('9 hours');
@@ -541,7 +557,14 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     const sr = (await lux.query('me', { fields: ['bodyState'] }))[0] as { bodyState?: { sleepiness?: string } } | undefined;
     expect(sr?.bodyState?.sleepiness).toBeUndefined();
 
-    expectOk(await wiz.cmd(`clone ${WHALE} --here`));
+    // ⭐ The founder clones it: `clone` is gated on the SOURCE's extent, and
+    // a testbed wizard holds no title in the fishing trade (found by the run).
+    const founder = await Session.open('founder', { startLocation: SHAFT_HEAD, wizard: true });
+    try {
+      expectOk(await founder.cmd(`clone ${WHALE} --here`));
+    } finally {
+      founder.close();
+    }
     try {
       for (const h of [3, 12]) {
         await toHour(h);

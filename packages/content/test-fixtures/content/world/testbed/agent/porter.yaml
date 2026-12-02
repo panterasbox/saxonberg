@@ -2,7 +2,7 @@
 # routine and no bed anywhere he may use. Exhausted, he lies down where he
 # stands and sleeps, in view, and the author's diagnostics name his row
 # once a day (D18: the owner's *napping everywhere loudly*). ⚠ TEST-ONLY.
-extends: /world/testbed/agent/unseated
+extends: /world/testbed/agent/unseated-dressed
 data:
   name: Hobb
   pronouns: he

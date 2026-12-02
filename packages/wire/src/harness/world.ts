@@ -232,7 +232,26 @@ async function advanceWorldClockOnce(
   // ⚠ The world holds its clock while a jump settles (river D46): a jump
   // asked for while another is still settling — a drive stopped mid-jump,
   // the next file starting at once (run 35) — finds it paused. Wait it out.
-  let res = await postTestRoute('/auth/test-clock', payload);
+  // ⚠ A jump that settles past undici's five-minute header timeout is
+  // still served (the organism-sleep drive's run 2, a store that lost its
+  // primary mid-settle): never ask twice — that would jump twice — but read
+  // the clock until the jump shows, and let the next request wait out the
+  // settle as a paused clock.
+  const total = durationSecondsOf(duration);
+  const was = total === null ? null : await worldClockNow();
+  let res: Response;
+  try {
+    res = await postTestRoute('/auth/test-clock', payload);
+  } catch (err) {
+    const code = (err as { cause?: { code?: string } }).cause?.code;
+    if (code !== 'UND_ERR_HEADERS_TIMEOUT' || was === null || total === null) throw err;
+    for (let i = 0; i < 60; i++) {
+      const now = await worldClockNow().catch(() => null);
+      if (now !== null && now >= was + total) return { before: was, after: now };
+      await new Promise((r) => setTimeout(r, 10_000));
+    }
+    throw err;
+  }
   let body = (await res.json()) as {
     before?: number;
     after?: number;
