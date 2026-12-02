@@ -268,7 +268,7 @@ export async function worldClockNow(): Promise<number> {
 /**
  * ⭐ **Advance to an hour of the day** (organism-sleep D19): read the
  * world's clock and jump forward to the next `hour` (0–23) — a day at
- * most; already on it, nothing moves. The hour is the calendar's
+ * most; already inside that hour, nothing moves. The hour is the calendar's
  * (`game seconds mod a day`), the read the body's rhythm makes.
  */
 export async function advanceToHour(hour: number): Promise<{ before: number; after: number }> {
@@ -277,6 +277,12 @@ export async function advanceToHour(hour: number): Promise<{ before: number; aft
   }
   const now = await worldClockNow();
   const into = ((now % 86_400) + 86_400) % 86_400;
+  // ⚠ Already inside the hour, nothing moves (found by the organism-sleep
+  // drive): the clock runs while a step works, so "exactly on it" never
+  // happens, and the next 12:00 was a whole day's jump each time — a
+  // drive of eighteen steps jumped eighteen days and timed out settling.
+  // Inside the last ten minutes of the hour it is too late to stay.
+  if (into >= hour * 3600 && into < hour * 3600 + 3000) return { before: now, after: now };
   const s = (hour * 3600 - into + 86_400) % 86_400;
   if (s === 0) return { before: now, after: now };
   return advanceWorldClock(`${s} seconds`);
@@ -323,6 +329,15 @@ export async function tire(
  */
 export async function nourish(s: Session): Promise<void> {
   await nourishHandle(s.handle);
+}
+
+/**
+ * {@link nourish} for an NPC the drive watches, by its template path (the
+ * organism-sleep drive): a fortnight of jumped clock outruns the cast's own
+ * meals as it outruns a player's.
+ */
+export async function nourishCast(path: string): Promise<void> {
+  await nourishHandle(path);
 }
 
 /** {@link nourish} by handle — for a character the drive holds no session for. */

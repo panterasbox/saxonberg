@@ -766,12 +766,16 @@ export class TestHooks {
    * A root frame carries no sandbox scope, which is what scaffolding needs
    * and what an in-world act never gets.
    *
-   * @throws when no resident character answers to `handle`.
+   * @throws when no resident character answers to `handle` (a name, or a
+   *   live NPC's template path).
    */
   public static nourishCharacter(handle: string): { satiation: number; hydration: number; 'vitamin-c': number } {
     TestHooks.#assertTestMode('nourishCharacter');
     return ExecutionContextApi.runRoot(TestHooks, 'nourishCharacter', () => {
-      const avatar = PlayerApi.findAvatarByName(handle);
+      // ⭐ A template path names a live NPC (organism-sleep): a drive that
+      // jumps a fortnight to watch the cast sleep feeds the cast it watches,
+      // as it feeds its players — a jump outruns any body's own meals.
+      const avatar = handle.startsWith('/') ? StuffApi.findByTemplatePath(handle) : PlayerApi.findAvatarByName(handle);
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const body = avatar as unknown as Stuff;
       if (!MixinApi.isReserved(body)) throw new Error(`'${handle}' keeps no reserves`);
@@ -900,7 +904,10 @@ export class TestHooks {
   ): Promise<string> {
     TestHooks.#assertTestMode('handCharacter');
     return ExecutionContextApi.runRoot(TestHooks, 'handCharacter', async () => {
-      const avatar = PlayerApi.findAvatarByName(handle);
+      // ⭐ A template path names a live NPC (organism-sleep): a drive that
+      // jumps a fortnight to watch the cast sleep feeds the cast it watches,
+      // as it feeds its players — a jump outruns any body's own meals.
+      const avatar = handle.startsWith('/') ? StuffApi.findByTemplatePath(handle) : PlayerApi.findAvatarByName(handle);
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const body = avatar as unknown as Stuff;
       if (!MixinApi.isContainer(body)) throw new Error(`'${handle}' cannot hold anything`);

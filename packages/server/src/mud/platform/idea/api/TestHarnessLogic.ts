@@ -1231,6 +1231,15 @@ export class TestHarnessLogic extends ApiLogic {
       path?: string;
       data?: { props?: unknown[]; cast?: unknown[] };
     }>;
+    // ⭐ A testbed PERSON is cast somewhere in the scaffold and walks about
+    // it — to drink at the works, to sleep at the shaft foot — so where
+    // one is found is no test of litter (the organism-sleep drive: a purge
+    // destroyed the three sleepers it found at the works basin).
+    const castAnywhere = new Set(
+      rows.flatMap((r) => (r.data?.cast ?? []).map((e) =>
+        typeof e === 'string' ? e : String((e as { template?: unknown }).template ?? ''),
+      )),
+    );
     for (const row of rows) {
       if (!row.path || !row.path.startsWith(SCAFFOLD_ROOT)) continue;
       await this.retireAccountsOf(row.path, report);
@@ -1250,6 +1259,7 @@ export class TestHarnessLogic extends ApiLogic {
       for (const thing of [...place.getContents()]) {
         if (thing.isDestroyed()) continue;
         if (authored.has(thing.getTemplatePath() ?? '')) continue;
+        if (castAnywhere.has(thing.getTemplatePath() ?? '')) continue;
         if (PlayerApi.isAvatarStuff(thing)) {
           if (!connected.has(thing.getIdentityPath())) report.skipped.push(`${thing.getPresentation()} (a body in ${row.path})`);
           continue;

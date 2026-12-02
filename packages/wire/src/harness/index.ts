@@ -40,6 +40,7 @@ export {
   toWarmSeason,
   toSeasonDay,
   nourish,
+  nourishCast,
   tire,
   advanceToHour,
   arrive,

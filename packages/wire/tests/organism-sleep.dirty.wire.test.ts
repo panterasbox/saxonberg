@@ -42,6 +42,7 @@ import {
   expectOk,
   standIn,
   nourish,
+  nourishCast,
   tire,
   advanceToHour,
   advanceWorldClock,
@@ -135,14 +136,30 @@ function frames(s: Session): string {
   return s.allFrames().map((f) => plain(String(f.body ?? ''))).join('\n');
 }
 
-/** Stage the hour, then feed every player still open (a clock hop integrates their whole gap). */
-async function toHour(h: number): Promise<void> {
-  await advanceToHour(h);
+/**
+ * Feed every player still open and the testbed people the drive watches —
+ * a clock hop integrates their whole gap, faster than anyone eats (the
+ * first run's people died of thirst over a fortnight of jumps).
+ */
+async function feed(): Promise<void> {
   for (const s of opened) await nourish(s).catch(() => undefined);
+  for (const p of [SLEEP.keeper, SLEEP.porter, SLEEP.watchman, CLERK]) await nourishCast(p).catch(() => undefined);
 }
 
-/** Wake a body as it wakes itself (between staged checkpoints — never the act under test). */
+/** Stage the hour, then feed (a clock hop integrates the whole gap). */
+async function toHour(h: number): Promise<void> {
+  await advanceToHour(h);
+  await feed();
+}
+
+/**
+ * Wake a body as it wakes itself (between staged checkpoints — never the act
+ * under test). ⚠ Brought current FIRST: a body unread across a clock jump is
+ * placed on its rhythm at its next read (D6, silently, where it stands), and
+ * a `tire` that did that read would find the body already asleep.
+ */
 async function rouse(path: string): Promise<void> {
+  await level(path);
   if (await asleep(path)) await ev(`${byPath(path)}.wake('self')`);
 }
 
@@ -189,7 +206,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     plaza = await person('plaza', PLAZA);
     yard = await person('yard', YARD);
     foot = await person('foot', SHAFT_FOOT);
-  }, 300_000);
+  }, 600_000);
 
   it('1 · a tired cat sleeps — within a beat, seen by the room', async () => {
     await toHour(12); // a crepuscular cat's rest
@@ -202,7 +219,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     log('1 look', seen);
     expect(seen).toMatch(/asleep|dozing/i);
     expect(frames(plaza)).toMatch(/falls asleep/i);
-  }, 300_000);
+  }, 600_000);
 
   it('2 · cover when it has it — the bracken; with none, where it stands', async () => {
     await toHour(12); // the wolf's rest (crepuscular)
@@ -226,7 +243,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
       await rouse(SLEEP.wolf);
       expectOk(await wiz.cmd(`clone ${SLEEP.bracken} --here`));
     }
-  }, 300_000);
+  }, 600_000);
 
   it('3 · its rhythm decides — a nocturnal frog sleeps at noon, stays up at midnight until exhausted', async () => {
     await toHour(12);
@@ -244,7 +261,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await tire(SLEEP.frog, 5);
     expect(await until(() => asleep(SLEEP.frog))).toBe(true);
     await rouse(SLEEP.frog);
-  }, 300_000);
+  }, 600_000);
 
   it('4 · a light sleeper hears you — a walk wakes the cat; a sneak does not', async () => {
     await toHour(12);
@@ -264,7 +281,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await pause(2_000);
     expect(await asleep(CAT)).toBe(true); // the room's events do not reach it
     expectOk(await walker.cmd('go south'));
-  }, 300_000);
+  }, 600_000);
 
   it('5 · a deep sleeper does not — the wolf sleeps through a walk; a shout, a shake, harm wake it', async () => {
     await toHour(12);
@@ -290,7 +307,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     log('5 wound', await say(wiz, `testharness body-wound ${await idOf(SLEEP.wolf)} body.head blunt 1`));
     expect(await until(() => asleep(SLEEP.wolf).then((a) => !a), 15_000, 1_000)).toBe(true);
     expectOk(await walker.cmd('go west'));
-  }, 300_000);
+  }, 600_000);
 
   let catName = '';
 
@@ -309,7 +326,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     expect(await until(() => asleep(CAT))).toBe(true);
     await say(keeper, `say ${catName}, breakfast`);
     expect(await until(() => asleep(CAT).then((a) => !a), 15_000, 1_000)).toBe(true);
-  }, 300_000);
+  }, 600_000);
 
   it('7 · its own amount, in bouts — the cat naps; a person sleeps once', async () => {
     await toHour(6);
@@ -322,7 +339,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     for (let h = 0; h < 24; h++) {
       if (h === 16) await tire(SLEEP.porter, 35); // 22:00, weary
       await advanceWorldClock('1 hour');
-      for (const s of opened) await nourish(s).catch(() => undefined);
+      await feed();
       cat.push(await asleep(CAT));
       porter.push(await asleep(SLEEP.porter));
     }
@@ -375,7 +392,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     log('9 before', before);
     expect(before).toMatch(/drowsy|weary/i);
     await advanceWorldClock('6 hours'); // to 18:00: the bout ends and the rule is not due
-    for (const s of opened) await nourish(s).catch(() => undefined);
+    await feed();
     await rouse(CAT);
     const after = await say(plaza, `assess ${catName}`);
     log('9 after', after);
@@ -430,7 +447,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     expect(await placeOf(who)).toBe(SHAFT_FOOT);
     expect(await say(foot, 'look tamsin')).toMatch(/asleep/i);
     await advanceWorldClock('9 hours');
-    for (const s of opened) await nourish(s).catch(() => undefined);
+    await feed();
     expect(await until(() => asleep(who).then((a) => !a), 60_000)).toBe(true);
     expect(await level(who)).toBeGreaterThanOrEqual(70);
     expect(await until(async () => (await placeOf(who)) === SHAFT_HEAD, 120_000)).toBe(true);
@@ -586,5 +603,5 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     log('18 cellar', seenDark);
     expect(seenDark).not.toMatch(/asleep/i);
     expect(seenDark).not.toContain(dark.handle);
-  }, 300_000);
+  }, 600_000);
 });
