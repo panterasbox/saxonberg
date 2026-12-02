@@ -516,6 +516,8 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
      * BEFORE anything posts (the settlement posts all its legs or none).
      * ⚠ Anything thrown after posting propagates as it is: it is never
      * re-worded into "nothing was charged".
+     *
+     * @nothing the sale cleared and the license is granted.
      */
     private async buy(listing: StoreApp): Promise<Refusal | null> {
       const works = this.getWorks();
