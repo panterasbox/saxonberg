@@ -266,6 +266,18 @@ never showed, sent the swap to every connected screen, and had moderation emit w
 lot of times you reach for global events when something more local would work."* Earlier: the NPC-behavior build's
 *witness pattern over global events*.
 
+### P18. Is a value deleted for "equaling the code's default" really the default, or the row's own fact?
+
+A refactor that deletes a content line because the class initializer has the same value assumes the initializer is
+the source and the row the copy. Often it is the reverse: the class default was copied FROM the reference row. Check
+each kind before deleting: a **non-zero number** is usually a calibration the row owns (a strain's genetics, a deposit's
+water table, a zone's cell size); a **template path** is an edge the content graph must see; a **cast placeholder**
+(`'kg' as U`) is not a default at all; and a value a **constructor or `onCreate` sets** is not the initializer's.
+Deleting any of them ties the row to code that may later change, silently. *Evidence:* agent-rows !757 first derived
+defaults from every literal initializer and cut the valley-gold silkworm's `meanShellMg`, Ferrow's `waterTable: -45`,
+the `kg` marshaller row's `unit` and a trap kit's `trapTemplate` — found by the tests that read them and the finalize
+audit; `lint:row-repeats` now excludes all four kinds.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?
