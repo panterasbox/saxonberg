@@ -1,0 +1,27 @@
+# A person with a bed in her routine (organism-sleep step 11, D15) — she
+# keeps the shaft head by day and holds no seat, so she never leaves the
+# story; her one routine is the night at the shaft foot, where a bed
+# stands. Tired at night she says she is going, goes to that bed, lies
+# down and sleeps, and wakes rested back at her post. Her routine's place
+# is what makes the bed hers to use: nothing else names it.
+# ⚠ TEST-ONLY.
+extends: /world/testbed/agent/unseated
+data:
+  name: Tamsin
+  pronouns: she
+  keywords: [tamsin, keeper, person]
+  shortDescription: shaft keeper
+  longDescription: |
+    A spare woman in a canvas coat who keeps an eye on the shaft.
+  archetype: hand
+  prologue:
+    - "Has kept the shaft head since the ladder was spiked in."
+  behaviors:
+    # ⭐ The night at the shaft foot, where the bed is (D15) — the routine
+    # that makes that bed a place she may sleep.
+    - brain: /lib/behavior/frequents
+      trigger: candidate
+      config:
+        place: /world/testbed/place/shaft-foot
+        visits:
+          - { days: [0, 1, 2, 3, 4, 5, 6], hours: [22, 6] }

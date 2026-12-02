@@ -234,6 +234,31 @@ stray is thin because it is hungry; `Bonded.onCreate` seeds an
 **unkept** animal at `BORN_HUNGRY_SATIATION`. A kept one restores its own
 reserves from its record over this.
 
+## A pet asleep (organism-sleep, 2026-12)
+
+A pet sleeps as every body whose species sleeps does
+([sleep.md § The rule](sleep.md)): on its kind's rhythm (the cat is
+crepuscular and naps through the day in bouts of an hour and a half,
+fourteen hours in all; the dog sleeps by night), by its **body's** rule
+rather than any brain, and while it sleeps its brains are silent — it
+neither follows, nor begs, nor walks home. It beds down in its kind's
+**cover** if some is in its own place: a fixture whose keyword its
+species' `cover` names (the cat's `[basket, straw]`, the dog's `[straw,
+basket]`; the farm's `straw-bedding`), else on the ground where it stands.
+
+- **What wakes it.** A cat and a dog are **light** sleepers: someone
+  coming into its place at a walk or a run wakes it, a `sneak` does not; a
+  shout, `wake <pet>`, harm and **its own name said aloud** do
+  (`Vitals.rouse`, the name rule the person's sensor used to hold, now the
+  body's — so a named pet answers to it as a person does).
+- **What its keeper sees.** `look` reads *asleep on the straw*; `assess`
+  on a pet gives its tiredness in the BODY row's words (*"Mouse is
+  drowsy."*), and nothing when it is rested.
+- ⚠⚠ **The guard holds.** The sleep stock keeps its own clock off the
+  metabolism and is read from the stored reserve, never through
+  `getReserve` (which reconciles the metabolism): a stray that sleeps a day
+  is not one hour hungrier for it.
+
 ## The verbs — afforded by the animal
 
 `pet · call · stay · name · offer` (`social/` and `inventory/`), conferred

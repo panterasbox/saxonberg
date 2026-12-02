@@ -21,15 +21,23 @@ chain its first demand — two hands bought a loaf every morning with the
 purse choosing it — and is folded in here: its rule survives as
 `NPC.useAmenity('hunger')`'s, and its two rows lost their spec.)*
 
-**Cold, thirst and hunger are candidates in the one deliberation**, not a
-brain each. `fends` is declared ONCE, on the person kind
+**Cold, thirst, hunger and sleep are candidates in the one deliberation**,
+not a brain each. `fends` is declared ONCE, on the person kind
 (`/stuff/agent/person`, `behaviors:` merge by entry), so every person
 inherits it visibly and one who must not says `{ remove:
 /lib/behavior/fends, why: … }`. The brain decides nothing:
 
 - `NPC.discomfort(kind)` → an `Urgency`: cold off the budget (shivering →
   wanted, a degree down → pressing, near the floor → critical); thirst
-  and hunger off the reserves (< 50 / 30 / 15 %).
+  and hunger off the reserves (< 50 / 30 / 15 %); **sleep** (organism-sleep
+  D14) idle unless the body's rule is due (`Creature.sleepCall()` — the
+  clock and the pressure agree, [sleep.md § The rule](sleep.md)) and idle
+  on a declared **watch** (`watch:` on the row, `NPC.onWatch`), else
+  drowsy → wanted, weary → pressing, exhausted → critical. Its line is
+  *"yawns, and heads off home"* when a home or one of its own routines
+  calls it elsewhere now, else *"goes to bed"*. `DISCOMFORTS` is ordered
+  `cold, thirst, hunger, sleep`, so an equal band keeps the earlier: a
+  parched, drowsy hand drinks first.
 - `NPC.seeTo(kind)` dresses first (`dress()`: shivering → the warmest piece
   off the pegs the hand's SEAT names, `positions[].pegs`; sweating in a
   borrowed piece → hang it back), then goes where the discomfort is
@@ -45,6 +53,17 @@ inherits it visibly and one who must not says `{ remove:
   the warmest of those places if it is a few degrees warmer than here. A
   house or a home declares nothing; a second dairy, or a cottage, works by
   what stands in it.
+- **Sleep's three rungs** (`seeTo('sleep')`): already resting on a host
+  that takes lying → `lie #host`, `sleep`; else the first free bed (a free
+  `lie` slot with `restQualityAsKept() > 1`) in the places it may use →
+  go, `lie #id`, `sleep`; else `lie` where it stands, `sleep`, and one
+  author-visible diagnostic per row per game day (D18 — a person with no
+  home sleeps rough, in view). A successful `sleep` begins the body's bout;
+  its end wakes it (`wake('self')`). ⭐ **The places a hand may use gain
+  where one of its own brains calls it now** (`calledToAt`, D15): a
+  `frequents` night window at a place with a bed is the authored routine
+  that makes the bed theirs. Off stage is the shipped answer for a hand
+  whose shift ends (sleep.md § The night).
 - When nothing presses and it is away, `returnFromFending()` takes it back.
 - At shift end `leavingShift()` hangs up every borrowed piece
   (`NPC.seatKit` under `pegs:<path>`).
@@ -240,6 +259,13 @@ is the one that mattered:
 
 So a host with `candidate` specs arms **one** beat. Each beat it asks every
 candidate brain `urgency(ctx)`, sorts, and runs **exactly one** winner.
+
+⭐ **A sleeping host does not deliberate** (organism-sleep D16):
+`Behaved._deliberate` returns at the top while `isSleeping()`. No brain
+declares it; a sleeping cat neither follows nor begs, a sleeping wolf's
+`idles` say nothing. The bout's end is the body's own alarm, and the next
+beat is awake. An animal is never put to sleep by a brain at all — its
+body's rule does it ([sleep.md § The rule](sleep.md)).
 
 | rung | what the arbiter does with it |
 |---|---|

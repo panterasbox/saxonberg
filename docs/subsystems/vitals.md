@@ -93,6 +93,13 @@ interface Vitals {
   getConditionBand(): ConditionBand;             // healthy…critical…dead
   getConsciousness(): Consciousness;             // conscious/asleep/unconscious/dead (sleep.md)
 
+  // Sleep — the state and what wakes it (sleep.md)
+  fallAsleep(): SleepAnswer;                     // refuses Stand unless sleepsStanding()
+  wake(cause: WakeCause, by?: Stuff): SleepAnswer;
+  rouse(s: SleepStimulus): boolean;              // does this stimulus wake it? then wakes
+  sleepsStanding(): boolean;                     // the species' habit, like doesSleep()
+  sleepWhere(): string | null;                   // 'asleep on the straw' · 'dozing'
+
   // Anatomy — resolves instance-delta → BodyPlan structure
   getParts(): ResolvedBodyPart[];
   getPart(key: string): ResolvedBodyPart | null;
@@ -430,6 +437,20 @@ reconcile tail, beside `noticeGripLost`) speaks the cue and pokes the BODY
 row; `nextInterestingAt()` books NOW on an unnoted pain change and a
 `PAIN_REREAD_SEC` re-read while hurt or medicated. `operable()` answers the
 conscious `strain`. Full rules: [harm.md § Pain](./harm.md).
+
+### ⭐ `rouse` — the body decides what wakes it (organism-sleep D9)
+
+`wake(cause)` does it; **`rouse(stimulus)` asks whether a stimulus
+should**, and calls `wake` when it does. The sensor's sleeper branch
+(`Sensor.filterMessage`) only builds the `SleepStimulus` (`{ db, text,
+pace }`) from the frame it was about to drop; the species' habit
+(`SleepHabit.wakesTo`) answers: its own name (whole-word, at speaking
+volume) → `name`; a sound at a shout's source level → `disturbed`; an
+arrival at a walk or a run (`meta.pace`) → `disturbed`, but only for a
+**light** sleeper. A deep sleeper (every person, the wolf) wakes only to a
+name, a shout, a shake or harm. The name rule moved here from the sensor,
+generalized: a named pet answers to its name as a person does. Table:
+[sleep.md § Asleep](./sleep.md).
 
 ## Reserves
 

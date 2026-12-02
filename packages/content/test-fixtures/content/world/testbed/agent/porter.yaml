@@ -1,0 +1,15 @@
+# A person with nothing (organism-sleep step 12) — no seat, no home, no
+# routine and no bed anywhere he may use. Exhausted, he lies down where he
+# stands and sleeps, in view, and the author's diagnostics name his row
+# once a day (D18: the owner's *napping everywhere loudly*). ⚠ TEST-ONLY.
+extends: /world/testbed/agent/unseated
+data:
+  name: Hobb
+  pronouns: he
+  keywords: [hobb, porter, ragged, person]
+  shortDescription: ragged porter
+  longDescription: |
+    A ragged porter with a strap over one shoulder and nothing to carry.
+  archetype: hand
+  prologue:
+    - "Carried for the yard until the yard stopped paying, and stayed."

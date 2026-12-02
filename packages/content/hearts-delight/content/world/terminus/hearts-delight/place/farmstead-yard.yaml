@@ -86,6 +86,9 @@ data:
     # first. A block with no knife beside it was the odd thing, not the
     # knife.
     - /trade/cooking/thing/boning-knife
+    # ⭐ Moss and the sheepdog's bedding (organism-sleep W5): an animal beds down in its
+    # kind's cover, and `straw` is a cover word its species names.
+    - /stuff/thing/fixture/straw-bedding
   cast:
     - /world/terminus/hearts-delight/agent/farmer
     # ⭐⭐ TWO dogs, and the pair is the content: the unnamed collie is

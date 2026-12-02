@@ -1,0 +1,590 @@
+/**
+ * ⭐⭐ The organism-sleep drive — the exit criterion for the organism-sleep
+ * build (its blocking drive, 18 steps; the plan is
+ * docs/plans/organism-sleep-plan.md § Test & gate strategy).
+ *
+ * Sleep shipped for people only (!756). This build gives the pressure to
+ * every body whose species sleeps, on its species' rhythm: an animal beds
+ * down by its body's own rule (in its kind's cover if there is some in its
+ * place, else where it stands; a horse dozes on its feet), wakes as its
+ * kind does (a light sleeper to footsteps, a deep one only as a person
+ * does), and a person on stage answers tiredness through `fends` — off
+ * stage, to a bed their routine names, or where they stand, visibly.
+ *
+ * ⭐ Staged, never waited for: `tire(body, pct)` sets a body's sleep level
+ * and brings it current (D19); `advanceToHour(h)` stages the hour. No step
+ * is a span. ⚠ Every *stays awake* / *sleeps on* checkpoint also asserts
+ * the positive state it depends on (the level IS under the line; the body
+ * IS asleep), so none passes for the wrong reason.
+ *
+ * It stands in the testbed: the PLAZA's cat and straw, the YARD's horse,
+ * ox, cart and straw; at the SHAFT HEAD a wolf in bracken, a bullfrog and
+ * three people with no seat (the keeper with a night routine to the cot at
+ * the SHAFT FOOT, the porter with nothing, the watchman on a 12–18 watch);
+ * the venue's day clerk; the dark CELLAR beside the lit HALL. The whale is
+ * the fishing pack's, cloned in. The world's animals are the walk's
+ * (`e2e/tests/organism-sleep-walk.spec.ts`).
+ *
+ * ⚠ Harness rules from !756: wait after `close()` before a clock jump; DM
+ * by `#id`; a drive's bed and floor keep their dirt (`testharness soil`);
+ * `nourish` people after each clock hop.
+ *
+ * ⚠ `.dirty.`: it names the testbed cat (which keeps it), tires the
+ * testbed's animals and people, leaves a diagnostic on the porter's row and
+ * clones a whale it vanishes again.
+ */
+
+import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
+import {
+  Session,
+  declareFile,
+  plain,
+  expectOk,
+  standIn,
+  nourish,
+  tire,
+  advanceToHour,
+  advanceWorldClock,
+  restartWorld,
+  PLAZA,
+  APPROACH,
+  YARD,
+  HALL,
+  CELLAR,
+  SHAFT_HEAD,
+  SHAFT_FOOT,
+  TESTBED,
+  CAT,
+  CLERK,
+  SLEEP,
+} from '../src/harness';
+
+export const DIRTY_REASON =
+  'names and keeps the testbed cat, tires the testbed animals and people, ' +
+  "leaves a rough-sleeper diagnostic on the porter's row; a re-run finds them as it left them";
+
+declareFile({
+  file: 'organism-sleep.dirty.wire.test.ts',
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'species-and-names', 'trade-fishing', 'transport', 'trade-ranching'],
+  dirtyReason: DIRTY_REASON,
+});
+
+const CONSTRUCT = '/stuff/idea/species/constructa/metallica/tutor-bot/mk-iv';
+const WHALE = '/trade/fishing/agent/sperm-whale';
+/** A mild night (the testbed's own air runs 5–12 °C): nobody here goes for the fire. */
+const MILD_K = 293;
+
+/** The founder-tier wizard who stages: `eval`, `testharness`, `clone --here` — stands at the shaft head. */
+let wiz: Session;
+const opened: Session[] = [];
+const log = (label: string, text: string): void =>
+  console.info(`[organism-sleep drive] ${label}: ${text.slice(0, 900)}`);
+const pause = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** A wizard eval on the testbed, its value JSON-shaped (the cast-in-winter drive's `ev`). */
+async function ev<T = unknown>(expr: string): Promise<T> {
+  const r = await wiz.cmd(`eval --parcel ${TESTBED} JSON.stringify(${expr})`);
+  let said = (await r.said()).trim();
+  const VALUE = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m;
+  for (let i = 0; i < 8 && !VALUE.test(said) && !/\berror:|sandbox boundary denied/i.test(said); i++) {
+    said += `\n${await wiz.listen(1_000)}`;
+  }
+  expect(said, `eval threw: ${expr}`).not.toMatch(/\berror:|sandbox boundary denied/i);
+  const m = VALUE.exec(said);
+  expect(m, `eval answered no value: ${said.slice(-400)}`).toBeTruthy();
+  return JSON.parse(JSON.parse(m![1]!) as string) as T;
+}
+const byPath = (p: string): string => `StuffApi.findByTemplatePath('${p}')`;
+
+/** Is the body at `path` asleep? */
+const asleep = (path: string): Promise<boolean> => ev<boolean>(`${byPath(path)}.isSleeping()`);
+/** Its posture word (`stand`, `lie`, …). */
+const posture = (path: string): Promise<string> => ev<string>(`${byPath(path)}.getPosture()`);
+/** Its stored sleep level, brought current. */
+const level = (path: string): Promise<number> => ev<number>(`${byPath(path)}.sleepLevelPct()`);
+/** The template path of the place it is in. */
+const placeOf = (path: string): Promise<string> =>
+  ev<string>(`${byPath(path)}.getContainer()?.getTemplatePath() ?? ''`);
+/** Its runtime id, as `#<id>`. */
+const idOf = async (path: string): Promise<string> => `#${await ev<string>(`${byPath(path)}.stuffId`)}`;
+
+/** Wait until `probe` answers true (a beat is 20 s watched; the ceiling is a few). */
+async function until(probe: () => Promise<boolean>, ms = 90_000, every = 3_000): Promise<boolean> {
+  const end = Date.now() + ms;
+  for (;;) {
+    if (await probe()) return true;
+    if (Date.now() > end) return false;
+    await pause(every);
+  }
+}
+
+/** A fresh player standing at `where`. */
+async function person(tag: string, where: string): Promise<Session> {
+  const s = await standIn(where, `osl-${tag}`);
+  opened.push(s);
+  await s.drainProse();
+  return s;
+}
+
+async function say(s: Session, text: string): Promise<string> {
+  return plain(await (await s.cmd(text)).said());
+}
+
+/** What reached `s` as frames since its last clear. */
+function frames(s: Session): string {
+  return s.allFrames().map((f) => plain(String(f.body ?? ''))).join('\n');
+}
+
+/** Stage the hour, then feed every player still open (a clock hop integrates their whole gap). */
+async function toHour(h: number): Promise<void> {
+  await advanceToHour(h);
+  for (const s of opened) await nourish(s).catch(() => undefined);
+}
+
+/** Wake a body as it wakes itself (between staged checkpoints — never the act under test). */
+async function rouse(path: string): Promise<void> {
+  if (await asleep(path)) await ev(`${byPath(path)}.wake('self')`);
+}
+
+/** Moderation's first-hour bucket would gate a fresh character's shout (the sleep drive's precedent). */
+const AUTOMOD: Array<[string, string, string]> = [
+  ['moderation.automod.newAccount.burst', '100', '3'],
+  ['moderation.automod.newAccount.perMinute', '100', '4'],
+];
+
+beforeAll(async () => {
+  wiz = await standIn(SHAFT_HEAD, 'osl-wiz', { wizard: true, committees: [TESTBED] });
+  opened.push(wiz);
+  await wiz.drainProse();
+  const founder = await Session.open('founder', { startLocation: HALL, wizard: true });
+  try {
+    for (const [key, wide] of AUTOMOD) expectOk(await founder.cmd(`config ${key} ${wide}`));
+  } finally {
+    founder.close();
+  }
+  expectOk(await wiz.cmd(`testharness air-pin ${MILD_K} --at ${SHAFT_HEAD}`));
+  // An eval that brings a body unread for a day current integrates the gap.
+  expectOk(await wiz.cmd('settings set eval.timeoutMs 60000'));
+}, 300_000);
+
+afterAll(async () => {
+  await wiz?.cmd(`testharness air-unpin --at ${SHAFT_HEAD}`).catch(() => undefined);
+  const founder = await Session.open('founder', { startLocation: HALL, wizard: true }).catch(() => null);
+  if (founder) {
+    for (const [key, , seed] of AUTOMOD) await founder.cmd(`config ${key} ${seed}`).catch(() => undefined);
+    founder.close();
+  }
+  for (const s of opened) s.close();
+});
+
+suite('organism sleep — every body that sleeps, on its kind’s rhythm', () => {
+  /** The plaza's watcher: the cat is watched while it stands here. */
+  let plaza: Session;
+  /** The yard's watcher: the horse and the ox. */
+  let yard: Session;
+  /** The shaft foot's watcher: the keeper's night bed. */
+  let foot: Session;
+
+  beforeAll(async () => {
+    plaza = await person('plaza', PLAZA);
+    yard = await person('yard', YARD);
+    foot = await person('foot', SHAFT_FOOT);
+  }, 300_000);
+
+  it('1 · a tired cat sleeps — within a beat, seen by the room', async () => {
+    await toHour(12); // a crepuscular cat's rest
+    await rouse(CAT);
+    plaza.clearCaptures();
+    const t = await tire(CAT, 50);
+    log('1 tire', JSON.stringify(t));
+    expect(await until(() => asleep(CAT))).toBe(true);
+    const seen = await say(plaza, 'look cat');
+    log('1 look', seen);
+    expect(seen).toMatch(/asleep|dozing/i);
+    expect(frames(plaza)).toMatch(/falls asleep/i);
+  }, 300_000);
+
+  it('2 · cover when it has it — the bracken; with none, where it stands', async () => {
+    await toHour(12); // the wolf's rest (crepuscular)
+    await rouse(SLEEP.wolf);
+    await tire(SLEEP.wolf, 50);
+    expect(await until(() => asleep(SLEEP.wolf))).toBe(true);
+    const inCover = await say(wiz, 'look wolf');
+    log('2 cover', inCover);
+    expect(inCover).toMatch(/bracken/i);
+    await rouse(SLEEP.wolf);
+    const bracken = await idOf(SLEEP.bracken);
+    expectOk(await wiz.cmd(`testharness vanish ${bracken}`));
+    try {
+      await tire(SLEEP.wolf, 50);
+      expect(await until(() => asleep(SLEEP.wolf))).toBe(true);
+      const bare = await say(wiz, 'look wolf');
+      log('2 bare', bare);
+      expect(bare).not.toMatch(/bracken/i);
+      expect(await posture(SLEEP.wolf)).toBe('lie');
+    } finally {
+      await rouse(SLEEP.wolf);
+      expectOk(await wiz.cmd(`clone ${SLEEP.bracken} --here`));
+    }
+  }, 300_000);
+
+  it('3 · its rhythm decides — a nocturnal frog sleeps at noon, stays up at midnight until exhausted', async () => {
+    await toHour(12);
+    await rouse(SLEEP.frog);
+    await tire(SLEEP.frog, 50);
+    expect(await until(() => asleep(SLEEP.frog))).toBe(true);
+    await rouse(SLEEP.frog);
+    await toHour(0);
+    await rouse(SLEEP.frog);
+    const t = await tire(SLEEP.frog, 50);
+    log('3 midnight', JSON.stringify(t));
+    await pause(25_000); // a watched beat
+    expect(await level(SLEEP.frog)).toBeLessThan(70); // drowsy, and…
+    expect(await asleep(SLEEP.frog)).toBe(false); // …up: its active phase
+    await tire(SLEEP.frog, 5);
+    expect(await until(() => asleep(SLEEP.frog))).toBe(true);
+    await rouse(SLEEP.frog);
+  }, 300_000);
+
+  it('4 · a light sleeper hears you — a walk wakes the cat; a sneak does not', async () => {
+    await toHour(12);
+    const walker = await person('walker', APPROACH);
+    await rouse(CAT);
+    await tire(CAT, 50);
+    expect(await until(() => asleep(CAT))).toBe(true);
+    expectOk(await walker.cmd('go north')); // into the plaza, at a walk
+    expect(await until(() => asleep(CAT).then((a) => !a), 15_000, 1_000)).toBe(true);
+    expectOk(await walker.cmd('go south'));
+    await tire(CAT, 50);
+    expect(await until(() => asleep(CAT))).toBe(true);
+    expectOk(await walker.cmd('sneak north'));
+    await pause(3_000);
+    expect(await asleep(CAT)).toBe(true);
+    await say(walker, 'say here, puss');
+    await pause(2_000);
+    expect(await asleep(CAT)).toBe(true); // the room's events do not reach it
+    expectOk(await walker.cmd('go south'));
+  }, 300_000);
+
+  it('5 · a deep sleeper does not — the wolf sleeps through a walk; a shout, a shake, harm wake it', async () => {
+    await toHour(12);
+    const walker = await person('wolfwalk', YARD);
+    const put = async (): Promise<void> => {
+      await rouse(SLEEP.wolf);
+      await tire(SLEEP.wolf, 50);
+      expect(await until(() => asleep(SLEEP.wolf))).toBe(true);
+    };
+    await put();
+    expectOk(await walker.cmd('go east')); // in beside it, at a walk
+    await pause(3_000);
+    expect(await asleep(SLEEP.wolf)).toBe(true);
+    // A shout.
+    await say(walker, 'shout hey');
+    expect(await until(() => asleep(SLEEP.wolf).then((a) => !a), 15_000, 1_000)).toBe(true);
+    // A shake.
+    await put();
+    expectOk(await walker.cmd('wake wolf'));
+    expect(await until(() => asleep(SLEEP.wolf).then((a) => !a), 15_000, 1_000)).toBe(true);
+    // Harm.
+    await put();
+    log('5 wound', await say(wiz, `testharness body-wound ${await idOf(SLEEP.wolf)} body.head blunt 1`));
+    expect(await until(() => asleep(SLEEP.wolf).then((a) => !a), 15_000, 1_000)).toBe(true);
+    expectOk(await walker.cmd('go west'));
+  }, 300_000);
+
+  let catName = '';
+
+  it('6 · woken by name — a pet asleep wakes when its keeper says its name', async () => {
+    await toHour(12);
+    const keeper = await person('keeper', PLAZA);
+    const kh = keeper.handle;
+    // ⭐ The bond is staged (pets.md § naming: a cat is named by one it has followed).
+    await ev(
+      `(c => (me => (c.handling = 0.7, c.adjustRegard(me, 100), c.rememberFollowed(me), 1))(c.getContainer().getContents().find(x => x.getName && x.getName() === '${kh}')))(${byPath(CAT)})`,
+    );
+    catName = `Mouse${Array.from({ length: 4 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('')}`;
+    expectOk(await keeper.cmd(`name cat ${catName}`));
+    await rouse(CAT);
+    await tire(CAT, 50);
+    expect(await until(() => asleep(CAT))).toBe(true);
+    await say(keeper, `say ${catName}, breakfast`);
+    expect(await until(() => asleep(CAT).then((a) => !a), 15_000, 1_000)).toBe(true);
+  }, 300_000);
+
+  it('7 · its own amount, in bouts — the cat naps; a person sleeps once', async () => {
+    await toHour(6);
+    await rouse(CAT);
+    await rouse(SLEEP.porter);
+    await tire(CAT, 100);
+    const satBefore = await ev<number>(`${byPath(CAT)}.reserves['satiation']?.currentValue ?? -1`);
+    const cat: boolean[] = [];
+    const porter: boolean[] = [];
+    for (let h = 0; h < 24; h++) {
+      if (h === 16) await tire(SLEEP.porter, 35); // 22:00, weary
+      await advanceWorldClock('1 hour');
+      for (const s of opened) await nourish(s).catch(() => undefined);
+      cat.push(await asleep(CAT));
+      porter.push(await asleep(SLEEP.porter));
+    }
+    const bouts = (xs: boolean[]): number => xs.filter((a, i) => a && !xs[i - 1]).length;
+    const asleepH = cat.filter(Boolean).length;
+    log('7 cat', `${cat.map((a) => (a ? 'z' : '.')).join('')} — ${asleepH} h in ${bouts(cat)} bouts`);
+    log('7 porter', porter.map((a) => (a ? 'z' : '.')).join(''));
+    expect(asleepH).toBeGreaterThanOrEqual(10);
+    expect(asleepH).toBeLessThanOrEqual(18);
+    expect(bouts(cat)).toBeGreaterThanOrEqual(3);
+    // The stray's metabolism is never read (pets.md § the guard): a day of sleep did not starve it.
+    const satAfter = await ev<number>(`${byPath(CAT)}.reserves['satiation']?.currentValue ?? -1`);
+    expect(satAfter).toBeGreaterThanOrEqual(satBefore - 1);
+    // The porter: one block, about eight hours.
+    const night = porter.slice(16);
+    expect(bouts(night)).toBe(1);
+    const block = night.filter(Boolean).length;
+    expect(block).toBeGreaterThanOrEqual(7);
+    expect(block).toBeLessThanOrEqual(9);
+  }, 1_800_000);
+
+  it('8 · the clock and the pressure — drowsy at 14:00 stays; at 22:00 goes; exhausted at noon sleeps', async () => {
+    const who = SLEEP.porter;
+    await toHour(14);
+    await rouse(who);
+    await tire(who, 60);
+    await pause(45_000); // two watched beats
+    expect(await level(who)).toBeLessThan(70);
+    expect(await asleep(who)).toBe(false);
+    await toHour(22);
+    await tire(who, 60);
+    expect(await until(() => asleep(who))).toBe(true);
+    await rouse(who);
+    await toHour(12);
+    await rouse(who);
+    await tire(who, 5);
+    expect(await until(() => asleep(who))).toBe(true);
+    await rouse(who);
+  }, 600_000);
+
+  it('9 · a kept animal in its bedding — on the straw; tired before, none after', async () => {
+    await toHour(12);
+    await rouse(CAT);
+    await tire(CAT, 50);
+    expect(await until(() => asleep(CAT))).toBe(true);
+    const seen = await say(plaza, `look ${catName}`);
+    log('9 look', seen);
+    expect(seen).toMatch(/straw/i);
+    const before = await say(plaza, `assess ${catName}`);
+    log('9 before', before);
+    expect(before).toMatch(/drowsy|weary/i);
+    await advanceWorldClock('6 hours'); // to 18:00: the bout ends and the rule is not due
+    for (const s of opened) await nourish(s).catch(() => undefined);
+    await rouse(CAT);
+    const after = await say(plaza, `assess ${catName}`);
+    log('9 after', after);
+    expect(await level(CAT)).toBeGreaterThanOrEqual(70);
+    expect(after).not.toMatch(/drowsy|weary|exhausted/i);
+  }, 600_000);
+
+  it('10 · standing in the shafts — the horse dozes; the ox stays up until unhitched', async () => {
+    await toHour(22); // a diurnal kind's rest
+    await rouse(SLEEP.horse);
+    await rouse(SLEEP.ox);
+    expectOk(await yard.cmd('hitch cart to horse'));
+    try {
+      await tire(SLEEP.horse, 30);
+      expect(await until(() => asleep(SLEEP.horse))).toBe(true);
+      expect(await posture(SLEEP.horse)).toBe('stand');
+      const seen = await say(yard, 'look horse');
+      log('10 horse', seen);
+      expect(seen).toMatch(/dozing/i);
+    } finally {
+      await rouse(SLEEP.horse);
+      await say(yard, 'unhitch cart');
+    }
+    expectOk(await yard.cmd('hitch cart to ox'));
+    let unhitched = false;
+    try {
+      await tire(SLEEP.ox, 30);
+      await pause(25_000);
+      expect(await level(SLEEP.ox)).toBeLessThan(40); // weary, and…
+      expect(await asleep(SLEEP.ox)).toBe(false); // …awake in the shafts
+      expectOk(await yard.cmd('unhitch cart'));
+      unhitched = true;
+      await tire(SLEEP.ox, 30);
+      expect(await until(() => asleep(SLEEP.ox))).toBe(true);
+      expect(await posture(SLEEP.ox)).toBe('lie');
+    } finally {
+      if (!unhitched) await say(yard, 'unhitch cart');
+      await rouse(SLEEP.ox);
+    }
+  }, 600_000);
+
+  it('11 · a person with a bed — says so, goes, lies on the cot, sleeps, wakes rested, comes back', async () => {
+    const who = SLEEP.keeper;
+    await toHour(22); // her routine's window is open
+    await rouse(who);
+    expect(await placeOf(who)).toBe(SHAFT_HEAD);
+    wiz.clearCaptures();
+    await tire(who, 35);
+    expect(await until(() => asleep(who))).toBe(true);
+    log('11 told', frames(wiz));
+    expect(frames(wiz)).toMatch(/heads off home|goes to bed/);
+    expect(await placeOf(who)).toBe(SHAFT_FOOT);
+    expect(await say(foot, 'look tamsin')).toMatch(/asleep/i);
+    await advanceWorldClock('9 hours');
+    for (const s of opened) await nourish(s).catch(() => undefined);
+    expect(await until(() => asleep(who).then((a) => !a), 60_000)).toBe(true);
+    expect(await level(who)).toBeGreaterThanOrEqual(70);
+    expect(await until(async () => (await placeOf(who)) === SHAFT_HEAD, 120_000)).toBe(true);
+  }, 900_000);
+
+  it('12 · a person with nothing — sleeps where he stands, in view; the diagnostics name the row once', async () => {
+    const who = SLEEP.porter;
+    await toHour(12);
+    await rouse(who);
+    const passer = await person('passer', SHAFT_HEAD);
+    await tire(who, 5);
+    expect(await until(() => asleep(who))).toBe(true);
+    expect(await placeOf(who)).toBe(SHAFT_HEAD);
+    const seen = await say(passer, 'look hobb');
+    log('12 look', seen);
+    expect(seen).toMatch(/asleep/i);
+    const count = async (): Promise<number> => {
+      const r = await wiz.cmd('errors');
+      const said = `${await r.said()}\n${wiz.diagnostics()}`;
+      return (said.match(/\/world\/testbed\/agent\/porter/g) ?? []).length;
+    };
+    const first = await count();
+    log('12 errors', String(first));
+    expect(first).toBeGreaterThanOrEqual(1);
+    // A second sleep the same game day says nothing new.
+    await rouse(who);
+    await tire(who, 5);
+    expect(await until(() => asleep(who))).toBe(true);
+    expect(await count()).toBe(first);
+    await rouse(who);
+  }, 600_000);
+
+  it('13 · a watch — exhausted on watch stays at the post; after it, sleeps', async () => {
+    const who = SLEEP.watchman;
+    await toHour(13);
+    await rouse(who);
+    await tire(who, 5);
+    await pause(45_000);
+    expect(await asleep(who)).toBe(false);
+    expect(await placeOf(who)).toBe(SHAFT_HEAD);
+    const seen = await say(wiz, 'look corrie');
+    log('13 look', seen);
+    expect(seen).toMatch(/exhausted/i);
+    await toHour(18);
+    await tire(who, 5);
+    expect(await until(() => asleep(who))).toBe(true);
+    await rouse(who);
+  }, 600_000);
+
+  it('14 · off stage still counts — the clerk leaves at the shift end and comes back rested', async () => {
+    await toHour(17);
+    await tire(CLERK, 40);
+    await toHour(9); // through the night, off stage, and back on shift
+    await pause(10_000);
+    const l = await level(CLERK);
+    log('14 clerk', String(l));
+    expect(l).toBeGreaterThanOrEqual(70);
+  }, 600_000);
+
+  it('15 · thirst still wins — parched and drowsy, the first act is the drink', async () => {
+    const who = SLEEP.porter;
+    await toHour(22);
+    await rouse(who);
+    const cap = await ev<number>(`${byPath(who)}.getReserve('hydration').capacity.rawValue()`);
+    await ev(
+      `(b => (r => (b.adjustReserve('hydration', r.capacity.scale(0.15).subtract(r.current)), 1))(b.getReserve('hydration')))(${byPath(who)})`,
+    );
+    const before = await ev<number>(`${byPath(who)}.reserves['hydration'].currentValue`);
+    log('15 hydration', `${before} of ${cap}`);
+    await tire(who, 60);
+    // Drowsy (wanted) against parched (pressing): he goes for the cistern first.
+    expect(
+      await until(async () => (await ev<number>(`${byPath(who)}.reserves['hydration'].currentValue`)) > before + 1, 120_000),
+    ).toBe(true);
+    expect(await asleep(who)).toBe(false);
+  }, 600_000);
+
+  it('16 · the switch off — the construct and the shade never sleep; the whale does', async () => {
+    const kit = await person('kit', HALL);
+    log('16 construct', await say(wiz, `testharness species ${kit.handle} ${CONSTRUCT}`));
+    await tire(kit.handle, 5);
+    const r = (await kit.query('me', { fields: ['bodyState'] }))[0] as { bodyState?: { sleepiness?: string } } | undefined;
+    expect(r?.bodyState?.sleepiness).toBeUndefined();
+    expect(await say(kit, 'sleep')).toMatch(/You do not sleep\./);
+
+    const lux = await person('lux', SHAFT_HEAD);
+    log('16 kill', await say(wiz, `testharness body-kill ${lux.handle}`));
+    await pause(3_000);
+    const shade = await tire(lux.handle, 5).catch((e: Error) => ({ error: e.message }));
+    log('16 shade', JSON.stringify(shade));
+    const sr = (await lux.query('me', { fields: ['bodyState'] }))[0] as { bodyState?: { sleepiness?: string } } | undefined;
+    expect(sr?.bodyState?.sleepiness).toBeUndefined();
+
+    expectOk(await wiz.cmd(`clone ${WHALE} --here`));
+    try {
+      for (const h of [3, 12]) {
+        await toHour(h);
+        await rouse(WHALE);
+        await tire(WHALE, 50);
+        expect(await until(() => asleep(WHALE)), `the whale at ${h}:00`).toBe(true);
+      }
+    } finally {
+      await rouse(WHALE);
+      await wiz.cmd(`testharness vanish ${await idOf(WHALE)}`).catch(() => undefined);
+    }
+  }, 600_000);
+
+  it('17 · restart — the cat and a person asleep stay asleep where they lay; a weary horse stays weary', async () => {
+    await toHour(12); // the cat's rest; the horse's day (it stays up, weary)
+    await rouse(CAT);
+    await tire(CAT, 50);
+    expect(await until(() => asleep(CAT))).toBe(true);
+    const who = SLEEP.porter;
+    await rouse(who);
+    await tire(who, 5);
+    expect(await until(() => asleep(who))).toBe(true);
+    await rouse(SLEEP.horse);
+    await tire(SLEEP.horse, 35);
+    expect(await asleep(SLEEP.horse)).toBe(false);
+    const catAt = await placeOf(CAT);
+    const whoAt = await placeOf(who);
+    for (const s of opened) s.close();
+    opened.length = 0;
+    await pause(8_000); // the sign-outs land before the stop
+    await restartWorld();
+    wiz = await standIn(SHAFT_HEAD, 'osl-wiz2', { wizard: true, committees: [TESTBED] });
+    opened.push(wiz);
+    expectOk(await wiz.cmd('settings set eval.timeoutMs 60000'));
+    expect(await asleep(CAT)).toBe(true);
+    expect(await placeOf(CAT)).toBe(catAt);
+    expect(await asleep(who)).toBe(true);
+    expect(await placeOf(who)).toBe(whoAt);
+    const l = await level(SLEEP.horse);
+    log('17 horse', String(l));
+    expect(l).toBeLessThan(40);
+    await rouse(CAT);
+    await rouse(who);
+  }, 2_400_000);
+
+  it('18 · light — the lit hall lists a sleeper asleep; the dark cellar does not show one', async () => {
+    const lit = await person('litsleeper', HALL);
+    expectOk(await lit.cmd('lie'));
+    expectOk(await lit.cmd('sleep'));
+    const hallEye = await person('halleye', HALL);
+    const seenLit = await say(hallEye, 'look');
+    log('18 hall', seenLit);
+    expect(seenLit).toMatch(/asleep/i);
+    const dark = await person('darksleeper', CELLAR);
+    expectOk(await dark.cmd('lie'));
+    expectOk(await dark.cmd('sleep'));
+    const cellarEye = await person('cellareye', CELLAR);
+    const seenDark = await say(cellarEye, 'look');
+    log('18 cellar', seenDark);
+    expect(seenDark).not.toMatch(/asleep/i);
+    expect(seenDark).not.toContain(dark.handle);
+  }, 300_000);
+});

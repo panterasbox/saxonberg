@@ -1,0 +1,17 @@
+# A person on a watch (organism-sleep step 13, D17) — she stays awake
+# through her watch hours whatever her body says, answering every other
+# need as usual; after the watch ends, tired, she sleeps. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/unseated
+data:
+  name: Corrie
+  pronouns: she
+  keywords: [corrie, watchman, person]
+  shortDescription: watchman
+  longDescription: |
+    A watchman in a long coat, leaning on a staff by the shaft.
+  archetype: hand
+  prologue:
+    - "Stands the afternoon watch at the shaft; nobody remembers asking her to."
+  # ⭐ Her watch hours — the roster's window shape (D17).
+  watch:
+    - { days: [0, 1, 2, 3, 4, 5, 6], hours: [12, 18] }

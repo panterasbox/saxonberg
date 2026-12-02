@@ -1,0 +1,13 @@
+# A wolf at the shaft head (organism-sleep steps 2, 5) — the wolf's
+# species: crepuscular, a DEEP sleeper that beds in bracken. A player who
+# walks in beside it asleep does not wake it; a shout, a shake or harm
+# does. No brain: nothing here is about what a wolf does awake.
+# ⚠ TEST-ONLY.
+extends: /stuff/agent/animal
+data:
+  _speciesPath: /stuff/idea/species/wolf
+  shortDescription: grey wolf
+  primaryKeyword: wolf
+  keywords: [wolf, grey]
+  longDescription: >-
+    A lean grey wolf with a ragged ear.

@@ -1,18 +1,6 @@
 # A heap of straw (organism-sleep W2) — bedding an animal beds down in when
-# its kind names `straw` among its `cover` words (D12): a `lie` slot a body
-# takes as it would a bed's, over the kernel's `Chair`. The drive's cat,
-# horse and ox find it by that word, in their own place. Not fixed in
-# place: it can be carried off (`testharness vanish`) to see a body lie on
-# the ground instead. ⚠ TEST-ONLY.
-class: /platform/thing/Chair
-data:
-  shortDescription: heap of straw
-  keywords: [straw, heap]
-  longDescription: A loose heap of clean straw, trodden flat in the middle.
-  restQuality: 1.4
-  mass: 15
-  staticSlots:
-    - name: 'lie:1'
-      accepts: SlottableMixin
-      capacity: 1
-      postures: [lie]
+# its kind names `straw` among its `cover` words (D12). The world's straw
+# bedding (`/stuff/thing/fixture/straw-bedding`), stood in the plaza for the
+# drive's cat. Not fixed in place: it can be carried off (`testharness
+# vanish`) to see a body lie on the ground instead. ⚠ TEST-ONLY.
+extends: /stuff/thing/fixture/straw-bedding

@@ -1,0 +1,25 @@
+# Straw bedding (organism-sleep W5, D12) — a kept or working animal's bed.
+#
+# An animal beds down in its kind's COVER: a species row names the words
+# (`cover: [straw, basket]` on the cat, the dog, the horse, the cattle),
+# and a fixture in the animal's own place whose keyword is one of them is
+# where it lies. This is that fixture for the farm and the stable: a `lie`
+# slot over the kernel's `Chair`, like the bed, at a rest a little better
+# than the bare ground (1.4 against the bed's 2.0) — dry, deep and warmer
+# than the cobbles, not a mattress.
+#
+# ⚠ Its keyword `straw` must stay a word some species' `cover` names, or
+# no animal ever lies in it (the generic-objects row test pins that).
+# Not fixed in place: a heap of straw can be forked away.
+class: /platform/thing/Chair
+data:
+  shortDescription: heap of straw bedding
+  keywords: [straw, bedding, heap]
+  longDescription: A loose heap of clean straw, forked deep and trodden flat in the middle where something sleeps.
+  restQuality: 1.4
+  mass: 15
+  staticSlots:
+    - name: 'lie:1'
+      accepts: SlottableMixin
+      capacity: 1
+      postures: [lie]

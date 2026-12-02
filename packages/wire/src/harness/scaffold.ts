@@ -180,6 +180,28 @@ export const STAND_IN = "/world/testbed/agent/stand-in";
 export const CLERK = "/world/testbed/agent/clerk";
 /** A stray cat in the plaza — a kept animal once it has followed somebody (persistence-model W0). */
 export const CAT = "/world/testbed/agent/cat";
+/**
+ * ⭐ The organism-sleep sleepers (organism-sleep W2, W5). The yard's draft
+ * horse (a standing kind) and ox (a lying kind), the yard cart and both
+ * heaps of straw; at the shaft head a wolf (deep, beds in bracken) and a
+ * bullfrog (nocturnal), and three people with no seat — the shaft keeper
+ * (a night routine to the cot at the shaft foot), the porter (nothing) and
+ * the watchman (a watch, 12:00–18:00).
+ */
+export const SLEEP = {
+  horse: "/world/testbed/agent/horse",
+  ox: "/world/testbed/agent/ox",
+  cart: "/world/testbed/thing/cart",
+  straw: "/world/testbed/thing/straw",
+  strawYard: "/world/testbed/thing/straw-yard",
+  wolf: "/world/testbed/agent/wolf",
+  frog: "/world/testbed/agent/frog",
+  bracken: "/world/testbed/thing/bracken",
+  keeper: "/world/testbed/agent/sleeper",
+  porter: "/world/testbed/agent/porter",
+  watchman: "/world/testbed/agent/watchman",
+  cot: "/world/testbed/thing/cot",
+} as const;
 
 // ── staging (W4, plan D3) ──────────────────────────────────────────────────
 //

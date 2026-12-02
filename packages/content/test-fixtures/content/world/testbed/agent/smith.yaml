@@ -2,23 +2,21 @@
 # day (agent-taxonomy D14). ⭐ Her row says WHO she is and nothing about the
 # job: no `stokes`, no jacket. Both come from the seat she holds, which is
 # what the drive checks. ⚠ TEST-ONLY.
-class: /platform/agent/Cast
-extends: /stuff/agent/person
+extends: /world/testbed/agent/unseated
 data:
   # A Cast, not an Extra: she holds a dossier (`archetype`, `competence`),
   # which only the named rung carries (lint:instanceable invariant 12).
   name: Hedda
   pronouns: she
   keywords: [hedda, smith, person]
-  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   shortDescription: smith
   longDescription: |
     A broad-shouldered smith with soot to the elbows.
   # A seat that fulfils `smithing` is one only a smith can serve
   # (lint:dossiers): the claim is who she is, not what the seat gives.
   archetype: smith
-  # ⭐ Off shift she stays at the forge (cast-in-winter D17): the drives
-  # watch her NOT working there.
-  presence: { offShift: here }
+  # ⭐ Off shift she stays at the forge — the unseated kind's
+  # `presence: { offShift: here }` (cast-in-winter D17): the drives watch
+  # her NOT working there.
   competence:
     - { discipline: smithing, asserting: competent }

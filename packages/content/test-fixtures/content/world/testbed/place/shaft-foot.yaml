@@ -18,3 +18,5 @@ data:
   props:
     - /world/testbed/thing/ladder
     - /world/testbed/thing/lamp
+    # ⭐ The shaft keeper's night bed (organism-sleep W5) — test-only.
+    - /world/testbed/thing/cot

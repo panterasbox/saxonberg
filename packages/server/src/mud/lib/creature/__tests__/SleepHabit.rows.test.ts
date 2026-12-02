@@ -113,4 +113,27 @@ describe('species rows — how a kind sleeps', () => {
       expect(got, `${r.path}: ${got.toFixed(1)} h against a need of ${h.needH}`).toBeLessThanOrEqual(1.4 * h.needH);
     }
   });
+
+  // ⭐ The bedding a kept animal lies in is found by a WORD (D12): a fixture
+  // whose keyword is one of its species' `cover` words. A bedding row whose
+  // words no species names is straw no animal ever lies in — silently.
+  it('every authored bedding answers to a cover word some species names (W5)', () => {
+    const BEDDING = '/stuff/thing/fixture/straw-bedding';
+    const idx = inheritanceIndex();
+    const words = new Set(rows.flatMap((r) => (r.data.cover as string[] | undefined) ?? []));
+    const bedding: string[] = [];
+    for (const path of idx.rows.keys()) {
+      let p: string | undefined = path;
+      let isBedding = false;
+      while (typeof p === 'string') {
+        if (p === BEDDING) { isBedding = true; break; }
+        p = idx.rows.get(p)?.raw.extends;
+      }
+      if (!isBedding) continue;
+      bedding.push(path);
+      const keywords = (effectiveRow(path, idx.rows, idx.rules).data as { keywords?: string[] }).keywords ?? [];
+      expect(keywords.some((k) => words.has(k)), `${path} answers to none of ${[...words].join(', ')}`).toBe(true);
+    }
+    expect(bedding).toContain(BEDDING);
+  });
 });

@@ -1,0 +1,8 @@
+# A cot at the shaft foot (organism-sleep step 11) — the bed the shaft
+# keeper's night routine takes her to: the testbed bed's numbers, in a
+# place only her routine names. ⚠ TEST-ONLY.
+extends: /world/testbed/thing/bed
+data:
+  shortDescription: cot
+  keywords: [cot, bed]
+  longDescription: A narrow cot under a grey blanket.

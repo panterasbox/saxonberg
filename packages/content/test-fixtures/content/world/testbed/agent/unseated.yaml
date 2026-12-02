@@ -1,0 +1,12 @@
+# The testbed's unseated person — a KIND (`abstract: true`): a named person
+# from the species of the scaffold who holds no seat and so would be out of
+# the story off shift, and is not (`presence: { offShift: here }`,
+# cast-in-winter D17) — they stay where the testbed stands them, which is
+# what a drive watches. The smith and the organism-sleep drive's three
+# sleepers state only who they are on top of it. ⚠ TEST-ONLY.
+abstract: true
+class: /platform/agent/Cast
+extends: /stuff/agent/person
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  presence: { offShift: here }
