@@ -861,7 +861,7 @@ suite('hiring — an ad, an application (W2)', () => {
         `${shopHandsApp} Shop hands — hand at the testbed chandlery: appointed; porter at the testbed chandlery: declined`,
       );
       expect(beaMine.text, beaMine.text).toContain(
-        `${marketStreetApp} Market Street hands — runner at the testbed chandlery: declined; hand at the testbed tannery: declined`,
+        `${marketStreetApp} Market Street hands — runner at the testbed chandlery: declined — "We filled the mornings."; hand at the testbed tannery: declined`,
       );
       expect(beaMine.text, beaMine.text).toContain("Moderators' Guild — member at the Moderators' Guild: declined");
 
