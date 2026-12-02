@@ -40,6 +40,8 @@ export {
   toWarmSeason,
   toSeasonDay,
   nourish,
+  tire,
+  advanceToHour,
   arrive,
   dress,
   dressFounder,

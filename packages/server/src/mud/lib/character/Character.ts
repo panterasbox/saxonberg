@@ -60,7 +60,6 @@ import type { Stuff } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
-import { Reserve, SLEEP_RESERVE_KEY } from '../reserve/Reserved';
 import { Quantity } from '../quantity';
 import { TemplatePaths } from '../paths';
 import { Postures } from '../slot/Postured';
@@ -337,30 +336,17 @@ export abstract class Character extends CharacterBase {
    */
   constructor() {
     super();
-    this.installSleepReserve();
   }
 
   // ---------- ⭐ sleep — pressure and the night (sleep D7, D11; owner 2026-11-30) ----------
 
   /**
-   * ⭐ Every person carries sleep pressure (owner, review of !756): the
-   * `sleep` reserve, full, theme `biological`, with no floor effect — 0 is
-   * *exhausted* and nothing worse. On `Character`, so a player and the Cast
-   * alike; an animal carries none. A person who does not sleep (a construct)
-   * carries it and never reads it. Install-if-absent, so a record saved
-   * before this build gains it on restore.
+   * ⭐ A person's sleep is CHOSEN (organism-sleep D4): a player's by the
+   * verbs, an NPC's by its deliberation — never by the body's own rule.
+   * (The `sleep` reserve itself is `Creature`'s, every body's — D1.)
    */
-  private installSleepReserve(): void {
-    if (this.hasReserve(SLEEP_RESERVE_KEY)) return;
-    this.setReserve(
-      new Reserve(SLEEP_RESERVE_KEY, Quantity.of(100, '%'), Quantity.of(100, '%'), 'biological', null),
-    );
-  }
-
-  /** @hook A record saved before sleep lacks the reserve (sleep D7). */
-  public override async onRestored(): Promise<void> {
-    await super.onRestored();
-    this.installSleepReserve();
+  public override sleepsOfItself(): boolean {
+    return false;
   }
 
   /**

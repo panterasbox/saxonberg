@@ -89,6 +89,7 @@ import {
   type ClockJump,
   type StageReport,
   type WeatherPinReport,
+  type TireReport,
   type ShipStageSpec,
   type ShipStageReport,
   type PurgeReport,
@@ -736,6 +737,18 @@ export class TestHooks {
     TestHooks.#assertTestMode('clockNow');
     return ExecutionContextApi.runRoot(TestHooks, 'clockNow', () =>
       TestHarnessApi.clockNow(), { acting: { system: 'test-harness' } }
+    );
+  }
+
+  /**
+   * TEST-ONLY: tire a body (organism-sleep D19) — `TestHarnessApi.tire`,
+   * the one implementation. `body` is a handle as `testharness body` takes
+   * it: `#<stuffId>`, a template path, or a resident character's name.
+   */
+  public static async tireBody(body: string, pct: number): Promise<TireReport> {
+    TestHooks.#assertTestMode('tireBody');
+    return ExecutionContextApi.runRoot(TestHooks, 'tireBody', () =>
+      TestHarnessApi.tire(body, pct), { acting: { system: 'test-harness' } }
     );
   }
 

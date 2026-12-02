@@ -964,6 +964,8 @@ export interface Vitals {
   doesSleep(): boolean;
   /** Fall asleep where you are — refused standing, mounted, already asleep,
    * or by a body that does not sleep. Changes no posture. */
+  /** ⭐ Does this body's kind sleep on its feet (organism-sleep D11)? */
+  sleepsStanding(): boolean;
   fallAsleep(): SleepAnswer;
   /** Wake — yourself, shaken by `by`, by your name, by harm, or at a
    * return. Relieves every affliction declaring `sleep`, and narrates. */
@@ -2273,6 +2275,12 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       return species ? species.doesSleep() : true;
     }
 
+    public sleepsStanding(): boolean {
+      const self = this as unknown as Stuff;
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
+      return species?.getSleepHabit()?.standing ?? false;
+    }
+
     public fallAsleep(): SleepAnswer {
       const self = this as unknown as Stuff;
       const no = (reason: Extract<SleepAnswer, { ok: false }>['reason']): SleepAnswer => ({
@@ -2284,7 +2292,10 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (this.getConsciousness() === 'asleep') return no('asleep');
       if (MixinApi.isPosed(self)) {
         const posture = self.getPosture();
-        if (posture === Postures.Stand || posture === Postures.Mounted) return no('sleep-standing');
+        // ⭐ A standing kind dozes on its feet (organism-sleep D11).
+        if (posture === Postures.Mounted || (posture === Postures.Stand && !this.sleepsStanding())) {
+          return no('sleep-standing');
+        }
       }
       // ⭐ Settle the clocks up to the moment the rates change (found by the
       // drive): nothing a sleeper does reconciles its metabolism — every body
@@ -2297,6 +2308,13 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         MessageApi.scene(self)
           .topic('self.body')
           .toSelf(Mml.compose`You fall asleep.`)
+          .toPeers(Mml.compose`${Mml.actor(self)} falls asleep.`)
+          .send();
+      } else {
+        // A body with no senses of its own (a head of stock): peers only —
+        // `toSelf` needs a Sensor (organism-sleep R5).
+        MessageApi.scene(self)
+          .topic('self.body')
           .toPeers(Mml.compose`${Mml.actor(self)} falls asleep.`)
           .send();
       }
@@ -2338,6 +2356,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           .toSelf(line)
           .toPeers(Mml.compose`${Mml.actor(self)} wakes.`)
           .send();
+      } else if (cause !== 'return') {
+        MessageApi.scene(self).topic('self.body').toPeers(Mml.compose`${Mml.actor(self)} wakes.`).send();
       }
       this.pokeBodyRow();
       return { ok: true };

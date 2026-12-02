@@ -50,6 +50,7 @@ import { BODY_CAPACITIES } from '../../../lib/vitals/BodyCapacity';
 import { CHANNELS, type Channel } from '../../../lib/material/Channel';
 import type { Vitals } from '../../../lib/vitals/Vitals';
 import Species from '../species/Species';
+import { Creature } from '../../../lib/creature/Creature';
 import ShipRegister from '../ShipRegister';
 import Ship from '../Ship';
 import ExpanseNode from '../ExpanseNode';
@@ -232,6 +233,13 @@ export interface GravityReport {
 }
 
 /** What `testharness soil` did (sleep D17). */
+/** What `tire` left (organism-sleep D19). */
+export interface TireReport {
+  readonly body: string;
+  readonly sleepPct: number;
+  readonly asleep: boolean;
+}
+
 export interface SoilReport {
   readonly thing: string;
   readonly kind: string;
@@ -605,16 +613,35 @@ export class TestHarnessLogic extends ApiLogic {
             return { quality: Math.round(r.quality * 1000) / 1000, reasons: r.reasons, on: r.host?.getPresentation() ?? null };
           })()
         : null,
-      sleepPct: MixinApi.isReserved(body)
+      // ⭐ Through the body's own sleep read (organism-sleep D19): never
+      // `getReserve`, which reconciles an animal's metabolism (R2).
+      sleepPct: body instanceof Creature
         ? (() => {
-            const r = body.getReserve(SLEEP_RESERVE_KEY);
-            return r ? Math.round(r.current.rawValue() * 10) / 10 : null;
+            const pct = body.sleepLevelPct();
+            return pct === null ? null : Math.round(pct * 10) / 10;
           })()
         : null,
       budget: MixinApi.isThermalRegulation(body) ? body.heatBudget() : null,
     };
     if (other === null) return report;
     return { ...report, perceives: PerceptionApi.perceives(body, other) };
+  }
+
+  /** See {@link TestHarnessApi.tire}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async tire(handle: string, pct: number): Promise<TireReport> {
+    const body = await this.bodyByHandle(handle, 'tire');
+    if (!(body instanceof Creature)) throw new Error(`testharness tire: '${body.getPresentation()}' is not a living body`);
+    if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
+      throw new Error(`testharness tire: a level is a percent from 0 to 100 (got ${pct})`);
+    }
+    await body.ensureSpecies();
+    const now = body.sleepLevelPct();
+    if (now === null) throw new Error(`testharness tire: '${body.getPresentation()}' carries no sleep reserve`);
+    body.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(pct - now, '%'));
+    const after = body.sleepLevelPct() ?? pct;
+    if (MixinApi.isBehaved(body)) body.requestBeat();
+    return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };
   }
 
   /** See {@link TestHarnessApi.woundBody}. */

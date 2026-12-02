@@ -102,6 +102,16 @@ export class DraftAnimal extends DraftAnimalBase {
       return { status: 'unreachable', reason: String(err) };
     }
   }
+
+  /**
+   * ⭐ Never lies down in harness (organism-sleep D11): not while hitched
+   * to a cart or with somebody on its back. A standing kind dozes in the
+   * shafts; a lying kind stays awake.
+   */
+  public override mayLieDown(): boolean {
+    if (this.isHitched() || this.getMountOccupant() !== null) return false;
+    return super.mayLieDown();
+  }
 }
 
 export default DraftAnimal;

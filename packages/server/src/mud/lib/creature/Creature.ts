@@ -49,7 +49,7 @@ import { ContainableMixin } from '../spatial/Containable';
 import { ShapedMixin } from '../spatial/Shaped';
 import { ContainerMixin } from '../spatial/Container';
 import { VitalsMixin } from '../vitals/Vitals';
-import type { PainBand } from '../vitals/Vitals';
+import type { PainBand, SleepAnswer, WakeCause } from '../vitals/Vitals';
 import { SoilableMixin, WHOLE_SITE } from '../cleanliness/Soilable';
 import { HygieneMixin } from '../cleanliness/Hygiene';
 import type { Stuff } from '../stuff/Stuff';
@@ -65,7 +65,11 @@ import { ThermalRegulationMixin } from '../thermal/ThermalRegulation';
 import { ExertingMixin } from '../exertion/Exerting';
 import type { SleepinessBand } from '../exertion/Exerting';
 import { ExecutionContextApi } from '../../api/execution-context';
-import { SHIPPED_SLEEP_DIALS, type SleepDials } from './SleepHabit';
+import { SHIPPED_SLEEP_DIALS, type SleepDials, type SleepHabit } from './SleepHabit';
+import Line from '../spatial/Line';
+import { WorldClockApi, type ClockHandle } from '../../api/worldclock';
+import { StuffApi } from '../../api/stuff';
+import { TemplatePaths } from '../paths';
 import type { FieldMeta } from '../mixin';
 import { POSTURE_REST_BASE } from '../character/Posed';
 import { RespirationMixin } from '../respiration/Respiration';
@@ -381,6 +385,11 @@ function dial(key: string, fallback: number): number {
   }
 }
 
+/** The calendar hour (0–24) of game second `s` — the shipped read (D7). */
+function hourOfDay(s: number): number {
+  return (((s % 86_400) + 86_400) % 86_400) / 3600;
+}
+
 /**
  * Creature concrete class — a living body. `Character` extends this
  * and adds agency. `Agent` already registers the top-level branch;
@@ -431,21 +440,48 @@ export class Creature extends CreatureBase {
     // satiation / hydration) at full. Idempotent — hydration overwrites
     // from stored values afterward.
     this.installBiologicalReserves();
+    this.installSleepReserve();
   }
 
-  // ── sleep pressure on the body's own clock (organism-sleep D2) ──
+  // ── sleep pressure on the body's own clock (organism-sleep D1, D2) ──
+
+  /**
+   * ⭐ Every body carries sleep pressure (organism-sleep D1): the `sleep`
+   * reserve, full, theme `biological`, with no floor effect — 0 is
+   * *exhausted* and nothing worse. A body whose species does not sleep (a
+   * construct, a shade) carries it and never reads it. Install-if-absent,
+   * so a record saved before this build gains it on restore.
+   */
+  private installSleepReserve(): void {
+    if (this.hasReserve(SLEEP_RESERVE_KEY)) return;
+    this.setReserve(
+      new Reserve(SLEEP_RESERVE_KEY, Quantity.of(100, '%'), Quantity.of(100, '%'), 'biological', null),
+    );
+  }
 
   /**
    * `sleepStampS` — the game second the `sleep` stock was last brought
-   * current. `clock: 's'`: a night and cast-in-winter's walk move it with
-   * the body's other clocks.
+   * current; `sleepNextAtS` — the body's next sleep alarm (a bout's end, or
+   * when its rule next comes due). Both `clock: 's'`: a night and
+   * cast-in-winter's walk move them with the body's other clocks.
    */
   static fieldMeta: FieldMeta = {
     sleepStampS: { persistent: true, runtimeState: true, clock: 's' },
+    sleepNextAtS: { persistent: true, runtimeState: true, clock: 's' },
   };
 
   /** The game second the `sleep` stock was last integrated to (`0` unseeded). */
   public sleepStampS = 0;
+
+  /** The game second of the next sleep alarm (`0` none) — asleep, the bout's end (D5). */
+  public sleepNextAtS = 0;
+
+  /** The armed alarm (runtime). */
+  private _sleepAlarm: ClockHandle | null = null;
+  /** Inside the body's own settle (runtime reentry guard). */
+  private _sleepSettling = false;
+  /** Inside a self-sleeper's own sleep change: its metabolism is not read (R2). */
+  private _sleepChangeOnly = false;
 
   /**
    * ⭐ **The `sleep` stock on its own clock** (organism-sleep D2). Integrates
@@ -457,31 +493,54 @@ export class Creature extends CreatureBase {
    * honors: out of the story, a world held still, no clock — nothing; a body
    * not living re-stamps. Below one game-minute it batches, as the
    * metabolism does (the rest read is not cheap).
+   *
+   * ⭐ A body that sleeps of itself (D4, D6) then settles its rule; and a
+   * span nobody lived — a fresh mint, or an awake gap past `sleep.blipSec`
+   * (nothing was watching, so no alarm ran) — is not integrated but PLACED
+   * on its rhythm in one step.
    */
   public reconcileSleep(): void {
     if (this.awayFromStorySinceS() > 0) return;
     if (ExecutionContextApi.worldHeldStill) return;
     const nowS = this.metabolicNowSeconds();
     if (nowS === null) return;
+    const habit = this.sleepHabit();
+    const ofItself = habit !== null && this.sleepsOfItself();
+    const placeable = ofItself && this.isLivingBody() && this.hasReserve(SLEEP_RESERVE_KEY);
     if (this.sleepStampS === 0) {
+      if (placeable) {
+        this.placeOnRhythm(nowS, habit);
+        return;
+      }
       // A record from before this build carries the metabolism's stamp.
       this.sleepStampS = this.metabolicClockStamp > 0 && this.metabolicClockStamp <= nowS ? this.metabolicClockStamp : nowS;
       if (this.sleepStampS === nowS) return;
     }
     const from = this.sleepStampS;
-    if (nowS - from < 60) {
-      if (nowS < from) this.sleepStampS = nowS;
+    if (placeable && !this.isSleeping() && nowS - from > dial(AppSettingKeys.sleepBlipSec, 3600)) {
+      this.placeOnRhythm(nowS, habit);
       return;
     }
-    this.sleepStampS = nowS;
+    if (nowS - from >= 60) {
+      this.sleepStampS = nowS;
+      this.integrateSleep(from, nowS, habit);
+    } else if (nowS < from) {
+      this.sleepStampS = nowS;
+    }
+    if (placeable) this.settleSleep();
+  }
+
+  /** The stock from `from` to `to` (D2): drained awake, refilled asleep. */
+  private integrateSleep(from: number, to: number, habit: SleepHabit | null): void {
     if (!this.isLivingBody()) return;
     if (!this.reserves[SLEEP_RESERVE_KEY]) return;
-    const habit = this.doesSleep() ? (this.getSpecies()?.getSleepHabit() ?? null) : null;
     if (!habit) return;
-    const hours = (nowS - from) / 3600;
+    const hours = (to - from) / 3600;
     let delta: number;
     if (this.isSleeping()) {
-      const base = POSTURE_REST_BASE[this.getPosture()] ?? POSTURE_REST_BASE.stand!;
+      // ⭐ A standing kind dozing on its feet rests at the sit base (D11).
+      const posture = habit.standing && this.getPosture() === Postures.Stand ? Postures.Sit : this.getPosture();
+      const base = POSTURE_REST_BASE[posture] ?? POSTURE_REST_BASE.stand!;
       const reference = dial(AppSettingKeys.sleepReferenceQuality, 2) || 1;
       delta =
         dial(AppSettingKeys.sleepRefillPctPerH, 12.5) * habit.refillScale() * hours *
@@ -491,14 +550,280 @@ export class Creature extends CreatureBase {
       delta = 0;
       // Piecewise by the calendar hour: the phase changes only on the hour.
       let t = from;
-      while (t < nowS) {
-        const next = Math.min(nowS, (Math.floor(t / 3600) + 1) * 3600);
-        const hour = (((t % 86_400) + 86_400) % 86_400) / 3600;
-        delta -= habit.drainPerH(hour, dials) * ((next - t) / 3600);
+      while (t < to) {
+        const next = Math.min(to, (Math.floor(t / 3600) + 1) * 3600);
+        delta -= habit.drainPerH(hourOfDay(t), dials) * ((next - t) / 3600);
         t = next;
       }
     }
     if (delta !== 0) this.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(delta, '%'));
+  }
+
+  /**
+   * ⭐ **An animal sleeps by its body's rule** (D4): awake and the rule
+   * due → it beds down and sleeps a bout; asleep and the bout over → it
+   * sleeps on while the rule is still due, else it wakes. Then the next
+   * alarm is armed (D5).
+   */
+  private settleSleep(): void {
+    if (this._sleepSettling) return;
+    this._sleepSettling = true;
+    try {
+      const habit = this.sleepHabit();
+      if (!habit) return;
+      if (this.isSleeping()) {
+        if (this.boutOver()) {
+          if (this.sleepCall()) this.beginBout();
+          else {
+            this.setSleepNextAtS(0);
+            this.wake('self');
+          }
+        }
+      } else if (this.sleepCall() && this.getConsciousness() === 'conscious') {
+        // A lying kind that may not lie stays awake (the hitched ox, D11).
+        if (habit.standing || this.mayLieDown()) {
+          this.bedDown();
+          if (this.fallAsleep().ok) this.beginBout();
+        }
+      }
+      this.armSleepAlarm();
+    } finally {
+      this._sleepSettling = false;
+    }
+  }
+
+  /**
+   * ⭐ **A span nobody lived, placed on the rhythm in one step** (D6) —
+   * deterministic, no draw, silent: the level and the state its kind would
+   * have at this hour. Asleep it lies where it stands (a standing kind
+   * stays on its feet; never into a cover slot, never a room line).
+   */
+  private placeOnRhythm(nowS: number, habit: SleepHabit): void {
+    this.sleepStampS = nowS;
+    const placed = habit.placedAt(hourOfDay(nowS), this.sleepDials());
+    const pct = this.sleepLevelPctStored();
+    if (pct !== null) this.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(placed.levelPct - pct, '%'));
+    if (placed.asleep && !this.isSleeping()) {
+      if (habit.standing || this.mayLieDown()) {
+        if (!habit.standing && this.getPosture() !== Postures.Lie) {
+          this.vacatePostureBearingSlots();
+          this.setPosture(Postures.Lie);
+        }
+        this.afflict({ kind: 'affliction', templatePath: TemplatePaths.dormancyAsleep, stage: 0, elapsed: 0 });
+        this.beginBout();
+      }
+    } else if (!placed.asleep && this.isSleeping()) {
+      this.setSleepNextAtS(0);
+      this.wake('return');
+    } else if (placed.asleep && !(this.sleepNextAtS > nowS)) {
+      this.beginBout();
+    }
+    this.armSleepAlarm();
+  }
+
+  /**
+   * ⭐ Does this body's sleep happen OF ITSELF (D4)? An animal's does: its
+   * body's rule lays it down and wakes it.
+   *
+   * @hook `Character` answers `false`: a person's sleep is chosen — a
+   *   player by the verbs, an NPC by its deliberation.
+   */
+  public sleepsOfItself(): boolean {
+    return true;
+  }
+
+  /**
+   * May this body lie down now (D11)? Not while it is LED: a line hung on
+   * it whose free end is in somebody's hands.
+   *
+   * @hook `DraftAnimal` adds: not while hitched or mounted. Chain `super`.
+   */
+  public mayLieDown(): boolean {
+    const lines: Stuff[] = [...this.getContents()];
+    for (const worn of this.wornStack()) {
+      if (MixinApi.isTieable(worn) && MixinApi.isPlacing(worn)) lines.push(...worn.getPlaced());
+    }
+    for (const thing of lines) {
+      if (!(thing instanceof Line)) continue;
+      const leader = thing.getOnEnd();
+      if (leader !== null && leader.stuffId !== this.stuffId && leader.isAgent()) return false;
+    }
+    return true;
+  }
+
+  /**
+   * ⭐ **The clock and the pressure agree** (D7): is this body's sleep due
+   * now — its stored level under the line its hour's phase draws? Pure: no
+   * reconcile. The one read for an animal's rule and a person's want.
+   */
+  public sleepCall(): boolean {
+    const habit = this.sleepHabit();
+    if (!habit) return false;
+    const nowS = this.metabolicNowSeconds();
+    const pct = this.sleepLevelPctStored();
+    if (nowS === null || pct === null) return false;
+    return habit.due(pct, hourOfDay(nowS), this.sleepDials());
+  }
+
+  /** Begin a bout of the kind's length, from now: its end is the alarm (D5). */
+  public beginBout(): void {
+    const habit = this.sleepHabit();
+    const nowS = this.metabolicNowSeconds();
+    if (!habit || nowS === null) return;
+    this.setSleepNextAtS(nowS + habit.boutH * 3600);
+  }
+
+  /** Is the bout this body is sleeping over? (No bout — a player's sleep — never is.) */
+  public boutOver(): boolean {
+    if (!this.isSleeping() || !(this.sleepNextAtS > 0)) return false;
+    const nowS = this.metabolicNowSeconds();
+    return nowS !== null && nowS >= this.sleepNextAtS;
+  }
+
+  /**
+   * ⭐ **An animal beds down** (D11, D12): in its own place, the first free
+   * `lie` slot on a thing answering to one of its kind's `cover` words,
+   * else the ground where it stands. A standing kind lies down only when
+   * free to and weary or worse; drowsy, or not free, it dozes on its feet.
+   * A lying kind that may not lie is left as it is (its settle keeps it
+   * awake).
+   */
+  public bedDown(): void {
+    const habit = this.sleepHabit();
+    if (!habit || !this.mayLieDown()) return;
+    if (habit.standing) {
+      const band = this.sleepinessBand();
+      if (band !== 'weary' && band !== 'exhausted') return;
+    }
+    const place = this.getContainer();
+    if (place !== null && habit.cover.length > 0) {
+      for (const thing of place.getContents()) {
+        if (thing.stuffId === this.stuffId || !MixinApi.isPostured(thing) || !MixinApi.isPerceptible(thing)) continue;
+        if (!thing.getKeywords().some((k) => habit.cover.includes(k))) continue;
+        if (!thing.getSlotsAcceptingPosture(Postures.Lie).some((s) => !thing.isSlotFull(s))) continue;
+        if (this.transferPosture(thing, Postures.Lie, 'lie').ok) return;
+      }
+    }
+    if (this.getPosture() === Postures.Lie && this.currentPostureBearingSlot() === null) return;
+    this.vacatePostureBearingSlots();
+    this.setPosture(Postures.Lie);
+  }
+
+  /**
+   * The `sleep` level, % — brought current first, then read from the stored
+   * reserve (never `getReserve`: an animal's metabolism is not read). Null
+   * on a body that carries none.
+   */
+  public sleepLevelPct(): number | null {
+    this.reconcileSleep();
+    return this.sleepLevelPctStored();
+  }
+
+  /** Set (or clear, `0`) the next sleep alarm, and arm it on the game clock (D5). */
+  public setSleepNextAtS(value: number): void {
+    this._sleepAlarm?.cancel();
+    this._sleepAlarm = null;
+    this.sleepNextAtS = Number.isFinite(value) && value > 0 ? value : 0;
+    if (this.sleepNextAtS === 0) return;
+    // A world with no event bus (a unit world) cannot hold a host-bound alarm.
+    if (StuffApi.findAllByTemplatePath('/platform/idea/EventRegistry').length === 0) return;
+    this._sleepAlarm = WorldClockApi.at(Quantity.of(this.sleepNextAtS, 's'), () => this.sleepAlarm(), {
+      host: this as unknown as Stuff,
+      tag: 'sleep',
+    });
+  }
+
+  /** ⭐ Somebody arrived (D5): bring the sleep current and arm its alarm again. */
+  public override comeIntoView(): void {
+    this.reconcileSleep();
+    this.armSleepAlarm();
+    super.comeIntoView();
+  }
+
+  /** A self-sleeper's own change of state reads no metabolism (R2). */
+  public override fallAsleep(): SleepAnswer {
+    return this.sleepChange(() => super.fallAsleep());
+  }
+
+  /** A self-sleeper's own change of state reads no metabolism (R2). */
+  public override wake(cause: WakeCause, by?: Stuff): SleepAnswer {
+    return this.sleepChange(() => super.wake(cause, by));
+  }
+
+  /** Run a sleep change; for a self-sleeper, with its metabolism left unread. */
+  private sleepChange(fn: () => SleepAnswer): SleepAnswer {
+    if (!this.sleepsOfItself()) return fn();
+    const was = this._sleepChangeOnly;
+    this._sleepChangeOnly = true;
+    try {
+      return fn();
+    } finally {
+      this._sleepChangeOnly = was;
+    }
+  }
+
+  /** The alarm: bring the body current (the settle re-arms). */
+  private sleepAlarm(): void {
+    this._sleepAlarm = null;
+    this.reconcileSleep();
+    if (this._sleepAlarm === null) this.armSleepAlarm();
+  }
+
+  /**
+   * ⭐ Arm the next alarm (D5): asleep in a bout → its end, for any body;
+   * awake, self-sleeping and watched (or always simulated) → the sooner of
+   * the rule coming due and just under one blip. Otherwise none — an
+   * unwatched body is brought current when somebody arrives.
+   */
+  private armSleepAlarm(): void {
+    const nowS = this.metabolicNowSeconds();
+    const habit = this.sleepHabit();
+    if (nowS === null || !habit || !this.isLivingBody()) {
+      if (this.sleepNextAtS !== 0 && !this.isSleeping()) this.setSleepNextAtS(0);
+      return;
+    }
+    if (this.isSleeping()) {
+      if (this.sleepNextAtS > 0 && this._sleepAlarm === null) this.setSleepNextAtS(this.sleepNextAtS);
+      return;
+    }
+    if (!this.sleepsOfItself() || (!this.isWatched() && !this.isAlwaysSimulated())) {
+      if (this.sleepNextAtS !== 0) this.setSleepNextAtS(0);
+      return;
+    }
+    this.setSleepNextAtS(nowS + this.secondsToSleepDue(nowS, habit));
+  }
+
+  /** Seconds until the rule comes due awake, at least a minute, under one blip. */
+  private secondsToSleepDue(nowS: number, habit: SleepHabit): number {
+    const cap = Math.max(60, Math.min(3600, dial(AppSettingKeys.sleepBlipSec, 3600) - 60));
+    const dials = this.sleepDials();
+    let level = this.sleepLevelPctStored() ?? 100;
+    let t = nowS;
+    const end = nowS + cap;
+    while (t < end) {
+      const hour = hourOfDay(t);
+      const line = habit.phaseAt(hour) === 'active' ? dials.exhaustedPct : dials.drowsyPct;
+      if (level < line) return Math.max(60, t - nowS);
+      const next = Math.min(end, (Math.floor(t / 3600) + 1) * 3600);
+      const rate = habit.drainPerH(hour, dials);
+      const cross = rate > 0 ? t + ((level - line) / rate) * 3600 : Infinity;
+      if (cross < next) return Math.max(60, Math.ceil(cross - nowS) + 1);
+      level -= rate * ((next - t) / 3600);
+      t = next;
+    }
+    return cap;
+  }
+
+  /** This body's habit — null when its kind does not sleep. */
+  private sleepHabit(): SleepHabit | null {
+    return this.doesSleep() ? (this.getSpecies()?.getSleepHabit() ?? null) : null;
+  }
+
+  /** The stored `sleep` level, % (no reconcile) — null without the reserve. */
+  private sleepLevelPctStored(): number | null {
+    const r = this.reserves[SLEEP_RESERVE_KEY];
+    if (!r) return null;
+    return r.capacityValue > 0 ? (r.currentValue / r.capacityValue) * 100 : 0;
   }
 
   /**
@@ -526,6 +851,9 @@ export class Creature extends CreatureBase {
   /** Sleep is brought current first, so recovery's throttle reads a fresh level (D2). */
   public override reconcileMetabolism(): void {
     this.reconcileSleep();
+    // ⚠ A self-sleeper's own sleep change settles only its sleep (R2): the
+    // stray's metabolism must not be read, or a day of bouts starves it.
+    if (this._sleepChangeOnly) return;
     super.reconcileMetabolism();
   }
 
@@ -914,6 +1242,9 @@ export class Creature extends CreatureBase {
    */
   public async onRestored(): Promise<void> {
     await this.ensureSpecies();
+    // A record saved before organism-sleep lacks the reserve (D1).
+    this.installSleepReserve();
+    this.armSleepAlarm();
     const loose = this.getContents().filter(
       (c) => !c.isAgent() && c.getPlacement() === null && !this.isSlotOccupant(c),
     );

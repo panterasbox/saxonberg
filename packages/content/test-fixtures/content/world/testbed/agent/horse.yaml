@@ -1,0 +1,14 @@
+# A draft horse in the yard (organism-sleep W2) — a standing kind that may
+# be hitched: in the shafts it dozes on its feet and never lies down (D11);
+# unhitched and weary it lies in the straw. The shipped transport horse's
+# species. ⚠ TEST-ONLY.
+class: /platform/agent/DraftAnimal
+extends: /stuff/agent/animal
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major
+  shortDescription: bay horse
+  primaryKeyword: horse
+  keywords: [horse, bay]
+  longDescription: >-
+    A heavy bay horse, standing square in the yard.
+  mass: 650

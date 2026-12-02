@@ -31,6 +31,7 @@ import { SoulMixin } from '../../social/Soul';
 import { SchedulerApi } from '../../../api/scheduler';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
+import { MixinApi } from '../../../api/mixin';
 import { BehavedMixin } from '../Behaved';
 import EventRegistry from '../../../platform/idea/EventRegistry';
 import { EventApi } from '../../../api/event';
@@ -50,6 +51,14 @@ class TestNPC extends BehavedMixin(
 class TestPlayer extends HasInteractiveMixin(SensorMixin(ContainableMixin(Idea))) {
   override hasLiveSession(): boolean {
     return true;
+  }
+}
+
+/** A host that may be asleep (organism-sleep D16); `sleeping` is the test's dial. */
+let sleeping = false;
+class SleepyNPC extends TestNPC {
+  isSleeping(): boolean {
+    return sleeping;
   }
 }
 
@@ -120,6 +129,27 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   SchedulerApi._clearAllForTesting();
+});
+
+describe('a sleeping host (organism-sleep D16)', () => {
+  it('⭐ does not deliberate while asleep, and does again once awake', async () => {
+    vi.useFakeTimers();
+    const room = makeStuff(() => new TestRoom());
+    const npc = makeStuff(() => new SleepyNPC()) as unknown as NPC;
+    ContainmentApi.move(npc as never, room as never);
+    ContainmentApi.move(makeStuff(() => new TestPlayer()) as never, room as never);
+    npc.behaviors = [{ brain: FILLER, trigger: 'candidate' }];
+    const real = MixinApi.isVitals.bind(MixinApi);
+    vi.spyOn(MixinApi, 'isVitals').mockImplementation((o: Stuff) => (o === (npc as unknown as Stuff) ? true : real(o)) as never);
+    sleeping = true;
+    await npc.onCreate();
+    d().bands = { 'cand-filler': 'wanted' };
+    await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
+    expect(d().ran.length).toBe(0);
+    sleeping = false;
+    await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
+    expect(d().ran.length).toBeGreaterThan(0);
+  });
 });
 
 describe('one beat per agent', () => {

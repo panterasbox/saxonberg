@@ -29,6 +29,8 @@ data:
       destination: /world/testbed/annex/place/lot
   props:
     - /world/testbed/thing/job-board
+    # ⭐ The cat's straw (organism-sleep W2) — test-only.
+    - /world/testbed/thing/straw
   cast:
     - /world/testbed/agent/greeter
     - /world/testbed/agent/cat

@@ -266,6 +266,44 @@ export async function worldClockNow(): Promise<number> {
 }
 
 /**
+ * ⭐ **Advance to an hour of the day** (organism-sleep D19): read the
+ * world's clock and jump forward to the next `hour` (0–23) — a day at
+ * most; already on it, nothing moves. The hour is the calendar's
+ * (`game seconds mod a day`), the read the body's rhythm makes.
+ */
+export async function advanceToHour(hour: number): Promise<{ before: number; after: number }> {
+  if (!(Number.isInteger(hour) && hour >= 0 && hour < 24)) {
+    throw new Error(`advanceToHour(${hour}): an hour is 0–23`);
+  }
+  const now = await worldClockNow();
+  const into = ((now % 86_400) + 86_400) % 86_400;
+  const s = (hour * 3600 - into + 86_400) % 86_400;
+  if (s === 0) return { before: now, after: now };
+  return advanceWorldClock(`${s} seconds`);
+}
+
+/**
+ * ⭐ **Tire a body** (organism-sleep D19): set its `sleep` level to `pct`,
+ * brought current at once — a body whose rule is now due settles — and a
+ * beat asked, so a staged sleep step is `short`. `body` is a handle as
+ * `testharness body` takes it: `#<stuffId>`, a template path, or a
+ * resident character's name.
+ *
+ * @throws if the world refuses — a body that does not resolve.
+ */
+export async function tire(
+  body: string,
+  pct: number
+): Promise<{ body: string; sleepPct: number; asleep: boolean }> {
+  const res = await postTestRoute('/auth/test-tire', { body, pct });
+  const out = (await res.json()) as { body?: string; sleepPct?: number; asleep?: boolean; error?: string };
+  if (!res.ok || typeof out.sleepPct !== 'number') {
+    throw new Error(`tire(${body}, ${pct}) failed (${res.status}): ${out.error ?? JSON.stringify(out)}`);
+  }
+  return { body: out.body ?? body, sleepPct: out.sleepPct, asleep: out.asleep === true };
+}
+
+/**
  * ⭐ **Meals between a drive's checkpoints.** A clock jump integrates a
  * body's whole gap at once, and a body integrates honestly: hydration
  * runs out in about two game days (dehydration kills in eight hours

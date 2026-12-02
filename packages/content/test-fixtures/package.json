@@ -8,7 +8,9 @@
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-species-and-names": "workspace:*",
+    "@saxonberg/content-trade-ranching": "workspace:*",
     "@saxonberg/content-trade-shopkeeping": "workspace:*",
+    "@saxonberg/content-transport": "workspace:*",
     "@saxonberg/server": "workspace:*",
     "@saxonberg/types": "workspace:*"
   },

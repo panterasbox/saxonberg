@@ -676,6 +676,10 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
      */
     private async _deliberate(): Promise<void> {
       if (!AppApi.isWorldOpen()) return;
+      // ⭐ A sleeping host does not deliberate (organism-sleep D16): its
+      // bout's end is the body's alarm, and the next beat is awake.
+      const sleeper = this as unknown as Stuff;
+      if (MixinApi.isVitals(sleeper) && sleeper.isSleeping()) return;
       this._lastBeatAt = Date.now();
       const candidates = this._candidates();
       if (!candidates.length) return;
