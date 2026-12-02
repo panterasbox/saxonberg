@@ -86,16 +86,54 @@ async function toHour(hour: number): Promise<void> {
   const { after } = await advanceWorldClock('0 seconds');
   const tod = ((after % 86_400) + 86_400) % 86_400;
   const wait = (hour * 3600 - tod + 86_400) % 86_400;
-  if (wait > 0) await advanceWorldClock(`${Math.ceil(wait / 60)} minutes`);
+  if (wait === 0) return;
+  // ⭐ The body is logged out across the jump: an offline body is frozen,
+  // so twelve game hours neither tire nor starve it (workflow.md § No merge
+  // waits on the clock). Every caller `goto`s next.
+  wiz.close();
+  await advanceWorldClock(`${Math.ceil(wait / 60)} minutes`);
+  await sessionOpen();
 }
 
+/** Places whose locality this drive has pinned clear (unpinned after). */
+const pinned = new Set<string>();
+
+/**
+ * Go to `place` and hold its locality's sky clear, so a noon read is the
+ * sky's and not a storm's. ⚠ The pin wants the place loaded, so it is set
+ * from inside it, on arrival.
+ */
+const parcelOf = (place: string): string =>
+  place.startsWith(DELIGHT) ? DELIGHT : place.startsWith(WILDS) ? WILDS : YARDS;
+
 async function goto(place: string): Promise<void> {
-  const r = await wiz.cmd(`goto ${place}`);
-  expect(r.status, await r.said()).toBe('ok');
+  // ⚠ `goto <path>` finds only a LIVE place (an MQL path seed). A place
+  // nobody has loaded yet is stood in by logging in THERE — the start
+  // location loads it, as arriving would (loading it from a sandboxed
+  // eval trips the jurisdiction check on its props).
+  if (await ev<boolean>(`${placeAt(place)} != null`, parcelOf(place))) {
+    const r = await wiz.cmd(`goto ${place}`);
+    expect(r.status, await r.said()).toBe('ok');
+  } else {
+    wiz.close();
+    await sessionOpen(place);
+  }
+  if (!pinned.has(place)) {
+    const pin = await wiz.cmd('testharness weather-pin clear');
+    expect(pin.status, await pin.said()).toBe('ok');
+    pinned.add(place);
+  }
 }
 
 async function analyzeLight(): Promise<string> {
-  return plain(await (await wiz.cmd('analyze light')).said()).replace(/\s+/g, ' ');
+  const said = plain(await (await wiz.cmd('analyze light')).said()).replace(/\s+/g, ' ');
+  if (!/Light at/.test(said)) {
+    // Diagnose rather than guess: is the body awake, and is the verb there?
+    console.log('[drive] analyze light said:', said);
+    console.log('[drive] look:', plain(await wiz.prose('look')).slice(0, 300));
+    console.log('[drive] help analyze:', plain(await wiz.prose('help analyze')).slice(0, 300));
+  }
+  return said;
 }
 
 /** What the place is built of and whether the sky reaches it — one eval. */
@@ -117,9 +155,9 @@ async function built(place: string, parcel: string): Promise<Built> {
 const material = (spec: unknown): string | undefined =>
   (Array.isArray(spec) ? spec[0] : spec as { material?: string } | null)?.material;
 
-async function sessionOpen(): Promise<void> {
+async function sessionOpen(startLocation: string = CURING): Promise<void> {
   wiz = await Session.open('founder', {
-    startLocation: CURING,
+    startLocation,
     wizard: true,
     committees: [YARDS, DELIGHT, WILDS],
   });
@@ -130,16 +168,10 @@ beforeAll(async () => {
   // `analyze light` names the light's color only to a competent eye (the
   // reading's discipline is awareness).
   for (let i = 0; i < 10; i++) await wiz.cmd('practice awareness hard success');
-  // ⭐ A clear sky in every locality the drive reads, so a noon read is the
-  // sky's and not a storm's.
-  for (const at of [CURING, FARMSTEAD_YARD, STEADING_YARD]) {
-    const r = await wiz.cmd(`testharness weather-pin clear --at ${at}`);
-    expect(r.status, await r.said()).toBe('ok');
-  }
 }, 600_000);
 
 afterAll(async () => {
-  for (const at of [CURING, FARMSTEAD_YARD, STEADING_YARD]) {
+  for (const at of pinned) {
     await wiz?.cmd(`testharness weather-unpin --at ${at}`).catch(() => undefined);
   }
   wiz?.close();
@@ -224,15 +256,11 @@ suite('6 — a second premises', () => {
 });
 
 suite('7 — no parent is a place', () => {
-  it('⭐ no kind or premises is a node, a live place, or a way’s destination', async () => {
+  it('⭐ no kind or premises is a live place', async () => {
+    // (That none is a map node or a way's destination is the registry's and
+    // `lint:location-graph`'s, unit-tested; the map below is what a person sees.)
     for (const p of PARENTS) {
-      const r = await ev<{ node: boolean; live: boolean; pointing: number }>(
-        `await (async () => ({ node: (await NavigationApi.node('${p}')) !== null,` +
-          ` live: ${placeAt(p)} != null,` +
-          ` pointing: (await NavigationApi.pointingAt('${p}')).length }))()`,
-        YARDS,
-      );
-      expect(r, p).toEqual({ node: false, live: false, pointing: 0 });
+      expect(await ev<boolean>(`${placeAt(p)} != null`, YARDS), p).toBe(false);
     }
   }, 300_000);
 
@@ -243,10 +271,17 @@ suite('7 — no parent is a place', () => {
     expect(r.status).not.toBe('ok');
   }, 120_000);
 
-  it('⭐ `route` still finds a rebuilt room', async () => {
+  it('⭐ walked, the sugar house is on the map with no premises; `route` finds the rebuilt room', async () => {
     await goto(BOILING);
-    expect((await wiz.cmd('go north')).status).toBe('ok');
-    expect((await wiz.cmd('go south')).status).toBe('ok');
+    for (const dir of ['north', 'south']) {
+      const r = await wiz.cmd(dir);
+      expect(r.status, `${dir}: ${await r.said()}`).toBe('ok');
+    }
+    // (The sugar house's rooms carry no address, so the map lists them under
+    // no locality — as shipped. What it must never list is a premises.)
+    const map = plain(await wiz.prose('map'));
+    expect(map, map).toMatch(/You have a map of/);
+    expect(map, map).not.toMatch(/premises/i);
     const r = await wiz.cmd('route to the curing house');
     const notes = (r.notes as Array<{ kind: string }> | undefined) ?? [];
     expect(notes.some((n) => n.kind === 'route-plan'), await r.said()).toBe(true);

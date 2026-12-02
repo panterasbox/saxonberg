@@ -484,7 +484,29 @@ Checked 2026-12-01 against `CLAUDE.md` and the gates' own headers.
 **Acceptance:** the diff; a hand check that `clone <premises>` refuses.
 **Commit:** `refactor(content): construction kinds and premises — a place row states only its own`.
 
-### W3 — arm the branch, name the kind, docs, the drive, the walk
+### W3 — arm the branch, name the kind, docs, the drive, the walk ✅ (code) · drive in progress
+
+> **Done 2026-12-01** — `85bd5e7aa` (gate), `efaf79334` (docs), `cf4174ee5` (drive + gate fixes),
+> `6fd56c81c` (suite fix + walk). `PASTED_CEILINGS.place` = **433**; `agent` 68 unmoved.
+> **D8 refined in the wave** (lens 2 — the advice must be true for its reader): a venue's kind (its
+> premises) is offered only to its own venue's rows (`kindIsFor`: a `/stuff/` kind is anyone's; any
+> other is for the rows under its path less its leaf and a trailing branch folder); the two-row count
+> needs a non-abstract restater (two kinds sharing a field is single inheritance, not pasting); a kind
+> that only inherits the value is not named beside the one it comes from.
+> **Code-complete gates:** `lint:family` found three red, all this build's: `lint:silent-catch`
+> (`daylightK`'s catch, now `@quiet`), `lint:test-content` (the gate test's fixtures moved to `/test`),
+> `lint:wire-content` 120 → 121 (test-only, auto-approved: the drive reads the shipped rooms it
+> re-parented). **Full suite** (`tools/suite`, 37 min): 55/56 packages green; the server package had
+> one failing file, `PackLogic.newbie-wilds.test.ts` — its stand-in `generic-objects` lacked the two
+> kinds the steading now extends, and the installer refused, correctly. Fixed and the PackLogic files
+> re-run (185/185); the suite's second run is `/finalize`'s.
+> **The MR could not be opened from this session**: the GitLab MCP server failed to connect and
+> `glab`'s token is invalid. The description is ready to paste.
+> **Drive, first two runs** — found only drive defects: `weather-pin --at` and `goto <path>` need a
+> LIVE place (load it on use first); the sandbox refuses `NavigationApi` from a parcel eval (step 7
+> reads the player's `map` instead; node/edge absence is the registry's unit test); the body is
+> logged out across each clock jump.
+
 
 *Implements D8.*
 
