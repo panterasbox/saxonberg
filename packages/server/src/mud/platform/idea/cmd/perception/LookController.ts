@@ -947,7 +947,11 @@ export default class LookController extends CommandController<LookModel> {
       const status = target.getStatus();
       if (status) parts.push(status);
     }
-    if (MixinApi.isPosed(target)) {
+    // ⭐ A sleeper says where it sleeps (organism-sleep D11/D12): on its
+    // bed, on the floor, or dozing on its feet.
+    const where = MixinApi.isVitals(target) ? target.sleepWhere() : null;
+    if (where) parts.push(where);
+    else if (MixinApi.isPosed(target)) {
       const posture = target.getPosture();
       // ⚠ The stored value is the VERB form (`Postures.Stand` = 'stand'):
       // comparing to 'standing' never matched, and every person card said

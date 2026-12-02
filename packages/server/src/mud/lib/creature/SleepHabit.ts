@@ -176,7 +176,8 @@ export class SleepHabit {
     const db = s.db ?? 0;
     if (ownName && s.text && db >= w.nameDb) {
       const esc = ownName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      if (new RegExp(`\\b${esc}\\b`, 'i').test(s.text)) return 'name';
+      // A whole word; hyphens and letters are word characters (`wire-ada-3` is one name).
+      if (new RegExp(`(^|[^\\w-])${esc}($|[^\\w-])`, 'i').test(s.text)) return 'name';
     }
     if (db >= w.shoutDb) return 'disturbed';
     if (s.pace !== undefined && this.depth === 'light' && w.exposure > 0) return 'disturbed';

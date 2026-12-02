@@ -28,30 +28,8 @@ import { EventApi } from '../../api/event';
 import { MessageApi } from '../../api/message';
 import { CommReceivedEvent } from '../events/CommReceivedEvent';
 import { MixinApi } from '../../api/mixin';
-import { AppApi } from '../../api/app';
-import { AppSettingKeys } from '../config/AppSettings';
+import type { SleepStimulus } from '../creature/SleepHabit';
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from './Aether';
-
-/** Numeric AppSetting read, falling back to the seeded literal. */
-function dial(key: string, fallback: number): number {
-  try {
-    const raw = AppApi.setting(key);
-    if (raw === '' || raw == null) return fallback;
-    const n = Number.parseFloat(raw);
-    return Number.isFinite(n) ? n : fallback;
-  } catch {
-    // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
-    return fallback;
-  }
-}
-
-/** Does `text` say `name` as a whole word (hyphens and letters are word
- * characters: `wire-ada-3` is one name), case-insensitively? */
-function saysName(text: string, name: string): boolean {
-  if (name.length === 0) return false;
-  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|[^\\w-])${esc}($|[^\\w-])`, 'i').test(text);
-}
 
 /**
  * Public shape provided by SensorMixin.
@@ -112,7 +90,8 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
       // Its own cues and its commands' answers pass, and the aether's
       // messages (the mind's channel — a phone holds them upstream);
       // everything else is dropped, unqueued. Its own name said aloud — at
-      // speaking volume, as a whole word — wakes it, and the line passes.
+      // speaking volume, as a whole word — wakes it, and the line passes;
+      // so does a shout, and a light sleeper wakes to footsteps.
       const self = this as unknown as Stuff;
       if (MixinApi.isVitals(self) && self.isSleeping() && self.getConsciousness() === 'asleep') {
         if (!frame.tags?.includes('audience:actor')) {
@@ -121,15 +100,18 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
             modality !== undefined && AETHER_MODALITIES.has(modality) &&
             AETHER_MESSAGE_TOPICS.some((t) => frame.topic.startsWith(t));
           if (!aether) {
-            const db = (frame.meta as { acousticDb?: unknown } | undefined)?.acousticDb;
+            // The body decides what wakes it (organism-sleep D9): a sound's
+            // level and words, an arrival's pace. A waking frame passes.
+            const meta = frame.meta;
             const text = (frame.payload as { text?: unknown } | undefined)?.text;
-            const named =
-              modality === 'hearing' && typeof db === 'number' &&
-              db >= dial(AppSettingKeys.sleepWakeNameDb, 60) &&
-              typeof text === 'string' && MixinApi.isNamed(self) &&
-              saysName(text, self.getName());
-            if (!named) return null;
-            self.wake('name');
+            const stimulus: SleepStimulus = {};
+            if (modality === 'hearing' && meta?.acousticDb !== undefined) {
+              stimulus.db = meta.acousticDb;
+              if (typeof text === 'string') stimulus.text = text;
+            }
+            if (meta?.pace !== undefined) stimulus.pace = meta.pace;
+            if (stimulus.db === undefined && stimulus.pace === undefined) return null;
+            if (!self.rouse(stimulus)) return null;
           }
         }
       }

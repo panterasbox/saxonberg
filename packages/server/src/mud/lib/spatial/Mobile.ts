@@ -85,7 +85,9 @@ export interface Mobile {
   traverse(exit: Exit, mode: string, opts?: TraverseOptions): Promise<TraversalGuard>;
   teleport(destination: Stuff & Container, opts?: TeleportOptions): void;
   announceDeparture(from: Stuff & Container, exit?: Exit): void;
-  announceArrival(to: Stuff & Container, exit?: Exit): void;
+  /** `mode` — the pace it came at, stamped on the scene (`meta.pace`):
+   * a light sleeper wakes to it (organism-sleep D10). None wakes nobody. */
+  announceArrival(to: Stuff & Container, exit?: Exit, mode?: string): void;
   /**
    * Fire `look` on this mover as a forced command. Used by the
    * traversal pipeline (after a successful move) and by the goto
@@ -622,9 +624,9 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      * Compose and dispatch the arrival scene. Mover has just been
      * moved into `to` — its environment is now `to`.
      */
-    announceArrival(to: Stuff & Container, exit?: Exit): void {
+    announceArrival(to: Stuff & Container, exit?: Exit, mode?: string): void {
       const bodies = this.resolveArrivalMessage(to, exit);
-      this.dispatchMovementScene(bodies, exit);
+      this.dispatchMovementScene(bodies, exit, mode);
     }
 
     /**
@@ -831,13 +833,15 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      */
     protected dispatchMovementScene(
       bodies: MovementBodies,
-      exit?: Exit
+      exit?: Exit,
+      pace?: string,
     ): void {
       const self = this as unknown as Stuff;
       const topic = exit
         ? 'act.move'
         : 'act.move';
       const scene = MessageApi.scene(self).topic(topic);
+      if (pace !== undefined) scene.meta({ pace });
 
       // toSelf only when the mover is actually a Sensor — a future
       // vehicle that carries passengers might not be.
@@ -1063,7 +1067,7 @@ async function crossExit(
   mover.announceDeparture(source, exit);
   pushAhead(mover, mode);
   ContainmentApi.move(mover, destination);
-  mover.announceArrival(destination, exit);
+  mover.announceArrival(destination, exit, mode);
 
   // Conveyance ripple: anything occupying a slot on the mover
   // (rider in mount:1, saddle on horse with rider, etc.) moves

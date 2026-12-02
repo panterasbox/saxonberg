@@ -122,6 +122,14 @@ export default class AssessController extends CommandController<AssessModel> {
       );
     }
 
+    // ⭐ How tired another body looks (organism-sleep G2): the word alone,
+    // for any assessor. `Creature.sleepinessBand` reads the sleep stock
+    // and never an animal's metabolism. Yourself: the BODY row says it.
+    if (!isSelf && target instanceof Creature) {
+      const tired = target.sleepinessBand();
+      if (tired !== 'none') blocks.push(Mml.escape(`${target.getPresentation()} is ${tired}.`));
+    }
+
     // The dying readout. Competence buys INFORMATION, never outcomes: a
     // novice can tell that someone is going, a competent one can name what
     // is taking them, and only a proficient medic can say how long there

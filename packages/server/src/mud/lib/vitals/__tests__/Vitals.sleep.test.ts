@@ -46,7 +46,7 @@ class NamedCreature extends SensorMixin(NamedMixin(Creature)) {
 }
 
 let seq = 0;
-function person(opts: { sleeps?: boolean; named?: boolean } = {}): Creature {
+function person(opts: { sleeps?: boolean; named?: boolean; depth?: 'light' | 'deep' } = {}): Creature {
   const id = seq++;
   const plan = makeStuff(() => new BodyPlan());
   plan.setName('sleep-person');
@@ -60,6 +60,7 @@ function person(opts: { sleeps?: boolean; named?: boolean } = {}): Creature {
   const species = makeStuff(() => new Species());
   species.setBodyPlan(plan);
   if (opts.sleeps === false) species.setSleeps(false);
+  if (opts.depth) species.setSleepDepth(opts.depth);
   stampTemplatePathForTest(species, `/stuff/idea/species/test/sleep-${id}`);
   const c = makeStuff(() => (opts.named ? new NamedCreature() : new Creature()));
   c.setSpecies(species);
@@ -230,5 +231,71 @@ describe("asleep — a sleeper's senses, and the body taken (sleep D4, D5)", () 
     const { c: b } = sleeper();
     expect(b.wake('shaken', a)).toMatchObject({ ok: false, reason: 'shaker-asleep' });
     expect(b.getConsciousness()).toBe('asleep');
+  });
+});
+
+describe('what wakes a sleeper, by its kind (organism-sleep D9, D10)', () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    standMaterials(TEST_TISSUES);
+    seedRow(TemplatePaths.dormancyAsleep, [{ kind: 'sleep' }]);
+  });
+  afterEach(() => StuffApi.clearAll());
+
+  function sleeper(depth: 'light' | 'deep', name = 'moss'): NamedCreature {
+    const c = person({ named: true, depth }) as NamedCreature;
+    c.setName(name);
+    lieDown(c);
+    c.fallAsleep();
+    c.got.length = 0;
+    return c;
+  }
+  const arrival = (pace?: string): MessageFrame =>
+    ({ id: 'a', topic: 'act.move', body: 'Bo arrives.', meta: { timestamp: 0, ...(pace ? { pace } : {}) } }) as MessageFrame;
+
+  it('a light sleeper wakes to a walk and a run, not to a sneak or a teleport', () => {
+    for (const pace of ['walk', 'run']) {
+      const c = sleeper('light');
+      c.onMessage(arrival(pace));
+      expect(c.getConsciousness()).toBe('conscious');
+      expect(c.got.some((f) => f.id === 'a')).toBe(true);
+    }
+    for (const pace of ['sneak', undefined]) {
+      const c = sleeper('light');
+      c.onMessage(arrival(pace));
+      expect(c.getConsciousness()).toBe('asleep');
+      expect(c.got).toEqual([]);
+    }
+  });
+
+  it('a deep sleeper (a person) is unchanged by footsteps', () => {
+    for (const pace of ['walk', 'run', 'sneak', undefined]) {
+      const c = sleeper('deep');
+      c.onMessage(arrival(pace));
+      expect(c.getConsciousness()).toBe('asleep');
+    }
+  });
+
+  it('a shout wakes both; a say does not', () => {
+    for (const depth of ['light', 'deep'] as const) {
+      const c = sleeper(depth);
+      c.onMessage(said('the kettle is on', 60));
+      expect(c.getConsciousness()).toBe('asleep');
+      c.onMessage(said('FIRE', 90));
+      expect(c.getConsciousness()).toBe('conscious');
+    }
+  });
+
+  it('a named kept animal wakes to its name', () => {
+    const c = sleeper('light', 'moss');
+    c.onMessage(said('here, Moss', 60));
+    expect(c.getConsciousness()).toBe('conscious');
+  });
+
+  it('a sleeper on no floor reads asleep; awake reads nothing', () => {
+    const c = sleeper('deep');
+    expect(c.sleepWhere()).toBe('asleep');
+    c.wake('self');
+    expect(c.sleepWhere()).toBeNull();
   });
 });

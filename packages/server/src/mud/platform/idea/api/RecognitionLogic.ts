@@ -257,11 +257,15 @@ function unidentifiedLook(viewer: Stuff, target: Stuff): string | null {
  * status affix, so this never double-decorates.
  */
 function decorate(core: string, target: Stuff): string {
+  let out = core;
   if (MixinApi.isStatus(target)) {
     const status = target.getStatus();
-    if (status) return `${core}, ${status}`;
+    if (status) out = `${out}, ${status}`;
   }
-  return core;
+  // ⭐ A sleeper says where it sleeps (organism-sleep D11/D12).
+  const where = MixinApi.isVitals(target) ? target.sleepWhere() : null;
+  if (where) out = `${out}, ${where}`;
+  return out;
 }
 
 /**

@@ -68,6 +68,8 @@ import { Seeded } from '../Seeded';
 import { METABOLIC_DEFAULTS } from '../metabolism/Metabolic';
 import type { MarkupAugmenter } from '../../api/mml';
 import { AppApi } from '../../api/app';
+import { SleepHabit, type SleepStimulus } from '../creature/SleepHabit';
+import { VOCAL_DB } from '../message/Vocal';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Charge } from '../magic/Charge';
 import type { Energized } from '../electricity/Energized';
@@ -970,6 +972,14 @@ export interface Vitals {
   /** Wake — yourself, shaken by `by`, by your name, by harm, or at a
    * return. Relieves every affliction declaring `sleep`, and narrates. */
   wake(cause: WakeCause, by?: Stuff): SleepAnswer;
+  /** ⭐ What wakes this sleeper (organism-sleep D9): the sensor delivers a
+   * stimulus — a sound's level and words, or an arrival's pace — and the
+   * body's kind decides. Wakes it (and answers true) when the stimulus does. */
+  rouse(stimulus: SleepStimulus): boolean;
+  /** ⭐ Where this body sleeps, in words (organism-sleep D11/D12) — null
+   * awake: *dozing* on its feet, *asleep on* what it rests on or its
+   * place's floor, else *asleep*. */
+  sleepWhere(): string | null;
 
   // ---------- locomotion coupling (the limp) ----------
   /**
@@ -1519,6 +1529,9 @@ function painAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/** The habit a body with no species row sleeps by — a person's (D8). */
+const PERSON_SLEEP_HABIT = new SleepHabit({ needH: 8, boutH: 8, depth: 'deep' });
+
 /** Numeric AppSetting read for the sleep dials, falling back to the seed. */
 function sleepDial(key: string, fallback: number): number {
   try {
@@ -1539,7 +1552,8 @@ function sleepDial(key: string, fallback: number): number {
 function sleepAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   if (host === viewer || !MixinApi.isVitals(host)) return text;
   if (!host.isSleeping() || host.getConsciousness() !== 'asleep') return text;
-  const line = 'They are asleep.';
+  // A standing sleeper dozes (organism-sleep D11).
+  const line = host.sleepWhere() === 'dozing' ? 'They are dozing.' : 'They are asleep.';
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
@@ -2361,6 +2375,34 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       this.pokeBodyRow();
       return { ok: true };
+    }
+
+    public rouse(stimulus: SleepStimulus): boolean {
+      const self = this as unknown as Stuff;
+      if (this.getConsciousness() !== 'asleep') return false;
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
+      // No species row: a person's defaults (D8) — deep.
+      const habit = species?.getSleepHabit() ?? PERSON_SLEEP_HABIT;
+      const exposure = stimulus.pace !== undefined ? PerceptionApi.motionExposure(stimulus.pace) : 0;
+      const cause = habit.wakesTo(stimulus, MixinApi.isNamed(self) ? self.getName() : null, {
+        nameDb: sleepDial(AppSettingKeys.sleepWakeNameDb, 60),
+        shoutDb: VOCAL_DB.shout,
+        exposure,
+      });
+      if (cause === null) return false;
+      return this.wake(cause).ok;
+    }
+
+    public sleepWhere(): string | null {
+      const self = this as unknown as Stuff;
+      if (!this.isSleeping() || this.getConsciousness() !== 'asleep') return null;
+      if (!MixinApi.isPosed(self)) return 'asleep';
+      if (self.getPosture() === Postures.Stand) return 'dozing';
+      const rest = self.currentRest();
+      if (rest) return `${rest.phrase} ${rest.host.getPresentation()}`;
+      const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const floor = place && MixinApi.isAdornable(place) ? (place.getFloor() as unknown as Stuff | null) : null;
+      return floor ? `asleep on ${floor.getPresentation()}` : 'asleep';
     }
 
     /** Integrate the body's metabolism up to now, at the old rates (sleep). */

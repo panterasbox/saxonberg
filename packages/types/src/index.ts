@@ -73,6 +73,12 @@ export interface MessageFrame<T = unknown> {
      */
     acousticDb?: number;
     /**
+     * The pace an arrival came at (`walk`, `run`, `sneak`, …) — stamped by
+     * `Mobile.announceArrival` on a crossing; a teleport stamps none. A
+     * light sleeper wakes to it (organism-sleep D10).
+     */
+    pace?: string;
+    /**
      * Channel attribution for chat / multi-party DM frames. Present on
      * every frame whose audience came from a channel — chat posts,
      * chat-routed emotes, multi-party DM frames, DM-cohort-routed
