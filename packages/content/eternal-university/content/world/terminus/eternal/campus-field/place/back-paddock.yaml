@@ -16,7 +16,6 @@ data:
   coords: { x: 1, y: 0, z: 0 }
   _biomePath: /stuff/idea/biome/outdoor/meadow
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   groundSpotX: 6
   groundSpotY: 7
   # ⭐ Two hectares: what six cattle need through a season (cover build

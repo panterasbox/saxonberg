@@ -22,7 +22,6 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/woodland
   # Dim — under the canopy. 1500 lm over 100 m² is 15 lux.
   ambientIntensity: 1500
-  ambientColorTemperature: 5600
   longDescription: |
     The ride runs up the slope under the trees, bare earth in the middle and leaf-litter to either side, the canopy closed overhead so that the light comes down green and in pieces. Standards stand along both edges of it, oak and ash and smooth grey beech, big enough that two men could not link hands round the biggest, and between them the hazel comes up in the gaps. Higher up, where the soil thins, a few Scots pine stand dark among the broadleaves.
 

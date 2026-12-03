@@ -9,7 +9,6 @@ data:
   _address: terminus/hearts-delight/valley-gate
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   longDescription: |
     The Delight runs wide and shallow over the gravel here, and on its near bank a timber headgate stands across the mouth of a ditch, its board in iron guides with a lifting rack and a chained padlock. Below it, a plank weir with a notched crest spills the river's water over in a smooth sheet, and a painted staff stands up out of the shallows marked in feet and tenths. The ditch runs off west along the foot of the bench.
   coords: { x: 0, y: 0, z: 0 }

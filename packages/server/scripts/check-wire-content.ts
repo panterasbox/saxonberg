@@ -81,12 +81,17 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // dairywoman, the newbie-wilds mule and the Hollow Mere frog (requirements
 // steps 1, 2, 3, 10). Everything the scaffold can stand in for is in
 // `agent-rows.dirty`.
-// → 121 (hiring W2, after the agent-rows merge, 2026-12-01; a test-only ratchet, auto-approved):
+// → 121 (place-rows, 2026-12-01; a test-only ratchet, auto-approved):
+// `place-rows.dirty.wire.test.ts` drives the shipped rooms that build
+// re-parented — the sugar house's curing house, the farmstead yard, the
+// steading yard, the rubber works floor — because the rows themselves are
+// its subject: the scaffold has no copy of a rebuilt shipped room to read.
+// → 122 (hiring W2, after the agent-rows and place-rows merges, 2026-12-01; a test-only ratchet, auto-approved):
 // `hiring.dirty` step 13 is the bar's own (requirements: *at the bar,
 // NPC-run, `job apply` hires on the spot*) — the scaffold has no house run
 // by somebody who is not a player, and the bar is the reference venue.
 // Every other hiring step stands in the testbed.
-export const WIRE_CONTENT_CEILING = 121;
+export const WIRE_CONTENT_CEILING = 122;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

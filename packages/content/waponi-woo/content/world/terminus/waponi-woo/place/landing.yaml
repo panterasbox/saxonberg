@@ -12,7 +12,6 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 60000
-  ambientColorTemperature: 5800
   longDescription: |
     A short jetty of black stone runs out from a beach of black sand into clear green water, and boats are drawn up on the sand either side of it. Behind the beach the ground rises in green terraces of cane toward a mountain that smokes. A track goes up from the jetty's foot.
   coords: { x: 0, y: 0, z: 0 }

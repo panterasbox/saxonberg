@@ -40,7 +40,6 @@ data:
   # (36 m²) 1440 reads the 40 lux this row was tuned to (B54). The row names
   # no locality: an archetype is tier-generic (room-archetypes.test D15).
   ambientIntensity: 1440
-  ambientColorTemperature: 5200
   details:
     window:
       keywords: [window, glass, light]

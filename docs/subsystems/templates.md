@@ -290,13 +290,36 @@ difference and nothing else.
    bar's five staff,
    `packages/content/saxonberg-lounge/content/world/lounge/agent/`, are
    the rows to read first.
+6. **A place starts from how it is built, or from its building.** A
+   place row extends a **construction kind** — an abstract row in the
+   commons at `/stuff/place/<kind>` that states walls and roof and nothing
+   else (`open-ground`, `brick-and-slate`, `thick-brick-and-slate`,
+   `timber-shed`, `stone-steading`, `sawdust-packed`, `granite-and-slate`;
+   [construction.md](construction.md)) — or, when it is one room of a
+   building whose rooms share a fabric, that building's **premises** row
+   (`<venue>/place/premises`, abstract, extending its kind). A premises row
+   states only what **every** room under it has: `class`, `enclosure`,
+   `roof`, `ambientSource`, `ambientOpening`, `_address`, a shared
+   `details` entry — never `props`, `cast`, `adornments` (they would be
+   staged into every room), coords, a light calibration, a biome,
+   plumbing or prose. A premises row is never a place, never a room, and
+   never a node of the map. A new room in a building is then
+   `extends: <premises>` plus its coords, its words and its light. Which
+   place this is — `coords`, `_address` — and how bright this one is
+   (`ambientIntensity`) are the place branch's per-individual fields. A
+   place lit by the sky states no color: daylight's is the realm's
+   (`light.sky.colorK`; [light.md](light.md)).
 
 The gate's two arms: **D** — a dead line, at zero with no ceiling (the
 agent-rows build deleted 2,287 across the tree); **P** — one
 `(field, value)` stated in the own data of three or more rows of one
 branch, skipping the per-individual fields and `never` fields, counted
-in lines.
-Arm P is armed for `agent` and measured for `thing`, `idea` and `place`
+in lines. ⭐ When a **kind** (an abstract row) already states the value,
+**two** rows are enough — the kind and one row restating it — and the
+finding ends *"— extend `<kind>`"*. A commons kind is offered to anyone;
+a venue's kind (its premises) only to that venue's rows.
+Arm P is armed for `agent` and `place` (433 at the place-rows build,
+itemized in the constant's comment) and measured for `thing` and `idea`
 until each of those passes declares its per-individual fields. See
 [lint-family.md](../lint-family.md).
 
@@ -996,4 +1019,5 @@ left for future work:
 ## History
 
 - **2026-11-28 — the agents pass** (MR !695): `behaviors` merges by entry (`FieldMetaEntry.entryKey`), the removal marker `{ remove, why }`, abstract rows (`abstract: true`, the one refusal in `StuffApi.#cloneInner`, invariants 16–18), and the person kind replaced `/stuff/agent/costume/student`.
+- **2026-12-01 — place rows**: construction kinds and building premises rows; a place lit by the sky takes the sky's color; an abstract row is never a place; arm P armed for `place` and taught to name the kind (counting from two rows when one exists).
 - **2026-12-01 — agent rows** (MR !757): `lint:row-repeats` and § A row states only what is its own; the animal and fish kinds; 2,287 dead lines deleted tree-wide. ⭐ The build first shipped two `fieldMeta` declarations for the gate (`individual`, `omitDefault`); review removed both — the owner would rather the linter carry its own knowledge — so the engine default is derived from source (with the calibration and cast exclusions) and the per-individual fields are a list in the gate.

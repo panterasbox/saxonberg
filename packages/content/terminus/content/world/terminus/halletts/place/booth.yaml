@@ -8,6 +8,8 @@
 # ⭐ Its light has two named sources: spill through the door by day (the
 # light walk carries daylight one hop), and the booth lamp, so it reads at
 # night. The sign is a third while it is lit.
+# Brick under slate, like its neighbors.
+extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
 data:
   coords: { x: 0, y: 0, z: 0 }
@@ -15,9 +17,6 @@ data:
   keywords: [booth, halletts, "hallett's", studio, window]
   register: proper
   _address: terminus/city/university-avenue/halletts
-  # Brick under slate, like its neighbors.
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
   longDescription: |
     A narrow booth built into the front window of an old storefront, so that whoever sits at the desk sits in full view of the avenue. HALLETT'S is lettered backwards across the glass in chipped gold, and beneath it, newer and smaller, home of Pantera's Box. A broad desk faces the window with a microphone on a swing arm; behind it, under a dust sheet, stands the shape of an upright piano. The walls are hung with framed photographs of crowds pressed against this same glass.
   details:

@@ -25,7 +25,6 @@ data:
   _address: terminus/mayfield-row
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 500
-  ambientColorTemperature: 5600
   coords:
     x: 0
     y: 0

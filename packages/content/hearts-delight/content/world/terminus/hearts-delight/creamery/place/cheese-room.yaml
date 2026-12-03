@@ -12,7 +12,6 @@ data:
   ambientSource: sky
   ambientOpening: grating
   ambientIntensity: 8000
-  ambientColorTemperature: 4800
   _temperature: 284
   longDescription: |
     A low vaulted cellar cut into the bank, its walls sweating faintly, the air cold and still and smelling of rind. Slatted racks run the length of both walls at shoulder height, and on them the wheels sit in rows, each one turned a little differently from its neighbour. A long cheese knife hangs on a peg by the steps, beside a small lantern turned low.

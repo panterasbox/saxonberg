@@ -10,7 +10,6 @@ data:
   coords: { x: 1, y: 1, z: 0 }
   _biomePath: /stuff/idea/biome/outdoor/meadow
   ambientIntensity: 60000
-  ambientColorTemperature: 5800
   groundSpotX: 3
   groundSpotY: 3
   areaM2: 8000

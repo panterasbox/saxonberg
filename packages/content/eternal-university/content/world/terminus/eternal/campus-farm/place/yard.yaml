@@ -39,7 +39,6 @@ data:
   # overcast day, and comfortably clear of the threshold where a person
   # can pick a spade out of a yard.
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   props:
     - /world/terminus/eternal/campus-farm/thing/byre
     # ⭐ The book on the byre door, which is what AFFORDS `draft` — and

@@ -1752,6 +1752,11 @@ export const AppSettingKeys = {
    * room's noon flux is this times its own floor area, so a row that
    * authors nothing is lit correctly for its size. */
   lightSkyNoonLux: "light.sky.noonLux",
+  /** Light — the color of daylight, Kelvin (place-rows build). ONE value
+   * for the realm: every place lit by the sky — a yard, a window-lit
+   * room — answers this, and no row states its own. 5800 reads "cold and
+   * blue, the colour of a north window" in `analyze light`. */
+  lightSkyColorK: "light.sky.colorK",
   /** Light — the minimum colour DEPTH (0..1) at which `look` says a room's
    * light is tinted. Below this a faint cast is not worth a sentence; a
    * stained pane clears it easily. Read by `LookController`. */
@@ -3228,6 +3233,7 @@ export const AppSettingTiers: Readonly<
   lightSkyStarlight: "B",
   lightSkyLampDuskFactor: "B",
   lightSkyNoonLux: "B",
+  lightSkyColorK: "B",
   lightTintLegibleAt: "B",
   weatherCloudDimFactor: "B",
   weatherSkyForecastSegments: "B",

@@ -15,7 +15,6 @@ data:
   _address: terminus/hearts-delight/bench-lane
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   longDescription: |
     A stony lane climbing out of the orchards in three long zigzags. The irrigation ditches stop about a third of the way up — there is a last one, cut and lined and dry, and then nothing above it but what the sky brings.
 

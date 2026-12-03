@@ -224,7 +224,10 @@ export default class LocationGraphRegistry extends Idea {
       await this.removeRowImpl(path);
       return;
     }
-    const kind = await this.kindOf(row.class);
+    // ⭐ An abstract row is a KIND of place — a parent rows extend
+    // (`/stuff/place/brick-and-slate`, a building's premises) — and is
+    // never a place itself: it removes any node it had (place-rows D1).
+    const kind = row.isAbstract() ? 'other' : await this.kindOf(row.class);
     if (kind === 'place') {
       await this.writeTemplateNode(row, this.generation);
     } else if (kind === 'warren') {
@@ -916,6 +919,9 @@ export default class LocationGraphRegistry extends Idea {
     const warrens: Template[] = [];
     for (const row of all) {
       if (!row.class) continue;
+      // ⭐ A kind (`abstract: true`) is never a place: one row is one
+      // place, and a parent row is no row of anywhere (place-rows D1).
+      if (row.isAbstract()) continue;
       const kind = await this.kindOf(row.class);
       if (kind === 'place') places.push(row);
       else if (kind === 'warren') warrens.push(row);

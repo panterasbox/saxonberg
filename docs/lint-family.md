@@ -503,12 +503,27 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
     · `place` segment), skipping the gate's `INDIVIDUAL_FIELDS`
     (name, pronouns, species, the words, the dossier) and
     `inherit: 'never'` fields. Counted in **lines**, so a 26th field jacket
-    raises it. ⚠ Armed for `agent` only; `thing`, `idea` and `place`
-    print *measured, not armed* (4,098 · 4,666 · 993 lines at the
-    census) because their per-individual fields — measurements,
-    coordinates, addresses — are not in the list yet, and armed they would
-    fail an author for writing `mass: 0.35` on a third row. Each later
-    pass adds its fields to the list and replaces its `null`.
+    raises it. ⚠ Armed for `agent` and `place`; `thing` and `idea`
+    print *measured, not armed* (4,098 · 4,666 lines at the census)
+    because their per-individual fields — measurements — are not in the
+    list yet, and armed they would fail an author for writing
+    `mass: 0.35` on a third row. Each later pass adds its fields to the
+    list and replaces its `null`.
+    ⭐ **`place` armed at 433** (the place-rows build, 2026-12-01): 975 at
+    its census; `coords`, `_address` and `ambientIntensity` joined the
+    list (−323), daylight's color moved to the sky (−97), construction
+    kinds and premises rows took the shared walls, roofs and windows
+    (−122). The rest is itemized in the constant's comment — 222 of it
+    is `_biomePath`, the biome build's.
+    ⭐ **The kind rule (D8).** When an abstract row — a **kind** — already
+    states a value, arm P counts from **two** rows (the kind and one row,
+    never another kind, restating it), and every finding names the kind
+    to extend: *"— extend `/stuff/place/brick-and-slate`"*. A commons
+    kind (`/stuff/…`) is offered to anyone, a venue's kind (its premises)
+    only to its own venue's rows, and a kind that only inherits the value
+    is not named beside the one it comes from. So the first author who
+    pastes a neighbor's walls is told which kind to extend — not the
+    second. The rule changed the count rule, not a row: `agent` stayed 68.
 
   Modes: `--fix` (whole-line text edits, each file re-parsed and required
   to equal the old parse minus the cut keys, or it throws and writes
@@ -2277,6 +2292,16 @@ Two clauses paid for the gate on their first runs:
   air and still smothers in a sealed cellar.
   ⭐ The pair is worth reading together: **(g)** catches a default that
   is *wrong*, **(h)** catches two that are *empty*.
+- **(i)** — ⭐ a place **the sky lights** (`derived:sky` or
+  `declared:sky`) states no `ambientColorTemperature` of its own (the
+  place-rows build, 2026-12-01). Daylight's color is the realm's, one
+  setting (`light.sky.colorK`), and the place answers it whatever the row
+  typed — so a typed color is a line the engine ignores in silence, and
+  this clause makes it loud. Ceiling 0, no list; `lint:light-sources
+  --fix` deletes the lines (107 at the census, through row-repeats'
+  `fixText`). It reads a KIND too, because a color a kind stated would
+  reach every place that extends it; clauses (a)–(d), which judge
+  places, skip an abstract row.
 
 ### `lint:envelope` — the heat half's twin (2026-09)
 

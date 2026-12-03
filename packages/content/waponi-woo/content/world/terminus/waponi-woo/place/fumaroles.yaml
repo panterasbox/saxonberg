@@ -7,7 +7,6 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 60000
-  ambientColorTemperature: 5800
   longDescription: |
     A hollow on the volcano's flank where steam hisses out of cracks rimmed bright yellow with sulfur, and the air stinks of rotten eggs. The crust breaks under a boot.
   coords: { x: 2, y: 3, z: 2 }

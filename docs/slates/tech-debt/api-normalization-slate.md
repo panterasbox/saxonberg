@@ -733,7 +733,15 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    had until D25 gated it to `StreamLogic` and the relay: anyone holding the relay can put a line
    on a channel's tuned screens and overlays as any chatter.
 
-## 8.6 Hiring (plan, 2026-11-30; revised 2026-12-01) — [employment.md](../../subsystems/employment.md)
+## 8.6 Place rows (2026-12-01) — [light.md](../../subsystems/light.md)
+
+1. **The realm's sky dials are read in three places** — `CelestialLogic` for the curve,
+   module functions in `AmbientLit.ts` for the noon lux and now daylight's color
+   (`light.sky.colorK`), and `PublicLightingMixin` for dusk. Daylight that changes color through
+   the day would move the color read onto `CelestialApi` beside `skyFactorNow`; the pass should
+   decide whether all the sky's dials belong there.
+
+## 8.7 Hiring (plan, 2026-11-30; revised 2026-12-01) — [employment.md](../../subsystems/employment.md)
 
 1. **Nothing answers "every open ad" without loading organizations.** (Revised 2026-12-01: the first cut put three
    reverse-reference kinds on the location graph — `employer`, `advertiser`, `hires-from` — none of them *attached to
@@ -748,7 +756,7 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    read on entry would carry all three.
 4. **An organization cannot see its absent player holders** — `holdersOf`, `openingsFor` and `house roster` read
    live bodies, because the `Employment` record lives on the person. Hiring's roster and the front page's counts read
-   `job_applications` instead, which now also takes a row for a direct appointment (no application behind it) so
+   `hires` instead, which now also takes a row for a direct appointment (no application behind it) so
    every seat a person filled by decision is counted while its holder is away — the record is doing a holder index's
    job under an application's name, and seats filled on the spot or from an authored roster are still live-only. A
    durable holder index is the real fix.
@@ -758,9 +766,10 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 6. **An organization is named three ways**: by path, by `findOrganization` (live ones only, a global name read) and
    by `organizationNamed` among paths in hand. `treasury appropriate`, `house appoint` and `house roster at` each
    pick differently ([one-resolution-rule-slate](./one-resolution-rule-slate.md) § 7).
-7. **The `founder` authority kind names one person by credential** (added by this build for the guild master and the
-   show's company). It has no handover, and a private body owned by any *other* player still has no kind — `entity`
-   needs a path nobody can write for a player. A general *this person's character owns it* is the missing kind.
+7. **A private body a player owns has no authority kind** — `entity` needs a path nobody can write for a player. Hiring
+   first added a `founder` kind, then (review, 2026-12-02) replaced it with caretaker offices (`guild-master`,
+   `show-owner`), because nothing but office seating may ask who the founder is. A general *this character owns it*
+   kind is still missing.
 8. **Refusal wording**: `JobApplyController`, `ClockController` and the `house` controllers still word refusals in
    code (`this.fail`); hiring's new refusals are reason rows, the old ones are not converted.
 

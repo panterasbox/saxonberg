@@ -3,6 +3,7 @@
 # and its suction — the bespoke case of the column (a room beside it). A band of the basin's water in its own right — under the river at
 # the dark band's depth, cold, and dark without a light — reached only
 # through the column (`upstream` from the dark band).
+extends: /stuff/place/open-ground
 class: /system/water/place/Band
 data:
   shortDescription: mouth of the intake
@@ -16,6 +17,4 @@ data:
   # The basin's water, the depth of it ("is there water
   # here" is `depthNow()`): what the room reads while the basin is not loaded.
   water: { of: kestrel:confluence, depthM: 6 }
-  enclosure: none
-  roof: none
   _biomePath: /stuff/idea/biome/water/under

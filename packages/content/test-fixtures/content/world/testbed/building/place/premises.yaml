@@ -1,0 +1,8 @@
+# The testbed building's premises — what its three rooms state alike:
+# thick brick under slate. A room `extends:` this and states its place and
+# its words. ⚠ TEST-ONLY.
+#
+# ABSTRACT: a premises row is never a place and never a room (place-rows D5).
+abstract: true
+extends: /stuff/place/thick-brick-and-slate
+class: /platform/place/Hall
