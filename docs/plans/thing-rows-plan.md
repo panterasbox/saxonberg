@@ -822,6 +822,14 @@ touched. Each touched pack's `tsc` and vitest.
 
 ### W4 — containers (B)
 
+**✅ Done 73ba4d4dd2.** `rows:diff --fold-defaults`, generated allow file: 173 allowances (25 `(class)` with
+`change:`, 3 kind rows), all used. **Stopped (P16):** the grave stays `Chest` (`in` encloses; `Station` is no
+Container, so `placements: [in]` is refused); pomace stays `Receptacle` (a `Lump` cannot `feed` a bed). Kinds made:
+`/stuff/thing/sack`, `/stuff/thing/culture-jar` (the stocked commons jar stays its own row), `/trade/farming/thing/sheaf`;
+**skipped by D15's rule:** `mixer-bottle` and rubber `mould` (one directory each), `cask` (already the cooper-minted
+parent). Decided: moved `Package` rows state their old `primaryKeyword` (D8 — `Package`'s constructor pins *bottle*,
+a dead click on every non-bottle package today); coat pegs needed `NPC.dress` to read `getPlaced()` and hang back `from`.
+
 *D6.* Class edits: delete `Sack.ts`; `Vessel` twin = `StagedMixin(VesselBase)`; `Vat` =
 `PlacingMixin(…)` outermost, and delete sugar `CuringPot` (its constructor capacity and closure become row
 lines) and quarrying `Tub`; delete farming `Rick`; delete Duncan Hall `Footlocker`; `Receptacle`'s docblock
