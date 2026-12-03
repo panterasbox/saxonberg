@@ -1,0 +1,10 @@
+# The tanner's stall on the market street (hiring W2) — the fixture the
+# testbed tannery trades from, so the street carries two houses and two
+# help-wanted cards. ⚠ TEST-ONLY.
+class: /platform/thing/Fitting
+data:
+  shortDescription: tanner's stall
+  keywords: [stall, "tanner's stall"]
+  register: definite
+  longDescription: A trestle stall hung with tanned hides.
+  mass: 30

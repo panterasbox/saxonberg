@@ -89,7 +89,7 @@ export default class DrillingOutfit extends BusinessEntity {
    */
   public async startCrew(actor: Stuff): Promise<boolean> {
     const employment = await this.appoint(actor, ROUSTABOUT);
-    if (!employment) {
+    if (!employment.ok) {
       // ⚠ Said out loud for `sendToWork`'s reason: a silent false here
       // reads to the player as *they will not sign on*, which is a
       // sentence about the hand rather than about the books.

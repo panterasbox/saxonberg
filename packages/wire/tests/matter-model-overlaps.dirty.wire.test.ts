@@ -1140,7 +1140,7 @@ suite('⭐⭐ one hole rule — a snag, `bail` and `repair` (AC 1, 10)', () => {
     try {
       const appointed = squash(await (await appoint.cmd(`house appoint #${myRef} to master at ${HESPER_CO}`)).said());
       note(`  [11] appointed: ${appointed}`);
-      expect(appointed, `the appointment: ${appointed}`).toMatch(new RegExp(`${master.handle} is now in command`));
+      expect(appointed, `the appointment: ${appointed}`).toMatch(new RegExp(`${master.handle} is now master at `)); // hiring W3: the seat's noun and the house's name
     } finally {
       appoint.close();
     }

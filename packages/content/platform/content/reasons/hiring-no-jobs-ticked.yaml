@@ -1,0 +1,5 @@
+# Applying ticks at least one of the ad's jobs (hiring W2) — the which-jobs
+# question's answer when nothing was named. Modeled on the transcript (G8).
+facts: {}
+says: "Name at least one of the jobs."
+topic: shell.error

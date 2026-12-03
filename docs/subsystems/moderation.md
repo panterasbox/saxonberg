@@ -15,7 +15,7 @@ the Court, prison, the ladder, bouncers, YouTube/Kick moderation, house rules).
 ## The seat
 
 The **High Constable** is a founder-established office (`OFFICE_APPARATUS`;
-nine offices in all — see [governance.md](./governance.md)); the founder holds
+eleven offices in all — see [governance.md](./governance.md)); the founder holds
 it by default as caretaker. Its organization is the **Constabulary**
 (`/compact/constabulary`, `realm: ooc`, `wageRate: 0`), whose appointing
 authority is the office. Two positions carry a moderation grant
@@ -25,7 +25,15 @@ authority is the office. Two positions carry a moderation grant
   office (`Position.exOfficio` — stated on the row, never inferred); the log
   labels its acts *the High Constable*;
 - `constable` — filled by `house appoint <person> to constable at
-  /compact/constabulary`; labeled *a constable*.
+  /compact/constabulary`; labeled *a constable*. ⭐ **Constables come from
+  the Moderators' Guild** (the hiring build, 2026-12): five seats, `hiring:
+  members`, `requires: { member: /stuff/idea/Organization/the-moderators-guild }`
+  — only a guild member may be appointed, and nobody applies to the seat
+  itself; a person applies to join the guild through its ad, and the High
+  Constable appoints from the guild's roster (`house roster at` the guild).
+  The guild row is the realm's (`terminus` pack); a world without it
+  appoints no constable (fail closed). See
+  [employment.md § Hiring](./employment.md).
 
 The grant is data on the seat; the READ is moderation's own —
 `ModerationLogic` walks the person's employments (`getEmployments()`), and a
@@ -37,9 +45,14 @@ grant's **reach** is the realm when its organization is the realm
 organization, otherwise the extents that organization holds title over — so a
 bouncer is a row: a Business position with `moderates`.
 
-**The operator as judge.** A *sentence* (below) is entered only by the
-operator, asked in exactly one place (`ModerationLogic`'s `mayJudge`, over
-`CompactApi.isFounder`). A Court seat later replaces that one method.
+**A jury judges.** A *sentence* (below) is entered only by a jury —
+the **jury pool** (courts-slate: the anti-office, no seat judges), asked
+in exactly one place (`ModerationLogic`'s `mayJudge`, over
+`CompactApi.inJuryPool`). Today the pool is its **founding pool of one**,
+the founder — as an empty office defaults to the founder, and diluted out
+as the pool grows (the owner, 2026-12-02 — governance.md § Offices, not
+the founder; a `magistrate` office was rejected). The Courts build
+replaces `inJuryPool`'s body with the venire; nothing here changes.
 
 ## The record
 
@@ -63,7 +76,8 @@ full bucket, a ring with nothing in its window, a subject with nothing in force
 `moderation.holdBackstop` (14d): a seat's longer duration is **clamped** to the
 backstop and the entry says so. A *sentence* — `permanent`, an `--account` or
 `--network` ban, or anything over `moderation.sentenceOver` — is refused to a
-non-judge (`moderation-needs-judge`).
+non-judge (`moderation-needs-judge`: *Only a jury may enter …*);
+the record of a sentence says *reviewed by a jury*.
 
 **Act now, cite after.** An act with no `--rule` is recorded *uncited*;
 `mod mute --entry <#> --rule <n>` cites it inside `moderation.citeWindow`.

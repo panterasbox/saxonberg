@@ -1,0 +1,7 @@
+# Told to a person appointed to a seat by someone else (hiring D5) — at once
+# when signed in, else at the next sign-in, once. The transcript's words.
+facts:
+  position: text
+  organization: text
+says: "You've been appointed {{ position }} at {{ organization }}."
+topic: system

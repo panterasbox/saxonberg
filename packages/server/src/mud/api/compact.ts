@@ -219,6 +219,19 @@ export class CompactApi {
   }
 
   /**
+   * Is `subject` in the jury pool — may it sit as judge? The judge is the
+   * POOL, never a seat (courts-slate: the anti-office, a panel drawn by lot
+   * at the moment of need). Today the pool has no members, so it is its
+   * **founding pool of one** — the founder, exactly as an empty office
+   * defaults to the founder — diluted out as the pool grows, never handed a
+   * seat. The Courts build replaces this body with the venire and
+   * sortition; no caller changes. Public read.
+   */
+  public static async inJuryPool(subject: Stuff | null): Promise<boolean> {
+    return logic().inJuryPool(subject);
+  }
+
+  /**
    * The public transparency roster — every office with its branch,
    * origin, and current holder (explicit playerId or the founder
    * default). Publicly readable (Art. VII).

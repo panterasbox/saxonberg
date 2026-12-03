@@ -493,7 +493,7 @@ suite('6. `pour` is one act, unscoped', () => {
 const NOUNS: { noun: string; where: string; subs: string[] }[] = [
   { noun: 'bank', where: BANK_HALL, subs: ['open', 'balance', 'statement', 'deposit', 'withdraw', 'borrow', 'book', 'transfer'] },
   { noun: 'title', where: '/world/terminus/registry/office', subs: ['list', 'buy', 'publish', 'offline', 'transfer', 'subdivide'] },
-  { noun: 'job', where: '/world/terminus/terminal/place/hall', subs: ['post', 'claim', 'complete', 'abandon', 'fulfill', 'apply', 'quit'] },
+  { noun: 'job', where: '/world/terminus/terminal/place/hall', subs: ['post', 'claim', 'complete', 'abandon', 'fulfill', 'ads', 'ad', 'apply', 'application', 'withdraw', 'quit'] },
   { noun: 'party', where: SQUARE, subs: ['form', 'invite', 'enlist', 'accept', 'leave', 'kick', 'disband', 'transfer', 'side', 'adopt', 'assign', 'muster', 'standdown', 'list', 'show'] },
   { noun: 'chat', where: SQUARE, subs: ['list', 'join', 'leave', 'mute', 'unmute', 'who', 'make', 'on', 'rename', 'disband', 'history', 'anonymity', 'promote'] },
   { noun: 'wiki', where: SQUARE, subs: ['create', 'edit', 'read', 'history', 'diff', 'rollback', 'move', 'delete', 'undelete', 'purge', 'protect', 'preview', 'links', 'wanted', 'orphans', 'dangling', 'list'] },

@@ -110,17 +110,19 @@ export abstract class BankingControllerBase<
   /**
    * Who a fiscal act names — `reserve override … to <target>`, `treasury
    * appropriate … to <target>`: an online member by name, else a business
-   * or organization by keyword (the `job post --business` resolver).
-   * Returns the durable key its primary account is owned under.
+   * or organization by its template path (followed at the act — load on
+   * use) or by keyword among the live ones (`EmploymentApi.
+   * resolveOrganization`). Returns the durable key its primary account is
+   * owned under.
    */
-  protected static resolvePayee(asked: string): { key: string; label: string } | null {
+  protected static async resolvePayee(asked: string): Promise<{ key: string; label: string } | null> {
     const want = asked.trim();
     if (!want) return null;
     const avatar = PlayerApi.findAvatarByName(want);
     if (avatar) {
       return { key: avatar.getIdentityPath() ?? "", label: avatar.getName() ?? want };
     }
-    const org = EmploymentApi.findOrganization(want);
+    const org = await EmploymentApi.resolveOrganization(want);
     if (org) {
       const key =
         (org as { getAccountPath?: () => string }).getAccountPath?.() ??

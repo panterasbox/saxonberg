@@ -18,6 +18,9 @@ import { Position } from './Position';
 import { CompetenceBand } from '../advancement/CompetenceBand';
 import { GrammarApi } from '../../api/grammar';
 
+/** How a seat that is not hired on the spot is applied for (see {@link Opening.via}). */
+export type OpeningVia = { kind: 'ads'; ads: readonly string[] } | { kind: 'guild'; guild: string };
+
 export class Opening {
   /**
    * ⚠ A public constructor rather than the `Position.of` / `Money.of`
@@ -36,7 +39,34 @@ export class Opening {
     public readonly open: number,
     /** A label for the house, for prose. Empty when unknown. */
     public readonly houseLabel: string = '',
+    /**
+     * ⭐ How the seat is applied for when not on the spot (hiring W2): the
+     * titles of the ads it is applied for through (a reviewed seat — the
+     * ads that list it back), or the guild whose members it hires. `null`
+     * = hires on the spot.
+     */
+    public readonly via: OpeningVia | null = null,
   ) {}
+
+  /** Is the seat applied for through an ad that lists it (a reviewed seat with an ad)? */
+  public isThroughAd(): boolean {
+    return this.via?.kind === 'ads' && this.via.ads.length > 0;
+  }
+
+  /**
+   * How the seat is filled, in the words `job ads` and the sign share:
+   * *hires on the spot*, *hires members of the Moderators' Guild*, or
+   * *apply through "Shop hands"*.
+   */
+  public howFilled(): string {
+    const via = this.via;
+    if (via === null) return 'hires on the spot';
+    if (via.kind === 'guild') return `hires members of ${via.guild}`;
+    if (via.ads.length === 0) return 'reviewed';
+    const quoted = via.ads.map((t) => `"${t}"`);
+    const last = quoted.pop()!;
+    return `apply through ${quoted.length > 0 ? `${quoted.join(', ')} or ${last}` : last}`;
+  }
 
   /**
    * What the seat asks, in words — *two completed gigs*, *a competent
@@ -69,7 +99,11 @@ export class Opening {
     const pay = terms ? `, ${terms}` : '';
     const asks = this.wants();
     const plural = this.open > 1 ? ` (${String(this.open)} places)` : '';
-    return `HELP WANTED — ${what}${pay}${plural}; ${asks === 'no prerequisite' ? 'no prerequisite' : `${asks} asked`}.`;
+    // ⭐ A seat that is not hired on the spot says how it IS filled — the
+    // ad to apply through, or the guild it hires from (hiring W2). An
+    // on-the-spot card reads exactly as it always has.
+    const how = this.via === null ? '' : `; ${this.howFilled()}`;
+    return `HELP WANTED — ${what}${pay}${plural}; ${asks === 'no prerequisite' ? 'no prerequisite' : `${asks} asked`}${how}.`;
   }
 
 }

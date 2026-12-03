@@ -21,6 +21,7 @@ data:
     parcel: /world/terminus/mayfield-row/seznick-house
   positions:
     - key: agent
+      hiring: on-the-spot
       noun: letting-agent
       label: letting Seznick House's rooms
       wageRate: 0

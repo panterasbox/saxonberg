@@ -20,16 +20,19 @@ data:
         units: 64
   positions:
     - key: master
+      hiring: on-the-spot
       noun: master
       label: in the wheelhouse
       wageRate: 5
       headcount: 1
     - key: engineer
+      hiring: on-the-spot
       noun: engineer
       label: at the firebox
       wageRate: 4
       headcount: 1
     - key: deckhand
+      hiring: on-the-spot
       noun: deckhand
       label: on deck
       wageRate: 2

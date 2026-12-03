@@ -1,0 +1,7 @@
+# Told to a person appointed to a guild's membership seat by someone else
+# (hiring D5) — at once when signed in, else at the next sign-in, once. The
+# transcript's words.
+facts:
+  organization: text
+says: "You've been admitted to {{ organization }}."
+topic: system

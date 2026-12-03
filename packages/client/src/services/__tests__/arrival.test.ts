@@ -12,6 +12,9 @@ import {
   rememberProvider,
   lastProvider,
   withDoor,
+  readAdIntent,
+  captureAdIntent,
+  takeAdIntent,
 } from "../arrival";
 
 describe("readArrival — D7's table", () => {
@@ -93,5 +96,39 @@ describe("the buttons' order", () => {
     expect(lastProvider()).toBeNull();
     rememberProvider("kick");
     expect(lastProvider()).toBe("kick");
+  });
+});
+
+describe("the ad a link names (hiring D16)", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("only a well-formed ad path, by pattern", () => {
+    expect(readAdIntent("?ad=%2Ftest%2Fads%2Fmoderators-guild")).toBe("/test/ads/moderators-guild");
+    expect(readAdIntent("?ad=/test/ads/shop-hands")).toBe("/test/ads/shop-hands");
+    for (const bad of ["?ad=moderators", "?ad=/test/x/thing/y", "?ad=/test/x/ads/y;look", "?ad=/x/ads/a b", "?ad=", ""]) {
+      expect(readAdIntent(bad)).toBeNull();
+    }
+  });
+
+  it("⭐ kept through the provider's round trip, taken once, and gone from the address bar", () => {
+    window.history.replaceState({}, "", "/?from=twitch&ad=%2Ftest%2Fads%2Fmoderators-guild#fp-signin");
+    captureAdIntent();
+    expect(window.location.search).toBe("?from=twitch");
+    expect(window.location.hash).toBe("#fp-signin");
+    // The provider's return names no ad: the kept one stands.
+    window.history.replaceState({}, "", "/?auth=success");
+    captureAdIntent();
+    expect(takeAdIntent()).toBe("/test/ads/moderators-guild");
+    expect(takeAdIntent()).toBeNull();
+  });
+
+  it("a malformed ad is dropped, and never kept", () => {
+    window.history.replaceState({}, "", "/?ad=job%20quit");
+    captureAdIntent();
+    expect(window.location.search).toBe("");
+    expect(takeAdIntent()).toBeNull();
   });
 });

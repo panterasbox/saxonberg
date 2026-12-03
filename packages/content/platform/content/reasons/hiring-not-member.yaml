@@ -1,0 +1,11 @@
+# The person is not a member of the guild a seat hires from (hiring D3) —
+# the transcript's words ("Bea can't be constable at the Constabulary: it
+# hires members of the Moderators' Guild."). `who` is "You" when the
+# applicant is told, the person's name when an employer is (W3).
+facts:
+  who: text
+  position: text
+  organization: text
+  guild: text
+says: "{{ who }} can't be {{ position }} at {{ organization }}: it hires members of {{ guild }}."
+topic: shell.error

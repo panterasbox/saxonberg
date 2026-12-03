@@ -3,12 +3,11 @@
 # south through a low door: the way's own `opening:` (the steading's
 # cottage door is the exemplar) — a person stoops through it.
 # ⚠ TEST-ONLY.
-class: /platform/place/Street
+extends: /world/testbed/place/street
 data:
   shortDescription: testbed approach
   keywords: [approach, lane, testbed]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/baseline
   longDescription: |
     A short lane running north to the plaza. A hut stands to the west and a yard opens to the east. To the south a low door leads into the works.
   coords: { x: 0, y: -1, z: 0 }
