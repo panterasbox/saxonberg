@@ -29,6 +29,7 @@ import type {
   DocketRow,
   FileCaseAnswer,
   PleaAnswer,
+  SeatRate,
   VerdictAnswer,
 } from '../../../api/court';
 
@@ -337,6 +338,33 @@ export class CourtLogic extends ApiLogic {
     }
     await c.save();
     return { case: c.n, verdict: words, advice };
+  }
+
+  /* ─────────────────────────── the reversal rate (D12) ──────────────── */
+
+  /**
+   * See {@link CourtApi.reversalRates}. Nothing is lapsed here: a lapse
+   * moves no count (every case is *taken to court*, in any state). The
+   * record's old appeals are adopted first (D9, once per process) — each
+   * is an act taken to court, and a rate read before the court's first use
+   * would leave them out.
+   */
+  @CallSecurity(CourtApiCallers)
+  public async reversalRates(): Promise<SeatRate[]> {
+    if (!PersistApi.isConnected()) return [];
+    await this.adoptAppeals();
+    const bySeat = new Map<string, SeatRate>();
+    for (const c of await Case.find<Case>({ matter: 'moderation' })) {
+      const facts = await ModerationApi.holdFacts(c.entry);
+      if (facts instanceof Refusal) {
+        throw new Error(`CourtApi.reversalRates: case ${c.n}'s entry ${c.entry} is not in the moderation record`);
+      }
+      const rate = bySeat.get(facts.seat) ?? { seat: facts.seat, taken: 0, reversed: 0 };
+      rate.taken += 1;
+      if (c.state === 'decided' && (c.verdict?.outcome === 'lifted' || c.verdict?.outcome === 'varied')) rate.reversed += 1;
+      bySeat.set(facts.seat, rate);
+    }
+    return [...bySeat.values()].sort((a, b) => b.taken - a.taken || a.seat.localeCompare(b.seat));
   }
 
   /* ─────────────────────────── told once (D7) ───────────────────────── */

@@ -23,6 +23,13 @@
  *   - the told-once marks: online at once, offline at entry, at the door;
  *   - the open appeals adopted once (D9).
  *
+ * W3 — the public log: outcomes and reversal rates (D12):
+ *
+ *   - every outcome is a court row in the public log, by seat — the case
+ *     number and the outcome on the row, never the accused;
+ *   - each seat's rate: every case on its acts taken to court, the lifted
+ *     and varied ones reversed or changed; read with nobody acting.
+ *
  * ⚠ Paths are synthetic (`/test/**`): a kernel test must not name shipped
  * content (`lint:test-content`).
  */
@@ -677,6 +684,89 @@ function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string
   const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
   return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${code}`).say(facts).toString());
 }
+
+describe('W3 — the public log: outcomes and reversal rates (D12)', () => {
+  let juror: Body;
+
+  beforeEach(() => {
+    juror = makeStuffAtPath(() => new Body(), '/test/agent/juror-body');
+    juror.account = 'founder';
+    juror.setName('Founder');
+    vi.mocked(CompactApi.inJuryPool).mockImplementation(async (s) => s === founder || s === juror);
+    online = [juror, bea, cal];
+  });
+
+  const statement = 'I was quoting the bill back at him.';
+
+  /** Four cases on the constable's acts: varied, pleaded, lifted, upheld. */
+  async function fourOutcomes(): Promise<void> {
+    await muteWithProposal();
+    await as(bea, () => CourtApi.contest({ words: `1 ${statement}` }));
+    await as(juror, () => CourtApi.decide('1', 'vary', '7d'));
+    await muteWithProposal();
+    await as(bea, () => CourtApi.plead('2'));
+    const hold = (await as(constable, () =>
+      ModerationApi.act({ act: 'ban', subject: beaSubject, node: 'realm', duration: '1d', rule: 2 }),
+    )) as ActDone;
+    await as(bea, () => CourtApi.contest({ words: statement, entry: hold.entry }));
+    await as(juror, () => CourtApi.decide('3', 'lift'));
+    await muteWithProposal();
+    await as(juror, () => CourtApi.decide('4', 'uphold'));
+  }
+
+  /** What could name the accused, or what they said. */
+  const leaks = ['Bea', 'bea', 'account:bea', 'bea-1', statement];
+
+  it('⭐ each outcome is a court row in the public log, by seat — the case and outcome, never the accused', async () => {
+    await fourOutcomes();
+    const log: LogRow[] = await ModerationApi.history('public');
+    const court = log.filter((r) => r.act === 'court');
+    expect(court.map((r) => r.line).sort()).toEqual([
+      'case 1 · rule 1 · a constable · varied',
+      'case 2 · rule 1 · a constable · pleaded',
+      'case 3 · rule 2 · a constable · lifted',
+      'case 4 · rule 1 · a constable · upheld',
+    ]);
+    expect(court.map((r) => r.court).sort((a, b) => a!.case - b!.case)).toEqual([
+      { case: 1, outcome: 'varied' },
+      { case: 2, outcome: 'pleaded' },
+      { case: 3, outcome: 'lifted' },
+      { case: 4, outcome: 'upheld' },
+    ]);
+    for (const r of log.filter((l) => l.act !== 'court')) expect(r.court).toBeNull();
+    const forbidden = ['subjectKey', 'playerId', 'actorPlayerId', 'handle', 'statement', 'note', 'evidence'];
+    for (const r of court) {
+      for (const key of forbidden) expect(Object.keys(r)).not.toContain(key);
+      expect(Object.keys(r.court!).sort()).toEqual(['case', 'outcome']);
+    }
+    const text = JSON.stringify(log);
+    for (const leak of leaks) expect(text).not.toContain(leak);
+  });
+
+  it('⭐ the rate: every case on the seat\'s acts taken to court, the lifted and varied reversed or changed — read by nobody', async () => {
+    await fourOutcomes();
+    // A filed case nobody has answered is taken to court too.
+    await muteWithProposal();
+    // The web reads it anonymously: no actor in the context.
+    const rates = await CourtApi.reversalRates();
+    expect(rates).toEqual([{ seat: 'a constable', taken: 5, reversed: 2 }]);
+    const text = JSON.stringify(rates);
+    for (const leak of [...leaks, '/test/agent/juror-body', '/test/agent/constable']) expect(text).not.toContain(leak);
+  });
+
+  it('no case, no rate', async () => {
+    expect(await CourtApi.reversalRates()).toEqual([]);
+  });
+
+  it("the row says the requirements' line", () => {
+    expect(wordRow('court-seat-rate', { seat: 'a constable', taken: 12, reversed: 3 })).toBe(
+      'a constable — 12 acts taken to court · 3 reversed or changed',
+    );
+    expect(wordRow('court-seat-rate', { seat: 'the High Constable', taken: 1, reversed: 0 })).toBe(
+      'the High Constable — 1 act taken to court · 0 reversed or changed',
+    );
+  });
+});
 
 describe("W2 — the rows say the requirements' transcript", () => {
   const statement = 'I was quoting the bill back at him, read the line before it.';

@@ -96,6 +96,20 @@ export interface CaseView {
   advice: string | null;
 }
 
+/**
+ * ⭐ One seat's reversal rate (D12) — *a constable — 12 acts taken to court
+ * · 3 reversed or changed*. The seat's words and two counts: never a
+ * case, an entry or a person.
+ */
+export interface SeatRate {
+  /** The seat's words (`a constable`), as the log names it. */
+  seat: string;
+  /** Every case on this seat's acts, in any state. */
+  taken: number;
+  /** The cases the court decided *lifted* or *varied*. */
+  reversed: number;
+}
+
 /** `file`'s answer. */
 export type FileCaseAnswer = CaseFiled | Refusal;
 
@@ -219,6 +233,16 @@ export class CourtApi {
    */
   public static decide(which: string, verdict: string, duration?: string): Promise<VerdictAnswer> {
     return logic().decide(which, verdict, duration);
+  }
+
+  /**
+   * ⭐ Each seat's reversal rate, for the public log (D12): per seat, the
+   * acts taken to court (every case on its acts, in any state) and how
+   * many the court reversed or changed (decided *lifted* or *varied*).
+   * Busiest seat first. Public, and carries no person.
+   */
+  public static reversalRates(): Promise<SeatRate[]> {
+    return logic().reversalRates();
   }
 
   /**

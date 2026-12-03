@@ -358,6 +358,12 @@ export interface LogRow {
   class: SanctionClass;
   lifted: boolean;
   line: string;
+  /**
+   * The court's entry (`act: 'court'`): the case and how it ended — a
+   * number and a word, never the person (conduct rule 4); null on every
+   * other row.
+   */
+  court: { case: number; outcome: CourtOutcome } | null;
 }
 
 /**

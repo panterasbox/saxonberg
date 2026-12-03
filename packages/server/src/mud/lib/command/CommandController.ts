@@ -472,15 +472,17 @@ export abstract class CommandController<
    * multi-line answer (a docket, a list of polls) is one row per line, so a
    * line's words are the row's and the controller only picks which rows.
    * A row that will not word is a defect, never a quiet skip (P3).
+   * `lead` is what comes before the rows in the same result (the public
+   * log's entries above its seats' rates); none by default.
    */
-  protected async sayRows(context: CommandContext, lines: readonly ReasonLine[]): Promise<void> {
+  protected async sayRows(context: CommandContext, lines: readonly ReasonLine[], lead: Mml = Mml.text('')): Promise<void> {
     const worded: Mml[] = [];
     for (const { reason, facts } of lines) {
       const w = await CommandApi.wordReason(reason, facts);
       if (w === null) throw new Error(`${this.constructor.name}: the row '${reason}' did not word`);
       worded.push(w.line);
     }
-    const body = worded.reduce<Mml>((all, line) => Mml.compose`${all}\n${line}`, Mml.text(''));
+    const body = worded.reduce<Mml>((all, line) => Mml.compose`${all}\n${line}`, lead);
     MessageApi.scene(context.commandGiver).topic('shell.result').toSelf(Mml.compose`${body}\n`).send();
   }
 

@@ -342,7 +342,11 @@ export interface PublicModerationRow {
   entry: number;
   /** When it was recorded, epoch ms. */
   at: number;
-  /** `delete · mute · emote-only · eject · ban · slow`. */
+  /**
+   * `delete · mute · emote-only · eject · ban · slow`; an override of
+   * automod (`release · false-positive · dismiss · tune`); or `court` — the
+   * court's entry on an act (a plea, a verdict, a lapse; see `court`).
+   */
   act: string;
   /** The seat's words (`the High Constable`). */
   seat: string;
@@ -357,6 +361,31 @@ export interface PublicModerationRow {
   lifted: boolean;
   /** The sentence the log reads. */
   line: string;
+  /**
+   * The court's entry (`act: "court"`): the case number and how it ended —
+   * never the person; null on every other row.
+   */
+  court: PublicCourtOutcome | null;
+}
+
+/** ⭐ How the court ended a case, as the public log reads it (`case 7 · … · varied`). */
+export interface PublicCourtOutcome {
+  case: number;
+  outcome: "pleaded" | "upheld" | "lifted" | "varied" | "lapsed";
+}
+
+/**
+ * ⭐ One seat's reversal rate (`GET /api/moderation/rates`, anonymous) —
+ * *a constable — 12 acts taken to court · 3 reversed or changed*. The
+ * seat's words and two counts; never a case, an entry or a person.
+ */
+export interface PublicSeatRate {
+  /** The seat's words (`a constable`). */
+  seat: string;
+  /** Every case on this seat's acts, in any state. */
+  taken: number;
+  /** The cases the court decided *lifted* or *varied*. */
+  reversed: number;
 }
 
 /** One rule of the conduct code, as served publicly. Numbers are never reused. */

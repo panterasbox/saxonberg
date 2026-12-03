@@ -46,6 +46,13 @@
  *   `help conduct`: filing, pleading, contesting, deciding, lapsing — no
  *   `conduct appeal`).
  *   ⚠ Written, NOT run in W2 (D14).
+ * - **W3** — the log half of step 6 (`conduct log` shows case N's outcome
+ *   by seat, never Bea, and the constable seat's rate under it counts it)
+ *   and step 17 (signed out, the web's log and rates routes: every
+ *   outcome by seat, the rate counting the run's cases, no accused name
+ *   and no statement). The rate is a running total, so the run reads its
+ *   baseline first.
+ *   ⚠ Written, NOT run in W3 (D14).
  *
  * People: the founder (the jury pool's founding pool of one, the High
  * Constable ex officio, the host), Iffy (a constable, hired from the
@@ -166,10 +173,44 @@ let holdN = 0;
 /** Step 3's jury poll, opened by the contest. */
 let juryPoll = 0;
 
+/** The statements this run puts on the record — none may reach the public log. */
+const STATEMENTS = [
+  'I was quoting the bill back at him, read the line before it.',
+  'it was a quote',
+  'the ban was for the wrong person — that was my brother',
+];
+
+/** The cases step 17 reads in the public log: step 9's lapse, step 7's plea, step 8's lift. */
+let lapsedCase = 0;
+let pleadedCase = 0;
+let liftedCase = 0;
+
+/** One seat's reversal rate as the web serves it. */
+interface SeatRate {
+  seat: string;
+  taken: number;
+  reversed: number;
+}
+
+/** The constable seat's rate, signed out — zero when no case has been on its acts yet. */
+async function constableRate(): Promise<SeatRate> {
+  const res = await fetch(`${SERVER_URL()}/api/moderation/rates`, { credentials: 'omit' });
+  expect(res.status).toBe(200);
+  const rates = (await res.json()) as SeatRate[];
+  return rates.find((r) => r.seat === 'a constable') ?? { seat: 'a constable', taken: 0, reversed: 0 };
+}
+
+/** A rate in the log's words (the `court-seat-rate` row's). */
+const rateLine = (r: SeatRate): string =>
+  `${r.seat} — ${r.taken} act${r.taken === 1 ? '' : 's'} taken to court · ${r.reversed} reversed or changed`;
+
+/** The constable seat's rate before this run (the record is kept across runs). */
+let baseline: SeatRate = { seat: 'a constable', taken: 0, reversed: 0 };
+
 /** The building a place ban holds (the testbed's, as the moderation drive uses). */
 const BUILDING_EXTENT = '/world/testbed/building';
 
-suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, contest, decide, the jury, the notices', () => {
+suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, contest, decide, the jury, the notices; W3: the public log', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('court-iffy');
@@ -185,6 +226,7 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     expectOk(await founder.cmd(`house appoint ${iffyName} to member at ${GUILD}`));
     expectOk(await founder.cmd(`house appoint ${iffyName} to constable at ${CONSTABULARY}`));
     await founder.cmd('testharness sanction-clock clear');
+    baseline = await constableRate();
   }, 300_000);
 
   afterAll(async () => {
@@ -249,7 +291,7 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
   it('step 3 [instant · player] — Bea contests case N: on the record; Cal now reads *Bea* on the docket; `poll` lists the jury\'s poll, tallies hidden; the founder and Iffy were told', async () => {
     founder.clearCaptures();
     iffy.clearCaptures();
-    const statement = 'I was quoting the bill back at him, read the line before it.';
+    const statement = STATEMENTS[0]!;
     const contested = await say(bea, `court contest ${caseN} ${statement}`);
     expectOk(contested.r);
     expect(contested.text, contested.text).toContain(
@@ -334,6 +376,20 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     note(`5 green: case ${caseN} varied to 7 days with the jury's advice; poll ${juryPoll} closed; Bea and Iffy told`);
   }, 120_000);
 
+  it('step 6 [instant · player] (log half) — `conduct log` shows case N\'s outcome by seat, never Bea; the constable seat\'s rate under it counts it', async () => {
+    const log = await say(cal, 'conduct log', 1_000);
+    expectOk(log.r);
+    expect(log.text, log.text).toContain('The moderation log, newest first');
+    expect(log.text, log.text).toContain(`case ${caseN} · rule 1 · a constable · varied`);
+    expect(log.text, '⛔ the log never names the accused').not.toContain(beaName);
+    expect(log.text, '⛔ nor what they said').not.toContain(STATEMENTS[0]!);
+    // Case N is the only case on a constable's acts this run so far: taken
+    // to court, and varied — reversed or changed.
+    const rate = { seat: 'a constable', taken: baseline.taken + 1, reversed: baseline.reversed + 1 };
+    expect(log.text, log.text).toContain(rateLine(rate));
+    note(`6 (log half) green: conduct log reads case ${caseN} varied by seat, never Bea; "${rateLine(rate)}"`);
+  }, 120_000);
+
   it('step 10 [instant · player] — the court\'s refusals: Bea decides; Cal pleads Bea\'s case; deciding a decided case; `--entry` on someone else\'s entry; `conduct appeal` is gone', async () => {
     const notJury = await say(bea, `court decide ${caseN} uphold`);
     expect(reasonOf(notJury.r), JSON.stringify(notJury.r.notes)).toBe('court-only-jury');
@@ -383,12 +439,13 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/Asked the court for 1 day: case \d+\./);
     const lapsing = caseOf(act.text);
+    lapsedCase = lapsing;
     liveMutes.push(entryOf(act.text));
     await cal.listen(1_000).catch(() => '');
     expect(heard(cal), heard(cal)).toContain(`A moderator asked the court to make your hold a sentence: case ${lapsing}`);
 
     // ⭐ The step's case is CONTESTED (W2): the jury's poll opens.
-    const contested = await say(cal, `court contest ${lapsing} it was a quote`);
+    const contested = await say(cal, `court contest ${lapsing} ${STATEMENTS[1]}`);
     expectOk(contested.r);
     expect(contested.text, contested.text).toContain(`Contested. Your statement is on the record; the court will decide case ${lapsing}.`);
     const viewOpen = await say(bea, `court case ${lapsing}`);
@@ -449,6 +506,7 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     expectOk(act.r);
     expect(act.text, act.text).toMatch(/Asked the court for 14 days: case \d+\./);
     const pleaCase = caseOf(act.text);
+    pleadedCase = pleaCase;
     const banEntry = entryOf(act.text);
     liveBans.push(banEntry);
 
@@ -500,11 +558,12 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     expect(refused.text, refused.text).toMatch(/You are banned from .+ by a constable \(rule 2\)/);
     expect(refused.text, refused.text).toMatch(new RegExp(`To contest, type .?court contest --entry ${banEntry} `));
 
-    const contested = await say(bea, `court contest --entry ${banEntry} the ban was for the wrong person — that was my brother`);
+    const contested = await say(bea, `court contest --entry ${banEntry} ${STATEMENTS[2]}`);
     expectOk(contested.r);
     const line = new RegExp(`Contested your hold \\(entry ${banEntry}\\): case (\\d+)\\. Your statement is on the record\\.`);
     expect(contested.text, contested.text).toMatch(line);
     const placeCase = Number(line.exec(contested.text)![1]);
+    liftedCase = placeCase;
     const view = await say(cal, `court case ${placeCase}`);
     expect(view.text, view.text).toMatch(new RegExp(`Case ${placeCase} — ${beaName}, banned from .+ \\(rule 2\\) by a constable\\. Contested\\.`));
     expect(view.text, view.text).toContain('Evidence: no line cited.');
@@ -522,6 +581,44 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     expect(eject.text, eject.text).not.toContain('Asked the court');
     note(`8 green: place ban ${banEntry} contested by --entry as case ${placeCase}; lifted; Bea back in; eject took no --propose`);
   }, 180_000);
+
+  it('step 17 [instant · player] — signed out, the web\'s log shows the case outcomes by seat and the rates count them; no accused name, no statement', async () => {
+    const res = await fetch(`${SERVER_URL()}/api/moderation/log`, { credentials: 'omit' });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('set-cookie'), 'anonymous').toBeNull();
+    const rows = (await res.json()) as Array<{ act: string; line: string; court: { case: number; outcome: string } | null }>;
+    const court = rows.filter((r) => r.act === 'court');
+    const lines = court.map((r) => r.line);
+    for (const line of [
+      `case ${caseN} · rule 1 · a constable · varied`,
+      `case ${lapsedCase} · rule 2 · a constable · lapsed`,
+      `case ${pleadedCase} · rule 2 · a constable · pleaded`,
+      `case ${liftedCase} · rule 2 · a constable · lifted`,
+    ]) {
+      expect(lines, line).toContain(line);
+    }
+    expect(court.find((r) => r.court?.case === pleadedCase)?.court).toEqual({ case: pleadedCase, outcome: 'pleaded' });
+
+    const rates = await fetch(`${SERVER_URL()}/api/moderation/rates`, { credentials: 'omit' });
+    expect(rates.status).toBe(200);
+    const served = (await rates.json()) as SeatRate[];
+    for (const r of served) expect(Object.keys(r).sort(), '⭐ a seat and two counts').toEqual(['reversed', 'seat', 'taken']);
+    // This run took four cases on a constable's acts to court (varied,
+    // lapsed, pleaded, lifted); two were reversed or changed.
+    const constable = served.find((r) => r.seat === 'a constable');
+    expect(constable, JSON.stringify(served)).toEqual({
+      seat: 'a constable',
+      taken: baseline.taken + 4,
+      reversed: baseline.reversed + 2,
+    });
+
+    const text = JSON.stringify({ rows, served });
+    for (const name of [beaName, calName]) expect(text, '⛔ never the accused').not.toContain(name);
+    for (const said of STATEMENTS) expect(text, '⛔ never a statement').not.toContain(said);
+    for (const key of ['subjectKey', 'playerId', 'handle', 'statement']) expect(text).not.toContain(`"${key}"`);
+    expect((await fetch(`${SERVER_URL()}/api/moderation/rates?seat=constable`, { credentials: 'omit' })).status).toBe(400);
+    note(`17 green: signed out, the log reads cases ${caseN}/${lapsedCase}/${pleadedCase}/${liftedCase} by seat; "${rateLine(constable!)}"; no name, no statement`);
+  }, 120_000);
 
   /** Step 11's poll — step 12 and step 10's poll half refuse on it. */
   let pollN = 0;

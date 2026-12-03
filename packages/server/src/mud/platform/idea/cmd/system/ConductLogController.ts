@@ -6,14 +6,15 @@
  *
  * Input and output only: one `ModerationApi.history` read, laid out. The
  * subcommand chooses the view; the projection — what a row may carry — is
- * the record's.
+ * the record's. Under the public log, each seat's reversal rate (court
+ * D12), worded by its row: the court's read, which carries no person.
  */
 
-import { CommandController } from '../../../../lib/command/CommandController';
+import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
-import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { ModerationApi } from '../../../../api/moderation';
+import { CourtApi, type SeatRate } from '../../../../api/court';
 
 interface LogModel extends CommandModel {
   before?: number;
@@ -23,6 +24,11 @@ export default class ConductLogController extends CommandController<LogModel> {
   /** Which read this subcommand is. */
   protected view(): 'public' | 'mine' {
     return 'public';
+  }
+
+  /** The seats' reversal rates shown under this read: the public log's (court D12). */
+  protected rates(): Promise<SeatRate[]> {
+    return CourtApi.reversalRates();
   }
 
   async execute(model: LogModel, context: CommandContext): Promise<void> {
@@ -42,9 +48,10 @@ export default class ConductLogController extends CommandController<LogModel> {
         lines.push(`#${r.entry} · ${new Date(r.at).toISOString().slice(0, 16).replace('T', ' ')} · ${r.line}`);
       }
     }
-    MessageApi.scene(context.commandGiver)
-      .topic('shell.result')
-      .toSelf(Mml.text(`\n${lines.join('\n')}\n`))
-      .send();
+    const rates: ReasonLine[] = (await this.rates()).map((r) => ({
+      reason: 'court-seat-rate',
+      facts: { seat: r.seat, taken: r.taken, reversed: r.reversed },
+    }));
+    return this.sayRows(context, rates, Mml.text(`\n${lines.join('\n')}`));
   }
 }

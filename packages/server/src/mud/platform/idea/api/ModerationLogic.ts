@@ -2056,6 +2056,7 @@ async function logRowOf(sanction: Sanction): Promise<LogRow> {
     class: sanction.classOf(),
     lifted: sanction.isLifted(),
     line: sanction.publicLine(where),
+    court: null,
   };
 }
 
@@ -2100,7 +2101,7 @@ const FLAG_WORDS: Readonly<Record<string, string>> = {
  */
 async function overrideRowOf(row: ModerationEvent, flags: ReadonlyMap<number, ModerationEvent>): Promise<LogRow | null> {
   const seat = seatWords(row.seat);
-  const base = { entry: row.n, at: row.at, seat, rule: null, until: null, class: 'hold' as const, lifted: false };
+  const base = { entry: row.n, at: row.at, seat, rule: null, until: null, class: 'hold' as const, lifted: false, court: null };
   if (row.kind === 'tune' && row.setting) {
     const dialName = row.setting.key.startsWith(AUTOMOD_PREFIX) ? row.setting.key.slice(AUTOMOD_PREFIX.length) : row.setting.key;
     const to = row.setting.to === null ? 'back to its setting' : `to ${row.setting.to}`;
@@ -2178,6 +2179,7 @@ async function courtRowOf(row: ModerationEvent, acts: ReadonlyMap<number, Sancti
     class: act.classOf(),
     lifted: act.isLifted(),
     line: `case ${row.court.case} · ${rule} · ${act.seatLabel()} · ${row.court.outcome}`,
+    court: { case: row.court.case, outcome: row.court.outcome },
   };
 }
 
