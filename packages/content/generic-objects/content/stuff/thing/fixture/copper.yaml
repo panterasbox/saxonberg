@@ -1,6 +1,12 @@
 # The copper — ⭐ a wash boiler set in brick over its own fire (cleanliness
 # D28). The laundry's and the bathhouse's hot water: what you draw from it,
 # or a tub is filled from, comes hot while its fire is in.
+#
+# ⭐ The fire is a real one (thing-rows W5, G4): it ships FUELED and LIT —
+# a full bed of split oak — and burns it down at its power; then it is out,
+# the water cools to the room, and there is no hot wash until somebody
+# stokes and lights it. Nobody does yet (R14). Its held heat is the old
+# wash-hot 330 K: a copper you can wash in, not a boiling one.
 class: /platform/thing/Copper
 data:
   shortDescription: copper
@@ -12,6 +18,11 @@ data:
     water inside is never far off the boil.
   interiorBulk: true
   interiorMaterial: /stuff/idea/material/bulk/water
-  heatsToK: 330
+  lit: true
+  burnTemperatureK: 330
+  maxBurnPowerW: 3000
+  fuelCapacityKg: 20
+  fuelBed:
+    /stuff/idea/material/wood/oak: 20
   fixedInPlace: true
   mass: 300

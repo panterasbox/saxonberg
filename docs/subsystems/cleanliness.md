@@ -308,8 +308,11 @@ hygienic one.
 - **`order bath`** / **`bathe`** — `Hygiene.bathe(spec, s)`: every part of
   the body washed, then `immerse` (bathe dressed and your clothes soak),
   then `ThermalRegulation.exchangeWithWater` (B29). A `Tub` holds water; a
-  `Copper` is a boiler over its own fire (B30); a shore answers through its
-  one draw (frozen refuses).
+  `Copper` is a boiler over its own fire (B30) — a real one since thing-rows
+  W5 (`Burner` + `Flued` + `SpaceHeating` over the `WaterFixture`): it ships
+  fueled and lit, holds its water wash-hot (330 K) while the bed lasts, and
+  goes cold when it is burnt out, until somebody stokes and lights it; a
+  shore answers through its one draw (frozen refuses).
 - **A bath at home** (B41) — the bathroom archetype's tub has a real brass
   tap beside it (`bath-tap`, a cold `WaterFixture` on the house's water):
   `fill tub from bath tap`, `bathe`. Hot water is a copper's, and whether a
@@ -343,8 +346,11 @@ hut, the shop floor, the lavoir, the bathhouse rooms.
 - Airing samples daylight in two-hour steps at the read.
 - Light-strike and pests are sampled once per freshness reconcile.
 - The house's soap is not spent by a paid wash (B28) — a paid BATH spends
-  it, the bath's own act (B45); the copper's fire is the house's
-  abstraction (B30).
+  it, the bath's own act (B45). ⚠ The copper's fire is no longer an
+  abstraction (thing-rows W5, G4): it burns its bed down, and nobody stokes
+  it yet — once it is out the laundress and the attendant wash in cold
+  water (the wash tiers down; it does not refuse). The shipped `stokes`
+  brain is the attach point.
 
 ## Where the logic lives (review, B45–B48)
 
