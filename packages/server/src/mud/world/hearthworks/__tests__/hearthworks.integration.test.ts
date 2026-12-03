@@ -94,6 +94,9 @@ function firewood(where: Location, massKg: number, wet = false): Fuel {
     f.setReserve(
       new Reserve('fuel', Quantity.of(100, '%'), Quantity.of(100, '%'), 'combustion', null),
     );
+    // ⭐ Seasoned: a `Fuel` holds its own water and defaults to as cut
+    // (thing-rows W5). Firewood arrives dry — the firewood kind's seed.
+    f.seedDryness(1);
     return f;
   });
   // move first, then stamp temperature so the container restamp doesn't win.
