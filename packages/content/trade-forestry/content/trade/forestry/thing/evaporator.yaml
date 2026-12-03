@@ -18,7 +18,7 @@
 # does — which is the first time in the game a trade's fuel and its
 # feedstock are the same acre. Nothing enforces that; it is just where
 # the arch is.
-class: /platform/thing/Oven
+class: /platform/thing/Hearth
 data:
   shortDescription: sugaring arch
   keywords: [evaporator, arch, hearth, fire, "sugaring arch"]

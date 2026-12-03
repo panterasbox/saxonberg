@@ -16,15 +16,16 @@
  * `Oven` and `Kiln` do not, and the envelope narrows a room's contents
  * with `MixinApi.isSpaceHeating` without ever naming a class.
  *
- * Composition: `SpaceHeating + Burner + LightSource + Reserved +
- * Thermal + Placing` over a `Thing`.
+ * Composition: `SpaceHeating` over a {@link Hob} (a flued fire you set a
+ * pot on: `Flued + Placing` over the firebox chain).
  *
  *  - **`SpaceHeatingMixin` outermost**, so it can read the furnace face:
  *    a fire that has gone out warms nothing, and that should not take a
  *    second flag to say.
- *  - **`PlacingMixin`**, because a pot stands ON a hearth. ⚠ NOT
+ *  - **The hob's `PlacingMixin`**, because a pot stands ON a hearth. ⚠ NOT
  *    `Container`: a hearth is not a chamber you put things inside, and
- *    that is the whole difference between it and an oven.
+ *    that is the whole difference between it and an oven. A sealed gas
+ *    vessel set on it is its fuel (`Hob.fuelSlot()`).
  *
  * Everything else is the mixins': the fuel Reserve that drains against
  * game time, the reconcile-on-read so an unattended fire burns down
@@ -34,10 +35,8 @@
  * A commons object: a second inn's fireplace is a ROW.
  */
 
-import Firebox from '../../lib/fire/Firebox';
-import { PlacingMixin } from '../../lib/spatial/Placing';
+import Hob from '../../lib/fire/Hob';
 import { SpaceHeatingMixin } from '../../lib/thermal/SpaceHeating';
-import { FluedMixin } from '../../lib/fire/Flued';
 
 /**
  * Hearth dials. Playtest-tuned, not plan decisions.
@@ -60,13 +59,14 @@ const HEARTH = {
   MAX_BURN_POWER_W: 6000,
 } as const;
 
-// ⭐ A firebox that warms the ROOM — `SpaceHeating` composed OUTSIDE
+// ⭐ A hob that warms the ROOM — `SpaceHeating` composed OUTSIDE
 // the chain, which is exactly the difference between a hearth and a
 // forge: a lit forge heats what you put in it, a lit hearth heats the
 // air. The difference is composed, not dialled.
-// ⭐ And a FLUE (cleanliness D18): a hearth indoors soots its chimney, and
-// a foul one catches under a roaring fire. A brazier is the flueless one.
-const HearthBase = FluedMixin(SpaceHeatingMixin(PlacingMixin(Firebox)));
+// ⭐ And the hob's FLUE (cleanliness D18): a hearth indoors soots its
+// chimney, and a foul one catches under a roaring fire. A brazier is the
+// flueless one.
+const HearthBase = SpaceHeatingMixin(Hob);
 
 export default class Hearth extends HearthBase {
   /**

@@ -181,10 +181,12 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
 - ⭐⭐ **`lib/fire/Firebox` — a BUILT-IN fire**, and the class the six
   hand-written copies of one chain turned out to be:
   `Burner(LightSource(Reserved(Thermal(Thing))))`. `Firebox` IS that chain
-  and nothing else; `Oven` adds `Container` + `Placing` (it encloses what
-  it heats); `Hearth` adds `SpaceHeating` + `Placing` (it warms the air,
-  which a forge does not); `Campfire` adds `Postured` + `Slotted` (it
-  seats you); `SmeltingFurnace` is `Container(Forge)`; `CharcoalPit` is
+  and nothing else; ⭐ `lib/fire/Hob` is `Flued(Placing(Firebox))` — a flued
+  fire you set a pot on (thing-rows D7) — and `Oven` adds `Container` to it
+  (it encloses what it heats) while `Hearth` adds `SpaceHeating` (it warms
+  the air, which a forge does not); `Brazier` is the flueless
+  `SpaceHeating(Placing(Firebox))` and `Campfire` adds `Postured` +
+  `Slotted` to it (it seats you); `SmeltingFurnace` is `Container(Forge)`; `CharcoalPit` is
   `Container(Firebox)`. ⚠ The composition ORDER is load-bearing and the
   suites know it: `Burner` outermost so ignite/douse see the composed
   answers through `super`, `Thermal` innermost because the fuel's heat is
@@ -322,11 +324,13 @@ this a forge* — the tell of a mixin on the wrong host. `Hearth` and
 narrows a room's contents with `MixinApi.isSpaceHeating` and nothing
 anywhere names a class.
 
-`platform/thing/Hearth` is the commons object — `SpaceHeating + Furnace
-+ LightSource + Reserved + Thermal + **Placing**`. ⚠ Placing and not
+`platform/thing/Hearth` is the commons object — `SpaceHeating` over a
+`Hob` (the flued firebox chain + **Placing**). ⚠ Placing and not
 Container: you put a thing *into* an oven and stand a thing *on* a
-hearth, which is the whole difference. `stove.yaml` and `brazier.yaml`
-are ROWS on the same class.
+hearth, which is the whole difference. `stove.yaml` is a ROW on the same
+class; the brine hearth, the sugar arches, the Jamaica train and the
+forestry evaporator are hearths too since thing-rows W5 (each was an `Oven`
+nothing went in). `brazier.yaml` is a `Brazier` (no flue).
 
 ### A lamp is a small furnace with a light on it
 
@@ -630,7 +634,8 @@ cracks it at broken (a `crack` flaw — it holds nothing).
 
 ## ⭐⭐ An oven on a pipe (the drilling build, 2026-10)
 
-`Oven.fuelSlot()` answers with the interior of a **sealed vessel of
+`Hob.fuelSlot()` (`Oven`'s until thing-rows W5 moved it to the rung under
+both an oven and a hearth) answers with the interior of a **sealed vessel of
 something that burns, standing ON it**. Everything else follows from the
 burner substrate with no further code: fuel mass off the slot's litres
 and the material's density, energy off its heat of combustion,
@@ -638,13 +643,14 @@ and the material's density, energy off its heat of combustion,
 tank is coupled — *the fire is on the pipe; take the bladder off to burn
 wood.* A row opts in with `placements: [on]`.
 
-⚠⚠ **Why `Oven` and not `Firebox`.** A `Retort` is a Firebox that is
+⚠⚠ **Why `Hob` and not `Firebox`.** A `Retort` is a Firebox that is
 also a `Placing` host, and what is placed on a retort is its **product**
 — the condenser, the gasometer the volatiles run into. On `Firebox` the
 hook would need a guard to tell a fuel vessel from a product vessel, and
 **a guard that re-narrows the host set is the tell that the host is
-wrong.** On `Oven` it needs none: a sealed vessel of something flammable
-standing on a cooking fire is fuel, which is true of every oven.
+wrong.** On `Hob` it needs none: a sealed vessel of something flammable
+standing on a cooking fire is fuel, which is true of every oven and
+hearth.
 
 ⭐ A **drained** coupled tank is a fire with **no fuel**, not a fire that
 falls back to the bed. Silently reverting to the cordwood would make
@@ -666,7 +672,7 @@ PROTOCOL; it is not a pump. See [pump.md](./pump.md).
 
 ## Cleanliness: the flue, the products, the limits (2026-10-17)
 
-- `FluedMixin` on `Hearth` and `Oven` (⛔ not `Firebox`; the `Brazier` is
+- `FluedMixin` on `Hob`, under `Hearth` and `Oven` (⛔ not `Firebox`; the `Brazier` is
   its own flueless class): soot by kg burnt × incompleteness; a foul flue
   under a roaring fire catches. `sweep hearth with flue brush` clears it;
   `rake hearth` rakes the grate's ash (`Burner.rakePlan` → `rakeGrate` —

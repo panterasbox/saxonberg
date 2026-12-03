@@ -103,7 +103,8 @@ deferred seam, not an omission.
 
 `Oven` composes **both** `ContainerMixin` and `PlacingMixin` (a range is
 a firebox you put a loaf in *and* a plate you stand a pot on — the
-shipped kitchen-range row's prose already said so); `Campfire` composes
+shipped kitchen-range row's prose already said so) — the `Placing` is its
+`Hob`'s, which `Hearth` shares; `Brazier` and `Campfire` compose
 `PlacingMixin`. `Firebox` and `Kiln` compose neither: a forge is not a
 chamber, and its Meltable path is the radiant one.
 

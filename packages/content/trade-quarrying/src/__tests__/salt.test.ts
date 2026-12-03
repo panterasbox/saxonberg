@@ -142,13 +142,13 @@ describe('the two apparatuses are ROWS, and neither is a class', () => {
     expect(d.interiorBulk).toBe(true);
   });
 
-  it('⭐⭐ the brine hearth is an `Oven`, and that IS the coupling', () => {
-    // `Oven` already composes `ContainerMixin`, so the pan goes IN the hearth,
-    // and `ThermalMixin.heatSourceK()` already reads a thing's container for a
-    // lit furnace. So brine over a fire reads the fire's temperature with no
-    // new class, no new coupling and no new verb.
+  it('⭐⭐ the brine hearth is a `Hearth` the pan stands ON, and that IS the coupling', () => {
+    // A hearth is a hob: the pan stands on it, and `ThermalMixin.heatSourceK()`
+    // already reads a thing's support for a lit furnace. So brine over a fire
+    // reads the fire's temperature with no new class, no new coupling and no
+    // new verb. (An `Oven` the pan went IN until thing-rows W5.)
     const hearth = row(`${PACK}content/trade/quarrying/thing/brine-hearth.yaml`);
-    expect(hearth.class).toBe('/platform/thing/Oven');
+    expect(hearth.class).toBe('/platform/thing/Hearth');
     const d = (hearth.data ?? {}) as Record<string, unknown>;
     // ⚠ Modest on purpose: hot enough to boil hard, nowhere near a kiln. A
     // brine hearth cannot burn lime, and saying so costs one number.

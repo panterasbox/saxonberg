@@ -81,12 +81,12 @@ describe('⭐⭐⭐ the brine meets the pan by TAG', () => {
 
   it('the pan is a MaturingMixin vessel and the hearth is the heat', () => {
     // ⚠ The mechanism is on the VESSEL, not on the fire — which is why
-    // the pan in a lit hearth reconciles on read and nothing drives it.
+    // the pan on a lit hearth reconciles on read and nothing drives it.
     // ⭐ (ceramics W8) A `SaltPan`: maturing AND a mold, the crop kept.
     const pan = row(`${QUARRYING}thing/salt-pan.yaml`);
     expect(pan.class).toBe('/trade/quarrying/thing/SaltPan');
     const hearth = row(`${QUARRYING}thing/brine-hearth.yaml`);
-    expect(hearth.class).toBe('/platform/thing/Oven');
+    expect(hearth.class).toBe('/platform/thing/Hearth');
   });
 });
 

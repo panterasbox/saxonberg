@@ -3,7 +3,7 @@
 # twenty litres of water boiled off an hour, which is a working copper's
 # pace. Burnt at 470 K so a pan on it can reach the strike (395 K) and go
 # past it — nothing in the fire stops a boiler who is not watching.
-class: /platform/thing/Oven
+class: /platform/thing/Hearth
 data:
   shortDescription: sugar arch
   keywords: [arch, firebox, fire, hearth, "sugar arch"]

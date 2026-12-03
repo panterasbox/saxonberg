@@ -20,11 +20,9 @@
  * of the few objects that delivers both.
  */
 
-import Firebox from '../../lib/fire/Firebox';
-import { PlacingMixin } from '../../lib/spatial/Placing';
+import Brazier from './Brazier';
 import { SlottedMixin } from '../../lib/slot/Slotted';
 import { PosturedMixin } from '../../lib/slot/Postured';
-import { SpaceHeatingMixin } from '../../lib/thermal/SpaceHeating';
 
 // ⭐ `PlacingMixin`: a pot rests ON a fire. What rests on a lit campfire
 // takes its held temperature as its ambient (`ThermalMixin.restamp`).
@@ -33,13 +31,19 @@ import { SpaceHeatingMixin } from '../../lib/thermal/SpaceHeating';
 // warmth. Outdoors that changes nothing — a sky-exposed scope has no
 // envelope to warm, and that is the ENVELOPE's rule rather than a guard
 // here — but a campfire lit inside four walls now warms the walls, which
-// is what an open fire does. The practicum's brazier is a Campfire row,
-// and it is in a cell.
-// ⭐ A firebox that warms the room AND seats you round it — the log
-// seats are `Postured` + `Slotted`, and they are the only thing that
-// makes a campfire not a hearth outdoors.
-const CampfireBase = SpaceHeatingMixin(
-  PosturedMixin(SlottedMixin(PlacingMixin(Firebox))),
-);
+// is what an open fire does.
+// ⭐ A BRAZIER you sit round (thing-rows D7) — the flueless fire that warms
+// the room and takes a pot, plus the log seats (`Postured` + `Slotted`),
+// which are the only thing that makes a campfire not a brazier. The
+// practicum's banked brazier was a Campfire row with no seats to sit on; it
+// is a `Brazier` row now.
+const CampfireBase = PosturedMixin(SlottedMixin(Brazier));
 
-export default class Campfire extends CampfireBase {}
+export default class Campfire extends CampfireBase {
+  /**
+   * A campfire ships alight — `BurnerMixin.lit`'s own default, which
+   * `Brazier` (cold) overrides. `lint:light-sources` (g) makes every row
+   * say which it means anyway.
+   */
+  public override lit = true;
+}
