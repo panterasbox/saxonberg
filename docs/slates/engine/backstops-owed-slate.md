@@ -107,6 +107,12 @@ heat budget, the places it may use and the towns' commons, and
   clock jumps *"because the winter world froze them"* (build-1), on top of
   the soak drives that dress their characters in a greatcoat. Each such
   workaround hides a newcomer's winter rather than answering it.
+  The same goes for sleep: !771's place-rows drive logs its bodies out
+  across jump steps. A body left online for ~36 game hours fell asleep, and
+  `analyze` then answered *"I don't understand"* (build-2, 2026-12-02).
+  Whether a sleeper may analyze is a design call. *"I don't understand"* is
+  not an honest refusal either way: the verb exists, so the refusal should
+  say the body is asleep.
 - **The tinker's round has no fire of its own**: his `stokes` duty went with
   the first-burner fallback (he lit the smelter's).
 - **Off-shift clothes** (D14): a seat's kit stays on while the seat is
