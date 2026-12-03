@@ -37,7 +37,9 @@ The Teleport Authority's terminals are how you cross the world in one step.
 - `register` — at a terminal you'll want to come back to, write it onto your travel pass so you can `teleport` straight
   back later.
 
-Your phone shows the terminal your pass — you don't need anything else. To come home, ride back to **The Pantera's Box
+Your phone shows the terminal your pass — you don't need anything else. Your pass already knows the lounge and the
+terminal in the city, so you can ride between them from your first minute, and **those hops are free**. The lounge's
+terminal sends you out; to come home, find **Gate A** in the city's terminal and ride back to **The Pantera's Box
 Lounge**.
 
 Next: [[guide:you-and-your-character|You and your character]].
