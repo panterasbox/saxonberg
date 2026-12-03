@@ -381,6 +381,11 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   nothing (its tally is hidden — nothing anyone sees moved).
 - **D25 — The two panels show at most three rows each** (W4): the lower third is one fixed height; a fourth contested
   case or open poll waits for a row to leave. Weights and turns follow the neighbors (Court Day 2 · 20 s, poll 2 · 18 s).
+- **D26 — The walk reads Rodney on a real feed, and Rodney carries test hooks** (W5): `court-day`, `court-day-case`,
+  `poll-panel`, `poll-row` and `crawl` are `data-testid`s on Rodney's renderers; the walk pins each panel with `?pin=`.
+  Rodney takes its broadcast token from the environment only, so the walk needs `RODNEY_URL` served with
+  `VITE_BROADCAST_TOKEN` issued to the founder beforehand (`rodney token` would replace it, so the walk never issues
+  one); without `RODNEY_URL` the overlay half is skipped and said.
 
 ---
 
@@ -617,6 +622,15 @@ hangs every `tsx` script (`lint:*`, `test:near`) at 0% CPU: run them with `NODE_
   `governance.md` (the pool's second asker), `livestream.md`/`streaming.md` (the two rows, the event), api-normalization
   Part 8 (C6). The `CLAUDE.md` map lines are the sweep's.
 - **Commit:** `test(court): the drive and the walk` — then the full suite, once, and the MR.
+
+**✅ done (W5 — `99ff2b062c`).** All 17 blocking steps are driven in `court.dirty.wire.test.ts` (each `it` named by its
+step), typechecked, not run (D14 — the orchestrator runs it). Step 16 sets up its own open contested case (Dee), a
+lapsed case with the clock left moved, and a notice owed to a signed-out Eve, and proves the secret votes survived by
+the verdict's advice after the restart. B2 tightening: Dee linked; step 7's *no verdict line* checked against step 8's
+lift arriving on the ticker; `mod eject --propose` must be refused as an unknown option; the no-statement,
+vary-with-no-duration and court's-poll lines driven on open cases. The walk (`e2e/tests/court-walk.spec.ts`) needs
+Rodney started with a broadcast token the founder issued (D26). Docs: `court.md`, `polls.md`, moderation, connection,
+governance, livestream, api-normalization § 8.8; `streaming.md` untouched (it owns watch/tune, not panels).
 
 ---
 
