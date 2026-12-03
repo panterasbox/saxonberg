@@ -1,0 +1,4 @@
+# `poll` with nothing open — the requirements' transcript.
+facts: {}
+says: "No polls are open."
+topic: system

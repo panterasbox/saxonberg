@@ -1,0 +1,54 @@
+collection: polls
+owner: Poll
+ownerModule: /lib/poll/Poll
+subsystem: livestream.md
+summary: >-
+  Polls: one row per poll — the question, its answers, and its totals once
+  it ends.
+purpose: |
+  One row per **poll** (court plan, D8). Two kinds of one record, told
+  apart by `jury`: an **ordinary poll** the host of a show asks
+  (`poll ask`) and ends (`poll end`), its tallies live while it is open;
+  and an **advisory jury** the court's clerk asks when a case is contested
+  and ends when the case is decided or lapses, its tallies hidden until it
+  closes (`case` names the case).
+
+  While a poll is open its votes are rows of `poll_ballots`; when it ends
+  they are counted into `totals` and deleted — **only totals are
+  recorded**. `salt` is the poll's own secret each ballot's voter is
+  hashed with; nothing reads it out.
+
+  ⚠ Out of the fiction: nothing in the world reads it.
+invariants:
+  - >-
+    `n` is unique and increases with every poll; it is the number people
+    type (`poll vote 4 2`).
+  - >-
+    `closedAt` is null exactly while the poll is open; `totals` is null
+    exactly while it is open, and one count per answer once it has ended.
+  - >-
+    `answers` holds 2–6 answers.
+  - >-
+    Written only by `PollLogic`.
+  - >-
+    REFUSE under the sandbox: a circle may not ask, vote in or end a poll.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    a nightly reset must never lose a poll, its votes or its totals — a
+    jury's advice stands beside a verdict; the record is the realm's, not
+    the day's
+indexes:
+  - keys: { n: 1 }
+    unique: true
+    why: |
+      The poll number people type — `poll 4`, `poll vote 4 2` — read one
+      row at a time, and the top row the counter seeds from.
+  - keys: { closedAt: 1 }
+    why: |
+      The open polls — `poll` lists every row whose `closedAt` is null.
+  - keys: { case: 1 }
+    why: |
+      The advisory jury of a case — the court closes it at the verdict or
+      the lapse.

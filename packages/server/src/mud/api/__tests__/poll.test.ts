@@ -1,0 +1,405 @@
+/**
+ * Polls, court W1 (court-plan § W1; D8, D10, G2, G6):
+ *
+ *   - the host asks (`StreamApi.programGate` — the logic's gate, D10); two
+ *     to six answers; a quoted phrase is one answer;
+ *   - one vote per account across two characters of one account; a changed
+ *     vote replaces it; a guest is refused;
+ *   - `end`: only who asked it; the totals are recorded and the ballots
+ *     deleted; a jury's poll is the court's;
+ *   - ⭐ an open advisory jury's tallies never leave `PollLogic` through
+ *     `list`, `one` or `totalsOf` (a property test);
+ *   - ⭐ two racing first votes of one account resolve to one ballot (the
+ *     unique index's duplicate key, handled — never a silent catch).
+ *
+ * ⚠ Paths are synthetic (`/test/**`): a kernel test must not name shipped
+ * content (`lint:test-content`).
+ */
+
+import '../../../test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import fc from 'fast-check';
+import { Idea } from '../../lib/stuff/Idea';
+import { StuffApi } from '../stuff';
+import { ExecutionContextApi } from '../execution-context';
+import { PlayerApi } from '../player';
+import { StreamApi } from '../stream';
+import { PollApi, type PollRow, type PollTotals } from '../poll';
+import { Refusal } from '../../lib/errors';
+import { PersistenceManager } from '../../../backend/PersistenceManager';
+import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
+import { Document } from '../../lib/persistence/Document';
+import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { CourtLogic } from '../../platform/idea/api/CourtLogic';
+import type { Stuff } from '../../lib/stuff/Stuff';
+import type { User } from '../../lib/identity/User';
+import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
+import { Mml } from '../mml';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { parse as parseYaml } from 'yaml';
+
+/** A player's body, as much of one as a poll reads: its account and its character. */
+class Voter extends Idea {
+  public account: string | null = 'dee';
+  public character = '1';
+  public guest = false;
+  public getUser(): User | undefined {
+    if (this.account === null) return undefined;
+    return { _id: this.guest ? `anon:${this.account}` : this.account, anonymous: this.guest } as unknown as User;
+  }
+  public getIsGuest(): boolean {
+    return this.guest;
+  }
+  public getPlayerId(): string {
+    return `${this.account ?? 'nobody'}-${this.character}`;
+  }
+}
+
+/* ─── an in-memory record with the query shapes the logic uses, and the unique ballot index ─── */
+
+type Doc = Record<string, unknown> & { _id?: string };
+let store: Map<string, Doc[]>;
+let ids = 0;
+let duplicateKeys = 0;
+
+function col(name: string): Doc[] {
+  let arr = store.get(name);
+  if (!arr) {
+    arr = [];
+    store.set(name, arr);
+  }
+  return arr;
+}
+
+function matches(doc: Doc, query: Record<string, unknown>): boolean {
+  return Object.entries(query).every(([k, v]) => (v === null ? doc[k] === null || doc[k] === undefined : doc[k] === v));
+}
+
+/** A tick, so two calls in flight interleave at every await as two requests would. */
+const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+
+function installStore(): void {
+  store = new Map();
+  ids = 0;
+  duplicateKeys = 0;
+  const save = vi.fn(async (collection: string, doc: Doc) => {
+    await tick();
+    const arr = col(collection);
+    // ⭐ The unique `(poll, voter)` index, as Mongo keeps it: a second
+    // INSERT of one pair is a duplicate key.
+    if (collection === 'poll_ballots' && !doc._id && arr.some((d) => d.poll === doc.poll && d.voter === doc.voter)) {
+      duplicateKeys += 1;
+      throw Object.assign(new Error('E11000 duplicate key error collection: poll_ballots'), { code: 11000 });
+    }
+    const id = doc._id ?? String(++ids);
+    const idx = arr.findIndex((d) => d._id === id);
+    if (idx >= 0) arr[idx] = { ...doc, _id: id };
+    else arr.push({ ...doc, _id: id });
+    return id;
+  });
+  const find = vi.fn(
+    async (collection: string, query: Record<string, unknown>, options?: { sort?: Record<string, 1 | -1>; limit?: number }) => {
+      await tick();
+      let rows = col(collection).filter((d) => matches(d, query));
+      const sort = options?.sort;
+      if (sort) {
+        const [[key, dir]] = Object.entries(sort) as [[string, 1 | -1]];
+        rows = rows.slice().sort((a, b) => (Number(a[key]) - Number(b[key])) * dir);
+      }
+      if (options?.limit !== undefined) rows = rows.slice(0, options.limit);
+      return rows.map((r) => ({ ...r }));
+    },
+  );
+  const deleteMany = vi.fn(async (collection: string, filter: Record<string, unknown>) => {
+    const arr = col(collection);
+    const keep = arr.filter((d) => !matches(d, filter));
+    store.set(collection, keep);
+    return arr.length - keep.length;
+  });
+  vi.spyOn(PersistenceManager, 'get').mockReturnValue(
+    withSaveMany({ save, find, deleteMany, findById: vi.fn(), delete: vi.fn(), isConnected: () => true }) as unknown as PersistenceManager,
+  );
+  Document.setMarshallerResolver(() => undefined, async () => undefined);
+}
+
+/* ─── the world ─── */
+
+let host: Voter;
+let otherHost: Voter;
+let dee: Voter;
+let deeAlt: Voter;
+let cal: Voter;
+let bea: Voter;
+let guest: Voter;
+let hosts: Set<Stuff>;
+
+function voter(path: string, account: string | null, character = '1'): Voter {
+  const v = makeStuffAtPath(() => new Voter(), path);
+  v.account = account;
+  v.character = character;
+  return v;
+}
+
+function as<T>(actor: Stuff, fn: () => Promise<T>): Promise<T> {
+  return ExecutionContextApi.runRoot(actor, 'test', fn, { acting: { actor } });
+}
+
+/** Call as the court's own logic does — the only caller `askFor`, `endFor` and `totalsOf` admit. */
+function asCourt<T>(fn: () => Promise<T>): Promise<T> {
+  const court = makeStuff(() => new CourtLogic());
+  return ExecutionContextApi.runRoot(court, 'test', fn, { acting: { system: 'test' } });
+}
+
+const ballots = (): Doc[] => col('poll_ballots');
+const polls = (): Doc[] => col('polls');
+
+beforeEach(() => {
+  installStore();
+  host = voter('/test/agent/founder', 'founder');
+  otherHost = voter('/test/agent/other-host', 'other');
+  dee = voter('/test/agent/dee', 'dee');
+  deeAlt = voter('/test/agent/dee-alt', 'dee', '2');
+  cal = voter('/test/agent/cal', 'cal');
+  bea = voter('/test/agent/bea', 'bea');
+  guest = voter('/test/agent/guest', 'visitor');
+  guest.guest = true;
+  hosts = new Set([host, otherHost]);
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Voter) as never);
+  vi.spyOn(StreamApi, 'programGate').mockImplementation(async (s) => (hosts.has(s as Voter) ? 'ok' : 'no-program'));
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+async function askHarbor(by: Stuff = host): Promise<number> {
+  const asked = await as(by, () => PollApi.ask('What should we build next week?', 'harbor mill bridge'));
+  if (asked instanceof Refusal) throw new Error(`asked refused: ${asked.reason}`);
+  return asked.poll;
+}
+
+const reasonOf = (r: unknown): string | null => (r instanceof Refusal ? r.reason : null);
+
+describe('poll ask — the host asks (D10, G2)', () => {
+  it('⭐ the host opens an ordinary poll: numbered answers, no tallies recorded yet', async () => {
+    const asked = await as(host, () => PollApi.ask('What should we build next week?', 'harbor mill bridge'));
+    expect(asked).toEqual({ poll: 1, question: 'What should we build next week?', choices: '1 harbor · 2 mill · 3 bridge' });
+    expect(polls()[0]).toMatchObject({
+      n: 1,
+      jury: false,
+      case: null,
+      opener: host.getIdentityPath(),
+      host: host.getPlayerId(),
+      closedAt: null,
+      totals: null,
+    });
+    expect(String(polls()[0]!.salt)).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it('a quoted phrase is one answer', async () => {
+    const asked = await as(host, () => PollApi.ask('Best?', '"new mill" bridge'));
+    expect(asked).toMatchObject({ choices: '1 new mill · 2 bridge' });
+  });
+
+  it('numbers climb from the top row', async () => {
+    expect(await askHarbor()).toBe(1);
+    expect(await askHarbor()).toBe(2);
+  });
+
+  it('anyone who hosts nothing is refused; so are a seventh answer and a single one', async () => {
+    expect(reasonOf(await as(bea, () => PollApi.ask('Best snack?', 'chips dip')))).toBe('poll-not-host');
+    expect(reasonOf(await as(host, () => PollApi.ask('Best snack?', 'a b c d e f g')))).toBe('poll-too-many-answers');
+    expect(reasonOf(await as(host, () => PollApi.ask('Best snack?', 'chips')))).toBe('poll-needs-two-answers');
+    expect(reasonOf(await as(host, () => PollApi.ask('Best snack?', '')))).toBe('poll-needs-two-answers');
+    expect(polls()).toHaveLength(0);
+  });
+});
+
+describe('poll vote — one vote per account (D8)', () => {
+  it('⭐ two characters of one account cast one ballot; the second replaces the first', async () => {
+    const n = await askHarbor();
+    expect(await as(dee, () => PollApi.vote(String(n), '1'))).toEqual({ poll: n });
+    expect(await as(deeAlt, () => PollApi.vote(String(n), '3'))).toEqual({ poll: n });
+    expect(ballots()).toHaveLength(1);
+    expect(ballots()[0]!.answer).toBe(3);
+    // A secret ballot: the row names no account.
+    expect(JSON.stringify(ballots()[0])).not.toContain('dee');
+    const row = (await as(cal, () => PollApi.one(String(n)))) as PollRow;
+    expect(row.tally).toBe('harbor 0 · mill 0 · bridge 1');
+  });
+
+  it('a changed vote moves the live tally', async () => {
+    const n = await askHarbor();
+    await as(dee, () => PollApi.vote(String(n), '1'));
+    await as(cal, () => PollApi.vote(String(n), '1'));
+    await as(dee, () => PollApi.vote(String(n), '2'));
+    const [row] = await as(bea, () => PollApi.list());
+    expect(row).toMatchObject({ poll: n, state: 'open', tally: 'harbor 1 · mill 1 · bridge 0', numbered: '1 harbor 1 · 2 mill 1 · 3 bridge 0' });
+  });
+
+  it('the voter is the account hashed with the poll’s own salt — one account reads differently on two polls', async () => {
+    const a = await askHarbor();
+    const b = await askHarbor();
+    await as(dee, () => PollApi.vote(String(a), '1'));
+    await as(dee, () => PollApi.vote(String(b), '1'));
+    const [x, y] = ballots();
+    expect(x!.voter).not.toBe(y!.voter);
+  });
+
+  it('a guest is refused; so are a missing answer, a missing poll and a closed one', async () => {
+    const n = await askHarbor();
+    expect(reasonOf(await as(guest, () => PollApi.vote(String(n), '1')))).toBe('poll-needs-account');
+    expect(await as(dee, () => PollApi.vote(String(n), '9'))).toMatchObject({ reason: 'poll-no-such-answer', facts: { poll: n, answer: '9' } });
+    expect(await as(dee, () => PollApi.vote('12', '1'))).toMatchObject({ reason: 'poll-no-such-poll', facts: { poll: '12' } });
+    await as(host, () => PollApi.end(String(n)));
+    expect(await as(dee, () => PollApi.vote(String(n), '2'))).toMatchObject({ reason: 'poll-closed', facts: { poll: n } });
+    expect(ballots()).toHaveLength(0);
+  });
+
+  it('⭐ two racing first votes of one account resolve to ONE ballot — the duplicate key is handled, not swallowed', async () => {
+    const n = await askHarbor();
+    const [a, b] = await Promise.all([
+      as(dee, () => PollApi.vote(String(n), '1')),
+      as(deeAlt, () => PollApi.vote(String(n), '2')),
+    ]);
+    expect(a).toEqual({ poll: n });
+    expect(b).toEqual({ poll: n });
+    expect(duplicateKeys).toBe(1);
+    expect(ballots()).toHaveLength(1);
+  });
+
+  it('any other error from the write is thrown, never caught', async () => {
+    const n = await askHarbor();
+    const pm = PersistenceManager.get() as unknown as { saveMany: (...a: unknown[]) => Promise<number> };
+    vi.spyOn(pm, 'saveMany').mockRejectedValueOnce(Object.assign(new Error('disk'), { code: 8 }));
+    await expect(as(dee, () => PollApi.vote(String(n), '1'))).rejects.toThrow('disk');
+  });
+});
+
+describe('poll end — who asked it; only totals are recorded (D8)', () => {
+  it('⭐ the totals are written to the poll and the ballots deleted; `poll <#>` reads them closed', async () => {
+    const n = await askHarbor();
+    await as(dee, () => PollApi.vote(String(n), '1'));
+    await as(cal, () => PollApi.vote(String(n), '2'));
+    await as(bea, () => PollApi.vote(String(n), '1'));
+    const totals = (await as(host, () => PollApi.end(String(n)))) as PollTotals;
+    expect(totals).toEqual({ poll: n, answers: ['harbor', 'mill', 'bridge'], counts: [2, 1, 0], words: 'harbor 2 · mill 1 · bridge 0' });
+    expect(polls()[0]).toMatchObject({ totals: [2, 1, 0] });
+    expect(polls()[0]!.closedAt).not.toBeNull();
+    expect(ballots()).toHaveLength(0);
+    expect(await as(bea, () => PollApi.one(String(n)))).toMatchObject({ state: 'closed', tally: 'harbor 2 · mill 1 · bridge 0' });
+    expect(await as(bea, () => PollApi.list())).toEqual([]);
+  });
+
+  it('someone else, a second end and a missing poll are refused', async () => {
+    const n = await askHarbor();
+    expect(await as(otherHost, () => PollApi.end(String(n)))).toMatchObject({ reason: 'poll-not-yours', facts: { poll: n } });
+    await as(host, () => PollApi.end(String(n)));
+    expect(reasonOf(await as(host, () => PollApi.end(String(n))))).toBe('poll-closed');
+    expect(reasonOf(await as(host, () => PollApi.end('x')))).toBe('poll-no-such-poll');
+  });
+
+  it("a jury's poll is the court's: refused to everyone, the host included", async () => {
+    const n = await asCourt(() => PollApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 7));
+    expect(await as(host, () => PollApi.end(String(n)))).toMatchObject({ reason: 'poll-the-courts', facts: { poll: n, case: 7 } });
+  });
+});
+
+describe("the clerk's advisory jury", () => {
+  it('only the court asks, ends and reads one', async () => {
+    await expect(async () => as(host, () => PollApi.askFor('q', ['uphold', 'lift', 'vary'], 7))).rejects.toThrow('denied');
+    const n = await asCourt(() => PollApi.askFor('q', ['uphold', 'lift', 'vary'], 7));
+    await expect(async () => as(host, () => PollApi.totalsOf(n))).rejects.toThrow('denied');
+    await expect(async () => as(host, () => PollApi.endFor(n))).rejects.toThrow('denied');
+  });
+
+  it('⭐ the jury closes with its totals recorded; any account votes in it meanwhile', async () => {
+    const n = await asCourt(() => PollApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 7));
+    expect(polls()[0]).toMatchObject({ jury: true, case: 7, opener: null, host: null });
+    await as(dee, () => PollApi.vote(String(n), '2'));
+    await as(cal, () => PollApi.vote(String(n), '2'));
+    await as(bea, () => PollApi.vote(String(n), '1'));
+    expect(await asCourt(() => PollApi.totalsOf(n))).toBeNull();
+    const totals = await asCourt(() => PollApi.endFor(n));
+    expect(totals).toMatchObject({ counts: [1, 2, 0], words: 'uphold 1 · lift 2 · vary 0' });
+    expect(await asCourt(() => PollApi.totalsOf(n))).toEqual(totals);
+    expect(await asCourt(() => PollApi.endFor(n))).toEqual(totals);
+    expect(ballots()).toHaveLength(0);
+    expect(await as(bea, () => PollApi.one(String(n)))).toMatchObject({ state: 'closed', tally: 'uphold 1 · lift 2 · vary 0' });
+  });
+
+  it('⭐⭐ property: an OPEN jury poll’s tallies never leave PollLogic — not through list, one or totalsOf', async () => {
+    const accounts = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+    const voters = accounts.map((acct) => voter(`/test/agent/v-${acct}`, acct));
+    await fc.assert(
+      fc.asyncProperty(fc.array(fc.tuple(fc.integer({ min: 0, max: 5 }), fc.integer({ min: 1, max: 3 })), { maxLength: 12 }), async (votes) => {
+        const n = await asCourt(() => PollApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 7));
+        for (const [who, answer] of votes) await as(voters[who]!, () => PollApi.vote(String(n), String(answer)));
+        const reads: unknown[] = [
+          ...(await as(bea, () => PollApi.list())).filter((r) => r.poll === n),
+          await as(bea, () => PollApi.one(String(n))),
+          await as(host, () => PollApi.one(String(n))),
+          await asCourt(() => PollApi.totalsOf(n)),
+        ];
+        expect(reads[0]).toMatchObject({ poll: n, jury: true, state: 'open', tally: null, numbered: null });
+        expect(reads[1]).toMatchObject({ tally: null, numbered: null });
+        expect(reads[3]).toBeNull();
+        // Nothing read carries a count: the only digits are the poll's and the case's own numbers and the answers' order.
+        for (const r of reads.slice(0, 3)) {
+          expect(Object.keys(r as object).sort()).toEqual(['case', 'choices', 'jury', 'numbered', 'poll', 'question', 'state', 'tally']);
+          expect((r as PollRow).choices).toBe('1 uphold · 2 lift · 3 vary');
+        }
+        await asCourt(() => PollApi.endFor(n));
+      }),
+      { numRuns: 25 },
+    );
+  });
+});
+
+describe('poll / poll <#> — the reads (G6)', () => {
+  it('lists open polls lowest first; an unknown number is refused', async () => {
+    const a = await askHarbor();
+    const j = await asCourt(() => PollApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 7));
+    const rows = await as(bea, () => PollApi.list());
+    expect(rows.map((r) => r.poll)).toEqual([a, j]);
+    expect(rows[1]).toMatchObject({ jury: true, case: 7, tally: null });
+    expect(await as(bea, () => PollApi.one('12'))).toMatchObject({ reason: 'poll-no-such-poll', facts: { poll: '12' } });
+  });
+});
+
+/** ⭐ A shipped reason row, worded as the game words it — so a test asserts the transcript's words. */
+function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
+  const file = fileURLToPath(new URL(`../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url));
+  const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${code}`).say(facts).toString());
+}
+
+describe("the rows say the requirements' transcript", () => {
+  const q = 'What should we build next week?';
+  const jq = 'Case 7 — uphold, lift, or vary?';
+  it.each([
+    ['poll-asked', { poll: 4, question: q, choices: '1 harbor · 2 mill · 3 bridge' }, 'Poll 4 is open: What should we build next week? — 1 harbor · 2 mill · 3 bridge.'],
+    ['poll-list', {}, 'Open polls:'],
+    ['poll-list-line', { poll: 3, question: jq }, '  3  Case 7 — uphold, lift, or vary?   (advisory jury · tallies hidden until close)'],
+    ['poll-list-line', { poll: 4, question: q, tally: 'harbor 4 · mill 2 · bridge 1' }, '  4  What should we build next week?   harbor 4 · mill 2 · bridge 1'],
+    ['poll-one', { poll: 4, question: q, state: 'open', tally: 'harbor 4 · mill 2 · bridge 1', numbered: '1 harbor 4 · 2 mill 2 · 3 bridge 1' }, 'Poll 4 — What should we build next week?   open\n  1 harbor 4 · 2 mill 2 · 3 bridge 1'],
+    ['poll-one', { poll: 4, question: q, state: 'closed', tally: 'harbor 4 · mill 2 · bridge 1', numbered: '1 harbor 4 · 2 mill 2 · 3 bridge 1' }, 'Poll 4 — What should we build next week?   closed\n  harbor 4 · mill 2 · bridge 1'],
+    ['poll-one', { poll: 3, question: jq, state: 'open' }, 'Poll 3 — Case 7 — uphold, lift, or vary?   open (advisory jury · tallies hidden until close)'],
+    ['poll-voted', { poll: 3 }, 'Voted on poll 3. You can change it until it closes.'],
+    ['poll-ended', { poll: 4, tally: 'harbor 4 · mill 2 · bridge 1' }, 'Poll 4 is closed: harbor 4 · mill 2 · bridge 1.'],
+    ['poll-not-host', {}, 'Only the host of a show asks a poll.'],
+    ['poll-too-many-answers', {}, 'A poll takes at most six answers.'],
+    ['poll-needs-two-answers', {}, 'A poll needs at least two answers.'],
+    ['poll-no-such-answer', { poll: 4, answer: '9' }, 'Poll 4 has no answer 9.'],
+    ['poll-needs-account', {}, 'A poll needs an account — sign in to vote.'],
+    ['poll-not-yours', { poll: 4 }, "Poll 4 isn't yours to end."],
+    ['poll-the-courts', { poll: 3, case: 7 }, "Poll 3 is the court's; it ends when case 7 is decided."],
+    ['poll-no-such-poll', { poll: '12' }, 'There is no poll 12.'],
+    ['poll-closed', { poll: 3 }, 'Poll 3 is closed.'],
+    ['poll-none-open', {}, 'No polls are open.'],
+  ])('%s', (code, facts, line) => {
+    expect(wordRow(code, facts)).toBe(line);
+  });
+});

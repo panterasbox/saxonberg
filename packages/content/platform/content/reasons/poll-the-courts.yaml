@@ -1,0 +1,8 @@
+# `poll end` on an advisory jury — the court ends it at the verdict. The
+# requirements' transcript: "Poll 3 is the court's; it ends when case 7 is
+# decided."
+facts:
+  poll: number
+  case: number
+says: "Poll {{ poll }} is the court's; it ends when case {{ case }} is decided."
+topic: shell.error

@@ -8,13 +8,13 @@
 
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { CourtApi } from '../../../../api/court';
-import { CourtControllerBase, type CourtLine } from './CourtControllerBase';
+import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
 
-export default class CourtDocketController extends CourtControllerBase<CommandModel> {
+export default class CourtDocketController extends CommandController<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
     const rows = await CourtApi.docket();
-    if (rows.length === 0) return this.sayLines(context, [{ reason: 'court-no-cases', facts: {} }]);
-    const lines: CourtLine[] = [{ reason: 'court-docket', facts: { count: rows.length } }];
+    if (rows.length === 0) return this.sayRows(context, [{ reason: 'court-no-cases', facts: {} }]);
+    const lines: ReasonLine[] = [{ reason: 'court-docket', facts: { count: rows.length } }];
     for (const r of rows) {
       lines.push({
         reason: 'court-docket-line',
@@ -29,6 +29,6 @@ export default class CourtDocketController extends CourtControllerBase<CommandMo
         },
       });
     }
-    return this.sayLines(context, lines);
+    return this.sayRows(context, lines);
   }
 }

@@ -1,0 +1,48 @@
+collection: poll_ballots
+owner: Ballot
+ownerModule: /lib/poll/Ballot
+subsystem: livestream.md
+summary: >-
+  The secret ballot of an open poll: one row per account per poll, deleted
+  when the poll ends.
+purpose: |
+  One row per **vote** on an open poll (court plan, D8): the poll's
+  number, the voter, and the answer's number. The voter is
+  `sha256(salt + ':' + userId)` with the poll's own salt — one vote per
+  **account**, whichever character casts it, and a casual read of the
+  database names nobody. It is not a defense against the operator.
+
+  Voting again writes the same row (the unique `(poll, voter)` index); a
+  row per vote rather than a list on the poll, because concurrent appends
+  to one row fork it.
+
+  Nothing reads a ballot out: the rows are counted. When the poll ends
+  they are counted into `polls.totals` and **deleted** — only totals are
+  recorded.
+
+  ⚠ Out of the fiction: nothing in the world reads it.
+invariants:
+  - >-
+    `(poll, voter)` is unique: one vote per account per poll.
+  - >-
+    A row exists only while its poll is open.
+  - >-
+    No row names an account: `voter` is a salted hash.
+  - >-
+    Written only by `PollLogic`.
+  - >-
+    REFUSE under the sandbox: a circle may not vote.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    a nightly reset must never lose the votes of a poll still open — an
+    advisory jury may stay open for days, and its votes are counted only
+    when it ends
+indexes:
+  - keys: { poll: 1, voter: 1 }
+    unique: true
+    why: |
+      The guarantee of one vote per account per poll: a second vote is an
+      update of this row, and two racing first votes resolve to one row.
+      Also the read that counts a poll's ballots (its `poll` prefix).

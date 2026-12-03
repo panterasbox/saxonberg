@@ -1,0 +1,15 @@
+# One poll (`poll <#>`) — the requirements' transcript. Open:
+# "Poll 4 — What should we build next week?   open" then
+# "  1 harbor 4 · 2 mill 2 · 3 bridge 1" (numbered, to vote by); closed:
+# "Poll 4 — What should we build next week?   closed" then
+# "  harbor 4 · mill 2 · bridge 1"; an advisory jury still open (no tally —
+# hidden): "Poll 3 — Case 7 — uphold, lift, or vary?   open (advisory jury ·
+# tallies hidden until close)".
+facts:
+  poll: number
+  question: text
+  state: text
+  tally: text?
+  numbered: text?
+says: "Poll {{ poll }} — {{ question }}   {{ state }}{% if state == 'open' %}{% if numbered %}\n  {{ numbered }}{% else %} (advisory jury · tallies hidden until close){% endif %}{% elsif tally %}\n  {{ tally }}{% endif %}"
+topic: system

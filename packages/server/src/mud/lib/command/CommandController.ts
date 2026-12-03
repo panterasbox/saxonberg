@@ -55,6 +55,12 @@ type Composed = ReturnType<typeof Mml.compose>;
 /** The topic an engaged plan narrates on — `EngagedActController`'s `ACT_TOPIC`. */
 const PLAN_TOPIC = 'act.deed';
 
+/** One line of an answer to word: its reason row and the facts ({@link CommandController.sayRows}). */
+export interface ReasonLine {
+  reason: string;
+  facts: Record<string, unknown>;
+}
+
 /**
  * Abstract base class for command controllers.
  *
@@ -458,6 +464,24 @@ export abstract class CommandController<
     if (r.ok === 'choose') return this.choiceLine(r.choices, r.facts.noun);
     const what = r.facts.part.presentationPhrase().definite();
     return `${what.charAt(0).toUpperCase()}${what.slice(1)} is not a part of ${r.facts.ground.presentationPhrase().definite()}.`;
+  }
+
+  /**
+   * ⭐ **The success twin of the wordless {@link refuse}**: word each line by
+   * its reason ROW and send them to the reader, in order, as one result. A
+   * multi-line answer (a docket, a list of polls) is one row per line, so a
+   * line's words are the row's and the controller only picks which rows.
+   * A row that will not word is a defect, never a quiet skip (P3).
+   */
+  protected async sayRows(context: CommandContext, lines: readonly ReasonLine[]): Promise<void> {
+    const worded: Mml[] = [];
+    for (const { reason, facts } of lines) {
+      const w = await CommandApi.wordReason(reason, facts);
+      if (w === null) throw new Error(`${this.constructor.name}: the row '${reason}' did not word`);
+      worded.push(w.line);
+    }
+    const body = worded.reduce<Mml>((all, line) => Mml.compose`${all}\n${line}`, Mml.text(''));
+    MessageApi.scene(context.commandGiver).topic('shell.result').toSelf(Mml.compose`${body}\n`).send();
   }
 
   /**

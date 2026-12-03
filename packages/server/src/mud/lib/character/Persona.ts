@@ -197,6 +197,10 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // docket, `court case <#>` one case — open to anyone, like
         // `conduct log`. What a reader may see is the court's projection.
         'platform/cmd/civics/court.yaml',
+        // ⭐ Polls (the court build): bare `poll` lists the open ones and
+        // `poll <#>` reads one — open to anyone; `poll vote` is any
+        // account's; who may `poll ask` is the poll's own logic's (D10).
+        'platform/cmd/stream/poll.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

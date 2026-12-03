@@ -1,0 +1,27 @@
+/**
+ * PollAskController — `poll ask "<question>" <answer> <answer>…` — an
+ * ordinary poll (the court build). Who may ask (the host, D10) and how
+ * many answers (2–6) are the poll's to decide.
+ *
+ * Input and output only: one `PollApi.ask`, worded by its row.
+ */
+
+import type { CommandContext, CommandModel } from '../../../../api/command';
+import { PollApi } from '../../../../api/poll';
+import { Refusal } from '../../../../lib/errors';
+import { CommandController } from '../../../../lib/command/CommandController';
+
+interface PollAskModel extends CommandModel {
+  question?: string;
+  answers?: string;
+}
+
+export default class PollAskController extends CommandController<PollAskModel> {
+  async execute(model: PollAskModel, context: CommandContext): Promise<void> {
+    const asked = await PollApi.ask(model.question ?? '', model.answers ?? '');
+    if (asked instanceof Refusal) return this.refuse(context, asked);
+    return this.sayRows(context, [
+      { reason: 'poll-asked', facts: { poll: asked.poll, question: asked.question, choices: asked.choices } },
+    ]);
+  }
+}

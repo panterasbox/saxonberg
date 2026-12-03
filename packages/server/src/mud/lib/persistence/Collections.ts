@@ -175,6 +175,16 @@ export enum Collections {
    * delivered.
    */
   PlayerFrames = 'player_frames',
+  /**
+   * The secret ballot of an open poll: one row per account per poll, deleted
+   * when the poll ends.
+   */
+  PollBallots = 'poll_ballots',
+  /**
+   * Polls: one row per poll — the question, its answers, and its totals once
+   * it ends.
+   */
+  Polls = 'polls',
   /** Held conviction — one row per stake somebody currently holds. */
   Positions = 'positions',
   /** The materialized per-author producer standing — a rebuildable cache. */

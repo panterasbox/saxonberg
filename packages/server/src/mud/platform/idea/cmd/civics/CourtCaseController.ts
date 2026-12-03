@@ -10,17 +10,17 @@
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { CourtApi } from '../../../../api/court';
 import { Refusal } from '../../../../lib/errors';
-import { CourtControllerBase, type CourtLine } from './CourtControllerBase';
+import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
 
 interface CaseModel extends CommandModel {
   case?: string;
 }
 
-export default class CourtCaseController extends CourtControllerBase<CaseModel> {
+export default class CourtCaseController extends CommandController<CaseModel> {
   async execute(model: CaseModel, context: CommandContext): Promise<void> {
     const view = await CourtApi.caseOf(model.case ?? '');
     if (view instanceof Refusal) return this.refuse(context, view);
-    const lines: CourtLine[] = [
+    const lines: ReasonLine[] = [
       {
         reason: 'court-case',
         facts: {
@@ -43,6 +43,6 @@ export default class CourtCaseController extends CourtControllerBase<CaseModel> 
           : { reason: 'court-case-evidence-private', facts: {} },
       );
     }
-    return this.sayLines(context, lines);
+    return this.sayRows(context, lines);
   }
 }

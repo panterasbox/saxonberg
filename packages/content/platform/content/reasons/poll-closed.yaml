@@ -1,0 +1,6 @@
+# `poll vote` (or `poll end`) on a poll that has ended — the requirements'
+# transcript: "Poll 3 is closed."
+facts:
+  poll: number
+says: "Poll {{ poll }} is closed."
+topic: shell.error

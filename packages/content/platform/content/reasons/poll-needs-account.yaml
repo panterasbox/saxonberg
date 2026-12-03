@@ -1,0 +1,5 @@
+# `poll vote` by a guest — one vote per ACCOUNT (court D8), and a guest has
+# none. The requirements' transcript.
+facts: {}
+says: "A poll needs an account — sign in to vote."
+topic: shell.error

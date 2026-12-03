@@ -173,6 +173,20 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ParticipationEvents]: { verb: 'wipe' },
   [Collections.Parties]: { verb: 'wipe' },
   [Collections.PlayerFrames]: { verb: 'wipe' },
+  [Collections.PollBallots]: {
+    verb: 'keep',
+    because:
+      'a nightly reset must never lose the votes of a poll still open — ' +
+      'an advisory jury may stay open for days, and its votes are counted ' +
+      'only when it ends',
+  },
+  [Collections.Polls]: {
+    verb: 'keep',
+    because:
+      'a nightly reset must never lose a poll, its votes or its totals — ' +
+      'a jury\'s advice stands beside a verdict; the record is the ' +
+      'realm\'s, not the day\'s',
+  },
   [Collections.Positions]: { verb: 'wipe' },
   [Collections.Producer]: { verb: 'wipe' },
   [Collections.ProducerEvents]: { verb: 'wipe' },

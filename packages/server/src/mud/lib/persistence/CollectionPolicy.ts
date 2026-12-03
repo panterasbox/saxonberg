@@ -114,6 +114,8 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.ParticipationEvents]: { verb: 'stamp' },
   [Collections.Parties]: { verb: 'refuse' },
   [Collections.PlayerFrames]: { verb: 'pass', mark: true },
+  [Collections.PollBallots]: { verb: 'refuse' },
+  [Collections.Polls]: { verb: 'refuse' },
   [Collections.Positions]: { verb: 'refuse' },
   [Collections.Producer]: { verb: 'shadow', mode: 'skip' },
   [Collections.ProducerEvents]: { verb: 'refuse' },

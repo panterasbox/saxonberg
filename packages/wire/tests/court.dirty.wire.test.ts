@@ -21,6 +21,14 @@
  *   is W2's, which makes it the contested case the step names and adds the
  *   jury poll's close.
  *   ⚠ Written, NOT run in W0 (D14).
+ * - **W1** — step 11 (the founder, hosting a program of their own, asks
+ *   *What should we build next week?*; three accounts vote and one changes
+ *   its vote; `poll` and `poll <#>` show the live tallies; `poll end`
+ *   records the totals; `poll <#>` reads it closed with them), step 12
+ *   (Iffy, who hosts nothing, is refused `poll ask`; so is a seventh
+ *   answer, a guest's vote and Iffy ending the founder's poll) and the
+ *   poll half of step 10 (`poll vote` on a closed poll).
+ *   ⚠ Written, NOT run in W1 (D14).
  *
  * People: the founder (the jury pool's founding pool of one, the High
  * Constable ex officio, the host), Iffy (a constable, hired from the
@@ -37,8 +45,8 @@ import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, SERVER_URL 
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
-  'writes `court_cases` rows and moderation record rows — both are kept by a ' +
-  'nightly reset — hires a constable, and moves the sanction clock';
+  'writes `court_cases`, `polls` and moderation record rows — all kept by a ' +
+  'nightly reset — hires a constable, files a program, and moves the sanction clock';
 
 declareFile({
   file: 'court.dirty.wire.test.ts',
@@ -96,6 +104,13 @@ function caseOf(text: string): number {
   return Number(n);
 }
 
+/** The poll number `poll ask` gives (`Poll 4 is open: …`). */
+function pollOf(text: string): number {
+  const n = /Poll (\d+) is open:/.exec(text)?.[1];
+  if (!n) throw new Error(`no poll number in: ${text}`);
+  return Number(n);
+}
+
 /** The gutter number of the newest line `s` heard on `topic` containing `words`. */
 function gutterOf(s: Session, topic: string, words: string): number {
   const frame = s
@@ -129,7 +144,7 @@ const liveBans: number[] = [];
 let caseN = 0;
 let holdN = 0;
 
-suite('the court — W0: the case filed in the act that holds, the docket, one case, the lapse', () => {
+suite('the court — W0: the case filed in the act that holds, the docket, one case, the lapse; W1: polls', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('court-iffy');
@@ -270,5 +285,104 @@ suite('the court — W0: the case filed in the act that holds, the docket, one c
 
     expect((await say(founder, 'testharness sanction-clock clear')).text).toMatch(/wall clock again/);
     note(`9 (lapse half) green: case ${lapsing} lapsed at the next read; Cal and Iffy told once; the log reads the lapse by seat`);
+  }, 180_000);
+
+  /** Step 11's poll — step 12 and step 10's poll half refuse on it. */
+  let pollN = 0;
+
+  it('step 11 [instant · player] — the founder (host) asks a poll; three accounts vote; `poll` and `poll <#>` show live tallies; `poll end`; `poll <#>` reads it closed with the totals', async () => {
+    // ⭐ The host is the body whose stream runs a program whose pen it holds
+    // (D10, G2): the founder files one and takes its chair.
+    const program = `court-poll-${Date.now().toString(36)}`;
+    await founder.cmd('apps install broadcast');
+    expectOk(await founder.cmd(`program create ${program}`));
+    expectOk(await founder.cmd(`program run ${program}`));
+
+    const asked = await say(founder, 'poll ask "What should we build next week?" harbor mill bridge');
+    expectOk(asked.r);
+    expect(asked.text, asked.text).toMatch(
+      /Poll \d+ is open: What should we build next week\? — 1 harbor · 2 mill · 3 bridge\./,
+    );
+    pollN = pollOf(asked.text);
+
+    for (const [s, answer] of [[bea, 1], [cal, 2], [iffy, 1]] as const) {
+      const voted = await say(s, `poll vote ${pollN} ${answer}`);
+      expectOk(voted.r);
+      expect(voted.text, voted.text).toContain(`Voted on poll ${pollN}. You can change it until it closes.`);
+    }
+    // Bea changes hers: one vote per account, replaced until it closes.
+    expectOk((await say(bea, `poll vote ${pollN} 3`)).r);
+
+    const list = await say(cal, 'poll');
+    expectOk(list.r);
+    expect(list.text, list.text).toContain('Open polls:');
+    expect(list.text, list.text).toContain(`${pollN} What should we build next week? harbor 1 · mill 1 · bridge 1`);
+
+    const one = await say(cal, `poll ${pollN}`);
+    expectOk(one.r);
+    expect(one.text, one.text).toContain(
+      `Poll ${pollN} — What should we build next week? open 1 harbor 1 · 2 mill 1 · 3 bridge 1`,
+    );
+
+    const ended = await say(founder, `poll end ${pollN}`);
+    expectOk(ended.r);
+    expect(ended.text, ended.text).toContain(`Poll ${pollN} is closed: harbor 1 · mill 1 · bridge 1.`);
+
+    const closed = await say(bea, `poll ${pollN}`);
+    expectOk(closed.r);
+    expect(closed.text, closed.text).toContain(
+      `Poll ${pollN} — What should we build next week? closed harbor 1 · mill 1 · bridge 1`,
+    );
+    const after = await say(cal, 'poll');
+    expect(after.text, '⭐ an ended poll is not open').not.toContain(`${pollN} What should we build next week?`);
+    note(`11 green: poll ${pollN} asked by the host, three accounts voted (one changed), live tallies read, ended with its totals`);
+  }, 180_000);
+
+  it('step 12 [instant · player] — Iffy, who hosts nothing, is refused `poll ask`; so are a seventh answer, a guest\'s vote and ending someone else\'s poll; and (step 10) a vote on a closed poll', async () => {
+    const notHost = await say(iffy, 'poll ask "Best snack?" chips dip');
+    expect(reasonOf(notHost.r), JSON.stringify(notHost.r.notes)).toBe('poll-not-host');
+    expect(notHost.text, notHost.text).toContain('Only the host of a show asks a poll.');
+
+    const seven = await say(founder, 'poll ask "Best snack?" a b c d e f g');
+    expect(reasonOf(seven.r), JSON.stringify(seven.r.notes)).toBe('poll-too-many-answers');
+    expect(seven.text, seven.text).toContain('A poll takes at most six answers.');
+
+    const one = await say(founder, 'poll ask "Best snack?" chips');
+    expect(reasonOf(one.r), JSON.stringify(one.r.notes)).toBe('poll-needs-two-answers');
+    expect(one.text, one.text).toContain('A poll needs at least two answers.');
+
+    // A poll of the founder's still open, for the guest and for Iffy.
+    const asked = await say(founder, 'poll ask "Best snack?" chips dip');
+    expectOk(asked.r);
+    const open = pollOf(asked.text);
+
+    const noAnswer = await say(cal, `poll vote ${open} 9`);
+    expect(reasonOf(noAnswer.r), JSON.stringify(noAnswer.r.notes)).toBe('poll-no-such-answer');
+    expect(noAnswer.text, noAnswer.text).toContain(`Poll ${open} has no answer 9.`);
+
+    const guest = await Session.guest();
+    try {
+      const g = await say(guest, `poll vote ${open} 1`);
+      expect(reasonOf(g.r), JSON.stringify(g.r.notes)).toBe('poll-needs-account');
+      expect(g.text, g.text).toContain('A poll needs an account — sign in to vote.');
+    } finally {
+      guest.close();
+    }
+
+    const notYours = await say(iffy, `poll end ${open}`);
+    expect(reasonOf(notYours.r), JSON.stringify(notYours.r.notes)).toBe('poll-not-yours');
+    expect(notYours.text, notYours.text).toContain(`Poll ${open} isn't yours to end.`);
+
+    const missing = await say(cal, 'poll 999999');
+    expect(reasonOf(missing.r), JSON.stringify(missing.r.notes)).toBe('poll-no-such-poll');
+    expect(missing.text, missing.text).toContain('There is no poll 999999.');
+
+    // Step 10's poll half: a vote on a closed poll.
+    const late = await say(cal, `poll vote ${pollN} 2`);
+    expect(reasonOf(late.r), JSON.stringify(late.r.notes)).toBe('poll-closed');
+    expect(late.text, late.text).toContain(`Poll ${pollN} is closed.`);
+
+    expectOk(await founder.cmd(`poll end ${open}`));
+    note(`12 green: not the host, seven answers, one answer, no such answer, a guest, not yours, no such poll — all refused; (10) a vote on closed poll ${pollN} refused`);
   }, 180_000);
 });

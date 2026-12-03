@@ -1,0 +1,91 @@
+verbs: [poll]
+category: stream
+# ⭐ Polls (the court build; go-live § 12). An institution's acts are
+# SUBCOMMANDS of its noun: bare `poll` lists the open polls, `poll <#>`
+# reads one, `poll ask` / `poll vote` / `poll end` are the acts (`ask` and
+# `end`, not `open` and `close` — those are the door's verbs). Who may ask
+# is the poll's own logic's to decide (court D10), never a validator here.
+controller: /platform/idea/cmd/stream/PollListController
+description: "Polls: the open ones, one poll, and asking, voting in and ending one"
+help: |
+  A **poll** is a question with two to six answers. Any account votes,
+  once: voting again — from any of your characters — replaces your vote
+  until the poll closes. The ballot is secret: only totals are ever
+  recorded, and nobody sees who voted what, the host included.
+
+  The host of a show asks an ordinary poll; its tallies are live while it
+  is open, and whoever asked it ends it. The court asks an **advisory
+  jury** on every contested case (`court`): its answers are *uphold*,
+  *lift* and *vary*, its tallies are hidden until it closes, and it ends
+  when the case is decided.
+
+  `poll` — the open polls: each one's number, its question, and its
+  tallies (or *tallies hidden until close* for an advisory jury).
+
+  `poll <#>` — one poll, open or closed: its question and its answers,
+  and the totals once it is closed.
+examples:
+  - cmd: poll
+    note: The open polls
+  - cmd: poll 4
+    note: Poll 4 — its answers, and its totals once it is closed
+  - cmd: poll vote 4 2
+    note: Vote for answer 2 of poll 4
+fallthrough: true
+args:
+  - name: poll
+    type: string
+    required: false
+subcommands:
+  ask:
+    controller: /platform/idea/cmd/stream/PollAskController
+    description: "Ask an ordinary poll — the question quoted, then two to six answers (the host)"
+    help: |
+      `poll ask "<question>" <answer> <answer>…` opens an ordinary poll:
+      the question in quotes, then two to six answers, one word each — or
+      a phrase in quotes. Only the host of a show asks a poll. Its tallies
+      are live while it is open; `poll end` ends it.
+    examples:
+      - cmd: poll ask "What should we build next week?" harbor mill bridge
+        note: A poll with three answers
+    args:
+      - name: question
+        type: string
+        required: true
+      - name: answers
+        type: string
+        greedy: true
+        required: false
+  vote:
+    controller: /platform/idea/cmd/stream/PollVoteController
+    validators:
+      - /lib/command/validators/requiresAvatar
+    description: "Vote on an open poll: its number, then your answer's number"
+    help: |
+      `poll vote <#> <answer#>` votes on poll `<#>`. One vote per account:
+      voting again — from any of your characters — replaces it until the
+      poll closes. A poll needs an account; a guest cannot vote.
+    examples:
+      - cmd: poll vote 4 2
+        note: Vote for answer 2 of poll 4
+    args:
+      - name: poll
+        type: string
+        required: true
+      - name: answer
+        type: string
+        required: true
+  end:
+    controller: /platform/idea/cmd/stream/PollEndController
+    description: "End a poll you asked; its totals are recorded"
+    help: |
+      `poll end <#>` ends a poll you asked: its totals are recorded and the
+      votes themselves are not kept. An advisory jury's poll is the
+      court's — it ends when its case is decided.
+    examples:
+      - cmd: poll end 4
+        note: End poll 4 and record its totals
+    args:
+      - name: poll
+        type: string
+        required: true
