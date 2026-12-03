@@ -825,6 +825,19 @@ Best single run: run 8, with 1–6, 10, 12, 13, 15 and 18 green.
 - A re-run keeps the cat's existing name.
 - The whale is cloned by a hand seated on the fishing committee: `clone` is gated on the source's extent.
 
+**Run 13 (fresh database, 2026-12-03): 15 of 18.** Steps 9, 14 and 17 failed; each was probed alone on a booted world
+and each now passes there:
+- *Step 9, product:* an animal woken in its cover and tired again stays in it. `bedDown` skipped a cover whose `lie`
+  slot read full, and the animal lying in it is what fills it, so a cat woken in the straw re-bedded onto the floor
+  beside it. Pinned by a unit test. *Staging:* from 12:00 at 50 % the cat could not be rested before its rest window
+  closed at 16:00 (cold plaza straw rests it ~2 %/h), so it woke at dusk by its rule, still drowsy; it is now tired
+  to 64 % at 08:00.
+- *Step 14, staging:* the roster's hourly pass coalesces a jump's missed hours, so 17:00 → 10:00 never ran the 18:00
+  shift end and the clerk stayed at the counter all night. The step now stages 17:00 (on stage), 19:00 (gone), 10:00
+  (back).
+- *Step 17, staging:* a Cast keeps no record (P6), so the porter is re-minted fresh at boot and cannot stay "asleep
+  where he lay". The person is now a player left signed in across the stop, as `sleep.dirty.wire` step 19 does.
+
 **Open, not fixed:**
 - The kept cat died of hyperthermia in a 20 °C plaza after a fortnight of jumps. A kept animal's clocks across many
   jumps were not diagnosed.
