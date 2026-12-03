@@ -1,0 +1,14 @@
+# ⭐ The SHEAF kind — a bundle of fibre straw tied off the field, flax or
+# hemp, before anything has rotted the fibre out of it (thing-rows W4).
+#
+# ABSTRACT: a kind, not a thing — nothing clones it (lint:instanceable
+# invariants 17 and 18); the harvest names a sheaf row that extends it.
+#
+# It states what every sheaf shares: a `GradedReceptacle` — a QUANTITY of
+# straw that pours, measured in litres, whose grade (the staple length) the
+# harvest stamps on the holder — open at the top, its own interior.
+abstract: true
+class: /platform/thing/GradedReceptacle
+data:
+  interiorBulk: true
+  closure: open

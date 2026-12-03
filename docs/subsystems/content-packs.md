@@ -1468,7 +1468,7 @@ values: editing gin's density breaks nothing (it re-hydrates); renaming
 The slate (`docs/slates/platform/content-packs-slate.md`) holds the full
 design surface and remaining build waves: **wave 5** — homing the rest
 of `world-seed` (eternal as the capability exemplar with `DormThemes` /
-`Footlocker` / `Gus`, terminus, moor, practicum, substation, common)
+the footlocker / `Gus`, terminus, moor, practicum, substation, common)
 and deleting it; the **authorable-composition bridge** (a template
 declaring its mixin stack in YAML — A23's biggest lever; 4b
 genericized the composition-only classes into concrete `platform/`

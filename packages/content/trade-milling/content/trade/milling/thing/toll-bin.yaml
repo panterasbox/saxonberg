@@ -10,7 +10,7 @@
 # kernel's closed service vocabulary would be a kernel edit for one
 # venue, and payment in kind is both the historical answer and the one
 # that needs no banking code at all.
-class: /platform/thing/Sack
+class: /platform/thing/Receptacle
 data:
   shortDescription: toll bin
   keywords: [bin, toll, multure, chest]
@@ -20,6 +20,4 @@ data:
   mass: 30
   interiorBulk: true
   interiorMaterial: /stuff/idea/material/food/wheat-flour
-  interiorCapacityValue: 200
-  interiorCapacityUnit: L
-  category: bin
+  interiorCapacity: 200

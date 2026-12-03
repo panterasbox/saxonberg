@@ -54,8 +54,11 @@ describe("the fibre and dye crops", () => {
     // What comes off the bed is a QUANTITY of straw, and the whole chain
     // downstream is measured in kilos.
     const sheaf = data(join(FARMING, "thing", "crop", "flax-sheaf.yaml"));
-    expect(sheaf.__class).toBe("/platform/thing/GradedReceptacle");
-    expect(sheaf.interiorBulk).toBe(true);
+    // ⭐ A `sheaf` kind row (thing-rows W4): the kind states the class and
+    // the bulk interior, the sheaf its straw.
+    const kind = data(join(FARMING, "thing", "sheaf.yaml"));
+    expect(kind.__class).toBe("/platform/thing/GradedReceptacle");
+    expect(kind.interiorBulk).toBe(true);
     expect(sheaf.interiorMaterial).toBe(
       "/trade/farming/idea/material/flax-straw",
     );
@@ -67,8 +70,8 @@ describe("the fibre and dye crops", () => {
     // the plant's worst stretch. That band IS the staple length, and it
     // rides `CraftedMixin` all the way to the bolt on the shipped
     // weakest-link rule — nothing new carries it.
-    const sheaf = data(join(FARMING, "thing", "crop", "flax-sheaf.yaml"));
-    expect(sheaf.__class).toMatch(/GradedReceptacle$/);
+    const kind = data(join(FARMING, "thing", "sheaf.yaml"));
+    expect(kind.__class).toMatch(/GradedReceptacle$/);
   });
 
   it("⚠ the harvest is STRAW, and straw is not a fibre", () => {

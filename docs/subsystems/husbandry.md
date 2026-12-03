@@ -611,11 +611,9 @@ pot` as readily as `water the lily`.
 > transfer into it drains straight through to the floor. Pots and the soil
 > sack use the default `liquidTight`.
 
-> ⚠ **The footlocker is not a dark place.** A `Footlocker` is a plain
-> `Vessel` with no lid to close, so the light sample climbs past it and it
-> reads exactly as bright as the room. **Room-to-room placement carries the
-> light axis** (the dim corridor is the shipped darker place); a closed
-> `Sealable` container would also work, and the model supports it.
+> ⚠ **The footlocker is not where a plant goes.** It is a `Chest` (thing-rows
+> W4) — it has a lid and starts shut. **Room-to-room placement carries the
+> light axis** (the dim corridor is the shipped darker place).
 
 ---
 

@@ -5,7 +5,7 @@
 # vessel a mould stands ON is under it; with no tub it runs to the ground).
 # Bittern is a by-product with a buyer (it curdles soy milk; Epsom salt is
 # boiled out of it), not a waste, which is why it is caught.
-class: /trade/quarrying/thing/Tub
+class: /platform/thing/Vat
 data:
   shortDescription: bittern tub
   keywords: [tub, "bittern tub", sump]

@@ -1,7 +1,7 @@
 # A sack of spent grain — the mash's residue output (P11), feed-shaped:
 # `feed <bed> with grain` restores nitrogen (the compost tag's verb).
 # Unsold sacks stand where they were left — the ambient-burden rule.
-class: /platform/thing/Receptacle
+extends: /stuff/thing/sack
 data:
   shortDescription: sack of spent grain
   keywords: [grain, sack, draff, "spent grain", spent]
@@ -10,3 +10,5 @@ data:
   interiorCapacity: 8
   interiorMaterial: /trade/brewing/idea/material/spent-grain
   interiorAmount: 8
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: grain

@@ -1,5 +1,5 @@
 # A flask of lye — the chandler's stock (cleanliness D24).
-class: /platform/thing/Receptacle
+class: /platform/thing/Package
 data:
   shortDescription: flask of lye
   keywords: [lye, jar, flask, "flask of lye"]
@@ -17,3 +17,5 @@ data:
       - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
     outside:
       - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: lye

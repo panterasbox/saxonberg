@@ -7,22 +7,17 @@
 # own output goes into the same kind of thing the trade already buys and
 # sells — the vessel-kind tie, which is what makes a sack you filled and a
 # sack you bought the same good at the counter.
-class: /platform/thing/Receptacle
+extends: /stuff/thing/sack
 data:
   shortDescription: empty malt sack
   keywords: [sack, "malt sack", empty, malt]
   longDescription: A coarse hemp sack, folded flat, with a faded mill stamp across the belly.
-  # ⛔ **No `category:`, and the gate is why.** `category` is
-  # `VesselKindMixin`'s field and `/platform/thing/Receptacle` does not
-  # compose it, so the vessel-kind tie this row's header described would
-  # have been **discarded silently by the applier** —
-  # `lint:instanceable` invariant 12 caught it, which is exactly the
-  # orphan-key class that gate exists for.
-  #
-  # ⚠ Which means the tie between a sack you filled and a sack you bought
-  # needs `VesselKindMixin` on `Receptacle` — a kernel composition
-  # question, not this build's, and one the distribution pack's own filled
-  # `malt-sack` may already be silently failing. A finding for review.
+  # ⭐ The vessel-kind tie this row's header describes comes from the `sack`
+  # kind (thing-rows W4). It could not be stated while the row was a plain
+  # `Receptacle`, which composes no `VesselKindMixin` — `lint:instanceable`
+  # invariant 12 caught the orphan key then; as a `Package` it holds.
   mass: 1
   interiorBulk: true
   interiorCapacity: 25
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: sack

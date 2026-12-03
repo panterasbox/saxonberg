@@ -2,7 +2,8 @@
 # template), seeded into each DormRoom via its `props:` data. A store surface;
 # generic label, no Named. Its tenant-scoped contents are the deferred
 # "possession" seam (the apartment's chattel-title); v1 is functional-empty.
-class: /world/terminus/eternal/duncan-hall/thing/Footlocker
+# A `Chest` (thing-rows W4): it has a lid, and it starts shut.
+class: /platform/thing/Chest
 data:
   shortDescription: footlocker
   keywords: [footlocker]

@@ -1,0 +1,18 @@
+# ⭐ The SACK kind — a package that is a sack: hessian, jute, linen or
+# paper, tied or folded shut over a quantity of dry goods (thing-rows W4).
+#
+# ABSTRACT: a kind, not a thing — every sack row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the one line every sack shares: its VESSEL KIND, the tie
+# between a sack you filled and a sack you bought — an emptied one reads
+# and counts as a sack. Its class is `Package`, so a sack starts shut,
+# counts in the census and carries its grade on the holder. ⚠ Shut does
+# not stop a pour (G1): closed means sealed to look, smell and gas.
+#
+# What it does NOT state: a size, a material, a shape or words. The
+# milling sacks are `flexible` and cooking's keep the block they had.
+abstract: true
+class: /platform/thing/Package
+data:
+  category: sack

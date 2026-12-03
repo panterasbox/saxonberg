@@ -37,7 +37,6 @@ import type { TaskKind } from '@saxonberg/server/mud/lib/behavior/Urgency';
 import type { EngagementSlot } from '@saxonberg/server/mud/lib/activity/Engaged';
 import type { BrainContext } from '@saxonberg/server/mud/lib/behavior/brain';
 import SugarCopper from '../thing/SugarCopper';
-import CuringPot from '../thing/CuringPot';
 import SugarLoaf from '../thing/SugarLoaf';
 import { Placements } from '@saxonberg/server/mud/lib/spatial/Placement';
 
@@ -370,9 +369,12 @@ export const brain = class {
     const isEmptyMould = (s: Stuff): boolean =>
       MixinApi.isMould(s) && MixinApi.isBulkable(s) && s.isBulkEmpty('interior') && !s.holdsCast();
     const cones = here.filter(isEmptyMould);
-    const pots = here.filter((s) => s instanceof CuringPot);
-    const readyCone = cones.find((c) => placedOn(c) instanceof CuringPot);
-    const looseCone = cones.find((c) => !(placedOn(c) instanceof CuringPot));
+    // A curing pot is a vat a cone stands on, known by the place's word for
+    // it (thing-rows W4: the `CuringPot` class was only that top).
+    const pots = here.filter((s) => MixinApi.isPlacing(s) && named(s, w.pot));
+    const isPot = (s: Stuff | undefined): boolean => s !== undefined && pots.includes(s);
+    const readyCone = cones.find((c) => isPot(placedOn(c)));
+    const looseCone = cones.find((c) => !isPot(placedOn(c)));
     const potFree = pots.find((p) => MixinApi.isPlacing(p) && p.getPlaced(Placements.ON).length === 0);
     const coneReady = readyCone !== undefined;
     const freePot = potFree !== undefined;

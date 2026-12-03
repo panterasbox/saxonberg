@@ -11,12 +11,11 @@
 # a `censusKey` and is part of the outfit's par. This is a working sack on
 # a shelf, and it is the trade's own content rather than the retail
 # outfit's stock.
-class: /platform/thing/Package
+extends: /stuff/thing/sack
 data:
   shortDescription: "working sack of salt"
   keywords: [salt, sack, working]
   longDescription: "A half-empty sack of coarse salt, folded over at the neck, standing where a cook can get a hand into it without looking."
-  category: sack
   interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /stuff/idea/material/food/salt

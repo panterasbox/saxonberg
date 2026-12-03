@@ -253,7 +253,7 @@ export interface PositionData {
   effort?: number;
   /**
    * ⭐ **Where the seat's weather clothes hang** (cast-in-winter D14): the
-   * row of a kept container (coat pegs) of the house's garments, which a
+   * row of the fitting the house's garments hang from (coat pegs), which a
    * holder cold on shift takes down and hangs back. Beside `kit` (the
    * seat's own clothes, worn while held). Absent = no pegs.
    */

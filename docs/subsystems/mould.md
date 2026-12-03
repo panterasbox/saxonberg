@@ -220,11 +220,10 @@ read and the rest on one wake at the due time (D13); its grade is the one
 read off its purity, not a band drop.
 ⭐ The `/trade/quarrying/thing/SaltPan` (`MaturingMixin` over the kernel
 `Mould`, the evaporative `brine` profile taking the water) stands on a
-`/trade/quarrying/thing/Tub` (`PlacingMixin` over `Vat`) at the Rejection
-flat and the Terminus salt house — a prop `{ template: …salt-pan, on:
-…bittern-tub }`. ⚠ The trade-sugar pack ships the same `PlacingMixin(Vat)`
-shape as its `CuringPot`: two packs with no common ancestor wanting one
-substrate is the signal to promote it to the kernel at the merge.
+bittern tub (a `Vat` row — every vat has a top since thing-rows W4) at the
+Rejection flat and the Terminus salt house — a prop `{ template: …salt-pan,
+on: …bittern-tub }`. Sugar's curing pot is a `Vat` row the same way; the two
+`PlacingMixin(Vat)` pack classes were promoted into `Vat` itself.
 
 ### The cure (S17)
 

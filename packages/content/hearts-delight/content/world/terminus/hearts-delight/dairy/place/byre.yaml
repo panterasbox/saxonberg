@@ -39,8 +39,16 @@ data:
     # to milk (found by the browser walk). Take one with `get 1 pail`.
     - { template: /stuff/thing/vessel/pail, count: 3 }
     - /stuff/thing/fixture/water-butt
-    # ⭐ The dairy's outdoor layers (cast-in-winter W8).
+    # ⭐ The dairy's outdoor layers (cast-in-winter W8), hung FROM the pegs
+    # (thing-rows W4: the pegs are a fitting, not a chest).
     - /world/terminus/hearts-delight/dairy/thing/coat-pegs
+    - { template: /stuff/thing/clothes/work-jacket, count: 2, from: /world/terminus/hearts-delight/dairy/thing/coat-pegs }
+    - { template: /stuff/thing/clothes/wool-cap, count: 2, from: /world/terminus/hearts-delight/dairy/thing/coat-pegs }
+    - { template: /stuff/thing/clothes/scarf, count: 2, from: /world/terminus/hearts-delight/dairy/thing/coat-pegs }
+    - { template: /stuff/thing/clothes/mittens, count: 2, from: /world/terminus/hearts-delight/dairy/thing/coat-pegs }
+    - { template: /stuff/thing/clothes/oilskin, count: 2, from: /world/terminus/hearts-delight/dairy/thing/coat-pegs }
+    - { template: /stuff/thing/clothes/work-shirt, count: 2, from: /world/terminus/hearts-delight/dairy/thing/coat-pegs }
+    - { template: /stuff/thing/clothes/wool-socks, count: 2, from: /world/terminus/hearts-delight/dairy/thing/coat-pegs }
     # ⭐ A dairy kills its bull calves young — and a calf's vell is the
     # creamery's rennet (dairy D8). The block and the knife are why.
     - /trade/cooking/thing/butcher-block

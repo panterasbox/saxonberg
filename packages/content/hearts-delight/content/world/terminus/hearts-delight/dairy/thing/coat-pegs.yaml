@@ -1,14 +1,9 @@
-# The byre's coat pegs (cast-in-winter W8): the dairy's outdoor layers,
-# hung by the door for whoever is working the yard in the weather. The
+# The byre's coat pegs (cast-in-winter W8): the dairy's outdoor layers
+# hang here by the door for whoever is working the yard in the weather. The
 # dairy's, never the hand's — taken down when it is cold, hung back when it
 # is warm and at the end of the shift.
+#
+# ⭐ The coats themselves are the BYRE's `props:`, hung `from:` these pegs
+# (thing-rows W4): pegs are a fitting things hang from, so they hold no
+# props of their own. This row is the seat's named pegs (`dairy-business`).
 extends: /stuff/thing/fixture/coat-pegs
-data:
-  props:
-    - { template: /stuff/thing/clothes/work-jacket, count: 2 }
-    - { template: /stuff/thing/clothes/wool-cap, count: 2 }
-    - { template: /stuff/thing/clothes/scarf, count: 2 }
-    - { template: /stuff/thing/clothes/mittens, count: 2 }
-    - { template: /stuff/thing/clothes/oilskin, count: 2 }
-    - { template: /stuff/thing/clothes/work-shirt, count: 2 }
-    - { template: /stuff/thing/clothes/wool-socks, count: 2 }

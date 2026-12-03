@@ -47,6 +47,7 @@ import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { DurableMixin } from '../../lib/material/Durable';
 import { AssembledMixin, type JointState } from '../../lib/craft/Assembled';
 import { SoilableMixin } from '../../lib/cleanliness/Soilable';
+import { PlacingMixin } from '../../lib/spatial/Placing';
 import type { MarkupAugmenter } from '../../api/mml';
 import { MixinApi } from '../../api/mixin';
 
@@ -83,16 +84,22 @@ function caskDial(key: string, fallback: number): number {
 // ferment — see maturation.md). Both apply.
 // Durable beneath Assembled (assembly D8): an assembly's wear has to have
 // somewhere to go, and `repair <cask>` gates on `DurableMixin`.
-// ⭐ Soilable outermost (matter-model-overlaps D11): a working vessel gets
-// dirty and is washed — and `wash <cask>` binds, which is how a cask's wall
-// gives up what it has soaked up.
-const VatBase = SoilableMixin(
-  AssembledMixin(
-    DurableMixin(
-      VesselKindMixin(
-        MaturingMixin(
-          CraftedMixin(
-            SealableMixin(ThermalMixin(BulkableMixin(Good))),
+// ⭐ Soilable outside the vessel (matter-model-overlaps D11): a working
+// vessel gets dirty and is washed — and `wash <cask>` binds, which is how a
+// cask's wall gives up what it has soaked up.
+// ⭐ Placing outermost (thing-rows W4): every vat has a top a thing can be
+// set on — a sugar cone point-down on a curing pot, a salt pan on its
+// bittern tub. The curing pot and the tub were `PlacingMixin(Vat)` classes
+// of their own for that alone.
+const VatBase = PlacingMixin(
+  SoilableMixin(
+    AssembledMixin(
+      DurableMixin(
+        VesselKindMixin(
+          MaturingMixin(
+            CraftedMixin(
+              SealableMixin(ThermalMixin(BulkableMixin(Good))),
+            ),
           ),
         ),
       ),

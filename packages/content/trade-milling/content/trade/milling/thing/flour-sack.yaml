@@ -1,8 +1,8 @@
-# A sack of flour — a `Sack`: bulk inside, with the maker's
+# A sack of flour — a `Package` (the `sack` kind): bulk inside, with the maker's
 # mark and the grade on the HOLDER. Grade rides the sack, never the
 # matter: a quantity of flour has no identity to be graded, and a marked
 # sack does. The same convention a bottle of graded gin follows.
-class: /platform/thing/Sack
+extends: /stuff/thing/sack
 data:
   shortDescription: flour sack
   keywords: [flour, sack, meal]
@@ -11,6 +11,9 @@ data:
   mass: 0.4
   interiorBulk: true
   interiorMaterial: /stuff/idea/material/food/wheat-flour
-  interiorCapacityValue: 25
-  interiorCapacityUnit: L
-  category: sack
+  interiorCapacity: 25
+  # A sack gives, packs and squeezes (size and carrying D1) — what the
+  # retired `Sack` class said for every milling sack.
+  shape: flexible
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: flour

@@ -10,6 +10,7 @@ import { MixinApi } from '../../api/mixin';
 import { makeStuff, stampTemplatePathForTest } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import Package from '../thing/Package';
+import GradedReceptacle from '../thing/GradedReceptacle';
 import Water from '../idea/material/Water';
 import { Quantity } from '../../lib/quantity';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
@@ -131,6 +132,59 @@ describe('Package', () => {
       expect(b.getCensusKey()).toBe('vessel:cola');
       b.setCategory('can');
       expect(b.getCensusKey()).toBe('vessel:can');
+    });
+  });
+
+  // ⭐ A sack is a package (thing-rows W4, D6): the milling, malting and
+  // compost sacks were a `Sack` class or a plain `Receptacle`. As a
+  // package a sack starts shut, counts in the census and carries the
+  // miller's grade on the holder. ⚠ Shut does not stop a pour (G1): closed
+  // keeps its shipped meaning — sealed to look at, smell and gas.
+  describe('a sack is a package', () => {
+    /** A sack as the milling rows author it: the kind, the size, the shape. */
+    function sack(): Package {
+      const s = makeStuff(() => new Package());
+      stampTemplatePathForTest(s, `/obj/test/sack-${seq++}`);
+      s.setCategory('sack');
+      s.setKeywords(['flour', 'sack', 'meal']);
+      s.setPrimaryKeyword('flour');
+      s.setInteriorCapacity(Quantity.of(25, 'L'));
+      return s;
+    }
+
+    it('starts shut', () => {
+      const s = sack();
+      expect(MixinApi.isSealable(s)).toBe(true);
+      expect(s.isOpen()).toBe(false);
+    });
+
+    it('is counted: by what it holds when full, as a sack when empty', () => {
+      const s = sack();
+      expect(MixinApi.isCirculating(s)).toBe(true);
+      expect(s.getCensusKey()).toBe('vessel:sack');
+      fill(s, 'flour', 20);
+      expect(s.getCensusKey()).toBe('material:flour');
+    });
+
+    it("carries a grade and a maker's mark — on the holder, never the payload", () => {
+      const s = sack();
+      fill(s, 'flour', 20);
+      expect(MixinApi.isCrafted(s)).toBe(true);
+      s.setGradeBand('fine');
+      s.setMaker('/platform/agent/Avatar/miller');
+      expect(s.getGradeBand()).toBe('fine');
+      expect(s.getMaker()).toBe('/platform/agent/Avatar/miller');
+    });
+
+    it('has a temperature: a sack in a cold barn keeps better than one by the oven', () => {
+      const s = sack();
+      expect(MixinApi.isThermal(s)).toBe(true);
+      expect(s.getTemperature().rawValue()).toBeGreaterThan(0);
+    });
+
+    it('⚠ VesselKind is composed once — on Package, not on GradedReceptacle', () => {
+      expect(MixinApi.hasMixin(sack(), 'VesselKindMixin')).toBe(true);
+      expect(MixinApi.hasMixin(makeStuff(() => new GradedReceptacle()), 'VesselKindMixin')).toBe(false);
     });
   });
 });

@@ -3,15 +3,13 @@
 # crock to feed it, and keep it from getting warm. Opens with a litre in it
 # (the barm-jar precedent); a creamery that lets it die starts over from
 # the whey of a soured pail.
-class: /platform/thing/Vat
+extends: /stuff/thing/culture-jar
 data:
   shortDescription: starter crock
   keywords: [crock, "starter crock", starter, whey]
   longDescription: >-
     A lidded stoneware crock with a sour, clean smell. Whatever is in it is
     alive, and the cheesemaker would rather you did not let it get warm.
-  category: culture-jar
-  interiorBulk: true
   interiorCapacity: 3
   interiorMaterial: /trade/dairying/idea/material/whey
   interiorAmount: 1

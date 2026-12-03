@@ -581,6 +581,7 @@ const CITATIONS: Record<string, string> = {
   stamper: "the stamper that feeds a pulp vat — named, not minted: it stands in its own room (paper W2)",
   onto: "a props entry's target — the target is placed by its OWN entry",
   on: "a placement target, as `onto`",
+  from: "a placement target, as `on` — a coat hung from the pegs its own entry stands (thing-rows W4)",
   to: "an exit or travel destination",
   extends: "row inheritance — mechanism 4 reads it from the CHILD's side",
   class: "a class path, not a row",

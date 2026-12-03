@@ -1,5 +1,5 @@
 # A sack of spent grain — the wash mash's residue (P11), feed-shaped.
-class: /platform/thing/Receptacle
+extends: /stuff/thing/sack
 data:
   shortDescription: sack of spent grain
   keywords: [grain, sack, draff, "spent grain", spent]
@@ -8,3 +8,5 @@ data:
   interiorCapacity: 8
   interiorMaterial: /trade/distilling/idea/material/spent-grain
   interiorAmount: 8
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: grain

@@ -5,7 +5,7 @@
 # 20 L is roughly two full refills of a bed's nitrogen, so a sack lasts a
 # few harvests. The scarcity that matters is remembering to do it, not
 # counting sacks.
-class: /platform/thing/Receptacle
+extends: /stuff/thing/sack
 data:
   shortDescription: sack of compost
   keywords: [sack, compost, "compost sack", bag, muck, manure]
@@ -17,3 +17,5 @@ data:
   interiorAmount: 20
   # `liquidTight` (the default), NOT `open`: an `open` interior does not
   # RETAIN bulk — a transfer into it drains straight through to the floor.
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: sack

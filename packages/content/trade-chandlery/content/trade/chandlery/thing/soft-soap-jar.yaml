@@ -1,5 +1,5 @@
 # A jar of soft soap — the chandler's stock (cleanliness D24).
-class: /platform/thing/Receptacle
+class: /platform/thing/Package
 data:
   shortDescription: jar of soft soap
   keywords: [soft soap, jar, flask, "jar of soft soap"]
@@ -17,3 +17,5 @@ data:
       - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
     outside:
       - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: "soft soap"

@@ -156,6 +156,10 @@ function contentRows(): Row[] {
     // The sacks' jute — a constituent, loaded with the sack from the
     // content store (load-on-use door a), so the store carries the row.
     ...yamlDir('base-library', 'stuff/idea/material/textile', '/stuff/idea/material/textile'),
+    // ⭐ The `sack` kind every pantry sack extends (thing-rows W4).
+    ...yamlDir('generic-objects', 'stuff/thing', '/stuff/thing').filter(
+      (r) => r.path === '/stuff/thing/sack',
+    ),
     ...yamlDir('generic-objects', 'stuff/thing/items', '/stuff/thing/items'),
     ...yamlDir('generic-objects', 'stuff/thing/cutlery', '/stuff/thing/cutlery'),
     ...yamlDir('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture'),

@@ -6,9 +6,9 @@
 # somebody the activity — the hay had to be mown and stacked in season,
 # and a rick nobody filled feeds nothing.
 #
-# A `Rick` (the kernel's lidless Vessel, made Staged): a venue's rick row
-# can say what it was stacked with.
-class: /trade/farming/thing/Rick
+# The kernel's lidless `Vessel`, which is `Staged`: a venue's rick row can
+# say what it was stacked with.
+class: /platform/thing/Vessel
 data:
   shortDescription: hay rick
   keywords: [rick, hayrick, hay-rick, "hay rick"]

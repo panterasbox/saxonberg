@@ -19,7 +19,7 @@ import DormRoom from '../place/DormRoom';
 import Corridor from '../place/Corridor';
 import Bed from '../thing/Bed';
 import Desk from '../thing/Desk';
-import Footlocker from '../thing/Footlocker';
+import Chest from '@saxonberg/server/mud/platform/thing/Chest';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Container } from '@saxonberg/server/mud/lib/spatial/Container';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -137,7 +137,7 @@ function seedDomain(): void {
   add(FIXTURES[1]!, '/world/terminus/eternal/duncan-hall/thing/Desk', {
     shortDescription: 'a plain desk',
   });
-  add(FIXTURES[2]!, '/world/terminus/eternal/duncan-hall/thing/Footlocker', {
+  add(FIXTURES[2]!, '/platform/thing/Chest', {
     shortDescription: 'a footlocker',
   });
   add('/stuff/thing/Key', '/platform/thing/Key', { shortDescription: 'a key' });
@@ -300,7 +300,7 @@ describe('DormWarren — D1 on real content', () => {
     const kinds = reborn.getContents().map((c) => c.constructor);
     expect(kinds).toContain(Bed);
     expect(kinds).toContain(Desk);
-    expect(kinds).toContain(Footlocker);
+    expect(kinds).toContain(Chest);
   });
 });
 

@@ -31,7 +31,7 @@ import YAML from 'yaml';
 import DormWarren from '../idea/DormWarren';
 import DormRoom from '../place/DormRoom';
 import Desk from '../thing/Desk';
-import Footlocker from '../thing/Footlocker';
+import Chest from '@saxonberg/server/mud/platform/thing/Chest';
 import Plant from '@saxonberg/server/mud/platform/thing/Plant';
 import PlantPot, { PLANT_SLOT } from '@saxonberg/server/mud/platform/thing/PlantPot';
 import { SOIL_MOISTURE_RESERVE_KEY } from '@saxonberg/server/mud/lib/husbandry/Cultivable';
@@ -230,6 +230,8 @@ function seedDomain(): void {
   addSeed('/stuff/thing/clothes/greatcoat', `${OBJECTS}stuff/thing/clothes/greatcoat.yaml`);
   // …and its fabric form, which the real world's catalogue registers.
   rememberFabric({ key: 'felted', layerBand: 1, loft: 0.6, weaveDensity: 0.9, drape: 0.3 });
+  // ⭐ …and the `sack` kind it extends (thing-rows W4).
+  addSeed('/stuff/thing/sack', `${OBJECTS}stuff/thing/sack.yaml`);
   addSeed('/stuff/thing/vessel/soil-sack', `${OBJECTS}stuff/thing/vessel/soil-sack.yaml`);
   // Materials + taxonomy the above reference.
   // The dorm's mana lamp (TPA reform W5): the DOMESTIC half of the
@@ -516,8 +518,8 @@ const canIn = (room: Stuff & Container): WateringCan | null =>
   findIn<WateringCan>(room, (s) => s instanceof WateringCan);
 const deskIn = (room: Stuff & Container): Desk | null =>
   findIn<Desk>(room, (s) => s instanceof Desk);
-const lockerIn = (room: Stuff & Container): Footlocker | null =>
-  findIn<Footlocker>(room, (s) => s instanceof Footlocker);
+const lockerIn = (room: Stuff & Container): Chest | null =>
+  findIn<Chest>(room, (s) => s instanceof Chest);
 /** The tap — the room's unbounded water source. */
 function tapIn(room: Stuff & Container): Stuff | null {
   return (
@@ -702,9 +704,9 @@ describe('the dorm houseplant — content and placement', () => {
     const pot = potIn(room)!;
     const tenant = await makeAvatar('tenant');
     ContainmentApi.move(tenant, room as unknown as Stuff & Container);
-    // The darker place is the CORRIDOR, not the footlocker: a Footlocker is
-    // a plain Vessel with no lid to close, so `signalAt` climbs past it to
-    // the room and it reads exactly as bright. Room-to-room placement is
+    // The darker place is the CORRIDOR, not the footlocker: a plant is not
+    // kept in a chest (the footlocker has a lid since thing-rows W4), and
+    // room-to-room placement is
     // what carries the light axis, which is why this build authors ambient
     // light on the corridor (`dim`, 9 lux) as well as the room (`lit`, 30).
     const corridor = (StuffApi.findAllByTemplatePath(

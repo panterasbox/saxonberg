@@ -14,6 +14,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import DormWarren from '../idea/DormWarren';
 import DormRoom from '../place/DormRoom';
 import Desk from '../thing/Desk';
+import Chest from '@saxonberg/server/mud/platform/thing/Chest';
+import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import ProvisionController from '../idea/cmd/ProvisionController';
 import UnprovisionController from '../idea/cmd/UnprovisionController';
 import { ChattelApi } from '@saxonberg/server/mud/api/chattel';
@@ -152,8 +154,10 @@ function seedDomain(): void {
   add(FIXTURES[1]!, '/world/terminus/eternal/duncan-hall/thing/Desk', {
     shortDescription: 'a plain desk',
   });
-  add(FIXTURES[2]!, '/world/terminus/eternal/duncan-hall/thing/Footlocker', {
+  add(FIXTURES[2]!, '/platform/thing/Chest', {
     shortDescription: 'a footlocker',
+    // Born with something folded in it, as the real row is (the greatcoat).
+    props: [CUP],
   });
   add('/stuff/thing/Key', '/platform/thing/Key', { shortDescription: 'a key' });
 }
@@ -656,3 +660,50 @@ async function ParcelRecordFor(extent: string) {
   const kids = await ParcelApi.childParcelsOf(DORMS);
   return kids.find((k) => k.getExtent() === extent) ?? null;
 }
+
+/* ────────── D4: a record captured under the old shapes restores ────────── */
+
+describe('a dorm room captured before thing-rows restores under the new rows (D4)', () => {
+  beforeEach(() => {
+    reset();
+    installStore();
+  });
+  afterEach(reset);
+
+  // ⭐ The footlocker was `StagedMixin(Vessel)`, a Duncan Hall class; it is
+  // a `Chest` row now, which composes every mixin the old class did and
+  // adds a lid (`Sealable`), a top (`Placing`) and faces (`Faced`). A record
+  // is keyed by template path and restores by mixin name into whatever
+  // class the row names now, so a room captured under the old shape must
+  // come back whole: its footlocker a Chest, shut, with what it was born
+  // with still in it (the real row's greatcoat; a cup here).
+  it("the footlocker comes back a Chest — shut, its goods still in it", async () => {
+    const k1 = seedUnit(1, 1);
+    await bootRegistries();
+    const w = await warren();
+    await w.refreshProvisioned();
+    const room = await w.admit(k1);
+    const isLocker = (c: Stuff): boolean => c.getTemplatePath() === FIXTURES[2];
+    const locker = room.getContents().find(isLocker)! as unknown as Stuff & Container;
+    expect(locker.getContents().map((c) => c.getTemplatePath())).toEqual([CUP]);
+    await w.dropUnit(k1);
+
+    // Rewrite the captured footlocker as the old class wrote it: none of
+    // the three mixins the old `StagedMixin(Vessel)` did not compose.
+    const rec = snapshots().find((s) => s.owner === `${k1}/room`)! as {
+      state: { ContainerMixin: { contents: { templatePath: string; state: Record<string, unknown> }[] } };
+    };
+    const captured = rec.state.ContainerMixin.contents.find((c) => c.templatePath === FIXTURES[2])!;
+    expect(captured).toBeDefined();
+    for (const added of ['PlacingMixin', 'SealableMixin', 'FacedMixin']) delete captured.state[added];
+
+    const reborn = await w.admit(k1);
+    const back = reborn.getContents().find(isLocker)!;
+    expect(back).toBeInstanceOf(Chest);
+    expect(MixinApi.isSealable(back) && back.isOpen()).toBe(false);
+    const inside = (back as unknown as Stuff & Container).getContents();
+    expect(inside.some((c) => c.getTemplatePath() === CUP)).toBe(true);
+    // …once: what it was born with is restored, not staged a second time.
+    expect(inside.filter((c) => c.getTemplatePath() === CUP)).toHaveLength(1);
+  });
+});

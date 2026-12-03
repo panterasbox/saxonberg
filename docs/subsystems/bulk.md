@@ -16,13 +16,16 @@ holds-as-attribute reframe, the per-affordance model, the deferred
 tails). This doc is the operational reference for what shipped — the
 thermos slice.
 
-## `Sack` — a graded bulk holder for dry goods (the grain chain)
+## A sack — a `Package` of dry goods (the grain chain)
 
-`VesselKindMixin(DetailedMixin(GradedReceptacle))`. Four things and where
-each comes from: **bulk** (`BulkableMixin`), **a grade and a maker's
-mark** (`CraftedMixin`), **a kind** (so an empty one says *"an empty
-flour sack"* rather than reciting its description — the defect the
-shipped malt sack still has), and **a temperature**.
+A sack is a `Package` row extending the commons `sack` kind
+(`/stuff/thing/sack`, which states `category: sack`); the `Sack` class it
+was until thing-rows W4 is retired. Five things and where each comes
+from: **bulk** (`BulkableMixin`), **a grade and a maker's mark**
+(`CraftedMixin`), **a kind** (so an empty one says *"an empty flour
+sack"* rather than reciting its description), **a temperature**, and ⭐ a
+**lid** — a sack starts shut and counts in the census like any package.
+Shut does not stop a pour (G1): closed means sealed to look, smell and gas.
 
 ⭐⭐ **The grade rides the PAYLOAD, never the holder** (matter-model-overlaps
 D2, reversing the grain chain's rule). A batch's grade and miller are facts

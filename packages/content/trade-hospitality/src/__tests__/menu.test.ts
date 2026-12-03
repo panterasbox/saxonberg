@@ -130,6 +130,10 @@ function contentRows(): Row[] {
     // The mug's earthenware (size and carrying W6 gave it a material).
     ...yamlDir('base-library', 'stuff/idea/material/ceramic', '/stuff/idea/material/ceramic'),
     ...yamlDir('generic-objects', 'stuff/thing/fixture', '/stuff/thing/fixture'),
+    // ⭐ The `sack` and `culture-jar` kinds the trades' rows extend (thing-rows W4).
+    ...yamlDir('generic-objects', 'stuff/thing', '/stuff/thing').filter(
+      (r) => r.path === '/stuff/thing/sack' || r.path === '/stuff/thing/culture-jar',
+    ),
     ...yamlDir('trade-hospitality', 'trade/hospitality/thing', `${ROOT}/thing`),
     ...yamlDir('trade-hospitality', 'trade/hospitality/idea/material', `${ROOT}/idea/material`),
     ...yamlDir('trade-distilling', 'trade/distilling/idea/material', '/trade/distilling/idea/material'),

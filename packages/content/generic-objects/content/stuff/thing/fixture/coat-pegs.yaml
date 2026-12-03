@@ -4,17 +4,18 @@
 # the warmest piece down and puts it on, and hangs it back when it is warm,
 # and at the end of the shift — so the next hand finds the pegs full.
 #
-# The pieces are the house's (titled to it when the pegs are stocked from
-# a place's `props:`), and a hand only ever borrows them.
-class: /platform/thing/Chest
+# The pieces are the house's (titled to it when a place's `props:` hangs
+# them here), and a hand only ever borrows them.
+#
+# ⭐ A `Fitting` (thing-rows W4): things hang FROM pegs, they do not go in
+# them — `get … from pegs` / `put … from pegs` are the whole of using it.
+class: /platform/thing/Fitting
 data:
   shortDescription: row of coat pegs
   keywords: [pegs, "coat pegs", peg, hooks]
   longDescription: |
     A row of turned wooden pegs on a board by the door, worn smooth, with
     whatever the house keeps for bad weather hung on them.
-  # Open, always: a peg has no lid, and `get … from pegs` / `put … in pegs`
-  # are the whole of using it.
-  open: true
+  placements: [/platform/placements/from]
   fixedInPlace: true
   mass: 8

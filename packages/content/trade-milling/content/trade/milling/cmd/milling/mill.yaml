@@ -73,7 +73,7 @@ args:
     required: true
     scope: ["~reachable"]
     # ⭐ Both shapes grain arrives in are Tangible: a discrete `Crop`
-    # sack off a field, and a `Sack` of bulk off a counter. The mill
+    # sack off a field, and a sack (a `Package`) of bulk off a counter. The mill
     # decides which by reading the MATERIAL's tags, never by class — so
     # the arg constrains to physical matter and no further.
     requires: TangibleMixin

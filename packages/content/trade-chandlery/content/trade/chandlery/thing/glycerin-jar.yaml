@@ -1,5 +1,5 @@
 # A jar of glycerin — the chandler's stock (cleanliness D24).
-class: /platform/thing/Receptacle
+class: /platform/thing/Package
 data:
   shortDescription: jar of glycerin
   keywords: [glycerin, jar, flask, "jar of glycerin"]
@@ -10,3 +10,5 @@ data:
   interiorAmount: 0.3
   _materialPath: /stuff/idea/material/glass/glass
   mass: 0.6
+  # The click word it always had (a `Package` would otherwise say *bottle*).
+  primaryKeyword: glycerin

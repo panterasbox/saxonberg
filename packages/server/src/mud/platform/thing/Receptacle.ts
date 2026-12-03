@@ -1,5 +1,10 @@
 /**
- * Receptacle — a fluid-only liquid holder: `BulkableMixin(Good)`.
+ * Receptacle — an open bulk holder: a bowl, a pan, a bin.
+ * `BulkableMixin(Good)`, with no lid and no grade of its own.
+ *
+ * ⭐ What it is NOT (thing-rows W4): a sack, a stoppered flask or a jar of
+ * stock is a `Package` — shut, counted and graded on the holder. A
+ * receptacle is the bucket, the pail, the mill's toll bin.
  *
  * `Thing` already contributes Visible (description), Perceptible
  * (keywords, so `fill thermos` resolves it by name), Tangible (wall
@@ -48,8 +53,7 @@ import { WaterDrawableMixin } from '../../lib/bulk/WaterDrawable';
 // sealable Flask switches to a vacuum barrier when closed (τ in hours).
 //
 // ⭐ Durable and Assembled (repair D4, D5): a pail wears and is mended,
-// and is one piece unless its row has a bill. Nothing wears a sack yet,
-// so a sack reads sound.
+// and is one piece unless its row has a bill.
 //
 // Not Crafted: no recipe mints a plain receptacle, and a mend reads its
 // trade off the row (`recipeFor`). ⭐ On a bulk holder `Crafted` is the

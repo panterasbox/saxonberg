@@ -1,0 +1,18 @@
+# ⭐ The CULTURE JAR kind — a small vat a living culture is kept in: the
+# brewer's barm, the lager culture, the baker's and the dairy's starter
+# crocks (thing-rows W4).
+#
+# ABSTRACT: a kind, not a thing — nothing clones it (lint:instanceable
+# invariants 17 and 18). The commons' own empty jar
+# (`/stuff/thing/vessel/culture-jar`) is a stocked good and stays a row of
+# its own, as it was.
+#
+# It states what every culture jar shares: it is a `Vat` (the culture
+# matures in it), its VESSEL KIND, and that it is its own interior, two
+# litres unless a crock says otherwise.
+abstract: true
+class: /platform/thing/Vat
+data:
+  category: culture-jar
+  interiorBulk: true
+  interiorCapacity: 2
