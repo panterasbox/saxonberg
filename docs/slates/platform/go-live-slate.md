@@ -196,7 +196,7 @@ nothing is built.
    than hides past the slur list · new-account limits for the first hour · a few clip marks per viewer per show · alerts
    the same size whatever the amount · the show purse pays giveaways, small (about 5–10z — the door, not the prize).
 
-7. ⭐ **The channels at launch** (2026-12-03, the owner):
+8. ⭐ **The channels at launch** (2026-12-03, the owner):
    - **Gossip is minted before go-live** — *"that's the main chat for the game until things fracture due to volume."*
      Help stays the channel for questions.
    - **Who owns Help** — the Saxonberg Post or the executive: open. The owner: *"I'm biased towards private control
