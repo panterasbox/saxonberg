@@ -206,6 +206,14 @@ nothing is built.
    - ⭐ **Players do not make channels at launch** — *"I dunno if we want to let anyone mint their own chat channels
      immediately I'd rather develop a culture of self moderation first."* Today anyone can `chat make`; the gate is a
      go-live item. When and to whom it opens: open.
+   - ⭐ **Channels are pathed by their owner — `owner:name`** (the owner, 2026-12-03: *"owner prefix, colon
+     separator"*). The path says whose rules apply and who moderates — `post:gossip`, a player's later `iffy:raid-night`
+     — with the wiki's `namespace:slug` separator, one convention for *a thing in an owner's space*. `chat list` and
+     every posted line show the full path.
+   - ⭐ **A bare word is an explicit alias, never a resolution** — the owner: *"I'd prefer any bare words be explicit
+     aliases rather than try to decide for the user."* `chat gossip hi` works only because an alias says `gossip` means
+     `post:gossip`; nothing picks a channel for you by a partial name. **[LEAN]** The standing channels ship **default
+     player aliases** (`gossip`, `help`), removable — the precedent of a view's `defaultAliases:`.
 
 ## 5. Hiring moderators (2026-11-29) **[DECIDED — the owner: *"your recommendations here are fine"*]**
 
