@@ -5,10 +5,14 @@
 # a grave is exactly the place a body is meant to stop being the world's
 # problem.
 #
+# It is a `Vessel` — something a body goes IN, with no lid (a `Chest`
+# would shut on it) — cut into the ground, so fixed where it is.
+#
 # ⚠ Its keyword matters: the burial arm finds a grave by looking for one
 # in the room, and `plot` is one of the words it knows.
-class: /platform/thing/Chest
+class: /platform/thing/Vessel
 data:
+  fixedInPlace: true
   shortDescription: open plot
   keywords: [plot, grave, trough, hole, open]
   longDescription: |

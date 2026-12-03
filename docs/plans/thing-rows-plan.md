@@ -615,6 +615,15 @@ states it). The two wine presses move onto it and drop their `capabilities` line
 presses now offer `press` too (R6). `KitchenTool` moves to the kernel in W3; hospitality's `Muddler` and
 `Strainer` extend it and the bar spoon and juicer rows name it in W6.
 
+**Build decisions** (made during the build, after the plan was agreed).
+
+- **The grave is on `Vessel`, not `Station`** (W4 follow-up). The product is *a grave things go in, with no
+  lid*: `in` encloses, and `Station` is no Container, so `placements: [in]` was refused. The `Vessel` twin
+  (`Staged`, a Container with no `Sealable`) is a hole a body goes into; the row states `fixedInPlace: true`
+  (no class default gives it). `terminus` test `necropolis-grave.test.ts`.
+- **The winemaking pomace cake stays a `Receptacle`** (D8, status quo): `feed <bed> with pomace` draws bulk,
+  and as a solid `Lump` it could no longer feed a bed. Listed under R8.
+
 ## ⭐⭐ Host placement
 
 | thing | host | what it claims about the rest of the host set |
@@ -1092,7 +1101,8 @@ and the full `pnpm test` once at code-complete, again at `/finalize`.
   at the cheese press or the tile press.
 - **R7 — owner's eye: every vat has a top**, including the retting pit and the bleaching green.
 - **R8 — owner's eye: status-quo lines** (D8). The dorm bed and the wine presses stay movable by one row
-  line each; the milling sacks stay flexible and cooking's stay blocks. Say if the merge should win.
+  line each; the milling sacks stay flexible and cooking's stay blocks; the winemaking pomace cake stays a
+  `Receptacle` (a bulk cake `feed` draws from), not a `Lump`. Say if the merge should win.
 - **R9 — owner's eye: lumps become recipe stock** (census 5). Field stone, slag, bone and marl were
   excluded from the gather by `Provision`'s stamp and now are not. Honest (limestone already is), but a
   recipe that takes *any stone* may now take slag.
