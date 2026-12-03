@@ -35,7 +35,7 @@
   edible (a grown, marked thing is craft STOCK only as food), and the
   recipe has no ladder placement (rubber has no knowledge gate).
 - **Sulfur** — the Hill Quarry's caprock band (−10 … −11 m), won by `dig`
-  as a 50 g nodule (a `Firewood`; `stoke` takes it).
+  as a 50 g nodule (a `Fuel`; `stoke` takes it).
 
 ## Compounding — mixing, not a recipe
 

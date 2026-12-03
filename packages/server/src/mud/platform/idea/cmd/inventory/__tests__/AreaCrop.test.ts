@@ -25,7 +25,7 @@ import Plant from '../../../../thing/Plant';
 import Crop from '../../../../thing/Crop';
 import Seed from '../../../../thing/Seed';
 import Tool from '../../../../thing/Tool';
-import PlantableCrop from '../../../../thing/PlantableCrop';
+import SeedCrop from '../../../../thing/SeedCrop';
 import Material from '../../../../../lib/material/Material';
 import { Reserve, ReservedMixin } from '../../../../../lib/reserve/Reserved';
 import { SoilMixin } from '../../../../../lib/husbandry/Soil';
@@ -627,7 +627,7 @@ describe('the area crop', () => {
     it('⭐ threshed grain is seed: a sack off the harvest sows like a bought one', async () => {
       const { giver, ground } = scene();
       const grain = makeStuffAtPath(() => {
-        const g = new PlantableCrop();
+        const g = new SeedCrop();
         g.setGrowsIntoPath(PLANT_PATH);
         g.setMass(Quantity.of(3, 'kg'));
         return g;

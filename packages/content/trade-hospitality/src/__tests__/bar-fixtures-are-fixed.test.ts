@@ -22,7 +22,7 @@ import { describe, it, expect } from 'vitest';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import Fitting from '@saxonberg/server/mud/platform/thing/Fitting';
 import WaterFixture from '@saxonberg/server/mud/platform/thing/WaterFixture';
-import Chair from '@saxonberg/server/mud/platform/thing/Chair';
+import Furniture from '@saxonberg/server/mud/platform/thing/Furniture';
 import StockBase from '@saxonberg/server/mud/lib/retail/Stock';
 
 // The counter MECHANISM is kernel substrate; the class a row names is
@@ -39,7 +39,7 @@ describe('the bar is furniture, not stock', () => {
     ['the back-bar / the well', () => new BarStation()],
     ['a counter / shelf / workbench', () => new Fitting()],
     ['the wash basin / the water tap', () => new WaterFixture()],
-    ['a bar stool / bed / tub / armchair', () => new Chair()],
+    ['a bar stool / bed / tub / armchair', () => new Furniture()],
     ['the glass rack', () => new GlassRack()],
     ['the ice bin', () => new IceBin()],
     ['the beer tap', () => new Tap()],

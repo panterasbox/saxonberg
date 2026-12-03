@@ -245,7 +245,7 @@ lived its gap. The linkdead freeze stays, bounded by the drop window.
 
 ## Goods
 
-The **bedroll** (`/stuff/thing/gear/bedroll`): a `FoldingChair` row, sold
+The **bedroll** (`/stuff/thing/gear/bedroll`): a `FoldingFurniture` row, sold
 rolled, not fixed in place, restQuality 1.4, warmth 7. The **nightshirt**
 (`/stuff/thing/clothes/nightshirt`): loose linen, an inner layer. Both are
 sold at the general store beside the bed (12 and 6). The shipped bed, the

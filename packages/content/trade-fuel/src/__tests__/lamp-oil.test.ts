@@ -4,7 +4,7 @@
  * The market the street-lighting bill was missing stands on two facts:
  *
  *  - lamp oil is a real MATERIAL with a fuel value and a density, carried
- *    in a real cask (a `Bottle` preset), so a quantity of it can be bought,
+ *    in a real cask (a `Package` preset), so a quantity of it can be bought,
  *    burned and counted;
  *  - `CategoryMeasure` — the tally a `supply` gig's condition and a
  *    `FuelStore` both read — sees a cask's forty litres by the `lamp-oil`
@@ -20,7 +20,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import Bottle from '@saxonberg/server/mud/platform/thing/Bottle';
+import Package from '@saxonberg/server/mud/platform/thing/Package';
 import Oil from '@saxonberg/server/mud/platform/idea/material/Oil';
 import { CategoryMeasure } from '@saxonberg/server/mud/lib/employment/CategoryMeasure';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -71,9 +71,9 @@ describe('lamp oil rows', () => {
    * filled row already served by emptying — reachable by nothing, and
    * nothing lost by its going.
    */
-  it('the cask is a Bottle preset and states _materialPath (the mass guard)', () => {
+  it('the cask is a Package preset and states _materialPath (the mass guard)', () => {
     const filled = row('trade/fuel/thing/lamp-oil-cask.yaml');
-    expect(filled.class).toBe('/platform/thing/Bottle');
+    expect(filled.class).toBe('/platform/thing/Package');
     // lint:mass: it may not inherit the SpiritBottle gap.
     expect(filled.data._materialPath).toBe('/stuff/idea/material/wood/oak');
   });
@@ -108,7 +108,7 @@ describe('the tally the market stands on', () => {
       return m;
     }, '/stuff/idea/material/bulk/lamp-oil') as unknown as never;
 
-    const cask = makeStuff(() => new Bottle());
+    const cask = makeStuff(() => new Package());
     cask.interiorBulk = true;
     cask.setInteriorCapacity(Quantity.of(40, 'L'));
     cask.setBulkMaterial('interior', oil);

@@ -1,5 +1,5 @@
 # The floor bottle of tonic water — 1 L, at target in the bottling stock.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   # What it is made of (load-on-use W8: authored, not a constructor default).
   _materialPath: /stuff/idea/material/glass/glass

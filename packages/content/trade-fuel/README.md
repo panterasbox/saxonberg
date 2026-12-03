@@ -17,7 +17,7 @@ charcoal that makes a smelt reach copper.
   and ignition read off the material rather than authored twice.
 - **Lamp oil** — the burning oil a street lamp consumes: a `bulk` material
   (`lamp-oil`, `heatOfCombustion: 43`), an empty `oil-cask` and the filled
-  `lamp-oil-cask` (both `Bottle` presets, 40 L, oak). It answers the
+  `lamp-oil-cask` (both `Package` presets, 40 L, oak). It answers the
   street-lighting market (the energy build): the town buys casks from a
   producer and `/system/energy/thing/FuelStore` burns them a street-night
   at a time. The producer is a Terminus goods-yards **oil works**; the

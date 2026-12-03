@@ -7,7 +7,7 @@
 # presents only a few felt kg of draft and often stays under the
 # light-load floor, draining no endurance. A dragged sledge would set it
 # high (~0.35); carrying it in your arms is 1.0.
-class: /platform/thing/equipment/Handcart
+class: /platform/thing/Cart
 data:
   shortDescription: wooden handcart
   keywords: [handcart, wooden]

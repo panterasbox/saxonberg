@@ -56,7 +56,7 @@ C14) before `Sheet.glazeInto` writes it.
 ## Colour is a grade, never a choice (the firewall)
 
 A glass good's colour is **derived, never stored**. `TintedMixin`
-(`/trade/glass/lib/Tinted`, on glass goods only — never kernel `Bottle`)
+(`/trade/glass/lib/Tinted`, on glass goods only — never kernel `Package`)
 reads the piece's `AlloyedMixin` iron (and carbon, for amber) and answers
 `lightTransmittance(): Colour` by Beer–Lambert per channel: iron absorbs
 red and blue but barely green (→ green), carbon absorbs blue hard (→

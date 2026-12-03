@@ -179,7 +179,7 @@ tub is where a protein fibre meets lye, not the finishing copper.
 Hearts Delight's silk house (`/world/terminus/hearts-delight/silk-house/`)
 is a loft of three persistable `HouseTray`s (fixed in its racks, and named *house tray* so a bought *rearing tray* set down beside them is still the one `put … in rearing tray` finds), a stifling oven, a counter
 and a mulberry walk — an orchard: an ordinary place holding one kernel
-`PermanentBed` (a bed that is a fixture of its place and remembers being
+`KeptGardenBed` (a bed that is a fixture of its place and remembers being
 cut) of four mulberries and a kermes oak; not a forestry `Panel`, which is
 a timber stand's bed — run by a keeper (the judgment seat) and a paid hand (`tends`: feed,
 mount, harvest, stifle, set out). ⚠ **It runs while LOADED** — by a

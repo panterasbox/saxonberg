@@ -285,7 +285,7 @@ surfaces at move time. Validators `mustBeHaulable` / `mustBeHauler`.
   2 — reins; a tiller 1); `driveRefusal` gates the drive in
   `LocomotionLogic.canTraverseExit` after enablement.
 - **Riding in a cart is sitting in it** (D38): a `bed` posture slot on
-  `Handcart` and `HaulageRig` rows (`sit in cart`, `lie in cart`);
+  `Cart` and `HaulageRig` rows (`sit in cart`, `lie in cart`);
   the rider is in the cart's contents, fits by the cart's tape measure,
   adds to the draft, and is carried by the tow. See
   [posture.md](./posture.md).

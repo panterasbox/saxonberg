@@ -12,7 +12,7 @@ import Good from '../../lib/stuff/Good';
 import Place from '../../lib/stuff/Place';
 import Metal from '../idea/material/Metal';
 import Floor from '../thing/Floor';
-import Forge from '../thing/Forge';
+import Firebox from '../thing/Firebox';
 import { ThermalMixin } from '../../lib/thermal/Thermal';
 import { MeltableMixin } from '../../lib/thermal/Meltable';
 import { FireApi } from '../../api/fire';
@@ -46,9 +46,9 @@ function ironMaterial(): Metal {
   }, `/stuff/idea/material/_test/forge-iron-${seq}`) as unknown as Metal;
 }
 
-function forge(burnTempK: number, bellowsMult = 1): Forge {
+function forge(burnTempK: number, bellowsMult = 1): Firebox {
   return makeStuff(() => {
-    const f = new Forge();
+    const f = new Firebox();
     f.setBurnTemperatureK(burnTempK);
     f.setBellowsMultiplier(bellowsMult);
     // ⭐ Charcoal-grade fuel (30 MJ/kg → ~2250 K flame), because a forge
@@ -106,7 +106,7 @@ describe('the furnace family — a burnt-out fire casts no light', () => {
    * authored flux unconditionally and lit-gating was done per CLASS —
    * `isOn()` on `PortableLight`, and `isBurning()` on a since-retired
    * `Candle` class. `Campfire`,
-   * `Forge`, `Oven` and `Kiln` have empty class bodies and therefore no
+   * `Firebox`, `Oven` and `Kiln` have empty class bodies and therefore no
    * gate at all, so a campfire that burnt out an hour ago kept casting
    * its full 120 lumens. Every composer puts `BurnerMixin` outside
    * `LightSourceMixin`, so the gate belongs there and fixes all of them
@@ -143,7 +143,7 @@ describe('the furnace family — the forge melts a metal', () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => StuffApi.clearAll());
 
-  function setup(bellows: boolean): { room: TestRoom; ingot: Ingot; f: Forge } {
+  function setup(bellows: boolean): { room: TestRoom; ingot: Ingot; f: Firebox } {
     const room = makeStuff(() => new TestRoom());
     const floor = makeStuff(() => new Floor());
     floor.surfaceBulk = true;

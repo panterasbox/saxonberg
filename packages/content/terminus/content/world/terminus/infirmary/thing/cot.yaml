@@ -12,7 +12,7 @@
 # sleep than one (`restQuality 1.5` < a four-poster's 2.0). Before this the
 # cot's `restQuality` was 0.7 — worse for recovery than open ground, the
 # inversion the build set out to fix.
-class: /platform/thing/Chair
+class: /platform/thing/Furniture
 data:
   shortDescription: low cot
   keywords: [cot, bed, bunk, low]

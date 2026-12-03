@@ -26,7 +26,7 @@ class Stock extends StockBase {}
 import Plant from '@saxonberg/server/mud/platform/thing/Plant';
 import Provision from '@saxonberg/server/mud/platform/thing/Provision';
 import GardenBed from '@saxonberg/server/mud/platform/thing/GardenBed';
-import Bottle from '@saxonberg/server/mud/platform/thing/Bottle';
+import Package from '@saxonberg/server/mud/platform/thing/Package';
 import Coin from '@saxonberg/server/mud/platform/thing/Coin';
 import BankCounter from '@saxonberg/server/mud/platform/thing/BankCounter';
 import PaymentCard from '@saxonberg/server/mud/platform/thing/PaymentCard';
@@ -303,7 +303,7 @@ describe('the farms beat — tend, pick, sell, home', () => {
       m.setDensity(Quantity.of(1000, 'kg/m³'));
       return m;
     }, WATER_MAT) as unknown as Material;
-    const can = makeStuff(() => new Bottle());
+    const can = makeStuff(() => new Package());
     can.setKeywords(['can', 'watering can']);
     can.setPrimaryKeyword('can');
     can.setBulkMaterial('interior', water);

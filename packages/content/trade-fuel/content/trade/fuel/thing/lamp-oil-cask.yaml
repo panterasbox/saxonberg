@@ -14,7 +14,7 @@
 # ⭐ The oil works' floor stock names casks as a line and makes them up to
 # par; the works' hand consigns them to the cash-and-carry, where a town's
 # public-works department buys them.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   censusKey: fuel:lamp-oil
   shortDescription: cask of lamp oil

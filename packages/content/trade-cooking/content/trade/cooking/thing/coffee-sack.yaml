@@ -1,5 +1,5 @@
 # The floor sack of coffee.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   censusKey: pantry:coffee
   shortDescription: "sack of coffee"

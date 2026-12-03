@@ -18,7 +18,7 @@
 # A crate of empties on the bottling floor says the same thing the
 # inheritance would have, and says it about the world instead of about
 # the rows.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   # What it is made of (load-on-use W8: authored, not a constructor default).
   _materialPath: /stuff/idea/material/glass/glass

@@ -21,7 +21,7 @@ import ShelfConsignController from '../../../platform/idea/cmd/retail/ShelfConsi
 import WalletUseController from '../../../platform/idea/cmd/banking/WalletUseController';
 import StockBase from "../../retail/Stock";
 import Vat from '../../../platform/thing/Vat';
-import Bottle from '../../../platform/thing/Bottle';
+import Package from '../../../platform/thing/Package';
 import BankCounter from '../../../platform/thing/BankCounter';
 import PaymentCard from '../../../platform/thing/PaymentCard';
 import ChattelRegistry from '../../../platform/idea/ChattelRegistry';
@@ -252,7 +252,7 @@ describe('the cellars beat — rack, cork, consign, home', () => {
 
     // Three empty bottles standing by (the vessel faucet's).
     for (let i = 0; i < 3; i++) {
-      const b = makeStuff(() => new Bottle());
+      const b = makeStuff(() => new Package());
       b.setKeywords(['bottle', 'wine bottle']);
       (b as unknown as { category: string }).category = 'wine-bottle';
       ContainmentApi.move(b as never, floor as never);
@@ -403,7 +403,7 @@ describe('the cellars beat — rack, cork, consign, home', () => {
     vat.setBulkAmount('interior', Quantity.of(0, 'L'));
     vat.setBulkMaterial('interior', null);
     for (let i = 0; i < 6; i++) {
-      const g = makeStuff(() => new Bottle());
+      const g = makeStuff(() => new Package());
       g.setKeywords(['grapes']);
       g.setPrimaryKeyword('grapes');
       ContainmentApi.move(g as never, floor as never);

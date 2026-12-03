@@ -1,5 +1,5 @@
 /**
- * Handcart — a wheeled `Vessel` you hitch and pull. The worked example of
+ * Cart — a wheeled `Vessel` you hitch and pull. The worked example of
  * the haulage substrate: a container-object (holds cargo, carries its own
  * frame mass — both from `Vessel`) that is also `Haulable` (it can be
  * hitched and dragged, paying its `draftFactor`-attenuated draft load on
@@ -7,7 +7,7 @@
  *
  * Natural sibling of `Pack` in the `equipment` subsystem: a Pack is a
  * wearable `Vessel` (load stays on your body, couples at the worn floor);
- * a Handcart is a *dragged* `Vessel` (load leaves your body onto the
+ * a Cart is a *dragged* `Vessel` (load leaves your body onto the
  * wheels — `carry / drag / cart / can't-budge` emergent from
  * `draftFactor × mass` vs. capacity). Variety (a heavy wagon, a light
  * barrow, a dragged sledge with a high draftFactor) is content +
@@ -17,13 +17,13 @@
  * `data.draftFactor` / `data.handedness` / `data.mass`.
  */
 
-import { Vessel } from '../../../lib/stuff/Vessel';
-import { HaulableMixin } from '../../../lib/slot/Haulable';
-import { SealableMixin } from '../../../lib/spatial/Sealable';
-import { SlottedMixin } from '../../../lib/slot/Slotted';
-import { PosturedMixin } from '../../../lib/slot/Postured';
-import type { Stuff } from '../../../lib/stuff/Stuff';
-import type { VetoResult } from '../../../lib/errors';
+import { Vessel } from '../../lib/stuff/Vessel';
+import { HaulableMixin } from '../../lib/slot/Haulable';
+import { SealableMixin } from '../../lib/spatial/Sealable';
+import { SlottedMixin } from '../../lib/slot/Slotted';
+import { PosturedMixin } from '../../lib/slot/Postured';
+import type { Stuff } from '../../lib/stuff/Stuff';
+import type { VetoResult } from '../../lib/errors';
 
 // ⭐ Size and carrying W6:
 //  - `Postured(Slotted(…))` — riding in a cart is SITTING in it (D38): the
@@ -32,11 +32,11 @@ import type { VetoResult } from '../../../lib/errors';
 //  - `Sealable` — a tarpaulin drawn over the load closes its top (D24/D27:
 //    a shut, opaque holder hides what is in it). It starts OPEN and closes
 //    only under a cover lying in it (`Haulable.coverFor`).
-const HandcartBase = HaulableMixin(
+const CartBase = HaulableMixin(
   PosturedMixin(SlottedMixin(SealableMixin(Vessel))),
 );
 
-export default class Handcart extends HandcartBase {
+export default class Cart extends CartBase {
   constructor() {
     super();
     this.setOpen(true);

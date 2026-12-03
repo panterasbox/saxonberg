@@ -1,7 +1,7 @@
 # The keg — the EMPTY vessel the cellars beats fill (the floor-keg
 # faucet retired at the W8 switchover). `sealed` because a keg is pressurised —
 # that is the whole point of the coupler.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   censusKey: vessel:keg
   shortDescription: "keg"

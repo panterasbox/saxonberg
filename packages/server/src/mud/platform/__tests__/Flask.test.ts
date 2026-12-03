@@ -15,7 +15,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Flask from "../thing/Flask";
 import Receptacle from "../thing/Receptacle";
-import Bottle from "../thing/Bottle";
+import Package from "../thing/Package";
 import Vat from "../thing/Vat";
 import Material from "../../lib/material/Material";
 import { Quantity } from "../../lib/quantity";
@@ -126,7 +126,7 @@ describe("Flask — thermos acceptance battery", () => {
 
   // ⭐ Only a flask is vacuum-insulated (thing-rows D5). A cork or a lid
   // keeps the contents in; it does not keep the heat in.
-  function shutOrOpen<T extends Bottle | Vat>(
+  function shutOrOpen<T extends Package | Vat>(
     make: () => T,
     litres: number,
     tempK: number,
@@ -144,8 +144,8 @@ describe("Flask — thermos acceptance battery", () => {
   }
 
   it("⭐ a shut bottle cools like an open one", () => {
-    const shut = shutOrOpen(() => new Bottle(), 0.5, 360, true);
-    const open = shutOrOpen(() => new Bottle(), 0.5, 360, false);
+    const shut = shutOrOpen(() => new Package(), 0.5, 360, true);
+    const open = shutOrOpen(() => new Package(), 0.5, 360, false);
     expect(shut.isOpen()).toBe(false);
     expect(shut.getTau().rawValue()).toBeCloseTo(open.getTau().rawValue(), 6);
     tick(900); // 15 game-min: an open mug's worth of cooling

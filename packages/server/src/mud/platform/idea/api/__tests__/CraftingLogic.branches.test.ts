@@ -25,7 +25,7 @@ import Food from '../../material/Food';
 import Metal from '../../material/Metal';
 import Good from '../../../../lib/stuff/Good';
 import Ingot from '../../../thing/Ingot';
-import Forge from '../../../thing/Forge';
+import Firebox from '../../../thing/Firebox';
 import Tool from '../../../thing/Tool';
 import CraftVessel from '../../../thing/CraftVessel';
 import GradedReceptacle from '../../../thing/GradedReceptacle';
@@ -114,9 +114,9 @@ function makeIngot(massKg = 0.5): Ingot {
   return i;
 }
 
-function makeForge(lit: boolean, burnK = 1300): Forge {
+function makeForge(lit: boolean, burnK = 1300): Firebox {
   return makeStuff(() => {
-    const f = new Forge();
+    const f = new Firebox();
     f.setBurnTemperatureK(burnK);
     // ⭐ A charge in the bed, not a percentage of nothing.
     chargeHot(f as unknown as Stuff & Burner, 40);

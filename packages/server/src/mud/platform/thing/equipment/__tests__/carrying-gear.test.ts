@@ -16,7 +16,7 @@ import { installShapes, material, thing } from '../../../../lib/spatial/__tests_
 import { makeBody } from '../../../../lib/slot/__tests__/carrying-fixture';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 import Pack from '../Pack';
-import Handcart from '../Handcart';
+import Cart from '../../Cart';
 import Shield from '../Shield';
 import Good from '../../Good';
 
@@ -36,7 +36,7 @@ describe('carrying gear — the W6 seams', () => {
   });
 
   it('a cart closes only under a tarpaulin lying in it', () => {
-    const cart = makeStuff(() => new Handcart());
+    const cart = makeStuff(() => new Cart());
     expect(cart.isOpen()).toBe(true);
     expect(MixinApi.isPostured(cart)).toBe(true);
     expect(cart.canClose(cart).ok).toBe(false);

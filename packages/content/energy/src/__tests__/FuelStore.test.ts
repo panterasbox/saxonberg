@@ -11,7 +11,7 @@
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import FuelStore from '../thing/FuelStore';
-import Bottle from '@saxonberg/server/mud/platform/thing/Bottle';
+import Package from '@saxonberg/server/mud/platform/thing/Package';
 import Oil from '@saxonberg/server/mud/platform/idea/material/Oil';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
@@ -32,7 +32,7 @@ const QUEUE = [A, B, C, D, E];
 let oil: unknown;
 
 function cask(litres: number): unknown {
-  const c = makeStuff(() => new Bottle());
+  const c = makeStuff(() => new Package());
   c.interiorBulk = true;
   c.setInteriorCapacity(Quantity.of(40, 'L'));
   c.setBulkMaterial('interior', oil as never);

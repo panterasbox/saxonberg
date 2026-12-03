@@ -180,7 +180,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   are dials and other mixins.
 - ⭐⭐ **`lib/fire/Firebox` — a BUILT-IN fire**, and the class the six
   hand-written copies of one chain turned out to be:
-  `Burner(LightSource(Reserved(Thermal(Thing))))`. `Forge` IS that chain
+  `Burner(LightSource(Reserved(Thermal(Thing))))`. `Firebox` IS that chain
   and nothing else; `Oven` adds `Container` + `Placing` (it encloses what
   it heats); `Hearth` adds `SpaceHeating` + `Placing` (it warms the air,
   which a forge does not); `Campfire` adds `Postured` + `Slotted` (it
@@ -200,7 +200,7 @@ Dials: `response.heat.referenceClo` (the pulse reference) and `response.heat.ref
   temperature while lit + fuelled, releasing to embers on burnout, and
   **heating the Meltables in its scope** (`heatContents`) toward that
   temperature. **`Campfire` is refactored onto it byte-identically** (pin 800
-  K, guarded by its own suite). `Forge`/`Kiln`/`Oven` compose it with different
+  K, guarded by its own suite). `Firebox`/`Kiln`/`Oven` compose it with different
   fuel + bellows dials — **smelting heat (iron's 1811 K) reachable only with the
   bellows**. `ignite()`/`douse()` light/extinguish a furnace (the same face rides
   `BurnerMixin`).
@@ -280,7 +280,7 @@ only to tell its heat scope that its lit state changed — from
 The **Hearthworks** (`domain/hearthworks/`, `world-seed/content/world/terminus/hearthworks*`) — a
 self-contained fire zone (teleport-reachable, the substation precedent) with a
 **woodshed** (spread + wet-resist), a **sealed cellar** (`SealedCellar` — the
-CO/ventilation lesson), and a **smithy** (a bellows-fed `Forge` melting an
+CO/ventilation lesson), and a **smithy** (a bellows-fed `Firebox` melting an
 `Ingot` to a molten pool). `obj/Firewood` (a Combustible log), `obj/Ingot` (a
 Meltable metal bar), `obj/Casting` (the re-meltable frozen-pool cast),
 `obj/Forge`/`Kiln`/`Oven`. ⚠ The list used to end `obj/Candle`; there was
@@ -318,7 +318,7 @@ fuel, and it is composed **outermost** so it can read the furnace face.
 ⚠ **Never on `BurnerMixin`.** That would claim it of the forge, the
 oven and the kiln, and the only way back would be a guard asking *is
 this a forge* — the tell of a mixin on the wrong host. `Hearth` and
-`Campfire` compose it; `Forge`, `Oven` and `Kiln` do not; the envelope
+`Campfire` compose it; `Firebox`, `Oven` and `Kiln` do not; the envelope
 narrows a room's contents with `MixinApi.isSpaceHeating` and nothing
 anywhere names a class.
 
@@ -332,7 +332,7 @@ are ROWS on the same class.
 
 `platform/thing/Lamp` — `Burner + LightSource + Bulkable + Thermal`
 over `Good`. The lantern and the torch moved onto it from
-`PortableLight`, which is a `Switchable` and therefore **burned
+`ColdLight`, which is a `Switchable` and therefore **burned
 forever**. The class writes almost nothing: the fuel bed, the drain
 against game time, reconcile-on-read, the burnout edge and
 `light`/`douse` are all the mixin's.
@@ -354,14 +354,14 @@ lantern do not burn a hand. ⚠ The consequence to know: the fire tick
 deposits toward 330 K into any `Meltable` beside a lit lamp, which is
 honest at that temperature (wax softens, ice melts).
 
-`PortableLight` survives, narrowed to what it is for: a light that burns
+`ColdLight` survives, narrowed to what it is for: a light that burns
 **nothing** — the glowcap jar and its fixture, which are a fungus.
 
 ### ⚠⚠ A fuelled appliance now casts light only while it burns
 
 `LightSourceMixin` emits its authored flux unconditionally, and
-lit-gating was done per class — `isOn()` on `PortableLight`, and
-`isBurning()` on the since-retired `Candle`. **`Campfire`, `Forge`, `Oven` and `Kiln` have
+lit-gating was done per class — `isOn()` on `ColdLight`, and
+`isBurning()` on the since-retired `Candle`. **`Campfire`, `Firebox`, `Oven` and `Kiln` have
 empty class bodies and therefore no gate at all**, so a campfire that
 burnt out an hour ago went on casting its full 120 lumens. Nobody caught
 it because until this build nowhere was dark enough for it to matter.
@@ -507,7 +507,7 @@ inputs from the actor's reach; a firing reads what is in the chamber.
 
 ### `platform/thing/Kiln.ts` is deleted
 
-It was byte-identical to `Forge`, and `Oven`'s own comment gives the only real
+It was byte-identical to `Firebox`, and `Oven`'s own comment gives the only real
 distinction — *a chamber you load* versus *a fire you bring work to* — which
 puts a kiln on the **oven** side. The generic row is retargeted onto `Oven` and
 says why in its own header: **a kiln that cannot hold a charge cannot be fired,

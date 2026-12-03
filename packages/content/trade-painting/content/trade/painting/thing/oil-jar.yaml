@@ -1,5 +1,5 @@
 # An oil jar — the empty stoneware jar linseed oil runs into from the stones.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   shortDescription: oil jar
   keywords: [jar, "oil jar"]

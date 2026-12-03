@@ -1,5 +1,6 @@
 /**
- * Forge — a bellows-fed smithing furnace: a {@link BurnerMixin} appliance
+ * Firebox — the concrete twin of `lib/fire/Firebox`; a forge row names it. A
+ * bellows-fed smithing furnace: a {@link BurnerMixin} appliance
  * whose charcoal fuel + a worked bellows reach smelting heat (iron's melting
  * point) that unfed wood never does. Composes `Burner + LightSource +
  * Reserved(fuel) + Thermal` over a `Thing`. Lit with `light`; the bellows is
@@ -8,9 +9,10 @@
  * scope toward that temperature (`heatContents`) — the metal-melting demo.
  */
 
-import Firebox from '../../lib/fire/Firebox';
+import FireboxBase from '../../lib/fire/Firebox';
 
 // ⭐ The whole of a forge IS the firebox chain — no mixin of its own,
 // only the dials its rows author. It was the sixth class to write those
-// four mixins in that order; `Firebox` is that order, named.
-export default class Forge extends Firebox {}
+// four mixins in that order; `Firebox` is that order, named, and this
+// twin is the class its rows clone (the base stays only inherited).
+export default class Firebox extends FireboxBase {}

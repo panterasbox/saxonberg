@@ -1,7 +1,7 @@
 # The hall's staff tablet — a display paired to the venue's staff
 # (test-world-lifecycle D2; the lounge's house tablet is the exemplar).
 # ⚠ TEST-ONLY.
-class: /platform/thing/Tablet
+class: /platform/thing/Screen
 data:
   shortDescription: house tablet
   keywords: [tablet, house-tablet, screen, house]

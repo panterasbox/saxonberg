@@ -21,7 +21,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import DraughtSetController from '../DraughtSetController';
 import DraughtReadController from '../DraughtReadController';
 import CoverController from '../CoverController';
-import Forge from '../../../../thing/Forge';
+import Firebox from '../../../../thing/Firebox';
 import Place from '../../../../../lib/stuff/Place';
 import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
 import { SensorMixin } from '../../../../../lib/message/Sensor';
@@ -63,7 +63,7 @@ const one = (stuff: unknown, raw: string): MqlOneResult =>
 describe('the draught', () => {
   let avatar: FakeAvatar;
   let room: Place;
-  let forge: Forge;
+  let forge: Firebox;
 
   function ctx(verb: string): CommandContext {
     return CommandApi.createCommandContext({
@@ -99,14 +99,14 @@ describe('the draught', () => {
     avatar = makeStuff(() => new FakeAvatar());
     avatar.setName('Alice');
     ContainmentApi.move(avatar as never, room as never);
-    forge = makeStuff(() => new Forge()) as Forge;
+    forge = makeStuff(() => new Firebox()) as Firebox;
     ContainmentApi.move(forge as never, room as never);
     chargeWood(forge as unknown as Stuff & Burner, 20);
     forge.setBurnTemperatureK(1300);
     forge.setEmittedFlux(90);
     // ⚠ Two gotchas in one line. `BurnerMixin.lit` defaults TRUE (right
     // for the `Campfire` seed it was written for, wrong for a bare
-    // `new Forge()`), so the fixture has to start it cold the way every
+    // `new Firebox()`), so the fixture has to start it cold the way every
     // shipped row does — and `_setLit` is `ApiOnly`-gated because the
     // combustion driver is the one writer of lit state, so `ignite()` is
     // the legitimate path and it goes through the driver's own fuel check.

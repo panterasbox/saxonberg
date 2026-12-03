@@ -1,7 +1,7 @@
 /**
  * Sack + the temperature on GradedReceptacle (docs/subsystems/bulk.md).
  *
- * ⚠ The blast radius of the second is every `Bottle` in the game. That is
+ * ⚠ The blast radius of the second is every `Package` in the game. That is
  * the point: a bottled ale's freshness gauge has been reading a default
  * holder temperature, so a bottle in a cellar and a bottle over a fire
  * kept identically. If a suite pinned a bottle's temperature to a
@@ -11,7 +11,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach } from "vitest";
 import Sack from "../Sack";
-import Bottle from "../Bottle";
+import Package from "../Package";
 import GradedReceptacle from "../GradedReceptacle";
 import Material from "../../../lib/material/Material";
 import Food from "../../idea/material/Food";
@@ -78,17 +78,17 @@ describe("⭐ a graded receptacle now has a temperature (D6)", () => {
     expect(MixinApi.isThermal(g)).toBe(true);
   });
 
-  it("⭐⭐ so does every Bottle — a bottle in a cellar is cold", () => {
+  it("⭐⭐ so does every Package — a bottle in a cellar is cold", () => {
     // Before this, a bottled ale's spoilage gauge read a default holder
     // temperature: the cellar and the hearth kept identically, which is
     // the whole premise of a cellar being wrong.
-    const b = makeStuff(() => new Bottle());
+    const b = makeStuff(() => new Package());
     expect(MixinApi.isThermal(b)).toBe(true);
     expect(b.getTemperature().rawValue()).toBeGreaterThan(0);
   });
 
-  it("⚠ VesselKind is NOT double-composed — Bottle already wraps it", () => {
-    const b = makeStuff(() => new Bottle());
+  it("⚠ VesselKind is NOT double-composed — Package already wraps it", () => {
+    const b = makeStuff(() => new Package());
     const g = makeStuff(() => new GradedReceptacle());
     expect(MixinApi.hasMixin(b, "VesselKindMixin")).toBe(true);
     expect(MixinApi.hasMixin(g, "VesselKindMixin")).toBe(false);

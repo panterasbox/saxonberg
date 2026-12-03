@@ -10,7 +10,7 @@
  *
  * ## The stack
  *
- * The kernel's `PermanentBed` — `PersistableMixin(SingletonMixin(GardenBed))`,
+ * The kernel's `KeptGardenBed` — `PersistableMixin(SingletonMixin(GardenBed))`,
  * a bed that is a fixture of its place and remembers what grows in it
  * (see that file for why each layer). It was this class's own stack until
  * the silk build promoted it; a panel is that bed plus what follows.
@@ -43,7 +43,7 @@
  * views are copied in beside the trade's own.
  */
 
-import PermanentBed from '@saxonberg/server/mud/platform/thing/PermanentBed';
+import KeptGardenBed from '@saxonberg/server/mud/platform/thing/KeptGardenBed';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Growing } from '@saxonberg/server/mud/lib/husbandry/Growing';
@@ -62,11 +62,11 @@ import Standard from './Standard';
 const SECONDS_PER_GAME_DAY = 86_400;
 
 /**
- * ⭐ The persistable bed is the kernel's `PermanentBed` now (promoted in
+ * ⭐ The persistable bed is the kernel's `KeptGardenBed` now (promoted in
  * the silk build: the silk house's mulberry walk wanted the same bed). What
  * stays here is forestry's own — the ready line, `fell`, the deed.
  */
-const PanelBase = PermanentBed;
+const PanelBase = KeptGardenBed;
 
 /**
  * The panel's own reading — one line for the whole panel, derived from

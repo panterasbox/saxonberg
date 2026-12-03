@@ -2,7 +2,7 @@
  * Turf — ⭐⭐ **a fuel that carries its own water**, and the whole of why the
  * drying arm had to be real.
  *
- * `MoistureMixin(Firewood)`. A turf comes out of a bog nearly all water, and it
+ * `MoistureMixin(Fuel)`. A turf comes out of a bog nearly all water, and it
  * will not burn: an as-cut turf refuses `light` in the shipped words — *"It's
  * too wet to catch."* — and a dried one lights. That refusal is **not a
  * peat-specific branch**: `Combustible.wetPenaltyK()` reads surface wetness and
@@ -29,7 +29,7 @@
  * on one face. The traditional shape is the arithmetic.
  */
 
-import Firewood from '@saxonberg/server/mud/platform/thing/Firewood';
+import Fuel from '@saxonberg/server/mud/platform/thing/Fuel';
 import { MoistureMixin } from '@saxonberg/server/mud/lib/material/Moisture';
 
-export default class Turf extends MoistureMixin(Firewood) {}
+export default class Turf extends MoistureMixin(Fuel) {}

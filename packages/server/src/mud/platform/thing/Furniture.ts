@@ -1,8 +1,8 @@
 /**
- * Chair — a sittable seat. Its collapsible variant is {@link FoldingChair}
- * (its own file, so seeds can resolve it by path as `/platform/thing/FoldingChair`).
+ * Furniture — a sittable seat. Its collapsible variant is {@link FoldingFurniture}
+ * (its own file, so seeds can resolve it by path as `/platform/thing/FoldingFurniture`).
  *
- * `Chair` composition: `Postured` (it offers a posture-bearing `sit`
+ * `Furniture` composition: `Postured` (it offers a posture-bearing `sit`
  * slot the global `sit` verb targets) over `Slotted` (the host slot
  * substrate Postured extends), `Detailed` (the frame + seat sub-features,
  * the natural carriers of per-detail materials) over a `Thing`. The
@@ -40,11 +40,11 @@ function seatDial(key: string, fallback: number): number {
 // ⭐ Soilable OUTERMOST (cleanliness D16): every seat and bed may be
 // filthy, and a filthy bed rests you worse — a factor that sits OUTSIDE
 // whatever structural factor the chain below it applies.
-const ChairBase = SoilableMixin(
+const FurnitureBase = SoilableMixin(
   AssembledMixin(CraftedMixin(DurableMixin(PosturedMixin(SlottedMixin(Good))))),
 );
 
-export default class Chair extends ChairBase {
+export default class Furniture extends FurnitureBase {
   constructor() {
     super();
     // ⭐ Fixed in place. A stool, a bed, a tub, an armchair: furniture.

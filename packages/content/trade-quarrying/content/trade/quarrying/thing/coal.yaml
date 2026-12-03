@@ -10,7 +10,7 @@
 # ⭐ So coal relieves the hearth and the kiln, iron keeps needing charcoal off
 # a coppice somebody tends, and the energy transition stays available to be
 # told as the epoch step it is. Coal → coke is `metal-chain-slate`'s.
-class: /platform/thing/Firewood
+class: /platform/thing/Fuel
 data:
   keywords: [coal, lump, "sea-coal"]
   shortDescription: lump of coal

@@ -31,7 +31,7 @@ is just a sack, with a making of its own. Same convention a bottle of
 graded gin follows.
 
 ⭐ `GradedReceptacle` gained `ThermalMixin` (outer of Bulkable, the
-`Receptacle` rule) in the same build — which reaches **every `Bottle`**.
+`Receptacle` rule) in the same build — which reaches **every `Package`**.
 That is the point rather than a side effect: a bottled ale's freshness
 gauge had been reading a default holder temperature, so a cellar and a
 hearth kept identically. A corked bottle cools exactly as an open one:
@@ -119,7 +119,7 @@ in it — a coupe is a coupe whether it holds a martini or nothing.
 `BulkableMixin`.** It rode the volume mixin until the bulk decomposition,
 which handed a par key to every floor puddle, garden bed, plant pot, air
 tank and watering can in the game. It is composed by the classes that
-actually have a kind — `Bottle`, `Vat`, `CraftVessel` and everything
+actually have a kind — `Package`, `Vat`, `CraftVessel` and everything
 below them — and `MixinApi.isVesselKind` is how a reader asks.
 
 It exists because the empty vessel row (`/trade/bottling/thing/can`)
@@ -183,7 +183,7 @@ about the holder, and parking it there because the three classes happen
 to share it would be an accident of composition, not a design.
 
 The real candidates, for whoever picks this up:
-- **A small dedicated mixin** composed by `Bottle`, `CraftVessel` and
+- **A small dedicated mixin** composed by `Package`, `CraftVessel` and
   `Crate`. A mixin for one field is heavy, but the field *is* the
   concept, which is the bar this codebase sets.
 - **Reconsider whether the pool-claim needs `category` on non-Circulating

@@ -13,7 +13,7 @@ import Floor from '../../../platform/thing/Floor';
 import Window from '../../../platform/thing/Window';
 import Provision from '../../../platform/thing/Provision';
 import Hearth from '../../../platform/thing/Hearth';
-import Chair from '../../../platform/thing/Chair';
+import Furniture from '../../../platform/thing/Furniture';
 import { StuffApi } from '../../../api/stuff';
 import Material from '../../material/Material';
 import SolidFood from '../../../platform/idea/material/SolidFood';
@@ -279,7 +279,7 @@ describe('the stalls (D20)', () => {
 
 describe('rest as kept (D16)', () => {
   it('a filthy bed in a filthy room rests worse, and never to nothing', () => {
-    const bed = makeStuff(() => new Chair());
+    const bed = makeStuff(() => new Furniture());
     bed.setRestQuality(2);
     const kept = bed.restQualityAsKept();
     bed.soil('/platform/dirt/mud', 5);

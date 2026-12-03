@@ -69,7 +69,7 @@ describe("wheat has the five rows a cereal needs", () => {
     const barley = data(join(FARMING, "thing", "crop", "barley.yaml"));
     // ⭐ A crop that is also its own seed (field population): threshed
     // grain is kept back and sown, so both name what they grow into.
-    expect(wheat.__class).toBe("/platform/thing/PlantableCrop");
+    expect(wheat.__class).toBe("/platform/thing/SeedCrop");
     expect(wheat.__class).toBe(barley.__class);
     expect(wheat.mass).toBe(barley.mass);
     expect(wheat.growsIntoPath).toBe("/trade/farming/thing/plant/wheat");

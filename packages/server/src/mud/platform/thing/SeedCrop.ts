@@ -1,5 +1,5 @@
 /**
- * PlantableCrop — a crop that is also what its plant is grown from.
+ * SeedCrop — a crop that is also what its plant is grown from.
  *
  * ⭐ Threshed grain is seed. A farmer keeps back part of the harvest and
  * sows it, so a sack of wheat off the field goes into `sow wheat at
@@ -11,7 +11,7 @@
  * piece (cover build D15).
  *
  * ⚠ Not every crop: an apple or a turnip is eaten, not sown. A row is a
- * `PlantableCrop` only when its harvest really is its planting stock, and
+ * `SeedCrop` only when its harvest really is its planting stock, and
  * it says what it grows into with `growsIntoPath`. Bought seed (`Seed`)
  * stays for the pot and for whoever has no harvest to keep back.
  *
@@ -22,4 +22,4 @@
 import Crop from './Crop';
 import { PlantableMixin } from '../../lib/husbandry/Plantable';
 
-export default class PlantableCrop extends PlantableMixin(Crop) {}
+export default class SeedCrop extends PlantableMixin(Crop) {}

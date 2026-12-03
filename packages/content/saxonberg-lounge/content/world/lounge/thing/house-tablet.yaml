@@ -3,7 +3,7 @@
 # drives it from anywhere their attunement reaches; in the hand it drives
 # for anyone, but a thief gets only the sheet — `house stock` reads the
 # principal, money authority stays the wallet's.
-class: /platform/thing/Tablet
+class: /platform/thing/Screen
 data:
   shortDescription: house tablet
   keywords: [tablet, house-tablet, screen, house]

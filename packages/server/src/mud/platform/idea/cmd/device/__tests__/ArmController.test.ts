@@ -20,7 +20,7 @@ import type { CompetenceBandName } from '../../../../../lib/advancement/Competen
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import ArmController from '../ArmController';
 import GetController from '../../inventory/GetController';
-import Trap from '../../../../thing/Trap';
+import Hazard from '../../../../thing/Hazard';
 import TrapKit from '../../../../thing/TrapKit';
 import { Idea } from '../../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
@@ -108,7 +108,7 @@ describe('ArmController — deploy', () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(false); // not owned by placer
     vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue(null); // no private title
     vi.spyOn(GovernmentApi, 'governmentAt').mockResolvedValue({ key: 'city' } as never); // under a government → allowed
-    const deployed = makeStuff(() => new Trap());
+    const deployed = makeStuff(() => new Hazard());
     vi.spyOn(StuffApi, 'clone').mockResolvedValue(deployed as never);
 
     const context = ctx(placer);
@@ -183,7 +183,7 @@ describe('pick-up-your-own-trap (GetController gate)', () => {
     const room = makeStuff(() => new Room());
     const placer = makeStuffAtPath(() => new Placer(), '/platform/agent/Avatar/owner');
     ContainmentApi.move(placer, room);
-    const trap = makeStuff(() => new Trap());
+    const trap = makeStuff(() => new Hazard());
     trap.setPlacedBy('/platform/agent/Avatar/owner'); // theirs
     ContainmentApi.move(trap, room);
 
@@ -195,7 +195,7 @@ describe('pick-up-your-own-trap (GetController gate)', () => {
     const room = makeStuff(() => new Room());
     const stranger = makeStuffAtPath(() => new Placer(), '/platform/agent/Avatar/stranger');
     ContainmentApi.move(stranger, room);
-    const trap = makeStuff(() => new Trap());
+    const trap = makeStuff(() => new Hazard());
     trap.setPlacedBy('/platform/agent/Avatar/owner'); // NOT the stranger's
     ContainmentApi.move(trap, room);
 

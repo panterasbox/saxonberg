@@ -6,7 +6,7 @@
 import '../../../test-bootstrap';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import Lamp from '../thing/Lamp';
-import Chair from '../thing/Chair';
+import Furniture from '../thing/Furniture';
 import Vat from '../thing/Vat';
 import Timber from '../thing/Timber';
 import { MixinApi } from '../../api/mixin';
@@ -43,8 +43,8 @@ describe('a part moves another subsystem', () => {
   });
 
   it('⭐ a failed cushion leaves you on the bare frame; a worn frame rests worse', () => {
-    vi.spyOn(Object.getPrototypeOf(Chair.prototype), 'getRestQuality').mockReturnValue(0.8);
-    const chair = makeStuff(() => new Chair());
+    vi.spyOn(Object.getPrototypeOf(Furniture.prototype), 'getRestQuality').mockReturnValue(0.8);
+    const chair = makeStuff(() => new Furniture());
     chair.recordAssembly([line('frame', 'structural'), line('cushion', 'wear')], []);
     expect(chair.getRestQuality()).toBeCloseTo(0.8, 6);
     chair.recordAssembly([line('frame', 'structural'), line('cushion', 'wear', 1)], []);
@@ -85,8 +85,8 @@ describe('a part moves another subsystem', () => {
     );
     expect(makeStuff(() => new Lamp()).getEmittedFlux().rawValue()).toBeCloseTo(100, 6);
 
-    vi.spyOn(Object.getPrototypeOf(Chair.prototype), 'getRestQuality').mockReturnValue(0.8);
-    const stool = makeStuff(() => new Chair());
+    vi.spyOn(Object.getPrototypeOf(Furniture.prototype), 'getRestQuality').mockReturnValue(0.8);
+    const stool = makeStuff(() => new Furniture());
     expect(stool.getRestQuality()).toBeCloseTo(0.8, 6);
     // A one-piece thing is quiet about it (client-surface D10).
     expect(stool.getMarkupLong(stool)).not.toMatch(/one piece/);

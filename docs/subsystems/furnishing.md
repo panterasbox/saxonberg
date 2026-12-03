@@ -108,7 +108,7 @@ and both silently.** The space rung asked whether the venue was
 `Atmospheric` AIR, not a thermal body — so the rung had literally
 never fired, and a 279 K cold store authored for exactly this
 satisfied nothing. The holder rung asked only *insulated and
-closable*, with **no temperature test at all**: every `Bottle`,
+closable*, with **no temperature test at all**: every `Package`,
 `Flask` and `Thermos` is `Thermal + Sealable`, so a bag of ice on any
 floor was "cold storage", and Dave's Bar reported its cold capability
 MET on the strength of an EMPTY ice bin at room temperature.
@@ -269,7 +269,7 @@ ladder should be visible from where you start.
 
 > The retrofit changed **no `class:` path**. The capability landed on the
 > class and the slot spec + `restQuality` landed as seed DATA — exactly the
-> way `/platform/thing/Chair` works — which is why it was a seed edit rather than a
+> way `/platform/thing/Furniture` works — which is why it was a seed edit rather than a
 > migration of every live per-unit record.
 
 > **The dorm room is itself an archetype** — a *bedsit*: bed, desk,

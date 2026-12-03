@@ -1,5 +1,5 @@
 /**
- * PortableLight — a carried light you actually light: a torch, a lantern.
+ * ColdLight — a carried light you actually light: a torch, a lantern.
  *
  * `Wearable(Slottable(LightSourceMixin(SwitchableMixin(Good))))`. The shipped
  * `LightSourceMixin` emits its authored flux unconditionally (v1 has no
@@ -25,21 +25,21 @@
  * a dark realm made it matter.
  */
 
-import Good from "../../../lib/stuff/Good";
-import { LightSourceMixin } from "../../../lib/perception/LightSource";
-import { SwitchableMixin } from "../../../lib/boundary/Switchable";
-import { Quantity } from "../../../lib/quantity";
-import { SlottableMixin } from "../../../lib/slot/Slottable";
-import { WearableMixin } from "../../../lib/slot/Wearable";
+import Good from "../../lib/stuff/Good";
+import { LightSourceMixin } from "../../lib/perception/LightSource";
+import { SwitchableMixin } from "../../lib/boundary/Switchable";
+import { Quantity } from "../../lib/quantity";
+import { SlottableMixin } from "../../lib/slot/Slottable";
+import { WearableMixin } from "../../lib/slot/Wearable";
 
 // ⭐ Wearable outermost (size and carrying D27): a portable light may be worn
 // or clipped — the headlamp is a row claiming `[head]`; a row that claims
 // nothing (the glowcap jar) wears nothing, as before.
-const PortableLightBase = WearableMixin(SlottableMixin(LightSourceMixin(
+const ColdLightBase = WearableMixin(SlottableMixin(LightSourceMixin(
   SwitchableMixin(Good),
 )));
 
-export default class PortableLight extends PortableLightBase {
+export default class ColdLight extends ColdLightBase {
   /** Emits the authored flux only while lit; dark (0 lumens) while off. */
   override getEmittedFlux(): Quantity<"lumen"> {
     return this.isOn() ? super.getEmittedFlux() : Quantity.of(0, "lumen");

@@ -1,5 +1,5 @@
 # A jar of turpentine — the colorman's spirit, sold by the jar.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   shortDescription: jar of turpentine
   keywords: [jar, turpentine, turps, "jar of turpentine"]

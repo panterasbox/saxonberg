@@ -1,5 +1,5 @@
 /**
- * Bottle — the stock vessel every floor product is a row over.
+ * Package — the stock vessel every floor product is a row over.
  *
  * `CirculatingMixin(SealableMixin(GradedReceptacle))` on
  * top of `Good`'s own `Chattel`: a graded, branded bulk holder that
@@ -34,11 +34,11 @@ import { VesselKindMixin } from '../../lib/bulk/VesselKind';
 // ⭐ `VesselKind` — the par key (`bottle`, `flask`, `demijohn`). It used
 // to ride `BulkableMixin`, which handed one to every puddle and garden
 // bed; it is composed by the classes that actually have a kind now.
-const BottleBase = VesselKindMixin(
+const PackageBase = VesselKindMixin(
   CirculatingMixin(SealableMixin(GradedReceptacle)),
 );
 
-export default class Bottle extends BottleBase {
+export default class Package extends PackageBase {
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body — the
@@ -59,7 +59,7 @@ export default class Bottle extends BottleBase {
    * ⭐ The *empty* case is not here — it is the general rule on
    * `CirculatingMixin.getCensusKey`, which every circulating holder gets
    * (a Container-only `Crate` had the bug for as long as this lived on
-   * `Bottle` alone). `super` returns `vessel:<kind>` for an empty and the
+   * `Package` alone). `super` returns `vessel:<kind>` for an empty and the
    * authored key otherwise; only the unauthored-and-filled case is a
    * bottle-specific question, because only a Bulkable has an interior
    * material to name.

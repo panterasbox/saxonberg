@@ -200,7 +200,7 @@ the room floor (`/trade/forestry/thing/Bole` — `Good`
 with `lengthsLeft`; mass = the species' wood density × 0.9 m³, oak ≈
 675 kg; *can't-budge is emergent from mass, never a flag* — `get bole`
 refuses `too-heavy-to-lift`), four logs off the crown beside it
-(`Firewood`, the species' wood), and a seed in hand. **Cross-cutting is a
+(`Fuel`, the species' wood), and a seed in hand. **Cross-cutting is a
 second act on the bole, and it is a CUT**: `cut bole` (a felling axe
 among the bound tools) takes one length of green timber (24 kg, the
 bole's wood) per engagement until nothing is left but the butt and the
@@ -276,7 +276,7 @@ for a cross-cut.
 ## The panel — the coppice, and it remembers being cut
 
 `/trade/forestry/thing/Panel` extends the kernel's
-`/platform/thing/PermanentBed` = `PersistableMixin(SingletonMixin(GardenBed))`.
+`/platform/thing/KeptGardenBed` = `PersistableMixin(SingletonMixin(GardenBed))`.
 ⭐ The persistable bed was this class's own stack until the silk build
 promoted it (2026-10-18): the silk house's mulberry walk — an orchard, not
 a stand — wanted a bed that remembers being cut, and forestry and the silk
@@ -388,7 +388,7 @@ length; `hardness`/`toughness` are materials-response; the fire pair is
 the fire driver's. Cordwood is a `Crop` of hazel (what `harvest` takes
 off a stool, stamped with the maker and the cycle's grade — it used to be
 a `Provision`, which hung a freshness clock on a stick); timber is a
-`Thing` of the bole's wood; a log is `Firewood`. The `timber-set` recipe
+`Thing` of the bole's wood; a log is `Fuel`. The `timber-set` recipe
 (`category: wood, minGrade: poor`) matches any of them through the
 material's `wood` tag. It is a `carve` recipe by shape (one wood slot,
 the `cutting` tool, a tangible output, no heat), so `carve set` with two
@@ -528,7 +528,7 @@ when they write a farm where the wood used to be, not a verb.
 |---|---|
 | `packages/content/trade-forestry/src/lib/Stand.ts` | `StandMixin` — the cover; `STAND_MIXIN` |
 | `…/src/place/Wood.ts` | the place that is ground |
-| `…/src/thing/Panel.ts` | the kernel `PermanentBed` + the ready line, `fell` and the deed hook |
+| `…/src/thing/Panel.ts` | the kernel `KeptGardenBed` + the ready line, `fell` and the deed hook |
 | `…/src/thing/Bole.ts` | the felled trunk; `lengthsLeft`, `takeLength()`; affords its cut |
 | `…/src/idea/cmd/forestry/FellController.ts` | `fell` — the standard, the bole, the planted tree |
 | `…/content/trade/forestry/cmd/forestry/fell.yaml` | the view: `target` `requires: any`, `axe` on the felling atom |

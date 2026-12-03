@@ -1,5 +1,5 @@
 /**
- * Firewood — a plain burnable log: the concrete {@link CombustibleMixin}
+ * Fuel — a plain burnable log: the concrete {@link CombustibleMixin}
  * content object the fire demonstrators (and any authored scene) stock.
  * Composes `Combustible + Thermal + Reserved(fuel)` over a `Thing` (which
  * already carries `Wet` — so a rained-on / doused log resists ignition). Its
@@ -12,6 +12,6 @@ import { ReservedMixin } from '../../lib/reserve/Reserved';
 import { ThermalMixin } from '../../lib/thermal/Thermal';
 import { CombustibleMixin } from '../../lib/fire/Combustible';
 
-const FirewoodBase = CombustibleMixin(ThermalMixin(ReservedMixin(Good)));
+const FuelBase = CombustibleMixin(ThermalMixin(ReservedMixin(Good)));
 
-export default class Firewood extends FirewoodBase {}
+export default class Fuel extends FuelBase {}

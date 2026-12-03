@@ -13,7 +13,7 @@ import YAML from 'yaml';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
 import Garment from '../../../platform/thing/equipment/Garment';
-import Chair from '../../../platform/thing/Chair';
+import Furniture from '../../../platform/thing/Furniture';
 import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { Quantity } from '../../quantity';
@@ -89,7 +89,7 @@ describe('the carried bedroll (sleep D16)', () => {
   afterEach(() => StuffApi.clearAll());
 
   it('a posture host on a body refuses its posture slot; set down, it takes you', () => {
-    const roll = makeStuff(() => new Chair());
+    const roll = makeStuff(() => new Furniture());
     roll.setFixedInPlace(false);
     roll.setStaticSlots([{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie'] }] as never);
     const bearer = makeStuff(() => new Creature());

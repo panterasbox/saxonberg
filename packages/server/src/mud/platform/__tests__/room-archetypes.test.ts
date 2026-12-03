@@ -70,7 +70,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // bed, armchair — slots authored per seed. The bed and the armchair
       // are MADE OF PARTS (frame + cushion / mattress) by their bills; one
       // class either way (repair D4). The tub is its own class below.
-      "/platform/thing/Chair",
+      "/platform/thing/Furniture",
       "/platform/thing/Oven", // the range
       "/platform/thing/Chest", // the larder
       // The basin. ⭐ It was `/platform/thing/UnboundedReceptacle` — but
@@ -282,7 +282,7 @@ describe("the living room — AUDIENCE (D16)", () => {
 
   it("seating is a good you BUY, not a fitted built-in", () => {
     const chair = read("stuff/thing/fixture/armchair.yaml");
-    expect(chair.class).toBe("/platform/thing/Chair");
+    expect(chair.class).toBe("/platform/thing/Furniture");
     // ...and it is in no archetype's populates.
     for (const name of ARCHETYPES) {
       const populates = (read(name).data?.props ??

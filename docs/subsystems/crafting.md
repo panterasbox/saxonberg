@@ -442,7 +442,7 @@ still deferred — not faked.
 > `AssembledWeapon`, `AssembledLauncher`, `AssembledGarment`, `Cask`
 > (a `Vat` of staves), `Lantern` (a `Lamp` with panes), `AssembledChair`,
 > the generic `Assembly`, and two pack ones — and the broad family
-> (`Tool`, `Vat`, `Lamp`, `Chair`, `Receptacle`) stays as it was. The
+> (`Tool`, `Vat`, `Lamp`, `Furniture`, `Receptacle`) stays as it was. The
 > first cut put it on the families as "vacuous for a one-input thing",
 > and every caller grew an `isAssembly()` guard to re-narrow the host
 > set: the tell that the host is wrong ([antipatterns.md § a mixin composed on a
@@ -1212,7 +1212,7 @@ homed by what they *are*:
   (`Crafted(Thermal(Bulkable(Container(Good))))` since
   libations, `getLong()` appends the verdict), `Menu`, `GradedReceptacle`
   (`BrandedMixin(GradedMixin(BulkableMixin(Good)))`) and over it
-  `Bottle` (the stock vessel — [retail.md](./retail.md)), `Crate`,
+  `Package` (the stock vessel — [retail.md](./retail.md)), `Crate`,
   `CocktailShaker` (the build vessel), `NeonSign`, `TipJar`. ⭐ A class
   named for ONE trade's fixture ships in that trade's pack, not here —
   `GlassRack` is hospitality's, `CookPot` cooking's, `SpiritBottle`

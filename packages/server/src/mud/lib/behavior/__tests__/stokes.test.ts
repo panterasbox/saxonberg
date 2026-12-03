@@ -10,7 +10,7 @@ import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { brain as stokes } from '../stokes';
 import type { BrainContext } from '../brain';
-import Forge from '../../../platform/thing/Forge';
+import Firebox from '../../../platform/thing/Firebox';
 import Scrap from '../../../platform/thing/Scrap';
 import { Idea } from '../../stuff/Idea';
 import type { Stuff } from '../../stuff/Stuff';
@@ -34,7 +34,7 @@ class Hand extends EmployedMixin(ContainerMixin(ContainableMixin(Idea))) {
 
 let room: Room;
 let hand: Hand;
-let forge: Forge;
+let forge: Firebox;
 let said: string[];
 
 /** A lump of `kg` of something that burns — tagged `fuel`, or not. */
@@ -76,7 +76,7 @@ beforeEach(() => {
   });
   room = makeStuff(() => new Room());
   hand = makeStuff(() => new Hand());
-  forge = makeStuff(() => new Forge());
+  forge = makeStuff(() => new Firebox());
   forge.setFuelCapacityKg(20);
   // Banked, as the smithy's row authors it (a Burner defaults to lit).
   (forge as unknown as { lit: boolean }).lit = false;
@@ -141,7 +141,7 @@ describe('stokes', () => {
 
   it('⭐ the seat names its fire and its fuel: the potter keeps her drying stove on cordwood, and leaves the kiln and its charcoal be', async () => {
     // The room's FIRST burner is the forge (the kiln); the stove comes second.
-    const stove = makeStuff(() => new Forge());
+    const stove = makeStuff(() => new Firebox());
     stove.setFuelCapacityKg(20);
     (stove as unknown as { lit: boolean }).lit = false;
     stampTemplatePathForTest(stove as unknown as Stuff, '/test/thing/drying-stove');

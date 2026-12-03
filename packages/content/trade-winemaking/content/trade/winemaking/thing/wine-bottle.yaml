@@ -1,7 +1,7 @@
 # The wine bottle — the EMPTY vessel; the standard a wine is built
 # against (see the five floor rows). `sealed`: a cork holds gas, which
 # is what keeps a sparkling wine sparkling.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   # What it is made of (load-on-use W8: authored, not a constructor default).
   _materialPath: /stuff/idea/material/glass/glass

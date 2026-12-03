@@ -33,7 +33,7 @@ import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { join, dirname } from 'path';
 import YAML from 'yaml';
-import Trap from '../../../platform/thing/Trap';
+import Hazard from '../../../platform/thing/Hazard';
 import { HazardDelivery } from '../../../lib/hazard/HazardDelivery';
 import SearchController from '../../../platform/idea/cmd/perception/SearchController';
 import DisarmController from '../../../platform/idea/cmd/device/DisarmController';
@@ -277,10 +277,10 @@ function room(leaf: string): Stuff & Place {
     `/world/newbie-wilds/delve/${leaf}`,
   ) as unknown as Stuff & Place;
 }
-function trapIn(leaf: string): Trap {
+function trapIn(leaf: string): Hazard {
   return (room(leaf) as unknown as { getContents(): Stuff[] })
     .getContents()
-    .find((c): c is Trap => c instanceof Trap)!;
+    .find((c): c is Hazard => c instanceof Hazard)!;
 }
 /** The concealed non-trap Thing in a room (the hidden cache). */
 function cacheIn(leaf: string): Stuff {
@@ -288,7 +288,7 @@ function cacheIn(leaf: string): Stuff {
     .getContents()
     .find(
       (c) =>
-        !(c instanceof Trap) &&
+        !(c instanceof Hazard) &&
         MixinApi.isConcealable(c) &&
         c.getConcealment() !== 'obvious',
     )!;
@@ -447,7 +447,7 @@ describe('The Sunken Delve — content discipline (the required invariant)', () 
       getContents(): Stuff[];
     })
       .getContents()
-      .find((c) => c instanceof Good && !(c instanceof Trap))!;
+      .find((c) => c instanceof Good && !(c instanceof Hazard))!;
     expect(PerceptionApi.perceives(m, reward)).toBe(true);
   });
 });
@@ -500,8 +500,8 @@ describe('The Sunken Delve — armor + medium', () => {
     // delivery (one-shot springs, so a fair bare-vs-booted comparison needs
     // one trap each — the covering stack does the rest, for free).
     const spec = { channel: 'edge' as const, energy: 2, siteSelector: FEET };
-    const freshTrap = (): Trap => {
-      const t = makeStuff(() => new Trap());
+    const freshTrap = (): Hazard => {
+      const t = makeStuff(() => new Hazard());
       t.setDelivery(new HazardDelivery(spec));
       t.setConcealment('hidden');
       stampTemplatePathForTest(t, `/obj/test/armor-trap-${n}-${++delverCounter}`);

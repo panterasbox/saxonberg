@@ -33,12 +33,12 @@ import { StuffApi } from '../../../../../api/stuff';
 import { MessageApi } from '../../../../../api/message';
 import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
 import type { WatchTarget } from '@saxonberg/types';
-// ⭐ `Tablet` is the shipped `Display` — the lounge's and
+// ⭐ `Screen` is the shipped `Display` — the lounge's and
 // trade-hospitality's house tablets are rows over it. `Screen`, the
 // wall-TV class these cases used to reach through, had no row anywhere
 // and was retired by the base-class narrowing build; a display is a
 // display, and `watch … on <screen>` binds on the mixin.
-import Tablet from '../../../../thing/Tablet';
+import Screen from '../../../../thing/Screen';
 import { ContainmentApi } from '../../../../../api/containment';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
@@ -198,7 +198,7 @@ describe('the watch controllers', () => {
 
   describe('watch … on <screen> — a shared display', () => {
     it('an open screen in the room shows the stream to the room; watch off on it clears', async () => {
-      const tv = await StuffApi.create(() => new Tablet());
+      const tv = await StuffApi.create(() => new Screen());
       tv.setPairing('open');
       tv.setShortDescription('the booth TV');
       ContainmentApi.move(tv, location);
@@ -214,7 +214,7 @@ describe('the watch controllers', () => {
     });
 
     it('a remote-paired screen refuses a driver without the remote', async () => {
-      const tv = await StuffApi.create(() => new Tablet());
+      const tv = await StuffApi.create(() => new Screen());
       tv.setPairing('remote');
       tv.setRemote('/stuff/test/remote');
       ContainmentApi.move(tv, location);

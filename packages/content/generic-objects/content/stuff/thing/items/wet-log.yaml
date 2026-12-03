@@ -1,7 +1,7 @@
 # A rain-soaked oak log — same Combustible, but its wick is wet: the ignition
 # energy balance must first boil off the water it holds, so it resists catching
 # until it dries (the wet-firewood, now derived). Its saturation is authored.
-class: /platform/thing/Firewood
+class: /platform/thing/Fuel
 data:
   shortDescription: rain-soaked oak log
   keywords: [rain-soaked, log, oak, firewood, wood, wet]

@@ -191,7 +191,7 @@ edge and name and mends are the host's own fields, `fit x to it` refuses
 | `equipment/Shield` | composes it directly | every shield row is a face over boards |
 | `platform/thing/Vat` | `Assembled(Durable(VesselKind(Maturing(Crafted(Sealable(Thermal(Bulkable(Good))))))))` | cask, dry-cask and its `extends:` · carboy, culture jar, crock |
 | `platform/thing/Lamp` | `Assembled(Crafted(Durable(Burner(LightSource(Bulkable(Thermal(Good)))))))` | lantern · torch |
-| `platform/thing/Chair` | `Assembled(Crafted(Durable(Postured(Slotted(Good)))))` | armchair, bed · stool, tub |
+| `platform/thing/Furniture` | `Assembled(Crafted(Durable(Postured(Slotted(Good)))))` | armchair, bed · stool, tub |
 | `platform/thing/Receptacle` | `Assembled(Durable(Thermal(Bulkable(Good))))` — not Crafted (no recipe mints one). ⭐ On a bulk holder `Crafted` is the VESSEL's own making, never the batch's: a batch's grade, maker and recipe ride its payload (matter-model-overlaps D2), and a draw for washing refuses a crafted product by that payload | every receptacle one piece today |
 | `platform/thing/Assembly` | `AssembledMixin(CraftedMixin(DurableMixin(Good)))` | the made-of-parts thing with no other capability: cask head, frame, cushion, mattress, bellows. A noun — the twin of `Good` on this axis |
 | `platform/thing/Barrel` | `AssembledMixin(DurableMixin(CraftedMixin(SealableMixin(ContainerMixin(Good)))))` | `slack-barrel` — a container of staves, not a vessel |
@@ -201,7 +201,7 @@ edge and name and mends are the host's own fields, `fit x to it` refuses
 `Timber` composes `Durable` (its condition is stack identity — a worn haft
 never merges with a sound one) but NOT the mixin: a stave is stock, it
 goes INTO a whole. ⛔ Not on `Good`, `Thing`, `Fitting`, `Chest`,
-`WaterFixture`, `Bottle`, `Provision`, `CraftVessel` (a recipe FILLS a
+`WaterFixture`, `Package`, `Provision`, `CraftVessel` (a recipe FILLS a
 glass, it does not make one), the moulds (no recipe makes one yet —
 the moulding build's one line), and the hive rows stay billless on
 purpose (a hive is a box you put frames IN; `lint:bills` refuses a bill on
@@ -306,7 +306,7 @@ Everything downstream reads those and nothing else:
 |---|---|
 | any vessel (`Bulkable`) | `getClosure()` is `'open'` while it is not liquid-tight — its joints' share is one of the leak's three terms; what it holds runs out by the drip ([faces.md](./faces.md) § Holding water). `Vat` keeps only its drying reconcile |
 | `Lamp` | `getEmittedFlux()` × `lamp.crackedGlassFlux` (0.35) per failed `facing` pane — the room is darker; the ONE funnel for what a pane does to the light |
-| `Chair` | `getRestQuality()` scales by structural condition; a failed cushion leaves you on the bare frame (`chair.bareFrameRest`, 0.5) |
+| `Furniture` | `getRestQuality()` scales by structural condition; a failed cushion leaves you on the bare frame (`chair.bareFrameRest`, 0.5) |
 | an instrument | `Reading.ceilingOf` already reads `getCondition()` — a damaged compass reads coarser for free |
 | the plough | the bout wears the share; ploughing refuses naming a failed part |
 
@@ -525,7 +525,7 @@ competence IS is how tight the hoops are driven:
 commons `cask` row is what brewing's `cask` and distilling's `cask` and
 `charred-cask` now `extends:` (brewing's is pitched inside, so its ale is
 unchanged; the charred cask is the plain cask with a char coat inside). ⚠ The
-fuel pack's oil casks are `Bottle`s and the water-butt is a source; both
+fuel pack's oil casks are `Package`s and the water-butt is a source; both
 are untouched.
 
 - **Dry-out** (`Vat.reconcileDrying`, on read — including `getJoints()`,

@@ -6,10 +6,10 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, afterEach } from 'vitest';
-import Paddle from '../thing/Paddle';
+import HandSign from '../thing/HandSign';
 import Flask from '../thing/Flask';
 import Beacon from '../thing/Beacon';
-import FoldingChair from '../thing/FoldingChair';
+import FoldingFurniture from '../thing/FoldingFurniture';
 import { MixinApi } from '../../api/mixin';
 import { Mixins } from '../../lib/mixin';
 import { StuffApi } from '../../api/stuff';
@@ -18,8 +18,8 @@ import { makeStuff } from '../../lib/security/__tests__/test-setup';
 describe('crossing content classes (composition)', () => {
   afterEach(() => StuffApi.clearAll());
 
-  it('Paddle is Wieldable + Detailed with no carried verb', () => {
-    const p = makeStuff(() => new Paddle());
+  it('HandSign is Wieldable + Detailed with no carried verb', () => {
+    const p = makeStuff(() => new HandSign());
     expect(MixinApi.isWieldable(p as never)).toBe(true);
     expect(MixinApi.hasMixin(p as never, Mixins.Detailed)).toBe(true);
   });
@@ -39,8 +39,8 @@ describe('crossing content classes (composition)', () => {
     expect(MixinApi.hasMixin(b as never, Mixins.Detailed)).toBe(true);
   });
 
-  it("FoldingChair (the relief's camp chair) is Foldable + Postured", () => {
-    const chair = makeStuff(() => new FoldingChair());
+  it("FoldingFurniture (the relief's camp chair) is Foldable + Postured", () => {
+    const chair = makeStuff(() => new FoldingFurniture());
     expect(MixinApi.isFoldable(chair as never)).toBe(true);
     expect(MixinApi.isPostured(chair as never)).toBe(true);
   });

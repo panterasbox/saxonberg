@@ -154,7 +154,7 @@ untouched because no `Ea` was added to beer.
 
 `FreshnessMixin` composes onto exactly **one** class: `Provision` — "the
 one class in the library of which [being food] is true by name". Bulk
-holders (`Bottle`, `Receptacle`, `UnboundedReceptacle`) do **not** compose
+holders (`Package`, `Receptacle`, `UnboundedReceptacle`) do **not** compose
 it; their gauge is the payload field, read through
 `Freshness.loadOf(slot)`.
 

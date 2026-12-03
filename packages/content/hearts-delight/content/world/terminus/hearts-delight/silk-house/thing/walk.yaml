@@ -6,7 +6,7 @@
 # ⚠ Not a forestry `Panel`: a panel is a timber stand's bed and claims its
 # trees are forestry's (`fell`, stools, the woodland deed). The persistable
 # bed was promoted out of forestry for exactly this walk.
-class: /platform/thing/PermanentBed
+class: /platform/thing/KeptGardenBed
 data:
   shortDescription: orchard bed
   keywords: [bed, "orchard bed", ground, rows]

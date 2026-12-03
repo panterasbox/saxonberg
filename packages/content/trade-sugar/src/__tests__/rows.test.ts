@@ -54,7 +54,7 @@ describe('trade-sugar rows', () => {
 
   it('⭐ cane is planted from cut cane: the bundle grows into the plant', () => {
     const bundle = YAML.parse(readFileSync(rowFile('/trade/sugar/thing/crop/cane'), 'utf8'));
-    expect(bundle.class).toBe('/platform/thing/PlantableCrop');
+    expect(bundle.class).toBe('/platform/thing/SeedCrop');
     expect(bundle.data.growsIntoPath).toBe('/trade/sugar/thing/plant/cane');
   });
 

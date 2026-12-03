@@ -326,7 +326,7 @@ describe("general-store content integrity", () => {
     // ⭐ Still shipped, and now narrowed to what it is FOR: a light that
     // burns nothing (the glowcap jar and its fixture, which are a
     // fungus). The lantern and the torch moved to `Lamp`.
-    "/platform/thing/equipment/PortableLight",
+    "/platform/thing/ColdLight",
     // ⭐ A light that burns fuel — `BurnerMixin` over a `LightSource`,
     // so it has a reserve, a burn rate and a burnout edge for free.
     "/platform/thing/Lamp",
@@ -431,12 +431,12 @@ describe("general-store content integrity", () => {
     // (capacity, tare, what pulls it), the way the furnishings line is
     // one `Chair`. All discrete, none Stackable — a cart is a thing you
     // own, not a quantity you carry.
-    "/platform/thing/equipment/Handcart",
+    "/platform/thing/Cart",
     "/system/transport/thing/HaulageRig",
     // The bed and the armchair are `Chair`s made of parts (frame + cushion).
-    "/platform/thing/Chair",
+    "/platform/thing/Furniture",
     // The sleep build's bedroll: a Chair that folds, carried (not fixed).
-    "/platform/thing/FoldingChair",
+    "/platform/thing/FoldingFurniture",
     "/platform/thing/Fitting",
     "/platform/thing/Chest",
     "/generic-objects/thing/SconceLamp",
@@ -479,7 +479,7 @@ describe("general-store content integrity", () => {
     // sweep. A `Crate` is a discrete container of produce; the coffee
     // sack is a `Bottle` (a bulk vessel — the cooking trade's sack shape).
     "/platform/thing/Crate",
-    "/platform/thing/Bottle",
+    "/platform/thing/Package",
     // The tackle line (fishing B6): a rod and a pot/net are
     // `Tool` subclasses in the fishing pack (the instrument affords
     // the verb), a worm a bare Detailed Thing, the bowl a `Feeder` and

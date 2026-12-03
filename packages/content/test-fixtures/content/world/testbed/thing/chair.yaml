@@ -1,6 +1,6 @@
 # A chair (test-world-lifecycle D2; the bar stool is the exemplar). The hall
 # has three. ⚠ TEST-ONLY.
-class: /platform/thing/Chair
+class: /platform/thing/Furniture
 data:
   shortDescription: wooden chair
   keywords: [chair, seat, wooden]

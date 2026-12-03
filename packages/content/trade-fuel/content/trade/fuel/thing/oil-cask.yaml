@@ -23,7 +23,7 @@
 #
 # `_materialPath` is oak (the cask body), stated on the ROW so its mass is
 # honest — a wooden cask, not the glass a bare Bottle defaults to.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   shortDescription: oak cask
   # ⚠ `"oak cask"` is the printed name and therefore a keyword: this row

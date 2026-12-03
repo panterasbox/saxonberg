@@ -1,7 +1,7 @@
 # The reading screen — on the shop wall, open to anyone in the
 # shop: `show <release> on screen`, then `read screen`. The live rung: it
 # shows a release as it stands now.
-class: /platform/thing/Tablet
+class: /platform/thing/Screen
 data:
   shortDescription: reading screen
   keywords: [screen, "reading screen", board, display]

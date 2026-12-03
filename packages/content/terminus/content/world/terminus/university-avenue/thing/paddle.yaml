@@ -1,10 +1,10 @@
-# Gus's STOP paddle — `/platform/thing/Paddle` (Wieldable + Detailed). A single-faced,
+# Gus's STOP paddle — `/platform/thing/HandSign` (Wieldable + Detailed). A single-faced,
 # STOP-only octagon on a stick, wielded in the right hand; equipped at standup
 # by Gus.equipLoadout. It carries NO command and NO movement gate: raising it
 # is theatrical, never a barrier — the player walks right past. That is the
 # joke and the ache; a real movement-gate would ruin both. Generic object:
 # Visible.shortDescription, never Named.
-class: /platform/thing/Paddle
+class: /platform/thing/HandSign
 data:
   shortDescription: STOP paddle
   keywords: [paddle, stop, sign, octagon]

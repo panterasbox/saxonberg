@@ -46,8 +46,8 @@ carries the authored descriptor fields (all `@authorable`;
 | `springMessage` | flavor | an optional authored victim line; blank → a generic spring line |
 
 The **Locus** axis is free — implicit in the host type (a deployable
-`Trap`, or a `Location`/`Exit`/`Container` composing the mixin). The
-**Concealment** axis rides `ConcealableMixin` (a `Trap` composes both).
+`Hazard`, or a `Location`/`Exit`/`Container` composing the mixin). The
+**Concealment** axis rides `ConcealableMixin` (a `Hazard` composes both).
 
 ### Method surface + resolution
 
@@ -132,12 +132,12 @@ scythe's `edge`, a deadfall's `blunt`, an electrified floor's `shock`),
   capture (`HazardMixin.setDelivery` normalizes a raw seed object or an
   instance).
 
-## `Trap` + the trigger hook
+## `Hazard` + the trigger hook
 
 **`Trap = HazardMixin(Good)`** (`lib/hazard/Trap.ts`, the
 `Bandage = DressingMixin(Good)` / `Coin = StackableMixin(Good)` precedent
 — a Thing plus its capability mixin). Because `Thing` already composes
-`ConcealableMixin`, a `Trap` is concealable out of the box.
+`ConcealableMixin`, a `Hazard` is concealable out of the box.
 
 **Traversal trigger** — from `Mobile.traverse` at the post-move `onEntered`
 site (mode in hand), a `MixinApi.isHazard` scan over the entry's candidates
@@ -196,7 +196,7 @@ arrives*, not a new toxin model. See [metabolism.md](./metabolism.md).
 ## The `/stuff/thing/traps/` generics + the Sunken Delve demonstrator
 
 The **trap taxonomy is authored data, not subclasses** — a spike pit, a
-poisoned dart, and a pressure-blade are all one `Trap` with different
+poisoned dart, and a pressure-blade are all one `Hazard` with different
 `delivery` / `trigger` / `traverseConsequence` field combinations. Three
 **generic trap objects** live in `/stuff/thing/traps/` (`spike-pit`, `step-dart`,
 `pressure-blade`) and are cloned into rooms via `props`:

@@ -1020,7 +1020,7 @@ them are fixed on this branch.
   convention. They briefly carried light-source FIXTURES instead, when
   that was the only mechanism available; both were converted at the
   merge. The fixture version was worse in two specific ways worth
-  remembering: a `PortableLight` is a **Thing**, so the first passer-by
+  remembering: a `ColdLight` is a **Thing**, so the first passer-by
   could pocket the alcove's lighting and leave it dark for everyone
   after them; and the circle floor's "sourceless glow" listed itself in
   the room's contents and was minted circle-born in every circle, to

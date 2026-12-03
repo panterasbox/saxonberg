@@ -499,7 +499,7 @@ chattel to the business (the owner-principal builder widened: an
 personal account it stamps the buyer, exactly as before. The `restocks`
 brain is a keeper doing that loop on cadence.
 
-**The stock vessels**: `/platform/thing/Bottle`
+**The stock vessels**: `/platform/thing/Package`
 (`Circulating(Sealable(Detailed(GradedReceptacle)))` over `Thing`'s
 Chattel — 0.75 L glass, liquid-tight; presets are ROWS: `keg`, `cask`,
 `wine-bottle`, `can`, `mixer-bottle`, `sack`, `ice-bag`; distilling's
@@ -519,7 +519,7 @@ under the counting-houses Locality. A shop floor `props` the counter,
 the consignment shelf, and the cast (Pemby the clerk on the roster, Odell
 Marrow the keeper/proprietor). Five **real** discrete staples — each backed
 by a shipped system, not a decorative prop: a **torch** + **lantern**
-(`PortableLight` = `LightSource` ⊕ `Switchable` — `switch` it on and it
+(`ColdLight` = `LightSource` ⊕ `Switchable` — `switch` it on and it
 genuinely casts light, off goes dark), a **waterskin** (`Receptacle`, a real
 `Bulkable` fluid holder), a **clasp knife** (a real bladed `Weapon` —
 wieldable, delivers an edge), and a **ration pack** (a `Thing` of an edible

@@ -12,7 +12,7 @@
  * into it; a furnace you cannot put anything into is a hearth.
  *
  * ⚠ Why a pack class and not a `commandContributions` edit on the
- * kernel's `Forge`: a kernel static naming a trade's view crosses the
+ * kernel's `Firebox`: a kernel static naming a trade's view crosses the
  * pack boundary, and the Hearthworks forge — a smith's fire, not a
  * smelter — must not afford `smelt`. And a charcoal CLAMP is a furnace
  * and a container too, one passable exit from the smelter; it does not
@@ -63,7 +63,7 @@
  * which now words the facts {@link smeltPlan} returns.
  */
 
-import Forge from '@saxonberg/server/mud/platform/thing/Forge';
+import Firebox from '@saxonberg/server/mud/platform/thing/Firebox';
 import { ContainerMixin } from '@saxonberg/server/mud/lib/spatial/Container';
 import { AssembledMixin } from '@saxonberg/server/mud/lib/craft/Assembled';
 import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
@@ -88,7 +88,7 @@ import Bloom from './Bloom';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 
 // ⭐ Made of parts (ceramics D19): its lining wears with every run.
-const SmeltingFurnaceBase = AssembledMixin(DurableMixin(ContainerMixin(Forge)));
+const SmeltingFurnaceBase = AssembledMixin(DurableMixin(ContainerMixin(Firebox)));
 
 const SMELTING = ['trade/smelting/cmd/smelting/smelt.yaml'];
 

@@ -26,7 +26,7 @@ import CartesianZone from "../../../platform/idea/place/CartesianZone";
 import Location from "../../../lib/place/Location";
 import Wood from "../../../platform/idea/material/Wood";
 import Water from "../../../platform/idea/material/Water";
-import Firewood from "../../../platform/thing/Firewood";
+import Fuel from "../../../platform/thing/Fuel";
 import Floor from "../../../platform/thing/Floor";
 import BodyPlan from "../../../platform/idea/species/BodyPlan";
 import Species from "../../../platform/idea/species/Species";
@@ -136,12 +136,12 @@ function saltWater(): Water {
  * C = 3000 J/K, so 293 → 570 K (autoignition) needs ≈ **831 kJ**. An
  * honest firebolt carries 25.5 kJ. It chars; it does not catch.
  */
-function dummyIn(room: Location): Firewood {
+function dummyIn(room: Location): Fuel {
   const d = makeStuff(() => {
-    const f = new Firewood();
+    const f = new Fuel();
     f.setMass(Quantity.of(1.5, "kg"));
     f.setMaterial(oak());
-    // ⚠ A `Firewood` is a COMBUSTIBLE, not a Burner: the object IS the
+    // ⚠ A `Fuel` is a COMBUSTIBLE, not a Burner: the object IS the
     // fuel, so its own `%` reserve stays (fire plan D16). Only an
     // appliance that HOLDS a fire got a fuel bed.
     f.setReserve(
@@ -201,12 +201,12 @@ function casterIn(room: Location): MagicTester {
  * autoignition. An honest firebolt has that; the dummy needs thirty times
  * as much. The two objects are the demonstration.
  */
-function tinderIn(room: Location): Firewood {
+function tinderIn(room: Location): Fuel {
   const t = makeStuff(() => {
-    const f = new Firewood();
+    const f = new Fuel();
     f.setMass(Quantity.of(0.04, "kg"));
     f.setMaterial(oak());
-    // ⚠ A `Firewood` is a COMBUSTIBLE, not a Burner: the object IS the
+    // ⚠ A `Fuel` is a COMBUSTIBLE, not a Burner: the object IS the
     // fuel, so its own `%` reserve stays (fire plan D16). Only an
     // appliance that HOLDS a fire got a fuel bed.
     f.setReserve(

@@ -29,7 +29,7 @@ import "../../../../test-bootstrap";
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { AdvancementMixin } from '../../advancement/Advancement';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import Trap from '../../../platform/thing/Trap';
+import Hazard from '../../../platform/thing/Hazard';
 import { HazardDelivery, type HazardDeliveryOptions } from '../HazardDelivery';
 import { MobileMixin } from '../../spatial/Mobile';
 import { Creature } from '../../creature/Creature';
@@ -103,8 +103,8 @@ async function warmedMover(path: string, band: string): Promise<CareSpeedMover> 
 function makeTrap(
   delivery: HazardDeliveryOptions,
   concealment: ConcealmentLevel,
-): Trap {
-  const t = makeStuff(() => new Trap());
+): Hazard {
+  const t = makeStuff(() => new Hazard());
   t.setDelivery(new HazardDelivery(delivery));
   t.setConcealment(concealment);
   stampTemplatePathForTest(t, `/obj/test/cs-trap-${n}-${++trapCounter}`);

@@ -20,7 +20,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { StuffApi } from "../../../api/stuff";
 import { MixinApi } from "../../../api/mixin";
 import { makeStuffAtPath } from "../../security/__tests__/test-setup";
-import Chair from "../../../platform/thing/Chair";
+import Furniture from "../../../platform/thing/Furniture";
 import { PosedMixin } from "../Posed";
 import { SlottableMixin } from "../../slot/Slottable";
 import { Postures } from "../../slot/Postured";
@@ -34,8 +34,8 @@ const BED_PATH = "/stuff/thing/fixture/bed";
 /** A body: Posed + Slottable, the Character shape reduced to what matters. */
 class Body extends PosedMixin(SlottableMixin(Good)) {}
 
-function makeBed(restQuality = 2): Chair {
-  const bed = makeStuffAtPath(() => new Chair(), BED_PATH);
+function makeBed(restQuality = 2): Furniture {
+  const bed = makeStuffAtPath(() => new Furniture(), BED_PATH);
   bed.setStaticSlots([
     {
       name: "lie:1",
@@ -66,7 +66,7 @@ describe("recording where a body rests", () => {
   });
 
   it("a non-posture slot is ignored — this remembers where you rest, not what you carry", () => {
-    const rack = makeStuffAtPath(() => new Chair(), "/obj/test/Rack");
+    const rack = makeStuffAtPath(() => new Furniture(), "/obj/test/Rack");
     rack.setStaticSlots([
       { name: "hold:1", accepts: "SlottableMixin", capacity: 1 },
     ]);

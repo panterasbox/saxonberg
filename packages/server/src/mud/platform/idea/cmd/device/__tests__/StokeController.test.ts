@@ -16,7 +16,7 @@ import '../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import StokeController from '../StokeController';
 import LightController from '../LightController';
-import Forge from '../../../../thing/Forge';
+import Firebox from '../../../../thing/Firebox';
 import Lamp from '../../../../thing/Lamp';
 import Good from '../../../../../lib/stuff/Good';
 import Material from '../../../../../lib/material/Material';
@@ -86,7 +86,7 @@ const one = (stuff: unknown, raw: string): MqlOneResult =>
 
 /**
  * ⚠ `BurnerMixin.lit` defaults TRUE — right for the `Campfire` seed it
- * was written for and wrong for a bare `new Forge()`. Every shipped row
+ * was written for and wrong for a bare `new Firebox()`. Every shipped row
  * authors `lit:` either way (`lint:light-sources` clause (g) refuses one
  * that does not); a fixture has to say so too.
  */
@@ -98,7 +98,7 @@ function cold<T>(thing: T): T {
 describe('StokeController', () => {
   let avatar: FakeAvatar;
   let room: Place;
-  let forge: Forge;
+  let forge: Firebox;
 
   function ctx(verb = 'stoke'): CommandContext {
     return CommandApi.createCommandContext({
@@ -153,7 +153,7 @@ describe('StokeController', () => {
     avatar = makeStuff(() => new FakeAvatar());
     avatar.setName('Alice');
     ContainmentApi.move(avatar as never, room as never);
-    forge = cold(makeStuff(() => new Forge()) as Forge);
+    forge = cold(makeStuff(() => new Firebox()) as Firebox);
     forge.setFuelCapacityKg(30);
     ContainmentApi.move(forge as never, room as never);
   });
@@ -183,11 +183,11 @@ describe('StokeController', () => {
   });
 
   it('⭐⭐ the FUEL decides the heat — charcoal reaches a forge, oak does not', async () => {
-    const hot = cold(makeStuff(() => new Forge()) as Forge);
+    const hot = cold(makeStuff(() => new Firebox()) as Firebox);
     hot.setBurnTemperatureK(1600);
     hot.setFuelCapacityKg(30);
     ContainmentApi.move(hot as never, room as never);
-    const cool = cold(makeStuff(() => new Forge()) as Forge);
+    const cool = cold(makeStuff(() => new Firebox()) as Firebox);
     cool.setBurnTemperatureK(1600);
     cool.setFuelCapacityKg(30);
     ContainmentApi.move(cool as never, room as never);
@@ -210,9 +210,9 @@ describe('StokeController', () => {
   });
 
   it('⭐ a heavier charge of the same fuel burns longer (AC3)', async () => {
-    const heavy = cold(makeStuff(() => new Forge()) as Forge);
+    const heavy = cold(makeStuff(() => new Firebox()) as Firebox);
     heavy.setFuelCapacityKg(30);
-    const light = cold(makeStuff(() => new Forge()) as Forge);
+    const light = cold(makeStuff(() => new Firebox()) as Firebox);
     light.setFuelCapacityKg(30);
     ContainmentApi.move(heavy as never, room as never);
     ContainmentApi.move(light as never, room as never);
@@ -227,7 +227,7 @@ describe('StokeController', () => {
     // ⭐ Duration is energy over power, and the small charge also delivers
     // LESS power (a stick cannot feed a forge), so the heavy one wins on
     // both terms — which is why there is no "fire size" field anywhere.
-    const hoursFor = (f: Forge): number =>
+    const hoursFor = (f: Firebox): number =>
       f.fuelEnergyJ() / Math.max(f.burnPowerW(), 1) / 3600;
     expect(hoursFor(heavy)).toBeGreaterThan(hoursFor(light));
   });

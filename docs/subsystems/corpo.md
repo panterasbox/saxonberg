@@ -162,7 +162,7 @@ Things, the kernel's `KeptAnimal` and ranching's `Livestock`. It is
 **not** on `Creature`: a mark says whose work or whose herd a thing is,
 which is not a question about a person. (It was on `Creature` between the
 ranching and base-class-narrowing builds — see
-[ranching.md](./ranching.md).) The working bottle is `/platform/thing/Bottle` (a Graded,
+[ranching.md](./ranching.md).) The working bottle is `/platform/thing/Package` (a Graded,
 Bulkable, Sealable, Circulating receptacle — libations); its `brand`
 is the mark. The mark-only `BrandedBottle` proof class and its two demo
 rows were retired in the libations drain — every shipped branded thing
@@ -184,7 +184,7 @@ is now a real bottle in a trade or corpo pack.
   `/world/terminus/goods-yards/veshko/thing/` (resolves to Veshko), Old Hollis /
   Hollis Cane under `/trade/distilling/thing/`, and Crowsfoot under
   `/trade/distilling/thing/` (resolves to a null corpo) — end-to-end mark
-  resolution + the derived perception line on a working `Bottle`. The
+  resolution + the derived perception line on a working `Package`. The
   Crowsfoot **Brand** row ships with `trade-distilling`, at the catalogue's
   `/stuff/idea/corpo/Brand/` prefix like every other brand.
 

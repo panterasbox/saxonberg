@@ -12,7 +12,7 @@
 # first-anatomy-match, a leg has no interior organ under it (so no depth
 # ladder, no rupture), and a broken leg impairs `locomotion` — the visible
 # consequence the drive reads.
-class: /platform/thing/Trap
+class: /platform/thing/Hazard
 data:
   shortDescription: counterweighted deadfall block
   keywords: [deadfall, block, stone, counterweight]

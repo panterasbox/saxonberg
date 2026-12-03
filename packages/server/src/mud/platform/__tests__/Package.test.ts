@@ -1,5 +1,5 @@
 /**
- * Bottle — the stock vessel every floor product is a row over
+ * Package — the stock vessel every floor product is a row over
  * (libations 1f): the presets a row departs from, the capabilities it
  * composes, and the census key that derives from what it holds.
  */
@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { MixinApi } from '../../api/mixin';
 import { makeStuff, stampTemplatePathForTest } from '../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import Bottle from '../thing/Bottle';
+import Package from '../thing/Package';
 import Water from '../idea/material/Water';
 import { Quantity } from '../../lib/quantity';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
@@ -17,7 +17,7 @@ import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 let seq = 0;
 
 /** Fill a bottle with a freshly-registered bulk material. */
-function fill(bottle: Bottle, name: string, amountL = 0.5): void {
+function fill(bottle: Package, name: string, amountL = 0.5): void {
   const material = makeStuffAtPath(() => {
     const m = new Water();
     m.setName(name);
@@ -29,11 +29,11 @@ function fill(bottle: Bottle, name: string, amountL = 0.5): void {
   bottle.setBulkAmount('interior', Quantity.of(amountL, 'L'));
 }
 
-describe('Bottle', () => {
+describe('Package', () => {
   beforeEach(() => installV1QuantityMarshallers());
 
   it('composes chattel, circulating, sealable, graded and bulkable', () => {
-    const b = makeStuff(() => new Bottle());
+    const b = makeStuff(() => new Package());
     stampTemplatePathForTest(b, '/obj/test/bottle-1');
     expect(MixinApi.isChattel(b)).toBe(true);
     expect(MixinApi.isCirculating(b)).toBe(true);
@@ -44,7 +44,7 @@ describe('Bottle', () => {
   });
 
   it('the preset: a 0.75 L liquid-tight glass bottle', () => {
-    const b = makeStuff(() => new Bottle());
+    const b = makeStuff(() => new Package());
     stampTemplatePathForTest(b, '/obj/test/bottle-2');
     expect(b.getInteriorCapacity()?.value).toBe(0.75);
     expect(b.getClosure()).toBe('liquidTight');
@@ -52,7 +52,7 @@ describe('Bottle', () => {
   });
 
   it('an unauthored census key derives from what it holds; an authored one wins', () => {
-    const b = makeStuff(() => new Bottle());
+    const b = makeStuff(() => new Package());
     stampTemplatePathForTest(b, '/obj/test/bottle-3');
     fill(b, 'gin');
     expect(b.getCensusKey()).toBe('material:gin');
@@ -66,14 +66,14 @@ describe('Bottle', () => {
   // stood bare and the sweep never restocked.
   describe('the census counts product, not vessels', () => {
     it('an empty vessel reports vessel:<keyword>, whatever its row authored', () => {
-      const b = makeStuff(() => new Bottle());
+      const b = makeStuff(() => new Package());
       stampTemplatePathForTest(b, '/obj/test/bottle-4');
       b.setCensusKey('spirit:gin');
       expect(b.getCensusKey()).toBe('vessel:bottle');
     });
 
     it('filling makes it product and draining makes it a vessel again', () => {
-      const b = makeStuff(() => new Bottle());
+      const b = makeStuff(() => new Package());
       stampTemplatePathForTest(b, '/obj/test/bottle-5');
       b.setCensusKey('spirit:gin');
       expect(b.getCensusKey()).toBe('vessel:bottle');
@@ -86,7 +86,7 @@ describe('Bottle', () => {
     });
 
     it("the empty's key is derived, never authored — so nothing can target it and the sweep never mints empties", () => {
-      const b = makeStuff(() => new Bottle());
+      const b = makeStuff(() => new Package());
       stampTemplatePathForTest(b, '/obj/test/bottle-6');
       b.setCategory('can');
       expect(b.getCensusKey()).toBe('vessel:can');
@@ -99,13 +99,13 @@ describe('Bottle', () => {
     // or a drained can of cola counts as `vessel:cola` and never joins
     // the empty cans a returns market would collect.
     it('a drained product and a factory-fresh empty are the SAME thing to the census', () => {
-      const factory = makeStuff(() => new Bottle());
+      const factory = makeStuff(() => new Package());
       stampTemplatePathForTest(factory, '/obj/test/can');
       factory.setCategory('can');
       factory.setKeywords(['can', 'tin']);
       factory.setPrimaryKeyword('can');
 
-      const product = makeStuff(() => new Bottle());
+      const product = makeStuff(() => new Package());
       stampTemplatePathForTest(product, '/obj/test/can-of-cola');
       product.setCategory('can');
       product.setKeywords(['cola', 'can']);
@@ -124,7 +124,7 @@ describe('Bottle', () => {
     });
 
     it('the kind beats the keyword — without it a drained product hides under its own name', () => {
-      const b = makeStuff(() => new Bottle());
+      const b = makeStuff(() => new Package());
       stampTemplatePathForTest(b, '/obj/test/bottle-7');
       b.setKeywords(['cola', 'can']);
       b.setPrimaryKeyword('cola');

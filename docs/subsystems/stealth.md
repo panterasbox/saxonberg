@@ -6,7 +6,7 @@ completing the vertical [concealment.md](./concealment.md) opened (that
 build made concealment *authored-static*; this one makes it
 *actor-driven*). It leans end-to-end on shipped substrate — the per-viewer
 detection engine (`PerceptionApi.perceives`), the `ConcealableMixin` gate
-(now given a *derived* level for actors), the hazard `Trap`, the
+(now given a *derived* level for actors), the `Hazard`, the
 behavior/brain system, the parcel property gate — and the unified
 [accountability.md](./accountability.md) ledger so ambush and traps derive
 `crime` the same way combat does.

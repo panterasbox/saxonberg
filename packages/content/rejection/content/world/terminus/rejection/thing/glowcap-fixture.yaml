@@ -25,7 +25,7 @@
 # clear the archetype's 20 lux threshold and see what you are doing;
 # ⚠ nowhere near `bright`, which is why you cannot judge grade by eye
 # down here and why the Assay Shed is a surface room.
-class: /platform/thing/equipment/PortableLight
+class: /platform/thing/ColdLight
 data:
   shortDescription: bed of glowcap in a niche
   keywords: [glowcap, niche, fungus, light, bed]

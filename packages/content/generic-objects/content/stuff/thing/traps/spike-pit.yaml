@@ -5,7 +5,7 @@
 # is set BEFORE the forced relocation (the drop-reentrancy guard), and the
 # pit-below climbs back up, so the fall wounds and delays but never strands.
 # `hidden` (requirement 4).
-class: /platform/thing/Trap
+class: /platform/thing/Hazard
 data:
   shortDescription: covered spike pit
   keywords: [pit, covered, spike]

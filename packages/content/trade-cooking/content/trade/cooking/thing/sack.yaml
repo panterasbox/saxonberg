@@ -10,7 +10,7 @@
 # granular phase lands, every sack row here becomes `closure: open` and
 # nothing else changes.
 # (`liquidTight` is the engine default, so the row no longer states it.)
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   shortDescription: "sack"
   keywords: [sack, bag, empty]

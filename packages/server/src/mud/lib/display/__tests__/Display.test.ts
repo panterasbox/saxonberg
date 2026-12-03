@@ -28,9 +28,9 @@ import EventRegistry from '../../../platform/idea/EventRegistry';
 import Interactive from '../../../platform/idea/Interactive';
 import Avatar from '../../../platform/agent/PrimaryAvatar';
 import Locale from '../../../platform/place/Locale';
-import Tablet from '../../../platform/thing/Tablet';
+import Screen from '../../../platform/thing/Screen';
 import { makeBody, withHands } from '../../slot/__tests__/carrying-fixture';
-// ⭐ `Tablet` is the SHIPPED `Display` — two rows name it (the lounge's
+// ⭐ `Screen` is the SHIPPED `Display` — two rows name it (the lounge's
 // and trade-hospitality's house tablet), and it is what these cases used
 // to reach through `Screen`, a class no row has ever named. The wall-TV
 // class and its companion `Remote` were retired by the base-class
@@ -186,7 +186,7 @@ describe('DisplayMixin — a display drives itself', () => {
     it('held: whoever carries it', async () => {
       const a = await makeViewer('Ann', booth);
       const b = await makeViewer('Bob', booth);
-      const tablet = await StuffApi.create(() => new Tablet());
+      const tablet = await StuffApi.create(() => new Screen());
       tablet.setPairing('held');
       ContainmentApi.move(tablet, a.avatar);
       expect(await tablet.mayDrive(a.avatar)).toBe(true);
@@ -196,7 +196,7 @@ describe('DisplayMixin — a display drives itself', () => {
     it('remote: whoever carries the paired remote', async () => {
       const a = await makeViewer('Ann', booth);
       const b = await makeViewer('Bob', booth);
-      const tv = await StuffApi.create(() => new Tablet());
+      const tv = await StuffApi.create(() => new Screen());
       tv.setPairing('remote');
       tv.setRemote(REMOTE);
       ContainmentApi.move(tv, booth);
@@ -211,7 +211,7 @@ describe('DisplayMixin — a display drives itself', () => {
       const keeper = await makeViewer('Mara', booth);
       const thief = await makeViewer('Tom', booth);
       biz.appoint(keeper.avatar, 'keeper');
-      const tablet = await StuffApi.create(() => new Tablet());
+      const tablet = await StuffApi.create(() => new Screen());
       tablet.setPairing('staff');
       tablet.setPrincipal(BIZ);
       ContainmentApi.move(tablet, thief.avatar);
@@ -222,7 +222,7 @@ describe('DisplayMixin — a display drives itself', () => {
     it('open: anyone in reach, nobody elsewhere', async () => {
       const here = await makeViewer('Ann', booth);
       const away = await makeViewer('Bob', cellar);
-      const board = await StuffApi.create(() => new Tablet());
+      const board = await StuffApi.create(() => new Screen());
       board.setPairing('open');
       ContainmentApi.move(board, booth);
       expect(await board.mayDrive(here.avatar)).toBe(true);
@@ -233,7 +233,7 @@ describe('DisplayMixin — a display drives itself', () => {
   describe('resolveFor — the ladder', () => {
     it('a held screen wins, whatever its pairing (the thief reads the sheet)', async () => {
       const thief = await makeViewer('Tom', booth);
-      const tablet = await StuffApi.create(() => new Tablet());
+      const tablet = await StuffApi.create(() => new Screen());
       tablet.setPairing('staff');
       tablet.setPrincipal(BIZ);
       ContainmentApi.move(tablet, thief.avatar);
@@ -244,7 +244,7 @@ describe('DisplayMixin — a display drives itself', () => {
 
     it('then a screen in sight you may drive; nothing from another room by hand', async () => {
       const a = await makeViewer('Ann', booth);
-      const tv = await StuffApi.create(() => new Tablet());
+      const tv = await StuffApi.create(() => new Screen());
       tv.setPairing('open');
       ContainmentApi.move(tv, booth);
       expect((await resolveScreenFor(a.avatar))?.display.stuffId).toBe(tv.stuffId);
@@ -254,7 +254,7 @@ describe('DisplayMixin — a display drives itself', () => {
 
     it('then a paired screen anywhere, by mind — only with an active attunement', async () => {
       const biz = await makeBusiness();
-      const tablet = await StuffApi.create(() => new Tablet());
+      const tablet = await StuffApi.create(() => new Screen());
       tablet.setPairing('staff');
       tablet.setPrincipal(BIZ);
       ContainmentApi.move(tablet, booth);
@@ -276,7 +276,7 @@ describe('DisplayMixin — a display drives itself', () => {
       const a = await makeViewer('Ann', booth);
       const b = await makeViewer('Bob', booth);
       const c = await makeViewer('Cy', cellar);
-      const tablet = await StuffApi.create(() => new Tablet());
+      const tablet = await StuffApi.create(() => new Screen());
       tablet.setPairing('held');
       // ⭐ Another body shows what is in its HANDS (size and carrying D24
       // rule 2), never what sits loose on it — and nothing sits loose on a
@@ -294,7 +294,7 @@ describe('DisplayMixin — a display drives itself', () => {
     it('a video writes each viewer\'s cockpit.watch with the display marker; clear empties it', async () => {
       const a = await makeViewer('Ann', booth);
       const c = await makeViewer('Cy', cellar);
-      const tv = await StuffApi.create(() => new Tablet());
+      const tv = await StuffApi.create(() => new Screen());
       tv.setPairing('open');
       tv.setShortDescription('the booth TV');
       ContainmentApi.move(tv, booth);
@@ -311,7 +311,7 @@ describe('DisplayMixin — a display drives itself', () => {
     });
 
     it('`shows` is a policy over kinds: a card-only tablet refuses a video', async () => {
-      const tablet = await StuffApi.create(() => new Tablet());
+      const tablet = await StuffApi.create(() => new Screen());
       tablet.setShows(['card']);
       expect(() =>
         tablet.show({
@@ -329,7 +329,7 @@ describe('DisplayMixin — a display drives itself', () => {
     // card would have landed on the rail, and this does not.
     it('prose pushes nothing and is read off the screen instead', async () => {
       const a = await makeViewer('Ann', booth);
-      const board = await StuffApi.create(() => new Tablet());
+      const board = await StuffApi.create(() => new Screen());
       board.setPairing('open');
       board.setShortDescription('the specials board');
       ContainmentApi.move(board, booth);
@@ -349,7 +349,7 @@ describe('DisplayMixin — a display drives itself', () => {
     // a renderer nobody invokes.
     it('look <screen> renders the prose it shows', async () => {
       const viewer = await makeViewer('Lena', booth);
-      const board = await StuffApi.create(() => new Tablet());
+      const board = await StuffApi.create(() => new Screen());
       board.setShortDescription('the specials board');
       board.setKeywords(['board']);
       ContainmentApi.move(board, booth);
@@ -375,7 +375,7 @@ describe('DisplayMixin — a display drives itself', () => {
     });
 
     it('a video reads as a one-line "Showing" off the screen; a dark screen reads null', async () => {
-      const tv = await StuffApi.create(() => new Tablet());
+      const tv = await StuffApi.create(() => new Screen());
       tv.setPairing('open');
       ContainmentApi.move(tv, booth);
       const viewer = await makeViewer('Vi', booth);
@@ -399,11 +399,11 @@ describe('DisplayMixin — a display drives itself', () => {
     it('viewersOf sees only the display\'s own room — not a viewer elsewhere holding their own screen', async () => {
       const near = await makeViewer('Nell', booth);
       const far = await makeViewer('Fen', cellar);
-      const farTablet = await StuffApi.create(() => new Tablet());
+      const farTablet = await StuffApi.create(() => new Screen());
       farTablet.setPairing('held');
       ContainmentApi.move(farTablet, far.avatar);
 
-      const tv = await StuffApi.create(() => new Tablet());
+      const tv = await StuffApi.create(() => new Screen());
       tv.setPairing('open');
       ContainmentApi.move(tv, booth);
 
@@ -415,7 +415,7 @@ describe('DisplayMixin — a display drives itself', () => {
     it('refreshViewer projects only the displays in the viewer\'s own room', async () => {
       const cy = await makeViewer('Cy', cellar);
       // A lit screen in the OTHER room.
-      const boothTv = await StuffApi.create(() => new Tablet());
+      const boothTv = await StuffApi.create(() => new Screen());
       boothTv.setPairing('open');
       ContainmentApi.move(boothTv, booth);
       boothTv.show({ kind: 'card', cardId: 'who', key: 'who' });
@@ -433,7 +433,7 @@ describe('DisplayMixin — a display drives itself', () => {
 
   describe('arrival and departure', () => {
     it('walking in shows what the screen shows; walking out clears it', async () => {
-      const tv = await StuffApi.create(() => new Tablet());
+      const tv = await StuffApi.create(() => new Screen());
       tv.setPairing('open');
       ContainmentApi.move(tv, booth);
       tv.show({

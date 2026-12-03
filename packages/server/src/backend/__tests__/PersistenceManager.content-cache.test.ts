@@ -164,13 +164,13 @@ describe('PersistenceManager — the resident content cache', () => {
     await pm.save(Collections.Content, {
       _id: BAR_ID,
       path: '/test/room/bar',
-      class: '/platform/thing/Chair',
+      class: '/platform/thing/Furniture',
     });
 
     const got = await pm.find(Collections.Content, {
       path: '/test/room/bar',
     });
-    expect(got[0]?.class).toBe('/platform/thing/Chair');
+    expect(got[0]?.class).toBe('/platform/thing/Furniture');
     expect(state.findFilters).toEqual([]);
   });
 

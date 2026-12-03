@@ -5,7 +5,7 @@
  */
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import Tablet from '../../../platform/thing/Tablet';
+import Screen from '../../../platform/thing/Screen';
 import { StuffApi } from '../../../api/stuff';
 import { DocumentApi } from '../../../api/document';
 import { makeStuff } from '../../security/__tests__/test-setup';
@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe('⭐ a screen shows a document live', () => {
   it('reads the document as it stands now', async () => {
-    const t = makeStuff(() => new Tablet());
+    const t = makeStuff(() => new Screen());
     t.show({ kind: 'document', path: '/x/feed/r1', title: '"Prices"' });
     expect(String(await t.readScreen(t))).toMatch(/Wheat is dear/);
     body = 'Wheat is cheap.';
@@ -38,14 +38,14 @@ describe('⭐ a screen shows a document live', () => {
   });
 
   it('a retraction reads as withdrawn by its publisher', async () => {
-    const t = makeStuff(() => new Tablet());
+    const t = makeStuff(() => new Screen());
     t.show({ kind: 'document', path: '/x/feed/r1', title: '"Prices"' });
     retracted = true;
     expect(String(await t.readScreen(t))).toMatch(/withdrawn by its publisher/);
   });
 
   it('a screen narrowed to cards refuses a document', () => {
-    const t = makeStuff(() => new Tablet());
+    const t = makeStuff(() => new Screen());
     t.setShows(['card']);
     expect(t.acceptsSource({ kind: 'document', path: '/x', title: 'x' })).toBe(false);
   });

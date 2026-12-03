@@ -24,7 +24,7 @@ import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { Quantity } from '../../../../lib/quantity';
 import Metal from '../../material/Metal';
 import Scrap from '../../../thing/Scrap';
-import Forge from '../../../thing/Forge';
+import Firebox from '../../../thing/Firebox';
 import Tool from '../../../thing/Tool';
 import Timber from '../../../thing/Timber';
 import Ingot from '../../../thing/Ingot';
@@ -90,9 +90,9 @@ function hand(bands: Record<string, CompetenceBandName>, name: string): TestHand
   return h;
 }
 
-function hotForge(): Forge {
+function hotForge(): Firebox {
   return makeStuff(() => {
-    const f = new Forge();
+    const f = new Firebox();
     f.setBurnTemperatureK(1300);
     chargeHot(f as unknown as Stuff & Burner, 40);
     return f;
@@ -205,7 +205,7 @@ function wornHead(): Tool {
 describe('⭐ a soft metal is mended near its own melting point (water-supply walk)', () => {
   it('a worn lead head mends at a 600 K fire that is no forge — iron at the same fire does not', async () => {
     const warm = makeStuff(() => {
-      const f = new Forge();
+      const f = new Firebox();
       f.setBurnTemperatureK(600);
       chargeHot(f as unknown as Stuff & Burner, 40);
       return f;
@@ -303,7 +303,7 @@ describe('repair W2 — the band decides, never a roll', () => {
     expect(p.getName()).toBe('Old Bess');
     // A fire that mends a worn head (900 K) is not enough to re-make one (1200 K).
     const warm = makeStuff(() => {
-      const f = new Forge();
+      const f = new Firebox();
       f.setBurnTemperatureK(1000);
       chargeHot(f as unknown as Stuff & Burner, 40);
       return f;

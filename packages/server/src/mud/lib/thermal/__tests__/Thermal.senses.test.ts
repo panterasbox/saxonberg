@@ -16,7 +16,7 @@ import Good from "../../stuff/Good";
 import Material from "../../material/Material";
 import { ThermalMixin } from "../Thermal";
 import Flask from "../../../platform/thing/Flask";
-import Bottle from "../../../platform/thing/Bottle";
+import Package from "../../../platform/thing/Package";
 import { Touch } from "../../perception/Touch";
 import { Quantity } from "../../quantity";
 import { StuffApi } from "../../../api/stuff";
@@ -85,7 +85,7 @@ describe("ThermalMixin — surface-vs-contents (the sensory gate)", () => {
 
   it("⭐ a shut bottle's outside reads its contents: a cork is not a vacuum", () => {
     const bottle = makeStuff(() => {
-      const b = new Bottle();
+      const b = new Package();
       b.setMass(Quantity.of(0.5, "kg"));
       b.setMaterial(glassMaterial());
       b.setStampedTemperatureK(360);

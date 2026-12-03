@@ -6,9 +6,9 @@
 # already recovers by `posture × restQuality` on a reconcile-on-read clock,
 # so a bed you own is recovery you keep while you are away (D10).
 #
-# `/platform/thing/Chair` is the reusable posture-bearing class — the slot spec is
+# `/platform/thing/Furniture` is the reusable posture-bearing class — the slot spec is
 # authored per seed, which is why a bed needs no class of its own.
-class: /platform/thing/Chair
+class: /platform/thing/Furniture
 data:
   shortDescription: bed
   keywords: [bed, mattress, bedding]

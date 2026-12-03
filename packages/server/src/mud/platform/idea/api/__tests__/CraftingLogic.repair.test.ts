@@ -22,7 +22,7 @@ import { Quantity } from '../../../../lib/quantity';
 import Material from '../../../../lib/material/Material';
 import Good from '../../../../lib/stuff/Good';
 import Scrap from '../../../thing/Scrap';
-import Forge from '../../../thing/Forge';
+import Firebox from '../../../thing/Firebox';
 import Weapon from '../../../thing/equipment/Weapon';
 import Garment from '../../../thing/equipment/Garment';
 import { MaintainableMixin } from '../../../../lib/structure/Maintainable';
@@ -76,9 +76,9 @@ function mat(path: string): Material {
   return StuffApi.findByTemplatePath<Material>(path) as unknown as Material;
 }
 
-function makeHotForge(): Forge {
+function makeHotForge(): Firebox {
   return makeStuff(() => {
-    const f = new Forge();
+    const f = new Firebox();
     f.setBurnTemperatureK(1300); // ≥ the 900 K metal-repair gate
     // ⭐ A charge in the bed, not a percentage of nothing.
     chargeHot(f as unknown as Stuff & Burner, 40);

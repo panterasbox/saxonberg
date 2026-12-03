@@ -2,7 +2,7 @@
  * The Hearthworks demonstrators, end-to-end. The three fire scenes stood up
  * the way their seeds place them declaratively, but built directly here (the
  * faked-Mongo test has no clone pipeline — the substation precedent), so the
- * real content classes (`Firewood` / `Ingot` / `Forge`) and a sealed room
+ * real content classes (`Fuel` / `Ingot` / `Firebox`) and a sealed room
  * (the Hearthworks pack's `SealedCellar` shape — `ReservedMixin` over a
  * location, composed here locally because the class ships in the pack) drive
  * the shipped `FireApi` behaviours in a room-shaped scene:
@@ -23,9 +23,9 @@ import Good from '../../../lib/stuff/Good';
 import Material from '../../../lib/material/Material';
 import Wood from '../../../platform/idea/material/Wood';
 import Metal from '../../../platform/idea/material/Metal';
-import Firewood from '../../../platform/thing/Firewood';
+import Fuel from '../../../platform/thing/Fuel';
 import Ingot from '../../../platform/thing/Ingot';
-import Forge from '../../../platform/thing/Forge';
+import Firebox from '../../../platform/thing/Firebox';
 import Floor from '../../../platform/thing/Floor';
 import Locale from '../../../lib/place/Locale';
 import { Reserve } from '../../../lib/reserve/Reserved';
@@ -84,12 +84,12 @@ function iron(): Material {
   }, `/stuff/idea/material/_test/hearth-iron-${seq}`) as unknown as Material;
 }
 
-function firewood(where: Location, massKg: number, wet = false): Firewood {
+function firewood(where: Location, massKg: number, wet = false): Fuel {
   const w = makeStuff(() => {
-    const f = new Firewood();
+    const f = new Fuel();
     f.setMass(Quantity.of(massKg, 'kg'));
     f.setMaterial(oak());
-    // ⚠ A `Firewood` is a COMBUSTIBLE, not a Burner: the object IS the
+    // ⚠ A `Fuel` is a COMBUSTIBLE, not a Burner: the object IS the
     // fuel, so its own `%` reserve stays (fire plan D16).
     f.setReserve(
       new Reserve('fuel', Quantity.of(100, '%'), Quantity.of(100, '%'), 'combustion', null),
@@ -99,7 +99,7 @@ function firewood(where: Location, massKg: number, wet = false): Firewood {
   // move first, then stamp temperature so the container restamp doesn't win.
   return placeThermal(w, where, wet);
 }
-function placeThermal(w: Firewood, where: Location, wet: boolean): Firewood {
+function placeThermal(w: Fuel, where: Location, wet: boolean): Fuel {
   ContainmentApi.move(w, where);
   w.setStampedTemperatureK(295);
   w.setLastAmbientK(295);
@@ -155,7 +155,7 @@ describe('The Hearthworks — the fire demonstrators', () => {
     floor.setSurfaceCapacity(Quantity.of(200, 'L'));
     ContainmentApi.move(floor, smithy);
     const forge = makeStuff(() => {
-      const f = new Forge();
+      const f = new Firebox();
       f.setBurnTemperatureK(1300);
       f.setBellowsMultiplier(1.6);
       // ⭐ A charge in the bed, not a percentage of nothing.

@@ -28,7 +28,7 @@ import Bole, { BOLE_LENGTHS } from '../thing/Bole';
 import Panel from '../thing/Panel';
 import Plant from '@saxonberg/server/mud/platform/thing/Plant';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
-import Firewood from '@saxonberg/server/mud/platform/thing/Firewood';
+import Fuel from '@saxonberg/server/mud/platform/thing/Fuel';
 import Seed from '@saxonberg/server/mud/platform/thing/Seed';
 import Thing from '@saxonberg/server/mud/platform/thing/Thing';
 import Material from '@saxonberg/server/mud/lib/material/Material';
@@ -178,7 +178,7 @@ describe('fell', () => {
           }, path);
         case '/trade/forestry/thing/log':
           return makeStuffAtPath(() => {
-            const l = new Firewood();
+            const l = new Fuel();
             l.setShortDescription('log');
             return l;
           }, path);
@@ -298,7 +298,7 @@ describe('fell', () => {
       expect(bole.getMaterial()?.getName()).toBe('oak');
       expect(bole.getMass().rawValue()).toBe(675);
       expect(bole.getLengthsLeft()).toBe(BOLE_LENGTHS);
-      expect(room.getContents().filter((s) => s instanceof Firewood)).toHaveLength(LOGS_PER_STANDARD);
+      expect(room.getContents().filter((s) => s instanceof Fuel)).toHaveLength(LOGS_PER_STANDARD);
       expect(giver.getContents().filter((s) => s instanceof Seed)).toHaveLength(1);
       expect(room.standingNow(room.getMix()[0]!)).toBe(7);
       expect(room.getStandStamp()).toBe(base);
@@ -329,7 +329,7 @@ describe('fell', () => {
       const axe = makeAxe();
       ContainmentApi.move(axe, giver);
       const log = makeStuffAtPath(() => {
-        const l = new Firewood();
+        const l = new Fuel();
         l.setShortDescription('log');
         l.setMaterial(wood);
         return l;

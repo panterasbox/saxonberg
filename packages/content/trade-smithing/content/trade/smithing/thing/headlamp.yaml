@@ -3,7 +3,7 @@
 # `wear headlamp`, then `switch headlamp on`. It burns nothing: a sealed
 # glowcap cell in a tin housing (the realm's switch-lit light, the glowcap
 # jar's fungus made small), so it never needs filling.
-class: /platform/thing/equipment/PortableLight
+class: /platform/thing/ColdLight
 data:
   shortDescription: tin headlamp
   keywords: [headlamp, lamp, light, tin, head, "tin headlamp"]

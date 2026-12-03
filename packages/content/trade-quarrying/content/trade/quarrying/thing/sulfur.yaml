@@ -6,7 +6,7 @@
 # burns, so a stove takes it; and it is the agent of the rubber cure. A
 # nodule is a few tens of grams — a cure wants a few parts in a hundred,
 # so the charge is weighed by counting nodules against the rubber.
-class: /platform/thing/Firewood
+class: /platform/thing/Fuel
 data:
   keywords: [sulfur, sulphur, brimstone, nodule, "sulfur nodule", "nodule of sulfur"]
   shortDescription: nodule of sulfur

@@ -31,7 +31,7 @@ import { Quantity } from '../../../../../lib/quantity';
 import Food from '../../../material/Food';
 import Material from '../../../../../lib/material/Material';
 import { MixinApi } from '../../../../../api/mixin';
-import Forge from '../../../../thing/Forge';
+import Firebox from '../../../../thing/Firebox';
 import Oven from '../../../../thing/Oven';
 import { Reserve } from '../../../../../lib/reserve/Reserved';
 import Tool from '../../../../thing/Tool';
@@ -182,9 +182,9 @@ export function registerMaterial(
   }, path);
 }
 
-export function makeLitForge(bellows: boolean): Forge {
+export function makeLitForge(bellows: boolean): Firebox {
   return makeStuff(() => {
-    const f = new Forge();
+    const f = new Firebox();
     f.setBurnTemperatureK(1300);
     f.setBellowsMultiplier(1.6);
     // ⭐ A charge in the bed, not a percentage of nothing.

@@ -88,7 +88,7 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
     );
     expect(entry?.on).toBe("/trade/hospitality/thing/back-bar");
     const tablet = loadLounge("thing/house-tablet.yaml");
-    expect(tablet.class).toBe("/platform/thing/Tablet");
+    expect(tablet.class).toBe("/platform/thing/Screen");
     expect(tablet.data?.pairing).toBe("staff");
     expect(tablet.data?.principal).toBe("/world/lounge/idea/business");
   });

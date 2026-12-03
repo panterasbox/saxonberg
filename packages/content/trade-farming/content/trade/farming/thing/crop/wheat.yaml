@@ -1,6 +1,6 @@
 # A sack of wheat — the head of the grain chain. Everything the miller
 # and the baker do starts here.
-class: /platform/thing/PlantableCrop
+class: /platform/thing/SeedCrop
 data:
   shortDescription: sack of wheat
   keywords: [wheat, corn, crop, sack]

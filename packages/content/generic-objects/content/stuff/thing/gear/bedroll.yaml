@@ -9,7 +9,7 @@
 # (`folded: true`) and is NOT fixed in place (`fixedInPlace: false` lands
 # after the Chair constructor's default): you carry it. A bedroll on your
 # back is not a bed — a carried posture host refuses you (sleep D16).
-class: /platform/thing/FoldingChair
+class: /platform/thing/FoldingFurniture
 data:
   shortDescription: bedroll
   keywords: [bedroll, roll, blanket]

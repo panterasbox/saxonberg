@@ -1,8 +1,8 @@
 /**
  * ⭐ Every fuel row lights, or refuses, exactly as it did before the
  * thing-rows build (D12). This is the BASELINE, captured in W0 against
- * the shipped rows on today's classes — `Firewood`, the two
- * `MoistureMixin(Firewood)` pack classes (`Turf`, `Bagasse`), and the
+ * the shipped rows on today's classes — `Fuel`, the two
+ * `MoistureMixin(Fuel)` pack classes (`Turf`, `Bagasse`), and the
  * three rows the build moves onto `Fuel` from elsewhere (charcoal from
  * `Provision`, cordwood from `Crop`, brash from `Good`). W5 re-seats the
  * mint on `Fuel` and keeps every expectation that is not a B change.
@@ -30,7 +30,7 @@ import { PersistApi } from '../../../api/persist';
 import { MixinApi } from '../../../api/mixin';
 import TemplateApplier from '../../idea/TemplateApplier';
 import { MoistureMixin } from '../../../lib/material/Moisture';
-import Firewood from '../Firewood';
+import Fuel from '../Fuel';
 import Good from '../Good';
 import Crop from '../Crop';
 import Provision from '../Provision';
@@ -47,10 +47,10 @@ import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test
 const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
 
 /** The pack classes `Turf` and `Bagasse` are exactly this composition today. */
-class WaterHoldingFirewood extends MoistureMixin(Firewood) {}
+class WaterHoldingFirewood extends MoistureMixin(Fuel) {}
 
 const THINGS: Record<string, () => Stuff> = {
-  '/platform/thing/Firewood': () => new Firewood() as unknown as Stuff,
+  '/platform/thing/Fuel': () => new Fuel() as unknown as Stuff,
   '/trade/quarrying/thing/Turf': () => new WaterHoldingFirewood() as unknown as Stuff,
   '/trade/sugar/thing/Bagasse': () => new WaterHoldingFirewood() as unknown as Stuff,
   '/platform/thing/Good': () => new Good() as unknown as Stuff,
@@ -150,7 +150,7 @@ const EXPECT: Record<string, { light: [string, string]; sodden: [boolean, boolea
   '/stuff/thing/items/wet-log': { light: ['too-wet', 'too-wet'], sodden: [true, true] },
   '/trade/forestry/thing/log': { light: ['lit', 'too-wet'], sodden: [false, true] },
   // ⚠ The practicum's dummy and tinder bundle (world-seed) are two more
-  // dry oak `Firewood` rows, the same in every number ignition reads as
+  // dry oak `Fuel` rows, the same in every number ignition reads as
   // the log above. They are not named here: a kernel test may not name a
   // world's content (`lint:test-content`); the plan's W0 baselines record
   // them, and W5 asserts them beside their content.

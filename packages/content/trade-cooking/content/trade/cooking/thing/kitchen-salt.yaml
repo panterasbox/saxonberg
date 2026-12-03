@@ -11,7 +11,7 @@
 # a `censusKey` and is part of the outfit's par. This is a working sack on
 # a shelf, and it is the trade's own content rather than the retail
 # outfit's stock.
-class: /platform/thing/Bottle
+class: /platform/thing/Package
 data:
   shortDescription: "working sack of salt"
   keywords: [salt, sack, working]

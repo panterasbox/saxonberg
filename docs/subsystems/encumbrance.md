@@ -326,7 +326,7 @@ one axis:
   transmission: 100 kg of cargo barely registers.
 - **`anvil`** (a heavy `Thing`, 200 kg) — the lift gate: over the strain
   ceiling, `get anvil` declines.
-- **`handcart`** (`/lib/equipment/Handcart`, a `Haulable` `Vessel`,
+- **`handcart`** (`/platform/thing/Cart`, a `Haulable` `Vessel`,
   `draftFactor: 0.04`) — the draft term: 300 kg of cargo hitched behind
   you costs ~9 effective kg.
 

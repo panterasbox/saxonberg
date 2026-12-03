@@ -1,5 +1,5 @@
 /**
- * PermanentBed — ⭐ **a bed that is a fixture of its place, and remembers
+ * KeptGardenBed — ⭐ **a bed that is a fixture of its place, and remembers
  * what grows in it.**
  *
  * A plain `GardenBed` is a good: you buy one, it rides your estate. A bed
@@ -36,6 +36,6 @@ import { SingletonMixin } from '../../lib/stuff/Singleton';
 import { PersistableMixin } from '../../lib/persistence/Persistable';
 import type { FieldMeta } from '../../lib/mixin';
 
-export default class PermanentBed extends PersistableMixin(SingletonMixin(GardenBed)) {
+export default class KeptGardenBed extends PersistableMixin(SingletonMixin(GardenBed)) {
   static fieldMeta: FieldMeta = {};
 }

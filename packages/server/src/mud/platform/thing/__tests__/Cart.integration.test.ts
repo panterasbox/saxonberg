@@ -5,33 +5,33 @@
  * cart and carries the rider; the rider bears nothing; the host is gated).
  */
 
-import "../../../../../test-bootstrap";
+import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach  } from 'vitest';
-import { Creature } from '../../../../lib/creature/Creature';
-import Species from '../../../idea/species/Species';
-import BodyPlan from '../../../idea/species/BodyPlan';
-import { MobileMixin } from '../../../../lib/spatial/Mobile';
-import { SensorMixin } from '../../../../lib/message/Sensor';
-import { SlottableMixin } from '../../../../lib/slot/Slottable';
-import { MountableMixin } from '../../../../lib/slot/Mountable';
-import { HaulerMixin } from '../../../../lib/slot/Hauler';
-import Handcart from '../Handcart';
-import CartesianZone from '../../../idea/place/CartesianZone';
-import Location from '../../../../lib/place/Location';
-import Exit from '../../../../lib/boundary/Exit';
-import { Quantity } from '../../../../lib/quantity';
-import { StuffApi } from '../../../../api/stuff';
-import { ContainmentApi } from '../../../../api/containment';
-import { LocomotionApi } from '../../../../api/locomotion';
-import { buildMode } from '../../../../lib/locomotion/__tests__/test-helpers';
-import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { Creature } from '../../../lib/creature/Creature';
+import Species from '../../idea/species/Species';
+import BodyPlan from '../../idea/species/BodyPlan';
+import { MobileMixin } from '../../../lib/spatial/Mobile';
+import { SensorMixin } from '../../../lib/message/Sensor';
+import { SlottableMixin } from '../../../lib/slot/Slottable';
+import { MountableMixin } from '../../../lib/slot/Mountable';
+import { HaulerMixin } from '../../../lib/slot/Hauler';
+import Cart from '../Cart';
+import CartesianZone from '../../idea/place/CartesianZone';
+import Location from '../../../lib/place/Location';
+import Exit from '../../../lib/boundary/Exit';
+import { Quantity } from '../../../lib/quantity';
+import { StuffApi } from '../../../api/stuff';
+import { ContainmentApi } from '../../../api/containment';
+import { LocomotionApi } from '../../../api/locomotion';
+import { buildMode } from '../../../lib/locomotion/__tests__/test-helpers';
+import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import {
   makeStuff,  stampTemplatePathForTest,
   seedKernelContentStore,
-} from '../../../../lib/security/__tests__/test-setup';
-import { massThing } from '../../../../lib/encumbrance/__tests__/encumbrance-fixtures';
-import { standMaterials, TEST_TISSUES } from '../../../../lib/material/__tests__/materials';
-import { setFlatGaits, setFlatParts } from '../../../../lib/species/__tests__/flat-body';
+} from '../../../lib/security/__tests__/test-setup';
+import { massThing } from '../../../lib/encumbrance/__tests__/encumbrance-fixtures';
+import { standMaterials, TEST_TISSUES } from '../../../lib/material/__tests__/materials';
+import { setFlatGaits, setFlatParts } from '../../../lib/species/__tests__/flat-body';
 
 class SelfHauler extends HaulerMixin(MobileMixin(SensorMixin(Creature))) {
   static _mixinName = 'SelfHauler';
@@ -76,8 +76,8 @@ function bearer<T extends Creature>(factory: () => T, baseMass: number): T {
 async function handcart(
   massKg: number,
   draftFactor: number,
-): Promise<Handcart> {
-  const c = await StuffApi.create(() => new Handcart());
+): Promise<Cart> {
+  const c = await StuffApi.create(() => new Cart());
   c.setMass(Quantity.of(massKg, 'kg'));
   c.setDraftFactor(draftFactor);
   return c;
