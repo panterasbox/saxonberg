@@ -196,6 +196,17 @@ nothing is built.
    than hides past the slur list · new-account limits for the first hour · a few clip marks per viewer per show · alerts
    the same size whatever the amount · the show purse pays giveaways, small (about 5–10z — the door, not the prize).
 
+7. ⭐ **The channels at launch** (2026-12-03, the owner):
+   - **Gossip is minted before go-live** — *"that's the main chat for the game until things fracture due to volume."*
+     Help stays the channel for questions.
+   - **Who owns Help** — the Saxonberg Post or the executive: open. The owner: *"I'm biased towards private control
+     all things equal"* — the lean is the Post.
+   - ⭐ **Making a channel makes you its moderator** — the owner: *"if you make your own chat channel then you bear
+     the responsibility of moderation."*
+   - ⭐ **Players do not make channels at launch** — *"I dunno if we want to let anyone mint their own chat channels
+     immediately I'd rather develop a culture of self moderation first."* Today anyone can `chat make`; the gate is a
+     go-live item. When and to whom it opens: open.
+
 ## 5. Hiring moderators (2026-11-29) **[DECIDED — the owner: *"your recommendations here are fine"*]**
 
 Built on [moderation-slate § 25c–g](../society/moderation-slate.md) (the form, the private filing, the group badge,

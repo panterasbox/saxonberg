@@ -26,10 +26,11 @@ The room is the room: someone in the bar next door doesn't hear what you say in 
 A channel reaches everyone tuned in to it, **wherever they are**.
 
 - `chat list` — the channels you can join.
-- `chat join help` — **Help** is the channel for new players. Ask anything there; that's what it's for.
-- `chat help how do I get to the bar?` — post to it.
+- `chat join gossip` — **Gossip** is where everyone talks: the main channel for the whole game.
+- `chat join help` — **Help** is for questions. Ask anything there; that's what it's for.
+- `chat gossip hello everyone` — post to a channel.
 
-You can make your own channel with `chat make`, and quiet a noisy one without leaving with `chat mute`.
+Quiet a noisy channel without leaving it with `chat mute`.
 
 ## To one person {#to-one-person}
 
