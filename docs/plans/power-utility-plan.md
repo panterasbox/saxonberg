@@ -968,6 +968,18 @@ Read first, in this order:
     `docs/measurement.md`; `docs/stewardship-doctrine.md` Law 2;
     `docs/slates/society/separation-of-powers-slate.md` § 7p.
 
+**Owner ruling (2026-12-03), every open wording accepted:**
+- **W5:**
+  - panel sky words *overcast sky* · *fog* · *rain* · *a storm* · *snow*;
+  - a windmill above cut-out reads *wind at N m/s here, making nothing.*;
+  - backup reasons *the line is dark* / *shed by <utility>*;
+  - an own source shed or dark reads *Drawing nothing.*;
+  - panels read *they can*;
+  - a bill-paying house sees its own `utility` legs on `house book` in the customer wording.
+- **The app:**
+  - *You hold more than one meter: … Say which with --at.*;
+  - *You hold no meter called "word".*
+
 ## Drive record
 
 *(appended at build time)*
