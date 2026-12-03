@@ -11,6 +11,7 @@ import { MixinApi } from '../../../api/mixin';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { Prose, type FilterFn } from '../../../lib/prose/Prose';
 import type { CompiledProse } from '../../../api/prose';
+import { BankingApi, Money } from '../../../api/banking';
 
 const ProseApiCallers = SecurityPolicies.FromModule('/api/prose#ProseApi');
 
@@ -207,6 +208,15 @@ function engine(): Liquid {
     }
     return '';
   });
+
+  // ⭐ `money` — an amount in MINOR units (hundredths of a zorkmid), as a
+  // line says it: `3 zorkmids`, `2.06 zorkmids` (D14). Strict: a non-integer
+  // renders empty rather than a guess.
+  built.registerFilter('money', (v) =>
+    typeof v === 'number' && Number.isInteger(v)
+      ? Money.of(v, BankingApi.compactCurrency()).render()
+      : '',
+  );
 
   _engine = built;
   return built;

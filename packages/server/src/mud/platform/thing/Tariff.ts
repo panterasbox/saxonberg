@@ -301,7 +301,8 @@ export default class Tariff extends TariffBase {
       let unit = this.priceFor(l.key);
       if (unit === null && l.key in REPAIR_KEY_SHARE) {
         const base = this.priceFor('repair');
-        unit = base === null ? null : Math.max(1, Math.round(base * REPAIR_KEY_SHARE[l.key]!));
+        // A derived share never falls below one zorkmid (a posted price is whole).
+        unit = base === null ? null : Math.max(BankingApi.money(1).minor, Math.round(base * REPAIR_KEY_SHARE[l.key]!));
       }
       const price = unit === null ? null : unit * Math.max(1, l.qty);
       if (price !== null) total += price;

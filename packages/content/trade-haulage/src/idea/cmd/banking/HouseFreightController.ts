@@ -4,6 +4,7 @@
  * your own paper (over {@link HouseFreightControllerBase}).
  */
 
+import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
 import {
   HouseFreightControllerBase,
@@ -25,7 +26,7 @@ export default class HouseFreightController extends HouseFreightControllerBase {
       .map(
         (b) =>
           `  ${b.what} · ${b.howMuch} · ${HouseFreightController.leafOf(b.from)} → ${HouseFreightController.leafOf(b.to)}` +
-          (b.declaredValueMinor > 0 ? ` · declared ${b.declaredValueMinor}` : '') +
+          (b.declaredValueMinor > 0 ? ` · declared ${Money.of(Math.round(b.declaredValueMinor), BankingApi.compactCurrency()).render()}` : '') +
           ` · by ${b.via}`,
       );
     this.tell(

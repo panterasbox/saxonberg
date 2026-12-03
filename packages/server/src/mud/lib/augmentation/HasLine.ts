@@ -482,20 +482,15 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
         return { ok: true, path, listing, already: true, due: null, renewal: false };
       }
       if (free) return { ok: true, path, listing, already: false, due: null, renewal: false };
-      const due = Money.of(listing!.price, await this.currency());
-      if (this.cannotSpend()) return refused('shade-cannot-spend', { app: this.nameOf(path), price: `${due.minor}z` });
-      if (this.getWorks() === null) return refused('no-exchange', { app: this.nameOf(path) });
+      // The listing's price is posted in whole z; the due is minor (D14).
       const { BankingApi } = await import('../../api/banking');
+      const due = BankingApi.money(listing!.price);
+      if (this.cannotSpend()) return refused('shade-cannot-spend', { app: this.nameOf(path), price: `${listing!.price}z` });
+      if (this.getWorks() === null) return refused('no-exchange', { app: this.nameOf(path) });
       if (!BankingApi.canSettle(due)) {
-        return refused('app-unaffordable', { app: this.nameOf(path), price: `${due.minor}z` });
+        return refused('app-unaffordable', { app: this.nameOf(path), price: `${listing!.price}z` });
       }
       return { ok: true, path, listing, already: false, due, renewal: state === 'lapsed' };
-    }
-
-    /** The compact currency — what an app is priced in. */
-    private async currency(): Promise<string> {
-      const { BankingApi } = await import('../../api/banking');
-      return BankingApi.compactCurrency();
     }
 
     /**
@@ -523,7 +518,8 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const works = this.getWorks();
       if (works === null) return new Refusal('no-exchange', { app: this.nameOf(listing.path) });
       if (!this.canBeCharged()) return new Refusal('app-unaffordable', { app: this.nameOf(listing.path), price: `${listing.price}z` });
-      const price = Money.of(listing.price, await this.currency());
+      const { BankingApi } = await import('../../api/banking');
+      const price = BankingApi.money(listing.price);
       try {
         await works.sell({
           listing: listing.key,
@@ -563,7 +559,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
         // A sale that does not clear (no account linked, too little in it,
         // another's act, no carrier) has moved nothing, and says so.
         if ((await this.buy(quote.listing)) !== null) {
-          return refused('app-unaffordable', { app: this.nameOf(path), price: `${quote.due.minor}z` });
+          return refused('app-unaffordable', { app: this.nameOf(path), price: `${quote.listing.price}z` });
         }
         // ⭐ Paid: the license is captured BEFORE the app stands up, so a
         // failure installing it never leaves a license trailing the ledger.

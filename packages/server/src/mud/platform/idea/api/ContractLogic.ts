@@ -1077,11 +1077,18 @@ function paperPathFor(p: ContractParty, contractId: string, leaf?: string): stri
   return `${branch}/${PAPERS_DIR}/${leaf ?? contractId}`;
 }
 
-/** An amount in WORDS with its unit — *twenty zorkmids* — the no-gauge rule for a paper a person reads. */
+/**
+ * An amount (minor units) in WORDS with its unit — *twenty zorkmids* — the
+ * no-gauge rule for a paper a person reads; an amount with a fraction keeps
+ * the renderer's digits (*2.06 zorkmids*; D14).
+ */
 function moneyInWords(minor: number): string {
-  const record = Currency.of(BankingApi.compactCurrency());
-  const unit = minor === 1 ? record.unit : record.plural;
-  return `${GrammarApi.inWords(minor)} ${unit}`;
+  const currency = BankingApi.compactCurrency();
+  const record = Currency.of(currency);
+  if (minor % record.minorPerUnit !== 0) return Money.of(minor, currency).render();
+  const units = minor / record.minorPerUnit;
+  const unit = units === 1 ? record.unit : record.plural;
+  return `${GrammarApi.inWords(units)} ${unit}`;
 }
 
 function percentInWords(fraction: number): string {
@@ -1367,7 +1374,8 @@ async function issueLoanImpl(spec: IssueLoanSpec): Promise<IssueLoanResult> {
         detail: `${GrammarApi.inWords(need)} repaid inventory loans are required; you have ${GrammarApi.inWords(have)}`,
       };
     }
-    const cap = Math.floor(dial(AppSettingKeys.reserveLadderWorkingCapitalCap, 5000));
+    // The dial is whole zorkmids; the cap is minor (D14).
+    const cap = BankingApi.money(Math.floor(dial(AppSettingKeys.reserveLadderWorkingCapitalCap, 5000))).minor;
     const drawn = (await ContractRecord.findOpenByIssuer(borrowerKey, "loan"))
       .filter((r) => r.terms?.rung === 2)
       .reduce((n, r) => n + r.owedMinor, 0);
@@ -1433,7 +1441,8 @@ async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult>
   const borrowerKey = business.getAccountPath();
   const already = (await ContractRecord.findOpenByIssuer(borrowerKey, "loan")).some((r) => r.terms?.rung === "opening");
   if (already) return { ok: false, reason: "already-advanced", detail: borrowerKey };
-  const principalMinor = Math.floor(dial(AppSettingKeys.treasuryOpeningAdvance, 0));
+  // The dial is whole zorkmids; the principal is minor (D14).
+  const principalMinor = BankingApi.money(Math.floor(dial(AppSettingKeys.treasuryOpeningAdvance, 0))).minor;
   if (principalMinor <= 0) return { ok: false, reason: "no-facility", detail: "" };
   const currency = BankingApi.compactCurrency();
   await BankingApi.reconcilePerpetual(currency);
@@ -1491,7 +1500,8 @@ async function issueNoteImpl(key: string): Promise<IssueNoteResult> {
   const avatar = live as Stuff & Container;
   const already = await ContractRecord.findOpenByIssuer(key, "note");
   if (already.length > 0) return { ok: false, reason: "already-issued", detail: key };
-  const principal = Math.floor(dial(AppSettingKeys.treasuryArrivalPrincipal, 0));
+  // The dial is whole zorkmids; the principal is minor (D14).
+  const principal = BankingApi.money(Math.floor(dial(AppSettingKeys.treasuryArrivalPrincipal, 0))).minor;
   if (principal <= 0) return { ok: false, reason: "no-facility", detail: "" };
   const currency = BankingApi.compactCurrency();
   await BankingApi.reconcilePerpetual(currency);

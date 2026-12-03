@@ -41,19 +41,26 @@ disagreement.
 
 ## The grid is a compiled reachability set
 
-`Feeder` is a data Idea (`/stuff/idea/Feeder`, the commons — a realm edits its
-own grid, the `Watercourse` rule): a `source`, an ordered chain of `nodes`
-`{name, at, buried}` down the streets, and `branchesFrom` for a spur.
-`GridCatalogue` (singleton Idea) compiles every feeder once into:
+`Feeder` is a data Idea whose rows a city holds under its own extent
+(`/world/terminus/idea/Feeder/terminus-main`): the catalogue finds them by
+**branch, under any root** — every row through `/idea/Feeder/` whose class is
+`Feeder`, the material library's rule. A trunk names its `sources` (anything
+composing the kernel's `PowerSourceMixin` — the aqueduct house is a water-pack
+`HydroStation`; an `Intertie` imports power), an ordered chain of `nodes`
+`{name, at, buried}` down the streets, and `branchesFrom` for a spur (which
+names no sources). `GridCatalogue` (singleton Idea) compiles every feeder once
+into:
 
 - the **downstream set** per node (a cut's blast radius, spanning spurs);
-- the **trace** chain up to the source;
+- the **trace** chain up to the trunk's sources;
 - the street→node map;
-- the resolved source instances.
+- the resolved sources (narrowed with `MixinApi.isPowerSource`) and a **cache
+  of each one's `outputW`, rate and payee**, re-read on a game-hour tick and
+  whenever a source's own setter changes what it can supply.
 
-A node is **energized iff** its source `isGenerating()` **and** no cut lies on
-the path from source to it — all sync and live, so a cut is felt the same
-second. The **cut is the one piece of state** (`sever`/`splice` on a
+A node is **energized iff** its trunk's cached supply is above zero **and** no
+cut lies on the path from the trunk to it — all sync, so a cut is felt the same
+second (`supplyStateAt` answers `cut`, or `dry` at zero supply). The **cut is the one piece of state** (`sever`/`splice` on a
 `LineAccess` pole write it). ⚠ Cuts are **in-memory/transient** today — a reboot
 re-energizes the grid; durable cuts matter only to the Tier-deferred lineman
 work-order economy. A consecutive node pair whose streets no exit joins is a

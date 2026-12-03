@@ -287,7 +287,8 @@ export default class Stock extends StockBase {
     const dearer = line !== null ? this.backstopFactor(line) : 1;
     if (line?.pricing !== "stocking" || line.par <= 0) return Math.round(base * dearer);
     const e = Stock.dial(AppSettingKeys.retailStockingElasticity, 0.5);
-    return Math.max(1, Math.round(base * dearer * (1 + e * this.scarcityOf(line))));
+    // Never below one zorkmid: a stocking ask floors at the smallest posted price.
+    return Math.max(BankingApi.money(1).minor, Math.round(base * dearer * (1 + e * this.scarcityOf(line))));
   }
 
   /**

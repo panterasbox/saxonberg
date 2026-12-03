@@ -1418,7 +1418,9 @@ async function settleShiftWageImpl(
 
   const gameHours = (offTimeRaw - onSince) / ONE_GAME_HOUR_S;
   if (gameHours <= 0) return;
-  const amount = Math.round(position.wageRate * gameHours);
+  // The authored wage is whole zorkmids an hour; the accrual is exact to the
+  // hundredth (money's unit, D14).
+  const amount = Math.round(BankingApi.money(position.wageRate).minor * gameHours);
   if (amount <= 0) return;
 
   // Payer-derived payability: an NPC worker (the terminal clerk, the bar
@@ -1497,7 +1499,8 @@ async function settlePieceworkImpl(
       'EmploymentLogic.settlePiecework: the position is not piece-rate',
     );
   }
-  const rate = position.compensation?.rate ?? 0;
+  // The authored piece rate is whole zorkmids (D14).
+  const rate = BankingApi.money(position.compensation?.rate ?? 0).minor;
   const amount = units * rate;
   if (amount <= 0) return;
   const account = await operatingAccountOfImpl(business);

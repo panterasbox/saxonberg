@@ -93,7 +93,8 @@ export default class Exchange extends AppWorksMixin(BusinessEntity) {
     if (publisher === null || exchange === null) {
       throw new Refusal("no-exchange", { app: sale.listing });
     }
-    const base = Math.max(0, Math.floor(dial(AppSettingKeys.exchangeCutBase, 0)));
+    // The base is a dial in whole zorkmids; the cut is minor (D14).
+    const base = BankingApi.money(Math.max(0, Math.floor(dial(AppSettingKeys.exchangeCutBase, 0)))).minor;
     const rate = Math.max(0, dial(AppSettingKeys.exchangeCutRate, 0));
     const royaltyRate = Math.min(1, Math.max(0, dial(AppSettingKeys.exchangeRoyaltyRate, 0)));
     const cut = Math.min(price, base + Math.floor(price * rate));

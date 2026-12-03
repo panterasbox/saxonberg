@@ -30,6 +30,7 @@ import Thing from '@saxonberg/server/mud/platform/thing/Thing';
 import { MarkedMixin } from '@saxonberg/server/mud/lib/description/Marked';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { Business } from '@saxonberg/server/mud/platform/idea/Business';
@@ -89,13 +90,15 @@ export default class RateBoard extends RateBoardBase {
 
   /** The tariff, as a table. */
   private static renderCard(card: RateCard): string {
+    const money = (minor: number): string =>
+      Money.of(Math.round(minor), BankingApi.compactCurrency()).render();
     const lines = card.lines.map((l) => {
       const where =
         l.from === '' && l.to === ''
           ? 'anywhere'
           : `${leafOf(l.from) || 'anywhere'} → ${leafOf(l.to) || 'anywhere'}`;
       const what = l.commodity === '' ? 'any goods' : l.commodity;
-      return `  ${where} · ${what} · ${l.perKgMinor}/kg, minimum ${l.minimumMinor}`;
+      return `  ${where} · ${what} · ${money(l.perKgMinor)}/kg, minimum ${money(l.minimumMinor)}`;
     });
     return [
       'RATES — posted, and the same for everybody who reads them.',

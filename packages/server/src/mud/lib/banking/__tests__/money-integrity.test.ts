@@ -89,6 +89,7 @@ describe("Coin identity includes the currency — no invisible mint by merge", (
       plural: "testcoins",
       issuer: "test-mint",
       governorOffice: "test-mint-governor",
+      minorPerUnit: 1,
       denominations: [{ value: 1, massKg: 0.001 }],
     });
     try {

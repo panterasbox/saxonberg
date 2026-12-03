@@ -37,7 +37,7 @@ import { MessageApi } from "../../../../api/message";
 import Stock from "../../../../lib/retail/Stock";
 import { Mml } from "../../../../api/mml";
 import { ChattelApi } from "../../../../api/chattel";
-import { Currency, BankingApi, Money } from "../../../../api/banking";
+import { Currency, BankingApi } from "../../../../api/banking";
 import { AppApi } from "../../../../api/app";
 import { AppSettingKeys } from "../../../../lib/config/AppSettings";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
@@ -101,7 +101,7 @@ export default class ShelfConsignController extends HeldGoodsControllerBase<Cons
     // turned good — all asked before the split, the stamp or the move. A
     // stack goes up one unit at a time (`ConsignmentShelf.consignBy`).
     const raw = model.thing?.raw ?? "";
-    const answer = await shelf.consignBy(giver, item, ask);
+    const answer = await shelf.consignBy(giver, item, BankingApi.money(ask).minor);
     if (!answer.ok) {
       switch (answer.reason) {
         case "worn":
@@ -147,7 +147,7 @@ export default class ShelfConsignController extends HeldGoodsControllerBase<Cons
       }
     }
     const { listed, kept, basis } = answer.facts;
-    const money = Money.of(ask, BankingApi.compactCurrency()).render();
+    const money = BankingApi.money(ask).render();
     MessageApi.scene(giver)
       .topic(TOPIC)
       .toSelf(

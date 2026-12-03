@@ -4,7 +4,7 @@
  * LET, not a sale — a thing in your custody and never your title — so it is
  * its own book and nothing a shop counter keeps (`Stock` sells goods).
  *
- * - **`rates`** — kind row → minor units a day (`{ …/canoe: 3 }`); a kind
+ * - **`rates`** — kind row → whole zorkmids a day (`{ …/canoe: 3 }`); a kind
  *   with no rate is not let here. Authored.
  * - ⭐ **One record of a hire: the boat's**. `rent` puts
  *   her on hire (`HirableMixin.hireTo`) and her hire names this book as the
@@ -31,6 +31,7 @@
  * keeps nothing but what its row authors.
  */
 
+import { BankingApi } from '../../api/banking';
 import Good from './Good';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
@@ -65,24 +66,24 @@ export default class HireBook extends Good {
     rates: { persistent: true, authorable: true },
   };
 
-  /** Kind row → minor units a day. */
+  /** Kind row → whole zorkmids a day. */
   protected rates: Record<string, number> = {};
 
   public getRates(): Record<string, number> {
     return { ...this.rates };
   }
 
-  /** The applier's Phase-1 setter: a rate is a positive whole number of minor units a day. */
+  /** The applier's Phase-1 setter: a rate is a positive whole number of zorkmids a day. */
   public setRates(value: unknown): void {
     if (value === null || value === undefined) {
       this.rates = {};
       return;
     }
-    if (typeof value !== 'object' || Array.isArray(value)) throw new Error('HireBook.rates: expected { <kind row>: <minor a day> }');
+    if (typeof value !== 'object' || Array.isArray(value)) throw new Error('HireBook.rates: expected { <kind row>: <zorkmids a day> }');
     const out: Record<string, number> = {};
     for (const [kind, rate] of Object.entries(value as Record<string, unknown>)) {
       if (typeof rate !== 'number' || !Number.isInteger(rate) || rate <= 0) {
-        throw new Error(`HireBook.rates '${kind}': a day's hire is a positive whole number of minor units (got ${String(rate)})`);
+        throw new Error(`HireBook.rates '${kind}': a day's hire is a positive whole number of zorkmids (got ${String(rate)})`);
       }
       out[kind] = rate;
     }
@@ -90,8 +91,10 @@ export default class HireBook extends Good {
   }
 
   /** A day's hire of `kind` here, or `null` when the house does not let it. */
+  /** The day rate for `kind`, in minor units, or null when it is not let here. */
   public rateFor(kind: string): number | null {
-    return this.rates[kind] ?? null;
+    const units = this.rates[kind];
+    return units === undefined ? null : BankingApi.money(units).minor;
   }
 
   /**
@@ -126,7 +129,7 @@ export default class HireBook extends Good {
   private pageWords(): string {
     const parts: string[] = [];
     const lets = Object.entries(this.rates)
-      .map(([kind, rate]) => `${kind.split('/').pop() ?? kind} (${rate} a day)`)
+      .map(([kind, rate]) => `${kind.split('/').pop() ?? kind} (${BankingApi.money(rate).render()} a day)`)
       .join(', ');
     if (lets !== '') parts.push(`For hire: ${lets}.`);
     const nowS = WorldClockApi.getNow().rawValue();

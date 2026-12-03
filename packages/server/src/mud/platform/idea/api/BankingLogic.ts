@@ -602,7 +602,8 @@ async function ensureCorpoTreasuryImpl(
 async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
   let short = amount.minor - bank.getTillLiquidity().minor;
   if (short <= 0) return;
-  const quantum = Math.max(1, dialNumber(AppSettingKeys.bankingTillFloatQuantum) || 500);
+  // The quantum is a dial in whole zorkmids; the shortfall is minor (D14).
+  const quantum = BankingApi.money(Math.max(1, dialNumber(AppSettingKeys.bankingTillFloatQuantum) || 500)).minor;
   short = Math.ceil(short / quantum) * quantum;
   const vault = bank as unknown as Stuff & Container;
   const sources = [
@@ -685,7 +686,8 @@ async function reconcilePerpetualImpl(
 ): Promise<PerpetualReconcile> {
   const perMember = Math.floor(dialNumber(AppSettingKeys.reserveMoneyPerActiveMember));
   const activeMembers = await PlayerApi.activeMemberCount();
-  const target = perMember * activeMembers;
+  // The dial is whole zorkmids a member; the target is minor (D14).
+  const target = BankingApi.money(perMember).minor * activeMembers;
   const outstanding = await laneOutstandingImpl(currency, "perpetual");
   let minted = 0;
   if (active() && target > outstanding) {
@@ -1291,7 +1293,8 @@ function withdrawalCapFor(account: AccountBalance, member: Stuff | null): number
     : AppSettingKeys.bankingWithdrawalDailyCap;
   try {
     const raw = Number(AppApi.setting(key));
-    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+    // The dial is whole zorkmids; the cap is minor (D14).
+    return Number.isFinite(raw) && raw > 0 ? BankingApi.money(Math.floor(raw)).minor : 0;
   } catch {
     return 0;
   }
@@ -1413,7 +1416,10 @@ function canSettleImpl(amount: Money): boolean {
   const cred = reachableCredential(payer);
   const account = cred?.getActiveAccount() ?? null;
   if (account && balanceMinor(account) >= amount.minor) return true;
-  return MixinApi.isContainer(payer) && cashOnHand(payer) >= amount.minor;
+  return (
+    MixinApi.isContainer(payer) &&
+    cashOnHand(payer) >= Coinage.cashTotal(amount.currency, amount.minor)
+  );
 }
 
 /**
@@ -1450,12 +1456,17 @@ async function settleLegs(
     if (!MixinApi.isContainer(payer)) {
       throw new Refusal("cannot-hold-coin");
     }
+    // ⭐ Cash is whole zorkmids: a cash total rounds to the nearest one (a
+    // card pays exact) — the no-penny practice (currency-slate § the
+    // hundredth). The rounded total is what changes hands and what the
+    // bridge credits; the rounding lands on the main payee.
+    const cashTotal = Coinage.cashTotal(charge.amount.currency, charge.amount.minor);
     // Off-ledger handover to a physical receiver (a till, a person's hand).
     if (charge.payeeContainer) {
       const ok = await moveCoins(
         payer as Stuff & Container,
         charge.payeeContainer,
-        charge.amount.minor,
+        cashTotal,
         charge.amount.currency,
       );
       if (!ok) throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
@@ -1470,26 +1481,29 @@ async function settleLegs(
       throw new Refusal("needs-payee");
     }
     const payerC = payer as Stuff & Container;
-    if (cashOnHand(payerC) < charge.amount.minor) {
+    if (cashOnHand(payerC) < cashTotal) {
       throw new Refusal("insufficient-coin", { amount: charge.amount.render() });
     }
     const cashSplits = charge.splits ?? [];
     const cashSplitTotal = cashSplits.reduce((s, x) => s + x.amount.minor, 0);
-    if (cashSplitTotal > charge.amount.minor - salesTaxMinor(charge.taxableMinor ?? 0)) {
+    if (
+      cashSplitTotal > charge.amount.minor - salesTaxMinor(charge.taxableMinor ?? 0) ||
+      cashSplitTotal > cashTotal
+    ) {
       throw new Refusal("splits-exceed");
     }
     // Exact-cash-or-card: consume coins summing to exactly the charge, or
     // refuse before any ledger leg posts (the caller falls back to the card).
     const drained = await drainCoins(
       payerC,
-      charge.amount.minor,
+      cashTotal,
       charge.amount.currency,
     );
     if (!drained) {
       throw new Refusal("inexact-cash", { amount: charge.amount.render() });
     }
     const bridgeLegs: LedgerLeg[] = [];
-    const bridgeMain = charge.amount.minor - cashSplitTotal;
+    const bridgeMain = cashTotal - cashSplitTotal;
     if (bridgeMain > 0) {
       bridgeLegs.push({
       currency: charge.amount.currency,
@@ -2035,6 +2049,9 @@ async function issueCashImpl(
 ): Promise<Stuff> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.issueCash: amount must be positive");
+  }
+  if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
+    throw new Error("BankingLogic.issueCash: cash is whole zorkmids");
   }
   await postTransaction("mint", [
     {
@@ -2983,6 +3000,9 @@ export class BankingLogic extends ApiLogic {
     if (!account) {
       throw new Error("BankingLogic.withdraw: no account here");
     }
+    if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
+      throw new Error("BankingLogic.withdraw: cash is whole zorkmids");
+    }
     {
       const frozen = await frozenReasonOf(account.accountId);
       if (frozen) throw new Error(`BankingLogic.withdraw: ${frozen}`);
@@ -2993,13 +3013,13 @@ export class BankingLogic extends ApiLogic {
     if (balance < amount.minor + fee) {
       throw new Error(
         `BankingLogic.withdraw: your balance is under ${amount.render()}` +
-          (fee > 0 ? ` (plus a ${fee}-credit fee)` : ""),
+          (fee > 0 ? ` (plus a fee of ${Money.of(fee, amount.currency).render()})` : ""),
       );
     }
     // Minimum-balance floor (Terms) — a withdrawal can't drop you below it.
     if (balance - amount.minor - fee < terms.getMinBalance()) {
       throw new Error(
-        `BankingLogic.withdraw: that would drop you below the ${terms.getMinBalance()}-credit minimum`,
+        `BankingLogic.withdraw: that would drop you below the minimum of ${Money.of(terms.getMinBalance(), amount.currency).render()}`,
       );
     }
     // Common-pool guard (anti-grief): a per-account daily cash cap so one
@@ -3012,8 +3032,8 @@ export class BankingLogic extends ApiLogic {
       const already = await withdrawnTodayImpl(account.accountId);
       if (already + amount.minor > cap) {
         throw new Error(
-          `BankingLogic.withdraw: that exceeds today's ${cap}-credit cash ` +
-            `limit (you've drawn ${already}) — pay by card or transfer instead`,
+          `BankingLogic.withdraw: that exceeds today's cash limit of ${Money.of(cap, amount.currency).render()} ` +
+            `(you've drawn ${Money.of(already, amount.currency).render()}) — pay by card or transfer instead`,
         );
       }
     }
@@ -3110,7 +3130,7 @@ export class BankingLogic extends ApiLogic {
     if (balanceMinor(fromAccountId) < amount.minor + wireFee) {
       throw new Error(
         `BankingLogic.transfer: balance under ${amount.render()}` +
-          (wireFee > 0 ? ` (plus a ${wireFee}-credit wire fee)` : ""),
+          (wireFee > 0 ? ` (plus a wire fee of ${Money.of(wireFee, amount.currency).render()})` : ""),
       );
     }
     await postTransaction("transfer", [

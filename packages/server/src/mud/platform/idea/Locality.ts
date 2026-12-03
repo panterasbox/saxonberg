@@ -75,7 +75,7 @@ const TREASURY_OWNER_PATH = '/compact/treasury';
  */
 export interface PublicLightingFunding {
   /**
-   * **Minor units** per street per night — a PRICE, and the name says so
+   * **Whole zorkmids** per street per night (read in minor) — a PRICE, and the name says so
    * now.
    *
    * ⚠⚠ It was `fuelPerStreetNight`, which named a quantity and held
@@ -410,7 +410,8 @@ export default class Locality extends Idea {
     if (candidates.length === 0) return;
 
     const currency = funding.currency ?? DEFAULT_CURRENCY;
-    const cost = funding.costPerStreetNight ?? 0;
+    // Authored in whole zorkmids a street-night; read in minor (D14). W4 retires it.
+    const cost = BankingApi.money(funding.costPerStreetNight ?? 0).minor;
 
     // ── The goods leg (D10): how many can the supply physically cover
     // tonight? A `FuelStore` burns oil per street and runs dry; a

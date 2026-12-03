@@ -366,6 +366,29 @@ export class BankingApi {
     );
   }
 
+  /**
+   * ⭐ An authored or typed amount of **whole zorkmids** as `Money` — the one
+   * conversion from what a person writes (a price on a row, a wage, a dial,
+   * `bank withdraw 5`) to what the ledger stores (minor units, hundredths of
+   * a zorkmid). Every reader converts once, here; a field whose name ends
+   * `Minor` already holds minor and never passes through this.
+   *
+   * In the compact currency. A fractional `units` is accepted to the
+   * hundredth (a dial may be `0.5`); anything finer **throws** — nothing
+   * below a hundredth is ever stored.
+   */
+  public static money(units: number): Money {
+    const currency = BankingApi.compactCurrency();
+    const scaled = units * Currency.of(currency).minorPerUnit;
+    const minor = Math.round(scaled);
+    if (!Number.isFinite(scaled) || Math.abs(scaled - minor) > 1e-6) {
+      throw new Error(
+        `BankingApi.money: ${units} is finer than the currency's smallest unit`,
+      );
+    }
+    return Money.of(minor, currency);
+  }
+
   /** The sync materialized balance of `accountId` (0 for an unknown id). */
   public static balanceOf(accountId: string): Money {
     return logic().balanceOf(accountId);
