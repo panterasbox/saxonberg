@@ -171,7 +171,7 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('warms the twelve offices with correct branch + origin; no jury, no cardinality', () => {
+  it('warms the eleven offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
     const keys = OFFICE_APPARATUS.map((o) => o.getKey());
     expect(keys).toEqual([
       'prime-minister',
@@ -185,7 +185,6 @@ describe('OfficeRegistry', () => {
       'high-constable',
       'guild-master',
       'show-owner',
-      'magistrate',
     ]);
     // The economic bootstrap's three executive seats, founder-established
     // like the Governor (ordinary law, Art. VIII §3).
@@ -213,11 +212,10 @@ describe('OfficeRegistry', () => {
     expect(Office.byKey('central-bank-governor')!.getOrigin()).toBe(
       'founder-established',
     );
-    // ⭐ The Magistrate is the first judiciary seat (it judges the High
-    // Constable's seat's acts); still no jury office.
-    expect(Office.byKey('magistrate')!.getBranch()).toBe('judiciary');
-    expect(Office.byKey('magistrate')!.getOrigin()).toBe('founder-established');
-    expect(keys.some((k) => k.includes('jury'))).toBe(false);
+    // No judiciary branch / jury office exists — the judge is the jury pool.
+    expect(keys.some((k) => k.includes('jury') || k.includes('judic'))).toBe(
+      false,
+    );
     // The value-object carries no cardinality / mustBeFilled.
     const pm = Office.byKey('prime-minister')! as unknown as Record<
       string,

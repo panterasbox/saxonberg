@@ -239,11 +239,9 @@ beforeEach(async () => {
   standUp();
   vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) =>
     key === 'moderation.realmOrganization' ? REALM_ORG : undefined) as never);
-  // The judge is the Magistrate's OFFICE — the founder's by default (hiring
-  // review, 2026-12-02); nothing asks whether anyone IS the founder.
-  vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(
-    async (s, key) => (s === officeHolder && key === 'high-constable') || (s === founder && key === 'magistrate'),
-  );
+  vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s, key) => s === officeHolder && key === 'high-constable');
+  // The judge is the jury pool — today its founding pool of one (courts-slate).
+  vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (s) => s === founder);
   vi.spyOn(DocumentApi, 'read').mockImplementation(async () => conduct);
   await ModerationApi.setClockOffsetForTest(0);
 });

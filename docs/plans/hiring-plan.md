@@ -790,17 +790,20 @@ should only check real offices and institutions and those get filled by the foun
 userbase. but besides seating those offices nothing should be looking at whether someone is founder or not."* —
 *"caretaker office for both, fix the judge here too."* So: the `founder` `PrincipalRef` kind is **deleted** (the
 type, the coercion — `{kind: founder}` now coerces to `null` and fails closed — the resolver and waiting-list key
-arms, the tests). Three `founder-established` offices join `OFFICE_APPARATUS` (nine → twelve), each the founder's by
+arms, the tests). Two `founder-established` offices join `OFFICE_APPARATUS` (nine → eleven), each the founder's by
 default until `office assign` hands it off: **`guild-master`** (*Guild Master of the Moderators' Guild*, executive —
-the guild's appointing authority), **`show-owner`** (*Owner of Bobalu Smallberries Productions*, executive — the
-company's), and **`magistrate`** (*Magistrate*, the first **`judiciary`** office — the moderation judge:
-`mayJudge` is `CompactApi.holdsOffice(actor, 'magistrate')`, and the sentence lines say *the Magistrate* where they
-said *the operator*). Decided: `judiciary` was added because an office must have a branch and the judge cannot
-honestly sit in the executive whose seats' acts it judges (lens 1 — separation of powers is the course); the two
-caretaker seats are `executive`, the branch that administers. The test-fixtures tannery names
+the guild's appointing authority) and **`show-owner`** (*Owner of Bobalu Smallberries Productions*, executive — the
+company's); `executive` because it is the branch that administers. **The judge is the jury pool's founding pool of
+one** (courts-slate; Art. VI sortition — the pool is the anti-office, never a seat): `mayJudge` is
+`CompactApi.inJuryPool(actor)`, whose body today is the founder (the pool has no members yet, as an empty office
+defaults to the founder); the Courts build replaces that body and nothing else. The sentence lines say *a jury*
+where they said *the operator* (*Only a jury may enter …*, *reviewed by a jury*). ⛔ A `magistrate` office in a new
+`judiciary` branch was built first (`33aa943c59`) and **rejected by the owner** — the designed judiciary has no
+judge office. The test-fixtures tannery names
 `minister-of-trade` (a trade shop; the drive's founder still decides it). G17's reviewer words are untouched
 (`reviewerWords` reads the membership seat, not the authority). `isFounder` is left only where it SEATS: the
-`requiresFoundingAuthority` gate on `office assign`/`vacate`, and the registry's founder-default resolution.
+`requiresFoundingAuthority` gate on `office assign`/`vacate`, the registry's founder-default resolution, and
+`inJuryPool`'s founding pool of one.
 
 **Runs 5–8** (the build session, 2026-12-01):
 - Run 5 (`6e1e0b3535`): 16/19 — step 11's ordering fix holds; step 17 timed out again. Cause: a cold boot here takes

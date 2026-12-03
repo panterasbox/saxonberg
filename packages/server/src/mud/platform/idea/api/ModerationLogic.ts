@@ -399,13 +399,12 @@ async function coveringGrant(
 }
 
 /**
- * ⭐ The judge, asked in ONE place: the holder of the Magistrate's OFFICE
- * (hiring review, 2026-12-02 — nothing asks whether a person is the
- * founder; the founder holds the seat by default until it is handed off).
- * The Court build widens it.
+ * ⭐ The judge, asked in ONE place: the jury pool (courts-slate — the
+ * anti-office; no seat judges). Today it is the founding pool of one; the
+ * Courts build replaces `CompactApi.inJuryPool`'s body, not this.
  */
 async function mayJudge(actor: Stuff): Promise<boolean> {
-  return CompactApi.holdsOffice(actor, 'magistrate');
+  return CompactApi.inJuryPool(actor);
 }
 
 /* ─────────────────────────── the record ───────────────────────────── */

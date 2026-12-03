@@ -1,7 +1,7 @@
 # A sentence — permanent, an account or network ban — asked of a seat that is
-# not the judge — the Magistrate's office (D5; moderation-slate § 14a). The executive holds; the court
-# sentences.
+# not the judge — a jury, drawn from the jury pool (D5; moderation-slate § 14a;
+# courts-slate). The executive holds; the court sentences.
 facts:
   what: text
-says: "Only the Magistrate may enter {{ what }}. A seat holder's act is a hold: give it a length of two weeks or less."
+says: "Only a jury may enter {{ what }}. A seat holder's act is a hold: give it a length of two weeks or less."
 topic: shell.error

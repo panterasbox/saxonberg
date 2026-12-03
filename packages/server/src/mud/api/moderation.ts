@@ -14,7 +14,8 @@
  * carrying `moderates`, reaching the realm when its organization is the one
  * the setting names and otherwise the extents that organization holds. The
  * acting seat comes from the execution context — no static takes a person.
- * The Magistrate (an office) is the only one who enters a sentence; for
+ * Only a jury (the jury pool — today its founding pool of one) enters a
+ * sentence; for
  * everyone else an act is a hold that ends itself inside two weeks.
  *
  * A thin forwarding shell: the logic lives in the hot-reloadable

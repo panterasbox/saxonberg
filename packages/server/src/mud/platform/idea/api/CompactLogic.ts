@@ -514,6 +514,16 @@ export class CompactLogic extends ApiLogic {
     return isFounderImpl(subject);
   }
 
+  /**
+   * See {@link CompactApi.inJuryPool}. The founding pool of one
+   * (courts-slate): the pool has no members yet, so it is the founder. The
+   * Courts build replaces this body with the venire; nothing else changes.
+   */
+  @CallSecurity(CompactApiCallers)
+  public async inJuryPool(subject: Stuff | null): Promise<boolean> {
+    return isFounderImpl(subject);
+  }
+
   /** See {@link CompactApi.officeRoster}. */
   @CallSecurity(CompactApiCallers)
   public async officeRoster(): Promise<OfficeRosterRow[]> {

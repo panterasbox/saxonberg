@@ -66,19 +66,20 @@ vocabulary / registry" module category — one module, one concept).
   Stuff. There is **no `cardinality` and no `mustBeFilled`** field —
   every v1 office is singular, and a vacated seat reverts to the founder
   (there is no genuine empty state, so no vacancy machinery).
-- **`OfficeBranch`** = `executive | legislative | judiciary` (+
-  `OFFICE_BRANCHES`). `judiciary` arrived with its first office, the
-  **Magistrate** (hiring review, 2026-12-02 — § The Magistrate): until
-  then there was no judiciary branch because there was no judiciary
-  office. A jury is still a *selection from a pool*, not a seat, and that
-  machinery is deferred to the political-machinery build.
+- **`OfficeBranch`** = `executive | legislative` (+ `OFFICE_BRANCHES`).
+  There is **no `judiciary` branch** because there is **no judiciary
+  office**: the judge is the **jury pool** — a *selection from a pool*,
+  drawn by lot at the moment of need, not a seat (courts-slate's
+  *anti-office*). That machinery is deferred to the Courts build; until
+  it lands the pool is its **founding pool of one**, the founder
+  (`CompactApi.inJuryPool` — § Offices, not the founder).
 - **`OfficeOrigin`** = `constituted | founder-established` (+
   `OFFICE_ORIGINS`). *Constituted* offices are mandated by the
   constitution (abolished only by amendment); *founder-established*
   offices are stood up by the founder's pool-of-one power and are
   ordinary law (the polity may later charter, replace, or abolish them
   — Art. VIII §3).
-- **`OFFICE_APPARATUS`** — the twelve authored seats:
+- **`OFFICE_APPARATUS`** — the eleven authored seats:
 
   | key | displayName | branch | origin |
   |---|---|---|---|
@@ -93,7 +94,6 @@ vocabulary / registry" module category — one module, one concept).
   | `high-constable` | High Constable | executive | founder-established |
   | `guild-master` | Guild Master of the Moderators' Guild | executive | founder-established |
   | `show-owner` | Owner of Bobalu Smallberries Productions | executive | founder-established |
-  | `magistrate` | Magistrate | judiciary | founder-established |
 
   The Governor's branch is **executive** (administering the economy is
   an executive function — Art. V §9 / VIII §4) and it carries **no
@@ -379,8 +379,8 @@ actually refused — an ordinary command pays nothing for the lookup.
 - The **filling workflow** (investiture-by-bill, constructive
   no-confidence, elections) — the democratic process by which the
   constitution says offices are *really* filled.
-- **Juries, sortition, and any judiciary office past the Magistrate** —
-  a jury is a selection from a pool, not a seat.
+- **Juries, sortition, and any judiciary office** — a jury is a
+  selection from a pool, not a seat (courts-slate).
 - **Multi-seat bodies** (committees, boards) and any `body` cardinality.
 - **Authority consumption beyond the Governor** — the PM owning
   `archwizards` (the obvious next follow-on, the seat
@@ -466,7 +466,7 @@ authority of the Constabulary (`/compact/constabulary`, `realm: ooc`), whose
 head chair is held **ex officio** by the office holder and whose `constable`
 chairs it fills with `house appoint`. Both chairs carry a moderation grant.
 The office does not judge: a sentence (permanent, account, network) is the
-Magistrate's (§ The Magistrate), asked in one place. See [moderation.md](./moderation.md) and
+a jury's — the jury pool, asked in one place (`CompactApi.inJuryPool`). See [moderation.md](./moderation.md) and
 [employment.md](./employment.md) § The moderation grant.
 
 ## Offices, not the founder (hiring review, 2026-12)
@@ -475,11 +475,12 @@ Magistrate's (§ The Magistrate), asked in one place. See [moderation.md](./mode
 offices and institutions and those get filled by the founder tentatively
 until there's a userbase. but besides seating those offices nothing should
 be looking at whether someone is founder or not."* So `CompactApi.isFounder`
-has two callers left, both **seating**: `requiresFoundingAuthority` (the
-gate on `office assign`/`vacate`) and the registry's own founder-default
-resolution. Everything else asks an office. Three founder-established
-seats arrived to make that true — each held by the founder by default,
-like the High Constable, until it is handed off with `office assign`:
+is left only where it **seats**: `requiresFoundingAuthority` (the gate
+on `office assign`/`vacate`), the registry's own founder-default
+resolution, and the jury pool's founding pool of one (below). Everything
+else asks an office or the pool. Two founder-established seats arrived to
+make that true — each held by the founder by default, like the High
+Constable, until it is handed off with `office assign`:
 
 - **`guild-master`** — the Guild Master of the Moderators' Guild, that
   guild's appointing authority (`{kind: office, office: guild-master}`):
@@ -487,13 +488,19 @@ like the High Constable, until it is handed off with `office assign`:
   runs until it governs itself.
 - **`show-owner`** — the Owner of Bobalu Smallberries Productions, the
   show's company's appointing authority: who appoints a show moderator.
-  Also a caretaker seat. Both are `executive`: of the three branches it is
-  the one that *administers*, and neither seat makes law or judges.
-- **`magistrate`** — the Magistrate, **`judiciary`** (the branch's first
-  office). The moderation judge: only the Magistrate enters a sentence
-  (permanent, an account or network ban); every other seat's act is a
-  hold (moderation.md). It could not honestly sit in the executive — it
-  judges the acts of the High Constable's own seats.
+  Also a caretaker seat. Both are `executive`: it is the branch that
+  *administers*, and neither seat makes law or judges.
+
+The **judge is not an office** (the owner rejected a `magistrate` seat
+and a `judiciary` branch at the same review): it is the **jury pool**
+(courts-slate; Compact Art. VI, sortition) — the anti-office, a panel
+drawn by lot when a case needs one. `CompactApi.inJuryPool(subject)` is
+the one question; today the pool has no members, so it is its **founding
+pool of one** — the founder, exactly as an empty office defaults to the
+founder, diluted out as the pool grows and never handed a seat. Only a
+jury enters a sentence (permanent, an account or network ban); every
+seat's act is a hold (moderation.md). The Courts build replaces
+`inJuryPool`'s body with the venire and sortition; no caller changes.
 
 These replaced hiring's `founder` appointing-authority kind (D13), which
 named the founder by credential with no handover — the one thing an

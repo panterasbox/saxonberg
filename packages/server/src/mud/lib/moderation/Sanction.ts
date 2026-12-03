@@ -16,7 +16,7 @@
  *
  * ⭐ **Holds and sentences** (moderation-slate § 14a). Every act is classed
  * when it is recorded: a *hold* ends itself and never outlives the
- * backstop; a *sentence* is entered only by the Magistrate. The
+ * backstop; a *sentence* is entered only by a jury. The
  * class is a fact of the row, read here.
  *
  * Module category: a named value object (with the subsystem's closed
@@ -52,7 +52,7 @@ export type GrantableAct = (typeof GRANTABLE_ACTS)[number];
 export const BAN_LEVELS = ['character', 'account', 'network'] as const;
 export type BanLevel = (typeof BAN_LEVELS)[number];
 
-/** A hold ends itself; a sentence is entered only by the Magistrate. */
+/** A hold ends itself; a sentence is entered only by a jury. */
 export type SanctionClass = 'hold' | 'sentence';
 
 /**

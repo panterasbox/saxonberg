@@ -15,7 +15,7 @@ the Court, prison, the ladder, bouncers, YouTube/Kick moderation, house rules).
 ## The seat
 
 The **High Constable** is a founder-established office (`OFFICE_APPARATUS`;
-twelve offices in all — see [governance.md](./governance.md)); the founder holds
+eleven offices in all — see [governance.md](./governance.md)); the founder holds
 it by default as caretaker. Its organization is the **Constabulary**
 (`/compact/constabulary`, `realm: ooc`, `wageRate: 0`), whose appointing
 authority is the office. Two positions carry a moderation grant
@@ -45,13 +45,14 @@ grant's **reach** is the realm when its organization is the realm
 organization, otherwise the extents that organization holds title over — so a
 bouncer is a row: a Business position with `moderates`.
 
-**The Magistrate judges.** A *sentence* (below) is entered only by the
-holder of the **Magistrate**'s office (`judiciary`, founder-established —
-the founder's by default until `office assign` hands it off), asked in
-exactly one place (`ModerationLogic`'s `mayJudge`, over
-`CompactApi.holdsOffice(actor, 'magistrate')`). ⛔ Never the founder's
-credential (the owner, 2026-12-02 — governance.md § Offices, not the
-founder). The Court build widens that one method.
+**A jury judges.** A *sentence* (below) is entered only by a jury —
+the **jury pool** (courts-slate: the anti-office, no seat judges), asked
+in exactly one place (`ModerationLogic`'s `mayJudge`, over
+`CompactApi.inJuryPool`). Today the pool is its **founding pool of one**,
+the founder — as an empty office defaults to the founder, and diluted out
+as the pool grows (the owner, 2026-12-02 — governance.md § Offices, not
+the founder; a `magistrate` office was rejected). The Courts build
+replaces `inJuryPool`'s body with the venire; nothing here changes.
 
 ## The record
 
@@ -75,8 +76,8 @@ full bucket, a ring with nothing in its window, a subject with nothing in force
 `moderation.holdBackstop` (14d): a seat's longer duration is **clamped** to the
 backstop and the entry says so. A *sentence* — `permanent`, an `--account` or
 `--network` ban, or anything over `moderation.sentenceOver` — is refused to a
-non-judge (`moderation-needs-judge`: *Only the Magistrate may enter …*);
-the record of a sentence says *reviewed by the Magistrate*.
+non-judge (`moderation-needs-judge`: *Only a jury may enter …*);
+the record of a sentence says *reviewed by a jury*.
 
 **Act now, cite after.** An act with no `--rule` is recorded *uncited*;
 `mod mute --entry <#> --rule <n>` cites it inside `moderation.citeWindow`.
