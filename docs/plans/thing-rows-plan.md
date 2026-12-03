@@ -10,34 +10,39 @@ from:** content, with kernel class changes.
 ## ⛔ Where the code contradicts the requirements — read first
 
 Found by opening the files (2026-12-03, `reqs/thing-rows` at `1c095585cf`, 52 commits behind
-`origin/master`). None is decided here; each is either a product gap below or a correction the plan applies
-and names.
+`origin/master`). ✅ **All ruled or accepted, 2026-12-03** (requirements `3156dcd61e`): X1–X4 are the four gaps below, now
+closed; X5, X6, X8 and X9 are written into the requirements; X7 and X10 are the plan's own. The table is kept
+as the record of why the plan reads as it does.
 
 | # | the requirements say | the code says |
 |---|---|---|
-| X1 | A closed sack refuses `pour` (*"The flour sack is closed."*, drive step 2) | **Nothing refuses a pour, fill or drink from a closed bulk vessel.** No `isOpen()` test exists in `PourController`, `FillController`, `DrinkController`, `lib/bulk/Bulkable.ts` or `BulkableLogic` transfer (the only lid tests there are for gas: `isGasRetained`, `lidStandsOpen`). A closed can of cola pours today. What "closed" does today: `look` says *sealed* (`Bulkable.ts` ~1887), smell and `taste` are blocked (`SmellModality` ~68, `Palate.taste` ~240), gas is retained. → **G1** |
+| X1 | A closed sack refuses `pour` (*"The flour sack is closed."*, the first draft's step 2) | **Nothing refuses a pour, fill or drink from a closed bulk vessel.** No `isOpen()` test exists in `PourController`, `FillController`, `DrinkController`, `lib/bulk/Bulkable.ts` or `BulkableLogic` transfer (the only lid tests there are for gas: `isGasRetained`, `lidStandsOpen`). A closed can of cola pours today. What "closed" does today: `look` says *sealed* (`Bulkable.ts` ~1887), smell and `taste` are blocked (`SmellModality` ~68, `Palate.taste` ~240), gas is retained. → **G1** |
 | X2 | Lanterns hold *"about a pint"* and ship *"with enough oil for the soak lane's longest run"* | `Lamp` burns 300 W (`platform/thing/Lamp.ts` `LAMP.MAX_BURN_POWER_W`; its own comment: half a litre lasts ~16 game hours). Soak drives jump up to 56 game days. A pint cannot last; a reservoir that lasts 56 days at 300 W is ~42 L. → **G2** |
 | X3 | The creamery's low hearth moves to `Hearth` and *"warms the room"* | Its row says why it is an `Oven`: *"a lit `Hearth` warms the ROOM, and the creamery read 301 K with the fire in, too warm for butter to come or a curd to keep"* (dairy D6, found by a drive; `hearts-delight/.../creamery/thing/hearth.yaml`). `SpaceHeatingMixin`'s default is 1500 W. → **G3** |
 | X4 | The kernel `Copper` is *"re-seated over `Hearth`"* and burns fuel | `Copper extends WaterFixture` (plumbing: `SupplyServing`, 730 lines) with a `copperLit` boolean. It cannot also extend `Hearth`; D13 composes the fire mixins onto it instead. Nothing in the requirements says what it ships with or what happens when it burns out. → **G4** |
-| X5 | *"At the market, `get noticeboard`"* (step 9) | The market has no noticeboard. The public noticeboard is `/world/terminus/terminal/thing/job-board` in the terminal hall. The drive uses it (*Test & gate strategy*). The only `JobBoard` row that is already fixed is the Wharfside harbor board. |
+| X5 | *"At the market, `get noticeboard`"* (now step 10, corrected) | The market has no noticeboard. The public noticeboard is `/world/terminus/terminal/thing/job-board` in the terminal hall. The drive uses it (*Test & gate strategy*). The only `JobBoard` row that is already fixed is the Wharfside harbor board. |
 | X6 | *"At the lounge bar, `buy` a can of cola"* (step 1) | The lounge bar stocks cola by the litre (`lounge/idea/business.yaml` par line `category: cola`); `can-of-cola` is a stock line of the bottling yard's counter (`goods-yards/bottling/thing/stock.yaml`). The drive buys the can there unless the build's probe finds it on the lounge bar's `menu`. |
-| X7 | *"Each B has a drive step"* | Seventeen steps cover about half the B changes. No step covers: the brazier (`sit`), a vat's top, the footlocker's lid, the desk, coat pegs, the grave, the copper, brick, casting melt, timber, the anvil, the wine presses, records fixed in place. Each gets a **named test** here (*Acceptance-criteria coverage*). |
+| X7 | *"Each B has a drive step"* | Eighteen steps cover about half the B changes. No step covers: the brazier (`sit`), a vat's top, the footlocker's lid, the desk, coat pegs, the grave, brick, casting melt, timber, the anvil, the wine presses, records fixed in place. Each gets a **named test** here (*Acceptance-criteria coverage*). |
 | X8 | `Fuel` *"gains a moisture state and a grade"* (the survey: add `Crafted`) | `CraftingLogic.isItemCandidate` (~700) refuses a `Crafted` non-food that neither melts nor seasons as a recipe input. A `Crafted` fuel would take coal, sulfur and logs out of every recipe. D12 gives `Fuel` the grade alone (`GradedMixin`). And `MoistureMixin` defaults to *as harvested* (wet): an unseeded fuel is *"too sodden to catch"* (the charcoal row's own comment). D12 seeds each row. |
 | X9 | A bare `Thing` is fixed, *"made goods … move to `Good` first"* | One made good the surveys missed sits on bare `Thing`: `/trade/apiculture/thing/drawn-comb`. It moves to `Good` in W6 with the others. |
 | X10 | The survey: *"some `fixedInPlace` lines are already dead (set in constructors)"* | True, and wider: about 28 classes assign it in a constructor. Arm D treats a constructor assignment as *unknown*, so those lines survive. D9 converts the constructors to initializers. |
 | X11 | Counts | Thing branch 1,391 rows, 360 classes, 3,728 pasted lines in 360 clusters: confirmed by `lint:row-repeats` today. |
 
-## ⛔ Product gaps (P16) — returned to the owner, not decided here
+## ✅ Product gaps (P16) — RESOLVED 2026-12-03
 
-| # | what a person perceives | what the requirements say | what is missing |
+The four gaps this plan returned are closed by the owner (*"go with your recommendations, a for G2"*); the
+requirements carry each ruling. **Nothing is open. A build agent treats this section as settled.**
+
+| # | the gap | the ruling | where the plan applies it |
 |---|---|---|---|
-| G1 | `pour` from a closed sack (and so from every closed bottle, can, cask and jar) | the transcript shows a refusal and says *"this build adds no new reason rows"* | The refusal does not exist (X1). Either (a) the build adds a lid gate to bulk draws — a new refusal line, and step 1's can then needs `open` first, on every package in the game — or (b) step 2 and the transcript change to what *closed* means today (reads *sealed*; cannot be smelled or tasted; holds gas). **W4 does not depend on the answer**; drive step 2 is written for (b) and marked *pending G1*. |
-| G2 | how long a lantern burns, and how much oil it holds | *"about a pint"* and *"enough for the soak lane's longest run"*; *"a lantern's room goes dark when its oil runs out"*; no lamplighter, no stopgap | The two figures cannot both hold (X2). The owner picks what gives: the reservoir (`interiorCapacity`), the wick (`maxBurnPowerW`, which also sets brightness through the soot model), or the soak lane refilling. Ten rooms go dark for everyone after the first burn-out otherwise. W5's lantern rows wait on the numbers; nothing else in W5 does. |
-| G3 | whether the creamery warms with its hearth lit | *"they warm the room"* (taxonomy) and *"the creamery lose[s] nothing"* (collisions) | X3: at any room heat the dairy breaks as it did before D6. The route is one row line, `heatOutputW`, on the low hearth; the **value** is the gap (0 keeps the dairy and contradicts the taxonomy's B for this row and step 4's *"read the room's warmth"*). |
-| G4 | the laundry copper's fire | *"its fire burns fuel instead of a lit/unlit switch"* | What it ships with (lit? how much fuel?), and what the lavoir and bathhouse are when it is out. A `stokes` brain exists (`lib/behavior/stokes.ts`); whether the laundress runs it is a content choice the requirements do not make. W5's copper step waits on it. |
+| G1 | nothing refuses a pour from a closed vessel | **(b) No lid gate.** *Closed* keeps its shipped meaning: the vessel reads sealed, holds gas, keeps its smell in; pour, fill and drink ignore the lid. No reason row, no controller edit | drive 2; D6 |
+| G2 | a pint of oil cannot last a soak run | **(a) Lanterns burn honestly.** Each ships full and lit, burns about a pint a night (the shipped 300 W wick on half a litre: ~16 game hours), goes dark when empty, and its room stays dark until someone refills it. No stopgap, no bigger tank; the lamplighter is a real job and not this build's | D14; census 3; drive 6; R13 |
+| G3 | the creamery's low hearth | **It stays on `Oven`**: a closed firebox on purpose (dairy D6). The brine hearth, sugar's two arches and the forestry evaporator still move to `Hearth` | census 4; W5; drive 4 |
+| G4 | the laundry copper's fire | **It ships fueled and lit, and goes cold when its fuel is gone.** No hot wash until someone stokes it. The composition stands (fire mixins on `Copper`, a `WaterFixture`) | D13; census 6; W5; drive 7; R14 |
 
 Nothing else the plan introduces is perceivable beyond the requirements' surface. Items the requirements'
-words cover, but the owner may not have registered, are under *Risks & opens* (R1–R9).
+words cover, but the owner may not have registered, are under *Risks & opens* (R4–R9); the owner has read
+them and they stand as risks.
 
 ## Grounding
 
@@ -124,7 +129,9 @@ lanterns, `capabilities` on the two wine presses, `category` on the toll bin, `g
 `/world/terminus/estuary/lower-towpath`, the far bell in `/world/terminus/nesbit-ferry/landing`; the
 handcart in `eternal/campus-farm/place/yard`; the glowcap fixture in `rejection/ferrow/winze-foot`; the silk
 house's lantern (an **adornment**, `slot: lamp:silk-house`) and trays in `hearts-delight/silk-house/place/floor`;
-the low hearth in `hearts-delight/creamery/place/floor`; six stools and the muddler in
+the low hearth in `hearts-delight/creamery/place/floor` (stays an `Oven`, G3); sugar's `arch` in
+`goods-yards/sugar-house/place/ground/boiling-floor`; the copper (`/stuff/thing/fixture/copper`) in
+`wharfside/lavoir/place/laundry`, `market/bathhouse/place/baths` and the Hinkley house bathroom; six stools and the muddler in
 `/trade/hospitality/place/bar` (the lounge bar extends it); the dorm unit
 `eternal/duncan-hall/unit/room` (bed, desk, footlocker as `props`).
 
@@ -184,13 +191,13 @@ No new mixin, Api, hook, registry, catalogue, document kind, command, event or b
   (+`Adornment`); `SconceLamp` (over `ColdLight`); `Furniture` (+`Placing`); `Vat` (+`Placing`); the
   `Vessel` twin (+`Staged`); `ScrewPress` (+`Tool`, +`Durable`); `Copper` (D13); `Ore` (over `Lump`);
   `HaulageRig` (over `Cart`); Duncan Hall `Desk` (over `Fitting`); `Flask` (one override).
-- **Fields, per host** — no new field. Removed: `Copper.copperLit` (pending G4).
+- **Fields, per host** — no new field. Removed: `Copper.copperLit`.
 - **Rows** — about 30 abstract kinds (D15); 123 rows re-homed; ~40 classes' rows renamed in `class:`.
 - **Retired** — classes: `Sack`, `Thermos`, `IdentifiableThing`, `Signpost`, painting `SignBoard`, farming
   `Rick`, potash `AshPit`, sugar `CuringPot`, quarrying `Tub`, quarrying `Turf`, sugar `Bagasse`, Duncan
   Hall `Bed` and `Footlocker`. Rows: `/stuff/thing/items/blue-vial`; three of the four bandage rows; the
   wand rows' `makerId` lines. Members: `SconceLamp`'s copied flux override; `Copper.getTemperature()`'s
-  special case (G4); every constructor assignment D9 turns into an initializer.
+  special case; every constructor assignment D9 turns into an initializer.
 - **The command layer** — none. The requirements' command sheet is empty; no view, option, validator or
   output line is added. Verbs that newly work or refuse do so through shipped arg gates (`sit` requires
   `PosturedMixin`; `put … on` requires `Placing`; `get` reads `isFixedInPlace`).
@@ -210,7 +217,7 @@ No new mixin, Api, hook, registry, catalogue, document kind, command, event or b
 |---|---|---|
 | `Flask` (3 with the merged thermos), `IceBin` (1; states its own barrier) | vacuum when shut, as today | drive 3; `platform/__tests__/Flask.test.ts` |
 | `Package` (24) + `SpiritBottle` (15) + `GlassBottle` (1) | air: a shut bottle, can, cask or sack cools in minutes | drive 3 (the corked bottle); `Thermal.senses.test.ts` case *a shut bottle's outside reads its contents* |
-| `Vat` (22) + `DyeVat`, `WoadVat`, `DoughTrough`, `Hopper`, `BleachingGreen`, `RettingPit`, `Tub`, `CuringPot`, sugar's coppers | air. ⚠ `Maturing` reads the vessel's temperature samples (`lib/maturation/Maturing.ts` ~560): a shut cask or culture jar now tracks its cellar | unit: a shut `Vat` reaches room temperature within the hour; the pack suites of `trade-brewing`, `trade-winemaking`, `trade-distilling`, `trade-dairying`, `trade-dyeing`, `trade-textiles`, `trade-sugar`, `trade-baking`; drive 16 reads the kept tray and the creamery |
+| `Vat` (22) + `DyeVat`, `WoadVat`, `DoughTrough`, `Hopper`, `BleachingGreen`, `RettingPit`, `Tub`, `CuringPot`, sugar's coppers | air. ⚠ `Maturing` reads the vessel's temperature samples (`lib/maturation/Maturing.ts` ~560): a shut cask or culture jar now tracks its cellar | unit: a shut `Vat` reaches room temperature within the hour; the pack suites of `trade-brewing`, `trade-winemaking`, `trade-distilling`, `trade-dairying`, `trade-dyeing`, `trade-textiles`, `trade-sugar`, `trade-baking`; drive 17 reads the kept tray and the creamery |
 | `Icebox` (3), energy's `ColdStore` | air on the box's own mass. Its contents keep cold through `Coolbox` (`lentInsulationR`), which does not read the vacuum rule | `lib/thermal/__tests__` Coolbox tests unchanged and green; `trade-ice` and `energy` pack suites |
 | `Envelope` (1) | air | none needed: paper has no heat anyone reads; `platform/thing/__tests__` green |
 | `getSurfaceTemperature()` — `feel`, the scald check on `get` | a shut bottle of hot water now feels hot | `Thermal.senses.test.ts` |
@@ -227,7 +234,7 @@ names or their subclasses:
 | `ClaimsRegister` | Rejection `claims-counter` |
 | `Hazard` | the five commons traps (the testbed trap already states it) |
 
-Readers of `isFixedInPlace()` (grep, non-test): `GetController` ~504 (drive 9) · `Carrying.ts` ~912 ·
+Readers of `isFixedInPlace()` (grep, non-test): `GetController` ~504 (drive 10) · `Carrying.ts` ~912 ·
 `Container.ts` ~672 (loose contents) · `Bulkable.ts` ~1303 · `Marked.ts` ~468/538 (a fixed surface is
 written on where it stands) · `Rope.ts` ~747 and `BelayEngagement` ~133 (**a fixed thing is an anchor**: a
 noticeboard and a byre become things a rope can be tied to) · `Ship.ts` ~2305 and `ShipWarren.ts` ~231 (what
@@ -241,31 +248,45 @@ the cordage pack suite and `trade-ranching`'s (the herdbook is filed at, never c
 |---|---|---|
 | `/stuff/thing/fixture/storm-lantern` | the warming huts (`/stuff/place/warming-hut` and Hollow Mere's shanties) | walk |
 | hollow-mere `lantern` | Hollow Mere | named test `hollow-mere` pack suite: the place is lit at night |
-| hearts-delight creamery `lantern`, `cellar-lantern` (`slot: lamp:cellar`) | the creamery floor and cellar | drive 4 (the floor), drive 16 |
-| hearts-delight silk-house `lantern` | the silk house floor | drive 6, 16 |
+| hearts-delight creamery `lantern`, `cellar-lantern` (`slot: lamp:cellar`) | the creamery floor and cellar | drive 4 (its creamery leg reads the floor lit), drive 17 |
+| hearts-delight silk-house `lantern` | the silk house floor | drive 6, 17 |
 | hesper `hold-lamp` | the Hesper's hold | `terminus` pack suite |
 | wharfside ropewalk `walk-lamp`, diving `shop-lamp`, colorman `shop-lamp`, lavoir `laundry-lamp` | the ropewalk, the diving shop, the colorman's, the lavoir | walk (ropewalk, diving shop); `lint:light-sources` for all ten |
+
+⚠⚠ **After G2 each of these ten rooms is dark about sixteen game hours after it loads, and stays dark until
+somebody refills and lights its lantern** (R13). The table above is the census the MR description hands
+the soak lane.
 
 `lint:light-sources` clauses (g) (`lit:` authored on every burner) and (h) (a fuel path) judge all ten.
 ⚠ They are placed as **adornments**; `Lamp` gains `AdornmentMixin` first (D14), or the place rows fail to
 stage them.
 
-**4. `Oven` → `Hob` / `Hearth`** — every `Oven` row and what reads it:
+**4. `Oven` → `Hob` / `Hearth`** — every `Oven` row and what reads it. The creamery's hearth changes
+its base (`Hob` under `Oven`) and nothing else; drive 4 reads its room cool.
+
 
 | rows | after | check |
 |---|---|---|
-| stay `Oven` (9): `/stuff/thing/Oven`, `Kiln`, `fixture/range`, ceramics `updraft-kiln`, malting `malt-kiln`, quarrying `limekiln`, rubber `oven`, sericulture `stifling-oven`, smelting `core-oven` | same members, now `Assembled(Durable(Container(Hob)))` | pack suites of `trade-ceramics`, `trade-malting`, `trade-quarrying`, `trade-rubber`, `trade-sericulture`, `trade-smelting`, `trade-cooking`, `trade-baking`; `fire … for` in the rubber suite |
-| → `Hearth` (5): creamery `hearth` (G3), quarrying `brine-hearth` (gas-fed: needs `fuelSlot` from `Hob`), sugar `arch` and `kettle-arch`, forestry `evaporator` | lose the chamber, gain room heat | drive 4; named tests: `trade-quarrying` *the brine hearth burns bore gas*, `trade-sugar` *the train boils on its arches* (`Train` re-seated), `trade-forestry` *the evaporator boils sap* |
+| stay `Oven` (10): the creamery's low `hearth` (G3), `/stuff/thing/Oven`, `Kiln`, `fixture/range`, ceramics `updraft-kiln`, malting `malt-kiln`, quarrying `limekiln`, rubber `oven`, sericulture `stifling-oven`, smelting `core-oven` | same members, now `Assembled(Durable(Container(Hob)))` | pack suites of `trade-ceramics`, `trade-malting`, `trade-quarrying`, `trade-rubber`, `trade-sericulture`, `trade-smelting`, `trade-cooking`, `trade-baking`; `fire … for` in the rubber suite |
+| → `Hearth` (4): quarrying `brine-hearth` (gas-fed: needs `fuelSlot` from `Hob`), sugar `arch` and `kettle-arch`, forestry `evaporator` | lose the chamber, gain room heat | drive 4; named tests: `trade-quarrying` *the brine hearth burns bore gas*, `trade-sugar` *the train boils on its arches* (`Train` re-seated), `trade-forestry` *the evaporator boils sap* |
 | `Train` (sugar) | `Assembled(Durable(Hearth))` | `trade-sugar` suite |
 | `put <pot> on <hearth>`, `heat`, `stoke`, `light`, `douse`, `draught`, `rake` | unchanged: all ask `Burner`/`Placing` | drive 4, 5 |
-| `put <x> in <oven>` on the five moved rows | refused by the shipped `put` gate (no `Container`) | drive 4 |
+| `put <x> in <oven>` on the four moved rows | refused by the shipped `put` gate (no `Container`) | drive 4 |
 
 **5. The recipe gather** (touched by `Part`, `Lump`, `Fuel`): `isItemCandidate` and `collectCandidate`
 (`CraftingLogic.ts` ~700–790). A `Part` is `Crafted` and not a `Tool`: it is no longer collected into the
 tool pool and is still not raw stock (as today, where `!isTool` excluded it). A `Lump` is not `Crafted`: it
 is stock (field stone, slag, bone, marl **become** recipe inputs where `Provision`'s stamp excluded them).
 A `Fuel` is `Graded`, not `Crafted`: stock as today. Named tests: `lib/craft/__tests__` gather cases for a
-part, a lump and a log; drive 10; the smithing, tanning, tailoring, textiles, mining and painting suites.
+part, a lump and a log; drive 11; the smithing, tanning, tailoring, textiles, mining and painting suites.
+
+**6. The laundry copper's heat** (D13). One row, `/stuff/thing/fixture/copper`, placed in three places:
+the Wharfside lavoir's laundry, the market bathhouse's baths and the Hinkley house bathroom. Readers of its
+temperature: `wash`'s hot-water tier (`lib/cleanliness`), the laundress's and the attendant's work, and
+`feel` with the scald check. After the build each copper is hot while its fuel lasts and at the room's
+temperature after (R14). Checks: drive 7 (the lavoir); `platform/thing/__tests__/Copper.test.ts` *a lit
+copper heats its water; out of fuel it cools; stoked and lit it heats again*; the cleanliness suite's
+hot-wash cases re-seated on a lit copper; the `terminus` and `hinkley-hills` pack suites.
 
 ## ⭐⭐⭐ Convergence and divergence
 
@@ -278,8 +299,8 @@ part, a lump and a log; drive 10; the smithing, tanning, tailoring, textiles, mi
   file is left as an alias: a re-export would keep the old name alive in `packages/`.
 - **C3 — Generic names.** `Part`, `Package`, `Fuel`, `Screen`, `Hazard` are common words, chosen and
   approved for that. Checked that none already names a different concept in the kernel (*Names* above).
-- **C4 — Look-alikes after the build.** `Hearth` with `heatOutputW: 0` beside `Hob` (if G3 lands there: a
-  hearth that does not warm is a hob wearing a row); `Brazier` beside `Hearth` (flue or none); `ColdLight`
+- **C4 — Look-alikes after the build.** The creamery's `Oven` that nothing goes in, beside `Hearth` (G3: a
+  closed firebox is a hob with a door, and no row class says so); `Brazier` beside `Hearth` (flue or none); `ColdLight`
   beside `SconceLamp` (hung or not: one mixin); `Chest` beside `Locker` (kept goods); `Lump` beside `Scrap`
   (salvage by `UNIT_KG`) and `Pigment`/`Grog`. All intended by the requirements; the first is recorded for
   the slate.
@@ -436,7 +457,7 @@ the requirements' B list does not name, the row states the old value and the ite
 opens* for the owner. Applied to: the Duncan Hall bed (`fixedInPlace: false`; `Furniture` is fixed) · the
 two wine presses (`fixedInPlace: false`) · the milling sacks' `shape: flexible` and cooking's sacks staying
 `block` · the campus-farm handcart's loose state · every moved fire row keeping its own `lit`,
-`burnTemperatureK` and `maxBurnPowerW` (all five already state them).
+`burnTemperatureK` and `maxBurnPowerW` (all four already state them).
 
 **D9 — Class defaults are property initializers, and the list is the requirements'.** A default is written
 `public override <field> = <literal>;` in the class body (the precedent: `Lamp`, `Hearth`, `Brazier` `lit`).
@@ -495,12 +516,15 @@ contamination and maker's mark (the B, plus the mark: R5). Named test: `platform
 mints every `Fuel` row and asserts each lights or refuses exactly as its row did before (a table of
 expectations captured **before** the wave).
 
-**D13 — The kernel `Copper` composes a fire; it does not extend `Hearth`** (X4; pending G4). `Copper` =
+**D13 — The kernel `Copper` composes a fire; it does not extend `Hearth`** (X4; G4). `Copper` =
 `SpaceHeatingMixin(FluedMixin(BurnerMixin(LightSourceMixin(WaterFixture))))`; `copperLit` and the
 `getTemperature()` override go; the water heats as anything on a burner does (`Thermal.heatSource()`).
 `heatsToK` stays only if a reader remains (`wash`'s hot-water test in `lib/cleanliness`; grep `getHeatsToK`).
-The wiki spoiler snapshot (`wiki-spoiler-fields.snapshot.test.ts`, `Copper.copperLit`) is regenerated. If
-G4 is not answered when W5 runs, the copper is left exactly as it is and the slate records it.
+The wiki spoiler snapshot (`wiki-spoiler-fields.snapshot.test.ts`, `Copper.copperLit`) is regenerated.
+The commons row ships **fueled and lit** (G4): `lit: true`, a `fuelCapacityKg` and a full `fuelBed` of
+firewood in the shape the commons `/stuff/thing/Hearth` row authors, and `maxBurnPowerW`/`burnTemperatureK`
+set so the water reaches what `heatsToK: 330` gave (a wash-hot copper, not a boiling one; `Copper.test.ts`
+pins it). All three placed coppers inherit it. No brain is added: nobody stokes it (R14).
 
 **D14 — Light.** `PortableLight` → `platform/thing/ColdLight` (W2, pure). W5: `SconceLamp` =
 `AdornmentMixin(ColdLight)` and its copied flux override is deleted (⚠ `ColdLight` is also `Wearable` and
@@ -508,8 +532,11 @@ G4 is not answered when W5 runs, the copper is left exactly as it is and the sla
 the shipped gate for a thing with no claims, else `SconceLamp` stays as composed and only the flux rule is
 shared). `Lamp` = `AdornmentMixin(…)` outermost of the non-fire mixins (`Burner` stays the outermost fire
 mixin). The ten lantern rows change class to `Lamp`, drop `on`, state `lit: true`, `interiorBulk`,
-`interiorMaterial: /stuff/idea/material/bulk/lamp-oil`, and the capacity, amount and wick power **G2**
-decides. The `lantern` kind (D15) carries `interiorMaterial`. Four rows stay `ColdLight` (glowcap ×2, the
+`interiorMaterial: /stuff/idea/material/bulk/lamp-oil`, `interiorCapacity: 0.5` and `interiorAmount: 0.5` (G2: full, about a pint), and no
+`maxBurnPowerW` line (the class's 300 W is the *pint a night*). ⚠ Brightness is kept, not copied: a burner's
+`emittedIntensity` is a ceiling the soot model sheds 0.6 of (the general-store lantern's comment), so each
+moved row's figure is its old one ÷ 0.6, and `Lamp.test.ts` asserts a full-wick lantern lights its place
+within 5% of what the row lit before. The `lantern` kind (D15) carries `interiorMaterial`. Four rows stay `ColdLight` (glowcap ×2, the
 testbed lamp, smithing's headlamp); five stay `SconceLamp`.
 
 **D15 — Family kinds.** Abstract rows, each `abstract: true` with a class, a leading comment using every
@@ -622,7 +649,8 @@ Checked 2026-12-03 against `CLAUDE.md` and the gates' headers.
   and the fixed state are all answered by the object.
 - **P3 refuse / skip / throw** — a row field the new class does not declare fails `lint:instanceable` 12
   and the applier's loud throw (`TemplateApplier` ~323), never a silent drop. A lantern with no oil refuses
-  `light` with the shipped line. A closed package is G1.
+  `light` with the shipped line. A closed package refuses nothing (G1): the lid is read by `look`, smell,
+  taste and gas, as shipped.
 - **P4 no duck typing** — the kernel `Bell` lets the ferry ask `MixinApi.isRingable`, as today; packs that
   extended a pack class now import the kernel's. No `?.()` added.
 - **P6 persistence per content** — no row changes staged ↔ live. `Kept*` names say which classes keep.
@@ -740,21 +768,20 @@ above, the kinds as `(row)`, and under fold-defaults `open: false` and the censu
 
 ### W5 — fire and light (B)
 
-*D7, D12, D13 (G4), D14 (G2), G3.* In this order, each a commit:
+*D7, D12, D13, D14.* In this order, each a commit:
 
 1. **`Hob`** and the re-seated `Oven`, `Hearth`, `Campfire`, `Train`; `SmeltingFurnace` over the `Firebox`
-   twin; delete potash `AshPit` (row → `Firebox`). Rows → `Hearth`: the five of census 4; the creamery's
-   `heatOutputW` per **G3**. Rows → `Brazier`: `/world/practicum/brazier` (its three children follow).
-   `Oven`'s docblock stops saying *the same composition as Forge*. Proof: allow file of 10 `(class)` entries and
+   twin; delete potash `AshPit` (row → `Firebox`). Rows → `Hearth`: the four of census 4 (the creamery's stays, G3). Rows → `Brazier`: `/world/practicum/brazier` (its three children follow).
+   `Oven`'s docblock stops saying *the same composition as Forge*. Proof: allow file of 9 `(class)` entries and
    nothing else (no moved row states a field its new class lacks). ⚠ `heatOutputW`'s default (1500 W) is a
-   non-zero number, which `--fold-defaults` never folds: the four non-creamery hearths' new room heat is
+   non-zero number, which `--fold-defaults` never folds: the four hearths' new room heat is
    proved by `Hob.test.ts`, not the diff.
    `feat(fire): Hob — a flued fire you set a pot on; ovens keep the chamber, hearths warm the room`.
 2. **`Fuel`** composition, `Turf`/`Bagasse` deleted, rows per D12 (charcoal from `Provision`, cordwood from
    `Crop`, brash from `Good`), the `firewood` kind. `feat(fire): Fuel — charcoal, cordwood and brash burn and do not spoil`.
-3. **Light**: `SconceLamp` over `ColdLight`; `Lamp` gains `Adornment`; the ten lanterns (G2); the `lantern`
+3. **Light**: `SconceLamp` over `ColdLight`; `Lamp` gains `Adornment`; the ten lanterns (D14); the `lantern`
    kind. `feat(light): lanterns burn oil; a cold light burns nothing`.
-4. **The copper** (D13), only with G4 answered. `feat(laundry): the copper's fire burns fuel`.
+4. **The copper** (D13). `feat(laundry): the copper's fire burns fuel`.
 
 **Named tests:** `lib/fire/__tests__/Hob.test.ts` (a pot on a hearth heats; a sealed flammable vessel on a
 hob is its fuel; nothing goes in a hearth); `Fuel.rows.test.ts` (D12); `platform/thing/__tests__/Lamp.test.ts`
@@ -858,7 +885,7 @@ fails and the line names `/stuff/thing/top`; a row extending the kind does not c
    `furnishing.md` (`Furniture`, `Chest`, the dorm rows); `hazard.md`; `conveyance.md` (`Cart`);
    `textiles.md` (garment kinds); `content-packs.md` (classes that changed owner); `vocations.md` (the
    lamplighter, one line); row-composition-slate § *What the thing-rows build left* (the ceiling itemized;
-   C4's hob-shaped hearth; D8's status-quo rows; the sack shape; C5c's unmoved defaults; `gas-bladder` on `Flask` if
+   C4's closed firebox on `Oven`; D8's status-quo rows; the sack shape; C5c's unmoved defaults; `gas-bladder` on `Flask` if
    left); api-normalization-slate Part 8 (C6).
 2. The blocking drive and the walk (*Test & gate strategy*); append the drive record here.
 3. `echo suite > .build-phase`; `lint:family`; the one full `pnpm test`; open the MR. The MR description
@@ -870,7 +897,7 @@ fails and the line names `/stuff/thing/top`; a row extending the kind does not c
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
 | a cup on a stool | `put … on` (shipped) | `Placing` on `Furniture` | the row's default `on` placement (confirm `Placing`'s default placements include `on` with no row line; else the `seat`/`bed` kinds state it) | — | `put`'s target `requires` |
-| a lantern's oil | `light`, `douse`, `fill … from` (shipped) | `Burner` + `Bulkable` on `Lamp` | G2's lines on each row; the `lantern` kind's `interiorMaterial` | lamp-oil loads by the row's constituent field | `fill` needs a source of lamp oil in reach (the drive hands a cask) |
+| a lantern's oil | `light`, `douse`, `fill … from` (shipped) | `Burner` + `Bulkable` on `Lamp` | D14's lines on each row; the `lantern` kind's `interiorMaterial` | lamp-oil loads by the row's constituent field | `fill` needs a source of lamp oil in reach (the drive hands a cask) |
 | a hung lantern lights its place | — | `Adornment` on `Lamp`; the place's `adornments:` slot | unchanged place rows | the fixture light walk (`getFixtureLightSources`) must reconcile a burner (W5 test) | — |
 | `hitch` the handcart | `hitch` (transport's) | `Haulable` on `Cart` | the row's class | transport pack loaded with the campus farm | `hitch`'s `requires: HaulableMixin` |
 | `hammer` / `quench` at the yard | smithing's verbs | `Anvil`'s `commandContributions` | the yard places smithing's anvil | `terminus` depends on `trade-smithing` | the verbs' own |
@@ -885,21 +912,21 @@ fails and the line names `/stuff/thing/top`; a row extending the kind does not c
 | every thing reads, weighs, holds and works as before, except the B changes | all | `rows:diff` per wave (D2); the pack suites |
 | a shop counter serves itself, a bulk vessel holds bulk, without a row saying so | W8 | the two W8 unit tests; drive 1 |
 | only a closed flask holds its temperature for hours | W1 | unit; drive 3 |
-| an armed trap, a noticeboard and a wall cannot be picked up; a trap kit and every made good can | W6, W8 | drive 9; `Containable.fixed.test.ts`; W6's assertion |
-| lanterns burn oil; glowcap and battery lights burn nothing | W5 | drive 6, 7; `Lamp.test.ts` |
-| an author adding a garment, tool or vessel writes `extends:` and only what makes it this one | W9 | the re-parented rows are that row; drive 13 |
-| an author pasting a family's lines is told which family | W9 | `check-row-repeats.test.ts`; drive 17 |
+| an armed trap, a noticeboard and a wall cannot be picked up; a trap kit and every made good can | W6, W8 | drive 10; `Containable.fixed.test.ts`; W6's assertion |
+| lanterns burn oil and go dark when empty until refilled; glowcap and battery lights burn nothing; the copper burns fuel and goes cold | W5 | drive 6, 7, 8; `Lamp.test.ts`; `Copper.test.ts` |
+| an author adding a garment, tool or vessel writes `extends:` and only what makes it this one | W9 | the re-parented rows are that row; drive 14 |
+| an author pasting a family's lines is told which family | W9 | `check-row-repeats.test.ts`; drive 18 |
 | no row, code or doc names a retired or old class name | W2–W7, W10 | D3.7's gate per wave; the sweep for index files |
-| nothing changes after a restart | W4, W7 | D4's tests; drive 16 |
+| nothing changes after a restart | W4, W7 | D4's tests; drive 17 |
 
 **Each B, and what proves it** (X7): package, sack → drive 1, 2 · flask → 3 · hearth → 4 · brazier →
-`Brazier.test.ts` · fuel → 5, `Fuel.rows.test.ts` · copper → `Copper` unit (G4) · lantern → 6 · furniture →
-8 · dorm desk fixed → `DormResidence.test.ts` · footlocker lid → D4 test · vat top → `Vat.test.ts` · coat
-pegs, grave → W4 tests · `Thing` fixed, records → 9 + `Containable.fixed.test.ts` · part → 10 · lump → 11 ·
-brick, casting, timber → W6 tests · kitchen tool → 12 · anvil → smithing test · garments → 13 · cart → 14 ·
-bell → 15 · hazard → 9.
+`Brazier.test.ts` · fuel → 5, `Fuel.rows.test.ts` · lantern → 6 · copper → 7 · furniture → 9 · dorm desk
+fixed → `DormResidence.test.ts` · footlocker lid → D4 test · vat top → `Vat.test.ts` · coat pegs, grave → W4
+tests · `Thing` fixed, records → 10 + `Containable.fixed.test.ts` · part → 11 · lump → 12 · brick, casting,
+timber → W6 tests · kitchen tool → 13 · anvil → smithing test · garments → 14 · cart → 15 · bell → 16 ·
+hazard → 10.
 
-Unmapped: nothing, given G1–G4.
+Unmapped: nothing.
 
 ## Test & gate strategy
 
@@ -918,34 +945,39 @@ means `clone <row> --into me` by `wiz` in a parcel it holds, then `give`.
 
 | step | pace | where / how staged | asserts |
 |---|---|---|---|
-| 1 a package | instant, player | `p` at the bottling yard's counter (X6; or the lounge bar if its `menu` lists a can): `buy can of cola`; `pour can into glass` (a glass handed); `drink glass` | the three succeed; `look can` reads as a can of cola did (the build records the line before W2 and compares) |
-| 2 a sack | instant, player | handed `/trade/milling/thing/flour-sack` and a bin | **pending G1.** As written for (b): `look sack` reads *sealed*; `open sack` → *You open …*; `pour sack into bin` pours; the sack is in the census (`eval` the census key) |
+| 1 a package | instant, player | `p` at the bottling yard's counter (`goods-yards/bottling/thing/stock`): `buy can of cola`; `pour can into glass` (a glass handed); `drink glass` | the three succeed with the can never opened (G1); `look can` reads as a can of cola did (the build records the line before W2 and compares) |
+| 2 a sack | instant, staged | handed `/trade/milling/thing/flour-sack` and a bin | `look sack` reads *sealed*; `pour sack into bin` pours with the sack still shut; `eval`: the sack has a census key and the regional census counts it. B2: the pre-W4 sack reads no *sealed* and has no census key |
 | 3 only a flask holds heat | short, staged | `wiz` fills `/stuff/thing/vessel/thermos` and a wine bottle with water, stamps both at 360 K, shuts both; `p` logged out; advance 1 hour | flask > 340 K; bottle within 5 K of the room. B2: fails against the pre-W1 build |
-| 4 a hearth | instant, staged | `Session.open` at `hearts-delight/creamery/place/floor` | `look hearth`; `put pot on hearth` succeeds; `put pot in hearth` is refused; the room's temperature read per **G3** |
+| 4 a hearth | instant, staged | **Sugar's `arch`** (verified: a prop of `goods-yards/sugar-house/place/ground/boiling-floor`, an enclosed brick-and-slate room, so its warmth reads; the brine hearths stand on open ground). `Session.open` there; `wiz` stokes and lights the arch. Then `Session.open` at `hearts-delight/creamery/place/floor` | `put pot on arch` succeeds; `put pot in arch` is refused; `eval`: the arch's `getHeatOutputW()` > 0 and the room's heat sources include it. In the creamery: `put pot on hearth` succeeds, the hearth is lit, and the room's temperature is within 2 K of its unlit reading (B2: fails if the row is moved to `Hearth`) |
 | 5 fuel | instant, player | a commons `/stuff/thing/Hearth` cloned into a held parcel; handed `dry-log` and `charcoal` | `stoke log into hearth`, `stoke charcoal into hearth` (the shipped fuelling verb; the requirements' *put … on* is its plain-words form), `light hearth`; both burn (`eval` the bed); `look charcoal` has no freshness line |
-| 6 a lantern | short, staged | clock to 00:00; `Session.open` at `hearts-delight/silk-house/place/floor` | `analyze light` names the lantern; `look lantern`: lit, holds oil; `p` out, advance 1 hour, `p` in: still lit, `interiorAmount` lower. B2: douse it and the room reads dark |
-| 7 a cold light | instant, staged | `Session.open` at `rejection/ferrow/winze-foot` | `analyze light` names the glowcap; `eval`: the fixture is not a `Burner` |
-| 8 furniture | instant, player | `p` at `/world/lounge/place/bar`: `sit stool`, `stand`, `put cup on stool`; then `Session.open` in a dorm unit (the `admitFor` path `DormResidence.test.ts` uses): `lie bed` | each succeeds |
-| 9 fixed in place | instant, player | the terminal hall (X5): `get noticeboard`; `testbed/place/passage`: `get trap`; handed a trap kit: `drop`, `get kit` | refused *fixed in place* ×2; the kit is carried. B2: `get noticeboard` succeeds before W8 (the terminal board states nothing today) |
-| 10 a part | instant, staged | handed `/trade/smithing/thing/axe-head` and the felling axe's `helve`: `fit axe-head to helve` | an axe; `eval`: the head alone is not `isTool`; the axe is |
-| 11 raw matter | short, staged | handed `field-stone` and `slag`; `p` out; advance 1 day (one call: a day is the bound for a blocking step) | `look` each: no spoilage line; `eval`: no freshness |
-| 12 a bar tool | instant, staged | `p` at the lounge bar with a build started: `muddle` (a lime handed), `look muddler`, `wash muddler` (water in reach) | reads soiled, then clean |
-| 13 garments | instant, player | handed a `top`-kind shirt and the diving boots: `wear` both, `look me` | the shirt covers torso and arms; the boots the feet |
-| 14 a cart | instant, staged | `Session.open` at `eternal/campus-farm/place/yard`: `hitch handcart`, `put sack in handcart` | hitched; loaded |
-| 15 a bell | instant, staged | `p` at `estuary/lower-towpath`, a second session at `nesbit-ferry/landing`: `ring bell` | the far session's transcript has the ring with a direction. ⚠ Probe first on today's build whether the far landing hears the near bell at all; if it does not, the step asserts what a `Bell` does where it can be heard and the gap is reported |
-| 16 restart | instant, staged | `restartWorld()` | steps 1 and 6 again; the dorm bed is there and is lain on; a silk tray's rearing fields equal their pre-restart values (`eval` before and after) |
-| 17 the gate | instant, staged | `lint:row-repeats --also <tmp>` with a planted garment row pasting `slotClaims: [torso, arms]` | exits non-zero and names `/stuff/thing/top` |
+| 6 a lantern | short, staged | clock to 00:00; `Session.open` at `hearts-delight/silk-house/place/floor`. Later legs: `wiz` sets the lantern's `interiorAmount` to a few millilitres by `eval`; a cask of lamp oil handed | `analyze light` names the lantern; `look lantern`: lit, holds oil; `p` out, advance 1 hour, `p` in: still lit, `interiorAmount` lower. Then staged nearly empty; `p` out, advance 1 hour, `p` in: the lantern is out and `look` reads the room dark. `fill lantern from cask`, `light lantern`: lit, and `analyze light` names it again |
+| 7 the laundry copper | short, staged | `Session.open` at `wharfside/lavoir/place/laundry`. Later leg: `wiz` empties its fuel bed by `eval` | the copper is lit and its water is hot (`eval` its temperature; `feel copper`). Bed emptied; `p` out, advance 1 hour, `p` in: not lit, and the water has cooled toward the room. B2: fails against the `copperLit` class, which stays hot with no fuel |
+| 8 a cold light | instant, staged | `Session.open` at `rejection/ferrow/winze-foot` | `analyze light` names the glowcap; `eval`: the fixture is not a `Burner` |
+| 9 furniture | instant, player | `p` at `/world/lounge/place/bar`: `sit stool`, `stand`, `put cup on stool`; then `Session.open` in a dorm unit (the `admitFor` path `DormResidence.test.ts` uses): `lie bed` | each succeeds |
+| 10 fixed in place | instant, player | the terminal hall: `get noticeboard`; `testbed/place/passage`: `get trap`; handed a trap kit: `drop`, `get kit` | refused *fixed in place* ×2; the kit is carried. B2: `get noticeboard` succeeds before W8 (the terminal board states nothing today) |
+| 11 a part | instant, staged | handed `/trade/smithing/thing/axe-head` and the felling axe's `helve`: `fit axe-head to helve` | an axe; `eval`: the head alone is not `isTool`; the axe is |
+| 12 raw matter | short, staged | handed `field-stone` and `slag`; `p` out; advance 1 day (one call: a day is the bound for a blocking step) | `look` each: no spoilage line; `eval`: no freshness |
+| 13 a bar tool | instant, staged | `p` at the lounge bar with a build started: `muddle` (a lime handed), `look muddler`, `wash muddler` (water in reach) | reads soiled, then clean |
+| 14 garments | instant, player | handed a `top`-kind shirt and the diving boots: `wear` both, `look me` | the shirt covers torso and arms; the boots the feet |
+| 15 a cart | instant, staged | `Session.open` at `eternal/campus-farm/place/yard`: `hitch handcart`, `put sack in handcart` | hitched; loaded |
+| 16 a bell | instant, staged | `p` at `estuary/lower-towpath`, a second session at `nesbit-ferry/landing`: `ring bell` | the far session's transcript has the ring with a direction. ⚠ Probe first on today's build whether the far landing hears the near bell at all; if it does not, the step asserts what a `Bell` does where it can be heard and the difference is reported |
+| 17 restart | instant, staged | before it, refill and relight the silk house lantern (step 6 leaves it lit); `restartWorld()` | steps 1 and 6's first leg again (lit, holding oil); the dorm bed is there and is lain on; a silk tray's rearing fields equal their pre-restart values (`eval` before and after) |
+| 18 the gate | instant, staged | `lint:row-repeats --also <tmp>` with a planted garment row pasting `slotClaims: [torso, arms]` | exits non-zero and names `/stuff/thing/top` |
 
 Every step is `instant` or `short`; none is a span, so no staged twin and no wizard tool is owed. **B2:**
-make each check fail once — at least the ones marked, plus step 2 against an open sack, step 8 against a
-folded chair, step 10 against a `Tool`-class head, step 13 against the pre-fix boots.
+make each check fail once — at least the ones marked, plus step 9 against a
+folded chair, step 11 against a `Tool`-class head, step 14 against the pre-fix boots.
 
-**Soak drive:** none. ⚠ The lantern rooms are what a later soak run will find dark (G2): name them in the
-MR for the lane.
+**Soak drive:** none. ⚠ **The soak lane is told in the MR description** (R13, R14): census 3's ten
+lantern-lit rooms are dark about a night after they load, and census 6's three coppers are cold once their
+fuel is gone. An existing soak or blocking drive that reads one of those rooms after a long jump, or washes
+hot at a copper, must refill and light first: W5 greps `packages/wire/tests` and `e2e/tests` for each of the
+thirteen places and fixes or lists every hit.
 
 **The walk** — `e2e/tests/thing-rows-walk.spec.ts`, once at code-complete: log in; at the lounge bar sit,
 set a cup on the stool, read the card; walk into a warming hut and the ropewalk at night and `look` (lit by
-their lanterns); the diving shop; `get noticeboard` in the terminal; open the inspection card on a lantern
+their lanterns; the walk's world may be more than a night old, so it refills and lights a lantern it finds
+out, which is itself the G2 behavior walked); the diving shop; `get noticeboard` in the terminal; open the inspection card on a lantern
 (oil) and on a sack (sealed).
 
 **Suite:** `pnpm test:near` + touched packs' vitest + the wave's named gates at every wave; `lint:family`
@@ -979,15 +1011,27 @@ and the full `pnpm test` once at code-complete, again at `/finalize`.
   may add rows on `ElectricLight`/`LineAccess` (W8a converts their constructors).
 - **R12 — `rows:diff` is blind to arrays and constructors** (D2, D9): the named unit tests are the proof
   there, not a formality.
-- **Stop and ask rather than guess:** G1–G4; a `rows:diff` line no file predicts; a pack suite red after W1
+- **R13 — the soak lane meets dark rooms** (G2, ruled). The warming huts and Hollow Mere's shanties, the
+  creamery floor and cellar, the silk house, the Hesper's hold, the ropewalk, the diving shop, the
+  colorman's and the lavoir are lit by a lantern that burns about sixteen game hours and then stays out.
+  Any drive, soak run or walk that reads one of them after a night finds it dark; a kept tray's rearing and
+  a cheese's ripening go on in the dark (neither reads light). The MR description carries census 3 for the
+  lane. No stopgap is added.
+- **R14 — no hot wash once a copper burns out** (G4, ruled): the lavoir, the bathhouse and the Hinkley
+  bathroom. The laundress and the attendant keep working with cold water (`wash` tiers down; it does not
+  refuse). The MR description carries census 6.
+- **Stop and ask rather than guess:** a `rows:diff` line no file predicts; a pack suite red after W1
   that content cannot honestly fix; a part row a recipe reaches as a tool; the `agent` or `place` count
   moving; a made good on bare `Thing` at W8.
 
 ## Deferred seams
 
-- **A lid gate on bulk draws** (G1) → bulk.md's open questions, unless the owner puts it in this build.
-- **Who keeps the lamps and the copper** → vocations.md (the lamplighter); `stokes` is the attach point.
-- **A hob as a row's class** (C4) → row-composition-slate, if G3 lands on a zero-heat hearth.
+- **A lid gate on bulk draws** → bulk.md's open questions (G1 ruled it out of this build: closed means
+  sealed).
+- **Who keeps the lamps and the copper** → vocations.md (the lamplighter, a real job now); the shipped
+  `stokes` brain is the attach point for the copper.
+- **A hob as a row's class** (C4) → row-composition-slate: the creamery's closed firebox is an `Oven`
+  nothing goes in (G3).
 - **A counter kind** for `Stock`'s `discipline`/`serverPositionKeys` → the idea pass.
 - **Unmoved unanimous values** (C5c) and **the sack's shape** → row-composition-slate § *What the
   thing-rows build left*.
