@@ -1,5 +1,0 @@
-# `conduct appeal <#>` naming an entry that was not an act on you.
-facts:
-  entry: number
-says: "Entry {{ entry }} is not an act on you, so it is not yours to appeal."
-topic: shell.error
