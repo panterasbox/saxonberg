@@ -375,21 +375,21 @@ reissue).
   `house pnl` at the bar shows income, wages, tax and cost of goods.
 - ⭐ **Power is a `utility` line** (power-utility S12, 2026-12). The power
   bill is a house paying its supplier, so it rides **`payTerms`** with a
-  category: `payTerms(from, to, amount, memo, category = 'terms',
-  payeeMemo?)` — `terms` (the default, which the rung-1 gate counts exactly
+  category: `payTerms(from, to, amount, memo, category = 'terms')` — `terms` (the default, which the rung-1 gate counts exactly
   as before) or **`utility`**: a premises paying its power utility, the
   demand-response credit back, arrears collected, and a utility paying a
   source in another pen. An intertie's imports are `drain`ed under
   `utility` too (`drain` takes an optional category; `other` by default),
   so a utility's `house pnl` shows what its power cost it. See
   [energy.md](./energy.md).
-  - **A leg may read differently from each side.** `payeeMemo` is the note
-    as the payee reads the leg; `LedgerEntry.memoFor(account)` answers the
-    payee's wording on the receiving side and `memo` otherwise. So one leg
-    is *Terminus Power: 12.4 kWh at the general store* on the customer's
-    `bank statement` and *power: 12.4 kWh at the general store* in the
-    utility's books. `LedgerEntry.bookLineFor(account)` renders the signed
-    book line (`+2.06  power: 12.4 kWh at the general store`).
+  - **A `utility` leg reads from each side.** It stores ONE neutral body
+    (`12.4 kWh at the general store`) and `LedgerEntry.memoFor(account,
+    reader)` adds the side's prefix — the one place the rule lives: a
+    `bank statement` names the counterparty (*Terminus Power: 12.4 kWh at
+    the general store*), a house's book the category word (*power: 12.4
+    kWh at the general store*). Every other category reads its memo as
+    stored. `LedgerEntry.bookLineFor(account)` renders the signed book line
+    (`+2.06  power: 12.4 kWh at the general store`).
   - **`BankingApi.latestDayOf(account, category)`** — the account's legs on
     one P&L line from the game day of its latest such leg, oldest first:
     the most recent settle. `house book` prints a utility's `power: …`

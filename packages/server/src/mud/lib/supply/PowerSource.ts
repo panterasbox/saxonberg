@@ -12,8 +12,7 @@
  * ⭐ **A kernel protocol a pack implements** — the `Powered` reason: the
  * composers (the water pack's `HydroStation`, the energy pack's `Intertie`,
  * arcana's converter) and the readers (the grid, the reading) share no pack
- * ancestor. It replaces the grid's private `isGenerating()` duck; *generating*
- * is `outputW > 0`.
+ * ancestor. *Generating* is `outputW > 0`.
  *
  * IS: a source a grid can carry — a turbine fitted to feed a line, an import
  * point. IS NOT: the hydraulic take a mill reads off a weir beside it

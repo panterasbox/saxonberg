@@ -24,6 +24,7 @@
  * `analyze` view here would SHADOW the platform's silently.
  */
 
+import { Watts } from '../../lib/Watts';
 import Reading from '@saxonberg/server/mud/lib/instrument/Reading';
 import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/CompetenceBand';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
@@ -109,16 +110,16 @@ export default class GridReading extends Reading {
       // commercial premises on terminus-main:avenue, and the line is live.*
       const name = await this.premisesName(power.premises, roomPath);
       lines.push(
-        `${capitalized(name)} is ${GrammarApi.phrase(`${power.band} premises`).indefinite()} ` +
+        `${GrammarApi.cap(name)} is ${GrammarApi.phrase(`${power.band} premises`).indefinite()} ` +
           `on ${power.feeder}, and the line is ${lit ? 'live' : 'dark'}.`,
       );
       if (lit && cat !== null) {
         const plan = await cat.dispatchAt(power.feeder);
         if (plan !== null) {
-          lines.push(carryingLine(plan));
-          const rate = rateLine(plan);
+          lines.push(GridReading.carryingLine(plan));
+          const rate = GridReading.rateLine(plan);
           if (rate !== null) lines.push(rate);
-          lines.push(...shedLines(plan, power.premises));
+          lines.push(...GridReading.shedLines(plan, power.premises));
         }
       }
     }
@@ -148,8 +149,8 @@ export default class GridReading extends Reading {
       if (plan === null) {
         lines.push(`The line runs clear back to its source (${trace.sources.join(', ')}).`);
       } else {
-        lines.push(...sourcesLines(plan));
-        const rate = rateLine(plan);
+        lines.push(...GridReading.sourcesLines(plan));
+        const rate = GridReading.rateLine(plan);
         if (rate !== null) lines.push(rate);
       }
     } else {
@@ -219,100 +220,92 @@ export default class GridReading extends Reading {
       return null;
     }
   }
-}
 
-/** Watts as kilowatts, trimmed — *41*, *0.2*, *180*. */
-function kw(w: number): number {
-  return Number((w / 1000).toFixed(1));
-}
+  // ---------- private helpers (folded in from module scope) ----------
 
-/** A rate in zorkmids, to the hundredth — *0.15*. */
-function zorkmids(rate: number): string {
-  return rate.toFixed(2);
-}
-
-/**
- * *The feeder is carrying 41 kW: 30 from the aqueduct house, 11 from the
- * up-country intertie.* — the load, and each source carrying any of it,
- * cheapest first.
- */
-function carryingLine(plan: TrunkDispatch): string {
-  const parts = plan.dispatch
-    .carriers()
-    .map((p) => `${kw(plan.dispatch.carrying(p))} from ${plan.readings.get(p)?.label ?? p}`);
-  const head = `The feeder is carrying ${kw(plan.dispatch.servedW)} kW`;
-  return parts.length > 0 ? `${head}: ${parts.join(', ')}.` : `${head}.`;
-}
-
-/**
- * *The rate now is 0.20, while the intertie is supplying.* — the rate, and
- * which dearer source set it when more than one is carrying. `null` when
- * nobody prices the trunk's power.
- */
-function rateLine(plan: TrunkDispatch): string | null {
-  if (plan.rate === null) return null;
-  const carriers = plan.dispatch.carriers();
-  const marginal = plan.dispatch.marginal;
-  const why =
-    carriers.length > 1 && marginal !== null
-      ? `, while ${plan.readings.get(marginal)?.handle ?? marginal} is supplying`
-      : '';
-  return `The rate now is ${zorkmids(plan.rate)}${why}.`;
-}
-
-/**
- * The pole's source lines, cheapest first: what each is making — or, for an
- * import (its money leaves the realm), what it is contracted for and
- * carrying — and its rate; the first supplies first.
- */
-function sourcesLines(plan: TrunkDispatch): string[] {
-  const order = plan.dispatch.meritOrder;
-  const out = [`The line runs clear back to its source${order.length === 1 ? '' : 's'}:`];
-  order.forEach((path, i) => {
-    const r = plan.readings.get(path);
-    if (r === undefined) return;
-    const carrying = plan.dispatch.carrying(path);
-    const what =
-      r.payee.kind === 'beyond'
-        ? `contracted for ${kw(r.capacityW ?? r.outputW)} kW and carrying ${
-            carrying > 0 ? `${kw(carrying)} kW` : 'none'
-          }`
-        : `making ${r.outputW > 0 ? `${kw(r.outputW)} kW` : 'nothing'}`;
-    const rate =
-      i === 0
-        ? `it supplies first, at ${zorkmids(r.rate)} zorkmids a kWh`
-        : `${zorkmids(r.rate)} zorkmids a kWh`;
-    out.push(`  ${r.label}, ${what} (${rate})${i === order.length - 1 ? '.' : ';'}`);
-  });
-  return out;
-}
-
-/**
- * ⭐ (power-utility W3) Whether the premises you stand in is shed:
- * whole — *This premises is shed: the feeder is carrying 35 kW against 41
- * kW asked of it.* / *It comes back when supply returns.* — or some of its
- * posted loads — *This premises is partly shed: Terminus Power has
- * switched off its posted loads while the feeder is short.*
- */
-function shedLines(plan: TrunkDispatch, extent: string): string[] {
-  const d = plan.dispatch;
-  if (d.isShedWhole(extent)) {
-    return [
-      `This premises is shed: the feeder is carrying ${kw(d.servedW)} kW against ${kw(d.loadW)} kW asked of it.`,
-      'It comes back when supply returns.',
-    ];
+  /**
+   * *The feeder is carrying 41 kW: 30 from the aqueduct house, 11 from the
+   * up-country intertie.* — the load, and each source carrying any of it,
+   * cheapest first.
+   */
+  private static carryingLine(plan: TrunkDispatch): string {
+    const parts = plan.dispatch
+      .carriers()
+      .map((p) => `${new Watts(plan.dispatch.carrying(p)).kilowattTenths()} from ${plan.readings.get(p)?.label ?? p}`);
+    const head = `The feeder is carrying ${new Watts(plan.dispatch.servedW).kilowattTenths()} kW`;
+    return parts.length > 0 ? `${head}: ${parts.join(', ')}.` : `${head}.`;
   }
-  // Only a utility sheds posted loads — an enrolled premises is enrolled
-  // with somebody.
-  if (d.shedLinesOf(extent).length > 0 && plan.utility !== null) {
-    return [
-      `This premises is partly shed: ${plan.utility.getPresentation()} has switched off its posted loads while the feeder is short.`,
-    ];
-  }
-  return [];
-}
 
-/** `the general store` → `The general store`. */
-function capitalized(text: string): string {
-  return text.length === 0 ? text : `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+  /**
+   * *The rate now is 0.20, while the intertie is supplying.* — the rate, and
+   * which dearer source set it when more than one is carrying. `null` when
+   * nobody prices the trunk's power.
+   */
+  private static rateLine(plan: TrunkDispatch): string | null {
+    if (plan.rate === null) return null;
+    const carriers = plan.dispatch.carriers();
+    const marginal = plan.dispatch.marginal;
+    const why =
+      carriers.length > 1 && marginal !== null
+        ? `, while ${plan.readings.get(marginal)?.handle ?? marginal} is supplying`
+        : '';
+    return `The rate now is ${GridReading.zorkmids(plan.rate)}${why}.`;
+  }
+
+  /**
+   * ⭐ (power-utility W3) Whether the premises you stand in is shed:
+   * whole — *This premises is shed: the feeder is carrying 35 kW against 41
+   * kW asked of it.* / *It comes back when supply returns.* — or some of its
+   * posted loads — *This premises is partly shed: Terminus Power has
+   * switched off its posted loads while the feeder is short.*
+   */
+  private static shedLines(plan: TrunkDispatch, extent: string): string[] {
+    const d = plan.dispatch;
+    if (d.isShedWhole(extent)) {
+      return [
+        `This premises is shed: the feeder is carrying ${new Watts(d.servedW).kilowattTenths()} kW against ${new Watts(d.loadW).kilowattTenths()} kW asked of it.`,
+        'It comes back when supply returns.',
+      ];
+    }
+    // Only a utility sheds posted loads — an enrolled premises is enrolled
+    // with somebody.
+    if (d.shedLinesOf(extent).length > 0 && plan.utility !== null) {
+      return [
+        `This premises is partly shed: ${plan.utility.getPresentation()} has switched off its posted loads while the feeder is short.`,
+      ];
+    }
+    return [];
+  }
+
+  /**
+   * The pole's source lines, cheapest first: what each is making — or, for an
+   * import (its money leaves the realm), what it is contracted for and
+   * carrying — and its rate; the first supplies first.
+   */
+  private static sourcesLines(plan: TrunkDispatch): string[] {
+    const order = plan.dispatch.meritOrder;
+    const out = [`The line runs clear back to its source${order.length === 1 ? '' : 's'}:`];
+    order.forEach((path, i) => {
+      const r = plan.readings.get(path);
+      if (r === undefined) return;
+      const carrying = plan.dispatch.carrying(path);
+      const what =
+        r.payee.kind === 'beyond'
+          ? `contracted for ${new Watts(r.capacityW ?? r.outputW).kilowattTenths()} kW and carrying ${
+              carrying > 0 ? `${new Watts(carrying).kilowattTenths()} kW` : 'none'
+            }`
+          : `making ${r.outputW > 0 ? `${new Watts(r.outputW).kilowattTenths()} kW` : 'nothing'}`;
+      const rate =
+        i === 0
+          ? `it supplies first, at ${GridReading.zorkmids(r.rate)} zorkmids a kWh`
+          : `${GridReading.zorkmids(r.rate)} zorkmids a kWh`;
+      out.push(`  ${r.label}, ${what} (${rate})${i === order.length - 1 ? '.' : ';'}`);
+    });
+    return out;
+  }
+
+  /** A rate in zorkmids, to the hundredth — *0.15*. */
+  private static zorkmids(rate: number): string {
+    return rate.toFixed(2);
+  }
 }

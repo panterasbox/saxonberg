@@ -17,6 +17,7 @@
  * See [docs/subsystems/energy.md] and [docs/subsystems/watershed.md].
  */
 
+import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
@@ -55,7 +56,7 @@ export default class HydroStation extends HydroStationBase {
       return {
         label,
         state: null,
-        lines: [`${sentenceCase(label)} sits on no reach anybody can read.`],
+        lines: [`${GrammarApi.cap(label)} sits on no reach anybody can read.`],
       };
     }
     const w = this.generationW(flow);
@@ -67,20 +68,17 @@ export default class HydroStation extends HydroStationBase {
         `${flow.toFixed(2)} m³/s passing`,
         `${this.getHeadM().toFixed(0)} m of head`,
         w > 0
-          ? `making ${watts(w)}`
+          ? `making ${HydroStation.watts(w)}`
           : `making nothing — it is not set to generate`,
       ],
     };
   }
-}
 
-/** Watts, in the unit a person would actually say (the reading's own rule). */
-function watts(w: number): string {
-  if (w >= 1000) return `${(w / 1000).toFixed(1)} kW`;
-  return `${Math.round(w)} W`;
-}
+  // ---------- private helpers (folded in from module scope) ----------
 
-/** The label with its first letter raised, to open a sentence. */
-function sentenceCase(s: string): string {
-  return s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  /** Watts, in the unit a person would actually say (the reading's own rule). */
+  private static watts(w: number): string {
+    if (w >= 1000) return `${(w / 1000).toFixed(1)} kW`;
+    return `${Math.round(w)} W`;
+  }
 }

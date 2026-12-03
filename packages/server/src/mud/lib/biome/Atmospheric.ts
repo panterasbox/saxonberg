@@ -352,7 +352,7 @@ export interface Atmospheric {
   /**
    * ⭐ The heat flowing INTO this scope, W, were its air at `interiorK` at
    * game-time `atS`, with nothing driving it: the fabric and the open
-   * doors from outside, and the occupants' and neighbours' budget. What a
+   * doors from outside, and the occupants' and neighbors' budget. What a
    * thermostat must remove to hold `interiorK` — `ClimateControlMixin`'s
    * duty reads it (power-utility D5). Negative: the scope is losing heat.
    * `null` when no envelope applies.

@@ -20,6 +20,8 @@
  * See [docs/subsystems/energy.md].
  */
 
+import { Watts } from '../lib/Watts';
+import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
@@ -80,13 +82,13 @@ export default class SunSource extends SunSourceBase {
     return this.panelAreaM2;
   }
   public setPanelAreaM2(value: number): void {
-    this.panelAreaM2 = nonNegative('panelAreaM2', value);
+    this.panelAreaM2 = SunSource.nonNegative('panelAreaM2', value);
   }
   public getEfficiency(): number {
     return this.efficiency;
   }
   public setEfficiency(value: number): void {
-    const n = nonNegative('efficiency', value);
+    const n = SunSource.nonNegative('efficiency', value);
     if (n > 1) throw new Error(`SunSource.efficiency: a share, 0 to 1 (got ${String(value)})`);
     this.efficiency = n;
   }
@@ -94,7 +96,7 @@ export default class SunSource extends SunSourceBase {
     return this.ratedW;
   }
   public setRatedW(value: number): void {
-    this.ratedW = nonNegative('ratedW', value);
+    this.ratedW = SunSource.nonNegative('ratedW', value);
   }
 
   /**
@@ -104,10 +106,10 @@ export default class SunSource extends SunSourceBase {
    */
   public powerUnderW(sky: number, cloud: number, exposure: number): number {
     const w =
-      noonIrradianceWm2() *
-      clamp01(sky) *
-      (1 - clamp01(cloud)) *
-      clamp01(exposure) *
+      SunSource.noonIrradianceWm2() *
+      SunSource.clamp01(sky) *
+      (1 - SunSource.clamp01(cloud)) *
+      SunSource.clamp01(exposure) *
       this.panelAreaM2 *
       this.efficiency;
     return Math.max(0, Math.min(w, this.ratedW));
@@ -146,45 +148,37 @@ export default class SunSource extends SunSourceBase {
     const label = this.getPresentation();
     const sun = await this.sunHere(nowS);
     if (sun === null || !(sun.sky > 0) || !(sun.altitudeDeg > 0)) {
-      return { label, state: null, lines: [`${sentenceCase(label)}: no sun, making nothing.`] };
+      return { label, state: null, lines: [`${GrammarApi.cap(label)}: no sun, making nothing.`] };
     }
     const w = this.powerUnderW(sun.sky, sun.cloud, sun.exposure);
-    const making = w > 0 ? `making ${watts(w)} of the ${watts(this.ratedW)} they can` : 'making nothing';
+    const making = w > 0 ? `making ${new Watts(w).said()} of the ${new Watts(this.ratedW).said()} they can` : 'making nothing';
     return {
       label,
       state: null,
       lines: [
-        `${sentenceCase(label)}: the sun at ${Math.round(sun.altitudeDeg)}° and ${SKY_WORDS[sun.weather]}, ${making}.`,
+        `${GrammarApi.cap(label)}: the sun at ${Math.round(sun.altitudeDeg)}° and ${SKY_WORDS[sun.weather]}, ${making}.`,
       ],
     };
   }
-}
 
-/** The noon irradiance dial, W/m² — the envelope's own read of it. */
-function noonIrradianceWm2(): number {
-  const n = Number.parseFloat(AppApi.setting(AppSettingKeys.lightSolarNoonIrradianceWm2) ?? '');
-  return Number.isFinite(n) && n >= 0 ? n : NOON_IRRADIANCE_FALLBACK_WM2;
-}
+  // ---------- private helpers (folded in from module scope) ----------
 
-function clamp01(x: number): number {
-  return Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0;
-}
-
-/** Watts in the unit a person would say — *380 W*, *1.4 kW*, *4 kW*. */
-function watts(w: number): string {
-  return w >= 1000 ? `${Number((w / 1000).toFixed(1))} kW` : `${Math.round(w)} W`;
-}
-
-/** The label with its first letter raised, to open a sentence. */
-function sentenceCase(s: string): string {
-  return s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-}
-
-/** A field that is a number, 0 or more — or a throw naming it. */
-function nonNegative(field: string, value: unknown): number {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < 0) {
-    throw new Error(`SunSource.${field}: a number, 0 or more (got ${String(value)})`);
+  private static clamp01(x: number): number {
+    return Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0;
   }
-  return n;
+
+  /** A field that is a number, 0 or more — or a throw naming it. */
+  private static nonNegative(field: string, value: unknown): number {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) {
+      throw new Error(`SunSource.${field}: a number, 0 or more (got ${String(value)})`);
+    }
+    return n;
+  }
+
+  /** The noon irradiance dial, W/m² — the envelope's own read of it. */
+  private static noonIrradianceWm2(): number {
+    const n = Number.parseFloat(AppApi.setting(AppSettingKeys.lightSolarNoonIrradianceWm2) ?? '');
+    return Number.isFinite(n) && n >= 0 ? n : NOON_IRRADIANCE_FALLBACK_WM2;
+  }
 }

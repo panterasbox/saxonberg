@@ -340,7 +340,7 @@ suite('the hundredth', () => {
       heard += ` ${squash(await hearing)}`;
     }
     expect(heard, heard).toMatch(/made fast/);
-    // A few hours alongside: dues accrue by the metre-day, a fraction of a day.
+    // A few hours alongside: dues accrue by the meter-day, a fraction of a day.
     expectOk(await sailor.cmd('go ashore'));
     expect(squash(await sailor.prose('look here'))).toMatch(/Town Quay/);
     await advanceWorldClock('3 hours');

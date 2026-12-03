@@ -20,6 +20,8 @@
  * [docs/subsystems/energy.md].
  */
 
+import { Watts } from '../lib/Watts';
+import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
@@ -110,21 +112,11 @@ export default class Intertie extends IntertieBase {
       label,
       state: null,
       lines: [
-        `${sentenceCase(label)}: contracted for ${kilowatts(this.contractedW)}, ` +
-          `carrying ${kilowatts(carryingW)} now.`,
+        `${GrammarApi.cap(label)}: contracted for ${new Watts(this.contractedW).kilowatts()}, ` +
+          `carrying ${new Watts(carryingW).kilowatts()} now.`,
         `Power through it is bought at ${this.getRate().toFixed(2)} zorkmids ` +
           `a kWh, and the money leaves the realm.`,
       ],
     };
   }
-}
-
-/** Watts as whole-ish kilowatts — *250 kW*, *0 kW*, *10.5 kW*. */
-function kilowatts(w: number): string {
-  return `${Number((w / 1000).toFixed(1))} kW`;
-}
-
-/** The label with its first letter raised, to open a sentence. */
-function sentenceCase(s: string): string {
-  return s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }

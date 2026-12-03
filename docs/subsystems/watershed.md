@@ -830,9 +830,8 @@ is the whole class: `PowerSourceMixin(ControlStructure)`, so
 `outputW(nowS)` is `ρ·g·h·Q·η` on the flow passing its reach now (this
 pack's own `flowAt`) — a dry month lowers it, a freshet raises it — and its
 row states a `rate` (the aqueduct house: 0.03 zorkmids a kWh). The grid
-re-reads it on its game-hour tick. `ControlStructure.isGenerating()` was
-retired with it: *generating* is `outputW > 0`, and the `generates` field
-stays for the mills. The aqueduct house makes 231 kW–3.3 MW nine game
+re-reads it on its game-hour tick. *Generating* is `outputW > 0`; the
+`generates` field stays for the mills. The aqueduct house makes 231 kW–3.3 MW nine game
 months of the year and almost nothing in months 9–11, which is why
 Terminus also has the up-country intertie ([energy.md](./energy.md)).
 

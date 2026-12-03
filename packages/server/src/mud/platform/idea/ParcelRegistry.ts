@@ -493,12 +493,25 @@ export default class ParcelRegistry extends ParcelRegistryBase {
           await existing.save();
           this.reindex(claim.extent, existing);
         }
-        // The same for its own power source (the water twin, S11).
+        // The same for its own power source (the water twin, S11), and
+        // the claim's two seeds — an authored order and a starting
+        // enrollment — on a record that states neither.
+        let changed = false;
         const power = claim.powerSource ?? "";
         if (power !== "" && existing.getPowerSource() === "") {
           existing.setPowerSource(power);
-          await existing.save();
+          changed = true;
         }
+        const order = claim.powerOrder ?? [];
+        if (order.length > 0 && existing.getPowerOrder().length === 0) {
+          existing.setPowerOrder(order);
+          changed = true;
+        }
+        if (claim.demandResponse === true && !existing.getDemandResponse()) {
+          existing.setDemandResponse(true);
+          changed = true;
+        }
+        if (changed) await existing.save();
         return { outcome: "kept", holder: current };
       }
       return { outcome: "conflict", holder: current ?? claim.holder };

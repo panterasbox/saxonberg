@@ -18,6 +18,8 @@
  * See [docs/subsystems/energy.md].
  */
 
+import { Watts } from '../lib/Watts';
+import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
 import { BiomeApi } from '@saxonberg/server/mud/api/biome';
 import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
@@ -51,31 +53,31 @@ export default class WindSource extends WindSourceBase {
     return this.sweptAreaM2;
   }
   public setSweptAreaM2(value: number): void {
-    this.sweptAreaM2 = nonNegative('sweptAreaM2', value);
+    this.sweptAreaM2 = WindSource.nonNegative('sweptAreaM2', value);
   }
   public getEfficiency(): number {
     return this.efficiency;
   }
   public setEfficiency(value: number): void {
-    this.efficiency = share('efficiency', value);
+    this.efficiency = WindSource.share('efficiency', value);
   }
   public getRatedW(): number {
     return this.ratedW;
   }
   public setRatedW(value: number): void {
-    this.ratedW = nonNegative('ratedW', value);
+    this.ratedW = WindSource.nonNegative('ratedW', value);
   }
   public getCutInMs(): number {
     return this.cutInMs;
   }
   public setCutInMs(value: number): void {
-    this.cutInMs = nonNegative('cutInMs', value);
+    this.cutInMs = WindSource.nonNegative('cutInMs', value);
   }
   public getCutOutMs(): number {
     return this.cutOutMs;
   }
   public setCutOutMs(value: number): void {
-    this.cutOutMs = nonNegative('cutOutMs', value);
+    this.cutOutMs = WindSource.nonNegative('cutOutMs', value);
   }
 
   /**
@@ -116,37 +118,29 @@ export default class WindSource extends WindSourceBase {
     const air = await this.air();
     const windMs = air?.windMs ?? 0;
     const w = air === null ? 0 : this.powerInW(air.windMs, air.airKgM3);
-    const making = w > 0 ? `making ${watts(w)} of the ${watts(this.ratedW)} it can` : 'making nothing';
+    const making = w > 0 ? `making ${new Watts(w).said()} of the ${new Watts(this.ratedW).said()} it can` : 'making nothing';
     const line =
       windMs < this.cutInMs
-        ? `${sentenceCase(label)}: the air is still here, making nothing.`
-        : `${sentenceCase(label)}: wind at ${Math.round(windMs)} m/s here, ${making}.`;
+        ? `${GrammarApi.cap(label)}: the air is still here, making nothing.`
+        : `${GrammarApi.cap(label)}: wind at ${Math.round(windMs)} m/s here, ${making}.`;
     return { label, state: null, lines: [line] };
   }
-}
 
-/** Watts in the unit a person would say — *380 W*, *3.1 kW*, *10 kW*. */
-function watts(w: number): string {
-  return w >= 1000 ? `${Number((w / 1000).toFixed(1))} kW` : `${Math.round(w)} W`;
-}
+  // ---------- private helpers (folded in from module scope) ----------
 
-/** The label with its first letter raised, to open a sentence. */
-function sentenceCase(s: string): string {
-  return s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-}
-
-/** A field that is a number, 0 or more — or a throw naming it. */
-function nonNegative(field: string, value: unknown): number {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < 0) {
-    throw new Error(`WindSource.${field}: a number, 0 or more (got ${String(value)})`);
+  /** A field that is a number, 0 or more — or a throw naming it. */
+  private static nonNegative(field: string, value: unknown): number {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) {
+      throw new Error(`WindSource.${field}: a number, 0 or more (got ${String(value)})`);
+    }
+    return n;
   }
-  return n;
-}
 
-/** A share, 0…1 — or a throw naming it. */
-function share(field: string, value: unknown): number {
-  const n = nonNegative(field, value);
-  if (n > 1) throw new Error(`WindSource.${field}: a share, 0 to 1 (got ${String(value)})`);
-  return n;
+  /** A share, 0…1 — or a throw naming it. */
+  private static share(field: string, value: unknown): number {
+    const n = WindSource.nonNegative(field, value);
+    if (n > 1) throw new Error(`WindSource.${field}: a share, 0 to 1 (got ${String(value)})`);
+    return n;
+  }
 }

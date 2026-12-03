@@ -242,9 +242,6 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // records the inverse mistake, where `press` sat on the author
         // list and became unaskable by ordinary players.
         'platform/cmd/civics/title.yaml',
-        // ⚠ Not `power`: your meter is an app's — Terminus Power's, free on
-        // the Exchange (`PowerApp`; owner ruling 2026-12-03 — *"this
-        // doesn't feel like a player-specific concern"*).
       ],
       peers: [],
       environment: [],

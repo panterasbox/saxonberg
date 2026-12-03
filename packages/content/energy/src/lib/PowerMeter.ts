@@ -185,25 +185,25 @@ export class PowerMeter {
       feeder: typeof data.feeder === 'string' ? data.feeder : '',
       source: typeof data.source === 'string' ? data.source : '',
       band: typeof data.band === 'string' ? data.band : '',
-      ceilingW: finiteOr(data.ceilingW, 0),
+      ceilingW: PowerMeter.finiteOr(data.ceilingW, 0),
       holderKey: typeof data.holderKey === 'string' ? data.holderKey : '',
       order: Array.isArray(data.order) ? data.order.filter((x) => typeof x === 'string') : [],
       enrolled: data.enrolled === true,
       utility: typeof data.utility === 'string' ? data.utility : '',
-      names: namesOf(data.names),
-      shedSince: sinceOf(data.shedSince),
-      entries: Array.isArray(data.entries) ? data.entries.map(entryOf).filter(isEntry) : [],
-      today: dayOf(data.today),
-      shed: Array.isArray(data.shed) ? data.shed.filter(isInterval).map((x) => ({ ...x })) : [],
+      names: PowerMeter.namesOf(data.names),
+      shedSince: PowerMeter.sinceOf(data.shedSince),
+      entries: Array.isArray(data.entries) ? data.entries.map(PowerMeter.entryOf).filter(PowerMeter.isEntry) : [],
+      today: PowerMeter.dayOf(data.today),
+      shed: Array.isArray(data.shed) ? data.shed.filter(PowerMeter.isInterval).map((x) => ({ ...x })) : [],
       shedLines: Array.isArray(data.shedLines) ? data.shedLines.filter((x) => typeof x === 'string') : [],
       shedWhole: data.shedWhole === true,
       live: data.live === true,
       rate: typeof data.rate === 'number' && Number.isFinite(data.rate) ? data.rate : null,
-      lastS: finiteOr(data.lastS, 0),
+      lastS: PowerMeter.finiteOr(data.lastS, 0),
       locality: typeof data.locality === 'string' ? data.locality : '',
       seniority:
         typeof data.seniority === 'number' && Number.isFinite(data.seniority) ? data.seniority : null,
-      closed: Array.isArray(data.closed) ? data.closed.map(closedOf).filter(isClosed) : [],
+      closed: Array.isArray(data.closed) ? data.closed.map(PowerMeter.closedOf).filter(PowerMeter.isClosed) : [],
     };
   }
 
@@ -261,7 +261,7 @@ export class PowerMeter {
 
   /** Today's figures for `line` (zeros if it has drawn nothing). */
   lineToday(line: string): MeterLineDay {
-    return { ...(this.data.today[line] ?? zeroDay()) };
+    return { ...(this.data.today[line] ?? PowerMeter.zeroDay()) };
   }
 
   /** Every line with figures today. */
@@ -309,7 +309,7 @@ export class PowerMeter {
     for (const line of this.lineKeys()) {
       const kWh = ((this.isShed(line) ? cap.reliefW(line) : cap.lineW(line)) * dt) / J_PER_KWH;
       if (!(kWh > 0)) continue;
-      const day = this.data.today[line] ?? (this.data.today[line] = zeroDay());
+      const day = this.data.today[line] ?? (this.data.today[line] = PowerMeter.zeroDay());
       if (this.data.shedWhole) {
         day.shedKWh += kWh;
       } else if (this.data.shedLines.includes(line)) {
@@ -354,7 +354,7 @@ export class PowerMeter {
   cite(feeder: string, ceilingW: number, nowS: number, band?: string): void {
     this.accrue(nowS);
     this.data.feeder = feeder;
-    this.data.ceilingW = finiteOr(ceilingW, 0);
+    this.data.ceilingW = PowerMeter.finiteOr(ceilingW, 0);
     if (band !== undefined) this.data.band = band;
   }
 
@@ -711,103 +711,105 @@ export class PowerMeter {
       shedSince: { ...this.data.shedSince },
     };
   }
-}
 
-function finiteOr(v: unknown, d: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : d;
-}
+  // ---------- private helpers (folded in from module scope) ----------
 
-function zeroDay(): MeterLineDay {
-  return { kWh: 0, cost: 0, shedKWh: 0, credit: 0, creditKWh: 0, unpricedKWh: 0 };
-}
-
-function entryOf(raw: unknown): MeterEntry | null {
-  if (raw === null || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  if (typeof r.place !== 'string' || typeof r.line !== 'string') return null;
-  return {
-    place: r.place,
-    line: r.line,
-    label: typeof r.label === 'string' ? r.label : r.line,
-    count: finiteOr(r.count, 1),
-    drawW: Math.max(0, finiteOr(r.drawW, 0)),
-  };
-}
-
-function closedOf(raw: unknown): ClosedDay | null {
-  if (raw === null || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  const f = (r.figures ?? {}) as Record<string, unknown>;
-  if (typeof r.day !== 'number' || !Number.isFinite(r.day)) return null;
-  return {
-    day: r.day,
-    figures: {
-      kWh: finiteOr(f.kWh, 0),
-      cost: finiteOr(f.cost, 0),
-      shedKWh: finiteOr(f.shedKWh, 0),
-      credit: finiteOr(f.credit, 0),
-    },
-    ...(typeof r.posting === 'number' && Number.isFinite(r.posting) ? { posting: r.posting } : {}),
-  };
-}
-
-function isClosed(c: ClosedDay | null): c is ClosedDay {
-  return c !== null;
-}
-
-function isEntry(e: MeterEntry | null): e is MeterEntry {
-  return e !== null;
-}
-
-function isInterval(raw: unknown): raw is ShedInterval {
-  if (raw === null || typeof raw !== 'object') return false;
-  const r = raw as Record<string, unknown>;
-  return (
-    typeof r.fromS === 'number' &&
-    typeof r.toS === 'number' &&
-    (r.line === null || typeof r.line === 'string')
-  );
-}
-
-function dayOf(raw: unknown): Record<string, MeterLineDay> {
-  const out: Record<string, MeterLineDay> = {};
-  if (raw === null || typeof raw !== 'object') return out;
-  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (v === null || typeof v !== 'object') continue;
-    const d = v as Record<string, unknown>;
-    out[k] = {
-      kWh: finiteOr(d.kWh, 0),
-      cost: finiteOr(d.cost, 0),
-      shedKWh: finiteOr(d.shedKWh, 0),
-      creditKWh: finiteOr(d.creditKWh, 0),
-      credit: finiteOr(d.credit, 0),
-      unpricedKWh: finiteOr(d.unpricedKWh, 0),
+  private static closedOf(raw: unknown): ClosedDay | null {
+    if (raw === null || typeof raw !== 'object') return null;
+    const r = raw as Record<string, unknown>;
+    const f = (r.figures ?? {}) as Record<string, unknown>;
+    if (typeof r.day !== 'number' || !Number.isFinite(r.day)) return null;
+    return {
+      day: r.day,
+      figures: {
+        kWh: PowerMeter.finiteOr(f.kWh, 0),
+        cost: PowerMeter.finiteOr(f.cost, 0),
+        shedKWh: PowerMeter.finiteOr(f.shedKWh, 0),
+        credit: PowerMeter.finiteOr(f.credit, 0),
+      },
+      ...(typeof r.posting === 'number' && Number.isFinite(r.posting) ? { posting: r.posting } : {}),
     };
   }
-  return out;
-}
 
-function namesOf(raw: unknown): Record<string, LineName> {
-  const out: Record<string, LineName> = {};
-  if (raw === null || typeof raw !== 'object') return out;
-  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (v === null || typeof v !== 'object') continue;
-    const n = v as Record<string, unknown>;
-    if (typeof n.one !== 'string') continue;
-    out[k] = {
-      one: n.one,
-      many: typeof n.many === 'string' ? n.many : n.one,
-      words: Array.isArray(n.words) ? n.words.filter((w): w is string => typeof w === 'string') : [],
+  private static dayOf(raw: unknown): Record<string, MeterLineDay> {
+    const out: Record<string, MeterLineDay> = {};
+    if (raw === null || typeof raw !== 'object') return out;
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (v === null || typeof v !== 'object') continue;
+      const d = v as Record<string, unknown>;
+      out[k] = {
+        kWh: PowerMeter.finiteOr(d.kWh, 0),
+        cost: PowerMeter.finiteOr(d.cost, 0),
+        shedKWh: PowerMeter.finiteOr(d.shedKWh, 0),
+        creditKWh: PowerMeter.finiteOr(d.creditKWh, 0),
+        credit: PowerMeter.finiteOr(d.credit, 0),
+        unpricedKWh: PowerMeter.finiteOr(d.unpricedKWh, 0),
+      };
+    }
+    return out;
+  }
+
+  private static entryOf(raw: unknown): MeterEntry | null {
+    if (raw === null || typeof raw !== 'object') return null;
+    const r = raw as Record<string, unknown>;
+    if (typeof r.place !== 'string' || typeof r.line !== 'string') return null;
+    return {
+      place: r.place,
+      line: r.line,
+      label: typeof r.label === 'string' ? r.label : r.line,
+      count: PowerMeter.finiteOr(r.count, 1),
+      drawW: Math.max(0, PowerMeter.finiteOr(r.drawW, 0)),
     };
   }
-  return out;
-}
 
-function sinceOf(raw: unknown): Record<string, number> {
-  const out: Record<string, number> = {};
-  if (raw === null || typeof raw !== 'object') return out;
-  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+  private static finiteOr(v: unknown, d: number): number {
+    return typeof v === 'number' && Number.isFinite(v) ? v : d;
   }
-  return out;
+
+  private static isClosed(c: ClosedDay | null): c is ClosedDay {
+    return c !== null;
+  }
+
+  private static isEntry(e: MeterEntry | null): e is MeterEntry {
+    return e !== null;
+  }
+
+  private static isInterval(raw: unknown): raw is ShedInterval {
+    if (raw === null || typeof raw !== 'object') return false;
+    const r = raw as Record<string, unknown>;
+    return (
+      typeof r.fromS === 'number' &&
+      typeof r.toS === 'number' &&
+      (r.line === null || typeof r.line === 'string')
+    );
+  }
+
+  private static namesOf(raw: unknown): Record<string, LineName> {
+    const out: Record<string, LineName> = {};
+    if (raw === null || typeof raw !== 'object') return out;
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (v === null || typeof v !== 'object') continue;
+      const n = v as Record<string, unknown>;
+      if (typeof n.one !== 'string') continue;
+      out[k] = {
+        one: n.one,
+        many: typeof n.many === 'string' ? n.many : n.one,
+        words: Array.isArray(n.words) ? n.words.filter((w): w is string => typeof w === 'string') : [],
+      };
+    }
+    return out;
+  }
+
+  private static sinceOf(raw: unknown): Record<string, number> {
+    const out: Record<string, number> = {};
+    if (raw === null || typeof raw !== 'object') return out;
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+    }
+    return out;
+  }
+
+  private static zeroDay(): MeterLineDay {
+    return { kWh: 0, cost: 0, shedKWh: 0, credit: 0, creditKWh: 0, unpricedKWh: 0 };
+  }
 }

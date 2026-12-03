@@ -6,6 +6,6 @@ extends: /system/energy/thing/charger
 data:
   shortDescription: charger
   longDescription: >
-    A flat pad of grey composite the size of a saucer, its braided lead run
+    A flat pad of gray composite the size of a saucer, its braided lead run
     down behind the counter to the wall, and a small light set into one edge.
   fixedInPlace: true

@@ -81,7 +81,7 @@ export default class Utility extends Business {
   }
 
   public setMargin(value: unknown): void {
-    this.margin = nonNegative('margin', value);
+    this.margin = Utility.nonNegative('margin', value);
   }
 
   public getMargin(): number {
@@ -89,7 +89,7 @@ export default class Utility extends Business {
   }
 
   public setFlatRate(value: unknown): void {
-    this.flatRate = nonNegative('flatRate', value);
+    this.flatRate = Utility.nonNegative('flatRate', value);
   }
 
   public getFlatRate(): number {
@@ -106,7 +106,7 @@ export default class Utility extends Business {
   }
 
   public setOrder(value: unknown): void {
-    const list = stringList('order', value);
+    const list = Utility.stringList('order', value);
     const unknown = list.filter(
       (w) => !w.startsWith('/') && !(SHED_CLASSES as readonly string[]).includes(w),
     );
@@ -131,7 +131,7 @@ export default class Utility extends Business {
   }
 
   public setFeeders(value: unknown): void {
-    this.feeders = stringList('feeders', value);
+    this.feeders = Utility.stringList('feeders', value);
   }
 
   /** The keys of the trunks it serves. */
@@ -152,27 +152,29 @@ export default class Utility extends Business {
       case 'flat':
         return this.flatRate;
       case 'moving':
-        return marginalRate === null ? null : roundRate(marginalRate + this.margin);
+        return marginalRate === null ? null : Utility.roundRate(marginalRate + this.margin);
     }
   }
-}
 
-/** A rate to the ten-thousandth, so 0.03 + 0.12 reads 0.15 and not 0.15000000000000002. */
-function roundRate(r: number): number {
-  return Math.round(r * 10_000) / 10_000;
-}
+  // ---------- private helpers (folded in from module scope) ----------
 
-function nonNegative(field: string, value: unknown): number {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < 0) {
-    throw new Error(`Utility.${field}: a rate is a number of zorkmids, 0 or more (got ${String(value)})`);
+  /** A rate to the ten-thousandth, so 0.03 + 0.12 reads 0.15 and not 0.15000000000000002. */
+  private static roundRate(r: number): number {
+    return Math.round(r * 10_000) / 10_000;
   }
-  return n;
-}
 
-function stringList(field: string, value: unknown): string[] {
-  if (!Array.isArray(value) || value.some((v) => typeof v !== 'string' || v === '')) {
-    throw new Error(`Utility.${field}: a list of names (got ${JSON.stringify(value)})`);
+  private static nonNegative(field: string, value: unknown): number {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) {
+      throw new Error(`Utility.${field}: a rate is a number of zorkmids, 0 or more (got ${String(value)})`);
+    }
+    return n;
   }
-  return [...(value as string[])];
+
+  private static stringList(field: string, value: unknown): string[] {
+    if (!Array.isArray(value) || value.some((v) => typeof v !== 'string' || v === '')) {
+      throw new Error(`Utility.${field}: a list of names (got ${JSON.stringify(value)})`);
+    }
+    return [...(value as string[])];
+  }
 }

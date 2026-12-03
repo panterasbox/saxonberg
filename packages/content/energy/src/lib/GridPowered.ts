@@ -56,25 +56,6 @@ import GridCatalogue, { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 /** The mixin marker — a pack cannot add to the kernel `Mixins` registry. */
 export const GRID_POWERED_MIXIN = 'GridPoweredMixin';
 
-/** The grid catalogue if it stands — a post never stands it up. */
-function findCatalogue(): GridCatalogue | null {
-  const cat = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
-  return cat instanceof GridCatalogue ? cat : null;
-}
-
-/** The template path of the outermost place holding `s` (or `s` itself). */
-function outermostPlacePath(s: Stuff): string | null {
-  let cursor: Stuff = s;
-  const seen = new Set<string>();
-  while (MixinApi.isContainable(cursor)) {
-    const next = cursor.getContainer() as Stuff | null;
-    if (next === null || seen.has(next.stuffId)) break;
-    seen.add(next.stuffId);
-    cursor = next;
-  }
-  return cursor.getTemplatePath() ?? null;
-}
-
 /** Watts a band draws, from the dial the pack seeds — a consumer's ceiling. */
 function bandWatts(band: PowerBand): number {
   const key =
@@ -305,7 +286,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     public postDraw(): void {
       const place = this.resolveRoomPath();
       if (place === null) return;
-      const cat = this._gridCatalogue ?? findCatalogue();
+      const cat = this._gridCatalogue ?? this.findCatalogue();
       if (cat instanceof GridCatalogue) cat.postPlace(place);
     }
 
@@ -351,8 +332,8 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       this._ownSource = null;
       // ⭐ The place it left re-reads without it; the place it entered is
       // told as it resolves there (D9's "a move").
-      const left = from !== null ? outermostPlacePath(from) : null;
-      const cat = this._gridCatalogue ?? findCatalogue();
+      const left = from !== null ? this.outermostPlacePath(from) : null;
+      const cat = this._gridCatalogue ?? this.findCatalogue();
       if (left !== null && cat instanceof GridCatalogue) cat.postPlace(left);
       this.postDraw();
     }
@@ -391,6 +372,27 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         cursor = next;
       }
       return cursor !== self ? cursor.getTemplatePath() : null;
+    }
+
+    // ---------- private helpers (folded in from module scope) ----------
+
+    /** The grid catalogue if it stands — a post never stands it up. */
+    private findCatalogue(): GridCatalogue | null {
+      const cat = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
+      return cat instanceof GridCatalogue ? cat : null;
+    }
+
+    /** The template path of the outermost place holding `s` (or `s` itself). */
+    private outermostPlacePath(s: Stuff): string | null {
+      let cursor: Stuff = s;
+      const seen = new Set<string>();
+      while (MixinApi.isContainable(cursor)) {
+        const next = cursor.getContainer() as Stuff | null;
+        if (next === null || seen.has(next.stuffId)) break;
+        seen.add(next.stuffId);
+        cursor = next;
+      }
+      return cursor.getTemplatePath() ?? null;
     }
   };
 }

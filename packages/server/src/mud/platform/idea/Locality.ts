@@ -367,7 +367,7 @@ export default class Locality extends Idea {
     if (candidates.length === 0) return;
 
     // ── The goods leg (D10): what can the supply physically cover tonight?
-    // `null` = no supply named: everything is lit (envelope's behaviour).
+    // `null` = no supply named: everything is lit (envelope's behavior).
     let covered: readonly string[] | null = null;
     const supply = await this.resolveSupply();
     if (supply !== null) {
@@ -404,7 +404,7 @@ export default class Locality extends Idea {
 
   /**
    * ⭐ **This locality's treasury** — its own if it declares a government
-   * with one, else the realm's (envelope's behaviour). Walks the government
+   * with one, else the realm's (envelope's behavior). Walks the government
    * chain covering this extent's address for the first descriptor naming a
    * `treasury` Business, stands that Business up, and resolves its operating
    * account. Returns both the owner path (for `appropriate`'s source) and the

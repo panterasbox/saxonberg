@@ -300,14 +300,14 @@ export default class GridCatalogue
     this.ownSources.clear();
     this.ownReadings.clear();
     this.redispatch().catch((err: unknown) => {
-      reportProblems([`the grid could not re-plan its trunks: ${String(err)}`]);
+      GridCatalogue.reportProblems([`the grid could not re-plan its trunks: ${String(err)}`]);
     });
   }
 
   private index(): Promise<CompiledGrid> {
     const inFlight = this.loading;
     if (inFlight !== null) return inFlight;
-    const started = loadGrid().then((grid) => {
+    const started = GridCatalogue.loadGrid().then((grid) => {
       LOADED.set(this, grid);
       this.armSourceRefresh();
       return grid;
@@ -359,7 +359,7 @@ export default class GridCatalogue
     })();
     this.ticking = run;
     void run.catch((err: unknown) => {
-      reportProblems([`the hour's re-read failed: ${String(err)}`]);
+      GridCatalogue.reportProblems([`the hour's re-read failed: ${String(err)}`]);
     });
   }
 
@@ -375,12 +375,12 @@ export default class GridCatalogue
     const nowS = gridNowSeconds();
     const problems: string[] = [];
     for (const [path, source] of grid.sources) {
-      grid.readings.set(path, await readSource(path, source, nowS, problems));
+      grid.readings.set(path, await GridCatalogue.readSource(path, source, nowS, problems));
     }
     for (const [path, source] of this.ownSources) {
-      this.ownReadings.set(path, await readSource(path, source, nowS, problems));
+      this.ownReadings.set(path, await GridCatalogue.readSource(path, source, nowS, problems));
     }
-    reportProblems(problems);
+    GridCatalogue.reportProblems(problems);
     await this.redispatch();
   }
 
@@ -428,7 +428,7 @@ export default class GridCatalogue
     })();
     this.posting = run;
     void run.catch((err: unknown) => {
-      reportProblems([`a posted draw could not be metered: ${String(err)}`]);
+      GridCatalogue.reportProblems([`a posted draw could not be metered: ${String(err)}`]);
     });
   }
 
@@ -465,7 +465,7 @@ export default class GridCatalogue
   private redispatchSoon(): void {
     if (LOADED.get(this) === undefined) return;
     this.redispatch().catch((err: unknown) => {
-      reportProblems([`the grid could not re-plan its trunks: ${String(err)}`]);
+      GridCatalogue.reportProblems([`the grid could not re-plan its trunks: ${String(err)}`]);
     });
   }
 
@@ -484,9 +484,9 @@ export default class GridCatalogue
       if (path === '' || this.ownSources.has(path)) continue;
       const source = await resolveSource(path, problems);
       this.ownSources.set(path, source);
-      this.ownReadings.set(path, await readSource(path, source, nowS, problems));
+      this.ownReadings.set(path, await GridCatalogue.readSource(path, source, nowS, problems));
     }
-    reportProblems(problems);
+    GridCatalogue.reportProblems(problems);
     const byTrunk = new Map<string, DispatchPremises[]>();
     const liveOf = new Map<string, string | null>(); // extent → trunk it draws on, if live
     for (const load of loads) {
@@ -534,7 +534,7 @@ export default class GridCatalogue
         if (carried && !plan.dispatch.isShedWhole(load.extent)) continue; // the feeder carries it
         because = this.isCutAt(grid, load.feeder) ? 'cut' : carried ? 'shed' : 'dark';
       }
-      const reading = this.ownReadings.get(path) ?? (await readSource(path, null, nowS, []));
+      const reading = this.ownReadings.get(path) ?? (await GridCatalogue.readSource(path, null, nowS, []));
       // Its own posted order sheds first, with no enrollment: the source is its own.
       const dispatch = new Dispatch(
         [{ path, outputW: reading.outputW, rate: 0 }],
@@ -651,7 +651,7 @@ export default class GridCatalogue
       // @quiet not silent — said once, as a compile problem (reportProblems).
       if (!this.ledgerMissingSaid) {
         this.ledgerMissingSaid = true;
-        reportProblems([`the power ledger did not stand up: ${String(err)}`]);
+        GridCatalogue.reportProblems([`the power ledger did not stand up: ${String(err)}`]);
       }
       return null;
     }
@@ -664,7 +664,7 @@ export default class GridCatalogue
     }
     if (!this.ledgerMissingSaid) {
       this.ledgerMissingSaid = true;
-      reportProblems([`'${POWER_LEDGER_PATH}' is not the power ledger — nothing is metered`]);
+      GridCatalogue.reportProblems([`'${POWER_LEDGER_PATH}' is not the power ledger — nothing is metered`]);
     }
     return null;
   }
@@ -745,7 +745,7 @@ export default class GridCatalogue
     // the feeder read live. This way, once a clean grid caches, sync reads
     // are stably live and this never fires again (a clean grid is not
     // premature).
-    const started = loadGrid().then((next) => {
+    const started = GridCatalogue.loadGrid().then((next) => {
       if (!next.premature) LOADED.set(this, next);
       return next;
     });
@@ -768,7 +768,7 @@ export default class GridCatalogue
     if (grid === null) return false;
     const node = grid.nodes.get(nodeRef);
     if (!node || node.trunk === null) return false;
-    if (!(trunkSupplyW(grid, node.trunk) > 0)) return false;
+    if (!(GridCatalogue.trunkSupplyW(grid, node.trunk) > 0)) return false;
     for (const cut of this.cuts) {
       if (cut === nodeRef) return false;
       if (grid.downstream.get(cut)?.has(nodeRef) === true) return false;
@@ -819,7 +819,7 @@ export default class GridCatalogue
         return 'cut';
       }
     }
-    if (!(trunkSupplyW(grid, node.trunk) > 0)) return 'dry';
+    if (!(GridCatalogue.trunkSupplyW(grid, node.trunk) > 0)) return 'dry';
     if (premises !== undefined && this.shedNow.get(premises)?.whole === true) return 'overdrawn';
     return null;
   }
@@ -1015,7 +1015,7 @@ export default class GridCatalogue
           await ledger.dropStreets(gridNowSeconds());
           await this.redispatch();
         })().catch((err: unknown) => {
-          reportProblems([`the street lights could not be taken off the feeder at sunrise: ${String(err)}`]);
+          GridCatalogue.reportProblems([`the street lights could not be taken off the feeder at sunrise: ${String(err)}`]);
         });
       },
       { host: this as unknown as Stuff, tag: DAWN_TAG },
@@ -1053,6 +1053,276 @@ export default class GridCatalogue
       ],
     };
   }
+
+  // ---------- private helpers (folded in from module scope) ----------
+
+  /**
+   * ⭐ Each trunk's utility: every `Utility` row of the grid's (`rows`, read
+   * with its feeders under the grid's branch), keyed by the trunks it names
+   * in `feeders`, and stood up now — so a trunk's utility stands before its
+   * first dispatch (D13). A row that names no trunk, two rows claiming one
+   * trunk, or a trunk nobody serves is a compile problem, never a throw.
+   */
+  private static async loadUtilities(
+    rows: ReadonlyArray<{ path: string; data?: unknown }>,
+    trunks: ReadonlyMap<string, string[]>,
+    problems: string[],
+  ): Promise<Map<string, Utility | null>> {
+    const out = new Map<string, Utility | null>();
+    for (const tpl of rows) {
+      const feeders = (tpl.data as Record<string, unknown> | undefined)?.feeders;
+      if (!Array.isArray(feeders) || feeders.some((f) => typeof f !== 'string')) {
+        problems.push(`utility row '${tpl.path}' names no list of feeders`);
+        continue;
+      }
+      let utility: Utility | null = null;
+      try {
+        const inst = await StuffApi.singleton<Stuff>(tpl.path);
+        if (inst instanceof Utility) utility = inst;
+        else problems.push(`utility row '${tpl.path}' did not stand up as a utility`);
+      } catch (err) {
+        // @quiet not silent — a compile problem, printed by reportProblems.
+        problems.push(`utility '${tpl.path}' did not stand up: ${String(err)}`);
+      }
+      for (const key of feeders as string[]) {
+        if (!trunks.has(key)) {
+          problems.push(`utility '${tpl.path}' serves '${key}', which is no trunk`);
+        } else if (out.has(key)) {
+          problems.push(`two utilities serve the trunk '${key}'`);
+        } else {
+          out.set(key, utility);
+        }
+      }
+    }
+    for (const key of trunks.keys()) {
+      if (!out.has(key)) {
+        problems.push(`no utility serves the trunk '${key}' — it dispatches unserved, and nothing prices its power`);
+      }
+    }
+    // ⭐ D13: a trunk whose utility is not standing dispatches unserved — and
+    // that is RECORDED where its author sees it, never a silent bill to
+    // nobody.
+    for (const key of trunks.keys()) {
+      if ((out.get(key) ?? null) !== null) continue;
+      await DiagnosticApi.record({
+        path: GridCatalogue.rowOfUtilityFor(rows, key),
+        severity: 'warning',
+        channel: 'content-error',
+        message: `the utility for the trunk '${key}' is not standing — the trunk dispatches unserved, and nothing is billed`,
+      });
+    }
+    return out;
+  }
+
+  /** Read one source's output, rate and payee; a failed read is a problem and 0 W. */
+  private static async readSource(
+    path: string,
+    source: (Stuff & PowerSource) | null,
+    nowS: number,
+    problems: string[],
+  ): Promise<SourceReading> {
+    if (source === null) {
+      return {
+        path,
+        outputW: 0,
+        rate: 0,
+        payee: { kind: 'pen' },
+        capacityW: null,
+        label: path,
+        handle: path,
+      };
+    }
+    let outputW = 0;
+    let capacityW: number | null = null;
+    try {
+      const w = await source.outputW(nowS);
+      outputW = Number.isFinite(w) && w > 0 ? w : 0;
+      const c = await source.capacityW(nowS);
+      capacityW = c !== null && Number.isFinite(c) && c >= 0 ? c : null;
+    } catch (err) {
+      // @quiet not silent — a compile problem, printed by reportProblems.
+      problems.push(`source '${path}' could not say what it supplies: ${String(err)}`);
+    }
+    return {
+      path,
+      outputW,
+      rate: source.getRate(),
+      payee: source.powerPayee(),
+      capacityW,
+      label: source.getPresentation(),
+      handle: source.handlePhrase().definite(),
+      // A row of panels is a bank of them — *the panels … they can*.
+      plural: source instanceof SunSource,
+    };
+  }
+
+  /** The compile's own record — every problem printed, never thrown. */
+  private static reportProblems(problems: readonly string[]): void {
+    if (problems.length === 0) return;
+    // eslint-disable-next-line no-console -- the compile's own record (never a throw)
+    console.warn(`GridCatalogue: ${problems.length} feeder problem(s):\n  - ${problems.join('\n  - ')}`);
+  }
+
+  /** The utility row that names `trunk`, for a diagnostic's path. */
+  private static rowOfUtilityFor(
+    rows: ReadonlyArray<{ path: string; data?: unknown }>,
+    trunk: string,
+  ): string | null {
+    for (const row of rows) {
+      const feeders = (row.data as Record<string, unknown> | undefined)?.feeders;
+      if (Array.isArray(feeders) && feeders.includes(trunk)) return row.path;
+    }
+    return null;
+  }
+
+  /** The watts a trunk's sources are supplying, from the cache. */
+  private static trunkSupplyW(grid: CompiledGrid, trunk: string): number {
+    let w = 0;
+    for (const path of grid.trunks.get(trunk) ?? []) {
+      w += grid.readings.get(path)?.outputW ?? 0;
+    }
+    return w;
+  }
+
+  private static async loadGrid(): Promise<CompiledGrid> {
+    // ⭐ By branch, under any root (D17): a city's feeders and its utility are
+    // its own rows, read in one scan and kept by class.
+    const templates = await Template.findByPathInfix(GRID_INFIX);
+    const feeders = new Map<string, FeederDescriptor>();
+    const problems: string[] = [];
+    // ⭐ Set when an adjacency check failed because a street room was not yet
+    // resolvable (the boot-settle race), as against resolving with no matching
+    // exit — only the former warrants a recompile.
+    let premature = false;
+    for (const tpl of templates) {
+      if (tpl.class !== FEEDER_CLASS) continue;
+      const d = descriptorOf(tpl.data as Record<string, unknown>);
+      if (d === null) {
+        problems.push(`feeder row '${tpl.path}' is malformed (a key, nodes and a list of sources)`);
+        continue;
+      }
+      if (feeders.has(d.key)) {
+        problems.push(`two feeders claim the key '${d.key}'`);
+        continue;
+      }
+      feeders.set(d.key, d);
+    }
+
+    const nodes = new Map<NodeRef, CompiledNode>();
+    const nodeAt = new Map<string, NodeRef>();
+    const succ = new Map<NodeRef, NodeRef[]>();
+    const pred = new Map<NodeRef, NodeRef[]>();
+
+    // Nodes + intra-feeder edges (exit-verified).
+    for (const feeder of feeders.values()) {
+      let prev: NodeRef | null = null;
+      let prevStreet: string | null = null;
+      for (let i = 0; i < feeder.nodes.length; i++) {
+        const n = feeder.nodes[i]!;
+        const ref = `${feeder.key}:${n.name}`;
+        if (nodes.has(ref)) {
+          problems.push(`feeder '${feeder.key}' has two nodes named '${n.name}'`);
+          continue;
+        }
+        nodes.set(ref, {
+          ref,
+          feederKey: feeder.key,
+          feederName: feeder.name,
+          nodeName: n.name,
+          streetPath: n.at,
+          buried: n.buried === true,
+          trunk: null, // filled below
+          index: i,
+        });
+        nodeAt.set(n.at, ref);
+        if (prev !== null && prevStreet !== null) {
+          const { joined, readable } = await exitJoins(prevStreet, n.at);
+          if (joined) {
+            addEdge(succ, pred, prev, ref);
+          } else {
+            if (!readable) premature = true;
+            problems.push(
+              `feeder '${feeder.key}': no exit joins '${prevStreet}' and ` +
+                `'${n.at}' — a line may not leave the road; '${n.name}' and all ` +
+                `below it are unreachable`,
+            );
+          }
+        }
+        prev = ref;
+        prevStreet = n.at;
+      }
+    }
+
+    // Cross-feeder edges: a spur branches from a node of another feeder.
+    for (const feeder of feeders.values()) {
+      if (feeder.branchesFrom === null || feeder.nodes.length === 0) continue;
+      const parent = feeder.branchesFrom;
+      const child = `${feeder.key}:${feeder.nodes[0]!.name}`;
+      if (!nodes.has(parent)) {
+        problems.push(
+          `feeder '${feeder.key}' branches from '${parent}', which no feeder declares`,
+        );
+        continue;
+      }
+      addEdge(succ, pred, parent, child);
+    }
+
+    // downstream (BFS through successors) + traceUp (ancestor chain via preds).
+    const downstream = new Map<NodeRef, Set<NodeRef>>();
+    for (const ref of nodes.keys()) downstream.set(ref, bfs(ref, succ));
+    const traceUp = new Map<NodeRef, NodeRef[]>();
+    for (const ref of nodes.keys()) traceUp.set(ref, ancestorChain(ref, pred));
+
+    // trunk: propagate each trunk's key down its verified subtree, and stand up
+    // and read every source it names.
+    const trunks = new Map<string, string[]>();
+    const sources = new Map<string, (Stuff & PowerSource) | null>();
+    const readings = new Map<string, SourceReading>();
+    const nowS = gridNowSeconds();
+    for (const feeder of feeders.values()) {
+      if (feeder.sources.length === 0 || feeder.nodes.length === 0) continue;
+      if (feeder.branchesFrom !== null) {
+        problems.push(
+          `feeder '${feeder.key}' both names sources and branches from ` +
+            `'${feeder.branchesFrom}' — a spur draws on its trunk; its sources are ignored`,
+        );
+        continue;
+      }
+      trunks.set(feeder.key, [...feeder.sources]);
+      const root = `${feeder.key}:${feeder.nodes[0]!.name}`;
+      const reached = new Set<NodeRef>([root, ...(downstream.get(root) ?? [])]);
+      for (const ref of reached) {
+        const node = nodes.get(ref);
+        if (node) node.trunk = feeder.key;
+      }
+      for (const path of feeder.sources) {
+        if (sources.has(path)) continue;
+        const source = await resolveSource(path, problems);
+        sources.set(path, source);
+        readings.set(path, await GridCatalogue.readSource(path, source, nowS, problems));
+      }
+    }
+
+    const utilities = await GridCatalogue.loadUtilities(
+      templates.filter((tpl) => tpl.class === UTILITY_CLASS),
+      trunks,
+      problems,
+    );
+
+    GridCatalogue.reportProblems(problems);
+    return {
+      nodes,
+      downstream,
+      traceUp,
+      nodeAt,
+      trunks,
+      sources,
+      readings,
+      utilities,
+      problems,
+      premature,
+    };
+  }
 }
 
 /* ───────────────────────── module-private ───────────────────────── */
@@ -1088,162 +1358,6 @@ function descriptorOf(data: Record<string, unknown> | undefined): FeederDescript
         ? data.branchesFrom
         : null,
   };
-}
-
-async function loadGrid(): Promise<CompiledGrid> {
-  // ⭐ By branch, under any root (D17): a city's feeders and its utility are
-  // its own rows, read in one scan and kept by class.
-  const templates = await Template.findByPathInfix(GRID_INFIX);
-  const feeders = new Map<string, FeederDescriptor>();
-  const problems: string[] = [];
-  // ⭐ Set when an adjacency check failed because a street room was not yet
-  // resolvable (the boot-settle race), as against resolving with no matching
-  // exit — only the former warrants a recompile.
-  let premature = false;
-  for (const tpl of templates) {
-    if (tpl.class !== FEEDER_CLASS) continue;
-    const d = descriptorOf(tpl.data as Record<string, unknown>);
-    if (d === null) {
-      problems.push(`feeder row '${tpl.path}' is malformed (a key, nodes and a list of sources)`);
-      continue;
-    }
-    if (feeders.has(d.key)) {
-      problems.push(`two feeders claim the key '${d.key}'`);
-      continue;
-    }
-    feeders.set(d.key, d);
-  }
-
-  const nodes = new Map<NodeRef, CompiledNode>();
-  const nodeAt = new Map<string, NodeRef>();
-  const succ = new Map<NodeRef, NodeRef[]>();
-  const pred = new Map<NodeRef, NodeRef[]>();
-
-  // Nodes + intra-feeder edges (exit-verified).
-  for (const feeder of feeders.values()) {
-    let prev: NodeRef | null = null;
-    let prevStreet: string | null = null;
-    for (let i = 0; i < feeder.nodes.length; i++) {
-      const n = feeder.nodes[i]!;
-      const ref = `${feeder.key}:${n.name}`;
-      if (nodes.has(ref)) {
-        problems.push(`feeder '${feeder.key}' has two nodes named '${n.name}'`);
-        continue;
-      }
-      nodes.set(ref, {
-        ref,
-        feederKey: feeder.key,
-        feederName: feeder.name,
-        nodeName: n.name,
-        streetPath: n.at,
-        buried: n.buried === true,
-        trunk: null, // filled below
-        index: i,
-      });
-      nodeAt.set(n.at, ref);
-      if (prev !== null && prevStreet !== null) {
-        const { joined, readable } = await exitJoins(prevStreet, n.at);
-        if (joined) {
-          addEdge(succ, pred, prev, ref);
-        } else {
-          if (!readable) premature = true;
-          problems.push(
-            `feeder '${feeder.key}': no exit joins '${prevStreet}' and ` +
-              `'${n.at}' — a line may not leave the road; '${n.name}' and all ` +
-              `below it are unreachable`,
-          );
-        }
-      }
-      prev = ref;
-      prevStreet = n.at;
-    }
-  }
-
-  // Cross-feeder edges: a spur branches from a node of another feeder.
-  for (const feeder of feeders.values()) {
-    if (feeder.branchesFrom === null || feeder.nodes.length === 0) continue;
-    const parent = feeder.branchesFrom;
-    const child = `${feeder.key}:${feeder.nodes[0]!.name}`;
-    if (!nodes.has(parent)) {
-      problems.push(
-        `feeder '${feeder.key}' branches from '${parent}', which no feeder declares`,
-      );
-      continue;
-    }
-    addEdge(succ, pred, parent, child);
-  }
-
-  // downstream (BFS through successors) + traceUp (ancestor chain via preds).
-  const downstream = new Map<NodeRef, Set<NodeRef>>();
-  for (const ref of nodes.keys()) downstream.set(ref, bfs(ref, succ));
-  const traceUp = new Map<NodeRef, NodeRef[]>();
-  for (const ref of nodes.keys()) traceUp.set(ref, ancestorChain(ref, pred));
-
-  // trunk: propagate each trunk's key down its verified subtree, and stand up
-  // and read every source it names.
-  const trunks = new Map<string, string[]>();
-  const sources = new Map<string, (Stuff & PowerSource) | null>();
-  const readings = new Map<string, SourceReading>();
-  const nowS = gridNowSeconds();
-  for (const feeder of feeders.values()) {
-    if (feeder.sources.length === 0 || feeder.nodes.length === 0) continue;
-    if (feeder.branchesFrom !== null) {
-      problems.push(
-        `feeder '${feeder.key}' both names sources and branches from ` +
-          `'${feeder.branchesFrom}' — a spur draws on its trunk; its sources are ignored`,
-      );
-      continue;
-    }
-    trunks.set(feeder.key, [...feeder.sources]);
-    const root = `${feeder.key}:${feeder.nodes[0]!.name}`;
-    const reached = new Set<NodeRef>([root, ...(downstream.get(root) ?? [])]);
-    for (const ref of reached) {
-      const node = nodes.get(ref);
-      if (node) node.trunk = feeder.key;
-    }
-    for (const path of feeder.sources) {
-      if (sources.has(path)) continue;
-      const source = await resolveSource(path, problems);
-      sources.set(path, source);
-      readings.set(path, await readSource(path, source, nowS, problems));
-    }
-  }
-
-  const utilities = await loadUtilities(
-    templates.filter((tpl) => tpl.class === UTILITY_CLASS),
-    trunks,
-    problems,
-  );
-
-  reportProblems(problems);
-  return {
-    nodes,
-    downstream,
-    traceUp,
-    nodeAt,
-    trunks,
-    sources,
-    readings,
-    utilities,
-    problems,
-    premature,
-  };
-}
-
-/** The watts a trunk's sources are supplying, from the cache. */
-function trunkSupplyW(grid: CompiledGrid, trunk: string): number {
-  let w = 0;
-  for (const path of grid.trunks.get(trunk) ?? []) {
-    w += grid.readings.get(path)?.outputW ?? 0;
-  }
-  return w;
-}
-
-/** The compile's own record — every problem printed, never thrown. */
-function reportProblems(problems: readonly string[]): void {
-  if (problems.length === 0) return;
-  // eslint-disable-next-line no-console -- the compile's own record (never a throw)
-  console.warn(`GridCatalogue: ${problems.length} feeder problem(s):\n  - ${problems.join('\n  - ')}`);
 }
 
 /** Add a directed edge `from → to` to the successor/predecessor maps. */
@@ -1325,118 +1439,6 @@ async function resolveSource(
     return null;
   }
   return inst;
-}
-
-/** Read one source's output, rate and payee; a failed read is a problem and 0 W. */
-async function readSource(
-  path: string,
-  source: (Stuff & PowerSource) | null,
-  nowS: number,
-  problems: string[],
-): Promise<SourceReading> {
-  if (source === null) {
-    return {
-      path,
-      outputW: 0,
-      rate: 0,
-      payee: { kind: 'pen' },
-      capacityW: null,
-      label: path,
-      handle: path,
-    };
-  }
-  let outputW = 0;
-  let capacityW: number | null = null;
-  try {
-    const w = await source.outputW(nowS);
-    outputW = Number.isFinite(w) && w > 0 ? w : 0;
-    const c = await source.capacityW(nowS);
-    capacityW = c !== null && Number.isFinite(c) && c >= 0 ? c : null;
-  } catch (err) {
-    // @quiet not silent — a compile problem, printed by reportProblems.
-    problems.push(`source '${path}' could not say what it supplies: ${String(err)}`);
-  }
-  return {
-    path,
-    outputW,
-    rate: source.getRate(),
-    payee: source.powerPayee(),
-    capacityW,
-    label: source.getPresentation(),
-    handle: source.handlePhrase().definite(),
-    // A row of panels is a bank of them — *the panels … they can*.
-    plural: source instanceof SunSource,
-  };
-}
-
-/**
- * ⭐ Each trunk's utility: every `Utility` row of the grid's (`rows`, read
- * with its feeders under the grid's branch), keyed by the trunks it names
- * in `feeders`, and stood up now — so a trunk's utility stands before its
- * first dispatch (D13). A row that names no trunk, two rows claiming one
- * trunk, or a trunk nobody serves is a compile problem, never a throw.
- */
-async function loadUtilities(
-  rows: ReadonlyArray<{ path: string; data?: unknown }>,
-  trunks: ReadonlyMap<string, string[]>,
-  problems: string[],
-): Promise<Map<string, Utility | null>> {
-  const out = new Map<string, Utility | null>();
-  for (const tpl of rows) {
-    const feeders = (tpl.data as Record<string, unknown> | undefined)?.feeders;
-    if (!Array.isArray(feeders) || feeders.some((f) => typeof f !== 'string')) {
-      problems.push(`utility row '${tpl.path}' names no list of feeders`);
-      continue;
-    }
-    let utility: Utility | null = null;
-    try {
-      const inst = await StuffApi.singleton<Stuff>(tpl.path);
-      if (inst instanceof Utility) utility = inst;
-      else problems.push(`utility row '${tpl.path}' did not stand up as a utility`);
-    } catch (err) {
-      // @quiet not silent — a compile problem, printed by reportProblems.
-      problems.push(`utility '${tpl.path}' did not stand up: ${String(err)}`);
-    }
-    for (const key of feeders as string[]) {
-      if (!trunks.has(key)) {
-        problems.push(`utility '${tpl.path}' serves '${key}', which is no trunk`);
-      } else if (out.has(key)) {
-        problems.push(`two utilities serve the trunk '${key}'`);
-      } else {
-        out.set(key, utility);
-      }
-    }
-  }
-  for (const key of trunks.keys()) {
-    if (!out.has(key)) {
-      problems.push(`no utility serves the trunk '${key}' — it dispatches unserved, and nothing prices its power`);
-    }
-  }
-  // ⭐ D13: a trunk whose utility is not standing dispatches unserved — and
-  // that is RECORDED where its author sees it, never a silent bill to
-  // nobody.
-  for (const key of trunks.keys()) {
-    if ((out.get(key) ?? null) !== null) continue;
-    await DiagnosticApi.record({
-      path: rowOfUtilityFor(rows, key),
-      severity: 'warning',
-      channel: 'content-error',
-      message: `the utility for the trunk '${key}' is not standing — the trunk dispatches unserved, and nothing is billed`,
-    });
-  }
-  return out;
-}
-
-/** The utility row that names `trunk`, for a diagnostic's path. */
-function rowOfUtilityFor(
-  rows: ReadonlyArray<{ path: string; data?: unknown }>,
-  trunk: string,
-): string | null {
-  for (const row of rows) {
-    const feeders = (row.data as Record<string, unknown> | undefined)?.feeders;
-    if (Array.isArray(feeders) && feeders.includes(trunk)) return row.path;
-  }
-  return null;
 }
 
 /**

@@ -24,6 +24,7 @@
  * See [docs/subsystems/energy.md] and [docs/arcane-science.md].
  */
 
+import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
 import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
@@ -56,19 +57,19 @@ export default class ManaConverter extends ManaConverterBase {
   }
   /** Set the feed, τ an hour — an author's edit, and the drive's staging of a shortfall. */
   public setFedTauPerHour(value: number): void {
-    this.fedTauPerHour = nonNegative('fedTauPerHour', value);
+    this.fedTauPerHour = ManaConverter.nonNegative('fedTauPerHour', value);
   }
   public getRatedW(): number {
     return this.ratedW;
   }
   public setRatedW(value: number): void {
-    this.ratedW = nonNegative('ratedW', value);
+    this.ratedW = ManaConverter.nonNegative('ratedW', value);
   }
   public getEfficiency(): number {
     return this.efficiency;
   }
   public setEfficiency(value: number): void {
-    const n = nonNegative('efficiency', value);
+    const n = ManaConverter.nonNegative('efficiency', value);
     if (n > 1) throw new Error(`ManaConverter.efficiency: a share, 0 to 1 (got ${String(value)})`);
     this.efficiency = n;
   }
@@ -87,35 +88,32 @@ export default class ManaConverter extends ManaConverterBase {
   public override async supplyReport(nowS: number): Promise<SupplyReport> {
     const label = this.getPresentation();
     const w = await this.outputW(nowS);
-    const making = w > 0 ? `making ${watts(w)} of the ${watts(this.ratedW)} it can` : 'making nothing';
+    const making = w > 0 ? `making ${ManaConverter.watts(w)} of the ${ManaConverter.watts(this.ratedW)} it can` : 'making nothing';
     return {
       label,
       state: null,
-      lines: [`${sentenceCase(label)}: fed ${tau(this.fedTauPerHour)} an hour, ${making}.`],
+      lines: [`${GrammarApi.cap(label)}: fed ${ManaConverter.tau(this.fedTauPerHour)} an hour, ${making}.`],
     };
   }
-}
 
-/** Watts in the unit a person would say — *380 W*, *2 kW*. */
-function watts(w: number): string {
-  return w >= 1000 ? `${Number((w / 1000).toFixed(1))} kW` : `${Math.round(w)} W`;
-}
+  // ---------- private helpers (folded in from module scope) ----------
 
-/** A feed in the unit a person would say — *900 τ*, *3.4 kτ*. */
-function tau(t: number): string {
-  return t >= 1000 ? `${Number((t / 1000).toFixed(1))} kτ` : `${Math.round(t)} τ`;
-}
-
-/** The label with its first letter raised, to open a sentence. */
-function sentenceCase(s: string): string {
-  return s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-}
-
-/** A field that is a number, 0 or more — or a throw naming it. */
-function nonNegative(field: string, value: unknown): number {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < 0) {
-    throw new Error(`ManaConverter.${field}: a number, 0 or more (got ${String(value)})`);
+  /** Watts in the unit a person would say — *380 W*, *2 kW*. */
+  private static watts(w: number): string {
+    return w >= 1000 ? `${Number((w / 1000).toFixed(1))} kW` : `${Math.round(w)} W`;
   }
-  return n;
+
+  /** A feed in the unit a person would say — *900 τ*, *3.4 kτ*. */
+  private static tau(t: number): string {
+    return t >= 1000 ? `${Number((t / 1000).toFixed(1))} kτ` : `${Math.round(t)} τ`;
+  }
+
+  /** A field that is a number, 0 or more — or a throw naming it. */
+  private static nonNegative(field: string, value: unknown): number {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) {
+      throw new Error(`ManaConverter.${field}: a number, 0 or more (got ${String(value)})`);
+    }
+    return n;
+  }
 }
