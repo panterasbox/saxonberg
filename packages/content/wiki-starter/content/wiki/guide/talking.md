@@ -43,7 +43,7 @@ the phone is off or out of charge — it waits and goes when it can.
 ## If someone is bothering you {#if-someone-is-bothering-you}
 
 - `contacts ignore <name>` — you stop hearing them. They aren't told.
-- `contacts block <name>` — they can't message or emote at you.
+- `contacts block <name>` — they can't message you or emote at you from elsewhere; to them, you're simply not around.
 - `conduct report <name>` — tells the moderators. `conduct` shows the house rules — they're short.
 
 Next: [[guide:getting-around|Getting around]].
