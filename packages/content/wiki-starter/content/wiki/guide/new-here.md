@@ -11,7 +11,7 @@ related:
 ---
 # New here {#new-here}
 
-You've just arrived in **the lounge** — the front door of Saxonberg. Everyone starts here, and there's no rush. This
+You've just arrived in **the Pantera's Box Lounge** — the front door of Pantera's Box. Everyone starts here, and there's no rush. This
 page and the four after it take about ten minutes and cover everything you need to find your way.
 
 ## Where you are {#where-you-are}
