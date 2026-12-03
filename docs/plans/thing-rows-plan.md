@@ -784,6 +784,10 @@ that was relying on being a thermos: fix the content's cellar, never restore the
 
 ### W2 — kernel renames (pure)
 
+**✅ Done 227d66a96b.** `rows:diff --class-map` (12 entries) vs the post-W1 dump: 3,214 rows, zero differences
+(61 without the map); old-name gate zero. Rewritten by a scratchpad script that resolves every import specifier
+exactly; doc mentions in backticks followed the class (fishing's `Trap` left for W3). ⚠ display.md already names a
+*retired* `/platform/thing/Screen` (the unrowed wall TV): the name is reused; the sweep may want that line reworded.
 *D3.* `Bottle`→`Package` · `Forge`→`Firebox` (twin) · `Firewood`→`Fuel` · `equipment/PortableLight`→`ColdLight`
 · `Chair`→`Furniture` · `FoldingChair`→`FoldingFurniture` · `Trap`→`Hazard` · `Paddle`→`HandSign` ·
 `Tablet`→`Screen` · `equipment/Handcart`→`Cart` · `PlantableCrop`→`SeedCrop` · `PermanentBed`→`KeptGardenBed`.
