@@ -21,7 +21,6 @@ data:
   _address: terminus/delight-valley/crossroads
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 600
-  ambientColorTemperature: 5800
   longDescription: |
     Two roads meet. The one you came up runs on south into the farming valley; the one across it comes down out of the eastern hills and goes on west towards the pass. There is a deep ditch on the inside of the angle, cut to take the water off both of them, and it has been maintained.
 

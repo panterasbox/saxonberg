@@ -3,11 +3,8 @@
 # exit is declared explicitly here, the `up` on the hall). The terminal clerk
 # works here; `props` stands the clerk NPC up on hydrate, and the clerk's
 # onCreate stands up the city-budget Business (Phase 4). Generic room.
-class: /platform/place/Hall
+extends: /world/terminus/terminal/place/premises
 data:
-  # (rubber build) The terminal's brick and slate — what it is made of.
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.35 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
   shortDescription: Terminus ticket office
   keywords: [office, terminus, ticket]
   register: definite

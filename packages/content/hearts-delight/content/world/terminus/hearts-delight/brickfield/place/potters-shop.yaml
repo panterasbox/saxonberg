@@ -20,7 +20,6 @@ data:
   ambientSource: sky
   ambientOpening: door
   ambientIntensity: 10000
-  ambientColorTemperature: 5400
   enclosure:
     material: /stuff/idea/material/ceramic/brick
     thicknessM: 0.23

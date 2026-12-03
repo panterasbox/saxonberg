@@ -176,6 +176,8 @@ export function census(): Census {
   let rows = 0;
   for (const [path, row] of effective) {
     if (!composesMixin(row.class, "AtmosphericMixin", sources, ATMOSPHERIC)) continue;
+    // A kind (a construction kind, a premises row) is no place (place-rows).
+    if (idx.rows.get(path)?.raw.abstract === true) continue;
     rows++;
     const biome = row.data._biomePath;
     if (typeof biome === "string" && isSky(biome)) continue;

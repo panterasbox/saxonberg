@@ -41,6 +41,35 @@ an `ExitableVessel`
 (its own material all round, or `none` for an open boat), a `Hive`, a
 `ColdStore`, a `SealedCellar` (a metre of granite over it too).
 
+### ⭐ Construction kinds and premises rows — say it once (place-rows build)
+
+A row states only what is its own ([templates.md § A row states only
+what is its own](templates.md)), so walls and roof are usually
+**inherited**:
+
+- **A construction kind** is an abstract row in the commons,
+  `/stuff/place/<kind>`, class `Location`, that states `enclosure:` and
+  `roof:` and nothing else — a way of building, never a building:
+  `open-ground` (none · none — a yard, a riverbank, a reach of water; it
+  is about walls and roof, not what you stand on, which is
+  [ground.md](ground.md)'s), `brick-and-slate` (brick 0.23 · slate 0.01),
+  `thick-brick-and-slate` (brick 0.35 · slate 0.02), `timber-shed` (pine
+  0.03 · pine 0.03), `stone-steading` (granite 0.45 · no roof, as found),
+  `sawdust-packed` (sawdust 0.4 · 0.4), `granite-and-slate` (granite 0.4 ·
+  slate 0.01). A kind carries no window, no biome and no words. A new kind
+  earns its place by three or more rows in two or more directories stating
+  its exact pair, and is named for what it is built of.
+- **A premises row** is one building's parent: `<venue>/place/premises`,
+  abstract, extending its kind, stating its rooms' class and what **every**
+  room under it has (a shared window, its address). It is **not a
+  Structure**: a `Building` row holds membership and storeys; a premises
+  row holds what the rooms state alike, and the two share no field. Ships
+  have none — a ship is a Structure, not a building.
+- ⚠ **An abstract row is never a place**: no node in the location graph,
+  no room a plan follows, refused by `clone` (`abstract-row`). The graph
+  registry, `lint:location-graph`, `lint:light-sources`, `lint:ground` and
+  `lint:biome-sky` all skip it.
+
 ## A structure is a set of places — and made of materials, as an Idea is
 
 A `Structure` row says which places are its members (an `extent` prefix)

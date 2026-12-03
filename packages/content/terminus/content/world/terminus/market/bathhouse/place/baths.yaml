@@ -1,15 +1,10 @@
 # The baths — the copper and the tubs (cleanliness D28). `order bath` and
 # the attendant fills one from the copper; or fill one yourself and
 # `bathe` in it.
+extends: /world/terminus/market/bathhouse/place/premises
 class: /platform/place/PersistentHall
 data:
   coords: { x: 0, y: 1, z: 0 }
-  # ⭐ Daylight through the high windows (the light-sources rule).
-  # What it is made of (rubber's construction: walls and roof).
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
-  ambientSource: sky
-  ambientOpening: windows
   shortDescription: baths
   keywords: [baths, bath-room, tubs, steam]
   register: definite

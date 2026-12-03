@@ -72,6 +72,13 @@ one dorm room reading as found in all forty —
   inbound stub: `pointingAt(place)` already answers which copies join a
   place.
 
+⚠ **An abstract row is never a node** (place-rows, 2026-12-01) — a
+construction kind or a building's premises is a parent rows extend, and
+its class would otherwise make it a place. `locationRows()` skips it,
+`projectRow()` removes any node it had, and `lint:location-graph` skips
+it, so an exit naming one is `dangling-destination`. The warming hut, a
+kind since cast-in-winter, was wrongly a node until then.
+
 ⚠ **Everything else is a KIND**, minted many times through a warren or
 a programme, and is deliberately **absent**. A holding's interior is
 somebody's house behind a gate; until it stands, the gate is all the graph

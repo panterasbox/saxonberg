@@ -17,7 +17,6 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/woodland
   # A clearing — more open than the ride, the canopy cut back off the fire.
   ambientIntensity: 5000
-  ambientColorTemperature: 5600
   longDescription: |
     A clearing cut back off the ride, the trees kept at a distance from the fire. A stone furnace stands in the middle of it with its glory hole glowing, a marver slab beside it worn smooth, and blowpipes stood in a rack. Baskets of charcoal are stacked under a lean-to out of the weather, with lime and ash beside them.
 

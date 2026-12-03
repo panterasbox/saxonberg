@@ -7,7 +7,6 @@ data:
   register: definite
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 60000
-  ambientColorTemperature: 5800
   longDescription: |
     Bare black rock and grey ash, warm underfoot, climbing toward a broken cone that breathes a lazy plume of white into the sky. Below, the whole island lies spread out green to the sea. A yellow-crusted hollow steams a little way along the slope.
   coords: { x: 1, y: 3, z: 2 }
