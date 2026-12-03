@@ -308,3 +308,6 @@ here is one the plan must account for.
 | an import | `StockLine` with no `from` (free clone), `importBackstop` (a posted price, nobody paid) | **genuinely new** for power: the first import with a money leg |
 | a price list | `Tariff` (service price list, shared settlement with `Menu`) | **not reused**: a utility's rate is one posted number; the name stays clear |
 | money's unit | `Currency.renderMinor` (a minor unit = a zorkmid) | **generalize**: minor = a hundredth; one sweep of authored amounts |
+| a measurement shown to its subject | measurement.md's mirror (the Mara/Aletheia property); fridge-design-pack Part 4 | **reuse** the doctrine: the per-appliance breakdown is the holder's only |
+| a holder's posted order | the street-lighting seniority quota; the lounge's TVs → lights → cooler (daves-bar-slate) | **generalize**: one posted order rule for a premises on the grid and one on its own source |
+| automation of a home | player scripting (`def`/`do`, game-time coroutines) | **reuse**: no engine automation |
