@@ -16,6 +16,7 @@ data:
     parcel: /world/terminus
   positions:
     - key: harbor
+      hiring: on-the-spot
       noun: pilot
       label: keeping the harbor works
       wageRate: 4
@@ -36,6 +37,7 @@ data:
       kit:
         - /stuff/thing/clothes/field-jacket
     - key: harbormaster
+      hiring: on-the-spot
       noun: harbormaster
       label: keeping the harbor's book
       wageRate: 4

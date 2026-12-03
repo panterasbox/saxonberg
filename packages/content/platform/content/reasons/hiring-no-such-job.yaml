@@ -1,0 +1,8 @@
+# `job apply <ad> --for <position>` naming no job on that ad (hiring W2).
+# Modeled on the transcript (G8).
+facts:
+  what: text
+  ad: text
+  jobs: text
+says: "{{ ad }} has no job '{{ what }}' — its jobs: {{ jobs }}."
+topic: shell.error

@@ -1,0 +1,12 @@
+# Market Street hands (hiring W2) — one ad for a job at each of two shops:
+# the chandlery's runner and the tannery's hand. Each employer sees and
+# decides only its own job. ⚠ TEST-ONLY.
+title: Market Street hands
+lines:
+  - Two shops on the market street want a pair of hands between them.
+postedBy: /world/testbed/idea/chandlery
+jobs:
+  - { organization: /world/testbed/idea/chandlery, position: runner }
+  - { organization: /world/testbed/idea/tannery, position: hand }
+questions:
+  - { ask: "Which days can you work?" }

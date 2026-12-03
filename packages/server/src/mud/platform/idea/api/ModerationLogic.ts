@@ -398,9 +398,13 @@ async function coveringGrant(
   return new Refusal('moderation-out-of-reach', { act, where: node.label() });
 }
 
-/** ⭐ The pool-of-one judiciary (Art. XI), asked in ONE place — the Court build replaces it. */
+/**
+ * ⭐ The judge, asked in ONE place: the jury pool (courts-slate — the
+ * anti-office; no seat judges). Today it is the founding pool of one; the
+ * Courts build replaces `CompactApi.inJuryPool`'s body, not this.
+ */
 async function mayJudge(actor: Stuff): Promise<boolean> {
-  return CompactApi.isFounder(actor);
+  return CompactApi.inJuryPool(actor);
 }
 
 /* ─────────────────────────── the record ───────────────────────────── */

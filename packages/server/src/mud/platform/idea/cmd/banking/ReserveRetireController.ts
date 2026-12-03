@@ -37,7 +37,7 @@ export default class ReserveRetireController extends BankingControllerBase<Reser
     // `from` is the view's own word (type: enum) — the binder held it.
     const reason = (model.reason ?? "").trim().replace(/^["']|["']$/g, "");
     if (!reason) return this.refuse(context, new Refusal("reserve-no-reason"));
-    const target = ReserveRetireController.resolvePayee(model.target ?? "");
+    const target = await ReserveRetireController.resolvePayee(model.target ?? "");
     if (!target) {
       return this.refuse(context, new Refusal("reserve-no-target", { target: model.target ?? "" }));
     }

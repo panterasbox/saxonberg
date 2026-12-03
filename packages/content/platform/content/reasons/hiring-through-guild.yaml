@@ -1,0 +1,9 @@
+# `job apply for <position>` at a seat that hires members of a guild
+# (hiring W2, D3) — the transcript's words.
+facts:
+  position: text
+  organization: text
+  guild: text
+  ad: text?
+says: "{{ position | cap }} at {{ organization }} hires members of {{ guild }}{% if ad %} — apply to join: {{ ad }} (`job ads` shows its number){% endif %}."
+topic: shell.error

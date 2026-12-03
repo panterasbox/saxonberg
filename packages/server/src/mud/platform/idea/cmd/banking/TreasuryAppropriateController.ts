@@ -30,7 +30,7 @@ export default class TreasuryAppropriateController extends BankingControllerBase
       return;
     }
     // `to` is the view's own word (type: enum) — the binder held it.
-    const target = TreasuryAppropriateController.resolvePayee(model.target ?? "");
+    const target = await TreasuryAppropriateController.resolvePayee(model.target ?? "");
     if (!target) {
       MessageApi.scene(giver)
         .topic(TOPIC)

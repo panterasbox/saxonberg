@@ -1,6 +1,6 @@
 verbs: [house]
 category: banking
-description: "The house app — book / pnl / payroll / roster / appoint / dismiss / draw / par / price / stock / freight / traffic"
+description: "The house app — book / pnl / payroll / roster / appoint / dismiss / draw / applications / application / decline / par / price / stock / freight / traffic"
 opens_card: stock
 help: |
   The house app, for whoever keeps the house: a position held there or
@@ -86,6 +86,11 @@ subcommands:
       taken on at the bore, out of whoever has walked up to it, and
       this is that.
 
+      ⭐ A seat that **requires** something — completed gigs, a band, or
+      membership of a guild — refuses anybody who lacks it. Appointing
+      somebody who applied closes their application for that job as
+      appointed; they are told.
+
       ⚠ `house appoint` reaches anybody standing in front of you, online or
       not. Somebody who wants the job themselves does not need you at
       all: `job apply for <position> at <organization>` and `clock on`.
@@ -169,6 +174,76 @@ subcommands:
       - at
       validators:
       - /lib/command/validators/mustHoldAppointingAuthority
+  # ⭐⭐ Hiring's authority side (hiring W3): what waits on the jobs you
+  # appoint for, one application, and a decline. `house appoint` is the
+  # other decision. Subcommands of the house's book — no new verb.
+  applications:
+    description: What applications wait on the jobs you appoint for
+    controller: /platform/idea/cmd/banking/HouseApplicationsController
+    help: |
+      The applications waiting on jobs you appoint for: the number of each,
+      who applied, the ad it came through, the jobs of yours they ticked,
+      and when. Only your jobs — an application for several employers'
+      jobs shows you yours and nothing of the others'.
+
+      `house applications at <organization>` reads one organization's.
+
+      Read one with `house application <#>`; decide it with `house appoint`
+      or `house decline`.
+    examples:
+    - cmd: house applications
+      note: What is waiting for me?
+    - cmd: house applications at /compact/constabulary
+      note: Only the Constabulary's
+    args:
+    - name: organization
+      type: string
+      required: false
+      prepositions:
+      - at
+      validators:
+      - /lib/command/validators/mustHoldAppointingAuthority
+  application:
+    description: Read one application — the jobs of yours on it and the answers
+    controller: /platform/idea/cmd/banking/HouseApplicationController
+    help: |
+      Read application <#>: who applied, through which ad, the jobs of
+      yours they ticked and where each stands, the answers to the shared
+      questions and to your jobs' own. Never another employer's job.
+    examples:
+    - cmd: house application 3
+      note: Read application 3
+    args:
+    - name: application
+      type: string
+      required: true
+  decline:
+    description: Decline an application's jobs at your employers
+    controller: /platform/idea/cmd/banking/HouseDeclineController
+    help: |
+      Decline application <#> for the jobs of yours on it, or one of them
+      with `--for <position>`. `--note <text>` is a note the applicant
+      reads; without one they are told only that it was declined. A
+      decline is not a sanction — they may apply again.
+    examples:
+    - cmd: house decline 4 --note "Come back when you've moderated somewhere for a few months."
+      note: Decline with a note
+    - cmd: house decline 3 --for porter
+      note: Decline only the porter job
+    validators:
+    - /lib/command/validators/requiresConscious
+    args:
+    - name: application
+      type: string
+      required: true
+    options:
+      for:
+        type: string
+        field: position
+        description: "Decline only this job."
+      note:
+        type: string
+        description: "A note the applicant reads."
   draw:
     description: Draw money from your business into your own account
     controller: /platform/idea/cmd/banking/HouseDrawController
@@ -281,6 +356,28 @@ subcommands:
   roster:
     description: "The chart: every position, who holds it, on shift or not, or `vacant`"
     controller: /platform/idea/cmd/banking/HouseRosterController
+    help: |
+      The chart of the house you keep: every position, who holds it and
+      whether they are on shift — or `vacant`.
+
+      ⭐ `house roster at <organization>` reads a named one. For a
+      **guild** — an organization whose seat is membership — it is the
+      members: each one, since when, and the kinds of work they said they
+      want when they applied. A member who is signed out is still on it.
+      A guild's roster is read by its members and by whoever appoints for
+      an employer that hires members of it; an organization's own chart,
+      by those who keep it or hold a seat there.
+    examples:
+    - cmd: house roster
+      note: The chart of the house you keep here
+    - cmd: house roster at the-moderators-guild
+      note: A guild's members, and what each said they want
+    args:
+    - name: organization
+      type: string
+      required: false
+      prepositions:
+      - at
   stock:
     description: "The live stock sheet — the rail against par"
     controller: /trade/shopkeeping/idea/cmd/banking/HouseStockController

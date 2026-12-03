@@ -575,6 +575,16 @@ export class PromptLogic extends ApiLogic {
     if (!record) return;
     if (record.interactive !== interactive) return; // tampered
 
+    // ⭐ An empty answer to a text prompt is meaningful only to a prompt
+    // that can judge it (hiring audit): with no `validate` the prompt stays
+    // alive and nothing is delivered — the behavior before the client
+    // learned to send `''` — while a prompt WITH one gets the empty string
+    // and decides (an optional question accepts it, a required one
+    // re-asks with its own message). The server decides; the bar sends.
+    if (record.kind === 'text' && payload.response === '' && !record.validate) {
+      return;
+    }
+
     let typed: unknown;
     switch (record.kind) {
       case 'choice':

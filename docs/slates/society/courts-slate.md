@@ -25,6 +25,9 @@
 > filing fee and the baseless-filing rule · the courthouse in Terminus ·
 > appeal to the parent jurisdiction
 > **Size:** a build
+> **2026-12-02 (hiring review):** `CompactApi.inJuryPool` exists as the
+> founding pool of one and moderation's judge asks it — the Courts build
+> replaces its body.
 
 > **Captured 2026-09-18**, out of the institutions conversation. It
 > re-grounds the 2026-07-11 judiciary design (the pool as the anti-office;

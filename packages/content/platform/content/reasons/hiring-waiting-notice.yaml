@@ -1,0 +1,7 @@
+# Told at sign-in to a person who appoints for jobs with applications
+# waiting that they have not been told of (hiring D5) — once, then marked.
+# The transcript's words.
+facts:
+  count: number
+says: "{{ count }} {% if count == 1 %}application is{% else %}applications are{% endif %} waiting for you. (`house applications`)"
+topic: system

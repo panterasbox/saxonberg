@@ -19,6 +19,7 @@ data:
     parcel: /world/terminus/hearts-delight
   positions:
     - key: warden
+      hiring: on-the-spot
       noun: warden
       label: keeping the valley's ways lit
       wageRate: 3

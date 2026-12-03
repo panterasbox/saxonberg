@@ -1,0 +1,11 @@
+# The Lamplighters' Guild's ad (hiring W6) — read from anywhere (`realm: ooc`,
+# agreeing with its poster), for the guild's one `member` seat, which is
+# full: the ad is closed, so neither `job ads` nor the front page lists it.
+# ⚠ TEST-ONLY.
+title: Lamplighters' Guild
+lines:
+  - The guild keeps the testbed's lamps; it has room for one member.
+postedBy: /world/testbed/idea/lamplighters-guild
+realm: ooc
+jobs:
+  - { organization: /world/testbed/idea/lamplighters-guild, position: member }

@@ -24,6 +24,7 @@ data:
     parcel: /world/terminus/registry
   positions:
     - key: registrar
+      hiring: on-the-spot
       noun: registrar
       label: keeping the city registry
       wageRate: 4
@@ -31,6 +32,7 @@ data:
       kit:
         - /stuff/thing/clothes/blazer
     - key: magistrate
+      hiring: on-the-spot
       noun: magistrate
       label: sitting as Magistrate of Terminus
       wageRate: 6
@@ -38,6 +40,7 @@ data:
     # names this position; ⚠ a seat whose positionKey is not on this chart
     # resolves and matches nobody, silently.
     - key: gauger
+      hiring: on-the-spot
       noun: gauger
       label: gauging casks of record for the city
       wageRate: 4

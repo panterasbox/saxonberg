@@ -1,0 +1,11 @@
+# The person lacks the gigs or the band a seat requires (hiring W2, D3) —
+# membership is `hiring-not-member`. Modeled on the transcript's appoint
+# refusal (G8); `asks` is the clause, `held` what the person has.
+facts:
+  who: text
+  position: text
+  organization: text
+  asks: text
+  held: text?
+says: "{{ who }} can't be {{ position }} at {{ organization }}: it {{ asks }}{% if held %}; {{ held }}{% endif %}."
+topic: shell.error

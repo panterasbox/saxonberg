@@ -40,6 +40,12 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Hiring (2026-12-01).**
+ *   - `Hire.*` — level 0. An out-of-fiction record (`hires`: an application
+ *     or an appointment); nothing in it is discovered by playing, so there is
+ *     no spoiler to tag. Who may READ a row is a privacy question answered
+ *     by the authority gate on every read (employment.md, hiring D4), and the
+ *     front page's projection carries no name, answer or number (D15).
  * **Moderation go-live (2026-11-30).**
  *   - `ModerationEvent.*` and `AccountAddress.*` — level 0. Both are
  *     out-of-fiction records (`moderation_events`, `account_addresses`);

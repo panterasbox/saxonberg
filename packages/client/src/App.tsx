@@ -17,7 +17,7 @@ import {
 } from "./store/index";
 import { registerReactionHandlers } from "./store/reactionActions";
 import { registerForumHandlers } from "./store/forumActions";
-import { withDoor, rememberProvider } from "./services/arrival";
+import { withDoor, rememberProvider, captureAdIntent, takeAdIntent } from "./services/arrival";
 import { StreamPlayer } from "./components/embed/StreamPlayer";
 import { SERVER_URL, WS_URL } from "./config";
 import { websocketClient } from "./services/websocket";
@@ -361,6 +361,9 @@ function App() {
   }, []);
 
   useEffect(() => {
+    // ⭐ The ad a front-page link named (hiring D16), kept before anything
+    // else reads the address bar — it survives sign-in and enrollment.
+    captureAdIntent();
     // Check auth status on mount
     checkAuthStatus();
 
@@ -382,6 +385,15 @@ function App() {
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
+
+  useEffect(() => {
+    // ⭐ On the first entry into the world, the ad a link named is read
+    // once (hiring D16): `job ad <path>`, then forgotten. A visitor already
+    // signed in arrives here with no round trip — the same code.
+    if (connectionPhase !== "in-world") return;
+    const ad = takeAdIntent();
+    if (ad) websocketClient.sendCommand(`job ad ${ad}`);
+  }, [connectionPhase]);
 
   useEffect(() => {
     // Connect to WebSocket when authenticated. The builder layout (the

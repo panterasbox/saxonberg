@@ -863,7 +863,19 @@ async function appropriateImpl(
     await reconcilePerpetualImpl(amount.currency);
     treasury = await treasuryAccountIdImpl(amount.currency);
   }
-  const owned = await accountsOfImpl(toOwnerKey);
+  let owned = await accountsOfImpl(toOwnerKey);
+  if (owned.length === 0) {
+    // ⭐ A business that has never traded has no account yet: open it by
+    // the shipped door — its authored `banksAt`, and the opening advance a
+    // history-less account is owed (hiring D12) — before the leg, rather
+    // than refusing the money. The key is the business's identity path.
+    const payee = StuffApi.findByIdentityPath(toOwnerKey).find((s) => !s.isDestroyed());
+    if (payee && MixinApi.isBusiness(payee) && payee.getBanksAt()) {
+      const { EmploymentApi } = await import("../../../api/employment");
+      await EmploymentApi.operatingAccountOf(payee);
+      owned = await accountsOfImpl(toOwnerKey);
+    }
+  }
   const to = (owned.find((a) => a.isPrimary) ?? owned[0])?.accountId ?? null;
   if (!to) {
     throw new Error(`BankingLogic.appropriate: ${toOwnerKey} has no account to receive into`);

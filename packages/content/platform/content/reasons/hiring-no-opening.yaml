@@ -1,0 +1,7 @@
+# Applying through an ad for a job whose places are all filled (hiring W2,
+# G14). Modeled on the transcript (G8).
+facts:
+  position: text
+  organization: text
+says: "{{ position | cap }} at {{ organization }} has no opening."
+topic: shell.error
