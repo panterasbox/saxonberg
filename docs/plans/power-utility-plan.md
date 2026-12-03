@@ -791,6 +791,22 @@ a backup and a pole to `sever`.
 own-source premises sheds its own order with no utility; a backup carries a premises through a cut and a
 whole-premises shed, and hands back on `splice`.
 *Commit:* `feat(energy): wind, sun and the mana converter; a premises may run on its own source`.
+✅ **Done — `b75eae5023`, `e557ded336` (the owner's fixups) and `9e073e3eee` (W5).** Fixups: **template-scans
+folded with no rise** — Terminus's feeders and utility now live at `/world/terminus/idea/grid/`, which
+`GridCatalogue` reads once, keeping rows by class; the keeper roster joined `ReadingCatalogue` (one warm over
+`/idea/reading/` and `/idea/meter/`, `meterKeeper(kind)` on use). **House book's power legs:** a leg carries a
+payee-side memo (`payTerms`' last argument; `memoFor(account)`), `BankingApi.latestDayOf(account, category)`
+picks the most recent settle's legs, `LedgerEntry.bookLineFor` words them; a source's pay is now a `utility`
+leg (no longer `cogs`). The carried credit: `MeterView.credit`. W5: wind reads `BiomeApi.resolveWindFor`, sky
+exposure `exposureOf(place).skyLightFraction()`, the sun's angle `CelestialApi.sunAltitude`; an own-source
+premises still declares a posture (the D6 cap); kWh on a backup are counted as `unpricedKWh`; the converter,
+like the flow pin, needs the drive to stage the grid's `invalidateCache`. Test world: a lane with
+`testbed-line` (windmill, panels, converter, Testbed Power, a pole), `/world/testbed/place/cottage` on its own
+converter (the transcript's *cellar*), `/world/testbed/place/clinic` with a 2 kW converter named *generator* as
+backup; `test-fixtures` depends on energy and arcana. **Wordings beyond the transcript, for the owner at the
+MR:** panel sky words (*overcast sky*, *fog*, *rain*, *a storm*, *snow*); a windmill above cut-out *wind at N
+m/s here, making nothing.*; backup reasons *the line is dark* / *shed by <utility>*; an own source shed or dark
+reads *Drawing nothing.*; panels always *they can*.
 
 **W6 — Terminus, the docs, the drive.** Content (terminus pack unless noted): the intertie fixture in the
 goods yards (lit; `look` by day and night — R5) on `terminus-main`'s `sources`; the dam's `rate` 0.03;
