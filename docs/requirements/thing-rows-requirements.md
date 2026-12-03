@@ -247,6 +247,7 @@ Each of these is a mechanism, not a class, and each is recorded in row-compositi
 
 Decided by lens, with the limb named. ⚖ marks the owner's ruling.
 
+- ⚖ **The names in the taxonomy, both naming rules and `Package` beside `Packet`, are approved** (2026-12-03: *"names are fine"*).
 - ⚖ **One taxonomy, once, aggressively** (2026-12-02): behavior changes are in scope when they make a class honest.
 - ⚖ **A value every row of a class states moves to the class** (fork (a), 2026-12-02): mechanics only, on classes of three or more rows.
 - **Thing's per-individual fields** are measurements (mass, dimensions and shape, interior capacity and amount, quantity, length), material (its own and what it holds), a lamp's light and burn numbers, fuel capacity, price, and a plant's growth values. `lit:` stays authored on every burner. *Lens 1: what a thing weighs and is made of is what it is.*
