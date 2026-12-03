@@ -596,7 +596,7 @@ export default class GridCatalogue
       const servedBy =
         node === undefined || node.trunk === null
           ? ''
-          : (grid.utilities.get(node.trunk)?.getTemplatePath() ?? '');
+          : (grid.utilities.get(node.trunk)?.getIdentityPath() ?? '');
       ledger.price(extent, live, live ? plan.rate : null, nowS);
       ledger.serve(
         extent,

@@ -348,10 +348,12 @@ export default class LedgerEntry extends Document implements BeatSource {
   /** A party as a counterparty is named: its presentation (*Terminus Power*), or its path's leaf. */
   private static async partyName(party: string): Promise<string> {
     if (party === "") return party;
-    let at = StuffApi.findByTemplatePath(party) ?? null;
-    if (at === null && (await Template.findByPath(party)) !== null) {
-      at = await StuffApi.singleton(party).catch(() => null);
-    }
+    // A party with a row stands up by it; one with none (minted) is named
+    // if it is live.
+    const at =
+      (await Template.findByPath(party)) !== null
+        ? await StuffApi.singleton(party).catch(() => null)
+        : (StuffApi.findByTemplatePath(party) ?? null);
     return at?.getPresentation() ?? (party.split("/").pop() ?? party);
   }
 
