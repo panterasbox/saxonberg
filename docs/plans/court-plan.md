@@ -366,6 +366,15 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   `lapsed` with its marks set (history, not news). `ModerationApi.appeals()` (gated to `CourtLogic`) is the read
   adoption needs — the one static beyond the plan's surface table.
 
+- **D21 — The rate is a pure read, but adopts the old appeals first** (W3). `reversalRates` lapses nothing (a lapse
+  moves no count: every case is *taken to court* in any state), so the anonymous web read writes no lapse. It does run
+  `adoptAppeals` (D9, once per process): an adopted appeal is an act taken to court, and a rate read before the court's
+  first use would leave it out. Each case's seat words come from `ModerationApi.holdFacts` — the folded act's
+  `seatLabel()`, the same words the log's court row uses — one read per case.
+- **D22 — The web words the rate itself** (W3): `/rates` serves the seat and two counts (a frozen projection), and
+  `ModerationLog.tsx` writes *a constable — 12 acts taken to court · 3 reversed or changed* with the row's plural rule
+  (*1 act*). The rates list has no heading — the surface gives none.
+
 ---
 
 ## ⭐⭐ Host placement
@@ -557,6 +566,13 @@ accused. Implements D12.
   statement can appear); route tests.
 - **Acceptance:** drive steps 6 (log half), 17.
 - **Commit:** `feat(court): the public log shows the court's outcomes and each seat's reversal rate`.
+
+**✅ done (W3 — `1e156402f3`).** `CourtApi.reversalRates()` → `SeatRate[]` (`{seat, taken, reversed}`, busiest seat
+first); `conduct log` words it under the log by the `court-seat-rate` row (`conduct mine` shows none);
+`GET /api/moderation/rates` (any query key a 400); `LogRow.court` / `PublicModerationRow.court` = `{case, outcome}`
+on a court row, null elsewhere; `PublicSeatRate`; `ModerationLog.tsx` lists the rates under the log. Drive step 6's
+log half and step 17 written (D14), not run — the rate is a running total, so the drive reads a baseline in
+`beforeAll`. Beyond the plan: D21, D22; `CommandController.sayRows` takes an optional `lead`.
 
 ### W4 — the overlay: Court Day, the poll, the verdict line
 
