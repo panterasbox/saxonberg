@@ -48,6 +48,11 @@ export interface MeterLineDay {
   credit: number;
   /** kWh of {@link shedKWh} shed by demand response — what {@link credit} is for. */
   creditKWh: number;
+  /**
+   * kWh of {@link kWh} drawn while nothing priced them — on the premises'
+   * own source, a backup included (S11): counted, never billed.
+   */
+  unpricedKWh: number;
 }
 
 /** A stretch the premises (or one line of it) was shed. */
@@ -85,6 +90,8 @@ export interface PowerMeterData {
   extent: string;
   /** The feeder node metering it (`''` for none). */
   feeder: string;
+  /** Its own power source's template path — alone or a backup (S11); `''` for none. */
+  source: string;
   /** The premises' posture — the class it sheds in. */
   band: string;
   /** The premises' posture ceiling, W. */
@@ -135,7 +142,7 @@ export interface PowerMeterData {
 
 /** What a settled day came to — the figures the bill is made from. */
 export interface MeterDay {
-  /** kWh drawn and billed. */
+  /** kWh drawn and billed — what a priced line drew (not what its own source carried). */
   kWh: number;
   /** Zorkmids, unrounded — the bill rounds once. */
   cost: number;
@@ -161,6 +168,7 @@ export class PowerMeter {
     this.data = {
       extent: data.extent,
       feeder: typeof data.feeder === 'string' ? data.feeder : '',
+      source: typeof data.source === 'string' ? data.source : '',
       band: typeof data.band === 'string' ? data.band : '',
       ceilingW: finiteOr(data.ceilingW, 0),
       holderKey: typeof data.holderKey === 'string' ? data.holderKey : '',
@@ -193,6 +201,16 @@ export class PowerMeter {
   /** The feeder node metering it. */
   feeder(): string {
     return this.data.feeder;
+  }
+
+  /** Its own power source's path (alone or a backup), or `''`. */
+  source(): string {
+    return this.data.source;
+  }
+
+  /** Cite its own power source (S11) — the claim's `powerSource`, `''` for none. */
+  setSource(path: string): void {
+    this.data.source = typeof path === 'string' ? path : '';
   }
 
   /** The posture ceiling, W. */
@@ -273,14 +291,19 @@ export class PowerMeter {
       if (this.data.shedWhole) {
         day.shedKWh += kWh;
       } else if (this.data.shedLines.includes(line)) {
-        // ⭐ Shed by demand response (only an enrolled premises' posted
-        // loads are shed singly): credited at the rate in force now.
         day.shedKWh += kWh;
-        day.creditKWh += kWh;
-        day.credit += kWh * rate;
+        // ⭐ Shed by demand response (only an enrolled premises' posted
+        // loads are shed singly): credited at the rate in force now. A
+        // premises' own source sheds its own order, and nobody credits it.
+        if (this.data.rate !== null) {
+          day.creditKWh += kWh;
+          day.credit += kWh * rate;
+        }
       } else {
         day.kWh += kWh;
         day.cost += kWh * rate;
+        // ⭐ Drawn on its own source (S11): counted, never priced.
+        if (this.data.rate === null) day.unpricedKWh += kWh;
       }
     }
   }
@@ -589,7 +612,7 @@ export class PowerMeter {
   closeDay(): MeterDay {
     const out: MeterDay = { kWh: 0, cost: 0, shedKWh: 0, credit: 0 };
     for (const day of Object.values(this.data.today)) {
-      out.kWh += day.kWh;
+      out.kWh += day.kWh - day.unpricedKWh;
       out.cost += day.cost;
       out.credit += day.credit;
       out.shedKWh += day.creditKWh;
@@ -663,7 +686,7 @@ function finiteOr(v: unknown, d: number): number {
 }
 
 function zeroDay(): MeterLineDay {
-  return { kWh: 0, cost: 0, shedKWh: 0, credit: 0, creditKWh: 0 };
+  return { kWh: 0, cost: 0, shedKWh: 0, credit: 0, creditKWh: 0, unpricedKWh: 0 };
 }
 
 function entryOf(raw: unknown): MeterEntry | null {
@@ -705,6 +728,7 @@ function dayOf(raw: unknown): Record<string, MeterLineDay> {
       shedKWh: finiteOr(d.shedKWh, 0),
       creditKWh: finiteOr(d.creditKWh, 0),
       credit: finiteOr(d.credit, 0),
+      unpricedKWh: finiteOr(d.unpricedKWh, 0),
     };
   }
   return out;

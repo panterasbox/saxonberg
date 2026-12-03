@@ -117,6 +117,7 @@ describe('PowerLedger — an appliance posts', () => {
         loadW: 180,
         lines: [{ line: LAMP, drawW: 180 }],
         ceilingW: 12_000,
+        source: '', // no source of its own (S11)
         band: 'commercial',
         arrears: false,
         enrolled: false,

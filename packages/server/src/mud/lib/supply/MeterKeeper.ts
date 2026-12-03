@@ -47,6 +47,32 @@ export type MeterBilling = 'billed' | 'not-billed' | 'free';
  */
 export type MeterSupply = 'live' | 'short' | 'shed' | 'dark';
 
+/**
+ * Which supply is carrying a premises now (power-utility S11): its
+ * `feeder`; its `own-source`, which is all it has; or its `backup`, its own
+ * source carrying it while its feeder does not.
+ */
+export type MeterCarrier = 'feeder' | 'own-source' | 'backup';
+
+/**
+ * Why the feeder is not carrying a premises its backup carries: its line is
+ * `cut`, the line is `dark` (no supply reaches it), or its utility `shed` it
+ * whole.
+ */
+export type MeterBackupBecause = 'cut' | 'dark' | 'shed';
+
+/** A premises' own source as its meter names it, every figure worded. */
+export interface MeterSourceView {
+  /** What it is called — `the mana converter`. */
+  label: string;
+  /** What it is making now — `380 W`, `2 kW`, or `nothing`. */
+  making: string;
+  /** The most it can make — `400 W` — or `null` when it cannot say. */
+  of: string | null;
+  /** Several (*the panels … they can*), not one (*it can*). */
+  plural: boolean;
+}
+
 /** One appliance line on a meter, its figures already worded. */
 export interface MeterLineView {
   /** What it is called — `the shop lights`. */
@@ -68,8 +94,14 @@ export interface MeterView {
   premises: string;
   /** Its posture — `commercial`. */
   band: string;
-  /** The feeder node metering it — `terminus-main:avenue`. */
+  /** The feeder node metering it — `terminus-main:avenue` — or `''` on its own source alone. */
   feeder: string;
+  /** Which supply is carrying it now (S11). */
+  carrier: MeterCarrier;
+  /** Its own source, when one is carrying it — alone or as its backup — else `null`. */
+  ownSource: MeterSourceView | null;
+  /** Why its feeder is not carrying it, while its backup is; `null` otherwise. */
+  backupBecause: MeterBackupBecause | null;
   /** The utility serving it — `Terminus Power` — or `null` (none stands). */
   utility: string | null;
   /** The supply's state. */

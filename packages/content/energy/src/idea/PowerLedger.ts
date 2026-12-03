@@ -133,6 +133,8 @@ export interface PremisesLoad {
   lines?: DispatchLine[];
   /** Its posture ceiling, W. */
   ceilingW?: number;
+  /** Its own power source's path — alone or a backup (S11) — or `''`. */
+  source?: string;
   /** Its posture — the class it sheds in. */
   band?: string;
   /** In arrears — it sheds first. */
@@ -350,6 +352,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       if (byLine.size === 0) return null; // nothing drew here, and nothing had
       book = this.openBook(extent, power.feeder, nowS);
     }
+    book.setSource(power.source ?? '');
     if (ceilingW > 0 || book.ceilingW() === 0) {
       book.cite(power.feeder, ceilingW > 0 ? ceilingW : book.ceilingW(), nowS, power.band);
     }
@@ -395,6 +398,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       loadW: b.loadW(),
       lines: b.lineDraws(),
       ceilingW: b.ceilingW(),
+      source: b.source(),
       band: b.band(),
       arrears: b.inArrears(),
       enrolled: b.isEnrolled(),
@@ -486,7 +490,10 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     if (placePath === '') return NO_METER;
     const power = ParcelApi.powerOf(placePath);
     const extent = power.premises;
-    if (extent === null || power.band === 'off-grid' || power.feeder === '') return NO_METER;
+    // A meter is a premises on a feeder, or on its own source (S11).
+    if (extent === null || power.band === 'off-grid' || (power.feeder === '' && power.source === null)) {
+      return NO_METER;
+    }
     const admitted = await AccessApi.canAtPath(giver, write ? 'write-document' : 'read', extent);
     if (!admitted) return NOT_YOURS;
     await this.open();
@@ -495,9 +502,18 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     if (book === undefined) {
       book = this.openBook(extent, power.feeder, nowS);
       book.cite(power.feeder, book.ceilingW(), nowS, power.band);
+      book.setSource(power.source ?? '');
       this.fileBook(book);
       // A premises the grid has never planned: plan it, so its utility and
-      // rate are known.
+      // rate are known — and its own source stood up (S11).
+      await this.grid?.redispatch();
+    } else if (power.source !== null) {
+      // ⭐ Its own source is stood up and read on use (S11): `power` read is
+      // a use, so the grid plans it before the meter is worded.
+      if (book.source() !== power.source) {
+        book.setSource(power.source);
+        this.fileBook(book);
+      }
       await this.grid?.redispatch();
     }
     if (book.holdFor(holderKeyOf(await ParcelApi.ownerOf(extent)))) {
@@ -546,12 +562,25 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     }
     const draw = wattsWorded(book.drawNowW());
     const rate = book.rate();
+    // ⭐ S11: which supply carries it — its feeder, its own source, or its backup.
+    const own = this.grid?.ownSupplyOf(extent) ?? null;
     return {
       ok: true,
       facts: {
         premises: await this.premisesName(extent, placePath),
         band: book.band(),
         feeder: book.feeder(),
+        carrier: own === null ? 'feeder' : own.backupBecause === null ? 'own-source' : 'backup',
+        ownSource:
+          own === null
+            ? null
+            : {
+                label: own.reading.label,
+                making: own.reading.outputW > 0 ? sourceWatts(own.reading.outputW) : 'nothing',
+                of: own.reading.capacityW === null ? null : sourceWatts(own.reading.capacityW),
+                plural: own.reading.plural === true,
+              },
+        backupBecause: own?.backupBecause ?? null,
         utility: utility?.getPresentation() ?? null,
         supply: supplyOf(book),
         rate: rate === null ? null : rate.toFixed(2),
@@ -1250,6 +1279,11 @@ function supplyOf(book: PowerMeter): MeterSupply {
 function wattsWorded(w: number): { figure: string; unit: string } {
   if (w < 1000) return { figure: String(Math.round(w)), unit: 'W' };
   return { figure: String(Number((w / 1000).toFixed(2))), unit: 'kW' };
+}
+
+/** A source's watts as its readings say them — *380 W*, *3.1 kW*, *2 kW*. */
+function sourceWatts(w: number): string {
+  return w >= 1000 ? `${Number((w / 1000).toFixed(1))} kW` : `${Math.round(w)} W`;
 }
 
 /** A place in an order as a word — `first`, `second`, … `10th`, `11th`. */

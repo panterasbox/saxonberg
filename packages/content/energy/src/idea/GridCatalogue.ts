@@ -47,6 +47,20 @@
  * and it returns to whatever it was when the next plan restores it. Each
  * book is told what is shed of it (the ledger tells the people inside).
  *
+ * ## A premises on its own source (power-utility D7, S11)
+ *
+ * A premises whose claim names a `powerSource` is a SUPPLY of its own: that
+ * source, that premises, no utility. Alone, it is always so; beside a feeder
+ * it is a **backup** — the trunk carries the premises while its line is
+ * live and the utility has not shed it whole, and its own source carries it
+ * otherwise. Either way it is planned by the same {@link Dispatch}: the
+ * premises sheds its own posted order (no enrollment asks it to — the
+ * source is its own), then goes dark whole. Loads the utility shed singly
+ * from an enrolled premises stay shed: the premises sold them. Its source
+ * is stood up on use — when its first appliance posts, or `power` is read
+ * — and re-read on the hour like any other. What it draws there is
+ * counted on its book and never priced.
+ *
  * ## A line may not leave the road
  *
  * Each consecutive node pair is verified against the exit graph at compile: if
@@ -97,6 +111,7 @@ import PowerLedger, { POWER_LEDGER_PATH, STREET_LINE } from './PowerLedger';
 import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
 import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
 import { Dispatch, type DispatchPremises } from '../lib/Dispatch';
+import SunSource from '../thing/SunSource';
 
 /** The catalogue singleton's own template path — its row ships with the pack. */
 export const GRID_CATALOGUE_PATH = '/system/energy/idea/GridCatalogue';
@@ -148,6 +163,27 @@ export interface SourceReading {
   label: string;
   /** Its short definite name (`the intertie`) — for *while X is supplying*. */
   handle: string;
+  /** A bank of several (*the panels* — *they can*), not one thing (*it can*). */
+  plural?: boolean;
+}
+
+/**
+ * Why a premises with a backup is on it (S11): its line is cut, its trunk
+ * supplies nothing, or its utility shed it whole.
+ */
+export type BackupBecause = 'cut' | 'dark' | 'shed';
+
+/** ⭐ A premises its own source is carrying now — alone, or as a backup (S11). */
+export interface OwnSupply {
+  extent: string;
+  /** The source's template path. */
+  source: string;
+  /** The source, as last read. */
+  reading: SourceReading;
+  /** The premises' plan on it — its own posted order shed first, then the premises whole. */
+  dispatch: Dispatch;
+  /** `null` for a premises on its own source alone; why the feeder is not carrying a backed one. */
+  backupBecause: BackupBecause | null;
 }
 
 /** A trunk's plan and the rate it set — what the readings word. */
@@ -225,6 +261,12 @@ export default class GridCatalogue
   private ledgerRef: PowerLedger | null = null;
   /** What the last plan shed, by premises extent — the gate's sync read. */
   private shedNow = new Map<string, { whole: boolean; lines: ReadonlySet<string> }>();
+  /** Premises' own sources, stood up on use (S11) — by path; `null` stood up as none. */
+  private ownSources = new Map<string, (Stuff & PowerSource) | null>();
+  /** Each own source as last read. */
+  private ownReadings = new Map<string, SourceReading>();
+  /** The premises their own source is carrying now, by extent — the gate's sync read. */
+  private ownSupplies = new Map<string, OwnSupply>();
 
   /** A system singleton is never culled by the self-eviction sweep. */
   public canEvict(_context: EvictionContext): VetoResult {
@@ -293,6 +335,9 @@ export default class GridCatalogue
     const problems: string[] = [];
     for (const [path, source] of grid.sources) {
       grid.readings.set(path, await readSource(path, source, nowS, problems));
+    }
+    for (const [path, source] of this.ownSources) {
+      this.ownReadings.set(path, await readSource(path, source, nowS, problems));
     }
     reportProblems(problems);
     await this.redispatch();
@@ -391,6 +436,16 @@ export default class GridCatalogue
     // the premises clear before they shed anything.
     await ledger?.checkHolders();
     const loads = ledger?.premisesLoads() ?? [];
+    // ⭐ S11: a premises' own source is stood up on use, once, and read.
+    const problems: string[] = [];
+    for (const load of loads) {
+      const path = load.source ?? '';
+      if (path === '' || this.ownSources.has(path)) continue;
+      const source = await resolveSource(path, problems);
+      this.ownSources.set(path, source);
+      this.ownReadings.set(path, await readSource(path, source, nowS, problems));
+    }
+    reportProblems(problems);
     const byTrunk = new Map<string, DispatchPremises[]>();
     const liveOf = new Map<string, string | null>(); // extent → trunk it draws on, if live
     for (const load of loads) {
@@ -424,6 +479,31 @@ export default class GridCatalogue
       ledger?.accrueSupply(trunk, dispatch.supplied, nowS);
     }
     this.dispatches = next;
+    // ⭐ S11: the premises their own source carries — alone, or a backup
+    // whose feeder is cut, dark, or shed it whole — each planned alone.
+    const own = new Map<string, OwnSupply>();
+    for (const load of loads) {
+      const path = load.source ?? '';
+      if (path === '') continue;
+      let because: BackupBecause | null = null;
+      if (load.feeder !== '') {
+        const trunk = liveOf.get(load.extent) ?? null;
+        const plan = trunk === null ? undefined : next.get(trunk);
+        const carried = plan !== undefined && plan.dispatch.supplyW > 0;
+        if (carried && !plan.dispatch.isShedWhole(load.extent)) continue; // the feeder carries it
+        because = this.isCutAt(grid, load.feeder) ? 'cut' : carried ? 'shed' : 'dark';
+      }
+      const reading = this.ownReadings.get(path) ?? (await readSource(path, null, nowS, []));
+      // Its own posted order sheds first, with no enrollment: the source is its own.
+      const dispatch = new Dispatch(
+        [{ path, outputW: reading.outputW, rate: 0 }],
+        [{ ...load, enrolled: true }],
+        [],
+      );
+      own.set(load.extent, { extent: load.extent, source: path, reading, dispatch, backupBecause: because });
+    }
+    this.ownSupplies = own;
+    const feederOf = new Map(loads.map((l) => [l.extent, l.feeder]));
     // ⭐ The gate's sync read (D10): what is shed, by premises.
     const shedNow = new Map<string, { whole: boolean; lines: ReadonlySet<string> }>();
     for (const plan of next.values()) {
@@ -436,9 +516,36 @@ export default class GridCatalogue
         shedNow.set(extent, { whole: false, lines });
       }
     }
+    for (const supply of own.values()) {
+      shedNow.set(supply.extent, {
+        whole: supply.dispatch.isShedWhole(supply.extent),
+        lines: new Set(supply.dispatch.shedLinesOf(supply.extent)),
+      });
+    }
     this.shedNow = shedNow;
     if (ledger === null) return;
     for (const [extent, trunk] of liveOf) {
+      const mine = own.get(extent);
+      if (mine !== undefined) {
+        // On its own source: live while it makes anything, priced by nobody.
+        // A backed premises is still its utility's (its feeder's kWh bill).
+        const node = grid.nodes.get(feederOf.get(extent) ?? '');
+        const utility =
+          mine.backupBecause === null || node === undefined || node.trunk === null
+            ? ''
+            : (grid.utilities.get(node.trunk)?.getTemplatePath() ?? '');
+        ledger.price(extent, mine.dispatch.supplyW > 0, null, nowS);
+        ledger.serve(
+          extent,
+          {
+            utility,
+            shedLines: mine.dispatch.shedLinesOf(extent),
+            whole: mine.dispatch.isShedWhole(extent),
+          },
+          nowS,
+        );
+        continue;
+      }
       const plan = trunk === null ? undefined : next.get(trunk);
       const live = plan !== undefined && plan.dispatch.supplyW > 0;
       ledger.price(extent, live, live ? plan.rate : null, nowS);
@@ -461,6 +568,21 @@ export default class GridCatalogue
   public isShedSync(extent: string, line: string): boolean {
     const shed = this.shedNow.get(extent);
     return shed !== undefined && (shed.whole || shed.lines.has(line));
+  }
+
+  /** ⭐ Is premises `extent` carried by its own source right now (S11)? Sync — the gate. */
+  public isOnOwnSupplySync(extent: string): boolean {
+    return this.ownSupplies.has(extent);
+  }
+
+  /** Is the own source carrying premises `extent` making anything? Sync — the gate. */
+  public ownSupplyLiveSync(extent: string): boolean {
+    return (this.ownSupplies.get(extent)?.dispatch.supplyW ?? 0) > 0;
+  }
+
+  /** ⭐ The own supply carrying premises `extent` now, or `null` — what its meter words. */
+  public ownSupplyOf(extent: string): OwnSupply | null {
+    return this.ownSupplies.get(extent) ?? null;
   }
 
   /** Is `nodeRef` at or below a cut? */
@@ -717,6 +839,10 @@ export default class GridCatalogue
    * ⭐ Given the premises and the appliance's line, the stretches it was
    * SHED (D10) are dark too — the line's own and the premises' whole, from
    * its book's ring — so a fridge warms across a shed it never observed.
+   *
+   * ⭐ A premises `backed` by its own source (S11) is carried through a cut
+   * by that source, so only its sheds darken it — its own source's shed
+   * included, which the same ring records.
    */
   public poweredTrajectory(
     nodeRef: NodeRef,
@@ -724,6 +850,7 @@ export default class GridCatalogue
     toS: number,
     premises?: string,
     line?: string,
+    backed = false,
   ): Piecewise {
     const end = toS > fromS ? toS : fromS;
     const grid = this.loadedGrid();
@@ -737,9 +864,11 @@ export default class GridCatalogue
       const hi = Math.min(b, end);
       if (hi > lo) dark.push([lo, hi]);
     };
-    for (const o of this.outages) if (affects(o.node)) add(o.fromS, o.toS);
-    for (const cut of this.cuts) {
-      if (affects(cut)) add(this.cutSince.get(cut) ?? fromS, now);
+    if (!backed) {
+      for (const o of this.outages) if (affects(o.node)) add(o.fromS, o.toS);
+      for (const cut of this.cuts) {
+        if (affects(cut)) add(this.cutSince.get(cut) ?? fromS, now);
+      }
     }
     if (premises !== undefined && line !== undefined) {
       const book = this.ledgerRef?.bookOf(premises) ?? null;
@@ -1187,6 +1316,8 @@ async function readSource(
     capacityW,
     label: source.getPresentation(),
     handle: source.handlePhrase().definite(),
+    // A row of panels is a bank of them — *the panels … they can*.
+    plural: source instanceof SunSource,
   };
 }
 

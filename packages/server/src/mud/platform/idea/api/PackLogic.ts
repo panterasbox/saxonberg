@@ -526,6 +526,15 @@ function readRequires(m: Record<string, unknown>, file: string): PackRequires {
       }
       entry.waterSource = t.waterSource;
     }
+    if (t.powerSource !== undefined) {
+      if (typeof t.powerSource !== 'string' || !isAbsolutePath(t.powerSource)) {
+        throw new Error(
+          `PackApi: manifest at ${file}: title '${t.extent}' has a malformed powerSource ` +
+            `(expected an absolute template path)`,
+        );
+      }
+      entry.powerSource = t.powerSource;
+    }
     if (t.powerOrder !== undefined) {
       if (
         !Array.isArray(t.powerOrder) ||
@@ -3716,6 +3725,7 @@ async function applyRequiresFor(
     if (t.feeder !== undefined) claim.feeder = t.feeder;
     if (t.powerBand !== undefined) claim.powerBand = t.powerBand as TitleClaim['powerBand'];
     if (t.waterSource !== undefined) claim.waterSource = t.waterSource;
+    if (t.powerSource !== undefined) claim.powerSource = t.powerSource;
     if (t.powerOrder !== undefined) claim.powerOrder = [...t.powerOrder];
     if (t.demandResponse !== undefined) claim.demandResponse = t.demandResponse;
     const r = await ParcelApi.grant(claim);

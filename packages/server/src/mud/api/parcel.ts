@@ -82,9 +82,10 @@ export type SubdivisionRefusal = {
 
 /**
  * ⭐ What metering the ground at a path cites (`ParcelApi.powerOf`): the
- * power band and feeder node — each the first declared up the walk — a
- * claim's own power source (`null` until a claim carries one), the covering
- * parcel, and the **premises**: the extent of the first row on the walk that
+ * power band and feeder node — each the first declared up the walk — the
+ * premises' own power source (a template path; alone its whole supply,
+ * beside a feeder its backup — `null` for none), the covering parcel, and
+ * the **premises**: the extent of the first row on the walk that
  * declares a band, a feeder or a source, which is the meter's own extent
  * (`null` where nothing declares).
  */

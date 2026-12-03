@@ -159,28 +159,31 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     const parcel = this.coveringImpl(path);
     let band: PowerBand | null = null;
     let feeder = "";
+    let source = "";
     let premises: string | null = null;
     let record: ParcelRecord | null = parcel;
     const seen = new Set<string>();
     while (record) {
       const ownBand = record.getPowerBand();
       const ownFeeder = record.getFeeder();
+      const ownSource = record.getPowerSource();
       // ⭐ The premises is the first row on the walk that declares any
       // utility citation (power-utility S11) — the extent its meter is.
-      if (premises === null && (ownBand !== null || ownFeeder !== "")) {
+      if (premises === null && (ownBand !== null || ownFeeder !== "" || ownSource !== "")) {
         premises = record.getExtent();
       }
       if (band === null) band = ownBand;
       if (feeder === "") feeder = ownFeeder;
-      if (band !== null && feeder !== "") break;
+      if (source === "") source = ownSource;
+      if (band !== null && feeder !== "" && source !== "") break;
       const parent = record.getParentParcel();
       if (parent === null || seen.has(parent)) break;
       seen.add(parent);
       record = this.coverage.exact(parent)[0] ?? null;
     }
-    // `source` is a claim's own power source (S11) — no claim carries one
-    // yet, so it reads `null` until the field lands.
-    return { band: band ?? "off-grid", feeder, source: null, parcel, premises };
+    // ⭐ `source` is the premises' own power source (S11): alone, its whole
+    // supply; beside a feeder, its backup.
+    return { band: band ?? "off-grid", feeder, source: source === "" ? null : source, parcel, premises };
   }
 
   /**
@@ -490,6 +493,12 @@ export default class ParcelRegistry extends ParcelRegistryBase {
           await existing.save();
           this.reindex(claim.extent, existing);
         }
+        // The same for its own power source (the water twin, S11).
+        const power = claim.powerSource ?? "";
+        if (power !== "" && existing.getPowerSource() === "") {
+          existing.setPowerSource(power);
+          await existing.save();
+        }
         return { outcome: "kept", holder: current };
       }
       return { outcome: "conflict", holder: current ?? claim.holder };
@@ -504,6 +513,7 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.setFeeder(claim.feeder ?? "");
     record.setPowerBand(claim.powerBand ?? null);
     record.setWaterSource(claim.waterSource ?? "");
+    record.setPowerSource(claim.powerSource ?? "");
     record.setPowerOrder(claim.powerOrder ?? []);
     record.setDemandResponse(claim.demandResponse ?? false);
     // ⭐ A claim that says nothing about publication is LIVE content.

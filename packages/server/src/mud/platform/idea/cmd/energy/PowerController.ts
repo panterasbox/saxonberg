@@ -10,7 +10,11 @@
  */
 
 import type { CommandContext } from '../../../../api/command';
-import type { MeterLineView, MeterView } from '../../../../lib/supply/MeterKeeper';
+import type {
+  MeterLineView,
+  MeterSourceView,
+  MeterView,
+} from '../../../../lib/supply/MeterKeeper';
 import { PowerControllerBase, type PowerModel } from './PowerControllerBase';
 
 export default class PowerController extends PowerControllerBase {
@@ -47,6 +51,16 @@ export default class PowerController extends PowerControllerBase {
   /** The meter, as the transcript lays it out. */
   private render(view: MeterView): string[] {
     const name = this.capitalized(view.premises);
+    // ⭐ S11: a premises its own source carries — alone, or its backup.
+    if (view.ownSource !== null && view.carrier !== 'feeder') {
+      const source = this.sourceWords(view.ownSource);
+      const header =
+        view.carrier === 'own-source'
+          ? `${name} · on its own source: ${source}`
+          : [name, view.feeder, `${this.becauseWords(view)}; running on its backup: ${source}`].join(' · ');
+      const drawing = view.supply === 'shed' || view.supply === 'dark' ? 'Drawing nothing.' : this.drawing(view);
+      return [header, drawing, ...view.lines.map((line) => this.lineOf(line, view)), this.footer(view)];
+    }
     if (view.supply === 'shed') {
       const by = view.utility === null ? '' : ` by ${view.utility}`;
       return [`${name} · shed${by}: the feeder is short. Drawing nothing.`];
@@ -65,6 +79,24 @@ export default class PowerController extends PowerControllerBase {
       ...view.lines.map((line) => this.lineOf(line, view)),
       this.footer(view),
     ];
+  }
+
+  /** *the mana converter, making 380 W of the 400 W it can* */
+  private sourceWords(source: MeterSourceView): string {
+    const of = source.of === null ? '' : ` of the ${source.of} ${source.plural ? 'they' : 'it'} can`;
+    return `${source.label}, making ${source.making}${of}`;
+  }
+
+  /** Why the backup carries it: *the line is cut*, *the line is dark*, *shed by Terminus Power*. */
+  private becauseWords(view: MeterView): string {
+    switch (view.backupBecause) {
+      case 'cut':
+        return 'the line is cut';
+      case 'shed':
+        return view.utility === null ? 'shed' : `shed by ${view.utility}`;
+      default:
+        return 'the line is dark';
+    }
   }
 
   /** The header's rate: the rate now, marked *not billed* in one pen; or free. */

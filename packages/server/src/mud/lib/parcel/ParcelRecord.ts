@@ -82,6 +82,8 @@ export interface TitleClaim {
   powerBand?: PowerBand;
   /** Where this premises' water comes from — see {@link ParcelRecord.waterSource}. */
   waterSource?: string;
+  /** This premises' own power source — see {@link ParcelRecord.powerSource}. */
+  powerSource?: string;
   /**
    * The order this premises' meter starts with — see
    * {@link ParcelRecord.powerOrder}.
@@ -167,6 +169,7 @@ export class ParcelRecord extends Document {
     feeder: { persistent: true },
     powerBand: { persistent: true },
     waterSource: { persistent: true },
+    powerSource: { persistent: true },
     powerOrder: { persistent: true },
     demandResponse: { persistent: true },
     published: { persistent: true },
@@ -326,6 +329,19 @@ export class ParcelRecord extends Document {
   waterSource: string = "";
 
   /**
+   * ⭐⭐ **This premises' own power source** (power-utility S11) — the
+   * `waterSource` twin: the template path of a thing that answers the kernel
+   * `PowerSource` protocol (a windmill, a mana converter), or `''` for none.
+   * Alone it IS the premises' supply: no feeder, no utility, its own posted
+   * order shed first when it runs short. Beside a {@link feeder} it is a
+   * **backup**: the feeder carries the premises while its line is live and
+   * the utility has not shed it whole, and the source carries it otherwise.
+   * The kernel carries the string; the energy pack's grid stands the source
+   * up on use. `''` inherits the covering parcel's.
+   */
+  powerSource: string = "";
+
+  /**
    * ⭐ **Seeds for this premises' power meter** (power-utility S11, D18):
    * the order its holder's posted loads start in — the appliance lines'
    * template paths, first to go first — and whether it starts enrolled in
@@ -417,6 +433,25 @@ export class ParcelRecord extends Document {
       );
     }
     this.waterSource = v;
+  }
+
+  /** This premises' own power source (a template path), or `''`. */
+  getPowerSource(): string {
+    return this.powerSource;
+  }
+
+  /**
+   * Cite this premises' own power source: an absolute template path, or
+   * `''` for none — anything else throws naming the value.
+   */
+  setPowerSource(value: string): void {
+    const v = typeof value === "string" ? value.trim() : "";
+    if (v !== "" && !v.startsWith("/")) {
+      throw new RangeError(
+        `ParcelRecord.setPowerSource: '${value}' is neither '' nor an absolute template path`,
+      );
+    }
+    this.powerSource = v;
   }
 
   /** The order this premises' meter starts with (line template paths). */

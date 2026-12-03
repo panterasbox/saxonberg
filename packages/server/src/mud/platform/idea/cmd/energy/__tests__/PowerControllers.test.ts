@@ -87,6 +87,9 @@ function store(over: Partial<MeterView> = {}): MeterView {
     premises: "the general store",
     band: "commercial",
     feeder: "terminus-main:avenue",
+    carrier: "feeder",
+    ownSource: null,
+    backupBecause: null,
     utility: "Terminus Power",
     supply: "live",
     rate: "0.15",
@@ -202,6 +205,63 @@ describe("⭐ power — the meter", () => {
         "You owe Terminus Power 2.06 zorkmids. It is collected at the next midnight your account can cover it; " +
         "until then the general store is shed first when the feeder is short.\n",
     );
+  });
+
+  it("⭐ a premises on its own source: the source in place of the feeder, and nothing priced (S11)", async () => {
+    meter = {
+      ok: true,
+      facts: store({
+        premises: "the cellar",
+        feeder: "",
+        carrier: "own-source",
+        ownSource: { label: "the mana converter", making: "380 W", of: "400 W", plural: false },
+        utility: null,
+        rate: null,
+        billing: "free",
+        drawFigure: "310",
+        drawUnit: "W",
+        kWh: "2.1",
+        cost: null,
+        lines: [{ label: "the cold box", shed: false, drawFigure: "310", drawUnit: "W", kWh: "2.1", cost: null }],
+      }),
+    };
+    const out = await run(() => new PowerController());
+    expect(out.split("\n").slice(0, 2)).toEqual([
+      "The cellar · on its own source: the mana converter, making 380 W of the 400 W it can",
+      "Drawing 310 W now; 2.1 kWh today.",
+    ]);
+    expect(out).not.toContain("zorkmids");
+  });
+
+  it("⭐ a premises on its backup while its line is cut (S11)", async () => {
+    meter = {
+      ok: true,
+      facts: store({
+        premises: "the infirmary",
+        carrier: "backup",
+        backupBecause: "cut",
+        ownSource: { label: "the generator", making: "2 kW", of: "2 kW", plural: false },
+      }),
+    };
+    const out = await run(() => new PowerController());
+    expect(out.split("\n")[0]).toBe(
+      "The infirmary · terminus-main:avenue · the line is cut; running on its backup: the generator, making 2 kW of the 2 kW it can",
+    );
+  });
+
+  it("⭐ a bank of panels says they", async () => {
+    meter = {
+      ok: true,
+      facts: store({
+        premises: "the cellar",
+        feeder: "",
+        carrier: "own-source",
+        ownSource: { label: "the panels", making: "1.4 kW", of: "4 kW", plural: true },
+        utility: null,
+      }),
+    };
+    const out = await run(() => new PowerController());
+    expect(out.split("\n")[0]).toBe("The cellar · on its own source: the panels, making 1.4 kW of the 4 kW they can");
   });
 
   it("⭐ a credit the utility could not pay is carried, and power says so", async () => {

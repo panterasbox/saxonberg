@@ -113,6 +113,7 @@ function seedParcel(entry: {
   feeder?: string;
   powerBand?: string | null;
   waterSource?: string;
+  powerSource?: string;
   powerOrder?: string[];
   demandResponse?: boolean;
 }): void {
@@ -129,6 +130,7 @@ function seedParcel(entry: {
     feeder: entry.feeder ?? "",
     powerBand: entry.powerBand ?? null,
     waterSource: entry.waterSource ?? "",
+    ...(entry.powerSource !== undefined ? { powerSource: entry.powerSource } : {}),
     ...(entry.powerOrder !== undefined ? { powerOrder: entry.powerOrder } : {}),
     ...(entry.demandResponse !== undefined ? { demandResponse: entry.demandResponse } : {}),
   });
@@ -823,10 +825,38 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     expect(room.premises).toBe("/world/terminus/general-store"); // its feeder's row
     expect(room.band).toBe("commercial"); // inherited from the realm
     expect(room.feeder).toBe("terminus-main:avenue");
-    expect(room.source).toBeNull(); // no claim carries a source yet
+    expect(room.source).toBeNull(); // nothing on the walk names one
 
     // The realm root is its own premises where nothing below declares.
     expect(ParcelApi.powerOf("/world/terminus/square").premises).toBe("/world/terminus");
+  });
+
+  it("⭐ a premises' own power source: alone, or a backup beside its feeder (S11)", async () => {
+    seedParcel({
+      extent: "/world/testbed/cottage",
+      owner: { kind: "group", name: "testbed" },
+      powerBand: "domestic",
+      powerSource: "/world/testbed/thing/cottage-converter",
+    });
+    seedParcel({
+      extent: "/world/testbed/clinic",
+      owner: { kind: "group", name: "testbed" },
+      powerBand: "commercial",
+      feeder: "testbed-line:lane",
+      powerSource: "/world/testbed/thing/generator",
+    });
+    await boot();
+    // Alone: the source is the whole supply, and the claim is the premises.
+    const cottage = ParcelApi.powerOf("/world/testbed/cottage/kitchen");
+    expect(cottage.source).toBe("/world/testbed/thing/cottage-converter");
+    expect(cottage.feeder).toBe("");
+    expect(cottage.premises).toBe("/world/testbed/cottage");
+    // Beside a feeder: a backup.
+    const clinic = ParcelApi.powerOf("/world/testbed/clinic");
+    expect(clinic.source).toBe("/world/testbed/thing/generator");
+    expect(clinic.feeder).toBe("testbed-line:lane");
+    const record = ParcelApi.coveringParcelOfSync("/world/testbed/clinic")!;
+    expect(() => record.setPowerSource("generator")).toThrow(/absolute template path/);
   });
 
   it("⭐ a premises' meter seeds: an authored order and enrollment, empty and false by default (S11)", async () => {

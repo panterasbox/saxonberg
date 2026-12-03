@@ -574,4 +574,140 @@ describe('⭐ dispatch: cheapest first, and the utility prices it (power-utility
     expect(plan.dispatch.carrying(SOURCE)).toBe(41_000);
     expect(plan.rate).toBeNull();
   });
+  // ── ⭐ S11: a premises on its own source — alone, or a backup ──
+
+  const OWN = '/world/t/thing/converter';
+  const GEN = '/world/t/thing/generator';
+  let served: Array<[string, { utility: string; shedLines: readonly string[]; whole: boolean }]> = [];
+
+  function ownSources(): void {
+    for (const p of [OWN, GEN]) sources.set(p, makeStuffAtPath(() => new StubSource(), p) as StubSource);
+    served = [];
+    vi.spyOn(ledger, 'serve').mockImplementation((extent, service) => {
+      served.push([extent, service]);
+    });
+  }
+
+  it('⭐ a premises on its own source alone sheds its own posted order with no utility, then goes dark whole', async () => {
+    install(true);
+    ownSources();
+    supplyW.set(OWN, 400);
+    loads = [
+      {
+        extent: '/world/t/cottage',
+        feeder: '',
+        source: OWN,
+        loadW: 450,
+        lines: [
+          { line: '/l/fridge', drawW: 150 },
+          { line: '/l/lights', drawW: 300 },
+        ],
+        ceilingW: 3_000,
+        band: 'domestic',
+        enrolled: false, // ⭐ never enrolled: its own source sheds its own order
+        order: ['/l/lights'],
+      },
+    ];
+    const cat = catalogue();
+    await cat.redispatch();
+    expect(cat.isOnOwnSupplySync('/world/t/cottage')).toBe(true);
+    expect(cat.ownSupplyLiveSync('/world/t/cottage')).toBe(true);
+    expect(cat.ownSupplyOf('/world/t/cottage')!.backupBecause).toBeNull();
+    expect(cat.isShedSync('/world/t/cottage', '/l/lights')).toBe(true);
+    expect(cat.isShedSync('/world/t/cottage', '/l/fridge')).toBe(false);
+    // Nothing prices it, and no utility serves it.
+    expect(priced.at(-1)).toEqual(['/world/t/cottage', true, null]);
+    expect(served.at(-1)![1].utility).toBe('');
+    // Its own source runs shorter still: the premises goes dark whole.
+    supplyW.set(OWN, 100);
+    await cat.refreshSources();
+    expect(cat.isShedSync('/world/t/cottage', '/l/fridge')).toBe(true);
+    expect(served.at(-1)![1].whole).toBe(true);
+  });
+
+  it('⭐ a backup carries a premises through a cut, and hands back on splice', async () => {
+    install(true);
+    ownSources();
+    supplyW.set(GEN, 2_000);
+    loads = [
+      { extent: '/world/t/infirmary', feeder: 'main:square', source: GEN, loadW: 1_000, band: 'commercial' },
+    ];
+    const cat = catalogue();
+    await cat.redispatch();
+    expect(cat.isOnOwnSupplySync('/world/t/infirmary')).toBe(false); // the feeder carries it
+    expect(priced.at(-1)).toEqual(['/world/t/infirmary', true, 0.15]);
+
+    cat.sever('main:square');
+    await cat.redispatch();
+    expect(cat.isOnOwnSupplySync('/world/t/infirmary')).toBe(true);
+    expect(cat.ownSupplyOf('/world/t/infirmary')!.backupBecause).toBe('cut');
+    expect(cat.isShedSync('/world/t/infirmary', '/any/line')).toBe(false);
+    // Counted, never priced — and still its utility's premises.
+    expect(priced.at(-1)).toEqual(['/world/t/infirmary', true, null]);
+    expect(served.at(-1)![1].utility).toBe(UTILITY);
+    // The backup's own source is not one of the trunk's: it carries nothing there.
+    expect(await cat.carryingW(GEN)).toBe(0);
+
+    cat.splice('main:square');
+    await cat.redispatch();
+    expect(cat.isOnOwnSupplySync('/world/t/infirmary')).toBe(false);
+    expect(priced.at(-1)).toEqual(['/world/t/infirmary', true, 0.15]);
+  });
+
+  it('⭐ a backup carries a premises the utility sheds whole — but not the loads it shed singly', async () => {
+    install(true);
+    ownSources();
+    supplyW.set(SOURCE, 6_000);
+    supplyW.set(SOURCE_B, 0);
+    supplyW.set(GEN, 2_000);
+    loads = [
+      { extent: '/world/t/infirmary', feeder: 'main:square', source: GEN, loadW: 1_000, band: 'commercial' },
+      { extent: '/world/t/mill', feeder: 'main:square', loadW: 5_500, band: 'industrial' },
+    ];
+    const cat = catalogue();
+    await cat.redispatch();
+    // Commercial sheds before industrial: the infirmary goes to its backup.
+    expect(cat.isOnOwnSupplySync('/world/t/infirmary')).toBe(true);
+    expect(cat.ownSupplyOf('/world/t/infirmary')!.backupBecause).toBe('shed');
+    expect(cat.isShedSync('/world/t/infirmary', '/any/line')).toBe(false);
+    expect(cat.isShedSync('/world/t/mill', '/any/line')).toBe(false);
+    // Supply returns: the feeder takes it back.
+    supplyW.set(SOURCE, 180_000);
+    await cat.refreshSources();
+    expect(cat.isOnOwnSupplySync('/world/t/infirmary')).toBe(false);
+
+    // Enrolled and short by a little: a posted load shed singly stays shed — the premises sold it.
+    supplyW.set(SOURCE, 1_100);
+    loads = [
+      {
+        extent: '/world/t/infirmary',
+        feeder: 'main:square',
+        source: GEN,
+        loadW: 1_200,
+        lines: [
+          { line: '/l/fridge', drawW: 1_000 },
+          { line: '/l/lights', drawW: 200 },
+        ],
+        ceilingW: 12_000,
+        band: 'commercial',
+        enrolled: true,
+        order: ['/l/lights'],
+      },
+    ];
+    await cat.refreshSources();
+    expect(cat.isOnOwnSupplySync('/world/t/infirmary')).toBe(false);
+    expect(cat.isShedSync('/world/t/infirmary', '/l/lights')).toBe(true);
+  });
+
+  it('⭐ a backed premises’ trajectory is not darkened by a cut its backup carried', async () => {
+    install(true);
+    let now = 2;
+    vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => ({ rawValue: () => now }) as never);
+    const cat = catalogue();
+    await cat.dispatchAt('main:square');
+    cat.sever('main:square');
+    now = 8;
+    expect(cat.poweredTrajectory('main:square', 0, 10, '/world/t/infirmary', '/l/x').at(5)).toBe(0);
+    expect(cat.poweredTrajectory('main:square', 0, 10, '/world/t/infirmary', '/l/x', true).at(5)).toBe(1);
+  });
 });

@@ -10,6 +10,9 @@
  * energized right now (`GridCatalogue.energizedAtSync`), and the utility has
  * not shed it — its line or its whole premises (`isShedSync`, D10). A cut upstream, a dead
  * source, or an off-grid premises all read as unpowered the same second.
+ * ⭐ A premises on its own source (S11) — alone, or a backup carrying it
+ * through a cut or a whole-premises shed — is powered while that source
+ * makes anything and has not shed the line (`isOnOwnSupplySync`).
  *
  * ⚠⚠ **The meter is resolved on first READ, never at `onCreate`.** At boot,
  * a light's containment and the parcel registry's feeder citation are not both
@@ -150,6 +153,8 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     private _powerNodeRef: string | null = null;
     /** The premises extent its meter is (`null` off the grid). */
     private _premises: string | null = null;
+    /** Its premises' own power source (S11) — alone or a backup — or `null`. */
+    private _ownSource: string | null = null;
     private _gridCatalogue: GridCatalogue | null = null;
 
     /**
@@ -171,6 +176,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
           this._powerBand = power.band;
           this._powerNodeRef = power.feeder !== '' ? power.feeder : null;
           this._premises = power.premises;
+          this._ownSource = power.source;
           // ⭐ Resolved: its place has stood up around it — the meter is
           // told (D9's "its place standing up").
           postSoon = true;
@@ -182,6 +188,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
           this._powerBand = 'off-grid';
           this._powerNodeRef = null;
           this._premises = null;
+          this._ownSource = null;
           this._resolved = false;
         }
         const cat = StuffApi.findByTemplatePath(
@@ -195,6 +202,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         this._powerBand = 'off-grid';
         this._powerNodeRef = null;
         this._premises = null;
+        this._ownSource = null;
         this._resolved = false;
         postSoon = false;
       }
@@ -203,11 +211,18 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
 
     public isPowered(): boolean {
       this.ensureResolved();
-      if (this._powerBand === 'off-grid' || this._powerNodeRef === null) {
-        return false;
-      }
+      if (this._powerBand === 'off-grid') return false;
       const cat = this._gridCatalogue;
-      if (cat === null || !cat.energizedAtSync(this._powerNodeRef)) return false;
+      if (cat === null) return false;
+      // ⭐ S11: carried by its premises' own source — alone, or a backup.
+      if (this._premises !== null && cat.isOnOwnSupplySync(this._premises)) {
+        return (
+          cat.ownSupplyLiveSync(this._premises) &&
+          !cat.isShedSync(this._premises, this.meterLineKey())
+        );
+      }
+      if (this._powerNodeRef === null) return false;
+      if (!cat.energizedAtSync(this._powerNodeRef)) return false;
       // ⭐ The shed gate (D10): the utility switched this line — or the
       // whole premises — off for want of supply. Its own switch is
       // untouched; restored, it is whatever it was.
@@ -295,14 +310,16 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       const end = toS > fromS ? toS : fromS;
       const node = this._powerNodeRef;
       const cat = this._gridCatalogue;
-      if (this._powerBand === 'off-grid' || node === null || cat === null) {
+      const backed = this._ownSource !== null;
+      if (this._powerBand === 'off-grid' || (node === null && !backed) || cat === null) {
         return new Piecewise([
           { fromS, toS: end, startValue: 0, target: 0, tau: 0 },
         ]);
       }
+      // A premises with its own source is carried through a cut (S11): only its sheds darken it.
       return this._premises === null
-        ? cat.poweredTrajectory(node, fromS, end)
-        : cat.poweredTrajectory(node, fromS, end, this._premises, this.meterLineKey());
+        ? cat.poweredTrajectory(node ?? '', fromS, end)
+        : cat.poweredTrajectory(node ?? '', fromS, end, this._premises, this.meterLineKey(), backed);
     }
 
     /**
@@ -320,6 +337,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       this._powerBand = 'off-grid';
       this._powerNodeRef = null;
       this._premises = null;
+      this._ownSource = null;
       // ⭐ The place it left re-reads without it; the place it entered is
       // told as it resolves there (D9's "a move").
       const left = from !== null ? outermostPlacePath(from) : null;

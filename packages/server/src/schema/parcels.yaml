@@ -29,6 +29,14 @@ purpose: |
   reasoning as `reach`: title-gated field data, not derivable content.
   See docs/subsystems/energy.md.
 
+  ⭐ `powerSource` (power-utility S11) — the `waterSource` twin: the
+  template path of the premises' own power source (a windmill, a mana
+  converter), or `''`. Alone it is the premises' whole supply, with no
+  feeder and no utility; beside a `feeder` it is a backup that carries the
+  premises while its line is cut or the utility has shed it whole. Title-
+  gated field data, interpreted by the energy pack, which stands the source
+  up on use.
+
   ⭐ `powerOrder` and `demandResponse` (power-utility S11) — seeds a
   premises' power meter is read from ONCE, when its book is opened: the
   order its posted loads start in (appliance template paths) and whether

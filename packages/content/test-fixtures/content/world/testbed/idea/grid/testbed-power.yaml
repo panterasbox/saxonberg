@@ -1,0 +1,12 @@
+# Testbed Power — the utility that serves the testbed line (power-utility
+# W5). Its rate moves with the marginal source, as Terminus Power's does.
+# Run by the testbed committee, banking at the testbed bank. ⚠ TEST-ONLY.
+class: /system/energy/idea/Utility
+data:
+  name: Testbed Power
+  appointingAuthority:
+    kind: committee
+    parcel: /world/testbed
+  margin: 0.12
+  feeders: [testbed-line]
+  banksAt: testbed-bank

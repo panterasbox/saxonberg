@@ -38,6 +38,7 @@ import type { ParcelOwner, ParcelRecord } from '@saxonberg/server/mud/lib/parcel
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
 import Utility from '../idea/Utility';
+import { PowerMeter } from '../lib/PowerMeter';
 import ElectricLight from '../thing/ElectricLight';
 
 const STORE = '/world/t/store';
@@ -244,6 +245,75 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     const l = ledger();
     expect(await l.meterFor(giver(), '/world/t/street')).toEqual({ ok: false, reason: 'no-meter', facts: {} });
     expect(await l.meterFor(giver(), '')).toEqual({ ok: false, reason: 'no-meter', facts: {} });
+  });
+});
+
+describe('⭐ a premises on its own source (S11)', () => {
+  const COTTAGE = '/world/t/cottage';
+  const ROOM = '/world/t/cottage/kitchen';
+  const OWN = '/world/t/thing/converter';
+
+  function onItsOwn(l: PowerLedger, backupBecause: 'cut' | null = null): void {
+    holders[COTTAGE] = alice;
+    vi.spyOn(ParcelApi, 'powerOf').mockImplementation((path: string) =>
+      path.startsWith(COTTAGE)
+        ? { band: 'domestic', feeder: backupBecause === null ? '' : 'main:avenue', source: OWN, parcel: null, premises: COTTAGE }
+        : { band: 'off-grid', feeder: '', source: null, parcel: null, premises: null },
+    );
+    l.attachGrid({
+      redispatch: async () => {},
+      ownSupplyOf: (extent: string) =>
+        extent === COTTAGE
+          ? {
+              extent,
+              source: OWN,
+              reading: { path: OWN, outputW: 380, rate: 0, payee: { kind: 'pen' }, capacityW: 400, label: 'the mana converter', handle: 'the converter' },
+              dispatch: null,
+              backupBecause,
+            }
+          : null,
+    } as never);
+  }
+
+  it('⭐ the meter names its own source in place of the feeder, and nothing prices it', async () => {
+    const l = ledger();
+    onItsOwn(l);
+    const answer = await l.meterFor(giver(), ROOM);
+    expect(answer.ok).toBe(true);
+    if (!answer.ok) return;
+    expect(answer.facts.carrier).toBe('own-source');
+    expect(answer.facts.ownSource).toEqual({ label: 'the mana converter', making: '380 W', of: '400 W', plural: false });
+    expect(answer.facts.utility).toBeNull();
+    expect(answer.facts.billing).toBe('free');
+    expect(answer.facts.cost).toBeNull();
+    expect(l.bookOf(COTTAGE)!.source()).toBe(OWN);
+  });
+
+  it('⭐ enroll: no utility serves it — it runs on its own source', async () => {
+    const l = ledger();
+    onItsOwn(l);
+    expect(await l.enroll(giver(), ROOM)).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/no-utility',
+      facts: { premises: expect.any(String) },
+    });
+  });
+
+  it('⭐ a backup while its line is cut: carried by its source, and the reason why', async () => {
+    const l = ledger();
+    onItsOwn(l, 'cut');
+    const answer = await l.meterFor(giver(), ROOM);
+    expect(answer.ok && answer.facts.carrier).toBe('backup');
+    expect(answer.ok && answer.facts.backupBecause).toBe('cut');
+  });
+
+  it('⭐ kWh on its own source are counted on the book, never billed', () => {
+    const book = new PowerMeter({ extent: COTTAGE, feeder: '', lastS: 1, ceilingW: 3_000 });
+    book.post(ROOM, [{ line: '/l/lamp', label: 'the lamp', count: 1, drawW: 1_000 }], 1);
+    book.price(true, null, 1);
+    book.accrue(1 + 3_600);
+    expect(book.lineToday('/l/lamp').kWh).toBeCloseTo(1, 6);
+    expect(book.closeDay().kWh).toBeCloseTo(0, 6);
   });
 });
 

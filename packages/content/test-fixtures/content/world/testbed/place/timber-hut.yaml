@@ -1,0 +1,10 @@
+# A timber hut — what the testbed's small timber buildings state alike: an
+# oak-board enclosure under a thin slate roof. The hut, the cottage and the
+# clinic each extend it and state their place and their words. ⚠ TEST-ONLY.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Hall
+data:
+  enclosure: { material: /stuff/idea/material/wood/oak, thicknessM: 0.05 }
+  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }
