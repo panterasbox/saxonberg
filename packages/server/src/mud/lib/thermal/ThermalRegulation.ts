@@ -268,6 +268,9 @@ export interface ThermalRegulation {
   refreshAmbient(): Promise<void>;
 }
 
+/** A carried load below this, J, warms nothing (≈ 3 nK in a person) and is dropped. */
+const NEGLIGIBLE_LOAD_J = 1e-3;
+
 function assertFiniteNonNeg(value: number, what: string): void {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
     throw new RangeError(
@@ -953,7 +956,13 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       let t = 0;
       let last: Segment | null = null;
       let firstCrossingS: number | null = null;
+      // ⭐ A load shed to a float's last digits is no load (found by the
+      // organism-sleep drive): a subnormal joule made every segment
+      // `load / rate` long — zero — and the solve never advanced.
+      const settle = (x: BodyState): BodyState =>
+        x.load > 0 && x.load < NEGLIGIBLE_LOAD_J ? { ...x, core: x.core - x.load / b.C, load: 0 } : x;
       for (let n = 0; t < elapsedS; n++) {
+        s = settle(s);
         if (n > 400) {
           throw new Error(
             `ThermalRegulation.solve: ${n} segments for ${elapsedS} s — the solver is not advancing (core ${s.core}, load ${s.load})`,
@@ -973,7 +982,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
           if (stopAtFirstCrossing) break;
         }
       }
-      return { state: s, dwell, last, firstCrossingS };
+      return { state: settle(s), dwell, last, firstCrossingS };
     }
 
     /**

@@ -340,3 +340,34 @@ describe("⭐⭐ the hyperthermia onset moved to setpoint + 2.5 K", () => {
     expect(n).toBeLessThan(10);
   });
 });
+
+describe("a vanishing load", () => {
+  beforeEach(async () => {
+    await standShippedConditions();
+    installV1QuantityMarshallers();
+    WorldClockApi._resetForTesting();
+    real = 100000;
+    WorldClockApi._setNowProviderForTesting(() => real);
+  });
+  afterEach(() => WorldClockApi._resetForTesting());
+
+  /**
+   * ⭐ Found by the organism-sleep drive: a load shed to a float's last
+   * digits (5e-324 J, a subnormal) made every segment `load / rate` long —
+   * zero — so the solver took 400 segments of nothing and threw, and the
+   * throw took the server down from a bank verb's reconcile. A load too
+   * small to warm anything is no load.
+   */
+  it.each([
+    ["losing heat", 255],
+    ["in a warm room", 300],
+  ])("a subnormal load (%s) is no load: the body is brought current over a day", (_, ambientK) => {
+    const c = person(ambientK);
+    c.reconcileThermalRegulation();
+    for (const load of [5e-324, 1e-323, 1e-300, 1e-9]) {
+      c.heatLoadJ = load;
+      expect(() => advance(c, 86_400, 86_400)).not.toThrow();
+      expect(c.heatLoadJ).toBe(0);
+    }
+  });
+});

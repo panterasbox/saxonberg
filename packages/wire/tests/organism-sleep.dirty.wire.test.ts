@@ -50,6 +50,7 @@ import {
   PLAZA,
   APPROACH,
   YARD,
+  SHOP,
   HALL,
   CELLAR,
   SHAFT_HEAD,
@@ -108,6 +109,23 @@ const placeOf = (path: string): Promise<string> =>
   ev<string>(`${byPath(path)}.getContainer()?.getTemplatePath() ?? ''`);
 /** Its runtime id, as `#<id>`. */
 const idOf = async (path: string): Promise<string> => `#${await ev<string>(`${byPath(path)}.stuffId`)}`;
+
+/**
+ * A diagnostic read that never fails the step: what the world holds for a
+ * body (alive, where, asleep, its water) and whether a place is standing.
+ */
+async function diag(label: string, expr: string): Promise<void> {
+  const r = await wiz.cmd(`eval --parcel ${TESTBED} JSON.stringify((() => { try { return JSON.stringify(${expr}); } catch (e) { return 'threw: ' + e.message; } })())`);
+  let said = (await r.said()).trim();
+  for (let i = 0; i < 4 && !/^\S+: "/m.test(said); i++) said += `\n${await wiz.listen(1_000)}`;
+  log(`diag ${label}`, said);
+}
+/** The diagnostic shape of one body. */
+const bodyDiag = (p: string): string =>
+  `(b => b ? { at: b.getContainer()?.getTemplatePath() ?? null, alive: b.isAlive(), asleep: b.isSleeping(), ` +
+  `water: b.reserves?.['hydration']?.currentValue ?? null, sleep: b.reserves?.['sleep']?.currentValue ?? null } : 'not live')(${byPath(p)})`;
+/** Is the place at `p` standing? */
+const liveDiag = (p: string): string => `!!${byPath(p)}`;
 
 /** Wait until `probe` answers true (a beat is 20 s watched; the ceiling is a few). */
 async function until(probe: () => Promise<boolean>, ms = 90_000, every = 3_000): Promise<boolean> {
@@ -537,13 +555,27 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
 
   it('14 · off stage still counts — the clerk leaves at the shift end and comes back rested', async () => {
     const onStage = async (): Promise<boolean> => (await placeOf(CLERK)) !== '';
+    await diag('14 start clerk', bodyDiag(CLERK));
+    await diag('14 start shop live', liveDiag(SHOP));
+    await diag('14 start attendant', bodyDiag('/world/testbed/agent/attendant'));
     // The roster's hourly pass merges every hour a jump skips into one pass
     // at the latest; coming from step 13's 18:00 that is a 23-hour jump. Land
     // at 16:00 first, then hop one hour so the 17:00 pass runs on its own.
+    const empDiag = `${byPath(CLERK)}?.getEmployment('/world/testbed/idea/venue') ?? null`;
+    await diag('14 start employment', empDiag);
     await toHour(16);
+    await diag('14 at 16:00 clerk', bodyDiag(CLERK));
+    await diag('14 at 16:00 employment', empDiag);
     await toHour(17);
+    await diag('14 at 17:00 clerk', bodyDiag(CLERK));
     // On shift at 17:00 — the roster's pass puts her at the counter.
-    expect(await until(onStage, 300_000, 10_000)).toBe(true);
+    const on17 = await until(onStage, 300_000, 10_000);
+    if (!on17) {
+      await diag('14 missed clerk', bodyDiag(CLERK));
+      await diag('14 missed shop live', liveDiag(SHOP));
+      await diag('14 missed employment', empDiag);
+    }
+    expect(on17).toBe(true);
     await rouse(CLERK);
     await tire(CLERK, 40);
     // ⚠ The shift END is staged on its own (found by probing run 13's
@@ -556,7 +588,9 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await toHour(10); // through the night, off stage, and back on shift
     // Back on stage is the roster's pass after the jump — wait for her at
     // the counter.
-    expect(await until(onStage, 300_000, 10_000)).toBe(true);
+    const on10 = await until(onStage, 300_000, 10_000);
+    if (!on10) await diag('14 missed at 10:00 clerk', bodyDiag(CLERK));
+    expect(on10).toBe(true);
     const l = await level(CLERK);
     log('14 clerk', String(l));
     expect(l).toBeGreaterThanOrEqual(70);
@@ -660,6 +694,15 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     opened.push(back);
     expect(await meAsleep(back)).toBe(true);
     expect(await where(back)).toBe(whoAt);
+    await diag('17 yard live', liveDiag(YARD));
+    await diag('17 horse', bodyDiag(SLEEP.horse));
+    // ⭐ Somebody stands in the yard: a horse is the yard's `cast:`, minted
+    // when the yard stands — load on use — and after the restart nothing
+    // this step does walks into it (runs 13 and 15 found no horse at all).
+    // The pinned cat stands up by itself; a draft animal is not pinned and
+    // waits for its yard.
+    await person('yard2', YARD);
+    await diag('17 horse after yard', bodyDiag(SLEEP.horse));
     const l = await level(SLEEP.horse);
     log('17 horse', String(l));
     expect(l).toBeLessThan(40);
