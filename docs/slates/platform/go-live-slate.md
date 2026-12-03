@@ -1,5 +1,7 @@
 # Go-live slate — what the owner needs to stream from their own platform
 
+> **Maturity:** designed · 2026-12-03 (each topic graded where it is designed; § 6 Court + § 12 Polls → [court-requirements](../../requirements/court-requirements.md))
+
 > **Status: DESIGNING** (opened 2026-11-29). The single index for going live: every need, what ships, what is designed
 > elsewhere, what is missing, and the owner's priority. Each topic is designed here one at a time and points out to the
 > slate that owns it. Feeds [demand-slate § 6b](../society/demand-slate.md) (the build order) and the roadmap.
