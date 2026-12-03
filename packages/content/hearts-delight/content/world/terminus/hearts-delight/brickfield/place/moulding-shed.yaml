@@ -18,7 +18,6 @@ data:
   ambientSource: sky
   ambientOpening: door
   ambientIntensity: 10000
-  ambientColorTemperature: 5400
   enclosure:
     material: /stuff/idea/material/wood/pine
     thicknessM: 0.02

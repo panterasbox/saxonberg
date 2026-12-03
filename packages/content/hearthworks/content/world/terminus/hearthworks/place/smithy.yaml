@@ -46,7 +46,6 @@ data:
   # already author exactly this.
   # Here: forge-light and a high window: enough to judge steel by.
   ambientIntensity: 40
-  ambientColorTemperature: 3000
   coords:
     x: 1
     y: 0

@@ -1,0 +1,12 @@
+# Brick and slate — a construction kind: walls of brick one brick thick
+# (0.23 m) under a slate roof. A way of building, not a building: it says
+# only what is over and around a place, never its floor, its window, its
+# biome or its words. A place built this way `extends:` it; a building
+# whose rooms share more than this gets a premises row that extends it.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Location
+data:
+  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
+  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }

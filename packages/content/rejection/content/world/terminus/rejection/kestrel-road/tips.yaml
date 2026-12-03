@@ -13,7 +13,6 @@ data:
   # model's own arithmetic, on an open road in daylight. 24000 lm is 60
   # lux over 400 m²: bright, which is what a road under the sun is.
   ambientIntensity: 24000
-  ambientColorTemperature: 5600
   longDescription: |
     The path comes down off the saddle onto grey ground. Spoil banks stand on both sides of it, forty feet of broken country rock tipped over the edge of a bench and running out at the angle it wants to, with nothing growing on any of it.
 

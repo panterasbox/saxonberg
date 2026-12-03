@@ -1,15 +1,11 @@
 # The tower room — the top of the works' tower, over the store.
-class: /platform/place/Hall
+extends: /world/terminus/goods-yards/rubber-works/place/premises
 data:
   coords: { x: -1, y: 0, z: 1 }
   shortDescription: "tower room"
   keywords: [tower, "tower room"]
   register: definite
   _biomePath: /stuff/idea/biome/indoor/baseline
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.23 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }
-  ambientSource: sky
-  ambientOpening: window
   details:
     window:
       keywords: [window]

@@ -29,7 +29,6 @@ data:
   _address: terminus/hearts-delight/millsite
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 20000
-  ambientColorTemperature: 5400
   longDescription: |
     The Delight comes round a shoulder of rock here and drops — not far, twenty feet at most, but all at once and all the year round. Somebody a long time ago threw a weir across above the drop and cut a race along the bank, and the water goes down the race and onto the wheel instead of over the ledge.
 

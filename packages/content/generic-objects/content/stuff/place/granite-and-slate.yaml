@@ -1,0 +1,11 @@
+# Granite and slate — a construction kind: granite walls (0.4 m) under a
+# slate roof. A stone store or boiling house of the cane coast. It says
+# only what is over and around a place, never its floor, its window or
+# its words.
+#
+# ABSTRACT: a kind, never a place (place-rows D1/D4).
+abstract: true
+class: /platform/place/Location
+data:
+  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.4 }
+  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.01 }

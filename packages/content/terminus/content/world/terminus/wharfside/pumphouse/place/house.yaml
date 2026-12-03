@@ -7,6 +7,7 @@
 # Staged (D30): a plain Hall. Its furnishing is authored; the intake's
 # delivery log is history on the water ledger (persistence-model D5), and
 # whether the main is cut restages with the house.
+extends: /stuff/place/thick-brick-and-slate
 class: /platform/place/Hall
 data:
   shortDescription: pump house
@@ -14,8 +15,6 @@ data:
   register: definite
   _address: terminus/city/wharfside
   _biomePath: /stuff/idea/biome/indoor/baseline
-  enclosure: { material: /stuff/idea/material/ceramic/brick, thicknessM: 0.35 }
-  roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }
   longDescription: |
     A squat brick housing on the embankment, hot and close and loud. The intake's engine thumps on its bed in the middle of the floor, belted to a pump whose iron throat goes down through the floor to the river, and the whole room shivers with it. A gauge on the wall twitches. A chalked board by the door says who last oiled what.
   coords: { x: 0, y: 0, z: 0 }

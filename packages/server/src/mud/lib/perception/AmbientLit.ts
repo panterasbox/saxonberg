@@ -24,7 +24,9 @@
  *
  * Four persistent fields: `ambientIntensity` (number, ≥ 0; lumens — a
  * noon **calibration override**, not the light itself),
- * `ambientColorTemperature` (number | null; Kelvin), `ambientSource`
+ * `ambientColorTemperature` (number | null; Kelvin — stored, but a
+ * sky-lit scope answers the sky's color instead, `light.sky.colorK`),
+ * `ambientSource`
  * (the vocabulary | null) and `ambientOpening` (a detail id | null).
  * Setter coercion accepts numeric / string / Quantity input for
  * ergonomics; storage is always primitive scalars.
@@ -240,8 +242,18 @@ export function AmbientLitMixin<TBase extends MixinConstructor>(Base: TBase) {
       );
     }
 
-    /** Kelvin-typed runtime API for ambient color temperature. */
+    /**
+     * The color of this scope's ambient light, in Kelvin. ⭐ A scope lit
+     * by the sky answers the SKY's color (`light.sky.colorK`, one realm
+     * setting) whatever its row stored — daylight through a window and
+     * daylight on the yard outside are the same light, so no row can
+     * disagree with it (`lint:light-sources` clause (g) refuses a row
+     * that tries). Only an inherent glow, an unsourced calibrated
+     * interior, or a subclass with its own light (the water pack's
+     * `Band`) answers its stored value.
+     */
     getAmbientColorTemperature(): Quantity<'K'> | null {
+      if (this.isSkyLit()) return Quantity.of(daylightK(), 'K');
       if (this._ambientColorTemperature === null) return null;
       return Quantity.of(this._ambientColorTemperature, 'K');
     }
@@ -403,6 +415,23 @@ export function AmbientLitMixin<TBase extends MixinConstructor>(Base: TBase) {
       return noonLux() * area;
     }
   };
+}
+
+/**
+ * The sky's daylight color, Kelvin — `light.sky.colorK`, with the
+ * seeded literal as the pre-warm fallback (the `noonLux` shape).
+ */
+function daylightK(): number {
+  try {
+    const raw = AppApi.setting(AppSettingKeys.lightSkyColorK);
+    if (raw === '' || raw == null) return 5800;
+    const n = Number.parseFloat(raw);
+    return Number.isFinite(n) && n > 0 ? n : 5800;
+  } catch {
+    // @quiet a read before the settings singleton warms (a pre-warm light
+    // read) answers the seeded default; nothing is lost, nothing to report.
+    return 5800;
+  }
 }
 
 /** Numeric AppSetting read with a seeded-literal fallback (pre-warm safe). */

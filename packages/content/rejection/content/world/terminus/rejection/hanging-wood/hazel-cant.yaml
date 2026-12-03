@@ -11,7 +11,6 @@ data:
   _biomePath: /stuff/idea/biome/outdoor/woodland
   # Lit — the canopy opened for the coppice.
   ambientIntensity: 3500
-  ambientColorTemperature: 5800
   longDescription: |
     West of the ride the wood has been worked: a cant of hazel stools in rough rows, cut to the knuckle and standing at the same height because of it, with a few oaks and ashes left standing over them for timber the way a coppice with standards is meant to be. The tops and brash of the last cut are heaped at the edge, going grey.
 
