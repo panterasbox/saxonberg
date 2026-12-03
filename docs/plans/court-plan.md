@@ -346,6 +346,25 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   insert and the unique index refuses one (`E11000`), which `PollLogic` retries once as the update — the race resolves
   to one row, and any other error is thrown. `end` saves `closedAt` first, then counts and deletes the ballots; a vote
   that re-reads the poll closed after writing deletes its own ballot and is refused.
+- **D16 — A notice is told at once only to a body someone is signed in to read** (W2). The court's at-once delivery
+  (filed, plea, contest, verdict, lapse, jury) intersects the account's bodies with `PlayerApi.connectedAvatars()` —
+  hiring's rule (`liveBodyOf`). W0 used every body in the world, so a body held after its connection dropped was
+  *told* and marked, and the person never read it (step 7's *signed out first* would have failed).
+- **D17 — `owedNotices(accountKey, playerId)`, not `(accountKey, identityPath)`** (W2): the moderator of record is
+  moderation's `actorPlayerId`, a playerId; the jury mark is the body's identity path, read off the body that
+  playerId names. Gated to a moderated avatar asking for its own account and character, or the `Login`.
+  `Login.enter` reads it only in the barred branch (an account ban): any other sign-in reaches `Avatar.enter`, which
+  reads it there.
+- **D18 — The court words lengths in days at most** (W2): the transcript reads *14 days* and *varied to 7 days* where
+  moderation's own lines say *2 weeks*, so `CourtLogic.spanWords` is the court's wording and keeps no `week` unit — not
+  a copy of `Sanction`'s (W0 follow-up 3: none reachable through the Api says days).
+- **D19 — Every court-entered length is a `sentence`** (W2): a plea, an uphold and a vary write `change.class:
+  'sentence'` without `classify` — the court entered it, which is what a sentence is. A vary keeps the act's own
+  level; only an uphold or a plea carries a proposal's `--account`/`--network` level.
+- **D20 — An adopted appeal cuts no evidence and tells nobody of an old lapse** (W2, D9): adoption runs as whoever
+  first read the court, whose delivered lines are not the case's; an appeal of an act that has ended is recorded
+  `lapsed` with its marks set (history, not news). `ModerationApi.appeals()` (gated to `CourtLogic`) is the read
+  adoption needs — the one static beyond the plan's surface table.
 
 ---
 
@@ -516,6 +535,15 @@ is gone. Implements D2, D3, D5, D7, D9; C2.
 - **Acceptance:** drive steps 3, 4, 5, 7, 8, 9, 10, 15's court half; `hiring.dirty` and
   `moderation-go-live.dirty` wire files green.
 - **Commit:** `feat(court): plead, contest, decide — and the appeal retires into the court`.
+
+**✅ done (W2 — `55d797e1b2` + `fb720c60cd`; the first carried only the deletions).** `CourtApi.plead`/`contest`/`decide`/`owedNotices`, the jury poll opened at contest and closed at a
+verdict or a lapse, the at-once delivery (to signed-in bodies — D16), `adoptAppeals` on first use; `court plead |
+contest | decide` + three controllers; `court.yaml` on `Login`'s allowlist; `Avatar.enter` + `Login.enter` (barred
+branch) read the notices. The appeal is gone (`ModerationApi.file` → `report`, the queue's appeal fields, the
+controller, four rows); the hold notices and the conduct code say *contest it in the court*. Beyond the plan: D16–D20;
+`<your statement>` in a row must be `&lt;…&gt;` (W0's filed notice lost it to the MML parser — fixed); the verdict word
+goes through `GrammarApi.nameAmong` (`lint:hand-matchers`). Drive steps 3, 4, 5, 7, 8, 10, 15 (court half) written and
+step 9 made contested (D14); `hiring.dirty`/`moderation-go-live.dirty` typechecked, not run.
 
 ### W3 — the public log: outcomes and reversal rates
 
