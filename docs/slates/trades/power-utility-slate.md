@@ -1,5 +1,7 @@
 # Power-utility slate — electricity as municipal infrastructure
 
+> **Maturity:** designed · 2026-12-02
+>
 > **Status: PARTIAL** — local Ohm's-law physics shipped →
 > [electricity.md](../../subsystems/electricity.md); the commodity-generic
 > supply ladder shipped for WATER only (`Conduit` + `SupplyState`) →
@@ -280,3 +282,29 @@ good for content authors (as we're seeing now)."* Rulings — *"yes to all three
 shipped for **water only** ([watershed.md](../../subsystems/watershed.md)) — sources, storage, rights,
 metered draws. Power rides it rather than growing a second model (lens 2). Who owns the utility stays
 § *The municipal layer*'s fork; Eternal City defaults to the city's own utility with no venue.
+
+## ⭐⭐ Reuse ledger for the plan (the power-utility requirements, 2026-12-02)
+
+Every concept the build needs, what already does it, and whether the build reuses or generalizes it. The
+requirements are [power-utility-requirements](../../requirements/power-utility-requirements.md); every row
+here is one the plan must account for.
+
+| concept | what already does it | the build |
+|---|---|---|
+| a thing that does work | kernel `Powered` (`isPowered` · `availablePowerW` · `poweredTrajectory`), `PoweredMixin` | **reuse**: a consumer's draw sits beside it, not in a second shape |
+| a source's output | `ControlStructure.generationW` (water), read only by `analyze power` and the mills; `WaterPowered` | **generalize** into the source protocol the grid reads; wind, sun, the converter and the intertie answer the same |
+| on/off of a source | `isGenerating()` | **retire** in favor of output > 0, or keep it as a derived read; no second flag |
+| the grid | `Feeder` (one `source`), `GridCatalogue` (reachability, cuts, trace, `poweredTrajectory`) | **generalize** `source` to a list; load, supply and shed state compiled beside reachability |
+| overdrawn | the kernel `SupplyState` word `overdrawn` (unused for power); the energy settings comment | **reuse** the word; fix the comment (cleanup 7) |
+| the premises meter | `ParcelApi.powerOf` → `{band, feeder, parcel}`; `powerBand` and `feeder` on `ParcelRecord` | **reuse**; `essential` joins them as a parcel claim |
+| a premises' ceiling | posture band watts (`energy.band.*W`) | **reuse**, unchanged: a premises draws at most its posture |
+| integrating a draw over game time | `GridCatalogue.poweredTrajectory`, `ClimateControl`'s envelope, battery Wh | **reuse** the reconcile-on-read pattern; no sweep |
+| shedding by a posted order | street lighting's seniority quota (junior streets dark first) | **generalize**: one posted order over premises and streets |
+| a recurring automatic payment | `Locality.settleStreetLighting` → `BankingApi.appropriate` (the only one) | **generalize** the nightly settle into the utility's daily bill |
+| a business that bills | the employment `Business` Idea, `house book` | **reuse**: the utility is a Business row |
+| a locality's treasury | `ensureVenueAccount`, the sales tax's `localTaxShare` | **reuse**: the locality pays its street-lighting kWh from it |
+| debt on a person's record | credit's borrower ledger (credit.md) | **reuse**: arrears are read where credit reads standing |
+| money to the rest of the world | the central bank as the only faucet and sink | **reuse**: the intertie's payment is a sink |
+| an import | `StockLine` with no `from` (free clone), `importBackstop` (a posted price, nobody paid) | **genuinely new** for power: the first import with a money leg |
+| a price list | `Tariff` (service price list, shared settlement with `Menu`) | **not reused**: a utility's rate is one posted number; the name stays clear |
+| money's unit | `Currency.renderMinor` (a minor unit = a zorkmid) | **generalize**: minor = a hundredth; one sweep of authored amounts |
