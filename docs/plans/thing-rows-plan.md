@@ -369,43 +369,50 @@ before W0 and before each wave that touches `test-fixtures`, `terminus/market` o
    (never the bare word — `Bell`, `Trap`, `Stock`, `Sheet`, `Copper`, `Conduit`, `Spade`, `Tub`, `Bed` are
    ordinary words), `grep -rn` over `packages/ e2e/ docs/subsystems/ tools/` finds nothing.
 
-Reference census per class (files; importer counts for the ambiguous names are upper bounds — the script
-matches the module's tail):
+Reference census per class — **regenerated in W0 against merged master (cb50caae04)** by a scratchpad
+script over `git ls-files packages docs e2e tools` (generated `docs/api/` excluded; `docs/plans/` and
+`docs/requirements/` excluded, they name every class by design). **rows**: rows whose own `class:` names it
+(the `sed` target), with the effective count when `extends:` children inherit it. **code**: non-test
+source files naming the path string outside an import line. **tests**: test files naming the path or
+importing the module. **docs**: `.md` files naming the path. **importers**: non-test source files whose
+import resolves to the module (relative, `@saxonberg/server/mud/…` and `@saxonberg/content-<pack>/…`
+specifiers resolved exactly — no longer tail-matched upper bounds).
 
 | old | new | rows | code strings | tests | docs | importers |
 |---|---|---|---|---|---|---|
-| `/platform/thing/Bottle` | `Package` | 22 | 2 | 6 | 3 | 10 |
-| `/platform/thing/Forge` | `Firebox` | 2 | 1 | 6 | 0 | 13 |
-| `/platform/thing/Firewood` | `Fuel` | 7 | 2 | 3 | 2 | 5 |
-| `/platform/thing/equipment/PortableLight` | `/platform/thing/ColdLight` | 4 | 0 | 2 | 2 | — |
-| `/platform/thing/Chair` | `Furniture` | 6 | 1 | 10 | 5 | 15 |
-| `/platform/thing/FoldingChair` | `FoldingFurniture` | 2 | 2 | 1 | 0 | 2 |
-| `/platform/thing/Trap` | `Hazard` | 6 | 0 | 3 | 0 | ≤7 |
-| `/platform/thing/Paddle` | `HandSign` | 1 | 0 | 0 | 0 | 1 |
-| `/platform/thing/Tablet` | `Screen` | 4 | 0 | 5 | 2 | 5 |
-| `/platform/thing/equipment/Handcart` | `/platform/thing/Cart` | 1 | 0 | 2 | 0 | 1 |
-| `/platform/thing/PlantableCrop` | `SeedCrop` | 3 | 0 | 2 | 0 | 1 |
-| `/platform/thing/PermanentBed` | `KeptGardenBed` | 1 | 1 | 0 | 1 | 1 |
-| `/platform/thing/CocktailShaker` | `/trade/hospitality/thing/CocktailShaker` | 2 | 0 | 3 | 0 | 3 |
-| `/trade/quarrying/thing/Lump` | `/platform/thing/Lump` | 12 | 0 | 1 | 1 | 1 |
-| `/trade/ceramics/thing/Brick` | `/platform/thing/Brick` | 4 | 0 | 0 | 0 | 4 |
-| `/trade/cooking/thing/KitchenTool` | `/platform/thing/KitchenTool` | 4 | 0 | 1 | 0 | 1 |
-| `/world/terminus/university-avenue/thing/Watch` | `/platform/thing/Watch` | 2 | 0 | 1 | 0 | ≤5 |
-| `/trade/smelting/thing/Bell` | `/platform/thing/Bell` | 3 | 0 | 0 | 0 | ≤2 |
-| `/trade/smithing/thing/Stock` | `BarStock` | 7 | 0 | 1 | 0 | ≤36 |
-| `/trade/glass/thing/Sheet` | `GlassSheet` | 2 | 0 | 1 | 0 | ≤21 |
-| `/trade/farming/thing/Spade` | `GardenSpade` | 1 | 0 | 0 | 0 | ≤2 |
-| `/trade/fishing/thing/Trap` | `FishTrap` | 3 | 0 | 1 | 0 | ≤7 |
-| `/trade/diving/thing/Bell` | `DivingBell` | 1 | 0 | 0 | 0 | ≤2 |
-| `/system/arcana/thing/Conduit` | `ManaConduit` | 2 | 1 | 0 | 1 | ≤18 |
-| `/trade/sericulture/thing/HouseTray` | `KeptRearingTray` | 1 | 0 | 0 | 0 | 1 |
-| `/trade/textiles/thing/Copper` | `ScouringCopper` | 1 | 0 | 1 | 0 | ≤6 |
-| `/trade/sugar/thing/Copper` | `SugarCopper` | 2 | 0 | 0 | 0 | ≤6 |
+| `/platform/thing/Bottle` | `Package` | 22 (24 effective) | 0 | 8 | 3 | 2 |
+| `/platform/thing/Forge` | `Firebox` | 2 | 0 | 15 | 0 | 1 |
+| `/platform/thing/Firewood` | `Fuel` | 7 | 0 | 3 | 0 | 2 |
+| `/platform/thing/equipment/PortableLight` | `/platform/thing/ColdLight` | 4 | 0 | 2 | 0 | 0 |
+| `/platform/thing/Chair` | `Furniture` | 6 | 1 | 15 | 2 | 2 |
+| `/platform/thing/FoldingChair` | `FoldingFurniture` | 2 | 1 | 3 | 0 | 0 |
+| `/platform/thing/Trap` | `Hazard` | 6 | 0 | 4 | 0 | 0 |
+| `/platform/thing/Paddle` | `HandSign` | 1 | 0 | 1 | 0 | 0 |
+| `/platform/thing/Tablet` | `Screen` | 4 | 0 | 6 | 2 | 0 |
+| `/platform/thing/equipment/Handcart` | `/platform/thing/Cart` | 1 | 0 | 4 | 0 | 0 |
+| `/platform/thing/PlantableCrop` | `SeedCrop` | 3 | 0 | 3 | 0 | 0 |
+| `/platform/thing/PermanentBed` | `KeptGardenBed` | 1 | 0 | 0 | 1 | 1 |
+| `/platform/thing/CocktailShaker` | `/trade/hospitality/thing/CocktailShaker` | 2 | 0 | 3 | 0 | 0 |
+| `/trade/quarrying/thing/Lump` | `/platform/thing/Lump` | 12 | 0 | 1 | 0 | 1 |
+| `/trade/ceramics/thing/Brick` | `/platform/thing/Brick` | 4 | 0 | 3 | 0 | 1 |
+| `/trade/cooking/thing/KitchenTool` | `/platform/thing/KitchenTool` | 4 | 0 | 2 | 0 | 0 |
+| `/world/terminus/university-avenue/thing/Watch` | `/platform/thing/Watch` | 2 | 0 | 6 | 0 | 0 |
+| `/trade/smelting/thing/Bell` | `/platform/thing/Bell` | 3 | 0 | 1 | 0 | 0 |
+| `/trade/smithing/thing/Stock` | `BarStock` | 7 | 0 | 8 | 0 | 0 |
+| `/trade/glass/thing/Sheet` | `GlassSheet` | 2 | 0 | 2 | 0 | 5 |
+| `/trade/farming/thing/Spade` | `GardenSpade` | 1 | 0 | 0 | 0 | 0 |
+| `/trade/fishing/thing/Trap` | `FishTrap` | 3 | 0 | 3 | 0 | 1 |
+| `/trade/diving/thing/Bell` | `DivingBell` | 1 (2 effective) | 0 | 1 | 0 | 0 |
+| `/system/arcana/thing/Conduit` | `ManaConduit` | 2 | 1 | 0 | 1 | 0 |
+| `/trade/sericulture/thing/HouseTray` | `KeptRearingTray` | 1 (4 effective) | 0 | 1 | 0 | 0 |
+| `/trade/textiles/thing/Copper` | `ScouringCopper` | 1 | 0 | 2 | 0 | 0 |
+| `/trade/sugar/thing/Copper` | `SugarCopper` | 2 | 0 | 2 | 0 | 3 |
 
-Merged or retired (their rows change class in a behavior wave, not a rename wave): `Sack` 4 rows ·
-`Thermos` 1 · `Signpost` 2 · `IdentifiableThing` 1 · farming `Rick` 1 (+3 children) · potash `AshPit` 1 ·
-sugar `CuringPot` 1 · quarrying `Tub` 1 · `Turf` 1 · `Bagasse` 1 · Duncan Hall `Bed` 1 and `Footlocker` 1 ·
-painting `SignBoard` 1. The build regenerates this table with the recipe in W0 after merging master.
+Merged or retired (their rows change class in a behavior wave, not a rename wave) — re-derived in W0,
+unchanged: `Sack` 4 rows · `Thermos` 1 · `Signpost` 2 · `IdentifiableThing` 1 · farming `Rick` 1 (+3
+children: 4 effective) · potash `AshPit` 1 · sugar `CuringPot` 1 · quarrying `Tub` 1 · `Turf` 1 · `Bagasse` 1 ·
+Duncan Hall `Bed` 1 and `Footlocker` 1 · painting `SignBoard` 1. (The kernel's `/platform/thing/Tub`, 1 row,
+is not on this list.)
 
 **D4 — Live persisted rows survive by the superset argument, and a test restores each.** A record is keyed
 by template path and hydrates by field name into whatever class the row names now. So it survives iff every
@@ -692,6 +699,66 @@ allowance to add.
    does it light dry, does it refuse wet) and census 2's and census 4's row lists, into this plan.
 
 **Commit:** `chore(rows): rows:diff learns a class map; thing-rows baselines`.
+
+#### W0 baselines
+
+Captured against merged master (cb50caae04). Scratchpad artifacts (not tracked): `w0.json`
+(`rows:dump --fold-defaults`, 3,214 rows), `w0-row-repeats.txt` (arm D 0/0 · agent P 68/68 · place P 432/432 ·
+thing P 3,729 lines in 360 clusters, measured · idea P 4,244 in 524, measured), `w0-light.txt`
+(`lint:light-sources --report`, 364 lines).
+
+**D12 — every fuel row, as it lights today.** *light* = the `light` verb's ignition as authored / soaked
+(`_saturation: 1`); *sodden* = `stoke`'s refusal (held-water penalty over the 150 K drying headroom), as
+authored / soaked. Pinned by `platform/thing/__tests__/Fuel.rows.test.ts` (the seed W5 finishes), which mints
+each row from its YAML through the `TemplateApplier` with its material's own numbers.
+
+| row | class today | light (authored / soaked) | sodden (authored / soaked) |
+|---|---|---|---|
+| commons `dry-log`, forestry `log` | `Firewood` (oak) | lit / too-wet | no / yes |
+| commons `wet-log` | `Firewood` (oak, `_saturation: 1`) | too-wet / too-wet | yes / yes |
+| practicum `practice-dummy`, `tinder-bundle` | `Firewood` (oak) | lit / too-wet | no / yes |
+| quarrying `coal` | `Firewood` | **not-flammable** / not-flammable | no / no |
+| quarrying `sulfur` | `Firewood` | not-flammable / not-flammable | no / no |
+| quarrying `turf` | `Turf` (unseeded: as cut) | too-wet / too-wet | yes / yes |
+| sugar `bagasse` | `Bagasse` (unseeded; cane fiber holds 0.5 %) | lit / lit | no / no |
+| fuel `charcoal` | `Provision` (`dryness: 0.95`) | not-flammable / not-flammable | no / yes |
+| forestry `cordwood` | `Crop` (`dryness: 0.8`) | not-flammable / not-flammable | no / yes |
+| forestry `brash` | `Good` | not-flammable / not-flammable | no / yes |
+
+⚠ Three findings for W5. (1) **Coal and sulfur do not light today**: neither row carries `reserves.fuel`, so
+fuel remaining is 0 and ignition answers *not flammable* — although coal's own row comment says it lights
+(`light coal`). D12's *preserve today's behavior* keeps that; giving them a reserve is a B change nobody has
+listed (P16 — raise it, do not invent it). (2) Charcoal, cordwood and brash are not `Combustible` today, so
+`light` refuses them; as `Fuel` they become lightable — the B the requirements name for this move. Their
+`dryness` seeds already put them below the `dried` band; brash has no seed and is dry by having no
+`MoistureMixin` (as `Fuel` it needs one, per D12). (3) The two practicum rows are not named in the kernel test:
+`lint:test-content` forbids a kernel test naming `/world/…` content (the allowlist only shrinks). They are the
+same as forestry `log` in every number ignition reads; W5 asserts them beside their content or leaves this
+table as their record.
+
+**Census 2 — rows that flip to fixed (D10), verified on the dump.** Corrections to the table above in bold.
+
+| class | rows that flip (`fixedInPlace` false today) |
+|---|---|
+| `platform/thing/Thing` (twin) | `/stuff/thing/fixture/toilet`, campus-farm `byre`, `yard-wall`. **Six** bare-`Thing` rows already state it (delve `lip-post`, dairy `gutter`, Rejection `gas-blow`, `oil-seep`, `salt-spring`, knackers `gut-tub`), not seven; **nine** made goods leave in W6 (`case-half`, `spile`, `copper-kettle` → `Part`; `moulding-sand`, `pulp` → `Lump`; `beeswax-cake`, `rubber-sheet` → `Casting`; `likeness`, `drawn-comb` → `Good`) |
+| `RateBoard` | haulage `rate-board` |
+| `DeedDesk` | realty `desk`, registry `desk` |
+| `JobBoard` | haulage `works-board`, Rejection `pithead-board`, terminal `job-board`, testbed `job-board` (Wharfside `harbor-board` already states it) |
+| `Herdbook` | campus-farm `herdbook`; Hearts Delight `calf-register`, `dairy-book`, `flock-book`, `hen-book`, `ox-book`; Rejection `goat-book` |
+| `ClaimsRegister` | Rejection `claims-counter` |
+| `Hazard` | **four** commons traps (`deadfall`, `pressure-blade`, `spike-pit`, `step-dart`) **and the testbed `trap`** — it is commons `lime-seep` that already states it, not the testbed trap |
+
+23 rows flip in all. ⚠ Only `RateBoard`, `DeedDesk` (and `Signpost`, `StoreBook`) extend the `platform/thing/Thing`
+twin today; `JobBoard`, `ClaimsRegister` and `Herdbook` extend `lib/stuff/Thing` and `Trap` extends `Good`, so W8
+must re-seat those four on the twin for the default to reach them. `Signpost`'s two rows (commons
+`dotted-slate`, delight-road `tinkers-notice`) are movable today and change class in their own wave; the three
+`StoreBook` rows already state fixed.
+
+**Census 4 — every `Oven` row, verified.** Exactly the table above: stay `Oven` (10) — creamery `hearth`,
+`/stuff/thing/Oven`, `/stuff/thing/Kiln`, `fixture/range`, ceramics `updraft-kiln`, malting `malt-kiln`, quarrying
+`limekiln`, rubber `oven`, sericulture `stifling-oven`, smelting `core-oven`; → `Hearth` (4) — quarrying
+`brine-hearth`, sugar `arch`, `kettle-arch`, forestry `evaporator`; sugar's `Train` (the one `Oven` subclass in
+any source tree) has one row, `jamaica-train`.
 
 ### W1 — only a flask is vacuum-insulated
 
