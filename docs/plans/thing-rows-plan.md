@@ -686,6 +686,10 @@ allowance to add.
 
 ### W0 — tools, census, baselines
 
+**✅ Done 9c3d5ffe92.** `rows:diff --class-map` + checked `change:` (3 new tests); D3 regenerated with exact
+importer counts; baselines below. Surprises: coal and sulfur do not light today (no fuel reserve); census 2's
+testbed trap / lime-seep were swapped; the practicum rows cannot be named in a kernel test (`lint:test-content`).
+
 1. Merge `origin/master`. `pnpm -C packages/types build`.
 2. `scripts/resolved-rows.ts`: `--class-map`, and `change:` checked when stated (D2). Tests in
    `scripts/__tests__/resolved-rows.test.ts`: a mapped class is no difference; an unused map entry fails; a
