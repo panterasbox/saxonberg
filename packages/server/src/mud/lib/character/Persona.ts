@@ -242,13 +242,9 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // records the inverse mistake, where `press` sat on the author
         // list and became unaskable by ordinary players.
         'platform/cmd/civics/title.yaml',
-        // ⭐ The `power` verb (energy) — the meter of a premises you hold
-        // (power-utility D15). Universal for `title`'s reason: your own
-        // meter is a self-read anywhere inside the premises, and the
-        // refusal is the meter keeper's (*This isn't your meter.*, and in
-        // the street *There's no meter here.*), not the verb's. The meters
-        // are a pack's, kept behind the kernel `MeterKeeper` protocol.
-        'platform/cmd/energy/power.yaml',
+        // ⚠ Not `power`: your meter is an app's — Terminus Power's, free on
+        // the Exchange (`PowerApp`; owner ruling 2026-12-03 — *"this
+        // doesn't feel like a player-specific concern"*).
       ],
       peers: [],
       environment: [],

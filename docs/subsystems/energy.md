@@ -244,14 +244,25 @@ and visitors see only the meter total and the shed state. That is
 [measurement.md](../measurement.md)'s rule — *the feed hides the
 measurement; the mirror shows you* — and an entrenched one.
 
-## The `power` verb, over the kernel `MeterKeeper` seam
+## The `power` verb — Terminus Power's app, over the kernel `MeterKeeper` seam
 
-`power` is person-innate — it works **anywhere inside a premises you hold**,
-because the meter is the parcel, and in the street it says *There's no meter
-here.* — so its view (`platform/cmd/energy/power.yaml`) and its four
-controllers (`platform/idea/cmd/energy/`) are the **platform's**, conferred
-by `Persona` through `self` beside `title`. No kernel class may name a
-pack's view, so the pack answers through a kernel protocol,
+⭐ **`power` is an app's verb** (owner ruling 2026-12-03: *"app, works from
+anywhere, free from the Exchange"* — a meter is not a person's innate
+concern). The kernel class **`PowerApp`** (`platform/idea/PowerApp.ts`, the
+`BankApp` shape) affords the view through `self`; Terminus Power publishes
+one as two rows in the terminus pack — the App row
+`/world/terminus/idea/app/power` (`appName: Terminus Power`) and the free
+store listing `content/apps/terminus-power.yaml` (`publisher:` the utility's
+row). `apps install terminus-power` puts it on your line — installing is
+buying, and at 0 it costs nothing — and it reaches you wherever your line
+does ([exchange.md](./exchange.md)). Without it, `power` gets the platform's
+answer for an app's verb you don't run: *Terminus Power isn't on your line —
+`apps install terminus-power` puts it there.* A second utility's app is two
+more rows.
+
+The view (`platform/cmd/energy/power.yaml`) and its four controllers
+(`platform/idea/cmd/energy/`) are the **platform's**. No kernel class may
+name a pack's view, so the pack answers through a kernel protocol,
 **`MeterKeeperMixin`** (`lib/supply/MeterKeeper.ts`) — the `analyze` ↔
 `Reading` split, one verb over. The kernel finds a keeper by its row's
 branch (`<root>/idea/meter/<kind>`); `ReadingCatalogue` keeps that roster
@@ -259,19 +270,41 @@ beside the readings and stands a keeper up on use (`meterKeeper('power')`).
 
 | command | the keeper's one method |
 |---|---|
-| `power` | `meterFor(giver, place)` → a plain-data `MeterView` (header, lines, order, enrollment, arrears, carried credit, billing word) |
-| `power order` · `power order <appliance> <place>` · `… off` | the same read, or `placeInOrder(giver, place, word, position)` |
+| `power` | `meterFor(giver, where)` → a plain-data `MeterView` (header, lines, order, enrollment, arrears, carried credit, billing word) |
+| `power order` · `power order <appliance> <place>` · `… off` | the same read, or `placeInOrder(giver, where, word, position)` |
 | `power enroll` · `power withdraw` | `enroll` · `withdraw` |
 
-The keeper decides everything — whose meter it is (`AccessApi.canAtPath` against
-the premises' title), what a word names (`GrammarApi.nameAmong` over the
-meter's own lines), whether a utility serves the premises. The controllers
-render. `MeterView.billing` is `billed` · `not-billed` (inside the utility's
-pen: the cost is shown and marked *not billed*) · `free` (no cost column).
-Refusals are reason rows: `no-meter` is the platform's (it must word itself
-with no keeper installed); `not-your-meter`, `no-such-load`, `bad-position`,
-`already-enrolled` and `no-utility` are the energy pack's
-(`content/reasons/`).
+**Which meter — from anywhere.** Every form takes `--at <premises>`, and the
+controller hands the keeper a `MeterWhere` — the place the giver stands in
+and the `--at` words, as typed. The ledger decides (`resolve`):
+
+1. `--at` words name one of the metered premises the giver holds, by its
+   name words (`GrammarApi.nameAmong`; the extent's leaf answers too) —
+   none → `no-such-premises`, a tie → `which-meter`;
+2. else the premises the giver stands in, **if its title admits them**;
+3. else the **only** metered premises they hold, wherever they stand;
+4. several → `which-meter`: *You hold more than one meter: the general
+   store · the cottage. Say which with --at.*;
+5. none → *This isn't your meter.* standing in somebody else's premises,
+   else *There's no meter here.*
+
+"Metered premises you hold" is a forward read: `AccessApi.heldExtents`, each
+extent that is itself a premises on a meter (`ParcelApi.powerOf(e).premises
+=== e`, on a feeder or its own source, not off-grid) and admits the giver.
+A parcel held under someone else's metered premises (a leased dorm room) is
+not a meter you hold — the dorm's meter is the city's.
+
+The keeper decides everything else too — whose meter it is
+(`AccessApi.canAtPath` against the premises' title), what a word names
+(`GrammarApi.nameAmong` over the meter's own lines), whether a utility serves
+the premises. The controllers render. `MeterView.billing` is `billed` ·
+`not-billed` (inside the utility's pen: the cost is shown and marked *not
+billed*) · `free` (no cost column). Refusals are reason rows: `no-meter` is
+the platform's (it must word itself with no keeper installed);
+`not-your-meter`, `which-meter`, `no-such-premises`, `no-such-load`,
+`bad-position`, `already-enrolled` and `no-utility` are the energy pack's
+(`content/reasons/`). ⚠ The `which-meter` and `no-such-premises` wordings are
+the build's proposal, pending the owner's ruling.
 
 ## The midnight settle and the pen rule
 

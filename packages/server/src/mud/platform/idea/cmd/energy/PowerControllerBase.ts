@@ -3,20 +3,22 @@
  * S18, D15): one controller per subcommand over a base per noun, the
  * `title` shape.
  *
- * ⭐⭐ **A platform verb over a pack's meters.** `power` is person-innate —
- * it works anywhere inside a premises you hold, and in the street it says
- * *There's no meter here.* — so the view and these controllers are the
- * platform's (`Persona` affords it through `self`), and a kernel class may
- * never name a pack's. The pack answers through the kernel
+ * ⭐⭐ **A platform verb over a pack's meters.** `power` is afforded by an
+ * app on your line — `PowerApp`, Terminus Power's, free on the Exchange
+ * (owner ruling 2026-12-03: *"app, works from anywhere, free from the
+ * Exchange"*) — and reads your meter from anywhere, so the view and these
+ * controllers are the platform's, and a kernel class may never name a
+ * pack's. The pack answers through the kernel
  * {@link MeterKeeper} protocol: its keeper row sits at
  * `<root>/idea/meter/power`, kept by the `ReadingCatalogue` beside the
  * readings and stood up on use — exactly as `analyze` finds a `Reading`.
  * With no keeper installed the answer is `no-meter`.
  *
- * **The controllers decide nothing.** Each resolves the giver's place,
- * loads the keeper, calls one method, and renders the answer or passes the
- * refusal on to its reason row. Whose meter it is, what a word names,
- * whether a premises has a utility — the keeper's.
+ * **The controllers decide nothing.** Each hands the keeper where the giver
+ * stands and the `--at` words as typed ({@link MeterWhere}), calls one
+ * method, and renders the answer or passes the refusal on to its reason
+ * row. Which meter that means, whose it is, what a word names, whether a
+ * premises has a utility — the keeper's.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
@@ -26,7 +28,7 @@ import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
 import { StuffApi } from '../../../../api/stuff';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { MeterKeeper } from '../../../../lib/supply/MeterKeeper';
+import type { MeterKeeper, MeterWhere } from '../../../../lib/supply/MeterKeeper';
 import ReadingCatalogue, { READING_CATALOGUE_PATH } from '../../ReadingCatalogue';
 
 /** Where `power` answers: what you hold. */
@@ -40,14 +42,21 @@ export interface PowerModel extends CommandModel {
   appliance?: string;
   /** `power order <appliance> <position>` — the place, as typed (`1`, `off`). */
   position?: string;
+  /** `--at <premises>` (every form) — which of your premises, by name, as typed. */
+  at?: string;
 }
 
 export abstract class PowerControllerBase extends CommandController<PowerModel> {
-  /** The template path of the place the giver stands in, or `''`. */
-  protected placePathOf(context: CommandContext): string {
+  /**
+   * Which meter the call means, as typed — where the giver stands and the
+   * `--at` words. The keeper decides what that names.
+   */
+  protected whereOf(model: PowerModel, context: CommandContext): MeterWhere {
     const giver = context.commandGiver;
-    if (!MixinApi.isContainable(giver)) return '';
-    return giver.getEnclosingPlace()?.getTemplatePath() ?? '';
+    const placePath = MixinApi.isContainable(giver)
+      ? (giver.getEnclosingPlace()?.getTemplatePath() ?? '')
+      : '';
+    return { placePath, at: model.at ?? '' };
   }
 
   /**

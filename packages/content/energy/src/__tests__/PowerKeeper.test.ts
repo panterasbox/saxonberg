@@ -8,6 +8,9 @@
  *  - `meterFor` answers the holder a worded `MeterView` — each line's draw,
  *    kWh and cost, the order, enrollment, the billing word by the pen rule;
  *  - a non-holder is refused `not-your-meter`, the street `no-meter`;
+ *  - ⭐ from anywhere (owner ruling 2026-12-03): the premises you stand in
+ *    if it admits you, else the only one you hold, several `which-meter`,
+ *    and `--at` names one by its name words (`no-such-premises` when none);
  *  - `placeInOrder` matches a word against the names the appliances posted,
  *    places it, takes it out with `off`, and refuses a word nothing
  *    answers, a place past the end and a place that is not a number;
@@ -40,6 +43,7 @@ import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
 import Utility from '../idea/Utility';
 import { PowerMeter } from '../lib/PowerMeter';
 import ElectricLight from '../thing/ElectricLight';
+import type { MeterWhere } from '@saxonberg/server/mud/lib/supply/MeterKeeper';
 
 const STORE = '/world/t/store';
 const SHOP = '/world/t/store/shop';
@@ -103,12 +107,20 @@ async function shop(l: PowerLedger, withUtility = true): Promise<void> {
 
 const giver = (): Stuff => makeStuff(() => new Place()) as unknown as Stuff;
 
+/** Which meter a call means: where the giver stands, and the `--at` words. */
+const here = (placePath: string, at = ''): MeterWhere => ({ placePath, at });
+
+/** The extents the giver's titles hold (`AccessApi.heldExtents`). */
+let held: string[] = [];
+
 beforeEach(() => {
   StuffApi.clearAll();
   store.clear();
   holders = { [STORE]: alice, [UTILITY]: terminus };
   admitted = true;
+  held = [];
   claim = null;
+  vi.spyOn(AccessApi, 'heldExtents').mockImplementation(async () => held);
   vi.spyOn(AppApi, 'setting').mockImplementation((k: string) =>
     k === AppSettingKeys.energyBandCommercialW ? '12000' : '',
   );
@@ -177,7 +189,7 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     const l = ledger();
     utility();
     await shop(l);
-    const answer = await l.meterFor(giver(), SHOP);
+    const answer = await l.meterFor(giver(), here(SHOP));
     expect(answer.ok).toBe(true);
     if (!answer.ok) return;
     const v = answer.facts;
@@ -203,10 +215,10 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     const l = ledger();
     utility();
     await shop(l);
-    const before = await l.meterFor(giver(), SHOP);
+    const before = await l.meterFor(giver(), here(SHOP));
     expect(before.ok && before.facts.credit).toBeNull();
     l.bookOf(STORE)!.setCreditCarriedMinor(6);
-    const answer = await l.meterFor(giver(), SHOP);
+    const answer = await l.meterFor(giver(), here(SHOP));
     expect(answer.ok && answer.facts.credit).toBe('0.06 zorkmids');
   });
 
@@ -215,7 +227,7 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     utility();
     holders[STORE] = terminus;
     await shop(l);
-    const answer = await l.meterFor(giver(), SHOP);
+    const answer = await l.meterFor(giver(), here(SHOP));
     expect(answer.ok && answer.facts.billing).toBe('not-billed');
   });
 
@@ -223,7 +235,7 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     const l = ledger();
     utility('free');
     await shop(l);
-    const answer = await l.meterFor(giver(), SHOP);
+    const answer = await l.meterFor(giver(), here(SHOP));
     expect(answer.ok && answer.facts.billing).toBe('free');
     expect(answer.ok && answer.facts.cost).toBeNull();
     expect(answer.ok && answer.facts.lines.every((x) => x.cost === null)).toBe(true);
@@ -234,7 +246,7 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     utility();
     await shop(l);
     admitted = false;
-    expect(await l.meterFor(giver(), SHOP)).toEqual({
+    expect(await l.meterFor(giver(), here(SHOP))).toEqual({
       ok: false,
       reason: '/system/energy/reasons/not-your-meter',
       facts: {},
@@ -243,8 +255,124 @@ describe('⭐ power — the meter, as its holder reads it', () => {
 
   it('⚠ outside any premises on a meter: no-meter', async () => {
     const l = ledger();
-    expect(await l.meterFor(giver(), '/world/t/street')).toEqual({ ok: false, reason: 'no-meter', facts: {} });
-    expect(await l.meterFor(giver(), '')).toEqual({ ok: false, reason: 'no-meter', facts: {} });
+    expect(await l.meterFor(giver(), here('/world/t/street'))).toEqual({ ok: false, reason: 'no-meter', facts: {} });
+    expect(await l.meterFor(giver(), here(''))).toEqual({ ok: false, reason: 'no-meter', facts: {} });
+  });
+});
+
+describe('⭐ which meter — from anywhere (owner ruling 2026-12-03)', () => {
+  const FLAT = '/world/t/flat';
+  const PARLOR = '/world/t/flat/parlor';
+  const STREET = '/world/t/street';
+
+  /** The store and a flat, both on the main; the street on no meter. */
+  function twoPremises(): void {
+    holders[FLAT] = alice;
+    vi.spyOn(ParcelApi, 'powerOf').mockImplementation((path: string) =>
+      path.startsWith(STORE)
+        ? { band: 'commercial', feeder: 'main:avenue', source: null, parcel: null, premises: STORE }
+        : path.startsWith(FLAT)
+          ? { band: 'domestic', feeder: 'main:avenue', source: null, parcel: null, premises: FLAT }
+          : { band: 'off-grid', feeder: '', source: null, parcel: null, premises: null },
+    );
+  }
+
+  /** Admitted at exactly these extents. */
+  function admitsAt(extents: string[]): void {
+    vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (_g, _a, path: string) => extents.includes(path));
+  }
+
+  it('⭐ (a) standing in a premises you may read: that one, whatever else you hold', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    twoPremises();
+    held = [STORE, FLAT];
+    const answer = await l.meterFor(giver(), here(SHOP));
+    // Named by the place you stand in (an untitled test place), not from afar.
+    expect(answer.ok && answer.facts.premises).toBe('something');
+    expect(answer.ok && answer.facts.band).toBe('commercial');
+  });
+
+  it('⭐ (b) away from it — in the street — the one premises you hold, named from afar', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    held = ['/home/alice', '/world/t', STORE];
+    const answer = await l.meterFor(giver(), here(STREET));
+    expect(answer.ok).toBe(true);
+    if (!answer.ok) return;
+    expect(answer.facts.premises).toBe('store');
+    expect(answer.facts.lines.map((x) => x.label)).toEqual(['the shop lights', 'the charger']);
+    // Every form reads it: the order and enrollment too.
+    expect((await l.placeInOrder(giver(), here(STREET), 'lights', '1')).ok).toBe(true);
+    expect((await l.enroll(giver(), here(''))).ok).toBe(true);
+    expect(l.bookOf(STORE)!.isEnrolled()).toBe(true);
+  });
+
+  it('⭐ (b) standing in somebody else’s premises, holding one: your own', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    twoPremises();
+    held = [FLAT];
+    admitsAt([FLAT]);
+    const answer = await l.meterFor(giver(), here(SHOP));
+    expect(answer.ok && answer.facts.premises).toBe('flat');
+  });
+
+  it('⚠ (c) away from them, holding several: which-meter names them and --at', async () => {
+    const l = ledger();
+    twoPremises();
+    held = [FLAT, STORE];
+    expect(await l.meterFor(giver(), here(STREET))).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/which-meter',
+      facts: { premises: 'flat · store' },
+    });
+  });
+
+  it('⭐ --at names one of several by its name words, wherever you stand', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    twoPremises();
+    held = [FLAT, STORE];
+    const answer = await l.meterFor(giver(), here(PARLOR, 'store'));
+    expect(answer.ok && answer.facts.band).toBe('commercial');
+    const flat = await l.meterFor(giver(), here(SHOP, 'flat'));
+    expect(flat.ok && flat.facts.band).toBe('domestic');
+    expect((await l.enroll(giver(), here(STREET, 'store'))).ok).toBe(true);
+  });
+
+  it('⚠ --at that names none you hold: no-such-premises', async () => {
+    const l = ledger();
+    twoPremises();
+    held = [FLAT, STORE];
+    expect(await l.meterFor(giver(), here(STREET, 'mill'))).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/no-such-premises',
+      facts: { word: 'mill' },
+    });
+  });
+
+  it('⚠ (d) holding none: in somebody else’s, not-your-meter; anywhere else, no-meter', async () => {
+    const l = ledger();
+    twoPremises();
+    admitsAt([]);
+    expect(await l.meterFor(giver(), here(SHOP))).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/not-your-meter',
+      facts: {},
+    });
+    expect(await l.meterFor(giver(), here(STREET))).toEqual({ ok: false, reason: 'no-meter', facts: {} });
+  });
+
+  it('⚠ a held extent that is not itself a metered premises is not a meter you hold', async () => {
+    const l = ledger();
+    // A parcel under the store with no utility citation of its own: the store is its premises.
+    held = [`${STORE}/back-room`, '/world/t'];
+    expect(await l.meterFor(giver(), here(STREET))).toEqual({ ok: false, reason: 'no-meter', facts: {} });
   });
 });
 
@@ -278,7 +406,7 @@ describe('⭐ a premises on its own source (S11)', () => {
   it('⭐ the meter names its own source in place of the feeder, and nothing prices it', async () => {
     const l = ledger();
     onItsOwn(l);
-    const answer = await l.meterFor(giver(), ROOM);
+    const answer = await l.meterFor(giver(), here(ROOM));
     expect(answer.ok).toBe(true);
     if (!answer.ok) return;
     expect(answer.facts.carrier).toBe('own-source');
@@ -292,7 +420,7 @@ describe('⭐ a premises on its own source (S11)', () => {
   it('⭐ enroll: no utility serves it — it runs on its own source', async () => {
     const l = ledger();
     onItsOwn(l);
-    expect(await l.enroll(giver(), ROOM)).toEqual({
+    expect(await l.enroll(giver(), here(ROOM))).toEqual({
       ok: false,
       reason: '/system/energy/reasons/no-utility',
       facts: { premises: expect.any(String) },
@@ -302,7 +430,7 @@ describe('⭐ a premises on its own source (S11)', () => {
   it('⭐ a backup while its line is cut: carried by its source, and the reason why', async () => {
     const l = ledger();
     onItsOwn(l, 'cut');
-    const answer = await l.meterFor(giver(), ROOM);
+    const answer = await l.meterFor(giver(), here(ROOM));
     expect(answer.ok && answer.facts.carrier).toBe('backup');
     expect(answer.ok && answer.facts.backupBecause).toBe('cut');
   });
@@ -322,12 +450,12 @@ describe('⭐ power order', () => {
     const l = ledger();
     utility();
     await shop(l);
-    const first = await l.placeInOrder(giver(), SHOP, 'lights', '1');
+    const first = await l.placeInOrder(giver(), here(SHOP), 'lights', '1');
     expect(first).toEqual({
       ok: true,
       facts: { label: 'the shop lights', position: 1, ordinal: 'first', plural: true, order: ['the shop lights'] },
     });
-    const second = await l.placeInOrder(giver(), SHOP, 'charger', '2');
+    const second = await l.placeInOrder(giver(), here(SHOP), 'charger', '2');
     expect(second).toEqual({
       ok: true,
       facts: {
@@ -338,7 +466,7 @@ describe('⭐ power order', () => {
         order: ['the shop lights', 'the charger'],
       },
     });
-    const view = await l.meterFor(giver(), SHOP);
+    const view = await l.meterFor(giver(), here(SHOP));
     expect(view.ok && view.facts.order).toEqual(['the shop lights', 'the charger']);
   });
 
@@ -346,8 +474,8 @@ describe('⭐ power order', () => {
     const l = ledger();
     utility();
     await shop(l);
-    await l.placeInOrder(giver(), SHOP, 'lights', '1');
-    const out = await l.placeInOrder(giver(), SHOP, 'shop-light', 'off');
+    await l.placeInOrder(giver(), here(SHOP), 'lights', '1');
+    const out = await l.placeInOrder(giver(), here(SHOP), 'shop-light', 'off');
     expect(out).toEqual({
       ok: true,
       facts: { label: 'the shop lights', position: null, ordinal: '', plural: true, order: [] },
@@ -358,7 +486,7 @@ describe('⭐ power order', () => {
     const l = ledger();
     utility();
     await shop(l);
-    expect(await l.placeInOrder(giver(), SHOP, 'freezer', '1')).toEqual({
+    expect(await l.placeInOrder(giver(), here(SHOP), 'freezer', '1')).toEqual({
       ok: false,
       reason: '/system/energy/reasons/no-such-load',
       facts: { word: 'freezer' },
@@ -369,20 +497,20 @@ describe('⭐ power order', () => {
     const l = ledger();
     utility();
     await shop(l);
-    await l.placeInOrder(giver(), SHOP, 'lights', '1');
-    await l.placeInOrder(giver(), SHOP, 'charger', '2');
-    expect(await l.placeInOrder(giver(), SHOP, 'lights', '9')).toEqual({
+    await l.placeInOrder(giver(), here(SHOP), 'lights', '1');
+    await l.placeInOrder(giver(), here(SHOP), 'charger', '2');
+    expect(await l.placeInOrder(giver(), here(SHOP), 'lights', '9')).toEqual({
       ok: false,
       reason: '/system/energy/reasons/bad-position',
       facts: { label: 'the shop lights', places: 2, last: 3 },
     });
-    expect(await l.placeInOrder(giver(), SHOP, 'lights', 'first')).toEqual({
+    expect(await l.placeInOrder(giver(), here(SHOP), 'lights', 'first')).toEqual({
       ok: false,
       reason: '/system/energy/reasons/bad-position',
       facts: {},
     });
     // An appliance with no place given is the same refusal, never a default.
-    expect(await l.placeInOrder(giver(), SHOP, 'lights', '')).toEqual({
+    expect(await l.placeInOrder(giver(), here(SHOP), 'lights', '')).toEqual({
       ok: false,
       reason: '/system/energy/reasons/bad-position',
       facts: {},
@@ -395,22 +523,22 @@ describe('⭐ power enroll / withdraw', () => {
     const l = ledger();
     utility();
     await shop(l);
-    const enrolled = await l.enroll(giver(), SHOP);
+    const enrolled = await l.enroll(giver(), here(SHOP));
     expect(enrolled.ok).toBe(true);
     expect(enrolled.ok && enrolled.facts.utility).toBe('Terminus Power');
-    const again = await l.enroll(giver(), SHOP);
+    const again = await l.enroll(giver(), here(SHOP));
     expect(again.ok).toBe(false);
     expect(!again.ok && again.reason).toBe('/system/energy/reasons/already-enrolled');
-    const left = await l.withdraw(giver(), SHOP);
+    const left = await l.withdraw(giver(), here(SHOP));
     expect(left.ok).toBe(true);
-    const view = await l.meterFor(giver(), SHOP);
+    const view = await l.meterFor(giver(), here(SHOP));
     expect(view.ok && view.facts.enrolled).toBe(false);
   });
 
   it('⚠ no utility serves the premises: no-utility', async () => {
     const l = ledger();
     await shop(l, false);
-    const answer = await l.enroll(giver(), SHOP);
+    const answer = await l.enroll(giver(), here(SHOP));
     expect(answer.ok).toBe(false);
     expect(!answer.ok && answer.reason).toBe('/system/energy/reasons/no-utility');
   });
@@ -421,11 +549,11 @@ describe('⭐ the order and enrollment belong to a holder (D18, S11)', () => {
     const l = ledger();
     utility();
     await shop(l);
-    await l.meterFor(giver(), SHOP); // posted for alice
-    await l.placeInOrder(giver(), SHOP, 'lights', '1');
-    await l.enroll(giver(), SHOP);
+    await l.meterFor(giver(), here(SHOP)); // posted for alice
+    await l.placeInOrder(giver(), here(SHOP), 'lights', '1');
+    await l.enroll(giver(), here(SHOP));
     holders[STORE] = bob; // the title changes hands
-    const view = await l.meterFor(giver(), SHOP);
+    const view = await l.meterFor(giver(), here(SHOP));
     expect(view.ok && view.facts.order).toEqual([]);
     expect(view.ok && view.facts.enrolled).toBe(false);
   });
@@ -434,8 +562,8 @@ describe('⭐ the order and enrollment belong to a holder (D18, S11)', () => {
     const l = ledger();
     utility();
     await shop(l);
-    await l.meterFor(giver(), SHOP);
-    await l.enroll(giver(), SHOP);
+    await l.meterFor(giver(), here(SHOP));
+    await l.enroll(giver(), here(SHOP));
     holders[STORE] = bob;
     await l.checkHolders();
     expect(l.premisesLoads()[0]!.enrolled).toBe(false);
@@ -446,7 +574,7 @@ describe('⭐ the order and enrollment belong to a holder (D18, S11)', () => {
     const l = ledger();
     utility();
     await shop(l);
-    const view = await l.meterFor(giver(), SHOP);
+    const view = await l.meterFor(giver(), here(SHOP));
     expect(view.ok && view.facts.order).toEqual(['the charger']);
     expect(view.ok && view.facts.enrolled).toBe(true);
   });
@@ -478,7 +606,7 @@ describe('⭐ shed and restored, told inside (D10, P17)', () => {
     const said = heard();
     l.serve(STORE, { utility: UTILITY, shedLines: [LIGHT], whole: false }, 5_000);
     expect(said).toEqual(['The shop lights go out.']);
-    const view = await l.meterFor(giver(), SHOP);
+    const view = await l.meterFor(giver(), here(SHOP));
     expect(view.ok && view.facts.supply).toBe('short');
     expect(view.ok && view.facts.lines[0]!.shed).toBe(true);
     l.serve(STORE, { utility: UTILITY, shedLines: [], whole: false }, 6_000);
@@ -491,7 +619,7 @@ describe('⭐ shed and restored, told inside (D10, P17)', () => {
     await shop(l);
     const said = heard();
     l.serve(STORE, { utility: UTILITY, shedLines: [], whole: true }, 5_000);
-    const view = await l.meterFor(giver(), SHOP);
+    const view = await l.meterFor(giver(), here(SHOP));
     expect(view.ok && view.facts.supply).toBe('shed');
     l.serve(STORE, { utility: UTILITY, shedLines: [], whole: false }, 6_000);
     expect(said).toEqual(['The lights go out.', 'The lights come back on.']);

@@ -327,8 +327,9 @@ controllers in `packages/server/src/mud/platform/idea/cmd/energy/`.
 | `power enroll` | `PowerEnrollController` | none | `keeper.enroll(…)` (`already-enrolled`, `no-utility`) |
 | `power withdraw` | `PowerWithdrawController` | none | `keeper.withdraw(…)` |
 
-- **Affordance:** `self`, on `lib/character/Persona.ts` beside `title` — innate, which is what *"anywhere
-  inside a premises"* and the street's *There's no meter here.* require.
+- **Affordance:** ~~`self`, on `lib/character/Persona.ts` beside `title`~~ — re-planned by owner ruling
+  2026-12-03: `self` on the kernel app class `PowerApp`, which Terminus Power publishes free on the
+  Exchange; it reads your meter from anywhere, `--at <premises>` on every form (D15).
 - **The controllers decide nothing.** They resolve the giver's place, load the keeper for the `power`
   channel (the `/idea/meter/` roster, `StuffApi.singleton` — loaded on use), call one method and render the
   answer or `this.refuse(context, answer)`. With no keeper installed the answer is `no-meter`.
@@ -570,13 +571,21 @@ within one currency, not the cross-currency rate the record's header forbids. A 
 before; a fractional one with two decimals. Nothing below 0.01 is ever stored: accruals are floats on the
 book and become money once, at the bill line.
 
-**D15 — `power` is a platform verb over a kernel `MeterKeeper` protocol.** *Approved by the owner
-(requirements `292091ade7`).* The
-surface makes `power` person-innate (any room of a premises; a refusal in the street). No pack verb can be
-innate, and the kernel may not name a pack's view. So the view and its controllers are the platform's, and
-the pack answers through a protocol — the `analyze` ↔ `Reading` split. The keeper is found by path infix
-and loaded on use. *Rejected:* affording from appliances (revision 1 — fails *anywhere*); a pack-declared
-`self` contribution (a second record of affordances); a kernel constant naming the energy pack.
+**D15 — `power` is a platform verb over a kernel `MeterKeeper` protocol, afforded by an app.** *Approved by
+the owner (requirements `292091ade7`); the affordance re-planned by owner ruling 2026-12-03 — "app, works
+from anywhere, free from the Exchange".* The view and its controllers are the platform's, and the pack
+answers through a protocol — the `analyze` ↔ `Reading` split; the keeper is found by path infix and loaded
+on use. ~~The surface makes `power` person-innate (`Persona`'s `self`).~~ **Affordance:** a kernel app
+class `PowerApp` (the `BankApp` shape: an app's verbs are its class's, and a kernel class may name a
+platform view) with Terminus Power's two rows in the terminus pack — the App row
+`/world/terminus/idea/app/power` and the free listing `content/apps/terminus-power.yaml` (publisher the
+utility). **Which meter:** the keeper takes a `MeterWhere` (where you stand, the `--at` words): the premises
+you stand in if its title admits you; else the only metered premises you hold (`AccessApi.heldExtents`,
+each extent that is itself a metered premises); several → `which-meter`; `--at <premises>` on every form
+names one by its name words (`no-such-premises` when none). *Rejected:* affording from appliances
+(revision 1 — fails *anywhere*); a pack-declared `self` contribution (a second record of affordances); a
+kernel constant naming the energy pack; an app class in the energy pack (the view and controllers are the
+kernel's, so the class that affords them is too — `BankApp`'s precedent).
 
 **D16 — sources.** `Intertie`: `outputW = capacityW`. Wind, sun and the converter each state `ratedW`
 (*the N it can*): `capacityW()` returns it and output never exceeds it. `WindSource`: `½·ρ_air·A·v³·η`
@@ -635,7 +644,7 @@ by lens 1 (the world stays derivable, and nothing a person sees depends on which
 | `powerOrder`, `demandResponse` seeds | `TitleClaim` → read once into the book | authored on the premises row, per the author's surface; empty on every shipped claim. The **live** order and enrollment are the book's. ⚠ once-over list. |
 | street `drawW` | `PublicLighting` spec | the oil-lit streets state none and the grid supply ignores them |
 | `sources` | `Feeder` | a spur has none, as today |
-| the `power` affordance | `Persona` (`self`) | every person may ask about a meter; most answers are a refusal by design (*There's no meter here.*) — the requirements' own line |
+| the `power` affordance | ~~`Persona` (`self`)~~ `PowerApp` (`self`), owner ruling 2026-12-03 | whoever installs Terminus Power's free app; without it, the platform's *isn't on your line* answer |
 | `arrears` kind | `ContractRecord` | one more instrument beside three |
 
 No guard re-narrows any host.
@@ -673,7 +682,7 @@ No guard re-narrows any host.
   Business-plus-works split.
 - **Gates:** `lint:family` whole, and specifically `lint:imports`, `lint:module-scope`, `lint:instanceable`,
   `lint:mixin-names` (`PowerSource`, `MeterKeeper`), `lint:mixin-clusters`, `lint:data-ideas`,
-  `lint:reachability` (the `power` view is conferred by `Persona`; every new row is named),
+  `lint:reachability` (the `power` view is conferred by `PowerApp` since 2026-12-03; every new row is named),
   `lint:command-views` + `lint:one-word` + `lint:view-keys`, `lint:power-posture` (extended: a claim's
   `powerSource` counts as a supply, alone or beside a feeder), `lint:schema`, `lint:row-repeats`,
   `lint:lib-statics`, `lint:no-authored-faucet`, `lint:wizard-axis`, `lint:test-bootstrap`.
@@ -740,7 +749,8 @@ premises from the place at its extent (needed for `power`'s header too) and brin
 
 **W3 — shedding, the order, `power`.** D10, D15, D18. `Dispatch`'s shed plan and `Utility.order`; the gate
 in `isPowered` and `poweredTrajectory`; the order and enrollment on the book, their claim seeds and the
-holder check; kernel `MeterKeeper`, the platform `power` view, four controllers, `Persona`'s contribution;
+holder check; kernel `MeterKeeper`, the platform `power` view, four controllers, `Persona`'s contribution
+(moved to `PowerApp` by owner ruling 2026-12-03);
 reason rows; the in-premises lines; `supplyStateAt` → `overdrawn`; `MeterView.billing` and the three
 header forms (billed, *not billed*, free).
 *Acceptance:* unit — every rung of the sequence, a named-last premises, biggest draw first, everything
@@ -824,7 +834,7 @@ blocking drive, the walk, `pnpm test`, the MR.
 
 | capability | verb | affordance | data | load | arg gate |
 |---|---|---|---|---|---|
-| read your meter | `power` | `Persona` `self` | the premises' `power-ledger` document | the keeper from its roster row, on use; the book by the giver's `powerOf` premises | none; the title check is the model's |
+| read your meter | `power` (`--at <premises>`) | `PowerApp` `self` — Terminus Power's app, free on the Exchange (owner ruling 2026-12-03) | the premises' `power-ledger` document | the keeper from its roster row, on use; the premises you stand in if yours, else the one you hold (`AccessApi.heldExtents`), `--at` for one of several | none; which meter and the title check are the model's |
 | post an order / enroll | `power order`, `power enroll`, `power withdraw` | same | the book | same | `appliance` and `position` are plain strings; the bare form is the *list*, by arity, never a silent default |
 | a source on a feeder | — | — | the source row + `Feeder.sources` | `StuffApi.singleton` at compile | — |
 | a premises' own source | — | — | the claim's `powerSource` | `StuffApi.singleton` when the premises' first appliance resolves or `power` is read | — |

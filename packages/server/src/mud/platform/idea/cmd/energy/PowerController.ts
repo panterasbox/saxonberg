@@ -18,10 +18,10 @@ import type {
 import { PowerControllerBase, type PowerModel } from './PowerControllerBase';
 
 export default class PowerController extends PowerControllerBase {
-  async execute(_model: PowerModel, context: CommandContext): Promise<void> {
+  async execute(model: PowerModel, context: CommandContext): Promise<void> {
     const keeper = await this.keeper(context);
     if (keeper === null) return;
-    const answer = await keeper.meterFor(context.commandGiver, this.placePathOf(context));
+    const answer = await keeper.meterFor(context.commandGiver, this.whereOf(model, context));
     if (!answer.ok) return this.refuse(context, answer);
     this.say(context, [
       ...this.render(answer.facts),

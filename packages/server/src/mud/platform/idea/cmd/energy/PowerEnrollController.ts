@@ -9,10 +9,10 @@ import type { CommandContext } from '../../../../api/command';
 import { PowerControllerBase, type PowerModel } from './PowerControllerBase';
 
 export default class PowerEnrollController extends PowerControllerBase {
-  async execute(_model: PowerModel, context: CommandContext): Promise<void> {
+  async execute(model: PowerModel, context: CommandContext): Promise<void> {
     const keeper = await this.keeper(context);
     if (keeper === null) return;
-    const answer = await keeper.enroll(context.commandGiver, this.placePathOf(context));
+    const answer = await keeper.enroll(context.commandGiver, this.whereOf(model, context));
     if (!answer.ok) return this.refuse(context, answer);
     const { premises, utility } = answer.facts;
     this.say(context, [

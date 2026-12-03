@@ -249,9 +249,13 @@ Seeding slates:
 
 ### The command sheet
 
-**One new verb, `power`** (category `energy`), for the meter of a premises you hold. It works **anywhere
-inside that premises**: the meter is the parcel, not an appliance. Every verb, subcommand and option the
-build adds or changes:
+**One new verb, `power`** (category `energy`), for the meter of a premises you hold. ⭐ *Owner ruling
+2026-12-03: "app, works from anywhere, free from the Exchange."* `power` comes with **Terminus Power's
+app**, published by Terminus Power, free on the Exchange (`apps install terminus-power`); without it,
+`power` gets the platform's answer for an app's verb you don't run. It works **from anywhere**: the meter
+is the parcel, not an appliance. It reads the premises you stand in if you hold it; otherwise the one
+premises on a meter you hold; if you hold several, `--at <premises>` (every form) says which, by a word of
+its name. Every verb, subcommand and option the build adds or changes:
 
 | command | what it does |
 |---|---|
@@ -260,6 +264,8 @@ build adds or changes:
 | `power order <appliance> <position>` | Puts an appliance at that place in your order (1 = first to go). `power order <appliance> off` takes it out, so it is never shed alone. |
 | `power enroll` | Opts this premises into the utility's demand response: it may shed your posted loads when the feeder is short, and credits each kWh. |
 | `power withdraw` | Opts out. From then on the premises is shed whole, in the utility's order, if it is shed at all. |
+| `power … --at <premises>` | Every form: which of your premises, by a word of its name, when you hold more than one meter (owner ruling 2026-12-03). |
+| `apps install terminus-power` | **Unchanged verb; a new listing:** Terminus Power's app, free, which gives you `power`. |
 | `analyze grid` (bare) | **Changed:** adds the feeder's load against supply, the rate now, and whether this premises is shed or partly shed. |
 | `analyze grid` (on a pole or manhole) | **Changed:** adds each source on the trace, what it is making, and its rate. |
 | `analyze power` (on a source) | **Changed:** every source kind answers it: the dam (unchanged), wind, sun, the converter, and the intertie (contracted capacity, carrying now, import price). |
@@ -290,18 +296,40 @@ No posted order.  Not enrolled in Terminus Power's demand response.
 
 The figures are illustrative. The cold room draws what its compressor is doing, not a fixed figure.
 
-Someone who doesn't hold it:
+Someone who doesn't hold it (and holds no meter of their own):
 
 ```
 > power
 This isn't your meter.
 ```
 
-Outside any premises on a meter:
+Outside any premises on a meter, holding none:
 
 ```
 > power
 There's no meter here.
+```
+
+The holder, out in the street, reads the same meter; holding two, they are asked which (⚠ build-proposed
+wordings, for the owner's ruling):
+
+```
+> power
+You hold more than one meter: the general store · the cottage. Say which with --at.
+> power --at store
+The general store · commercial · terminus-main:avenue · the rate now is 0.15 zorkmids a kWh
+…
+> power --at mill
+You hold no meter called "mill".
+```
+
+Without the app (the platform's own line for an app's verb):
+
+```
+> power
+Terminus Power isn't on your line — `apps install terminus-power` puts it there.
+> apps install terminus-power
+You install Terminus Power — free.
 ```
 
 Posting an order and opting in:
@@ -492,7 +520,9 @@ Money that has no fraction is unchanged: `3 zorkmids`, `20 zorkmids`.
 
 | name | where a player or author reads it |
 |---|---|
-| **`power`** | the verb for your own meter |
+| **`power`** | the verb for your own meter, from anywhere |
+| **Terminus Power** (the app) | the app that gives `power`, published by Terminus Power, free on the Exchange; its store word is `terminus-power` |
+| **`--at`** | which of your premises `power` reads, when you hold more than one meter |
 | **order** | a premises' posted list of what goes first; also the utility's posted order of premises |
 | **demand response** | the utility's opt-in scheme. It is the real term, so the game teaches it. **enroll** / **withdraw** to join and leave |
 | **intertie** | the import fixture and its row: *the up-country intertie* |
@@ -780,9 +810,10 @@ Run in Terminus on a fresh world, unless marked *test world*. Each step is tagge
 3. **instant · player.** At the goods yards, `analyze power intertie`: contracted 250 kW, carrying 0,
    import price 0.08. **Then `look` there by day and at night**: the fixture and its place are lit, or
    honestly dark.
-4. **instant · staged.** Grant a test player the general store. In it, `power`: the rate, draw now, and
-   each appliance's draw. A second player there gets *This isn't your meter.*; in the street, *There's no
-   meter here.*
+4. **instant · staged.** Grant a test player the general store. Without the app, `power` gets the
+   platform's *isn't on your line* answer; `apps install terminus-power`. In the store, `power`: the rate,
+   draw now, and each appliance's draw; out in the street, the same meter. A second player (with the app,
+   holding no meter) there gets *This isn't your meter.*; in the street, *There's no meter here.*
 5. **instant · player.** `power order lights 1`, `power order charger 2`, `power order`: the order lists
    as posted. `power order freezer 1` is refused by name. `power enroll`: enrolled.
 6. **short · player.** Jump six game hours. `power`: kWh today per appliance and its cost, summing to the

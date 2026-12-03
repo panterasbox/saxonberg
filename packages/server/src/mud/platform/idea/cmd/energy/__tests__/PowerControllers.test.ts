@@ -12,11 +12,14 @@
  *  - `power enroll` / `power withdraw` confirm in the utility's name;
  *  - every refusal is the keeper's, passed on to its row; with no keeper
  *    installed the answer is `no-meter`;
+ *  - which meter is the keeper's too: every form hands it where the giver
+ *    stands and the `--at` words as typed (owner ruling 2026-12-03);
+ *  - `power` is an app's verb — `PowerApp` affords it, `Persona` doesn't;
  *  - the `MeterKeeperMixin` defaults refuse `no-meter`.
  */
 
 import "../../../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from "vitest";
 import PowerController from "../PowerController";
 import PowerOrderController from "../PowerOrderController";
 import PowerEnrollController from "../PowerEnrollController";
@@ -32,7 +35,7 @@ import { Template } from "../../../../../lib/stuff/Template";
 import ReadingCatalogue, { READING_CATALOGUE_PATH } from "../../../ReadingCatalogue";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import { TestHarnessApi } from "../../../../../api/test-harness";
-import type { CommandContext } from "../../../../../api/command";
+import { CommandApi, type CommandContext } from "../../../../../api/command";
 import type { Stuff } from "../../../../../lib/stuff/Stuff";
 import type { AnyActRefusal } from "../../../../../lib/craft/ActPlan";
 import {
@@ -41,7 +44,11 @@ import {
   type MeterEnrollmentFacts,
   type MeterOrderFacts,
   type MeterView,
+  type MeterWhere,
 } from "../../../../../lib/supply/MeterKeeper";
+import PowerApp from "../../../PowerApp";
+import App from "../../../App";
+import { PersonaMixin } from "../../../../../lib/character/Persona";
 import {
   makeStuff,
   makeStuffAtPath,
@@ -58,25 +65,25 @@ let enrollment: MeterAnswer<MeterEnrollmentFacts>;
 let asked: unknown[][];
 
 class FakeKeeper extends MeterKeeperMixin(Idea) {
-  public override async meterFor(giver: Stuff, place: string): Promise<MeterAnswer<MeterView>> {
-    asked.push(["meterFor", place]);
+  public override async meterFor(giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterView>> {
+    asked.push(["meterFor", where.placePath, where.at]);
     return meter;
   }
   public override async placeInOrder(
     _giver: Stuff,
-    place: string,
+    where: MeterWhere,
     word: string,
     position: string,
   ): Promise<MeterAnswer<MeterOrderFacts>> {
-    asked.push(["placeInOrder", place, word, position]);
+    asked.push(["placeInOrder", where.placePath, where.at, word, position]);
     return placed;
   }
-  public override async enroll(_giver: Stuff, place: string): Promise<MeterAnswer<MeterEnrollmentFacts>> {
-    asked.push(["enroll", place]);
+  public override async enroll(_giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterEnrollmentFacts>> {
+    asked.push(["enroll", where.placePath, where.at]);
     return enrollment;
   }
-  public override async withdraw(_giver: Stuff, place: string): Promise<MeterAnswer<MeterEnrollmentFacts>> {
-    asked.push(["withdraw", place]);
+  public override async withdraw(_giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterEnrollmentFacts>> {
+    asked.push(["withdraw", where.placePath, where.at]);
     return enrollment;
   }
 }
@@ -183,7 +190,7 @@ describe("⭐ power — the meter", () => {
 
   it("⭐ renders the transcript: header, the day, each line in columns, the order and enrollment", async () => {
     const out = await run(() => new PowerController());
-    expect(asked).toEqual([["meterFor", SHOP]]);
+    expect(asked).toEqual([["meterFor", SHOP, ""]]);
     expect(out).toBe(
       [
         "The general store · commercial · terminus-main:avenue · the rate now is 0.15 zorkmids a kWh",
@@ -355,7 +362,7 @@ describe("⭐ power order", () => {
     expect(await run(() => new PowerOrderController(), { appliance: "lights", position: "1" })).toBe(
       "The shop lights are first in your order.\n",
     );
-    expect(asked).toEqual([["placeInOrder", SHOP, "lights", "1"]]);
+    expect(asked).toEqual([["placeInOrder", SHOP, "", "lights", "1"]]);
   });
 
   it("a second place lists the order", async () => {
@@ -387,7 +394,7 @@ describe("⭐ power order", () => {
   it("⚠ an appliance with no place is the keeper’s to refuse — never a default", async () => {
     placed = { ok: false, reason: "/system/energy/reasons/bad-position", facts: {} };
     await run(() => new PowerOrderController(), { appliance: "lights" });
-    expect(asked).toEqual([["placeInOrder", SHOP, "lights", ""]]);
+    expect(asked).toEqual([["placeInOrder", SHOP, "", "lights", ""]]);
     expect(refused).toEqual([placed]);
   });
 });
@@ -429,9 +436,67 @@ describe("⚠ no keeper, and the protocol's defaults", () => {
     const giver = await giverInShop();
     expect(MixinApi.isMeterKeeper(k)).toBe(true);
     const no = { ok: false, reason: "no-meter", facts: {} };
-    expect(await k.meterFor(giver, SHOP)).toEqual(no);
-    expect(await k.placeInOrder(giver, SHOP, "lights", "1")).toEqual(no);
-    expect(await k.enroll(giver, SHOP)).toEqual(no);
-    expect(await k.withdraw(giver, SHOP)).toEqual(no);
+    const where = { placePath: SHOP, at: "" };
+    expect(await k.meterFor(giver, where)).toEqual(no);
+    expect(await k.placeInOrder(giver, where, "lights", "1")).toEqual(no);
+    expect(await k.enroll(giver, where)).toEqual(no);
+    expect(await k.withdraw(giver, where)).toEqual(no);
+  });
+});
+
+describe("⭐ which meter — the keeper's, from anywhere (owner ruling 2026-12-03)", () => {
+  beforeEach(installKeeper);
+
+  it("⭐ every form hands the keeper the `--at` words as typed", async () => {
+    enrollment = { ok: true, facts: { premises: "the general store", utility: "Terminus Power" } };
+    placed = {
+      ok: true,
+      facts: { label: "the shop lights", position: 1, ordinal: "first", plural: true, order: ["the shop lights"] },
+    };
+    await run(() => new PowerController(), { at: "store" });
+    await run(() => new PowerOrderController(), { at: "store" });
+    await run(() => new PowerOrderController(), { at: "store", appliance: "lights", position: "1" });
+    await run(() => new PowerEnrollController(), { at: "store" });
+    await run(() => new PowerWithdrawController(), { at: "store" });
+    expect(asked).toEqual([
+      ["meterFor", SHOP, "store"],
+      ["meterFor", SHOP, "store"],
+      ["placeInOrder", SHOP, "store", "lights", "1"],
+      ["enroll", SHOP, "store"],
+      ["withdraw", SHOP, "store"],
+    ]);
+  });
+
+  it("⭐ a giver nowhere hands an empty place — the keeper decides from what they hold", async () => {
+    const giver = makeStuff(() => new NPC());
+    const context = ctx(giver);
+    await withRootContext(null, "power-verb.test", () => {
+      ExecutionContextApi.tagActingAuthor(giver);
+      return TestHarnessApi.actAs(giver, () =>
+        makeStuff((() => new PowerController()) as never as () => Stuff & Ctrl).execute({} as never, context),
+      );
+    });
+    expect(asked).toEqual([["meterFor", "", ""]]);
+  });
+});
+
+describe("⭐ power is an app's verb (owner ruling 2026-12-03)", () => {
+  const verbsOf = (ctor: unknown): string[] => CommandApi.collectSelfDefs(ctor).map((d) => d.getPrimaryVerb());
+
+  beforeAll(async () => {
+    CommandApi.clearCache();
+    await CommandApi.preloadAll();
+  });
+
+  it("⭐ an app on the line affords `power`: PowerApp's self verbs are `power`", () => {
+    expect(PowerApp.prototype).toBeInstanceOf(App);
+    expect(verbsOf(PowerApp)).toEqual(["power"]);
+  });
+
+  it("⭐ without the app, a person has no `power`: Persona does not afford it", () => {
+    class Person extends PersonaMixin(Idea) {}
+    const verbs = verbsOf(Person);
+    expect(verbs).toContain("title");
+    expect(verbs).not.toContain("power");
   });
 });

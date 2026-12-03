@@ -44,7 +44,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'power-utility.soak.dirty.wire.test.ts',
-  packs: ['platform', 'world-seed', 'terminus', 'energy', 'water', 'arcana', 'test-fixtures'],
+  packs: ['platform', 'world-seed', 'terminus', 'energy', 'water', 'arcana', 'test-fixtures', 'exchange'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -174,6 +174,8 @@ suite.skipIf(!SOAK)('the power utility — soak', () => {
       }
     });
     await visit(holder, STORE, async (s) => {
+      // `power` is Terminus Power's app, free on the Exchange (owner ruling 2026-12-03).
+      expect(await say(s, 'apps install terminus-power')).toMatch(/You install Terminus Power — free\./);
       expect(await say(s, 'power order lights 1')).toMatch(/first in your order/);
       expect(await say(s, 'power enroll')).toMatch(/is enrolled in Terminus Power's demand response/);
     });

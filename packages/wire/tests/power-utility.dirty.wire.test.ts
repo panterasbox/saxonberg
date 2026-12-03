@@ -6,7 +6,9 @@
  * Tests build state; this USES it. Terminus's grid is one model now: sources
  * that report watts (the aqueduct house, the up-country intertie), a feeder
  * that carries load against supply, Terminus Power's rate that follows the
- * marginal source, a meter per premises (`power`), shedding by consent first,
+ * marginal source, a meter per premises (`power` — Terminus Power's app, free
+ * on the Exchange, which everyone here installs first and which reads your
+ * meter from anywhere: owner ruling 2026-12-03), shedding by consent first,
  * and a bill across a pen at midnight. Steps 1–20 and 22 stand in Terminus,
  * because the city's grid IS the subject (the feeder rows, the utility, the
  * general store's appliances); step 21 stands in the scaffold's power lane
@@ -86,6 +88,7 @@ declareFile({
     'eternal-university',
     'residence',
     'test-fixtures',
+    'exchange',
   ],
   dirtyReason: DIRTY_REASON,
 });
@@ -390,6 +393,15 @@ async function utilityBook(): Promise<string> {
   return said;
 }
 
+/**
+ * ⭐ `power` is Terminus Power's app (owner ruling 2026-12-03): free on the
+ * Exchange, installed like any app — installing is buying, and at 0 it costs
+ * nothing. Everyone who reads a meter here installs it first.
+ */
+async function installPower(p: Person): Promise<void> {
+  expect(await say(p, 'apps install terminus-power')).toMatch(/You install Terminus Power — free\./);
+}
+
 /** Listen for what the store's occupants are told (the shed lines are said, not answered). */
 async function heard(p: Person, ms = 3_000): Promise<string> {
   return text(await p.s.listen(ms, { sinceDrain: true }));
@@ -410,6 +422,7 @@ beforeAll(async () => {
   await fund(holder, 200);
   await fund(visitor, 5);
   op = await enter('op', WARD, { committees: [CITY] });
+  await installPower(op);
 }, 900_000);
 
 afterAll(async () => {
@@ -482,11 +495,16 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
   }, 600_000);
 
   // instant · staged
-  it("step 4 — granted the general store, its holder reads the meter: the rate, the draw, each appliance; nobody else can", async () => {
+  it("step 4 — granted the general store, its holder installs Terminus Power's app and reads the meter: the rate, the draw, each appliance — from inside and from the street; nobody else can", async () => {
     holder.opts = { parcels: [STORE_EXTENT] };
-    visitor.opts = { parcels: [REALTY_EXTENT] };
     await rehome(holder, STORE);
     await rehome(visitor, STORE);
+    // ⭐ No app, no verb: the platform's own answer for an app's verb you don't run.
+    expect(await refused(holder, 'power')).toMatch(
+      /^Terminus Power isn't on your line — `apps install terminus-power` puts it there\.$/m,
+    );
+    await installPower(holder);
+    await installPower(visitor);
     const m = meter(await say(holder, 'power'));
     log('4 power', m.raw);
     expect(m.header).toBe('The general store · commercial · terminus-main:avenue · the rate now is 0.15 zorkmids a kWh');
@@ -496,11 +514,18 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     expect(lineOf(m, 'the shop lights').draw).toBe('180 W');
     expect(lineOf(m, 'the charger').draw).toMatch(/^\d+ W$/);
     expect(m.raw).toMatch(/^No posted order\.\s+Not enrolled in Terminus Power's demand response\.$/m);
-    // Someone who doesn't hold it.
+    // Someone who doesn't hold it (and holds no meter of their own).
     expect(await refused(visitor, 'power')).toMatch(/^This isn't your meter\.$/m);
-    // Outside any premises on a meter.
+    // Outside any premises on a meter, holding none.
     await rehome(visitor, ROADSIDE);
     expect(await refused(visitor, 'power')).toMatch(/^There's no meter here\.$/m);
+    // ⭐ From anywhere: the holder, out in the street, reads the one meter they hold.
+    await rehome(holder, ROADSIDE);
+    const away = meter(await say(holder, 'power'));
+    log('4 power from the street', away.raw);
+    expect(away.header).toBe('The general store · commercial · terminus-main:avenue · the rate now is 0.15 zorkmids a kWh');
+    expect(lineOf(away, 'the shop lights').draw).toBe('180 W');
+    await rehome(holder, STORE);
   }, 300_000);
 
   // instant · player
@@ -540,7 +565,9 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     expect(Math.abs(costSum - m.cost!)).toBeLessThanOrEqual(0.01 * priced.length + 0.01);
     // One rate all day so far: each line's cost is its kWh at 0.15.
     for (const l of priced) expect(Math.abs((l.cost ?? 0) - (l.kWh ?? 0) * 0.15)).toBeLessThanOrEqual(0.05 * 0.15 + 0.011);
-    // The realty office: a premises on the avenue with nothing running.
+    // The realty office: a premises on the avenue with nothing running —
+    // granted only now, so step 4's visitor held no meter of their own.
+    visitor.opts = { parcels: [REALTY_EXTENT] };
     await rehome(visitor, REALTY);
     const empty = await say(visitor, 'power');
     log('6 realty power', empty);
@@ -928,6 +955,7 @@ suite.skipIf(!OWNED)('the power utility — step 21 (the test world)', () => {
     laner = await enter('lane', LANE);
     cottager = await enter('cottage', COTTAGE, { parcels: [COTTAGE] });
     clinician = await enter('clinic', CLINIC, { parcels: [CLINIC] });
+    for (const p of [cottager, clinician]) await installPower(p);
   }, 600_000);
 
   // instant · staged
@@ -1074,6 +1102,7 @@ suite.skipIf(!OWNED)('the power utility — step 22 and the re-held tenancies', 
     await choose(student.s, /./);
     await pause(4_000);
     await intoOwnUnit(student, /dorm corridor|Duncan Hall lobby|lobby/i);
+    await installPower(student);
     expect(await refused(student, 'power')).toMatch(/^This isn't your meter\.$/m);
 
     await rehome(renter, SEZNICK_LOBBY);
@@ -1083,6 +1112,7 @@ suite.skipIf(!OWNED)('the power utility — step 22 and the re-held tenancies', 
     await choose(renter.s, /Thanks/i);
     await pause(4_000);
     await intoOwnUnit(renter, /Seznick House landing|Seznick House lobby/i);
+    await installPower(renter);
     expect(await refused(renter, 'power')).toMatch(/^This isn't your meter\.$/m);
   }, 900_000);
 });

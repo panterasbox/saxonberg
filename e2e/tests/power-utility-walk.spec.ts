@@ -17,9 +17,11 @@ import {
  *
  * Steps walked (docs/plans/power-utility-plan.md § Test & gate strategy):
  * 1–3 the readings (the infirmary's feeder, the avenue pole, the intertie at
- * the goods yards by day and by night); 4–6 `power`, the order, enrolling, six
- * hours on; 7 the statement; 10 and 13 seen from inside the store (the shop
- * lights go out, the lights come back on); 22 money reads as before.
+ * the goods yards by day and by night); 4–6 `power` — Terminus Power's app,
+ * free on the Exchange, installed first (owner ruling 2026-12-03) — the
+ * order, enrolling, six hours on; 7 the statement, and the store's meter read
+ * from the banking hall with `--at`; 10 and 13 seen from inside the store
+ * (the shop lights go out, the lights come back on); 22 money reads as before.
  *
  * ⚠ ONE seated session that `goto`s the route (one mint; the energy walk's
  * shape). It is granted the general store at login (`parcels`, the test-login
@@ -171,8 +173,14 @@ test.describe('the power utility, in a browser', () => {
       const night = await sayAwaiting(page, 'look', /yards|dark/i);
       if (!/intertie/i.test(night)) expect(night).toMatch(/dark/i);
 
-      // ── 4. the holder's meter ──
+      // ── 4. the holder's meter: Terminus Power's app, free on the Exchange ──
       await goTo(page, STORE, /general store/i);
+      expect(await sayAwaiting(page, 'power', /isn't on your line/)).toMatch(
+        /Terminus Power isn't on your line — `apps install terminus-power` puts it there\./,
+      );
+      expect(await sayAwaiting(page, 'apps install terminus-power', /install/i)).toMatch(
+        /You install Terminus Power — free\./,
+      );
       const meter = await sayAwaiting(page, 'power', /demand response/);
       expect(meter).toMatch(/The general store · commercial · terminus-main:avenue · the rate now is 0\.15 zorkmids a kWh/);
       expect(meter).toMatch(/Drawing [\d.]+ k?W now; [\d.]+ kWh today, [\d.]+ zorkmids\./);
@@ -206,6 +214,10 @@ test.describe('the power utility, in a browser', () => {
       await goTo(page, BANKING_HALL, /banking hall|counting/i);
       const stmt = await sayAwaiting(page, 'bank statement', /Current balance/, 60_000);
       expect(stmt).toMatch(/-\d+(\.\d\d)? zorkmids\s+Terminus Power: [\d.]+ kWh at the general store\s+\(balance [\d.]+ zorkmids\)/);
+      // From anywhere: away from the store, `--at` names it among the city's premises this seat holds.
+      const far = await sayAwaiting(page, 'power --at store', /demand response/);
+      expect(far).toMatch(/The general store · commercial · terminus-main:avenue · the rate now is [\d.]+ zorkmids a kWh/);
+      expect(far).toMatch(/1 the shop lights · 2 the charger\.\s+Enrolled in Terminus Power's demand response\./);
 
       // ── 10. from inside the store: the shop lights go out ──
       await goTo(page, STORE, /general store/i);

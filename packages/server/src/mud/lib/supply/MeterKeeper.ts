@@ -2,11 +2,12 @@
  * MeterKeeperMixin — ⭐⭐ *the keeper of premises' meters for one utility
  * kind* (power-utility S17, D15).
  *
- * What lets a kernel verb ask a pack for a premises' meter. `power` is
- * person-innate — it works anywhere inside a premises you hold, and in the
- * street it says *There's no meter here.* — so its view and controllers are
- * the platform's, and no kernel class may name a pack's. The pack answers
- * through this protocol instead: the `analyze` ↔ `Reading` split. The
+ * What lets a kernel verb ask a pack for a premises' meter. `power` is a
+ * platform view, afforded by an app on your line (`PowerApp` — Terminus
+ * Power's, free on the Exchange; owner ruling 2026-12-03), and it reads your
+ * meter from anywhere — so its view and controllers are the platform's, and
+ * no kernel class may name a pack's. The pack answers through this protocol
+ * instead: the `analyze` ↔ `Reading` split. The
  * kernel finds a keeper by its row's branch (`<root>/idea/meter/<kind>`,
  * {@link METER_KEEPER_INFIX}) — the `ReadingCatalogue` keeps that roster
  * beside the readings — stands it up on use, and asks it one question.
@@ -14,9 +15,10 @@
  * Every method answers the shipped outcome shape — `{ ok: true, facts }` or
  * `{ ok: false, reason, facts }` — and a reading's facts are a plain-data
  * {@link MeterView}, so the kernel never imports the pack (the
- * `SupplyReport` rule). The keeper decides everything: whose meter it is,
- * what a word in an order names, whether a premises has a utility to
- * enroll with. The controllers render.
+ * `SupplyReport` rule). The keeper decides everything: **which** meter a
+ * call means ({@link MeterWhere} — where the giver stands, and the
+ * `--at` words), whose meter it is, what a word in an order names, whether
+ * a premises has a utility to enroll with. The controllers render.
  *
  * IS: a keeper of the meters one kind of utility keeps (power today; a gas
  * or water meter would be a second keeper). IS NOT: a supply describing
@@ -152,6 +154,20 @@ export interface MeterEnrollmentFacts {
   utility: string;
 }
 
+/**
+ * ⭐ Which meter a `power` call means (owner ruling 2026-12-03: *works from
+ * anywhere*) — handed to the keeper as typed, never resolved by the
+ * controller. The keeper reads: the premises the giver stands in, if they
+ * may read it; else the only metered premises they hold; several → a
+ * refusal naming them; `at` (the `--at` words) picks one by name.
+ */
+export interface MeterWhere {
+  /** The template path of the place the giver stands in, or `''`. */
+  placePath: string;
+  /** The `--at` words as typed — a premises the giver holds, by name — or `''`. */
+  at: string;
+}
+
 /** A keeper's answer: the facts, or a refusal its reason row words. */
 export type MeterAnswer<F> = ActOutcome<F> | AnyActRefusal;
 
@@ -165,22 +181,22 @@ export const METER_KEEPER_INFIX = '/idea/meter/';
 const NO_METER: AnyActRefusal = { ok: false, reason: 'no-meter', facts: {} };
 
 export interface MeterKeeper {
-  /** The meter of the premises at `placePath`, as `giver` may read it. */
-  meterFor(giver: Stuff, placePath: string): Promise<MeterAnswer<MeterView>>;
+  /** The meter `where` means, as `giver` may read it. */
+  meterFor(giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterView>>;
   /**
-   * Put the appliance `word` names at `position` in the premises' order —
-   * a place given as typed (`1`, `off`).
+   * Put the appliance `word` names at `position` in the order of the
+   * premises `where` means — a place given as typed (`1`, `off`).
    */
   placeInOrder(
     giver: Stuff,
-    placePath: string,
+    where: MeterWhere,
     word: string,
     position: string,
   ): Promise<MeterAnswer<MeterOrderFacts>>;
-  /** Enroll the premises in its utility's demand response. */
-  enroll(giver: Stuff, placePath: string): Promise<MeterAnswer<MeterEnrollmentFacts>>;
-  /** Withdraw the premises from its utility's demand response. */
-  withdraw(giver: Stuff, placePath: string): Promise<MeterAnswer<MeterEnrollmentFacts>>;
+  /** Enroll the premises `where` means in its utility's demand response. */
+  enroll(giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterEnrollmentFacts>>;
+  /** Withdraw the premises `where` means from its utility's demand response. */
+  withdraw(giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterEnrollmentFacts>>;
 }
 
 export function MeterKeeperMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
@@ -188,14 +204,14 @@ export function MeterKeeperMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
     static _mixinName: string = 'MeterKeeperMixin';
 
     /** @hook The default keeps no meter. */
-    public async meterFor(_giver: Stuff, _placePath: string): Promise<MeterAnswer<MeterView>> {
+    public async meterFor(_giver: Stuff, _where: MeterWhere): Promise<MeterAnswer<MeterView>> {
       return NO_METER;
     }
 
     /** @hook The default keeps no meter. */
     public async placeInOrder(
       _giver: Stuff,
-      _placePath: string,
+      _where: MeterWhere,
       _word: string,
       _position: string,
     ): Promise<MeterAnswer<MeterOrderFacts>> {
@@ -205,7 +221,7 @@ export function MeterKeeperMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
     /** @hook The default keeps no meter. */
     public async enroll(
       _giver: Stuff,
-      _placePath: string,
+      _where: MeterWhere,
     ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
       return NO_METER;
     }
@@ -213,7 +229,7 @@ export function MeterKeeperMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
     /** @hook The default keeps no meter. */
     public async withdraw(
       _giver: Stuff,
-      _placePath: string,
+      _where: MeterWhere,
     ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
       return NO_METER;
     }

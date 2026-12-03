@@ -22,12 +22,17 @@
  *
  * ## The keeper of the power meters (S17, D15, D18)
  *
- * The platform's `power` verb asks this ledger — the one row at
+ * The platform's `power` verb (an app's — Terminus Power's, free on the
+ * Exchange) asks this ledger — the one row at
  * `/system/energy/idea/meter/power`, found by its branch — through the
  * kernel `MeterKeeper` protocol: a premises' meter as its holder reads it,
- * and the three writes (the order, enrolling, withdrawing). **Who may** is
- * decided once, here: whoever the premises' title admits
- * (`AccessApi.canAtPath`). The order and enrollment belong to a holder: the
+ * and the three writes (the order, enrolling, withdrawing). **Which meter**
+ * and **who may** are decided once, here (`resolve`): the premises the giver
+ * stands in if its title admits them; else the only metered premises they
+ * hold, from anywhere; several → `which-meter`; `--at` names one by its name
+ * words (owner ruling 2026-12-03). Admission is whoever the premises' title
+ * admits (`AccessApi.canAtPath`); what you hold is `AccessApi.heldExtents`.
+ * The order and enrollment belong to a holder: the
  * book records the holder key it was posted for, and when the title has
  * changed hands (read at every `power` call and every dispatch) they clear.
  * A new book reads the claim's seeds (`powerOrder`, `demandResponse`) once.
@@ -96,6 +101,7 @@ import {
   type MeterOrderFacts,
   type MeterSupply,
   type MeterView,
+  type MeterWhere,
 } from '@saxonberg/server/mud/lib/supply/MeterKeeper';
 import type { AnyActRefusal } from '@saxonberg/server/mud/lib/craft/ActPlan';
 import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
@@ -201,6 +207,14 @@ interface Resolved {
   ok: true;
   extent: string;
   book: PowerMeter;
+  /** The place the premises is named by when no row stands at its extent. */
+  namedBy: string;
+}
+
+/** A metered premises a giver holds, with what names it. */
+interface HeldPremises {
+  extent: string;
+  name: string;
 }
 
 export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(SingletonMixin(Idea))) {
@@ -461,7 +475,8 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   /**
    * The premises' name — the presentation of the place at its extent, or
    * of the place `fallbackPath` (where the reader stands) when no row
-   * stands at the extent.
+   * stands at the extent; read from afar with neither, its extent's leaf
+   * in words (*general store*).
    */
   public async premisesName(extent: string, fallbackPath: string): Promise<string> {
     // The extent's own row, when one is authored (a premises zone usually
@@ -470,32 +485,80 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       (await Template.findByPath(extent)) !== null
         ? await StuffApi.singleton<Stuff>(extent)
         : StuffApi.findByTemplatePath(fallbackPath);
-    return premisesWords(at?.getPresentation() ?? extent);
+    const leaf = (extent.split('/').pop() ?? extent).replace(/-/g, ' ');
+    return premisesWords(at?.getPresentation() ?? leaf);
   }
 
   // ---------- the meter keeper (S17) ----------
 
   /**
-   * Resolve the meter of the premises at `placePath` for `giver`: there is
-   * one (a premises on a feeder), and the title admits them. Opens a book
-   * for a premises that has never drawn, and clears an order and enrollment
-   * posted for a holder who no longer holds it (D18).
+   * ⭐ Which meter a `power` call means, for `giver` (owner ruling
+   * 2026-12-03: *works from anywhere*):
+   *  - `--at` words name one of the metered premises the giver holds, by its
+   *    name (`no-such-premises` when none answers; a tie is `which-meter`);
+   *  - else the premises the giver stands in, if its title admits them;
+   *  - else the only metered premises they hold, wherever they stand;
+   *  - several → `which-meter`, naming them and `--at`;
+   *  - none → `not-your-meter` standing in somebody else's, else `no-meter`.
    */
   private async resolve(
     giver: Stuff,
-    placePath: string,
+    where: MeterWhere,
     write: boolean,
   ): Promise<Resolved | AnyActRefusal> {
     AccessApi.requireActor(giver);
-    if (placePath === '') return NO_METER;
-    const power = ParcelApi.powerOf(placePath);
-    const extent = power.premises;
-    // A meter is a premises on a feeder, or on its own source (S11).
-    if (extent === null || power.band === 'off-grid' || (power.feeder === '' && power.source === null)) {
-      return NO_METER;
+    const action = write ? 'write-document' : 'read';
+    const at = where.at.trim();
+    if (at !== '') {
+      const held = await this.withNames(await this.heldPremises(giver, action));
+      const named = GrammarApi.nameAmong(
+        at,
+        held.map((p) => ({ value: p, keywords: premisesKeywords(p), title: p.name })),
+      );
+      if (named.kind === 'none') return { ok: false, reason: `${REASON}/no-such-premises`, facts: { word: at } };
+      if (named.kind === 'tie') return whichMeter(named.tie);
+      return this.openMeter(named.one.extent, named.one.extent);
     }
-    const admitted = await AccessApi.canAtPath(giver, write ? 'write-document' : 'read', extent);
-    if (!admitted) return NOT_YOURS;
+    const here = meteredPremises(where.placePath);
+    if (here !== null && (await AccessApi.canAtPath(giver, action, here))) {
+      return this.openMeter(here, where.placePath);
+    }
+    const held = await this.heldPremises(giver, action);
+    if (held.length === 1) return this.openMeter(held[0]!, held[0]!);
+    if (held.length > 1) return whichMeter(await this.withNames(held));
+    return here !== null ? NOT_YOURS : NO_METER;
+  }
+
+  /**
+   * ⭐ The metered premises `giver` holds — a forward read: the extents their
+   * titles hold (`AccessApi.heldExtents`), each one that is itself a premises
+   * on a meter and admits them for `action`, in extent order. Unnamed: a
+   * name stands up the extent's row, so only a listing or `--at` asks one.
+   */
+  private async heldPremises(giver: Stuff, action: 'read' | 'write-document'): Promise<string[]> {
+    AccessApi.requireActor(giver);
+    const out: string[] = [];
+    for (const extent of await AccessApi.heldExtents(giver)) {
+      if (meteredPremises(extent) !== extent) continue;
+      if (await AccessApi.canAtPath(giver, action, extent)) out.push(extent);
+    }
+    return out;
+  }
+
+  /** Held premises with their names — for a listing, or for `--at` to match. */
+  private async withNames(extents: readonly string[]): Promise<HeldPremises[]> {
+    const out: HeldPremises[] = [];
+    for (const extent of extents) out.push({ extent, name: await this.premisesName(extent, extent) });
+    return out;
+  }
+
+  /**
+   * The meter of premises `extent`, opened for a call: a book for a premises
+   * that has never drawn, its own source stood up, and an order and
+   * enrollment posted for a holder who no longer holds it cleared (D18).
+   */
+  private async openMeter(extent: string, namedBy: string): Promise<Resolved> {
+    const power = ParcelApi.powerOf(extent);
     await this.open();
     const nowS = gameNowS();
     let book = this.books.get(extent);
@@ -521,7 +584,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       await this.grid?.redispatch();
     }
     book.accrue(nowS);
-    return { ok: true, extent, book };
+    return { ok: true, extent, book, namedBy };
   }
 
   /** The utility serving a book, stood up by its row; `null` for none. */
@@ -533,11 +596,11 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   }
 
   /** ⭐ `power` — the premises' meter as its holder reads it. */
-  public override async meterFor(giver: Stuff, placePath: string): Promise<MeterAnswer<MeterView>> {
+  public override async meterFor(giver: Stuff, where: MeterWhere): Promise<MeterAnswer<MeterView>> {
     AccessApi.requireActor(giver);
-    const at = await this.resolve(giver, placePath, false);
+    const at = await this.resolve(giver, where, false);
     if (!at.ok) return at;
-    const { extent, book } = at;
+    const { extent, book, namedBy } = at;
     const utility = await this.utilityOf(book);
     const billing = await billingOf(extent, utility);
     const free = billing === 'free';
@@ -567,7 +630,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     return {
       ok: true,
       facts: {
-        premises: await this.premisesName(extent, placePath),
+        premises: await this.premisesName(extent, namedBy),
         band: book.band(),
         feeder: book.feeder(),
         carrier: own === null ? 'feeder' : own.backupBecause === null ? 'own-source' : 'backup',
@@ -612,12 +675,12 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   /** ⭐ `power order <appliance> <position>` — place a line in the order, or take it out. */
   public override async placeInOrder(
     giver: Stuff,
-    placePath: string,
+    where: MeterWhere,
     word: string,
     position: string,
   ): Promise<MeterAnswer<MeterOrderFacts>> {
     AccessApi.requireActor(giver);
-    const at = await this.resolve(giver, placePath, true);
+    const at = await this.resolve(giver, where, true);
     if (!at.ok) return at;
     const { book } = at;
     // The one naming rule over the meter's own lines (a tie is no one
@@ -663,31 +726,31 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   /** ⭐ `power enroll` — opt the premises into its utility's demand response. */
   public override async enroll(
     giver: Stuff,
-    placePath: string,
+    where: MeterWhere,
   ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
     AccessApi.requireActor(giver);
-    return this.setEnrollment(giver, placePath, true);
+    return this.setEnrollment(giver, where, true);
   }
 
   /** ⭐ `power withdraw` — opt the premises out. */
   public override async withdraw(
     giver: Stuff,
-    placePath: string,
+    where: MeterWhere,
   ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
     AccessApi.requireActor(giver);
-    return this.setEnrollment(giver, placePath, false);
+    return this.setEnrollment(giver, where, false);
   }
 
   private async setEnrollment(
     giver: Stuff,
-    placePath: string,
+    where: MeterWhere,
     enrolled: boolean,
   ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
     AccessApi.requireActor(giver);
-    const at = await this.resolve(giver, placePath, true);
+    const at = await this.resolve(giver, where, true);
     if (!at.ok) return at;
-    const { extent, book } = at;
-    const premises = await this.premisesName(extent, placePath);
+    const { extent, book, namedBy } = at;
+    const premises = await this.premisesName(extent, namedBy);
     const utility = await this.utilityOf(book);
     if (utility === null) {
       return { ok: false, reason: `${REASON}/no-utility`, facts: { premises: capitalized(premises) } };
@@ -1168,6 +1231,34 @@ function lineNameOf(appliance: Stuff & GridPowered): LineName {
   const many = phrase.register === 'proper' ? phrase.stem : `the ${phrase.plural ?? `${phrase.stem}s`}`;
   const words = MixinApi.isPerceptible(appliance) ? appliance.getKeywords() : [];
   return { one, many, words: [phrase.stem, ...words] };
+}
+
+/**
+ * The premises at `path` when it is on a meter — its extent — else `null`: a
+ * premises on a feeder, or on its own source (S11), and not off-grid.
+ */
+function meteredPremises(path: string): string | null {
+  if (path === '') return null;
+  const power = ParcelApi.powerOf(path);
+  if (power.premises === null || power.band === 'off-grid') return null;
+  if (power.feeder === '' && power.source === null) return null;
+  return power.premises;
+}
+
+/** The words `--at` names a held premises by: its name, and its extent's leaf. */
+function premisesKeywords(p: HeldPremises): string[] {
+  const name = GrammarApi.withoutArticle(p.name).toLowerCase();
+  const leaf = (p.extent.split('/').pop() ?? '').toLowerCase();
+  return [...new Set([name, leaf, leaf.replace(/-/g, ' ')].filter((w) => w !== ''))];
+}
+
+/** ⭐ Several meters and no `--at`: name them, and how to pick (owner's wording pending). */
+function whichMeter(held: readonly HeldPremises[]): AnyActRefusal {
+  return {
+    ok: false,
+    reason: `${REASON}/which-meter`,
+    facts: { premises: held.map((p) => p.name).join(' · ') },
+  };
 }
 
 /**

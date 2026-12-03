@@ -1,21 +1,31 @@
 verbs: [power]
 category: energy
-# ⭐ A platform verb over a pack's meters (power-utility D15): person-innate
-# — `Persona` affords it through `self` — because it works anywhere inside a
-# premises you hold and says so in the street. The meters are kept by
-# whichever pack ships a keeper row at `<root>/idea/meter/power` (the energy
-# pack's ledger), found by branch like a `Reading`; the controllers decide
-# nothing. One controller per subcommand, the `title` shape.
+# ⭐ A platform verb over a pack's meters (power-utility D15), afforded by an
+# APP: `PowerApp` (`self`), which Terminus Power publishes free on the
+# Exchange — owner ruling 2026-12-03: "app, works from anywhere, free from
+# the Exchange". The meters are kept by whichever pack ships a keeper row at
+# `<root>/idea/meter/power` (the energy pack's ledger), found by branch like
+# a `Reading`; the keeper decides which meter a call means, and the
+# controllers decide nothing. One controller per subcommand, the `title`
+# shape.
 controller: /platform/idea/cmd/energy/PowerController
 description: "Your premises' meter: draw, kWh, cost, your order and demand response"
 help: |
-  `power` reads the meter of a premises you hold, from anywhere inside it.
-  The meter is the parcel, not an appliance. It shows the rate now, what
-  the premises is drawing, its kWh today and what they cost, each
-  appliance's draw, kWh and cost, your posted order, and whether you are
-  enrolled in the utility's demand response. Nobody else can read it:
-  someone who doesn't hold the premises is told it isn't their meter, and
-  outside any premises on a meter there is no meter to read.
+  `power` reads the meter of a premises you hold. It comes with the
+  Terminus Power app, published by Terminus Power and free from the
+  Exchange (`apps install terminus-power`), and it works from anywhere
+  your line reaches you. The meter is the parcel, not an appliance. It
+  shows the rate now, what the premises is drawing, its kWh today and what
+  they cost, each appliance's draw, kWh and cost, your posted order, and
+  whether you are enrolled in the utility's demand response.
+
+  Which meter it reads: the premises you are standing in, if it is yours;
+  otherwise the one premises on a meter that you hold, wherever you are.
+  If you hold more than one, say which with `--at <premises>`, by a word
+  of its name (`power --at store`); `--at` works with every form below.
+  Nobody else can read your meter: standing in someone else's premises,
+  holding none of your own, you are told it isn't your meter, and with
+  no meter here or anywhere you hold there is no meter to read.
 
   On a premises with its own source, the meter names that source in place
   of the feeder; with a backup, it says when the backup is carrying it.
@@ -57,13 +67,21 @@ help: |
   sheds its own posted order when that source runs short.
 examples:
   - cmd: power
-    note: Read the meter of the premises you hold
+    note: Read the meter of the premises you hold, from anywhere
+  - cmd: power --at store
+    note: Read the general store's meter when you hold more than one
   - cmd: power order lights 1
     note: The shop lights go first when the feeder is short
   - cmd: power enroll
     note: Opt into the utility's demand response
 validators:
   - /lib/command/validators/requiresAnimate
+options:
+  # Verb-scoped: the read and every subcommand take it.
+  at:
+    type: string
+    field: at
+    description: "Which of your premises, by a word of its name, when you hold more than one meter"
 subcommands:
   order:
     controller: /platform/idea/cmd/energy/PowerOrderController

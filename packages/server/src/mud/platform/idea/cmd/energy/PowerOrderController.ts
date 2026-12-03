@@ -21,7 +21,7 @@ export default class PowerOrderController extends PowerControllerBase {
     const keeper = await this.keeper(context);
     if (keeper === null) return;
     const giver = context.commandGiver;
-    const place = this.placePathOf(context);
+    const place = this.whereOf(model, context);
     if (model.appliance === undefined) {
       const answer = await keeper.meterFor(giver, place);
       if (!answer.ok) return this.refuse(context, answer);
