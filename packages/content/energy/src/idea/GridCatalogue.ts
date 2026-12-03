@@ -82,6 +82,7 @@
 
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Piecewise, type Stretch } from '@saxonberg/server/mud/lib/Trajectory';
 import { Traversal } from '@saxonberg/server/mud/lib/place/Traversal';
@@ -328,7 +329,9 @@ export default class GridCatalogue
     if (this.refreshHandle !== null) return;
     this.refreshHandle = WorldClockApi.every(
       SOURCE_REFRESH_INTERVAL,
-      () => this.tickSoon(),
+      // ⭐ In a root frame of the grid's own: a scheduled callback has no
+      // caller, and the ledger admits only the grid and itself.
+      () => ExecutionContextApi.runRoot(this, 'tickSoon', () => this.tickSoon(), { acting: { system: 'power-grid' } }),
       { host: this as unknown as Stuff },
     );
   }
@@ -1009,12 +1012,12 @@ export default class GridCatalogue
     await CelestialApi.atNextSunrise(
       street,
       () => {
-        void (async () => {
+        void ExecutionContextApi.runRoot(this, 'dawn', async () => {
           const ledger = await this.ledger();
           if (ledger === null) return;
           await ledger.dropStreets(gridNowSeconds());
           await this.redispatch();
-        })().catch((err: unknown) => {
+        }, { acting: { system: 'power-grid' } }).catch((err: unknown) => {
           GridCatalogue.reportProblems([`the street lights could not be taken off the feeder at sunrise: ${String(err)}`]);
         });
       },

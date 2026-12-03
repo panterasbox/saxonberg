@@ -399,7 +399,9 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     this.midnight = WorldClockApi.cron(
       { hour: 0, minute: 0 },
       () => {
-        void this.settleIfDue(PowerLedger.gameNowS()).catch((err: unknown) =>
+        void ExecutionContextApi.runRoot(this, 'settleIfDue', () => this.settleIfDue(PowerLedger.gameNowS()), {
+          acting: { system: 'power-ledger' },
+        }).catch((err: unknown) =>
           CommandApi.reportFailure(err, null, POWER_LEDGER_PATH),
         );
       },
