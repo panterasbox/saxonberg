@@ -120,10 +120,19 @@ For each wave in order:
 
 1. Implement it.
 2. Verify: `pnpm test:near`, the touched packs' own vitest, and the
-   lint gates the plan named (`pnpm -C packages/server lint:family`
-   runs the whole derived roster in ~2 min and is cheap enough to run
-   often — never name a count, the roster is read from
-   `package.json`).
+   lint gates the plan named, **each run by name**
+   (`pnpm -C packages/server lint:<gate>`). ⚠ **Not `lint:family`
+   here**: in the `build` phase the hook refuses it, and running every
+   gate one by one in a loop to get around that is the same escape the
+   hook exists to stop. The whole family runs once at code-complete
+   (§ 3), with the phase set to `suite`. ⭐ Pick the per-wave gates
+   widely, not just the ones the plan lists, because a gate the wave
+   moves but the plan missed shows up only at code-complete: any gate
+   that reads what the wave touched — the files it edits, the content it
+   moves, the tests it adds (`lint:silent-catch` for a new `catch`,
+   `lint:test-content` for a test fixture path, `lint:wire-content` for
+   a drive naming shipped places). The place-rows build found all three
+   of those red only at code-complete (2026-12-01).
 3. ⭐ **Check the build questions before committing** (review questions
    B1, B4 — and ⛔ **P10–P13 for every addition the wave made** (an Idea
    class, a caller branch on a mixin, a synonym for an existing call, a
@@ -153,7 +162,9 @@ wrong` is the precedent). That is not a stop.
 ### 3. Push and open the MR — READY, at code-complete
 
 ⭐⭐⭐ The moment the last wave lands green (`test:near` + touched packs
-+ `lint:family`), push and open the MR against `master` **ready for
++ `lint:family` — set `echo suite > .build-phase` first, in its own
+command; the hook reads the phase before the command runs), push and
+open the MR against `master` **ready for
 review — never as a draft** — and report the number to the user in the
 same turn. Do not hold it for the drive or the full suite: they run
 alongside review and their findings are commits on the open MR, same as
@@ -205,7 +216,8 @@ read it off this table and **say the cost in minutes before choosing**:
 
 | check | costs about |
 |---|---|
-| `test:near`, a pack's own vitest, `lint:family` | a few minutes |
+| `test:near`, a pack's own vitest, one named gate | a few minutes |
+| `lint:family` (at code-complete) | about 10 minutes |
 | the full suite | ~15 min |
 | the drive and the walk | most of an hour |
 
