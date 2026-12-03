@@ -128,6 +128,9 @@ Seeding slates:
     aren't enough.
 - ⭐ **A premises may run on its own source**, with no feeder. It sheds its own posted order when that
   source runs short. Same rule, no utility.
+- ⭐ **Or keep it as a backup.** A premises on a feeder may also name its own source. It draws from the
+  feeder normally, and when the utility sheds it or the line is cut, its own source carries it, shedding
+  its own order if that source is short.
 - ⭐ **No premises is immune.** The utility's order may name premises and place them anywhere, last
   included, but in a deep enough shortage everything on the feeder goes dark. A premises that must stay
   up keeps its own backup source.
@@ -228,9 +231,10 @@ Seeding slates:
 - **The general store:** the drive's premises. It already has the walk-in cold room and sells chargers. It
   gains generic electric shop lights and one charger plugged in at the counter, so it has three loads to
   order. ⚠ Placeholder content; the additions are generic.
-- **Duncan Hall's dorms:** one domestic premises with a charger in every room. The university holds it, so
-  whether it pays depends on whether the university and the grid are one pen. Students pay nothing and see
-  no mirror. The meter is the boundary.
+- **Duncan Hall's dorms and Seznick House:** held today by their own groups (`duncan-hall`,
+  `mayfield-holdings`), which hold no accounts, so the pen rule would bill them with nothing to pay from.
+  *The owner: re-hold them under Terminus.* Both titles move to `group: terminus`, making them one pen with
+  the grid; they post nothing. Students pay nothing and see no mirror. The meter is the boundary.
 - **Street lighting:** Terminus's lights draw on the feeder at dusk. The locality and the utility are both
   Terminus's, so by default no money moves, as today. ⚠ University Avenue and the Counting Houses still
   pay the general store (cleanup 5); they move to the grid with the rest.
@@ -321,6 +325,17 @@ The general store has left Terminus Power's demand response. If the feeder is sh
 in Terminus Power's order.
 ```
 
+More refusals:
+
+```
+> power order lights 9
+There are only 2 places in your order; put the shop lights at 1 to 3.
+> power order lights first
+Give a place as a number, or "off".
+> power enroll
+The cellar isn't served by a utility; it runs on its own source.
+```
+
 A premises on its own source:
 
 ```
@@ -329,6 +344,33 @@ The cellar · on its own source: the mana converter, making 380 W of the 400 W i
 Drawing 310 W now; 2.1 kWh today.
   ...
 ```
+
+A premises with a backup, while its feeder is cut:
+
+```
+> power
+The infirmary · terminus-main:avenue · the line is cut; running on its backup: the generator, making
+2 kW of the 2 kW it can
+```
+
+The general store shed whole:
+
+```
+> power
+The general store · shed by Terminus Power: the feeder is short. Drawing nothing.
+```
+
+A city-held premises (one pen with the grid): the meter, and the cost of what was drawn, marked not
+billed:
+
+```
+> power
+The infirmary · commercial · terminus-main:avenue · the rate now is 0.15 zorkmids a kWh (not billed:
+one pen with Terminus Power)
+Drawing 410 W now; 6.0 kWh today, worth 0.90 zorkmids.
+```
+
+Under a utility that makes power free, there is no cost column and the header says `power here is free`.
 
 The line itself, at the avenue pole:
 
@@ -352,7 +394,7 @@ The windmill: wind at 7 m/s here, making 3.1 kW of the 10 kW it can.
 > analyze power panels
 The panels: the sun at 40° and clear sky, making 1.4 kW of the 4 kW they can.
 > analyze power converter
-The mana converter: fed 1 kτ an hour, making 380 W of the 400 W it can.
+The mana converter: fed 3.4 kτ an hour, making 380 W of the 400 W it can.
 ```
 
 At night and in a calm:
@@ -399,6 +441,9 @@ It comes back when supply returns.
 
 When supply returns: `The lights come back on.` / `The shop lights come back on.`
 
+In an enrolled premises with some loads shed, bare `analyze grid` ends: `This premises is partly shed:
+Terminus Power has switched off its posted loads while the feeder is short.`
+
 The next morning, the store's holder (the statement's shipped layout):
 
 ```
@@ -418,6 +463,15 @@ until then the general store is shed first when the feeder is short.
 ```
 
 After the arrears clear: `-2.06 zorkmids  Terminus Power: arrears paid for the general store`.
+
+The utility's operator sees its side on `house book`:
+- `+2.06  power: 12.4 kWh at the general store`;
+- `-0.06  power: demand response credit, the general store`;
+- `-0.88  power: 11.0 kWh imported through the up-country intertie`;
+- `-0.30  power: 10.0 kWh from <source>` (a source in another pen);
+- `+0.24  power: street lighting, 1.6 kWh, <locality>` (a locality in another pen).
+
+Arrears owed to it are listed under the book's receivables as `arrears: the general store, 2.06`.
 
 A city-held premises (the utility's own pen): `power` shows the same meter and mirror; no line ever posts.
 
@@ -548,11 +602,11 @@ The rows an author writes. Field names are the plan's; these are the facts each 
 |---|---|
 | an **intertie** | its place, its contracted capacity, its import price |
 | a **feeder** | its **sources** (a list, where today there is one) and its nodes, as now; under the city's extent |
-| a **wind** or **sun source** | its swept area or panel area, its efficiency, its rate |
-| a **mana converter** | the mana it is fed, its rate |
+| a **wind** or **sun source** | its swept area or panel area, its efficiency, its rated capacity (the "of the N kW it can"), its rate |
+| a **mana converter** | the mana it is fed, its rated capacity, its rate |
 | an **appliance** | its draw |
 | a **utility** | its name, its pricing (moving with a margin · flat · free), whether it bills its own premises, its order (or the default) with any named premises, the feeders it serves |
-| a **premises** | its posture, as now; optionally its own source; optionally an authored order and whether it starts enrolled |
+| a **premises** | its posture, as now; optionally its own source (alone, or as a backup beside its feeder); optionally an authored order and whether it starts enrolled |
 
 ### The screen
 
@@ -633,6 +687,18 @@ claim names its source beside its posture, and it sheds its own order when that 
 ### One verb, `power`, for your own meter, anywhere in your premises
 Posting an order and opting in are acts, so they need a command. `analyze grid` is a reading of the line,
 and stays one. The meter is the parcel, so the verb works in any room of it.
+
+### A backup source, beside a feeder
+*The owner.* A premises that must stay up through a shortage keeps its own source; it carries the premises
+only while the utility sheds it or its line is cut.
+
+### Duncan Hall and Seznick House are re-held under Terminus
+*The owner.* Their own groups hold no accounts, and the pen rule would bill them. Both are placeholder
+buildings authored by the same hand as the city, so their titles move to Terminus: one pen, no bill.
+
+### A cost column for an unbilled premises
+*The owner.* Within one pen, `power` still shows what the power is worth, marked not billed; that keeps
+the lesson. Under a free utility the cost really is zero, so the column goes.
 
 ### Order and enrollment clear when the title changes hands
 Consent belongs to a holder, not to a building.
@@ -767,7 +833,9 @@ Run in Terminus on a fresh world, unless marked *test world*. Each step is tagge
       gives watts from its physics;
     - at night the sun source makes nothing; a staged calm stops the wind source;
     - a premises on its own mana converter posts an order, and with its converter limited below its load,
-      it sheds its own first choice with no utility involved.
+      it sheds its own first choice with no utility involved;
+    - a premises on a feeder with a backup source: `sever` its line, and its backup carries it (`power`
+      says so); `splice`, and it is back on the feeder.
 22. **instant · player.** Money: a 3z drink's receipt says *3 zorkmids*, a new character's Arrival Note is
     20 zorkmids, and a balance from before the sweep reads the same.
 
@@ -794,6 +862,8 @@ Run in Terminus on a fresh world, unless marked *test world*. Each step is tagge
 - Whole premises go dark only after that, in the utility's posted order, and in a deep enough shortage all
   of them do. Everything comes back when supply returns.
 - A premises with its own source sheds its own posted order when that source runs short.
+- A premises with a backup source keeps running on it while its feeder sheds it or is cut, and returns to
+  the feeder when the line does.
 - Money moves only across a pen. A granted premises' holder sees a daily power line for exactly the kWh it
   drew, and nothing on a day it drew nothing. A city's own premises and streets post nothing unless the
   utility bills its own.
