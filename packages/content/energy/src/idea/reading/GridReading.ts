@@ -117,10 +117,10 @@ export default class GridReading extends Reading {
     }
     const trace = await cat.traceFrom(nodeRef);
     const lines: string[] = [];
-    if (trace.source === null) {
+    if (trace.sources.length === 0) {
       lines.push('No line reaches this point — it draws from no source.');
     } else if (trace.firstCut === null) {
-      lines.push(`The line runs clear back to its source (${trace.source}).`);
+      lines.push(`The line runs clear back to its source (${trace.sources.join(', ')}).`);
     } else {
       lines.push(`The line is broken at ${trace.firstCut}.`);
       lines.push(`Everything below the break is dark; splice it there to bring it back.`);

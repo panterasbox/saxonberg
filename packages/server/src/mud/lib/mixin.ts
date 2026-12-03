@@ -825,6 +825,8 @@ export const Mixins = {
   // a thing draws, the generator that makes it, who may write a name.
   Powered: 'PoweredMixin',
   WaterPowered: 'WaterPoweredMixin',
+  // ⭐ A source a grid carries, at a posted rate (power-utility D1).
+  PowerSource: 'PowerSourceMixin',
   NameTaking: 'NameTakingMixin',
   LiftSource: 'LiftSourceMixin',
   PumpSource: 'PumpSourceMixin',

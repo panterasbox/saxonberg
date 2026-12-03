@@ -199,11 +199,6 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // a bare room at the path and park the realm's cast in a place no
     // author ever wrote, which looks exactly like working.
     'offstage',
-    // ⭐ `source` (the energy build) — a `Feeder` row's generator: the
-    // `ControlStructure` whose `isGenerating()` powers the whole feeder tree.
-    // Resolved live at the grid compile, and a rowless one is a feeder that
-    // energizes nothing with no author-findable reason.
-    'source',
     // ⭐ The pump citation (the pump build): `suppliedBy` names the main a
     // tap is plumbed to; a rowless one fails OPEN (the tap runs as its own
     // source), so the census is what says the plumbing was never connected.
@@ -295,7 +290,10 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
       }
     }
   }
-  for (const f of ['endpoints', 'featured', 'horizon', 'landings', 'exempt', 'ships', 'installedApps'] as const) {
+  // ⭐ A `Feeder` row's `sources` (power-utility S5) — the power sources a
+  // trunk carries. Resolved live at the grid compile; a rowless one is a
+  // source that supplies nothing with no author-findable reason.
+  for (const f of ['endpoints', 'featured', 'horizon', 'landings', 'exempt', 'ships', 'installedApps', 'sources'] as const) {
     if (Array.isArray(data[f])) for (const v of data[f] as unknown[]) push(f, v);
   }
   // ⭐ A harbor's `quays[].place` — a rowless one is a berth

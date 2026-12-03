@@ -176,8 +176,8 @@ data:
     # ⭐⭐ The Cold Fell aqueduct and the house on its last drop — and
     # until the reachability sweep NEITHER STOOD ANYWHERE. Both rows
     # shipped with the water build, the `Feeder/terminus-main` row names
-    # the house as its `source:` (the ControlStructure whose
-    # `isGenerating()` powers the whole feeder tree), and the terminus
+    # the house among its `sources:` (the power source the whole feeder
+    # tree draws on), and the terminus
     # content tree mentioned the aqueduct in not one location row. So the
     # city grid cited a building that was not there, and
     # `watershed.test.ts` built the conduit from its FILE rather than

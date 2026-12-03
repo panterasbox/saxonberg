@@ -2,11 +2,17 @@
 # through the city. Source-first; a cut at a node darkens it and everything
 # below. Each consecutive pair stands on streets a direct exit joins (the
 # compile verifies it): bank↔square, square↔avenue, avenue↔crossing.
+#
+# ⭐ The city's own row (power-utility D17): a feeder is found by branch under
+# any root, so Terminus's grid lives under Terminus's extent and is edited by
+# whoever holds the city. `sources` lists what the trunk carries — anything
+# that is a power source.
 class: /system/energy/idea/Feeder
 data:
   key: terminus-main
   name: the Terminus main
-  source: /world/terminus/wharfside/thing/aqueduct-house
+  sources:
+    - /world/terminus/wharfside/thing/aqueduct-house
   nodes:
     - { name: bank, at: /world/terminus/wharfside/bank }
     - { name: square, at: /world/terminus/market/square }

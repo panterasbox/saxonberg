@@ -11,9 +11,19 @@
  *
  * ## The one law
  *
- * A node is energized iff **its source is generating** and **no cut lies on the
- * path from that source to it**. Cuts propagate downstream; the source's
- * `isGenerating()` is a live flag read. That is the whole model.
+ * A node is energized iff **its trunk's sources are supplying watts** and **no
+ * cut lies on the path from the trunk to it**. Cuts propagate downstream.
+ *
+ * ## The grid reads watts (power-utility D7)
+ *
+ * A trunk names its `sources` — anything composing the kernel's
+ * `PowerSourceMixin`, stood up by path and narrowed with
+ * `MixinApi.isPowerSource`. The catalogue CACHES each source's `outputW`
+ * (and its rate and payee — what dispatch plans over), because the hot reads
+ * are synchronous and a river's flow is not. The cache is refreshed on a
+ * **game-hour tick** (river flow, wind and sun move with no event to hang a
+ * recompute on; a clock jump fires it once per skipped hour) and whenever a
+ * source's own setter changes what it can supply.
  *
  * ## A line may not leave the road
  *
@@ -40,6 +50,12 @@ import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { Piecewise, type Stretch } from '@saxonberg/server/mud/lib/Trajectory';
 import { Traversal } from '@saxonberg/server/mud/lib/place/Traversal';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
+import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import type { ClockHandle } from '@saxonberg/server/mud/api/worldclock';
+import type {
+  PowerPayee,
+  PowerSource,
+} from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { EvictionContext } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
@@ -49,13 +65,21 @@ import type {
   SupplyReporting,
   SupplyState,
 } from '@saxonberg/server/mud/lib/supply/SupplyState';
-import { FEEDER_PATH_PREFIX, type FeederDescriptor, type FeederNode } from './Feeder';
+import {
+  FEEDER_CLASS,
+  FEEDER_INFIX,
+  type FeederDescriptor,
+  type FeederNode,
+} from './Feeder';
 
 /** The catalogue singleton's own template path — its row ships with the pack. */
 export const GRID_CATALOGUE_PATH = '/system/energy/idea/GridCatalogue';
 
 /** How many resolved outages to keep per catalogue (a bounded ring). */
 const OUTAGE_HISTORY_CAP = 64;
+
+/** How often every source's output is re-read (game time) — D7's tick. */
+const SOURCE_REFRESH_INTERVAL = '1 hour';
 
 /** Game-seconds now, or 0 before the clock is up. */
 function gridNowSeconds(): number {
@@ -69,9 +93,19 @@ function gridNowSeconds(): number {
 /** A node ref — `<feederKey>:<nodeName>`. */
 export type NodeRef = string;
 
-/** A source generator, duck-typed (a `ControlStructure`). */
-interface Generator {
-  isGenerating(): boolean;
+/**
+ * One source's last-read state — what a trunk's supply sums, and what
+ * dispatch plans over (per-source output and rate).
+ */
+export interface SourceReading {
+  /** The source row's template path. */
+  path: string;
+  /** Watts it was delivering at the last read; `0` when it stood up as nothing. */
+  outputW: number;
+  /** Zorkmids a kWh. */
+  rate: number;
+  /** Who is paid for it. */
+  payee: PowerPayee;
 }
 
 interface CompiledNode {
@@ -81,8 +115,8 @@ interface CompiledNode {
   nodeName: string;
   streetPath: string;
   buried: boolean;
-  /** The trunk generator's path this node draws from, or `null` if unreachable. */
-  rootSource: string | null;
+  /** The key of the trunk whose sources this node draws on, or `null` if unreachable. */
+  trunk: string | null;
   index: number;
 }
 
@@ -94,8 +128,12 @@ interface CompiledGrid {
   traceUp: Map<NodeRef, NodeRef[]>;
   /** Which node stands on a street (last-declared wins). */
   nodeAt: Map<string, NodeRef>;
-  /** Resolved source instances, per rootSource path (`null` = unresolved). */
-  sources: Map<string, Generator | null>;
+  /** Each trunk's source paths, by trunk key. */
+  trunks: Map<string, string[]>;
+  /** Resolved source instances, by path (`null` = stood up as no power source). */
+  sources: Map<string, (Stuff & PowerSource) | null>;
+  /** Each source's cached output — refreshed by {@link GridCatalogue.refreshSources}. */
+  readings: Map<string, SourceReading>;
   /** Compile problems — recorded, never thrown. */
   problems: string[];
   /** A street room was unresolvable during the compile (the boot-settle race). */
@@ -115,6 +153,8 @@ export default class GridCatalogue
   private cutSince = new Map<NodeRef, number>();
   /** Resolved (spliced) outages: a node was cut over `[fromS, toS]`. Bounded. */
   private outages: Array<{ node: NodeRef; fromS: number; toS: number }> = [];
+  /** The game-hour source refresh, armed on the first compile. */
+  private refreshHandle: ClockHandle | null = null;
 
   /** A system singleton is never culled by the self-eviction sweep. */
   public canEvict(_context: EvictionContext): VetoResult {
@@ -142,6 +182,7 @@ export default class GridCatalogue
     if (inFlight !== null) return inFlight;
     const started = loadGrid().then((grid) => {
       LOADED.set(this, grid);
+      this.armSourceRefresh();
       return grid;
     });
     this.loading = started;
@@ -149,6 +190,39 @@ export default class GridCatalogue
       if (this.loading === started) this.loading = null;
     });
     return started;
+  }
+
+  /**
+   * Arm the game-hour tick that re-reads every source's output (D7). Armed
+   * from the first compile — module scope declares, lifecycles initialize —
+   * and once only; HMR's `invalidateCache` keeps it.
+   */
+  private armSourceRefresh(): void {
+    if (this.refreshHandle !== null) return;
+    this.refreshHandle = WorldClockApi.every(
+      SOURCE_REFRESH_INTERVAL,
+      () => {
+        void this.refreshSources();
+      },
+      { host: this as unknown as Stuff },
+    );
+  }
+
+  /**
+   * ⭐ Re-read every source's output into the cache — the hour tick, and a
+   * source whose own setter changed what it can supply (an intertie's
+   * contract). Before the first compile there is nothing to refresh: the
+   * compile reads every source itself.
+   */
+  public async refreshSources(): Promise<void> {
+    const grid = LOADED.get(this);
+    if (grid === undefined) return;
+    const nowS = gridNowSeconds();
+    const problems: string[] = [];
+    for (const [path, source] of grid.sources) {
+      grid.readings.set(path, await readSource(path, source, nowS, problems));
+    }
+    reportProblems(problems);
   }
 
   /** Real-ms before which a reachability recompile is throttled. */
@@ -216,16 +290,15 @@ export default class GridCatalogue
   /**
    * ⭐ Is `nodeRef` energized RIGHT NOW? Sync — the vision walk and
    * `isServingNow` ask. Answers `false` before the grid has compiled (and
-   * kicks the compile); a node whose source is down, or that no line reaches,
-   * or that sits at or below a cut, is dark.
+   * kicks the compile); a node whose trunk supplies no watts, or that no line
+   * reaches, or that sits at or below a cut, is dark.
    */
   public energizedAtSync(nodeRef: NodeRef): boolean {
     const grid = this.loadedGrid();
     if (grid === null) return false;
     const node = grid.nodes.get(nodeRef);
-    if (!node || node.rootSource === null) return false;
-    const source = grid.sources.get(node.rootSource);
-    if (!source || !source.isGenerating()) return false;
+    if (!node || node.trunk === null) return false;
+    if (!(trunkSupplyW(grid, node.trunk) > 0)) return false;
     for (const cut of this.cuts) {
       if (cut === nodeRef) return false;
       if (grid.downstream.get(cut)?.has(nodeRef) === true) return false;
@@ -260,40 +333,42 @@ export default class GridCatalogue
 
   /**
    * Why `nodeRef` is not delivering, in the kernel's six-word vocabulary, or
-   * `null` when it is live. `cut` when a cut lies on its path; `dry` when the
-   * source is down; `null` otherwise. (`overdrawn` is a Tier-deferred seam —
-   * nothing browns out yet.)
+   * `null` when it is live. `cut` when a cut lies on its path; `dry` when its
+   * trunk's sources supply nothing; `null` otherwise. (`overdrawn` is the
+   * shedding build's — nothing browns out yet.)
    */
   public async supplyStateAt(nodeRef: NodeRef): Promise<SupplyState | null> {
     const grid = await this.index();
     const node = grid.nodes.get(nodeRef);
-    if (!node || node.rootSource === null) return 'cut'; // no line reaches it
+    if (!node || node.trunk === null) return 'cut'; // no line reaches it
     for (const cut of this.cuts) {
       if (cut === nodeRef || grid.downstream.get(cut)?.has(nodeRef) === true) {
         return 'cut';
       }
     }
-    const source = grid.sources.get(node.rootSource);
-    if (!source || !source.isGenerating()) return 'dry';
+    if (!(trunkSupplyW(grid, node.trunk) > 0)) return 'dry';
     return null;
   }
 
   /**
-   * ⭐ The trace from `nodeRef` back up to the source, naming the first cut on
-   * the way. A dark stretch traced to its break — what `analyze grid` reports
-   * on a pole. Source-first; the returned `firstCut` is the node whose severing
-   * darkened this one, or `null` (live, or dark for want of a source).
+   * ⭐ The trace from `nodeRef` back up to the trunk's sources, naming the
+   * first cut on the way. A dark stretch traced to its break — what
+   * `analyze grid` reports on a pole. Source-first; the returned `firstCut`
+   * is the node whose severing darkened this one, or `null` (live, or dark
+   * for want of a source). `sources` is empty where no trunk reaches.
    */
   public async traceFrom(
     nodeRef: NodeRef,
-  ): Promise<{ chain: NodeRef[]; firstCut: NodeRef | null; source: string | null }> {
+  ): Promise<{ chain: NodeRef[]; firstCut: NodeRef | null; sources: string[] }> {
     const grid = await this.index();
     const node = grid.nodes.get(nodeRef);
-    if (!node) return { chain: [], firstCut: null, source: null };
+    if (!node) return { chain: [], firstCut: null, sources: [] };
     const chain = [...(grid.traceUp.get(nodeRef) ?? []), nodeRef];
     // The first cut walking DOWN from the source — the break nearest the top.
     const firstCut = chain.find((r) => this.cuts.has(r)) ?? null;
-    return { chain, firstCut, source: node.rootSource };
+    const sources =
+      node.trunk === null ? [] : [...(grid.trunks.get(node.trunk) ?? [])];
+    return { chain, firstCut, sources };
   }
 
   // ---------- writes ----------
@@ -329,9 +404,9 @@ export default class GridCatalogue
    * (1 = powered) — the complement of every cut that affected this node
    * (itself or any node upstream of it) during the window. The {@link Powered}
    * contract the parcel meter publishes so the envelope can integrate a cut
-   * that happened mid-gap. ⚠ Source generation is read as-now (a hydro source
-   * that stopped is not in this history — documented; the cut is the state
-   * that matters to a fridge).
+   * that happened mid-gap. ⚠ Source output is read as-now (a source that
+   * stopped is not in this history — documented; the cut is the state that
+   * matters to a fridge).
    */
   public poweredTrajectory(
     nodeRef: NodeRef,
@@ -448,10 +523,17 @@ function descriptorOf(data: Record<string, unknown> | undefined): FeederDescript
   const key = data.key;
   const nodes = data.nodes;
   if (typeof key !== 'string' || key === '' || !Array.isArray(nodes)) return null;
+  const sources = data.sources ?? [];
+  if (
+    !Array.isArray(sources) ||
+    sources.some((p) => typeof p !== 'string' || p === '')
+  ) {
+    return null;
+  }
   return {
     key,
     name: typeof data.name === 'string' ? data.name : key,
-    source: typeof data.source === 'string' && data.source !== '' ? data.source : null,
+    sources: sources as string[],
     nodes: nodes as FeederNode[],
     branchesFrom:
       typeof data.branchesFrom === 'string' && data.branchesFrom !== ''
@@ -461,7 +543,8 @@ function descriptorOf(data: Record<string, unknown> | undefined): FeederDescript
 }
 
 async function loadGrid(): Promise<CompiledGrid> {
-  const templates = await Template.findDescendants(FEEDER_PATH_PREFIX);
+  // ⭐ By branch, under any root (D17): a city's feeders are its own rows.
+  const templates = await Template.findByPathInfix(FEEDER_INFIX);
   const feeders = new Map<string, FeederDescriptor>();
   const problems: string[] = [];
   // ⭐ Set when an adjacency check failed because a street room was not yet
@@ -469,8 +552,12 @@ async function loadGrid(): Promise<CompiledGrid> {
   // exit — only the former warrants a recompile.
   let premature = false;
   for (const tpl of templates) {
+    if (tpl.class !== FEEDER_CLASS) continue;
     const d = descriptorOf(tpl.data as Record<string, unknown>);
-    if (d === null) continue;
+    if (d === null) {
+      problems.push(`feeder row '${tpl.path}' is malformed (a key, nodes and a list of sources)`);
+      continue;
+    }
     if (feeders.has(d.key)) {
       problems.push(`two feeders claim the key '${d.key}'`);
       continue;
@@ -501,7 +588,7 @@ async function loadGrid(): Promise<CompiledGrid> {
         nodeName: n.name,
         streetPath: n.at,
         buried: n.buried === true,
-        rootSource: null, // filled below
+        trunk: null, // filled below
         index: i,
       });
       nodeAt.set(n.at, ref);
@@ -543,26 +630,64 @@ async function loadGrid(): Promise<CompiledGrid> {
   const traceUp = new Map<NodeRef, NodeRef[]>();
   for (const ref of nodes.keys()) traceUp.set(ref, ancestorChain(ref, pred));
 
-  // rootSource: propagate each trunk's source down its verified subtree.
-  const sources = new Map<string, Generator | null>();
+  // trunk: propagate each trunk's key down its verified subtree, and stand up
+  // and read every source it names.
+  const trunks = new Map<string, string[]>();
+  const sources = new Map<string, (Stuff & PowerSource) | null>();
+  const readings = new Map<string, SourceReading>();
+  const nowS = gridNowSeconds();
   for (const feeder of feeders.values()) {
-    if (feeder.source === null || feeder.nodes.length === 0) continue;
+    if (feeder.sources.length === 0 || feeder.nodes.length === 0) continue;
+    if (feeder.branchesFrom !== null) {
+      problems.push(
+        `feeder '${feeder.key}' both names sources and branches from ` +
+          `'${feeder.branchesFrom}' — a spur draws on its trunk; its sources are ignored`,
+      );
+      continue;
+    }
+    trunks.set(feeder.key, [...feeder.sources]);
     const root = `${feeder.key}:${feeder.nodes[0]!.name}`;
     const reached = new Set<NodeRef>([root, ...(downstream.get(root) ?? [])]);
     for (const ref of reached) {
       const node = nodes.get(ref);
-      if (node) node.rootSource = feeder.source;
+      if (node) node.trunk = feeder.key;
     }
-    if (!sources.has(feeder.source)) {
-      sources.set(feeder.source, await resolveSource(feeder.source));
+    for (const path of feeder.sources) {
+      if (sources.has(path)) continue;
+      const source = await resolveSource(path, problems);
+      sources.set(path, source);
+      readings.set(path, await readSource(path, source, nowS, problems));
     }
   }
 
-  if (problems.length > 0) {
-    // eslint-disable-next-line no-console -- the compile's own record (never a throw)
-    console.warn(`GridCatalogue: ${problems.length} feeder problem(s):\n  - ${problems.join('\n  - ')}`);
+  reportProblems(problems);
+  return {
+    nodes,
+    downstream,
+    traceUp,
+    nodeAt,
+    trunks,
+    sources,
+    readings,
+    problems,
+    premature,
+  };
+}
+
+/** The watts a trunk's sources are supplying, from the cache. */
+function trunkSupplyW(grid: CompiledGrid, trunk: string): number {
+  let w = 0;
+  for (const path of grid.trunks.get(trunk) ?? []) {
+    w += grid.readings.get(path)?.outputW ?? 0;
   }
-  return { nodes, downstream, traceUp, nodeAt, sources, problems, premature };
+  return w;
+}
+
+/** The compile's own record — every problem printed, never thrown. */
+function reportProblems(problems: readonly string[]): void {
+  if (problems.length === 0) return;
+  // eslint-disable-next-line no-console -- the compile's own record (never a throw)
+  console.warn(`GridCatalogue: ${problems.length} feeder problem(s):\n  - ${problems.join('\n  - ')}`);
 }
 
 /** Add a directed edge `from → to` to the successor/predecessor maps. */
@@ -618,17 +743,51 @@ function ancestorChain(ref: NodeRef, pred: Map<NodeRef, NodeRef[]>): NodeRef[] {
   return chain;
 }
 
-/** Stand up a source generator and narrow it to the `isGenerating` duck. */
-async function resolveSource(path: string): Promise<Generator | null> {
+/**
+ * Stand up a source by its path and narrow it to the kernel protocol. A row
+ * that does not stand, or stands as something that is not a power source, is
+ * a compile problem and supplies nothing.
+ */
+async function resolveSource(
+  path: string,
+  problems: string[],
+): Promise<(Stuff & PowerSource) | null> {
+  let inst: Stuff | null;
   try {
-    const inst = (await StuffApi.singleton(path)) as unknown as
-      | (Stuff & Partial<Generator>)
-      | null;
-    if (!inst || typeof inst.isGenerating !== 'function') return null;
-    return inst as unknown as Generator;
-  } catch {
+    inst = await StuffApi.singleton<Stuff>(path);
+  } catch (err) {
+    problems.push(`source '${path}' did not stand up: ${String(err)}`);
     return null;
   }
+  if (inst === null) {
+    problems.push(`source '${path}' names no row`);
+    return null;
+  }
+  if (!MixinApi.isPowerSource(inst)) {
+    problems.push(`source '${path}' is not a power source`);
+    return null;
+  }
+  return inst;
+}
+
+/** Read one source's output, rate and payee; a failed read is a problem and 0 W. */
+async function readSource(
+  path: string,
+  source: (Stuff & PowerSource) | null,
+  nowS: number,
+  problems: string[],
+): Promise<SourceReading> {
+  if (source === null) {
+    return { path, outputW: 0, rate: 0, payee: { kind: 'pen' } };
+  }
+  let outputW = 0;
+  try {
+    const w = await source.outputW(nowS);
+    outputW = Number.isFinite(w) && w > 0 ? w : 0;
+  } catch (err) {
+    problems.push(`source '${path}' could not say what it supplies: ${String(err)}`);
+  }
+  return { path, outputW, rate: source.getRate(), payee: source.powerPayee() };
 }
 
 /**
