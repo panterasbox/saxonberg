@@ -1,7 +1,7 @@
 collection: court_cases
 owner: Case
 ownerModule: /lib/court/Case
-subsystem: moderation.md
+subsystem: court.md
 summary: >-
   The realm's court: one row per case — one question put to the court about
   one moderation act, and where it stands.

@@ -1,0 +1,265 @@
+# Court
+
+The court decides **what becomes of a moderator's hold.** A **case** is one
+question put to the court about one moderation act: *should this hold stand,
+become the sentence the moderator proposes, or be lifted?* The moderator is
+the executive and holds; the court decides; holds expire; a plea settles it
+without a hearing; a contest goes to the court on the record; and review
+disciplines the moderator (moderation-slate § 14a).
+
+It is **out of the fiction**: the realm's court sits at the jurisdiction path
+`/compact`, nothing in a room reads it, and the `court` view is `category:
+civics` — courts-slate Part 5 rules that the fiction's courts, later, are the
+same verb over a second matter. Only the moderation matter is built.
+
+**The judge is the jury pool** (courts-slate: *"the jury is the
+anti-office"*) — `CompactApi.inJuryPool`, asked and nothing else, today its
+founding pool of one (the founder; see [governance.md](./governance.md)
+§ Offices, not the founder). Nothing in the court asks *is this the
+founder*, and no office judges. **The clerk is automatic**: it serves a case,
+opens and closes the advisory jury's poll, enters a plea or a verdict on the
+act, and lapses a case whose hold has ended — each on the record.
+
+Shipped by the court build (2026-12); its slates are
+[courts-slate](../slates/society/courts-slate.md) (the pool, the venire, the
+fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
+§ 14a. The poll the court asks is its own subsystem — [polls.md](./polls.md).
+
+## The pieces
+
+| Piece | Where | Role |
+|---|---|---|
+| `Case` | `lib/court/Case.ts`, collection `court_cases` | The record: one row per case (below). A record class, the `Hire` category. |
+| `CourtApi` ↔ `CourtLogic` | `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | `file`, `docket`, `caseOf`, `plead`, `contest`, `decide`, `owedNotices`, `courtDay`, `reversalRates`. Statics take numbers and words; the reader is the execution context's actor (`lint:object-verbs`). |
+| `ModerationApi.holdFacts` · `.enterCourt` · `.appeals` | `api/moderation.ts`, gated to `CourtLogic` | The act as the court reads it, and the one writer of the court's outcome on the act (a `court` row — [moderation.md](./moderation.md) § The record). |
+| `court` view | `content/platform/cmd/civics/court.yaml` | Bare (the docket) + `case`, `plead`, `contest`, `decide`; five controllers in `platform/idea/cmd/civics/`. Afforded on `Persona` **and on `Login`'s allowlist** (an account ban pleads or contests from the sign-in screen — no subcommand carries `requiresAvatar`). |
+| `--propose <duration>` | `mod.yaml` § `mute`, `ban` | Files a case in the act that holds (`ActRequest.propose`). Not on `eject` (an eject lasts no time — not a hold). |
+| reason rows | `content/reasons/court-*.yaml` | Every line the court says, verbatim from the requirements' transcript. |
+| `court-day` panel | `content/lower-third-panels/court-day.yaml` | `when: court`, weight 2, 20 s — the overlay's Court Day. |
+| `Events.CourtVerdict` · `Events.CourtDayChanged` | `lib/events.ts` | Emitted only by `CourtLogic` (§ The overlay). |
+
+## The record
+
+`court_cases` (schema doc `src/schema/court_cases.yaml`; `sandbox: refuse`,
+`reset: keep` — the record is the realm's, not the day's). Every field is
+written on every row:
+
+| field | says |
+|---|---|
+| `n` | the case number people type (`court case 7`); unique, increasing — the counter is the logic's own field, seeded lazily from the top row (as `claimHire`) |
+| `court` | the jurisdiction path — `/compact` |
+| `matter` · `entry` | what the case is about: a `moderation` entry number. `(matter, entry)` is unique — **one case per entry** |
+| `respondentKey` · `respondentPlayerId` · `handle` | the accused: the account the act fell on (`account:<userId>` as moderation writes it), the character it was aimed at, and that character's name |
+| `moderator` · `seat` · `rule` | who filed (moderation's `actorPlayerId`), the seat, the rule cited |
+| `proposal` | `{ span: ms \| 'permanent', level }` — null for a contested plain hold |
+| `filedBy` · `filedAt` | `moderator` or `accused`; when |
+| `state` | `filed` · `contested` · `pleaded` · `decided` · `lapsed` |
+| `statement` · `contestedAt` · `poll` | the accused's statement, when, the advisory jury's poll number |
+| `verdict` · `closedAt` | `{ outcome: upheld \| lifted \| varied, span, by, at, advice }`; when the case closed |
+| `evidence` | the lines the act cited, **copied at filing** (the act row stores only a line's id) |
+| `fromAppeal` | the retired appeal entry it was adopted from, else null |
+| `toldFiled` · `toldOutcome` · `toldModerator[]` · `toldJury[]` | the once-each notices (§ Told once) |
+
+Indexes: `n` (unique), `(matter, entry)` (unique), `state` (the docket and
+the lapse), `respondentKey` and `moderator` (the notices owed at sign-in).
+⚠ **Times are moderation-clock ms** (`ModerationApi.now()`), because a hold's
+end is — `testharness sanction-clock` moves both.
+
+The case is the court's own record, keyed to a moderation entry by number
+(D1): a second matter must not live in `moderation_events`. **The court's
+outcome on the act** is a `court` row in the moderation record, folded by
+`Sanction` exactly as an amendment (D2) — one record, one fold, two gates
+(a seat's `amend` asks a grant and reach; `enterCourt` is gated to
+`CourtLogic`). The row is labeled *the court*.
+
+## The states
+
+| from | act | to | who |
+|---|---|---|---|
+| — | `mod mute \| ban … --propose <d>` | `filed` | a moderator, for an act they may take |
+| — | `court contest --entry <#> <statement>` | `contested` | the accused, on a plain hold on their account (files and contests at once) |
+| `filed` | `court plead <#>` | `pleaded` | the accused — the proposal is entered, no hearing, no poll |
+| `filed` | `court contest <#> <statement>` | `contested` | the accused — the statement on the record, the jury's poll opens |
+| `filed` · `contested` | `court decide <#> uphold \| lift \| vary <d>` | `decided` | the jury pool — a filed case nobody contested may be decided on the record (a no-show) |
+| `filed` · `contested` | the hold ends undecided | `lapsed` | the clerk, at the next read |
+
+`decided`, `pleaded` and `lapsed` are terminal — **a decided case is final**
+(courts-slate's appeal to the parent is named, not built). A closed case
+refuses every step saying how it closed (*Case 7 was decided: varied to 7
+days.*). A case is contested once.
+
+**What the verdict enters** (D2, D3, D19):
+
+- *uphold* makes the proposal the sentence (with its `--account`/`--network`
+  level, D4); on a plain hold it keeps the hold's end and makes it a
+  sentence (`change.class: 'sentence'`);
+- *lift* ends the hold now (`change.lift`);
+- *vary <d>* sets a sentence of `<d>` at the act's own level.
+
+A length **counts from when the act was recorded** (time held counts toward
+it), as an amendment's `--for` does. Every court-entered length is a
+`sentence` — the court entered it, which is what a sentence is; `classify` is
+not asked. Lengths are worded in days at most (*14 days*, *varied to 7 days*;
+D18), unlike moderation's own lines.
+
+**With `--propose`, `--account`/`--network` ride the proposal** (D4): the hold
+is a character-level act at the node named, clamped as any hold; the level
+arrives only with an uphold or a plea, when the fold moves the node to the
+realm and `enterCourt` runs `holdAddresses` and `enforce`. `--propose` with
+`--everyone` or `--entry` is refused (`moderation-flags-conflict`). The
+judge's own long act still enters a sentence directly — the founding pool of
+one *is* the court and needs no case.
+
+`court contest --entry <#>` on an entry that already has a case contests that
+case (D5). `file` refuses anything but a hold in force (a mode, a delete, an
+eject, an ended act) with `court-not-your-hold`.
+
+## Who may
+
+- **File** — a moderator, in the act (`--propose`); the gate is the act's
+  own seat and reach. `CourtApi.file` is gated to `ModerationLogic` and
+  `CourtLogic`.
+- **Plead, contest** — **the accused**: the account the act fell on, from
+  any of its characters or from the sign-in screen (`holdFacts.mine` —
+  moderation's `subjectOfActor`, a body or a `Login`). An unlinked relay
+  chatter has no account and can do neither; their case lapses.
+- **Decide** — the jury pool, `CompactApi.inJuryPool(actor)` and nothing else.
+- **Read** — anyone (`court`, `court case`), projected for the reader.
+
+## The projection — who reads what
+
+Decided in `CourtLogic`, never by the row (G3, G4):
+
+- **The accused is named to the public only once they contest** —
+  contesting is public, by handle (§ 14a: *"always public"*). Before that
+  the docket and `court case` read *a player*; a pleaded case never names
+  them. The accused, the filing moderator and the jury pool always read the
+  name.
+- **A public case shows public evidence.** A private line (a DM, a private
+  frequency) is shown to the accused and the jury pool only; anyone else
+  reads *(a private line — shown to the court only)*. An act by name cited
+  no line: *Evidence: no line cited.*
+- Evidence is cut **at filing** (`holdFacts(entry, { evidence })`): an act
+  that answered a report copies the report's evidence; one by `--msg` cuts
+  from the filer's delivered lines (`evidenceFrom`). A plain hold contested
+  by `--entry`, and an adopted appeal (D20), cut none — the reader of that
+  moment is not the filer.
+
+## The clerk — what happens on its own
+
+**Lapse is reconcile-on-read; nothing is scheduled** (D6, moderation's own
+rule). Every court read — `docket`, `caseOf`, `owedNotices`, `courtDay`,
+`plead`/`contest`/`decide` — first closes any open case whose hold is no
+longer in force: state `lapsed`, `closedAt` the hold's true end, a `court`
+row (`outcome: 'lapsed'`, no change), the jury poll closed, the parties told
+or owed. With nobody reading, a lapse is *recorded* at the next read, stamped
+with the true end. A timer would not survive a restart or see the test clock.
+Two reads racing one lapse share one in-flight reconcile.
+
+**The jury's poll** opens at a contest (`PollApi.askFor`, *Case 7 — uphold,
+lift, or vary?*) and closes at the verdict or the lapse (`PollApi.endFor`);
+its totals are the **advice** recorded beside the verdict. It advises; it does
+not bind (a binding jury waits on Art. VI §5).
+
+**The retired appeals are adopted on first use** (D9, D20) — not at boot.
+Once per process, before any read, every `appeal` row with no case becomes
+one: `contested` with the appeal's note as the statement when the act is
+still in force, `lapsed` with its marks set (history, not news) when it is
+not. Idempotent by the `(matter, entry)` index. `reversalRates` adopts too
+(D21): an adopted appeal is an act taken to court.
+
+## Told once
+
+Hiring's shape (D7): marks on the `Case` row, delivered to signed-in bodies
+when the event happens and marked, else read by `CourtApi.owedNotices` at the
+door and marked. **At once means a body someone is signed in to read** (D16):
+the account's bodies intersected with `PlayerApi.connectedAvatars()` — a body
+held after its connection dropped is not told.
+
+| who | told of | mark |
+|---|---|---|
+| the accused (by `respondentKey`, any character) | a case filed against them; the verdict or the lapse | `toldFiled`, `toldOutcome` |
+| the moderator who filed (moderation's `actorPlayerId`) | a plea, a contest, a verdict, a lapse | `toldModerator` (`plea` · `contest` · `verdict` · `lapse`) |
+| the jury pool (identity path) | each case contested and awaiting the court | `toldJury` |
+
+`owedNotices(accountKey, playerId)` (D17) is gated to a moderated avatar
+asking for its own account and character, or the `Login`. `Avatar.enter`
+reads it beside moderation's standing notices and hiring's; `Login.enter`
+reads it only in the barred branch (an account ban) — any other sign-in
+reaches `Avatar.enter`. A read that fails logs and leaves the marks unset
+(told at the next entry). ⚠ Moderation's own notices are different facts —
+repeated at every sign-in while a sanction stands.
+
+## The public log and the reversal rate
+
+The case's outcome is the `court` row in the moderation log's own cursor
+(`case 7 · rule 1 · a constable · varied` — by seat, **never the accused**).
+**The reversal rate** is derived on read from `court_cases` (D12):
+per seat label, *acts taken to court* (every case on its acts, any state)
+and *reversed or changed* (decided `lifted` or `varied`).
+`CourtApi.reversalRates()` → `SeatRate { seat, taken, reversed }`, busiest
+first; `conduct log` words it under the log (`court-seat-rate`), and the web
+reads `GET /api/moderation/rates` (anonymous; any query key a 400) — the web
+words the line itself (D22). It lapses nothing (a lapse moves no count).
+See [moderation.md](./moderation.md) § The conduct code and the public log.
+
+## The overlay
+
+Two facts and one event reach Rodney ([livestream.md](./livestream.md)),
+each at the mud→backend boundary and emitted only by the logic that produced
+it (P17):
+
+| event | emitted at | the feed does | scope |
+|---|---|---|---|
+| `Events.CourtVerdict { line }` | every verdict (`decide`) | a `stream-event kind:'verdict'` with the line | every overlay socket, as `new-player` — no game client, room or channel |
+| `Events.CourtDayChanged` | a contest, a verdict on a contested case, a lapse of one | re-reads `CourtApi.courtDay()`; re-pushes `stream-state` only when it moved | every overlay socket |
+
+**The verdict line** is worded by the reason row `court-verdict-ticker`
+(*COURT · case 7 · Bea · mute in help varied to 7 days*) — the accused by
+handle only if they contested; *a player* otherwise (D23). A plea and a
+filing emit nothing: a plea stays in the unnamed log.
+
+**Court Day** is `StreamShow.court` — `{ cases: [{ case, who, rule,
+statement, advice }] }`, the contested cases lowest first, or null when none
+is (the panel is absent). The statement is its first line, whole; the
+overlay ellipsizes (D24). `advice` is the jury's totals once its poll has
+closed. The panel shows at most three rows (D25).
+
+## Decisions worth keeping
+
+- **D1** the case is its own record; **D2** the outcome is a `court` row in
+  moderation's record, one fold with amendments; **D3** a sentence counts from
+  the act; **D4** a proposal carries the level, the hold stays character-level;
+  **D5** one case per entry, `--entry` on a filed one contests it.
+- **D6** lapse on read, nothing scheduled; **D7/D16/D17** told once,
+  hiring's marks, signed-in bodies only, keyed `(accountKey, playerId)`.
+- **D9/D20/D21** appeals adopted on first use, with no evidence and no news
+  for an old lapse; the rate adopts too.
+- **D18/D19** days at most; every court-entered length is a sentence.
+- **D23/D24/D25** the ticker never names an uncontested accused; the
+  statement uncut; three rows a panel.
+- No `Matter` protocol and no `court` row yet (one implementer each —
+  promote at the second); no `CourtRegistry`, no mixin, no hook, no setting.
+
+## Deferred seams
+
+| seam | attach point | leaves as |
+|---|---|---|
+| the pool beyond one, panels, recusal | `CompactApi.inJuryPool`'s body; `verdict.by` is one juror's identity | courts-slate |
+| a second matter, the fiction's courts, filing at a courthouse | `Case.matter`, `Case.court`; `CourtLogic`'s calls into `ModerationApi` are the `Matter` protocol's future cut | courts-slate |
+| appeal from a verdict | a `decided` case is terminal | courts-slate § appeal |
+| a binding jury | `verdict.advice` beside the verdict | moderation-slate § 14a |
+| one *owed to this person* read | three calls in `Avatar.enter` | api-normalization-slate § 8.7 |
+| a timer for lapses | D6 | not slated |
+| a verdict on Twitch | a `--twitch` hold timed the chatter out for the hold's length; a verdict does not touch Twitch | named, not built |
+
+## History
+
+- **The court build (2026-12)** — `build/court`, `415b643f67` (W0, the case)
+  through `b5b5623187` (W4, the overlay), with the W5 drive and walk after.
+  The case filed in the act that holds, read on the docket and lapsed on the
+  record (W0); polls (W1, [polls.md](./polls.md)); plead, contest, decide —
+  and `conduct appeal` retired into `court contest` (W2); the log's outcomes
+  and reversal rates (W3); Court Day, the poll row and the verdict line on
+  the overlay (W4). Requirements and plan: `docs/requirements/court-requirements.md`,
+  `docs/plans/court-plan.md` (retired at the sweep — `git log --all --` them).

@@ -773,3 +773,20 @@ Found while building seat duties; logged here for the Api pass, not fixed:
 8. **Refusal wording**: `JobApplyController`, `ClockController` and the `house` controllers still word refusals in
    code (`this.fail`); hiring's new refusals are reason rows, the old ones are not converted.
 
+
+## 8.8 Court (2026-12-03) — [court.md](../../subsystems/court.md), [polls.md](../../subsystems/polls.md)
+
+1. **Three "owed at entry" calls now** — moderation's standing notices, hiring's told-once marks and the court's
+   told-once marks (`CourtApi.owedNotices`, the same marks-on-the-row shape as hiring's) all run in `Avatar.enter`,
+   and `Login.enter` reads the court's too. § 8.7 item 3's one *owed to this person* read would carry all of them;
+   the second and third already share a shape.
+2. **`Document` has no count.** `CourtApi.reversalRates` reads every case row (and one `holdFacts` per case for its
+   seat's words), and a live poll tally reads every ballot row. Fine at launch; a count (or a group-by) on the
+   persistence layer would let both stop loading rows.
+3. **`CourtLogic` calls `ModerationApi` directly** (`holdFacts`, `enterCourt`, `appeals`; and moderation calls
+   `CourtApi.file`) — the shipped `ModerationLogic ↔ StreamLogic` shape, through the Apis. That pair of calls is where
+   a `Matter` protocol cuts when a second matter arrives (the fiction's courts); `Case.matter` is a plain field until
+   then (court C5a).
+4. **A poll's `host` is a playerId**, not an identity path, because `BroadcastFeed` keys its sockets by playerId.
+   Every other person key in the build is an identity path or an account; a feed keyed by identity would let the
+   poll say who it is for the way the rest of the record does.

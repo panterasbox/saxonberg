@@ -31,6 +31,7 @@ retired.
 | `FrontRoutes` | `backend/FrontRoutes.ts` | Anonymous `GET /api/front`: the named program (`?watch=&carrier=`), else the featured one (`stream.featuredProgram`). |
 | `BroadcastApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/BroadcastApp.ts`, `platform/thing/` | What affords `rodney` + `program`: the app on a phone you carry ([aether-devices.md](./aether-devices.md)), or a desk you sit at (`peers`). The sign's light is derived. |
 | `Events.StreamShowChanged` · `Events.PlayerFirstArrival` | `lib/events.ts` | `{ playerId, show }` on every change; a first arrival for the ticker. |
+| `Events.CourtVerdict` · `Events.CourtDayChanged` · `Events.PollChanged` | `lib/events.ts` | The court's verdict line, Court Day moved, a poll moved — emitted only by `CourtLogic` / `PollLogic` (§ The court and polls on the overlay). |
 | `BroadcastFeed` | `backend/BroadcastFeed.ts` | Routes each streamer's show to the sockets opened with THEIR token; adds the world facts; remembers control sockets. |
 | token doors | `WebSocketService` + `Backend` + `Application` | `?broadcast=<token>` (overlay) and `?control=<token>` (pblive); neither becomes an `Interactive`. |
 | `handleControlCommand` | `backend/inbound/command.ts` | The control principal's one verb. |
@@ -80,11 +81,42 @@ client facts (`foreground`, `mode`, `layout`, `lastVerb`) while a stream
 is up, and the rotation's pin/skip. The feed adds `playersOnline`
 (`SocialApi.online()`), `build` (`SAXONBERG_BUILD_SHA` +
 `SAXONBERG_BUILD_AT`, stamped into `.env` by `deploy/dev/update.sh`; unset
-→ `null`, and the overlay hides the line) and the `panels` rows (listed
-once per socket at connect). **Nothing of another player, no frame body,
+→ `null`, and the overlay hides the line), the `panels` rows (listed
+once per socket at connect), and the court's two facts — `court` (Court
+Day) and `polls` (the polls this overlay shows) — below. **Nothing of another player, no frame body,
 no card content, no argument of any command.** The streamer-only numbers
 (viewer counts, uptime, chat rate, who is online) go to `stream.state`
 via `loadControls`, never to the feed.
+
+## The court and polls on the overlay
+
+The court build (2026-12) added two lower-third rows and one ticker event
+([court.md](./court.md), [polls.md](./polls.md)):
+
+- **`court-day`** (`when: court`, weight 2, 20 s) — `StreamShow.court`,
+  `CourtApi.courtDay()`: the contested cases by handle (contesting is
+  public), the rule, the statement's first line (whole — Rodney ellipsizes),
+  and the jury's totals once its poll has closed; `null` — and the panel
+  absent — when nothing is contested.
+- **`poll`** (`when: poll`, weight 2, 18 s) — `StreamShow.polls`,
+  `PollApi.onAir(playerId)`: an ordinary poll on its host's own overlay only;
+  an advisory jury's on the overlay of a host in the jury pool; live tallies,
+  or `tally: null` for an open jury. *vote in game: `poll vote <#>
+  <answer#>`* is the row's own words (Rodney's).
+- Each panel shows **at most three rows**; a fourth waits (court D25).
+  `STREAM_PANEL_WHENS` gained `court` and `poll`.
+- **`stream-event kind:'verdict'`** — `StreamEventEnvelope` is a union by
+  `kind` now (`new-player` · `verdict { line }`); the line is worded by the
+  server (`court-verdict-ticker`: *COURT · case 7 · Bea · mute in help
+  varied to 7 days*) and goes to **every** overlay socket, as a first
+  arrival does. Rodney turns it into a crawl line.
+
+The feed pulls `court` and `polls` beside the panel rows at connect and
+re-pulls on the pokes (P17): `CourtDayChanged` (payload-less) re-reads Court
+Day and re-pushes every overlay only when it moved; `PollChanged { host }`
+re-reads that host's overlays, or — `host` null, a jury — the overlays whose
+streamer is in the jury pool. A vote on a jury's poll emits nothing; a plea or
+a filing emits nothing.
 
 ## Tokens and the two doors
 
@@ -290,3 +322,7 @@ drops, and renders the panel rows (`packages/rodney/README.md`,
   the broadcast desk; Hallett's booth and its derived on-air sign;
   `stream.featuredProgram` + `GET /api/front`. Drive:
   `packages/wire/tests/stream-arrival.wire.test.ts`.
+- **The court build (2026-12, `b5b5623187`)** — the `court-day` and `poll`
+  lower-third rows, `StreamShow.court`/`.polls`, `stream-event kind:'verdict'`,
+  the three events; Rodney gained a test runner (`vitest` + `jsdom`). See
+  [court.md](./court.md) § The overlay.

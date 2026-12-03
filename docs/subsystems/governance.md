@@ -465,8 +465,8 @@ the founder holds it as caretaker by default). It is the appointing
 authority of the Constabulary (`/compact/constabulary`, `realm: ooc`), whose
 head chair is held **ex officio** by the office holder and whose `constable`
 chairs it fills with `house appoint`. Both chairs carry a moderation grant.
-The office does not judge: a sentence (permanent, account, network) is the
-a jury's — the jury pool, asked in one place (`CompactApi.inJuryPool`). See [moderation.md](./moderation.md) and
+The office does not judge: a sentence (permanent, account, network) is a
+jury's — the jury pool (`CompactApi.inJuryPool`). See [moderation.md](./moderation.md) and
 [employment.md](./employment.md) § The moderation grant.
 
 ## Offices, not the founder (hiring review, 2026-12)
@@ -501,6 +501,15 @@ founder, diluted out as the pool grows and never handed a seat. Only a
 jury enters a sentence (permanent, an account or network ban); every
 seat's act is a hold (moderation.md). The Courts build replaces
 `inJuryPool`'s body with the venire and sortition; no caller changes.
+
+**Who asks it** (2026-12): moderation's `mayJudge` (may this act be a
+sentence), and — the second asker — **the court** ([court.md](./court.md)):
+`CourtLogic.decide` (only the pool decides a case), the reader projection
+(the pool always reads the accused's name and private evidence), the
+contest's jury notice (each connected body in the pool is told, and at entry
+the entering body is asked), and `PollLogic.onAir` / the broadcast feed (an
+advisory jury's poll rides only the overlay of a host in the pool). None
+asks *is this the founder*.
 
 These replaced hiring's `founder` appointing-authority kind (D13), which
 named the founder by credential with no handover — the one thing an

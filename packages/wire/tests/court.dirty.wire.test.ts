@@ -64,6 +64,17 @@
  *   `broadcast-ready.wire.test.ts` reads it; *vote in game* is the row's
  *   words, Rodney's — the walk sees them.
  *   ⚠ Written, NOT run in W4 (D14).
+ * - **W5** — step 15 whole (`help court`, `help poll`, `help mod`,
+ *   `help conduct`), step 16 (the restart: an open contested case with its
+ *   statement and its jury's secret votes, a decided case and its verdict,
+ *   a lapsed case with the sanction clock still moved, an open poll and a
+ *   closed one with its totals, a notice owed to a signed-out accused — all
+ *   read back; the secret votes proved by the verdict's advice after it),
+ *   Dee made a LINKED account (step 4), step 7's *no verdict line* (proved
+ *   against step 8's lift reaching the ticker), and the B2 pass: `mod eject
+ *   --propose` refused as an unknown option, `conduct appeal` refused, the
+ *   transcript's no-statement / vary-with-no-duration / the court's poll
+ *   lines driven on open cases.
  *
  * People: the founder (the jury pool's founding pool of one, the High
  * Constable ex officio, the host), Iffy (a constable, hired from the
@@ -78,7 +89,7 @@
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import WebSocket from 'ws';
-import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, EXITS, SERVER_URL } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, expectOk, expectRefused, restartWorld, PLAZA, EXITS, SERVER_URL } from '../src/harness';
 import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -259,9 +270,12 @@ let overlay: Overlay | undefined;
 let overlay2: Overlay | undefined;
 /** Where the founder's overlay stood before step 5's verdict. */
 let beforeVerdict = 0;
+/** Where the founder's overlay stood before step 7's plea (no verdict line for a plea). */
+let beforePlea = 0;
 let iffyName = '';
 let beaName = '';
 let calName = '';
+let deeName = '';
 const record: string[] = [];
 const note = (line: string): void => {
   record.push(line);
@@ -316,7 +330,7 @@ let baseline: SeatRate = { seat: 'a constable', taken: 0, reversed: 0 };
 /** The building a place ban holds (the testbed's, as the moderation drive uses). */
 const BUILDING_EXTENT = '/world/testbed/building';
 
-suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, contest, decide, the jury, the notices; W3: the public log; W4: the overlay', () => {
+suite('the court — the blocking drive, steps 1–17', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('court-iffy');
@@ -436,13 +450,28 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
   }, 120_000);
 
   it('step 4 [instant · player] — Dee and Cal vote on the jury\'s poll; Dee changes hers; `poll` still shows the tallies hidden', async () => {
-    dee = await Session.open(uniqueHandle('court-dee'), { startLocation: PLAZA, accountAgeS: 86_400 });
+    // ⭐ Dee is a LINKED viewer: her account links a Twitch login, and she
+    // votes in game (the vote is the account's, whatever it links).
+    deeName = uniqueHandle('court-dee');
+    dee = await Session.open(deeName, {
+      startLocation: PLAZA,
+      accountAgeS: 86_400,
+      linked: { twitch: `e2e:${deeName.replace(/[^a-z0-9_-]/gi, '').toLowerCase()}` },
+    });
+    expectOk(await dee.cmd('introduce'));
     for (const [s, answer] of [[dee, 1], [cal, 3]] as const) {
       const voted = await say(s, `poll vote ${juryPoll} ${answer}`);
       expectOk(voted.r);
       expect(voted.text, voted.text).toContain(`Voted on poll ${juryPoll}. You can change it until it closes.`);
     }
-    expectOk((await say(dee, `poll vote ${juryPoll} 2`)).r);
+    // Dee changes hers (1 → 2): step 5's advice reads lift 1, not uphold 1.
+    const changed = await say(dee, `poll vote ${juryPoll} 2`);
+    expectOk(changed.r);
+    expect(changed.text, changed.text).toContain(`Voted on poll ${juryPoll}. You can change it until it closes.`);
+    // The jury's poll is the court's: nobody ends it by hand.
+    const notTheirs = await say(founder, `poll end ${juryPoll}`);
+    expect(reasonOf(notTheirs.r), JSON.stringify(notTheirs.r.notes)).toBe('poll-the-courts');
+    expect(notTheirs.text, notTheirs.text).toContain(`Poll ${juryPoll} is the court's; it ends when case ${caseN} is decided.`);
     const polls = await say(bea, 'poll');
     expect(polls.text, polls.text).toContain(
       `${juryPoll} Case ${caseN} — uphold, lift, or vary? (advisory jury · tallies hidden until close)`,
@@ -588,6 +617,7 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     const help = await say(bea, 'help conduct');
     expect(help.text, help.text).not.toContain('conduct appeal');
     const gone = await say(bea, `conduct appeal ${holdN}`);
+    expectRefused(gone.r);
     expect(gone.text, '⭐ the appeal retired into the court').not.toMatch(/appeal of entry|awaiting a second reviewer/);
     note('10 (court half) green: only the jury pool; not yours; already decided; not your hold; no conduct appeal');
   }, 120_000);
@@ -618,6 +648,11 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     liveMutes.push(entryOf(act.text));
     await cal.listen(1_000).catch(() => '');
     expect(heard(cal), heard(cal)).toContain(`A moderator asked the court to make your hold a sentence: case ${lapsing}`);
+
+    // No statement: the transcript's line, on a case that is still open.
+    const bare = await say(cal, `court contest ${lapsing}`);
+    expect(reasonOf(bare.r), JSON.stringify(bare.r.notes)).toBe('court-needs-statement');
+    expect(bare.text, bare.text).toContain(`Say why: \`court contest ${lapsing} <your statement>\`.`);
 
     // ⭐ The step's case is CONTESTED (W2): the jury's poll opens.
     const contested = await say(cal, `court contest ${lapsing} ${STATEMENTS[1]}`);
@@ -657,9 +692,12 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
 
     // Told once: another read tells nobody again.
     cal.clearCaptures();
+    iffy.clearCaptures();
     await say(bea, 'court');
     await cal.listen(800).catch(() => '');
+    await iffy.listen(200).catch(() => '');
     expect(heard(cal), 'told once').not.toContain(lapsedLine);
+    expect(heard(iffy), 'told once').not.toContain(lapsedLine);
 
     // The public log, signed out: the lapse by seat — never Cal.
     const log = await fetch(`${SERVER_URL()}/api/moderation/log`, { credentials: 'omit' });
@@ -693,6 +731,7 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     expect(atSignIn.split(filed).length - 1, 'told once').toBe(1);
 
     iffy.clearCaptures();
+    beforePlea = overlay?.heard.length ?? 0;
     const plea = await say(cal, `court plead ${pleaCase}`);
     expectOk(plea.r);
     expect(plea.text, plea.text).toMatch(
@@ -743,6 +782,10 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     expect(view.text, view.text).toMatch(new RegExp(`Case ${placeCase} — ${beaName}, banned from .+ \\(rule 2\\) by a constable\\. Contested\\.`));
     expect(view.text, view.text).toContain('Evidence: no line cited.');
 
+    const noLength = await say(founder, `court decide ${placeCase} vary`);
+    expect(reasonOf(noLength.r), JSON.stringify(noLength.r.notes)).toBe('court-vary-needs-duration');
+    expect(noLength.text, noLength.text).toContain(`Vary to what? \`court decide ${placeCase} vary <duration>\`.`);
+
     const lifted = await say(founder, `court decide ${placeCase} lift`);
     expectOk(lifted.r);
     expect(lifted.text, lifted.text).toContain(`Case ${placeCase} decided: lifted. The advisory jury said: uphold 0 · lift 0 · vary 0.`);
@@ -751,9 +794,25 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     const where = await say(bea, 'look');
     expect(where.text, '⭐ Bea walks back in').not.toMatch(/You are banned/);
 
+    // ⭐ Step 7's half: a plea reaches no ticker. The lift's verdict line is
+    // the positive control — it arrived, and no line for the plea before it.
+    const ov = overlay!;
+    const liftLine = await ov.await(
+      'the lift on the ticker',
+      (e) => e.type === 'stream-event' && e.kind === 'verdict' && String(e.line).startsWith(`COURT · case ${placeCase} · `),
+      beforePlea,
+    );
+    expect(String(liftLine.line)).toMatch(new RegExp(`^COURT · case ${placeCase} · ${beaName} · ban .+ lifted`));
+    const verdicts = ov.heard.slice(beforePlea).filter((e) => e.type === 'stream-event' && e.kind === 'verdict');
+    expect(verdicts.map((e) => String(e.line)), '⭐ a plea is no verdict line (step 7)').not.toContainEqual(
+      expect.stringContaining(`case ${pleadedCase} `),
+    );
+
+    // An eject takes no `--propose` (G1): the view offers no such option.
     const eject = await say(iffy, `mod eject ${calName} --at ${BUILDING_EXTENT} --propose 1d`);
-    expect(reasonOf(eject.r), `${eject.text} ${JSON.stringify(eject.r.notes)}`).not.toBeNull();
-    expect(eject.text, eject.text).not.toContain('Asked the court');
+    expectRefused(eject.r);
+    expect(eject.text, eject.text).toMatch(/unknown option --propose/);
+    expect(eject.text, eject.text).not.toMatch(/Entry \d+:|Asked the court/);
     note(`8 green: place ban ${banEntry} contested by --entry as case ${placeCase}; lifted; Bea back in; eject took no --propose`);
   }, 180_000);
 
@@ -891,19 +950,177 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     note(`12 green: not the host, seven answers, one answer, no such answer, a guest, not yours, no such poll — all refused; (10) a vote on closed poll ${pollN} refused`);
   }, 180_000);
 
-  it('step 15 [instant · player] (court half) — `help court` and `help mod` describe filing, pleading, contesting, deciding and lapsing; nothing mentions `conduct appeal`', async () => {
+  it('step 15 [instant · player] — `help court`, `help poll`, `help mod` describe filing, pleading, contesting, deciding, lapsing and polls; `help conduct` has no appeal', async () => {
     const court = await say(bea, 'help court', 1_000);
     expectOk(court.r);
-    for (const words of ['court plead', 'court contest', '--entry', 'court decide', 'uphold', 'lift', 'vary', 'lapses', 'jury pool', 'advisory jury', 'poll vote']) {
+    expect(court.text, court.text).toContain('COURT:');
+    for (const words of [
+      '--propose', // filing
+      'court case',
+      'court plead', // pleading
+      'court contest', // contesting
+      '--entry',
+      'court decide', // deciding
+      'uphold',
+      'lift',
+      'vary',
+      'lapses', // lapsing
+      'jury pool',
+      'advisory jury',
+      'poll vote',
+      'a player',
+    ]) {
       expect(court.text, `help court: ${words}`).toContain(words);
     }
+
+    const poll = await say(bea, 'help poll', 1_000);
+    expectOk(poll.r);
+    expect(poll.text, poll.text).toContain('POLL:');
+    for (const words of ['poll ask', 'poll vote', 'poll end', 'two to six answers', 'secret', 'advisory jury', 'hidden until it closes', 'the host']) {
+      expect(poll.text, `help poll: ${words}`).toContain(words);
+    }
+
     const mod = await say(bea, 'help mod', 1_000);
     expectOk(mod.r);
-    expect(mod.text, mod.text).toContain('--propose');
-    expect(mod.text, mod.text).toContain('court contest');
-    for (const h of [court.text, mod.text, (await say(bea, 'help conduct', 1_000)).text]) {
+    expect(mod.text, mod.text).toContain('MOD:');
+    for (const words of ['--propose', 'court plead', 'court contest', 'court decide', 'lapses']) {
+      expect(mod.text, `help mod: ${words}`).toContain(words);
+    }
+    expect(mod.text, 'an eject is not a hold (G1)').toMatch(/mod eject`? takes no `?--propose/);
+
+    const conduct = await say(bea, 'help conduct', 1_000);
+    expectOk(conduct.r);
+    expect(conduct.text, conduct.text).toContain('CONDUCT:');
+    expect(conduct.text, 'the act on you is contested in the court').toContain('court contest --entry');
+    expect(conduct.text, conduct.text).not.toMatch(/^\s*conduct appeal/m);
+    for (const h of [court.text, poll.text, mod.text, conduct.text]) {
       expect(h, '⭐ no appeal left').not.toContain('conduct appeal');
     }
-    note('15 (court half) green: help court and help mod describe the court; no `conduct appeal` anywhere');
+    note('15 green: help court, help poll and help mod describe filing, pleading, contesting, deciding, lapsing and polls; no `conduct appeal` anywhere');
   }, 120_000);
+
+  /* ───────────── W5 — the restart (step 16) ───────────── */
+
+  it('step 16 [staged] — restart the world: an open contested case and its statement, a decided case and its verdict, a lapsed case (the clock still moved), an open poll with its secret votes and a closed one with its totals, and a notice owed to a signed-out accused all read back', async () => {
+    expect(caseN, 'step 5 decided case N').toBeGreaterThan(0);
+    expect(pollN, 'step 11 closed an ordinary poll').toBeGreaterThan(0);
+    expect((await say(founder, 'testharness sanction-clock clear')).text).toMatch(/wall clock again/);
+
+    // ⭐ An open CONTESTED case, its statement, and its jury's votes — Dee,
+    // muted in Help for three days with a proposal, contests.
+    const d = dee!;
+    await d.cmd('chat join help');
+    const openAct = await say(iffy, `mod mute ${deeName} --in help --for 3d --rule 1 --propose 30d`, 1_000);
+    expectOk(openAct.r);
+    const openCase = caseOf(openAct.text);
+    liveMutes.push(entryOf(openAct.text));
+    const statement = 'across the restart, still my word';
+    expectOk((await say(d, `court contest ${openCase} ${statement}`)).r);
+    const openView = await say(cal, `court case ${openCase}`);
+    const openPoll = Number(/Advisory jury: poll (\d+), open/.exec(openView.text)?.[1] ?? 0);
+    expect(openPoll, openView.text).toBeGreaterThan(0);
+    // Two secret votes: uphold and lift. The verdict after the restart reads them back.
+    expectOk((await say(bea, `poll vote ${openPoll} 1`)).r);
+    expectOk((await say(cal, `poll vote ${openPoll} 2`)).r);
+
+    // ⭐ A notice OWED to a signed-out accused: Eve signs out, then a
+    // constable files a case on her hold.
+    const eveName = uniqueHandle('court-eve');
+    let eve = await Session.open(eveName, { startLocation: PLAZA, accountAgeS: 86_400 });
+    expectOk(await eve.cmd('introduce'));
+    await eve.cmd('chat join help');
+    eve.close();
+    await new Promise((res) => setTimeout(res, 2_000));
+    const owedAct = await say(iffy, `mod mute ${eveName} --in help --for 3d --rule 1 --propose 7d`, 1_000);
+    expectOk(owedAct.r);
+    const owedCase = caseOf(owedAct.text);
+    liveMutes.push(entryOf(owedAct.text));
+
+    // ⭐ A LAPSED case, with the clock still moved across the restart: Cal,
+    // muted in Help for an hour with a proposal; the clock two hours on.
+    const lapseAct = await say(iffy, `mod mute ${calName} --in help --for 1h --rule 2 --propose 1d`, 1_000);
+    expectOk(lapseAct.r);
+    const lapseCase = caseOf(lapseAct.text);
+    liveMutes.push(entryOf(lapseAct.text));
+    expect(reasonOf((await say(cal, 'chat help muted for an hour')).r)).toBe('moderation-muted');
+    const moved = await say(founder, 'testharness sanction-clock 2h');
+    expect(moved.text, moved.text).toMatch(/runs 2h ahead \(kept across a restart\)/);
+    expectOk((await say(bea, 'court')).r); // the read that lapses it (D6)
+    const lapsedLine = new RegExp(`Case ${lapseCase} — a player, muted in .+ \\(rule 2\\) by a constable\\. Lapsed: the hold ended before the court decided\\.`);
+    const lapsedBefore = await say(bea, `court case ${lapseCase}`);
+    expect(lapsedBefore.text, lapsedBefore.text).toMatch(lapsedLine);
+
+    // What reads back must equal what was read before — read by Bea, who
+    // is owed nothing here (Cal is told his lapse at once), with only the
+    // clock's *hold ends in …* left out (the restart takes minutes).
+    const steady = (t: string): string => t.replace(/[Tt]he hold ends in [^.]+\./g, '');
+    const before = {
+      open: steady((await say(bea, `court case ${openCase}`)).text),
+      decided: steady((await say(bea, `court case ${caseN}`)).text),
+      openPoll: (await say(bea, `poll ${openPoll}`)).text,
+      closedPoll: (await say(bea, `poll ${pollN}`)).text,
+    };
+    expect(before.open, before.open).toMatch(new RegExp(`Case ${openCase} — ${deeName}, muted in .+ \\(rule 1\\) by a constable\\. Contested\\.`));
+    expect(before.open, before.open).toContain(`Statement (${deeName}): "${statement}"`);
+    expect(before.decided, before.decided).toMatch(new RegExp(`Case ${caseN} — ${beaName}, .+\\. Decided: varied to 7 days\\.`));
+    expect(before.openPoll, before.openPoll).toContain(`Poll ${openPoll} — Case ${openCase} — uphold, lift, or vary? open (advisory jury · tallies hidden until close)`);
+    expect(before.closedPoll, before.closedPoll).toContain(`Poll ${pollN} — What should we build next week? closed harbor 1 · mill 1 · bridge 1`);
+
+    for (const s of [founder, iffy, bea, cal, dee, host2]) if (s?.isOpen()) s.close();
+    overlay?.close();
+    overlay2?.close();
+    overlay = undefined;
+    overlay2 = undefined;
+    const stop = await restartWorld();
+    expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
+
+    founder = await Session.open('founder', { startLocation: PLAZA });
+    bea = await Session.open(beaName, { startLocation: PLAZA, accountAgeS: 86_400 });
+    cal = await Session.open(calName, { startLocation: PLAZA, accountAgeS: 86_400 });
+    for (const s of [founder, bea, cal]) await s.cmd('chat join help');
+
+    // The open contested case and its statement; the decided case and its verdict.
+    const open = await say(bea, `court case ${openCase}`);
+    expect(steady(open.text), 'the open case reads back as it was').toBe(before.open);
+    const decided = await say(bea, `court case ${caseN}`);
+    expect(steady(decided.text), 'the decided case reads back as it was').toBe(before.decided);
+    expect(decided.text, decided.text).toContain(`Advisory jury: poll ${juryPoll}, closed — uphold 0 · lift 1 · vary 1.`);
+    const docket = await say(cal, 'court');
+    expect(docket.text, docket.text).toMatch(new RegExp(`\\b${openCase} ${deeName} muted in .+, rule 1 · proposed 30 days contested`));
+
+    // The lapsed case stays lapsed, and so does its hold: the clock was kept.
+    expect((await say(bea, `court case ${lapseCase}`)).text).toMatch(lapsedLine);
+    const free = await say(cal, 'chat help the lapse held across the restart');
+    expect(reasonOf(free.r), `case ${lapseCase}: ${JSON.stringify(free.r.notes)}`).toBeNull();
+
+    // The open poll — its tallies still hidden; the closed one with its totals.
+    expect((await say(bea, `poll ${openPoll}`)).text, 'the open poll reads back, hidden').toBe(before.openPoll);
+    const list = await say(cal, 'poll');
+    expect(list.text, list.text).toContain(`${openPoll} Case ${openCase} — uphold, lift, or vary? (advisory jury · tallies hidden until close)`);
+    expect(list.text, '⛔ still secret').not.toMatch(new RegExp(`${openPoll} Case ${openCase} .*uphold \\d`));
+    expect((await say(bea, `poll ${pollN}`)).text, 'the closed poll reads back with its totals').toBe(before.closedPoll);
+
+    // The notice owed to Eve: told at her first sign-in after the restart, once.
+    eve = await Session.open(eveName, { accountAgeS: 86_400 });
+    await eve.listen(1_500).catch(() => '');
+    const owed = `A moderator asked the court to make your hold a sentence: case ${owedCase} — muted in`;
+    const atSignIn = heard(eve);
+    expect(atSignIn, atSignIn).toContain(owed);
+    expect(atSignIn.split(owed).length - 1, 'told once').toBe(1);
+    eve.close();
+    await new Promise((res) => setTimeout(res, 2_000));
+    eve = await Session.open(eveName, { accountAgeS: 86_400 });
+    await eve.listen(1_500).catch(() => '');
+    expect(heard(eve), 'told once, across the restart too').not.toContain(owed);
+    eve.close();
+
+    // ⭐ The secret votes survived: the verdict's advice counts them (uphold 1 · lift 1).
+    const verdict = await say(founder, `court decide ${openCase} uphold`);
+    expectOk(verdict.r);
+    expect(verdict.text, verdict.text).toContain(
+      `Case ${openCase} decided: upheld at 30 days. The advisory jury said: uphold 1 · lift 1 · vary 0.`,
+    );
+    expect((await say(founder, 'testharness sanction-clock clear')).text).toMatch(/wall clock again/);
+    note(`16 green: after the restart case ${openCase} (contested, statement), case ${caseN} (varied, advice), case ${lapseCase} (lapsed, clock kept), poll ${openPoll} (hidden; its two votes counted at the verdict), poll ${pollN} (closed, totals) and Eve's owed notice for case ${owedCase} (told once) all read back`);
+  }, 2_400_000);
 });

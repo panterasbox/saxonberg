@@ -17,7 +17,8 @@ help: |
 
   - `conduct report` — tell the realm's seats about a person or a line.
   - `conduct log` — the public log of every moderation act: the seat,
-    the act, where, the rule and how long — never the person.
+    the act, where, the rule and how long — never the person — with the
+    court's outcomes and each seat's reversal rate.
   - `conduct mine` — the acts on your own account, with their entry
     numbers.
 
@@ -94,7 +95,10 @@ subcommands:
     description: "The public moderation log — every act, never the person (anyone)"
     help: |
       `conduct log` lists every moderation act: the seat, the act, where,
-      the rule and how long — and never the person. The same log is on the
+      the rule and how long — and never the person. The court's outcomes
+      are in it too, by seat (`case 7 · rule 1 · a constable · varied`), and
+      under it each seat's **reversal rate** — the acts it took to court,
+      and how many the court reversed or changed. The same log is on the
       web, signed in or not, from the front page's footer.
     validators:
       - /lib/command/validators/requiresAvatar

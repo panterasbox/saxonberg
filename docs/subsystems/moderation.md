@@ -10,7 +10,7 @@ Shipped by the moderation go-live build (MR !755; its requirements and plan
 are retired — `git log --all -- docs/plans/moderation-go-live-plan.md`; the
 slate is
 `docs/slates/society/moderation-slate.md`, which keeps what is not built —
-the Court, prison, the ladder, bouncers, YouTube/Kick moderation, house rules).
+prison, the ladder, bouncers, YouTube/Kick moderation, house rules).
 
 ## The seat
 
@@ -57,12 +57,15 @@ replaces `inJuryPool`'s body with the venire; nothing here changes.
 ## The record
 
 `moderation_events` (append-only; schema doc in `src/schema/`) holds every
-`act`, `amend`, `report`, `flag`, `appeal`, `resolve`, node `mode` and automod
-`tune`. Entries are numbered (`Entry 12: …`) and the number is how every verb
-refers to one (`--entry`, `--report`, `conduct appeal <#>`, `mod entry <#>`).
+`act`, `amend`, `report`, `flag`, `resolve`, node `mode`, automod `tune` and
+the court's `court` rows. Entries are numbered (`Entry 12: …`) and the number
+is how every verb refers to one (`--entry`, `--report`, `mod entry <#>`,
+`court contest --entry <#>`). The `appeal` kind stays in the type — old rows
+are in an append-only record — and nothing writes it any more (the appeal
+retired into the court; § The court).
 
 A **`Sanction`** is an act folded with its amendments (`--extend`, `--for`,
-`--rule`, `--lift`), evaluated against the **moderation clock** at every read —
+`--rule`, `--lift`) and the court's entries, evaluated against the **moderation clock** at every read —
 **nothing is scheduled to lift anything**; a lapsed act simply stops
 answering. `ModerationRegistry` (a lazily created singleton) caches active
 sanctions per subject, warmed on first use and at `Avatar.enter`; node modes
@@ -77,7 +80,8 @@ full bucket, a ring with nothing in its window, a subject with nothing in force
 backstop and the entry says so. A *sentence* — `permanent`, an `--account` or
 `--network` ban, or anything over `moderation.sentenceOver` — is refused to a
 non-judge (`moderation-needs-judge`: *Only a jury may enter …*);
-the record of a sentence says *reviewed by a jury*.
+the record of a sentence says *reviewed by a jury*. A seat that wants more
+than a hold asks the court in the same act (`--propose`, § The court).
 
 **Act now, cite after.** An act with no `--rule` is recorded *uncited*;
 `mod mute --entry <#> --rule <n>` cites it inside `moderation.citeWindow`.
@@ -134,7 +138,8 @@ posts, `dm`/`reply`, `tune` posts, `broadcast`, `call`, forum, press, wiki,
 emote passes only with no free fill. See [emotes.md](./emotes.md).
 
 **The sanctioned are told** what, the rule, the seat, until when and how to
-appeal — at once (`owedNotices()` to every live body) and at the door.
+contest it in the court (*To contest, type `court contest --entry 41 <your
+statement>`.*) — at once (`owedNotices()` to every live body) and at the door.
 
 ## The verbs
 
@@ -146,6 +151,7 @@ appoint`, `job apply`), never deeper than `verb subcommand target`.
 |---|---|
 | `mod mute [who]` | refuses expression at a node; `--emote-only`; `--everyone` with `--emote-only` or `--slow <s>` is a node **mode** (`--slow` with `--emote-only` is refused, `moderation-flags-conflict`); `--extend`, `--for`, `--rule`, `--lift` amend an `--entry` |
 | `mod eject [who]` | out of a place — breadth first over the **ways** (`Traversal`) to the first place the node does not cover and no ban bars, the start location only if none; out of a channel; `--realm` ends the sessions |
+| `mod mute \| ban … --propose <d>` | the hold as ever, **and** a case asking the court to make it a sentence of `<d>` (or `permanent`) — § The court. Not on `mod eject` (an eject lasts no time) |
 | `mod ban [who]` | `--character` (default) · `--account` · `--network` (two at once refused, `moderation-flags-conflict`); `ModerationApi.evidence` says whether the ban asks for a yes (`confirm` — an account or network ban; `--yes` skips); otherwise it lands at once with the evidence printed |
 | `mod delete <#>` | retracts a line everywhere it was delivered (below) |
 | `mod` / `mod queue` | the queue in reach |
@@ -154,7 +160,6 @@ appoint`, `job apply`), never deeper than `verb subcommand target`.
 | `mod dial <dial> --to <n\|setting>` | moves an automod dial inside its bounds |
 | `conduct` | reads the conduct code (what `help conduct` used to show; `help conduct` is the verb's help now) |
 | `conduct report [who]` | `--msg <#>`, `--rule`, `--note`; files with evidence; says nothing more |
-| `conduct appeal <#>` | `--note`; also at the sign-in screen |
 | `conduct log` / `conduct mine` | the public log, your own record (`--before <#>`) |
 | `contacts ignore` / `contacts block` | the player's own tools (below) |
 
@@ -180,10 +185,11 @@ login). By **body** id — a sandbox body and its parked field body share a
 playerId.
 
 **The door** is `ModerationApi.entryRefusal`: `Login` shows the notice and
-stands up no roster; `embody` and `play` are refused; `conduct` stays on
-Login's allowlist so a banned account can `conduct appeal` — its `report`,
-`log` and `mine` carry `requiresAvatar`, which a Login is not, so only the
-appeal (and the bare read of the public code) runs at the door. A session is ended by
+stands up no roster; `embody` and `play` are refused; `court` is on
+Login's allowlist so a banned account can plead or contest its case from
+the sign-in screen (no `court` subcommand carries `requiresAvatar`), and
+`conduct` stays there for the bare read of the public code — its `report`,
+`log` and `mine` carry `requiresAvatar`, which a Login is not. A session is ended by
 `ConnectionApi.endSessions(userId, notice)` — see
 [connection.md](./connection.md).
 
@@ -213,7 +219,7 @@ reaches one). No event is emitted. A reconnect's backfill carries the
 replacement. A Twitch delete is the relay's, not this record's: see
 [streaming.md](./streaming.md). See [record-layer.md](./record-layer.md).
 
-## Reports, the queue and appeals
+## Reports and the queue
 
 A report's **evidence** is cut at filing from the reporter's own record
 (`RecordApi.recent`, the lines they were delivered) — up to
@@ -225,9 +231,11 @@ private frequency) whose speaker is neither the reporter nor the reported;
 private line** (the owner: a DM is reported by its line, `conduct report
 --msg <#>`). A line's speaker is read off the act ring; an unknown speaker
 counts as a third party. ⛔ No read ever returns the reporter. The
-**queue** is `report`/`flag`/`appeal` rows in reach with no later act or
-resolve that refers to them; an act taken `--report <#>` answers it. **Every
-appeal awaits a second reviewer** — no verb in this build decides one.
+**queue** is `report`/`flag` rows in reach with no later act or resolve that
+refers to them; an act taken `--report <#>` answers it. Appeals left the
+queue with the court build: a challenge to an act is a case on the court's
+docket (`court`), never a queue row. `ModerationApi.file` became `report` —
+its `kind` had one value left.
 
 ## The host's filter and automod
 
@@ -290,7 +298,53 @@ signed out, at `GET /api/conduct` (the front page's `?conduct` view).
 The **public log** (`GET /api/moderation/log`, `?moderation`, `conduct log`)
 shows every act and mode, its seat, node and rule — ⛔ **never the offender**,
 the reporter, a note, evidence or an address (a property test holds the
-projection).
+projection). The court's outcomes are in it as `court` rows, by seat
+(`case 7 · rule 1 · a constable · varied`; `LogRow.court` /
+`PublicModerationRow.court = { case, outcome }`, null on every other row), and
+under it each seat's **reversal rate** — *a constable — 12 acts taken to court
+· 3 reversed or changed* — read on the web at `GET /api/moderation/rates`
+(anonymous; any query key a 400; `PublicSeatRate`). The rate is the court's
+derived read (`CourtApi.reversalRates`, [court.md](./court.md)); the log
+stays moderation's.
+
+## The court
+
+The court ([court.md](./court.md)) decides what becomes of a hold; this record
+is where its outcome lands. Since the court build (2026-12):
+
+- **`--propose <duration>`** on `mod mute` and `mod ban` (not `eject` — an
+  eject lasts no time; G1): the act is recorded as a hold, as ever, and then
+  `CourtApi.file` opens a case; the answer's second line gives it (*Asked the
+  court for 30 days: case 7.*). With `--propose`, `--account`/`--network`
+  belong to the proposal and the hold is character-level (court D4);
+  `--propose` with `--everyone` or `--entry` is refused
+  (`moderation-flags-conflict`). A judge's own long act still enters a
+  sentence directly, with no case.
+- **The `court` row.** `ModerationApi.enterCourt` (gated to `CourtLogic`)
+  appends `kind: 'court'` with `court: { case, outcome }` (`pleaded` ·
+  `upheld` · `lifted` · `varied` · `lapsed`) and a `change` that may now carry
+  `class` and `level` beside `lift`/`until` — which no seat's `amend` may.
+  The seat ref is `{ court: '/compact' }`, labeled *the court*. It then
+  re-folds, re-warms, runs `holdAddresses` for a network level, `noticeNow`
+  and `enforce`. A lapse row carries no change.
+- **`Sanction`'s class, level and node are no longer fixed at the act**:
+  the fold reads `change.class`/`.level` from `court` rows, and an account or
+  network level moves the node to `realm` (*an account or network ban is
+  realm-wide by what it is*). Every reader asks `classOf()`/`level()`/
+  `node()`, so none cached the old answer.
+- **`ModerationApi.holdFacts(entry)`** (gated to `CourtLogic`) is the act as
+  the court reads it — act, where, rule, seat, the moderator, subject key,
+  character and handle, `at`/`until`, in force, class, level, evidence (cut
+  only at filing) and `mine` (is the acting person its subject, a body or a
+  `Login`). `ModerationApi.appeals()` (gated the same) is the read the court's
+  one-time adoption of the retired appeals needs.
+- **`PlayerApi.avatarsOfUser(userId)`** answers an account's live bodies
+  (`liveBodiesOf`'s account leg; the court's notices are its second consumer).
+- **The appeal retired** (court C2): `conduct appeal`, `ConductAppealController`,
+  `appealImpl`, the queue's appeal rows and the reason rows `appeal-filed`,
+  `appeal-already-filed`, `appeal-not-yours`, `moderation-appeal-awaits-review`
+  are gone. Open appeals become cases on the court's first use (court D9).
+  The hold notices and the conduct code say *contest it in the court*.
 
 ## Settings
 
@@ -316,12 +370,14 @@ instance methods; the Api carries `parseDuration` and `now()`.
 
 ## Not built
 
-The Court, prison, the moderation ladder and bands, channel moderators by
+Prison, the moderation ladder and bands, channel moderators by
 Subject role, ghost accounts, the raid dial, YouTube and Kick moderation, LLM
 triage, house rules → moderation-slate. ⚠ Gaps: `chat history` replays are not
 filtered by ignore; ignoring a linked relay speaker; a refused sign-up has no
 distinct client message; a test-provisioned character's age often reads *not
-on record*.
+on record*. The court ships for moderation only, with a pool of one, no
+appeal from a verdict and an advisory (not binding) jury — see
+[court.md](./court.md) § Deferred seams.
 
 ## History
 
@@ -335,3 +391,7 @@ on record*.
   independent audit closed an unmasking path in ignore/block by line, gated the
   account-key reads, and kept third parties' and DM lines out of by-name
   evidence. The plan's decisions D22–D25 record each (retired with the plan).
+- **The court build (2026-12, `build/court`)** — `--propose`, the `court`
+  row and the mutable fold, `holdFacts`/`enterCourt`, the log's court
+  outcomes and reversal rates; `conduct appeal` retired into `court
+  contest`. See [court.md](./court.md).

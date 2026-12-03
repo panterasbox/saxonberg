@@ -66,9 +66,15 @@ help: |
   and its totals are recorded beside the verdict. It advises; it does not
   bind.
 
-  The accused and the moderator who filed are told of a plea, a contest,
-  a verdict or a lapse, and the jury pool of each contested case — once,
-  at once or at the next sign-in.
+  **Told once**, at once or at the next sign-in: the accused when a case
+  is filed against them and when it is decided or lapses; the moderator
+  who filed at a plea, a contest, a verdict and a lapse; the jury pool
+  when a case is contested.
+
+  **The public log** (`conduct log`) records each case's outcome by the
+  seat that acted — *pleaded*, *upheld*, *lifted*, *varied* or *lapsed* —
+  and never the accused, with each seat's **reversal rate**: the acts it
+  took to court, and how many the court reversed or changed.
 examples:
   - cmd: court
     note: The open cases, soonest hold end first

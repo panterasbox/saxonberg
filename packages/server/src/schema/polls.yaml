@@ -1,7 +1,7 @@
 collection: polls
 owner: Poll
 ownerModule: /lib/poll/Poll
-subsystem: livestream.md
+subsystem: polls.md
 summary: >-
   Polls: one row per poll — the question, its answers, and its totals once
   it ends.

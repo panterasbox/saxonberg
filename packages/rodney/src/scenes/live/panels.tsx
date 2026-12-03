@@ -1063,11 +1063,11 @@ const ROW_LINE = {
  */
 function CourtDayPanel({ court }: { court: StreamCourtDay }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', height: '100%', gap: 40 }}>
+    <div data-testid="court-day" style={{ display: 'flex', alignItems: 'center', height: '100%', gap: 40 }}>
       <div style={{ ...ROW_LABEL, flex: '0 0 auto' }}>Court Day</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         {court.cases.slice(0, 3).map((c) => (
-          <div key={c.case} style={{ display: 'flex', alignItems: 'baseline', gap: 32 }}>
+          <div key={c.case} data-testid="court-day-case" style={{ display: 'flex', alignItems: 'baseline', gap: 32 }}>
             <div style={{ ...ROW_LINE, flex: 1, minWidth: 0 }}>
               <span style={{ fontWeight: 600 }}>{c.who}</span>
               <span style={{ color: palette.text.dim }}> · {c.rule}</span>
@@ -1092,9 +1092,9 @@ function CourtDayPanel({ court }: { court: StreamCourtDay }) {
  */
 function PollPanel({ polls }: { polls: StreamPoll[] }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', gap: 6 }}>
+    <div data-testid="poll-panel" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', gap: 6 }}>
       {polls.slice(0, 3).map((p) => (
-        <div key={p.poll} style={{ display: 'flex', alignItems: 'baseline', gap: 16, minWidth: 0 }}>
+        <div key={p.poll} data-testid="poll-row" style={{ display: 'flex', alignItems: 'baseline', gap: 16, minWidth: 0 }}>
           <span style={{ ...ROW_LABEL, flex: '0 0 auto' }}>Poll {p.poll}</span>
           <div style={{ ...ROW_LINE, flex: 1, minWidth: 0 }}>
             · {p.question}

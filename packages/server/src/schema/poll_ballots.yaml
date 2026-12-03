@@ -1,7 +1,7 @@
 collection: poll_ballots
 owner: Ballot
 ownerModule: /lib/poll/Ballot
-subsystem: livestream.md
+subsystem: polls.md
 summary: >-
   The secret ballot of an open poll: one row per account per poll, deleted
   when the poll ends.
