@@ -30,12 +30,13 @@ world by going there.
 
 ## The terminal {#the-terminal}
 
-The Teleport Authority's terminals are how you cross the world in one step.
+The **TPA** — the Teleport Authority — runs the terminals that cross the world in one step.
 
-- `teleport` — standing at a terminal, read its departures board: every stop it runs to, and the fare.
+- `tpa` — standing at a terminal, read its departures board: every stop it runs to, **its fare, and whether you can
+  go**.
 - `teleport <stop>` — ride there.
-- `register` — at a terminal you'll want to come back to, write it onto your travel pass so you can `teleport` straight
-  back later.
+- You can ride to any stop you've **arrived at by the TPA**, and any you've registered. Reached a terminal on foot?
+  `tpa register` writes that stop onto your travel pass.
 
 Your phone shows the terminal your pass — you don't need anything else. Your pass already knows the lounge and the
 terminal in the city, so you can ride between them from your first minute, and **those hops are free**. The lounge's
