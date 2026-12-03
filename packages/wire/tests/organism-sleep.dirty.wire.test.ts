@@ -396,9 +396,15 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
   }, 1_200_000);
 
   it('9 · a kept animal in its bedding — on the straw; tired before, none after', async () => {
-    await toHour(12);
+    // ⚠ Staged at the START of the cat's rest window, a little under the
+    // drowsy line (found by probing run 13): its straw in the cold plaza
+    // rests it about 2 % an hour, and a crepuscular cat's rest ends at
+    // 16:00 — from 12:00 at 50 % it woke at dusk, by its rule, still
+    // drowsy at 59. From 08:00 at 64 % its bouts carry it past the line
+    // inside the window, and it wakes of itself, rested.
+    await toHour(8);
     await rouse(CAT);
-    await tire(CAT, 50);
+    await tire(CAT, 64);
     expect(await until(() => asleep(CAT))).toBe(true);
     const seen = await say(plaza, `look ${catName}`);
     log('9 look', seen);
@@ -530,17 +536,27 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
   }, 600_000);
 
   it('14 · off stage still counts — the clerk leaves at the shift end and comes back rested', async () => {
+    const onStage = async (): Promise<boolean> => (await placeOf(CLERK)) !== '';
     await toHour(17);
+    // On shift at 17:00 — the roster's pass puts her at the counter.
+    expect(await until(onStage, 300_000, 10_000)).toBe(true);
+    await rouse(CLERK);
     await tire(CLERK, 40);
+    // ⚠ The shift END is staged on its own (found by probing run 13's
+    // failure): the roster's hourly pass COALESCES a jump's missed hours
+    // into one pass at the latest, so a jump straight from 17:00 to 10:00
+    // never ran the 18:00 end — she stayed on stage at the counter all
+    // night, and the step could pass or fail without her ever leaving.
+    await toHour(19);
+    expect(await until(async () => !(await onStage()), 120_000, 5_000)).toBe(true);
     await toHour(10); // through the night, off stage, and back on shift
-    // Back on stage is the roster's tick after the jump — wait for her at
-    // the counter (the runs read her still off stage, her stamp unmoved).
-    expect(await until(async () => (await placeOf(CLERK)) !== '', 300_000, 10_000)).toBe(true);
-    await pause(10_000);
+    // Back on stage is the roster's pass after the jump — wait for her at
+    // the counter.
+    expect(await until(onStage, 300_000, 10_000)).toBe(true);
     const l = await level(CLERK);
     log('14 clerk', String(l));
     expect(l).toBeGreaterThanOrEqual(70);
-  }, 600_000);
+  }, 1_200_000);
 
   it('15 · thirst still wins — parched and drowsy, the first act is the drink', async () => {
     const who = SLEEP.porter;
