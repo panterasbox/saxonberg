@@ -1,6 +1,6 @@
 # Row composition slate — what `extends:` is actually doing, and why the next step is a measurement
 
-> **Maturity:** designed (the rule, the agent pass and the place pass — both built) · sketched (the thing and idea passes) · 2026-12-02
+> **Maturity:** designed (the rule; the agent and place passes, built; the thing pass, in requirements) · sketched (the idea pass) · 2026-12-02
 
 > **Status: MEASURED, NOT READY — and the measurement says wait.** Items 1–4
 > (the student row, abstract rows, the naming rule, removal) ✅ **BUILT by the
@@ -385,6 +385,41 @@ For the place-rows build (requirements and plan retired at its sweep, 2026-12-02
 | a realm-wide sky value | `light.sky.noonLux` (AppSetting read by `AmbientLitMixin.skyNoonFlux`) | generalize — a sibling setting for daylight's color, read where `VisionModality` takes a sky-lit place's color |
 | walls and roof | `enclosure:` / `roof:` on the place (construction.md) | reuse — the kinds carry the same keys |
 | a building as one thing | `Structure` / `Building` (membership, storeys) | ⚠ NOT reused and not touched — a premises row is not a Structure; the word *building* stays the Structure's |
+
+## Reuse ledger for the plan (thing rows, 2026-12-02)
+
+For [thing-rows-requirements](../../requirements/thing-rows-requirements.md). Every row is one the plan accounts for.
+
+| the build needs | already does it | reuse / generalize |
+|---|---|---|
+| thing's per-individual fields | `INDIVIDUAL_FIELDS` in `check-row-repeats.ts` (agent, place) | reuse: add the thing measurements and material |
+| a parent for thing rows that share lines | `extends:` + `abstract: true`; the agent kinds, the place construction kinds | reuse |
+| naming the kind a pasted line wants | arm P's kind rule (`kindsStating`, `kindIsFor`, two-row count), place-rows D8 | reuse |
+| a value every row of a class states | the class's literal initializer, which arm D already derives as "the engine default" | reuse: change the initializer; arm D then deletes the lines as dead |
+| proof that nothing changed | `rows:dump --fold-defaults` + `rows:diff --allow` | reuse |
+| renaming a class | precedent: `Prop` → `Thing`, `Movable` → `Good` (CLAUDE.md), the place-taxonomy renames | reuse the shape: rename file, class, template path, every row's `class:`, every import; grep content before commit |
+| moving a class into a pack | the capability rung (`classFileOf` by longest prefix); trade-shopkeeping carved out of the kernel | reuse |
+| structural duplicates | `Blueprint.signatureFromParts` + the recorded duplicate groups (studio.md) | reuse as evidence only |
+
+## What the thing-rows build left (2026-12-02)
+
+Recorded at requirements so that each has its destination; the build re-parents and renames only where nothing behaves differently. Each item below would change how a row behaves, so it wants a build that can drive it:
+
+- **Lanterns that burn nothing.** 8 of `SconceLamp`'s 15 rows are storm, tin, horn or oil lanterns, which by `Lamp`'s doc burn fuel. Moving them to `Lamp` makes them need oil and lighting, and rooms that rely on them go dark until someone keeps them.
+- **Non-food on `Provision`** (field stone, marl, slag, charcoal, bone, salt crystals), which therefore spoil. Their home is a lump or stock class.
+- **Dry goods on the fluid-only `Receptacle`** (compost, potting soil, malt, spent grain, frass sacks, a cake of pomace, an air compressor), which lack the dry sack's grade.
+- **Braziers on `Campfire`**, which gives them posture seats. `Brazier` is the same class without the seats; merging them decides where the seats live.
+- **Hearths on `Oven`** ("low hearth", "brine hearth"), which lack `Hearth`'s flue. The Oven docblock's "same composition as Forge" is false.
+- **Sheaves on `GradedReceptacle`**: a sheaf is a crop, not a receptacle.
+- **`Chest`** hosts a row of coat pegs (no lid; a `Fitting` with `from`) and an open grave plot.
+- **`Vat`** hosts a malting floor, whose own comment calls it a room. **`Tool`** hosts mash tuns, rigging and a lamp wick. Bare **`Thing`** hosts made goods (beeswax cake, rubber sheet, drawn comb), which lack `Good`'s chattel stamp.
+- **Merges whose classes differ in behavior:**
+  - `Sack` into `Package`: the census and the seal;
+  - quarrying `Lump` + painting `Pigment` + ceramics `Grog` + `Scrap` into one kernel lump: `Crafted` on unmade lumps, Scrap's unit;
+  - `Handcart` + transport `HaulageRig` into one cart;
+  - eternal-university `Bed` promoted to the kernel: a live dorm row's class edit is a data migration.
+- **Kept-singleton naming** (`SingletonWaterStore`, `PermanentBed`, `HouseTray`) → [object-taxonomy-slate § 8](object-taxonomy-slate.md).
+- **The Vessel/Receptacle/ExitableVessel three-way rename**, declined at requirements (a ship is a vessel; the churn buys little). Receptacle's docblock gets corrected instead.
 
 ## What the place-rows build left (2026-12-01)
 
