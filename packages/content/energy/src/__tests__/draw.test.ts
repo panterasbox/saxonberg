@@ -117,10 +117,27 @@ describe('drawNowW — per composer', () => {
     phone.setCapacityWh(12);
     phone.setChargeFraction(0.5);
     vi.spyOn(c, 'getPlaced').mockReturnValue([phone] as never);
+    // It rests in a place (on its floor): plugged in.
+    vi.spyOn(c, 'getContainer').mockReturnValue({ isPlace: () => true } as never);
     expect(c.wantsPower()).toBe(true);
     expect(c.drawNowW()).toBe(10);
     phone.setChargeFraction(1);
     expect(c.wantsPower()).toBe(false);
+  });
+
+  it('⭐ a charger kept anywhere but a place — on a shop\'s shelf, carried — is not plugged in', () => {
+    const c = makeStuff(() => new Charger());
+    meter(c, 'commercial', true);
+    c.setDrawW(10);
+    const phone = makeStuff(() => new Phone());
+    phone.setCapacityWh(12);
+    phone.setChargeFraction(0.5);
+    vi.spyOn(c, 'getPlaced').mockReturnValue([phone] as never);
+    vi.spyOn(c, 'getContainer').mockReturnValue({ isPlace: () => false } as never);
+    expect(c.isPluggedIn()).toBe(false);
+    expect(c.wantsPower()).toBe(false);
+    expect(c.drawNowW()).toBe(0);
+    expect(c.stateLine()).toBe('It is not plugged in.');
   });
 
   it('⭐ a cold store draws its rated figure times its compressor’s duty (D5)', () => {

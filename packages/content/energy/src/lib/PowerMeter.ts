@@ -102,8 +102,6 @@ export interface PowerMeterData {
   order: string[];
   /** Enrolled in the utility's demand response. */
   enrolled: boolean;
-  /** In arrears to its utility (the billing wave writes it; read by dispatch). */
-  arrears: boolean;
   /** The utility serving it (its row's path), as dispatch last said; `''` for none. */
   utility: string;
   /** What each line is called, as last posted. */
@@ -133,11 +131,6 @@ export interface PowerMeterData {
   locality: string;
   /** A street's place in its town's lighting order, lowest first (`null` for a premises). */
   seniority: number | null;
-  /**
-   * Demand-response credit the utility could not cover at a settle, minor
-   * units — carried to the next one, never dropped (P3).
-   */
-  creditCarriedMinor: number;
 }
 
 /** What a settled day came to — the figures the bill is made from. */
@@ -174,7 +167,6 @@ export class PowerMeter {
       holderKey: typeof data.holderKey === 'string' ? data.holderKey : '',
       order: Array.isArray(data.order) ? data.order.filter((x) => typeof x === 'string') : [],
       enrolled: data.enrolled === true,
-      arrears: data.arrears === true,
       utility: typeof data.utility === 'string' ? data.utility : '',
       names: namesOf(data.names),
       shedSince: sinceOf(data.shedSince),
@@ -189,7 +181,6 @@ export class PowerMeter {
       locality: typeof data.locality === 'string' ? data.locality : '',
       seniority:
         typeof data.seniority === 'number' && Number.isFinite(data.seniority) ? data.seniority : null,
-      creditCarriedMinor: Math.max(0, Math.round(finiteOr(data.creditCarriedMinor, 0))),
     };
   }
 
@@ -479,16 +470,6 @@ export class PowerMeter {
     this.data.enrolled = enrolled;
   }
 
-  /** In arrears to its utility. */
-  inArrears(): boolean {
-    return this.data.arrears;
-  }
-
-  /** The billing wave's: whether the premises is in arrears. */
-  setArrears(arrears: boolean): void {
-    this.data.arrears = arrears;
-  }
-
   /** The utility serving it (its row's path), or `''`. */
   utility(): string {
     return this.data.utility;
@@ -623,17 +604,16 @@ export class PowerMeter {
 
   /**
    * Nothing to keep: no posted draws, nothing drawn today, no order, not
-   * enrolled, not in arrears and no credit carried — a book that leaves
-   * the roll at the settle.
+   * enrolled — a book that leaves the roll at the settle (unless the ledger
+   * finds money still owed either way on its premises: that is `contracts`',
+   * never the book's).
    */
   isIdle(): boolean {
     return (
       this.data.entries.length === 0 &&
       Object.keys(this.data.today).length === 0 &&
       this.data.order.length === 0 &&
-      !this.data.enrolled &&
-      !this.data.arrears &&
-      this.data.creditCarriedMinor === 0
+      !this.data.enrolled
     );
   }
 
@@ -651,15 +631,6 @@ export class PowerMeter {
   setStreet(locality: string, seniority: number): void {
     this.data.locality = locality;
     this.data.seniority = Number.isFinite(seniority) ? seniority : null;
-  }
-
-  /** Credit carried from a settle the utility could not cover, minor units. */
-  creditCarriedMinor(): number {
-    return this.data.creditCarriedMinor;
-  }
-
-  setCreditCarriedMinor(minor: number): void {
-    this.data.creditCarriedMinor = Math.max(0, Math.round(minor));
   }
 
   /** The book as plain data — what the ledger files. */

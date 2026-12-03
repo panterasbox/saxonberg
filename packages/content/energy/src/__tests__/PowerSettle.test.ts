@@ -30,11 +30,13 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { BankingApi } from '@saxonberg/server/mud/api/banking';
+import AccountBalance from '@saxonberg/server/mud/lib/banking/AccountBalance';
 import { ContractApi } from '@saxonberg/server/mud/api/contract';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
+import FolderZone from '@saxonberg/server/mud/platform/idea/FolderZone';
 import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import {
@@ -127,9 +129,15 @@ async function mint(account: string, units: number): Promise<void> {
   await BankingApi.mint(account, BankingApi.money(units));
 }
 
-/** The account's ledger memos, the test's own funding mints left out. */
+/**
+ * The account's ledger memos, the test's own funding mints left out — the
+ * utility's house as its `house book` reads them, everyone else as a `bank
+ * statement` does.
+ */
 async function memos(account: string): Promise<string[]> {
-  return (await BankingApi.entriesFor(account)).filter((e) => e.kind !== 'mint').map((e) => e.memoFor(account));
+  const reader = account === POWER_ACCT ? 'book' : 'statement';
+  const rows = (await BankingApi.entriesFor(account)).filter((e) => e.kind !== 'mint');
+  return Promise.all(rows.map((e) => e.memoFor(account, reader)));
 }
 
 const balance = (account: string): number => BankingApi.balanceOf(account).minor;
@@ -138,9 +146,19 @@ function reading(path: string, rate: number, payee: 'pen' | 'beyond', label: str
   return { path, outputW: 0, rate, payee: { kind: payee }, capacityW: null, label, handle: label };
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   installV1QuantityMarshallers();
   installBankingHarness();
+  // ⭐ The utility's house account is the utility's (the leg records its
+  // owner as a party): a customer's statement names it from there.
+  const house = new AccountBalance();
+  house.accountId = POWER_ACCT;
+  house.owner = UTILITY;
+  house.bank = 'central-bank';
+  house.balance = 0;
+  house.currency = BankingApi.compactCurrency();
+  await house.save();
+  await AccountBalance.warm();
   docs.clear();
   now = T0;
   plans = new Map();
@@ -174,7 +192,10 @@ beforeEach(() => {
     return hit === undefined ? null : holders[hit]!;
   });
   vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockReturnValue(null);
-  vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
+  // ⭐ The store's extent is a zone, named as a shop's zone is (*The General
+  // Store*): the bill and the arrears row both name it from there.
+  vi.spyOn(Template, 'findByPath').mockImplementation((async (p: string) => (p === STORE ? { isAbstract: () => false } : null)) as never);
+  (makeStuffAtPath(() => new FolderZone(), STORE) as FolderZone).setName('The General Store');
   vi.spyOn(BankingApi, 'primaryAccountIdOf').mockImplementation(async (key: string) =>
     key === ALICE ? ALICE_ACCT : key === BOB ? BOB_ACCT : null,
   );
@@ -240,7 +261,6 @@ describe('⭐ arrears (D11, D12) — nothing is ever taken', () => {
     await l.settleIfDue(MIDNIGHT);
     expect(await memos(POWER_ACCT)).toEqual([]);
     expect(await ContractApi.arrearsOwed(ALICE, STORE)).toEqual({ contractId: expect.any(String), owedMinor: 6 });
-    expect(l.bookOf(STORE)!.inArrears()).toBe(true);
     expect(l.premisesLoads()[0]!.arrears).toBe(true);
     const owed = (await ContractApi.instrumentsOf(ALICE)).filter((i) => i.role === 'owes');
     expect(owed.map((i) => i.words)).toEqual(['arrears: the general store, 0.06']);
@@ -251,7 +271,7 @@ describe('⭐ arrears (D11, D12) — nothing is ever taken', () => {
     const u = utility();
     await store(l);
     await l.settleIfDue(MIDNIGHT);
-    expect(l.bookOf(STORE)!.inArrears()).toBe(true);
+    expect(l.premisesLoads()[0]!.arrears).toBe(true);
     // The receivable on the utility's side, in the same words.
     const held = (await ContractApi.instrumentsOf(u.getAccountPath())).filter((i) => i.role === 'holds');
     expect(held.map((i) => i.words)).toEqual(['arrears: the general store, 0.06']);
@@ -263,7 +283,7 @@ describe('⭐ arrears (D11, D12) — nothing is ever taken', () => {
     expect(await memos(ALICE_ACCT)).toContain('Terminus Power: arrears paid for the general store');
     expect(balance(ALICE_ACCT)).toBe(1000 - 6);
     expect(await ContractApi.arrearsOwed(ALICE, STORE)).toBeNull();
-    expect(l.bookOf(STORE)!.inArrears()).toBe(false);
+    expect(l.premisesLoads()[0]!.arrears).toBe(false);
   });
 });
 
@@ -280,14 +300,43 @@ describe('⭐ the demand-response credit', () => {
     // Bill: the first hour only, 0.18 × 0.15 = 0.027 → 0.03. Credit: 0.18 × 0.20 = 0.036 → 0.04.
     expect(await memos(ALICE_ACCT)).toEqual([
       'Terminus Power: 0.2 kWh at the general store',
-      'Terminus Power: demand response, 0.2 kWh shed',
+      'Terminus Power: demand response, 0.2 kWh shed at the general store',
     ]);
     // ⭐ The utility reads the same two legs in its own words (house book).
     expect((await memos(POWER_ACCT)).sort()).toEqual([
       'power: 0.2 kWh at the general store',
-      'power: demand response credit, the general store',
+      'power: demand response, 0.2 kWh shed at the general store',
     ]);
     expect(balance(ALICE_ACCT)).toBe(1000 - 3 + 4);
+  });
+});
+
+describe('⭐ a credit the utility cannot cover — arrears the other way', () => {
+  it('⭐ is written as an arrears row the utility owes, and collected whole when its account covers it', async () => {
+    await mint(ALICE_ACCT, 10);
+    const l = ledger();
+    const u = utility();
+    await store(l);
+    l.serve(STORE, { utility: UTILITY, shedLines: [LIGHT], whole: false }, T0 + 3_600);
+    await l.settleIfDue(MIDNIGHT);
+    // Its account holds the 0.03 bill and owes a 0.04 credit: nothing posts the other way.
+    expect(balance(ALICE_ACCT)).toBe(1000 - 3);
+    expect(await ContractApi.arrearsOwed(u.getAccountPath(), STORE)).toEqual({
+      contractId: expect.any(String),
+      owedMinor: 4,
+    });
+    // The holder holds the paper, in the same words.
+    const held = (await ContractApi.instrumentsOf(ALICE)).filter((i) => i.role === 'holds');
+    expect(held.map((i) => i.words)).toEqual(['arrears: the general store, 0.04']);
+    // ⭐ Nothing money-shaped is on the book.
+    expect(Object.keys(l.bookOf(STORE)!.toData())).not.toContain('creditCarriedMinor');
+
+    await mint(POWER_ACCT, 10);
+    l.price(STORE, false, null, MIDNIGHT);
+    now = MIDNIGHT + DAY;
+    await l.settleIfDue(MIDNIGHT + DAY);
+    expect(balance(ALICE_ACCT)).toBe(1000 - 3 + 4);
+    expect(await ContractApi.arrearsOwed(u.getAccountPath(), STORE)).toBeNull();
   });
 });
 
@@ -369,6 +418,7 @@ describe('⭐ once a day, and caught up', () => {
     // The server was down across midnight: a fresh ledger reads the roll back.
     StuffApi.clearAll();
     utility();
+    (makeStuffAtPath(() => new FolderZone(), STORE) as FolderZone).setName('The General Store');
     now = MIDNIGHT + 3_600;
     const l = ledger();
     await l.open();

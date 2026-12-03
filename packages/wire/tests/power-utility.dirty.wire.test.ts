@@ -25,7 +25,7 @@
  * ⚠ Staging (plan D19):
  *  - the flow pin — `WatercourseCatalogue.setFlowPin('cold-fell:cascade', m³/s)`
  *    through the stage route, then the grid's `invalidateCache` (water cannot
- *    import energy). ⭐ Pinned to an ordinary flow FIRST: in game months 9–11
+ *    import energy): the grid recompiles, re-reads its sources and re-plans. ⭐ Pinned to an ordinary flow FIRST: in game months 9–11
  *    the dam makes ~0 and the intertie carries the city at 0.20, so steps 1–7
  *    would read whatever month the clock is in. Lowered for step 8.
  *  - the intertie — `Intertie.setContractedW(w)` (it tells the grid itself).
@@ -332,7 +332,7 @@ function statement(raw: string): StatementLine[] {
 }
 
 const BILL = /^Terminus Power: ([\d.]+) kWh at the general store$/;
-const CREDIT = /^Terminus Power: demand response, ([\d.]+) kWh shed$/;
+const CREDIT = /^Terminus Power: demand response, ([\d.]+) kWh shed at the general store$/;
 const ARREARS_PAID = /^Terminus Power: arrears paid for the general store$/;
 
 // ── the cast and the book ───────────────────────────────────────────────────
@@ -362,32 +362,39 @@ async function fund(p: Person, units: number): Promise<void> {
   }
 }
 
-/** Empty `p`'s account into `sink`'s, to the last whole zorkmid (both stand at the branch). */
-async function emptyInto(p: Person, sink: Person): Promise<void> {
+/**
+ * Empty `p`'s account to the last whole zorkmid, drawn as cash at the branch
+ * (they stand at it). ⚠ Not `bank transfer … to <someone>`: a transfer names
+ * a payee by sight, and two players logged into the banking hall are not
+ * always in the same copy of it — the first drive read *There's no one
+ * called …* there twice.
+ */
+async function emptyAccount(p: Person): Promise<void> {
   const bal = /Your balance is (-?[\d.]+) zorkmids?\./.exec(await say(p, 'bank'));
   expect(bal, 'a balance to empty').toBeTruthy();
   const whole = Math.floor(Number(bal![1]));
-  if (whole > 0) expect(await say(p, `bank transfer ${whole} to ${sink.handle}`)).toMatch(/You transfer/);
+  if (whole > 0) expect(await say(p, `bank withdraw ${whole}`)).toMatch(/^You withdraw \d+ zorkmids? in cash\./m);
   const left = Number(/Your balance is (-?[\d.]+)/.exec(await say(p, 'bank'))?.[1] ?? NaN);
   expect(left, 'under a zorkmid left').toBeLessThan(1);
 }
 
 /**
- * Terminus Power's book, as the city's committee reads it (`house book`).
- *
- * ⚠ The utility is a `Business` with no position and no premises authored, and
- * `house book` resolves the house it reads from the room's operators, the
- * wallet's house or a purchasing seat. If none resolves to Terminus Power, the
- * read fails HERE with that named — a staging gap, not a meter defect.
+ * Terminus Power's book, as the city's committee reads it (`house book`),
+ * standing at the up-country intertie — the utility's own fixture, so the
+ * house the seat keeps HERE is Terminus Power. ⚠ Read from the infirmary
+ * ward, `house book` answers the infirmary's house (its wages in arrears):
+ * a house is resolved from the room you stand in (the first drive's
+ * finding). The reader goes back to the ward after.
  */
 async function utilityBook(): Promise<string> {
+  await rehome(op, YARDS);
   const said = await say(op, 'house book');
   log('house book', said);
+  await rehome(op, WARD);
   if (/You don't keep any house here/.test(said)) {
     throw new Error(
-      "house book: the committee seat over /world/terminus resolves no house — Terminus Power " +
-        'has no position, no premises (operatingLocations) and no purchasing seat for a session ' +
-        'to keep it from, so its book cannot be read by a player. Staging gap (see the drive header).',
+      "house book: the committee seat over /world/terminus resolves no house at the intertie — " +
+        'Terminus Power cannot be read by a player. Staging gap (see the drive header).',
     );
   }
   return said;
@@ -419,7 +426,9 @@ beforeAll(async () => {
   holder = await enter('holder', BANKING_HALL);
   visitor = await enter('visitor', BANKING_HALL);
   for (const p of [holder, visitor]) expect(await say(p, 'bank open')).toMatch(/account/i);
-  await fund(holder, 200);
+  // ⭐ A small purse: the bills are a few zorkmids a day, and emptying it
+  // is a cash withdrawal the till must cover (steps 16 and 20).
+  await fund(holder, 40);
   await fund(visitor, 5);
   op = await enter('op', WARD, { committees: [CITY] });
   await installPower(op);
@@ -471,7 +480,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     expect(src!.tieKW).toBe(0);
     expect(pole).toMatch(/the up-country intertie, contracted for 250 kW and carrying none \(0\.08 zorkmids a kWh\)\./);
     expect(pole).toMatch(/^The rate now is 0\.15\.$/m);
-    expect(pole).toMatch(/^the line: bank → square → avenue/m);
+    expect(pole).toMatch(/^the line: terminus-main:bank → terminus-main:square → terminus-main:avenue/m);
   });
 
   // instant · player (+ a jump to night: lighting, not span)
@@ -718,15 +727,19 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     let w = shortW - 400;
     let told = '';
     let whole = false;
-    for (let i = 0; i < 25 && w > 0; i++) {
+    // ⭐ Bigger commercial premises shed before the store (biggest first in
+    // its class), so the contract narrows past them: fine steps first, then
+    // a kilowatt at a time.
+    for (let i = 0; i < 60 && w > 0; i++) {
       await holder.s.drainProse();
       await contract(w);
       told += `\n${await heard(holder)}`;
       whole = /shed by Terminus Power: the feeder is short\. Drawing nothing\./.test(await say(holder, 'power'));
       if (whole) break;
-      w -= 300;
+      w -= i < 5 ? 300 : 1_000;
     }
     log('11 heard', told);
+    log('11 contract', String(w));
     expect(whole, 'the store shed whole').toBe(true);
     expect(await say(holder, 'power')).toMatch(/^The general store · shed by Terminus Power: the feeder is short\. Drawing nothing\.$/m);
     expect(told).toMatch(/The lights go out\./);
@@ -752,7 +765,10 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     const store = await say(holder, 'analyze grid');
     log('12', `${ward}\n---\n${store}`);
     for (const g of [ward, store]) expect(g).toMatch(/and the line is dark\.|This premises is shed:/);
-    expect(await say(op, 'look')).toMatch(/dark/i);
+    // Nothing is immune: the infirmary, named last, is shed too. (Its ward's
+    // `look` is not the reading — by day its windows light it.)
+    expect(await say(op, 'power')).toMatch(/^The infirmary · shed by Terminus Power: the feeder is short\. Drawing nothing\.$/m);
+    expect(await say(holder, 'power')).toMatch(/^The general store · shed by Terminus Power: the feeder is short\. Drawing nothing\.$/m);
   }, 300_000);
 
   // instant · staged
@@ -817,8 +833,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
   // staged (+ a midnight)
   it('step 16 — an empty account: nothing posts at midnight, power reports the arrears, and the store in arrears sheds first', async () => {
     await rehome(holder, BANKING_HALL);
-    await rehome(visitor, BANKING_HALL);
-    await emptyInto(holder, visitor);
+    await emptyAccount(holder);
     const before = (await statementOf(holder)).length;
     await away(pastMidnight);
     const after = await statementOf(holder);
@@ -850,7 +865,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
   // short · staged
   it('step 17 — funded again: the arrears are collected at midnight and the power line says so', async () => {
     await rehome(holder, BANKING_HALL);
-    await fund(holder, 200);
+    await fund(holder, 20);
     await away(pastMidnight);
     const lines = await statementOf(holder);
     const paid = lines.filter((l) => ARREARS_PAID.test(l.memo));
@@ -903,8 +918,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
   it("step 20 — restart: the arrears, today's kWh per appliance, the order and enrollment, the intertie's contract and the feeder rows read back the same", async () => {
     // Arrears to read back: empty the account and cross a midnight.
     await rehome(holder, BANKING_HALL);
-    await rehome(visitor, BANKING_HALL);
-    await emptyInto(holder, visitor);
+    await emptyAccount(holder);
     await away(pastMidnight);
     await rehome(holder, STORE);
     await rehome(visitor, AVENUE);
@@ -937,7 +951,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     const poleAfter = await say(visitor, 'analyze grid pole');
     log('20 pole', `${poleBefore}\n---\n${poleAfter}`);
     expect(sources(poleAfter), 'the feeder rows: both sources, under the city').not.toBeNull();
-    expect(poleAfter).toMatch(/^the line: bank → square → avenue/m);
+    expect(poleAfter).toMatch(/^the line: terminus-main:bank → terminus-main:square → terminus-main:avenue/m);
     // A restart drops the staged flow (a runtime pin): pin it again for what follows.
     await pinFlow(ORDINARY_FLOW);
   }, 2_400_000);
@@ -1035,9 +1049,16 @@ suite.skipIf(!OWNED)('the power utility — step 21 (the test world)', () => {
 suite.skipIf(!OWNED)('the power utility — step 22 and the re-held tenancies', () => {
   // instant · player
   it('step 22 — money reads as before: a 3z receipt says 3 zorkmids, the Arrival Note is twenty, a whole balance is whole', async () => {
-    const buyer = await enter('buyer', STORE);
+    const buyer = await enter('buyer', BANKING_HALL);
     await arrive(buyer.s);
     expect(await say(buyer, 'wallet')).toMatch(/You hold an Arrival Note for twenty zorkmids/);
+    // ⚠ Paid by account: the Arrival Note's twenty comes as coin the counter
+    // must take EXACTLY (no change is given), and four fives make no 3 — the
+    // third run's cash buyer was refused *can't take payment*. A receipt
+    // reads the same either way.
+    expect(await say(buyer, 'bank open')).toMatch(/account/i);
+    await fund(buyer, 10);
+    await rehome(buyer, STORE);
     // The general store's soap is 3 zorkmids on its slate.
     const bought = await say(buyer, 'buy soap');
     log('22 buy', bought);
@@ -1106,10 +1127,17 @@ suite.skipIf(!OWNED)('the power utility — step 22 and the re-held tenancies', 
     expect(await refused(student, 'power')).toMatch(/^This isn't your meter\.$/m);
 
     await rehome(renter, SEZNICK_LOBBY);
-    const w = await renter.s.cmd('talk walter');
-    expect(w.status, `Walter: ${text(await w.said())}`).toBe('ok');
-    await choose(renter.s, /rent a flat/i);
-    await choose(renter.s, /Thanks/i);
+    // ⚠ Walter keeps the building (`maintains`) and was nowhere in the lobby
+    // across two game hours in the third run, so the flat is let the other
+    // way the agency's verb allows: a member of the building's committee
+    // (`lease <player>`). The tenancy, not Walter's dialogue, is the subject.
+    const agent = await Session.open('founder', { startLocation: SEZNICK_LOBBY, committees: [CITY] });
+    try {
+      const let_ = await agent.cmd(`lease ${renter.handle}`);
+      expect(let_.status, `lease: ${text(await let_.said())}`).toBe('ok');
+    } finally {
+      agent.close();
+    }
     await pause(4_000);
     await intoOwnUnit(renter, /Seznick House landing|Seznick House lobby/i);
     await installPower(renter);

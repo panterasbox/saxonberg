@@ -283,10 +283,25 @@ export default class GridCatalogue
     };
   }
 
-  /** Drop the compiled grid; the next read rebuilds. Fired by HMR. Cuts survive. */
+  /**
+   * Drop the compiled grid; the next read rebuilds. Fired by HMR. Cuts survive.
+   *
+   * ⭐ The plans go with it: they were made on the dropped grid's readings,
+   * and a read that found one still cached served the old rate and carrying
+   * line until the hour's re-read (a staged dry week read *0.15, the dam
+   * carrying it*, and a starved converter its old watts — the power-utility
+   * drive). Re-planned at once.
+   */
   public invalidateCache(): void {
     this.loading = null;
     LOADED.delete(this);
+    this.dispatches = new Map();
+    // A premises' own sources were read with it: stood up and read again.
+    this.ownSources.clear();
+    this.ownReadings.clear();
+    this.redispatch().catch((err: unknown) => {
+      reportProblems([`the grid could not re-plan its trunks: ${String(err)}`]);
+    });
   }
 
   private index(): Promise<CompiledGrid> {
@@ -548,11 +563,19 @@ export default class GridCatalogue
       }
       const plan = trunk === null ? undefined : next.get(trunk);
       const live = plan !== undefined && plan.dispatch.supplyW > 0;
+      // ⭐ Below a cut it draws on no trunk, but it is still its feeder's
+      // utility's customer — its meter keeps its utility (a cut line read
+      // *power here is free* until the power-utility drive).
+      const node = grid.nodes.get(feederOf.get(extent) ?? '');
+      const servedBy =
+        node === undefined || node.trunk === null
+          ? ''
+          : (grid.utilities.get(node.trunk)?.getTemplatePath() ?? '');
       ledger.price(extent, live, live ? plan.rate : null, nowS);
       ledger.serve(
         extent,
         {
-          utility: plan?.utility?.getTemplatePath() ?? '',
+          utility: plan?.utility?.getTemplatePath() ?? servedBy,
           shedLines: plan?.dispatch.shedLinesOf(extent) ?? [],
           whole: plan?.dispatch.isShedWhole(extent) ?? false,
         },

@@ -19,6 +19,8 @@ import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { StuffApi } from "../../../api/stuff";
 import LedgerEntry from "../../../lib/banking/LedgerEntry";
 import { Template } from "../../../lib/stuff/Template";
+import { Zone } from "../../../lib/zone/Zone";
+import Locality from "../Locality";
 import { MixinApi } from "../../../api/mixin";
 import { Currency, BankingApi, Money, Account } from "../../../api/banking";
 import { PlayerApi } from "../../../api/player";
@@ -1035,14 +1037,18 @@ export interface ArrearsSpec {
   debtorKey: string;
   /** Which the debtor is: a person, a house, or an organization (a town's treasury). */
   debtorKind: ContractParty["kind"];
-  /** The creditor — the utility's path. */
+  /**
+   * The creditor — the utility's path for an unpaid bill; the premises'
+   * holder for a demand-response credit the utility could not pay (a row
+   * runs either way).
+   */
   creditorKey: string;
-  /** The premises extent the bill was drawn at. */
+  /** Which the creditor is; a house (`business`) when unsaid. */
+  creditorKind?: ContractParty["kind"];
+  /** The premises extent the bill was drawn at — its lines name it from this. */
   origin: string;
   /** Minor units unpaid. */
   amountMinor: number;
-  /** The premises as its lines read it — `the general store`. */
-  memo: string;
 }
 
 /** A readable line per instrument, for `wallet`, `house book`, `bank book`. */
@@ -1656,7 +1662,6 @@ async function writeArrearsImpl(spec: ArrearsSpec): Promise<string | null> {
   if (open && open.terms) {
     open.owedMinor += spec.amountMinor;
     open.terms = { ...open.terms, principalMinor: open.terms.principalMinor + spec.amountMinor };
-    if (spec.memo) open.memo = spec.memo;
     await saveRecord(open);
     await appendEvent(open.contractId, "unpaid", { counterparty: spec.creditorKey, memo: `${spec.amountMinor} unpaid` });
     return open.contractId;
@@ -1664,7 +1669,7 @@ async function writeArrearsImpl(spec: ArrearsSpec): Promise<string | null> {
   const record = newInstrument(
     "arrears",
     party(spec.debtorKind, spec.debtorKey),
-    party("business", spec.creditorKey),
+    party(spec.creditorKind ?? "business", spec.creditorKey),
     {
       // ⚠ The rung field is the credit ladder's; arrears sit on no rung of
       // it. `note` is the shipped value for "issued off the ladder" (the
@@ -1680,7 +1685,6 @@ async function writeArrearsImpl(spec: ArrearsSpec): Promise<string | null> {
     },
   );
   record.origin = spec.origin;
-  record.memo = spec.memo;
   await saveRecord(record);
   await appendEvent(record.contractId, "unpaid", { counterparty: spec.creditorKey, memo: `${spec.amountMinor} unpaid` });
   return record.contractId;
@@ -1699,10 +1703,36 @@ async function arrearsOwedImpl(
 }
 
 /** An arrears line in the books' words — `arrears: the general store, 2.06`. */
-function arrearsWords(record: ContractRecord): string {
+async function arrearsWords(record: ContractRecord): Promise<string> {
   const per = Currency.of(BankingApi.compactCurrency()).minorPerUnit;
   const digits = String(per - 1).length;
-  return `arrears: ${record.memo || record.origin}, ${(record.owedMinor / per).toFixed(digits)}`;
+  return `arrears: ${await originWords(record.origin)}, ${(record.owedMinor / per).toFixed(digits)}`;
+}
+
+/**
+ * ⭐ What an arrears row's origin is called, read when the row is (never
+ * stored): a premises' zone by its `name` as a definite description (*The
+ * General Store* → *the general store*; a proper name kept), a locality's
+ * streets as *the street lighting of* it, anything else by its
+ * presentation — or its path's leaf in words when nothing stands there.
+ */
+async function originWords(origin: string): Promise<string> {
+  if (origin === "") return origin;
+  // With nothing standing there, its leaf in words (*store*).
+  const leaf = (origin.split("/").pop() ?? origin).replace(/-/g, " ");
+  let at: Stuff | null = null;
+  try {
+    at = (await Template.findByPath(origin)) !== null ? await StuffApi.singleton<Stuff>(origin) : null;
+  } catch {
+    // @quiet not silent — the path itself names it below.
+    at = null;
+  }
+  if (at === null) return leaf;
+  if (at instanceof Locality) return `the street lighting of ${at.getPresentation()}`;
+  const name = at instanceof Zone ? at.getName() : at.getPresentation();
+  if (name === "") return leaf;
+  const bare = GrammarApi.withoutArticle(name);
+  return bare === name.trim() ? bare : GrammarApi.phrase(bare.toLowerCase(), "definite").render();
 }
 
 /**
@@ -2003,7 +2033,7 @@ async function instrumentsOfImpl(ownerKey: string): Promise<InstrumentLine[]> {
               ? `IN DEFAULT to ${other}: ${money(r.owedMinor)} still owed after the security. No interest runs on it, and paying it lifts the bar on borrowing again.`
               : `You owe ${other} ${money(r.owedMinor)} ${rate}${r.terms?.rung === "opening" ? " (the Treasury's opening advance)" : ""}.`
             : kind === "arrears"
-              ? arrearsWords(r)
+              ? await arrearsWords(r)
               : `The Treasury holds ${money(r.owedMinor)} of yours, unclaimed — reclaimable on return.`;
       out.push({ contractId: r.contractId, kind, role: "owes", counterparty: other, owedMinor: r.owedMinor, principalMinor: r.terms?.principalMinor ?? 0, rung: r.terms?.rung ?? 1, state: r.state, words });
     }
@@ -2014,7 +2044,7 @@ async function instrumentsOfImpl(ownerKey: string): Promise<InstrumentLine[]> {
         kind === "unclaimed"
           ? `The Treasury holds ${money(r.owedMinor)} for you, unclaimed — reclaimable on return.`
           : kind === "arrears"
-            ? arrearsWords(r)
+            ? await arrearsWords(r)
             : `${other} owes you ${money(r.owedMinor)}${r.terms?.security.kind === "inventory" ? " — a lien on their counter's goods" : ""}.`;
       out.push({ contractId: r.contractId, kind, role: "holds", counterparty: other, owedMinor: r.owedMinor, principalMinor: r.terms?.principalMinor ?? 0, rung: r.terms?.rung ?? 1, state: r.state, words });
     }

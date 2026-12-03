@@ -26,6 +26,8 @@ import { Currency } from "./Currency";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
 import { NarrativeApi } from "../../api/narrative";
+import { StuffApi } from "../../api/stuff";
+import { Template } from "../stuff/Template";
 import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 /**
@@ -229,8 +231,6 @@ export interface LedgerEntryFields {
   currency: string;
   /** Free-text note for the row. */
   memo?: string;
-  /** The note as the payee reads it; `''` = {@link memo}. */
-  payeeMemo?: string;
   /** The P&L line this row rolls up into. */
   category?: PnlCategory;
   /** Durable key of the acting principal (from execution context). */
@@ -254,7 +254,6 @@ export default class LedgerEntry extends Document implements BeatSource {
     amount: { persistent: true },
     currency: { persistent: true },
     memo: { persistent: true },
-    payeeMemo: { persistent: true },
     category: { persistent: true },
     actor: { persistent: true },
     locality: { persistent: true },
@@ -290,14 +289,12 @@ export default class LedgerEntry extends Document implements BeatSource {
    * ⚠ Defaults to `""` so an unmigrated row is loud, never plausible.
    */
   currency = "";
-  /** Free-text note — as the payer reads it, and the payee too unless {@link payeeMemo} says otherwise. */
-  memo = "";
   /**
-   * The note as the PAYEE reads it, where one leg is worded from each side
-   * (power-utility: the utility's `power: …` against its customer's
-   * `Terminus Power: …`); `''` when both read {@link memo}.
+   * Free-text note. For a `utility` leg it is one NEUTRAL body (`12.4 kWh
+   * at the general store`) and each side adds its own prefix — see
+   * {@link memoFor}.
    */
-  payeeMemo = "";
+  memo = "";
   /** The P&L line this row rolls up into. */
   category: PnlCategory = "other";
   /** Durable key of the acting principal (or `'system'`). */
@@ -333,23 +330,41 @@ export default class LedgerEntry extends Document implements BeatSource {
   heldBefore = 0;
 
   /**
-   * The note as the holder of `accountId` reads it: the payee's wording on
-   * the receiving side when the leg has one, the memo otherwise.
+   * ⭐ The note as the holder of `accountId` reads it — the ONE place a leg
+   * is worded from a side. Every category but `utility` reads its memo as
+   * stored. A `utility` leg stores one neutral body and each reader adds its
+   * own prefix (power-utility review fix 3): a `statement` (a person's
+   * `bank statement`) names the counterparty — `Terminus Power: 12.4 kWh
+   * at the general store` — and a house's `book` names the category word —
+   * `power: 12.4 kWh at the general store`.
    */
-  memoFor(accountId: string): string {
-    return accountId === this.toAccount && this.payeeMemo !== "" ? this.payeeMemo : this.memo;
+  async memoFor(accountId: string, reader: "statement" | "book" = "statement"): Promise<string> {
+    if (this.category !== "utility" || this.memo === "") return this.memo;
+    if (reader === "book") return `power: ${this.memo}`;
+    const party = accountId === this.toAccount ? this.fromParty : this.toParty;
+    return `${await LedgerEntry.partyName(party)}: ${this.memo}`;
+  }
+
+  /** A party as a counterparty is named: its presentation (*Terminus Power*), or its path's leaf. */
+  private static async partyName(party: string): Promise<string> {
+    if (party === "") return party;
+    let at = StuffApi.findByTemplatePath(party) ?? null;
+    if (at === null && (await Template.findByPath(party)) !== null) {
+      at = await StuffApi.singleton(party).catch(() => null);
+    }
+    return at?.getPresentation() ?? (party.split("/").pop() ?? party);
   }
 
   /**
    * The leg as a line in the books of `accountId` — signed from its side,
-   * to the currency's least unit, then its memo as it reads it:
+   * to the currency's least unit, then its memo as the book reads it:
    * `+2.06  power: 12.4 kWh at the general store`.
    */
-  bookLineFor(accountId: string): string {
+  async bookLineFor(accountId: string): Promise<string> {
     const per = Currency.of(this.currency).minorPerUnit;
     const digits = String(per - 1).length;
     const sign = accountId === this.toAccount ? "+" : "-";
-    return `${sign}${(this.amount / per).toFixed(digits)}  ${this.memoFor(accountId)}`;
+    return `${sign}${(this.amount / per).toFixed(digits)}  ${await this.memoFor(accountId, "book")}`;
   }
 
     /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */

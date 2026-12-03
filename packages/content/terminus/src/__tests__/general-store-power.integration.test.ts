@@ -190,6 +190,9 @@ describe('⭐ the general store’s meter', () => {
     expect(posted.get(SHOP_LIGHT)).toBe(180);
     expect(posted.get(CHARGER)).toBe(0);
     expect(posted.get(COLD_ROOM)).toBeLessThanOrEqual(1500);
+    // ⭐ The premises is named by its zone's `name` — a zone presents as the
+    // anonymous *Something* (the power-utility drive's first finding).
+    expect(await l.premisesName(STORE, SHOP_FLOOR)).toBe('the general store');
   });
 });
 

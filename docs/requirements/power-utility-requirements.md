@@ -478,7 +478,7 @@ The next morning, the store's holder (the statement's shipped layout):
 > bank statement
 Statement:
   -2.06 zorkmids  Terminus Power: 12.4 kWh at the general store  (balance 117.94 zorkmids)
-  +0.06 zorkmids  Terminus Power: demand response, 0.3 kWh shed  (balance 118.00 zorkmids)
+  +0.06 zorkmids  Terminus Power: demand response, 0.3 kWh shed at the general store  (balance 118.00 zorkmids)
   ...
 ```
 
@@ -494,7 +494,7 @@ After the arrears clear: `-2.06 zorkmids  Terminus Power: arrears paid for the g
 
 The utility's operator sees its side on `house book`:
 - `+2.06  power: 12.4 kWh at the general store`;
-- `-0.06  power: demand response credit, the general store`;
+- `-0.06  power: demand response, 0.3 kWh shed at the general store`;
 - `-0.88  power: 11.0 kWh imported through the up-country intertie`;
 - `-0.30  power: 10.0 kWh from <source>` (a source in another pen);
 - `+0.24  power: street lighting, 1.6 kWh, <locality>` (a locality in another pen).

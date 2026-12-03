@@ -20,7 +20,8 @@ import { MessageApi } from "../../../../../api/message";
 import { WorldClockApi } from "../../../../../api/worldclock";
 import type { CommandContext } from "../../../../../api/command";
 import type { Stuff } from "../../../../../lib/stuff/Stuff";
-import { makeStuff, withRootContext } from "../../../../../lib/security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath, withRootContext } from "../../../../../lib/security/__tests__/test-setup";
+import AccountBalance from "../../../../../lib/banking/AccountBalance";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import { TestHarnessApi } from "../../../../../api/test-harness";
 import { CommandGiverMixin } from "../../../../../lib/command/CommandGiver";
@@ -69,37 +70,45 @@ async function settle(): Promise<void> {
     ALICE,
     POWER,
     BankingApi.money(2.06),
-    "Terminus Power: 12.4 kWh at the general store",
+    "12.4 kWh at the general store",
     "utility",
-    "power: 12.4 kWh at the general store",
   );
   await BankingApi.payTerms(
     POWER,
     ALICE,
     BankingApi.money(0.06),
-    "power: demand response credit, the general store",
+    "demand response, 0.3 kWh shed at the general store",
     "utility",
-    "Terminus Power: demand response, 0.3 kWh shed",
   );
   await BankingApi.drain(
     POWER,
     BankingApi.money(0.88),
-    "power: 11.0 kWh imported through the up-country intertie",
+    "11.0 kWh imported through the up-country intertie",
     "utility",
   );
-  await BankingApi.payTerms(POWER, MILLER, BankingApi.money(0.3), "power: 10.0 kWh from the mill", "utility");
+  await BankingApi.payTerms(POWER, MILLER, BankingApi.money(0.3), "10.0 kWh from the mill", "utility");
   await BankingApi.payTerms(
     TREASURY,
     POWER,
     BankingApi.money(0.24),
-    "power: street lighting, 1.6 kWh, Wharfside",
+    "street lighting, 1.6 kWh, Wharfside",
     "utility",
   );
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   installV1QuantityMarshallers();
   installBankingHarness();
+  // The utility's house account is the utility's; the utility is named.
+  const row = new AccountBalance();
+  row.accountId = POWER;
+  row.owner = HOUSE_KEY;
+  row.bank = "central-bank";
+  row.balance = 0;
+  row.currency = BankingApi.compactCurrency();
+  await row.save();
+  await AccountBalance.warm();
+  (makeStuffAtPath(() => new Operator(), HOUSE_KEY) as unknown as Operator).setName("Terminus Power");
   captured = [];
   now = 5 * DAY + 10;
   vi.spyOn(WorldClockApi, "getNow").mockImplementation(() => ({ rawValue: () => now }) as never);
@@ -136,7 +145,7 @@ describe("⭐ house book — the utility's power legs", () => {
     expect(power).toEqual([
       "+0.24  power: street lighting, 1.6 kWh, Wharfside",
       "+2.06  power: 12.4 kWh at the general store",
-      "-0.06  power: demand response credit, the general store",
+      "-0.06  power: demand response, 0.3 kWh shed at the general store",
       "-0.30  power: 10.0 kWh from the mill",
       "-0.88  power: 11.0 kWh imported through the up-country intertie",
     ]);
@@ -149,7 +158,7 @@ describe("⭐ house book — the utility's power legs", () => {
     await BankingApi.mint(ALICE, BankingApi.money(10));
     await BankingApi.mint(TREASURY, BankingApi.money(10));
     now = 4 * DAY + 10;
-    await BankingApi.payTerms(ALICE, POWER, BankingApi.money(1), "Terminus Power: 6.0 kWh at the general store", "utility", "power: 6.0 kWh at the general store");
+    await BankingApi.payTerms(ALICE, POWER, BankingApi.money(1), "6.0 kWh at the general store", "utility");
     now = 5 * DAY + 10;
     await settle();
     const out = await run();
@@ -162,12 +171,13 @@ describe("⭐ house book — the utility's power legs", () => {
     await BankingApi.mint(ALICE, BankingApi.money(10));
     await BankingApi.mint(TREASURY, BankingApi.money(10));
     await settle();
-    const memos = (await BankingApi.entriesFor(ALICE))
-      .filter((e) => e.kind !== "mint")
-      .map((e) => e.memoFor(ALICE));
+    const memos = await Promise.all(
+      (await BankingApi.entriesFor(ALICE)).filter((e) => e.kind !== "mint").map((e) => e.memoFor(ALICE)),
+    );
+    // ⭐ One neutral body per leg, the counterparty's name before it on this side.
     expect(memos.sort()).toEqual([
       "Terminus Power: 12.4 kWh at the general store",
-      "Terminus Power: demand response, 0.3 kWh shed",
+      "Terminus Power: demand response, 0.3 kWh shed at the general store",
     ]);
   });
 

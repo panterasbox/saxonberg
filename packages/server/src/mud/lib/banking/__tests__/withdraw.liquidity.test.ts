@@ -111,3 +111,20 @@ describe("Withdraw — till-liquidity bound (AC#13)", () => {
     ).rejects.toThrow(/till low/);
   });
 });
+
+describe("⭐ cash is whole zorkmids — refused before the ledger moves (power-utility drive)", () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    installBankingHarness();
+  });
+  afterEach(() => teardownBankingHarness());
+
+  it("disburse refuses a fraction and leaves the account untouched", async () => {
+    const bank = makeBank();
+    await BankingApi.mint("acct:branch", Money.of(761, BankingApi.compactCurrency()));
+    await expect(
+      BankingApi.disburse("acct:branch", bank as never, Money.of(761, BankingApi.compactCurrency()), "float"),
+    ).rejects.toThrow(/cash is whole zorkmids/);
+    expect(BankingApi.balanceOf("acct:branch").minor).toBe(761);
+  });
+});

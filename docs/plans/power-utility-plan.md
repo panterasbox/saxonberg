@@ -792,6 +792,20 @@ way: `lint:census` ignores `Utility.order`, the intertie row has `mass: 8000`, t
 wordings are accepted — a locality's street arrears *Terminus Power: arrears paid for the street lighting of
 <locality>*, the `Receivables:` heading, a carried credit shown in `power` as *Terminus Power owes you N
 zorkmids in credits.*, and a utility that can't pay its import or a source records a diagnostic only.
+**Owner rulings (2026-12-03, review fixes 1–3, "fix 1 through 3 as you recommend"):** (1) no money-shaped
+state on a `power-ledger` book — the `documents` collection outlives the nightly reset while `contracts` and
+`bank_ledger` do not. *In arrears* is derived from `ContractApi.arrearsOwed` into a runtime-only cache (read at
+the roll's opening, at every settle, and when a premises changes hands); a demand-response credit the utility
+cannot cover is an `arrears` row running the other way (the utility the issuer, the premises' holder the
+holder, the extent the origin), collected whole at the next midnight its account covers it, and `power`'s
+*Terminus Power owes you N zorkmids in credits.* reads that row. (2) `ContractRecord.memo` is gone: an
+arrears row's premises is named from its `origin` when read. (3) `LedgerEntry.payeeMemo` is gone: a `utility`
+leg stores one neutral body and `LedgerEntry.memoFor(accountId, reader)` adds each side's prefix — a
+statement the counterparty's name (*Terminus Power: …*), a house's book the category word (*power: …*); every
+other category reads as stored. **The credit leg (owner ruling 2026-12-03):** one body read from both sides,
+*demand response, 0.3 kWh shed at the general store* — the holder's statement reads *Terminus Power: demand
+response, 0.3 kWh shed at the general store* and the utility's house book *power: demand response, 0.3 kWh
+shed at the general store*; the requirements transcript's two lines are amended to match.
 
 **W5 — wind, sun, the converter, a premises on its own source.** D16; D7's own-source supply;
 `powerSource` on the claim and `powerOf`, alone and as a backup; `lint:power-posture`. Test-fixture rows

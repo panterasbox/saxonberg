@@ -614,7 +614,12 @@ async function floatTillImpl(bank: Stuff & Bank, amount: Money): Promise<void> {
   ];
   for (const accountId of sources) {
     if (accountId === null || short <= 0) continue;
-    const take = Math.min(short, balanceMinor(accountId));
+    // ⭐ Cash is whole zorkmids: a branch holding a fraction (a power bill's
+    // hundredths) floats only its whole units — a fractional take threw in
+    // `Coinage.dispense` AFTER the ledger moved (found by the power-utility
+    // drive: `bank withdraw` answered *Coinage.dispense: 761 minor …*).
+    const per = Currency.of(amount.currency).minorPerUnit;
+    const take = Math.floor(Math.min(short, balanceMinor(accountId)) / per) * per;
     if (take <= 0) continue;
     await disburseImpl(accountId, vault, Money.of(take, amount.currency), "float");
     short -= take;
@@ -916,6 +921,10 @@ async function disburseImpl(
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.disburse: amount must be positive");
   }
+  // Refused BEFORE the ledger moves: cash is whole zorkmids.
+  if (Coinage.cashTotal(amount.currency, amount.minor) !== amount.minor) {
+    throw new Error("BankingLogic.disburse: cash is whole zorkmids");
+  }
   if (balanceMinor(accountId) < amount.minor) {
     throw new Error(
       `BankingLogic.disburse: ${accountId} holds less than ${amount.render()}`,
@@ -1130,7 +1139,6 @@ async function payTermsImpl(
   amount: Money,
   memo: string,
   category: "terms" | "utility",
-  payeeMemo: string,
 ): Promise<string> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.payTerms: amount must be positive");
@@ -1147,7 +1155,6 @@ async function payTermsImpl(
       to: supplierAccountId,
       amount: amount.minor,
       memo,
-      payeeMemo,
       category,
     },
   ]);
@@ -2437,7 +2444,6 @@ async function postTransaction(
     row.amount = leg.amount;
     row.currency = leg.currency;
     row.memo = leg.memo ?? "";
-    row.payeeMemo = leg.payeeMemo ?? "";
     row.category = leg.category ?? defaultCategory(kind);
     row.actor = actor;
     row.locality = locality;
@@ -2788,9 +2794,8 @@ export class BankingLogic extends ApiLogic {
     amount: Money,
     memo: string,
     category: "terms" | "utility" = "terms",
-    payeeMemo = "",
   ): Promise<string> {
-    return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category, payeeMemo);
+    return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category);
   }
 
   /** See {@link BankingApi.treasuryAccountId}. */

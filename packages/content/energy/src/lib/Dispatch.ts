@@ -136,7 +136,7 @@ export class Dispatch {
     const books = premises.map((p) => new Asked(p));
     let load = 0;
     for (const b of books) load += b.loadW();
-    const shed = planShedding(books, supply, order);
+    const shed = this.planShedding(books, supply, order);
 
     let served = 0;
     for (const b of books) if (!shed.whole.has(b.extent)) served += b.loadW();
@@ -185,6 +185,95 @@ export class Dispatch {
   /** The sources carrying anything, cheapest first. */
   carriers(): string[] {
     return this.meritOrder.filter((p) => this.carrying(p) > 0);
+  }
+
+  /**
+   * ⭐ The shed plan (D10): posted loads of enrolled premises round by round,
+   * then whole premises in the utility's order, until what is left fits.
+   */
+  private planShedding(
+    books: readonly Asked[],
+    supplyW: number,
+    order: readonly string[],
+  ): { lines: ShedLine[]; whole: Set<string> } {
+    const lines: ShedLine[] = [];
+    const whole = new Set<string>();
+    let load = 0;
+    for (const b of books) load += b.loadW();
+
+    // At zero supply everything is dark — every premises, named-last too.
+    if (!(supplyW > 0)) {
+      for (const b of books) whole.add(b.extent);
+      return { lines, whole };
+    }
+    if (load <= supplyW) return { lines, whole };
+
+    // 1. Posted loads of enrolled premises, round by round: every enrolled
+    //    premises' first choice, then every second choice, …
+    const enrolled = books.filter((b) => b.enrolled);
+    let rounds = 0;
+    for (const b of enrolled) rounds = Math.max(rounds, b.order.length);
+    for (let rank = 0; rank < rounds && load > supplyW; rank++) {
+      const round = enrolled
+        .map((b) => ({ b, line: b.choice(rank) }))
+        .filter((c): c is { b: Asked; line: string } => c.line !== null)
+        .map((c) => ({ ...c, relief: c.b.relief(c.line) }))
+        // A line whose shedding relieves nothing (its premises sits at its
+        // posture ceiling either way) is not switched off for nothing.
+        .filter((c) => c.relief > 0)
+        .sort((x, y) => y.relief - x.relief || x.b.extent.localeCompare(y.b.extent));
+      for (const c of round) {
+        if (load <= supplyW) break;
+        c.b.shedLine(c.line);
+        lines.push({ extent: c.b.extent, line: c.line });
+        load -= c.relief;
+      }
+    }
+
+    // 2. Whole premises, in the utility's order; the biggest draw first
+    //    within a class; a named premises at its named place; anything the
+    //    order does not reach, last.
+    for (const b of this.shedSequence(books, order)) {
+      if (load <= supplyW) break;
+      const w = b.loadW();
+      if (!(w > 0)) continue;
+      whole.add(b.extent);
+      load -= w;
+    }
+    return { lines, whole };
+  }
+
+  /** Every premises in the order it sheds whole. */
+  private shedSequence(books: readonly Asked[], order: readonly string[]): Asked[] {
+    const named = new Set(order.filter((w) => w.startsWith('/')));
+    // Within a class the biggest draw goes first — except between streets,
+    // whose order was written in advance: the junior street first (S14).
+    const biggestFirst = (xs: Asked[]): Asked[] =>
+      xs.sort(
+        (a, b) =>
+          (a.seniority !== null && b.seniority !== null ? b.seniority - a.seniority : 0) ||
+          b.loadW() - a.loadW() ||
+          a.extent.localeCompare(b.extent),
+      );
+    const out: Asked[] = [];
+    const taken = new Set<string>();
+    const take = (xs: Asked[]): void => {
+      for (const b of xs) {
+        if (taken.has(b.extent)) continue;
+        taken.add(b.extent);
+        out.push(b);
+      }
+    };
+    for (const word of order) {
+      if (word.startsWith('/')) {
+        take(books.filter((b) => b.extent === word));
+      } else {
+        take(biggestFirst(books.filter((b) => !named.has(b.extent) && b.cls === word)));
+      }
+    }
+    take(biggestFirst(books.filter((b) => !named.has(b.extent))));
+    take(books.filter((b) => named.has(b.extent)));
+    return out;
   }
 }
 
@@ -252,93 +341,4 @@ class Asked {
   shedLine(line: string): void {
     this.off.add(line);
   }
-}
-
-/**
- * ⭐ The shed plan (D10): posted loads of enrolled premises round by round,
- * then whole premises in the utility's order, until what is left fits.
- */
-function planShedding(
-  books: readonly Asked[],
-  supplyW: number,
-  order: readonly string[],
-): { lines: ShedLine[]; whole: Set<string> } {
-  const lines: ShedLine[] = [];
-  const whole = new Set<string>();
-  let load = 0;
-  for (const b of books) load += b.loadW();
-
-  // At zero supply everything is dark — every premises, named-last too.
-  if (!(supplyW > 0)) {
-    for (const b of books) whole.add(b.extent);
-    return { lines, whole };
-  }
-  if (load <= supplyW) return { lines, whole };
-
-  // 1. Posted loads of enrolled premises, round by round: every enrolled
-  //    premises' first choice, then every second choice, …
-  const enrolled = books.filter((b) => b.enrolled);
-  let rounds = 0;
-  for (const b of enrolled) rounds = Math.max(rounds, b.order.length);
-  for (let rank = 0; rank < rounds && load > supplyW; rank++) {
-    const round = enrolled
-      .map((b) => ({ b, line: b.choice(rank) }))
-      .filter((c): c is { b: Asked; line: string } => c.line !== null)
-      .map((c) => ({ ...c, relief: c.b.relief(c.line) }))
-      // A line whose shedding relieves nothing (its premises sits at its
-      // posture ceiling either way) is not switched off for nothing.
-      .filter((c) => c.relief > 0)
-      .sort((x, y) => y.relief - x.relief || x.b.extent.localeCompare(y.b.extent));
-    for (const c of round) {
-      if (load <= supplyW) break;
-      c.b.shedLine(c.line);
-      lines.push({ extent: c.b.extent, line: c.line });
-      load -= c.relief;
-    }
-  }
-
-  // 2. Whole premises, in the utility's order; the biggest draw first
-  //    within a class; a named premises at its named place; anything the
-  //    order does not reach, last.
-  for (const b of shedSequence(books, order)) {
-    if (load <= supplyW) break;
-    const w = b.loadW();
-    if (!(w > 0)) continue;
-    whole.add(b.extent);
-    load -= w;
-  }
-  return { lines, whole };
-}
-
-/** Every premises in the order it sheds whole. */
-function shedSequence(books: readonly Asked[], order: readonly string[]): Asked[] {
-  const named = new Set(order.filter((w) => w.startsWith('/')));
-  // Within a class the biggest draw goes first — except between streets,
-  // whose order was written in advance: the junior street first (S14).
-  const biggestFirst = (xs: Asked[]): Asked[] =>
-    xs.sort(
-      (a, b) =>
-        (a.seniority !== null && b.seniority !== null ? b.seniority - a.seniority : 0) ||
-        b.loadW() - a.loadW() ||
-        a.extent.localeCompare(b.extent),
-    );
-  const out: Asked[] = [];
-  const taken = new Set<string>();
-  const take = (xs: Asked[]): void => {
-    for (const b of xs) {
-      if (taken.has(b.extent)) continue;
-      taken.add(b.extent);
-      out.push(b);
-    }
-  };
-  for (const word of order) {
-    if (word.startsWith('/')) {
-      take(books.filter((b) => b.extent === word));
-    } else {
-      take(biggestFirst(books.filter((b) => !named.has(b.extent) && b.cls === word)));
-    }
-  }
-  take(biggestFirst(books.filter((b) => !named.has(b.extent))));
-  take(books.filter((b) => named.has(b.extent)));
-  return out;
 }

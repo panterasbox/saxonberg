@@ -8,7 +8,10 @@
  * runs on a mana line — arcana's `ManaCharger`).
  *
  * ⭐ It supplies only while it sits in a place: carried — in a hand, in a
- * bag — it answers 0 W, and `look` says it is not plugged in. Nobody is
+ * bag — or kept in anything else (a shop's stock, a crate), it answers 0 W,
+ * is no load on any meter, and `look` says it is not plugged in. (A
+ * charger for sale on the general store's counter was a meter line until
+ * the power-utility drive.) Nobody is
  * billed for charging: metered billing is a deferred seam (energy.md), so
  * a charger works exactly while its supply is live.
  */
@@ -29,25 +32,25 @@ export default class Charger extends ChargerBase {
   static markupAugmenters: MarkupAugmenter[] = [chargerStateAugmenter];
 
   public override isPowered(): boolean {
-    return !this.isCarried() && super.isPowered();
+    return this.isPluggedIn() && super.isPowered();
   }
 
   public override availablePowerW(): number {
-    return this.isCarried() ? 0 : super.availablePowerW();
+    return this.isPluggedIn() ? super.availablePowerW() : 0;
   }
 
   public override poweredTrajectory(fromS: number, toS: number): Piecewise {
-    if (!this.isCarried()) return super.poweredTrajectory(fromS, toS);
+    if (this.isPluggedIn()) return super.poweredTrajectory(fromS, toS);
     const end = toS > fromS ? toS : fromS;
     return new Piecewise([{ fromS, toS: end, startValue: 0, target: 0, tau: 0 }]);
   }
 
   /**
    * @hook A charger wants power while a battery resting on it is not full —
-   * and never while it is carried (it is not plugged in).
+   * and never while it is not plugged in.
    */
   public override wantsPower(): boolean {
-    if (this.isCarried()) return false;
+    if (!this.isPluggedIn()) return false;
     let nowS: number;
     try {
       nowS = WorldClockApi.getNow().rawValue();
@@ -68,18 +71,17 @@ export default class Charger extends ChargerBase {
 
   /** The line `look` adds: plugged in or not, and whether the supply is live. */
   public stateLine(): string {
-    if (this.isCarried()) return 'It is not plugged in.';
+    if (!this.isPluggedIn()) return 'It is not plugged in.';
     return this.isPowered() ? 'Its light glows: it has power.' : 'Its light is dark — no power reaches it.';
   }
 
-  /** Is a body carrying it (at any depth)? Then it is not plugged in. */
-  private isCarried(): boolean {
-    let up: Stuff | null = this.getContainer();
-    for (let i = 0; up !== null && i < 32; i++) {
-      if (up.isAgent()) return true;
-      up = MixinApi.isContainable(up) ? up.getContainer() : null;
-    }
-    return false;
+  /**
+   * @hook Plugged in only while it rests in a place — on its floor, or set
+   * on something there. Carried, bagged or shelved, it is not.
+   */
+  public override isPluggedIn(): boolean {
+    const up: Stuff | null = this.getContainer();
+    return up !== null && up.isPlace();
   }
 }
 

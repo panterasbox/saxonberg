@@ -213,10 +213,9 @@ export class BankingApi {
    * paying for a terms good that sold, which the rung-1 gate counts),
    * `utility` (a premises paying its power utility, the credit back, and a
    * utility paying a source for what it supplied — power-utility S12).
-   * `payeeMemo`, when given, is the note as
-   * the supplier reads the leg (a utility's `power: 12.4 kWh at the general
-   * store` against its customer's `Terminus Power: …`); omitted, both sides
-   * read `memo`.
+   * A `utility` leg's `memo` is one neutral body (`12.4 kWh at the general
+   * store`) that each side reads with its own prefix
+   * (`LedgerEntry.memoFor`).
    */
   public static async payTerms(
     shopAccountId: string,
@@ -224,9 +223,8 @@ export class BankingApi {
     amount: Money,
     memo: string,
     category: "terms" | "utility" = "terms",
-    payeeMemo = "",
   ): Promise<string> {
-    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category, payeeMemo);
+    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category);
   }
 
   /**

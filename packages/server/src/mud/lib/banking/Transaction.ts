@@ -39,13 +39,6 @@ export interface LedgerLeg {
   category?: PnlCategory;
   /** Free-text note for the row. */
   memo?: string;
-  /**
-   * The note as the PAYEE reads it, where the two sides word one leg
-   * differently (a utility's `power: 12.4 kWh at the general store` against
-   * its customer's `Terminus Power: 12.4 kWh at …`); omitted, both read
-   * {@link memo}.
-   */
-  payeeMemo?: string;
 }
 
 /**

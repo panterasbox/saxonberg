@@ -71,7 +71,7 @@ export default class HouseBookController extends HouseControllerBase<CommandMode
   private async powerLegs(accountKey: string): Promise<string[]> {
     const account = await BankingApi.primaryAccountIdOf(accountKey);
     if (!account) return [];
-    return (await BankingApi.latestDayOf(account, "utility")).map((e) => e.bookLineFor(account));
+    return Promise.all((await BankingApi.latestDayOf(account, "utility")).map((e) => e.bookLineFor(account)));
   }
 
   /**

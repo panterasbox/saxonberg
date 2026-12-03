@@ -33,6 +33,7 @@ import { DocumentApi } from '@saxonberg/server/mud/api/document';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import { ContractApi } from '@saxonberg/server/mud/api/contract';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
@@ -211,15 +212,21 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     expect(v.enrolled).toBe(false);
   });
 
-  it('⭐ a credit the utility could not cover is carried, and the meter says so', async () => {
+  it('⭐ a credit the utility could not cover is owed — an arrears row the other way — and the meter says so', async () => {
     const l = ledger();
-    utility();
+    const u = utility();
     await shop(l);
+    const owed = vi.spyOn(ContractApi, 'arrearsOwed').mockResolvedValue(null);
     const before = await l.meterFor(giver(), here(SHOP));
     expect(before.ok && before.facts.credit).toBeNull();
-    l.bookOf(STORE)!.setCreditCarriedMinor(6);
+    // ⭐ Read from the row (the utility the debtor, this premises the origin), never the book.
+    owed.mockImplementation(async (debtor: string, origin: string) =>
+      debtor === u.getAccountPath() && origin === STORE ? { contractId: 'c1', owedMinor: 6 } : null,
+    );
     const answer = await l.meterFor(giver(), here(SHOP));
     expect(answer.ok && answer.facts.credit).toBe('0.06 zorkmids');
+    expect(Object.keys(l.bookOf(STORE)!.toData())).not.toContain('creditCarriedMinor');
+    expect(Object.keys(l.bookOf(STORE)!.toData())).not.toContain('arrears');
   });
 
   it('⭐ one pen with the utility: the cost is shown and not billed', async () => {

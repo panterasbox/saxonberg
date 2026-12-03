@@ -46,15 +46,18 @@ invariants:
     lives only in `bank_ledger`; the row is the claim, and the readable
     paper is an `instrument` document under each party's own branch.
   - >-
-    ⭐ An `arrears` row (power-utility D12) is a utility bill the debtor's
-    account could not cover: `issuer` the debtor (a person, or a house),
-    `holder` the utility, `origin` the premises extent it was drawn at,
-    `memo` the premises' name as its lines read it (*the general store*).
-    No rate, no security, no default horizon, and it is never a repayment
-    share of an inflow: it is collected WHOLE, at the next midnight the
-    debtor's account covers it, and an unpaid day adds to the open row for
-    that premises rather than opening a second. It is on the record a
-    lender reads, and nothing is ever taken for it (stewardship Law 2).
+    ⭐ An `arrears` row (power-utility D12) is money a utility's settle
+    could not move, and it runs EITHER WAY: a bill the premises holder's
+    account could not cover (`issuer` the holder — a person, or a house —
+    and `holder` the utility), or a demand-response credit the utility's
+    account could not cover (`issuer` the utility, `holder` the premises
+    holder). `origin` is the premises extent; its name is read from it
+    when the row is read, never stored. No rate, no security, no default
+    horizon, and it is never a repayment share of an inflow: it is
+    collected WHOLE, at the next midnight the debtor's account covers it,
+    and an unpaid day adds to the open row for that premises rather than
+    opening a second. It is on the record a lender reads, and nothing is
+    ever taken for it (stewardship Law 2).
   - >-
     A loan has no due date. Default is REVEALED on read: no inflows to the
     borrower's account for the Schedule's horizon while a balance is

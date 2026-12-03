@@ -113,6 +113,12 @@ export interface GridPowered extends Powered {
    * the supply does (what is asked of a feeder is what it is short of).
    */
   wantsPower(): boolean;
+  /**
+   * @hook Is it plugged into the place it stands in — a load on that
+   * premises' meter at all? A fixture always is; a charger only while it
+   * rests in a place (not carried, bagged or on a shop's shelf).
+   */
+  isPluggedIn(): boolean;
   /** @hook How hard it is working while it runs, 0…1 (a thermostat's duty). */
   drawDuty(): number;
   /** The premises' posture ceiling, W (0 off the grid). */
@@ -250,6 +256,11 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** @hook A thing with no switch wants power whenever it is plugged in. */
     public wantsPower(): boolean {
+      return true;
+    }
+
+    /** @hook Wired in where it stands: every grid appliance but the portable ones. */
+    public isPluggedIn(): boolean {
       return true;
     }
 

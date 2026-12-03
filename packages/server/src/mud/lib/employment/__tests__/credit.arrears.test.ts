@@ -15,6 +15,7 @@ import { ContractApi } from "../../../api/contract";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import {
   installBankingHarness,
+  seedRow,
   teardownBankingHarness,
 } from "../../banking/__tests__/banking-test-harness";
 
@@ -23,18 +24,20 @@ const UTILITY = "/test/power/idea/Utility/power";
 const STORE = "/test/power/store";
 const MILL = "/test/power/mill";
 
-const spec = (amountMinor: number, origin = STORE, memo = "the general store") => ({
+const spec = (amountMinor: number, origin = STORE) => ({
   debtorKey: ALICE,
   debtorKind: "player" as const,
   creditorKey: UTILITY,
   origin,
   amountMinor,
-  memo,
 });
 
 beforeEach(() => {
   installV1QuantityMarshallers();
   installBankingHarness();
+  // ⭐ The premises is a zone with a name: the row's lines name it from its
+  // origin when read (nothing about it is stored on the row).
+  seedRow({ path: STORE, class: "/platform/idea/FolderZone", data: { name: "The General Store" } });
 });
 afterEach(() => {
   teardownBankingHarness();
@@ -50,6 +53,27 @@ describe("⭐ arrears — a contracts instrument (D12)", () => {
     expect(owes.map((l) => [l.kind, l.words])).toEqual([["arrears", "arrears: the general store, 2.06"]]);
     const holds = (await ContractApi.instrumentsOf(UTILITY)).filter((l) => l.role === "holds");
     expect(holds.map((l) => l.words)).toEqual(["arrears: the general store, 2.06"]);
+  });
+
+  it("⭐ a row runs either way: a credit the utility could not pay, the utility the debtor", async () => {
+    const id = await ContractApi.writeArrears({
+      debtorKey: UTILITY,
+      debtorKind: "business",
+      creditorKey: ALICE,
+      creditorKind: "player",
+      origin: STORE,
+      amountMinor: 6,
+    });
+    expect(await ContractApi.arrearsOwed(UTILITY, STORE)).toEqual({ contractId: id, owedMinor: 6 });
+    expect(await ContractApi.arrearsOwed(ALICE, STORE)).toBeNull();
+    const holds = (await ContractApi.instrumentsOf(ALICE)).filter((l) => l.role === "holds");
+    expect(holds.map((l) => l.words)).toEqual(["arrears: the general store, 0.06"]);
+  });
+
+  it("an origin nothing stands at is named by its leaf", async () => {
+    await ContractApi.writeArrears(spec(100, MILL));
+    const owes = (await ContractApi.instrumentsOf(ALICE)).filter((l) => l.role === "owes");
+    expect(owes.map((l) => l.words)).toEqual(["arrears: mill, 1.00"]);
   });
 
   it("⭐ an unpaid day adds to the open row for that premises — one row, collected whole", async () => {

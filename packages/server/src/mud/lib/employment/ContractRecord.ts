@@ -88,7 +88,6 @@ export class ContractRecord extends Document {
     terms: { persistent: true },
     owedMinor: { persistent: true },
     owedStampS: { persistent: true },
-    memo: { persistent: true },
   };
 
   /**
@@ -115,12 +114,6 @@ export class ContractRecord extends Document {
   owedMinor = 0;
   /** The game-second `owedMinor` was last accrued to. */
   owedStampS = 0;
-  /**
-   * What an `arrears` row is for, in words — the premises as its lines
-   * read it (*the general store*; power-utility D12). `""` on every other
-   * kind.
-   */
-  memo = "";
 
   /**
    * ⭐ Game-seconds of watch the claimant has accrued on this contract
