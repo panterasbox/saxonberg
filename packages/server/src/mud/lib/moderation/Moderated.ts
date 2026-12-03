@@ -100,7 +100,7 @@ export interface Moderated {
   /**
    * ⭐ May this expression leave? `null` means go; otherwise the refusal —
    * the notice of the act in force (what, which rule, which seat, until
-   * when, how to appeal). Asked by the producer before anything is sent;
+   * when, how to contest it in the court). Asked by the producer before anything is sent;
    * the producer throws or returns it, and nothing reaches anyone.
    */
   expressionRefusal(expr: Expression): Refusal | null;

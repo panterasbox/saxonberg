@@ -157,7 +157,8 @@ export const RESET_DISPOSITIONS: Readonly<
     verb: 'keep',
     because:
       'a nightly reset must never lift a ban, unmute anyone or lose a ' +
-      'report or an appeal; the record is the realm\'s, not the day\'s',
+      'report or a court\'s entry; the record is the realm\'s, not the ' +
+      'day\'s',
   },
   [Collections.OfficeHolders]: { verb: 'wipe' },
   [Collections.PackInstalls]: {

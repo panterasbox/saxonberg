@@ -6,5 +6,5 @@ facts:
   what: text
   rule: text
   proposed: text
-says: "A moderator asked the court to make your hold a sentence: case {{ case }} — {{ what }}, {{ rule }}; proposed: {{ proposed }}.\nAccept it (`court plead {{ case }}`) or contest it (`court contest {{ case }} <your statement>`). The hold stands meanwhile."
+says: "A moderator asked the court to make your hold a sentence: case {{ case }} — {{ what }}, {{ rule }}; proposed: {{ proposed }}.\nAccept it (`court plead {{ case }}`) or contest it (`court contest {{ case }} &lt;your statement&gt;`). The hold stands meanwhile."
 topic: system

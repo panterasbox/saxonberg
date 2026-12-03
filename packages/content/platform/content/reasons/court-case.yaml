@@ -2,7 +2,11 @@
 # ("Case 7 — Bea, muted in help (rule 1) by a constable. Contested."), the
 # proposal and the hold's end ("Proposed: 30 days. The hold ends in 2
 # days."), and the evidence's head ("Evidence:" — or "Evidence: no line
-# cited." when the act named none). The evidence lines follow, one row each.
+# cited." when the act named none). The evidence lines follow, one row each,
+# then the statement and the advisory jury (their own rows). A pleaded case:
+# "... Pleaded." then "Proposed: 14 days. Sentence entered: 14 days."; a
+# decided one: "... Decided: varied to 7 days."; a lapsed one: "... Lapsed:
+# the hold ended before the court decided."
 facts:
   case: number
   who: text
@@ -13,5 +17,7 @@ facts:
   proposed: text?
   ends: text?
   cited: number
-says: "Case {{ case }} — {{ who }}, {{ what }} ({{ rule }}) by {{ seat }}. {% if state == 'lapsed' %}Lapsed: the hold ended before the court decided.{% elsif state == 'contested' %}Contested.{% else %}Filed.{% endif %}{% if proposed or ends %}\n{% if proposed %}Proposed: {{ proposed }}.{% if ends %} {% endif %}{% endif %}{% if ends %}The hold ends in {{ ends }}.{% endif %}{% endif %}\nEvidence:{% if cited == 0 %} no line cited.{% endif %}"
+  sentence: text?
+  verdict: text?
+says: "Case {{ case }} — {{ who }}, {{ what }} ({{ rule }}) by {{ seat }}. {% if state == 'lapsed' %}Lapsed: the hold ended before the court decided.{% elsif state == 'contested' %}Contested.{% elsif state == 'pleaded' %}Pleaded.{% elsif state == 'decided' %}Decided: {{ verdict }}.{% else %}Filed.{% endif %}{% if proposed or ends or sentence %}\n{% if proposed %}Proposed: {{ proposed }}.{% if ends or sentence %} {% endif %}{% endif %}{% if sentence %}Sentence entered: {{ sentence }}.{% elsif ends %}The hold ends in {{ ends }}.{% endif %}{% endif %}\nEvidence:{% if cited == 0 %} no line cited.{% endif %}"
 topic: system

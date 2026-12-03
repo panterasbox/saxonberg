@@ -1,7 +1,7 @@
 /**
  * ModQueueController — bare `mod`, `mod queue` and `mod entry <#>` — the
- * queue a seat works: the open reports, automod flags and appeals inside
- * its reach; with a number, that one entry and the lines its reporter was
+ * queue a seat works: the open reports and automod flags inside its
+ * reach; with a number, that one entry and the lines its reporter was
  * delivered (moderation-go-live W5, D14; under the `mod` noun since W11).
  *
  * And automod's release, an option on the one entry (W6): `mod entry <#>
@@ -72,25 +72,22 @@ export default class ModQueueController extends CommandController<QueueModel> {
   private static head(row: QueueRow): string {
     const rule = row.rule === null ? 'no rule cited' : `rule ${row.rule}`;
     const bits = [`#${row.entry}`, ModQueueController.clock(row.at), row.kind, `about ${row.about}`, `in ${row.where}`, rule];
-    if (row.kind === 'appeal') bits.push(`of entry ${row.refers}`, `awaiting ${row.awaiting}`);
-    if (row.kind !== 'appeal' && row.evidence.length > 0) bits.push(`${row.evidence.length} line(s) attached`);
+    if (row.evidence.length > 0) bits.push(`${row.evidence.length} line(s) attached`);
     if (!row.open) bits.push('answered');
     return bits.join(' · ');
   }
 
-  /** The note, the act appealed, and the lines attached. */
+  /** The note and the lines attached. */
   private static detail(row: QueueRow): string[] {
     const out: string[] = [];
     if (row.note) out.push(`Note: ${row.note}`);
-    if (row.appealed) out.push(`Appealed: ${row.appealed}.`);
-    if (row.kind === 'appeal') out.push('No seat may decide an appeal of its own act; this one awaits a second reviewer.');
     if (row.evidence.length > 0) {
       out.push('Delivered to the reporter:');
       for (const e of row.evidence) out.push(`  ${ModQueueController.clock(e.at)}  ${Mml.stripTags(e.body)}`);
-    } else if (row.kind !== 'appeal') {
+    } else {
       out.push('No lines attached.');
     }
-    if (row.open && row.kind !== 'appeal') {
+    if (row.open) {
       out.push(`Act on it: \`mod mute --report ${row.entry}\` (or eject, ban, delete); close it: \`mod dismiss ${row.entry}\`.`);
       if (row.held !== null) out.push(`Held line: ${row.held} — \`mod entry ${row.entry} --release\` runs it again as its speaker.`);
     }

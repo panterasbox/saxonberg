@@ -13,6 +13,16 @@
  *     from them (G4);
  *   - the lapse, reconciled on read under the sanction clock (D6).
  *
+ * W2 — plead, contest, decide; the jury; the notices; the appeal retires:
+ *
+ *   - every refusal of the three acts;
+ *   - a plea enters the proposal, with no poll and no hearing;
+ *   - uphold, lift and vary through the fold (D2, D3), the jury's poll
+ *     closed and its totals recorded as advice;
+ *   - a no-show decided on the record; `--entry` files and contests (D5);
+ *   - the told-once marks: online at once, offline at entry, at the door;
+ *   - the open appeals adopted once (D9).
+ *
  * ⚠ Paths are synthetic (`/test/**`): a kernel test must not name shipped
  * content (`lint:test-content`).
  */
@@ -29,6 +39,7 @@ import { DocumentApi } from '../document';
 import { ExecutionContextApi } from '../execution-context';
 import { ModerationApi, type ActDone, type LogRow } from '../moderation';
 import { CourtApi, type CaseView, type DocketRow } from '../court';
+import { PollApi, type PollRow } from '../poll';
 import { RecordApi } from '../record';
 import { MessageApi } from '../message';
 import { ReactionApi } from '../reaction';
@@ -53,6 +64,10 @@ import { ContainableMixin } from '../../lib/spatial/Containable';
 import { NamedMixin } from '../../lib/description/Named';
 import type { User } from '../../lib/identity/User';
 import type { MessageFrame } from '@saxonberg/types';
+import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { parse as parseYaml } from 'yaml';
 
 const REALM_ORG = '/test/idea/constabulary';
 const MIN = 60_000;
@@ -135,8 +150,14 @@ function installStore(): void {
     },
   );
   const findById = vi.fn(async (collection: string, id: string) => col(collection).find((d) => d._id === id) ?? null);
+  const deleteMany = vi.fn(async (collection: string, filter: Record<string, unknown>) => {
+    const arr = col(collection);
+    const keep = arr.filter((d) => !matches(d, filter));
+    store.set(collection, keep);
+    return arr.length - keep.length;
+  });
   vi.spyOn(PersistenceManager, 'get').mockReturnValue(
-    withSaveMany({ save, find, findById, delete: vi.fn(), isConnected: () => true }) as unknown as PersistenceManager,
+    withSaveMany({ save, find, findById, deleteMany, delete: vi.fn(), isConnected: () => true }) as unknown as PersistenceManager,
   );
   Document.setMarshallerResolver(() => undefined, async () => undefined);
 }
@@ -148,6 +169,7 @@ let constable: Person;
 let bea: Body;
 let cal: Body;
 let ended: string[];
+let online: Stuff[];
 
 const GRANT = { acts: ['delete', 'mute', 'eject', 'ban'], levels: ['character', 'account', 'network'] };
 const beaSubject = { key: 'account:bea', playerId: 'bea-1', name: 'Bea' };
@@ -209,6 +231,9 @@ beforeEach(async () => {
   vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (s) => s === founder);
   vi.spyOn(DocumentApi, 'read').mockImplementation(async () => conduct);
   vi.spyOn(PlayerApi, 'avatarsOfUser').mockImplementation(((id: string) => (id === 'bea' ? [bea] : id === 'cal' ? [cal] : [])) as never);
+  // Signed in now: a notice is told at once only to a body someone is reading.
+  online = [bea, cal];
+  vi.spyOn(PlayerApi, 'connectedAvatars').mockImplementation((() => online) as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) =>
     id === bea.getPlayerId() ? bea : id === cal.getPlayerId() ? cal : undefined) as never);
   vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, unknown>) => ({
@@ -433,7 +458,8 @@ describe('the projection — who is named, which lines are shown (G3, G4)', () =
     expect(view).toMatchObject({ seat: 'a constable', state: 'filed', proposed: '30 days' });
     for (const typed of ['9', 'seven']) {
       const refused = await as(cal, () => CourtApi.caseOf(typed));
-      expect((refused as Refusal).reason).toBe('no-such-name');
+      expect((refused as Refusal).reason).toBe('court-no-such-case');
+      expect((refused as Refusal).facts).toEqual({ case: typed });
     }
   });
 });
@@ -442,6 +468,7 @@ describe('the lapse — reconciled on read (D6)', () => {
   it('⭐ a case whose hold ends undecided lapses at the next read: off the docket, on the record, both told once', async () => {
     const done = await muteWithProposal();
     const moderatorBody = makeStuffAtPath(() => new Body(), '/test/agent/constable-body');
+    online.push(moderatorBody);
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) =>
       id === col('moderation_events')[0]!.actorPlayerId ? moderatorBody : id === bea.getPlayerId() ? bea : undefined) as never);
     expect(await as(cal, () => CourtApi.docket())).toHaveLength(1);
@@ -463,5 +490,225 @@ describe('the lapse — reconciled on read (D6)', () => {
     const line = log.find((r) => r.act === 'court');
     expect(line?.line).toBe('case 1 · rule 1 · a constable · lapsed');
     expect(JSON.stringify(log)).not.toMatch(/Bea|bea/);
+  });
+});
+
+/* ─────────────────────────── W2 ─────────────────────────── */
+
+describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
+  let juror: Body;
+  let modBody: Body;
+
+  beforeEach(() => {
+    juror = makeStuffAtPath(() => new Body(), '/test/agent/juror-body');
+    juror.account = 'founder';
+    juror.setName('Founder');
+    modBody = makeStuffAtPath(() => new Body(), '/test/agent/constable-body');
+    modBody.account = 'iffy';
+    vi.mocked(CompactApi.inJuryPool).mockImplementation(async (s) => s === founder || s === juror);
+    online = [juror, bea, cal, modBody];
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) =>
+      id === '/test/agent/constable' ? modBody : id === bea.getPlayerId() ? bea : id === cal.getPlayerId() ? cal : id === juror.getPlayerId() ? juror : undefined) as never);
+  });
+
+  const caseRow = (n = 1): Doc => col('court_cases').find((c) => c.n === n)!;
+  const actRow = (entry: number): Doc => col('moderation_events').find((r) => r.n === entry)!;
+  const courtRows = (): Doc[] => col('moderation_events').filter((r) => r.kind === 'court');
+
+  it('⭐ a contest: the statement on the record, the accused named, the jury\'s poll open with tallies hidden, the moderator and the jury told at once', async () => {
+    await muteWithProposal();
+    const answer = await as(bea, () => CourtApi.contest({ words: '1 I was quoting the bill back at him.' }));
+    expect(answer).toEqual({ case: 1, entry: null });
+    expect(caseRow()).toMatchObject({ state: 'contested', statement: 'I was quoting the bill back at him.', poll: 1, toldModerator: ['contest'] });
+    expect(caseRow().toldJury).toEqual(['/test/agent/juror-body']);
+    expect(heard(modBody)).toContain('court-notice-contested');
+    expect(heard(modBody)).toContain('"who":"Bea"');
+    expect(heard(juror)).toContain('court-notice-jury');
+    const polls = (await as(cal, () => PollApi.list())) as PollRow[];
+    expect(polls).toEqual([expect.objectContaining({ poll: 1, question: 'Case 1 — uphold, lift, or vary?', jury: true, case: 1, tally: null })]);
+    const third = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
+    expect(third).toMatchObject({ who: 'Bea', state: 'contested', statement: 'I was quoting the bill back at him.', poll: 1, advice: null });
+    expect(((await as(cal, () => CourtApi.docket())) as DocketRow[])[0]!.who).toBe('Bea');
+  });
+
+  it('the contest\'s refusals: no statement, not yours, twice, no such case', async () => {
+    await muteWithProposal();
+    expect(((await as(bea, () => CourtApi.contest({ words: '1' }))) as Refusal).reason).toBe('court-needs-statement');
+    expect(((await as(cal, () => CourtApi.contest({ words: '1 not me' }))) as Refusal).reason).toBe('court-not-yours');
+    expect(((await as(bea, () => CourtApi.contest({ words: '9 why' }))) as Refusal).facts).toEqual({ case: '9' });
+    await as(bea, () => CourtApi.contest({ words: '1 because' }));
+    const twice = (await as(bea, () => CourtApi.contest({ words: '1 again' }))) as Refusal;
+    expect([twice.reason, twice.facts]).toEqual(['court-already-contested', { case: 1 }]);
+    expect(((await as(bea, () => CourtApi.plead('1'))) as Refusal).reason).toBe('court-already-contested');
+    expect(col('polls')).toHaveLength(1);
+  });
+
+  it('⭐ a plea enters the proposal (D3: from when the act was recorded), with no poll; the moderator is told', async () => {
+    const done = await muteWithProposal();
+    expect(((await as(cal, () => CourtApi.plead('1'))) as Refusal).reason).toBe('court-not-yours');
+    const plea = await as(bea, () => CourtApi.plead('1'));
+    expect(plea).toEqual({ case: 1, sentence: 'muted in the realm for 30 days' });
+    expect(caseRow()).toMatchObject({ state: 'pleaded', poll: null, toldModerator: ['plea'], toldOutcome: true });
+    expect(col('polls')).toHaveLength(0);
+    const at = actRow(done.entry).at as number;
+    expect(courtRows()[0]).toMatchObject({ refers: done.entry, court: { case: 1, outcome: 'pleaded' }, change: { until: at + 30 * DAY, class: 'sentence' } });
+    expect(heard(modBody)).toContain('court-notice-pleaded');
+    const view = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
+    expect(view).toMatchObject({ who: 'a player', state: 'pleaded', sentence: '30 days', statement: null });
+    const again = (await as(bea, () => CourtApi.plead('1'))) as Refusal;
+    expect([again.reason, again.facts.state, again.facts.sentence]).toEqual(['court-already-decided', 'pleaded', 'muted in the realm for 30 days']);
+  });
+
+  it('⭐ vary: only the jury pool; the sentence counts from the act; the poll closes and its totals are the advice; both told', async () => {
+    const done = await muteWithProposal();
+    await as(bea, () => CourtApi.contest({ words: '1 a quote' }));
+    expect(((await as(bea, () => CourtApi.decide('1', 'uphold'))) as Refusal).reason).toBe('court-only-jury');
+    // One ballot for *lift* (the poll's own tests cover who may vote).
+    col('poll_ballots').push({ poll: 1, voter: 'v-cal', answer: 2 });
+    expect(((await as(juror, () => CourtApi.decide('1', 'vary'))) as Refusal).reason).toBe('court-vary-needs-duration');
+    expect(((await as(juror, () => CourtApi.decide('1', 'vary', 'soon'))) as Refusal).reason).toBe('court-vary-needs-duration');
+    expect(((await as(juror, () => CourtApi.decide('1', 'pardon'))) as Refusal).reason).toBe('court-verdict-word');
+    const verdict = await as(juror, () => CourtApi.decide('1', 'vary', '7d'));
+    expect(verdict).toEqual({ case: 1, verdict: 'varied to 7 days', advice: 'uphold 0 · lift 1 · vary 0' });
+    const at = actRow(done.entry).at as number;
+    expect(courtRows()[0]).toMatchObject({ court: { case: 1, outcome: 'varied' }, change: { until: at + 7 * DAY, class: 'sentence' } });
+    expect(caseRow()).toMatchObject({ state: 'decided', verdict: { outcome: 'varied', span: 7 * DAY, by: '/test/agent/juror-body', advice: 'uphold 0 · lift 1 · vary 0' }, toldOutcome: true });
+    expect(caseRow().toldModerator).toEqual(['contest', 'verdict']);
+    expect(heard(bea)).toContain('"whose":"your","what":"mute in the realm","verdict":"varied to 7 days"');
+    expect(heard(modBody)).toContain('"whose":"the"');
+    expect((await as(cal, () => PollApi.one('1'))) as PollRow).toMatchObject({ state: 'closed', tally: 'uphold 0 · lift 1 · vary 0' });
+    const view = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
+    expect(view).toMatchObject({ state: 'decided', verdict: 'varied to 7 days', advice: 'uphold 0 · lift 1 · vary 0' });
+    const twice = (await as(juror, () => CourtApi.decide('1', 'uphold'))) as Refusal;
+    expect([twice.reason, twice.facts.verdict]).toEqual(['court-already-decided', 'varied to 7 days']);
+  });
+
+  it('⭐ --entry files and contests a plain hold (D5); lift ends it now', async () => {
+    const hold = (await as(constable, () =>
+      ModerationApi.act({ act: 'ban', subject: beaSubject, node: 'realm', duration: '1d', rule: 2 }),
+    )) as ActDone;
+    expect(((await as(cal, () => CourtApi.contest({ words: 'not mine', entry: hold.entry }))) as Refusal).reason).toBe('court-not-your-hold');
+    const contested = await as(bea, () => CourtApi.contest({ words: 'that was my brother', entry: hold.entry }));
+    expect(contested).toEqual({ case: 1, entry: hold.entry });
+    expect(caseRow()).toMatchObject({ filedBy: 'accused', proposal: null, state: 'contested', statement: 'that was my brother' });
+    // D5: the same entry again names its case.
+    const again = (await as(bea, () => CourtApi.contest({ words: 'again', entry: hold.entry }))) as Refusal;
+    expect([again.reason, again.facts]).toEqual(['court-already-contested', { case: 1 }]);
+    expect(await as(juror, () => CourtApi.decide('1', 'lift'))).toEqual({ case: 1, verdict: 'lifted', advice: 'uphold 0 · lift 0 · vary 0' });
+    expect(courtRows()[0]).toMatchObject({ change: { lift: true } });
+    const facts = await asCourt(bea, () => ModerationApi.holdFacts(hold.entry));
+    expect((facts as { inForce: boolean }).inForce).toBe(false);
+  });
+
+  it('⭐ uphold a plain hold keeps its end and makes it a sentence; a no-show is decided on the record', async () => {
+    const hold = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '2d' }))) as ActDone;
+    await as(bea, () => CourtApi.contest({ words: 'no', entry: hold.entry }));
+    expect((await as(juror, () => CourtApi.decide('1', 'uphold'))) as { verdict: string }).toMatchObject({ verdict: 'upheld at 2 days' });
+    expect(courtRows()[0]).toMatchObject({ change: { class: 'sentence' } });
+    const facts = (await asCourt(bea, () => ModerationApi.holdFacts(hold.entry))) as { class: string; until: number };
+    expect(facts).toMatchObject({ class: 'sentence', until: hold.until });
+    // Case 2: filed, never contested — decided on the record, with no jury.
+    await muteWithProposal();
+    expect(await as(juror, () => CourtApi.decide('2', 'uphold'))).toEqual({ case: 2, verdict: 'upheld at 30 days', advice: null });
+  });
+
+  it('⭐ told once: offline at the next entry, marked; never twice — and the jury pool at entry', async () => {
+    // ⚠ Bea's body is still in the world (held after its connection
+    // dropped) but nobody is signed in to read it: owed, not told.
+    online = [];
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) => (id === juror.getPlayerId() ? juror : undefined)) as never);
+    vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((st: Stuff) => st instanceof Body) as never);
+    await muteWithProposal();
+    expect(caseRow()).toMatchObject({ toldFiled: false });
+    const owed = await as(bea, () => CourtApi.owedNotices('account:bea', bea.getPlayerId()));
+    expect(owed.map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('court-notice-filed')]);
+    expect(caseRow().toldFiled).toBe(true);
+    expect(await as(bea, () => CourtApi.owedNotices('account:bea', bea.getPlayerId()))).toEqual([]);
+    await as(bea, () => CourtApi.contest({ words: '1 because' }));
+    const jury = await as(juror, () => CourtApi.owedNotices('account:founder', juror.getPlayerId()));
+    expect(jury.map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('court-notice-jury')]);
+    expect(await as(juror, () => CourtApi.owedNotices('account:founder', juror.getPlayerId()))).toEqual([]);
+    // ⛔ A body asks only for itself.
+    await expect(as(cal, async () => CourtApi.owedNotices('account:bea', cal.getPlayerId()))).rejects.toThrow(/denied/);
+  });
+
+  it('⭐ at the door: an account the ban holds is told the outcome once', async () => {
+    vi.mocked(PlayerApi.avatarsOfUser).mockImplementation((() => []) as never);
+    await muteWithProposal();
+    await as(bea, () => CourtApi.contest({ words: '1 because' }));
+    await as(juror, () => CourtApi.decide('1', 'lift'));
+    const interactive = { getUser: () => ({ _id: 'bea' }) } as unknown as Interactive;
+    const login = makeStuff(() => new Login(interactive));
+    const atDoor = (): Promise<Mml[]> =>
+      ExecutionContextApi.runRoot(login, 'test', () => CourtApi.owedNotices('account:bea', null), { acting: { system: 'test' } });
+    expect((await atDoor()).map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('"verdict":"lifted"')]);
+    expect(await atDoor()).toEqual([]);
+  });
+});
+
+describe('W2 — the appeals adopted (D9)', () => {
+  it('⭐ an appeal of an act in force becomes a contested case; one of an act that ended, a lapsed one — once', async () => {
+    const live = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '3d' }))) as ActDone;
+    const short = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '1h' }))) as ActDone;
+    for (const [n, refers] of [[900, live.entry], [901, short.entry]] as const) {
+      col('moderation_events').push({ n, at: Date.now(), kind: 'appeal', refers, subjectKey: 'account:bea', node: 'realm', note: 'a quote' });
+    }
+    // A fresh logic singleton is a fresh process: adoption runs on first use.
+    StuffApi.clearAll();
+    await ModerationApi.setClockOffsetForTest(2 * 60 * MIN);
+    expect((await as(cal, () => CourtApi.docket())).map((r) => [r.case, r.state])).toEqual([[1, 'contested']]);
+    const cases = col('court_cases');
+    expect(cases.map((c) => [c.entry, c.state, c.fromAppeal, c.statement])).toEqual([
+      [live.entry, 'contested', 900, 'a quote'],
+      [short.entry, 'lapsed', 901, null],
+    ]);
+    expect(col('polls')).toHaveLength(1);
+    await as(cal, () => CourtApi.docket());
+    StuffApi.clearAll();
+    await ModerationApi.setClockOffsetForTest(2 * 60 * MIN);
+    await as(cal, () => CourtApi.docket());
+    expect(col('court_cases')).toHaveLength(2);
+  });
+});
+
+/** ⭐ A shipped reason row, worded as the game words it — so a test asserts the transcript's words. */
+function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string {
+  const file = fileURLToPath(new URL(`../../../../../content/platform/content/reasons/${code}.yaml`, import.meta.url));
+  const data = parseYaml(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  return Mml.flatten(makeStuff(() => new ReasonCatalogue()).parse(data, `/platform/reasons/${code}`).say(facts).toString());
+}
+
+describe("W2 — the rows say the requirements' transcript", () => {
+  const statement = 'I was quoting the bill back at him, read the line before it.';
+  it.each([
+    ['court-contested', { case: 7 }, 'Contested. Your statement is on the record; the court will decide case 7.'],
+    ['court-contested-entry', { entry: 38, case: 8 }, 'Contested your hold (entry 38): case 8. Your statement is on the record.'],
+    ['court-pleaded', { case: 9, sentence: 'banned from the plaza for 14 days' }, 'Accepted. Case 9 is closed and the sentence entered: banned from the plaza for 14 days.'],
+    ['court-decided', { case: 7, verdict: 'varied to 7 days', advice: 'uphold 5 · lift 9 · vary 3' }, 'Case 7 decided: varied to 7 days. The advisory jury said: uphold 5 · lift 9 · vary 3.'],
+    ['court-notice-decided', { case: 7, whose: 'your', what: 'mute in help', verdict: 'varied to 7 days' }, 'The court decided case 7: your mute in help is varied to 7 days.'],
+    ['court-notice-decided', { case: 7, whose: 'the', what: 'mute in help', verdict: 'varied to 7 days' }, 'The court decided case 7: the mute in help is varied to 7 days.'],
+    ['court-notice-pleaded', { case: 9, who: 'Cal', sentence: 'banned from the plaza for 14 days' }, 'Case 9: Cal accepted the proposed sentence — banned from the plaza for 14 days.'],
+    ['court-notice-contested', { case: 7, who: 'Bea' }, 'Case 7: Bea contested; the court will decide.'],
+    ['court-notice-jury', { case: 7 }, 'Case 7 is contested and awaits the court: `court case 7`.'],
+    ['court-notice-lapsed', { case: 8 }, 'Case 8 lapsed: the hold ended before the court decided.'],
+    ['court-notice-filed', { case: 7, what: 'muted in help', rule: 'rule 1', proposed: '30 days' }, 'A moderator asked the court to make your hold a sentence: case 7 — muted in help, rule 1; proposed: 30 days.\nAccept it (`court plead 7`) or contest it (`court contest 7 <your statement>`). The hold stands meanwhile.'],
+    ['court-only-jury', {}, 'Only the jury pool decides a case.'],
+    ['court-not-yours', { case: 7 }, "Case 7 isn't yours."],
+    ['court-already-contested', { case: 7 }, 'Case 7 is already contested.'],
+    ['court-already-decided', { case: 7, state: 'decided', verdict: 'varied to 7 days', sentence: '' }, 'Case 7 was decided: varied to 7 days.'],
+    ['court-not-your-hold', { entry: 12 }, "Entry 12 isn't a hold on your account."],
+    ['court-needs-statement', { case: 7 }, 'Say why: `court contest 7 <your statement>`.'],
+    ['court-vary-needs-duration', { case: 7 }, 'Vary to what? `court decide 7 vary <duration>`.'],
+    ['court-case-statement', { who: 'Bea', statement }, `Statement (Bea): "${statement}"`],
+    ['court-case-jury', { poll: 3 }, 'Advisory jury: poll 3, open — tallies hidden until it closes.'],
+    ['court-case-jury', { poll: 3, advice: 'uphold 5 · lift 9 · vary 3' }, 'Advisory jury: poll 3, closed — uphold 5 · lift 9 · vary 3.'],
+    ['court-case', { case: 9, who: 'a player', what: 'banned from the plaza', rule: 'rule 2', seat: 'a constable', state: 'pleaded', proposed: '14 days', sentence: '14 days', cited: 0 }, 'Case 9 — a player, banned from the plaza (rule 2) by a constable. Pleaded.\nProposed: 14 days. Sentence entered: 14 days.\nEvidence: no line cited.'],
+    ['court-case', { case: 7, who: 'Bea', what: 'muted in help', rule: 'rule 1', seat: 'a constable', state: 'decided', verdict: 'varied to 7 days', proposed: '30 days', cited: 1 }, 'Case 7 — Bea, muted in help (rule 1) by a constable. Decided: varied to 7 days.\nProposed: 30 days.\nEvidence:'],
+    ['court-no-such-case', { case: '9' }, 'There is no case 9.'],
+    ['court-filed', { proposed: 'permanent', case: 7 }, 'Asked the court for a permanent sentence: case 7.'],
+    ['court-filed', { proposed: '30 days', case: 7 }, 'Asked the court for 30 days: case 7.'],
+    ['moderation-muted', { where: 'help', seat: 'a constable', rule: 'rule 1', until: 'for 3 days more', entry: 41 }, 'You are muted in help by a constable (rule 1), for 3 days more. To contest, type `court contest --entry 41 <your statement>`.'],
+  ])('%s', (code, facts, line) => {
+    expect(wordRow(code, facts)).toBe(line);
   });
 });

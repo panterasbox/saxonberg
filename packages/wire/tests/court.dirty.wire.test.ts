@@ -29,10 +29,28 @@
  *   answer, a guest's vote and Iffy ending the founder's poll) and the
  *   poll half of step 10 (`poll vote` on a closed poll).
  *   ⚠ Written, NOT run in W1 (D14).
+ * - **W2** — step 3 (Bea contests case N with a statement: on the record,
+ *   named on the docket, the jury's poll listed with tallies hidden; the
+ *   founder and Iffy told; contesting twice refused), step 4 (Dee and Cal
+ *   vote on the jury's poll, Dee changes hers; tallies still hidden), step 5
+ *   (the founder varies it to 7 days: the verdict with the jury's advice;
+ *   the poll closed with its totals; Bea and Iffy told; Bea's mute now ends
+ *   in 7 days), the court half of step 10 (the refusals; `conduct appeal`
+ *   gone), step 9 made the CONTESTED case it names (Cal contests before the
+ *   hold ends; the jury poll reads closed after the lapse), step 7 (Cal,
+ *   signed out, banned with a proposal; told once at sign-in; pleads: the
+ *   sentence entered, no poll; Bea never reads Cal's name; Iffy told), step
+ *   8 (a plain place ban on Bea contested by `--entry` files its case; the
+ *   founder lifts it and Bea walks back in; `mod eject` takes no
+ *   `--propose`) and the court half of step 15 (`help court`, `help mod`,
+ *   `help conduct`: filing, pleading, contesting, deciding, lapsing — no
+ *   `conduct appeal`).
+ *   ⚠ Written, NOT run in W2 (D14).
  *
  * People: the founder (the jury pool's founding pool of one, the High
  * Constable ex officio, the host), Iffy (a constable, hired from the
- * Moderators' Guild), Bea and Cal (players).
+ * Moderators' Guild), Bea and Cal (players), and Dee (a viewer with an
+ * account — the vote is the account's, whatever it links).
  *
  * ⚠ Every checkpoint asserts the SENTENCE, never only "not refused" (B2).
  *
@@ -41,7 +59,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, SERVER_URL } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, EXITS, SERVER_URL } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -127,6 +145,7 @@ let founder: Session;
 let iffy: Session;
 let bea: Session;
 let cal: Session;
+let dee: Session | undefined;
 let iffyName = '';
 let beaName = '';
 let calName = '';
@@ -144,7 +163,13 @@ const liveBans: number[] = [];
 let caseN = 0;
 let holdN = 0;
 
-suite('the court — W0: the case filed in the act that holds, the docket, one case, the lapse; W1: polls', () => {
+/** Step 3's jury poll, opened by the contest. */
+let juryPoll = 0;
+
+/** The building a place ban holds (the testbed's, as the moderation drive uses). */
+const BUILDING_EXTENT = '/world/testbed/building';
+
+suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, contest, decide, the jury, the notices', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('court-iffy');
@@ -166,7 +191,7 @@ suite('the court — W0: the case filed in the act that holds, the docket, one c
     for (const n of liveMutes) await founder?.cmd(`mod mute --entry ${n} --lift`).catch(() => undefined);
     for (const n of liveBans) await founder?.cmd(`mod ban --entry ${n} --lift`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
-    for (const s of [founder, iffy, bea, cal]) if (s?.isOpen()) s.close();
+    for (const s of [founder, iffy, bea, cal, dee]) if (s?.isOpen()) s.close();
     console.log(`\n── court drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -216,8 +241,124 @@ suite('the court — W0: the case filed in the act that holds, the docket, one c
     expect(third.text, '⛔ a non-party reads no name (G3)').not.toContain(beaName);
 
     const none = await say(cal, 'court case 999999');
-    expect(reasonOf(none.r), JSON.stringify(none.r.notes)).toBe('no-such-name');
+    expect(reasonOf(none.r), JSON.stringify(none.r.notes)).toBe('court-no-such-case');
+    expect(none.text, none.text).toContain('There is no case 999999.');
     note(`2 green: Bea told once at once; her own name and the cited line on case ${caseN}; Cal reads a player`);
+  }, 120_000);
+
+  it('step 3 [instant · player] — Bea contests case N: on the record; Cal now reads *Bea* on the docket; `poll` lists the jury\'s poll, tallies hidden; the founder and Iffy were told', async () => {
+    founder.clearCaptures();
+    iffy.clearCaptures();
+    const statement = 'I was quoting the bill back at him, read the line before it.';
+    const contested = await say(bea, `court contest ${caseN} ${statement}`);
+    expectOk(contested.r);
+    expect(contested.text, contested.text).toContain(
+      `Contested. Your statement is on the record; the court will decide case ${caseN}.`,
+    );
+
+    const docket = await say(cal, 'court');
+    expect(docket.text, docket.text).toMatch(
+      new RegExp(`\\b${caseN} ${beaName} muted in .+, rule 1 · proposed 30 days contested hold ends in (2|3) days`),
+    );
+    const view = await say(cal, `court case ${caseN}`);
+    expect(view.text, view.text).toMatch(new RegExp(`Case ${caseN} — ${beaName}, muted in .+ \\(rule 1\\) by a constable\\. Contested\\.`));
+    expect(view.text, view.text).toContain(`Statement (${beaName}): "${statement}"`);
+    const pollLine = /Advisory jury: poll (\d+), open — tallies hidden until it closes\./.exec(view.text);
+    expect(pollLine, view.text).not.toBeNull();
+    juryPoll = Number(pollLine![1]);
+
+    const polls = await say(cal, 'poll');
+    expect(polls.text, polls.text).toContain(
+      `${juryPoll} Case ${caseN} — uphold, lift, or vary? (advisory jury · tallies hidden until close)`,
+    );
+
+    await founder.listen(1_000).catch(() => '');
+    await iffy.listen(1_000).catch(() => '');
+    expect(heard(founder), heard(founder)).toMatch(
+      new RegExp(`Case ${caseN} is contested and awaits the court: \`?court case ${caseN}\`?\\.`),
+    );
+    expect(heard(iffy), heard(iffy)).toContain(`Case ${caseN}: ${beaName} contested; the court will decide.`);
+
+    const twice = await say(bea, `court contest ${caseN} and again`);
+    expect(reasonOf(twice.r), JSON.stringify(twice.r.notes)).toBe('court-already-contested');
+    expect(twice.text, twice.text).toContain(`Case ${caseN} is already contested.`);
+    note(`3 green: case ${caseN} contested; Bea named on the docket; jury poll ${juryPoll} hidden; the founder and Iffy told`);
+  }, 120_000);
+
+  it('step 4 [instant · player] — Dee and Cal vote on the jury\'s poll; Dee changes hers; `poll` still shows the tallies hidden', async () => {
+    dee = await Session.open(uniqueHandle('court-dee'), { startLocation: PLAZA, accountAgeS: 86_400 });
+    for (const [s, answer] of [[dee, 1], [cal, 3]] as const) {
+      const voted = await say(s, `poll vote ${juryPoll} ${answer}`);
+      expectOk(voted.r);
+      expect(voted.text, voted.text).toContain(`Voted on poll ${juryPoll}. You can change it until it closes.`);
+    }
+    expectOk((await say(dee, `poll vote ${juryPoll} 2`)).r);
+    const polls = await say(bea, 'poll');
+    expect(polls.text, polls.text).toContain(
+      `${juryPoll} Case ${caseN} — uphold, lift, or vary? (advisory jury · tallies hidden until close)`,
+    );
+    expect(polls.text, '⛔ hidden until it closes').not.toMatch(/uphold \d/);
+    const one = await say(bea, `poll ${juryPoll}`);
+    expect(one.text, one.text).toContain(
+      `Poll ${juryPoll} — Case ${caseN} — uphold, lift, or vary? open (advisory jury · tallies hidden until close)`,
+    );
+    note(`4 green: Dee and Cal voted on poll ${juryPoll}, Dee changed hers; still hidden`);
+  }, 120_000);
+
+  it('step 5 [instant · player] — the founder varies case N to 7 days: the verdict with the jury\'s advice; Bea\'s mute ends in 7 days; the poll closed with its totals; Bea and Iffy told', async () => {
+    bea.clearCaptures();
+    iffy.clearCaptures();
+    const decided = await say(founder, `court decide ${caseN} vary 7d`);
+    expectOk(decided.r);
+    expect(decided.text, decided.text).toContain(
+      `Case ${caseN} decided: varied to 7 days. The advisory jury said: uphold 0 · lift 1 · vary 1.`,
+    );
+
+    await bea.listen(1_000).catch(() => '');
+    await iffy.listen(1_000).catch(() => '');
+    expect(heard(bea), heard(bea)).toMatch(new RegExp(`The court decided case ${caseN}: your mute in .+ is varied to 7 days\\.`));
+    expect(heard(iffy), heard(iffy)).toMatch(new RegExp(`The court decided case ${caseN}: the mute in .+ is varied to 7 days\\.`));
+
+    // D3: seven days from when the act was recorded — Bea is still muted, for 7 days.
+    const refused = await say(bea, 'chat help still muted?');
+    expect(reasonOf(refused.r), JSON.stringify(refused.r.notes)).toBe('moderation-muted');
+    expect(refused.text, refused.text).toMatch(/for 7 days more/);
+
+    const closed = await say(cal, `poll ${juryPoll}`);
+    expect(closed.text, closed.text).toContain(
+      `Poll ${juryPoll} — Case ${caseN} — uphold, lift, or vary? closed uphold 0 · lift 1 · vary 1`,
+    );
+    const view = await say(cal, `court case ${caseN}`);
+    expect(view.text, view.text).toMatch(new RegExp(`Case ${caseN} — ${beaName}, .+\\. Decided: varied to 7 days\\.`));
+    expect(view.text, view.text).toContain(`Advisory jury: poll ${juryPoll}, closed — uphold 0 · lift 1 · vary 1.`);
+    note(`5 green: case ${caseN} varied to 7 days with the jury's advice; poll ${juryPoll} closed; Bea and Iffy told`);
+  }, 120_000);
+
+  it('step 10 [instant · player] — the court\'s refusals: Bea decides; Cal pleads Bea\'s case; deciding a decided case; `--entry` on someone else\'s entry; `conduct appeal` is gone', async () => {
+    const notJury = await say(bea, `court decide ${caseN} uphold`);
+    expect(reasonOf(notJury.r), JSON.stringify(notJury.r.notes)).toBe('court-only-jury');
+    expect(notJury.text, notJury.text).toContain('Only the jury pool decides a case.');
+
+    const notYours = await say(cal, `court plead ${caseN}`);
+    expect(reasonOf(notYours.r), JSON.stringify(notYours.r.notes)).toBe('court-not-yours');
+    expect(notYours.text, notYours.text).toContain(`Case ${caseN} isn't yours.`);
+
+    const again = await say(founder, `court decide ${caseN} uphold`);
+    expect(reasonOf(again.r), JSON.stringify(again.r.notes)).toBe('court-already-decided');
+    expect(again.text, again.text).toContain(`Case ${caseN} was decided: varied to 7 days.`);
+
+    const notCals = await say(cal, `court contest --entry ${holdN} it was not me`);
+    expect(reasonOf(notCals.r), JSON.stringify(notCals.r.notes)).toBe('court-not-your-hold');
+    expect(notCals.text, notCals.text).toContain(`Entry ${holdN} isn't a hold on your account.`);
+
+    const noStatement = await say(bea, `court contest ${caseN}`);
+    expect(reasonOf(noStatement.r), JSON.stringify(noStatement.r.notes)).toBe('court-already-decided');
+
+    const help = await say(bea, 'help conduct');
+    expect(help.text, help.text).not.toContain('conduct appeal');
+    const gone = await say(bea, `conduct appeal ${holdN}`);
+    expect(gone.text, '⭐ the appeal retired into the court').not.toMatch(/appeal of entry|awaiting a second reviewer/);
+    note('10 (court half) green: only the jury pool; not yours; already decided; not your hold; no conduct appeal');
   }, 120_000);
 
   it('step 14 [instant · player] — the founder\'s own permanent ban is a sentence entered directly, no case; a constable\'s `--for permanent` with no `--propose` is still refused', async () => {
@@ -236,7 +377,7 @@ suite('the court — W0: the case filed in the act that holds, the docket, one c
     note('14 green: the judge\'s permanent ban is a sentence with no case; a constable is refused one');
   }, 120_000);
 
-  it('step 9 [staged] — the LAPSE half: a case whose hold ends undecided reads *lapsed* at the next read, both told once, the log records the lapse', async () => {
+  it('step 9 [staged] — a contested case whose hold ends undecided reads *lapsed* at the next read, both told once, the log records the lapse, the jury poll closed', async () => {
     cal.clearCaptures();
     const act = await say(iffy, `mod mute ${calName} --in help --for 1h --rule 2 --propose 1d`, 1_000);
     expectOk(act.r);
@@ -245,6 +386,14 @@ suite('the court — W0: the case filed in the act that holds, the docket, one c
     liveMutes.push(entryOf(act.text));
     await cal.listen(1_000).catch(() => '');
     expect(heard(cal), heard(cal)).toContain(`A moderator asked the court to make your hold a sentence: case ${lapsing}`);
+
+    // ⭐ The step's case is CONTESTED (W2): the jury's poll opens.
+    const contested = await say(cal, `court contest ${lapsing} it was a quote`);
+    expectOk(contested.r);
+    expect(contested.text, contested.text).toContain(`Contested. Your statement is on the record; the court will decide case ${lapsing}.`);
+    const viewOpen = await say(bea, `court case ${lapsing}`);
+    const lapsePoll = Number(/Advisory jury: poll (\d+), open/.exec(viewOpen.text)?.[1] ?? 0);
+    expect(lapsePoll, viewOpen.text).toBeGreaterThan(0);
 
     // ⭐ The hold's natural end, staged: the sanction clock past the hour.
     // Nothing is scheduled — the next read of the court closes the case.
@@ -266,8 +415,13 @@ suite('the court — W0: the case filed in the act that holds, the docket, one c
 
     const view = await say(bea, `court case ${lapsing}`);
     expect(view.text, view.text).toMatch(
-      new RegExp(`Case ${lapsing} — a player, muted in .+ \\(rule 2\\) by a constable\\. Lapsed: the hold ended before the court decided\\.`),
+      new RegExp(`Case ${lapsing} — ${calName}, muted in .+ \\(rule 2\\) by a constable\\. Lapsed: the hold ended before the court decided\\.`),
     );
+    // ⭐ The jury's poll closed at the lapse (W2).
+    expect(view.text, view.text).toMatch(new RegExp(`Advisory jury: poll ${lapsePoll}, closed — uphold 0 · lift 0 · vary 0\\.`));
+    const pollRead = await say(bea, `poll ${lapsePoll}`);
+    expect(pollRead.text, pollRead.text).toContain(`Poll ${lapsePoll} — Case ${lapsing} — uphold, lift, or vary? closed`);
+    expect((await say(bea, 'poll')).text, 'not open').not.toContain(`Case ${lapsing} —`);
 
     // Told once: another read tells nobody again.
     cal.clearCaptures();
@@ -284,7 +438,89 @@ suite('the court — W0: the case filed in the act that holds, the docket, one c
     expect(JSON.stringify(rows), '⛔ the log never names the accused').not.toContain(calName);
 
     expect((await say(founder, 'testharness sanction-clock clear')).text).toMatch(/wall clock again/);
-    note(`9 (lapse half) green: case ${lapsing} lapsed at the next read; Cal and Iffy told once; the log reads the lapse by seat`);
+    note(`9 green: contested case ${lapsing} lapsed at the next read; Cal and Iffy told once; jury poll ${lapsePoll} closed; the log reads the lapse by seat`);
+  }, 180_000);
+
+  it('step 7 [instant · player] — Cal, signed out, is banned with a proposal; reads the case at sign-in once; pleads: the sentence entered, no poll; Bea never reads Cal\'s name; Iffy told', async () => {
+    cal.close();
+    // The session ends a moment after the socket closes.
+    await new Promise((res) => setTimeout(res, 2_000));
+    const act = await say(iffy, `mod ban ${calName} --at here --for 1d --rule 2 --propose 14d`, 1_000);
+    expectOk(act.r);
+    expect(act.text, act.text).toMatch(/Asked the court for 14 days: case \d+\./);
+    const pleaCase = caseOf(act.text);
+    const banEntry = entryOf(act.text);
+    liveBans.push(banEntry);
+
+    cal = await Session.open(calName, { accountAgeS: 86_400 });
+    await cal.listen(1_500).catch(() => '');
+    const atSignIn = heard(cal);
+    const filed = `A moderator asked the court to make your hold a sentence: case ${pleaCase} — banned from`;
+    expect(atSignIn, atSignIn).toContain(filed);
+    expect(atSignIn.split(filed).length - 1, 'told once').toBe(1);
+
+    iffy.clearCaptures();
+    const plea = await say(cal, `court plead ${pleaCase}`);
+    expectOk(plea.r);
+    expect(plea.text, plea.text).toMatch(
+      new RegExp(`Accepted\\. Case ${pleaCase} is closed and the sentence entered: banned from .+ for 14 days\\.`),
+    );
+    const polls = await say(bea, 'poll');
+    expect(polls.text, '⭐ a plea opens no poll').not.toContain(`Case ${pleaCase} —`);
+    const third = await say(bea, `court case ${pleaCase}`);
+    expect(third.text, third.text).toMatch(
+      new RegExp(`Case ${pleaCase} — a player, banned from .+ \\(rule 2\\) by a constable\\. Pleaded\\. Proposed: 14 days\\. Sentence entered: 14 days\\.`),
+    );
+    expect(third.text, '⛔ a plea never names the accused (G3)').not.toContain(calName);
+    await iffy.listen(1_000).catch(() => '');
+    expect(heard(iffy), heard(iffy)).toMatch(
+      new RegExp(`Case ${pleaCase}: ${calName} accepted the proposed sentence — banned from .+ for 14 days\\.`),
+    );
+
+    // A second sign-in tells nothing again.
+    cal.close();
+    await new Promise((res) => setTimeout(res, 2_000));
+    cal = await Session.open(calName, { accountAgeS: 86_400 });
+    await cal.listen(1_500).catch(() => '');
+    expect(heard(cal), 'told once').not.toContain(filed);
+    // The steps after this one need Cal free of the plaza.
+    expectOk(await founder.cmd(`mod ban --entry ${liveBans.pop()} --lift`));
+    note(`7 green: case ${pleaCase} told at Cal's sign-in once, pleaded — 14 days entered, no poll, Cal unnamed to Bea; Iffy told`);
+  }, 180_000);
+
+  it('step 8 [instant · player] — a plain place ban on Bea (no proposal, *no line cited*) contested by `--entry` files its case; the founder lifts it and Bea walks back in; `mod eject` takes no `--propose`', async () => {
+    expectOk(await bea.cmd(EXITS.plaza.hall));
+    const ban = await say(iffy, `mod ban ${beaName} --at ${BUILDING_EXTENT} --for 1d --rule 2`, 1_000);
+    expectOk(ban.r);
+    expect(ban.text, ban.text).not.toContain('Asked the court');
+    const banEntry = entryOf(ban.text);
+    liveBans.push(banEntry);
+    await bea.listen(1_000).catch(() => '');
+    const refused = await say(bea, EXITS.plaza.hall);
+    expect(refused.text, refused.text).toMatch(/You are banned from .+ by a constable \(rule 2\)/);
+    expect(refused.text, refused.text).toMatch(new RegExp(`To contest, type .?court contest --entry ${banEntry} `));
+
+    const contested = await say(bea, `court contest --entry ${banEntry} the ban was for the wrong person — that was my brother`);
+    expectOk(contested.r);
+    const line = new RegExp(`Contested your hold \\(entry ${banEntry}\\): case (\\d+)\\. Your statement is on the record\\.`);
+    expect(contested.text, contested.text).toMatch(line);
+    const placeCase = Number(line.exec(contested.text)![1]);
+    const view = await say(cal, `court case ${placeCase}`);
+    expect(view.text, view.text).toMatch(new RegExp(`Case ${placeCase} — ${beaName}, banned from .+ \\(rule 2\\) by a constable\\. Contested\\.`));
+    expect(view.text, view.text).toContain('Evidence: no line cited.');
+
+    const lifted = await say(founder, `court decide ${placeCase} lift`);
+    expectOk(lifted.r);
+    expect(lifted.text, lifted.text).toContain(`Case ${placeCase} decided: lifted. The advisory jury said: uphold 0 · lift 0 · vary 0.`);
+    liveBans.pop();
+    expectOk(await bea.cmd(EXITS.plaza.hall));
+    const where = await say(bea, 'look');
+    expect(where.text, '⭐ Bea walks back in').not.toMatch(/You are banned/);
+
+    const eject = await say(iffy, `mod eject ${calName} --at ${BUILDING_EXTENT} --propose 1d`);
+    expect(reasonOf(eject.r), `${eject.text} ${JSON.stringify(eject.r.notes)}`).not.toBeNull();
+    expect(eject.text, eject.text).not.toContain('Asked the court');
+    note(`8 green: place ban ${banEntry} contested by --entry as case ${placeCase}; lifted; Bea back in; eject took no --propose`);
   }, 180_000);
 
   /** Step 11's poll — step 12 and step 10's poll half refuse on it. */
@@ -385,4 +621,20 @@ suite('the court — W0: the case filed in the act that holds, the docket, one c
     expectOk(await founder.cmd(`poll end ${open}`));
     note(`12 green: not the host, seven answers, one answer, no such answer, a guest, not yours, no such poll — all refused; (10) a vote on closed poll ${pollN} refused`);
   }, 180_000);
+
+  it('step 15 [instant · player] (court half) — `help court` and `help mod` describe filing, pleading, contesting, deciding and lapsing; nothing mentions `conduct appeal`', async () => {
+    const court = await say(bea, 'help court', 1_000);
+    expectOk(court.r);
+    for (const words of ['court plead', 'court contest', '--entry', 'court decide', 'uphold', 'lift', 'vary', 'lapses', 'jury pool', 'advisory jury', 'poll vote']) {
+      expect(court.text, `help court: ${words}`).toContain(words);
+    }
+    const mod = await say(bea, 'help mod', 1_000);
+    expectOk(mod.r);
+    expect(mod.text, mod.text).toContain('--propose');
+    expect(mod.text, mod.text).toContain('court contest');
+    for (const h of [court.text, mod.text, (await say(bea, 'help conduct', 1_000)).text]) {
+      expect(h, '⭐ no appeal left').not.toContain('conduct appeal');
+    }
+    note('15 (court half) green: help court and help mod describe the court; no `conduct appeal` anywhere');
+  }, 120_000);
 });

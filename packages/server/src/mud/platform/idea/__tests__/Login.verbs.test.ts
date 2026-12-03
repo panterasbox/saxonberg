@@ -29,10 +29,11 @@ describe('⭐ Login affords exactly the pre-world verb set', () => {
    * (controller-liquidity W16). Same affordance, same mixin, same reach
    * before a body — only the word moved.
    */
-  // ⭐ `conduct` (moderation-go-live W5, folded under the noun at W11): an
-  // account ban leaves its person at this screen with the notice, and
-  // `conduct appeal` is filed from here (D8).
-  it('the self bucket is embody, play, conduct, cockpit (+ its client-… verbs) and prompt — and nothing else', () => {
+  // ⭐ `court` (the court build): an account ban leaves its person at this
+  // screen with the notice, and `court plead` / `court contest` are filed
+  // from here (D8) — the appeal retired into the court. `conduct` stays for
+  // the bare read of the code.
+  it('the self bucket is embody, play, court, conduct, cockpit (+ its client-… verbs) and prompt — and nothing else', () => {
     expect(selfVerbs()).toEqual([
       'client-card',
       'client-layout',
@@ -40,24 +41,31 @@ describe('⭐ Login affords exactly the pre-world verb set', () => {
       'client-style',
       'cockpit',
       'conduct',
+      'court',
       'embody',
       'play',
       'prompt',
     ]);
   });
 
-  // ⭐ Only the APPEAL is usable at the door (W11): every other `conduct`
+  // ⭐ Only the bare read of `conduct` is usable at the door: every
   // subcommand carries `requiresAvatar`, which a Login is not — so a banned
-  // account cannot `conduct report`, `log` or `mine` from the sign-in screen.
-  it('of `conduct`, only `appeal` is open to a Login: every other subcommand needs an Avatar', () => {
+  // account cannot `conduct report`, `log` or `mine` from the sign-in
+  // screen. ⭐ And every `court` subcommand is open there: the accused
+  // pleads or contests from the sign-in screen an account ban leaves them at.
+  it('of `conduct`, nothing but the bare read is open to a Login; of `court`, everything', () => {
     const conduct = CommandApi.collectContributions(Login, 'self').find((d) => d.verbs.includes('conduct'))!;
     const gated = Object.entries(conduct.subcommands)
       .filter(([, sub]) => (sub.validators ?? []).includes('/lib/command/validators/requiresAvatar'))
       .map(([word]) => word)
       .sort();
     expect(gated).toEqual(['log', 'mine', 'report']);
-    expect(conduct.subcommands['appeal']?.validators ?? []).toEqual([]);
+    expect(conduct.subcommands['appeal']).toBeUndefined();
     expect(conduct.validators).toEqual([]);
+    const court = CommandApi.collectContributions(Login, 'self').find((d) => d.verbs.includes('court'))!;
+    expect(Object.keys(court.subcommands).sort()).toEqual(['case', 'contest', 'decide', 'plead']);
+    for (const [word, sub] of Object.entries(court.subcommands)) expect(sub.validators ?? [], word).toEqual([]);
+    expect(court.validators).toEqual([]);
   });
 
   /**

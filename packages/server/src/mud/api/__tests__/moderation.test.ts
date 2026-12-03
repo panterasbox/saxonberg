@@ -953,13 +953,13 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
 
   async function beaReports(): Promise<FileDone> {
     return (await as(bea, () =>
-      ModerationApi.file('report', { line: { commandId: 'cmd-r' }, rule: 2, note: 'not okay' }),
+      ModerationApi.report({ line: { commandId: 'cmd-r' }, rule: 2, note: 'not okay' }),
     )) as FileDone;
   }
 
   it('⭐ a report copies the lines its reporter was delivered, ending at the reported one, where it landed', async () => {
     const filed = await beaReports();
-    expect(filed).toMatchObject({ ok: true, kind: 'report', evidence: 2 });
+    expect(filed).toMatchObject({ ok: true, evidence: 2 });
     const row = col('moderation_events').find((r) => r.n === filed.entry)!;
     expect(row).toMatchObject({ kind: 'report', subjectKey: 'account:iffy', node: 'channel:help-id', actorPlayerId: '/test/agent/bea-body', rule: 2 });
     // The Help lines up to the reported one — not the room's, not the later one.
@@ -979,7 +979,7 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     for (const [commandId, who] of [['cmd-cal', cal], ['cmd-bea', bea], ['cmd-iffy', iffy], ['cmd-den', iffy]] as const) {
       ReactionApi.noteReactableAct({ commandId, subject: who, scope: 'channel:den-id' });
     }
-    const filed = (await as(bea, () => ModerationApi.file('report', { line: { commandId: 'cmd-den' } }))) as FileDone;
+    const filed = (await as(bea, () => ModerationApi.report({ line: { commandId: 'cmd-den' } }))) as FileDone;
     const row = col('moderation_events').find((r) => r.n === filed.entry)!;
     expect((row.evidence as Array<{ body: string }>).map((e) => e.body)).toEqual([
       '[Den] Bea: hm',
@@ -1003,7 +1003,7 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     ReactionApi.noteReactableAct({ commandId: 'cmd-iffy', subject: iffy, scope: 'channel:x' });
     ReactionApi.noteReactableAct({ commandId: 'cmd-cal2', subject: cal, scope: 'channel:help-id' });
     ReactionApi.noteReactableAct({ commandId: 'cmd-iffy2', subject: iffy, scope: 'channel:help-id' });
-    const filed = (await as(bea, () => ModerationApi.file('report', { who: 'Iffy' }))) as FileDone;
+    const filed = (await as(bea, () => ModerationApi.report({ who: 'Iffy' }))) as FileDone;
     const row = col('moderation_events').find((r) => r.n === filed.entry)!;
     // Iffy's DM to Bea is reported by its line, never swept in by name.
     expect((row.evidence as Array<{ body: string }>).map((e) => e.body)).toEqual(['[Help] Iffy: zorp all']);
@@ -1023,8 +1023,8 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
   });
 
   it('a report names someone, and cites a rule that exists', async () => {
-    expect(((await as(bea, () => ModerationApi.file('report', {}))) as Refusal).reason).toBe('moderation-needs-person');
-    const bad = await as(bea, () => ModerationApi.file('report', { line: { commandId: 'cmd-r' }, rule: 99 }));
+    expect(((await as(bea, () => ModerationApi.report({}))) as Refusal).reason).toBe('moderation-needs-person');
+    const bad = await as(bea, () => ModerationApi.report({ line: { commandId: 'cmd-r' }, rule: 99 }));
     expect((bad as Refusal).reason).toBe('moderation-no-such-rule');
   });
 
@@ -1053,7 +1053,7 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     expect(col('moderation_events').find((r) => r.n === done.entry)?.line).toEqual({ commandId: 'cmd-r' });
   });
 
-  it('⭐ reports dismiss closes a report; an appeal is never dismissed', async () => {
+  it('⭐ reports dismiss closes a report', async () => {
     const filed = await beaReports();
     const closed = await as(founder, () => ModerationApi.resolve(filed.entry, 'dismiss'));
     expect(closed).toMatchObject({ ok: true, refers: filed.entry, resolution: 'dismiss' });
@@ -1061,22 +1061,16 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     expect(((await as(founder, () => ModerationApi.resolve(filed.entry, 'dismiss'))) as Refusal).reason).toBe('moderation-no-such-entry');
   });
 
-  it('⭐ an appeal: of your own act only, once, awaiting a second reviewer — in the queue, and no seat may dismiss it', async () => {
+  it('⭐ the appeal retired into the court (C2): an old appeal row is never queued, and only the court reads it', async () => {
     const act = (await as(founder, () =>
       ModerationApi.act({ act: 'mute', subject, node: 'realm', duration: '1h', rule: 2 }),
     )) as ActDone;
-    const notYours = await as(bea, () => ModerationApi.file('appeal', { entry: act.entry }));
-    expect((notYours as Refusal).reason).toBe('appeal-not-yours');
-    const filed = (await as(iffy, () => ModerationApi.file('appeal', { entry: act.entry, note: 'a quote' }))) as FileDone;
-    expect(filed).toMatchObject({ ok: true, kind: 'appeal', refers: act.entry });
-    const again = await as(iffy, () => ModerationApi.file('appeal', { entry: act.entry }));
-    expect((again as Refusal).reason).toBe('appeal-already-filed');
-    const queue = (await as(founder, () => ModerationApi.queue())) as QueueRow[];
-    expect(queue[0]).toMatchObject({ entry: filed.entry, kind: 'appeal', refers: act.entry, awaiting: 'a second reviewer', note: 'a quote' });
-    expect(queue[0]!.appealed).toMatch(/the High Constable muted someone in the realm under rule 2/);
-    const dismissed = await as(founder, () => ModerationApi.resolve(filed.entry, 'dismiss'));
-    expect((dismissed as Refusal).reason).toBe('moderation-appeal-awaits-review');
-    expect(((await as(iffy, () => ModerationApi.file('appeal', { entry: 9999 }))) as Refusal).reason).toBe('moderation-no-such-entry');
+    // A row an earlier build wrote — nothing writes one now.
+    col('moderation_events').push({ n: 9000, at: Date.now(), kind: 'appeal', refers: act.entry, subjectKey: 'account:iffy', node: 'realm', note: 'a quote' });
+    expect(await as(founder, () => ModerationApi.queue())).toEqual([]);
+    expect(((await as(founder, () => ModerationApi.queue({ entry: 9000 }))) as Refusal).reason).toBe('moderation-no-such-entry');
+    expect(((await as(founder, () => ModerationApi.resolve(9000, 'dismiss'))) as Refusal).reason).toBe('moderation-no-such-entry');
+    await expect(as(founder, async () => ModerationApi.appeals())).rejects.toThrow();
   });
 
   it('the public log pages by entry number, newest first', async () => {

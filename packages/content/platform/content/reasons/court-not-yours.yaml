@@ -1,0 +1,6 @@
+# `court plead` / `court contest` on a case about someone else's act — the
+# requirements' transcript: "Case 7 isn't yours."
+facts:
+  case: number
+says: "Case {{ case }} isn't yours."
+topic: shell.error

@@ -1,0 +1,10 @@
+# The jury pool's verdict (`court decide <#> uphold | lift | vary <duration>`)
+# — the requirements' transcript: "Case 7 decided: varied to 7 days. The
+# advisory jury said: uphold 5 · lift 9 · vary 3." A case nobody contested
+# (decided on the record) has no jury, and says only the verdict.
+facts:
+  case: number
+  verdict: text
+  advice: text?
+says: "Case {{ case }} decided: {{ verdict }}.{% if advice %} The advisory jury said: {{ advice }}.{% endif %}"
+topic: system

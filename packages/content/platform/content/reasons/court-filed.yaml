@@ -1,8 +1,9 @@
 # The moderator's second line when a mute or ban asks the court for a
 # sentence (`--propose`, court D4) — the requirements' transcript:
-# "Asked the court for 30 days: case 7."
+# "Asked the court for 30 days: case 7." A permanent proposal reads "Asked
+# the court for a permanent sentence: case 7." (modeled on it, G7).
 facts:
   proposed: text
   case: number
-says: "Asked the court for {{ proposed }}: case {{ case }}."
+says: "Asked the court for {% if proposed == 'permanent' %}a permanent sentence{% else %}{{ proposed }}{% endif %}: case {{ case }}."
 topic: system

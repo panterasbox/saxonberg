@@ -35,7 +35,7 @@ export default class ConductLogController extends CommandController<LogModel> {
     } else {
       lines.push(
         view === 'mine'
-          ? 'The acts on your account, newest first — `conduct appeal <#>` to ask for review; `--before <#>` for older:'
+          ? 'The acts on your account, newest first — `court contest --entry <#> <your statement>` to contest a hold; `--before <#>` for older:'
           : 'The moderation log, newest first — `--before <#>` for older:',
       );
       for (const r of rows) {

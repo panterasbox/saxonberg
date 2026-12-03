@@ -25,8 +25,8 @@ help: |
     account, or an account and its network.
   - `mod delete <#>` — remove a line for everyone who saw it.
 
-  **The queue** — bare `mod` (or `mod queue`) lists the open reports,
-  automod flags and appeals inside your seat's reach, newest first.
+  **The queue** — bare `mod` (or `mod queue`) lists the open reports and
+  automod flags inside your seat's reach, newest first.
   `mod entry <#>` shows one: who it is about, where, the rule, the note,
   and the lines its reporter was delivered, copied when they filed. It
   never says who filed a report.
@@ -51,15 +51,23 @@ help: |
   Prime Minister's setting. Every release, false positive, dismissal of a
   flag and dial moved is in the public log.
 
-  ⚠ **An appeal is never decided by the seat that acted.** At launch no
-  seat may decide one: each waits, labeled *awaiting a second reviewer*,
-  and `mod dismiss` refuses it.
+  **Holds and the court.** A seat's mute or ban is a **hold**: it ends by
+  itself, inside two weeks. To ask for more, ask the court in the same
+  act — `mod mute | ban … --propose <length>` (or `permanent`) files a
+  **case** while the hold stands. The person accepts it (`court plead`)
+  or contests it (`court contest`); the jury pool decides a contested
+  case (`court decide`); a case whose hold ends first lapses, on the
+  record. `mod eject` takes no `--propose`: an eject is not a hold.
 
-  What anyone may do — report someone, appeal an act, read the public
-  log or your own record — is `conduct`.
+  ⚠ **No seat decides a challenge to its own act.** The person held
+  contests it in the court (`court contest`), and the jury pool decides
+  (`help court`).
+
+  What anyone may do — report someone, read the public log or your own
+  record — is `conduct`; contesting an act is `court`.
 examples:
   - cmd: mod
-    note: The open reports, flags and appeals in your reach
+    note: The open reports and flags in your reach
   - cmd: mod entry 14
     note: Entry 14, with the lines its reporter was delivered
   - cmd: mod mute --report 14 --for 1h --rule 2
@@ -69,10 +77,10 @@ examples:
 subcommands:
   queue:
     controller: /platform/idea/cmd/system/ModQueueController
-    description: "The open reports, automod flags and appeals in your seat's reach, newest first (bare `mod` too)"
+    description: "The open reports and automod flags in your seat's reach, newest first (bare `mod` too)"
     examples:
       - cmd: mod queue
-        note: The open reports, flags and appeals in your reach
+        note: The open reports and flags in your reach
   entry:
     controller: /platform/idea/cmd/system/ModQueueController
     description: "One entry in your reach — with `--release`, run the line automod held as its speaker"
@@ -216,7 +224,8 @@ subcommands:
       entry).
 
       The person is told at once, and again when they next log in: what was
-      done, which rule, which seat, until when, and how to appeal. While a
+      done, which rule, which seat, until when, and how to contest it in
+      the court. While a
       mute holds, every line they would say there is refused with that
       notice — speech, emotes, channel posts, DMs (a realm mute), forum
       posts, press releases, wiki pages, a status line. Nothing is lifted by
@@ -428,8 +437,8 @@ subcommands:
         session on it ends). The default length is the setting
         `moderation.default.ban` (1d).
       - `--account` — every character on the account, everywhere: the
-        session ends, and signing in shows the notice and nothing else (an
-        `conduct appeal` can still be filed there). No default length: give
+        session ends, and signing in shows the notice and nothing else (the
+        hold can still be contested there, `court contest`). No default length: give
         `--for`.
       - `--network` — the account, AND any new account from the network
         address it signed up or last signed in from. Nobody is shown the
@@ -463,7 +472,8 @@ subcommands:
       changes a ban by writing another entry, never by editing it.
 
       They are told at once — or, for an account ban, at the sign-in screen —
-      what, which rule, which seat, until when, and how to appeal. Nothing
+      what, which rule, which seat, until when, and how to contest it in
+      the court. Nothing
       lifts a ban by hand when it ends: it ends because its time has passed.
 
       **Also on Twitch** (`--twitch`). When the person has a Twitch id — a

@@ -1,0 +1,6 @@
+# The accused contests a case (`court contest <#> <statement>`) — the
+# requirements' transcript, verbatim.
+facts:
+  case: number
+says: "Contested. Your statement is on the record; the court will decide case {{ case }}."
+topic: system

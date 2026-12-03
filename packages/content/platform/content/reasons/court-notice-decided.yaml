@@ -1,0 +1,12 @@
+# Told once to the accused (`whose: your`) and to the moderator who filed
+# (`whose: the`) when the court decides a case — at once, else at the next
+# sign-in (court D7). The requirements' transcript: "The court decided case
+# 7: your mute in help is varied to 7 days." · "The court decided case 7:
+# the mute in help is varied to 7 days."
+facts:
+  case: number
+  whose: text
+  what: text
+  verdict: text
+says: "The court decided case {{ case }}: {{ whose }} {{ what }} is {{ verdict }}."
+topic: system

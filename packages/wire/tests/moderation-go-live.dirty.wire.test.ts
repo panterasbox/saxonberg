@@ -32,9 +32,10 @@
  *   anonymous, and `conduct` in the game — `help conduct` until W11), step 8 (Bea reports Iffy's
  *   line in Help by gutter number: filed, and nothing more; the founder's
  *   `mod entry <#>` carries the line; Iffy hears nothing), step 9 now FROM
- *   the report (`mod mute --report <#>`), step 18 (Iffy appeals the account ban
- *   from the sign-in screen: filed, awaiting a second reviewer, in the
- *   founder's queue).
+ *   the report (`mod mute --report <#>`), step 18 (Iffy contests the account
+ *   ban from the sign-in screen — `court contest --entry`, since the court
+ *   build retired the appeal into the court: a case, contested, on the
+ *   founder's docket; step 24 reads it back after the restart).
  *
  * - **W6** — steps 4–7 (the host's filter over the fixture of INVENTED
  *   tokens — `zorp`, with `Scunzorpe` the Scunthorpe case — in Help, spaced
@@ -74,7 +75,8 @@
  * - **W11** — the verbs folded under nouns (the owner): a seat's acts are
  *   `mod mute|eject|ban|delete`, its queue `mod` / `mod entry <#>` /
  *   `mod dismiss` / `mod dial`; anyone's `conduct` (the code),
- *   `conduct report|appeal|log|mine`; `contacts ignore|block`. Step 18 also
+ *   `conduct report|log|mine` (`appeal` retired into `court contest`, the
+ *   court build); `contacts ignore|block`. Step 18 also
  *   proves the door refuses `conduct report`.
  *   ⚠ Rewritten, NOT run in W11 (no world boots in this phase).
  *
@@ -256,7 +258,7 @@ const tuned: string[] = [];
 /** Settings this run configured, and the shipped value each goes back to. */
 const configured = new Map<string, string>();
 
-suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, report and appeal (W1–W5)', () => {
+suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, report and contest (W1–W5)', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('mgl-iffy');
@@ -509,7 +511,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     const refused = await say(iffy, 'chat help hello there');
     expect(reasonOf(refused.r), JSON.stringify(refused.r.notes)).toBe('moderation-muted');
-    expect(refused.text, refused.text).toMatch(new RegExp(`To appeal, type .?conduct appeal ${helpMute}`));
+    expect(refused.text, refused.text).toMatch(new RegExp(`To contest, type .?court contest --entry ${helpMute} `));
     expect(refused.text).toMatch(/for 10 minutes more|for 9 minutes more/);
     // Nobody received it.
     await bea.listen(800).catch(() => '');
@@ -706,7 +708,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(back.text, back.text).toMatch(/plaza/i);
     const refused = await say(iffy, EXITS.plaza.hall);
     expect(refused.text, refused.text).toMatch(/You are banned from .+ by the High Constable \(rule 2\)/);
-    expect(refused.text).toMatch(new RegExp(`appeal ${entryOf(ban.text)}`));
+    expect(refused.text).toMatch(new RegExp(`court contest --entry ${entryOf(ban.text)} `));
     note(`14 green: ejected to the plaza and walked back; ban ${entryOf(ban.text)} put Iffy out and refused the hall`);
   }, 180_000);
 
@@ -795,30 +797,34 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     note(`17 green: entry ${entryOf(act.text)}; a new account refused at signup; Cal in; the script alone shows the address`);
   }, 240_000);
 
-  it('step 18 [instant · player] — Iffy appeals the account ban from the sign-in screen: filed, awaiting a second reviewer; it shows in the founder\'s queue', async () => {
+  /** Step 18's case — the account ban contested from the door; step 24 reads it back. */
+  let doorCase = 0;
+
+  it('step 18 [instant · player] — Iffy contests the account ban from the sign-in screen (the appeal retired into the court): a case, contested, on the founder\'s docket', async () => {
     expect(accountBan, 'step 15 recorded the account ban').toBeGreaterThan(0);
     const door = await Session.openAtDoor(iffyName, { forwardedFor: IFFY_ADDR });
     await door.listen(2_000).catch(() => '');
-    const filed = await say(door, `conduct appeal ${accountBan} --note "it was a quote"`, 1_000);
+    const filed = await say(door, `court contest --entry ${accountBan} it was a quote`, 1_000);
     expectOk(filed.r);
-    expect(filed.text, filed.text).toMatch(
-      new RegExp(`Your appeal of entry ${accountBan} is filed as entry (\\d+), awaiting a second reviewer`),
-    );
-    const appeal = Number(new RegExp(`filed as entry (\\d+)`).exec(filed.text)![1]);
-    // ⭐ Only the appeal works at the door (W11): `conduct report` carries
-    // `requiresAvatar`, which a Login is not — refused, saying so (B2).
+    const contested = new RegExp(`Contested your hold \\(entry ${accountBan}\\): case (\\d+)\\. Your statement is on the record\\.`);
+    expect(filed.text, filed.text).toMatch(contested);
+    doorCase = Number(contested.exec(filed.text)![1]);
+    // ⭐ `conduct appeal` is gone (court C2): no subcommand answers it.
+    const gone = await say(door, `conduct appeal ${accountBan}`, 1_000);
+    expect(gone.text, gone.text).not.toMatch(/appeal of entry|awaiting a second reviewer/);
+    // ⭐ The court is the door's; `conduct report` carries `requiresAvatar`,
+    // which a Login is not — refused, saying so (B2).
     const notHere = await say(door, `conduct report ${beaName} --rule 2`, 1_000);
     expect(notHere.text, notHere.text).toMatch(/not a player character/);
     expect(notHere.text, notHere.text).not.toMatch(/Your report is filed/);
     door.close();
 
+    // On the docket, contested — contesting is public, so the docket names Iffy.
+    const docket = await say(founder, 'court');
+    expect(docket.text, docket.text).toMatch(new RegExp(`\\b${doorCase} ${iffyName} banned from .+, rule 2 +contested`));
     const queue = await say(founder, 'mod queue');
-    expect(queue.text, queue.text).toMatch(
-      new RegExp(`#${appeal} · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`),
-    );
-    const dismissed = await say(founder, `mod dismiss ${appeal}`);
-    expect(reasonOf(dismissed.r), JSON.stringify(dismissed.r.notes)).toBe('moderation-appeal-awaits-review');
-    note(`18 green: appeal ${appeal} of entry ${accountBan} filed at the door; queued, awaiting a second reviewer; no seat may dismiss it`);
+    expect(queue.text, '⭐ the queue holds no appeal').not.toMatch(/ · appeal · /);
+    note(`18 green: the account ban (entry ${accountBan}) contested at the door as case ${doorCase}; on the docket; no appeal anywhere`);
   }, 120_000);
 
   it('step 19 [instant · player] — Bea ignores Cal: his say never reaches her, he sees nothing different, Dee still hears him; Bea blocks Cal: his dm reads exactly as a stranger\'s, his emote from elsewhere and his group DM reach everyone but her', async () => {
@@ -1109,7 +1115,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
   /* ───────────── W10 — the restart (step 24) ───────────── */
 
-  it('step 24 [staged] — restart the world: live acts, the record, the public log, the open queue and the appeal, Bea\'s ignore and block, and the network ban read back; the lapsed mute stays lapsed', async () => {
+  it('step 24 [staged] — restart the world: live acts, the record, the public log, the open queue and the contested case, Bea\'s ignore and block, and the network ban read back; the lapsed mute stays lapsed', async () => {
     expect(accountBan, 'step 15 recorded the account ban').toBeGreaterThan(0);
     // Bea ignores and blocks Cal again (step 19 lifted both), to be read back.
     expectOk((await say(bea, `contacts ignore ${calName}`)).r);
@@ -1133,8 +1139,9 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
 
     const beforeQueue = (await say(founder, 'mod queue')).text;
     const beforeLog = (await (await fetch(`${SERVER_URL()}/api/moderation/log`)).json()) as Array<{ entry: number }>;
-    const appealRow = new RegExp(`#(\\d+) · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`).exec(beforeQueue);
-    expect(appealRow, beforeQueue).not.toBeNull();
+    expect(doorCase, 'step 18 contested the account ban').toBeGreaterThan(0);
+    const beforeCase = (await say(founder, `court case ${doorCase}`)).text;
+    expect(beforeCase, beforeCase).toContain('Statement');
 
     for (const s of [founder, iffy, bea, cal, dee, host, tess]) if (s?.isOpen()) s.close();
     overlay?.close();
@@ -1153,9 +1160,10 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(afterLog.map((r) => r.entry)).toEqual(beforeLog.map((r) => r.entry));
     const afterQueue = await say(founder, 'mod queue');
     expect(afterQueue.text, afterQueue.text).toMatch(new RegExp(`#${openReport} · `));
-    expect(afterQueue.text, afterQueue.text).toMatch(
-      new RegExp(`#${appealRow![1]} · [^#]*? · appeal · [^#]*? · of entry ${accountBan} · awaiting a second reviewer`),
-    );
+    // The contested case reads back as it was: contested, its statement on the record.
+    const afterCase = await say(founder, `court case ${doorCase}`);
+    expect(afterCase.text, afterCase.text).toMatch(new RegExp(`Case ${doorCase} — .+\\. Contested\\.`));
+    expect(afterCase.text, afterCase.text).toContain('"it was a quote"');
 
     // Global and Chat stay retired across a second boot.
     const list = plain(await (await founder.cmd('chat list')).said()).toLowerCase();
@@ -1188,6 +1196,6 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk((await say(bea, `contacts ignore ${calName} --lift`)).r);
     expectOk((await say(bea, `contacts block ${calName} --lift`)).r);
     expectOk((await say(founder, `mod dismiss ${openReport}`)).r);
-    note(`24 green: after the restart the log (${afterLog.length} rows), the open report ${openReport}, appeal ${appealRow![1]}, the account and network bans, Bea's ignore and block all read back; Global and Chat stay gone`);
+    note(`24 green: after the restart the log (${afterLog.length} rows), the open report ${openReport}, case ${doorCase}, the account and network bans, Bea's ignore and block all read back; Global and Chat stay gone`);
   }, 1_500_000);
 });

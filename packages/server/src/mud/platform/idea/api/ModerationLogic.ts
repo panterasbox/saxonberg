@@ -71,6 +71,7 @@ import type {
   ConductCode,
   CourtEntered,
   CourtEntry,
+  AppealRow,
   FileAnswer,
   HoldFacts,
   FileRequest,
@@ -1136,7 +1137,8 @@ function liveBodiesOf(subjectKey: string): Stuff[] {
 /**
  * ⭐ The offender is told AT ONCE (moderation-slate § 12): every live body of
  * the account gets the notice — what, which rule, which seat, until when,
- * and how to appeal — worded by the same row that refuses their next line.
+ * and how to contest it in the court — worded by the same row that refuses
+ * their next line.
  */
 async function noticeNow(sanction: Sanction, where: string): Promise<void> {
   if (!sanction.isActiveAt(now())) return;
@@ -1372,7 +1374,7 @@ async function enforcePlaceBanImpl(bodyId: string): Promise<void> {
 /**
  * ⭐ May this account (and, at `play`, this character) come in? An account
  * or network ban at the realm refuses the account at the door — the
- * notice, no roster, only `conduct appeal` (D8); a character's realm ban refuses
+ * notice, no roster, only the court (D8); a character's realm ban refuses
  * that character's `play`.
  *
  * @nothing no realm ban in force holds the account or the character.
@@ -2329,10 +2331,14 @@ async function storedSubjectNamed(typed: string): Promise<ModerationSubject | Re
   return { key: `account:${userId}`, playerId, name: typed };
 }
 
-/* ─────────────────────────── reports and appeals (W5, D14) ────────── */
+/* ─────────────────────────── reports (W5, D14) ────────────────────── */
 
-/** The kinds of entry the queue holds. */
-const QUEUED: ReadonlySet<string> = new Set(['report', 'flag', 'appeal']);
+/**
+ * The kinds of entry the queue holds. ⚠ An `appeal` row is no longer
+ * queued: the appeal retired into the court (court C2) — its open rows are
+ * adopted as cases ({@link appealsImpl}), and nothing writes one.
+ */
+const QUEUED: ReadonlySet<string> = new Set(['report', 'flag']);
 
 /** How many delivered lines a report copies (the setting; 20 shipped). */
 function evidenceLimit(): number {
@@ -2427,8 +2433,8 @@ async function evidenceFrom(
  * returns — not to the person reported, and not to a seat.
  */
 async function reportImpl(request: FileRequest): Promise<FileAnswer> {
-  const actor = requireActingPerson('file');
-  requireRecord('file');
+  const actor = requireActingPerson('report');
+  requireRecord('report');
   const noRule = await ruleRefusal(request.rule);
   if (noRule) return noRule;
   const commandId = request.line?.commandId ?? null;
@@ -2462,36 +2468,21 @@ async function reportImpl(request: FileRequest): Promise<FileAnswer> {
     evidence,
     line: commandId !== null ? { commandId } : null,
   });
-  return { ok: true, kind: 'report', entry: row.n, evidence: evidence.length, refers: null };
+  return { ok: true, entry: row.n, evidence: evidence.length };
 }
 
 /**
- * ⭐ File an appeal (moderation-slate § 14): of an act on the filer's OWN
- * account — from a body, or from the sign-in screen an account ban leaves
- * them at. One open appeal per act. It awaits a second reviewer: no seat
- * in this build decides one (the Court build adds the seat that does).
+ * ⭐ The appeals the record still holds (court D9): each `appeal` row —
+ * the act it asked about, and the note it gave. Nothing writes one now
+ * (the appeal retired into the court, C2); the court adopts these as
+ * cases on its first use.
  */
-async function appealImpl(request: FileRequest): Promise<FileAnswer> {
-  const actor = requireActingPerson('file');
-  requireRecord('file');
-  const entry = Number(request.entry);
-  if (!Number.isInteger(entry) || entry < 1) return new Refusal('moderation-no-such-entry', { entry: String(request.entry ?? '') });
-  const row = await entryRow(entry);
-  if (row === null || row.kind !== 'act') return new Refusal('moderation-no-such-entry', { entry });
-  const subject = subjectOfActor(actor);
-  if (subject === null || row.subjectKey !== subject.key) return new Refusal('appeal-not-yours', { entry });
-  const earlier = await ModerationEvent.find<ModerationEvent>({ kind: 'appeal', refers: entry });
-  if (earlier[0]) return new Refusal('appeal-already-filed', { entry, appeal: earlier[0].n });
-  const appeal = await append({
-    kind: 'appeal',
-    refers: entry,
-    subjectKey: subject.key,
-    playerId: subject.playerId ?? row.playerId,
-    node: row.node,
-    actorPlayerId: subject.playerId ?? actorIdOf(actor),
-    note: request.note ?? null,
-  });
-  return { ok: true, kind: 'appeal', entry: appeal.n, evidence: 0, refers: entry };
+async function appealsImpl(): Promise<AppealRow[]> {
+  requireRecord('appeals');
+  const rows = await ModerationEvent.find<ModerationEvent>({ kind: 'appeal' }, { sort: { n: 1 } });
+  return rows
+    .filter((r): r is ModerationEvent & { refers: number } => typeof r.refers === 'number')
+    .map((r) => ({ entry: r.n, refers: r.refers, note: r.note, at: r.at }));
 }
 
 /** Every reach of the acting seat's grants (empty: no seat that moderates). */
@@ -2523,13 +2514,6 @@ async function answeredOf(ns: readonly number[]): Promise<Set<number>> {
 /** One queue row, in a seat's words — never naming who filed a report. */
 async function queueRowOf(row: ModerationEvent, open: boolean): Promise<QueueRow> {
   const node = new ModerationNode(row.node ?? 'realm');
-  let appealed: string | null = null;
-  if (row.kind === 'appeal' && row.refers !== null) {
-    const act = await entryRow(row.refers);
-    if (act && (act.kind === 'act' || act.kind === 'mode') && act.act) {
-      appealed = (await foldActs([act]))[0]!.publicLine(await whereOf(new ModerationNode(act.node ?? 'realm')));
-    }
-  }
   return {
     entry: row.n,
     at: row.at,
@@ -2538,19 +2522,14 @@ async function queueRowOf(row: ModerationEvent, open: boolean): Promise<QueueRow
     where: await whereOf(node),
     rule: row.rule,
     note: row.note,
-    refers: row.kind === 'appeal' ? row.refers : null,
-    appealed,
-    // ⭐ Honest about who decides: never the seat that acted, and in this
-    // build nobody — the Court build, or a second judge.
-    awaiting: row.kind === 'appeal' ? 'a second reviewer' : null,
-    open: row.kind === 'appeal' ? true : open,
+    open,
     held: row.held?.commandText ?? null,
     evidence: (row.evidence ?? []).map((e) => ({ at: e.at, topic: e.topic, body: e.body })),
   };
 }
 
 /**
- * ⭐ The queue (D14): the reports, flags and appeals inside the acting
+ * ⭐ The queue (D14): the reports and flags inside the acting
  * seat's reach that no act (`--report <#>`) and no resolution has answered
  * — or, by number, one entry in reach, answered or not.
  */
@@ -2573,7 +2552,7 @@ async function queueImpl(opts: { entry?: number }): Promise<QueueRow[] | Refusal
     await ModerationEvent.find<ModerationEvent>({ kind: { $in: [...QUEUED] } }, { sort: { at: -1 } })
   ).filter(inReach);
   const answered = await answeredOf(rows.map((r) => r.n));
-  const open = rows.filter((r) => r.kind === 'appeal' || !answered.has(r.n));
+  const open = rows.filter((r) => !answered.has(r.n));
   return Promise.all(open.slice(0, PAGE_SIZE).map((r) => queueRowOf(r, true)));
 }
 
@@ -2581,15 +2560,12 @@ async function queueImpl(opts: { entry?: number }): Promise<QueueRow[] | Refusal
  * Close a report or a flag without an act — appended, never an edit:
  * dismissed, a false positive, or (an automod flood flag) its held line
  * released and run again as its speaker. The seat must reach where it
- * landed. ⛔ An appeal is refused: it is decided
- * by a second reviewer, never by a seat that may have acted, and in this
- * build there is no such seat.
+ * landed.
  */
 async function resolveImpl(entry: number, how: Resolution): Promise<ResolveAnswer> {
   const actor = requireActingPerson('resolve');
   requireRecord('resolve');
   const row = await entryRow(entry);
-  if (row !== null && row.kind === 'appeal') return new Refusal('moderation-appeal-awaits-review', { entry });
   if (row === null || (row.kind !== 'report' && row.kind !== 'flag')) {
     return new Refusal('moderation-no-such-entry', { entry });
   }
@@ -2873,10 +2849,16 @@ export class ModerationLogic extends ApiLogic {
     return historyImpl(view, page, before);
   }
 
-  /** See {@link ModerationApi.file}. */
+  /** See {@link ModerationApi.report}. */
   @CallSecurity(ModerationApiCallers)
-  public file(kind: 'report' | 'appeal', request: FileRequest): Promise<FileAnswer> {
-    return kind === 'report' ? reportImpl(request) : appealImpl(request);
+  public report(request: FileRequest): Promise<FileAnswer> {
+    return reportImpl(request);
+  }
+
+  /** See {@link ModerationApi.appeals}. */
+  @CallSecurity(ModerationApiCallers)
+  public appeals(): Promise<AppealRow[]> {
+    return appealsImpl();
   }
 
   /** See {@link ModerationApi.queue}. */

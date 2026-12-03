@@ -29,6 +29,11 @@ import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Refusal } from '../lib/errors';
+import type { Mml } from './mml';
+import { Mixins } from '../lib/mixin';
+import { MixinApi } from './mixin';
+import { PlayerApi } from './player';
+import type { Stuff } from '../lib/stuff/Stuff';
 import { CourtLogic } from '../platform/idea/api/CourtLogic';
 import type { CaseState, Proposal } from '../lib/court/Case';
 
@@ -79,15 +84,57 @@ export interface CaseView {
   ends: string | null;
   /** The lines the act cited, copied at filing; empty — *no line cited*. */
   evidence: CaseEvidenceLine[];
+  /** A pleaded case: the sentence entered (`14 days`); else null. */
+  sentence: string | null;
+  /** A decided case: how (`varied to 7 days`, `lifted`, `upheld at 30 days`); else null. */
+  verdict: string | null;
+  /** The accused's statement, once contested; else null. */
+  statement: string | null;
+  /** The advisory jury's poll, once contested; else null. */
+  poll: number | null;
+  /** The jury's totals once its poll has closed (`uphold 5 · lift 9 · vary 3`); null while it is open, or with no poll. */
+  advice: string | null;
 }
 
 /** `file`'s answer. */
 export type FileCaseAnswer = CaseFiled | Refusal;
 
+/** A plea entered: the case, and the sentence in words (`banned from the plaza for 14 days`). */
+export type PleaAnswer = { case: number; sentence: string } | Refusal;
+
+/**
+ * A case contested: its number, and — when it was contested by the hold's
+ * entry (`--entry`) — that entry; else null.
+ */
+export type ContestAnswer = { case: number; entry: number | null } | Refusal;
+
+/** A verdict entered: the case, how it was decided in words, and the advisory jury's totals (null: no poll). */
+export type VerdictAnswer = { case: number; verdict: string; advice: string | null } | Refusal;
+
 /** Moderation files a case in the act that holds; the court files one when a plain hold is contested. */
 const FromFilers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
+);
+
+/**
+ * ⭐ The told-once read (D7): a body asks for ITSELF — its own account and
+ * its own character — at `Avatar.enter`; the sign-in screen asks for the
+ * account it holds at the door (an account ban), with no character.
+ */
+const FromTheOwedThemselves = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromMixin(Mixins.Moderated, {
+    where: (caller, _target, _method, args) => {
+      const body = caller as Stuff;
+      return (
+        MixinApi.isModerated(body) &&
+        body.moderationSubject().key === args[0] &&
+        PlayerApi.isAvatarStuff(body) &&
+        body.getPlayerId() === args[1]
+      );
+    },
+  }),
+  SecurityPolicies.FromModule('/platform/idea/Login'),
 );
 
 const LOGIC_PATH = '/platform/idea/api/court';
@@ -136,6 +183,54 @@ export class CourtApi {
    */
   public static caseOf(which: string): Promise<CaseView | Refusal> {
     return logic().caseOf(which);
+  }
+
+  /**
+   * ⭐ The accused accepts the proposed sentence (`court plead <#>`): the
+   * case closes *pleaded* and the sentence is entered — counted from when
+   * the act was recorded (D3) — with no hearing and no poll. Refused unless
+   * the case is the acting person's own and still only filed.
+   */
+  public static plead(which: string): Promise<PleaAnswer> {
+    return logic().plead(which);
+  }
+
+  /**
+   * ⭐ The accused contests (`court contest <#> <statement>`): the statement
+   * goes on the record, the accused is named on the docket from now on
+   * (contesting is public), and the advisory jury's poll opens. With
+   * `entry`, a plain hold on the acting person's account is contested by
+   * its entry number — filing its case (D5: an entry that has a case
+   * contests that case). The first word of `words` is the case number
+   * unless `entry` is given; the rest is the statement, which is required.
+   */
+  public static contest(ask: { words: string; entry?: number }): Promise<ContestAnswer> {
+    return logic().contest(ask);
+  }
+
+  /**
+   * ⭐ The jury pool decides (`court decide <#> uphold | lift | vary
+   * <duration>`) — `CompactApi.inJuryPool`, asked and nothing else.
+   * *uphold* makes the proposal (or the hold) the sentence; *lift* ends
+   * the hold now; *vary* sets a sentence of `duration`, counted from when
+   * the act was recorded (D3). The advisory jury's poll closes and its
+   * totals are recorded beside the verdict. A filed case nobody contested
+   * may be decided on the record.
+   */
+  public static decide(which: string, verdict: string, duration?: string): Promise<VerdictAnswer> {
+    return logic().decide(which, verdict, duration);
+  }
+
+  /**
+   * ⭐ The court's notices owed to one person, each told once (D7, hiring's
+   * shape): to the account (`account:<userId>`) a case filed against it and
+   * its outcome; to the character (`playerId`) the plea, contest, verdict
+   * and lapse of the cases it filed, and — when it is in the jury pool —
+   * each case awaiting the court. Reading marks them told.
+   */
+  @CallSecurity(FromTheOwedThemselves)
+  public static owedNotices(accountKey: string | null, playerId: string | null): Promise<Mml[]> {
+    return logic().owedNotices(accountKey, playerId);
   }
 }
 

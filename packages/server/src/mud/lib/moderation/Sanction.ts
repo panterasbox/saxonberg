@@ -323,7 +323,8 @@ export class Sanction {
 
   /**
    * ⭐ What the person is told — on the spot, and at the next login: what
-   * was done, which rule, which seat, until when, and the entry to appeal.
+   * was done, which rule, which seat, until when, and the entry to contest
+   * in the court.
    * A refusal, because that is what it is when they next try.
    */
   noticeFor(now: number, where: string = this._node.label()): Refusal {

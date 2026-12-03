@@ -221,31 +221,37 @@ export interface AmendChange {
   span?: string;
 }
 
-/** What `file` is asked to file. */
+/** What `report` is asked to file. */
 export interface FileRequest {
-  /**
-   * A report: who, by name as typed (D4), or the line (`--msg`), resolved
-   * on the reporter's own screen. An appeal: the entry appealed.
-   */
+  /** Who, by name as typed (D4), or the line (`--msg`), resolved on the reporter's own screen. */
   who?: string;
   line?: { commandId: string } | null;
-  /** An appeal's entry — an act on the filer's own account. */
-  entry?: number;
   /** The conduct code rule the report cites. */
   rule?: number | null;
   note?: string | null;
 }
 
-/** A report or appeal filed. */
+/** A report filed. */
 export interface FileDone {
   ok: true;
-  kind: 'report' | 'appeal';
   /** The entry just written. */
   entry: number;
-  /** For a report: how many delivered lines were copied as its evidence. */
+  /** How many delivered lines were copied as its evidence. */
   evidence: number;
-  /** For an appeal: the act appealed. */
-  refers: number | null;
+}
+
+/**
+ * ⭐ An appeal the record still holds (court D9): the appeal retired into
+ * the court, and nothing writes one now; the court adopts each as a case.
+ */
+export interface AppealRow {
+  /** The appeal's own entry. */
+  entry: number;
+  /** The act it asked about. */
+  refers: number;
+  /** What the appellant said, or null. */
+  note: string | null;
+  at: number;
 }
 
 export type FileAnswer = FileDone | Refusal;
@@ -306,27 +312,21 @@ export interface TuneDone {
 export type TuneAnswer = TuneDone | Refusal;
 
 /**
- * ⭐ One row of the queue a seat works — a report, a flag or an appeal
- * inside its reach. ⛔ It never names who filed a report.
+ * ⭐ One row of the queue a seat works — a report or a flag inside its
+ * reach. ⛔ It never names who filed a report.
  */
 export interface QueueRow {
   entry: number;
   at: number;
-  kind: 'report' | 'flag' | 'appeal';
+  kind: 'report' | 'flag';
   /** Who it is about, by the name their character carries (or `someone`). */
   about: string;
   /** Where it landed, in words. */
   where: string;
   rule: number | null;
-  /** The filer's note (a report, an appeal) or the check's (a flag). */
+  /** The filer's note (a report) or the check's (a flag). */
   note: string | null;
-  /** The entry it is about (an appeal's act), or null. */
-  refers: number | null;
-  /** For an appeal: the public line of the act appealed. */
-  appealed: string | null;
-  /** ⭐ An appeal awaits a second reviewer — no seat in this build decides one. */
-  awaiting: string | null;
-  /** True until an act or a resolution refers to it (an appeal stays open). */
+  /** True until an act or a resolution refers to it. */
   open: boolean;
   /** For an automod flood flag: the command the person typed, held for a seat to release. */
   held: string | null;
@@ -565,19 +565,28 @@ export class ModerationApi {
   }
 
   /**
-   * ⭐ File a report or an appeal (D14). A report copies, from the
-   * reporter's OWN delivered frames, up to `moderation.report.evidenceLines`
-   * lines ending at the reported line — their consent to disclose; nothing
-   * undelivered is ever evidence — and records the reporter, whom no read
-   * returns. An appeal is of an act on the filer's own account (a body, or
-   * at the sign-in screen the account itself) and awaits a second reviewer.
+   * ⭐ File a report (D14): it copies, from the reporter's OWN delivered
+   * frames, up to `moderation.report.evidenceLines` lines ending at the
+   * reported line — their consent to disclose; nothing undelivered is ever
+   * evidence — and records the reporter, whom no read returns. (An act on
+   * you is contested in the court — `CourtApi.contest` — never appealed
+   * here: the appeal retired into the court.)
    */
-  public static file(kind: 'report' | 'appeal', request: FileRequest): Promise<FileAnswer> {
-    return logic().file(kind, request);
+  public static report(request: FileRequest): Promise<FileAnswer> {
+    return logic().report(request);
   }
 
   /**
-   * The queue a seat works: the reports, flags and appeals inside its
+   * ⭐ The appeals the record still holds (court D9), oldest first — read
+   * by the court once, to adopt each as a case. Nothing writes one now.
+   */
+  @CallSecurity(FromCourtLogic)
+  public static appeals(): Promise<AppealRow[]> {
+    return logic().appeals();
+  }
+
+  /**
+   * The queue a seat works: the reports and flags inside its
    * reach that no act or resolution has answered, newest first. With
    * `entry`, that one entry — open or not — when it is in reach.
    */
@@ -589,8 +598,7 @@ export class ModerationApi {
    * Close a report or a flag without an act: `dismiss`, `false-positive`
    * (an automod flag that was wrong), or `release` (an automod flood flag's
    * held line runs again as its speaker, past automod once, if they are in
-   * the world). Appended, never an edit. ⛔ An appeal is refused: it is never decided by a seat that
-   * acted, and in this build no seat decides one.
+   * the world). Appended, never an edit.
    */
   public static resolve(entry: number, how: Resolution): Promise<ResolveAnswer> {
     return logic().resolve(entry, how);
@@ -641,7 +649,7 @@ export class ModerationApi {
   /**
    * ⭐ The door (D8): may this account — and, at `play`, this character —
    * come in? An account or network ban at the realm refuses the account
-   * (the notice, no roster, only `conduct appeal`); a character's realm ban
+   * (the notice, no roster, only the court — `court plead` / `court contest`); a character's realm ban
    * refuses that character.
    *
    * @nothing no realm ban in force holds them.

@@ -1,4 +1,4 @@
-# The notice for a realm ban — at the login screen, where `conduct appeal` still works.
+# The notice for a realm ban — at the login screen, where `court contest` still works.
 facts:
   entry: number
   seat: text
@@ -6,5 +6,5 @@ facts:
   until: text
   where: text
   seconds: number
-says: "You are banned from Saxonberg by {{ seat }} ({{ rule }}), {{ until }}. To appeal, type `conduct appeal {{ entry }}`."
+says: "You are banned from Saxonberg by {{ seat }} ({{ rule }}), {{ until }}. To contest, type `court contest --entry {{ entry }} &lt;your statement&gt;`."
 topic: shell.error

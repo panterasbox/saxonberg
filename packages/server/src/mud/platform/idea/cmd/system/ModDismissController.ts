@@ -3,8 +3,8 @@
  * automod flag without an act (`--false-positive`: the flag was wrong)
  * (moderation-go-live W5).
  *
- * Input and output only: one `ModerationApi.resolve`. Who may, where, and
- * that an appeal is never dismissed are the record's.
+ * Input and output only: one `ModerationApi.resolve`. Who may, and where,
+ * are the record's.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';

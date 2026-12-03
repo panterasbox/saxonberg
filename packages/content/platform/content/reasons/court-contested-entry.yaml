@@ -1,0 +1,8 @@
+# The accused contests a plain hold by its entry (`court contest --entry
+# <#> <statement>`), which files its case — the requirements' transcript:
+# "Contested your hold (entry 38): case 8. Your statement is on the record."
+facts:
+  entry: number
+  case: number
+says: "Contested your hold (entry {{ entry }}): case {{ case }}. Your statement is on the record."
+topic: system

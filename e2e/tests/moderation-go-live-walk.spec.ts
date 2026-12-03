@@ -103,7 +103,7 @@ test.describe('moderation go-live — the walk', () => {
       await expect
         .poll(() => transcript(iffy.page), { timeout: 15_000 })
         .toMatch(/You are muted in .+ by the High Constable \(rule 2\)/);
-      await expect(iffy.page.getByText(/appeal \d+/).last()).toBeVisible();
+      await expect(iffy.page.getByText(/court contest --entry \d+/).last()).toBeVisible();
 
       // 4 — signed out: the footer → the code → the public log.
       const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });

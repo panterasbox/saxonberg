@@ -188,8 +188,7 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // the affordance — `ModerationApi` refuses anyone whose seats grant
         // no moderation act, and every refusal says so. A verb nothing
         // confers is a verb nobody has. `conduct` is what anyone may do:
-        // read the code, `conduct report`, `conduct appeal`, `conduct log`,
-        // `conduct mine`. (Ignore and block are `contacts` subcommands,
+        // read the code, `conduct report`, `conduct log`, `conduct mine`. (Ignore and block are `contacts` subcommands,
         // afforded with the lists they keep.)
         'platform/cmd/system/mod.yaml',
         'platform/cmd/system/conduct.yaml',

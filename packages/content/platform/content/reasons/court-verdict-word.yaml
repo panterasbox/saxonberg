@@ -1,0 +1,7 @@
+# `court decide <#> <word>` with a word that is no verdict — modeled on the
+# transcript's "Vary to what? `court decide 7 vary &lt;duration&gt;`." (G7: a line
+# the transcript lacks takes its nearest line).
+facts:
+  case: number
+says: "Uphold, lift, or vary? `court decide {{ case }} uphold | lift | vary &lt;duration&gt;`."
+topic: shell.error

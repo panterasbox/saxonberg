@@ -34,6 +34,7 @@ import AetherImplant from "../../platform/thing/AetherImplant";
 import { MessageApi } from "../../api/message";
 import { ModerationApi } from "../../api/moderation";
 import { EmploymentApi } from "../../api/employment";
+import { CourtApi } from "../../api/court";
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -1152,7 +1153,7 @@ export default abstract class Avatar extends AvatarBase {
     if (opts.firstArrival === true) this.announceFirstArrival(interactive);
     // ⭐ The notice at the door (moderation-slate § 12): every act in force
     // on the account says what, which rule, which seat, until when, and how
-    // to appeal — at once, and again at the next login.
+    // to contest it in the court — at once, and again at the next login.
     for (const notice of await this.owedNotices()) {
       MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
     }
@@ -1168,6 +1169,17 @@ export default abstract class Avatar extends AvatarBase {
           return [];
         });
     for (const notice of hiring) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
+    }
+    // ⭐ The court's notices (court D7), hiring's told-once shape: a case
+    // filed against this account and its outcome; the plea, contest,
+    // verdict or lapse of a case this character filed; each contested case
+    // awaiting the court, for the jury pool. Read here, marked told.
+    const court = await CourtApi.owedNotices(this.moderationSubject().key, this.getPlayerId()).catch((err: unknown) => {
+      console.warn(`Avatar.enter: could not read the court's notices for ${this.getIdentityPath() ?? '?'}`, err);
+      return [];
+    });
+    for (const notice of court) {
       MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
     }
     // Whatever waited while you were gone (aether-devices D8).

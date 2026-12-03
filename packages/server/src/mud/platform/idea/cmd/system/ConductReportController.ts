@@ -4,7 +4,7 @@
  *
  * Input and output only: it reads the gutter number on THIS screen (the
  * line's command — the gutter is per surface), hands it, or the name typed,
- * with the rule and the note to `ModerationApi.file`, and words the answer
+ * with the rule and the note to `ModerationApi.report`, and words the answer
  * by its row. Which lines become evidence and who is told what are the
  * record's; the reporter is told it was filed and nothing more.
  */
@@ -31,7 +31,7 @@ export default class ConductReportController extends CommandController<ReportMod
       commandId = context.interactive?.resolveGutter(Number(model.msg)) ?? null;
       if (commandId === null) return this.refuse(context, new Refusal('moderation-no-such-line', {}));
     }
-    const answer = await ModerationApi.file('report', {
+    const answer = await ModerationApi.report({
       ...(model.who !== undefined ? { who: model.who } : {}),
       ...(commandId !== null ? { line: { commandId } } : {}),
       ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),

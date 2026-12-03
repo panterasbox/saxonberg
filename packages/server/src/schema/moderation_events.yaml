@@ -8,8 +8,10 @@ summary: >-
 purpose: |
   One row per moderation entry — the realm's enforcement record. A mute,
   an eject, a ban or a deleted line is an `act` row; a lift, a new end or a
-  late citation is an `amend` row that `refers` to it; a report, an
-  automod flag and an appeal are entries too, and so is the handling of
+  late citation is an `amend` row that `refers` to it; a report and an
+  automod flag are entries too (and an `appeal`, which nothing writes now:
+  the appeal retired into the court, whose first use adopts each old one
+  as a case), and so is the handling of
   one (`resolve` — dismissed, a false positive, a held line released) and a
   node's slow or emote-only mode (`mode`), and a seat moving one of
   automod's dials inside its bounds (`tune`), and the court's entry on an
@@ -47,12 +49,12 @@ reset:
   verb: keep
   because: |
     a nightly reset must never lift a ban, unmute anyone or lose a report
-    or an appeal; the record is the realm's, not the day's
+    or a court's entry; the record is the realm's, not the day's
 indexes:
   - keys: { n: 1 }
     unique: true
     why: |
-      The entry number people type — `conduct appeal 14`, `mod mute --entry 14 --lift`
+      The entry number people type — `court contest --entry 14 …`, `mod mute --entry 14 --lift`
       — read one row at a time.
   - keys: { subjectKey: 1, at: -1 }
     why: |
@@ -63,8 +65,9 @@ indexes:
       The history inside a seat's reach, newest first.
   - keys: { kind: 1, at: -1 }
     why: |
-      The queue (open reports, flags and appeals) and the public log, by
-      kind of entry.
+      The queue (open reports and flags), the public log and the appeals
+      the court adopts, by kind of entry.
   - keys: { refers: 1 }
     why: |
-      An entry's amendments, its reports' handling and its appeals.
+      An entry's amendments, its reports' handling and the court's entries
+      on it.

@@ -1,0 +1,6 @@
+# `court contest <#>` with no statement — the requirements' transcript:
+# "Say why: `court contest 7 &lt;your statement&gt;`."
+facts:
+  case: number
+says: "Say why: `court contest {{ case }} &lt;your statement&gt;`."
+topic: shell.error

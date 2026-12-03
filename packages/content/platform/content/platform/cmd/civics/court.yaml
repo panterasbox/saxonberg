@@ -3,10 +3,14 @@ category: civics
 # ⭐ The realm's court (the court build; courts-slate Part 5: one `court`
 # verb for every court — the fiction's courts later are the same verb). An
 # institution's acts are SUBCOMMANDS of its noun: bare `court` is the
-# docket, `court case <#>` one case. Out of the fiction, like `mod` and
+# docket, `court case <#>` one case, `court plead` / `court contest` the
+# accused's acts and `court decide` the jury pool's. ⚠ Also on Login's
+# allowlist: an account ban leaves its person at the sign-in screen, and
+# they plead or contest from there (no subcommand here carries
+# `requiresAvatar`). Out of the fiction, like `mod` and
 # `conduct`: the realm's court sits at /compact.
 controller: /platform/idea/cmd/civics/CourtDocketController
-description: "The realm's court: the docket of open cases, and one case"
+description: "The realm's court: the docket, one case, a plea, a contest, a verdict"
 help: |
   The court decides what becomes of a moderator's hold. A moderator holds —
   a mute or a ban that ends by itself, inside two weeks — and may ask the
@@ -28,13 +32,52 @@ help: |
 
   `court case <#>` — one case: the act, the rule cited, the seat that
   acted, where it stands, the proposed sentence, and the lines the act
-  cited (*no line cited* when it named none). Only the accused and the
-  jury pool read a private line; anyone else reads that one was there.
+  cited (*no line cited* when it named none), the accused's statement,
+  the advisory jury and the verdict. Only the accused and the jury pool
+  read a private line; anyone else reads that one was there.
+
+  **The accused** — told when a case is filed against them, at once or at
+  their next sign-in — does one of two things, from any character of the
+  account or from the sign-in screen:
+
+  - `court plead <#>` — accept the proposed sentence. The case closes
+    *pleaded* and the sentence is entered, with no hearing.
+  - `court contest <#> <your statement>` — contest it, with a written
+    statement on the record. Contesting is public: the docket names you
+    from then on. The jury's poll opens.
+  - `court contest --entry <#> <your statement>` — contest a plain hold
+    on your account by its entry number (the notice gives it). This files
+    its case.
+
+  With neither, the case waits and the hold stands until it ends — then
+  the case lapses.
+
+  **The jury pool decides** a contested case on the record, whenever it
+  gets to it — `court decide <#> uphold | lift | vary <duration>`:
+  *uphold* makes the proposed sentence (or the hold) the sentence; *lift*
+  ends the hold now; *vary* sets a different sentence. A sentence counts
+  from when the act was recorded: time held counts toward it. A case
+  nobody contested may be decided on the record too. A decided case is
+  final.
+
+  **The advisory jury.** Every contested case has a poll — *uphold, lift,
+  or vary?* — that any account may vote in once (`poll vote`), its
+  tallies hidden until it closes. It closes at the verdict or the lapse,
+  and its totals are recorded beside the verdict. It advises; it does not
+  bind.
+
+  The accused and the moderator who filed are told of a plea, a contest,
+  a verdict or a lapse, and the jury pool of each contested case — once,
+  at once or at the next sign-in.
 examples:
   - cmd: court
     note: The open cases, soonest hold end first
   - cmd: court case 7
     note: Case 7 — the act, the rule, the proposal, the evidence
+  - cmd: court contest 7 I was quoting the bill back at him
+    note: Contest case 7, with your statement
+  - cmd: court decide 7 vary 7d
+    note: The jury pool varies case 7 to seven days
 subcommands:
   case:
     controller: /platform/idea/cmd/civics/CourtCaseController
@@ -46,3 +89,49 @@ subcommands:
       - name: case
         type: string
         required: true
+  plead:
+    controller: /platform/idea/cmd/civics/CourtPleadController
+    description: "Accept the proposed sentence: the case closes pleaded and the sentence is entered (the accused)"
+    examples:
+      - cmd: court plead 9
+        note: Accept the sentence case 9 proposes
+    args:
+      - name: case
+        type: string
+        required: true
+  contest:
+    controller: /platform/idea/cmd/civics/CourtContestController
+    description: "Contest a case — or, with --entry, a plain hold on your account — with a statement on the record (the accused)"
+    examples:
+      - cmd: court contest 7 I was quoting the bill back at him, read the line before it.
+        note: Contest case 7, with your statement
+      - cmd: court contest --entry 38 that was my brother on my laptop
+        note: Contest the hold of entry 38 — filing its case
+    options:
+      entry:
+        type: number
+        field: entry
+        description: "Contest a plain hold on your account by its entry number (the notice gives it)."
+    args:
+      - name: words
+        type: string
+        greedy: true
+        required: true
+  decide:
+    controller: /platform/idea/cmd/civics/CourtDecideController
+    description: "The verdict on a case: uphold, lift, or vary <duration> (the jury pool)"
+    examples:
+      - cmd: court decide 7 vary 7d
+        note: Vary case 7 to seven days
+      - cmd: court decide 8 lift
+        note: Lift the hold case 8 is about
+    args:
+      - name: case
+        type: string
+        required: true
+      - name: verdict
+        type: string
+        required: true
+      - name: duration
+        type: string
+        required: false

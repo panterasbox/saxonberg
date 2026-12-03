@@ -1,0 +1,9 @@
+# The advisory jury on a contested case (`court case <#>`) — the
+# requirements' transcript: "Advisory jury: poll 3, open — tallies hidden
+# until it closes." and, once closed, "Advisory jury: poll 3, closed —
+# uphold 5 · lift 9 · vary 3."
+facts:
+  poll: number
+  advice: text?
+says: "Advisory jury: poll {{ poll }}, {% if advice %}closed — {{ advice }}.{% else %}open — tallies hidden until it closes.{% endif %}"
+topic: system

@@ -2,29 +2,29 @@ verbs: [conduct]
 category: system
 opens_card: help
 # ⭐ What ANYONE may do about conduct (moderation-go-live W11): read the
-# code, report someone, appeal an act on you, read the public log and your
-# own record — subcommands of one noun, as a seat's acts are of `mod`.
-# ⚠ The noun is also on Login's allowlist so an account ban can still
-# `conduct appeal` from the sign-in screen; every other subcommand carries
-# `requiresAvatar`, so nothing but the appeal (and the bare read of the
-# public code) runs at that door.
+# code, report someone, read the public log and your own record —
+# subcommands of one noun, as a seat's acts are of `mod`. (An act on you is
+# contested in the court — `court contest`; the appeal retired into it.)
+# ⚠ The noun is also on Login's allowlist so an account ban can still read
+# the code from the sign-in screen; every subcommand carries
+# `requiresAvatar`, so nothing but the bare read runs at that door.
 controller: /platform/idea/cmd/system/ConductController
-description: "The conduct code, and what anyone may do under it: report, appeal, the public log, your own record"
+description: "The conduct code, and what anyone may do under it: report, the public log, your own record"
 help: |
   `conduct` alone reads the conduct code: the rules every place Saxonberg
   gathers keeps, by number — what a report and a sanction cite. The same
   text is on the web, signed in or not, from the front page's footer.
 
   - `conduct report` — tell the realm's seats about a person or a line.
-  - `conduct appeal <#>` — ask for a moderation act on you to be
-    reviewed. It works at the sign-in screen too, where an account ban
-    leaves you.
   - `conduct log` — the public log of every moderation act: the seat,
     the act, where, the rule and how long — never the person.
-  - `conduct mine` — the acts on your own account, with the entry
-    numbers `conduct appeal` takes.
+  - `conduct mine` — the acts on your own account, with their entry
+    numbers.
 
-  What a seat that moderates does is `mod`.
+  A moderation act on you is contested in the court:
+  `court contest --entry <#> <your statement>` — it works at the sign-in
+  screen too, where an account ban leaves you (`help court`). What a seat
+  that moderates does is `mod`.
 examples:
   - cmd: conduct
     note: Read the conduct code
@@ -89,39 +89,6 @@ subcommands:
       - name: who
         type: string
         required: false
-  appeal:
-    controller: /platform/idea/cmd/system/ConductAppealController
-    description: "Ask for a moderation act on you to be reviewed"
-    help: |
-      `conduct appeal <#>` asks for review of a moderation act on your account — the
-      entry number the notice gave you ("To appeal, type `conduct appeal 14`"), or
-      one `conduct mine` lists. It works at the sign-in screen too, where an
-      account ban leaves you.
-
-      `--note "<text>"` says why, in your words.
-
-      An appeal is **never decided by the seat that acted.** At launch every
-      act is the operator's own, so every appeal is labeled *awaiting a
-      second reviewer* and waits for one — a court, or a second judge. It
-      does not lift the act meanwhile: the act still ends on its own when its
-      time is up.
-
-      One appeal per act. You may appeal only an act on your own account.
-    examples:
-      - cmd: conduct appeal 14 --note "that line was a quote from the film"
-        note: Appeal entry 14, saying why
-      - cmd: conduct appeal 14
-        note: Appeal entry 14
-    options:
-      note:
-        short: n
-        type: string
-        field: note
-        description: "Why, in your words — quote it: --note \"...\""
-    args:
-      - name: entry
-        type: string
-        required: true
   log:
     controller: /platform/idea/cmd/system/ConductLogController
     description: "The public moderation log — every act, never the person (anyone)"
@@ -145,8 +112,8 @@ subcommands:
     controller: /platform/idea/cmd/system/ConductMineController
     description: "The acts on your own account (anyone)"
     help: |
-      `conduct mine` lists the acts on your own account, with the entry
-      numbers `conduct appeal` takes.
+      `conduct mine` lists the acts on your own account, with their entry
+      numbers — the numbers `court contest --entry <#>` takes.
     validators:
       - /lib/command/validators/requiresAvatar
     examples:

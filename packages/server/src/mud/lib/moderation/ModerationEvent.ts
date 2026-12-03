@@ -6,11 +6,12 @@
  *
  * ⭐ **Append-only.** A lift, an extension, a shortening and a citation
  * are new rows (`kind: 'amend'`) that `refers` to the act they change; a
- * report, an automod flag, an appeal and the handling of one are rows
- * too, and so is a seat tuning one of automod's dials (`tune`) and the
+ * report, an automod flag and the handling of one are rows too (and an
+ * `appeal`, which nothing writes now — the appeal retired into the court,
+ * whose first use adopts each as a case; old rows stay, append-only), and so is a seat tuning one of automod's dials (`tune`) and the
  * court's entry on an act (`court` — a plea, a verdict, a lapse; court
  * D2). Nothing here is ever edited. `n` is the entry number a person
- * types (`conduct appeal 14`, `mod mute --entry 14 --lift`).
+ * types (`court contest --entry 14 …`, `mod mute --entry 14 --lift`).
  *
  * ⚠⚠ **Out of the fiction (A15).** Nothing in the world reads this
  * record: no belief, regard, renown or accountability row is derived from

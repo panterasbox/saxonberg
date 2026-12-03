@@ -7,5 +7,5 @@ facts:
   until: text
   where: text
   seconds: number
-says: "You are held to emotes in {{ where }} by {{ seat }} ({{ rule }}), {{ until }}: catalog emotes work, with a manner from the manner vocabulary; words you type do not. To appeal, type `conduct appeal {{ entry }}`."
+says: "You are held to emotes in {{ where }} by {{ seat }} ({{ rule }}), {{ until }}: catalog emotes work, with a manner from the manner vocabulary; words you type do not. To contest, type `court contest --entry {{ entry }} &lt;your statement&gt;`."
 topic: shell.error

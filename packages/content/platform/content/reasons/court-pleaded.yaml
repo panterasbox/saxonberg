@@ -1,0 +1,8 @@
+# The accused accepts the proposed sentence (`court plead <#>`) — the
+# requirements' transcript: "Accepted. Case 9 is closed and the sentence
+# entered: banned from the plaza for 14 days."
+facts:
+  case: number
+  sentence: text
+says: "Accepted. Case {{ case }} is closed and the sentence entered: {{ sentence }}."
+topic: system
