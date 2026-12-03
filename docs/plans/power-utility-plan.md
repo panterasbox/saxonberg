@@ -747,6 +747,18 @@ header forms (billed, *not billed*, free).
 dark at zero supply, restoration by recompute, a fridge's envelope across a shed interval, the order
 cleared on a new holder. `power` in a held premises, for a non-holder, and in the street.
 *Commit:* `feat(energy): load sheds by consent first, and power reads your meter`.
+✅ **Done — `c207e49a31`.** Build notes: `no-meter` is a platform reason row (it must word itself with no keeper
+installed); the other five are energy rows at `content/reasons/` (trade-forestry's layout). Shed lines reach the
+occupants of the places on the book only (P17). Appliance words match through `GrammarApi.nameAmong` over the
+meter's own lines (`lint:hand-matchers`). A free or absent utility's billing word is `free`. `power` joins
+`SLEEP_MIND_VERBS` like `title`. **Owner rulings (2026-12-03):** the eight wordings W3 had to choose are
+accepted as built — the order footer `1 the shop lights.` / `Enrolled in Terminus Power's demand response.`; a
+dark premises omits the rate; `withdraw` when not enrolled says it has left; an ambiguous word is `no-such-load`;
+an empty order's bad position reads *only 0 places … 1 to 1*; a dead line reads *and the line is dark.*; `enroll`
+before the first dispatch says `no-utility`. **Ratchets:** `lint:subcommand-words` 49 → 50 for `power order`
+(owner approved — the command sheet names it); `lint:template-scans` **folded, no rise** (owner) — the grid reads
+feeders and utilities in one compile scan, and the keeper roster joins the kernel catalogue that already warms
+the reading dictionary.
 
 **W4 — the bill, across a pen.** D2, D11–D13. Kernel `PnlCategory` `utility`, `payTerms`' category,
 `ContractKind` `arrears` + the two statics + the schema doc; `Utility.billsOwn`; the midnight settle;
@@ -758,6 +770,18 @@ credit; a source across a pen paid and one inside the pen not; a group holder ac
 diagnostic and posts nothing; the sink shrinks supply by exactly the
 import cost (`BankingApi.reconcile` balanced).
 *Commit:* `feat(energy): the utility bills across a pen, records arrears, and pays for its imports`.
+✅ **Done — `94b165ed8f`.** Build notes: `BankingApi.drain` takes an optional category so the import reads
+`utility` on the utility's P&L; arrears are one open `contracts` row per debtor × premises × utility that an
+unpaid day adds to (collected whole), `rung: note`, a `memo` field and an `unpaid` contract event; a person
+sees arrears on `wallet`, a house on `house book` / `bank book`; only demand-response kWh earn a credit.
+**D21:** the installer refuses a claim for a group the pack and its dependencies don't declare, so
+`eternal-university` now depends on `content-terminus` (its content already relied on it). Gates fixed on the
+way: `lint:census` ignores `Utility.order`, the intertie row has `mass: 8000`, the keeper methods
+`requireActor`. **Owner rulings (2026-12-03):** the utility's per-leg lines go **on `house book`** in the
+`power: …` wording (a new section; the transcript's lines), not only on the house's bank statement; and four
+wordings are accepted — a locality's street arrears *Terminus Power: arrears paid for the street lighting of
+<locality>*, the `Receivables:` heading, a carried credit shown in `power` as *Terminus Power owes you N
+zorkmids in credits.*, and a utility that can't pay its import or a source records a diagnostic only.
 
 **W5 — wind, sun, the converter, a premises on its own source.** D16; D7's own-source supply;
 `powerSource` on the claim and `powerOf`, alone and as a backup; `lint:power-posture`. Test-fixture rows
