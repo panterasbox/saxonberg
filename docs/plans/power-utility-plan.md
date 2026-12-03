@@ -722,6 +722,21 @@ load / supply / rate lines.
 *Acceptance:* unit — `Dispatch.plan` (cheapest first, the marginal source); `rateFor` for moving, flat and
 free; `PowerMeter.accrue` across a rate change; a book round-trips its document.
 *Commit:* `feat(energy): appliances draw, feeders carry load, the rate follows the marginal source`.
+✅ **Done — `b80ebe0632`** (with D23's intertie row and Terminus Power). Build notes: the appliance hook is
+`wantsPower()`, not `isRunning()` — the kernel pump's `isRunning()` already includes supply, and a posted draw
+must not drop when supply drops or shedding would flap; `postedDrawW()` is what dispatch plans over,
+`drawNowW()` that figure while powered. `Dispatch` is built by its constructor (a public static would raise
+`lint:lib-statics`). **Utilities are found like feeders** — rows under `/idea/Utility/` whose class is
+`Utility`, stood up by the catalogue's compile (D13 amended: nothing else would stand Terminus Power up, and
+a boot entry is barred, P7). A trunk with no utility has no rate and is a compile problem. The ledger narrows
+appliances by mixin name to break a GridPowered → GridCatalogue → PowerLedger import cycle that hung a terminus
+suite. A source paid `beyond` reads *contracted for … carrying*, any other *making*. Fixed shipped *"a electric
+locality"*. The hour tick re-reads loaded places with posted draws (a thermostat's duty and a filling battery
+change with no event). New kernel read `Atmospheric.envelopeLeakW` (for `climateDuty`). Boot load is the
+intake pump's 60 kW once its place stands; rate 0.15 nine months, 0.20 in months 9–11.
+**For W3:** the bare reading still prints the shipped *power band* / *feeder node* lines, not the transcript's
+*"The general store is a commercial premises on terminus-main:avenue, and the line is live."* — W3 names the
+premises from the place at its extent (needed for `power`'s header too) and brings the line to the transcript.
 
 **W3 — shedding, the order, `power`.** D10, D15, D18. `Dispatch`'s shed plan and `Utility.order`; the gate
 in `isPowered` and `poweredTrajectory`; the order and enrollment on the book, their claim seeds and the
