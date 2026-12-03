@@ -996,6 +996,10 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // ⭐ …and a conduit's served extents as a LIST (water-supply D23): the
   // same longest-prefix prefixes, one per district the main serves.
   'extents',
+  // ⭐ A power utility's shedding ORDER (power-utility D10): class words and
+  // premises EXTENTS — title prefixes the parcel registry resolves, like
+  // `extent` above; a premises named that no longer exists sheds nothing.
+  'order',
   // ⭐ A field's inlets (water-supply D15) name the GATE they draw on — a
   // live object loaded on use, placed by its own room's `props:`; the
   // inlet cites it and brings nothing into the world.

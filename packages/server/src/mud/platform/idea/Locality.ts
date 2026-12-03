@@ -40,7 +40,6 @@ import type {
 } from '../../lib/weather/WeatherType';
 import type { FieldMeta } from '../../lib/mixin';
 import { BankingApi } from '../../api/banking';
-import { Money } from '../../lib/banking/Money';
 import { GeoPosition, type GeoPositionRecord } from '../../lib/expanse/GeoPosition';
 import { StuffApi } from '../../api/stuff';
 import { MixinApi } from '../../api/mixin';
@@ -54,8 +53,6 @@ import type { BoundaryRole } from '../../lib/security/BoundaryRole';
 /** Seconds in a game day — the night index `settleStreetLighting` keys on. */
 const DAY_SECONDS = 86_400;
 
-/** The currency a lighting bill defaults to when a row names none. */
-const DEFAULT_CURRENCY = 'credit';
 
 /**
  * The realm treasury's owner path — the fallback source for an appropriation
@@ -65,66 +62,36 @@ const DEFAULT_CURRENCY = 'credit';
 const TREASURY_OWNER_PATH = '/compact/treasury';
 
 /**
- * ⭐⭐ **What a town's street lighting costs it, and who it pays.** One
- * figure in one place — see {@link Locality.settleStreetLighting}.
+ * ⭐⭐ **What keeps a town's streets lit.** One supply in one place — see
+ * {@link Locality.settleStreetLighting}.
  *
- * ⚠ Note what is NOT here: a list of streets, or a count of lamps. A
- * town does not track lamps; the streets declare the service and their
- * own place in the queue, and the extent declares what a street-night
- * costs and where the money goes.
+ * ⚠ Note what is NOT here: a list of streets, a count of lamps, or a
+ * price. A town does not track lamps; the streets declare the service and
+ * their own place in the queue, and the extent declares what supplies it.
+ * ⭐ The street-lighting MONEY leg is retired (power-utility D22): an oil
+ * town buys its oil through procurement, and a grid town's lit streets are
+ * loads on their feeder, billed by the utility's metered book across a pen
+ * only.
  */
 export interface PublicLightingFunding {
   /**
-   * **Whole zorkmids** per street per night (read in minor) — a PRICE, and the name says so
-   * now.
-   *
-   * ⚠⚠ It was `fuelPerStreetNight`, which named a quantity and held
-   * money. Renamed at review (2026-09-25) for one reason: the energy
-   * build is next and it will want a genuine *fuel* figure per
-   * street-night — litres of oil — so that name has to be free and
-   * true when it gets there. A field whose name lies is the kind of
-   * thing a later build reads once and trusts.
-   */
-  costPerStreetNight: number;
-  /**
-   * ⭐ **Litres of fuel burned per street per night** — the goods leg the
-   * name always promised. When {@link supply} names a physical store, the
-   * settle drains this many litres from it per covered street; when it names
-   * the grid, it is ignored (a wire consumes no litres). Absent/`0` on a
-   * money-only or electric locality.
-   *
-   * The name was freed for exactly this by envelope (the money figure moved
-   * to {@link costPerStreetNight}); the energy build makes it true.
+   * ⭐ **Litres of fuel burned per street per night** — the goods leg. When
+   * {@link supply} names a physical store, the settle drains this many
+   * litres from it per covered street; when it names the grid, it is
+   * ignored (a wire consumes no litres; a street's draw is its own
+   * `publicLighting.drawW`).
    */
   fuelPerStreetNight?: number;
   /**
-   * ⭐⭐ **The goods leg**: the template path of the thing that actually
-   * keeps the streets lit — a `/system/energy/thing/FuelStore` (oil it
-   * burns) or `/system/energy/idea/GridCatalogue` (a wire it energizes),
-   * resolved by `StuffApi.singleton` and narrowed to the
-   * {@link StreetLightingSupply} shape. `undefined` = the legacy money-only
-   * path (envelope's behaviour, preserved: money moves, nothing is
-   * consumed).
-   *
-   * When set, the settle asks it `lightStreets(candidates, nowS)` and lights
-   * exactly what it covers — so a town that has run out of oil, or a stretch
-   * whose feeder is cut, goes dark the same way a short treasury already
-   * darkens the junior streets.
+   * ⭐⭐ The template path of the thing that keeps the streets lit — a
+   * `/system/energy/thing/FuelStore` (oil it burns) or
+   * `/system/energy/idea/GridCatalogue` (a wire it energizes), resolved by
+   * `StuffApi.singleton` and narrowed to the {@link StreetLightingSupply}
+   * shape. The settle asks it `lightStreets(candidates, nowS)` and lights
+   * exactly what it covers — so a town that has run out of oil, or a
+   * stretch whose feeder is cut or shed, goes dark.
    */
   supply?: string;
-  /**
-   * The Business path a money bill is paid to (`null` = none).
-   *
-   * ⚠ Now genuinely optional. An oil-lit town pays for its light through the
-   * **procurement loop** (its public-works department buys casks from a
-   * producer), not through this leg, so it sets `costPerStreetNight: 0` and
-   * leaves this `null`; an electric town's own lamps cost it nothing. The
-   * money leg fires only when `costPerStreetNight > 0` and a `supplier` is
-   * named — the pure-transfer path (Terminus, until it migrates to the grid).
-   */
-  supplier: string | null;
-  /** The currency the bill is denominated in. Defaults to `credit`. */
-  currency?: string;
 }
 
 export default class Locality extends Idea {
@@ -366,33 +333,23 @@ export default class Locality extends Idea {
   }
 
   /**
-   * ⭐⭐ **Settle tonight's street lighting**: work out how many streets
-   * the treasury can cover, pay for them, and record which.
-   *
-   * The whole civic shape in one method, and every part of it is the
-   * honest form rather than a simplification:
+   * ⭐⭐ **Settle tonight's street lighting**: ask the supply which of the
+   * streets it can keep lit tonight, and record which.
    *
    *  - **The order is written in ADVANCE.** Streets are lit by
    *    `seniority`, recorded on each street's own row. Nobody is judged
    *    at the moment of refusal, because the decision was made before
    *    anybody knew there would be a shortfall — the watershed's rule
-   *    for a quota (*"the quota rides the right, ordered by a seniority
-   *    recorded in advance"*), applied to a service.
-   *  - **`n` is computed from the balance FIRST**, so the refusal is
-   *    the exception rather than the path. A treasury holding less than
-   *    one street-night lights nothing, and `look at the lamps` says so.
-   *  - **The goods leg** (energy build): when the funding names a `supply`,
-   *    the settle asks it `lightStreets` and lights exactly what it covers —
-   *    a `FuelStore` burns oil and runs dry, a `GridCatalogue` returns the
-   *    energized subset. A money-only locality names no supply and behaves
-   *    as envelope shipped it.
-   *  - **At most one appropriation leg per night**, for `n × cost`, through
-   *    the SHIPPED `BankingApi.appropriate`, and only when `costPerStreetNight
-   *    > 0` and a `supplier` is named — sourced from **this locality's own
-   *    treasury** when it declares one, else the realm's ({@link
-   *    resolveTreasury}), destination the supplier's primary account, category
-   *    `appropriation`. An oil-lit town sets cost 0 and pays through
-   *    procurement instead; an electric town's own lamps cost it nothing.
+   *    for a quota, applied to a service.
+   *  - **The goods leg** is the only leg: the settle asks the supply
+   *    `lightStreets` and lights exactly what it covers — a `FuelStore`
+   *    burns oil and runs dry, a `GridCatalogue` posts the streets as
+   *    loads and returns the energized subset (a shed street goes dark
+   *    live, through `isServingNow`). A locality that names no supply
+   *    lights everything, as envelope shipped it.
+   *  - ⭐ **No money moves here** (power-utility D22): an oil town buys its
+   *    oil through procurement, and a grid town's street lighting is the
+   *    utility's metered book, billed to the treasury across a pen only.
    */
   public async settleStreetLighting(
     nowS: number,
@@ -402,22 +359,15 @@ export default class Locality extends Idea {
     if (funding === null) return;
 
     const night = Math.floor(nowS / DAY_SECONDS);
-    if (this._lightingNight === night) return; // already paid tonight
+    if (this._lightingNight === night) return; // already settled tonight
 
     this._lightingNight = night;
     this._lightingLitStreets = [];
     this._lightingSourceLabel = null;
     if (candidates.length === 0) return;
 
-    const currency = funding.currency ?? DEFAULT_CURRENCY;
-    // Authored in whole zorkmids a street-night; read in minor (D14). W4 retires it.
-    const cost = BankingApi.money(funding.costPerStreetNight ?? 0).minor;
-
-    // ── The goods leg (D10): how many can the supply physically cover
-    // tonight? A `FuelStore` burns oil per street and runs dry; a
-    // `GridCatalogue` returns the energized subset. `null` = money-only
-    // (envelope's behaviour — nothing is consumed, everything is
-    // affordable-limited).
+    // ── The goods leg (D10): what can the supply physically cover tonight?
+    // `null` = no supply named: everything is lit (envelope's behaviour).
     let covered: readonly string[] | null = null;
     const supply = await this.resolveSupply();
     if (supply !== null) {
@@ -429,44 +379,7 @@ export default class Locality extends Idea {
       }
     }
 
-    // ── The money leg (D12): how many can the treasury afford? Only when a
-    // per-night cost is set (an oil-lit town pays through procurement, not
-    // here). Sourced from the locality's own treasury, else the realm's.
-    let affordable = candidates.length;
-    let treasury: { ownerPath: string; accountId: string } | null = null;
-    if (cost > 0) {
-      try {
-        treasury = await this.resolveTreasury(currency);
-        const balance = BankingApi.balanceOf(treasury.accountId);
-        affordable = Math.floor(balance.minor / cost);
-      } catch {
-        affordable = 0; // no treasury, no light — and the street says so
-      }
-    }
-
-    let n = candidates.length;
-    if (covered !== null) n = Math.min(n, covered.length);
-    n = Math.min(n, Math.max(0, affordable));
-    if (n <= 0) return;
-
-    const supplier = funding.supplier;
-    if (cost > 0 && supplier) {
-      try {
-        await BankingApi.appropriate(
-          supplier,
-          Money.of(n * cost, currency),
-          `street lighting, ${this.name || this._address}: ${n} street-night(s)`,
-          treasury ? { fromOwnerPath: treasury.ownerPath } : undefined,
-        );
-      } catch {
-        // The shipped refusal (the treasury went short between the read
-        // and the post). Nothing is lit, and that is the failure mode
-        // the requirements asked for rather than one this build wrote.
-        return;
-      }
-    }
-
-    this._lightingLitStreets = (covered ?? candidates).slice(0, n);
+    this._lightingLitStreets = [...(covered ?? candidates)];
   }
 
   /**

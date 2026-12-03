@@ -18,3 +18,5 @@ data:
   contractedW: 250000
   importPrice: 0.08
   fixedInPlace: true
+  # The hut and its transformer: a fixture no one lifts (lint:mass).
+  mass: 8000

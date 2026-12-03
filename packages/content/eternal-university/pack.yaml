@@ -25,27 +25,31 @@ description: >-
   content lands here and the exit repoints.
 requires:
   groups:
-    # The landlord — the group that HOLDS Duncan Hall. Players only
-    # (economic bootstrap D8): Katie used to be enrolled here, and an NPC
-    # on a committee is doctrine 2 broken. She is staff of the
-    # `duncan-hall/idea/college` Organization now; this group is empty at
-    # boot and falls to the founder until the Compact seats it.
+    # The campus's group — it holds the campus farm and the home field.
+    # Players only (economic bootstrap D8). Empty at boot and falls to the
+    # founder until the Compact seats it. ⭐ It no longer holds Duncan Hall
+    # (power-utility D21): the hall is the city's, below.
     - name: duncan-hall
-      purpose: the landlord of Duncan Hall
+      purpose: the University's ground — the campus farm and the home field
   title:
-    # Duncan Hall: the landlord holds the building (so Katie's row is under
-    # the pack's own claim) and the dorms wing the leased units subdivide under.
+    # Duncan Hall: the building (so Katie's row is under the pack's own
+    # claim) and the dorms wing the leased units subdivide under.
+    # ⭐ Held by the CITY (power-utility D21): `group: terminus`, declared by
+    # the terminus pack this one depends on. A group holds no account, so
+    # across the grid's pen the hall's power would be billed with nothing to
+    # pay from; as the city's it is one pen with Terminus Power, and posts
+    # nothing. The college's committee authority follows the title.
     # Under the realm root (economic bootstrap D5): the campus sits inside
     # the city, so its parcels' parent is the realm's committee.
     # ⭐ The BUILDING is on the grid too (aether-devices drive): a leased unit's
     # copy lives under `duncan-hall/unit/…`, which this parcel covers — not
     # `dorms` — and its power is read up the parent chain, so the feeder has
     # to be here for a unit's charger to light.
-    - { extent: /world/terminus/eternal/duncan-hall,       parentParcel: /world/terminus, holder: { group: duncan-hall }, powerBand: domestic, feeder: terminus-main:crossing }
+    - { extent: /world/terminus/eternal/duncan-hall,       parentParcel: /world/terminus, holder: { group: terminus }, powerBand: domestic, feeder: terminus-main:crossing }
     # ⭐ The dorms are on the grid (aether-devices, the owner's ruling): the
     # University Avenue node, domestic band — a phone charger in every room.
     # The mana lamp stays.
-    - { extent: /world/terminus/eternal/duncan-hall/dorms, parentParcel: /world/terminus/eternal/duncan-hall, holder: { group: duncan-hall }, landUse: residential, powerBand: domestic, feeder: terminus-main:crossing, waterSource: /world/terminus/wharfside/thing/city-intake }
+    - { extent: /world/terminus/eternal/duncan-hall/dorms, parentParcel: /world/terminus/eternal/duncan-hall, holder: { group: terminus }, landUse: residential, powerBand: domestic, feeder: terminus-main:crossing, waterSource: /world/terminus/wharfside/thing/city-intake }
     # The campus farm and the home field (economic bootstrap, retrofit
     # step 3): the University's ground, held by its one group today — a
     # `campus` group is a rename the Compact can make.

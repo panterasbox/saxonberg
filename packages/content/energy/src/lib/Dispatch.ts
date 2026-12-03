@@ -22,7 +22,9 @@
  *    the biggest draw first within a round;
  * 2. then **whole premises**, in the utility's order: its classes (a
  *    premises in arrears is in `arrears`, whatever its posture; otherwise
- *    its posture) with the premises drawing the most first within a class,
+ *    its posture) with the premises drawing the most first within a class
+ *    (between streets, the junior street first — their order was written
+ *    in advance),
  *    and the premises it NAMES at their named place. A premises in no
  *    class the order names sheds after all of them — **nothing is immune**.
  *
@@ -73,6 +75,11 @@ export interface DispatchPremises {
   enrolled?: boolean;
   /** Its holder's posted order — line keys, first to go first. */
   order?: readonly string[];
+  /**
+   * A street's place in its town's lighting order, lowest first (S14):
+   * within a class, the junior street (the highest) sheds first.
+   */
+  seniority?: number | null;
 }
 
 /** A posted load switched off for want of supply. */
@@ -190,6 +197,7 @@ class Asked {
   readonly cls: string;
   readonly enrolled: boolean;
   readonly order: readonly string[];
+  readonly seniority: number | null;
   private readonly lines: Map<string, number> | null;
   private readonly ceilingW: number;
   private readonly flatW: number;
@@ -200,6 +208,8 @@ class Asked {
     this.cls = p.arrears === true ? 'arrears' : p.band ?? '';
     this.enrolled = p.enrolled === true;
     this.order = p.order ?? [];
+    this.seniority =
+      typeof p.seniority === 'number' && Number.isFinite(p.seniority) ? p.seniority : null;
     this.flatW = Number.isFinite(p.loadW) && p.loadW > 0 ? p.loadW : 0;
     if (p.lines === undefined) {
       this.lines = null;
@@ -303,8 +313,15 @@ function planShedding(
 /** Every premises in the order it sheds whole. */
 function shedSequence(books: readonly Asked[], order: readonly string[]): Asked[] {
   const named = new Set(order.filter((w) => w.startsWith('/')));
+  // Within a class the biggest draw goes first — except between streets,
+  // whose order was written in advance: the junior street first (S14).
   const biggestFirst = (xs: Asked[]): Asked[] =>
-    xs.sort((a, b) => b.loadW() - a.loadW() || a.extent.localeCompare(b.extent));
+    xs.sort(
+      (a, b) =>
+        (a.seniority !== null && b.seniority !== null ? b.seniority - a.seniority : 0) ||
+        b.loadW() - a.loadW() ||
+        a.extent.localeCompare(b.extent),
+    );
   const out: Asked[] = [];
   const taken = new Set<string>();
   const take = (xs: Asked[]): void => {

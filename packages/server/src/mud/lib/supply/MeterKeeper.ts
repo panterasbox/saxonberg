@@ -90,7 +90,7 @@ export interface MeterView {
   order: string[];
   /** Enrolled in the utility's demand response. */
   enrolled: boolean;
-  /** What the premises owes the utility, to the hundredth, or `null`. */
+  /** What the premises' holder owes the utility for it, rendered (`2.06 zorkmids`), or `null`. */
   arrears: string | null;
 }
 

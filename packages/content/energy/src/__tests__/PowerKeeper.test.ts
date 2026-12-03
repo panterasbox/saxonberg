@@ -143,14 +143,32 @@ beforeEach(() => {
         } as unknown as ParcelRecord),
   );
   vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async () => admitted);
+  // The giver is who is acting (the controllers pass the command giver).
+  vi.spyOn(AccessApi, 'requireActor').mockImplementation(() => undefined);
   // No row at the store's extent: the premises is named by the place you stand in.
   vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
   // The meter is read an hour after the shop's books opened.
   vi.spyOn(WorldClockApi, 'getNow').mockReturnValue({ rawValue: () => 4_600 } as never);
+  // The midnight settle's cron is armed on the first load; no clock here.
+  vi.spyOn(WorldClockApi, 'cron').mockReturnValue({} as never);
 });
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
+});
+
+describe('⭐ the premises, named mid-sentence', () => {
+  it('⭐ a titled zone reads as a definite description; a proper name is kept', async () => {
+    const l = ledger();
+    vi.spyOn(Template, 'findByPath').mockResolvedValue({} as never);
+    let title = 'The General Store';
+    vi.spyOn(StuffApi, 'singleton').mockImplementation((async () => ({
+      getPresentation: () => title,
+    })) as never);
+    expect(await l.premisesName(STORE, SHOP)).toBe('the general store');
+    title = "Hallett's";
+    expect(await l.premisesName(STORE, SHOP)).toBe("Hallett's");
+  });
 });
 
 describe('⭐ power — the meter, as its holder reads it', () => {

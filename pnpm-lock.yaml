@@ -526,6 +526,9 @@ importers:
       '@saxonberg/content-residence':
         specifier: workspace:*
         version: link:../residence
+      '@saxonberg/content-terminus':
+        specifier: workspace:*
+        version: link:../terminus
       '@saxonberg/content-trade-farming':
         specifier: workspace:*
         version: link:../trade-farming

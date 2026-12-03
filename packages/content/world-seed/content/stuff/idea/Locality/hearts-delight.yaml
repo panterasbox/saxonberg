@@ -50,8 +50,7 @@ data:
   # ⭐⭐ The valley is GAS-LIT (energy build). It burns real lamp oil from its
   # own store — `fuelPerStreetNight` litres per lit street, drawn nightly — and
   # a store run dry darkens the junior streets, the way a short treasury does.
-  # No `costPerStreetNight`, no `supplier`: the town pays for the oil through
-  # procurement (the warden buys casks), not through the settle's money leg.
+  # The town pays for the oil through procurement (the warden buys casks).
   _publicLighting:
     fuelPerStreetNight: 2
     supply: /world/terminus/hearts-delight/public-works/thing/store

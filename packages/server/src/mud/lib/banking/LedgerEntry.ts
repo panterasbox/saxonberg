@@ -117,6 +117,8 @@ export type PnlCategory =
   | "repayment"
   | "interest"
   | "terms"
+  /** A premises paying its power utility, a credit back, a utility's import or street-lighting line (power-utility S12). */
+  | "utility"
   | "appropriation"
   | "escheat"
   | "unclaimed"

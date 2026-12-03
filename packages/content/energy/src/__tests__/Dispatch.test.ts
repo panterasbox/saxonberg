@@ -226,6 +226,33 @@ describe('⭐ Dispatch — shedding (D10)', () => {
     expect(d.shedPremises).toEqual(['/world/t/big']);
   });
 
+  it('⭐ streets (S14): the junior street goes first, after the domestic class', () => {
+    const d = new Dispatch(
+      source(5_000),
+      [
+        { extent: '/world/t/flat', loadW: 4_800, band: 'domestic' },
+        { extent: '/world/t/high', loadW: 100, band: 'streets', seniority: 1 },
+        { extent: '/world/t/lane', loadW: 100, band: 'streets', seniority: 3 },
+        { extent: '/world/t/cut', loadW: 100, band: 'streets', seniority: 2 },
+        { extent: '/world/t/mill', loadW: 100, band: 'industrial' },
+      ],
+      DEFAULT,
+    );
+    // 5 200 asked of 5 000: the flat (domestic sheds before streets) is enough.
+    expect(d.shedPremises).toEqual(['/world/t/flat']);
+    const tight = new Dispatch(
+      source(220),
+      [
+        { extent: '/world/t/high', loadW: 100, band: 'streets', seniority: 1 },
+        { extent: '/world/t/lane', loadW: 100, band: 'streets', seniority: 3 },
+        { extent: '/world/t/cut', loadW: 100, band: 'streets', seniority: 2 },
+      ],
+      DEFAULT,
+    );
+    // 300 asked of 220: the most junior street alone is enough.
+    expect(tight.shedPremises).toEqual(['/world/t/lane']);
+  });
+
   it('⭐ a named premises leaves its class and sheds at its named place — last', () => {
     const order = [...DEFAULT, '/world/t/infirmary'];
     const premises: DispatchPremises[] = [

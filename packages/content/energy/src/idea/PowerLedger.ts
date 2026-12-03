@@ -38,7 +38,28 @@
  * places of that premises — where its appliances stand — are told what
  * went out and what came back. Nothing is said anywhere else.
  *
- * ⚠ The midnight settle is the billing wave's.
+ * ## The midnight settle (D2, D11, D12)
+ *
+ * A `cron` at 00:00, idempotent per day (the roll records the day it is
+ * settled through) and caught up on load. Money follows the PEN: a book
+ * posts only when its premises' title holder is not the utility's (or the
+ * utility bills its own). Per book across a pen: arrears first, collected
+ * WHOLE if the payer's account covers them; then the day's bill, Σ line
+ * cost rounded once — one leg if covered, else nothing posts and the whole
+ * bill is arrears (the book's arrears flag sheds it first); then the
+ * demand-response credit, a leg the other way. Per trunk: a source in
+ * another pen is paid its rate × what it carried; an intertie's import is
+ * drained to the central bank, pen or no pen. A `free` utility posts
+ * nothing; inside one pen the book counts and prices and no leg is built.
+ * A holder with no account (a group) is a recorded authoring diagnostic at
+ * each settle — never a silent skip. Nothing is ever taken (Law 2).
+ *
+ * ## Street lighting (S14)
+ *
+ * At dusk the grid posts each lit street on a feeder as a book of its own
+ * (`band: streets`, its lighting seniority so the junior street sheds
+ * first); at sunrise the posts are dropped. A street across a pen is billed
+ * to its locality's treasury, one line per locality.
  *
  * See [docs/subsystems/energy.md].
  */
@@ -61,6 +82,11 @@ import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
+import type { ClockHandle } from '@saxonberg/server/mud/api/worldclock';
+import { BankingApi, Money, Currency } from '@saxonberg/server/mud/api/banking';
+import { ContractApi } from '@saxonberg/server/mud/api/contract';
+import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
+import Locality from '@saxonberg/server/mud/platform/idea/Locality';
 import {
   MeterKeeperMixin,
   type MeterAnswer,
@@ -75,6 +101,7 @@ import type { AnyActRefusal } from '@saxonberg/server/mud/lib/craft/ActPlan';
 import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
 import {
   PowerMeter,
+  type MeterDay,
   type LineName,
   type MeterEntry,
   type PowerMeterData,
@@ -114,6 +141,8 @@ export interface PremisesLoad {
   enrolled?: boolean;
   /** Its holder's posted order. */
   order?: string[];
+  /** A street's lighting seniority (S14) — the junior street sheds first. */
+  seniority?: number | null;
 }
 
 /** What dispatch decided for one premises, beyond its liveness and rate. */
@@ -154,6 +183,17 @@ const NOT_YOURS: AnyActRefusal = { ok: false, reason: `${REASON}/not-your-meter`
 /** Where the people inside are told the lights went out. */
 const TOPIC = 'sense.surroundings';
 
+/** ⭐ The line a street's lighting posts as (S14) — what its shed gate reads. */
+export const STREET_LINE = 'street-lighting';
+
+/** Seconds in a game day — the day index the settle keys on. */
+const DAY_S = 86_400;
+
+/** Who pays, or is paid, for a holder — or why nobody can be. */
+type Payer =
+  | { ok: true; account: string | null; key: string; kind: 'player' | 'business' | 'organization' }
+  | { ok: false; why: string };
+
 /** A premises' meter, resolved for one `power` call. */
 interface Resolved {
   ok: true;
@@ -175,6 +215,12 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   private waiting = new Map<string, Record<string, unknown>>();
   /** Runtime: the grid, handed in as it finds this ledger. */
   private grid: GridCatalogue | null = null;
+  /** Runtime: the game day every day before which is settled (D11); `-1` before the roll is read. */
+  private settledThrough = -1;
+  /** Runtime: the midnight cron, armed on the first load. */
+  private midnight: ClockHandle | null = null;
+  /** Runtime: the settle in flight. */
+  private settling: Promise<void> | null = null;
 
   /** The grid's history is never culled — a system singleton, as the grid is. */
   public canEvict(): VetoResult {
@@ -222,12 +268,41 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
           new PowerMeter({ ...(data as Partial<PowerMeterData> | null), extent }),
         );
       }
+      const today = Math.floor(gameNowS() / DAY_S);
+      const through = roll?.settledThrough;
+      // A roll that has never settled starts today: nothing before it drew.
+      this.settledThrough =
+        typeof through === 'number' && Number.isFinite(through) ? through : today;
+      this.armMidnight();
     })();
     this.opening = started;
     void started.catch(() => {
       if (this.opening === started) this.opening = null;
     });
+    // ⭐ Catch-up on load (D11): a midnight the world slept through is
+    // settled now, once the roll is read.
+    void started
+      .then(() => this.settleIfDue(gameNowS()))
+      .catch((err: unknown) => CommandApi.reportFailure(err, null, POWER_LEDGER_PATH));
     return started;
+  }
+
+  /**
+   * Arm the midnight settle — once, from the first load (module scope
+   * declares; lifecycles initialize). Idempotent per day, so a clock jump
+   * that fires it more than once settles once.
+   */
+  private armMidnight(): void {
+    if (this.midnight !== null) return;
+    this.midnight = WorldClockApi.cron(
+      { hour: 0, minute: 0 },
+      () => {
+        void this.settleIfDue(gameNowS()).catch((err: unknown) =>
+          CommandApi.reportFailure(err, null, POWER_LEDGER_PATH),
+        );
+      },
+      { host: this as unknown as Stuff },
+    );
   }
 
   // ---------- posting ----------
@@ -287,7 +362,10 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   /** The places with posted draws, across every book — what the hour re-reads. */
   public postedPlaces(): string[] {
     const out = new Set<string>();
-    for (const book of this.books.values()) for (const p of book.places()) out.add(p);
+    for (const book of this.books.values()) {
+      if (book.locality() !== '') continue; // a street posts at dusk, not by the hour
+      for (const p of book.places()) out.add(p);
+    }
     return [...out];
   }
 
@@ -321,6 +399,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       arrears: b.inArrears(),
       enrolled: b.isEnrolled(),
       order: [...b.order()],
+      seniority: b.seniority(),
     }));
   }
 
@@ -387,7 +466,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       (await Template.findByPath(extent)) !== null
         ? await StuffApi.singleton<Stuff>(extent)
         : StuffApi.findByTemplatePath(fallbackPath);
-    return at?.getPresentation() ?? extent;
+    return premisesWords(at?.getPresentation() ?? extent);
   }
 
   // ---------- the meter keeper (S17) ----------
@@ -403,6 +482,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     placePath: string,
     write: boolean,
   ): Promise<Resolved | AnyActRefusal> {
+    AccessApi.requireActor(giver);
     if (placePath === '') return NO_METER;
     const power = ParcelApi.powerOf(placePath);
     const extent = power.premises;
@@ -438,6 +518,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
 
   /** ⭐ `power` — the premises' meter as its holder reads it. */
   public override async meterFor(giver: Stuff, placePath: string): Promise<MeterAnswer<MeterView>> {
+    AccessApi.requireActor(giver);
     const at = await this.resolve(giver, placePath, false);
     if (!at.ok) return at;
     const { extent, book } = at;
@@ -482,9 +563,17 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         lines,
         order: book.order().map((line) => book.labelOf(line)),
         enrolled: book.isEnrolled(),
-        arrears: null,
+        arrears: await this.arrearsWorded(extent),
       },
     };
+  }
+
+  /** What the premises' holder owes its utility, rendered (`2.06 zorkmids`), or `null`. */
+  private async arrearsWorded(extent: string): Promise<string | null> {
+    const owner = await ParcelApi.ownerOf(extent);
+    if (owner === null || owner.kind === 'group') return null;
+    const owed = await ContractApi.arrearsOwed(debtorKeyOf(owner), extent);
+    return owed === null ? null : Money.of(owed.owedMinor, BankingApi.compactCurrency()).render();
   }
 
   /** ⭐ `power order <appliance> <position>` — place a line in the order, or take it out. */
@@ -494,6 +583,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     word: string,
     position: string,
   ): Promise<MeterAnswer<MeterOrderFacts>> {
+    AccessApi.requireActor(giver);
     const at = await this.resolve(giver, placePath, true);
     if (!at.ok) return at;
     const { book } = at;
@@ -542,6 +632,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     giver: Stuff,
     placePath: string,
   ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
+    AccessApi.requireActor(giver);
     return this.setEnrollment(giver, placePath, true);
   }
 
@@ -550,6 +641,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     giver: Stuff,
     placePath: string,
   ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
+    AccessApi.requireActor(giver);
     return this.setEnrollment(giver, placePath, false);
   }
 
@@ -558,6 +650,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     placePath: string,
     enrolled: boolean,
   ): Promise<MeterAnswer<MeterEnrollmentFacts>> {
+    AccessApi.requireActor(giver);
     const at = await this.resolve(giver, placePath, true);
     if (!at.ok) return at;
     const { extent, book } = at;
@@ -627,6 +720,334 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     }
   }
 
+  // ---------- street lighting (S14) ----------
+
+  /**
+   * ⭐ Dusk: post each street the grid lights as a book of its own — its
+   * one line the street lights at the spec's `drawW`, in the `streets`
+   * class, with its lighting seniority (the junior street sheds first) and
+   * its locality (whose treasury pays across a pen). A street that states
+   * no draw (an oil-lit one) is not on the grid's books.
+   */
+  public async postStreets(
+    streets: ReadonlyArray<{ path: string; feeder: string; drawW: number; seniority: number; locality: string }>,
+    nowS: number,
+  ): Promise<void> {
+    await this.open();
+    let rolled = false;
+    for (const st of streets) {
+      if (!(st.drawW > 0)) continue;
+      let book = this.books.get(st.path);
+      if (book === undefined) {
+        book = new PowerMeter({ extent: st.path, feeder: st.feeder, lastS: nowS });
+        this.books.set(st.path, book);
+        rolled = true;
+      }
+      book.cite(st.feeder, st.drawW, nowS, 'streets');
+      book.setStreet(st.locality, st.seniority);
+      book.nameLines({ [STREET_LINE]: { one: 'the street lights', many: 'the street lights', words: [] } });
+      book.post(st.path, [{ line: STREET_LINE, label: 'the street lights', count: 1, drawW: st.drawW }], nowS);
+      this.fileBook(book);
+    }
+    if (rolled) this.fileRoll();
+  }
+
+  /** ⭐ Sunrise: every street's posted lighting is dropped; its book keeps the night's kWh for the settle. */
+  public async dropStreets(nowS: number): Promise<void> {
+    await this.open();
+    for (const book of this.books.values()) {
+      if (book.locality() === '' || book.entries().length === 0) continue;
+      book.post(book.extent(), [], nowS);
+      this.fileBook(book);
+    }
+  }
+
+  // ---------- the midnight settle (D2, D11, D12) ----------
+
+  /**
+   * ⭐ Settle if a midnight has passed since the last settle — the cron's
+   * call and the catch-up's. Idempotent per day; single-flight.
+   */
+  public async settleIfDue(nowS: number): Promise<void> {
+    // One at a time — and a settle already running may be for an earlier
+    // day, so wait for it and ask again rather than share its answer.
+    while (this.settling !== null) await this.settling;
+    const run = (async () => {
+      try {
+        await this.open();
+        const day = Math.floor(nowS / DAY_S);
+        if (this.settledThrough >= 0 && day <= this.settledThrough) return;
+        await this.settle(nowS);
+        this.settledThrough = day;
+        this.fileRoll();
+      } finally {
+        this.settling = null;
+      }
+    })();
+    this.settling = run;
+    return run;
+  }
+
+  /**
+   * The settle itself: plan once (the utilities stand before it — D13),
+   * bring every book and supply book to `nowS`, then bill each book across
+   * a pen, pay each trunk's sources, and drop the books with nothing left
+   * to keep from the roll.
+   */
+  private async settle(nowS: number): Promise<void> {
+    await this.grid?.redispatch();
+    for (const book of this.books.values()) book.accrue(nowS);
+    const currency = BankingApi.compactCurrency();
+
+    // Streets across a pen bill their locality's treasury, one line per locality.
+    const streetsByLocality = new Map<string, Array<{ book: PowerMeter; day: MeterDay }>>();
+    let shedChanged = false;
+    for (const book of [...this.books.values()]) {
+      const day = book.closeDay();
+      const utility = await this.utilityOf(book);
+      if (utility === null || utility.getPricing() === 'free') continue;
+      if (!(await this.acrossPen(book.extent(), utility))) continue;
+      if (book.locality() !== '') {
+        const list = streetsByLocality.get(book.locality()) ?? [];
+        list.push({ book, day });
+        streetsByLocality.set(book.locality(), list);
+        continue;
+      }
+      const owner = await ParcelApi.ownerOf(book.extent());
+      const payer = await payerOfHolder(owner);
+      const premises = await this.premisesName(book.extent(), book.places()[0] ?? '');
+      if (!payer.ok) {
+        await this.unbillable(book.extent(), utility, `${premises} ${payer.why}`);
+        continue;
+      }
+      const was = book.inArrears();
+      await this.billPremises(book, day, utility, payer, premises, currency);
+      if (book.inArrears() !== was) shedChanged = true;
+    }
+    for (const [localityPath, streets] of streetsByLocality) {
+      if (await this.billStreets(localityPath, streets, currency)) shedChanged = true;
+    }
+    await this.payTrunks(currency);
+
+    // A book with nothing left to keep leaves the roll.
+    let rolled = false;
+    for (const [extent, book] of [...this.books]) {
+      if (!book.isIdle()) continue;
+      this.books.delete(extent);
+      rolled = true;
+    }
+    if (rolled) this.fileRoll();
+    for (const book of this.books.values()) this.fileBook(book);
+    if (shedChanged) await this.grid?.redispatch();
+  }
+
+  /**
+   * ⭐ One premises' day across a pen: arrears first, collected whole when
+   * the account covers them; then the day's bill, rounded once — paid if
+   * covered, else nothing posts and the whole bill is arrears; then the
+   * demand-response credit, the other way.
+   */
+  private async billPremises(
+    book: PowerMeter,
+    day: MeterDay,
+    utility: Utility,
+    payer: Extract<Payer, { ok: true }>,
+    premises: string,
+    currency: string,
+  ): Promise<void> {
+    const name = utility.getPresentation();
+    const house = await EmploymentApi.operatingAccountOf(utility);
+    const extent = book.extent();
+    await this.collectArrears(payer, house, extent, `${name}: arrears paid for ${premises}`, currency);
+    const billMinor = minorOf(day.cost, currency);
+    if (billMinor > 0) {
+      const paid = await payIfCovered(
+        payer.account,
+        house,
+        billMinor,
+        `${name}: ${day.kWh.toFixed(1)} kWh at ${premises}`,
+        currency,
+      );
+      if (paid === null) {
+        await ContractApi.writeArrears({
+          debtorKey: payer.key,
+          debtorKind: payer.kind,
+          creditorKey: utility.getAccountPath(),
+          origin: extent,
+          amountMinor: billMinor,
+          memo: premises,
+        });
+      }
+    }
+    book.setArrears((await ContractApi.arrearsOwed(payer.key, extent)) !== null);
+    const creditMinor = minorOf(day.credit, currency) + book.creditCarriedMinor();
+    if (creditMinor > 0 && payer.account !== null) {
+      const paid = await payIfCovered(
+        house,
+        payer.account,
+        creditMinor,
+        `${name}: demand response, ${day.shedKWh.toFixed(1)} kWh shed`,
+        currency,
+      );
+      // ⚠ A credit the utility cannot cover is carried, never dropped (P3).
+      book.setCreditCarriedMinor(paid === null ? creditMinor : 0);
+    } else {
+      book.setCreditCarriedMinor(creditMinor);
+    }
+  }
+
+  /** Collect what the payer owes on arrears for `origin`, whole, if their account covers it. */
+  private async collectArrears(
+    payer: Extract<Payer, { ok: true }>,
+    house: string,
+    origin: string,
+    memo: string,
+    currency: string,
+  ): Promise<void> {
+    const owed = await ContractApi.arrearsOwed(payer.key, origin);
+    if (owed === null) return;
+    const txId = await payIfCovered(payer.account, house, owed.owedMinor, memo, currency);
+    if (txId !== null) await ContractApi.recordRepayment(owed.contractId, owed.owedMinor, txId);
+  }
+
+  /**
+   * A locality's street lighting across a pen: one line on its treasury for
+   * every street of it that drew — `power: street lighting, 1.6 kWh, <it>` —
+   * with arrears the same as a premises'. Answers whether a street's
+   * arrears flag changed.
+   */
+  private async billStreets(
+    localityPath: string,
+    streets: ReadonlyArray<{ book: PowerMeter; day: MeterDay }>,
+    currency: string,
+  ): Promise<boolean> {
+    const first = streets[0];
+    if (first === undefined) return false;
+    const utility = await this.utilityOf(first.book);
+    if (utility === null) return false;
+    const locality = await StuffApi.singleton<Stuff>(localityPath);
+    if (!(locality instanceof Locality)) {
+      await this.unbillable(localityPath, utility, `the street lighting of '${localityPath}' names no locality to pay for it`);
+      return false;
+    }
+    const treasury = await locality.resolveTreasury(currency);
+    const payer: Extract<Payer, { ok: true }> = {
+      ok: true,
+      account: treasury.accountId,
+      key: treasury.ownerPath,
+      kind: 'organization',
+    };
+    const name = locality.getPresentation();
+    const house = await EmploymentApi.operatingAccountOf(utility);
+    await this.collectArrears(payer, house, localityPath, `power: street lighting arrears paid, ${name}`, currency);
+    let kWh = 0;
+    let cost = 0;
+    for (const s of streets) {
+      kWh += s.day.kWh;
+      cost += s.day.cost;
+    }
+    const billMinor = minorOf(cost, currency);
+    if (billMinor > 0) {
+      const paid = await payIfCovered(
+        payer.account,
+        house,
+        billMinor,
+        `power: street lighting, ${kWh.toFixed(1)} kWh, ${name}`,
+        currency,
+      );
+      if (paid === null) {
+        await ContractApi.writeArrears({
+          debtorKey: payer.key,
+          debtorKind: payer.kind,
+          creditorKey: utility.getAccountPath(),
+          origin: localityPath,
+          amountMinor: billMinor,
+          memo: `the street lighting of ${name}`,
+        });
+      }
+    }
+    const inArrears = (await ContractApi.arrearsOwed(payer.key, localityPath)) !== null;
+    let changed = false;
+    for (const s of streets) {
+      if (s.book.inArrears() !== inArrears) changed = true;
+      s.book.setArrears(inArrears);
+    }
+    return changed;
+  }
+
+  /**
+   * ⭐ Per trunk: each source in another pen is paid its rate × the kWh it
+   * carried (`cogs`); an intertie's kWh × its import price is drained to
+   * the central bank — the money leaves the realm — pen or no pen. A free
+   * utility pays nothing. Every supply book starts the next day at zero.
+   */
+  private async payTrunks(currency: string): Promise<void> {
+    for (const book of this.supplyBooks.values()) {
+      const today = book.today;
+      book.today = {};
+      const plan = this.grid?.planOfTrunk(book.trunk) ?? null;
+      const utility = plan?.utility ?? null;
+      if (plan === null || utility === null || utility.getPricing() === 'free') continue;
+      const house = await EmploymentApi.operatingAccountOf(utility);
+      const pen = holderKeyOf(await ParcelApi.ownerOf(utility.getTemplatePath() ?? ''));
+      for (const [path, kWh] of Object.entries(today)) {
+        const reading = plan.readings.get(path);
+        if (reading === undefined || !(kWh > 0)) continue;
+        const minor = minorOf(kWh * reading.rate, currency);
+        if (minor <= 0) continue;
+        if (reading.payee.kind === 'beyond') {
+          if (BankingApi.balanceOf(house).minor < minor) {
+            await this.unbillable(path, utility, `${utility.getPresentation()} could not pay for ${kWh.toFixed(1)} kWh imported through ${reading.label}`);
+            continue;
+          }
+          await BankingApi.drain(
+            house,
+            Money.of(minor, currency),
+            `power: ${kWh.toFixed(1)} kWh imported through ${reading.label}`,
+            'utility',
+          );
+          continue;
+        }
+        const owner = await ParcelApi.ownerOf(path);
+        if (holderKeyOf(owner) === pen) continue; // one pen: nothing moves
+        const payee = await payerOfHolder(owner);
+        if (!payee.ok || payee.account === null) {
+          await this.unbillable(path, utility, `${reading.label} ${payee.ok ? 'has no account to be paid into' : payee.why}`);
+          continue;
+        }
+        const paid = await payIfCovered(
+          house,
+          payee.account,
+          minor,
+          `power: ${kWh.toFixed(1)} kWh from ${reading.label}`,
+          currency,
+          'cogs',
+        );
+        if (paid === null) {
+          await this.unbillable(path, utility, `${utility.getPresentation()} could not pay ${reading.label} for ${kWh.toFixed(1)} kWh`);
+        }
+      }
+    }
+  }
+
+  /** Is premises `extent` billed — across the utility's pen, or a utility that bills its own (D2)? */
+  private async acrossPen(extent: string, utility: Utility): Promise<boolean> {
+    if (utility.getBillsOwn()) return true;
+    const premises = holderKeyOf(await ParcelApi.ownerOf(extent));
+    const pen = holderKeyOf(await ParcelApi.ownerOf(utility.getTemplatePath() ?? ''));
+    return premises !== pen;
+  }
+
+  /** ⭐ The standing rule (G-A): a bill nobody can pay is a recorded authoring diagnostic at each settle. */
+  private async unbillable(path: string, utility: Utility, why: string): Promise<void> {
+    await DiagnosticApi.record({
+      path,
+      severity: 'warning',
+      channel: 'content-error',
+      message: `${utility.getPresentation()}: nothing posts — ${why}`,
+    });
+  }
+
   // ---------- filing ----------
 
   private fileBook(book: PowerMeter): void {
@@ -637,7 +1058,8 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   }
 
   private fileRoll(): void {
-    void this.file(this.rollPath(), { extents: [...this.books.keys()] }, this.rollPath()).catch(
+    const roll = { extents: [...this.books.keys()], settledThrough: this.settledThrough };
+    void this.file(this.rollPath(), roll, this.rollPath()).catch(
       (err: unknown) => CommandApi.reportFailure(err, null, POWER_LEDGER_PATH),
     );
   }
@@ -711,6 +1133,78 @@ function lineNameOf(appliance: Stuff & GridPowered): LineName {
   const many = phrase.register === 'proper' ? phrase.stem : `the ${phrase.plural ?? `${phrase.stem}s`}`;
   const words = MixinApi.isPerceptible(appliance) ? appliance.getKeywords() : [];
   return { one, many, words: [phrase.stem, ...words] };
+}
+
+/**
+ * ⭐ A premises' name mid-sentence (the transcript's *the general store*):
+ * a title that opens with an article (*The General Store*) is a definite
+ * description, so it reads lowercase; a proper name (*Hallett's*,
+ * *Terminus Registry*) is kept as written. A sentence that opens with it
+ * capitalizes only the first letter.
+ */
+function premisesWords(name: string): string {
+  const bare = GrammarApi.withoutArticle(name);
+  return bare === name.trim() ? bare : GrammarApi.phrase(bare.toLowerCase(), 'definite').render();
+}
+
+/** The key an arrears row names its debtor by — the holder's path. */
+function debtorKeyOf(owner: Exclude<ParcelOwner, { kind: 'group' }>): string {
+  return owner.templatePath;
+}
+
+/**
+ * Who pays (or is paid) for a title holder (D2): a person's primary
+ * account; a house's operating account; a group, or an organization that
+ * keeps no house, has none — and that is said, never skipped.
+ */
+async function payerOfHolder(owner: ParcelOwner | null): Promise<Payer> {
+  if (owner === null) return { ok: false, why: 'has no title holder to bill' };
+  switch (owner.kind) {
+    case 'player':
+      return {
+        ok: true,
+        account: await BankingApi.primaryAccountIdOf(owner.templatePath),
+        key: debtorKeyOf(owner),
+        kind: 'player',
+      };
+    case 'organization': {
+      const org = await StuffApi.singleton<Stuff>(owner.templatePath);
+      if (org === null || !MixinApi.isBusiness(org)) {
+        return { ok: false, why: `is held by '${owner.templatePath}', which keeps no account` };
+      }
+      return {
+        ok: true,
+        account: await EmploymentApi.operatingAccountOf(org),
+        key: org.getAccountPath(),
+        kind: 'business',
+      };
+    }
+    case 'group':
+      return { ok: false, why: `is held by the group '${owner.ref ?? owner.name ?? ''}', which has no account` };
+  }
+}
+
+/** Zorkmids (a float) to minor units, rounded once to the currency's least unit. */
+function minorOf(zorkmids: number, currency: string): number {
+  if (!(zorkmids > 0)) return 0;
+  return Math.round(zorkmids * Currency.of(currency).minorPerUnit);
+}
+
+/**
+ * Pay `minor` from `from` to `to` as one `payTerms` leg if `from` covers it
+ * — the transaction id — else `null` and nothing posts (Law 2: nothing is
+ * ever taken that is not there).
+ */
+async function payIfCovered(
+  from: string | null,
+  to: string,
+  minor: number,
+  memo: string,
+  currency: string,
+  category: 'utility' | 'cogs' = 'utility',
+): Promise<string | null> {
+  if (from === null || minor <= 0 || BankingApi.balanceOf(from).minor < minor) return null;
+  return BankingApi.payTerms(from, to, Money.of(minor, currency), memo, category);
 }
 
 /** The registry's holder key for a title holder — `''` for none. */

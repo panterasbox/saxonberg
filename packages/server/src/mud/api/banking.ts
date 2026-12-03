@@ -155,14 +155,17 @@ export class BankingApi {
   /**
    * Drain money out of an account — the central-bank sink. Supply shrinks
    * by `amount`; one logged `drain` row to the issuance sentinel. Throws if
-   * the account holds less than `amount`.
+   * the account holds less than `amount`. `category` is the P&L line it
+   * reads under (`utility` for a power utility's imports — power-utility
+   * D11); `other` by default, as it always posted.
    */
   public static async drain(
     fromAccountId: string,
     amount: Money,
     memo = "",
+    category: PnlCategory = "other",
   ): Promise<void> {
-    return logic().drain(fromAccountId, amount, memo);
+    return logic().drain(fromAccountId, amount, memo, category);
   }
 
   /**
@@ -179,11 +182,6 @@ export class BankingApi {
     return logic().advance(fromAccountId, toAccountId, amount, memo);
   }
 
-  /**
-   * A shop pays its supplier for a terms good that sold: one `payment` leg,
-   * shop → supplier, category `terms` (the rung-1 gate counts it). No
-   * ownership check — the verb pays as the house; the floor applies.
-   */
   /**
    * ⭐ Escheat (economic bootstrap D17): `amount` from a real account to the
    * treasury — category `escheat` (an estate passing) or `recovery` (an
@@ -208,13 +206,23 @@ export class BankingApi {
     return logic().reclaim(toAccountId, amount, memo);
   }
 
+  /**
+   * A house pays its supplier: one `payment` leg, payer → supplier,
+   * all-or-throw. No ownership check — the verb pays as the house; the floor
+   * applies. `category` is the P&L line: `terms` (the default — a shop
+   * paying for a terms good that sold, which the rung-1 gate counts),
+   * `utility` (a premises paying its power utility, and the credit back —
+   * power-utility S12) or `cogs` (a utility paying a source for what it
+   * supplied).
+   */
   public static async payTerms(
     shopAccountId: string,
     supplierAccountId: string,
     amount: Money,
     memo: string,
+    category: "terms" | "utility" | "cogs" = "terms",
   ): Promise<string> {
-    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo);
+    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category);
   }
 
   /**

@@ -94,7 +94,9 @@ import {
   type FeederNode,
 } from './Feeder';
 import Utility, { UTILITY_CLASS, UTILITY_INFIX } from './Utility';
-import PowerLedger, { POWER_LEDGER_PATH } from './PowerLedger';
+import PowerLedger, { POWER_LEDGER_PATH, STREET_LINE } from './PowerLedger';
+import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
+import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
 import { Dispatch, type DispatchPremises } from '../lib/Dispatch';
 
 /** The catalogue singleton's own template path — its row ships with the pack. */
@@ -102,6 +104,9 @@ export const GRID_CATALOGUE_PATH = '/system/energy/idea/GridCatalogue';
 
 /** How many resolved outages to keep per catalogue (a bounded ring). */
 const OUTAGE_HISTORY_CAP = 64;
+
+/** The tag the sunrise drop of the street lights is scheduled under (S14). */
+const DAWN_TAG = 'energy:streets-dawn';
 
 /** How often every source's output is re-read (game time) — D7's tick. */
 const SOURCE_REFRESH_INTERVAL = '1 hour';
@@ -499,6 +504,11 @@ export default class GridCatalogue
     return this.dispatches.get(trunk) ?? null;
   }
 
+  /** ⭐ The last plan for trunk `trunk` — its utility and each source as read — or `null` (the settle's read). */
+  public planOfTrunk(trunk: string): TrunkDispatch | null {
+    return this.dispatches.get(trunk) ?? null;
+  }
+
   /** Watts the source at `path` is carrying now, across every trunk naming it. */
   public async carryingW(path: string): Promise<number> {
     await this.index();
@@ -771,15 +781,70 @@ export default class GridCatalogue
    */
   public async lightStreets(
     paths: readonly string[],
-    _nowS: number,
+    nowS: number,
   ): Promise<readonly string[]> {
-    await this.index();
+    const grid = await this.index();
+    // ⭐ S14: a lit street is a LOAD. Each one on a feeder that states a
+    // draw posts as a book of its own — the `streets` class, the junior
+    // street first — and the posts are dropped at sunrise. Shedding a
+    // street is the live gate (`isServingNow`), so a street the feeder
+    // cannot carry goes dark at dusk and comes back when it can.
+    const ledger = await this.ledger();
+    if (ledger !== null) {
+      const posts: Array<{ path: string; feeder: string; drawW: number; seniority: number; locality: string }> = [];
+      for (const path of paths) {
+        const feeder = grid.nodeAt.get(path);
+        const street = StuffApi.findByTemplatePath(path);
+        if (feeder === undefined || street === null || street === undefined) continue;
+        if (!MixinApi.isPublicLighting(street)) continue;
+        const spec = street.getPublicLighting();
+        if (spec === null || !(typeof spec.drawW === 'number' && spec.drawW > 0)) continue;
+        posts.push({
+          path,
+          feeder,
+          drawW: spec.drawW,
+          seniority: spec.seniority,
+          locality: street.getLightingLocalityPath() ?? '',
+        });
+      }
+      if (posts.length > 0) {
+        await ledger.postStreets(posts, nowS);
+        await this.redispatch();
+        const first = StuffApi.findByTemplatePath(posts[0]!.path);
+        if (first !== null && first !== undefined) await this.armDawn(first);
+      }
+    }
     return paths.filter((p) => this.isStreetEnergizedSync(p));
   }
 
-  /** Live: is this street's feeder node still energized? Sync — a cut is felt at once. */
+  /**
+   * At the next sunrise, drop every street's posted lighting and re-plan
+   * (S14). One schedule a night: a later dusk call replaces it.
+   */
+  private async armDawn(street: Stuff): Promise<void> {
+    WorldClockApi.cancelByTag(DAWN_TAG, this as unknown as Stuff);
+    await CelestialApi.atNextSunrise(
+      street,
+      () => {
+        void (async () => {
+          const ledger = await this.ledger();
+          if (ledger === null) return;
+          await ledger.dropStreets(gridNowSeconds());
+          await this.redispatch();
+        })().catch((err: unknown) => {
+          reportProblems([`the street lights could not be taken off the feeder at sunrise: ${String(err)}`]);
+        });
+      },
+      { host: this as unknown as Stuff, tag: DAWN_TAG },
+    );
+  }
+
+  /**
+   * Live: is this street's feeder node still energized, and its lighting
+   * not shed? Sync — a cut or a shed is felt at once.
+   */
   public isServingNow(path: string): boolean {
-    return this.isStreetEnergizedSync(path);
+    return this.isStreetEnergizedSync(path) && !this.isShedSync(path, STREET_LINE);
   }
 
   public lightingSourceLabel(): string {
@@ -1158,7 +1223,31 @@ async function loadUtilities(
       problems.push(`no utility serves the trunk '${key}' — it dispatches unserved, and nothing prices its power`);
     }
   }
+  // ⭐ D13: a trunk whose utility is not standing dispatches unserved — and
+  // that is RECORDED where its author sees it, never a silent bill to
+  // nobody.
+  for (const key of trunks.keys()) {
+    if ((out.get(key) ?? null) !== null) continue;
+    await DiagnosticApi.record({
+      path: rowOfUtilityFor(rows, key),
+      severity: 'warning',
+      channel: 'content-error',
+      message: `the utility for the trunk '${key}' is not standing — the trunk dispatches unserved, and nothing is billed`,
+    });
+  }
   return out;
+}
+
+/** The utility row that names `trunk`, for a diagnostic's path. */
+function rowOfUtilityFor(
+  rows: ReadonlyArray<{ path: string; data?: unknown }>,
+  trunk: string,
+): string | null {
+  for (const row of rows) {
+    const feeders = (row.data as Record<string, unknown> | undefined)?.feeders;
+    if (Array.isArray(feeders) && feeders.includes(trunk)) return row.path;
+  }
+  return null;
 }
 
 /**

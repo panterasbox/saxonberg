@@ -48,7 +48,7 @@ import {
 } from "../../../../../lib/security/__tests__/test-setup";
 
 const KEEPER = "/system/energy/idea/meter/power";
-const SHOP = "/world/t/store/shop";
+const SHOP = "/test/t/store/shop";
 
 /** What the fake keeper answers, and what it was asked. */
 let meter: MeterAnswer<MeterView>;
@@ -187,6 +187,16 @@ describe("⭐ power — the meter", () => {
         "No posted order.  Not enrolled in Terminus Power's demand response.",
         "",
       ].join("\n"),
+    );
+  });
+
+  it("⭐ in arrears: what is owed, when it is collected, and that it sheds first (D12)", async () => {
+    meter = { ok: true, facts: store({ arrears: "2.06 zorkmids" }) };
+    const out = await run(() => new PowerController());
+    expect(out).toContain(
+      "No posted order.  Not enrolled in Terminus Power's demand response.\n" +
+        "You owe Terminus Power 2.06 zorkmids. It is collected at the next midnight your account can cover it; " +
+        "until then the general store is shed first when the feeder is short.\n",
     );
   });
 

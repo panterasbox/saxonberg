@@ -2,7 +2,8 @@
  * HouseBookController — `house book` — what the house owes and to whom
  * (economic bootstrap D11/D18): every open loan with its creditor and
  * balance (default revealed on the read), supplier terms payable per
- * supplier, and wages in arrears by worker. `finance` is credited for
+ * supplier, wages in arrears by worker, and — when it holds any — its
+ * receivables (a utility's arrears, a lender's paper). `finance` is credited for
  * reading it (over {@link HouseControllerBase}).
  */
 
@@ -27,7 +28,8 @@ export default class HouseBookController extends HouseControllerBase<CommandMode
     const key = house.getAccountPath();
     await ContractApi.reconcileLoans(key);
     const lines: string[] = [];
-    const owed = (await ContractApi.instrumentsOf(key)).filter((l) => l.role === "owes");
+    const instruments = await ContractApi.instrumentsOf(key);
+    const owed = instruments.filter((l) => l.role === "owes");
     lines.push("Loans:");
     if (owed.length === 0) lines.push("  none");
     for (const l of owed) lines.push(`  ${l.words}`);
@@ -41,6 +43,14 @@ export default class HouseBookController extends HouseControllerBase<CommandMode
     for (const a of arrears) {
       const who = StuffApi.findByTemplatePath(a.workerKey)?.getPresentation() ?? a.workerKey;
       lines.push(`  ${who}: ${Money.of(a.amountMinor, BankingApi.compactCurrency()).render()}`);
+    }
+    // ⭐ What is owed TO the house (power-utility D12) — a utility's arrears
+    // (`arrears: the general store, 2.06`), a lender's paper. Only a house
+    // that holds something has the section.
+    const held = instruments.filter((l) => l.role === "holds");
+    if (held.length > 0) {
+      lines.push("Receivables:");
+      for (const l of held) lines.push(`  ${l.words}`);
     }
     MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`${lines.join("\n")}`).send();
     this.creditFinance(giver);

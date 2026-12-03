@@ -46,6 +46,8 @@ export interface MeterLineDay {
   shedKWh: number;
   /** Zorkmids credited for being shed (the demand-response credit). */
   credit: number;
+  /** kWh of {@link shedKWh} shed by demand response — what {@link credit} is for. */
+  creditKWh: number;
 }
 
 /** A stretch the premises (or one line of it) was shed. */
@@ -116,6 +118,31 @@ export interface PowerMeterData {
   rate: number | null;
   /** Game second the book is true as of. */
   lastS: number;
+  /**
+   * ⭐ A street's book (S14): the path of the locality whose lighting
+   * service the street is — its treasury pays across a pen. `''` for a
+   * premises.
+   */
+  locality: string;
+  /** A street's place in its town's lighting order, lowest first (`null` for a premises). */
+  seniority: number | null;
+  /**
+   * Demand-response credit the utility could not cover at a settle, minor
+   * units — carried to the next one, never dropped (P3).
+   */
+  creditCarriedMinor: number;
+}
+
+/** What a settled day came to — the figures the bill is made from. */
+export interface MeterDay {
+  /** kWh drawn and billed. */
+  kWh: number;
+  /** Zorkmids, unrounded — the bill rounds once. */
+  cost: number;
+  /** kWh its posted loads were asked for while shed by demand response. */
+  shedKWh: number;
+  /** Zorkmids credited for them, unrounded. */
+  credit: number;
 }
 
 /** How many shed intervals a book keeps. */
@@ -151,6 +178,10 @@ export class PowerMeter {
       live: data.live === true,
       rate: typeof data.rate === 'number' && Number.isFinite(data.rate) ? data.rate : null,
       lastS: finiteOr(data.lastS, 0),
+      locality: typeof data.locality === 'string' ? data.locality : '',
+      seniority:
+        typeof data.seniority === 'number' && Number.isFinite(data.seniority) ? data.seniority : null,
+      creditCarriedMinor: Math.max(0, Math.round(finiteOr(data.creditCarriedMinor, 0))),
     };
   }
 
@@ -239,8 +270,14 @@ export class PowerMeter {
       const kWh = (w * scale * dt) / J_PER_KWH;
       if (!(kWh > 0)) continue;
       const day = this.data.today[line] ?? (this.data.today[line] = zeroDay());
-      if (this.data.shedWhole || this.data.shedLines.includes(line)) {
+      if (this.data.shedWhole) {
         day.shedKWh += kWh;
+      } else if (this.data.shedLines.includes(line)) {
+        // ⭐ Shed by demand response (only an enrolled premises' posted
+        // loads are shed singly): credited at the rate in force now.
+        day.shedKWh += kWh;
+        day.creditKWh += kWh;
+        day.credit += kWh * rate;
       } else {
         day.kWh += kWh;
         day.cost += kWh * rate;
@@ -542,6 +579,66 @@ export class PowerMeter {
     return this.data.shed;
   }
 
+  // ---------- the settle (D11) ----------
+
+  /**
+   * ⭐ Close the day: what it came to — kWh and cost over every line, and
+   * the kWh shed by demand response and their credit — and start the next
+   * at zero. The caller accrued to midnight first.
+   */
+  closeDay(): MeterDay {
+    const out: MeterDay = { kWh: 0, cost: 0, shedKWh: 0, credit: 0 };
+    for (const day of Object.values(this.data.today)) {
+      out.kWh += day.kWh;
+      out.cost += day.cost;
+      out.credit += day.credit;
+      out.shedKWh += day.creditKWh;
+    }
+    this.data.today = {};
+    return out;
+  }
+
+  /**
+   * Nothing to keep: no posted draws, nothing drawn today, no order, not
+   * enrolled, not in arrears and no credit carried — a book that leaves
+   * the roll at the settle.
+   */
+  isIdle(): boolean {
+    return (
+      this.data.entries.length === 0 &&
+      Object.keys(this.data.today).length === 0 &&
+      this.data.order.length === 0 &&
+      !this.data.enrolled &&
+      !this.data.arrears &&
+      this.data.creditCarriedMinor === 0
+    );
+  }
+
+  /** A street's locality (`''` for a premises). */
+  locality(): string {
+    return this.data.locality;
+  }
+
+  /** A street's place in its town's lighting order (`null` for a premises). */
+  seniority(): number | null {
+    return this.data.seniority;
+  }
+
+  /** Mark the book a street's — its locality and lighting seniority (S14). */
+  setStreet(locality: string, seniority: number): void {
+    this.data.locality = locality;
+    this.data.seniority = Number.isFinite(seniority) ? seniority : null;
+  }
+
+  /** Credit carried from a settle the utility could not cover, minor units. */
+  creditCarriedMinor(): number {
+    return this.data.creditCarriedMinor;
+  }
+
+  setCreditCarriedMinor(minor: number): void {
+    this.data.creditCarriedMinor = Math.max(0, Math.round(minor));
+  }
+
   /** The book as plain data — what the ledger files. */
   toData(): PowerMeterData {
     return {
@@ -566,7 +663,7 @@ function finiteOr(v: unknown, d: number): number {
 }
 
 function zeroDay(): MeterLineDay {
-  return { kWh: 0, cost: 0, shedKWh: 0, credit: 0 };
+  return { kWh: 0, cost: 0, shedKWh: 0, credit: 0, creditKWh: 0 };
 }
 
 function entryOf(raw: unknown): MeterEntry | null {
@@ -606,6 +703,7 @@ function dayOf(raw: unknown): Record<string, MeterLineDay> {
       kWh: finiteOr(d.kWh, 0),
       cost: finiteOr(d.cost, 0),
       shedKWh: finiteOr(d.shedKWh, 0),
+      creditKWh: finiteOr(d.creditKWh, 0),
       credit: finiteOr(d.credit, 0),
     };
   }

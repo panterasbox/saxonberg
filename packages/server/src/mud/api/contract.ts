@@ -30,6 +30,7 @@ import type {
   WindowDefaultRate,
   TreasuryPaper,
   InstrumentLine,
+  ArrearsSpec,
 } from "../platform/idea/api/ContractLogic";
 import type { RemittanceSplit } from "../lib/banking/Charge";
 import type { ConditionData } from "../lib/employment/Condition";
@@ -49,6 +50,7 @@ export type {
   WindowDefaultRate,
   TreasuryPaper,
   InstrumentLine,
+  ArrearsSpec,
 };
 
 const LOGIC_PATH = "/platform/idea/api/contract";
@@ -287,6 +289,25 @@ export class ContractApi {
    */
   public static async writeUnclaimed(memberKey: string, amountMinor: number): Promise<string | null> {
     return logic().writeUnclaimed(memberKey, amountMinor);
+  }
+
+  /**
+   * ⭐ Write ARREARS (power-utility D12): a utility bill the debtor's
+   * account could not cover — issuer the debtor, holder the utility,
+   * `origin` the premises extent; no rate, security or default horizon,
+   * never a repayment share. An unpaid day adds to the open row for that
+   * premises. Clearing is {@link recordRepayment}. Returns the row id.
+   */
+  public static async writeArrears(spec: ArrearsSpec): Promise<string | null> {
+    return logic().writeArrears(spec);
+  }
+
+  /** What `debtorKey` owes on arrears for premises `origin` — the open row and its balance — or `null`. */
+  public static async arrearsOwed(
+    debtorKey: string,
+    origin: string,
+  ): Promise<{ contractId: string; owedMinor: number } | null> {
+    return logic().arrearsOwed(debtorKey, origin);
   }
 
   /**

@@ -18,6 +18,7 @@ import { AppApi } from '@saxonberg/server/mud/api/app';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
 import { DocumentApi } from '@saxonberg/server/mud/api/document';
+import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
@@ -62,6 +63,8 @@ function shopWithLamps(n: number): ElectricLight[] {
 beforeEach(() => {
   StuffApi.clearAll();
   store.clear();
+  // The midnight settle's cron is armed on the first load; no clock here.
+  vi.spyOn(WorldClockApi, 'cron').mockReturnValue({} as never);
   vi.spyOn(AppApi, 'setting').mockImplementation((k: string) =>
     k === AppSettingKeys.energyBandCommercialW ? '12000' : '',
   );
@@ -118,10 +121,14 @@ describe('PowerLedger — an appliance posts', () => {
         arrears: false,
         enrolled: false,
         order: [],
+        seniority: null,
       },
     ]);
     await settle();
-    expect(store.get('/system/energy/ledger/roll')).toEqual({ extents: ['/world/t/store'] });
+    expect(store.get('/system/energy/ledger/roll')).toEqual({
+      extents: ['/world/t/store'],
+      settledThrough: expect.any(Number),
+    });
     expect(store.has('/system/energy/ledger/premises/world/t/store')).toBe(true);
   });
 

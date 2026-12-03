@@ -1,0 +1,421 @@
+/**
+ * The midnight settle (power-utility D2, D11, D12, D13) — ⭐ **money follows
+ * the pen.**
+ *
+ * Over the REAL banking ledger and contract rows (the banking harness's
+ * in-memory store), so a leg is a ledger row and arrears are a `contracts`
+ * row. The claims:
+ *  - one pen posts nothing; `billsOwn` posts inside it;
+ *  - a day drawn at two rates is billed as one line, rounded ONCE;
+ *  - a bill the account cannot cover posts nothing and is written as
+ *    arrears, which shed the premises first, and are collected WHOLE at the
+ *    next settle the account covers;
+ *  - the demand-response credit is a leg the other way;
+ *  - a source in another pen is paid for what it carried, one in the
+ *    utility's pen is not, and an intertie's import is drained to the
+ *    central bank — supply shrinks by exactly its cost, the books balance;
+ *  - a holder with no account (a group) across a pen is a recorded
+ *    authoring diagnostic, and nothing posts;
+ *  - the settle is idempotent per day and catches up on load.
+ */
+
+import '@saxonberg/server/test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { AppApi } from '@saxonberg/server/mud/api/app';
+import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
+import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
+import { DocumentApi } from '@saxonberg/server/mud/api/document';
+import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
+import { MessageApi } from '@saxonberg/server/mud/api/message';
+import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
+import { BankingApi } from '@saxonberg/server/mud/api/banking';
+import { ContractApi } from '@saxonberg/server/mud/api/contract';
+import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
+import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
+import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
+import Place from '@saxonberg/server/mud/lib/stuff/Place';
+import type { ParcelOwner } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
+import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
+import {
+  installBankingHarness,
+  teardownBankingHarness,
+} from '@saxonberg/server/mud/lib/banking/__tests__/banking-test-harness';
+import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
+import Utility from '../idea/Utility';
+import ElectricLight from '../thing/ElectricLight';
+import type { SourceReading, TrunkDispatch } from '../idea/GridCatalogue';
+import Locality from '@saxonberg/server/mud/platform/idea/Locality';
+
+const DAY = 86_400;
+/** Two hours before the fifth midnight: an hour at 0.15, an hour at 0.20. */
+const T0 = 5 * DAY - 7_200;
+const MIDNIGHT = 5 * DAY;
+
+const STORE = '/world/t/store';
+const SHOP = '/world/t/store/shop';
+const LIGHT = '/world/t/store/thing/shop-light';
+const UTILITY = '/world/t/idea/Utility/power';
+const DAM = '/world/t/thing/dam';
+const MILL = '/world/t/thing/mill';
+const INTERTIE = '/world/t/thing/intertie';
+const STREET = '/world/t/high-street';
+const TOWN = '/stuff/idea/Locality/t';
+const TREASURY_ACCT = 'acct:treasury';
+
+const ALICE = '/platform/agent/Avatar/alice';
+const BOB = '/platform/agent/Avatar/bob';
+const ALICE_ACCT = 'acct:alice';
+const BOB_ACCT = 'acct:bob';
+const POWER_ACCT = 'acct:power';
+
+const terminus: ParcelOwner = { kind: 'group', name: 'terminus' };
+const alice: ParcelOwner = { kind: 'player', templatePath: ALICE };
+const bob: ParcelOwner = { kind: 'player', templatePath: BOB };
+
+const docs = new Map<string, Record<string, unknown>>();
+let holders: Record<string, ParcelOwner> = {};
+let now = T0;
+let plans = new Map<string, TrunkDispatch>();
+
+function ledger(): PowerLedger {
+  const l = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+  l.setRegisterPrefix('/system/energy/ledger');
+  l.setRegisterOwner('/system/energy');
+  l.setRegisterKind('power-ledger');
+  l.attachGrid({
+    redispatch: async () => {},
+    planOfTrunk: (trunk: string) => plans.get(trunk) ?? null,
+  } as never);
+  return l;
+}
+
+function utility(): Utility {
+  const u = makeStuffAtPath(() => new Utility(), UTILITY) as Utility;
+  u.setName('Terminus Power');
+  return u;
+}
+
+/**
+ * The general store: three 60 W shop lights, posted live at 0.15 from T0 and
+ * 0.20 from the last hour — or, `dark`, on a line that is never live.
+ */
+async function store(l: PowerLedger, dark = false): Promise<void> {
+  const room = makeStuffAtPath(() => new Place(), SHOP) as Place;
+  room.setShortDescription('general store');
+  room.setRegister('definite');
+  for (let i = 0; i < 3; i++) {
+    const lamp = makeStuffAtPath(() => new ElectricLight(), LIGHT) as ElectricLight;
+    ContainmentApi.move(lamp as never, room as never);
+    const seam = lamp as unknown as { _resolved: boolean; _powerBand: string; _powerNodeRef: string | null };
+    seam._resolved = true;
+    seam._powerBand = 'commercial';
+    seam._powerNodeRef = 'main:avenue';
+    lamp.setDrawW(60);
+    lamp.setOn(true);
+  }
+  await l.postPlace(SHOP, T0);
+  l.price(STORE, !dark, dark ? null : 0.15, T0);
+  l.serve(STORE, { utility: UTILITY, shedLines: [], whole: false }, T0);
+  if (dark) return;
+  // The intertie takes the margin at the last hour: the rate moves.
+  l.price(STORE, true, 0.2, T0 + 3_600);
+}
+
+async function mint(account: string, units: number): Promise<void> {
+  await BankingApi.mint(account, BankingApi.money(units));
+}
+
+/** The account's ledger memos, the test's own funding mints left out. */
+async function memos(account: string): Promise<string[]> {
+  return (await BankingApi.entriesFor(account)).filter((e) => e.kind !== 'mint').map((e) => e.memo);
+}
+
+const balance = (account: string): number => BankingApi.balanceOf(account).minor;
+
+function reading(path: string, rate: number, payee: 'pen' | 'beyond', label: string): SourceReading {
+  return { path, outputW: 0, rate, payee: { kind: payee }, capacityW: null, label, handle: label };
+}
+
+beforeEach(() => {
+  installV1QuantityMarshallers();
+  installBankingHarness();
+  docs.clear();
+  now = T0;
+  plans = new Map();
+  holders = { [STORE]: alice, [UTILITY]: terminus };
+  vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => ({ rawValue: () => now }) as never);
+  vi.spyOn(WorldClockApi, 'cron').mockReturnValue({} as never);
+  const setting = AppApi.setting.bind(AppApi);
+  vi.spyOn(AppApi, 'setting').mockImplementation((k: string) =>
+    k === AppSettingKeys.energyBandCommercialW ? '12000' : setting(k),
+  );
+  vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) => {
+    const data = docs.get(path);
+    return data === undefined ? null : { getData: () => structuredClone(data) };
+  }) as never);
+  vi.spyOn(DocumentApi, 'saveToRegister').mockImplementation((async (
+    _reg: unknown,
+    path: string,
+    data: Record<string, unknown>,
+  ) => {
+    docs.set(path, structuredClone(data));
+  }) as never);
+  vi.spyOn(ParcelApi, 'powerOf').mockImplementation((path: string) =>
+    path.startsWith(STORE)
+      ? { band: 'commercial', feeder: 'main:avenue', source: null, parcel: null, premises: STORE }
+      : { band: 'off-grid', feeder: '', source: null, parcel: null, premises: null },
+  );
+  vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(async (path: string) => {
+    const hit = Object.keys(holders)
+      .filter((e) => path === e || path.startsWith(`${e}/`))
+      .sort((a, b) => b.length - a.length)[0];
+    return hit === undefined ? null : holders[hit]!;
+  });
+  vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockReturnValue(null);
+  vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
+  vi.spyOn(BankingApi, 'primaryAccountIdOf').mockImplementation(async (key: string) =>
+    key === ALICE ? ALICE_ACCT : key === BOB ? BOB_ACCT : null,
+  );
+  vi.spyOn(EmploymentApi, 'operatingAccountOf').mockResolvedValue(POWER_ACCT);
+  vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
+    const chain = { topic: () => chain, toContents: () => chain, send: () => undefined };
+    return chain as never;
+  });
+});
+afterEach(() => {
+  teardownBankingHarness();
+});
+
+describe('⭐ money follows the pen (D2)', () => {
+  it('⭐ one pen posts nothing — the book still counts and prices', async () => {
+    holders[STORE] = terminus;
+    const l = ledger();
+    utility();
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    expect(await memos(POWER_ACCT)).toEqual([]);
+    expect(l.bookOf(STORE)!.linesToday()).toEqual([]); // the day was closed
+  });
+
+  it('⭐ billsOwn: a utility that bills its own posts inside its pen', async () => {
+    holders[STORE] = alice;
+    holders[UTILITY] = alice;
+    await mint(ALICE_ACCT, 10);
+    const l = ledger();
+    utility().setBillsOwn(true);
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    expect(await memos(POWER_ACCT)).toEqual(['Terminus Power: 0.4 kWh at the general store']);
+  });
+
+  it('⭐ a day drawn at two rates is ONE line, rounded once', async () => {
+    await mint(ALICE_ACCT, 10);
+    const l = ledger();
+    utility();
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    // 0.18 kWh at 0.15 + 0.18 kWh at 0.20 = 0.063 → 0.06 (two roundings would make 0.07).
+    expect(balance(ALICE_ACCT)).toBe(1000 - 6);
+    expect(balance(POWER_ACCT)).toBe(6);
+    expect(await memos(ALICE_ACCT)).toContain('Terminus Power: 0.4 kWh at the general store');
+  });
+
+  it('⚠ a premises with nothing drawn all day posts no bill line', async () => {
+    await mint(ALICE_ACCT, 10);
+    const l = ledger();
+    utility();
+    await store(l, true); // its line never live: nothing drawn
+    await l.settleIfDue(MIDNIGHT);
+    expect(await memos(POWER_ACCT)).toEqual([]);
+  });
+});
+
+describe('⭐ arrears (D11, D12) — nothing is ever taken', () => {
+  it('⭐ an uncovered bill posts nothing and is written whole as arrears; the book sheds first', async () => {
+    const l = ledger();
+    utility();
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    expect(await memos(POWER_ACCT)).toEqual([]);
+    expect(await ContractApi.arrearsOwed(ALICE, STORE)).toEqual({ contractId: expect.any(String), owedMinor: 6 });
+    expect(l.bookOf(STORE)!.inArrears()).toBe(true);
+    expect(l.premisesLoads()[0]!.arrears).toBe(true);
+    const owed = (await ContractApi.instrumentsOf(ALICE)).filter((i) => i.role === 'owes');
+    expect(owed.map((i) => i.words)).toEqual(['arrears: the general store, 0.06']);
+  });
+
+  it('⭐ arrears are collected WHOLE at the next midnight the account covers them', async () => {
+    const l = ledger();
+    const u = utility();
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    expect(l.bookOf(STORE)!.inArrears()).toBe(true);
+    // The receivable on the utility's side, in the same words.
+    const held = (await ContractApi.instrumentsOf(u.getAccountPath())).filter((i) => i.role === 'holds');
+    expect(held.map((i) => i.words)).toEqual(['arrears: the general store, 0.06']);
+
+    await mint(ALICE_ACCT, 10);
+    l.price(STORE, false, null, MIDNIGHT); // nothing drawn the next day
+    now = MIDNIGHT + DAY;
+    await l.settleIfDue(MIDNIGHT + DAY);
+    expect(await memos(ALICE_ACCT)).toContain('Terminus Power: arrears paid for the general store');
+    expect(balance(ALICE_ACCT)).toBe(1000 - 6);
+    expect(await ContractApi.arrearsOwed(ALICE, STORE)).toBeNull();
+    expect(l.bookOf(STORE)!.inArrears()).toBe(false);
+  });
+});
+
+describe('⭐ the demand-response credit', () => {
+  it('⭐ each kWh shed is credited at the rate in force, a leg the other way', async () => {
+    await mint(ALICE_ACCT, 10);
+    await mint(POWER_ACCT, 10);
+    const l = ledger();
+    utility();
+    await store(l);
+    // Enrolled, its shop lights shed for the last hour (at 0.20).
+    l.serve(STORE, { utility: UTILITY, shedLines: [LIGHT], whole: false }, T0 + 3_600);
+    await l.settleIfDue(MIDNIGHT);
+    // Bill: the first hour only, 0.18 × 0.15 = 0.027 → 0.03. Credit: 0.18 × 0.20 = 0.036 → 0.04.
+    expect(await memos(ALICE_ACCT)).toEqual([
+      'Terminus Power: 0.2 kWh at the general store',
+      'Terminus Power: demand response, 0.2 kWh shed',
+    ]);
+    expect(balance(ALICE_ACCT)).toBe(1000 - 3 + 4);
+  });
+});
+
+describe('⭐ per trunk: sources and the intertie', () => {
+  it('⭐ a source across a pen is paid, one in the pen is not, and the import is drained — supply shrinks by exactly its cost', async () => {
+    holders[STORE] = terminus;
+    holders[DAM] = terminus;
+    holders[MILL] = bob;
+    await mint(POWER_ACCT, 100);
+    const l = ledger();
+    const u = utility();
+    plans.set('main', {
+      trunk: 'main',
+      dispatch: null as never,
+      utility: u,
+      rate: 0.15,
+      readings: new Map([
+        [DAM, reading(DAM, 0.03, 'pen', 'the aqueduct house')],
+        [MILL, reading(MILL, 0.03, 'pen', 'the mill')],
+        [INTERTIE, reading(INTERTIE, 0.08, 'beyond', 'the up-country intertie')],
+      ]),
+    });
+    await l.open();
+    l.accrueSupply('main', new Map([[DAM, 10_000], [MILL, 10_000], [INTERTIE, 11_000]]), T0);
+    l.accrueSupply('main', new Map(), T0 + 3_600); // an hour: 10 kWh, 10 kWh, 11 kWh
+    const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
+
+    await l.settleIfDue(MIDNIGHT);
+
+    expect(await memos(POWER_ACCT)).toEqual(
+      expect.arrayContaining([
+        'power: 10.0 kWh from the mill',
+        'power: 11.0 kWh imported through the up-country intertie',
+      ]),
+    );
+    expect(await memos(POWER_ACCT)).not.toContain('power: 10.0 kWh from the aqueduct house');
+    expect(balance(BOB_ACCT)).toBe(30); // 10 kWh × 0.03
+    expect(balance(POWER_ACCT)).toBe(10_000 - 30 - 88); // and 11 kWh × 0.08 to the sink
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore - 88);
+    expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+    // The import reads as the utility's line on its P&L.
+    expect((await BankingApi.profitAndLoss(POWER_ACCT)).lines.utility).toBe(-88);
+  });
+});
+
+describe('⭐ the standing rule — a holder with no account', () => {
+  it('⚠ a group across a pen records a diagnostic, and nothing posts', async () => {
+    holders[STORE] = { kind: 'group', name: 'mayfield' };
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue();
+    const l = ledger();
+    utility();
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    expect(await memos(POWER_ACCT)).toEqual([]);
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({ path: STORE, channel: 'content-error', message: expect.stringMatching(/group 'mayfield'.*no account/) }),
+    );
+  });
+});
+
+describe('⭐ once a day, and caught up', () => {
+  it('⭐ a second settle the same day posts nothing more', async () => {
+    await mint(ALICE_ACCT, 10);
+    const l = ledger();
+    utility();
+    await store(l);
+    await l.settleIfDue(MIDNIGHT);
+    await l.settleIfDue(MIDNIGHT + 60);
+    expect(await memos(POWER_ACCT)).toHaveLength(1);
+  });
+
+  it('⭐ a midnight the world slept through is settled on load', async () => {
+    await mint(ALICE_ACCT, 10);
+    const first = ledger();
+    utility();
+    await store(first);
+    first.fileAll(); // the hour tick's write
+    await new Promise((r) => setTimeout(r, 0));
+    // The server was down across midnight: a fresh ledger reads the roll back.
+    StuffApi.clearAll();
+    utility();
+    now = MIDNIGHT + 3_600;
+    const l = ledger();
+    await l.open();
+    await new Promise((r) => setTimeout(r, 0));
+    await l.settleIfDue(now); // the catch-up's own single flight
+    expect(await memos(POWER_ACCT)).toHaveLength(1);
+  });
+});
+
+describe('⭐ street lighting is a load (S14)', () => {
+  it('⭐ a street across a pen is billed to its locality\'s treasury, one line a locality', async () => {
+    holders[STREET] = bob; // a street the utility's holder does not hold
+    await mint(TREASURY_ACCT, 10);
+    makeStuffAtPath(() => new Locality(), TOWN);
+    vi.spyOn(Locality.prototype, 'resolveTreasury').mockResolvedValue({
+      ownerPath: '/compact/treasury',
+      accountId: TREASURY_ACCT,
+      own: false,
+    });
+    const l = ledger();
+    utility();
+    await l.postStreets(
+      [{ path: STREET, feeder: 'main:avenue', drawW: 100, seniority: 2, locality: TOWN }],
+      T0,
+    );
+    l.price(STREET, true, 0.15, T0);
+    l.serve(STREET, { utility: UTILITY, shedLines: [], whole: false }, T0);
+    expect(l.premisesLoads()).toEqual([
+      expect.objectContaining({ extent: STREET, band: 'streets', loadW: 100, seniority: 2 }),
+    ]);
+    // Sunrise drops the post; the night's kWh stay on the book for the settle.
+    await l.dropStreets(T0 + 7_200);
+    expect(l.premisesLoads()[0]!.loadW).toBe(0);
+    await l.settleIfDue(MIDNIGHT);
+    // 100 W × 2 h = 0.2 kWh at 0.15 = 0.03.
+    const lines = await memos(POWER_ACCT);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^power: street lighting, 0\.2 kWh, /);
+    expect(balance(TREASURY_ACCT)).toBe(1000 - 3);
+  });
+
+  it('⭐ a street in the utility\'s pen posts nothing', async () => {
+    holders[STREET] = terminus;
+    const l = ledger();
+    utility();
+    await l.postStreets(
+      [{ path: STREET, feeder: 'main:avenue', drawW: 100, seniority: 2, locality: TOWN }],
+      T0,
+    );
+    l.price(STREET, true, 0.15, T0);
+    l.serve(STREET, { utility: UTILITY, shedLines: [], whole: false }, T0);
+    await l.settleIfDue(MIDNIGHT);
+    expect(await memos(POWER_ACCT)).toEqual([]);
+  });
+});
