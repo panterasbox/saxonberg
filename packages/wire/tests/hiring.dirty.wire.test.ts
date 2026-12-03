@@ -846,7 +846,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(on.text, on.text).toContain('You clock on at Bobalu Smallberries Productions.');
       expectOk(await iffy.cmd('clock off'));
       note(`step 17: after a restart — Dee's application ${deeApp!} with its answers, the founder's waiting count, Bea's decided jobs and her note, Iffy's membership and both seats all read back`);
-    }, 1_500_000); // a cold boot took 867 s under load (run 5) — the moderation drive's restart budget
+    }, 2_400_000); // stop (a shutdown save takes 170–205 s; WIRE_STOP_GRACE) + a cold boot (867–1,620 s under load)
   });
 
   /**
