@@ -1,12 +1,19 @@
 /**
  * ReadingCatalogue — the self-warming home of the authored channel
- * roster (the `MaterialCatalogue` shape).
+ * roster (the `MaterialCatalogue` shape): ⭐ **the kernel's one infix
+ * dictionary for platform verbs over pack rows.**
  *
  * Every `Reading` row under any root's `idea/reading/` subtree is stood
  * up as a live singleton and indexed by the token a player types. That
  * is the whole registration story for a channel: **install the pack,
  * get the channel**. No kernel list, no stanza in a platform view, no
  * boot sequencer line.
+ *
+ * ⭐ The same read keeps the **meter keepers** (power-utility S17): a
+ * `MeterKeeper` row at `<root>/idea/meter/<kind>` is what the platform's
+ * `power` verb asks a pack for a premises' meter. Its path is indexed by
+ * kind in the same warm, and the keeper itself is stood up on use
+ * ({@link meterKeeper}) — the `analyze` ↔ `Reading` split, one verb over.
  *
  * ⚠⚠ **It warms lazily as well as at `onCreate`.** The
  * reference-Idea-inert-at-boot trap has bitten this repo three times —
@@ -26,17 +33,25 @@ import { Idea } from '../../lib/stuff/Idea';
 import Reading from '../../lib/instrument/Reading';
 import { StuffApi } from '../../api/stuff';
 import { Template } from '../../lib/stuff/Template';
+import { MixinApi } from '../../api/mixin';
+import { METER_KEEPER_INFIX, type MeterKeeper } from '../../lib/supply/MeterKeeper';
 import type { VetoResult } from '../../lib/errors';
-import type { EvictionContext } from '../../lib/stuff/Stuff';
+import type { EvictionContext, Stuff } from '../../lib/stuff/Stuff';
 
 /** Where this singleton lives. */
 export const READING_CATALOGUE_PATH = '/platform/idea/ReadingCatalogue';
+
+/** The branches this dictionary reads, under any root: readings, then meter keepers. */
+const DICTIONARY_INFIXES = [Reading.PATH_INFIX, METER_KEEPER_INFIX] as const;
 
 const ReadingCatalogueBase = Idea;
 
 export default class ReadingCatalogue extends ReadingCatalogueBase {
   /** channel token → the live Reading. Rebuilt by {@link warm}. */
   private byChannel = new Map<string, Reading>();
+
+  /** meter kind → its keeper's row path (stood up on use). Rebuilt by {@link warm}. */
+  private keeperRows = new Map<string, string>();
 
   /** Whether {@link warm} has completed at least once. */
   private warmedOnce = false;
@@ -101,6 +116,20 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
     );
   }
 
+  /**
+   * ⭐ The keeper of `kind`'s meters (`power`) — its row found under any
+   * root's `idea/meter/` and stood up on use — or `null` where no installed
+   * pack keeps that kind of meter (the honest answer: *There's no meter
+   * here.*). Warms the roster first.
+   */
+  public async meterKeeper(kind: string): Promise<(Stuff & MeterKeeper) | null> {
+    if (!this.warmedOnce) await this.warm();
+    const path = this.keeperRows.get(ReadingCatalogue.key(kind));
+    if (path === undefined) return null;
+    const keeper = await StuffApi.singleton<Stuff>(path);
+    return keeper !== null && MixinApi.isMeterKeeper(keeper) ? keeper : null;
+  }
+
   /** The index as it stands, with no warm. Cold reads empty, honestly. */
   public peek(channel: string): Reading | null {
     return this.byChannel.get(ReadingCatalogue.key(channel)) ?? null;
@@ -117,10 +146,27 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
    * count indexed.
    */
   public async warm(): Promise<number> {
-    const templates = await Template.findByPathInfix(Reading.PATH_INFIX);
+    // One read of the dictionary's branches — readings and meter keepers.
+    const templates = (
+      await Promise.all(DICTIONARY_INFIXES.map((infix) => Template.findByPathInfix(infix)))
+    ).flat();
     const index = new Map<string, Reading>();
+    const keepers = new Map<string, string>();
     const isReading = new Map<string, boolean>();
     for (const tpl of templates) {
+      const kind = meterKindOf(tpl.path);
+      if (kind !== null) {
+        // A keeper is indexed by its kind and stood up on use.
+        const prior = keepers.get(kind);
+        if (prior !== undefined && prior !== tpl.path) {
+          console.warn(
+            `ReadingCatalogue: meter '${kind}' kept twice — '${prior}' keeps it, '${tpl.path}' ignored`,
+          );
+          continue;
+        }
+        keepers.set(kind, tpl.path);
+        continue;
+      }
       if (!isReading.has(tpl.class)) {
         isReading.set(tpl.class, await isReadingClass(tpl.class));
       }
@@ -150,6 +196,7 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
       }
     }
     this.byChannel = index;
+    this.keeperRows = keepers;
     this.warmedOnce = true;
     console.info(`ReadingCatalogue: ${index.size} reading channel(s) live`);
     return index.size;
@@ -158,8 +205,21 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
   /** Drop the index so the next read re-warms (a pack install / go-live). */
   public invalidateCache(): void {
     this.byChannel = new Map();
+    this.keeperRows = new Map();
     this.warmedOnce = false;
   }
+}
+
+/**
+ * The meter kind a keeper row's path names — the leaf right under
+ * `idea/meter/` (`/system/energy/idea/meter/power` → `power`) — or `null`
+ * for a row that is not a keeper's.
+ */
+function meterKindOf(path: string): string | null {
+  const at = path.lastIndexOf(METER_KEEPER_INFIX);
+  if (at < 0) return null;
+  const leaf = path.slice(at + METER_KEEPER_INFIX.length).trim().toLowerCase();
+  return leaf === '' || leaf.includes('/') ? null : leaf;
 }
 
 /** Does `classPath` resolve to a class extending `Reading`? */

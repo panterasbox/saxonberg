@@ -9,9 +9,9 @@
  * platform's (`Persona` affords it through `self`), and a kernel class may
  * never name a pack's. The pack answers through the kernel
  * {@link MeterKeeper} protocol: its keeper row sits at
- * `<root>/idea/meter/power`, found by its branch and stood up on use —
- * exactly as `analyze` finds a `Reading` by `/idea/reading/`. With no
- * keeper installed the answer is `no-meter`.
+ * `<root>/idea/meter/power`, kept by the `ReadingCatalogue` beside the
+ * readings and stood up on use — exactly as `analyze` finds a `Reading`.
+ * With no keeper installed the answer is `no-meter`.
  *
  * **The controllers decide nothing.** Each resolves the giver's place,
  * loads the keeper, calls one method, and renders the answer or passes the
@@ -25,18 +25,15 @@ import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
 import { StuffApi } from '../../../../api/stuff';
-import { Template } from '../../../../lib/stuff/Template';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { MeterKeeper } from '../../../../lib/supply/MeterKeeper';
+import ReadingCatalogue, { READING_CATALOGUE_PATH } from '../../ReadingCatalogue';
 
 /** Where `power` answers: what you hold. */
 const TOPIC = 'self.holding';
 
-/** The branch a meter keeper's row sits under, in any root. */
-const KEEPER_INFIX = '/idea/meter/';
-
-/** The keeper `power` asks — the power meters'. */
-const POWER_KEEPER = `${KEEPER_INFIX}power`;
+/** The kind of meter `power` asks after. */
+const POWER_METER = 'power';
 
 export interface PowerModel extends CommandModel {
   /** `power order <appliance> …` — the appliance, as typed. */
@@ -54,17 +51,14 @@ export abstract class PowerControllerBase extends CommandController<PowerModel> 
   }
 
   /**
-   * ⭐ The power meters' keeper — its row found by branch under any root
-   * and stood up on use — or `null` where no pack keeps power meters. When
-   * `null`, the refusal (`no-meter`) has been passed on already.
+   * ⭐ The power meters' keeper — asked of the kernel's dictionary of pack
+   * rows, stood up on use — or `null` where no pack keeps power meters.
+   * When `null`, the refusal (`no-meter`) has been passed on already.
    */
   protected async keeper(context: CommandContext): Promise<(Stuff & MeterKeeper) | null> {
-    const rows = await Template.findByPathInfix(POWER_KEEPER);
-    for (const row of rows) {
-      if (!row.path.endsWith(POWER_KEEPER)) continue;
-      const keeper = await StuffApi.singleton<Stuff>(row.path);
-      if (keeper !== null && MixinApi.isMeterKeeper(keeper)) return keeper;
-    }
+    const catalogue = await StuffApi.singleton<ReadingCatalogue>(READING_CATALOGUE_PATH);
+    const keeper = await catalogue.meterKeeper(POWER_METER);
+    if (keeper !== null) return keeper;
     this.refuse(context, { ok: false, reason: 'no-meter', facts: {} });
     return null;
   }

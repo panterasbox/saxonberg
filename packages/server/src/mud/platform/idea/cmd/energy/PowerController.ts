@@ -4,7 +4,8 @@
  * The keeper's `meterFor` answers a {@link MeterView} with every figure
  * already worded; this renders it — the header (the rate, or *not billed*,
  * or *power here is free*; *shed*; *short*), the draw and the day, each
- * appliance's line, the order and the enrollment — and any arrears. A refusal (*This isn't
+ * appliance's line, the order and the enrollment — and any arrears, and a
+ * credit the utility carries. A refusal (*This isn't
  * your meter.*, *There's no meter here.*) is its reason row's.
  */
 
@@ -18,7 +19,17 @@ export default class PowerController extends PowerControllerBase {
     if (keeper === null) return;
     const answer = await keeper.meterFor(context.commandGiver, this.placePathOf(context));
     if (!answer.ok) return this.refuse(context, answer);
-    this.say(context, [...this.render(answer.facts), ...this.arrears(answer.facts)]);
+    this.say(context, [
+      ...this.render(answer.facts),
+      ...this.arrears(answer.facts),
+      ...this.credit(answer.facts),
+    ]);
+  }
+
+  /** ⭐ A credit the utility could not pay at the settle, carried — never dropped. */
+  private credit(view: MeterView): string[] {
+    if (view.credit === null || view.utility === null) return [];
+    return [`${view.utility} owes you ${view.credit} in credits.`];
   }
 
   /**

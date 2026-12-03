@@ -30,9 +30,6 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 /** The utility's class path — what the grid's roster keeps. */
 export const UTILITY_CLASS = '/system/energy/idea/Utility';
 
-/** The branch a utility row sits under, in any root. */
-export const UTILITY_INFIX = '/idea/Utility/';
-
 /**
  * ⭐ The shedding classes, in the requirements' default order: premises in
  * arrears, then commercial, domestic, the street lights, industrial. A

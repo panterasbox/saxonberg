@@ -42,9 +42,11 @@ disagreement.
 ## The grid is a compiled reachability set
 
 `Feeder` is a data Idea whose rows a city holds under its own extent
-(`/world/terminus/idea/Feeder/terminus-main`): the catalogue finds them by
-**branch, under any root** — every row through `/idea/Feeder/` whose class is
-`Feeder`, the material library's rule. A trunk names its `sources` (anything
+(`/world/terminus/idea/grid/terminus-main`): the catalogue finds them by
+**branch, under any root** — every row through `/idea/grid/` whose class is
+`Feeder`, the material library's rule. The grid's utilities sit on the same
+branch, so the compile reads the grid's rows in one scan and keeps each by
+class. A trunk names its `sources` (anything
 composing the kernel's `PowerSourceMixin` — the aqueduct house is a water-pack
 `HydroStation`; an `Intertie` imports power), an ordered chain of `nodes`
 `{name, at, buried}` down the streets, and `branchesFrom` for a spur (which

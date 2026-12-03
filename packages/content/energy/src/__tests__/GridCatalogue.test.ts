@@ -91,7 +91,7 @@ function installFeeders(specs: FeederDescriptor[], extra: StoredRow[] = []): voi
   const store: StoredRow[] = [
     ...specs.map((spec, i) => ({
       _id: String(i + 1),
-      path: `/world/t/idea/Feeder/${spec.key}`,
+      path: `/world/t/idea/grid/${spec.key}`,
       class: '/system/energy/idea/Feeder',
       data: { ...spec } as Record<string, unknown>,
     })),
@@ -334,7 +334,7 @@ describe('⭐ a city holds its own feeders, and a trunk carries several sources'
       [
         {
           _id: '99',
-          path: '/world/t/idea/Feeder/impostor',
+          path: '/world/t/idea/grid/impostor',
           class: '/platform/thing/Feeder', // the animal's bowl
           data: {
             key: 'impostor',
@@ -398,7 +398,7 @@ describe('GridCatalogue — poweredTrajectory (the cut log)', () => {
 });
 
 describe('⭐ dispatch: cheapest first, and the utility prices it (power-utility W2)', () => {
-  const UTILITY = '/world/t/idea/Utility/power';
+  const UTILITY = '/world/t/idea/grid/power';
   let loads: PremisesLoad[] = [];
   let ledger: PowerLedger;
   let priced: Array<[string, boolean, number | null]> = [];

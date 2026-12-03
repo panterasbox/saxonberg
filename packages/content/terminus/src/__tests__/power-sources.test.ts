@@ -45,8 +45,8 @@ const rowAt = (pack: string, rel: string): Record<string, unknown> =>
 
 describe('⭐ a city holds its own feeders', () => {
   it('the main and the spur are Terminus rows, keys and nodes unchanged', () => {
-    const main = rowAt('terminus', 'world/terminus/idea/Feeder/terminus-main.yaml');
-    const spur = rowAt('terminus', 'world/terminus/idea/Feeder/terminus-mayfield.yaml');
+    const main = rowAt('terminus', 'world/terminus/idea/grid/terminus-main.yaml');
+    const spur = rowAt('terminus', 'world/terminus/idea/grid/terminus-mayfield.yaml');
     expect(main.class).toBe('/system/energy/idea/Feeder');
     expect(spur.class).toBe('/system/energy/idea/Feeder');
     const m = main.data as Record<string, unknown>;
@@ -83,7 +83,7 @@ describe('⭐ a city holds its own feeders', () => {
   });
 
   it('⭐ Terminus Power serves the main, a moving rate with a margin of 0.12', () => {
-    const power = rowAt('terminus', 'world/terminus/idea/Utility/terminus-power.yaml');
+    const power = rowAt('terminus', 'world/terminus/idea/grid/terminus-power.yaml');
     expect(power.class).toBe('/system/energy/idea/Utility');
     const d = power.data as Record<string, unknown>;
     expect(d.name).toBe('Terminus Power');

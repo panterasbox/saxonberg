@@ -56,7 +56,7 @@ const MIDNIGHT = 5 * DAY;
 const STORE = '/world/t/store';
 const SHOP = '/world/t/store/shop';
 const LIGHT = '/world/t/store/thing/shop-light';
-const UTILITY = '/world/t/idea/Utility/power';
+const UTILITY = '/world/t/idea/grid/power';
 const DAM = '/world/t/thing/dam';
 const MILL = '/world/t/thing/mill';
 const INTERTIE = '/world/t/thing/intertie';
@@ -129,7 +129,7 @@ async function mint(account: string, units: number): Promise<void> {
 
 /** The account's ledger memos, the test's own funding mints left out. */
 async function memos(account: string): Promise<string[]> {
-  return (await BankingApi.entriesFor(account)).filter((e) => e.kind !== 'mint').map((e) => e.memo);
+  return (await BankingApi.entriesFor(account)).filter((e) => e.kind !== 'mint').map((e) => e.memoFor(account));
 }
 
 const balance = (account: string): number => BankingApi.balanceOf(account).minor;
@@ -207,7 +207,7 @@ describe('⭐ money follows the pen (D2)', () => {
     utility().setBillsOwn(true);
     await store(l);
     await l.settleIfDue(MIDNIGHT);
-    expect(await memos(POWER_ACCT)).toEqual(['Terminus Power: 0.4 kWh at the general store']);
+    expect(await memos(POWER_ACCT)).toEqual(['power: 0.4 kWh at the general store']);
   });
 
   it('⭐ a day drawn at two rates is ONE line, rounded once', async () => {
@@ -282,6 +282,11 @@ describe('⭐ the demand-response credit', () => {
       'Terminus Power: 0.2 kWh at the general store',
       'Terminus Power: demand response, 0.2 kWh shed',
     ]);
+    // ⭐ The utility reads the same two legs in its own words (house book).
+    expect((await memos(POWER_ACCT)).sort()).toEqual([
+      'power: 0.2 kWh at the general store',
+      'power: demand response credit, the general store',
+    ]);
     expect(balance(ALICE_ACCT)).toBe(1000 - 3 + 4);
   });
 });
@@ -323,8 +328,8 @@ describe('⭐ per trunk: sources and the intertie', () => {
     expect(balance(POWER_ACCT)).toBe(10_000 - 30 - 88); // and 11 kWh × 0.08 to the sink
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore - 88);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
-    // The import reads as the utility's line on its P&L.
-    expect((await BankingApi.profitAndLoss(POWER_ACCT)).lines.utility).toBe(-88);
+    // The import and the source's pay read as the utility's line on its P&L.
+    expect((await BankingApi.profitAndLoss(POWER_ACCT)).lines.utility).toBe(-88 - 30);
   });
 });
 

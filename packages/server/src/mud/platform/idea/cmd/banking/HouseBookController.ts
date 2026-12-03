@@ -5,11 +5,17 @@
  * supplier, wages in arrears by worker, and — when it holds any — its
  * receivables (a utility's arrears, a lender's paper). `finance` is credited for
  * reading it (over {@link HouseControllerBase}).
+ *
+ * ⭐ A house that bills or buys power (power-utility, owner ruling
+ * 2026-12-03) lists its `utility` legs of the most recent settle — every
+ * such leg on the game day of its latest one — in its own words
+ * (`+2.06  power: 12.4 kWh at the general store`): the takings, the credits
+ * paid, the imports and what its sources were paid.
  */
 
 import { HouseControllerBase } from "./HouseControllerBase";
 import type { CommandContext, CommandModel } from "../../../../api/command";
-import { BankingApi, Money } from "../../../../api/banking";
+import { BankingApi, Currency, Money } from "../../../../api/banking";
 import type { Business } from "../../../../api/employment";
 import { MessageApi } from "../../../../api/message";
 import { ContractApi } from "../../../../api/contract";
@@ -19,6 +25,9 @@ import { StuffApi } from "../../../../api/stuff";
 import { MixinApi } from "../../../../api/mixin";
 
 const TOPIC = "act.deed";
+
+/** Seconds in a game day — the settle's day, which the power legs are read by. */
+const SECONDS_PER_DAY = 86_400;
 
 export default class HouseBookController extends HouseControllerBase<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
@@ -52,8 +61,32 @@ export default class HouseBookController extends HouseControllerBase<CommandMode
       lines.push("Receivables:");
       for (const l of held) lines.push(`  ${l.words}`);
     }
+    lines.push(...(await this.powerLegs(key)));
     MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`${lines.join("\n")}`).send();
     this.creditFinance(giver);
+  }
+
+  /**
+   * ⭐ The house's power legs of the most recent settle — its `utility`
+   * ledger legs on the game day of the latest one, oldest first, each signed
+   * from the house's side and worded as the house reads it.
+   */
+  private async powerLegs(accountKey: string): Promise<string[]> {
+    const account = await BankingApi.primaryAccountIdOf(accountKey);
+    if (!account) return [];
+    const legs = (await BankingApi.entriesFor(account)).filter((e) => e.category === "utility");
+    if (legs.length === 0) return [];
+    const day = (at: number): number => Math.floor(at / SECONDS_PER_DAY);
+    const latest = Math.max(...legs.map((e) => day(e.at)));
+    const per = Currency.of(BankingApi.compactCurrency()).minorPerUnit;
+    const digits = String(per - 1).length;
+    return legs
+      .filter((e) => day(e.at) === latest)
+      .sort((a, b) => (a.realAt || 0) - (b.realAt || 0) || (a.at || 0) - (b.at || 0))
+      .map((e) => {
+        const sign = e.toAccount === account ? "+" : "-";
+        return `${sign}${(e.amount / per).toFixed(digits)}  ${e.memoFor(account)}`;
+      });
   }
 
   /**

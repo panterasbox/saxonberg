@@ -29,6 +29,7 @@ import { MessageApi } from "../../../../../api/message";
 import { MixinApi } from "../../../../../api/mixin";
 import { StuffApi } from "../../../../../api/stuff";
 import { Template } from "../../../../../lib/stuff/Template";
+import ReadingCatalogue, { READING_CATALOGUE_PATH } from "../../../ReadingCatalogue";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import { TestHarnessApi } from "../../../../../api/test-harness";
 import type { CommandContext } from "../../../../../api/command";
@@ -102,6 +103,7 @@ function store(over: Partial<MeterView> = {}): MeterView {
     order: [],
     enrolled: false,
     arrears: null,
+    credit: null,
     ...over,
   };
 }
@@ -161,6 +163,8 @@ function installKeeper(): void {
 
 beforeEach(() => {
   StuffApi.clearAll();
+  // The kernel's dictionary of pack rows keeps the meter keepers (W3 fold).
+  makeStuffAtPath(() => new ReadingCatalogue(), READING_CATALOGUE_PATH);
   asked = [];
   refused = [];
   meter = { ok: true, facts: store() };
@@ -197,6 +201,15 @@ describe("⭐ power — the meter", () => {
       "No posted order.  Not enrolled in Terminus Power's demand response.\n" +
         "You owe Terminus Power 2.06 zorkmids. It is collected at the next midnight your account can cover it; " +
         "until then the general store is shed first when the feeder is short.\n",
+    );
+  });
+
+  it("⭐ a credit the utility could not pay is carried, and power says so", async () => {
+    meter = { ok: true, facts: store({ credit: "0.06 zorkmids" }) };
+    const out = await run(() => new PowerController());
+    expect(out).toContain(
+      "No posted order.  Not enrolled in Terminus Power's demand response.\n" +
+        "Terminus Power owes you 0.06 zorkmids in credits.\n",
     );
   });
 

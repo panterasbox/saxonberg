@@ -8,7 +8,8 @@
  * the platform's, and no kernel class may name a pack's. The pack answers
  * through this protocol instead: the `analyze` ↔ `Reading` split. The
  * kernel finds a keeper by its row's branch (`<root>/idea/meter/<kind>`,
- * the infix `/idea/meter/`), stands it up on use, and asks it one question.
+ * {@link METER_KEEPER_INFIX}) — the `ReadingCatalogue` keeps that roster
+ * beside the readings — stands it up on use, and asks it one question.
  *
  * Every method answers the shipped outcome shape — `{ ok: true, facts }` or
  * `{ ok: false, reason, facts }` — and a reading's facts are a plain-data
@@ -92,6 +93,11 @@ export interface MeterView {
   enrolled: boolean;
   /** What the premises' holder owes the utility for it, rendered (`2.06 zorkmids`), or `null`. */
   arrears: string | null;
+  /**
+   * Demand-response credit the utility could not cover at a settle and
+   * carries to the next, rendered (`0.06 zorkmids`), or `null`.
+   */
+  credit: string | null;
 }
 
 /** An order posted: where the line now stands, and the whole order. */
@@ -116,6 +122,12 @@ export interface MeterEnrollmentFacts {
 
 /** A keeper's answer: the facts, or a refusal its reason row words. */
 export type MeterAnswer<F> = ActOutcome<F> | AnyActRefusal;
+
+/**
+ * The branch a meter keeper's row sits under, in any root
+ * (`<root>/idea/meter/<kind>`) — the `ReadingCatalogue` keeps the roster.
+ */
+export const METER_KEEPER_INFIX = '/idea/meter/';
 
 /** The `no-meter` refusal (a platform reason: it must word with no keeper installed). */
 const NO_METER: AnyActRefusal = { ok: false, reason: 'no-meter', facts: {} };

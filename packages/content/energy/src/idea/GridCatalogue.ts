@@ -89,11 +89,10 @@ import type {
 } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import {
   FEEDER_CLASS,
-  FEEDER_INFIX,
   type FeederDescriptor,
   type FeederNode,
 } from './Feeder';
-import Utility, { UTILITY_CLASS, UTILITY_INFIX } from './Utility';
+import Utility, { UTILITY_CLASS } from './Utility';
 import PowerLedger, { POWER_LEDGER_PATH, STREET_LINE } from './PowerLedger';
 import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
 import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
@@ -107,6 +106,13 @@ const OUTAGE_HISTORY_CAP = 64;
 
 /** The tag the sunrise drop of the street lights is scheduled under (S14). */
 const DAWN_TAG = 'energy:streets-dawn';
+
+/**
+ * ⭐ The branch the grid's own rows run through, under any root — its
+ * feeders and the utilities that serve them (`/world/terminus/idea/grid/…`).
+ * The compile reads it ONCE and keeps each row by its class (D17).
+ */
+const GRID_INFIX = '/idea/grid/';
 
 /** How often every source's output is re-read (game time) — D7's tick. */
 const SOURCE_REFRESH_INTERVAL = '1 hour';
@@ -908,8 +914,9 @@ function descriptorOf(data: Record<string, unknown> | undefined): FeederDescript
 }
 
 async function loadGrid(): Promise<CompiledGrid> {
-  // ⭐ By branch, under any root (D17): a city's feeders are its own rows.
-  const templates = await Template.findByPathInfix(FEEDER_INFIX);
+  // ⭐ By branch, under any root (D17): a city's feeders and its utility are
+  // its own rows, read in one scan and kept by class.
+  const templates = await Template.findByPathInfix(GRID_INFIX);
   const feeders = new Map<string, FeederDescriptor>();
   const problems: string[] = [];
   // ⭐ Set when an adjacency check failed because a street room was not yet
@@ -1025,7 +1032,11 @@ async function loadGrid(): Promise<CompiledGrid> {
     }
   }
 
-  const utilities = await loadUtilities(trunks, problems);
+  const utilities = await loadUtilities(
+    templates.filter((tpl) => tpl.class === UTILITY_CLASS),
+    trunks,
+    problems,
+  );
 
   reportProblems(problems);
   return {
@@ -1180,20 +1191,19 @@ async function readSource(
 }
 
 /**
- * ⭐ Each trunk's utility: every `Utility` row under any root (by branch,
- * the feeder's rule), keyed by the trunks it names in `feeders`, and stood
- * up now — so a trunk's utility stands before its first dispatch (D13). A
- * row that names no trunk, two rows claiming one trunk, or a trunk nobody
- * serves is a compile problem, never a throw.
+ * ⭐ Each trunk's utility: every `Utility` row of the grid's (`rows`, read
+ * with its feeders under the grid's branch), keyed by the trunks it names
+ * in `feeders`, and stood up now — so a trunk's utility stands before its
+ * first dispatch (D13). A row that names no trunk, two rows claiming one
+ * trunk, or a trunk nobody serves is a compile problem, never a throw.
  */
 async function loadUtilities(
+  rows: ReadonlyArray<{ path: string; data?: unknown }>,
   trunks: ReadonlyMap<string, string[]>,
   problems: string[],
 ): Promise<Map<string, Utility | null>> {
   const out = new Map<string, Utility | null>();
-  const rows = await Template.findByPathInfix(UTILITY_INFIX);
   for (const tpl of rows) {
-    if (tpl.class !== UTILITY_CLASS) continue;
     const feeders = (tpl.data as Record<string, unknown> | undefined)?.feeders;
     if (!Array.isArray(feeders) || feeders.some((f) => typeof f !== 'string')) {
       problems.push(`utility row '${tpl.path}' names no list of feeders`);

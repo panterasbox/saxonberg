@@ -564,6 +564,10 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         order: book.order().map((line) => book.labelOf(line)),
         enrolled: book.isEnrolled(),
         arrears: await this.arrearsWorded(extent),
+        credit:
+          book.creditCarriedMinor() > 0
+            ? Money.of(book.creditCarriedMinor(), BankingApi.compactCurrency()).render()
+            : null,
       },
     };
   }
@@ -861,12 +865,14 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     await this.collectArrears(payer, house, extent, `${name}: arrears paid for ${premises}`, currency);
     const billMinor = minorOf(day.cost, currency);
     if (billMinor > 0) {
+      const kWh = day.kWh.toFixed(1);
       const paid = await payIfCovered(
         payer.account,
         house,
         billMinor,
-        `${name}: ${day.kWh.toFixed(1)} kWh at ${premises}`,
+        `${name}: ${kWh} kWh at ${premises}`,
         currency,
+        `power: ${kWh} kWh at ${premises}`,
       );
       if (paid === null) {
         await ContractApi.writeArrears({
@@ -886,8 +892,9 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
         house,
         payer.account,
         creditMinor,
-        `${name}: demand response, ${day.shedKWh.toFixed(1)} kWh shed`,
+        `power: demand response credit, ${premises}`,
         currency,
+        `${name}: demand response, ${day.shedKWh.toFixed(1)} kWh shed`,
       );
       // ⚠ A credit the utility cannot cover is carried, never dropped (P3).
       book.setCreditCarriedMinor(paid === null ? creditMinor : 0);
@@ -977,7 +984,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
 
   /**
    * ⭐ Per trunk: each source in another pen is paid its rate × the kWh it
-   * carried (`cogs`); an intertie's kWh × its import price is drained to
+   * carried (its `utility` line); an intertie's kWh × its import price is drained to
    * the central bank — the money leaves the realm — pen or no pen. A free
    * utility pays nothing. Every supply book starts the next day at zero.
    */
@@ -1021,7 +1028,6 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
           minor,
           `power: ${kWh.toFixed(1)} kWh from ${reading.label}`,
           currency,
-          'cogs',
         );
         if (paid === null) {
           await this.unbillable(path, utility, `${utility.getPresentation()} could not pay ${reading.label} for ${kWh.toFixed(1)} kWh`);
@@ -1191,9 +1197,10 @@ function minorOf(zorkmids: number, currency: string): number {
 }
 
 /**
- * Pay `minor` from `from` to `to` as one `payTerms` leg if `from` covers it
- * — the transaction id — else `null` and nothing posts (Law 2: nothing is
- * ever taken that is not there).
+ * Pay `minor` from `from` to `to` as one `payTerms` leg on the `utility`
+ * line if `from` covers it — the transaction id — else `null` and nothing
+ * posts (Law 2: nothing is ever taken that is not there). `payeeMemo` is the
+ * leg as the payee reads it, where the two sides word it differently.
  */
 async function payIfCovered(
   from: string | null,
@@ -1201,10 +1208,10 @@ async function payIfCovered(
   minor: number,
   memo: string,
   currency: string,
-  category: 'utility' | 'cogs' = 'utility',
+  payeeMemo = '',
 ): Promise<string | null> {
   if (from === null || minor <= 0 || BankingApi.balanceOf(from).minor < minor) return null;
-  return BankingApi.payTerms(from, to, Money.of(minor, currency), memo, category);
+  return BankingApi.payTerms(from, to, Money.of(minor, currency), memo, 'utility', payeeMemo);
 }
 
 /** The registry's holder key for a title holder — `''` for none. */

@@ -44,7 +44,7 @@ const STORE = '/world/t/store';
 const SHOP = '/world/t/store/shop';
 const LIGHT = '/world/t/store/thing/shop-light';
 const CHARGER = '/world/t/store/thing/charger';
-const UTILITY = '/world/t/idea/Utility/power';
+const UTILITY = '/world/t/idea/grid/power';
 
 /** The document store, in memory. */
 const store = new Map<string, Record<string, unknown>>();
@@ -196,6 +196,17 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     ]);
     expect(v.order).toEqual([]);
     expect(v.enrolled).toBe(false);
+  });
+
+  it('⭐ a credit the utility could not cover is carried, and the meter says so', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    const before = await l.meterFor(giver(), SHOP);
+    expect(before.ok && before.facts.credit).toBeNull();
+    l.bookOf(STORE)!.setCreditCarriedMinor(6);
+    const answer = await l.meterFor(giver(), SHOP);
+    expect(answer.ok && answer.facts.credit).toBe('0.06 zorkmids');
   });
 
   it('⭐ one pen with the utility: the cost is shown and not billed', async () => {

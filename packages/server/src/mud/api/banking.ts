@@ -211,18 +211,22 @@ export class BankingApi {
    * all-or-throw. No ownership check — the verb pays as the house; the floor
    * applies. `category` is the P&L line: `terms` (the default — a shop
    * paying for a terms good that sold, which the rung-1 gate counts),
-   * `utility` (a premises paying its power utility, and the credit back —
-   * power-utility S12) or `cogs` (a utility paying a source for what it
-   * supplied).
+   * `utility` (a premises paying its power utility, the credit back, and a
+   * utility paying a source for what it supplied — power-utility S12).
+   * `payeeMemo`, when given, is the note as
+   * the supplier reads the leg (a utility's `power: 12.4 kWh at the general
+   * store` against its customer's `Terminus Power: …`); omitted, both sides
+   * read `memo`.
    */
   public static async payTerms(
     shopAccountId: string,
     supplierAccountId: string,
     amount: Money,
     memo: string,
-    category: "terms" | "utility" | "cogs" = "terms",
+    category: "terms" | "utility" = "terms",
+    payeeMemo = "",
   ): Promise<string> {
-    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category);
+    return logic().payTerms(shopAccountId, supplierAccountId, amount, memo, category, payeeMemo);
   }
 
   /**

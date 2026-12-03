@@ -10,10 +10,12 @@
  * ## A city holds its own feeders
  *
  * Feeder rows are found by BRANCH, under any root (power-utility D17): every
- * row whose path runs through `/idea/Feeder/` and whose class is `Feeder` —
- * the material library's rule. So Terminus's lines are Terminus's rows
- * (`/world/terminus/idea/Feeder/…`), titled to whoever holds the city, and a
- * second city's grid is its own rows with no list to edit.
+ * row whose path runs through `/idea/grid/` and whose class is `Feeder` —
+ * the material library's rule. The grid's rows share that branch (its
+ * utilities sit beside its feeders), so the catalogue reads them in one
+ * scan. Terminus's lines are Terminus's rows (`/world/terminus/idea/grid/…`),
+ * titled to whoever holds the city, and a second city's grid is its own rows
+ * with no list to edit.
  *
  * ## A node is not an object
  *
@@ -45,14 +47,7 @@ import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import { NamedMixin } from '@saxonberg/server/mud/lib/description/Named';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
-/**
- * The path segment every authored feeder row runs through, whatever root its
- * pack takes (`/world/terminus/idea/Feeder/terminus-main`) — the roster is
- * read by this infix, never by a list of roots.
- */
-export const FEEDER_INFIX = '/idea/Feeder/';
-
-/** The class a feeder row names — the infix's second test. */
+/** The class a feeder row names — what the grid's roster keeps of its rows. */
 export const FEEDER_CLASS = '/system/energy/idea/Feeder';
 
 /** One authored node on a feeder — a point on the line, cited by name. */

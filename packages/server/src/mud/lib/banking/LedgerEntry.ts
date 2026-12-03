@@ -228,6 +228,8 @@ export interface LedgerEntryFields {
   currency: string;
   /** Free-text note for the row. */
   memo?: string;
+  /** The note as the payee reads it; `''` = {@link memo}. */
+  payeeMemo?: string;
   /** The P&L line this row rolls up into. */
   category?: PnlCategory;
   /** Durable key of the acting principal (from execution context). */
@@ -251,6 +253,7 @@ export default class LedgerEntry extends Document implements BeatSource {
     amount: { persistent: true },
     currency: { persistent: true },
     memo: { persistent: true },
+    payeeMemo: { persistent: true },
     category: { persistent: true },
     actor: { persistent: true },
     locality: { persistent: true },
@@ -286,8 +289,14 @@ export default class LedgerEntry extends Document implements BeatSource {
    * ⚠ Defaults to `""` so an unmigrated row is loud, never plausible.
    */
   currency = "";
-  /** Free-text note. */
+  /** Free-text note — as the payer reads it, and the payee too unless {@link payeeMemo} says otherwise. */
   memo = "";
+  /**
+   * The note as the PAYEE reads it, where one leg is worded from each side
+   * (power-utility: the utility's `power: …` against its customer's
+   * `Terminus Power: …`); `''` when both read {@link memo}.
+   */
+  payeeMemo = "";
   /** The P&L line this row rolls up into. */
   category: PnlCategory = "other";
   /** Durable key of the acting principal (or `'system'`). */
@@ -321,6 +330,14 @@ export default class LedgerEntry extends Document implements BeatSource {
    * `0` for a sentinel-paid leg.
    */
   heldBefore = 0;
+
+  /**
+   * The note as the holder of `accountId` reads it: the payee's wording on
+   * the receiving side when the leg has one, the memo otherwise.
+   */
+  memoFor(accountId: string): string {
+    return accountId === this.toAccount && this.payeeMemo !== "" ? this.payeeMemo : this.memo;
+  }
 
     /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
   protected override afterSave(): void {

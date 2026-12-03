@@ -1129,7 +1129,8 @@ async function payTermsImpl(
   supplierAccountId: string,
   amount: Money,
   memo: string,
-  category: "terms" | "utility" | "cogs",
+  category: "terms" | "utility",
+  payeeMemo: string,
 ): Promise<string> {
   if (amount.minor <= 0) {
     throw new Error("BankingLogic.payTerms: amount must be positive");
@@ -1146,6 +1147,7 @@ async function payTermsImpl(
       to: supplierAccountId,
       amount: amount.minor,
       memo,
+      payeeMemo,
       category,
     },
   ]);
@@ -2435,6 +2437,7 @@ async function postTransaction(
     row.amount = leg.amount;
     row.currency = leg.currency;
     row.memo = leg.memo ?? "";
+    row.payeeMemo = leg.payeeMemo ?? "";
     row.category = leg.category ?? defaultCategory(kind);
     row.actor = actor;
     row.locality = locality;
@@ -2767,9 +2770,10 @@ export class BankingLogic extends ApiLogic {
     supplierAccountId: string,
     amount: Money,
     memo: string,
-    category: "terms" | "utility" | "cogs" = "terms",
+    category: "terms" | "utility" = "terms",
+    payeeMemo = "",
   ): Promise<string> {
-    return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category);
+    return payTermsImpl(shopAccountId, supplierAccountId, amount, memo, category, payeeMemo);
   }
 
   /** See {@link BankingApi.treasuryAccountId}. */

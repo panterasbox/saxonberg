@@ -52,7 +52,7 @@ export default class BankStatementController extends BankControllerBase {
     const lines = shown
       .map(({ r, delta, running: bal }) => {
         const sign = delta >= 0 ? "+" : "";
-        const label = r.memo || r.kind;
+        const label = r.memoFor(accountId) || r.kind;
         return `  ${sign}${Money.of(delta, BankingApi.compactCurrency()).render()}  ${label}  (balance ${Money.of(bal, BankingApi.compactCurrency()).render()})`;
       })
       .join("\n");
