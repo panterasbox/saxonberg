@@ -603,15 +603,29 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await rouse(CAT);
     await tire(CAT, 50);
     expect(await until(() => asleep(CAT))).toBe(true);
-    const who = SLEEP.porter;
-    await rouse(who);
-    await tire(who, 5);
-    expect(await until(() => asleep(who))).toBe(true);
+    // ⭐ The person is a PLAYER (found by run 13): a Cast keeps no record
+    // (P6 — no class newly persists), so the porter is re-minted from the
+    // shaft head's `cast:` at boot, standing and fresh — there is no "where
+    // he lay" for the world to keep. The body the world keeps is a played
+    // one, left signed in across the stop as the shipped sleep drive's step
+    // 19 does.
+    const who = await standIn(SHAFT_HEAD, 'osl-restsleeper');
+    await who.drainProse();
+    expectOk(await who.cmd('lie'));
+    expectOk(await who.cmd('sleep'));
+    const meAsleep = async (s: Session): Promise<boolean> => {
+      const r = (await s.query('me', { fields: ['bodyState'] }))[0] as { bodyState?: { asleep?: boolean } } | undefined;
+      return r?.bodyState?.asleep === true;
+    };
+    const where = async (s: Session): Promise<string> =>
+      String((await s.query('~here', { fields: ['displayName'] }))[0]?.displayName ?? '');
+    expect(await meAsleep(who)).toBe(true);
     await rouse(SLEEP.horse);
     await tire(SLEEP.horse, 35);
     expect(await asleep(SLEEP.horse)).toBe(false);
     const catAt = await placeOf(CAT);
-    const whoAt = await placeOf(who);
+    const whoAt = await where(who);
+    expect(whoAt).not.toBe('');
     for (const s of opened) s.close();
     opened.length = 0;
     await pause(8_000); // the sign-outs land before the stop
@@ -621,13 +635,16 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     expectOk(await wiz.cmd('settings set eval.timeoutMs 60000'));
     expect(await asleep(CAT)).toBe(true);
     expect(await placeOf(CAT)).toBe(catAt);
-    expect(await asleep(who)).toBe(true);
-    expect(await placeOf(who)).toBe(whoAt);
+    opened.push(who); // its socket died with the world; closed at the end
+    const back = await Session.open(who.handle);
+    opened.push(back);
+    expect(await meAsleep(back)).toBe(true);
+    expect(await where(back)).toBe(whoAt);
     const l = await level(SLEEP.horse);
     log('17 horse', String(l));
     expect(l).toBeLessThan(40);
     await rouse(CAT);
-    await rouse(who);
+    await back.cmd('wake').catch(() => undefined);
   }, 2_400_000);
 
   it('18 · light — the lit hall lists a sleeper asleep; the dark cellar does not show one', async () => {
