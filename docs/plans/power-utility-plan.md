@@ -614,6 +614,10 @@ and Mayfield wire files (`load-on-use.dirty`, `location-graph-content.dirty`, `e
 **D22 — the street-lighting money leg is retired.** No row uses it after W6 (Grounding). A locality lights
 what its `supply` covers; money for grid lighting is the metered book's, across a pen only.
 
+**D23 — the intertie row ships in W2, not W6** (build decision). W1 measured the dam at ~0 kW in game months
+9–11, so a feeder with only the dam reads dry in winter. Pulled forward to keep every wave's world lit; decided
+by lens 1 (the world stays derivable, and nothing a person sees depends on which month the build ran in).
+
 **D20 — drive files.** `packages/wire/tests/hundredth.dirty.wire.test.ts`,
 `packages/wire/tests/power-utility.dirty.wire.test.ts` (the 22 steps),
 `packages/wire/tests/power-utility.soak.dirty.wire.test.ts`, `e2e/tests/power-utility-walk.spec.ts`.
@@ -691,6 +695,14 @@ tick; `PowerReading` over `supplyReport`, its ducks removed; the flow pin.
 `/world/…`; `energizedAtSync` is false at zero supply. `analyze power` on the dam, the intertie and a
 Heart's Delight mill.
 *Commit:* `feat(energy): sources report watts, the grid reads them, a city holds its own feeders`.
+✅ **Done — `fa1bbb1597`.** Build notes: the intertie's field is `contractedW` / `setContractedW` (a field named
+`capacityW` collides with the protocol method); `setFlowPin` checks `SecurityApi.isTestEnvironment()` itself
+because `@TestOnly` throws on instance methods (the `HasLine.setLicenseTerm` precedent), and after pinning the
+drive also stages the grid's `invalidateCache` (water cannot import energy); unit tests that compile a grid mock
+`WorldClockApi.every`; `WatercourseCatalogue`'s two class-string matches accept `HydroStation`. ⚠ **Day-one
+supply measured:** the dam makes 231 kW–3.3 MW in nine game months and ~0 in months 9–11 against ~65 kW of load.
+So the dam alone carries Terminus most of the year (drive 2's 0.15 holds), and the intertie row is pulled
+forward to W2 (**D23**) so a winter clock never leaves the city dark mid-build.
 
 **W2 — draw, load, dispatch, the rate.** D4–D9. `drawW` and each composer's `isRunning`; kernel
 `climateDuty`; `Dispatch` (the supply side); `PowerMeter`, `PowerLedger`, the kind, the roll;
