@@ -19,6 +19,9 @@ data:
   interiorVolumeM3: 0.4
   setpointK: 277
   coolingCapacityW: 400
+  # ⭐ What its compressor draws while it runs (power-utility): the meter
+  # counts this × the share of the time it is running to hold the setpoint.
+  drawW: 150
   open: false
   mass: 80
   props:

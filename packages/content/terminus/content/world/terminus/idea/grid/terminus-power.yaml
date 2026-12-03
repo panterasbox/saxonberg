@@ -23,3 +23,12 @@ data:
   # goes dark with everything else.
   order: [/world/terminus/infirmary]
   banksAt: goodkin
+  # ⭐ Where its house is kept: the up-country intertie, where the city's
+  # import is metered — so whoever holds the city's committee keeps the
+  # house there (`house book`: its power lines, its receivables). The harbor
+  # works' precedent (a city department operating from its works). Not the
+  # aqueduct house: it stands on the Wharfside bank, which the harbor works
+  # already operates, and one place keeping two of the city's houses would
+  # make every `house` there ask which.
+  operatingLocations:
+    - /world/terminus/goods-yards/thing/intertie

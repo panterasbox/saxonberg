@@ -1,12 +1,9 @@
 # An electric lamp — what the cottage and the clinic draw (power-utility
-# W5): 60 W while its premises' supply is live. ⚠ TEST-ONLY.
-class: /system/energy/thing/ElectricLight
+# W5): an electric light, 60 W while its premises' supply is live.
+# ⚠ TEST-ONLY.
+extends: /system/energy/thing/electric-light
 data:
   shortDescription: electric lamp
   keywords: [lamp, light, "electric lamp"]
   longDescription: >-
     A plain electric lamp on a bracket, burning when the power is on.
-  mass: 2
-  emittedIntensity: 800
-  on: true
-  drawW: 60

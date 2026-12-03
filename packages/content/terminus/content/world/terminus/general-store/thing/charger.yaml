@@ -1,0 +1,11 @@
+# The charger at the counter — a phone charger plugged in where the keeper
+# can reach it (power-utility W6): a load on the general store's meter,
+# *the charger*, ~10 W while something on it is charging. The same pad the
+# counter sells, staying put.
+extends: /system/energy/thing/charger
+data:
+  shortDescription: charger
+  longDescription: >
+    A flat pad of grey composite the size of a saucer, its braided lead run
+    down behind the counter to the wall, and a small light set into one edge.
+  fixedInPlace: true
