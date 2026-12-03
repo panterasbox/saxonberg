@@ -22,6 +22,7 @@
  */
 
 import { Document } from "../persistence/Document";
+import { Currency } from "./Currency";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
 import { NarrativeApi } from "../../api/narrative";
@@ -337,6 +338,18 @@ export default class LedgerEntry extends Document implements BeatSource {
    */
   memoFor(accountId: string): string {
     return accountId === this.toAccount && this.payeeMemo !== "" ? this.payeeMemo : this.memo;
+  }
+
+  /**
+   * The leg as a line in the books of `accountId` — signed from its side,
+   * to the currency's least unit, then its memo as it reads it:
+   * `+2.06  power: 12.4 kWh at the general store`.
+   */
+  bookLineFor(accountId: string): string {
+    const per = Currency.of(this.currency).minorPerUnit;
+    const digits = String(per - 1).length;
+    const sign = accountId === this.toAccount ? "+" : "-";
+    return `${sign}${(this.amount / per).toFixed(digits)}  ${this.memoFor(accountId)}`;
   }
 
     /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */

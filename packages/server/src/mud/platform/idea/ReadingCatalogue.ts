@@ -124,7 +124,7 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
    */
   public async meterKeeper(kind: string): Promise<(Stuff & MeterKeeper) | null> {
     if (!this.warmedOnce) await this.warm();
-    const path = this.keeperRows.get(ReadingCatalogue.key(kind));
+    const path = this.keeperRows.get(kind);
     if (path === undefined) return null;
     const keeper = await StuffApi.singleton<Stuff>(path);
     return keeper !== null && MixinApi.isMeterKeeper(keeper) ? keeper : null;
@@ -218,7 +218,7 @@ export default class ReadingCatalogue extends ReadingCatalogueBase {
 function meterKindOf(path: string): string | null {
   const at = path.lastIndexOf(METER_KEEPER_INFIX);
   if (at < 0) return null;
-  const leaf = path.slice(at + METER_KEEPER_INFIX.length).trim().toLowerCase();
+  const leaf = path.slice(at + METER_KEEPER_INFIX.length);
   return leaf === '' || leaf.includes('/') ? null : leaf;
 }
 

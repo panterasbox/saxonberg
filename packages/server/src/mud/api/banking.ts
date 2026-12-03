@@ -426,6 +426,15 @@ export class BankingApi {
   }
 
   /**
+   * ⭐ The account's legs on one P&L line from the game day of its latest
+   * such leg, oldest first — the legs of the most recent settle (a power
+   * utility's on `house book`). Empty when it has none.
+   */
+  public static async latestDayOf(accountId: string, category: PnlCategory): Promise<LedgerEntry[]> {
+    return logic().latestDayOf(accountId, category);
+  }
+
+  /**
    * Replay the ledger for `accountId` into its balance — the audit seam.
    * Byte-identical to the materialized cache (the rebuild-from-log
    * invariant).

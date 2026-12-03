@@ -2601,6 +2601,23 @@ async function entriesForImpl(accountId: string): Promise<LedgerEntry[]> {
   return out;
 }
 
+/** Seconds in a game day — the day a leg's game-time `at` falls in. */
+const SECONDS_PER_GAME_DAY = 86_400;
+
+/**
+ * The account's `category` legs on the game day of its latest one, oldest
+ * first (wall clock, then game clock) — a settle's legs.
+ */
+async function latestDayOfImpl(accountId: string, category: PnlCategory): Promise<LedgerEntry[]> {
+  const legs = (await entriesForImpl(accountId)).filter((r) => r.category === category);
+  if (legs.length === 0) return [];
+  const dayOf = (r: LedgerEntry): number => Math.floor((r.at || 0) / SECONDS_PER_GAME_DAY);
+  const latest = Math.max(...legs.map(dayOf));
+  return legs
+    .filter((r) => dayOf(r) === latest)
+    .sort((a, b) => (a.realAt || 0) - (b.realAt || 0) || (a.at || 0) - (b.at || 0));
+}
+
 /** Replay the ledger for `accountId` into a balance (the audit read). */
 async function rebuildBalanceImpl(accountId: string): Promise<number> {
   const rows = await entriesForImpl(accountId);
@@ -2884,6 +2901,12 @@ export class BankingLogic extends ApiLogic {
   @CallSecurity(BankingApiCallers)
   public async entriesFor(accountId: string): Promise<LedgerEntry[]> {
     return entriesForImpl(accountId);
+  }
+
+  /** See {@link BankingApi.latestDayOf}. */
+  @CallSecurity(BankingApiCallers)
+  public async latestDayOf(accountId: string, category: PnlCategory): Promise<LedgerEntry[]> {
+    return latestDayOfImpl(accountId, category);
   }
 
   /** See {@link BankingApi.rebuildBalance}. */

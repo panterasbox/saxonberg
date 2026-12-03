@@ -33,7 +33,7 @@ import {
 } from "../../../../../lib/banking/__tests__/banking-test-harness";
 
 const DAY = 86_400;
-const HOUSE_KEY = "/world/t/idea/grid/power";
+const HOUSE_KEY = "/test/power/idea/grid/power";
 const POWER = "acct:power";
 const ALICE = "acct:alice";
 const MILLER = "acct:miller";

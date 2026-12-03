@@ -15,7 +15,7 @@
 
 import { HouseControllerBase } from "./HouseControllerBase";
 import type { CommandContext, CommandModel } from "../../../../api/command";
-import { BankingApi, Currency, Money } from "../../../../api/banking";
+import { BankingApi, Money } from "../../../../api/banking";
 import type { Business } from "../../../../api/employment";
 import { MessageApi } from "../../../../api/message";
 import { ContractApi } from "../../../../api/contract";
@@ -25,9 +25,6 @@ import { StuffApi } from "../../../../api/stuff";
 import { MixinApi } from "../../../../api/mixin";
 
 const TOPIC = "act.deed";
-
-/** Seconds in a game day — the settle's day, which the power legs are read by. */
-const SECONDS_PER_DAY = 86_400;
 
 export default class HouseBookController extends HouseControllerBase<CommandModel> {
   async execute(_model: CommandModel, context: CommandContext): Promise<void> {
@@ -74,19 +71,7 @@ export default class HouseBookController extends HouseControllerBase<CommandMode
   private async powerLegs(accountKey: string): Promise<string[]> {
     const account = await BankingApi.primaryAccountIdOf(accountKey);
     if (!account) return [];
-    const legs = (await BankingApi.entriesFor(account)).filter((e) => e.category === "utility");
-    if (legs.length === 0) return [];
-    const day = (at: number): number => Math.floor(at / SECONDS_PER_DAY);
-    const latest = Math.max(...legs.map((e) => day(e.at)));
-    const per = Currency.of(BankingApi.compactCurrency()).minorPerUnit;
-    const digits = String(per - 1).length;
-    return legs
-      .filter((e) => day(e.at) === latest)
-      .sort((a, b) => (a.realAt || 0) - (b.realAt || 0) || (a.at || 0) - (b.at || 0))
-      .map((e) => {
-        const sign = e.toAccount === account ? "+" : "-";
-        return `${sign}${(e.amount / per).toFixed(digits)}  ${e.memoFor(account)}`;
-      });
+    return (await BankingApi.latestDayOf(account, "utility")).map((e) => e.bookLineFor(account));
   }
 
   /**
