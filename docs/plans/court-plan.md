@@ -9,28 +9,22 @@ the plan (court build, 2026-12-03)*.
 
 ---
 
-## ⛔ Stop for the owner first — product gaps (P16) and one gate rise
+## Answered by the owner, 2026-12-03
 
-Planning diffed everything the code must show a person against the requirements' surface. These are **not decided
-here**. Each names what the build does *until ruled* — always the narrower, reversible reading — so no wave waits on a
-guess; the affected steps are named.
+Planning found seven places where the code must show a person something the requirements' surface did not settle, and
+one gate at its ceiling. The owner ruled (*"your recommendations are fine"*); the requirements doc now carries each
+ruling in its sheet, transcript, drive and criteria. Closed — nothing below is open.
 
-| # | gap | why the surface does not settle it | until ruled |
+| # | the question | the ruling | where it lands |
 |---|---|---|---|
-| **G1** | **An eject is not a hold.** | `mod eject` *"lasts no time: they may come straight back"* (`mod.yaml` § eject; `actImpl` sets `until = at` for `delete`/`eject`, ModerationLogic.ts:1622–1632). The sheet's `mod … eject … --propose`, the transcript's *"8 Iffy ejected from the plaza … hold ends in 3 hours"* and drive step 8 (*"the eject ends now"*) all assume an eject stands for a time. A case on an eject would lapse the instant it is filed. | `--propose` ships on `mod mute` and `mod ban` only; `court contest --entry` on an eject answers *Entry N isn't a hold on your account*. **Drive step 8 runs with a place ban** (`mod ban bea --at here --for 3h`) and says so. |
-| **G2** | **Who is "a show moderator", and of which show?** | Nothing shipped links a seat to a show: a program's owner is a path whose pen edits it (`holdsPen`, StreamLogic.ts:1034); the `show-moderator` seat is a row at Bobalu Smallberries Productions (terminus pack) with no datum the kernel can read as *this seat may open the show's polls*. Any answer adds something an author writes (a seat datum, or a program field) — and the requirements say *nothing new to author*. | `poll open` admits **the host only** (`StreamApi.programGate`). **Drive step 12 cannot pass** until ruled. |
-| **G3** | **Is the accused named on a case nobody contested?** | The sheet's `court` lists *"the accused's handle"* for every open case and step 1–2 read a *filed* case publicly; *What others see* says *"the docket names them by handle because contesting is public; a plea and a plain hold stay in the unnamed log"*. A filed or pleaded case read by `court case <#>` would name someone who never chose the stand. | The handle shows to everyone **once contested**; before that (filed) and on a pleaded or never-contested lapsed case, only the parties and the jury pool read the handle — anyone else reads *someone*. |
-| **G4** | **Evidence on a public case.** | (a) An act **by name** records no line (only `--msg`/`--report` do), yet step 2 expects *"the evidence line"* after `mod mute bea --in help …`. (b) A report's evidence may hold a **private** line (a DM between the reporter and the reported — `evidenceFrom`, ModerationLogic.ts:2195) which only seats read today; `court case` is public. | (a) At filing by a moderator the clerk cuts evidence exactly as a report does (`evidenceFrom`, from the filer's own delivered lines); a case filed by the accused shows what the act recorded, possibly nothing. (b) A private-tagged line is shown only to the parties and the jury pool; anyone else reads *(a private line)*. |
-| **G5** | **Where an open poll sits on the overlay, and on whose.** | *The screen* gives the line (`POLL 4 · … — vote in game: poll vote 4 <#>`) but not its place (a rotating lower-third turn, or a strip that stays up), nor whether streamer B's overlay shows streamer A's poll. | A lower-third row (`poll`, eligible while a poll is open, pinnable like any panel). An **ordinary** poll shows on its opener's overlay only (P17: the narrower audience exists); a **jury** poll on every overlay, as the court is the realm's. |
-| **G6** | **A closed ordinary poll cannot be read.** | `poll` lists *open* polls and the sheet has no `poll <#>`; a jury poll's totals read on `court case`, an ordinary poll's nowhere after `poll close` prints them. Step 16 asks that *"a closed one with totals"* reads back. | Step 16 reads the closed **jury** poll's totals on `court case`; the ordinary poll's totals are in the record and unread. |
-| **G7** | **Words the transcript does not give.** | Output lines are product. Missing: the moderator's notices (a plea, a contest, a verdict); the jury pool's (*a case awaits*); `poll open` / `poll close` success; refusals for a guest voting, closing someone else's poll, closing a jury poll, more than six answers, a bad answer number, `--propose` with `--everyone`/`--entry`; `court case` for a pleaded, decided and lapsed case; the log's lapse and plea lines; and **the hold notice's last sentence** — four rows end *"To appeal, type `conduct appeal N`"* (`moderation-muted`, `-emote-only`, `-banned`, `-banned-here`), and the conduct code says *appeal* (`conduct/current.yaml:72`). | The build writes each as a reason row in the transcript's register and **lists every drafted row in the MR description** for the owner to strike. The hold notice ends *"To contest, type `court contest --entry N <your statement>`."* |
-
-**One gate rise needs the owner (engineering, not product).** `lint:subcommand-words` stands at **49 / ceiling 49**
-(run 2026-12-03). `poll open` and `poll close` each pair with a flat verb of another act (`open`, `close` — the
-boundary verbs), so the count becomes **51**. Both words are on the agreed command sheet; the precedent for a rise is
-*an owner-named word* (W16's five). `court`'s `case` · `plead` · `contest` · `decide` and `poll vote` add nothing (no
-flat verb of those words; `vote` is only `forum vote`). **W1 raises the ceiling to 51 only on the owner's word**;
-otherwise the two subcommands need other words, which is the owner's too.
+| **G1** | An eject lasts no time (`actImpl` sets `until = at`; `mod.yaml` § eject) — is it a hold? | **No.** `--propose` is on `mod mute` and `mod ban` only; an eject cannot be contested. Step 8 and the transcript's case 8 are a contested 1-day place ban the court lifts. | W0 (`file` refuses an eject's entry), W2 |
+| **G2** | Who is "a show moderator", and of which show? | **At launch only the host asks a poll** (the program's pen). A seat that names its show is a later build (a non-goal now). Step 12 is the non-host's refusal. | W1 |
+| **G3** | Is the accused named on a case nobody contested? | **No.** Until contested the public docket and `court case` read *a player*; a pleaded case never names them. The accused, the filing moderator and the jury pool always read the name. | W0 (the projection) |
+| **G4** | Evidence on a public case | **Public lines only.** A private line is shown to the jury pool and the accused only (others read *(a private line — shown to the court only)*). A by-name act reads *no line cited*. An act that cites a line (`--msg`) or answers a report has its lines copied onto the case at filing — the report's own evidence, else `evidenceFrom` by the line, from the filer's delivered lines — because the act row stores only the line's id. Step 1 uses `--msg`. | W0 |
+| **G5** | Where an open poll sits on the overlay, and on whose | **A lower-third row**, eligible while a poll is open, on **its host's own overlay only**; a jury's poll on the overlay of whoever holds the court — a host who is in the jury pool (today the founder's show). | W4 |
+| **G6** | A closed ordinary poll could not be read | **`poll <#>`** reads one poll, open or closed, with totals once closed. | W1 |
+| **G7** | Words the transcript did not give | Each is now **in the requirements' transcript**, modeled on its nearest line; the build's reason rows say exactly those. | W0–W2 |
+| gate | `poll open` / `poll close` would take `lint:subcommand-words` from 49 to 51 | **Renamed: `poll ask`, `poll end`.** No flat verb `ask` or `end` exists (the `verbs:` census, 2026-12-03) and neither is a script builtin; the gate stays at 49 with no rise. | W1 |
 
 ---
 
@@ -46,7 +40,7 @@ gated class at :2675).**
 - `classify(at, span, level, judge)` (:1554): a non-judge is refused `moderation-needs-judge` for `permanent` or an
   account/network level, and otherwise gets a **hold** clamped to `moderation.holdBackstop`; the judge gets a
   **sentence** for permanent, wide, or over `moderation.sentenceOver`.
-- `actImpl` (:1598): `once = delete | eject` → `{class:'hold', until: at}` — **an eject has no duration** (G1). The act
+- `actImpl` (:1598): `once = delete | eject` → `{class:'hold', until: at}` — **an eject has no duration**, so it is not a hold (G1). The act
   row is written by `append` (:426), the record's one writer; numbers come from `ModerationRegistry.claimEntry()` seeded
   from the top row. After the row: `refreshSubject`, `holdAddresses` (a network ban), `noticeNow` (:1143), `enforce`
   (:1300 — the walk out, the channel untune, the session end).
@@ -92,8 +86,8 @@ clock polling). `forum vote` is a reaction. Governance's ballot is a deferred se
 the `User` row; a body reads it with `getUser()` (`anonymous` for a guest).
 
 **Who may open one.** The host: `StreamApi.programGate(host)` (`StreamLogic.ts:738`) — the body's stream runs a program
-whose pen it holds (the `requiresProgram` validator's read). A show moderator: see G2;
-`EmployedMixin.isOnShiftFor(organizationPath)` (`lib/employment/Employed.ts:519`) is the clock read.
+whose pen it holds (the `requiresProgram` validator's read). Nothing shipped ties a seat to a show (the `show-moderator` seat is a row at Bobalu Smallberries Productions with no
+datum naming a program), which is why only the host asks a poll in this build (G2).
 
 **The overlay** is `packages/rodney`. Lower-third rows are `lower-third-panel` documents
 (`packages/content/platform/content/lower-third-panels/*.yaml`: `weight`, `seconds`, `when`, optional `title`/`body`),
@@ -124,11 +118,11 @@ clock, `restartWorld`), `hiring.dirty.wire.test.ts`, `broadcast-ready.wire.test.
 | 1 | **`Case`** — `lib/court/Case.ts`, a `Document` record in a new collection `court_cases` | *the act a case is about* (the ledger leaves "own collection or rows in this record" to the plan) — **genuinely new**; searched: `moderation_events` kinds, `hires`, courts-slate Part 4 | a record that grows with acts and is found by state and party → fails the document rubric's tests 1 and 2, so a collection record, as `Hire` is; not an Idea | n/a (no primitive called) | not an `appeal` row renamed: it has a proposal, a plea, a statement, a verdict and a lapse | the court's own record; nothing of it sits on a moderation row |
 | 2 | **`CourtApi` + `CourtLogic`** — `api/court.ts`, `platform/idea/api/CourtLogic.ts` (`/platform/idea/api/court`) | *the judge* (asks `CompactApi.inJuryPool`), *the fiction's court later* — **genuinely new**; searched every `api/*.ts` for case/docket/verdict | — | the caller never branches: `contest` takes a case **or** an entry and the logic resolves | `file`/`plead`/`contest`/`decide` have no existing call | not `ModerationApi` (a second matter must not import moderation) and not `CompactApi` (the fiction's courts are not the Compact's) |
 | 3 | **`Poll`**, **`Ballot`** — `lib/poll/`, records in `polls`, `poll_ballots` | *one vote per account* — **genuinely new** (the ledger says so) | records (open polls are found by state; ballots grow with votes) | n/a | `forum vote` is a reaction on a post, not a ballot | a poll is neither the court's nor the stream's: two consumers at birth |
-| 4 | **`PollApi` + `PollLogic`** — `api/poll.ts`, `platform/idea/api/PollLogic.ts` | *one vote per account*, *who may open a poll* — **genuinely new** | — | `open` for a person and `openFor` the clerk are one path with the opener a field, not two primitives | none | see 3 |
+| 4 | **`PollApi` + `PollLogic`** — `api/poll.ts`, `platform/idea/api/PollLogic.ts` | *one vote per account*, *who may open a poll* — **genuinely new** | — | `ask` for a person and `askFor` the clerk are one path with the opener a field, not two primitives | none | see 3 |
 | 5 | `moderation_events` entry kind **`court`**, and `change.class` / `change.level` on a row's change | *a hold, a sentence, the line between them* — **generalizes** the amendment (*"a verdict amends the act's entry as the judge would; never a second sanction path"*) | a row of the existing record | the fold reads one `change` shape from `amend` and `court` rows alike | not a synonym for `amend`: it is entered by the court (no seat, no reach), carries the case and outcome, and may move the class and level, which no seat may | the moderation record and `Sanction`, which already own *what the act is now* |
 | 6 | `ModerationApi.holdFacts`, `ModerationApi.enterCourt` (gated to `CourtLogic`); `ActRequest.propose` | *the evidence*, *a hold, a sentence* — **reuse** (`evidenceFrom`, `classify`, `append`, `enforce`, `noticeNow`) | — | — | `enterCourt` is not `amend` reworded: `amend` asks a seat's grant and reach; a juror has neither | moderation owns its record's writes |
 | 7 | `Events.CourtVerdict`, `Events.CourtDayChanged`, `Events.PollChanged` | *the overlay* — **reuse** of the `stream-event` / `stream-state` path | — | — | — | each owned and emitted only by the logic that produced the thing (P17 below) |
-| 8 | wire: `stream-event kind:'verdict'`; `StreamShow.court`, `StreamShow.polls`; `STREAM_PANEL_WHENS` + `court`, `poll` | *the overlay* — **reuse**: one panel row, one event kind (plus the poll's row, G5) | the panel is a `lower-third-panel` document | — | — | world facts the feed adds, beside `playersOnline` |
+| 8 | wire: `stream-event kind:'verdict'`; `StreamShow.court`, `StreamShow.polls`; `STREAM_PANEL_WHENS` + `court`, `poll` | *the overlay* — **reuse**: two panel rows (Court Day, the poll — G5), one event kind | the panel is a `lower-third-panel` document | — | — | world facts the feed adds, beside `playersOnline` |
 | 9 | `PlayerApi.avatarsOfUser(userId)` | — **folds** `ModerationLogic.liveBodiesOf`'s account leg (its second consumer is the court's notices) | — | — | replaces the private helper's body, not a second one | `PlayerApi` already answers `findAvatarByUserId` |
 
 **Not created, on purpose:** no `Matter` protocol and no `court` row (one implementer each — P1: *promote at the third
@@ -154,9 +148,9 @@ The acting person is always the execution context's actor (moderation's rule; `l
 | `owedNotices(accountKey: string \| null, identityPath: string \| null): Promise<Mml[]>` | `CourtApi` | the told-once lines owed to this person; reading marks them | hiring's shape (`owedHiringNotices`) — the same marks-on-the-row, not a new one |
 | `courtDay(): Promise<StreamCourtDay \| null>` | `CourtApi` | the overlay's contested cases | the feed's read; public projection only |
 | `reversalRates(): Promise<SeatRate[]>` | `CourtApi` | per seat: acts taken to court · reversed or changed | derived from `court_cases`; the log is moderation's, the rate is the court's |
-| `list(): Promise<PollRow[]>` · `open(question: string, answers: string): Promise<{ poll: number } \| Refusal>` · `vote(n: number, answer: number): Promise<{ poll: number } \| Refusal>` · `close(n: number): Promise<PollTotals \| Refusal>` | `PollApi` | the four acts of the sheet | — |
-| `openFor(question, answers, forCase: number): Promise<number>` · `closeFor(n): Promise<PollTotals>` · `totalsOf(n): Promise<PollTotals \| null>` | `PollApi` — gated `FromModule` `CourtLogic` | the clerk's jury poll (tallies hidden until closed) | same writer as `open`/`close` inside the logic; the gate is the difference |
-| `onAir(hostPlayerId: string): Promise<StreamPoll[]>` | `PollApi` | the polls one overlay shows | the feed's read |
+| `list(): Promise<PollRow[]>` · `one(n: number): Promise<PollRow \| Refusal>` · `ask(question: string, answers: string): Promise<{ poll: number } \| Refusal>` · `vote(n: number, answer: number): Promise<{ poll: number } \| Refusal>` · `end(n: number): Promise<PollTotals \| Refusal>` | `PollApi` | the five acts of the sheet | — |
+| `askFor(question, answers, forCase: number): Promise<number>` · `endFor(n): Promise<PollTotals>` · `totalsOf(n): Promise<PollTotals \| null>` | `PollApi` — gated `FromModule` `CourtLogic` | the clerk's jury poll (tallies hidden until closed) | same writer as `ask`/`end` inside the logic; the gate is the difference |
+| `onAir(hostPlayerId: string): Promise<StreamPoll[]>` | `PollApi` | the polls one overlay shows: that host's own, and the jury's when that host is in the jury pool (G5) | the feed's read |
 | `holdFacts(entry: number): Promise<HoldFacts \| Refusal>` | `ModerationApi` — gated to `CourtLogic` | the act as the court reads it: act, where, rule, seat, the moderator's id, subject key, character, handle, `at`, `until`, in force?, class, level, recorded evidence, and `mine` (is the acting person its subject — `subjectOfActor`) | an account-keyed read, gated as D25 gated the others |
 | `enterCourt(entry: number, outcome: CourtEntry): Promise<{ entry: number; until: number \| null; class: SanctionClass }>` | `ModerationApi` — gated to `CourtLogic` | appends the `court` row, re-folds, re-warms, `holdAddresses` for a network level, `noticeNow`, `enforce` | see substrate 6 |
 | `report(request: FileRequest)` (**renamed** from `file('report' \| 'appeal', …)`) | `ModerationApi` | files a report | the `kind` argument has one value left — a parameter identical on every call (P2's mirror) |
@@ -185,7 +179,7 @@ their Api.
 | `Ballot` | `poll_ballots` | `(poll, voter)` unique | one row per vote — concurrent votes must not write one row (rubric: *concurrent appends to one row fork*) |
 
 Each gets `packages/server/src/schema/<collection>.yaml` (`sandbox: refuse`, `reset: keep` — *the record is the realm's,
-not the day's*), then `pnpm gen:schema`. One `lower-third-panel` document `court-day` (and `poll`, G5); reason rows
+not the day's*), then `pnpm gen:schema`. Two `lower-third-panel` documents, `court-day` and `poll`; reason rows
 (`packages/content/platform/content/reasons/`).
 
 ### Fields
@@ -223,16 +217,17 @@ Controllers bind, call one static, word the answer by its reason row and `refuse
 
 | sheet row | view | controller | args / options |
 |---|---|---|---|
-| `mod mute \| ban … --propose <duration>` (eject: G1) | `…/cmd/system/mod.yaml` — option `propose` (`type: string`, `field: propose`) on `mute` and `ban` | `ModMuteController`, `ModBanController` pass `propose` in the `ActRequest`; print the second line when `ActAnswer.case` is set | — |
+| `mod mute \| ban … --propose <duration>` | `…/cmd/system/mod.yaml` — option `propose` (`type: string`, `field: propose`) on `mute` and `ban` | `ModMuteController`, `ModBanController` pass `propose` in the `ActRequest`; print the second line when `ActAnswer.case` is set | — |
 | `court` | new `…/cmd/civics/court.yaml` (`verbs: [court]`, `category: civics`) | `platform/idea/cmd/civics/CourtDocketController` | — |
 | `court case <#>` | sub `case` | `CourtCaseController` | `case` (string, required) |
 | `court plead <#>` | sub `plead` | `CourtPleadController` | `case` (string, required) |
 | `court contest <#> <statement>` · `--entry <#>` | sub `contest` | `CourtContestController` | `words` (string, `greedy: true`, required); option `entry`. The logic reads the first word as the case number unless `--entry` is given |
 | `court decide <#> uphold \| lift \| vary <duration>` | sub `decide` | `CourtDecideController` | `case`, `verdict` (strings, required), `duration` (string, optional) |
 | `poll` | new `…/cmd/stream/poll.yaml` (`verbs: [poll]`, `category: stream`) | `platform/idea/cmd/stream/PollListController` | — |
-| `poll open "<question>" <answer>…` | sub `open` | `PollOpenController` | `question` (string, required), `answers` (string, `greedy: true`) — the logic tokenizes |
+| `poll <#>` | the bare view's optional arg | `PollListController` (one static: `list` with no arg, `one` with) | `poll` (string, optional) |
+| `poll ask "<question>" <answer>…` | sub `ask` | `PollAskController` | `question` (string, required), `answers` (string, `greedy: true`) — the logic tokenizes |
 | `poll vote <#> <answer#>` | sub `vote`, validator `requiresAvatar` | `PollVoteController` | `poll`, `answer` (strings, required) |
-| `poll close <#>` | sub `close` | `PollCloseController` | `poll` (string, required) |
+| `poll end <#>` | sub `end` | `PollEndController` | `poll` (string, required) |
 | `conduct appeal` — removed | `conduct.yaml` loses the subcommand | controller deleted | — |
 
 `court.yaml` and `poll.yaml` are afforded universally on `Persona` beside `mod`/`conduct`; `court.yaml` also joins
@@ -244,7 +239,7 @@ for the bare read of the code.
 Checked against the views, Apis and subsystem docs: no `court`, `poll`, `case`, `docket`, `plea`, `verdict` verb,
 subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/server/src/schema`, the `verbs:` census).
 `Case` as a class name collides with nothing in `lib/`; `case` is not a script builtin (`lib/script/builtins.ts`).
-`Poll` collides with nothing. `open`/`close` as subcommand words: the gate rise above. `court` as an entry kind beside
+`Poll` collides with nothing. `ask` and `end` are no flat verb and no builtin, so `lint:subcommand-words` stays at 49. `court` as an entry kind beside
 `court` the verb is one concept in two records, not two concepts.
 
 ---
@@ -331,8 +326,8 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   asked before the door changed), `lapsed` when it is not. Idempotent by the `(matter, entry)` index. No boot entry, no
   deploy script to forget.
 - **D10 — Who may open a poll is decided in `PollLogic`**, never by a validator on the view: the sheet admits two kinds
-  of opener and a validator can state only one. The host is `StreamApi.programGate(actor) === 'ok'`; the show
-  moderator's leg is G2.
+  of opener and a validator can state only one. The host is `StreamApi.programGate(actor) === 'ok'`, and at launch nobody else asks
+  (G2); the gate stays in the logic so the later seat is one more leg there, not a second validator.
 - **D11 — The overlay learns of the court by three events at the mud→backend boundary** (P17 below): the verdict line
   is `stream-event kind:'verdict'` carrying a line the server worded from a reason row; Court Day and polls are world
   facts on `stream-state`, pulled by the feed at connect and re-pulled on a *changed* poke.
@@ -404,11 +399,11 @@ Checked against `CLAUDE.md` and the gate scripts on 2026-12-03.
 |---|---|---|---|
 | `Events.CourtVerdict` (emitted only by `CourtLogic.decide`) | `BroadcastFeed` | the realm — a verdict of the realm's court is public | every overlay socket, exactly as `new-player`; no game client, no room, no channel is sent anything (the parties are told by their own notices) |
 | `Events.CourtDayChanged` (only `CourtLogic`: contest, verdict, lapse) | `BroadcastFeed` | the realm | a payload-less poke; the feed re-reads `CourtApi.courtDay()` and re-pushes |
-| `Events.PollChanged { host }` (only `PollLogic`: open, vote, close) | `BroadcastFeed` | an ordinary poll: its host's overlays; a jury poll: the realm | the feed re-pushes only that host's sockets when `host` is set (G5) |
+| `Events.PollChanged { host }` (only `PollLogic`: ask, vote, end) | `BroadcastFeed` | an ordinary poll: its host's overlays; a jury poll: the overlays of hosts in the jury pool | the feed re-pushes only that host's sockets when `host` is set, and for a jury poll (`host` null) only the sockets whose player `CompactApi.inJuryPool` answers for (G5) |
 
 No pleaded case and no filing emits anything: a plea *"stays in the unnamed log"* and reaches no overlay.
 
-**Lint gates this build must pass:** `lint:subcommand-words` (the rise above), `lint:one-word`, `lint:command-views`,
+**Lint gates this build must pass:** `lint:subcommand-words` (49, unchanged), `lint:one-word`, `lint:command-views`,
 `lint:view-keys`, `lint:verb-collisions`, `lint:institution-verbs`, `lint:controller-decisions`,
 `lint:controller-mutations`, `lint:controller-functions`, `lint:controller-gates`, `lint:reason-rows`,
 `lint:schema`, `lint:object-verbs`, `lint:thin-forwarder`, `lint:whole-table`, `lint:person-keys`, `lint:boot-entries`,
@@ -426,11 +421,12 @@ Each ends at a commit and leaves the game working. The wire drive file is born i
 ### W0 — the case and the record (file · docket · case · lapse)
 
 **Goal:** a moderator files a case in the act that holds; anyone reads the docket and a case; a case whose hold ends
-lapses on the record. Implements D1–D6, G1's and G3's/G4's until-ruled readings.
+lapses on the record. Implements D1–D6 and rulings G1, G3, G4.
 
 - `lib/court/Case.ts`, `schema/court_cases.yaml`, `pnpm gen:schema`.
 - `api/court.ts` + `platform/idea/api/CourtLogic.ts`: `file`, `docket`, `caseOf`, the reconcile (D6), the projection
-  for a non-party (G3, G4).
+  (G3: *a player* until contested, the name always to the accused, the filing moderator and the jury pool; G4:
+  private lines to the accused and the jury pool only; *no line cited* when the act recorded none).
 - Moderation: `ModerationEventKind` + `'court'`, the `court` field, `change.class`/`.level`, `{ court }` seat ref;
   `Sanction` folds `court` rows and a wide level; `ModerationApi.holdFacts`, `.enterCourt`; `ActRequest.propose` →
   `actImpl` parses it (`parseDurationImpl`), applies D4, records the hold, calls `CourtApi.file`, returns
@@ -449,18 +445,19 @@ lapses on the record. Implements D1–D6, G1's and G3's/G4's until-ruled reading
 ### W1 — polls
 
 **Goal:** the sheet's four `poll` acts for ordinary polls; one vote per account; a secret ballot. Implements D8, D10,
-D13; G2's and G6's readings. **Needs the owner's word on the 49 → 51 rise first.**
+D13 and rulings G2, G6, and the rename.
 
 - `lib/poll/Poll.ts`, `lib/poll/Ballot.ts`, two schema docs, `gen:schema`.
-- `api/poll.ts` + `PollLogic.ts`: `list`, `open` (2–6 answers; the host gate), `vote` (an account; replace until
-  close), `close` (its opener; totals written, ballots deleted), `openFor`/`closeFor`/`totalsOf` for the clerk.
-- `stream/poll.yaml`, the four controllers, `Persona` affordance, reason rows (`poll-voted`, `poll-closed`,
-  `poll-needs-two-answers`, `poll-none-open`, and G7's drafts), `check-subcommand-words.ts` ceiling 51 with the dated
-  reason.
+- `api/poll.ts` + `PollLogic.ts`: `list`, `one`, `ask` (2–6 answers; the host gate), `vote` (an account; replace
+  until it ends), `end` (who asked it; totals written, ballots deleted), `askFor`/`endFor`/`totalsOf` for the clerk.
+- `stream/poll.yaml` (bare with an optional number, `ask`, `vote`, `end`), the four controllers, `Persona` affordance, reason rows (`poll-voted`, `poll-closed`,
+  `poll-needs-two-answers`, `poll-none-open`, and the rest of the requirements' transcript: asked, ended, one poll
+  open and closed, not the host, seven answers, no such answer, a guest, not yours to end, the court's poll, no such
+  poll). `check-subcommand-words.ts` is not touched.
 - Tests: one vote per account across two characters of one account; a changed vote; a guest refused; hidden tallies
   never leave `PollLogic` for an open jury poll (a property test over `list`, `onAir`, `totalsOf`); ballots gone after
   close; a duplicate-key race resolves to one ballot.
-- **Acceptance:** drive step 11, and the poll refusals of step 10.
+- **Acceptance:** drive steps 11 and 12, and the poll refusal of step 10.
 - **Commit:** `feat(poll): polls — one vote per account, a secret ballot, the host opens`.
 
 ### W2 — plead, contest, decide; the jury; the notices; the appeal retires
@@ -469,20 +466,21 @@ D13; G2's and G6's readings. **Needs the owner's word on the 49 → 51 rise firs
 is gone. Implements D2, D3, D5, D7, D9; C2.
 
 - `CourtLogic`: `plead`, `contest` (case or `--entry`; files a plain hold's case; opens the jury poll through
-  `PollApi.openFor`), `decide` (`CompactApi.inJuryPool`; `uphold` · `lift` · `vary <duration>`;
+  `PollApi.askFor`), `decide` (`CompactApi.inJuryPool`; `uphold` · `lift` · `vary <duration>`;
   `ModerationApi.enterCourt`; closes the jury poll; advice on the verdict), `owedNotices`, the at-once delivery,
   `adoptAppeals`.
 - `court.yaml` gains `plead`, `contest`, `decide`; three controllers; `court.yaml` on `Login`'s allowlist;
   `Avatar.enter` and `Login.enter` print `CourtApi.owedNotices`.
 - Retire the appeal (the *Retired* list); `ModerationApi.file` → `report`; `mod.yaml`/`conduct.yaml` help; the four
-  hold-notice rows and their facts (G7); the moderation wire file's appeal steps become a contest.
+  hold-notice rows' last sentence and the conduct code's (G7); the moderation wire file's appeal steps become a contest.
 - Reason rows: the transcript's lines verbatim (`court-contested`, `court-contested-entry`, `court-pleaded`,
   `court-decided`, `court-notice-filed`, `court-notice-decided`, `court-notice-lapsed`, `court-only-jury`,
-  `court-not-yours`, `court-already-contested`, `court-already-decided`, `court-not-your-hold`) and G7's drafts.
+  `court-not-yours`, `court-already-contested`, `court-already-decided`, `court-not-your-hold`) and the rest of the
+  requirements' transcript (the moderator's three notices, the jury pool's, no statement, vary with no duration).
 - Tests: each refusal; plea enters the proposal with no poll; vary/uphold/lift through the fold; a no-show decided on
   the record (a `filed` case decided); told-once marks (online, offline, at the door); adoption (in force → contested;
   ended → lapsed; twice → once).
-- **Acceptance:** drive steps 3, 4, 5, 7, 8 (with a ban — G1), 9, 10, 15's court half; `hiring.dirty` and
+- **Acceptance:** drive steps 3, 4, 5, 7, 8, 9, 10, 15's court half; `hiring.dirty` and
   `moderation-go-live.dirty` wire files green.
 - **Commit:** `feat(court): plead, contest, decide — and the appeal retires into the court`.
 
@@ -502,7 +500,7 @@ accused. Implements D12.
 ### W4 — the overlay: Court Day, the poll, the verdict line
 
 **Goal:** contested cases and open polls show on the stream; each verdict reaches the ticker by handle. Implements D11;
-G5's reading.
+Ruling G5.
 
 - `lib/events.ts` (three events); `CourtLogic`/`PollLogic` emit; `CourtApi.courtDay`, `PollApi.onAir`.
 - `packages/types`: `StreamEventEnvelope` a union by `kind` (`verdict` carries `line`); `StreamCourtDay`, `StreamPoll`;
@@ -535,11 +533,11 @@ G5's reading.
 |---|---|---|---|---|---|
 | file a case | `mod mute\|ban --propose` | `mod.yaml` already on `Persona` | `court_cases` row; the act row | `CourtLogic` singleton on first call | `propose` is an optional string — absent means no case (no silent default) |
 | docket / case | `court`, `court case` | `civics/court.yaml` added to `Persona.commandContributions` **and** `Login`'s | `Case.find` by state / `n` | on use | `case` required string; a non-number is `court-no-such-case` |
-| plead / contest | `court plead`, `court contest` | same view; works for a `Login` (no `requiresAvatar`) | `holdFacts.mine` | on use | `words` required greedy; an empty statement is refused (a draft row, G7) |
+| plead / contest | `court plead`, `court contest` | same view; works for a `Login` (no `requiresAvatar`) | `holdFacts.mine` | on use | `words` required greedy; an empty statement is refused (the requirements' line) |
 | decide | `court decide` | same view | `CompactApi.inJuryPool` | `OfficeRegistry` (manifest-warmed, shipped) | `verdict` a closed word; `vary` without a duration refused (`moderation-needs-duration`, shipped) |
 | told once | — | `Avatar.enter`, `Login.enter` | told marks | the two indexes on `respondentKey`, `moderator` | — |
 | polls | `poll …` | `stream/poll.yaml` on `Persona` | `polls`, `poll_ballots` | on use | `vote` carries `requiresAvatar`; answers counted in the logic |
-| jury poll | — (the clerk) | `PollApi.openFor`, gated to `CourtLogic` | `Poll.case` ↔ `Case.poll` (authored both ways at the contest) | on use | — |
+| jury poll | — (the clerk) | `PollApi.askFor`, gated to `CourtLogic` | `Poll.case` ↔ `Case.poll` (authored both ways at the contest) | on use | — |
 | log + rates | `conduct log`; `?moderation` | shipped | `court` rows; `court_cases` | on use | route: unknown query key → 400 |
 | Court Day / poll panel | — | the two `lower-third-panel` rows (**installed by the platform pack** — a missing row is a panel that never shows) | `StreamShow.court` / `.polls` | pulled at overlay connect | `when:` must be in `STREAM_PANEL_WHENS` or the installer fails the pack |
 | verdict line | — | `Events.CourtVerdict` → `BroadcastFeed.ensureSubscribed` | reason row `court-verdict-ticker` | — | Rodney ignores a `stream-event` kind it does not know — W4 adds the branch **and** a test that fails without it |
@@ -552,15 +550,16 @@ G5's reading.
 |---|---|
 | a moderator asks for a sentence in the act that holds; the accused is told and can accept or contest | W0, W2 |
 | an accepted proposal becomes the sentence with no hearing; a contested one waits for the jury pool, which upholds, lifts or varies | W2 |
-| anyone held can contest the hold; no appeal that nobody can decide | W2 (⚠ an **eject** cannot be contested — G1) |
+| anyone held can contest the hold; no appeal that nobody can decide | W2 (an eject is not a hold — G1) |
 | a case whose hold ends undecided lapses, on the record | W0 (W2 for the poll and the notices) |
-| each seat's reversal rate is public; the accused never named in the log; a contested case named by handle on the docket | W3, W0 (G3) |
+| each seat's reversal rate is public; the accused never named in the log; a contested case named by handle on the docket | W3, W0 |
 | every contested case has an advisory jury poll — one vote per account, secret, hidden until close — shown beside the verdict | W1, W2 |
-| the host and clocked-on show moderators run ordinary polls with live tallies | W1 (⚠ show moderators — G2) |
+| the host runs ordinary polls with live tallies, and anyone reads a poll's totals after it ends | W1 |
+| a public case shows only public evidence; private lines are read by the accused and the jury pool alone | W0 |
 | Court Day shows on the stream while cases are contested; every verdict reaches the ticker | W4 |
-| after a restart, cases, statements, verdicts, lapses, polls, votes and owed notices are as they were | W0–W2 by construction; proved W5 step 16 (⚠ a closed ordinary poll's totals — G6) |
+| after a restart, cases, statements, verdicts, lapses, polls, votes and owed notices are as they were | W0–W2 by construction; proved W5 step 16 |
 
-Unmapped: nothing. Three criteria are narrowed by a gap until the owner rules.
+Unmapped: nothing.
 
 ---
 
@@ -575,7 +574,8 @@ are blocking; there is no soak drive.
 
 | step | pace | note |
 |---|---|---|
-| 1–8, 10–15, 17 | instant | step 8 uses a place ban (G1); step 12 waits on G2; step 13 and the ticker half of 6 read the overlay feed as `broadcast-ready.wire.test.ts` does; step 17 is an anonymous `fetch` of the two routes |
+| 1–8, 10–15, 17 | instant | step 12 is the non-host's refusals; step 13 needs a second host's overlay socket (it shows neither poll);
+ step 13 and the ticker half of 6 read the overlay feed as `broadcast-ready.wire.test.ts` does; step 17 is an anonymous `fetch` of the two routes |
 | 9 | **staged** | twin of *a hold's natural end*: `testharness sanction-clock <dur>` (shipped; kept across a restart), then `court` — the read reconciles. `clear` in `afterAll`, as the moderation file does |
 | 16 | **staged** | `restartWorld()`. Budget the step at **40 minutes** (cold boots here ran 15–27 minutes under load; a shutdown's saves near 300 s) and run with `WIRE_BOOT_TIMEOUT` raised to match. Set up every fact first — an open contested case, a decided one, a lapsed one (the clock offset still applied), an open poll with votes, a closed jury poll, one notice owed to a signed-out accused |
 
@@ -591,8 +591,6 @@ Prompts: none are added. The shipped ban confirm sends `prompt-dismissed` frames
 
 ## Risks & opens
 
-- **The gaps above.** G1 and G2 each stop a drive step as written; the build proceeds on the until-ruled reading and
-  the MR says which steps ran narrowed.
 - **The fold now changes class, level and node.** Every `Sanction` reader is in the census; the level change has no
   drive step. If a reader turns out to cache a level (the registry's per-subject cache is re-warmed by
   `refreshSubject`; the *door* reads the record), stop and re-plan W0 rather than patch the reader.
@@ -608,7 +606,7 @@ Prompts: none are added. The shipped ban confirm sends `prompt-dismissed` frames
   Twitch. Named, not built.
 - **An unlinked relay chatter** can be the accused of a `--propose` case and can neither plead nor contest (no
   account); the case lapses. Left as it falls.
-- **Stop and ask, do not guess:** any output line beyond G7's list; any wish to add a setting; a second ceiling rise.
+- **Stop and ask, do not guess:** any output line the requirements' transcript does not give; any wish to add a setting; a second ceiling rise.
 
 ---
 

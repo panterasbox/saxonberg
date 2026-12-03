@@ -78,6 +78,10 @@ panel** and **verdict line**.
 - **The ticker in general** (presets, `rodney ticker`, conversion lines) → the broadcast build; this build adds the one
   verdict line.
 - **A binding jury** → when due process is ratified (Art. VI §5); the vote is advice here.
+- **Show moderators opening polls** → a later build, once a seat can name the show it serves (go-live § 12 wants it;
+  nothing shipped ties a seat to a show). At launch only the host opens a poll.
+- **A case on an eject** — an eject lasts no time, so it is not a hold: `--propose` is not offered on it and it cannot
+  be contested. A moderator who wants a sentence bans or mutes.
 
 ## Placement
 
@@ -90,7 +94,7 @@ later) is **rows and a jurisdiction**, not code; a second poll is nothing at all
 - **`conduct appeal`** — retires; `court contest` replaces it (one door). Open appeals already in the `mod` queue
   become cases on contest-equal terms (the plan says how).
 - **The `mod` queue** — appeals leave it; the court's docket is where they are.
-- **`mod mute | eject | ban`** — gain `--propose <duration>`; a judge's own long act still enters a sentence directly
+- **`mod mute | ban`** — gain `--propose <duration>` (not `mod eject`: an eject is not a hold); a judge's own long act still enters a sentence directly
   (the judge needs no case to act — the founding pool of one is the court).
 - **`conduct log`** — gains each seat's reversal rate and the court's outcomes (by seat, never the accused).
 - **Sign-in** — gains the court's notices (a case filed against you; your case decided; a case awaiting the jury).
@@ -104,16 +108,17 @@ later) is **rows and a jurisdiction**, not code; a second poll is nothing at all
 
 | command | who | what |
 |---|---|---|
-| `mod mute \| eject \| ban <who> … --propose <duration>` | a moderator | the hold as today, **and** a case asking the court to make it a sentence of `<duration>` (or `permanent`; `--account`/`--network` ride the proposal). Without `--propose`, a hold is just a hold |
-| `court` | anyone | the docket: open cases, sorted by when each hold ends — number, the accused's handle, the act and rule, the proposed sentence, the state |
-| `court case <#>` | anyone | one case: the act, the rule cited, the evidence lines, the proposed sentence, the plea or the statement, the jury's advice once closed, the verdict |
+| `mod mute \| ban <who> … --propose <duration>` | a moderator | the hold as today, **and** a case asking the court to make it a sentence of `<duration>` (or `permanent`; `--account`/`--network` ride the proposal). Without `--propose`, a hold is just a hold |
+| `court` | anyone | the docket: open cases, sorted by when each hold ends — number, the accused's handle once contested (*a player* before), the act and rule, the proposed sentence, the state |
+| `court case <#>` | anyone | one case: the act, the rule cited, the public evidence lines (*no line cited* when the act named none), the proposed sentence, the plea or the statement, the jury's advice once closed, the verdict. The accused is named only once the case is contested; the accused, the moderator who filed and the jury pool always read the name, and only the accused and the jury pool read private evidence |
 | `court plead <#>` | the accused | accept the proposed sentence; the case closes *pleaded* and the sentence is entered |
 | `court contest <#> <statement>` · `court contest --entry <#> <statement>` | the accused | contest case `<#>` with a written statement on the record; the jury's poll opens. With `--entry`, contest a plain hold on your account (its entry number) — which files its case |
 | `court decide <#> uphold \| lift \| vary <duration>` | the jury pool | the verdict: *uphold* makes the proposal (or the hold) the sentence; *lift* ends the hold now; *vary* sets a different sentence |
 | `poll` | anyone | open polls: number, question, answers (tallies live, or *hidden until close* for a jury) |
-| `poll open "<question>" <answer> <answer>…` | the host; a show moderator while clocked on | an ordinary poll, 2–6 answers |
+| `poll <#>` | anyone | one poll, open or closed — its question and answers, and the totals once it is closed |
+| `poll ask "<question>" <answer> <answer>…` | the host | an ordinary poll, 2–6 answers |
 | `poll vote <#> <answer#>` | any account | one vote per account; voting again replaces it until close |
-| `poll close <#>` | who opened it (the clerk, for a jury) | closes it; the totals are recorded |
+| `poll end <#>` | who asked it (the clerk, for a jury) | ends it; the totals are recorded |
 
 `court` and `poll` are the only new verbs: an institution's acts are its noun's subcommands. `conduct appeal` is
 removed.
@@ -123,7 +128,7 @@ removed.
 A moderator holds Bea and asks for a sentence:
 
 ```
-> mod mute bea --in help --for 3d --rule 1 --propose 30d
+> mod mute --msg 14 --for 3d --rule 1 --propose 30d
 Muted Bea in help for 3 days (rule 1) — a hold. Entry 41.
 Asked the court for 30 days: case 7.
 ```
@@ -137,10 +142,10 @@ Accept it (`court plead 7`) or contest it (`court contest 7 <your statement>`). 
 Contested. Your statement is on the record; the court will decide case 7.
 ```
 
-Iffy, held with no proposal, contests the hold itself:
+Iffy, banned from the plaza for a day with no proposal, contests the hold itself:
 
 ```
-> court contest --entry 38 the eject was for the wrong person — that was my brother on my laptop
+> court contest --entry 38 the ban was for the wrong person — that was my brother on my laptop
 Contested your hold (entry 38): case 8. Your statement is on the record.
 ```
 
@@ -148,9 +153,10 @@ Anyone:
 
 ```
 > court
-The court — 2 open cases
+The court — 3 open cases
   7  Bea     muted in help, rule 1 · proposed 30 days   contested   hold ends in 2 days
-  8  Iffy    ejected from the plaza, rule 2             contested   hold ends in 3 hours
+  8  Iffy    banned from the plaza, rule 2              contested   hold ends in 3 hours
+  9  a player  banned from the plaza, rule 2 · proposed 14 days   filed   hold ends in 23 hours
 > court case 7
 Case 7 — Bea, muted in help (rule 1) by a constable. Contested.
 Proposed: 30 days. The hold ends in 2 days.
@@ -189,6 +195,68 @@ A plea:
 Accepted. Case 9 is closed and the sentence entered: banned from the plaza for 14 days.
 ```
 
+The lines the scenes above do not reach, each modeled on its nearest neighbor (reviewed here, 2026-12-03):
+
+```
+> court case 9                                              (anyone but the accused, the moderator, the jury pool — never contested)
+Case 9 — a player, banned from the plaza (rule 2) by a constable. Pleaded.
+Proposed: 14 days. Sentence entered: 14 days.
+Evidence: no line cited.
+> court case 7                                              (decided)
+Case 7 — Bea, muted in help (rule 1) by a constable. Decided: varied to 7 days.
+…
+Advisory jury: poll 3, closed — uphold 5 · lift 9 · vary 3.
+> court case 8                                              (lapsed)
+Case 8 — Iffy, banned from the plaza (rule 2) by a constable. Lapsed: the hold ended before the court decided.
+> court case 7                                              (a private evidence line, read by anyone but the accused and the jury pool)
+  (a private line — shown to the court only)
+> court contest 7                                           (no statement)
+Say why: `court contest 7 <your statement>`.
+> court decide 7 vary                                       (no duration)
+Vary to what? `court decide 7 vary <duration>`.
+> poll ask "What should we build next week?" harbor mill bridge
+Poll 4 is open: What should we build next week? — 1 harbor · 2 mill · 3 bridge.
+> poll 4
+Poll 4 — What should we build next week?   open
+  1 harbor 4 · 2 mill 2 · 3 bridge 1
+> poll end 4
+Poll 4 is closed: harbor 4 · mill 2 · bridge 1.
+> poll 4
+Poll 4 — What should we build next week?   closed
+  harbor 4 · mill 2 · bridge 1
+> poll 3                                                    (a jury's poll, open)
+Poll 3 — Case 7 — uphold, lift, or vary?   open (advisory jury · tallies hidden until close)
+> poll ask "Best snack?" chips dip                          (not the host)
+Only the host of a show asks a poll.
+> poll ask "Best snack?" a b c d e f g                      (seven answers)
+A poll takes at most six answers.
+> poll vote 4 9                                             (no such answer)
+Poll 4 has no answer 9.
+> poll vote 4 1                                             (a guest)
+A poll needs an account — sign in to vote.
+> poll end 4                                                (not who asked it)
+Poll 4 isn't yours to end.
+> poll end 3                                                (a jury's poll)
+Poll 3 is the court's; it ends when case 7 is decided.
+> poll 12
+There is no poll 12.
+```
+
+Told once, at once or at the next sign-in:
+
+```
+(the moderator)  Case 9: Cal accepted the proposed sentence — banned from the plaza for 14 days.
+(the moderator)  Case 7: Bea contested; the court will decide.
+(the moderator)  The court decided case 7: the mute in help is varied to 7 days.
+(the jury pool)  Case 7 is contested and awaits the court: `court case 7`.
+```
+
+The hold's standing notice ends *To contest, type `court contest --entry 41 <your statement>`.* (it ended *To appeal,
+type `conduct appeal 41`*). The conduct code's own sentence about appeals reads *contest it in the court*.
+
+The public log's lines: `case 7 · rule 1 · a constable · varied` · `case 9 · rule 2 · a constable · pleaded` ·
+`case 8 · rule 2 · a constable · lapsed`.
+
 Refusals and the empty cases:
 
 ```
@@ -206,7 +274,7 @@ Case 7 was decided: varied to 7 days.
 Entry 12 isn't a hold on your account.
 > poll vote 3 2                                             (closed)
 Poll 3 is closed.
-> poll open "Best snack?" chips                             (one answer)
+> poll ask "Best snack?" chips                              (one answer)
 A poll needs at least two answers.
 > court
 The court has no open cases.
@@ -226,8 +294,10 @@ A hold that ends undecided: the case closes *lapsed*; the moderator and the accu
 - **The overlay**: a *Court Day* lower-third panel in the rotation while any case is contested — the contested cases
   by handle, the rule, the first line of each statement, and the jury's advice once its poll closes; absent when none
   is contested. The ticker line above on each verdict.
-- **An open poll** shows on the overlay with its question and answers (live tallies for an ordinary poll; *hidden until
-  close* for a jury) and, for chat, *vote in game: `poll vote <#> <answer#>`*.
+- **An open poll** shows as a lower-third row in the rotation while it is open, with its question and answers (live
+  tallies for an ordinary poll; *hidden until close* for a jury) and, for chat, *vote in game: `poll vote <#>
+  <answer#>`* — an ordinary poll on **its host's own overlay only**; a jury's poll on the overlay of whoever holds the
+  court (a member of the jury pool who is hosting — today the founder's show).
 - Nothing new in rooms or channels.
 
 ### Names
@@ -244,7 +314,7 @@ jury**, **plea** / *pleaded*, **contested**, **statement**, **verdict**, *uphold
 - **A proposal** may be any duration up to `permanent`; `--account` / `--network` on the act make the proposal one.
 - **The jury's poll** opens when a case is contested and closes when the case is decided or lapses. Answers:
   *uphold* · *lift* · *vary*.
-- **An ordinary poll** stays open until closed; 2–6 answers; tallies live.
+- **An ordinary poll** stays open until ended; 2–6 answers; tallies live.
 - **One vote per account** on every poll; a secret ballot (totals only — nobody sees who voted what, the host
   included).
 - **The hold backstop** (14 days) and **the sentence line** (over a day) are today's settings, unchanged.
@@ -255,8 +325,7 @@ jury**, **plea** / *pleaded*, **contested**, **statement**, **verdict**, *uphold
 - Pleading or contesting: the accused (the account the act fell on — any of its characters, and from the sign-in screen
   as an appeal could). Free. A case is contested once.
 - Deciding: the jury pool only. The verdict is final in this build.
-- Opening an ordinary poll: the host (whoever runs the program) and a show moderator while clocked on. Voting: any
-  account. Free.
+- Asking an ordinary poll: the host (whoever runs the program) only. Voting: any account. Free.
 
 ### What happens on its own
 
@@ -279,7 +348,7 @@ The overlay's lower third, Court Day:
 
 ```
 COURT DAY            Bea · rule 1 · "I was quoting the bill back at him…"     jury: open
-                     Iffy · rule 2 · "the eject was for the wrong person…"     jury: lift 9 · uphold 2
+                     Iffy · rule 2 · "the ban was for the wrong person…"       jury: lift 9 · uphold 2
 ```
 
 A poll on the overlay: `POLL 4 · What should we build next week?  harbor 4 · mill 2 · bridge 1 — vote in game: poll vote 4 <#>`.
@@ -295,6 +364,10 @@ A poll on the overlay: `POLL 4 · What should we build next week?  harbor 4 · m
 - **`conduct appeal` retires into `court contest`** — two doors to one job is the beast (C2); contesting a plain hold
   files its case.
 - **Linked viewers vote in game** (`poll vote`), not from chat, at launch; chat sees *vote in game* (the owner).
+- **Answered by the owner at planning, 2026-12-03** (*"your recommendations are fine"*): an eject is not a hold;
+  only the host asks a poll; nobody is named before they contest; public cases show public evidence; the poll is a
+  lower-third row on its host's overlay; `poll <#>` reads one poll; and the words are `poll ask` / `poll end` — `open`
+  and `close` are the door's verbs.
 - **Ordinary polls ship with the jury's** — same machinery, same verification (the owner).
 - **Court Day panel and the verdict line ship here** (the owner): the drive must see a verdict reach the stream; the
   broadcast build generalizes the ticker later.
@@ -330,12 +403,12 @@ People: the **founder** (the jury pool, the High Constable, the host), **Iffy** 
 
 ### Blocking drive
 
-1. *instant · player* — Iffy `mod mute bea --in help --for 3d --rule 1 --propose 30d`: told the hold's entry and *case
-   N*. `court` lists case N, *filed*.
-2. *instant · player* — Bea, online, was told at once; `court case N` shows the act, the rule, the evidence line, the
-   proposal. A third player reads the same case (public).
-3. *instant · player* — Bea `court contest N <statement>`: *contested*; the statement on the record; `poll` lists the
-   jury's poll with tallies hidden; the founder was told.
+1. *instant · player* — Bea says a line in help; Iffy `mod mute --msg <#> --for 3d --rule 1 --propose 30d`: told the
+   hold's entry and *case N*. `court` lists case N, *filed*, by *a player*.
+2. *instant · player* — Bea, online, was told at once; `court case N` shows her the act, the rule, the cited line, the
+   proposal, and her own name. A third player reads the same case (public) and reads *a player*.
+3. *instant · player* — Bea `court contest N <statement>`: *contested*; the statement on the record; the third player
+   now reads *Bea* on the docket; `poll` lists the jury's poll with tallies hidden; the founder was told.
 4. *instant · player* — Dee (a linked account) and Cal `poll vote` on it; Dee changes the vote; `poll` still shows
    tallies hidden.
 5. *instant · player* — The founder `court decide N vary 7d`: the verdict line with the jury's advice; Bea's mute now
@@ -344,26 +417,29 @@ People: the **founder** (the jury pool, the High Constable, the host), **Iffy** 
    by seat, never Bea, and the constable seat's reversal rate counts it.
 7. *instant · player* — Iffy `mod ban cal --at here --for 1d --rule 2 --propose 14d`; Cal, **signed out first**, reads
    the case at sign-in once, `court plead`s: *pleaded*, the sentence is entered (14 days), no poll ever opened, no
-   verdict line.
-8. *instant · player* — Iffy ejects Bea with no proposal; Bea `court contest --entry <#> <statement>`: a case on the hold
-   itself. The founder `court decide … lift`: the eject ends now; the reversal rate counts it.
+   verdict line; a third player's `court case` never names Cal; Iffy was told of the plea.
+8. *instant · player* — Iffy `mod ban bea --at <place> --for 1d --rule 2` with no proposal (by name: *no line cited*);
+   Bea `court contest --entry <#> <statement>`: a case on the hold itself. The founder `court decide … lift`: the ban
+   ends now and Bea walks back in; the reversal rate counts it. `mod eject` takes no `--propose`.
 9. *staged* — A contested case whose hold ends undecided (the hold's end staged): the case reads *lapsed*, both told
    once, the log records the lapse, the jury poll closed.
 10. *instant · player* — The refusals: Bea `court decide` (*only the jury pool*); Cal `court plead` on Bea's case (*isn't
     yours*); contesting twice; deciding a decided case; `court contest --entry` on someone else's entry; `poll vote` on a
     closed poll; `conduct appeal` is gone (`help conduct` has no appeal).
-11. *instant · player* — The founder (host) `poll open "What should we build next week?" harbor mill bridge`; three
-    accounts vote; `poll` shows live tallies; `poll close`; the totals recorded.
-12. *instant · player* — Iffy, clocked on as show moderator, opens a poll; clocked off, she is refused.
-13. *instant · player* — The overlay: while a case is contested, the Court Day panel is in the rotation with handle,
-    rule and statement; with nothing contested it is absent; an open poll shows with *vote in game*.
+11. *instant · player* — The founder (host) `poll ask "What should we build next week?" harbor mill bridge`; three
+    accounts vote; `poll` and `poll <#>` show live tallies; `poll end`; `poll <#>` reads *closed* with the totals.
+12. *instant · player* — Iffy, who hosts nothing, `poll ask`s and is refused (*only the host*); so is a seventh answer,
+    a guest's vote, and ending someone else's poll.
+13. *instant · player* — The founder's overlay: while a case is contested, the Court Day panel is in the rotation with
+    handle, rule and statement; with nothing contested it is absent; an open poll (the founder's own, and the jury's)
+    shows as a row with *vote in game*. A second host's overlay shows neither poll.
 14. *instant · player* — The founder's own `mod ban … --for permanent` still enters a sentence directly (no case); a
     non-judge's `--for permanent` without `--propose` is still refused.
 15. *instant · player* — `help court`, `help poll`, `help mod` describe filing, pleading, contesting, deciding, lapsing
     and polls; nothing mentions `conduct appeal`.
 16. *staged* — **Restart the world.** An open contested case with its statement, a decided case and its verdict, a
-    lapsed case, an open poll with its votes (still secret) and a closed one with totals, and owed notices all read
-    back as they were.
+    lapsed case, an open poll with its votes (still secret) and a closed ordinary one with its totals (`poll <#>`), and
+    owed notices all read back as they were.
 17. *instant · player* — The public web log (signed out) shows the case outcomes and reversal rates and no accused
     name.
 
@@ -380,10 +456,11 @@ None — a hold's natural end is staged in step 9; nothing here runs on a long c
 - A case whose hold ends undecided lapses, on the record; nobody stays under a hold the court never reviewed past its
   end.
 - Each seat's reversal rate is public; the accused is never named in the log; a contested case is named by handle on the
-  docket.
+  docket, and a case nobody contested never names the accused to the public.
+- A public case shows only public evidence; private lines are read by the accused and the jury pool alone.
 - Every contested case has an advisory jury poll — one vote per account, secret, tallies hidden until it closes — whose
   result is shown beside the verdict.
-- The host and clocked-on show moderators run ordinary polls with live tallies.
+- The host runs ordinary polls with live tallies, and anyone can read a poll's totals after it ends.
 - Court Day shows on the stream while cases are contested, and every verdict reaches the ticker.
 - After a restart, cases, statements, verdicts, lapses, polls, votes and owed notices are as they were.
 
