@@ -247,6 +247,20 @@ export class PlayerLogic extends ApiLogic {
     return this.avatarsByUserId.get(userId);
   }
 
+  /** See {@link PlayerApi.avatarsOfUser}. */
+  @CallSecurity(PlayerApiCallers)
+  public avatarsOfUser(userId: string): Avatar[] {
+    // One live body names the account; its user names the rest.
+    const first = this.avatarsByUserId.get(userId);
+    if (!first) return [];
+    const out: Avatar[] = [];
+    for (const playerId of first.getUser()?.playerIds ?? [first.getPlayerId()]) {
+      const body = this.avatarsByPlayerId.get(playerId);
+      if (body) out.push(body);
+    }
+    return out;
+  }
+
   /**
    * See {@link PlayerApi.activeMemberCount}: the connected set ∪ every
    * avatar whose snapshot was written inside the short clock (economic

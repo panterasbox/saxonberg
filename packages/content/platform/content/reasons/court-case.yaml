@@ -1,0 +1,17 @@
+# One case (`court case <#>`) — the requirements' transcript: the head
+# ("Case 7 — Bea, muted in help (rule 1) by a constable. Contested."), the
+# proposal and the hold's end ("Proposed: 30 days. The hold ends in 2
+# days."), and the evidence's head ("Evidence:" — or "Evidence: no line
+# cited." when the act named none). The evidence lines follow, one row each.
+facts:
+  case: number
+  who: text
+  what: text
+  rule: text
+  seat: text
+  state: text
+  proposed: text?
+  ends: text?
+  cited: number
+says: "Case {{ case }} — {{ who }}, {{ what }} ({{ rule }}) by {{ seat }}. {% if state == 'lapsed' %}Lapsed: the hold ended before the court decided.{% elsif state == 'contested' %}Contested.{% else %}Filed.{% endif %}{% if proposed or ends %}\n{% if proposed %}Proposed: {{ proposed }}.{% if ends %} {% endif %}{% endif %}{% if ends %}The hold ends in {{ ends }}.{% endif %}{% endif %}\nEvidence:{% if cited == 0 %} no line cited.{% endif %}"
+topic: system

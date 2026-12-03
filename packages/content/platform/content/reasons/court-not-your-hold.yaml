@@ -1,0 +1,8 @@
+# A case asked about an entry that is not a hold in force on the asker's
+# account — or, for the court, not a hold at all: a node's mode, a delete
+# or an eject (court G1). The requirements' transcript: "Entry 12 isn't a
+# hold on your account."
+facts:
+  entry: number
+says: "Entry {{ entry }} isn't a hold on your account."
+topic: shell.error

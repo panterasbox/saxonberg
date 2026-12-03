@@ -777,7 +777,7 @@ describe('W4 — eject and ban: where the body goes, who may come in', () => {
     iffy = makeStuffAtPath(() => new Body(), '/test/agent/iffy-body');
     iffy.setName('Iffy');
     ContainmentApi.move(iffy, hall);
-    vi.spyOn(PlayerApi, 'findAvatarByUserId').mockImplementation(((id: string) => (id === 'iffy' ? iffy : undefined)) as never);
+    vi.spyOn(PlayerApi, 'avatarsOfUser').mockImplementation(((id: string) => (id === 'iffy' ? [iffy] : [])) as never);
     vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) => (id === iffy.getPlayerId() ? iffy : undefined)) as never);
     vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) =>
       key === 'moderation.realmOrganization' ? REALM_ORG : key === 'defaultStartLocation' ? LOUNGE : undefined) as never);

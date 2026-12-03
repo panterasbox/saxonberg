@@ -185,6 +185,16 @@ subcommands:
       `mod mute --entry <#> --extend <length>` adds to it, `--for <length>` gives
       it a new length from when it began, `--lift` ends it now.
 
+      **Asking the court.** `--propose <length>` asks the court, in the same
+      act, to make the hold a sentence of that length (`30d`, or
+      `permanent`): the mute is recorded as a hold, as above, and a case is
+      filed — the answer gives its number (`Asked the court for 30 days:
+      case 7.`). The hold stands meanwhile. The person is told at once (or
+      at their next sign-in) and may accept the sentence or contest it; the
+      jury pool decides a contested case. A case whose hold ends before the
+      court decides it lapses. `court` reads the docket. Without
+      `--propose`, a hold is just a hold.
+
       **Lighter.** `--emote-only` holds them to emotes instead: catalog
       emotes still work (`wave`, `dance`), and a manner must be a word from
       the manner vocabulary (`dance happily` works; `dance` with any other
@@ -241,6 +251,8 @@ subcommands:
         note: Mute a relayed Twitch chatter in that chat for ten minutes
       - cmd: mod mute --in help --slow 30
         note: Let each person in Help say one line per 30 seconds, for the default 10 minutes
+      - cmd: mod mute --msg 14 --for 3d --rule 1 --propose 30d
+        note: Hold whoever said line 14 for three days, and ask the court for 30
     options:
       report:
         type: string
@@ -302,6 +314,10 @@ subcommands:
         type: boolean
         field: twitch
         description: "Also on Twitch, without asking: a timeout of the same length under your own Twitch name. Refused unless offered."
+      propose:
+        type: string
+        field: propose
+        description: "Ask the court, in the same act, to make this hold a sentence of this length (30d … or permanent). The hold stands meanwhile; the answer gives the case."
     args:
       - name: who
         type: string
@@ -422,7 +438,8 @@ subcommands:
         length is the setting `moderation.default.network` (7d).
 
       An account or network ban is a **sentence**: it needs a jury, and
-      the record says it is one. Before it lands you are shown the evidence — how old the
+      the record says it is one. A seat that is not the jury asks for one
+      with `--propose` (below). Before it lands you are shown the evidence — how old the
       character and the account are, and the acts on them already inside
       your reach — and asked to confirm; `--yes` skips the question. A
       character or place ban lands at once and prints the same evidence with
@@ -430,7 +447,18 @@ subcommands:
 
       `--for <length>`: `10m`, `2h`, `1d`, `2w`, or `permanent` (the operator
       only). A seat that is not the operator enters a hold, cut to the
-      two-week backstop. `--rule <n>` cites the conduct code (`conduct`); act now, cite after with `mod ban --entry <#> --rule <n>`.
+      two-week backstop.
+
+      **Asking the court.** `--propose <length>` asks the court, in the same
+      act, to make the hold a sentence of that length (`14d`, or
+      `permanent`): the ban is recorded as a hold on the character at the
+      place, channel or realm you name, and a case is filed — the answer
+      gives its number. `--account` or `--network` with `--propose` belongs
+      to the proposal, not the hold, so nothing is asked first. The hold
+      stands meanwhile; the person is told and may accept the sentence or
+      contest it, and the jury pool decides a contested case. A case whose
+      hold ends before the court decides it lapses. `court` reads the
+      docket. `mod eject` takes no `--propose`: an eject lasts no time. `--rule <n>` cites the conduct code (`conduct`); act now, cite after with `mod ban --entry <#> --rule <n>`.
       `mod ban --entry <#> --extend <length>`, `--for <length>` or `--lift`
       changes a ban by writing another entry, never by editing it.
 
@@ -460,6 +488,8 @@ subcommands:
         note: Bar the account and new accounts from its address for the default seven days, without the question
       - cmd: mod ban --entry 9 --lift
         note: End ban entry 9 now
+      - cmd: mod ban iffy --at here --for 1d --rule 2 --propose 14d
+        note: Bar Iffy from here for a day, and ask the court for 14 days
       - cmd: mod ban twitch:spamlord --in twitch:bobalu --for 1d --twitch
         note: Bar a relayed chatter from the Twitch chat for a day, in the game and on Twitch
     options:
@@ -528,6 +558,10 @@ subcommands:
         type: boolean
         field: twitch
         description: "Also on Twitch, without asking: a timeout (or, when permanent, a ban) under your own Twitch name. Refused unless offered."
+      propose:
+        type: string
+        field: propose
+        description: "Ask the court, in the same act, to make this hold a sentence of this length (14d … or permanent); --account or --network rides the proposal. The hold stands meanwhile; the answer gives the case."
     args:
       - name: who
         type: string

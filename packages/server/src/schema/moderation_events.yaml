@@ -12,7 +12,10 @@ purpose: |
   automod flag and an appeal are entries too, and so is the handling of
   one (`resolve` — dismissed, a false positive, a held line released) and a
   node's slow or emote-only mode (`mode`), and a seat moving one of
-  automod's dials inside its bounds (`tune`). `n` is the entry number
+  automod's dials inside its bounds (`tune`), and the court's entry on an
+  act (`court` — a plea, a verdict or a lapse; its `court` field names the
+  case and the outcome, and its `change` may make the hold a sentence at a
+  wider level, which no seat's amendment can). `n` is the entry number
   people type.
 
   It is read three ways: the public log (seat, rule, node, act and
@@ -26,6 +29,10 @@ invariants:
   - >-
     Append-only: a lift, an extension, a shortening and a citation are new
     `amend` rows; nothing is ever edited or deleted.
+  - >-
+    Only a `court` row's `change` carries `class` or `level`; it is written
+    by the court (`ModerationApi.enterCourt`, gated to `CourtLogic`) and
+    folded with the act exactly as an amendment is.
   - >-
     No row holds a network address — those are `account_addresses`.
   - >-

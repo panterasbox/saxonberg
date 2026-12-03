@@ -1,0 +1,13 @@
+# One open case on the docket (`court`) — the requirements' transcript:
+# "  7  Bea     muted in help, rule 1 · proposed 30 days   contested   hold ends in 2 days".
+# `who` is the accused's handle once contested, else "a player" (G3).
+facts:
+  case: number
+  who: text
+  what: text
+  rule: text
+  proposed: text?
+  state: text
+  ends: text?
+says: "  {{ case }}  {{ who }}  {{ what }}, {{ rule }}{% if proposed %} · proposed {{ proposed }}{% endif %}   {{ state }}{% if ends %}   hold ends in {{ ends }}{% endif %}"
+topic: system

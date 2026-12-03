@@ -193,6 +193,10 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // afforded with the lists they keep.)
         'platform/cmd/system/mod.yaml',
         'platform/cmd/system/conduct.yaml',
+        // ⭐ The realm's court (the court build): bare `court` is the
+        // docket, `court case <#>` one case — open to anyone, like
+        // `conduct log`. What a reader may see is the court's projection.
+        'platform/cmd/civics/court.yaml',
         // ⭐⭐ The `house` noun (banking) — the house app's reads and its
         // books' transactions: `house appoint` / `house dismiss` fill and
         // empty a chart, `house draw` takes the proprietor's draw

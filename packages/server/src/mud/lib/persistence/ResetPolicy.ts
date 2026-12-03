@@ -97,6 +97,12 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.ContractEvents]: { verb: 'wipe' },
   [Collections.Contracts]: { verb: 'wipe' },
+  [Collections.CourtCases]: {
+    verb: 'keep',
+    because:
+      'a nightly reset must never lose a case, a plea, a statement, a ' +
+      'verdict or a lapse; the record is the realm\'s, not the day\'s',
+  },
   [Collections.DescriptorBanks]: {
     verb: 'keep',
     because: 'pack-installed unidentified-appearance pools',

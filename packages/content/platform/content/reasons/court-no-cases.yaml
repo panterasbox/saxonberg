@@ -1,0 +1,4 @@
+# The docket with nothing on it (`court`) — the requirements' transcript.
+facts: {}
+says: "The court has no open cases."
+topic: system

@@ -1,0 +1,10 @@
+# Told to the accused when a moderator files a case on their hold — at once
+# when a body of theirs is in the world, else once at their next sign-in
+# (court D7). The requirements' transcript, verbatim.
+facts:
+  case: number
+  what: text
+  rule: text
+  proposed: text
+says: "A moderator asked the court to make your hold a sentence: case {{ case }} — {{ what }}, {{ rule }}; proposed: {{ proposed }}.\nAccept it (`court plead {{ case }}`) or contest it (`court contest {{ case }} <your statement>`). The hold stands meanwhile."
+topic: system

@@ -88,6 +88,7 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.Content]: { verb: 'pass' },
   [Collections.ContractEvents]: { verb: 'refuse' },
   [Collections.Contracts]: { verb: 'refuse' },
+  [Collections.CourtCases]: { verb: 'refuse' },
   [Collections.DescriptorBanks]: { verb: 'refuse' },
   [Collections.Diagnostics]: { verb: 'pass', mark: true },
   [Collections.DispositionEvents]: { verb: 'stamp' },

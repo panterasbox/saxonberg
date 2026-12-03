@@ -103,6 +103,7 @@ export const SLEEP_MIND_VERBS: Readonly<Record<string, string>> = {
   office: "an office you hold, on the record",
   government: "a government's record",
   title: "the title register",
+  court: "the court's record — read, and (from the sign-in screen too) answered",
   help: "the rulebook",
   cancel: "stopping what you are doing",
   wake: "waking is how a sleeper stops",

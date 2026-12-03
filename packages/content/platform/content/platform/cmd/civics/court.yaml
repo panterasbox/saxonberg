@@ -1,0 +1,48 @@
+verbs: [court]
+category: civics
+# ⭐ The realm's court (the court build; courts-slate Part 5: one `court`
+# verb for every court — the fiction's courts later are the same verb). An
+# institution's acts are SUBCOMMANDS of its noun: bare `court` is the
+# docket, `court case <#>` one case. Out of the fiction, like `mod` and
+# `conduct`: the realm's court sits at /compact.
+controller: /platform/idea/cmd/civics/CourtDocketController
+description: "The realm's court: the docket of open cases, and one case"
+help: |
+  The court decides what becomes of a moderator's hold. A moderator holds —
+  a mute or a ban that ends by itself, inside two weeks — and may ask the
+  court, in the same act, to make the hold a sentence
+  (`mod mute | ban … --propose <duration>`). The hold stands meanwhile.
+  Each such question is a **case**.
+
+  The judge is **the jury pool** — today its founding pool of one. The
+  clerk is automatic: it tells the accused when a case is filed, keeps the
+  record, and closes a case whose hold ends before the court decides it —
+  the case **lapses**, and the lapse is on the record.
+
+  `court` — the docket: every open case, the soonest hold end first —
+  its number, who it is about, the act and the rule, the proposed
+  sentence, whether it is *filed* or *contested*, and when the hold ends.
+  A case names the accused only once they contest it (contesting is
+  public); before that it reads *a player*. The accused, the moderator who
+  filed and the jury pool always read the name.
+
+  `court case <#>` — one case: the act, the rule cited, the seat that
+  acted, where it stands, the proposed sentence, and the lines the act
+  cited (*no line cited* when it named none). Only the accused and the
+  jury pool read a private line; anyone else reads that one was there.
+examples:
+  - cmd: court
+    note: The open cases, soonest hold end first
+  - cmd: court case 7
+    note: Case 7 — the act, the rule, the proposal, the evidence
+subcommands:
+  case:
+    controller: /platform/idea/cmd/civics/CourtCaseController
+    description: "One case: the act, the rule, where it stands, the proposed sentence and the evidence"
+    examples:
+      - cmd: court case 7
+        note: Case 7 — the act, the rule, the proposal, the evidence
+    args:
+      - name: case
+        type: string
+        required: true

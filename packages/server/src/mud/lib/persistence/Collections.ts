@@ -79,6 +79,11 @@ export enum Collections {
   /** Work-contract current state: one row per gig, from posting to settlement. */
   Contracts = 'contracts',
   /**
+   * The realm's court: one row per case — one question put to the court about
+   * one moderation act, and where it stands.
+   */
+  CourtCases = 'court_cases',
+  /**
    * The pools an unidentified magic item draws its appearance from — one bank
    * per item class.
    */

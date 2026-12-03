@@ -37,11 +37,16 @@ interface MuteModel extends CommandModel {
   everyone?: boolean;
   slow?: string;
   twitch?: boolean;
+  propose?: string;
 }
 
 export default class ModMuteController extends ModControllerBase<MuteModel> {
   async execute(model: MuteModel, context: CommandContext): Promise<void> {
     if (model.entry !== undefined) {
+      // `--propose` asks about a NEW act's hold; a change to one already recorded is not one.
+      if (model.propose !== undefined) {
+        return this.refuse(context, new Refusal('moderation-flags-conflict', { flags: '--propose and --entry' }));
+      }
       const change: AmendChange = {
         ...(model.lift === true ? { lift: true as const } : {}),
         ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
@@ -77,6 +82,7 @@ export default class ModMuteController extends ModControllerBase<MuteModel> {
       ...(model.duration !== undefined ? { duration: model.duration } : {}),
       ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
       ...(model.twitch === true ? { twitch: true } : {}),
+      ...(model.propose !== undefined ? { propose: model.propose } : {}),
     };
     // ⭐ *Also on Twitch* (D10): offered — and asked — only when the record
     // says it stands; `--twitch` answers yes up front.
@@ -95,8 +101,11 @@ export default class ModMuteController extends ModControllerBase<MuteModel> {
     return this.report(context, answer, head);
   }
 
-  /** The record's answer, in the seat's own words — or its refusal, passed on. */
-  private report(context: CommandContext, answer: ActAnswer, head: string): void {
+  /**
+   * The record's answer, in the seat's own words — or its refusal, passed
+   * on — and, when it asked the court, the case (its row's line).
+   */
+  private async report(context: CommandContext, answer: ActAnswer, head: string): Promise<void> {
     if (answer instanceof Refusal) return this.refuse(context, answer);
     const lines = [`${head}. Entry ${answer.entry}: ${answer.publicLine}.`];
     if (answer.clamped) {
@@ -108,5 +117,6 @@ export default class ModMuteController extends ModControllerBase<MuteModel> {
       .topic('shell.result')
       .toSelf(Mml.text(`\n${lines.join('\n')}\n`))
       .send();
+    if (answer.case) await this.sayCase(context, answer.case);
   }
 }

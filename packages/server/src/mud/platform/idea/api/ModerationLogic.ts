@@ -60,6 +60,7 @@ import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
 import ModerationRegistry from '../ModerationRegistry';
 import { StreamApi } from '../../../api/stream';
+import { CourtApi } from '../../../api/court';
 import { TwitchClient, TWITCH_MAX_TIMEOUT_S } from '../../../../backend/TwitchClient';
 import { Traversal } from '../../../lib/place/Traversal';
 import type {
@@ -68,7 +69,10 @@ import type {
   AmendChange,
   BanEvidence,
   ConductCode,
+  CourtEntered,
+  CourtEntry,
   FileAnswer,
+  HoldFacts,
   FileRequest,
   QueueRow,
   Resolution,
@@ -438,11 +442,11 @@ async function entryRow(n: number): Promise<ModerationEvent | null> {
   return rows[0] ?? null;
 }
 
-/** Fold act rows with the amendments that refer to them. */
+/** Fold act rows with the amendments — a seat's and the court's — that refer to them. */
 async function foldActs(acts: readonly ModerationEvent[]): Promise<Sanction[]> {
   if (acts.length === 0) return [];
   const amendments = await ModerationEvent.find<ModerationEvent>({
-    kind: 'amend',
+    kind: { $in: ['amend', 'court'] },
     refers: { $in: acts.map((a) => a.n) },
   });
   return acts.map((a) => new Sanction(a, amendments));
@@ -1120,13 +1124,7 @@ async function nodeOfRequest(
 function liveBodiesOf(subjectKey: string): Stuff[] {
   const out: Stuff[] = [];
   if (subjectKey.startsWith('account:')) {
-    // One live body names the account; its user names the rest.
-    const first = PlayerApi.findAvatarByUserId(subjectKey.slice('account:'.length));
-    if (!first) return out;
-    for (const playerId of first.getUser()?.playerIds ?? [first.getPlayerId()]) {
-      const body = PlayerApi.findAvatarByPlayerId(playerId);
-      if (body) out.push(body);
-    }
+    out.push(...PlayerApi.avatarsOfUser(subjectKey.slice('account:'.length)));
   } else if (subjectKey.startsWith('guest:')) {
     const id = subjectKey.slice('guest:'.length);
     const body = PlayerApi.findAvatarByPlayerId(id) ?? StuffApi.findById(id);
@@ -1515,7 +1513,9 @@ async function evidenceImpl(asked: ActRequest): Promise<BanEvidence | Refusal> {
   const expanded = await withReport(asked, true);
   if (expanded instanceof Refusal) return expanded;
   const { request, reportNode } = expanded;
-  const level: BanLevel = request.level ?? 'character';
+  // ⭐ With `--propose` the level rides the proposal; the hold is the
+  // character's (court D4), so nothing wide is confirmed here.
+  const level: BanLevel = request.propose !== undefined ? 'character' : (request.level ?? 'character');
   const aimed = await aimOf(request);
   if (aimed instanceof Refusal) return aimed;
   if (aimed.subject === null) return new Refusal('moderation-needs-person', { act: 'ban' });
@@ -1598,12 +1598,31 @@ async function refreshSubject(subjectKey: string | null): Promise<void> {
 async function actImpl(asked: ActRequest): Promise<ActAnswer> {
   const actor = requireActingPerson('act');
   requireRecord('act');
+  // ⭐ `--propose` asks the court about a hold on ONE person (court D4, G1):
+  // a node's mode, and an act that lasts no time, are no hold to ask about.
+  if (asked.propose !== undefined) {
+    if (asked.everyone === true || asked.act === 'slow') {
+      return new Refusal('moderation-flags-conflict', { flags: '--propose and --everyone' });
+    }
+    if (asked.act !== 'mute' && asked.act !== 'emote-only' && asked.act !== 'ban') {
+      return new Refusal('moderation-flags-conflict', { flags: `--propose and ${asked.act}` });
+    }
+  }
   if (asked.everyone === true || asked.act === 'slow') return modeActImpl(actor, asked);
   const expanded = await withReport(asked, true);
   if (expanded instanceof Refusal) return expanded;
   const { request, reportNode } = expanded;
   const act = request.act;
-  const level: BanLevel | null = act === 'ban' ? (request.level ?? 'character') : null;
+  // ⭐ D4: with `--propose`, `--account` / `--network` belong to the
+  // proposal — the hold is a character-level act at the node named.
+  let proposal: { span: number | 'permanent'; level: BanLevel | null } | null = null;
+  if (request.propose !== undefined) {
+    const span = parseDurationImpl(request.propose);
+    if (span === null) return new Refusal('moderation-bad-duration', { duration: request.propose });
+    const wide = act === 'ban' && (request.level === 'account' || request.level === 'network') ? request.level : null;
+    proposal = { span, level: wide };
+  }
+  const level: BanLevel | null = act === 'ban' ? (proposal !== null ? 'character' : (request.level ?? 'character')) : null;
   // A delete acts on a line and on nothing else: by name it is refused.
   if (act === 'delete' && !request.line?.commandId) return new Refusal('moderation-delete-needs-line', {});
   const aimed = await aimOf(request);
@@ -1703,6 +1722,18 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
   // everything else tells the person at once.
   if (sanction.isRestriction() && !(act === 'ban' && node.kind() === 'realm')) await noticeNow(sanction, where);
   await enforce(sanction, where);
+  // ⭐ The case, filed in the act that holds (court D4): the hold is
+  // recorded first, then the court is asked. Every reason the court could
+  // refuse was checked above, so a refusal here is a defect, never a quiet
+  // act without its case.
+  let filed: { number: number; proposed: string } | null = null;
+  if (proposal !== null) {
+    const answer = await CourtApi.file(row.n, proposal, 'moderator');
+    if (answer instanceof Refusal) {
+      throw new Error(`ModerationApi.act: entry ${row.n} asked the court (--propose) and the court refused it: ${answer.reason}`);
+    }
+    filed = { number: answer.case, proposed: answer.proposed ?? '' };
+  }
   return {
     ok: true,
     entry: row.n,
@@ -1716,7 +1747,117 @@ async function actImpl(asked: ActRequest): Promise<ActAnswer> {
     publicLine: sanction.publicLine(where),
     ...(evidence ? { evidence } : {}),
     ...(twitch ? { twitch } : {}),
+    ...(filed ? { case: filed } : {}),
   };
+}
+
+/* ─────────────────────────── the court's reads and entries ────────── */
+
+/**
+ * ⭐ One act as the court reads it (court; `ModerationApi.holdFacts`). With
+ * `evidence`, the lines the act cited (G4): an act that answers a report
+ * carries the report's own copied lines; an act by line, the lines ending
+ * at it from the ACTING person's own delivered frames (at filing, the
+ * moderator's — what they saw when they acted); an act by name, none.
+ */
+async function holdFactsImpl(entry: number, opts: { evidence?: boolean }): Promise<HoldFacts | Refusal> {
+  requireRecord('holdFacts');
+  const row = await entryRow(entry);
+  if (row === null) return new Refusal('moderation-no-such-entry', { entry });
+  const actor: unknown = ExecutionContextApi.getActor();
+  const actorKey = actor instanceof Stuff ? (subjectOfActor(actor)?.key ?? null) : null;
+  const subjectKey = row.subjectKey ?? '';
+  if ((row.kind !== 'act' && row.kind !== 'mode') || row.act === null) {
+    return {
+      entry,
+      kind: row.kind,
+      act: null,
+      node: row.node ?? 'realm',
+      where: await whereOf(new ModerationNode(row.node ?? 'realm')),
+      rule: row.rule,
+      seat: seatWords(row.seat),
+      seatRef: row.seat,
+      moderator: row.actorPlayerId ?? '',
+      subjectKey,
+      playerId: row.playerId,
+      handle: await nameOf(row.playerId),
+      at: row.at,
+      until: row.until,
+      inForce: false,
+      lifted: false,
+      class: row.class ?? 'hold',
+      level: row.level,
+      evidence: [],
+      mine: actorKey !== null && actorKey === subjectKey,
+    };
+  }
+  const folded = (await foldActs([row]))[0]!;
+  let evidence: ModerationEvidence[] = [];
+  if (opts.evidence === true) {
+    const report = row.refers !== null ? await entryRow(row.refers) : null;
+    if (report !== null && report.kind === 'report') evidence = [...(report.evidence ?? [])];
+    else if (row.line?.commandId) evidence = await evidenceFrom(row.line.commandId, subjectKey, actorKey);
+  }
+  return {
+    entry,
+    kind: row.kind,
+    act: folded.act(),
+    node: folded.node().key(),
+    where: await whereOf(folded.node()),
+    rule: folded.rule(),
+    seat: folded.seatLabel(),
+    seatRef: folded.seat(),
+    moderator: row.actorPlayerId ?? '',
+    subjectKey,
+    playerId: row.playerId,
+    handle: await nameOf(row.playerId),
+    at: folded.at(),
+    until: folded.until(),
+    inForce: folded.isActiveAt(now()),
+    lifted: folded.isLifted(),
+    class: folded.classOf(),
+    level: folded.level(),
+    evidence,
+    mine: actorKey !== null && actorKey === subjectKey,
+  };
+}
+
+/**
+ * ⭐ The court's entry on an act (court D2): one `court` row referring to
+ * it — the court's seat, the case and the outcome, and the change (a lift,
+ * a new end, a sentence's class and level) — then everything an act's
+ * recording does: the subject re-warmed, a network level's addresses held,
+ * the person told, the act enforced. A lapse changes nothing and tells
+ * nobody here (the court tells its parties).
+ */
+async function enterCourtImpl(entry: number, outcome: CourtEntry): Promise<CourtEntered> {
+  requireRecord('enterCourt');
+  const row = await entryRow(entry);
+  if (row === null || row.kind !== 'act' || row.act === null) {
+    throw new Error(`ModerationApi.enterCourt: entry ${entry} is not an act`);
+  }
+  const change = outcome.change ?? null;
+  const written = await append({
+    kind: 'court',
+    refers: entry,
+    subjectKey: row.subjectKey,
+    playerId: row.playerId,
+    node: row.node,
+    seat: { court: outcome.court },
+    actorPlayerId: outcome.by,
+    change,
+    court: { case: outcome.case, outcome: outcome.outcome },
+  });
+  await refreshSubject(row.subjectKey);
+  const folded = (await foldActs([row]))[0]!;
+  if (change !== null && change.level === 'network' && row.subjectKey) await holdAddresses(row.subjectKey, entry);
+  if (change !== null && (change.until !== undefined || change.lift || change.class !== undefined || change.level !== undefined)) {
+    const where = await whereOf(folded.node());
+    const realmBan = folded.act() === 'ban' && folded.node().kind() === 'realm';
+    if (folded.isRestriction() && !realmBan) await noticeNow(folded, where);
+    await enforce(folded, where);
+  }
+  return { entry: written.n, until: folded.until(), class: folded.classOf() };
 }
 
 /**
@@ -1923,7 +2064,10 @@ async function logRowsOf(sanctions: readonly Sanction[]): Promise<LogRow[]> {
 /** A seat's words from an entry's seat (an automod check reads `automod`). */
 function seatWords(seat: ModerationSeatRef | null): string {
   if (seat === null) return 'a moderator';
-  return automodCheckOf(seat) !== null ? 'automod' : (seat as { label: string }).label;
+  if (automodCheckOf(seat) !== null) return 'automod';
+  // The court's own entry names the court (a stored union, read by its field).
+  if ((seat as { court?: string }).court !== undefined) return 'the court';
+  return (seat as { label: string }).label;
 }
 
 /**
@@ -1986,16 +2130,57 @@ async function logOf(rows: readonly ModerationEvent[]): Promise<LogRow[]> {
   if (refersTo.length > 0) {
     for (const f of await ModerationEvent.find<ModerationEvent>({ n: { $in: refersTo }, kind: 'flag' })) flags.set(f.n, f);
   }
+  const courtActs = await courtActsOf(rows);
   const out: LogRow[] = [];
   for (const r of rows) {
-    const shown = folded.get(r.n) ?? (r.kind === 'resolve' || r.kind === 'tune' ? await overrideRowOf(r, flags) : null);
+    const shown =
+      folded.get(r.n) ??
+      (r.kind === 'resolve' || r.kind === 'tune'
+        ? await overrideRowOf(r, flags)
+        : r.kind === 'court'
+          ? await courtRowOf(r, courtActs)
+          : null);
     if (shown) out.push(shown);
   }
   return out;
 }
 
-/** The kinds of entry a log reads: acts, modes, and the overrides of automod. */
-const LOGGED: readonly string[] = ['act', 'mode', 'resolve', 'tune'];
+/** The acts the `court` rows among `rows` refer to, folded, by entry. */
+async function courtActsOf(rows: readonly ModerationEvent[]): Promise<Map<number, Sanction>> {
+  const ns = [...new Set(rows.filter((r) => r.kind === 'court' && r.refers !== null).map((r) => r.refers!))];
+  if (ns.length === 0) return new Map();
+  const acts = await ModerationEvent.find<ModerationEvent>({ n: { $in: ns }, kind: 'act' });
+  return new Map((await foldActs(acts)).map((s) => [s.entry(), s]));
+}
+
+/**
+ * ⭐ The court's entry in the log (court): *case 8 · rule 2 · a constable ·
+ * lapsed* — the case, the act's rule and the SEAT that acted, and the
+ * outcome. Never the person (conduct rule 4): a plea and a lapse stay in
+ * the unnamed log like any act.
+ *
+ * @nothing the act it refers to is not in the record.
+ */
+async function courtRowOf(row: ModerationEvent, acts: ReadonlyMap<number, Sanction>): Promise<LogRow | null> {
+  const act = row.refers !== null ? acts.get(row.refers) : undefined;
+  if (!act || row.court === null) return null;
+  const rule = act.rule() === null ? 'uncited' : `rule ${act.rule()}`;
+  return {
+    entry: row.n,
+    at: row.at,
+    act: 'court',
+    seat: act.seatLabel(),
+    rule: act.rule(),
+    node: await whereOf(act.node()),
+    until: act.until(),
+    class: act.classOf(),
+    lifted: act.isLifted(),
+    line: `case ${row.court.case} · ${rule} · ${act.seatLabel()} · ${row.court.outcome}`,
+  };
+}
+
+/** The kinds of entry a log reads: acts, modes, the overrides of automod, and the court's entries. */
+const LOGGED: readonly string[] = ['act', 'mode', 'resolve', 'tune', 'court'];
 
 async function historyImpl(view: HistoryView, page: number, before?: number): Promise<LogRow[]> {
   if (!PersistApi.isConnected()) return [];
@@ -2777,6 +2962,18 @@ export class ModerationLogic extends ApiLogic {
   @CallSecurity(ModerationApiCallers)
   public signupRefusal(address: string | undefined): Promise<Refusal | null> {
     return signupRefusalImpl(address);
+  }
+
+  /** See {@link ModerationApi.holdFacts}. */
+  @CallSecurity(ModerationApiCallers)
+  public holdFacts(entry: number, opts: { evidence?: boolean }): Promise<HoldFacts | Refusal> {
+    return holdFactsImpl(entry, opts);
+  }
+
+  /** See {@link ModerationApi.enterCourt}. */
+  @CallSecurity(ModerationApiCallers)
+  public enterCourt(entry: number, outcome: CourtEntry): Promise<CourtEntered> {
+    return enterCourtImpl(entry, outcome);
   }
 
   /** See {@link ModerationApi.parseDuration}. */

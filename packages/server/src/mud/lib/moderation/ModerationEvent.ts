@@ -7,7 +7,9 @@
  * ⭐ **Append-only.** A lift, an extension, a shortening and a citation
  * are new rows (`kind: 'amend'`) that `refers` to the act they change; a
  * report, an automod flag, an appeal and the handling of one are rows
- * too, and so is a seat tuning one of automod's dials (`tune`). Nothing here is ever edited. `n` is the entry number a person
+ * too, and so is a seat tuning one of automod's dials (`tune`) and the
+ * court's entry on an act (`court` — a plea, a verdict, a lapse; court
+ * D2). Nothing here is ever edited. `n` is the entry number a person
  * types (`conduct appeal 14`, `mod mute --entry 14 --lift`).
  *
  * ⚠⚠ **Out of the fiction (A15).** Nothing in the world reads this
@@ -34,7 +36,28 @@ export type ModerationEventKind =
   | 'appeal'
   | 'resolve'
   | 'mode'
-  | 'tune';
+  | 'tune'
+  | 'court';
+
+/**
+ * ⭐ What the court entered on an act (court D2): the case it decided, and
+ * how — the accused pleaded, the jury pool upheld, lifted or varied it, or
+ * the hold ended undecided (lapsed, no change).
+ */
+export type CourtOutcome = 'pleaded' | 'upheld' | 'lifted' | 'varied' | 'lapsed';
+
+/**
+ * An entry's change to the act it refers to: lift it, move its end, cite a
+ * rule — and, entered by the court only, make it a sentence (`class`) at a
+ * wider level (`level`).
+ */
+export interface ModerationChange {
+  lift?: true;
+  until?: number | null;
+  rule?: number;
+  class?: SanctionClass;
+  level?: BanLevel;
+}
 
 /**
  * The seat an entry was made from: a position at an organization (with
@@ -42,7 +65,9 @@ export type ModerationEventKind =
  */
 export type ModerationSeatRef =
   | { organization: string; position: string; label: string }
-  | { automod: string };
+  | { automod: string }
+  /** The court's own entry (a plea, a verdict, a lapse): the court's jurisdiction path. */
+  | { court: string };
 
 /** A line copied into a report, from the reporter's own delivered frames. */
 export interface ModerationEvidence {
@@ -73,8 +98,10 @@ export interface ModerationEventFields {
   line?: { commandId?: string; relayId?: string } | null;
   held?: { commandText: string } | null;
   twitch?: { called: boolean; ok: boolean } | null;
-  /** An amendment's change: lift the act, move its end, or cite a rule. */
-  change?: { lift?: true; until?: number | null; rule?: number } | null;
+  /** An amendment's or the court's change to the act it refers to. */
+  change?: ModerationChange | null;
+  /** A `court` row: the case and how the court entered it. */
+  court?: { case: number; outcome: CourtOutcome } | null;
   /** A `resolve` row's outcome. */
   resolution?: 'release' | 'dismiss' | 'false-positive' | null;
   /** A slow `mode` row: the seconds each person waits between lines at its node. */
@@ -112,6 +139,7 @@ export default class ModerationEvent extends Document {
     resolution: { persistent: true },
     slowSeconds: { persistent: true },
     setting: { persistent: true },
+    court: { persistent: true },
   };
 
   n = 0;
@@ -133,8 +161,9 @@ export default class ModerationEvent extends Document {
   line: { commandId?: string; relayId?: string } | null = null;
   held: { commandText: string } | null = null;
   twitch: { called: boolean; ok: boolean } | null = null;
-  change: { lift?: true; until?: number | null; rule?: number } | null = null;
+  change: ModerationChange | null = null;
   resolution: 'release' | 'dismiss' | 'false-positive' | null = null;
   slowSeconds: number | null = null;
   setting: { key: string; from: string; to: string | null } | null = null;
+  court: { case: number; outcome: CourtOutcome } | null = null;
 }

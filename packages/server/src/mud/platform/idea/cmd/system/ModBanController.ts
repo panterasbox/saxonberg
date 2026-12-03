@@ -44,11 +44,16 @@ interface BanModel extends CommandModel {
   lift?: boolean;
   yes?: boolean;
   twitch?: boolean;
+  propose?: string;
 }
 
 export default class ModBanController extends ModControllerBase<BanModel> {
   async execute(model: BanModel, context: CommandContext): Promise<void> {
     if (model.entry !== undefined) {
+      // `--propose` asks about a NEW act's hold; a change to one already recorded is not one.
+      if (model.propose !== undefined) {
+        return this.refuse(context, new Refusal('moderation-flags-conflict', { flags: '--propose and --entry' }));
+      }
       const change: AmendChange = {
         ...(model.lift === true ? { lift: true as const } : {}),
         ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
@@ -84,6 +89,7 @@ export default class ModBanController extends ModControllerBase<BanModel> {
       ...(model.duration !== undefined ? { duration: model.duration } : {}),
       ...(model.rule !== undefined ? { rule: Number(model.rule) } : {}),
       ...(model.twitch === true ? { twitch: true } : {}),
+      ...(model.propose !== undefined ? { propose: model.propose } : {}),
     };
 
     // ⭐ A sentence is confirmed on the evidence first (D20) — when the record says this one asks.
@@ -109,7 +115,8 @@ export default class ModBanController extends ModControllerBase<BanModel> {
     }
     if (answer.class === 'sentence') lines.push('Recorded as a sentence.');
     if (answer.twitch) lines.push(this.twitchLine(answer.twitch));
-    return this.say(context, lines);
+    this.say(context, lines);
+    if (answer.case) await this.sayCase(context, answer.case);
   }
 
   /** The evidence, in the seat's words. */

@@ -37,6 +37,11 @@ import type { Stuff } from '../lib/stuff/Stuff';
 import type { Refusal } from '../lib/errors';
 import { ModerationLogic } from '../platform/idea/api/ModerationLogic';
 import type {
+  CourtOutcome,
+  ModerationEvidence,
+  ModerationSeatRef,
+} from '../lib/moderation/ModerationEvent';
+import type {
   BanLevel,
   ModerationAct,
   ModerationSubject,
@@ -44,7 +49,7 @@ import type {
   Sanction,
 } from '../lib/moderation/Sanction';
 
-export type { ModerationSubject, ModerationAct, BanLevel, SanctionClass };
+export type { ModerationSubject, ModerationAct, BanLevel, SanctionClass, CourtOutcome, ModerationEvidence };
 export type { ModerationGrant } from '../lib/moderation/Sanction';
 
 /** What `act` is asked to do. */
@@ -102,6 +107,15 @@ export interface ActRequest {
    * would offer it.
    */
   twitch?: boolean;
+  /**
+   * ⭐ Ask the court for a sentence in the same act (court D4; `--propose
+   * <duration>` on a mute or a ban): `10m` · `30d` · `permanent`. The act is
+   * recorded as a HOLD — at the character, at the node named, clamped as any
+   * hold — and a case is filed asking the court to make it this sentence;
+   * `level` (`--account` / `--network`) rides the proposal, not the hold.
+   * Absent: a hold is just a hold.
+   */
+  propose?: string;
 }
 
 /**
@@ -160,6 +174,11 @@ export interface ActDone {
   evidence?: BanEvidence;
   /** *Also on Twitch*: whether it was asked, and whether Twitch took it (D10). */
   twitch?: { called: boolean; ok: boolean };
+  /**
+   * ⭐ With `propose`: the case filed on this act (court D4) — its number,
+   * and the sentence asked for in the words the seat is told (`30 days`).
+   */
+  case?: { number: number; proposed: string };
 }
 
 /**
@@ -326,8 +345,12 @@ export type HistoryView = 'public' | 'mine' | 'reach';
 export interface LogRow {
   entry: number;
   at: number;
-  /** The act — or an override of automod: a release, a false positive, a dismissal, a tune. */
-  act: ModerationAct | Resolution | 'tune';
+  /**
+   * The act — or an override of automod: a release, a false positive, a
+   * dismissal, a tune — or the court's entry on an act (`court`: a plea, a
+   * verdict, a lapse).
+   */
+  act: ModerationAct | Resolution | 'tune' | 'court';
   seat: string;
   rule: number | null;
   node: string;
@@ -335,6 +358,66 @@ export interface LogRow {
   class: SanctionClass;
   lifted: boolean;
   line: string;
+}
+
+/**
+ * ⭐ One moderation act as the court reads it (court: `holdFacts`) — what a
+ * case is about. Account-keyed, so gated to the court as the person-naming
+ * reads are (D25).
+ */
+export interface HoldFacts {
+  entry: number;
+  /** The record row's kind: an `act`, or something a case cannot be about. */
+  kind: string;
+  act: ModerationAct | null;
+  /** The node's key, and the words for it (`help`, `the plaza`). */
+  node: string;
+  where: string;
+  rule: number | null;
+  /** The seat's words (`a constable`), and the stored seat. */
+  seat: string;
+  seatRef: ModerationSeatRef | null;
+  /** Who acted — the record's `actorPlayerId`. */
+  moderator: string;
+  /** The account the act fell on (`account:<userId>` …), the character, and what it is called. */
+  subjectKey: string;
+  playerId: string | null;
+  handle: string;
+  /** When it was recorded, and when it ends now (null: permanent) — moderation-clock ms. */
+  at: number;
+  until: number | null;
+  /** A restriction, not lifted, not yet ended. */
+  inForce: boolean;
+  lifted: boolean;
+  class: SanctionClass;
+  level: BanLevel | null;
+  /**
+   * With `evidence`: the lines the act cited — its report's evidence, else
+   * the lines ending at its cited line from the ACTING person's own
+   * delivered frames (court G4). Empty when it cited none.
+   */
+  evidence: ModerationEvidence[];
+  /** Is the acting person the one the act fell on (any character of the account, or at the sign-in screen)? */
+  mine: boolean;
+}
+
+/** ⭐ What the court enters on an act (court D2): a plea, a verdict or a lapse. */
+export interface CourtEntry {
+  /** The case it decides, and the court's jurisdiction path (the entry's seat). */
+  case: number;
+  court: string;
+  outcome: CourtOutcome;
+  /** Who entered it — a juror's identity path; null for the clerk (a plea, a lapse). */
+  by: string | null;
+  /** The change to the act: a lift, a new end, and — the court only — a sentence's class and level. */
+  change?: { lift?: true; until?: number | null; class?: SanctionClass; level?: BanLevel } | null;
+}
+
+/** A court entry recorded: its entry number, and the act as it now stands. */
+export interface CourtEntered {
+  entry: number;
+  until: number | null;
+  class: SanctionClass;
 }
 
 /** One rule of the conduct code. Numbers are never reused. */
@@ -386,6 +469,9 @@ const FromNetworkBoundary = SecurityPolicies.Custom(() => {
 
 /** The relay's intake (`StreamLogic`) asks about an external chatter's line (D10). */
 const FromStreamLogic = SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic');
+
+/** The court reads and enters on the record (court D2) — its logic singleton only. */
+const FromCourtLogic = SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic');
 
 /** The sign-in screen asks it of a guest's address (the guest door, D7). */
 const FromLogin = SecurityPolicies.FromModule('/platform/idea/Login');
@@ -710,6 +796,29 @@ export class ModerationApi {
    */
   public static tune(key: string, value: string): Promise<TuneAnswer> {
     return logic().tune(key, value);
+  }
+
+  /**
+   * ⭐ One act as the court reads it (court): what it was, where, under which
+   * rule, by which seat, on whom, and whether it is in force now — and, with
+   * `evidence`, the lines it cited (G4). Refused when the entry is not in
+   * the record.
+   */
+  @CallSecurity(FromCourtLogic)
+  public static holdFacts(entry: number, opts: { evidence?: boolean } = {}): Promise<HoldFacts | Refusal> {
+    return logic().holdFacts(entry, opts);
+  }
+
+  /**
+   * ⭐ The court's entry on an act (court D2): a `court` row that refers to
+   * it, folded with it exactly as an amendment — and, unlike any seat's
+   * amendment, it may make the hold a sentence at a wider level. Re-warms
+   * the subject; a network level holds the addresses; the person is told
+   * and the act enforced as when it was recorded.
+   */
+  @CallSecurity(FromCourtLogic)
+  public static enterCourt(entry: number, outcome: CourtEntry): Promise<CourtEntered> {
+    return logic().enterCourt(entry, outcome);
   }
 
   /** `10m` · `2h` · `7d` · `2w` → ms; `permanent`; null when it is not a length. */

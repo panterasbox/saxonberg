@@ -150,10 +150,10 @@ export class Sanction {
   private readonly _act: ModerationAct;
   private readonly _subjectKey: string;
   private readonly _playerId: string | null;
-  private readonly _level: BanLevel | null;
-  private readonly _node: ModerationNode;
+  private _level: BanLevel | null;
+  private _node: ModerationNode;
   private readonly _at: number;
-  private readonly _class: SanctionClass;
+  private _class: SanctionClass;
   private readonly _seat: ModerationSeatRef | null;
   private readonly _mode: boolean;
   private readonly _slowSeconds: number | null;
@@ -163,8 +163,14 @@ export class Sanction {
 
   /**
    * Fold an act row with the amendment rows that refer to it, in entry
-   * order. ⚠ Throws when `act` is not an `act` or `mode` row — folding
-   * anything else is a defect in the caller.
+   * order — a seat's `amend` rows and the court's `court` rows alike (court
+   * D2: one record, one fold, two writers). ⚠ Throws when `act` is not an
+   * `act` or `mode` row — folding anything else is a defect in the caller.
+   *
+   * ⭐ Only a `court` row may move the class or the level: a verdict or a
+   * plea makes a hold the sentence. A change to an account or network level
+   * moves the node to the realm — *an account or network ban is realm-wide
+   * by what it is*, the rule `act` applies when one is recorded.
    */
   constructor(act: ModerationEventFields, amendments: readonly ModerationEventFields[] = []) {
     if ((act.kind !== 'act' && act.kind !== 'mode') || !act.act) {
@@ -184,7 +190,7 @@ export class Sanction {
     this._until = act.until ?? null;
     this._rule = act.rule ?? null;
     const own = amendments
-      .filter((a) => a.kind === 'amend' && a.refers === act.n)
+      .filter((a) => (a.kind === 'amend' || a.kind === 'court') && a.refers === act.n)
       .slice()
       .sort((a, b) => a.n - b.n);
     for (const a of own) {
@@ -192,6 +198,12 @@ export class Sanction {
       if (change.lift) this._lifted = true;
       if (change.until !== undefined) this._until = change.until;
       if (change.rule !== undefined) this._rule = change.rule;
+      if (a.kind !== 'court') continue;
+      if (change.class !== undefined) this._class = change.class;
+      if (change.level !== undefined) {
+        this._level = change.level;
+        if (change.level === 'account' || change.level === 'network') this._node = new ModerationNode('realm');
+      }
     }
   }
 
@@ -262,12 +274,18 @@ export class Sanction {
     const seat = this._seat;
     if (seat === null) return 'a moderator';
     // An automod seat names its check, not a position.
-    const automod = (seat as { automod?: string }).automod;
-    if (automod !== undefined) return 'automod';
+    // A stored union, read by its discriminating field: an automod seat
+    // names its check, the court's entry names the court, a person's seat
+    // its label.
+    if ((seat as { automod?: string }).automod !== undefined) return 'automod';
+    if ((seat as { court?: string }).court !== undefined) return 'the court';
     return (seat as { label: string }).label;
   }
 
-  /** Hold or sentence — fixed when the act was recorded. */
+  /**
+   * Hold or sentence — fixed when the act was recorded, and moved only by
+   * the court (a plea or a verdict makes a hold the sentence).
+   */
   classOf(): SanctionClass {
     return this._class;
   }
