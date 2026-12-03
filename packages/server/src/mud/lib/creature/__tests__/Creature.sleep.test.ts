@@ -271,6 +271,33 @@ describe('an animal sleeps by its body’s rule', () => {
     expect(cat.currentPostureBearingSlot()?.host).toBe(straw);
   });
 
+  it('woken in its cover and tired again, it stays in the cover — its own place there is not “full” (D12)', () => {
+    at(22);
+    const room = makeStuff(() => new TestRoom());
+    const straw = makeStuff(() => new Chair());
+    straw.setFixedInPlace(false);
+    straw.setKeywords(['straw', 'heap']);
+    straw.setStaticSlots([{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie'] }] as never);
+    ContainmentApi.move(straw as never, room as never);
+    const cat = animal(species({ cover: ['basket', 'straw'] }));
+    ContainmentApi.move(cat as never, room as never);
+    cat.reconcileSleep();
+    if (cat.isSleeping()) cat.wake('self');
+    cat.setPosture(Postures.Stand);
+    setLevel(cat, 40);
+    cat.reconcileSleep();
+    expect(cat.currentPostureBearingSlot()?.host).toBe(straw);
+    // Woken where it lay (a walk, a name), still lying in the straw…
+    cat.setSleepNextAtS(0);
+    cat.wake('self');
+    expect(cat.currentPostureBearingSlot()?.host).toBe(straw);
+    // …and tired again: it sleeps on in the straw, not on the floor beside it.
+    setLevel(cat, 40);
+    cat.reconcileSleep();
+    expect(cat.isSleeping()).toBe(true);
+    expect(cat.currentPostureBearingSlot()?.host).toBe(straw);
+  });
+
   it('a bare Creature with no senses of its own beds down (R5)', () => {
     at(22);
     const c = makeStuff(() => new Creature());

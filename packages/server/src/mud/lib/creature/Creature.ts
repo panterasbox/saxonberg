@@ -702,10 +702,24 @@ export class Creature extends CreatureBase {
       if (band !== 'weary' && band !== 'exhausted') return;
     }
     const place = this.getContainer();
+    const isCover = (thing: Stuff): boolean =>
+      MixinApi.isPerceptible(thing) && thing.getKeywords().some((k) => habit.cover.includes(k));
+    // ⭐ Already lying in its cover (woken there, and tired again): it stays.
+    // Its own place in the slot is what makes the slot read full (found by
+    // the drive: a cat woken in the straw re-bedded onto the floor beside it).
+    const bed = this.currentPostureBearingSlot()?.host ?? null;
+    if (
+      this.getPosture() === Postures.Lie &&
+      bed !== null &&
+      MixinApi.isContainable(bed) &&
+      bed.getContainer() === place &&
+      isCover(bed)
+    ) {
+      return;
+    }
     if (place !== null && habit.cover.length > 0) {
       for (const thing of place.getContents()) {
-        if (thing.stuffId === this.stuffId || !MixinApi.isPostured(thing) || !MixinApi.isPerceptible(thing)) continue;
-        if (!thing.getKeywords().some((k) => habit.cover.includes(k))) continue;
+        if (thing.stuffId === this.stuffId || !MixinApi.isPostured(thing) || !isCover(thing)) continue;
         if (!thing.getSlotsAcceptingPosture(Postures.Lie).some((s) => !thing.isSlotFull(s))) continue;
         if (this.transferPosture(thing, Postures.Lie, 'lie').ok) return;
       }
