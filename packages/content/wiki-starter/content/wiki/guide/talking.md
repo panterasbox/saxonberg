@@ -27,7 +27,8 @@ A channel reaches everyone tuned in to it, **wherever they are**.
 
 - `chat list` — the channels you can join.
 - `chat join gossip` — **Gossip** is where everyone talks: the main channel for the whole game.
-- `chat join help` — **Help** is for questions. Ask anything there; that's what it's for.
+  Its full name is `post:gossip` — the Saxonberg Post runs it, and every channel's full name says who runs it.
+- `chat join help` — **Help** (`post:help`) is for questions. Ask anything there; that's what it's for.
 - `chat gossip hello everyone` — post to a channel.
 
 Quiet a noisy channel without leaving it with `chat mute`.

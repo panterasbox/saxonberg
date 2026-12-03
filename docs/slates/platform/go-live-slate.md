@@ -199,8 +199,8 @@ nothing is built.
 8. ⭐ **The channels at launch** (2026-12-03, the owner):
    - **Gossip is minted before go-live** — *"that's the main chat for the game until things fracture due to volume."*
      Help stays the channel for questions.
-   - **Who owns Help** — the Saxonberg Post or the executive: open. The owner: *"I'm biased towards private control
-     all things equal"* — the lean is the Post.
+   - ✅ **The Saxonberg Post owns both standing channels** — `post:gossip` and `post:help` (the owner, 2026-12-03: *"yes
+     to both"*; *"I'm biased towards private control all things equal"*).
    - ⭐ **Making a channel makes you its moderator** — the owner: *"if you make your own chat channel then you bear
      the responsibility of moderation."*
    - ⭐ **Players do not make channels at launch** — *"I dunno if we want to let anyone mint their own chat channels
