@@ -1,7 +1,7 @@
 # Power utility — implementation plan
 
 Executes [power-utility-requirements](../requirements/power-utility-requirements.md) as revised at
-`802290a15a` (*money follows the pen; no immunity; the twelve gaps closed*): energy-industry **E1–E5** plus
+`292091ade7` (*backup sources, re-held dorms, the cost column, D15 approved*): energy-industry **E1–E5** plus
 the hundredth-of-a-zorkmid storage sweep. **Kind:** feature. **Lead end:** kernel — the money unit and the
 kernel protocols land first, then the energy / water / arcana packs, then Terminus content. Seven waves
 (W0–W6), each ending at a commit; a 22-step blocking drive, a 3-step soak drive and a browser walk.
@@ -9,24 +9,18 @@ kernel protocols land first, then the energy / water / arcana packs, then Termin
 This plan is engineering only. Where the requirements' surface does not say what a person perceives, the
 item is listed under *Product gaps* and **not decided here**.
 
-**Revision 2 (2026-12-02).** Against revision 1: money posts only across a pen; pricing is moving · flat ·
-free; *essential* is gone everywhere (the utility's order names premises instead); the feeder rows move
-under the city's extent; a premises may name its own source on its claim; arrears collect themselves at
-midnight; `power` is offered everywhere, so it becomes a platform verb over a kernel protocol (D15 — the
-one decision here that wants the owner's sign-off); the drive is re-numbered. Twelve gaps closed; three
-remain, all narrower.
+**Revision 3 (2026-12-02).** Against revision 2: Duncan Hall and Seznick House are re-held under
+`group: terminus` (D21); a premises on a feeder may name its own source as a **backup** (D7); `power` marks
+a same-pen premises' cost *not billed* and drops the cost column under a free utility; wind, sun and
+converter rows state a rated capacity; the street-lighting money leg is retired (D22); **D15 is approved by
+the owner**. Revision 2 had moved money to the pen rule, dropped *essential*, moved the feeder rows and
+made `power` a platform verb.
 
-## ⛔ Product gaps for the owner (P16) — not decided by this plan
+## Product gaps for the owner (P16)
 
-| # | gap | evidence | blocks |
-|---|---|---|---|
-| G-A | **Two shipped premises are across a pen and held by a group, and a group has no bank account.** Duncan Hall (`group: duncan-hall`) and Seznick House (`group: mayfield-holdings`) sit on Terminus's feeders under a holder that is not Terminus Power's (`group: terminus`), so by the pen rule they bill from the first midnight — and *"from the holder's account"* has no referent for a group (only people, businesses and the treasury hold accounts). Is a holder with no account billed into standing arrears (and shed first from day one), not billed, or do these two premises name a paying account? The same question applies to a group-held **source** in another pen. | `packages/content/eternal-university/pack.yaml`, `packages/content/terminus/pack.yaml`; `ParcelOwner` in `lib/parcel/ParcelRecord.ts` | W4 for those two premises only. People and businesses resolve; the general store's test holder is a person, so the drive is not blocked. |
-| G-B | **A claim that names both a feeder and its own source.** The requirements build *own source, no feeder*, and also say *a premises that must stay up keeps its own backup source* — which is a premises with both. Nothing says what a claim stating both does (backup when the feeder is short? refused?). | requirements § *Goals*, *No premises is immune* | nothing in this build: W5 builds own-source-with-no-feeder only, and a claim stating both is a recorded authoring diagnostic until this is answered |
-| G-C | **A few lines the transcript still does not show.** (1) `power order <x> <position>` with a position that is not a number or is out of range; (2) `power enroll` / `power withdraw` on a premises with its own source or on a feeder no utility serves; (3) `power`'s header when the whole premises is shed, and when the utility's power is free; (4) the *partly shed* wording in bare `analyze grid`; (5) the arrears entry on `bank book` / `house book` — *the record a lender reads*; (6) the ledger memos for an import payment, for a source paid across a pen, and for a street-lighting bill across a pen; (7) what *"of the 10 kW it can"* / *"of the 400 W it can"* is for a windmill and a converter — their rows state no rated capacity (the panels' is derivable from area × efficiency). | requirements § *The transcript* | W3 (1–4), W4 (5–6), W5 (7); each is one reason row or one memo, left unworded |
-
-Closed since revision 1 and now built as ruled: G1 (the general store), G2 (the pen rule), G3
-(`AccessApi`), G4 (auto-collection), G5 (whole zorkmids typed), G6 (the claim names a source), G7 (the row
-states the mana fed), G8 (biggest draw first), G9 (anywhere), G10 (the shipped statement), G11, G12.
+**None remain.** G1–G12 and G-A, G-B, G-C are closed by the requirements at `292091ade7` and built as
+ruled. One standing rule replaces G-A: a premises or source across a pen whose holder is a **group** (no
+account) is a recorded authoring diagnostic at each settle — never a silent skip, never a feature.
 
 ## Grounding
 
@@ -96,6 +90,17 @@ light and no plugged-in charger** today.
   House is `group: mayfield-holdings`. Duncan Hall's dorms are `group: duncan-hall`
   (`packages/content/eternal-university/pack.yaml`). `scripts/check-power-posture.ts` is
   `lint:power-posture`.
+- **What reads the two landlord groups** (the census D21 needs). `duncan-hall` holds four claims in
+  `packages/content/eternal-university/pack.yaml` (the hall, its dorms, `campus-farm`, `campus-field`);
+  `mayfield-holdings` holds one in `packages/content/terminus/pack.yaml` (Seznick House). Both groups are
+  declared in their pack's `requires.groups`, are **empty at boot and fall to the founder**. Their readers:
+  the staff organizations whose `appointingAuthority` is `{kind: committee, parcel: <the extent>}`
+  (`duncan-hall/idea/college.yaml`, `mayfield-row/idea/agency.yaml`) — a committee is *whoever holds the
+  parcel*, so it follows the title; the doc comments in `Katie.ts` and `Walter.ts`; and tests that build
+  an owner fixture by name (`DormWarren.test.ts`, `DormHouseplant.test.ts`, `KatieProvisioning.test.ts` —
+  which also asserts the manifest's `duncan-hall` group — and `SeznickHouse.test.ts`). Dorm and flat leases
+  are `grants[]` on the unit parcels and name the tenant, not the landlord group. No source file gates on
+  either group's name.
 - A test character gets title through `Session.open(handle, {parcels})` → `ParcelApi.transfer`.
 - `AccessApi.can(giver, action, resource)` resolves the title holder and dispatches on its kind.
 
@@ -106,7 +111,9 @@ light and no plugged-in charger** today.
   `BankingApi.appropriate` from `resolveTreasury()`. Fired from `WorldClockRegistry` through
   `AddressLogic.settleStreetLighting` (~L313).
 - `terminus-city` and `wharfside` name `GridCatalogue` at cost 0. **`university-avenue` and
-  `counting-houses` (world-seed) still pay the general store 4 a street-night** (cleanup 5). Five grid
+  `counting-houses` (world-seed) still pay the general store 4 a street-night** (cleanup 5) — the **only**
+  two rows that use the money leg. Heart's Delight states neither field: it burns a `FuelStore`
+  (`fuelPerStreetNight` + `supply`) and buys its oil through procurement. Five grid
   street rows carry `publicLighting {flux, seniority}`.
 
 **Money**
@@ -120,7 +127,8 @@ light and no plugged-in charger** today.
 - `platform/idea/cmd/banking/BankStatementController.ts` prints `±amount  memo  (balance N)` per ledger
   leg — the layout the revised transcript uses.
 - Debt: `CONTRACT_KINDS = [gig, loan, note, unclaimed]`; `ContractApi.instrumentsOf(ownerKey)` is what
-  `bank book` / `house book` print; `recordRepayment` pays a row down.
+  `bank book` / `house book` print (`HouseBookController` prints only the `owes` side today: loans, terms
+  payable, wage arrears — no receivables section); `recordRepayment` pays a row down.
 - Business: `platform/idea/Business.ts`; account by `EmploymentApi.operatingAccountOf(business)`.
 - `platform/thing/Tariff.ts` exists — the name is taken.
 
@@ -168,17 +176,19 @@ light and no plugged-in charger** today.
 | S8 | `PowerLedger` (registrar singleton) + document kind `power-ledger` | energy `src/idea/PowerLedger.ts`, `content/kinds/power-ledger.yaml` | *integrating a draw* — the `WaterLedger` shape. No new collection. |
 | S9 | `Utility` | energy `src/idea/Utility.ts` | *a business that bills* — a subclass of kernel `Business` |
 | S10 | `drawW` + `drawNowW()` on `GridPoweredMixin` | energy | *a thing that does work* |
-| S11 | `powerSource` on `TitleClaim`/`ParcelRecord` (and the seeds `powerOrder`, `demandResponse`); `powerOf` returns `premises` + `source` | kernel | *the premises meter* — the `waterSource` shape |
+| S11 | `powerSource` on `TitleClaim`/`ParcelRecord` — alone, or a backup beside `feeder` (and the seeds `powerOrder`, `demandResponse`); `powerOf` returns `premises` + `source` | kernel | *the premises meter* — the `waterSource` shape |
 | S12 | `PnlCategory` `utility`; `payTerms` takes a category | kernel | *a recurring automatic payment* — no new banking static |
 | S13 | `ContractKind` `arrears` + two `ContractApi` statics | kernel | *debt on a person's record* |
 | S14 | `drawW` on the `PublicLighting` spec | kernel | *shedding by a posted order* — a street is a load |
 | S15 | `ClimateControlMixin.climateDuty()` | kernel | *integrating a draw* |
 | S16 | `CurrencyRecord.minorPerUnit`, the fraction renderer, `BankingApi.money(units)` | kernel | *money's unit* |
-| S17 | `MeterKeeperMixin` / `MeterKeeper` protocol | kernel `lib/supply/MeterKeeper.ts` | *the premises meter* — *genuinely new as a seam*: what lets a kernel verb ask a pack for a premises' meter (D15). Searched: `Powered`, `SupplyReporting`, `StreetLightingSupply`, `Payable` — none answers *whose meter is this place on*. |
+| S17 | `MeterKeeperMixin` / `MeterKeeper` protocol | kernel `lib/supply/MeterKeeper.ts` | *the premises meter* — *genuinely new as a seam*: what lets a kernel verb ask a pack for a premises' meter (D15, **approved**). Searched: `Powered`, `SupplyReporting`, `StreetLightingSupply`, `Payable` — none answers *whose meter is this place on*. |
 | S18 | the `power` view + four controllers | **platform** pack view; kernel controllers | the command sheet — replaces revision 1's pack view |
 | S19 | reason rows for `power`'s refusals | energy `content/system/energy/reasons/` | the shipped `reason` kind |
 
-Gone since revision 1: `essential` on the claim; `ownerRef` on the source protocol. Not new: no Api, no
+Gone since revision 1: `essential` on the claim; `ownerRef` on the source protocol. Revision 3 adds no
+substrate: a `ratedW` field on three source classes, a `billing` word on `MeterView`, a receivables
+section in `HouseBookController`, and two retirements. Not new: no Api, no
 logic singleton, no event, no collection, no settings key, no office or seat.
 
 **Per-item P10–P13.**
@@ -245,7 +255,8 @@ path*; `beyond` is the intertie's answer and means the central bank's sink.
 
 `MeterKeeper` answers the shipped outcome shape (`{ok: true, facts} | {ok: false, reason, facts}`); its
 `facts` for a reading is a plain-data `MeterView` (the header, the lines, the order, enrollment, arrears),
-so the kernel never imports the pack — the `SupplyReport` rule.
+so the kernel never imports the pack — the `SupplyReport` rule. `MeterView.billing` is `billed` ·
+`not-billed` · `free`: the controller prints the cost column, marks it *not billed*, or omits it.
 
 ### Value classes
 
@@ -261,7 +272,7 @@ so the kernel never imports the pack — the `SupplyReport` rule.
   (the day's kWh per source and the last settled day, per trunk), `…/roll` (the extents with a live book).
 - **Reason rows** (S19) — codes `not-your-meter`, `no-meter`, `no-such-load`, `bad-position`,
   `already-enrolled`, `no-utility`. The first three, `already-enrolled` and the confirmations are worded by
-  the transcript; `bad-position` and `no-utility` are G-C.
+  the transcript; the revised transcript words all six.
 - **The keeper's row** sits at `/system/energy/idea/meter/power` (class `PowerLedger`): the kernel finds
   keepers by the infix `/idea/meter/`, exactly as it finds readings by `/idea/reading/`. One row today.
 - No catalogue.
@@ -274,9 +285,9 @@ so the kernel never imports the pack — the `SupplyReport` rule.
 | `GridPoweredMixin` | `drawW` | 0 of 5 classes; the pump states none and draws its posture (D6) |
 | `PowerSourceMixin` | `rate` | — (`Intertie` authors it as `importPrice`) |
 | `Intertie` | `capacityW`, `importPrice` | — |
-| `WindSource` | `sweptAreaM2`, `efficiency`, `cutInMs`, `cutOutMs` | — |
-| `SunSource` | `panelAreaM2`, `efficiency` | — |
-| `ManaConverter` | `fedTauPerHour`, `efficiency` (0.40) | — |
+| `WindSource` | `sweptAreaM2`, `efficiency`, `ratedW`, `cutInMs`, `cutOutMs` | — |
+| `SunSource` | `panelAreaM2`, `efficiency`, `ratedW` | — |
+| `ManaConverter` | `fedTauPerHour`, `ratedW`, `efficiency` (0.40) | — |
 | `Utility` | `pricing` (`moving` · `flat` · `free`), `margin`, `flatRate`, `billsOwn`, `order`, `feeders` | `flatRate` unused unless `flat`; `order` empty = the requirements' default |
 | `TitleClaim` / `ParcelRecord` | `powerSource`, and the seeds `powerOrder`, `demandResponse` | ⚠ empty on every shipped claim — see Host placement |
 | `PublicLighting` spec | `drawW` | empty on the three oil-lit streets (3 of 8) |
@@ -293,7 +304,11 @@ premises named in it leaves its class and sheds at its named place.
   `Generator` interface and `resolveSource`'s duck.
 - The two rows at `/stuff/idea/Feeder/` in **world-seed** (re-authored in the terminus pack).
 - `PowerReading.asDriven`'s structural cast and the `flowAt?` duck (P4).
-- `university-avenue` and `counting-houses`: `costPerStreetNight: 4` and the general-store `supplier`.
+- **The street-lighting money leg** (D22): `PublicLightingFunding.costPerStreetNight` and `supplier`, the
+  affordability and `appropriate` branch of `Locality.settleStreetLighting`, their cases in
+  `Locality.lighting.test.ts`, and the lines on all four Locality rows that state them.
+- The `mayfield-holdings` group declaration, which holds nothing after D21 (`duncan-hall` stays: it still
+  holds the campus farm and field).
 - The false sentence in `energy.yaml`; `ManaMain`'s *"the fiction has no electricity"* (cleanup 7, 8).
 - `Currency.baseDenomination`'s "a 1-valued coin" assertion becomes "a one-unit coin".
 
@@ -358,7 +373,7 @@ ruled) — they only convert.
 `compensation.rate`) · the behaviors' `ask` / `asks` / `defaultAsk` / `reward` config and their `DEFAULT_*`
 literals (`consigns`, `farms`, `delves`, `cellars`, `restocks`, `surveys`) · `ParLine.rewardPerUnit` ·
 `FastTravel` (`fee`, `surcharge`, the network-fee base) · `Pilot.fee` · `AssayBench.fee` · `CharterBook`
-and `HireBook` rates · `Harbor.rates.duesPerMeterPerDay` · `Locality.costPerStreetNight` · bank `Terms`
+and `HireBook` rates · `Harbor.rates.duesPerMeterPerDay` · `Locality.costPerStreetNight` (until W4 retires it) · bank `Terms`
 (five fees) · `AppStore` listing `price` · `Tariff`'s `REFERENCE_WAGE` and the 1-minor floors (`Tariff.ts`
 ~L304, `Stock.ts` ~L290, `ConsignmentShelf.ts` ~L485 become one-unit floors).
 **Dials (the reader multiplies):** `treasury.arrivalPrincipal`, `treasury.openingAdvance`,
@@ -391,7 +406,7 @@ a fraction).
 | Exchange purchase + cut + royalty | `the-exchange.wire` re-run |
 | stall rent · plat price · hull price · charter · boat hire | `harbors.dirty`, `tracts.dirty`, `controller-liquidity.dirty` re-run; ferry fare hundredth 9 |
 | job escrow / reward | `work.wire` re-run |
-| street-lighting appropriation (the oil-lit path) | `energy.dirty` re-run |
+| street lighting (the oil-lit goods leg; the appropriation is retired in W4) | `energy.dirty` re-run, its appropriation step removed with D22 |
 | storage fee · assay fee · pilot fee | hundredth 10 |
 | reserve dashboard / supply / override | `test-world-lifecycle.wire` re-run |
 | the wire harness's `fundedAccount` | converted in `packages/wire/src/harness/scaffold.ts` |
@@ -429,10 +444,10 @@ energy pack's `GridCatalogue.test.ts`.
 - **C2 — unifying or adding a head.**
   - `Feeder.source` → `sources`, and the commons prefix → the infix: both old forms **deleted** in W1.
   - `isGenerating` → `outputW > 0`: **deleted** in W1.
-  - Grid street lighting posts nothing inside one pen and is a metered book across one;
-    `Locality.settleStreetLighting`'s goods leg is unchanged. Its money leg (`costPerStreetNight` +
-    `supplier`) has **no shipped user after W6** — a survivor. It is the honest path for a money-only
-    locality, so it stays; /finalize records whether any row still uses it.
+  - Grid street lighting posts nothing inside one pen and is a metered book across one. The old money leg
+    (`costPerStreetNight` + `supplier` → `appropriate`) has **no user after this build** — its only two
+    rows move to the grid, and lamp oil and Heart's Delight never used it — so it is **retired in W4**
+    (D22), not left as a second door. `settleStreetLighting` keeps its goods leg.
   - `availablePowerW` (ceiling) and `drawNowW` (what it takes) are two questions, both kept.
   - `WaterPowered` survives beside `PowerSource` — C5.
 - **C3 — generic names.** `PowerLedger` could hide a duplicate of `WaterLedger` — it is one, on purpose
@@ -468,7 +483,7 @@ owner on a source, and the intertie answers `beyond`. **Money posts iff the two 
 `Utility.billsOwn` is set** (for premises and streets). The payer / payee account resolves by holder kind:
 a person → `BankingApi.primaryAccountIdOf(identity)`; an organization that is a Business →
 `EmploymentApi.operatingAccountOf`; a locality's street lighting → `Locality.resolveTreasury`; a group →
-none (G-A).
+none: a recorded authoring diagnostic at each settle (the standing rule above), and nothing posts.
 
 **D3 — hydro is a subclass, `HydroStation`.** Three of four control structures generate and one feeds a
 grid. `HydroStation.outputW` = `generationW(await flowAt(reach))`, importing its own pack's catalogue.
@@ -489,6 +504,11 @@ states no `drawW` and draws its posture's ceiling.
 *supply* is either a trunk (its `sources`, every premises on it, the utility that serves it) or a single
 premises' own source (the claim's `powerSource`, that premises, no utility). `supplyFor(premises)` returns
 whichever applies, and everything downstream — `Dispatch.plan`, the meter, `isPowered` — is the same code.
+**A backup** is a claim with both: `supplyFor` answers the trunk while the premises is energized and not
+shed whole, and its own source otherwise — the same own-source supply, shedding the premises' own posted
+order if short. Loads the utility shed singly from an enrolled premises are not picked up (the premises
+sold them). kWh drawn on the backup are counted on the book and never priced. `MeterView` says which
+supply is carrying it.
 It is recomputed on **load events** (an appliance posts a changed draw; dusk posts street loads; a sunrise
 schedule drops them; `sever`/`splice`; an order, enrollment, arrears or title change) and on **source
 events**: `refreshSources` re-reads every `outputW` on a **game-hour tick** (`WorldClockApi.every`, armed
@@ -536,7 +556,9 @@ prices (the mirror shows cost), and no leg is ever built.
 **D12 — arrears are a `contracts` instrument.** Kind `arrears`, issuer the debtor, holder the utility,
 `origin` the premises extent, no rate, no security, no default horizon, excluded from repayment splits.
 That is *the record a lender reads*, it survives a restart, and `Dispatch` reads it (cached on the book,
-refreshed at the settle) for the first class.
+refreshed at the settle) for the first class. `instrumentsOf` returns it to both parties in the
+transcript's words (`arrears: the general store, 2.06`); `HouseBookController` gains a *receivables*
+section for the `holds` side, which is where the utility's operator reads it.
 
 **D13 — the utility is a subclass of `Business`.** `Utility extends Business` adds the posted terms. One
 object (P19). It tells the catalogue which trunks it serves as it stands up; W4 **verifies** businesses are
@@ -548,15 +570,17 @@ within one currency, not the cross-currency rate the record's header forbids. A 
 before; a fractional one with two decimals. Nothing below 0.01 is ever stored: accruals are floats on the
 book and become money once, at the bill line.
 
-**D15 — `power` is a platform verb over a kernel `MeterKeeper` protocol.** ⚠ *Sign-off wanted.* The
+**D15 — `power` is a platform verb over a kernel `MeterKeeper` protocol.** *Approved by the owner
+(requirements `292091ade7`).* The
 surface makes `power` person-innate (any room of a premises; a refusal in the street). No pack verb can be
 innate, and the kernel may not name a pack's view. So the view and its controllers are the platform's, and
 the pack answers through a protocol — the `analyze` ↔ `Reading` split. The keeper is found by path infix
 and loaded on use. *Rejected:* affording from appliances (revision 1 — fails *anywhere*); a pack-declared
 `self` contribution (a second record of affordances); a kernel constant naming the energy pack.
 
-**D16 — sources.** `Intertie`: `outputW = capacityW`. `WindSource`: `½·ρ_air·A·v³·η` between cut-in and
-cut-out. `SunSource`: noon irradiance × sky factor × (1 − cloud) × sky exposure × area × η.
+**D16 — sources.** `Intertie`: `outputW = capacityW`. Wind, sun and the converter each state `ratedW`
+(*the N it can*): `capacityW()` returns it and output never exceeds it. `WindSource`: `½·ρ_air·A·v³·η`
+between cut-in and cut-out. `SunSource`: noon irradiance × sky factor × (1 − cloud) × sky exposure × area × η.
 `ManaConverter`: `fedTauPerHour` × 1 kJ/τ ÷ 3600 × 0.40. Each is a fixture `Thing`.
 
 **D17 — feeder rows are found by branch, under any root.** `Template.findByPathInfix('/idea/Feeder/')`,
@@ -574,6 +598,22 @@ setter (`setCapacityW`, `setFedTauPerHour`). Night: `clock-advance`. A calm: `we
 wind is under cut-in. **Owed:** a flow pin — a `@TestOnly` `WatercourseCatalogue.setFlowPin(reach, m3s |
 null)` reached by the stage route (also used at zero for step 12).
 
+**D21 — Duncan Hall and Seznick House are re-held under `group: terminus`.** Edit the holder on
+`/world/terminus/eternal/duncan-hall` and `…/duncan-hall/dorms` (`eternal-university/pack.yaml`) and on
+`…/mayfield-row/seznick-house` (`terminus/pack.yaml`); the campus farm and field stay with `duncan-hall`.
+By the census in Grounding nothing gates on the group names: the college's and the agency's committee
+appointing authority follows the title to Terminus's holders (the founder at boot either way), and leases
+are the tenants' grants. To do: update the four tests' owner fixtures and `KatieProvisioning`'s manifest
+assertion; fix the `Katie.ts` / `Walter.ts` comments; delete the `mayfield-holdings` declaration; confirm
+`eternal-university` may claim under `group: terminus` (a pack claiming for a group another pack declares —
+if the installer refuses, the claim moves to the terminus pack). **Checked by the drive:** a new step in
+`power-utility.dirty.wire.test.ts` leases a Duncan Hall dorm room from Katie and a Seznick flat from
+Walter, enters each, and reads `power` there as the tenant (*This isn't your meter.*); the existing dorm
+and Mayfield wire files (`load-on-use.dirty`, `location-graph-content.dirty`, `energy.dirty`) are re-run.
+
+**D22 — the street-lighting money leg is retired.** No row uses it after W6 (Grounding). A locality lights
+what its `supply` covers; money for grid lighting is the metered book's, across a pen only.
+
 **D20 — drive files.** `packages/wire/tests/hundredth.dirty.wire.test.ts`,
 `packages/wire/tests/power-utility.dirty.wire.test.ts` (the 22 steps),
 `packages/wire/tests/power-utility.soak.dirty.wire.test.ts`, `e2e/tests/power-utility-walk.spec.ts`.
@@ -587,7 +627,7 @@ null)` reached by the stage route (also used at zero for step 12).
 | `climateDuty` | `ClimateControlMixin` | both composers are thermostats |
 | pricing, `billsOwn`, `order`, `feeders` | `Utility` (a subclass) | **not** `BusinessMixin` — 76 businesses would carry a margin |
 | `MeterKeeperMixin` | `PowerLedger` | one composer today; a second utility kind is the second |
-| `powerSource` | `ParcelRecord` | every claim can answer; none ships with one (the lounge's is next build). It sits with `waterSource`. ⚠ once-over list. |
+| `powerSource` | `ParcelRecord` | every claim can answer; none ships with one in Terminus (test fixtures do; the lounge's is next build). It sits with `waterSource`. ⚠ once-over list. |
 | `powerOrder`, `demandResponse` seeds | `TitleClaim` → read once into the book | authored on the premises row, per the author's surface; empty on every shipped claim. The **live** order and enrollment are the book's. ⚠ once-over list. |
 | street `drawW` | `PublicLighting` spec | the oil-lit streets state none and the grid supply ignores them |
 | `sources` | `Feeder` | a spur has none, as today |
@@ -613,9 +653,8 @@ No guard re-narrows any host.
 - **Verbs on objects** — every act is a method on `PowerLedger` / `PowerMeter`.
 - **P3 refuse / skip / throw** — a source that fails to load is a compile problem and supplies 0; a book
   that cannot be filed is a `persistence` diagnostic; a bill that cannot be paid is arrears; a credit the
-  utility cannot cover is carried on the book and shown by `power`; a holder with no account is G-A, and
-  until answered is a recorded diagnostic per settle, never a silent skip; a claim naming both a feeder and
-  a source is a diagnostic (G-B); every `power` refusal is a reason row.
+  utility cannot cover is carried on the book and shown by `power`; a cross-pen holder with no account is a
+  recorded diagnostic per settle, never a silent skip; every `power` refusal is a reason row.
 - **P4 no duck typing** — `GridCatalogue` narrows on `isPowerSource`; `PowerReading` on `isPowerSource` /
   `isPowered` / `isWaterPowered`; the kernel controllers on `isMeterKeeper`.
 - **P5** — controllers render; see the command layer.
@@ -632,7 +671,7 @@ No guard re-narrows any host.
   `lint:mixin-names` (`PowerSource`, `MeterKeeper`), `lint:mixin-clusters`, `lint:data-ideas`,
   `lint:reachability` (the `power` view is conferred by `Persona`; every new row is named),
   `lint:command-views` + `lint:one-word` + `lint:view-keys`, `lint:power-posture` (extended: a claim's
-  `powerSource` counts as a declared posture's supply), `lint:schema`, `lint:row-repeats`,
+  `powerSource` counts as a supply, alone or beside a feeder), `lint:schema`, `lint:row-repeats`,
   `lint:lib-statics`, `lint:no-authored-faucet`, `lint:wizard-axis`, `lint:test-bootstrap`.
 
 ## Waves
@@ -664,7 +703,8 @@ free; `PowerMeter.accrue` across a rate change; a book round-trips its document.
 **W3 — shedding, the order, `power`.** D10, D15, D18. `Dispatch`'s shed plan and `Utility.order`; the gate
 in `isPowered` and `poweredTrajectory`; the order and enrollment on the book, their claim seeds and the
 holder check; kernel `MeterKeeper`, the platform `power` view, four controllers, `Persona`'s contribution;
-reason rows; the in-premises lines; `supplyStateAt` → `overdrawn`. G-C (1–4) leaves four lines unworded.
+reason rows; the in-premises lines; `supplyStateAt` → `overdrawn`; `MeterView.billing` and the three
+header forms (billed, *not billed*, free).
 *Acceptance:* unit — every rung of the sequence, a named-last premises, biggest draw first, everything
 dark at zero supply, restoration by recompute, a fridge's envelope across a shed interval, the order
 cleared on a new holder. `power` in a held premises, for a non-holder, and in the street.
@@ -672,19 +712,22 @@ cleared on a new holder. `power` in a held premises, for a non-holder, and in th
 
 **W4 — the bill, across a pen.** D2, D11–D13. Kernel `PnlCategory` `utility`, `payTerms`' category,
 `ContractKind` `arrears` + the two statics + the schema doc; `Utility.billsOwn`; the midnight settle;
-street loads as a book and `PublicLighting.drawW`; the sunrise drop. G-A affects two premises; G-C (5–6)
-leaves a book line and three memos unworded.
+street loads as a book and `PublicLighting.drawW`; the sunrise drop; the `house book` memos and its
+receivables section; the money leg's retirement (D22); the re-hold (D21) with its tests.
 *Acceptance:* unit — one pen posts nothing; `billsOwn` posts; a day's bill at two rates rounded once; an
 uncovered bill posts nothing and writes arrears; arrears collect whole when the account can cover them; a
-credit; a source across a pen paid and one inside the pen not; the sink shrinks supply by exactly the
+credit; a source across a pen paid and one inside the pen not; a group holder across a pen records a
+diagnostic and posts nothing; the sink shrinks supply by exactly the
 import cost (`BankingApi.reconcile` balanced).
 *Commit:* `feat(energy): the utility bills across a pen, records arrears, and pays for its imports`.
 
 **W5 — wind, sun, the converter, a premises on its own source.** D16; D7's own-source supply;
-`powerSource` on the claim and `powerOf`; `lint:power-posture`. Test-fixture rows for drive 21. G-C (7)
-leaves the *"of the Y it can"* figure for wind and the converter.
+`powerSource` on the claim and `powerOf`, alone and as a backup; `lint:power-posture`. Test-fixture rows
+for drive 21: three sources on a feeder, a premises on its own converter, and a premises on a feeder with
+a backup and a pole to `sever`.
 *Acceptance:* unit — the cubic law with cut-in and cut-out; zero at night; the converter's 0.40; an
-own-source premises sheds its own order with no utility.
+own-source premises sheds its own order with no utility; a backup carries a premises through a cut and a
+whole-premises shed, and hands back on `splice`.
 *Commit:* `feat(energy): wind, sun and the mana converter; a premises may run on its own source`.
 
 **W6 — Terminus, the docs, the drive.** Content (terminus pack unless noted): the intertie fixture in the
@@ -693,7 +736,7 @@ goods yards (lit; `look` by day and night — R5) on `terminus-main`'s `sources`
 appointing authority, `banksAt`); `drawW` on the hall light (60), the blood fridge (150), the freezer box
 (100), the cold room (1500), the charger (10, energy pack); street `drawW` 100; the general store's three
 generic electric shop lights and one charger plugged in at the counter; `university-avenue` and
-`counting-houses` on the grid (world-seed, cleanup 5). Docs: `energy.md` rewritten for the model (cleanup
+`counting-houses` on the grid (world-seed, cleanup 5); the two re-held titles if not already landed in W4. Docs: `energy.md` rewritten for the model (cleanup
 6), `electricity.md` (11), `energy.yaml`'s comment (7), `ManaMain`'s docstring (8), `banking.md`,
 `credit.md`, `parcel.md`, `command-spec.md` (the keeper seam), `watershed.md`, `help power`. Then the
 blocking drive, the walk, `pnpm test`, the MR.
@@ -724,7 +767,8 @@ blocking drive, the walk, `pnpm test`, the MR.
 | post an order, enroll, withdraw; posted loads first, each kWh credited | W3, W4 |
 | whole premises after, in the utility's order; all of them in a deep shortage; restoration | W3 |
 | a premises with its own source sheds its own order | W5 |
-| money only across a pen; a daily line for exactly the kWh; a city's own premises and streets post nothing unless the utility bills its own | W4 (G-A for two shipped premises) |
+| a backup carries a premises while its feeder sheds it or is cut, and hands back | W5 |
+| money only across a pen; a daily line for exactly the kWh; a city's own premises and streets post nothing unless the utility bills its own | W4 (with D21: Duncan Hall and Seznick House are one pen with the grid) |
 | arrears: shown, first among whole premises, clear themselves, never cut off | W4 |
 | the intertie costs the row's import price and the money leaves | W4 |
 | a second source supplies only what the cheaper cannot | W2 |
@@ -756,7 +800,8 @@ Nothing is unmapped.
 | 17 | short · staged | `fundedAccount`; `clock-advance` past midnight |
 | 19 | instant · staged | `sever` / `splice` |
 | 20 | restart | `WIRE_BOOT=1` |
-| 21 | instant · staged | test-fixture rows; night by `clock-advance`; calm by `weather-pin`; stage route → `setFedTauPerHour` |
+| 21 | instant · staged | test-fixture rows; night by `clock-advance`; calm by `weather-pin`; stage route → `setFedTauPerHour`; `sever` / `splice` at the fixture's pole for the backup |
+| extra (D21) | instant | lease a dorm room and a Seznick flat; `power` as the tenant |
 
 - **The walk** (`e2e/tests/power-utility-walk.spec.ts`, player-facing steps only): 1–3 (the readings, and
   the goods yards by day and night), 4–6 (`power`, the order, enrolling, six hours on), 7 (the statement),
@@ -771,11 +816,8 @@ Nothing is unmapped.
 
 ## Risks & opens
 
-- **D15 wants sign-off** before W3: a platform verb and a kernel protocol exist only because the surface
-  makes a pack's verb person-innate.
-- **The transcript's numbers are illustrative**, and two are not reachable by the stated physics: shipped
-  Terminus load is dominated by the intake pump's 60 kW posture, and *1 kτ an hour* at 0.40 is about
-  110 W, not 380. The drive asserts relations, not literals.
+- **The transcript's numbers are illustrative**: shipped Terminus load is dominated by the intake pump's
+  60 kW posture. The drive asserts relations, not literals.
 - **Day-one supply.** If the dam at ordinary flow makes less than the pump's posture, the intertie is
   marginal from boot and drive 2's rate is 0.20, not 0.15. W1 measures it and reports it; it is a content
   fact, not a dial to tune.
@@ -788,10 +830,10 @@ Nothing is unmapped.
 - **Stop and ask, do not guess:** anything that would add a setting key, a `testharness` subcommand, a
   second verb, a meter object in the world, an office or seat, or a new `eslint-disable`.
 
-**For the once-over:** D15; `powerSource` and the two seeds on every claim with no shipped claim using
-them (P2 — the owner's to accept); the street-lighting money leg survives with no shipped user (C2);
-arrears are a fourth `contracts` instrument (D12); a `free` or same-pen premises still sees a *cost*
-column in `power`, priced at the rate, though nothing posts.
+**For the once-over:** the debtor's side of an arrears row prints on `bank book` in the same words the
+transcript gives the utility's side; `powerSource` and the two seeds on every claim with no shipped claim using
+them (P2 — the owner's to accept); the street-lighting money leg is retired, so a locality with no `supply` lights nothing (D22);
+arrears are a fourth `contracts` instrument (D12); D21 leaves `mayfield-holdings` undeclared and `duncan-hall` holding only the campus farm and field.
 
 ## Deferred seams
 
@@ -803,7 +845,6 @@ column in `power`, priced at the rate, though nothing posts.
 - Fuel sources, the dynamo, gas, vehicle fuel → energy-industry-slate E6–E9; a fuel power house composes
   `PowerSourceMixin`, a gas meter a second `MeterKeeper`.
 - Market Street's intertie and the lounge's converter row → demand-slate § 6b build 2 (rows only).
-- A backup source beside a feeder (G-B) → power-utility-slate.
 - Durable cuts, the lineman's work orders, the regulator, the ownership fork → power-utility-slate.
 - The charge account → credit-slate; `arrears` is its first row kind.
 - Mills on `PowerSource`, shaft coupling → machines-slate.
