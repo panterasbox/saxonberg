@@ -149,6 +149,21 @@ describe('an animal sleeps by its body’s rule', () => {
     expect(c.boutOver()).toBe(false);
   });
 
+  it('⚠ a sleeper off stage past its bout end is never re-armed in the past (found by the drive: a drain that never ended)', () => {
+    const c = animal(species({ band: 'nocturnal', bout: 2 }));
+    c.reconcileSleep();
+    if (c.isSleeping()) c.wake('self');
+    setLevel(c, 50);
+    c.reconcileSleep();
+    expect(c.isSleeping()).toBe(true);
+    vi.spyOn(c, 'awayFromStorySinceS').mockReturnValue(now);
+    now += 3 * HOUR; // the bout ended while it was away
+    const arm = vi.spyOn(c, 'setSleepNextAtS');
+    c.comeIntoView();
+    expect(c.isSleeping()).toBe(true); // off stage nothing reconciles
+    expect(arm.mock.calls.filter(([at]) => at > 0 && at <= now)).toEqual([]);
+  });
+
   it('the alarm arms watched and not unwatched (D5)', () => {
     at(8);
     const c = animal();

@@ -789,7 +789,12 @@ export class Creature extends CreatureBase {
       return;
     }
     if (this.isSleeping()) {
-      if (this.sleepNextAtS > 0 && this._sleepAlarm === null) this.setSleepNextAtS(this.sleepNextAtS);
+      // ⚠ Never at or before now (found by the drive: a sleeper gone out of
+      // the story keeps its passed bout end, its alarm's reconcile is a
+      // no-op off stage, and re-arming the past fired again inside the same
+      // drain — forever, and the world stopped). A passed bout end waits for
+      // the body's next read.
+      if (this.sleepNextAtS > nowS && this._sleepAlarm === null) this.setSleepNextAtS(this.sleepNextAtS);
       return;
     }
     if (!this.sleepsOfItself() || (!this.isWatched() && !this.isAlwaysSimulated())) {

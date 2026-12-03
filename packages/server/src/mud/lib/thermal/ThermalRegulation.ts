@@ -382,8 +382,23 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
     private wornClo(): number {
       if (this._reconcileClo !== null) return this._reconcileClo;
       const host = this.regHost;
-      return (MixinApi.isAttired(host) ? host.bodyInsulation().rawValue() : 0) + this.coatInsulation();
+      // ⭐ Held with the rest read (found by the organism-sleep drive): a
+      // metabolic reconcile holds one rest read for every slice, and every
+      // slice's heat projection read the clothes again — fit, stretch and
+      // wetness, thousands of times for a person woken after a day — and a
+      // jump's drain stalled for half an hour. The clothes do not change
+      // inside one reconcile; the hold's own read object keys the cache.
+      const self = this as unknown as Stuff;
+      const hold = MixinApi.isVitals(self) && self.isRestHeld() ? self.restRead() : null;
+      if (hold !== null && this._heldCloFor === hold && this._heldClo !== null) return this._heldClo;
+      const clo = (MixinApi.isAttired(host) ? host.bodyInsulation().rawValue() : 0) + this.coatInsulation();
+      this._heldCloFor = hold;
+      this._heldClo = hold !== null ? clo : null;
+      return clo;
     }
+    /** The clothes read for one held rest read (runtime cache, keyed by the hold). */
+    private _heldClo: number | null = null;
+    private _heldCloFor: object | null = null;
 
     /**
      * ⭐⭐ **What the body's own coat is worth, in clo** (organism-biology
