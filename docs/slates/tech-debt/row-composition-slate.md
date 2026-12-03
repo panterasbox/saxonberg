@@ -403,23 +403,14 @@ For [thing-rows-requirements](../../requirements/thing-rows-requirements.md). Ev
 
 ## What the thing-rows build left (2026-12-02)
 
-Recorded at requirements so that each has its destination; the build re-parents and renames only where nothing behaves differently. Each item below would change how a row behaves, so it wants a build that can drive it:
+The owner widened the build to the whole thing taxonomy, behavior changes included ("we're only gonna do this exercise once"), so what is left is mechanism, not classification:
 
-- **Lanterns that burn nothing.** 8 of `SconceLamp`'s 15 rows are storm, tin, horn or oil lanterns, which by `Lamp`'s doc burn fuel. Moving them to `Lamp` makes them need oil and lighting, and rooms that rely on them go dark until someone keeps them.
-- **Non-food on `Provision`** (field stone, marl, slag, charcoal, bone, salt crystals), which therefore spoil. Their home is a lump or stock class.
-- **Dry goods on the fluid-only `Receptacle`** (compost, potting soil, malt, spent grain, frass sacks, a cake of pomace, an air compressor), which lack the dry sack's grade.
-- **Braziers on `Campfire`**, which gives them posture seats. `Brazier` is the same class without the seats; merging them decides where the seats live.
-- **Hearths on `Oven`** ("low hearth", "brine hearth"), which lack `Hearth`'s flue. The Oven docblock's "same composition as Forge" is false.
-- **Sheaves on `GradedReceptacle`**: a sheaf is a crop, not a receptacle.
-- **`Chest`** hosts a row of coat pegs (no lid; a `Fitting` with `from`) and an open grave plot.
-- **`Vat`** hosts a malting floor, whose own comment calls it a room. **`Tool`** hosts mash tuns, rigging and a lamp wick. Bare **`Thing`** hosts made goods (beeswax cake, rubber sheet, drawn comb), which lack `Good`'s chattel stamp.
-- **Merges whose classes differ in behavior:**
-  - `Sack` into `Package`: the census and the seal;
-  - quarrying `Lump` + painting `Pigment` + ceramics `Grog` + `Scrap` into one kernel lump: `Crafted` on unmade lumps, Scrap's unit;
-  - `Handcart` + transport `HaulageRig` into one cart;
-  - eternal-university `Bed` promoted to the kernel: a live dorm row's class edit is a data migration.
-- **Kept-singleton naming** (`SingletonWaterStore`, `PermanentBed`, `HouseTray`) → [object-taxonomy-slate § 8](object-taxonomy-slate.md).
-- **The Vessel/Receptacle/ExitableVessel three-way rename**, declined at requirements (a ship is a vessel; the churn buys little). Receptacle's docblock gets corrected instead.
+- **Hands derived from a body's size.** A spear is two-handed for a human and one-handed for something bigger; no mechanism derives that, so the spear row keeps two hands → [embodiment.md](../../subsystems/embodiment.md).
+- **Underwater sound no one can place.** `SignalBell` stands in until the water itself makes a sound unplaceable → the senses slate.
+- **A fuel's two wetness states.** `Fuel` composes both `Combustible`'s saturation and `Moisture` → fire.md.
+- **Affordances as data**, which would collapse `Tool`'s verb-bearing subclasses → base-class-narrowing-slate N3.
+- **Who keeps the lamps.** Lanterns ship full and lit; the lamplighter is a future job → vocations.md.
+- **The Vessel/Receptacle/ExitableVessel three-way rename**, declined (a ship is a vessel); `Receptacle`'s docblock is corrected instead.
 
 ## What the place-rows build left (2026-12-01)
 
