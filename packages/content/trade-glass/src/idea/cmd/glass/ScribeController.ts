@@ -2,7 +2,7 @@
  * ScribeController — `scribe <sheet> [with <wheel>]`: run a score line in
  * flat glass so it can be snapped or opened flat. An easy cold-shop act.
  *
- * ⭐ I/O over the sheet's own cut (`Sheet.scribePlan` — a host
+ * ⭐ I/O over the sheet's own cut (`GlassSheet.scribePlan` — a host
  * method, one host; controller-liquidity D14): the wheel is this verb's to find, what the score
  * does to the glass is the sheet's, and the words are this controller's.
  */
@@ -10,7 +10,7 @@
 import { ManualBuildController } from "@saxonberg/server/mud/platform/idea/cmd/crafting/ManualBuildController";
 import type { CommandContext, CommandModel } from "@saxonberg/server/mud/api/command";
 import type { MqlOneResult, MqlManyResult } from "@saxonberg/server/mud/api/mql";
-import Sheet, { type GlassCutRefusal } from "../../../thing/Sheet";
+import GlassSheet, { type GlassCutRefusal } from "../../../thing/GlassSheet";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 
@@ -23,7 +23,7 @@ export default class ScribeController extends ManualBuildController<ScribeModel>
   async execute(model: ScribeModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const sheet = model.sheet?.stuff ?? null;
-    if (!(sheet instanceof Sheet)) {
+    if (!(sheet instanceof GlassSheet)) {
       this.declineStep(context, Mml.compose`Scribe what? You need a sheet of glass.`, "no-sheet");
       return;
     }

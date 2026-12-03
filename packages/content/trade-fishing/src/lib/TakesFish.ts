@@ -10,7 +10,7 @@
  * default comes back empty; each host overrides `takeFishBy`.
  *
  * **IS for:** a tool you fish with — a spear, a gig, a gaff, a rod.
- * **IS NOT for:** a pot or a net (laid and pulled — `Trap`), or hunting an
+ * **IS NOT for:** a pot or a net (laid and pulled — `FishTrap`), or hunting an
  * animal that is there to see (that is a fight).
  */
 

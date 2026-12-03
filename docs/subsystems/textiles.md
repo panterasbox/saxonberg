@@ -814,7 +814,7 @@ contradicting Kell, not extending it.
 - ⭐ **`FinishingMixin`** (`trade-textiles/src/lib/Finishing.ts`) on
   `ClothBolt` (which is now `Thermal` too): a bolt is finished by a
   `MaturationProfile` matched on its material tag, integrated over its own
-  temperature — raw silk degums in a **copper** (`thing/Copper.ts`, 12 L,
+  temperature — raw silk degums in a **copper** (`thing/ScouringCopper.ts`, 12 L,
   its contents read capped at the boil) through the kernel's immersion
   rung ([thermal.md](./thermal.md)), and comes out silk, ×0.75. The
   recorded next consumers: a garment, wool scouring, piece-bleaching.

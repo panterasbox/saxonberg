@@ -1,5 +1,5 @@
 # A lump of rosin — what the still leaves when it cools (the rosin's cast).
-class: /trade/quarrying/thing/Lump
+class: /platform/thing/Lump
 data:
   shortDescription: lump of rosin
   keywords: [rosin, lump, resin, "lump of rosin"]

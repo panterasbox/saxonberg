@@ -1,7 +1,7 @@
 # A great bell (ceramics S19) — the foundry pit's cast: a hundred and fifty
 # kilos of bell bronze. ⭐ Eight times a bell's mass is an octave lower, so
 # it booms where the hand bell rings; rung, it is heard streets away.
-class: /trade/smelting/thing/Bell
+class: /platform/thing/Bell
 data:
   shortDescription: great bell
   keywords: [bell, "great bell", "large bell"]

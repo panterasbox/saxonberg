@@ -1,5 +1,5 @@
 /**
- * Stock — ⭐ **metal an anvil works**: the ingots, bars, pigs and blanks the
+ * BarStock — ⭐ **metal an anvil works**: the ingots, bars, pigs and blanks the
  * metal chain ships, and every one of them answers the hammer and the tub
  * itself.
  *
@@ -9,7 +9,7 @@
  * or heat-treats it. The verbs `hammer` and `quench` require those, so the
  * piece decides and the controllers only word what it says.
  *
- * ⚠ A pig of cast iron is Stock too, deliberately: it must REACH the hammer
+ * ⚠ A pig of cast iron is BarStock too, deliberately: it must REACH the hammer
  * so a player hears why cast iron cannot be forged (the piece refuses,
  * diegetically, on its own carbon).
  */
@@ -18,4 +18,4 @@ import Ingot from '@saxonberg/server/mud/platform/thing/Ingot';
 import { HammerableMixin } from '../lib/Hammerable';
 import { QuenchableMixin } from '../lib/Quenchable';
 
-export default class Stock extends QuenchableMixin(HammerableMixin(Ingot)) {}
+export default class BarStock extends QuenchableMixin(HammerableMixin(Ingot)) {}

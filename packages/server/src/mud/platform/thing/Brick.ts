@@ -6,18 +6,18 @@
  * stack fired as one is split by position (W5).
  */
 
-import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import { GreenwareMixin } from '@saxonberg/server/mud/lib/material/Greenware';
-import { MoistureMixin } from '@saxonberg/server/mud/lib/material/Moisture';
-import { StackableMixin } from '@saxonberg/server/mud/lib/stuff/Stackable';
-import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
-import { CraftedMixin } from '@saxonberg/server/mud/lib/craft/Crafted';
-import { CompositionMixin } from '@saxonberg/server/mud/lib/material/Composition';
-import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
-import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
-import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import { MarkedMixin } from '@saxonberg/server/mud/lib/description/Marked';
+import Good from '../../lib/stuff/Good';
+import { GreenwareMixin } from '../../lib/material/Greenware';
+import { MoistureMixin } from '../../lib/material/Moisture';
+import { StackableMixin } from '../../lib/stuff/Stackable';
+import { DurableMixin } from '../../lib/material/Durable';
+import { CraftedMixin } from '../../lib/craft/Crafted';
+import { CompositionMixin } from '../../lib/material/Composition';
+import { ThermalMixin } from '../../lib/thermal/Thermal';
+import type { FieldMeta } from '../../lib/mixin';
+import type { Stuff } from '../../lib/stuff/Stuff';
+import { MixinApi } from '../../api/mixin';
+import { MarkedMixin } from '../../lib/description/Marked';
 
 /** Where a brick sat in a clamp (ceramics D15) — `''` when it has not. */
 export type ClampPosition = 'channel' | 'middle' | 'skin' | '';

@@ -20,8 +20,8 @@
  * nothing reads.
  */
 
-import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import { StackableMixin } from '@saxonberg/server/mud/lib/stuff/Stackable';
-import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
+import Good from '../../lib/stuff/Good';
+import { StackableMixin } from '../../lib/stuff/Stackable';
+import { ThermalMixin } from '../../lib/thermal/Thermal';
 
 export default class Lump extends ThermalMixin(StackableMixin(Good)) {}

@@ -21,7 +21,7 @@ unreachable: awaiting:magic-items-slate
 # This is the object that makes "the mage who fills wands" a PLACE as
 # well as a person — the service has premises, which is what turns it
 # into a vocation rather than a favour.
-class: /system/arcana/thing/Conduit
+class: /system/arcana/thing/ManaConduit
 data:
   shortDescription: charging bench
   keywords: [bench, cradle, apparatus, charging]

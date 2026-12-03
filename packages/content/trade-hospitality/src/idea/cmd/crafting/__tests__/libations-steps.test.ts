@@ -25,7 +25,7 @@ import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import CraftVessel from '@saxonberg/server/mud/platform/thing/CraftVessel';
 import Receptacle from '@saxonberg/server/mud/platform/thing/Receptacle';
-import CocktailShaker from '@saxonberg/server/mud/platform/thing/CocktailShaker';
+import CocktailShaker from '../../../../thing/CocktailShaker';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import {
   TestActor,

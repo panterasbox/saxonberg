@@ -9,14 +9,22 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect } from "vitest";
-import CocktailShaker from "../../../platform/thing/CocktailShaker";
+import Good from "../../stuff/Good";
+import { ToolMixin } from "../Tool";
+import { ManualBuildMixin } from "../ManualBuild";
 import GradedReceptacle from "../../../platform/thing/GradedReceptacle";
 import { MixinApi } from "../../../api/mixin";
 import { makeStuff } from "../../security/__tests__/test-setup";
 
+/**
+ * A build vessel: the buffer on a tool. Test-local, because the one shipped
+ * build vessel (the bar's shaker) is the hospitality pack's.
+ */
+class BuildVessel extends ManualBuildMixin(ToolMixin(Good)) {}
+
 describe("ManualBuild buffer", () => {
   it("banks contributions and sums their volume", () => {
-    const shaker = makeStuff(() => new CocktailShaker());
+    const shaker = makeStuff(() => new BuildVessel());
     expect(shaker.isBuildEmpty()).toBe(true);
     shaker.addContribution({ category: "gin", measureL: 0.06, gradeBand: "fine" });
     shaker.addContribution({
@@ -30,7 +38,7 @@ describe("ManualBuild buffer", () => {
   });
 
   it("derives the weakest-link grade across contributions", () => {
-    const shaker = makeStuff(() => new CocktailShaker());
+    const shaker = makeStuff(() => new BuildVessel());
     shaker.addContribution({ category: "gin", measureL: 0.06, gradeBand: "fine" });
     shaker.addContribution({
       category: "vermouth",
@@ -41,14 +49,14 @@ describe("ManualBuild buffer", () => {
   });
 
   it("records the build method", () => {
-    const shaker = makeStuff(() => new CocktailShaker());
+    const shaker = makeStuff(() => new BuildVessel());
     expect(shaker.getBuildMethod()).toBeNull();
     shaker.setBuildMethod("shaken");
     expect(shaker.getBuildMethod()).toBe("shaken");
   });
 
   it("clears the buffer", () => {
-    const shaker = makeStuff(() => new CocktailShaker());
+    const shaker = makeStuff(() => new BuildVessel());
     shaker.addContribution({ category: "gin", measureL: 0.06, gradeBand: "fine" });
     shaker.setBuildMethod("stirred");
     shaker.clearBuild();
@@ -57,7 +65,7 @@ describe("ManualBuild buffer", () => {
   });
 
   it("getContributions returns a snapshot (not the live array)", () => {
-    const shaker = makeStuff(() => new CocktailShaker());
+    const shaker = makeStuff(() => new BuildVessel());
     shaker.addContribution({ category: "gin", measureL: 0.06, gradeBand: "fine" });
     const snap = shaker.getContributions();
     (snap as { length: number }).length = 0; // mutate the copy
@@ -67,7 +75,7 @@ describe("ManualBuild buffer", () => {
 
 describe("verb-collision partition", () => {
   it("a build vessel is NOT Bulkable, so the bulk pour can't target it", () => {
-    const shaker = makeStuff(() => new CocktailShaker());
+    const shaker = makeStuff(() => new BuildVessel());
     expect(MixinApi.isBuildVessel(shaker)).toBe(true);
     expect(MixinApi.isTool(shaker)).toBe(true);
     expect(MixinApi.isBulkable(shaker)).toBe(false);

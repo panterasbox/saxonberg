@@ -312,7 +312,7 @@ describe("general-store content integrity", () => {
     // earth or chalk, the hopper, the kettle and the frame.
     "/trade/chandlery/thing/SoapBar",
     "/platform/thing/Receptacle",
-    "/trade/quarrying/thing/Lump",
+    "/platform/thing/Lump",
     "/trade/chandlery/thing/Hopper",
     "/trade/chandlery/thing/SoapKettle",
     "/platform/thing/Mould",
@@ -369,17 +369,17 @@ describe("general-store content integrity", () => {
     // ⚠ The realm's ONLY DisguiseGarment. Until the sweep the whole
     // appearsAs mechanism had no garment anybody could obtain.
     "/platform/thing/equipment/DisguiseGarment",
-    "/trade/cooking/thing/KitchenTool",
+    "/platform/thing/KitchenTool",
     "/trade/textiles/thing/SpinningTool",
     "/trade/dyeing/thing/DyeVat",
-    // ⭐ A `Watch` (the University Avenue locality's class) — a brass
+    // ⭐ A `Watch` (the kernel's class; its verbs are University Avenue's) — a brass
     // hunter-cased pocket watch, `Sealable` + `MechanicalMovement` over a
     // `Good`, discrete and no more Stackable than the lantern. It is on
     // the shelf since the reachability sweep because `wind` and `adjust`
     // are shipped verbs whose only instrument in the realm was in an
     // NPC's pocket — a verb whose one instrument belongs to somebody else
     // is reachable in theory and unreachable in fact.
-    "/world/terminus/university-avenue/thing/Watch",
+    "/platform/thing/Watch",
     // The crafting goods: the sewing kit and the sewing MACHINE are both
     // `MendingTool` — one class, because they afford identically and
     // differ only in `rate`/`control`, which is row data. The whetstone
@@ -461,12 +461,12 @@ describe("general-store content integrity", () => {
     "/trade/sericulture/thing/EggLot",
     "/trade/sericulture/thing/RearingTray",
     "/trade/sericulture/thing/ReelingTool",
-    "/trade/textiles/thing/Copper",
+    "/trade/textiles/thing/ScouringCopper",
     // ⭐ The wear-part line (assembly W6): a pane is the glasshouse's
-    // `Sheet`, and a cushion or a smoker's bellows is an `Assembly` — a
+    // `GlassSheet`, and a cushion or a smoker's bellows is an `Assembly` — a
     // made thing of parts with no other capability. All discrete: you
     // own a cushion, you do not carry cushions as a quantity.
-    "/trade/glass/thing/Sheet",
+    "/trade/glass/thing/GlassSheet",
     "/platform/thing/Assembly",
     // The householder's kit — a `Tool` subclass in the residence
     // pack, because the verb it confers is a static on a class and a
@@ -489,7 +489,7 @@ describe("general-store content integrity", () => {
     "/trade/medicine/thing/Syringe",
     "/trade/medicine/thing/SutureKit",
     "/trade/fishing/thing/Rod",
-    "/trade/fishing/thing/Trap",
+    "/trade/fishing/thing/FishTrap",
     "/trade/fishing/thing/Bait",
     // ⭐ The carrying line (size and carrying W6): the halter is the one
     // garment a lead is tied to (worn AND Tieable), the headset the aether

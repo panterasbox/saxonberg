@@ -1,22 +1,22 @@
 /**
- * Trap (fishing D13) — one class, two rows, reconcile at the haul.
+ * FishTrap (fishing D13) — one class, two rows, reconcile at the haul.
  */
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import Trap from '../thing/Trap';
+import FishTrap from '../thing/FishTrap';
 
-const pot = (): Trap => {
-  const t = makeStuff(() => new Trap());
+const pot = (): FishTrap => {
+  const t = makeStuff(() => new FishTrap());
   t.setDrawPerHour(0.4);
   t.setTakesRoles(['bait', 'forage']);
   t.setCapacity(2);
   return t;
 };
-const net = (): Trap => {
-  const t = makeStuff(() => new Trap());
+const net = (): FishTrap => {
+  const t = makeStuff(() => new FishTrap());
   t.setDrawPerHour(20);
   t.setTakesRoles(['bait', 'forage', 'predator', 'apex']);
   t.setCapacity(30);
@@ -68,7 +68,7 @@ describe('the expectation', () => {
   });
 
   it('an unknown role authored on a row is dropped, not kept as a silent nothing', () => {
-    const t = makeStuff(() => new Trap());
+    const t = makeStuff(() => new FishTrap());
     t.setTakesRoles(['bait', 'king' as never]);
     expect(t.getTakesRoles()).toEqual(['bait']);
   });
@@ -77,8 +77,8 @@ describe('the expectation', () => {
 describe('laying (controller-liquidity W12)', () => {
   it('⭐ a trap is laid only out of the layer\'s own hand, and never twice', () => {
     const t = pot();
-    const hand = makeStuff(() => new Trap());
-    const room = makeStuff(() => new Trap());
+    const hand = makeStuff(() => new FishTrap());
+    const room = makeStuff(() => new FishTrap());
     expect(t.layIn(hand as never, room as never, 'kestrel:confluence', '/stuff/idea/material/bulk/salt-water')).toMatchObject({
       ok: false,
       reason: 'not-held',

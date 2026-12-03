@@ -32,7 +32,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import Stock from '../thing/Stock';
+import BarStock from '../thing/BarStock';
 import Bloom from '@saxonberg/content-trade-smelting/src/thing/Bloom';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -55,7 +55,7 @@ describe('⚠⚠ a verb’s arg gate must admit the things the verb is FOR', () 
    * carbon* — which it can only do if the binder lets the pig through.
    */
   const HAMMERABLE: [string, new () => object][] = [
-    ['Stock (a wrought bar, and the cast-iron pig row)', Stock],
+    ['BarStock (a wrought bar, and the cast-iron pig row)', BarStock],
     ['Bloom (consolidated by the first blow)', Bloom as unknown as new () => object],
   ];
 

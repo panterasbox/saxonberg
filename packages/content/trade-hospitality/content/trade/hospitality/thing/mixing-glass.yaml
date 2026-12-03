@@ -1,5 +1,5 @@
 # A mixing glass — a tool offering the `mixing-glass` capability (stirred drinks).
-class: /platform/thing/CocktailShaker
+class: /trade/hospitality/thing/CocktailShaker
 data:
   shortDescription: mixing glass
   keywords: [glass, mixing-glass, mixing]

@@ -19,7 +19,7 @@ unreachable: awaiting:magic-items-slate
 # that loses about a seventh of what you commit as heat in the metal.
 # The bench beats it and always will, which is what makes recharging a
 # thing you go somewhere to have done properly.
-class: /system/arcana/thing/Conduit
+class: /system/arcana/thing/ManaConduit
 data:
   shortDescription: brass conduit
   keywords: [conduit, coil, brass]

@@ -651,7 +651,7 @@ delivery?** If yes, it is out of scope.
 
 ⚠ Three unrelated things in this codebase are called `Conduit`: the
 kernel's sensory pass-through interfaces (`lib/boundary/Conduit`),
-arcana's magical coupling item, and this. They are told apart by
+arcana's magical coupling item (`ManaConduit` since thing-rows W3), and this. They are told apart by
 namespace. Player-facing content gives its rows real names — *the city
 intake*, *the Kestrel aqueduct*, *the Wharfside outfall* — so nobody in
 the world meets the word twice.

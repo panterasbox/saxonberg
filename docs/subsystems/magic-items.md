@@ -132,7 +132,7 @@ never copies it; a bespoke item *declares*.
 | **Consumable** — potion, scroll | one packaged act | varies | one use |
 
 The concrete classes ship in the **arcana** pack (capability packs,
-2026-08): `Wand`, `Scroll`, `Spellbook`, `Conduit`, **`Ring`**,
+2026-08): `Wand`, `Scroll`, `Spellbook`, `ManaConduit`, **`Ring`**,
 **`Amulet`**, **`Potion`** and `PotionMaterial` at `/system/arcana/<branch>/…`.
 `Ring` and `Amulet` are `Wand`'s composition with `Wieldable` replaced by
 `Wearable` (a finger, the neck) — two classes because the descriptor

@@ -1,5 +1,5 @@
 /**
- * Trap — **a pot, a net and a keepnet are one class and three rows**
+ * FishTrap — **a pot, a net and a keepnet are one class and three rows**
  * (fishing D13, B8). They differ by numbers only: how fast each draws,
  * which roles it takes, and how much it holds. There is no `trapKind`
  * branch anywhere.
@@ -57,11 +57,11 @@ import Waters, { WATERS_PATH } from '../idea/Waters';
 import Fish from '../agent/Fish';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 
-const TrapBase = BulkableMixin(ContainerMixin(Tool));
+const FishTrapBase = BulkableMixin(ContainerMixin(Tool));
 
 const AGENT_PREFIX = '/trade/fishing/agent/';
 
-export default class Trap extends PullableMixin(TrapBase) {
+export default class FishTrap extends PullableMixin(FishTrapBase) {
   static commandContributions: CommandContributions = {
     self: [],
     // `peers` = whoever stands where it lies (a set trap in the water);

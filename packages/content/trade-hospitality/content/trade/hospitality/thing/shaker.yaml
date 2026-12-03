@@ -1,5 +1,5 @@
 # A cocktail shaker — a tool offering the `shaker` capability (shaken drinks).
-class: /platform/thing/CocktailShaker
+class: /trade/hospitality/thing/CocktailShaker
 data:
   shortDescription: cocktail shaker
   keywords: [cocktail, shaker]

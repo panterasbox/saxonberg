@@ -24,26 +24,27 @@
  * answered *"I don't understand 'wind'"* for the whole life of the
  * locality. ⭐ `CLAUDE.md` names the `blow`/`tally`/`wind`/`adjust`
  * bundle as THE exemplar for domain-local verbs, and half of it had
- * never run once. Its two siblings in this very directory get it right
- * (`Whistle.ts:36`, `CrossingLog.ts:41`).
+ * never run once. Its two siblings in the locality get it right
+ * (`university-avenue/thing/Whistle.ts`, `CrossingLog.ts`).
  *
  * ⭐ The conferrer is this CLASS and not the mixin, deliberately. The
  * mixin is kernel substrate (`lib/time/MechanicalMovement.ts`) and these
- * views are the terminus locality's; `command-routing.md:418-424` is
- * explicit that each pack's classes name only its own views, so the
- * kernel can never name a trade's verb. The mixin keeps its
- * capability-gate role — the controllers' own `hasMixin` check is what
- * makes `wind clock` decline intelligibly while you are carrying a watch
- * — and the concrete timepiece in the pack that owns the verbs carries
- * the static. A future accurate/aether timepiece composes plain
- * `Timekeeping` and simply does not name these views.
+ * views are the terminus locality's. ⚠ Since thing-rows W3 the class is
+ * the kernel's (a pocket watch is a commons good, sold at the general
+ * store and carried by Gus), so a kernel class names a locality's views
+ * — as `Caster` and `Charged` name arcana's; the keys are checked by
+ * `lint:contribution-keys`. The mixin keeps its capability-gate role —
+ * the controllers' own `hasMixin` check is what makes `wind clock`
+ * decline intelligibly while you are carrying a watch. A future
+ * accurate/aether timepiece composes plain `Timekeeping` and simply does
+ * not name these views.
  */
 
-import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import { SealableMixin } from '@saxonberg/server/mud/lib/spatial/Sealable';
-import { MechanicalMovementMixin } from '@saxonberg/server/mud/lib/time/MechanicalMovement';
-import { Time } from '@saxonberg/server/mud/lib/time/Time';
-import type { CommandContributions } from '@saxonberg/server/mud/api/command';
+import Good from '../../lib/stuff/Good';
+import { SealableMixin } from '../../lib/spatial/Sealable';
+import { MechanicalMovementMixin } from '../../lib/time/MechanicalMovement';
+import { Time } from '../../lib/time/Time';
+import type { CommandContributions } from '../../api/command';
 
 const WatchBase = SealableMixin(
   MechanicalMovementMixin(Good),

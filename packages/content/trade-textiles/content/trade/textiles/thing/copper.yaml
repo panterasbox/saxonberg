@@ -3,7 +3,7 @@
 # the piece in and leave it at the simmer; `get` it out when it is done.
 # Raw silk degums in one in about two hours. It holds at the boil and boils
 # down slowly, so it wants watching rather than leaving.
-class: /trade/textiles/thing/Copper
+class: /trade/textiles/thing/ScouringCopper
 data:
   shortDescription: copper
   keywords: [copper, pan, "copper pan", boiler]

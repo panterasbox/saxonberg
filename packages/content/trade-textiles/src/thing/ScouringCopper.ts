@@ -1,5 +1,5 @@
 /**
- * Copper — ⭐ a vessel you boil CLOTH in.
+ * ScouringCopper — ⭐ a vessel you boil CLOTH in.
  *
  * A wide copper pan on a fire, the dyer's and the laundress's oldest
  * tool: fill it with water, set it on the fire (`put copper on <the
@@ -35,7 +35,7 @@ import type { Containable } from '@saxonberg/server/mud/lib/spatial/Containable'
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
 import { FINISHING_MIXIN } from '../lib/Finishing';
 
-export default class Copper extends ThermalMixin(ContainerMixin(BulkableMixin(Good))) {
+export default class ScouringCopper extends ThermalMixin(ContainerMixin(BulkableMixin(Good))) {
   static fieldMeta: FieldMeta = {};
 
   /** The water's boiling point, or `null` when there is no liquid in it. */

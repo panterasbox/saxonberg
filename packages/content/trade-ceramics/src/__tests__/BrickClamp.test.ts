@@ -22,7 +22,7 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
 import BrickClamp from '../thing/BrickClamp';
-import Brick from '../thing/Brick';
+import Brick from '@saxonberg/server/mud/platform/thing/Brick';
 
 class Room extends Place {}
 

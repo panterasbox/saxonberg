@@ -2184,9 +2184,6 @@ importers:
       '@saxonberg/content-trade-milling':
         specifier: workspace:*
         version: link:../trade-milling
-      '@saxonberg/content-trade-quarrying':
-        specifier: workspace:*
-        version: link:../trade-quarrying
       '@saxonberg/content-trade-ranching':
         specifier: workspace:*
         version: link:../trade-ranching

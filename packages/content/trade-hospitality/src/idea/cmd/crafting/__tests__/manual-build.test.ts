@@ -40,7 +40,7 @@ import { ContainerMixin } from "@saxonberg/server/mud/lib/spatial/Container";
 import { ContainableMixin } from "@saxonberg/server/mud/lib/spatial/Containable";
 import GradedReceptacle from "@saxonberg/server/mud/platform/thing/GradedReceptacle";
 import CraftVessel from "@saxonberg/server/mud/platform/thing/CraftVessel";
-import CocktailShaker from "@saxonberg/server/mud/platform/thing/CocktailShaker";
+import CocktailShaker from "../../../../thing/CocktailShaker";
 import RecipeCatalogue from "@saxonberg/server/mud/platform/idea/RecipeCatalogue";
 import { rememberDisciplines } from "@saxonberg/server/mud/lib/advancement/__tests__/discipline-fixtures";
 import { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";

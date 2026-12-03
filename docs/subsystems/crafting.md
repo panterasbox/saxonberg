@@ -587,7 +587,7 @@ narrow on; a verb string on a request is a dispatch nobody can see. Now:
 | rive | `RivableMixin.rivePlanFor({actor, froe, into})` | `Bole`, `Billet` | forestry `rive` (`requires: RivableMixin`) |
 | butcher | `ButcherableMixin.butcherPlanFor(actor, lines)` — the carcass ledger; the default is the body with no ledger, spent at once | `Corpse` | cooking `butcher` |
 | groove · scrape |X (methods — one host) | water `IceSheet` | trade-ice |
-| scribe · snap · groze | `Sheet.scribePlan` · `snapPlan` · `grozePlan` (methods — one host) | glass `Sheet` | trade-glass |
+| scribe · snap · groze | `GlassSheet.scribePlan` · `snapPlan` · `grozePlan` (methods — one host) | glass `GlassSheet` | trade-glass |
 
 `CutRequest` carries `part` (a word naming part of the target — `cut hole`,
 `cut marked` on the ice underfoot), never the raw typed text. **The line:**
@@ -1213,9 +1213,9 @@ homed by what they *are*:
   libations, `getLong()` appends the verdict), `Menu`, `GradedReceptacle`
   (`BrandedMixin(GradedMixin(BulkableMixin(Good)))`) and over it
   `Package` (the stock vessel — [retail.md](./retail.md)), `Crate`,
-  `CocktailShaker` (the build vessel), `NeonSign`, `TipJar`. ⭐ A class
+  `NeonSign`, `TipJar`. ⭐ A class
   named for ONE trade's fixture ships in that trade's pack, not here —
-  `GlassRack` is hospitality's, `CookPot` cooking's, `SpiritBottle`
+  `GlassRack` and `CocktailShaker` (the build vessel) are hospitality's, `CookPot` cooking's, `SpiritBottle`
   and `Still` distilling's. See [content-packs.md](./content-packs.md) § *Where a class lives*.
 - **Singleton** → `obj/`: `RecipeCatalogue`.
 - **Recipes** live where the trade that introduces them lives (content

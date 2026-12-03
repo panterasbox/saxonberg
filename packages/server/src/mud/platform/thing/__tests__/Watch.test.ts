@@ -6,17 +6,17 @@
  * the watch resumes.
  */
 
-import "@saxonberg/server/test-bootstrap";
+import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Watch from '../thing/Watch';
-import { Reserve, type Reserved } from '@saxonberg/server/mud/lib/reserve/Reserved';
-import { Quantity } from '@saxonberg/server/mud/lib/quantity';
-import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import { Mixins } from '@saxonberg/server/mud/lib/mixin';
-import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import '@saxonberg/server/mud/platform/idea/WorldClockRegistry';
-import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import Watch from '../Watch';
+import { Reserve, type Reserved } from '../../../lib/reserve/Reserved';
+import { Quantity } from '../../../lib/quantity';
+import { MixinApi } from '../../../api/mixin';
+import { Mixins } from '../../../lib/mixin';
+import { WorldClockApi } from '../../../api/worldclock';
+import '../../idea/WorldClockRegistry';
+import { makeStuff } from '../../../lib/security/__tests__/test-setup';
+import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
 const SCALE = 12;
 let real = 0;

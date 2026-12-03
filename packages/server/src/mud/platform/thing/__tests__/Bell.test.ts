@@ -7,15 +7,15 @@
  *   - rung, it is loud by its mass (a great bell carries into the streets);
  *   - a flaw turns the note to a clank.
  */
-import '@saxonberg/server/test-bootstrap';
+import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach } from 'vitest';
 import Bell from '../Bell';
-import Metal from '@saxonberg/server/mud/platform/idea/material/Metal';
-import { StuffApi } from '@saxonberg/server/mud/api/stuff';
-import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import { Quantity } from '@saxonberg/server/mud/lib/quantity';
+import Metal from '../../idea/material/Metal';
+import { StuffApi } from '../../../api/stuff';
+import { MixinApi } from '../../../api/mixin';
+import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { Quantity } from '../../../lib/quantity';
 
 const BRONZE = '/stuff/idea/material/_bell/bronze';
 const PEWTER = '/stuff/idea/material/_bell/pewter';

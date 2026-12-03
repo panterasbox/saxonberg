@@ -1,6 +1,6 @@
 # A token blank (ceramics S16) — a little flat disc of soft metal, ready to
 # be struck on a die (`hammer blank on die`).
-class: /trade/smithing/thing/Stock
+class: /trade/smithing/thing/BarStock
 data:
   shortDescription: token blank
   keywords: [blank, "token blank", flan, disc]

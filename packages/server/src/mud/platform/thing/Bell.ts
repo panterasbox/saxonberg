@@ -15,14 +15,14 @@
  * walk carries into the next places. A crack dulls it to a clank (M5).
  */
 
-import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import { CraftedMixin } from '@saxonberg/server/mud/lib/craft/Crafted';
-import { ThermalMixin } from '@saxonberg/server/mud/lib/thermal/Thermal';
-import { RingableMixin } from '@saxonberg/server/mud/lib/perception/Ringable';
-import { AudibleMixin } from '@saxonberg/server/mud/lib/perception/Audible';
-import { AppApi } from '@saxonberg/server/mud/api/app';
-import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import type { RingSound } from '@saxonberg/server/mud/lib/material/Integrity';
+import Good from '../../lib/stuff/Good';
+import { CraftedMixin } from '../../lib/craft/Crafted';
+import { ThermalMixin } from '../../lib/thermal/Thermal';
+import { RingableMixin } from '../../lib/perception/Ringable';
+import { AudibleMixin } from '../../lib/perception/Audible';
+import { AppApi } from '../../api/app';
+import { MixinApi } from '../../api/mixin';
+import type { RingSound } from '../../lib/material/Integrity';
 
 /** Bell bronze — the reference metal: hardness ÷ density, MPa per kg/m³. */
 const BELL_BRONZE_STIFFNESS = 250 / 8800;

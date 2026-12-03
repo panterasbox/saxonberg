@@ -10,7 +10,7 @@ import { CommandApi } from '@saxonberg/server/mud/api/command';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import Watch from '../../../thing/Watch';
+import Watch from '@saxonberg/server/mud/platform/thing/Watch';
 import Whistle from '../../../thing/Whistle';
 
 class Rock extends Good {}

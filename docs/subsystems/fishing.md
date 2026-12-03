@@ -192,7 +192,7 @@ room-level contribution hook is a finding for the sweep.
 deployment manifest — or `PackLogic` never discovers it).
 
 **The instrument affords the verb**, as class statics: `Rod` (`fish` /
-`reel` / `slack`, `environment` = whoever holds it), `Trap` (`lay` /
+`reel` / `slack`, `environment` = whoever holds it), `FishTrap` (`lay` /
 `pull` (`haul` until the underwater review — that word is logistics'), both axes; the pot and the net are rows of one class — numbers,
 never a `trapKind`), `Fish` (`release`). ⚠ `pull`, not `lift`: `lift`
 is the barbell's (`device/lift`, the nutrition build) and two views on

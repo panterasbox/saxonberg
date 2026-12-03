@@ -5,7 +5,7 @@
  * itself costs nothing — a clean score snaps clean (the loss chance is a
  * dial pinned at 0, a competence-priced failure rung is a follow-on).
  *
- * ⭐ I/O over the sheet's own cut (`Sheet.snapPlan` — a host
+ * ⭐ I/O over the sheet's own cut (`GlassSheet.snapPlan` — a host
  * method, one host; controller-liquidity D14): the panes are the sheet's to make, the words
  * this controller's.
  */
@@ -13,7 +13,7 @@
 import { ManualBuildController } from "@saxonberg/server/mud/platform/idea/cmd/crafting/ManualBuildController";
 import type { CommandContext, CommandModel } from "@saxonberg/server/mud/api/command";
 import type { MqlOneResult } from "@saxonberg/server/mud/api/mql";
-import Sheet, { type GlassCutRefusal } from "../../../thing/Sheet";
+import GlassSheet, { type GlassCutRefusal } from "../../../thing/GlassSheet";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 
@@ -25,7 +25,7 @@ export default class SnapController extends ManualBuildController<SnapModel> {
   async execute(model: SnapModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const sheet = model.sheet?.stuff ?? null;
-    if (!(sheet instanceof Sheet)) {
+    if (!(sheet instanceof GlassSheet)) {
       this.declineStep(context, Mml.compose`Snap what? You need a sheet of glass.`, "no-sheet");
       return;
     }

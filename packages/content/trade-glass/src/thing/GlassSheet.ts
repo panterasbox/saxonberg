@@ -1,5 +1,5 @@
 /**
- * Sheet — flat glass: a blown `cylinder` (scored, snapped and opened flat
+ * GlassSheet — flat glass: a blown `cylinder` (scored, snapped and opened flat
  * at the furnace) or the `pane` it becomes. `TintedMixin(AlloyedMixin(
  * Good))`: tinted by its iron like any glass, and scribable. Thin, so it
  * reads paler than a bottle of the same glass (`thicknessFactor` 0.5).
@@ -58,9 +58,9 @@ export type GlassCutPlan<F = undefined> = ActPlan<undefined, F, GlassCutRefusal>
 // ⭐ And it plans its own cold-bench cuts — METHODS, not a protocol: one host
 // each (controller-liquidity D14). `scribe`, `snap`, `groze` ask the sheet
 // what the cut does to it.
-const SheetBase = TintedMixin(AlloyedMixin(MeltableMixin(ThermalMixin(Good))));
+const GlassSheetBase = TintedMixin(AlloyedMixin(MeltableMixin(ThermalMixin(Good))));
 
-export default class Sheet extends SheetBase {
+export default class GlassSheet extends GlassSheetBase {
   // ⭐ A pane affords `glaze` to whoever holds it (environment = carrier).
   static commandContributions: CommandContributions = {
     environment: ["trade/glass/cmd/glass/glaze.yaml"],
@@ -129,7 +129,7 @@ export default class Sheet extends SheetBase {
       facts: undefined,
       onComplete: () => {
         this.setScribed(true);
-        Sheet.credit(actor);
+        GlassSheet.credit(actor);
         return { ok: true, facts: undefined };
       },
     };
@@ -148,7 +148,7 @@ export default class Sheet extends SheetBase {
         // capture), so the act finishes when they are recorded.
         const sheetName = this.getPresentation();
         await this.snapInTwo(actor);
-        Sheet.credit(actor);
+        GlassSheet.credit(actor);
         return { ok: true, facts: { sheetName } };
       },
     };
@@ -156,7 +156,7 @@ export default class Sheet extends SheetBase {
 
   /** ⭐ `groze` — the edge nibbled to a line; `grozeKg` comes away as dust. */
   public grozePlan(actor: Stuff): GlassCutPlan {
-    const off = Sheet.grozeKg();
+    const off = GlassSheet.grozeKg();
     return {
       ok: true,
       durationMs: 0,
@@ -166,7 +166,7 @@ export default class Sheet extends SheetBase {
         const left = Math.max(0, this.getMass().rawValue() - off);
         this.setMass(Quantity.of(left, "kg"));
         this.setGrozed(true);
-        Sheet.credit(actor);
+        GlassSheet.credit(actor);
         return { ok: true, facts: undefined };
       },
     };
@@ -181,7 +181,7 @@ export default class Sheet extends SheetBase {
   public flattenPlanAt(furnaces: readonly Stuff[], by: Stuff): ActPlan<undefined, undefined, FlattenRefusal> | FlattenRefusal {
     if (this.form !== "cylinder") return { ok: false, reason: "not-a-cylinder" };
     if (!this.scribed) return { ok: false, reason: "unscribed" };
-    const minK = Sheet.setting("glass.cold.flattenK", 900);
+    const minK = GlassSheet.setting("glass.cold.flattenK", 900);
     const hot = furnaces.some((f) => MixinApi.isBurner(f) && f.isLit() && f.getHeldTemperatureK() >= minK);
     if (!hot) return { ok: false, reason: "no-furnace" };
     return {
@@ -209,7 +209,7 @@ export default class Sheet extends SheetBase {
       : MixinApi.isContainer(by)
         ? (by as unknown as Stuff & Container)
         : null;
-    const pane = await StuffApi.clone<Sheet>(PANE_ROW, undefined, { madeFrom: self });
+    const pane = await StuffApi.clone<GlassSheet>(PANE_ROW, undefined, { madeFrom: self });
     pane.setMass(Quantity.of(this.getMass().rawValue(), "kg"));
     pane.setForm("pane");
     if (MixinApi.isComposition(pane) && alloying.length > 0) pane.setMakeup(alloying);
@@ -278,7 +278,7 @@ export default class Sheet extends SheetBase {
         ? (actor as unknown as Stuff & Container)
         : null;
     for (let i = 0; i < 2; i += 1) {
-      const p = await StuffApi.clone<Sheet>(PANE_ROW, undefined, { madeFrom: self });
+      const p = await StuffApi.clone<GlassSheet>(PANE_ROW, undefined, { madeFrom: self });
       p.setMass(Quantity.of(half, "kg"));
       p.setForm("pane");
       if (MixinApi.isComposition(p) && alloying.length > 0) p.setMakeup(alloying);

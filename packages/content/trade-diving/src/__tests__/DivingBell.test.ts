@@ -6,7 +6,7 @@
 
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import Bell from '../thing/Bell';
+import DivingBell from '../thing/DivingBell';
 import { Character } from '@saxonberg/server/mud/lib/character/Character';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { BiomeApi, type MediumRead } from '@saxonberg/server/mud/api/biome';
@@ -24,9 +24,9 @@ function at(depthM: number): MediumRead {
   return { tag: 'water', substance: 'water', immersed: true, atSurface: false, temperatureK: 285, depthM, waterRef: null };
 }
 
-function bell(): Bell {
+function bell(): DivingBell {
   return makeStuff(() => {
-    const b = new Bell();
+    const b = new DivingBell();
     b.airM3 = 1.5;
     b.setInteriorVolume(Quantity.of(1.5, 'm³'));
     b.setAtmosphere('air');

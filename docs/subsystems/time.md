@@ -595,7 +595,8 @@ mainspring runs down. That physics lives in
 (content packs wave 4b graduated it out of
 `world/terminus/eternal/university-avenue/` — the A23 verdict: a mixin is
 substrate wherever it happens to live, and any pack's clockwork may
-compose it). The concrete timepieces (`Watch`) stay locality content;
+compose it). The concrete timepiece (`Watch`) is the kernel's
+(`platform/thing/Watch`, thing-rows W3); its two verbs stay locality content;
 the only realistic mechanical timepiece is still that antique. The mixin folds
 `TimekeepingMixin` over `ReservedMixin` (a composing class is
 `isTimekeeping` and `isReserved` for free), re-defining the read with its
@@ -658,7 +659,7 @@ carries the static — `Watch.commandContributions` names both views on
 another pack composes the mixin for the gate and names its own pack's
 views. `lint:reachability` refuses the old state now.
 
-`Watch` (`.../university-avenue/Watch.ts`) is the concrete demonstrator —
+`Watch` (`platform/thing/Watch.ts`) is the concrete demonstrator —
 a brass hunter-cased pocket watch = `Sealable` (the lid; shut → dial
 hidden → `currentReading()` null) + `MechanicalMovement` + `Detailed`
 over `Thing`. It adds only the two lid-aware overrides.
@@ -685,7 +686,7 @@ physics.
 | `TimekeepingMixin` (+ `Timekeeping`) | Mixin | `lib/time/Timekeeping.ts` |
 | `Time` | Named value-object | `lib/time/Time.ts` |
 | `MechanicalMovementMixin` (+ `MechanicalMovement`) | Mixin | `lib/time/MechanicalMovement.ts` (in `lib/time` since content packs wave 4b) |
-| `Watch` | Stuff (locality content) | `world/terminus/university-avenue/Watch.ts` |
+| `Watch` | Stuff (kernel; names the locality's two views) | `platform/thing/Watch.ts` |
 | `WindController` / `AdjustController` | Controller (locality content) | `world/terminus/university-avenue/idea/cmd/` |
 | `Analyze{Time,Sky}Controller`, `Measure{Shadow,Altitude}Controller` | Controller | `platform/idea/cmd/` |
 | `analyze` / `measure` subcommands | Command YAML | `cmd/perception/analyze.yaml`, `cmd/perception/measure.yaml` |

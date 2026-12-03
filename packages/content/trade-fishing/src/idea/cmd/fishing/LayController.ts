@@ -2,7 +2,7 @@
  * LayController — `lay <trap> [at <shore>]`: the trap goes from your
  * hand into the water, stamped with when, where and by whom.
  *
- * The trap lays itself (`Trap.layIn`) and fills with the reach's own
+ * The trap lays itself (`FishTrap.layIn`) and fills with the reach's own
  * water — what the shore draws here, else the reach's salinity says salt
  * or fresh (C13). This controller finds the reach and says it.
  *
@@ -17,7 +17,7 @@ import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { FishingController, FISHING_TOPIC } from './FishingController';
-import Trap, { type LayRefusal } from '../../../thing/Trap';
+import FishTrap, { type LayRefusal } from '../../../thing/FishTrap';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 
 interface LayModel extends CommandModel {
@@ -29,7 +29,7 @@ export default class LayController extends FishingController<LayModel> {
   async execute(model: LayModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const trap = model.trap?.stuff as Stuff | undefined;
-    if (!trap || !(trap instanceof Trap)) {
+    if (!trap || !(trap instanceof FishTrap)) {
       this.decline(context, "That isn't something you can set in the water.", 'not-a-trap');
       return;
     }

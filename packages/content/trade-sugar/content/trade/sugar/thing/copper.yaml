@@ -2,7 +2,7 @@
 # of beaten copper, open, set on the arch to boil. ⭐ What boils in it is
 # the kernel's plateau reading the liquor's own material; the copper's
 # grade (written by `temper` and `skim`) is what the strike arrow reads.
-class: /trade/sugar/thing/Copper
+class: /trade/sugar/thing/SugarCopper
 data:
   # What this vessel makes of its charge (load-on-use W8: content, not code).
   boilsTo: /trade/sugar/idea/material/raw-liquor

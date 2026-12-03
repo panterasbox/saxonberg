@@ -1,7 +1,7 @@
 # Fuller's earth — a soft greasy clay that drinks oil (cleanliness D25),
 # won from a seam inside the clay at Hill Quarry. The fuller's absorbent:
 # rubbed into a greasy coat and brushed out, it takes the grease with it.
-class: /trade/quarrying/thing/Lump
+class: /platform/thing/Lump
 data:
   keywords: [earth, fuller, "fuller's earth", lump, "lump of fuller's earth"]
   shortDescription: lump of fuller's earth

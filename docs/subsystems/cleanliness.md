@@ -31,7 +31,7 @@ and greasy* — never a number.
 
 Hosts: `Garment`, the body (per part, through `HygieneMixin`), the `Floor`
 twin, `Window`, `Furniture` (seats, beds, the `Tub`), `Lamp`, `Bandage`,
-`CraftVessel`, trade-cooking's `KitchenTool`, trade-medicine's
+`CraftVessel`, the kernel's `KitchenTool`, trade-medicine's
 `SurgicalKit` and `SutureKit`, `Rug`. ⛔ Not `Thing`, `Good`, `Tool` or
 `Receptacle`.
 

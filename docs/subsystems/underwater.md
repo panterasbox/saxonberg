@@ -472,7 +472,7 @@ Reused: `wear`/`remove`, `pump`, `drop`, `get`, `read`, `buy`, `shelf consign`,
 - **Dive tables** (a `Chart`) — the stops by band and bottom time; the
   stop is dwelling in a band.
 
-**The bell.** `Bell` = `AirPocketMixin(ExitableVessel)` (the water pack's
+**The bell.** `DivingBell` = `AirPocketMixin(ExitableVessel)` (the water pack's
 `lib/AirPocket`): an authored `airM3` of air at the surface, squeezed by
 Boyle to `airM3 / (1 + d/10)` with the water rising inside
 (`waterlineFraction`); every breather fouls it with CO₂ at a resting rate

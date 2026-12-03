@@ -13,7 +13,7 @@ import { join } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import RearingTray from '../thing/RearingTray';
-import HouseTray from '../thing/HouseTray';
+import KeptRearingTray from '../thing/KeptRearingTray';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 
 const PACK = fileURLToPath(new URL('../../', import.meta.url));
@@ -58,7 +58,7 @@ describe('trade-sericulture rows', () => {
   });
 
   it('⭐ D15 — a house tray persists its rearing', () => {
-    expect(MixinApi.hasMixin(HouseTray as never, 'PersistableMixin' as never)).toBe(true);
+    expect(MixinApi.hasMixin(KeptRearingTray as never, 'PersistableMixin' as never)).toBe(true);
     const persisted = new Set(MixinApi.getAllPersistentFields(RearingTray as never));
     for (const f of ['rearingState', '_strainPath', 'eggCount', 'lotGeneticMg', 'pebrineLoad', 'degreeDays', 'rearingStamp', 'fifthAgeSat', 'keeperPath']) {
       expect(persisted.has(f), f).toBe(true);

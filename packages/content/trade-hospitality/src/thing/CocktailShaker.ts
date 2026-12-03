@@ -13,9 +13,9 @@
  * no persistent fields over `Tool`.
  */
 
-import Good from "../../lib/stuff/Good";
-import { ToolMixin } from "../../lib/craft/Tool";
-import { ManualBuildMixin } from "../../lib/craft/ManualBuild";
+import Good from "@saxonberg/server/mud/lib/stuff/Good";
+import { ToolMixin } from "@saxonberg/server/mud/lib/craft/Tool";
+import { ManualBuildMixin } from "@saxonberg/server/mud/lib/craft/ManualBuild";
 
 const CocktailShakerBase = ManualBuildMixin(ToolMixin(Good));
 

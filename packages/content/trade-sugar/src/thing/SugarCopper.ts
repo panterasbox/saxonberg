@@ -77,7 +77,7 @@ export type SugarActResult =
 
 const VERBS = ['trade/sugar/cmd/sugar/temper.yaml', 'trade/sugar/cmd/sugar/skim.yaml'];
 
-export default class Copper extends ContainerMixin(Vat) {
+export default class SugarCopper extends ContainerMixin(Vat) {
   static fieldMeta: FieldMeta = {
     // The liquor a fresh charge of sugar boils into. Authored on the row, loaded with it (load-on-use W8:
     // a class's material is content, not a constant).

@@ -2,7 +2,7 @@
 # sand under the clay (`idea/deposit/valley-alluvium`). The brickmaker's
 # temper: a few shovels kneaded into fat clay open it, and it dries without
 # cracking (ceramics S3).
-class: /trade/quarrying/thing/Lump
+class: /platform/thing/Lump
 data:
   keywords: [sand, "river sand", load]
   shortDescription: load of river sand

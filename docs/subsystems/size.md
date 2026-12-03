@@ -77,7 +77,7 @@ word is the platform's (`/platform/shapes/rod`), a path any pack's
 (`shape: /trade/glass/shapes/cone`). ⚠ The field, the kind and the
 directory are `shape`, not `form`: the potter's `form` kind (the words an
 instrument makes — `mug`, `bottle`, `brick`, `lib/craft/FormSpec.ts`)
-owns `form`/`content/forms/`, and the glass pack's `Sheet`/`Gather` and
+owns `form`/`content/forms/`, and the glass pack's `GlassSheet`/`Gather` and
 `Construction` own `form`/`getForm()`. The class default is the
 static `defaultShape` — `block` on `Shaped`, `flexible` on `Garment`,
 `Line`, `Sack` and `Pack`, `sheet` on `Sheet`. A word with numbers behind

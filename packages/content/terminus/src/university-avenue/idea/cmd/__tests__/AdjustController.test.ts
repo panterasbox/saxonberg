@@ -8,7 +8,7 @@
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import AdjustController from '../AdjustController';
-import Watch from '../../../thing/Watch';
+import Watch from '@saxonberg/server/mud/platform/thing/Watch';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { CommandGiverMixin } from '@saxonberg/server/mud/lib/command/CommandGiver';

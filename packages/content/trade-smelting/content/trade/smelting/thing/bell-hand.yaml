@@ -2,7 +2,7 @@
 # it on a turned handle. ⭐ Its note follows from its size and its metal:
 # `ring bell` sounds a high, bright note across a room. The same shape
 # cast in pewter rings low and dull.
-class: /trade/smelting/thing/Bell
+class: /platform/thing/Bell
 data:
   shortDescription: hand bell
   keywords: [bell, "hand bell", handbell]

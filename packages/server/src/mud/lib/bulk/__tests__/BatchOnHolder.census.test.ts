@@ -13,7 +13,7 @@
  * - `CraftingLogic` — `vessel.stamp(` at the end of a by-hand build
  * - `Maturing` — `stampBatchMark`, `applyBatchGrade`, the `setGrade`
  *   witness and its `batchInputBand`
- * - trade-sugar `Copper` — `regrade`
+ * - trade-sugar `SugarCopper` — `regrade`
  * - `Mould.creditDrainings` — `into.setGrade(`
  * - trade-fuel `Ash.onPercolated` — `into.setGrade(`
  * - `Comminuting` — the sack's `setGradeBand` / `setMaker`
@@ -69,7 +69,7 @@ const SIGNATURES: readonly Signature[] = [
   { file: join(MUD, 'lib/maturation/Maturing.ts'), pattern: /\bstampBatchMark\s*\(/g },
   { file: join(MUD, 'lib/maturation/Maturing.ts'), pattern: /\bapplyBatchGrade\s*\(/g },
   { file: join(MUD, 'lib/maturation/Maturing.ts'), pattern: /\bbatchInputBand\b/g },
-  { file: join(PACKS, 'trade-sugar/src/thing/Copper.ts'), pattern: /\bregrade\s*\(/g },
+  { file: join(PACKS, 'trade-sugar/src/thing/SugarCopper.ts'), pattern: /\bregrade\s*\(/g },
   { file: join(MUD, 'lib/mould/Mould.ts'), pattern: /\binto\.setGrade\s*\(/g },
   { file: join(MUD, 'lib/mould/Mould.ts'), pattern: /\bbandsBelowFine\s*\(/g },
   { file: join(MUD, 'lib/mould/Mould.ts'), pattern: /\bcast\.setGrade\(mould\.getGrade\(\)\)/g },

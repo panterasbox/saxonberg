@@ -16,7 +16,7 @@
  * instrument in the sense the verb cares about, and which one is right is a
  * fact about the ground, not about the view.
  *
- * ⭐ Rows, not subclasses, for the variants: `trade-farming`'s `Spade`
+ * ⭐ Rows, not subclasses, for the variants: `trade-farming`'s `GardenSpade`
  * extends this one to add `plot` and `measure` (its own trade's surface),
  * and `trade-mining`'s shovel is a ROW on this class — *code is shared,
  * content is copied*. A shovel moves what you already broke and has a short

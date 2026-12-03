@@ -18,7 +18,7 @@
 # ⭐ It drifts and it is unset, like his — because a watch that keeps
 # perfect time has nothing to teach and nothing to `adjust`. The drift is
 # what makes the clock tower across the avenue worth walking to.
-class: /world/terminus/university-avenue/thing/Watch
+class: /platform/thing/Watch
 data:
   shortDescription: plain brass pocket-watch
   keywords: [watch, pocketwatch, "pocket watch", brass, hunter, pocket-watch]

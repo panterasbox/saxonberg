@@ -23,7 +23,7 @@ D19), afforded by the reel.
   feeding as a soft limit, moults, wandering and the spin; the seeded
   disease nothing reports; three heft stacks and frass at the end.
 - `src/thing/RearingTray.ts` — the host. Adopts an egg lot on `put`,
-  reads the worms in words on `look`. `HouseTray` is the persistable,
+  reads the worms in words on `look`. `KeptRearingTray` is the persistable,
   singleton fixture a silk house props.
 - `src/thing/EggLot.ts` — strain, where and when; the winter a one-brood
   race needs; the spoiler load.

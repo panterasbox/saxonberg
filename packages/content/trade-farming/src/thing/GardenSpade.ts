@@ -1,5 +1,5 @@
 /**
- * Spade — the farming trade's own digging tool, and ⭐ **the instrument
+ * GardenSpade — the farming trade's own digging tool, and ⭐ **the instrument
  * that affords the whole ground-work surface**.
  *
  * A verb affordance is a STATIC ON A CLASS (a row's
@@ -23,7 +23,7 @@
 import KernelSpade from '@saxonberg/server/mud/platform/thing/Spade';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 
-export default class Spade extends KernelSpade {
+export default class GardenSpade extends KernelSpade {
   /**
    * ⭐ A spade in your hands affords `dig`, re-listed beside the kernel's
    * (see below).

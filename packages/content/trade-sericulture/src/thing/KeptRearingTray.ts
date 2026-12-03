@@ -1,5 +1,5 @@
 /**
- * HouseTray — a rearing tray that is a FIXTURE of a silk house: one row,
+ * KeptRearingTray — a rearing tray that is a FIXTURE of a silk house: one row,
  * one tray, and ⭐ a rearing that survives a restart.
  *
  * A tray a player buys is a chattel good and rides its owner's estate
@@ -13,6 +13,6 @@ import { PersistableMixin } from '@saxonberg/server/mud/lib/persistence/Persista
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import RearingTray from './RearingTray';
 
-export default class HouseTray extends PersistableMixin(SingletonMixin(RearingTray)) {
+export default class KeptRearingTray extends PersistableMixin(SingletonMixin(RearingTray)) {
   static fieldMeta: FieldMeta = {};
 }

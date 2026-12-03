@@ -1,5 +1,5 @@
 /**
- * Conduit — the instanceable coupling. Substrate lives in
+ * ManaConduit — the instanceable coupling. Substrate lives in
  * `lib/magic/Conduit`; this is what a template's `class:` names.
  *
  * A tool, not a magic item in the D5 sense: it stores no energy, holds
@@ -14,6 +14,6 @@ import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
 // `Durable`: a conduit is a tool and tools wear — the shipped condition
 // axis, not a second clock of its own (the resource the implements
 // slate exists to avoid).
-const ConduitBase = DurableMixin(ConduitMixin(Good));
+const ManaConduitBase = DurableMixin(ConduitMixin(Good));
 
-export default class Conduit extends ConduitBase {}
+export default class ManaConduit extends ManaConduitBase {}

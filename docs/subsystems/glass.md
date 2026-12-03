@@ -46,12 +46,12 @@ second glasshouse is rows.
 
 ⭐ **The cold bench is three acts on the sheet, not a `cut` mode**
 (controller-liquidity D14, W6). `scribe`/`snap`/`groze` each ask one host
-method — `Sheet.scribePlan`/`snapPlan`/`grozePlan`, the reasons and types in
+method — `GlassSheet.scribePlan`/`snapPlan`/`grozePlan`, the reasons and types in
 the host's file — and the kernel `cut` no longer carries a glass key. The hot
 work is the same shape (W12): `crack` asks `Gather.crackPlan`, `reheat`
-`Gather.reheatPlanAt`, `flatten` `Sheet.flattenPlanAt`, and `glaze` refuses
+`Gather.reheatPlanAt`, `flatten` `GlassSheet.flattenPlanAt`, and `glaze` refuses
 on `Window.canGlaze` (a window already glazed is refused, not overwritten —
-C14) before `Sheet.glazeInto` writes it.
+C14) before `GlassSheet.glazeInto` writes it.
 
 ## Colour is a grade, never a choice (the firewall)
 
