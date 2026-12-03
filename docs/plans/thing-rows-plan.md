@@ -869,6 +869,14 @@ above, the kinds as `(row)`, and under fold-defaults `open: false` and the censu
 
 ### W5 — fire and light (B)
 
+**✅ Done afbdedd2d6 · a86010a7a5 · 0838a1273f · 2e961e6239 · a0a1fe474b** (W4 follow-up a171aaa429: the grave is a `Vessel`).
+Hob, Fuel (+ the `firewood` kind; every former firewood row and the two minerals seed `dryness: 1`, the no-water
+state they lit from), lanterns (+ the `lantern` kind, which also carries the mass, color temperature and details all
+ten inherited from the sconce row — and the six that read in the sconce's words restate them, D8), the copper (20 kg
+oak, 3 kW, 330 K). Decided: `Campfire` keeps `lit = true` over the cold `Brazier`; `lint:light-sources` (g)/(h) skip
+kinds and (h) reads the class's `maxBurnPowerW` literal; charcoal gains a fuel reserve (else *not flammable*).
+Surprise: the wiki spoiler snapshot had been stale since W3 (`Brick.clampPosition`).
+
 *D7, D12, D13, D14.* In this order, each a commit:
 
 1. **`Hob`** and the re-seated `Oven`, `Hearth`, `Campfire`, `Train`; `SmeltingFurnace` over the `Firebox`
