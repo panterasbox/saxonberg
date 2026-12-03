@@ -685,6 +685,17 @@ reader, dial, literal and raw render in the census; the eight `*Minor` rows; the
 sweep (~150 files assert amounts — mechanical). No parser changes what it accepts.
 *Acceptance:* `lint:family`; `test:near` + the touched packs' vitest; the hundredth drive's ten steps.
 *Commit:* `feat(currency): money is stored in hundredths of a zorkmid`.
+✅ **Done — `aa0c31677d`, `c57c6f19a5`, `0ebc224336`, `6e84ede153` (the pilot's fee).** Build notes:
+`renderMinor` shows two decimals only with a fraction; `Coinage.cashTotal` rounds half up and the main payee
+absorbs it; `BankingApi.money` is pure arithmetic in the Api (no Logic forward), accepts hundredths, throws finer.
+Position, `prices`, App listing prices stay authored in units and convert at each consumer, so `serialize()`
+round-trips. **Kept as shipped** (nothing else perceivable may change): the App listing's `10z` form, the shelf
+slate's bare number, the TPA board's `⊙N`. **Changed on purpose** (computed amounts are now exact): the
+Exchange split on a 10z app is 7.50/1.25/1.25, the TPA network fee on a 15z fare 3.25, a 14z consignment's
+commission 2.10. The job board said `credits`; it now says `N zorkmids` through `Money.render` (the census
+named those controllers). **New substrate:** a `money` prose filter (the only way a paper template renders
+money; prose.md). ⚠ `documents` is kept across the nightly reset, so an old warehouse-receipt paper's
+`feeMinorPerKg` reads at 1/100 — dev data only; no migration written.
 
 **W1 — the source protocol; the grid reads watts; the feeders move.** D1, D3, D16 (intertie), D17. Kernel
 `PowerSource.ts`, `Mixins`, `MixinApi`; water `HydroStation` + the aqueduct row's class; `ControlStructure`
