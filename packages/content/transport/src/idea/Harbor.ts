@@ -454,10 +454,9 @@ export default class Harbor extends RegistrarMixin(SingletonMixin(Idea)) {
     if (r.sinceS === null || this.exempt.includes(r.ship)) return 0;
     const end = r.leftAtS ?? nowS;
     if (end <= r.paidThroughS) return 0;
-    // The posted rate is whole zorkmids; the dues are exact to the hundredth (D14).
-    return Math.round(
-      Math.ceil((end - r.paidThroughS) / DAY_S) * r.lengthM * BankingApi.money(this.rates.duesPerMeterPerDay).minor,
-    );
+    // The posted rate is whole zorkmids; the dues are minor, rounded up to
+    // the hundredth where they are summed (D14).
+    return Math.ceil((end - r.paidThroughS) / DAY_S) * r.lengthM * BankingApi.money(this.rates.duesPerMeterPerDay).minor;
   }
 
   /** Her dues are paid now: the days owed are stamped paid on the book. */
@@ -574,7 +573,7 @@ export default class Harbor extends RegistrarMixin(SingletonMixin(Idea)) {
       return `There is no room for her at ${quayName}: ${Math.max(0, Math.round(room))} m is free and she is ${Math.round(lengthOf(s))} m.`;
     }
     const owed = this.duesOwedIn(book, handle, nowS);
-    if (owed > 0) return `She owes ${owed} in dues; no berth is given her until they are paid.`;
+    if (owed > 0) return `She owes ${Money.of(owed, BankingApi.compactCurrency()).render()} in dues; no berth is given her until they are paid.`;
     const refused = this.assignIn(book, s, place, nowS);
     if (refused !== null) return refused;
     const answer: HailAnswer = { kind: 'quay', quay: place, words: await this.berthWords(place) };

@@ -105,7 +105,7 @@ describe('buy — a boat sold where she lies', () => {
     const ctx = await buy(stock);
     expect(rejection(ctx)).toBeNull();
     expect(settle).toHaveBeenCalledTimes(1);
-    expect(settle.mock.calls[0]![1]).toBe(160);
+    expect(settle.mock.calls[0]![1]).toBe(16000); // a posted 160 z, settled in minor (the hundredth)
     expect(boat.stampedOwner()).toEqual({ kind: 'player', templatePath: '/platform/agent/Avatar/ann' });
     expect(boat.getContainer()).toBe(landing);
     expect(boat.followCustody).toHaveBeenCalled();

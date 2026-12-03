@@ -68,9 +68,21 @@ interface CurrencyRecord {
   plural: string;         // render, plural
   issuer: string;         // the institution that mints it
   governorOffice: string; // whose holder may mint it
+  minorPerUnit: number;   // 100 — the zorkmid is stored in hundredths
   denominations: readonly { value: number; massKg: number; label?: string }[];
 }
 ```
+
+⭐ **The hundredth (D14, power-utility W0).** Every ledger amount is integer
+**minor units — hundredths of a zorkmid**; `minorPerUnit` is a scale within
+the one currency (its own unnamed subunit), never a rate to another. An
+**authored or typed amount is whole zorkmids** and converts once, at its
+reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
+already holds minor. A coin's `denomination` stays its face in whole units
+(`faceValueOf` answers in minor). `Money.render()` shows a fraction only
+when there is one — *3 zorkmids*, *2.06 zorkmids*. **Cash is whole
+zorkmids**: a cash total rounds to the nearest one (`Coinage.cashTotal`), a
+card pays exact; nothing below a hundredth is ever stored.
 
 A registry because `Currency.faceValueOf` sits on the hot path of
 `Coin.getMass()` and the scope-walk keyword getter and **throws** rather

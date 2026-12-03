@@ -13,7 +13,7 @@ import CollectController from '../CollectController';
 import TipJar from '../../../../thing/TipJar';
 import Coin from '../../../../thing/Coin';
 import { EmploymentApi, type BusinessStuff } from '../../../../../api/employment';
-import { BankingApi, Money } from '../../../../../api/banking';
+import { BankingApi } from '../../../../../api/banking';
 import { EmployedMixin } from '../../../../../lib/employment/Employed';
 import { ContainerMixin } from '../../../../../lib/spatial/Container';
 import type { Container } from '../../../../../lib/spatial/Container';
@@ -265,7 +265,7 @@ describe('tips — the tip jar', () => {
     await asGiver(bartender, () => BankingApi.openAccount('goodkin', '', BankingApi.compactCurrency()));
     giveCoin(patron, 50);
     // Deposit isn't wired here; float the patron's account directly.
-    await BankingApi.mint(patronAcct, Money.of(50, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(patronAcct, BankingApi.money(50), "harness");
 
     await asGiver(patron, () =>
       ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new TipController()).execute({ amount: '9', eft: true } as never, ctx$)))(makeContext(patron, loc, 'tip')),
@@ -273,7 +273,7 @@ describe('tips — the tip jar', () => {
 
     const maraAcct = await BankingApi.primaryAccountIdOf(MARA);
     expect(maraAcct).not.toBeNull();
-    expect(BankingApi.balanceOf(maraAcct!).minor).toBe(9);
+    expect(BankingApi.balanceOf(maraAcct!).minor).toBe(900);
   });
 
   it('⭐ C46: short of coin, and only then, the tip falls through to the account transfer', async () => {
@@ -282,7 +282,7 @@ describe('tips — the tip jar', () => {
       BankingApi.openAccount('goodkin', '', BankingApi.compactCurrency()),
     );
     await asGiver(bartender, () => BankingApi.openAccount('goodkin', '', BankingApi.compactCurrency()));
-    await BankingApi.mint(patronAcct, Money.of(50, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(patronAcct, BankingApi.money(50), "harness");
     giveCoin(patron, 2);
 
     await asGiver(patron, () =>
@@ -292,6 +292,6 @@ describe('tips — the tip jar', () => {
     expect(coinIn(jar)).toBe(0);
     expect(coinIn(patron)).toBe(2);
     const maraAcct = await BankingApi.primaryAccountIdOf(MARA);
-    expect(BankingApi.balanceOf(maraAcct!).minor).toBe(7);
+    expect(BankingApi.balanceOf(maraAcct!).minor).toBe(700);
   });
 });

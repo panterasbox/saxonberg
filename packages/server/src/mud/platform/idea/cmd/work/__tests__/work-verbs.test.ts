@@ -22,7 +22,7 @@ import JobFulfillController from "../JobFulfillController";
 import { PersonaMixin } from "../../../../../lib/character/Persona";
 import JobBoard from "../../../../thing/JobBoard";
 import WalletApp from "../../../WalletApp";
-import { Currency, BankingApi, Money } from "../../../../../api/banking";
+import { Currency, BankingApi } from "../../../../../api/banking";
 import { ContractApi } from "../../../../../api/contract";
 import { CommandDefinition } from "../../../../../lib/command/CommandDefinition";
 import { MessageApi } from "../../../../../api/message";
@@ -164,7 +164,7 @@ describe("work verbs", () => {
         BankingApi.defaultCustodianBank(),
         "", BankingApi.compactCurrency()),
     );
-    await BankingApi.mint(acct, Money.of(100, BankingApi.compactCurrency()));
+    await BankingApi.mint(acct, BankingApi.money(100));
     // The courier is a player (the /platform/agent/Avatar/ namespace): players hold
     // their own accounts (never silently signed up at settle).
     await BankingApi.ensureVenueAccount(
@@ -233,7 +233,7 @@ describe("work verbs", () => {
       ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => job().execute({ subcommand: undefined } as never, ctx$)))(ctx(courier)),
     );
     expect(sent.join("\n")).toContain("deliver crate to bar");
-    expect(sent.join("\n")).toContain("25 credits");
+    expect(sent.join("\n")).toContain("25 zorkmids");
     // A second board elsewhere shows nothing.
     expect(await ContractApi.openGigsOn("/world/other/board")).toHaveLength(
       0,
@@ -421,7 +421,7 @@ describe("work verbs", () => {
 
   it("post --bounty escrows immediately", async () => {
     const id = await postGig({ bounty: true });
-    expect(BankingApi.escrowBalanceOf(id).minor).toBe(25);
+    expect(BankingApi.escrowBalanceOf(id).minor).toBe(2500);
   });
 
   it("claim → deliver → complete pays out through the verb path", async () => {
@@ -431,7 +431,7 @@ describe("work verbs", () => {
       TestHarnessApi.actAs(claimCtx.commandGiver, () => job().execute({ subcommand: "claim", id: id.slice(0, 8) } as never, claimCtx)),
     );
     expect(claimCtx.note).not.toHaveBeenCalled();
-    expect(BankingApi.escrowBalanceOf(id).minor).toBe(25);
+    expect(BankingApi.escrowBalanceOf(id).minor).toBe(2500);
 
     // Before delivery: complete refuses with the not-done prose.
     const early = ctx(courier);
@@ -449,7 +449,7 @@ describe("work verbs", () => {
     );
     expect(done.note).not.toHaveBeenCalled();
     const acct = await BankingApi.primaryAccountIdOf(COURIER);
-    expect(acct && BankingApi.balanceOf(acct).minor).toBe(25);
+    expect(acct && BankingApi.balanceOf(acct).minor).toBe(2500);
     expect((await ContractApi.contractById(id))?.state).toBe("settled");
   });
 

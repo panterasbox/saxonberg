@@ -206,10 +206,10 @@ describe('a hail is answered by the posted criteria, in order (P7)', () => {
     expect(await harbor.answerHail(hesper as unknown as Stuff, at(8))).toMatchObject({ kind: 'quay', quay: TOWN });
     await harbor.madeFast(hesper as unknown as Stuff, TOWN, at(9));
     await harbor.release(hesper as unknown as Stuff, at(9) + 2 * DAY + HOUR); // three days begun
-    expect(await harbor.duesOwedBy(hesper as unknown as Stuff, at(12) + 5 * DAY)).toBe(Math.ceil(3 * 30 * 0.25));
+    expect(await harbor.duesOwedBy(hesper as unknown as Stuff, at(12) + 5 * DAY)).toBe(3 * 30 * 25); // 22.50 zorkmids — exact to the hundredth (D14)
     const again = await harbor.answerHail(hesper as unknown as Stuff, at(12) + 5 * DAY);
     expect(again).toMatchObject({ kind: 'roads', criterion: 'dues' });
-    expect(again.words).toMatch(/owes 23 in dues/);
+    expect(again.words).toMatch(/owes 22\.50 zorkmids in dues/);
     await harbor.settleDues(hesper as unknown as Stuff, at(12) + 5 * DAY);
     expect(await harbor.duesOwedBy(hesper as unknown as Stuff, at(12) + 5 * DAY)).toBe(0);
     expect(await harbor.answerHail(hesper as unknown as Stuff, at(12) + 5 * DAY)).toMatchObject({ kind: 'quay', quay: TOWN });
@@ -221,8 +221,8 @@ describe('a hail is answered by the posted criteria, in order (P7)', () => {
     await harbor.madeFast(smack as unknown as Stuff, FISH, at(10));
     await harbor.madeFast(ferry as unknown as Stuff, TOWN, at(10));
     expect(await harbor.duesOwedBy(smack as unknown as Stuff, at(10))).toBe(0);
-    expect(await harbor.duesOwedBy(smack as unknown as Stuff, at(10) + 60)).toBe(3); // 1 day × 9 m × 0.25 = 2.25 → 3
-    expect(await harbor.duesOwedBy(smack as unknown as Stuff, at(10) + 24 * DAY)).toBe(54);
+    expect(await harbor.duesOwedBy(smack as unknown as Stuff, at(10) + 60)).toBe(225); // 1 day × 9 m × 0.25 = 2.25 zorkmids, exact (D14)
+    expect(await harbor.duesOwedBy(smack as unknown as Stuff, at(10) + 24 * DAY)).toBe(5400);
     expect(await harbor.duesOwedBy(ferry as unknown as Stuff, at(10) + 24 * DAY)).toBe(0);
   });
 });
@@ -299,10 +299,10 @@ describe('dues, clearance and the bills paid at the office (A2, P13)', () => {
     await harbor.madeFast(smack as unknown as Stuff, FISH, at(10));
     // She sleeps: nothing about her runs. The book alone says what she owes.
     fixtures.delete('/test/ships/smack');
-    expect(await harbor.duesOwedOn('/test/ships/smack', at(10) + 2 * DAY + HOUR)).toBe(Math.ceil(3 * 9 * 0.25));
+    expect(await harbor.duesOwedOn('/test/ships/smack', at(10) + 2 * DAY + HOUR)).toBe(3 * 9 * 25); // 6.75 zorkmids
     // Loaded again, her dues are what the book says.
     fixtures.set('/test/ships/smack', smack as unknown as Stuff);
-    expect(await harbor.duesOwedBy(smack as unknown as Stuff, at(10) + 2 * DAY + HOUR)).toBe(7);
+    expect(await harbor.duesOwedBy(smack as unknown as Stuff, at(10) + 2 * DAY + HOUR)).toBe(675);
   });
 
   it('⭐ clearance refuses her while she owes, citing the amount — and passes once paid', async () => {
@@ -310,14 +310,14 @@ describe('dues, clearance and the bills paid at the office (A2, P13)', () => {
     await harbor.madeFast(hesper as unknown as Stuff, TOWN, at(9));
     expect(await harbor.clearance(hesper as unknown as Stuff, at(9))).toBeNull();
     const held = await town.clearance(hesper as unknown as Stuff, at(9) + 2 * HOUR);
-    expect(held).toMatch(/owes 8 in harbor dues/);
+    expect(held).toMatch(/owes 7\.50 zorkmids in harbor dues/);
     expect(held).toMatch(/pay office/);
     expect(held).toMatch(/Anyone aboard may still go ashore/);
     // A bill she carries holds her too.
-    hesper.owe({ to: '/test/line/desk', amountMinor: 12, reason: "for the Hesper's charter" });
+    hesper.owe({ to: '/test/line/desk', amountMinor: 1200, reason: "for the Hesper's charter" });
     await harbor.settleDues(hesper as unknown as Stuff, at(9) + 2 * HOUR);
-    expect(await harbor.clearance(hesper as unknown as Stuff, at(9) + 3 * HOUR)).toMatch(/owes 12 on her bills/);
-    hesper.settleOwed({ to: '/test/line/desk', amountMinor: 12, reason: "for the Hesper's charter" });
+    expect(await harbor.clearance(hesper as unknown as Stuff, at(9) + 3 * HOUR)).toMatch(/owes 12 zorkmids on her bills/);
+    hesper.settleOwed({ to: '/test/line/desk', amountMinor: 1200, reason: "for the Hesper's charter" });
     expect(await harbor.clearance(hesper as unknown as Stuff, at(9) + 3 * HOUR)).toBeNull();
   });
 
@@ -335,7 +335,7 @@ describe('dues, clearance and the bills paid at the office (A2, P13)', () => {
     expect(await harbor.billsFor(stranger, at(9) + HOUR)).toEqual([]);
     const bills = await harbor.billsFor(master, at(9) + HOUR);
     expect(bills.map((b) => [b.to, b.amountMinor])).toEqual([
-      ['/test/port/office', 8],
+      ['/test/port/office', 750], // 7.50 zorkmids
       ['/test/line/desk', 12],
     ]);
     expect(bills[0]!.reason).toMatch(/harbor dues for the Hesper/);
@@ -362,7 +362,7 @@ describe('⭐ the charterer answers for her at the office (A3, P23)', () => {
     expect(await harbor.billsFor(stranger, at(9) + HOUR)).toEqual([]);
     const bills = await harbor.billsFor(charterer, at(9) + HOUR);
     expect(bills.map((b) => [b.to, b.amountMinor])).toEqual([
-      ['/test/port/office', 8],
+      ['/test/port/office', 750], // 7.50 zorkmids
       ['/test/line/desk', 6],
     ]);
     for (const b of bills) await harbor.onPaid(b, at(9) + HOUR);
@@ -415,7 +415,7 @@ describe('the harbormaster’s call — the NPC’s and no other (A2, P8, P11)',
     expect(await TestHarnessApi.actAs(by, () => harbor.assignBy(hesper, FISH, by, at(10)))).toMatch(/lies alongside .* already/);
     expect(await TestHarnessApi.actAs(by, () => harbor.sendToRoads(hesper, by, at(10)))).toMatch(/is not sent to the roads/);
     await harbor.release(hesper as unknown as Stuff, at(10)); // left owing a day
-    expect(await TestHarnessApi.actAs(by, () => harbor.assignBy(hesper, TOWN, by, at(11)))).toMatch(/owes 8 in dues/);
+    expect(await TestHarnessApi.actAs(by, () => harbor.assignBy(hesper, TOWN, by, at(11)))).toMatch(/owes 7\.50 zorkmids in dues/);
   });
 
   it('⭐ the roads: a ship sent there is named by the book and can be called in again', async () => {
@@ -483,6 +483,6 @@ describe('⭐ the berth book keeps the harbor’s record, filed; the harbor keep
     vi.spyOn(StuffApi, 'findByTemplatePath').mockImplementation(((p: string) => fixtures.get(p)) as never);
     const { WorldClockApi } = await import('@saxonberg/server/mud/api/worldclock');
     vi.spyOn(WorldClockApi, 'getNow').mockReturnValue({ rawValue: () => at(10) + DAY + HOUR } as never);
-    expect(book.pageLines().join('\n')).toMatch(/the Smack: alongside .*, 5 in dues owing\./);
+    expect(book.pageLines().join('\n')).toMatch(/the Smack: alongside .*, 4\.50 zorkmids in dues owing\./);
   });
 });

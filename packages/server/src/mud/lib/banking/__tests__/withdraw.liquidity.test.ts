@@ -98,16 +98,16 @@ describe("Withdraw — till-liquidity bound (AC#13)", () => {
     float.quantity = 50;
     ContainmentApi.move(float, bank as never);
     // ... and credit a larger balance with no further cash.
-    await BankingApi.mint(accountId, Money.of(1000, BankingApi.compactCurrency()));
+    await BankingApi.mint(accountId, BankingApi.money(1000));
 
-    expect(bank.getTillLiquidity().minor).toBe(50);
+    expect(bank.getTillLiquidity().minor).toBe(5000);
     // 50 is coverable; 51 is not (till bound, not balance).
-    await asOwner(alice, () => bank.withdraw(Money.of(50, BankingApi.compactCurrency())));
+    await asOwner(alice, () => bank.withdraw(BankingApi.money(50)));
     expect(bank.getTillLiquidity().minor).toBe(0);
-    expect(BankingApi.balanceOf(accountId).minor).toBe(950);
+    expect(BankingApi.balanceOf(accountId).minor).toBe(95000);
 
     await expect(
-      asOwner(alice, () => bank.withdraw(Money.of(1, BankingApi.compactCurrency())))
+      asOwner(alice, () => bank.withdraw(BankingApi.money(1)))
     ).rejects.toThrow(/till low/);
   });
 });

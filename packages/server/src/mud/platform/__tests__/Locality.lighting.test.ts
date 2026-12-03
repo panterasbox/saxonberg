@@ -72,10 +72,10 @@ function street(path: string, seniority: number): Street {
   return s;
 }
 
-/** Put `minor` in the treasury, and record every appropriation posted. */
-function treasuryHolding(minor: number): void {
+/** Put `units` whole zorkmids in the treasury (held in hundredths), and record every appropriation posted. */
+function treasuryHolding(units: number): void {
   vi.spyOn(BankingApi, 'treasuryAccountId').mockResolvedValue('treasury:test');
-  vi.spyOn(BankingApi, 'balanceOf').mockReturnValue(Money.of(minor, 'credit'));
+  vi.spyOn(BankingApi, 'balanceOf').mockReturnValue(Money.of(units * 100, 'credit'));
   vi.spyOn(BankingApi, 'appropriate').mockImplementation(
     async (to: string, amount: Money) => {
       appropriations.push({ to, amount });
@@ -109,7 +109,7 @@ describe('a funded night', () => {
     expect([...city.getLitStreets()]).toEqual([A, B, C]);
     expect(appropriations).toHaveLength(1);
     expect(appropriations[0]!.to).toBe(SUPPLIER);
-    expect(appropriations[0]!.amount.minor).toBe(12); // 3 × 4
+    expect(appropriations[0]!.amount.minor).toBe(1200); // 3 × 4 zorkmids, in hundredths
   });
 
   it('⭐ short: lights the SENIOR streets and pays only for those', async () => {
@@ -118,7 +118,7 @@ describe('a funded night', () => {
 
     expect([...city.getLitStreets()]).toEqual([A, B]);
     expect(city.isStreetLitTonight(C)).toBe(false);
-    expect(appropriations[0]!.amount.minor).toBe(8); // 2 × 4, not 12
+    expect(appropriations[0]!.amount.minor).toBe(800); // 2 × 4 zorkmids, not 12
   });
 
   it('⚠ broke: lights NOTHING and posts nothing — the failure mode, and the point', async () => {
@@ -267,7 +267,7 @@ describe('the locality treasury', () => {
     vi.spyOn(EmploymentApi, 'operatingAccountOf').mockResolvedValue(
       'acct:townbudget',
     );
-    vi.spyOn(BankingApi, 'balanceOf').mockReturnValue(Money.of(1000, 'credit'));
+    vi.spyOn(BankingApi, 'balanceOf').mockReturnValue(Money.of(100000, 'credit'));
     const appr = vi
       .spyOn(BankingApi, 'appropriate')
       .mockResolvedValue('tx:test');
