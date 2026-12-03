@@ -373,7 +373,14 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   `seatLabel()`, the same words the log's court row uses — one read per case.
 - **D22 — The web words the rate itself** (W3): `/rates` serves the seat and two counts (a frozen projection), and
   `ModerationLog.tsx` writes *a constable — 12 acts taken to court · 3 reversed or changed* with the row's plural rule
-  (*1 act*). The rates list has no heading — the surface gives none.
+  (*1 act*). The rates list has no heading — the surface gives none.- **D23 — The ticker names the accused only once contested** (W4, G3): a filed case decided on the record reads
+  *a player* on the ticker (`COURT · case 9 · a player · …`) — the overlay is public, and nobody contested.
+- **D24 — Court Day's statement is the statement's first line, whole** (W4): the server sends it uncut; the overlay's
+  row ends in an ellipsis where the lower third runs out (the screen's *"…him…"*), never a server-side cut. A
+  verdict's poke is sent on every verdict; the feed re-pushes only when Court Day moved. A vote on a jury's poll emits
+  nothing (its tally is hidden — nothing anyone sees moved).
+- **D25 — The two panels show at most three rows each** (W4): the lower third is one fixed height; a fourth contested
+  case or open poll waits for a row to leave. Weights and turns follow the neighbors (Court Day 2 · 20 s, poll 2 · 18 s).
 
 ---
 
@@ -590,6 +597,15 @@ Ruling G5.
 - **Acceptance:** drive steps 6 (ticker half) and 13 on the feed in the wire file; `broadcast-ready` and
   `stream-arrival` wire files green.
 - **Commit:** `feat(court): Court Day and polls on the overlay, the verdict on the ticker`.
+
+**✅ done (W4 — `b5b5623187`).** `Events.CourtVerdict`/`CourtDayChanged` (only `CourtLogic`) and `PollChanged { host }`
+(only `PollLogic`), each gated by module id (`<module>#<Class>` — a named export); `CourtApi.courtDay()`,
+`PollApi.onAir(host)`; the union `StreamEventEnvelope`, `StreamCourtDay`/`StreamCourtCase`, `StreamPoll`,
+`StreamShow.court`/`.polls`; the feed pulls both at connect and re-pulls on the pokes; Rodney's `feedWith` fold, the
+`court-day`/`poll` renderers. Step 13 and step 6's ticker half written (D14), not run. Beyond the plan: D23–D25;
+Rodney had no test runner — it gained `vitest` + `jsdom` (devDependencies) and `vitest.config.ts` (the
+`virtual:repo-stats` module stubbed). ⚠ In this shell `NODE_OPTIONS` carries VS Code's js-debug bootloader, which
+hangs every `tsx` script (`lint:*`, `test:near`) at 0% CPU: run them with `NODE_OPTIONS=`.
 
 ### W5 — the drive, the walk, help and docs
 
