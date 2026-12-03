@@ -278,6 +278,15 @@ defaults from every literal initializer and cut the valley-gold silkworm's `mean
 the `kg` marshaller row's `unit` and a trap kit's `trapTemplate` — found by the tests that read them and the finalize
 audit; `lint:row-repeats` now excludes all four kinds.
 
+### P19. When a new piece copies a precedent's shape, does the precedent's reason for that shape hold here?
+
+Copying the nearest pattern is right (consistency beats cleverness), but a shape was chosen for a reason, and a
+copy without the reason can be a split that buys nothing. For each piece shaped "like X", name the reason X has that
+shape and show it holds here; if it doesn't, the copy is an extra object, a pointer field and a lookup. *Evidence:* the
+Exchange build !742 copied the TPA's split into a `Business` plus a works object. The TPA's nodes really are separate
+things placed in the world; the Exchange's works were its own state, so the works object held one field pointing back
+at the Business, and review merged them. The owner: *"why not just one object for all of it?"*
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?

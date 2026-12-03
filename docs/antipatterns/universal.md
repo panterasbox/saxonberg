@@ -1180,3 +1180,39 @@ joint's or an operation's `competence` + `difficulty`, a host kind's
 `exercises:`) and `actor.recordExercise(Exercise.from(path, row), {
 outcome })`. A failure is credited too. `lint:discipline-by-name` holds the
 legacy count falling. See [advancement.md](../subsystems/advancement.md).
+
+## An error from after a side effect reworded as "nothing happened"
+> **ap** · reach `universal` · guard `judgment` · caught `review` · live
+> **Rule:** Don't catch everything around an act that moves money (or any irreversible side effect) and report "nothing was charged". Catch only the refusals raised before it posts; let anything after propagate. A charge made on X's behalf asserts the actor is X.
+
+A settlement posts all its legs or none, so a refusal raised *before* posting means nothing moved, and saying so is
+honest. But the same `try` often also wraps what follows: the license granted, the app installed, a creditor's
+repayment recorded. A failure there happens *after* the money moved, and a catch-all turns it into a false "nothing
+was charged". The player retries and pays twice. Separately, a settlement charges the **acting** body, so code that
+buys *for* a person must check that the actor is that person. Otherwise whoever is acting pays, or the charge fails
+at login when nobody is acting and is reported as a lapse.
+
+### BAD
+
+```ts
+try {
+  await works.sell(sale);      // posts the ledger…
+  licenses.grant(listing);     // …then this throws
+} catch {
+  return refused('app-unaffordable');   // "Nothing was charged" — false
+}
+```
+
+### GOOD
+
+```ts
+if (!this.canBeCharged()) return refusal;          // the actor is this person, with a carrier
+try { await works.sell(sale); }
+catch (err) { if (err instanceof Refusal) return err; throw err; }   // only pre-posting refusals
+licenses.grant(listing);                            // after posting: never re-worded
+```
+
+*Evidence:* the Exchange build !742's independent `/finalize` audit, after review and a green drive. It found the
+catch-all in `HasLine.install` and `renewDue`, a renewal charged to whoever was acting (or failing at login as a false
+"lapsed"), and an overlapping-renewal double charge. All were fixed, with a test that goes red without the fix.
+
