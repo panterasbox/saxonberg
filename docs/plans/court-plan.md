@@ -337,6 +337,10 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   (`GET /api/moderation/rates`), so the frozen `PublicModerationRow[]` response keeps its shape.
 - **D13 — Categories**: `court` is `civics` (courts-slate Part 5 rules it: the fiction's court later is the same verb);
   `poll` is `stream` (go-live § 12; its openers are the show's).
+- **D14 — The drive is written per wave and run once, at code-complete (W5)** (the orchestrator, W0): a cold boot here
+  costs 15–27 minutes, so each wave adds its steps to `court.dirty.wire.test.ts` and typechecks it, and W5 runs the
+  whole file once (B2: every checkpoint made to fail once then). A wave's acceptance line below is therefore *written
+  and typechecked*, not *green*, until W5.
 
 ---
 
@@ -441,6 +445,18 @@ lapses on the record. Implements D1–D6 and rulings G1, G3, G4.
   reconcile under the sanction clock.
 - **Acceptance:** drive steps 1, 2, 14 and the lapse half of 9 pass in `court.dirty.wire.test.ts`.
 - **Commit:** `feat(court): the case — filed in the act that holds, read on the docket, lapsed on the record`.
+
+**✅ done (W0).** The case record, `CourtApi.file`/`docket`/`caseOf`, the lapse on read, `--propose` on `mod mute|ban`,
+the court's `court` row folded by `Sanction` (class, level → realm node), `holdFacts`/`enterCourt`, `avatarsOfUser`;
+drive steps 1, 2, 14 and 9's lapse half written (D14), not run. Beyond the plan: `holdFacts(entry, { evidence })` cuts
+evidence only at filing; `caseOf` takes the typed word (a non-number is refused in the logic); `file` on an entry that
+has a case answers that case (D5's rule), and refuses anything but a hold in force with `court-not-your-hold` (its row
+landed here, not W2); `file` returns the proposal's words for the seat's second line, and `CourtLogic` keeps a private
+copy of `Sanction`'s span words (a static on `Sanction` would raise `lint:lib-statics`); the filed and lapsed notices
+are delivered **at once** to live bodies here (step 2 needs it) — the owed-at-sign-in read stays W2's; `court` joins
+`SLEEP_MIND_VERBS` (civics is not sleep-exempt; `office`/`government`/`title` are there); a `CourtControllerBase`
+words a multi-line answer row by row. Unknown case → the shipped `no-such-name` row (*There is no case called '9'.*)
+— the transcript has no line for it.
 
 ### W1 — polls
 
