@@ -373,6 +373,28 @@ reissue).
   for the payee and the *payer's* side of that same leg reads as **`cogs`**
   in `profitAndLossImpl` — one row, two readings, nothing new stamped.
   `house pnl` at the bar shows income, wages, tax and cost of goods.
+- ⭐ **Power is a `utility` line** (power-utility S12, 2026-12). The power
+  bill is a house paying its supplier, so it rides **`payTerms`** with a
+  category: `payTerms(from, to, amount, memo, category = 'terms',
+  payeeMemo?)` — `terms` (the default, which the rung-1 gate counts exactly
+  as before) or **`utility`**: a premises paying its power utility, the
+  demand-response credit back, arrears collected, and a utility paying a
+  source in another pen. An intertie's imports are `drain`ed under
+  `utility` too (`drain` takes an optional category; `other` by default),
+  so a utility's `house pnl` shows what its power cost it. See
+  [energy.md](./energy.md).
+  - **A leg may read differently from each side.** `payeeMemo` is the note
+    as the payee reads the leg; `LedgerEntry.memoFor(account)` answers the
+    payee's wording on the receiving side and `memo` otherwise. So one leg
+    is *Terminus Power: 12.4 kWh at the general store* on the customer's
+    `bank statement` and *power: 12.4 kWh at the general store* in the
+    utility's books. `LedgerEntry.bookLineFor(account)` renders the signed
+    book line (`+2.06  power: 12.4 kWh at the general store`).
+  - **`BankingApi.latestDayOf(account, category)`** — the account's legs on
+    one P&L line from the game day of its latest such leg, oldest first:
+    the most recent settle. `house book` prints a utility's `power: …`
+    lines from it, under the operator's section, beside its **Receivables**
+    (arrears owed to it — [credit.md](./credit.md)).
 - **The credential reads the wallet needs** (libations): `BankingApi.
   ownerKeyOf(accountId)` (the account's recorded owner key — a player
   path or a Business path); `linkAccount(actor, id)` / `unlinkAccount(actor,

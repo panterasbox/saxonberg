@@ -263,6 +263,43 @@ planner is `<act>PlanFor(req)`, the target inside the request. (`cut`'s
 `Cuttable`/`CutPlanner` speak the same plan types; their detection is still
 by shape.)
 
+### ⭐ A platform verb over a pack's keeper — `power` (power-utility D15)
+
+The other way a platform verb reaches what a pack ships is the **`analyze` ↔
+`Reading` split**: the view and a dumb controller are the platform's, and
+the pack answers through a **kernel protocol** on a row the kernel finds by
+its branch. `analyze` asks a `Reading` row (`<root>/idea/reading/<channel>`);
+`power` asks a **`MeterKeeper`** row (`<root>/idea/meter/<kind>`). Use it
+when the verb must be **person-innate** — `power` works anywhere inside a
+premises you hold and refuses in the street (*There's no meter here.*) —
+because a pack verb is afforded only by a pack class, nothing a pack ships is
+innate, and a kernel class may never name a pack's view.
+
+- The view is `platform/cmd/energy/power.yaml`, conferred by `Persona`
+  through `self` beside `title`; one controller per subcommand
+  (`PowerController`, `PowerOrderController`, `PowerEnrollController`,
+  `PowerWithdrawController`, over `PowerControllerBase`).
+- `MeterKeeperMixin` (`lib/supply/MeterKeeper.ts`) declares four methods —
+  `meterFor`, `placeInOrder`, `enroll`, `withdraw` — each answering the
+  shipped outcome shape, `{ ok: true, facts }` or `{ ok: false, reason,
+  facts }`. A reading's facts are a plain-data `MeterView`, so the kernel
+  never imports the pack (the `SupplyReport` rule). The defaults refuse
+  `no-meter`.
+- The controller resolves the giver's place, asks `ReadingCatalogue.
+  meterKeeper('power')` (the roster, stood up on use — see
+  [instrumentation.md](./instrumentation.md)), calls **one** method, and
+  renders the answer or `return this.refuse(context, answer)`. With no
+  keeper installed the answer is `no-meter` — a **platform** reason row,
+  because it must word itself with no pack present; every other refusal is
+  the pack's row.
+- The keeper decides everything: whose meter it is (`AccessApi.canAtPath`
+  against the premises' title), what a word names (matched against the
+  meter's own lines, since a meter's appliances may stand in places that
+  are not loaded and MQL finds only runtime Stuff — so the appliance
+  argument is a plain `string`), whether a utility serves the premises.
+
+A gas or water meter would be a second keeper row and no new verb.
+
 ### `shape` (ceramics W4) — the same rung
 
 One act — forming a soft material into a form — promoted from `trade-glass`

@@ -17,11 +17,21 @@ help: |
   someone who doesn't hold the premises is told it isn't their meter, and
   outside any premises on a meter there is no meter to read.
 
+  On a premises with its own source, the meter names that source in place
+  of the feeder; with a backup, it says when the backup is carrying it.
+
   The rate follows what the last watt costs: the utility charges the
   marginal source's rate plus its margin, so it rises when a dearer source
   has to supply. Inside the utility's own pen the cost is shown and
   marked not billed; under a utility that makes power free there is no
   cost at all.
+
+  Across a pen, the utility bills each day's kWh at midnight from the
+  holder's account, each kWh at the rate when it was drawn, and nothing on
+  a day the premises drew nothing. A bill the account can't cover becomes
+  arrears: `power` shows what you owe, it is collected at the next
+  midnight your account can cover it, and until then the premises is shed
+  first when the feeder is short. You are never cut off for it.
 
   When a feeder is short, the utility sheds load until it fits: first the
   posted loads of enrolled premises — every one's first choice, then every
@@ -33,7 +43,9 @@ help: |
 
   `power order` lists your posted order. `power order <appliance>
   <place>` puts an appliance at that place (1 is first to go); `power
-  order <appliance> off` takes it out, so it is never shed alone.
+  order <appliance> off` takes it out, so it is never shed alone. A word
+  that names no appliance on the meter, or a place past the end of the
+  order or not a number, is refused and told why.
 
   `power enroll` opts the premises into the utility's demand response: it
   may switch off your posted loads, first choices first, when the feeder
@@ -41,7 +53,8 @@ help: |
   withdraw` opts out; from then on the premises is shed whole, in the
   utility's order, if it is shed at all. Nothing enrolls a premises by
   default, and your order and enrollment clear when the title changes
-  hands.
+  hands. A premises on its own source has no utility to enroll with: it
+  sheds its own posted order when that source runs short.
 examples:
   - cmd: power
     note: Read the meter of the premises you hold
@@ -88,8 +101,9 @@ subcommands:
     help: |
       When the feeder runs short, the utility may switch off your posted
       loads, first choices first, before it sheds any premises whole — and
-      it credits each kWh shed at the rate then in force. A premises on its
-      own source has no utility to enroll with.
+      it credits each kWh shed at the rate then in force. A premises
+      already enrolled is told so. A premises on its own source has no
+      utility to enroll with.
   withdraw:
     controller: /platform/idea/cmd/energy/PowerWithdrawController
     description: "Opt this premises out of the utility's demand response"
