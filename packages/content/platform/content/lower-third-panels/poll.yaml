@@ -1,0 +1,6 @@
+# An open poll — its question, its tallies (hidden until close for a jury)
+# and how to vote in game; on its host's own overlay, a jury's on a host's
+# in the jury pool; hidden when none is open (court G5).
+weight: 2
+seconds: 18
+when: poll

@@ -12,6 +12,12 @@
  *   - ⭐ two racing first votes of one account resolve to one ballot (the
  *     unique index's duplicate key, handled — never a silent catch).
  *
+ * W4 — on the overlay (D11, G5): `onAir` gives a host its own ordinary
+ * polls, and the juries only when that host is in the jury pool — an open
+ * jury's tally null there too (the property test); `PollChanged` is emitted
+ * by the logic itself on ask, vote and end, carrying the host (null for a
+ * jury), and never for a vote on a jury's poll.
+ *
  * ⚠ Paths are synthetic (`/test/**`): a kernel test must not name shipped
  * content (`lint:test-content`).
  */
@@ -24,6 +30,10 @@ import { StuffApi } from '../stuff';
 import { ExecutionContextApi } from '../execution-context';
 import { PlayerApi } from '../player';
 import { StreamApi } from '../stream';
+import { CompactApi } from '../compact';
+import { EventApi } from '../event';
+import { Events, type PollChangedEvent } from '../../lib/events';
+import EventRegistry from '../../platform/idea/EventRegistry';
 import { PollApi, type PollRow, type PollTotals } from '../poll';
 import { Refusal } from '../../lib/errors';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
@@ -31,7 +41,7 @@ import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { Document } from '../../lib/persistence/Document';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
-import type { Stuff } from '../../lib/stuff/Stuff';
+import { Stuff } from '../../lib/stuff/Stuff';
 import type { User } from '../../lib/identity/User';
 import ReasonCatalogue from '../../platform/idea/ReasonCatalogue';
 import { Mml } from '../mml';
@@ -167,6 +177,10 @@ beforeEach(() => {
   hosts = new Set([host, otherHost]);
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Voter) as never);
   vi.spyOn(StreamApi, 'programGate').mockImplementation(async (s) => (hosts.has(s as Voter) ? 'ok' : 'no-program'));
+  // The jury pool: the host's body, found by its playerId (onAir asks it).
+  vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (s) => s === host);
+  vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((pid: string) =>
+    [host, otherHost].find((v) => v.getPlayerId() === pid)) as never);
 });
 
 afterEach(() => {
@@ -330,7 +344,7 @@ describe("the clerk's advisory jury", () => {
     expect(await as(bea, () => PollApi.one(String(n)))).toMatchObject({ state: 'closed', tally: 'uphold 1 · lift 2 · vary 0' });
   });
 
-  it('⭐⭐ property: an OPEN jury poll’s tallies never leave PollLogic — not through list, one or totalsOf', async () => {
+  it('⭐⭐ property: an OPEN jury poll’s tallies never leave PollLogic — not through list, one, totalsOf or onAir', async () => {
     const accounts = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
     const voters = accounts.map((acct) => voter(`/test/agent/v-${acct}`, acct));
     await fc.assert(
@@ -343,6 +357,9 @@ describe("the clerk's advisory jury", () => {
           await as(host, () => PollApi.one(String(n))),
           await asCourt(() => PollApi.totalsOf(n)),
         ];
+        // ⭐ W4: the overlay of the host in the jury pool shows it — hidden too.
+        const aired = (await PollApi.onAir(host.getPlayerId())).filter((p) => p.poll === n);
+        expect(aired).toEqual([{ poll: n, question: 'Case 7 — uphold, lift, or vary?', jury: true, tally: null }]);
         expect(reads[0]).toMatchObject({ poll: n, jury: true, state: 'open', tally: null, numbered: null });
         expect(reads[1]).toMatchObject({ tally: null, numbered: null });
         expect(reads[3]).toBeNull();
@@ -366,6 +383,59 @@ describe('poll / poll <#> — the reads (G6)', () => {
     expect(rows.map((r) => r.poll)).toEqual([a, j]);
     expect(rows[1]).toMatchObject({ jury: true, case: 7, tally: null });
     expect(await as(bea, () => PollApi.one('12'))).toMatchObject({ reason: 'poll-no-such-poll', facts: { poll: '12' } });
+  });
+});
+
+describe('W4 — on the overlay (D11, G5)', () => {
+  it("⭐ onAir: a host's own polls on their own overlay only; the jury's only on a host in the jury pool", async () => {
+    const mine = await askHarbor(host);
+    const theirs = await askHarbor(otherHost);
+    const j = await asCourt(() => PollApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 7));
+    await as(dee, () => PollApi.vote(String(mine), '1'));
+    await as(dee, () => PollApi.vote(String(j), '2'));
+    expect(await PollApi.onAir(host.getPlayerId())).toEqual([
+      { poll: mine, question: 'What should we build next week?', jury: false, tally: 'harbor 1 · mill 0 · bridge 0' },
+      { poll: j, question: 'Case 7 — uphold, lift, or vary?', jury: true, tally: null },
+    ]);
+    // A second host: their own poll only — neither the founder's nor the jury's.
+    expect((await PollApi.onAir(otherHost.getPlayerId())).map((p) => p.poll)).toEqual([theirs]);
+    // Nobody resident: no jury, nothing of anyone else's.
+    expect(await PollApi.onAir('nobody-here')).toEqual([]);
+    await as(host, () => PollApi.end(String(mine)));
+    expect((await PollApi.onAir(host.getPlayerId())).map((p) => p.poll)).toEqual([j]);
+  });
+
+  it('⭐ P17: the logic itself tells the feed — ask, vote and end carry the host; a jury opens and closes with none, and its votes tell nothing', async () => {
+    const reg = await StuffApi.create(() => {
+      const r = new EventRegistry();
+      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      return r;
+    });
+    StuffApi.unregister(reg);
+    StuffApi.register(reg);
+    EventApi._setRegistryForTesting(reg);
+    const heard: PollChangedEvent[] = [];
+    EventApi.on<PollChangedEvent>(Events.PollChanged, (e) => {
+      heard.push(e);
+    });
+    const flush = async (): Promise<void> => {
+      for (let i = 0; i < 4; i++) await Promise.resolve();
+    };
+    try {
+      const n = await askHarbor(host);
+      await as(dee, () => PollApi.vote(String(n), '1'));
+      await as(host, () => PollApi.end(String(n)));
+      const j = await asCourt(() => PollApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 7));
+      await as(dee, () => PollApi.vote(String(j), '1'));
+      await asCourt(() => PollApi.endFor(j));
+      // A refused act tells nothing.
+      await as(bea, () => PollApi.ask('Best snack?', 'chips dip'));
+      await flush();
+      const pid = host.getPlayerId();
+      expect(heard).toEqual([{ host: pid }, { host: pid }, { host: pid }, { host: null }, { host: null }]);
+    } finally {
+      EventApi._clearAllForTesting();
+    }
   });
 });
 

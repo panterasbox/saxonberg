@@ -12,6 +12,10 @@ import { PersistApi } from '../../../api/persist';
 import { PlayerApi } from '../../../api/player';
 import { StreamApi } from '../../../api/stream';
 import { CommandLineApi } from '../../../api/command-line';
+import { CompactApi } from '../../../api/compact';
+import { EventApi } from '../../../api/event';
+import { Events, type PollChangedEvent } from '../../../lib/events';
+import type { StreamPoll } from '@saxonberg/types';
 import { Collections } from '../../../lib/persistence/Collections';
 import Poll, { POLL_MAX_ANSWERS, POLL_MIN_ANSWERS } from '../../../lib/poll/Poll';
 import Ballot from '../../../lib/poll/Ballot';
@@ -50,6 +54,32 @@ export class PollLogic extends ApiLogic {
     const rows: PollRow[] = [];
     for (const poll of open) rows.push(await this.rowOf(poll));
     return rows;
+  }
+
+  /**
+   * See {@link PollApi.onAir}. ⭐ G5: an ordinary poll on its host's own
+   * overlay only; an advisory jury's on the overlay of a host in the jury
+   * pool (asked of the host's body — not resident, not asked, not shown).
+   * Through {@link rowOf}, so an open jury's tallies stay null here too.
+   */
+  @CallSecurity(PollApiCallers)
+  public async onAir(hostPlayerId: string): Promise<StreamPoll[]> {
+    if (!PersistApi.isConnected()) return [];
+    const open = await Poll.find<Poll>({ closedAt: null }, { sort: { n: 1 } });
+    const own = open.filter((p) => !p.jury && p.host === hostPlayerId);
+    const juries = open.filter((p) => p.jury);
+    let holdsCourt = false;
+    if (juries.length > 0) {
+      const body = PlayerApi.findAvatarByPlayerId(hostPlayerId);
+      holdsCourt = body !== undefined && (await CompactApi.inJuryPool(body));
+    }
+    const shown = [...own, ...(holdsCourt ? juries : [])].sort((a, b) => a.n - b.n);
+    const out: StreamPoll[] = [];
+    for (const poll of shown) {
+      const row = await this.rowOf(poll);
+      out.push({ poll: row.poll, question: row.question, jury: row.jury, tally: row.tally });
+    }
+    return out;
   }
 
   /** See {@link PollApi.one}. */
@@ -113,6 +143,8 @@ export class PollLogic extends ApiLogic {
       await PersistApi.deleteMany(Collections.PollBallots, { poll: poll.n, voter: ballot.voter });
       return new Refusal('poll-closed', { poll: poll.n });
     }
+    // A live tally moved; a jury's is hidden, so its vote moves nothing anyone sees.
+    if (!poll.jury) this.pollMoved(poll);
     return { poll: poll.n };
   }
 
@@ -183,7 +215,18 @@ export class PollLogic extends ApiLogic {
     poll.totals = null;
     poll.salt = randomBytes(16).toString('hex');
     await poll.save();
+    this.pollMoved(poll);
     return poll;
+  }
+
+  /**
+   * ⭐ P17: a poll opened, took a vote or ended — told to the overlays that
+   * show it (its host's; a jury's, the jury pool's hosts'). Only this logic
+   * emits it.
+   */
+  private pollMoved(poll: Poll): void {
+    const changed: PollChangedEvent = { host: poll.host };
+    EventApi.emit(Events.PollChanged, changed);
   }
 
   /**
@@ -198,6 +241,7 @@ export class PollLogic extends ApiLogic {
     poll.totals = counts;
     await poll.save();
     await PersistApi.deleteMany(Collections.PollBallots, { poll: poll.n });
+    this.pollMoved(poll);
     return this.totalsFrom(poll, counts);
   }
 

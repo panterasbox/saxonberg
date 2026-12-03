@@ -1,0 +1,6 @@
+# Court Day — the contested cases by handle, the rule, the statement's first
+# line and the jury's advice once its poll closes; hidden when nothing is
+# contested (court D11).
+weight: 2
+seconds: 20
+when: court

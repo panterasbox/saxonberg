@@ -417,6 +417,13 @@ export class EventApi {
       // → event). The backend BroadcastFeed scopes it to the owning
       // channel's overlays.
       [Events.RelayRetracted]: EventApi.#emittableByModule('/platform/idea/StreamRelay'),
+      // The court's events are its own logic's (court P17): a verdict on the
+      // ticker and a Court Day poke come only from `CourtLogic`, a poll's
+      // poke only from `PollLogic`. Named by module id (a named export: `<module>#<Class>`) — importing either
+      // logic here would close a load cycle, as the relay's would.
+      [Events.CourtVerdict]: EventApi.#emittableByModule('/platform/idea/api/CourtLogic#CourtLogic'),
+      [Events.CourtDayChanged]: EventApi.#emittableByModule('/platform/idea/api/CourtLogic#CourtLogic'),
+      [Events.PollChanged]: EventApi.#emittableByModule('/platform/idea/api/PollLogic#PollLogic'),
       // Open emit — `ContractLogic`'s settle path is the only emitter,
       // and naming it here would import the logic singleton into this
       // module and form a load cycle (event → contract → ContractLogic →

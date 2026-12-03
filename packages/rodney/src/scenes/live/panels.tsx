@@ -11,7 +11,7 @@ import useGitLab, { GITLAB_PROJECT } from '../../hooks/useGitLab';
 import { palette } from '../../tokens/palette';
 import { FACE_STACKS } from '../../tokens/faces';
 import type { ShowProfile } from '../../show/profiles';
-import type { StreamPanelWhen } from '../../show/wire';
+import type { StreamCourtDay, StreamPanelWhen, StreamPoll } from '../../show/wire';
 
 /** Where people join — the live public host (docs/deployment.md). */
 export const JOIN_URL = 'https://mud.panterasbox.com';
@@ -127,6 +127,20 @@ export const PANELS: PanelRow[] = [
     seconds: 18,
     when: () => true,
     render: (show) => <FactPanel lastVerb={show.client?.lastVerb ?? null} />,
+  },
+  {
+    key: 'court-day',
+    weight: 2,
+    seconds: 20,
+    when: (show) => show.court !== null,
+    render: (show) => show.court && <CourtDayPanel court={show.court} />,
+  },
+  {
+    key: 'poll',
+    weight: 2,
+    seconds: 18,
+    when: (show) => show.polls.length > 0,
+    render: (show) => <PollPanel polls={show.polls} />,
   },
 ];
 
@@ -1018,6 +1032,83 @@ function CompactPanel() {
 
 
 
+/** The engraved-capitals label a court or poll row leads with. */
+const ROW_LABEL = {
+  fontFamily: FACE_STACKS.display,
+  fontWeight: 500,
+  fontSize: 22,
+  letterSpacing: '0.19em',
+  textTransform: 'uppercase',
+  color: palette.accent,
+  whiteSpace: 'nowrap',
+} as const;
+
+/** One line of a court or poll row: never wraps, an over-long line ends in an ellipsis. */
+const ROW_LINE = {
+  fontFamily: FACE_STACKS.chrome,
+  fontSize: 26,
+  lineHeight: 1.35,
+  color: palette.text.fg,
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+} as const;
+
+/**
+ * ⭐ Court Day (the court build; requirements § The screen) — the contested
+ * cases by handle, the rule, the statement's first line, and the jury's
+ * advice once its poll has closed (*jury: open* until then):
+ *
+ *   COURT DAY   Bea · rule 1 · "I was quoting the bill back at him…"   jury: open
+ */
+function CourtDayPanel({ court }: { court: StreamCourtDay }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', height: '100%', gap: 40 }}>
+      <div style={{ ...ROW_LABEL, flex: '0 0 auto' }}>Court Day</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {court.cases.slice(0, 3).map((c) => (
+          <div key={c.case} style={{ display: 'flex', alignItems: 'baseline', gap: 32 }}>
+            <div style={{ ...ROW_LINE, flex: 1, minWidth: 0 }}>
+              <span style={{ fontWeight: 600 }}>{c.who}</span>
+              <span style={{ color: palette.text.dim }}> · {c.rule}</span>
+              {c.statement !== null && <span style={{ color: palette.text.dim }}> · &ldquo;{c.statement}&rdquo;</span>}
+            </div>
+            <div style={{ ...ROW_LINE, flex: '0 0 auto', color: palette.text.dim }}>
+              jury: {c.advice ?? 'open'}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * ⭐ An open poll (the court build, G5; requirements § The screen) — its
+ * question, its tallies (*hidden until close* for a jury) and, for chat,
+ * how to vote in game:
+ *
+ *   POLL 4 · What should we build next week?  harbor 4 · mill 2 · bridge 1 — vote in game: poll vote 4 <#>
+ */
+function PollPanel({ polls }: { polls: StreamPoll[] }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', gap: 6 }}>
+      {polls.slice(0, 3).map((p) => (
+        <div key={p.poll} style={{ display: 'flex', alignItems: 'baseline', gap: 16, minWidth: 0 }}>
+          <span style={{ ...ROW_LABEL, flex: '0 0 auto' }}>Poll {p.poll}</span>
+          <div style={{ ...ROW_LINE, flex: 1, minWidth: 0 }}>
+            · {p.question}
+            <span style={{ color: palette.text.dim }}>
+              {'  '}
+              {p.tally ?? 'hidden until close'} — vote in game: <code>poll vote {p.poll} &lt;#&gt;</code>
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * The `when` vocabulary a game row names, evaluated against the show —
  * a closed table, mirroring the server's `STREAM_PANEL_WHENS`.
@@ -1029,6 +1120,8 @@ export const WHEN: Readonly<Record<StreamPanelWhen, (show: Show) => boolean>> = 
   community: (show) => show.community !== null,
   wiki: (show) => show.wikiOfDay !== null,
   client: (show) => show.client !== null,
+  court: (show) => show.court !== null,
+  poll: (show) => show.polls.length > 0,
 };
 
 /** A game row with no bespoke renderer: its title and body. */

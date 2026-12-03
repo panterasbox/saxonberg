@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ShowProfile } from '../show/profiles';
 import type { StreamFeed } from './useStreamState';
-import type { StreamPanelRow, StreamRotation } from '../show/wire';
+import type { StreamCourtDay, StreamPanelRow, StreamPoll, StreamRotation } from '../show/wire';
 import type { Platform } from '../scenes/shared/ServiceGlyph';
 
 /**
@@ -156,6 +156,10 @@ export interface Show {
   panels: StreamPanelRow[] | null;
   /** The controls card's steering: a pinned panel, panels skipped. */
   rotation: StreamRotation;
+  /** Court Day — the contested cases; null when none is (the panel sits out). */
+  court: StreamCourtDay | null;
+  /** The open polls this overlay shows — empty when none (the panel sits out). */
+  polls: StreamPoll[];
 }
 
 const EMPTY: Show = {
@@ -172,6 +176,8 @@ const EMPTY: Show = {
   client: null,
   panels: null,
   rotation: { pinned: null, skip: [] },
+  court: null,
+  polls: [],
 };
 
 /** The money is the channel's, so every profile's mock carries it. */
@@ -225,6 +231,7 @@ const MOCK_SAXONBERG: Show = {
     'World first — the first ingot smelted in Rejection, by Odo',
     'In the world — the clinic at Duncan Hall is open through the night',
     'World first — the first silk reeled at the Hearts Delight silk house',
+    'COURT · case 6 · Odo · ban from the plaza lifted',
   ],
   build: { at: Date.now() - 1.3 * 86_400_000 },
   money: MOCK_MONEY,
@@ -247,6 +254,17 @@ const MOCK_SAXONBERG: Show = {
   },
   panels: null,
   rotation: { pinned: null, skip: [] },
+  // The court requirements' screen: two contested cases, the founder's poll and the jury's.
+  court: {
+    cases: [
+      { case: 7, who: 'Bea', rule: 'rule 1', statement: 'I was quoting the bill back at him, read the line before it.', advice: null },
+      { case: 8, who: 'Iffy', rule: 'rule 2', statement: 'the ban was for the wrong person — that was my brother', advice: null },
+    ],
+  },
+  polls: [
+    { poll: 3, question: 'Case 7 — uphold, lift, or vary?', jury: true, tally: null },
+    { poll: 4, question: 'What should we build next week?', jury: false, tally: 'harbor 4 · mill 2 · bridge 1' },
+  ],
 };
 
 /** The ticker's welcome for a first arrival. */
@@ -277,7 +295,16 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
           lastVerb: s.client.lastVerb,
         }
       : null,
-    crawl: profile.crawl ? arrivals.map((a) => welcomeLine(a.name, a.fromStream)) : [],
+    // ⭐ The crawl in the order things happened: arrivals and the court's
+    // verdicts share the ticker's ids.
+    crawl: profile.crawl
+      ? [
+          ...arrivals.map((a) => ({ id: a.id, line: welcomeLine(a.name, a.fromStream) })),
+          ...feed.verdicts.map((v) => ({ id: v.id, line: v.line })),
+        ]
+          .sort((a, b) => a.id - b.id)
+          .map((t) => t.line)
+      : [],
     // New Saxonberg players are people the community card can name; the
     // platform tallies wait on the giving build's intake.
     community:
@@ -292,6 +319,8 @@ export function showFromFeed(feed: StreamFeed, profile: ShowProfile): Show | nul
         : null,
     panels: s.panels,
     rotation: s.rotation,
+    court: s.court ?? null,
+    polls: s.polls ?? [],
   };
 }
 

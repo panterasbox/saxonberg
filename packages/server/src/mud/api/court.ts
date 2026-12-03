@@ -36,6 +36,7 @@ import { PlayerApi } from './player';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { CourtLogic } from '../platform/idea/api/CourtLogic';
 import type { CaseState, Proposal } from '../lib/court/Case';
+import type { StreamCourtDay } from '@saxonberg/types';
 
 export type { CaseState, Proposal };
 
@@ -243,6 +244,18 @@ export class CourtApi {
    */
   public static reversalRates(): Promise<SeatRate[]> {
     return logic().reversalRates();
+  }
+
+  /**
+   * ⭐ The overlay's Court Day (D11): the contested cases, lowest first —
+   * the accused by handle (contesting is public), the rule, the statement's
+   * first line, and the jury's totals once its poll has closed. Never a
+   * filed, pleaded or closed case. Null when nothing is contested — the
+   * panel is absent. Lapses first (D6). Public, and read with nobody acting
+   * (the broadcast feed).
+   */
+  public static courtDay(): Promise<StreamCourtDay | null> {
+    return logic().courtDay();
   }
 
   /**

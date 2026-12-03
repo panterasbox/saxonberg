@@ -3485,7 +3485,9 @@ export type StreamPanelWhen =
   | "money"
   | "community"
   | "wiki"
-  | "client";
+  | "client"
+  | "court"
+  | "poll";
 
 export const STREAM_PANEL_WHENS: readonly StreamPanelWhen[] = [
   "always",
@@ -3494,7 +3496,48 @@ export const STREAM_PANEL_WHENS: readonly StreamPanelWhen[] = [
   "community",
   "wiki",
   "client",
+  "court",
+  "poll",
 ];
+
+/**
+ * ⭐ One contested case on the overlay's Court Day panel (the court build,
+ * D11): the accused by handle — contesting is public — the rule, the first
+ * line of the statement, and the advisory jury's totals once its poll has
+ * closed (null while it is open: the overlay reads *jury: open*). Never a
+ * pleaded or a plain hold's case, never evidence, never an account.
+ */
+export interface StreamCourtCase {
+  case: number;
+  /** The accused's handle. */
+  who: string;
+  /** `rule 1`, or `uncited`. */
+  rule: string;
+  /** The statement's first line; null when the case was contested with none (an adopted appeal). */
+  statement: string | null;
+  /** The jury's totals (`uphold 2 · lift 9 · vary 0`) once its poll closed; null while it is open. */
+  advice: string | null;
+}
+
+/** ⭐ The Court Day panel's facts: the contested cases, lowest first. */
+export interface StreamCourtDay {
+  cases: StreamCourtCase[];
+}
+
+/**
+ * ⭐ One open poll on an overlay (the court build, G5): an ordinary poll
+ * on its host's own overlay, an advisory jury's on the overlay of a host
+ * in the jury pool. `tally` is null while it is hidden — a jury's, until
+ * it closes — and the overlay reads *hidden until close*.
+ */
+export interface StreamPoll {
+  poll: number;
+  question: string;
+  /** An advisory jury. */
+  jury: boolean;
+  /** `harbor 4 · mill 2 · bridge 1`, or null while hidden. */
+  tally: string | null;
+}
 
 /**
  * ⭐ The door a visitor came in by (stream arrival D7): the carrier they
@@ -3661,13 +3704,18 @@ export interface StreamBuild {
 
 /**
  * ⭐ The whole show on a broadcast feed (broadcast-ready D5): the
- * streamer's own half plus the three world facts the feed adds — the
- * player count, the build stamp and the panel rows.
+ * streamer's own half plus the world facts the feed adds — the player
+ * count, the build stamp, the panel rows, the court's contested cases and
+ * the polls this overlay shows (court D11).
  */
 export interface StreamShow extends StreamShowCore {
   playersOnline: number;
   build: StreamBuild | null;
   panels: StreamPanelRow[];
+  /** The Court Day panel's cases — null when nothing is contested (the panel is absent). */
+  court: StreamCourtDay | null;
+  /** The open polls THIS overlay shows (G5) — empty when none. */
+  polls: StreamPoll[];
 }
 
 /**
@@ -3681,16 +3729,33 @@ export interface StreamStateEnvelope {
 }
 
 /**
- * Server→broadcast push of a world event worth a ticker line — today a
- * new player's first arrival (`fromStream` when their connection came in
- * by the Saxonberg card's tagged link). To every streamer's feed.
+ * Server→broadcast push of a world event worth a ticker line, by `kind`.
+ * To every streamer's feed.
  */
-export interface StreamEventEnvelope {
+export type StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope;
+
+/**
+ * A new player's first arrival (`fromStream` when their connection came in
+ * by the Saxonberg card's tagged link).
+ */
+export interface StreamNewPlayerEnvelope {
   type: "stream-event";
   frameId: number;
   kind: "new-player";
   name: string;
   fromStream: boolean;
+}
+
+/**
+ * ⭐ A verdict of the realm's court (the court build, D11): the ticker's
+ * line, worded by the server from a reason row —
+ * `COURT · case 7 · Bea · mute in help varied to 7 days`. Plain words.
+ */
+export interface StreamVerdictEnvelope {
+  type: "stream-event";
+  frameId: number;
+  kind: "verdict";
+  line: string;
 }
 
 /**
@@ -3793,7 +3858,8 @@ export type EnvelopeTemplate =
   | Omit<WikiExcerptResultEnvelope, 'frameId'>
   | Omit<LocalityFactsResultEnvelope, 'frameId'>
   | Omit<StreamStateEnvelope, 'frameId'>
-  | Omit<StreamEventEnvelope, 'frameId'>
+  | Omit<StreamNewPlayerEnvelope, 'frameId'>
+  | Omit<StreamVerdictEnvelope, 'frameId'>
   | Omit<ControlResultEnvelope, 'frameId'>
   | Omit<RelayChatEnvelope, 'frameId'>
   | Omit<CardOpenedEnvelope, 'frameId'>

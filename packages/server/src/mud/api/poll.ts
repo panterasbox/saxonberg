@@ -37,6 +37,7 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Refusal } from '../lib/errors';
 import { PollLogic } from '../platform/idea/api/PollLogic';
+import type { StreamPoll } from '@saxonberg/types';
 
 /**
  * ⭐ One poll as anyone may read it. `tally` and `numbered` are null while
@@ -96,6 +97,16 @@ export class PollApi {
   /** The open polls, lowest number first — tallies live, or null for an open jury. */
   public static list(): Promise<PollRow[]> {
     return logic().list();
+  }
+
+  /**
+   * ⭐ The open polls one overlay shows (G5): host `hostPlayerId`'s own
+   * ordinary polls, and the advisory juries when that host is in the jury
+   * pool — an open jury's tally null, as everywhere. Read with nobody
+   * acting (the broadcast feed).
+   */
+  public static onAir(hostPlayerId: string): Promise<StreamPoll[]> {
+    return logic().onAir(hostPlayerId);
   }
 
   /**

@@ -36,7 +36,15 @@ export interface StreamRotation {
   skip: string[];
 }
 
-export type StreamPanelWhen = 'always' | 'world' | 'money' | 'community' | 'wiki' | 'client';
+export type StreamPanelWhen =
+  | 'always'
+  | 'world'
+  | 'money'
+  | 'community'
+  | 'wiki'
+  | 'client'
+  | 'court'
+  | 'poll';
 
 export interface StreamPanelRow {
   key: string;
@@ -53,6 +61,29 @@ export interface StreamBuild {
   at: string;
 }
 
+/** One contested case on Court Day: the handle, the rule, the statement's first line, the jury's totals once closed. */
+export interface StreamCourtCase {
+  case: number;
+  who: string;
+  rule: string;
+  statement: string | null;
+  /** Null while the jury's poll is open — *jury: open*. */
+  advice: string | null;
+}
+
+/** Court Day — the contested cases; null on the show when none is. */
+export interface StreamCourtDay {
+  cases: StreamCourtCase[];
+}
+
+/** One open poll this overlay shows; `tally` null while hidden (a jury's, until it closes). */
+export interface StreamPoll {
+  poll: number;
+  question: string;
+  jury: boolean;
+  tally: string | null;
+}
+
 export interface StreamShow {
   phase: StreamPhase;
   reason: StreamReason | null;
@@ -67,6 +98,8 @@ export interface StreamShow {
   playersOnline: number;
   build: StreamBuild | null;
   panels: StreamPanelRow[];
+  court: StreamCourtDay | null;
+  polls: StreamPoll[];
 }
 
 export interface StreamStateEnvelope {
@@ -75,12 +108,23 @@ export interface StreamStateEnvelope {
   state: StreamShow;
 }
 
-export interface StreamEventEnvelope {
+/** A world event worth a ticker line, by `kind`. */
+export type StreamEventEnvelope = StreamNewPlayerEnvelope | StreamVerdictEnvelope;
+
+export interface StreamNewPlayerEnvelope {
   type: 'stream-event';
   frameId: number;
   kind: 'new-player';
   name: string;
   fromStream: boolean;
+}
+
+/** ⭐ A verdict of the realm's court: the ticker's line, worded by the server (plain words). */
+export interface StreamVerdictEnvelope {
+  type: 'stream-event';
+  frameId: number;
+  kind: 'verdict';
+  line: string;
 }
 
 export type ChatService = 'twitch' | 'youtube' | 'kick';

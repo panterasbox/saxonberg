@@ -23,6 +23,11 @@
  *   - the told-once marks: online at once, offline at entry, at the door;
  *   - the open appeals adopted once (D9).
  *
+ * W4 — the overlay (D11): Court Day is the contested cases only, read with
+ * nobody acting, null when none is; a contest, a verdict and a lapse of a
+ * contested case poke the feed; every verdict reaches the ticker by its row
+ * — *a player* when nobody contested (G3).
+ *
  * W3 — the public log: outcomes and reversal rates (D12):
  *
  *   - every outcome is a court row in the public log, by seat — the case
@@ -62,8 +67,11 @@ import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-se
 import type Interactive from '../../platform/idea/Interactive';
 import Login from '../../platform/idea/Login';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
+import EventRegistry from '../../platform/idea/EventRegistry';
+import { EventApi } from '../event';
+import { Events, type CourtVerdictEvent } from '../../lib/events';
+import { Stuff } from '../../lib/stuff/Stuff';
 import type { StoredDocument } from '../../lib/document/StoredDocument';
-import type { Stuff } from '../../lib/stuff/Stuff';
 import { ModeratedMixin } from '../../lib/moderation/Moderated';
 import { VocalMixin } from '../../lib/message/Vocal';
 import { SensorMixin } from '../../lib/message/Sensor';
@@ -651,6 +659,104 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     expect((await atDoor()).map((m) => Mml.flatten(m.toString()))).toEqual([expect.stringContaining('"verdict":"lifted"')]);
     expect(await atDoor()).toEqual([]);
   });
+
+  /* ─── W4 — the overlay (D11, P17) ─── */
+
+  /** Listen as the broadcast feed does: a live event registry, every court event heard. */
+  async function listening(): Promise<{ verdicts: CourtVerdictEvent[]; pokes: number; flush: () => Promise<void> }> {
+    const reg = await StuffApi.create(() => {
+      const r = new EventRegistry();
+      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
+      return r;
+    });
+    StuffApi.unregister(reg);
+    StuffApi.register(reg);
+    EventApi._setRegistryForTesting(reg);
+    const heard = { verdicts: [] as CourtVerdictEvent[], pokes: 0, flush: async () => {
+      for (let i = 0; i < 4; i++) await Promise.resolve();
+    } };
+    EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, (e) => {
+      heard.verdicts.push(e);
+    });
+    EventApi.on(Events.CourtDayChanged, () => {
+      heard.pokes += 1;
+    });
+    return heard;
+  }
+
+  it('⭐ W4: Court Day is the contested cases only — by handle, the rule, the statement, the jury open; null when none is', async () => {
+    try {
+      const heard = await listening();
+      expect(await CourtApi.courtDay()).toBeNull();
+      await muteWithProposal();
+      // Filed, never contested: not on Court Day, and nothing told the feed.
+      expect(await CourtApi.courtDay()).toBeNull();
+      await as(bea, () => CourtApi.contest({ words: '1 I was quoting the bill back at him.' }));
+      await heard.flush();
+      expect(heard.pokes).toBe(1);
+      // Read with nobody acting, as the feed reads it.
+      expect(await CourtApi.courtDay()).toEqual({
+        cases: [{ case: 1, who: 'Bea', rule: 'rule 1', statement: 'I was quoting the bill back at him.', advice: null }],
+      });
+      // A pleaded case never shows.
+      const cal2 = (await as(constable, () =>
+        ModerationApi.act({ act: 'mute', subject: { key: 'account:cal', playerId: 'cal-1', name: 'Cal' }, node: 'realm', duration: '3d', rule: 2, propose: '7d' }),
+      )) as ActDone;
+      expect(cal2.case?.number).toBe(2);
+      await as(cal, () => CourtApi.plead('2'));
+      expect(((await CourtApi.courtDay()) ?? { cases: [] }).cases.map((c) => c.case)).toEqual([1]);
+      // ⛔ No account, no evidence, no seat on the overlay.
+      expect(Object.keys(((await CourtApi.courtDay()) ?? { cases: [{}] }).cases[0]!).sort()).toEqual(['advice', 'case', 'rule', 'statement', 'who']);
+      await as(juror, () => CourtApi.decide('1', 'uphold'));
+      await heard.flush();
+      expect(heard.pokes).toBe(2);
+      expect(await CourtApi.courtDay()).toBeNull();
+    } finally {
+      EventApi._clearAllForTesting();
+    }
+  });
+
+  it('⭐ W4: a lapse of a contested case takes it off Court Day and tells the feed', async () => {
+    try {
+      const heard = await listening();
+      await muteWithProposal();
+      await as(bea, () => CourtApi.contest({ words: '1 a quote' }));
+      await heard.flush();
+      expect(heard.pokes).toBe(1);
+      await ModerationApi.setClockOffsetForTest(4 * DAY);
+      expect(await CourtApi.courtDay()).toBeNull();
+      await heard.flush();
+      expect(heard.pokes).toBe(2);
+      expect(caseRow()).toMatchObject({ state: 'lapsed' });
+      // A lapse is no verdict: nothing on the ticker.
+      expect(heard.verdicts).toEqual([]);
+    } finally {
+      EventApi._clearAllForTesting();
+    }
+  });
+
+  it('⭐ W4: every verdict reaches the ticker by its row — the handle once contested, *a player* when nobody contested (G3)', async () => {
+    try {
+      const heard = await listening();
+      await muteWithProposal();
+      await as(bea, () => CourtApi.contest({ words: '1 a quote' }));
+      await as(juror, () => CourtApi.decide('1', 'vary', '7d'));
+      // Case 2: filed, never contested — decided on the record.
+      await muteWithProposal();
+      await as(juror, () => CourtApi.decide('2', 'uphold'));
+      await heard.flush();
+      expect(heard.verdicts.map((v) => v.line)).toEqual([
+        `[court-verdict-ticker ${JSON.stringify({ case: 1, who: 'Bea', what: 'mute in the realm', verdict: 'varied to 7 days' })}]`,
+        `[court-verdict-ticker ${JSON.stringify({ case: 2, who: 'a player', what: 'mute in the realm', verdict: 'upheld at 30 days' })}]`,
+      ]);
+      // A refused verdict tells nothing.
+      await as(bea, () => CourtApi.decide('1', 'lift'));
+      await heard.flush();
+      expect(heard.verdicts).toHaveLength(2);
+    } finally {
+      EventApi._clearAllForTesting();
+    }
+  });
 });
 
 describe('W2 — the appeals adopted (D9)', () => {
@@ -795,6 +901,7 @@ describe("W2 — the rows say the requirements' transcript", () => {
     ['court-case', { case: 9, who: 'a player', what: 'banned from the plaza', rule: 'rule 2', seat: 'a constable', state: 'pleaded', proposed: '14 days', sentence: '14 days', cited: 0 }, 'Case 9 — a player, banned from the plaza (rule 2) by a constable. Pleaded.\nProposed: 14 days. Sentence entered: 14 days.\nEvidence: no line cited.'],
     ['court-case', { case: 7, who: 'Bea', what: 'muted in help', rule: 'rule 1', seat: 'a constable', state: 'decided', verdict: 'varied to 7 days', proposed: '30 days', cited: 1 }, 'Case 7 — Bea, muted in help (rule 1) by a constable. Decided: varied to 7 days.\nProposed: 30 days.\nEvidence:'],
     ['court-no-such-case', { case: '9' }, 'There is no case 9.'],
+    ['court-verdict-ticker', { case: 7, who: 'Bea', what: 'mute in help', verdict: 'varied to 7 days' }, 'COURT · case 7 · Bea · mute in help varied to 7 days'],
     ['court-filed', { proposed: 'permanent', case: 7 }, 'Asked the court for a permanent sentence: case 7.'],
     ['court-filed', { proposed: '30 days', case: 7 }, 'Asked the court for 30 days: case 7.'],
     ['moderation-muted', { where: 'help', seat: 'a constable', rule: 'rule 1', until: 'for 3 days more', entry: 41 }, 'You are muted in help by a constable (rule 1), for 3 days more. To contest, type `court contest --entry 41 <your statement>`.'],

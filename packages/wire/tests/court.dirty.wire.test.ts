@@ -53,6 +53,17 @@
  *   and no statement). The rate is a running total, so the run reads its
  *   baseline first.
  *   ⚠ Written, NOT run in W3 (D14).
+ * - **W4** — step 13 (the founder hosts a show and opens the overlay with
+ *   their own token: while case N is contested, Court Day carries Bea by
+ *   handle, rule 1 and her statement, the jury open; the founder's own poll
+ *   rides it with its live tally and the jury's with its tally hidden, both
+ *   rows in the rotation; a second host's overlay shows neither poll), the
+ *   ticker half of step 6 (the verdict line on the founder's overlay, by
+ *   handle) and step 13's absent half (with nothing contested, Court Day
+ *   leaves the show). The overlay is read off a REAL broadcast socket, as
+ *   `broadcast-ready.wire.test.ts` reads it; *vote in game* is the row's
+ *   words, Rodney's — the walk sees them.
+ *   ⚠ Written, NOT run in W4 (D14).
  *
  * People: the founder (the jury pool's founding pool of one, the High
  * Constable ex officio, the host), Iffy (a constable, hired from the
@@ -66,8 +77,9 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
+import WebSocket from 'ws';
 import { Session, declareFile, uniqueHandle, plain, expectOk, PLAZA, EXITS, SERVER_URL } from '../src/harness';
-import type { CommandResult } from '../src/harness';
+import type { CapturedEnvelope, CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   'writes `court_cases`, `polls` and moderation record rows — all kept by a ' +
@@ -148,11 +160,105 @@ function gutterOf(s: Session, topic: string, words: string): number {
   return gutter;
 }
 
+/** The overlay's show, as much of it as the court's steps read (court D11). */
+interface OverlayShow {
+  panels: { key: string; when: string }[];
+  court: { cases: { case: number; who: string; rule: string; statement: string | null; advice: string | null }[] } | null;
+  polls: { poll: number; question: string; jury: boolean; tally: string | null }[];
+}
+
+/** A host's overlay — the broadcast socket opened with their own token, as OBS opens it. */
+class Overlay {
+  readonly heard: CapturedEnvelope[] = [];
+  private waiters: (() => void)[] = [];
+  private constructor(private readonly ws: WebSocket) {
+    ws.on('message', (data) => {
+      this.heard.push(JSON.parse(String(data)) as CapturedEnvelope);
+      for (const w of this.waiters.splice(0)) w();
+    });
+  }
+
+  static async open(token: string): Promise<Overlay> {
+    const ws = new WebSocket(`${SERVER_URL().replace(/^http/, 'ws')}/?broadcast=${encodeURIComponent(token)}`);
+    await new Promise<void>((resolve, reject) => {
+      ws.once('open', () => resolve());
+      ws.once('error', reject);
+      ws.once('unexpected-response', (_req, res) => reject(new Error(`broadcast upgrade: ${res.statusCode}`)));
+    });
+    return new Overlay(ws);
+  }
+
+  /** The newest show heard, or null before the first. */
+  latest(): OverlayShow | null {
+    const last = this.heard.filter((e) => e.type === 'stream-state').at(-1);
+    return last ? (last.state as OverlayShow) : null;
+  }
+
+  /** Wait for an envelope that matches, heard after `since` (an index). */
+  async await(what: string, match: (e: CapturedEnvelope) => boolean, since = 0, timeoutMs = 15_000): Promise<CapturedEnvelope> {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const hit = this.heard.slice(since).find(match);
+      if (hit) return hit;
+      const left = deadline - Date.now();
+      if (left <= 0) {
+        throw new Error(`the overlay never heard ${what}; heard ${JSON.stringify(this.heard.slice(since).map((e) => e.type))}`);
+      }
+      await new Promise<void>((resolve) => {
+        const t = setTimeout(resolve, left);
+        this.waiters.push(() => {
+          clearTimeout(t);
+          resolve();
+        });
+      });
+    }
+  }
+
+  /** The next show matching `pred`, heard after `since`. */
+  async show(what: string, pred: (s: OverlayShow) => boolean, since = 0): Promise<OverlayShow> {
+    const e = await this.await(what, (x) => x.type === 'stream-state' && pred(x.state as OverlayShow), since);
+    return e.state as OverlayShow;
+  }
+
+  close(): void {
+    this.ws.close();
+  }
+}
+
+/** The raw overlay token a `rodney token` line printed (shown once). */
+async function overlayToken(s: Session): Promise<string> {
+  const issued = plain(await (await s.cmd('rodney token')).said());
+  const token = issued.split(/\s+/).find((w) => /^[A-Za-z0-9_-]{40,}$/.test(w));
+  expect(token, issued).toBeDefined();
+  return token!;
+}
+
+/**
+ * ⭐ The founder hosts a show (D10, G2: the body whose stream runs a program
+ * whose pen it holds) — once, for step 13's overlay and step 11's poll.
+ */
+let hosting = false;
+async function founderHosts(): Promise<void> {
+  if (hosting) return;
+  const program = `court-poll-${Date.now().toString(36)}`;
+  await founder.cmd('apps install broadcast');
+  expectOk(await founder.cmd(`program create ${program}`));
+  expectOk(await founder.cmd(`program run ${program}`));
+  hosting = true;
+}
+
 let founder: Session;
 let iffy: Session;
 let bea: Session;
 let cal: Session;
 let dee: Session | undefined;
+/** A second host, with a show of their own (step 13). */
+let host2: Session | undefined;
+/** The founder's overlay, and the second host's (step 13). */
+let overlay: Overlay | undefined;
+let overlay2: Overlay | undefined;
+/** Where the founder's overlay stood before step 5's verdict. */
+let beforeVerdict = 0;
 let iffyName = '';
 let beaName = '';
 let calName = '';
@@ -210,7 +316,7 @@ let baseline: SeatRate = { seat: 'a constable', taken: 0, reversed: 0 };
 /** The building a place ban holds (the testbed's, as the moderation drive uses). */
 const BUILDING_EXTENT = '/world/testbed/building';
 
-suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, contest, decide, the jury, the notices; W3: the public log', () => {
+suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, contest, decide, the jury, the notices; W3: the public log; W4: the overlay', () => {
   beforeAll(async () => {
     founder = await Session.open('founder', { startLocation: PLAZA });
     iffyName = uniqueHandle('court-iffy');
@@ -233,7 +339,9 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     for (const n of liveMutes) await founder?.cmd(`mod mute --entry ${n} --lift`).catch(() => undefined);
     for (const n of liveBans) await founder?.cmd(`mod ban --entry ${n} --lift`).catch(() => undefined);
     await founder?.cmd('testharness sanction-clock clear').catch(() => undefined);
-    for (const s of [founder, iffy, bea, cal, dee]) if (s?.isOpen()) s.close();
+    overlay?.close();
+    overlay2?.close();
+    for (const s of [founder, iffy, bea, cal, dee, host2]) if (s?.isOpen()) s.close();
     console.log(`\n── court drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -347,6 +455,57 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     note(`4 green: Dee and Cal voted on poll ${juryPoll}, Dee changed hers; still hidden`);
   }, 120_000);
 
+  it('step 13 [instant · player] — the founder\'s overlay: Court Day while case N is contested; the founder\'s poll and the jury\'s as rows; a second host\'s overlay shows neither poll', async () => {
+    await founderHosts();
+    overlay = await Overlay.open(await overlayToken(founder));
+    // ⭐ Court Day: case N by handle, the rule, the statement; the jury open.
+    const contested = await overlay.show('Court Day with case N', (st) => (st.court?.cases ?? []).some((c) => c.case === caseN));
+    expect(contested.court?.cases.find((c) => c.case === caseN)).toEqual({
+      case: caseN,
+      who: beaName,
+      rule: 'rule 1',
+      statement: STATEMENTS[0],
+      advice: null,
+    });
+    expect(contested.panels.map((p) => [p.key, p.when])).toEqual(
+      expect.arrayContaining([['court-day', 'court'], ['poll', 'poll']]),
+    );
+
+    // The founder asks a poll of their own: it rides their overlay with its
+    // live tally; the jury's rides it hidden (the founder is the jury pool).
+    const mark = overlay.heard.length;
+    const asked = await say(founder, 'poll ask "Best snack?" chips dip');
+    expectOk(asked.r);
+    const ownPoll = pollOf(asked.text);
+    expectOk((await say(cal, `poll vote ${ownPoll} 2`)).r);
+    const both = await overlay.show(
+      'the founder\'s poll with a vote, and the jury\'s',
+      (st) => st.polls.some((p) => p.poll === ownPoll && p.tally === 'chips 0 · dip 1') && st.polls.some((p) => p.poll === juryPoll),
+      mark,
+    );
+    expect(both.polls.find((p) => p.poll === ownPoll)).toEqual({ poll: ownPoll, question: 'Best snack?', jury: false, tally: 'chips 0 · dip 1' });
+    expect(both.polls.find((p) => p.poll === juryPoll), '⛔ hidden until close').toEqual({
+      poll: juryPoll,
+      question: `Case ${caseN} — uphold, lift, or vary?`,
+      jury: true,
+      tally: null,
+    });
+
+    // A second host: neither the founder's poll nor the jury's.
+    host2 = await Session.open(uniqueHandle('court-host2'), { startLocation: PLAZA, streamer: true });
+    overlay2 = await Overlay.open(await overlayToken(host2));
+    const theirs = await overlay2.show('the second host\'s show', () => true);
+    expect(theirs.polls, 'a second host shows neither poll').toEqual([]);
+    expect(JSON.stringify(overlay2.heard), '⛔ the jury\'s tallies never reach an overlay').not.toMatch(/"tally":"uphold/);
+
+    // Ended: off the founder's overlay (step 11 asks its own).
+    const endMark = overlay.heard.length;
+    expectOk(await founder.cmd(`poll end ${ownPoll}`));
+    await overlay.show('the founder\'s poll ended', (st) => !st.polls.some((p) => p.poll === ownPoll), endMark);
+    beforeVerdict = overlay.heard.length;
+    note(`13 green: Court Day carries case ${caseN} by handle; poll ${ownPoll} (live) and jury poll ${juryPoll} (hidden) on the founder's overlay; neither on a second host's`);
+  }, 180_000);
+
   it('step 5 [instant · player] — the founder varies case N to 7 days: the verdict with the jury\'s advice; Bea\'s mute ends in 7 days; the poll closed with its totals; Bea and Iffy told', async () => {
     bea.clearCaptures();
     iffy.clearCaptures();
@@ -374,6 +533,22 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
     expect(view.text, view.text).toMatch(new RegExp(`Case ${caseN} — ${beaName}, .+\\. Decided: varied to 7 days\\.`));
     expect(view.text, view.text).toContain(`Advisory jury: poll ${juryPoll}, closed — uphold 0 · lift 1 · vary 1.`);
     note(`5 green: case ${caseN} varied to 7 days with the jury's advice; poll ${juryPoll} closed; Bea and Iffy told`);
+  }, 120_000);
+
+  it('step 6 [instant · player] (ticker half) + step 13 (absent half) — the verdict line on the founder\'s overlay, by handle; with nothing contested, Court Day leaves the show', async () => {
+    const ov = overlay!;
+    const ticker = await ov.await(
+      'the verdict on the ticker',
+      (e) => e.type === 'stream-event' && e.kind === 'verdict',
+      beforeVerdict,
+    );
+    expect(String(ticker.line)).toMatch(new RegExp(`^COURT · case ${caseN} · ${beaName} · mute in .+ varied to 7 days$`));
+    // Every overlay's ticker: the second host's too.
+    await overlay2!.await('the verdict on the second host\'s ticker', (e) => e.type === 'stream-event' && e.kind === 'verdict' && e.line === ticker.line);
+    const quiet = await ov.show('Court Day gone', (st) => st.court === null, beforeVerdict);
+    expect(quiet.court).toBeNull();
+    expect(quiet.polls.some((p) => p.poll === juryPoll), 'the jury\'s poll closed').toBe(false);
+    note(`6 (ticker half) + 13 (absent half) green: "${String(ticker.line)}" on both overlays; Court Day absent with nothing contested`);
   }, 120_000);
 
   it('step 6 [instant · player] (log half) — `conduct log` shows case N\'s outcome by seat, never Bea; the constable seat\'s rate under it counts it', async () => {
@@ -625,11 +800,8 @@ suite('the court — W0: the case, the docket, the lapse; W1: polls; W2: plead, 
 
   it('step 11 [instant · player] — the founder (host) asks a poll; three accounts vote; `poll` and `poll <#>` show live tallies; `poll end`; `poll <#>` reads it closed with the totals', async () => {
     // ⭐ The host is the body whose stream runs a program whose pen it holds
-    // (D10, G2): the founder files one and takes its chair.
-    const program = `court-poll-${Date.now().toString(36)}`;
-    await founder.cmd('apps install broadcast');
-    expectOk(await founder.cmd(`program create ${program}`));
-    expectOk(await founder.cmd(`program run ${program}`));
+    // (D10, G2): the founder files one and takes its chair (step 13 did).
+    await founderHosts();
 
     const asked = await say(founder, 'poll ask "What should we build next week?" harbor mill bridge');
     expectOk(asked.r);

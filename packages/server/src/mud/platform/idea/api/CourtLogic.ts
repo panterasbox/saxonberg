@@ -15,6 +15,9 @@ import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { PollApi } from '../../../api/poll';
 import { GrammarApi } from '../../../api/grammar';
+import { EventApi } from '../../../api/event';
+import { Events, type CourtVerdictEvent } from '../../../lib/events';
+import type { StreamCourtCase, StreamCourtDay } from '@saxonberg/types';
 import {
   ModerationApi,
   type CourtEntry,
@@ -321,6 +324,7 @@ export class CourtLogic extends ApiLogic {
           : { case: c.n, court: c.court, outcome, by: judge.getIdentityPath(), change: { class: 'sentence' } };
     }
     await ModerationApi.enterCourt(c.entry, entry);
+    const wasContested = c.state === 'contested';
     // The jury's poll closes at the verdict; its totals are the advice.
     const advice = c.poll !== null ? (await PollApi.endFor(c.poll)).words : null;
     const now = ModerationApi.now();
@@ -337,6 +341,19 @@ export class CourtLogic extends ApiLogic {
       c.toldModerator = [...c.toldModerator, 'verdict'];
     }
     await c.save();
+    // ⭐ D11 / P17: every verdict reaches the ticker — the accused by handle
+    // once contested, *a player* otherwise (G3: an uncontested case never
+    // names them in public) — and Court Day loses a contested case.
+    const ticker = await CommandApi.wordReason('court-verdict-ticker', {
+      case: c.n,
+      who: c.contestedAt !== null ? c.handle : UNNAMED,
+      what,
+      verdict: words,
+    });
+    if (ticker === null) throw new Error("CourtLogic: the row 'court-verdict-ticker' did not word");
+    const verdictEvent: CourtVerdictEvent = { line: Mml.stripTags(ticker.line.toString()) };
+    EventApi.emit(Events.CourtVerdict, verdictEvent);
+    if (wasContested) this.courtDayMoved();
     return { case: c.n, verdict: words, advice };
   }
 
@@ -365,6 +382,42 @@ export class CourtLogic extends ApiLogic {
       bySeat.set(facts.seat, rate);
     }
     return [...bySeat.values()].sort((a, b) => b.taken - a.taken || a.seat.localeCompare(b.seat));
+  }
+
+  /* ─────────────────────────── Court Day (D11) ──────────────────────── */
+
+  /**
+   * See {@link CourtApi.courtDay}. Lapses first (D6): a case whose hold has
+   * ended is no longer contested, and must not sit on the stream.
+   */
+  @CallSecurity(CourtApiCallers)
+  public async courtDay(): Promise<StreamCourtDay | null> {
+    if (!PersistApi.isConnected()) return null;
+    await this.reconcile();
+    const contested = await Case.find<Case>({ state: 'contested' }, { sort: { n: 1 } });
+    if (contested.length === 0) return null;
+    const cases: StreamCourtCase[] = [];
+    for (const c of contested) {
+      const facts = await this.factsOf(c);
+      cases.push({
+        case: c.n,
+        // Contesting is public (G3): the handle, never the account.
+        who: c.handle,
+        rule: this.ruleWords(facts.rule),
+        statement: c.statement === null ? null : (c.statement.split(/\r?\n/)[0] ?? '').trim(),
+        // The jury's totals only once its poll has closed (`totalsOf` is null while it is open).
+        advice: c.poll !== null ? ((await PollApi.totalsOf(c.poll))?.words ?? null) : null,
+      });
+    }
+    return { cases };
+  }
+
+  /**
+   * ⭐ P17: the contested cases moved — a payload-less poke the overlay's
+   * feed answers by re-reading {@link courtDay}. Only this logic emits it.
+   */
+  private courtDayMoved(): void {
+    EventApi.emit(Events.CourtDayChanged, {});
   }
 
   /* ─────────────────────────── told once (D7) ───────────────────────── */
@@ -475,6 +528,7 @@ export class CourtLogic extends ApiLogic {
 
   private async lapseEnded(): Promise<void> {
     const open = await Case.find<Case>({ state: { $in: [...OPEN_CASE_STATES] } });
+    let contestedLapsed = false;
     for (const c of open) {
       const facts = await ModerationApi.holdFacts(c.entry);
       if (facts instanceof Refusal) {
@@ -483,6 +537,7 @@ export class CourtLogic extends ApiLogic {
       if (facts.inForce) continue;
       const now = ModerationApi.now();
       await ModerationApi.enterCourt(c.entry, { case: c.n, court: c.court, outcome: 'lapsed', by: null });
+      if (c.state === 'contested') contestedLapsed = true;
       c.state = 'lapsed';
       c.closedAt = facts.until !== null && facts.until <= now && !facts.lifted ? facts.until : now;
       // The jury's poll closes at a lapse; a case filed and never
@@ -494,6 +549,8 @@ export class CourtLogic extends ApiLogic {
       if (moderator) c.toldModerator = [...c.toldModerator, 'lapse'];
       await c.save();
     }
+    // A contested case lapsed: Court Day lost it (a filed one was never on it).
+    if (contestedLapsed) this.courtDayMoved();
   }
 
   /* ─────────────────────────── the appeals adopted (D9) ─────────────── */
@@ -576,6 +633,8 @@ export class CourtLogic extends ApiLogic {
     c.toldFiled = true;
     c.poll = await PollApi.askFor(`Case ${c.n} — uphold, lift, or vary?`, JURY_ANSWERS, c.n);
     await c.save();
+    // ⭐ D11: a contested case is on Court Day from now.
+    this.courtDayMoved();
     if (!tellNow) return;
     if (await this.tell(this.moderatorBodies(c), 'court-notice-contested', { case: c.n, who: c.handle })) {
       c.toldModerator = [...c.toldModerator, 'contest'];
