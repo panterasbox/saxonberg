@@ -537,6 +537,10 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
 
   it('14 · off stage still counts — the clerk leaves at the shift end and comes back rested', async () => {
     const onStage = async (): Promise<boolean> => (await placeOf(CLERK)) !== '';
+    // The roster's hourly pass merges every hour a jump skips into one pass
+    // at the latest; coming from step 13's 18:00 that is a 23-hour jump. Land
+    // at 16:00 first, then hop one hour so the 17:00 pass runs on its own.
+    await toHour(16);
     await toHour(17);
     // On shift at 17:00 — the roster's pass puts her at the counter.
     expect(await until(onStage, 300_000, 10_000)).toBe(true);
