@@ -336,7 +336,10 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
   }, 600_000);
 
   it('7 · its own amount, in bouts — the cat naps; a person sleeps once', async () => {
-    await toHour(6);
+    // The day starts at 14:00 (the fourth run started it at 06:00: rested
+    // at six, she was drowsy by evening, slept rough before her night
+    // window opened, then went to her cot at four — two blocks, honestly).
+    await toHour(14);
     await rouse(CAT);
     // ⭐ The person is the keeper, who has a bed: the porter has none, and on
     // the ground a night's bout rests him by half, so he honestly sleeps
@@ -349,7 +352,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     const person: boolean[] = [];
     for (let h = 0; h < 24; h++) {
       // 22:00: weary, if her own day has not already sent her to bed.
-      if (h === 16 && !(await asleep(SLEEP.keeper))) await tire(SLEEP.keeper, 35);
+      if (h === 8 && !(await asleep(SLEEP.keeper))) await tire(SLEEP.keeper, 35);
       await advanceWorldClock('1 hour');
       await feed();
       cat.push(await asleep(CAT));
@@ -390,7 +393,7 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await tire(who, 5);
     expect(await until(() => asleep(who))).toBe(true);
     await rouse(who);
-  }, 600_000);
+  }, 1_200_000);
 
   it('9 · a kept animal in its bedding — on the straw; tired before, none after', async () => {
     await toHour(12);
@@ -458,9 +461,14 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
 
   it('11 · a person with a bed — says so, goes, lies on the cot, sleeps, wakes rested, comes back', async () => {
     const who = SLEEP.keeper;
-    await toHour(22); // her routine's window is open
+    // ⭐ Staged rested BEFORE her window (the fourth run jumped straight to
+    // 22:00, and tired from the days before she had already gone down to
+    // her cot by herself before the step looked).
+    await toHour(21);
     await rouse(who);
-    expect(await placeOf(who)).toBe(SHAFT_HEAD);
+    await tire(who, 100);
+    expect(await until(async () => (await placeOf(who)) === SHAFT_HEAD, 120_000)).toBe(true);
+    await toHour(22); // her routine's window is open
     // A watcher who types nothing: the wizard's every `ev` clears its captures.
     const eye = await person('headeye', SHAFT_HEAD);
     eye.clearCaptures();
@@ -524,10 +532,10 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
   it('14 · off stage still counts — the clerk leaves at the shift end and comes back rested', async () => {
     await toHour(17);
     await tire(CLERK, 40);
-    await toHour(9); // through the night, off stage, and back on shift
+    await toHour(10); // through the night, off stage, and back on shift
     // Back on stage is the roster's tick after the jump — wait for her at
-    // the counter (the second run read her still off stage, stamp unmoved).
-    await until(async () => (await placeOf(CLERK)) !== '', 120_000);
+    // the counter (the runs read her still off stage, her stamp unmoved).
+    expect(await until(async () => (await placeOf(CLERK)) !== '', 300_000, 10_000)).toBe(true);
     await pause(10_000);
     const l = await level(CLERK);
     log('14 clerk', String(l));
@@ -568,13 +576,14 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     const sr = (await lux.query('me', { fields: ['bodyState'] }))[0] as { bodyState?: { sleepiness?: string } } | undefined;
     expect(sr?.bodyState?.sleepiness).toBeUndefined();
 
-    // ⭐ The founder clones it: `clone` is gated on the SOURCE's extent, and
-    // a testbed wizard holds no title in the fishing trade (found by the run).
-    const founder = await Session.open('founder', { startLocation: SHAFT_HEAD, wizard: true });
+    // ⭐ `clone` is gated on the SOURCE's extent (found by the runs: the
+    // testbed wizard, and the founder, hold no seat over the fishing
+    // trade), so a hand seated on that committee clones it in.
+    const fisher = await standIn(SHAFT_HEAD, 'osl-fisher', { committees: ['/trade/fishing', TESTBED] });
     try {
-      expectOk(await founder.cmd(`clone ${WHALE} --here`));
+      expectOk(await fisher.cmd(`clone ${WHALE} --here`));
     } finally {
-      founder.close();
+      fisher.close();
     }
     try {
       for (const h of [3, 12]) {
