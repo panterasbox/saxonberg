@@ -14,6 +14,7 @@ data:
   call: rota
   positions:
     - key: hand
+      hiring: on-the-spot
       noun: hand
       label: running Veshko's yard
       wageRate: 4
@@ -51,6 +52,7 @@ data:
     # ⭐ (sugar D8) The distiller — the yard's rum is MADE here now, from
     # the Sugar House's molasses, instead of conjured onto the pallet.
     - key: distiller
+      hiring: on-the-spot
       noun: distiller
       label: running Veshko's pot still
       wageRate: 5

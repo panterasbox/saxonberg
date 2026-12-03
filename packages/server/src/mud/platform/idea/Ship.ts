@@ -1383,7 +1383,9 @@ export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(Pe
     // A sole owner is her master too: whoever holds a majority of her company appoints, and she names herself.
     if (MixinApi.isOrganization(company)) {
       const appointed = await company.appoint(buyer, MASTER_POSITION);
-      if (appointed === null) console.warn(`Ship.commission: ${buyer.getPresentation()} was not made master of ${named}`);
+      if (!appointed.ok) {
+        console.warn(`Ship.commission: ${buyer.getPresentation()} was not made master of ${named} (${appointed.reason})`);
+      }
     }
 
     // She lies where she was built: on the frame at the landing, made fast to it.

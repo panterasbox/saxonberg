@@ -240,7 +240,8 @@ beforeEach(async () => {
   vi.spyOn(AppApi, 'setting').mockImplementation(((key: string) =>
     key === 'moderation.realmOrganization' ? REALM_ORG : undefined) as never);
   vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s, key) => s === officeHolder && key === 'high-constable');
-  vi.spyOn(CompactApi, 'isFounder').mockImplementation(async (s) => s === founder);
+  // The judge is the jury pool — today its founding pool of one (courts-slate).
+  vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (s) => s === founder);
   vi.spyOn(DocumentApi, 'read').mockImplementation(async () => conduct);
   await ModerationApi.setClockOffsetForTest(0);
 });

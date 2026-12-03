@@ -15,12 +15,14 @@ data:
   positions:
     # No criterion: anybody may take the spare seat.
     - key: host
+      hiring: on-the-spot
       noun: host
       label: hosting the testbed hall
       wageRate: 4
       headcount: 3
     # Two completed gigs — the newcomer's rung (the general store's `hand`).
     - key: hand
+      hiring: on-the-spot
       noun: hand
       label: hauling and shelving for the testbed shop
       wageRate: 4
@@ -29,6 +31,7 @@ data:
         gigs: 2
     # A competence band.
     - key: attendant
+      hiring: on-the-spot
       noun: attendant
       label: working the testbed shop counter
       wageRate: 5

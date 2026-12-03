@@ -283,6 +283,7 @@ describe('the real tree', () => {
     expect(audit()).toEqual([]);
     // 51 since moderation-go-live W0 added `moderation_events` and
     // `account_addresses` (49 since the location-graph build).
-    expect(Object.values(Collections).length).toBe(51);
+    // 52 since hiring W2 added `hires`.
+    expect(Object.values(Collections).length).toBe(52);
   });
 });

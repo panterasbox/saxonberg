@@ -1,0 +1,7 @@
+# `house application <#>` / `house decline <#>` on an application with none
+# of the reader's jobs on it — or none at all: its existence is not the
+# reader's (hiring W3, D1). The transcript's words.
+facts:
+  n: text
+says: "You don't appoint for any job on application {{ n }}."
+topic: shell.error

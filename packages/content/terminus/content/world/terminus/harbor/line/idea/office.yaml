@@ -11,6 +11,7 @@ data:
     office: prime-minister
   positions:
     - key: clerk
+      hiring: on-the-spot
       noun: clerk
       label: at the line's desk
       wageRate: 3

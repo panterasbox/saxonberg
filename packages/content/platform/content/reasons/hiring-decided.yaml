@@ -1,0 +1,8 @@
+# `house decline <#>` when the reader's jobs on it are no longer waiting —
+# appointed, declined or withdrawn already (hiring W3). Modeled on the
+# transcript's "No applications are waiting for you." (G8).
+facts:
+  n: text
+  what: text?
+says: "Application {{ n }} is no longer waiting{% if what %} for {{ what }}{% endif %}."
+topic: shell.error

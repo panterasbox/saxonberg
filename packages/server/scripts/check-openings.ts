@@ -34,6 +34,26 @@
  *    one that ate the tailor's cloth order and the build's own
  *    more-than-one-supplier acceptance criterion.
  *
+ * 6. ⭐⭐ **Hiring's references agree, both ways** (hiring D8). Each
+ *    direction of each relation is authored on the row that is asked the
+ *    question, and a pair counts only when both rows agree — so a
+ *    disagreement is silent at the act, by design, and LOUD here:
+ *      - **job ↔ ad**: a seat's `ads` names an ad whose `jobs` names the
+ *        seat back, and every job an ad names is a seat that names the ad;
+ *      - **employer ↔ guild**: a seat's `requires.member` names a guild
+ *        whose membership seat's `hiredBy` names the seat back, and every
+ *        `hiredBy` entry is a seat that requires the guild;
+ *      - **ad ↔ anywhere**: an ad's `realm: ooc` needs a poster whose realm
+ *        (authored, or the publisher default `ooc`) is `ooc` too.
+ *    Plus every seat and every ad parses (`Position`, `Ad` — the runtime's
+ *    own throws, caught before boot), an organization has at most one
+ *    membership seat, and an ad's poster is an organization row.
+ * 7. ⭐ **A person-run seat that can open says how it is filled** (D6):
+ *    where a person appoints (any authority but an NPC `entity` or
+ *    nothing), a seat with a `headcount`, a rostered hand or `membership`
+ *    states `hiring` or names an ad — so the default (reviewed) never
+ *    lands on a house by surprise.
+ *
  * Plus: `confers:` must never come back (the retired seam), and
  * `fulfills` / `purchases` / `headcount` must be the types they claim.
  *
@@ -55,7 +75,185 @@ import { CONTENT,
   type PackSource,
 } from './pack-roots';
 import { COMPETENCE_BANDS } from '../src/mud/lib/advancement/CompetenceBand';
-import { POSITION_REQUIREMENT_KEYS } from '../src/mud/lib/employment/Position';
+import { POSITION_REQUIREMENT_KEYS, Position } from '../src/mud/lib/employment/Position';
+import { Ad } from '../src/mud/lib/employment/Ad';
+import { Authority } from '../src/mud/lib/employment/Authority';
+import { packManifests, shippedDirOf } from './pack-roots';
+
+/** One organization row, as the hiring arms (6, 7) read it. */
+export interface HiringOrgRow {
+  /** The path the row installs at. */
+  path: string;
+  /** Where to point a finding. */
+  file: string;
+  /** The row's effective `data`. */
+  data: Record<string, unknown>;
+}
+
+/** One `ad` document, as shipped. */
+export interface HiringAdRow {
+  /** The document path (`<pack root>/ads/<leaf>`). */
+  path: string;
+  file: string;
+  data: Record<string, unknown>;
+}
+
+/**
+ * ⭐⭐ Arms 6 and 7 — hiring's two-way agreements (D8) and the stated mode
+ * (D6), over rows already read. Pure, so a fixture can prove each finding
+ * fires. Returns the findings, each `  <file>\n    <message>`.
+ */
+export function hiringFindings(orgRows: readonly HiringOrgRow[], adRows: readonly HiringAdRow[]): string[] {
+  const out: string[] = [];
+  const say = (file: string, msg: string): void => {
+    out.push(`  ${file}\n    ${msg}`);
+  };
+  const orgs = new Map<string, { row: HiringOrgRow; seats: Map<string, Position> }>();
+  for (const row of orgRows) {
+    const seats = new Map<string, Position>();
+    const raw = Array.isArray(row.data.positions) ? (row.data.positions as Array<Record<string, unknown>>) : [];
+    for (const p of raw) {
+      try {
+        const seat = Position.fromData(p as never);
+        seats.set(seat.key, seat);
+      } catch (err) {
+        say(row.file, `position '${String(p?.key ?? '(no key)')}': ${(err as Error).message}`);
+      }
+    }
+    orgs.set(row.path, { row, seats });
+  }
+  const ads = new Map<string, { row: HiringAdRow; ad: Ad }>();
+  for (const row of adRows) {
+    try {
+      ads.set(row.path, { row, ad: new Ad(row.path, row.data) });
+    } catch (err) {
+      say(row.file, (err as Error).message);
+    }
+  }
+  const seatName = (org: string, key: string): string => `'${key}' at ${org}`;
+
+  // ── the ads' side: poster, realm, and every job they claim ──
+  for (const { row, ad } of ads.values()) {
+    const poster = orgs.get(ad.postedBy);
+    if (!poster) {
+      say(row.file, `posted by '${ad.postedBy}', which is no organization row`);
+    } else {
+      // ⚠ A publisher's realm DEFAULTS to `ooc` (`Publisher.realm`), and
+      // `lint:row-repeats` deletes an authored default — so the poster's
+      // realm is its authored value or the default, and the ad's own
+      // `realm: ooc` is the switch: an ad read from anywhere needs a poster
+      // that is out of the fiction too (D8, G13).
+      const posterRealm = (poster.row.data.realm as string | undefined) ?? 'ooc';
+      if (ad.readFromAnywhere() && posterRealm !== 'ooc') {
+        say(
+          row.file,
+          `says \`realm: ooc\` but its poster ${ad.postedBy} is \`realm: ${posterRealm}\` — an ad over an ` +
+            `in-fiction poster is never read from anywhere (D8)`,
+        );
+      }
+    }
+    for (const job of ad.jobs()) {
+      const seat = orgs.get(job.organization)?.seats.get(job.position);
+      if (!seat) {
+        say(row.file, `lists the job ${seatName(job.organization, job.position)}, which no organization row authors`);
+      } else if (!seat.ads.includes(ad.path)) {
+        say(
+          row.file,
+          `lists the job ${seatName(job.organization, job.position)}, but that seat's \`ads\` ` +
+            `does not name ${ad.path} — one-sided, so the job is NOT on the ad (D8)`,
+        );
+      }
+    }
+  }
+
+  // ── the seats' side ──
+  for (const { row, seats } of orgs.values()) {
+    const members = [...seats.values()].filter((s) => s.membership);
+    if (members.length > 1) {
+      say(row.file, `has ${String(members.length)} membership seats (${members.map((m) => m.key).join(', ')}) — a guild has one`);
+    }
+    const authority = Authority.fromData(row.data.appointingAuthority ?? row.data.proprietorPath);
+    const personRun = authority !== null && authority.kind !== 'entity';
+    const roster = Array.isArray(row.data.rosterSlots) ? (row.data.rosterSlots as Array<Record<string, unknown>>) : [];
+    for (const seat of seats.values()) {
+      // job → ad
+      for (const adPath of seat.ads) {
+        const named = ads.get(adPath);
+        if (!named) {
+          say(row.file, `position '${seat.key}' names the ad ${adPath}, which no pack ships`);
+        } else if (!named.ad.jobs().some((j) => j.organization === row.path && j.position === seat.key)) {
+          say(
+            row.file,
+            `position '${seat.key}' names the ad ${adPath}, whose \`jobs\` does not list it back — ` +
+              `one-sided, so the job is NOT on the ad (D8)`,
+          );
+        }
+      }
+      // employer → guild
+      const guildPath = seat.requires?.member;
+      if (guildPath) {
+        const guild = orgs.get(guildPath);
+        const membership = guild ? [...guild.seats.values()].find((s) => s.membership) : undefined;
+        if (!guild) {
+          say(row.file, `position '${seat.key}' requires membership of ${guildPath}, which is no organization row`);
+        } else if (!membership) {
+          say(row.file, `position '${seat.key}' requires membership of ${guildPath}, which has no membership seat`);
+        } else if (!membership.hiredBy.some((h) => h.organization === row.path && h.position === seat.key)) {
+          say(
+            row.file,
+            `position '${seat.key}' requires membership of ${guildPath}, whose membership seat's ` +
+              `\`hiredBy\` does not list it back — one-sided (D8)`,
+          );
+        }
+      }
+      // guild → employer
+      for (const h of seat.hiredBy) {
+        const employer = orgs.get(h.organization)?.seats.get(h.position);
+        if (!employer) {
+          say(row.file, `position '${seat.key}' is hired from by ${seatName(h.organization, h.position)}, which no row authors`);
+        } else if (employer.requires?.member !== row.path) {
+          say(
+            row.file,
+            `position '${seat.key}' is hired from by ${seatName(h.organization, h.position)}, ` +
+              `which does not require membership of ${row.path} — one-sided (D8)`,
+          );
+        }
+      }
+      // 7 — a person-run seat that can open says how it is filled.
+      if (!personRun || seat.hiring || seat.ads.length > 0) continue;
+      const rostered = roster.some((a) => a.positionKey === seat.key && a.assignee);
+      if ((seat.headcount ?? 0) >= 1 || rostered || seat.membership) {
+        say(
+          row.file,
+          `position '${seat.key}' can open and a person appoints here (${authority.kind}), but it ` +
+            `states no \`hiring\` and names no ad.\n    ⚠ Unstated, a person-run seat is REVIEWED ` +
+            `(D6) — say \`hiring: on-the-spot\` to keep instant hire, or name the ad it is applied through.`,
+        );
+      }
+    }
+  }
+  return out;
+}
+
+/** Every `ad` document every pack ships, at the path it installs at. */
+function shippedAds(): HiringAdRow[] {
+  const dir = shippedDirOf('ad');
+  const out: HiringAdRow[] = [];
+  for (const m of packManifests()) {
+    const base = join(m.dir, 'content', dir);
+    for (const file of walk(base)) {
+      const leaf = relative(base, file).replace(/\.yaml$/, '').split(/[\\/]/).join('/');
+      let data: Record<string, unknown>;
+      try {
+        data = (YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>;
+      } catch {
+        continue; // a malformed file is the installer's finding
+      }
+      out.push({ path: `${m.root}/${dir}/${leaf}`, file: relative(join(CONTENT, '..', '..'), file), data });
+    }
+  }
+  return out;
+}
 
 // ⚠ Template inheritance: a CHILD row states no `class:`, so selecting on
 // the raw field skips it SILENTLY — which reads exactly like a pass. Every
@@ -95,6 +293,7 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+function main(): void {
 const packs = readdirSync(CONTENT).filter((p) =>
   existsSync(join(CONTENT, p, 'pack.yaml')),
 );
@@ -570,6 +769,14 @@ for (const row of parRows) {
   }
 }
 
+// 6/7 — hiring's agreements and stated modes.
+findings.push(
+  ...hiringFindings(
+    rows.map((r) => ({ path: r.path, file: r.file, data: r.doc.data as Record<string, unknown> })),
+    shippedAds(),
+  ),
+);
+
 if (findings.length === 0) {
   console.log(
     `check-openings: ${rows.length} organization row(s) and ` +
@@ -590,3 +797,6 @@ console.error(
     `See docs/design-lenses.md § 6 and docs/subsystems/employment.md.`,
 );
 process.exit(EXIT_ON_FINDINGS ? 1 : 0);
+}
+
+if (process.argv[1] && /check-openings\.ts$/.test(process.argv[1])) main();

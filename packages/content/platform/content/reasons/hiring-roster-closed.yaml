@@ -1,0 +1,8 @@
+# `house roster at <organization>` by somebody who may not read it (hiring
+# D7): not its keeper, holding no seat there, and — for a guild — appointing
+# for no employer that hires its members. The transcript gives no words;
+# modeled on its refusals' shape (G8).
+facts:
+  organization: text
+says: "You can't read the roster of {{ organization }}."
+topic: shell.error

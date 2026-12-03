@@ -41,7 +41,7 @@ export default class ReserveOverrideController extends BankingControllerBase<Res
       context.note({ kind: "controller-rejected", reason: "no-reason", detail: "" });
       return;
     }
-    const target = ReserveOverrideController.resolvePayee(model.target ?? "");
+    const target = await ReserveOverrideController.resolvePayee(model.target ?? "");
     if (!target) {
       MessageApi.scene(giver)
         .topic(TOPIC)

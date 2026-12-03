@@ -67,6 +67,8 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   agent: 68,
   thing: null,
   idea: null,
+  // 432 (hiring × place-rows merge): the testbed's three streets extend one
+  // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
   // `_address` and `ambientIntensity` became individual (−323), daylight's
   // color moved to the sky (−97), and construction kinds + premises rows
@@ -83,7 +85,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //   - a trade-field tail of ~94 (`fields`, `oreRow`, `legumeFraction`,
   //     `groundSpot*`, `harbor`, `details`, …) no construction kind owns.
   // Itemized in row-composition-slate § What the place-rows build left.
-  place: 433,
+  place: 432,
 };
 
 

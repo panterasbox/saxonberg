@@ -61,15 +61,51 @@ export type {
 export type { Business } from '../platform/idea/Business';
 export type { ParLine, ParLineData, ParUnit } from '../lib/employment/ParLine';
 export { PAR_UNITS } from '../lib/employment/ParLine';
-export type { StockSheetLine } from '../platform/idea/api/EmploymentLogic';
+export type {
+  StockSheetLine,
+  AdJob,
+  AdListing,
+  AdListingJob,
+  HiringBoard,
+  AdConsidered,
+  ApplicationFiled,
+  ApplicationLine,
+  Withdrawn,
+  WaitingApplication,
+  ApplicationRead,
+  Declined,
+  RosterView,
+  RosterMember,
+  RosterSeat,
+} from '../platform/idea/api/EmploymentLogic';
+export type { AppointVerdict } from '../lib/employment/Organization';
 export type { Organization } from '../lib/employment/Organization';
 export type { Employed } from '../lib/employment/Employed';
 
 import type { Employment } from '../lib/employment/Employment';
-import type { StockSheetLine } from '../platform/idea/api/EmploymentLogic';
+import type {
+  StockSheetLine,
+  AdJob,
+  AdListing,
+  HiringBoard,
+  AdConsidered,
+  ApplicationFiled,
+  ApplicationLine,
+  Withdrawn,
+  WaitingApplication,
+  ApplicationRead,
+  Declined,
+  RosterView,
+} from '../platform/idea/api/EmploymentLogic';
+import type { AnyActRefusal } from '../lib/craft/ActPlan';
 import type { PrincipalRef } from '../lib/employment/Authority';
 import type { RemittanceSplit, SettlementReceipt } from './banking';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import { Mixins } from '../lib/mixin';
+import type { Mml } from './mml';
+import type { FrontHiring } from '@saxonberg/types';
 
 const LOGIC_PATH = '/platform/idea/api/employment';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -92,6 +128,15 @@ function logic(): EmploymentLogic {
       ) as typeof EmploymentLogic | null) ?? EmploymentLogic)(),
   );
 }
+
+/**
+ * A body asks about ITSELF: the caller composes `EmployedMixin` and the
+ * identity it names is its own (`Avatar.enter`, for the notices it is
+ * owed) — never another person's applications.
+ */
+const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Employed, {
+  where: (caller, _target, _method, args) => (caller as Stuff).getIdentityPath() === args[0],
+});
 
 export class EmploymentApi {
   /**
@@ -165,6 +210,170 @@ export class EmploymentApi {
   }
 
   /**
+   * ⭐ **The jobs an ad is for** (hiring D8) — every `{organization,
+   * position}` the ad at `adPath` names whose seat names the ad back,
+   * each organization loaded by its path at the act. A claim the seat
+   * does not return is not on the ad: nobody advertises someone else's
+   * job. `null` when no ad stands at `adPath`; a malformed ad throws.
+   */
+  public static jobsOf(adPath: string): Promise<readonly AdJob[] | null> {
+    return logic().jobsOf(adPath);
+  }
+
+  /**
+   * ⭐⭐ **What can be applied to from where `here` is** (hiring W2, D8,
+   * D9): the ads named by the seats of the houses here, plus every ad read
+   * from anywhere (`realm: ooc`, honored only where its poster agrees),
+   * each open one numbered in a deterministic order — title, then poster —
+   * so a number is a position in a listing computed at the act, never
+   * remembered. Beside them the openings: every one advertised here (a
+   * reviewed seat's names the ads it is applied through), and every seat
+   * that hires from an out-of-fiction guild (both rows agreeing).
+   */
+  public static boardAt(here: Stuff | null): Promise<HiringBoard> {
+    return logic().boardAt(here);
+  }
+
+  /**
+   * The ad `text` names on `here`'s board — its number, or a title that
+   * is unambiguous there (two with one title tie, each titled with its
+   * number and who posted it). ⭐ A `/`-leading `text` is the ad's
+   * document path (hiring G15 — the front page's link): the board's
+   * listing when it is on the board, and — only when `reading` — from
+   * anywhere (reading an ad needs no board; applying still does). A path
+   * naming no ad, or an ad with no agreed job, is `none`.
+   */
+  public static adNamed(
+    here: Stuff | null,
+    text: string,
+    how: { reading?: boolean } = {},
+  ): Promise<NameAnswer<AdListing>> {
+    return logic().adNamed(here, text, how);
+  }
+
+  /**
+   * ⭐ May the acting person apply through the ad at `adPath` for the
+   * jobs `ticked` names (words — a seat's noun or key)? Asked before any
+   * question: already applied · no such job · already held · no opening ·
+   * what the seat requires. With nothing ticked and several jobs, every
+   * job comes back with `choose` set. The actor is context-derived.
+   */
+  public static considerAd(adPath: string, ticked: readonly string[]): Promise<AdConsidered | AnyActRefusal> {
+    return logic().considerAd(adPath, ticked);
+  }
+
+  /**
+   * ⭐⭐ File the acting person's application through `ad` for `jobs`
+   * (words, as {@link considerAd} reads them), with one answer per
+   * question the ad asks of those jobs, in order. Re-asks `considerAd`,
+   * checks every answer, writes one `hires` row per job (one number for
+   * the filing), and tells each job's appointing authority who is signed
+   * in. Returns the application number.
+   */
+  public static fileApplication(filing: {
+    ad: string;
+    jobs: readonly string[];
+    answers: readonly string[];
+  }): Promise<ApplicationFiled | AnyActRefusal> {
+    return logic().fileApplication(filing);
+  }
+
+  /** The acting person's own applications, each job and where it stands — only their rows. */
+  public static applicationsMine(): Promise<readonly ApplicationLine[]> {
+    return logic().applicationsMine();
+  }
+
+  /**
+   * Withdraw the acting person's waiting applications: one (by its number,
+   * or its ad's title), one job of it (`position`), or — with neither —
+   * everything still waiting.
+   */
+  public static withdraw(which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
+    return logic().withdraw(which);
+  }
+
+  /**
+   * ⭐⭐ **What waits on the jobs the acting person appoints for** (hiring
+   * W3, D4): each waiting application with only the reader's jobs on it —
+   * never another employer's. Bare, it finds them by every authority the
+   * reader holds; `organizationPath` reads one organization's instead (a
+   * row whose authority was re-authored since filing is still reachable
+   * there). Every row is admitted by the live gate — the reader holds the
+   * loaded organization's appointing authority now. The actor is
+   * context-derived.
+   */
+  public static applicationsAwaiting(organizationPath?: string): Promise<readonly WaitingApplication[]> {
+    return logic().applicationsAwaiting(organizationPath);
+  }
+
+  /**
+   * ⭐ Application `n` as the acting person may read it: the reader's jobs
+   * on it and where each stands, the shared answers and the reader's jobs'
+   * supplements. One with none of the reader's jobs on it refuses exactly
+   * as one that does not exist (`hiring-not-yours`).
+   */
+  public static applicationFor(n: string): Promise<ApplicationRead | AnyActRefusal> {
+    return logic().applicationFor(n);
+  }
+
+  /**
+   * ⭐ Decline application `n`'s waiting jobs that the acting person
+   * appoints for — or one of them (`position`) — with an optional `note`
+   * the applicant reads. The applicant is told at once if signed in, else
+   * at their next sign-in.
+   */
+  public static decline(n: string, how: { position?: string; note?: string }): Promise<Declined | AnyActRefusal> {
+    return logic().decline(n, how);
+  }
+
+  /**
+   * ⭐⭐ **An organization's roster, as the acting person may read it**
+   * (hiring D7): for a guild, its members from the durable record — each
+   * with since when and the kinds of work they said they want — and the
+   * chart of every other seat. Read by the organization's keeper, anyone
+   * holding a seat there, or — for a guild — the appointing authority of
+   * an employer that hires from it (both rows agreeing, D8). Anyone else
+   * is refused (`hiring-roster-closed`). `organization` is a path, or a
+   * name among the live organizations; one that names nothing refuses
+   * (`no-such-name`). The actor is context-derived.
+   */
+  public static rosterOf(organization: string): Promise<RosterView | AnyActRefusal> {
+    return logic().rosterOf(organization);
+  }
+
+  /**
+   * ⭐⭐ **The front page's hiring block** (hiring D15) — takes no actor and
+   * reaches nothing private: every ad, by title then path; for each ad
+   * that is open (G14) and whose poster's membership seat names it, a
+   * guild box (its name, its own `description`, its member count from the
+   * durable record, whether membership is paid, the ad's path) with each
+   * employer that hires from it where both rows agree (name, seat noun,
+   * filled of `headcount`, the seat's `label`, paid or not); and up to
+   * three other open ads (title, the poster's name — absent out of the
+   * fiction — and path). Counts and authored words only: no person's
+   * name, answer or application number. `null` when nothing is open.
+   *
+   * ⚠ *Every open ad, wherever it is* is a listing of a kind, not a
+   * followed reference (D15's recorded P7 note): one indexed read at the
+   * act, which the front route memoizes.
+   */
+  public static frontHiring(): Promise<FrontHiring | null> {
+    return logic().frontHiring();
+  }
+
+  /**
+   * ⭐ The hiring notices owed at sign-in (D5), once each: the person's
+   * decided jobs not yet told, then one count of the applications waiting
+   * on jobs they appoint for that they have not been told of. Gated to the
+   * body whose identity it is (the `ModerationApi.activeSanctions` shape) —
+   * `Avatar.enter`, for itself.
+   */
+  @CallSecurity(FromTheBodyItself)
+  public static owedHiringNotices(identityPath: string): Promise<Mml[]> {
+    return logic().owedHiringNotices(identityPath);
+  }
+
+  /**
    * ⭐ **Who works at `organizationPath`** — the durable identity path of
    * every actor holding an employment record there, terminal records
    * included (an exit has to be visible to suppress the authored roster
@@ -202,6 +411,18 @@ export class EmploymentApi {
    */
   public static findOrganization(asked: string): Stuff | null {
     return logic().findOrganization(asked);
+  }
+
+  /**
+   * ⭐ An organization by what someone typed — a template path followed at
+   * the act (load on use: the row need not be loaded yet), else a name
+   * among the live organizations ({@link findOrganization}). The one
+   * resolution `rosterOf` and the fiscal acts (`treasury appropriate`,
+   * `reserve override`, `reserve retire`) share. `null` when nothing
+   * answers.
+   */
+  public static resolveOrganization(asked: string): Promise<Stuff | null> {
+    return logic().resolveOrganization(asked);
   }
 
   /**

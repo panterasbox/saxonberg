@@ -86,7 +86,12 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // re-parented — the sugar house's curing house, the farmstead yard, the
 // steading yard, the rubber works floor — because the rows themselves are
 // its subject: the scaffold has no copy of a rebuilt shipped room to read.
-export const WIRE_CONTENT_CEILING = 121;
+// → 122 (hiring W2, after the agent-rows and place-rows merges, 2026-12-01; a test-only ratchet, auto-approved):
+// `hiring.dirty` step 13 is the bar's own (requirements: *at the bar,
+// NPC-run, `job apply` hires on the spot*) — the scaffold has no house run
+// by somebody who is not a player, and the bar is the reference venue.
+// Every other hiring step stands in the testbed.
+export const WIRE_CONTENT_CEILING = 122;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

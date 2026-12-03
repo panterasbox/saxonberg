@@ -10,11 +10,14 @@ data:
   enclosure: { material: /stuff/idea/material/wood/oak, thicknessM: 0.05 }
   roof: { material: /stuff/idea/material/rock/slate, thicknessM: 0.02 }
   longDescription: |
-    A small timber hut. A window in the northeast corner looks onto the plaza, and the doorway opens east onto the approach.
+    A small timber hut. A window in the northeast corner looks onto the plaza, the doorway opens east onto the approach, and a back door opens west onto the market.
   coords: { x: -1, y: -1, z: 0 }
   exits:
     east:
       destination: /world/testbed/place/approach
+    # ⭐ The market street (hiring W2) — two shops that hire through ads.
+    west:
+      destination: /world/testbed/place/market
     northeast:
       destination: /world/testbed/place/plaza
       door: /world/testbed/thing/hut-window

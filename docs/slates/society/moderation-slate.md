@@ -1,9 +1,16 @@
 # Moderation slate — what moderators can do, in a world that polices acts as well as words
 
+> **Maturity:** designed · 2026-11-30
+
 > **Status: PARTIAL** — designed with the owner 2026-11-05 → 11-07, one question at a time. ⭐ The
 > go-live list (§ 19, with § 25's host filter and the go-live slate's automod and emote-only) SHIPPED
 > in MR !755 (2026-11-30) → [moderation.md](../../subsystems/moderation.md); its sections here are
-> history until a compaction pass cuts them. Forcing function: the owner going live on
+> history until a compaction pass cuts them. ⭐ **Hiring** (§§ 25b–25d, 25h's guild, § 28) SHIPPED in MR !766
+> (2026-12-02) → [employment.md](../../subsystems/employment.md): ads and applications for every person-run
+> employer, the Moderators' Guild (caretaker office `guild-master`), the constable and show-moderator seats
+> hiring its members, Bobalu Smallberries Productions (`show-owner`) and its founding appropriation; the judge
+> is the jury pool's founding pool of one (`CompactApi.inJuryPool`). Left: the Post's moderators and the
+> floor's deputies (their bodies), the ladder and exam (§§ 25e–25f), NPC employers reviewing (§ 28's gap). Forcing function: the owner going live on
 > stream and inviting viewers into the game for chat (Twitch two-way through `tune`, YouTube and
 > Kick read-only through the relay). Shipped substrate it rides: the Office → committee → permission
 > doctrine ([governance.md](../../subsystems/governance.md)), grants as data on a seat
@@ -1426,6 +1433,35 @@ can"* (the owner).
 **Open:** what a maintainer is shown when their NPC is acted on; whether an NPC hold counts toward
 the maintainer's own history in reach; NPCs with no maintainer on record (shipped content: the
 operator answers).
+
+## 28. ⭐⭐ Hiring — reuse ledger for the plan, and what the requirements reconciled (2026-11-30)
+
+Shipped in MR !766 (go-live row 5) → [employment.md](../../subsystems/employment.md). Rulings that refine
+§§ 25b–25d: *every* person-run employer reviews before hiring, moderators are not special (the owner: *"moderator or
+streetsweeper, you bet your ass I'm talking to them first"*); nobody is auto-joined to a guild; the unit is a
+**ad** that knows its jobs — several at one employer, the same job across employers, or kinds to be placed among —
+and an applicant fills it once and ticks the jobs they want (the Common App's shape). ⭐ **Moderators are hired through a hiring
+hall** (the owner: *"it should come from the moderators guild … then from there you'll get hired into one or more
+specific positions"*): you apply to join the Moderators' Guild (a minimal organization with an unpaid `member` seat, the
+founder as caretaker guild master); employers whose seats require guild membership appoint members from its roster,
+which shows each member's stated interests; the employer pays, the guild pays nothing. Employers appoint from the
+roster at launch (the owner).
+
+**Gap, preserved:** an **NPC employer reviewing applicants by its own temperament** (behavior.md's decision beat) —
+NPC-run houses keep instant hire until it is designed.
+
+| concept | already doing it | this build |
+|---|---|---|
+| an opening | `Position` headcount − holders, derived; the help-wanted card | reuse; a seat says reviewed or hires on the spot |
+| who may apply | `Position.requires` (gigs, band) | reuse, unchanged — eligibility, not a guarantee |
+| who decides | the appointing authority (`PrincipalRef`), `house appoint` | reuse; `house appoint` also closes a pending application |
+| a guild | nothing (guild-slate UNBUILT) | **minimal** — an organization with a `member` seat and a roster; `requires` may name membership; the rest stays in guild-slate |
+| the ad | nothing (the help-wanted card is derived per seat) | **genuinely new** — a form row: title, lines, shared questions; seats name the ads they appear on |
+| the application | nothing (`JobApplyController` hires in one act) | **genuinely new** — one filled ad: ticked jobs, answers, a per-job outcome |
+| the questions | nothing (dialogue trees ask things of a player, `PromptApi.text`) | reuse the prompt; shared questions on the ad, supplements on the seat |
+| telling people later | the moderation build's sign-in notices; the aether's hold | reuse the shape |
+| the show's wages | `clock on/off` × `wageRate` | reuse |
+| the founding money | `treasury appropriate`; `press` releases | reuse both |
 
 ## Cross-references
 

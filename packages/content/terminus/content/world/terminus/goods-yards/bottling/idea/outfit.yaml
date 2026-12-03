@@ -13,6 +13,7 @@ data:
     office: prime-minister
   positions:
     - key: hand
+      hiring: on-the-spot
       noun: hand
       label: running the bottling floor's floor
       wageRate: 3

@@ -105,9 +105,9 @@ export default class ModBanController extends ModControllerBase<BanModel> {
     const lines = [`You ban ${answer.name ?? 'them'}. Entry ${answer.entry}: ${answer.publicLine}.`];
     if (answer.evidence) lines.push(...ModBanController.evidenceText(answer.evidence));
     if (answer.clamped) {
-      lines.push('Cut to the two-week backstop: only the operator, as judge, enters a longer sentence.');
+      lines.push('Cut to the two-week backstop: a longer sentence needs a jury.');
     }
-    if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by the operator.');
+    if (answer.class === 'sentence') lines.push('Recorded as a sentence.');
     if (answer.twitch) lines.push(this.twitchLine(answer.twitch));
     return this.say(context, lines);
   }

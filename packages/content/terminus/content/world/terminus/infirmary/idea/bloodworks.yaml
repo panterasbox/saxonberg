@@ -17,6 +17,7 @@ data:
     parcel: /corpo/goodkin
   positions:
     - key: runner
+      hiring: on-the-spot
       noun: runner
       label: running the collection
       wageRate: 4
