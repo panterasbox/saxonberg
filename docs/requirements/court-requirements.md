@@ -108,7 +108,7 @@ later) is **rows and a jurisdiction**, not code; a second poll is nothing at all
 | `court` | anyone | the docket: open cases, sorted by when each hold ends — number, the accused's handle, the act and rule, the proposed sentence, the state |
 | `court case <#>` | anyone | one case: the act, the rule cited, the evidence lines, the proposed sentence, the plea or the statement, the jury's advice once closed, the verdict |
 | `court plead <#>` | the accused | accept the proposed sentence; the case closes *pleaded* and the sentence is entered |
-| `court contest <#> <statement>` | the accused | contest, with a written statement on the record; the jury's poll opens. `<#>` is a **case** number, or the **entry** number of a hold on your account (which files the case) |
+| `court contest <#> <statement>` · `court contest --entry <#> <statement>` | the accused | contest case `<#>` with a written statement on the record; the jury's poll opens. With `--entry`, contest a plain hold on your account (its entry number) — which files its case |
 | `court decide <#> uphold \| lift \| vary <duration>` | the jury pool | the verdict: *uphold* makes the proposal (or the hold) the sentence; *lift* ends the hold now; *vary* sets a different sentence |
 | `poll` | anyone | open polls: number, question, answers (tallies live, or *hidden until close* for a jury) |
 | `poll open "<question>" <answer> <answer>…` | the host; a show moderator while clocked on | an ordinary poll, 2–6 answers |
@@ -140,7 +140,7 @@ Contested. Your statement is on the record; the court will decide case 7.
 Iffy, held with no proposal, contests the hold itself:
 
 ```
-> court contest 38 the eject was for the wrong person — that was my brother on my laptop
+> court contest --entry 38 the eject was for the wrong person — that was my brother on my laptop
 Contested your hold (entry 38): case 8. Your statement is on the record.
 ```
 
@@ -202,7 +202,7 @@ Case 7 isn't yours.
 Case 7 is already contested.
 > court decide 7 uphold                                     (already decided)
 Case 7 was decided: varied to 7 days.
-> court contest 12                                          (entry 12 is not a hold on your account)
+> court contest --entry 12 …                                (entry 12 is not a hold on your account)
 Entry 12 isn't a hold on your account.
 > poll vote 3 2                                             (closed)
 Poll 3 is closed.
@@ -345,12 +345,12 @@ People: the **founder** (the jury pool, the High Constable, the host), **Iffy** 
 7. *instant · player* — Iffy `mod ban cal --at here --for 1d --rule 2 --propose 14d`; Cal, **signed out first**, reads
    the case at sign-in once, `court plead`s: *pleaded*, the sentence is entered (14 days), no poll ever opened, no
    verdict line.
-8. *instant · player* — Iffy ejects Bea with no proposal; Bea `court contest <entry#> <statement>`: a case on the hold
+8. *instant · player* — Iffy ejects Bea with no proposal; Bea `court contest --entry <#> <statement>`: a case on the hold
    itself. The founder `court decide … lift`: the eject ends now; the reversal rate counts it.
 9. *staged* — A contested case whose hold ends undecided (the hold's end staged): the case reads *lapsed*, both told
    once, the log records the lapse, the jury poll closed.
 10. *instant · player* — The refusals: Bea `court decide` (*only the jury pool*); Cal `court plead` on Bea's case (*isn't
-    yours*); contesting twice; deciding a decided case; `court contest` on someone else's entry; `poll vote` on a
+    yours*); contesting twice; deciding a decided case; `court contest --entry` on someone else's entry; `poll vote` on a
     closed poll; `conduct appeal` is gone (`help conduct` has no appeal).
 11. *instant · player* — The founder (host) `poll open "What should we build next week?" harbor mill bridge`; three
     accounts vote; `poll` shows live tallies; `poll close`; the totals recorded.
