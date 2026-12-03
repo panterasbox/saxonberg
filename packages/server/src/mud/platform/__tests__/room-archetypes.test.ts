@@ -105,7 +105,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // icebox is `Coolbox + Sealable + Thermal + Container`: a holder
       // whose interior follows the coldest thing in it. No shipped
       // class is any of that — `Chest` has the lid and none of the
-      // cold, a `Thermos` has the cold and holds bulk rather than
+      // cold, a `Flask` has the cold and holds bulk rather than
       // provisions — and faking it with a `Chest` would have given a
       // kitchen somewhere that LOOKS cold and keeps nothing, which is
       // the confidently-misleading failure the `coldStorage` repair in

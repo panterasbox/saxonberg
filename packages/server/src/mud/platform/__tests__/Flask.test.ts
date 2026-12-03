@@ -2,7 +2,9 @@
  * Step 1.7 — the thermos (Flask) acceptance battery. A Flask is
  * Sealable + Bulkable + Thermal: its heat capacity is its contents
  * (more coffee → slower cooling), sealing switches the barrier to
- * vacuum (τ in hours), opening collapses it (τ in minutes). The bulk
+ * vacuum (τ in hours), opening collapses it (τ in minutes). ⭐ Only a
+ * flask: a shut bottle or a shut vat cools exactly as it would open
+ * (thing-rows W1). The bulk
  * couplings ride the `BulkableApi.transfer` primitive's thermal tier:
  * refill adopts the incoming temperature (a vessel with no body to speak
  * of), a partial pour cools the remainder faster, and mixing blends by
@@ -13,6 +15,8 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Flask from "../thing/Flask";
 import Receptacle from "../thing/Receptacle";
+import Bottle from "../thing/Bottle";
+import Vat from "../thing/Vat";
 import Material from "../../lib/material/Material";
 import { Quantity } from "../../lib/quantity";
 import { WorldClockApi } from "../../api/worldclock";
@@ -118,6 +122,49 @@ describe("Flask — thermos acceptance battery", () => {
     // Cooling all but stops once sealed; stays near the open-cooled temp.
     expect(resealed).toBeLessThan(opened);
     expect(resealed).toBeGreaterThan(opened - 10);
+  });
+
+  // ⭐ Only a flask is vacuum-insulated (thing-rows D5). A cork or a lid
+  // keeps the contents in; it does not keep the heat in.
+  function shutOrOpen<T extends Bottle | Vat>(
+    make: () => T,
+    litres: number,
+    tempK: number,
+    shut: boolean,
+  ): T {
+    return makeStuff(() => {
+      const v = make();
+      v.setBulkMaterial("interior", coffee);
+      v.setBulkAmount("interior", Quantity.of(litres, "L"));
+      v.setOpen(!shut);
+      v.setLastAmbientK(295);
+      v.setContentsTemperature(tempK);
+      return v;
+    });
+  }
+
+  it("⭐ a shut bottle cools like an open one", () => {
+    const shut = shutOrOpen(() => new Bottle(), 0.5, 360, true);
+    const open = shutOrOpen(() => new Bottle(), 0.5, 360, false);
+    expect(shut.isOpen()).toBe(false);
+    expect(shut.getTau().rawValue()).toBeCloseTo(open.getTau().rawValue(), 6);
+    tick(900); // 15 game-min: an open mug's worth of cooling
+    expect(tempOf(shut)).toBeLessThan(345); // no flask: it cooled
+    expect(tempOf(shut)).toBeCloseTo(tempOf(open), 3);
+  });
+
+  it("⭐ a shut vat tracks its room", () => {
+    const vat = shutOrOpen(() => new Vat(), 1, 330, true);
+    const open = shutOrOpen(() => new Vat(), 1, 330, false);
+    const jacketed = flask(1, 330, true);
+    expect(vat.isOpen()).toBe(false);
+    // The shut vat's τ is the open-air one, far shorter than a flask's.
+    expect(vat.getTau().rawValue()).toBeCloseTo(open.getTau().rawValue(), 6);
+    expect(vat.getTau().rawValue()).toBeLessThan(jacketed.getTau().rawValue() / 10);
+    tick(3600); // a game-hour in a 295 K room
+    expect(tempOf(vat)).toBeCloseTo(tempOf(open), 3);
+    expect(tempOf(vat) - 295).toBeLessThan((330 - 295) / 2); // most of the way to the room
+    expect(tempOf(jacketed)).toBeGreaterThan(325); // the flask barely moved
   });
 
   it("refilling an empty mug adopts the incoming temperature", () => {

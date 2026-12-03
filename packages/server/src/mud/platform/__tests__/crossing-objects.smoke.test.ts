@@ -7,7 +7,7 @@
 import "../../../test-bootstrap";
 import { describe, it, expect, afterEach } from 'vitest';
 import Paddle from '../thing/Paddle';
-import Thermos from '../thing/Thermos';
+import Flask from '../thing/Flask';
 import Beacon from '../thing/Beacon';
 import FoldingChair from '../thing/FoldingChair';
 import { MixinApi } from '../../api/mixin';
@@ -24,8 +24,8 @@ describe('crossing content classes (composition)', () => {
     expect(MixinApi.hasMixin(p as never, Mixins.Detailed)).toBe(true);
   });
 
-  it('Thermos is a Detailed Flask (Thermal + Sealable + Bulkable)', () => {
-    const t = makeStuff(() => new Thermos());
+  it('the thermos row\'s Flask is Detailed + Thermal + Sealable + Bulkable', () => {
+    const t = makeStuff(() => new Flask());
     expect(MixinApi.hasMixin(t as never, Mixins.Detailed)).toBe(true);
     expect(MixinApi.isSealable(t as never)).toBe(true);
     expect(MixinApi.hasMixin(t as never, Mixins.Bulkable)).toBe(true);

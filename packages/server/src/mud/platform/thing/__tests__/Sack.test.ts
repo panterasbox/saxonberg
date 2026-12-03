@@ -87,27 +87,6 @@ describe("⭐ a graded receptacle now has a temperature (D6)", () => {
     expect(b.getTemperature().rawValue()).toBeGreaterThan(0);
   });
 
-  it("a corked bottle picks up the vacuum barrier — the Flask rule", () => {
-    const b = makeStuff(() => new Bottle());
-    expect(MixinApi.isSealable(b)).toBe(true);
-    // ⚠ Fill it first: a Bulkable host derives its heat capacity from its
-    // CONTENTS, so an empty bottle has tau 0 and nothing to compare.
-    b.setInteriorCapacity(Quantity.of(0.75, "L"));
-    b.setBulkMaterial(
-      "interior",
-      StuffApi.findByTemplatePath<Material>(FLOUR)! as unknown as Material,
-    );
-    b.setBulkAmount("interior", Quantity.of(0.5, "L"));
-
-    b.setOpen(true);
-    const openTau = b.getTau().rawValue();
-    b.setOpen(false);
-    const sealedTau = b.getTau().rawValue();
-    expect(openTau).toBeGreaterThan(0);
-    // Sealed means a far longer time constant: hours, not minutes.
-    expect(sealedTau).toBeGreaterThan(openTau);
-  });
-
   it("⚠ VesselKind is NOT double-composed — Bottle already wraps it", () => {
     const b = makeStuff(() => new Bottle());
     const g = makeStuff(() => new GradedReceptacle());

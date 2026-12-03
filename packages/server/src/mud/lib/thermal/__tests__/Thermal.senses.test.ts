@@ -1,11 +1,13 @@
 /**
  * Step 1.9 — the surface-vs-contents sensory gate. `getSurfaceTemperature`
- * blends core↔ambient by the medium exposure, so a sealed, well-
- * insulated vessel's exterior reads ~ambient even though its contents
- * scald (insulation observable as the absence of exterior heat). Opening
- * it collapses the barrier and the surface reveals the heat. This is the
- * fact of touch behind "measuring requires unsealing" — and the band the
- * `feel` burn hook gates on.
+ * blends core↔ambient by the medium exposure, so a shut flask's exterior
+ * reads ~ambient even though its contents scald (insulation observable as
+ * the absence of exterior heat). Opening it collapses the barrier and the
+ * surface reveals the heat. This is the fact of touch behind "measuring
+ * requires unsealing" — and the band the `feel` burn hook gates on.
+ *
+ * ⭐ Only a flask is vacuum-insulated: a shut bottle of hot water feels
+ * hot (thing-rows W1).
  */
 
 import "../../../../test-bootstrap";
@@ -13,7 +15,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Good from "../../stuff/Good";
 import Material from "../../material/Material";
 import { ThermalMixin } from "../Thermal";
-import { SealableMixin } from "../../spatial/Sealable";
+import Flask from "../../../platform/thing/Flask";
+import Bottle from "../../../platform/thing/Bottle";
 import { Touch } from "../../perception/Touch";
 import { Quantity } from "../../quantity";
 import { StuffApi } from "../../../api/stuff";
@@ -23,9 +26,6 @@ import {
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 
-class SealedThermalThing extends ThermalMixin(SealableMixin(Good)) {
-  static _mixinName = "SealedThermalThing";
-}
 class BareThermalThing extends ThermalMixin(Good) {
   static _mixinName = "BareThermalThing";
 }
@@ -49,16 +49,16 @@ describe("ThermalMixin — surface-vs-contents (the sensory gate)", () => {
     matCounter = 0;
   });
 
-  it("a sealed vessel's surface reads ~ambient though its contents scald", () => {
+  it("a shut flask's surface reads ~ambient though its contents scald", () => {
     const flask = makeStuff(() => {
-      const f = new SealedThermalThing();
+      const f = new Flask();
       f.setMass(Quantity.of(0.5, "kg"));
       f.setMaterial(glassMaterial());
       f.setStampedTemperatureK(360); // scalding contents
       f.setLastAmbientK(295); // room
       return f;
     });
-    // Sealable defaults closed → vacuum barrier → surface ≈ ambient.
+    // A flask defaults shut → vacuum barrier → surface ≈ ambient.
     expect(flask.isOpen()).toBe(false);
     const surface = flask.getSurfaceTemperature().rawValue();
     expect(surface).toBeLessThan(300); // not scalding to the touch
@@ -69,9 +69,9 @@ describe("ThermalMixin — surface-vs-contents (the sensory gate)", () => {
     );
   });
 
-  it("opening the vessel reveals the heat at the surface", () => {
+  it("opening the flask reveals the heat at the surface", () => {
     const flask = makeStuff(() => {
-      const f = new SealedThermalThing();
+      const f = new Flask();
       f.setMass(Quantity.of(0.5, "kg"));
       f.setMaterial(glassMaterial());
       f.setStampedTemperatureK(360);
@@ -81,6 +81,22 @@ describe("ThermalMixin — surface-vs-contents (the sensory gate)", () => {
     flask.setOpen(true); // barrier collapses to the air term
     const surface = flask.getSurfaceTemperature().rawValue();
     expect(surface).toBeGreaterThan(330); // now reads hot/scalding
+  });
+
+  it("⭐ a shut bottle's outside reads its contents: a cork is not a vacuum", () => {
+    const bottle = makeStuff(() => {
+      const b = new Bottle();
+      b.setMass(Quantity.of(0.5, "kg"));
+      b.setMaterial(glassMaterial());
+      b.setStampedTemperatureK(360);
+      b.setLastAmbientK(295);
+      return b;
+    });
+    expect(bottle.isOpen()).toBe(false);
+    const shut = bottle.getSurfaceTemperature().rawValue();
+    expect(shut).toBeGreaterThan(330); // hot to the touch, corked or not
+    bottle.setOpen(true);
+    expect(bottle.getSurfaceTemperature().rawValue()).toBeCloseTo(shut, 6);
   });
 
   it("a bare hot object's surface reads close to its own core", () => {

@@ -2,7 +2,7 @@
  * ThermalMixin — the generic heat-exchange capability: a lazy
  * Newton's-cooling-on-read drift toward a cached ambient. The
  * substrate that finally makes object temperature real — algor mortis
- * on a corpse, a thermos that holds coffee hot, a campfire that cools
+ * on a corpse, a flask that holds coffee hot, a campfire that cools
  * to embers — and the passive term the Phase-2 body regulation layer
  * drifts to when regulation fails.
  *
@@ -20,9 +20,11 @@
  * **τ = R·C.** `C = mass × specificHeat` (the host's `Tangible` mass ×
  * its `Material` specific heat); `R` is the series heat-exchange
  * resistance set by the surrounding medium's conductivity (dominant)
- * plus the wall material's (minute). A sealed vessel switches its
- * barrier medium to `vacuum` (τ in hours); opening collapses R to the
- * air term (τ in minutes). A massless / heat-capacity-less host reads
+ * plus the wall material's (minute). Only a flask is vacuum-insulated:
+ * a shut `Flask` switches its barrier medium to `vacuum` (τ in hours) and
+ * opening it collapses R to the air term (τ in minutes). Any other shut
+ * vessel — a corked bottle, a lidded cask — exchanges through air like an
+ * open one: a lid keeps things in, not heat. A massless / heat-capacity-less host reads
  * ambient immediately (τ → 0); a host with no resolvable ambient reads
  * its stamped value unchanged. No throws on the read path.
  *
@@ -134,7 +136,7 @@ declare module "../bulk/Bulkable" {
 /**
  * Every thermal dial as a module const-object (the `METABOLIC_DEFAULTS`
  * / `LOAD_BEARING_DEFAULTS` precedent). Magnitudes are defensible
- * defaults tuned for the demo cases (a sealed thermos holds coffee hot
+ * defaults tuned for the demo cases (a shut flask holds coffee hot
  * for hours, an open mug cools in minutes); **rates are playtest-tuned,
  * not plan decisions.** Times are GAME-seconds.
  */
@@ -176,7 +178,7 @@ export const THERMAL_DEFAULTS = {
    * term dominates (its `k` is smallest), the wall term is minute (a
    * metal wall's `k` is huge). Tuned so an open vessel's τ lands in
    * minutes and the ~260× air/vacuum conductivity ratio pushes a
-   * sealed one into hours.
+   * shut flask into hours.
    */
   R_GEOMETRY_MEDIUM: 0.0075,
   R_GEOMETRY_WALL: 0.0075,
@@ -184,9 +186,10 @@ export const THERMAL_DEFAULTS = {
   /**
    * Surface-exposure half-constant (`W/(m·K)`). `getSurfaceTemperature`
    * blends core↔ambient by `exposure = k_medium / (k_medium + this)`:
-   * an air-exposed bare object reads its own heat; a sealed (vacuum-
-   * barrier) vessel's exterior reads ~ambient (the insulation hides the
-   * scalding contents — the Step 1.9 sensory gate).
+   * an air-exposed bare object reads its own heat; a shut flask (or any
+   * vacuum-barrier host) reads ~ambient outside (the insulation hides the
+   * scalding contents — the Step 1.9 sensory gate). A shut bottle of hot
+   * water feels hot.
    */
   SURFACE_EXPOSURE_K: 0.01,
 
@@ -918,8 +921,8 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       const core = this.getTemperature().rawValue();
       const ambient = this.lastAmbientK;
       const k = this.mediumConductivity();
-      // Exposure → 1 for a bare air-exposed object, → 0 for a sealed
-      // (vacuum-barrier) vessel whose exterior reads ~ambient.
+      // Exposure → 1 for a bare air-exposed object, → 0 for a shut flask
+      // (a vacuum barrier) whose exterior reads ~ambient.
       const exposure = k / (k + THERMAL_DEFAULTS.SURFACE_EXPOSURE_K);
       return Quantity.of(ambient + (core - ambient) * exposure, "K");
     }
@@ -1156,22 +1159,19 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return reachableHeatSourceImpl(this as unknown as Stuff);
     }
 
-    /**
-     * The dominant series conductivity (`W/(m·K)`): the barrier medium
-     * when sealed (a `Sealable` host that is closed → `vacuum`), else
-     * the `barrier` override, else `air` (the default surrounding
-     * medium for a bare Phase-1 object; the body lifts this to its
-     * resolved immersion medium in Phase 2).
-     */
     /** What this body was immersed in at the last restamp, or null (air). */
     private immersedTag: string | null = null;
 
+    /**
+     * The dominant series conductivity (`W/(m·K)`): the `barrier`
+     * override, else the immersion medium cached at the last restamp,
+     * else `air` (the default surrounding medium for a bare Phase-1
+     * object). ⭐ Being shut is NOT a barrier here: only a flask is
+     * vacuum-insulated, and `Flask` overrides this to say so.
+     */
     protected mediumConductivity(): number {
-      const self = this.thermalHost;
       let tag: string;
-      if (MixinApi.isSealable(self) && !self.isOpen()) {
-        tag = "vacuum";
-      } else if (this.barrier !== null) {
+      if (this.barrier !== null) {
         tag = this.barrier;
       } else if (this.immersedTag !== null) {
         // In the water: the water's conductivity, cached at the restamp.

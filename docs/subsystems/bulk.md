@@ -34,8 +34,9 @@ graded gin follows.
 `Receptacle` rule) in the same build — which reaches **every `Bottle`**.
 That is the point rather than a side effect: a bottled ale's freshness
 gauge had been reading a default holder temperature, so a cellar and a
-hearth kept identically. A corked bottle also picks up the `vacuum`
-barrier and its hours-long τ, which is the Flask rule and correct.
+hearth kept identically. A corked bottle cools exactly as an open one:
+only a flask is vacuum-insulated (thermal.md; a corked bottle read as a
+vacuum flask until thing-rows W1).
 
 ⚠ Granular bulk still does not exist — `requiredClosureFor` answers
 `liquidTight` for everything, and a sack of flour is nominal litres. See

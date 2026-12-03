@@ -379,9 +379,15 @@ that is one mixin lookup answering no.
 - `R` = series resistance: the surrounding medium's conductivity
   (`BiomeApi.conductivityOf`, dominant) + the wall material's (minute)
   + ⭐ **any insulation lent by a shut `Coolbox` holding it**, for the
-  one body that is making the cold. A sealed `Sealable` host switches
-  its barrier to `vacuum` (τ in hours); open collapses to the air term
-  (τ in minutes).
+  one body that is making the cold. ⭐ **Only a flask is
+  vacuum-insulated**: a shut `Flask` switches its barrier to `vacuum` (τ
+  in hours) and opened it collapses to the air term (τ in minutes). Any
+  other shut vessel — a corked bottle, a lidded cask, a culture jar, a
+  tied sack — exchanges through air exactly as it would open: a lid keeps
+  the contents in, not the heat. (Until thing-rows W1 every closed
+  `Sealable` read as vacuum, so a shut cask held its brew's heat for
+  hours and the outside of a corked bottle of hot water felt like the
+  room.)
 
 ⚠ **`R` is geometry and material, not mass** — which is why a bare
 block of ice has a tiny `R` and an enormous leak. A 4 kg block left in
@@ -392,9 +398,12 @@ it in the box.
 
 ## The thermos (`Flask`)
 
-`ThermalMixin(SealableMixin(BulkableMixin(Good)))`. The vessel's Thermal
-temperature IS its contents. Sealing is the barrier switch (vacuum vs
-air); seal toggles re-stamp. The bulk couplings ride a gated thermal tier
+`WaterDrawableMixin(ThermalMixin(SealableMixin(BulkableMixin(Good))))`.
+The vessel's Thermal temperature IS its contents. Shutting it is the
+barrier switch (vacuum vs air) — `Flask` overrides `mediumConductivity`,
+the vacuum is the flask's fact and nobody else's; seal toggles re-stamp.
+Gus's thermos and hospitality's `IceBin` (vacuum open or shut, by its own
+`setBarrier`) are flasks. The bulk couplings ride a gated thermal tier
 on `BulkableApi.transfer`:
 
 - **Fill and mix** → ⭐ one calorimetric blend, `ThermalMixin.mixPour`:
@@ -411,13 +420,15 @@ on `BulkableApi.transfer`:
   (re-anchored at the reduced capacity).
 
 A plain `Receptacle` (`ThermalMixin(BulkableMixin(Good))`) is the
-non-sealable case (a mug): no barrier → it cools in minutes.
+non-sealable case (a mug): no barrier → it cools in minutes. A shut
+`Bottle` or `Vat` cools exactly like it.
 
 ## Senses (`feel`, burn)
 
 `feel <thermal object>` reports the object's **surface** band
-(`Touch.bandFor`). A sealed thermos reads ~ambient though scalding inside
-— "measuring requires unsealing" is a fact of touch. The general
+(`Touch.bandFor`). A shut flask reads ~ambient though scalding inside
+— "measuring requires unsealing" is a fact of touch. A shut bottle of
+hot water feels hot. The general
 **scalding-band (≥ 345 K) burn hook** afflicts a `burn` trauma on contact
 — wired on `feel` and a bare-handed `get`, gating on `Touch.bandFor`
 (no new verb, no thermal Api). The campfire is one consumer of this

@@ -1,4 +1,4 @@
-# The ice bin — hospitality's `IceBin` (a sealed, insulated Thermos whose
+# The ice bin — hospitality's `IceBin` (a vacuum-insulated Flask whose
 # interior is bottling's ice). A recipe's `ice:` draws from it; the keeper
 # refills it from bagged ice. Starts empty: ice is bought.
 class: /trade/hospitality/thing/IceBin
