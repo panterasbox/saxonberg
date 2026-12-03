@@ -766,6 +766,9 @@ any source tree) has one row, `jamaica-train`.
 
 ### W1 — only a flask is vacuum-insulated
 
+**✅ Done 04bac029fb.** `rows:diff` W0→after: 3,214 rows, one allowance (the thermos `(class)`, `change:` checked).
+The two new cases live in `Flask.test.ts` (it has the clock harness); senses gains *a shut bottle's outside reads
+its contents*. Every census-1 suite green with no content change (brewing and winemaking are stub packs, no suite).
 *D5.* `lib/thermal/Thermal.ts` (the clause, the header, two comments); `platform/thing/Flask.ts` (the
 override); delete `Thermos.ts`; `IceBin.ts` imports `Flask`; the university-avenue thermos row names
 `Flask`; tests: `platform/__tests__/Flask.test.ts` (shut flask holds for hours, open does not),
