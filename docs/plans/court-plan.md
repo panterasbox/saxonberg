@@ -341,6 +341,11 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   costs 15–27 minutes, so each wave adds its steps to `court.dirty.wire.test.ts` and typechecks it, and W5 runs the
   whole file once (B2: every checkpoint made to fail once then). A wave's acceptance line below is therefore *written
   and typechecked*, not *green*, until W5.
+- **D15 — A ballot is a keyed upsert; a poll's end is stamped before it is counted** (W1). The `(poll, voter)` write is
+  `PersistApi.saveMany` keyed on both fields, so a second vote updates the row; two racing first votes both try to
+  insert and the unique index refuses one (`E11000`), which `PollLogic` retries once as the update — the race resolves
+  to one row, and any other error is thrown. `end` saves `closedAt` first, then counts and deletes the ballots; a vote
+  that re-reads the poll closed after writing deletes its own ballot and is refused.
 
 ---
 
@@ -475,6 +480,18 @@ D13 and rulings G2, G6, and the rename.
   close; a duplicate-key race resolves to one ballot.
 - **Acceptance:** drive steps 11 and 12, and the poll refusal of step 10.
 - **Commit:** `feat(poll): polls — one vote per account, a secret ballot, the host opens`.
+
+**✅ done (W1).** `Poll`/`Ballot` (`polls`, `poll_ballots`), `PollApi`/`PollLogic` (`list`, `one`, `ask`, `vote`, `end`;
+`askFor`/`endFor`/`totalsOf` gated to `CourtLogic`), `stream/poll.yaml` (bare + `fallthrough` for `poll <#>`), four
+controllers, 16 reason rows each asserted against the transcript; drive steps 11, 12 and step 10's poll half written
+(D14), not run. Beyond the plan: a vote is a **keyed upsert** (`toBatchWrite({ key: ['poll','voter'] })` +
+`PersistApi.saveMany`), and a duplicate key from two racing first votes is retried once as the update (any other error
+thrown); `end` stamps `closedAt` before counting, and a vote that lands after the stamp deletes its own ballot and is
+refused `poll-closed` (D15). `PollRow` carries words (`choices`, `tally`, `numbered`) and `state`, as `DocketRow` does;
+the logic tokenizes the greedy `answers` with `CommandLineApi.parsePipeline` so `"new mill"` is one answer.
+`CourtControllerBase.sayLines` moved up to `CommandController.sayRows` (+ `ReasonLine`), the base deleted. Reused
+lines, no new words: `poll end` on a closed poll and `poll vote` on one both say *Poll N is closed.*; a closed jury
+poll reads the closed shape. `onAir` and `Events.PollChanged` are W4's.
 
 ### W2 — plead, contest, decide; the jury; the notices; the appeal retires
 
