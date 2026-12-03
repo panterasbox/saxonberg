@@ -26,7 +26,7 @@ export default class HouseFreightController extends HouseFreightControllerBase {
       .map(
         (b) =>
           `  ${b.what} · ${b.howMuch} · ${HouseFreightController.leafOf(b.from)} → ${HouseFreightController.leafOf(b.to)}` +
-          (b.declaredValueMinor > 0 ? ` · declared ${Money.of(Math.round(b.declaredValueMinor), BankingApi.compactCurrency()).render()}` : '') +
+          (b.declaredValueMinor > 0 ? ` · declared ${Money.of(b.declaredValueMinor, BankingApi.compactCurrency()).render()}` : '') +
           ` · by ${b.via}`,
       );
     this.tell(
