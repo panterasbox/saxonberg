@@ -252,6 +252,15 @@ function personName(body: Stuff): string {
   return body.getPresentation();
 }
 
+/**
+ * A seat holder's live body by its IDENTITY path (`holdersOf` keys people
+ * by `getIdentityPath()` — every player body shares one template path, so a
+ * template lookup throws on two and misses on one), or `null` when away.
+ */
+function holderBody(identityPath: string): Stuff | null {
+  return StuffApi.findByIdentityPath<Stuff>(identityPath).find((b) => !b.isDestroyed()) ?? null;
+}
+
 /** Who is acting, as an identity path — `''` when nobody is (a roster, a boot). */
 function actingIdentity(): string {
   const actor: unknown = ExecutionContextApi.getActor();
@@ -2132,6 +2141,19 @@ export class EmploymentLogic extends ApiLogic {
     return findOrganizationImpl(asked);
   }
 
+  /**
+   * See {@link EmploymentApi.resolveOrganization}.
+   * @nothing no organization answers the words — the caller refuses with its own reason
+   */
+  @CallSecurity(EmploymentApiCallers)
+  public async resolveOrganization(asked: string): Promise<Stuff | null> {
+    const named = asked.trim();
+    if (named === '') return null;
+    // ⭐ A path is followed at the act (load on use); a name resolves among
+    // the live organizations by the one naming rule.
+    return named.startsWith('/') ? organizationAt(named) : EmploymentApi.findOrganization(named);
+  }
+
   /** See {@link EmploymentApi.organizationNamed}. */
   @CallSecurity(EmploymentApiCallers)
   public organizationNamed(text: string, paths: readonly string[]): NameAnswer<string> {
@@ -2606,11 +2628,14 @@ export class EmploymentLogic extends ApiLogic {
     }
     const onPremises = held.filter((e) => operatingHere.has(e.organizationPath));
     // ⭐ A house with no premises clocks on anywhere (hiring D11): it has
-    // no room to stand in, so every room is as good as any. Loaded off the
-    // actor's own records (load on use); two candidates still refuse
-    // `ambiguous-house`, and `clock on at <house>` answers it.
-    for (const e of held) {
-      if (operatingHere.has(e.organizationPath)) continue;
+    // no room to stand in, so every room is as good as any — but only when
+    // no house you work for operates THIS room. Standing at the bar, the
+    // bar is the job; a premises-less seat would otherwise make every
+    // workplace ambiguous. `clock on at <house>` narrows `held` to that
+    // house, so it reaches a premises-less one from anywhere. Loaded off
+    // the actor's own records (load on use); two premises-less candidates
+    // still refuse `ambiguous-house`.
+    for (const e of onPremises.length > 0 ? [] : held) {
       const house = await StuffApi.singleton(e.organizationPath).catch(() => null);
       if (house && MixinApi.isBusiness(house) && house.getOperatingLocations().length === 0) {
         onPremises.push(e);
@@ -3241,8 +3266,21 @@ export class EmploymentLogic extends ApiLogic {
           asked,
           byN.map((r) => ({ value: r.n, keywords: [r.adTitle.toLowerCase()], title: r.adTitle })),
         );
-        const ns = named.kind === 'one' ? [named.one] : named.kind === 'tie' ? named.tie : [];
-        rows = rows.filter((r) => ns.includes(r.n));
+        if (named.kind === 'tie') {
+          // ⭐ A tie refuses, numbered — never every tied application
+          // withdrawn at once (the `job apply` tie's row and shape).
+          const ads: string[] = [];
+          for (const n of named.tie) {
+            const jobs: string[] = [];
+            for (const r of rows.filter((x) => x.n === n)) {
+              const words = await this.jobWords(r);
+              jobs.push(`${words.noun} at ${words.organizationLabel}`);
+            }
+            ads.push(`${String(n)}  ${byN.find((r) => r.n === n)?.adTitle ?? ''} — ${jobs.join(', ')}`);
+          }
+          return { ok: false, reason: 'hiring-ad-ambiguous', facts: { what: asked, ads: ads.join('; ') } };
+        }
+        rows = rows.filter((r) => named.kind === 'one' && r.n === named.one);
       }
     }
     const position = (which.position ?? '').trim();
@@ -3567,9 +3605,7 @@ export class EmploymentLogic extends ApiLogic {
   public async rosterOf(asked: string): Promise<RosterView | AnyActRefusal> {
     const reader = requireApplicant('rosterOf');
     const named = asked.trim();
-    // ⭐ A path is followed at the act (load on use); a name resolves among
-    // the live organizations by the one naming rule (`findOrganization`).
-    const organization = named.startsWith('/') ? await organizationAt(named) : EmploymentApi.findOrganization(named);
+    const organization = await EmploymentApi.resolveOrganization(named);
     if (organization === null || !MixinApi.isOrganization(organization)) {
       return { ok: false, reason: 'no-such-name', facts: { what: named, noun: 'house', offered: '' } };
     }
@@ -3591,9 +3627,10 @@ export class EmploymentLogic extends ApiLogic {
       if (seat !== undefined && position.key === seat.key) continue;
       const holders: { who: string; shift: 'on shift' | 'off shift' | 'away' }[] = [];
       for (const key of org.holdersOf(position.key)) {
-        const live = StuffApi.findByTemplatePath(key);
+        const live = holderBody(key);
         holders.push({
-          who: live?.getPresentation() ?? key,
+          // A name, never a raw identity path (the transcript names people).
+          who: live ? personName(live) : 'someone',
           shift: live && MixinApi.isEmployed(live) ? (live.isOnShift() ? 'on shift' : 'off shift') : 'away',
         });
       }
@@ -3636,8 +3673,8 @@ export class EmploymentLogic extends ApiLogic {
     for (const key of organization.holdersOf(seat.key)) {
       if (seen.has(key)) continue;
       seen.add(key);
-      const live = StuffApi.findByTemplatePath(key);
-      out.push({ name: live ? personName(live) : key, since: null, wants: null });
+      const live = holderBody(key);
+      out.push({ name: live ? personName(live) : 'someone', since: null, wants: null });
     }
     return out;
   }

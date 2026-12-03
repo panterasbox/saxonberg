@@ -466,7 +466,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     company.label = "Bobalu Smallberries Productions";
     company.appointingAuthority = { kind: "office", office: "show-owner" } as never;
     company.positions = [
-      { key: "show-moderator", noun: "show moderator", label: "", wageRate: 1, headcount: 3, hiring: "members", requires: { member: GUILD } },
+      { key: "show-moderator", noun: "show-moderator", label: "", wageRate: 1, headcount: 3, hiring: "members", requires: { member: GUILD } },
     ] as never;
     const shop = makeStuffAtPath(() => new BusinessEntity(), SHOP);
     shop.setName("the testbed chandlery");
@@ -530,7 +530,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
           ad: GUILD_AD,
           employers: [
             { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeping the peace as a constable", paid: false },
-            { name: "Bobalu Smallberries Productions", seat: "show moderator", filled: 0, of: 3, paid: true },
+            { name: "Bobalu Smallberries Productions", seat: "show-moderator", filled: 0, of: 3, paid: true },
           ],
         },
       ],

@@ -679,13 +679,10 @@ suite('hiring — an ad, an application (W2)', () => {
     }, 240_000);
 
     it("step 14 [instant · player] — the founder appropriates 500z to Bobalu Smallberries Productions; the Office of the Prime Minister's release declares the conflict", async () => {
-      // ⚠ A payee is named among LIVE organizations (plan § Reachability
-      // wiring): `job ads` stands the out-of-fiction employers up.
-      await say(founder, 'job ads');
       const held = (t: string): number => Number(/holds: (\d+)/.exec(t)?.[1] ?? NaN);
       const advanced = (t: string): number => Number(/opening advances outstanding: (\d+)/.exec(t)?.[1] ?? NaN);
       const book0 = (await say(founder, 'treasury')).text;
-      const appropriated = await say(founder, 'treasury appropriate 500 to bobalu-smallberries-productions');
+      const appropriated = await say(founder, `treasury appropriate 500 to ${COMPANY}`);
       expectOk(appropriated.r);
       expect(appropriated.text, appropriated.text).toContain(
         'The Treasury appropriates 500 zorkmids to Bobalu Smallberries Productions. The supply is unchanged.',

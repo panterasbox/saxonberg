@@ -102,7 +102,7 @@ export default class ModMuteController extends ModControllerBase<MuteModel> {
     if (answer.clamped) {
       lines.push('Cut to the two-week backstop: a longer sentence needs a jury.');
     }
-    if (answer.class === 'sentence') lines.push('Recorded as a sentence — reviewed by a jury.');
+    if (answer.class === 'sentence') lines.push('Recorded as a sentence.');
     if (answer.twitch) lines.push(this.twitchLine(answer.twitch));
     MessageApi.scene(context.commandGiver)
       .topic('shell.result')

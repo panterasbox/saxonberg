@@ -422,7 +422,7 @@ subcommands:
         length is the setting `moderation.default.network` (7d).
 
       An account or network ban is a **sentence**: it needs a jury, and
-      the record says *reviewed by a jury*. Before it lands you are shown the evidence — how old the
+      the record says it is one. Before it lands you are shown the evidence — how old the
       character and the account are, and the acts on them already inside
       your reach — and asked to confirm; `--yes` skips the question. A
       character or place ban lands at once and prints the same evidence with

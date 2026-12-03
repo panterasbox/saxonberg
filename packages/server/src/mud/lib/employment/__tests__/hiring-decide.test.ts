@@ -678,6 +678,34 @@ describe('`rosterOf` — the members, from the durable record (D7, G10)', () => 
   });
 });
 
+describe('`rosterOf` — the chart names holders by identity (hiring audit)', () => {
+  const CLERK = '/stuff/agent/test-clerk';
+  beforeEach(() => {
+    employer.positions = [
+      ...(employer.positions as unknown[]),
+      { key: 'clerk', label: 'keeping the books', noun: 'clerk', wageRate: 0, headcount: 2 },
+    ] as never;
+  });
+
+  it('⭐ two bodies of one row (a generic clone) on the roster: named, never a throw', async () => {
+    // A template lookup expects a singleton and threw on two bodies.
+    for (let i = 0; i < 2; i++) person('the clerk', CLERK);
+    (employer as unknown as { rosterSlots: unknown[] }).rosterSlots = [
+      { positionKey: 'clerk', assignee: CLERK, schedule: [] },
+    ];
+    const r = await as(founder, () => EmploymentApi.rosterOf(EMPLOYER));
+    expect(r.ok && r.chart.find((c) => c.key === 'clerk')?.holders.map((h) => h.who)).toEqual(['the clerk']);
+  });
+
+  it('⭐ an absent holder is *someone* — never a raw identity path', async () => {
+    (employer as unknown as { rosterSlots: unknown[] }).rosterSlots = [
+      { positionKey: 'clerk', assignee: '/platform/agent/Avatar/gone', schedule: [] },
+    ];
+    const r = await as(founder, () => EmploymentApi.rosterOf(EMPLOYER));
+    expect(r.ok && r.chart.find((c) => c.key === 'clerk')?.holders).toEqual([{ who: 'someone', shift: 'away' }]);
+  });
+});
+
 describe('absence — a membership seat does not vacate (D14, G4)', () => {
   it("⭐ the same person's staff seat vacates; their guild membership survives", async () => {
     await as(founder, () => guild.appoint(iffy as never, 'member'));

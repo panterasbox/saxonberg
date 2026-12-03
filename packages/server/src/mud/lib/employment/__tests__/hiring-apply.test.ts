@@ -620,6 +620,21 @@ describe("applicationsMine and withdraw — the applicant's own rows only", () =
     });
   });
 
+  it('⭐ two applications through ads of one title: refused, numbered — neither withdrawn', async () => {
+    await file(iffy, SHOP_GUILD_AD, ['porter'], ['yes']);
+    await file(iffy, GUILD_AD, [], ['constable', 'yes', '']);
+    const r = refused(await as(iffy, () => EmploymentApi.withdraw({ application: "moderators' guild" })));
+    expect(r).toEqual({
+      ok: false,
+      reason: 'hiring-ad-ambiguous',
+      facts: {
+        what: "moderators' guild",
+        ads: "1  Moderators' Guild — porter at the testbed chandlery; 2  Moderators' Guild — member at the Moderators' Guild",
+      },
+    });
+    expect(rows().map((x) => x.state)).toEqual(['waiting', 'waiting']);
+  });
+
   it("⚠ nobody withdraws somebody else's application", async () => {
     await file(iffy, GUILD_AD, [], ['constable', 'yes', '']);
     expect(refused(await as(bea, () => EmploymentApi.withdraw({ application: '1' })))).toEqual({

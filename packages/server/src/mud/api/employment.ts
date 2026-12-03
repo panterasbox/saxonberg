@@ -414,6 +414,18 @@ export class EmploymentApi {
   }
 
   /**
+   * ⭐ An organization by what someone typed — a template path followed at
+   * the act (load on use: the row need not be loaded yet), else a name
+   * among the live organizations ({@link findOrganization}). The one
+   * resolution `rosterOf` and the fiscal acts (`treasury appropriate`,
+   * `reserve override`, `reserve retire`) share. `null` when nothing
+   * answers.
+   */
+  public static resolveOrganization(asked: string): Promise<Stuff | null> {
+    return logic().resolveOrganization(asked);
+  }
+
+  /**
    * ⭐ Which of `paths` (organizations) a player's words name — by what
    * each calls itself and its row key, through the one rule (naming
    * overhaul D-C5 rule 6). For a verb whose houses are already in hand

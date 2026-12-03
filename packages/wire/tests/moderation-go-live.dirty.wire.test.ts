@@ -731,7 +731,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expectOk(r);
     const text = squash(await r.said());
     expect(text, text).toMatch(/the High Constable banned someone in the realm under rule 2 for 3 days/);
-    expect(text, text).toMatch(/Recorded as a sentence — reviewed by a jury/);
+    expect(text, text).toMatch(/Recorded as a sentence\.(?! —)/);
     live.push(entryOf(text));
     accountBan = entryOf(text);
 

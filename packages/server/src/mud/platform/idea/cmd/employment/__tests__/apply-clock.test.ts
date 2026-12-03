@@ -400,7 +400,7 @@ describe('⭐ clock — a house with no premises clocks on anywhere (hiring D11)
   function premisesless(path: string, name: string): BusinessEntity {
     const b = makeStuffAtPath(() => new BusinessEntity(), path);
     b.setName(name);
-    b.positions = [seat({ key: 'show-moderator', noun: 'show moderator', headcount: 3 })] as never;
+    b.positions = [seat({ key: 'show-moderator', noun: 'show-moderator', headcount: 3 })] as never;
     b.operatingLocations = [];
     return b;
   }
@@ -444,13 +444,18 @@ describe('⭐ clock — a house with no premises clocks on anywhere (hiring D11)
     expect(said).toMatch(/clock on at Remote Productions/);
   });
 
-  it('two candidates still refuse `ambiguous-house`, and `clock on at <house>` answers', async () => {
+  it('⭐ at a workplace the house there wins — a premises-less seat does not make it ambiguous', async () => {
     await apply(); // the shop's hand, where alice stands
     said = '';
-    const both = await clock('on', shop);
-    expect(reasons(both)).toEqual(['ambiguous-house']);
-    expect(said).toMatch(/Clock on at which\?/);
-    expect(alice.isOnShift()).toBe(false);
+    const here = await clock('on', shop);
+    expect(reasons(here)).toEqual([]);
+    expect(alice.isOnShift()).toBe(true);
+    expect(said).toMatch(/clock on at Tolley's yard/);
+    expect(said).not.toMatch(/Remote Productions/);
+  });
+
+  it('…and `clock on at <house>` still reaches the premises-less one from the shop floor', async () => {
+    await apply();
     said = '';
     const named = await clockAt('on', shop, 'Remote Productions');
     expect(reasons(named)).toEqual([]);
