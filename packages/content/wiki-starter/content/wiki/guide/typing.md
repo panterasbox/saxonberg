@@ -43,8 +43,8 @@ A command starts with a **verb** — one word for one act — and then names wha
 
 ## When something goes wrong {#when-something-goes-wrong}
 
-Every refusal says why, in plain words — *"You don't see that here"*, *"Too many words — did you mean …?"*. Read it,
-then try again. Nothing you type can break anything, and nobody sees your mistakes but you.
+Every refusal says why, in plain words, and usually what to try instead — *"There is no ad 'x' you can apply to from
+here — `job ads` lists them."* Read it, then try again. Nothing you type can break anything, and nobody sees your mistakes but you.
 
 Next: [[guide:talking|Talking]] — who hears what you say. For the whole grammar, see [[guide:the-command-line|The
 command line]].
