@@ -510,6 +510,18 @@ one:
 | `'glow'` | an inherent, always-on, non-sky ambient — a luminous cave, the holodeck floor. Does **not** follow the sun |
 | `'none'` | a sky-exposed scope that is nonetheless dark — the bottom of a shaft |
 
+- ⭐ **Daylight's color is the sky's** (place-rows build, 2026-12-01).
+  `getAmbientColorTemperature()` answers the realm setting
+  `light.sky.colorK` (5800 K — *cold and blue, the colour of a north
+  window* in `analyze light`) whenever `isSkyLit()`, whatever the row
+  stored, so the window-lit room and the yard outside read the same
+  light. Only a `glow`, an unsourced calibrated interior, or a subclass
+  with its own light (the water pack's `Band`) answers its stored color.
+  `lint:light-sources` clause (i) refuses a sky-lit row that types one
+  (`--fix` deletes it); 107 such lines were deleted. ⚠ A hearth-lit room
+  with a window (the Hearthworks cookhouse and smithy) reads cold by day
+  until its own fire is lit: the warm light is the fire's, not the room's.
+
 ⭐ The read is `isSkyLit()`, and the **weather's cloud dim now follows
 it** rather than following sky *exposure*: a skylight is dimmed by cloud
 exactly as a yard is. ⚠ An enclosed skylit room asks for the *exposed*
@@ -848,6 +860,12 @@ and run out of.
   `Window.colorTint` is the only current consumer).
 - Mechanical penalties for fine actions in dim/blinding light
   (controller's call, not Light's concern).
+- **Daylight that changes color through the day** — warm at dawn and
+  dusk, cooler under cloud. Today the sky's color is one constant
+  (`light.sky.colorK`); the attach point is the module function beside
+  `noonLux()` in `AmbientLit.ts`, which becomes a read of `CelestialApi`
+  beside `skyFactorNow` (the sun's altitude and the realm memo are
+  already there).
 
 ## Cross-References
 

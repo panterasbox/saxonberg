@@ -1,0 +1,43 @@
+# ⭐ The Moderators' Guild (hiring W4; moderation-slate § 25c, § 28) — a
+# hiring hall: you apply to join through its ad, the guild master admits or
+# declines, and the employers that need moderators appoint members from its
+# roster. The guild pays nothing; between jobs a member is a member, not an
+# employee (`member` is unpaid and has no headcount, so it is always open).
+#
+# Nothing in the engine names "the" guild: a guild is any organization with
+# a `membership` seat, and a rival moderators' guild is another row.
+#
+# - Its appointing authority is the Guild Master's OFFICE (`guild-master`),
+#   which the founder holds as caretaker (§ 25h) by the founder default
+#   until it is handed off with `office assign` — nothing asks whether a
+#   person is the founder (the owner, 2026-12-02).
+# - `hiredBy` names each employer seat that hires its members; each of
+#   those seats names this guild back in `requires.member` (D8 — a pair
+#   counts only when both rows agree; `lint:openings` holds it): the
+#   Constabulary's constable and Bobalu Smallberries Productions' show
+#   moderator.
+# - Being admitted hires you nowhere, and being away never ends membership
+#   (D14 — a membership seat is not a shift).
+#
+# Commons, not a place: a guild is nowhere (D10). ⚠ The path keys
+# employment records — moving it later is a data migration.
+class: /platform/idea/Organization
+data:
+  label: "the Moderators' Guild"
+  description: a private guild
+  appointingAuthority:
+    kind: office
+    office: guild-master
+  positions:
+    - key: member
+      noun: member
+      label: a member of the guild
+      wageRate: 0
+      membership: true
+      hiring: reviewed
+      ads: [/world/terminus/ads/moderators-guild]
+      hiredBy:
+        - { organization: /compact/constabulary, position: constable }
+        - { organization: /stuff/idea/Business/bobalu-smallberries-productions, position: show-moderator }
+  rosterSlots: []
+  visibility: public

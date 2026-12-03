@@ -19,6 +19,7 @@ import { Lock } from '../../../../../lib/lock/Lock';
 import BusinessEntity from '../../../Business';
 import { ContractApi } from '../../../../../api/contract';
 import { EmploymentApi } from '../../../../../api/employment';
+import { DocumentApi } from '../../../../../api/document';
 import { StuffApi } from '../../../../../api/stuff';
 import { ContainmentApi } from '../../../../../api/containment';
 import { ExecutionContextApi } from '../../../../../api/execution-context';
@@ -149,6 +150,9 @@ function seat(over: Record<string, unknown> = {}): Record<string, unknown> {
 }
 
 beforeEach(() => {
+  // A named seat may also be one that hires from a guild anywhere (hiring
+  // W2): that read finds no out-of-fiction ad in this suite's world.
+  vi.spyOn(DocumentApi, 'findByKey').mockResolvedValue([]);
   StuffApi.clearAll();
   capture();
   shop = makeStuffAtPath(() => {
@@ -385,5 +389,86 @@ describe('⭐⭐ clock — a shift is something you choose to start', () => {
     const leave = vi.spyOn(alice, 'leaveShifts');
     alice.onDestruct();
     expect(leave).not.toHaveBeenCalled();
+  });
+});
+
+describe('⭐ clock — a house with no premises clocks on anywhere (hiring D11)', () => {
+  const REMOTE = '/stuff/test/apply/idea/remote';
+  const OTHER = '/stuff/test/apply/idea/other-remote';
+  let remote: BusinessEntity;
+
+  function premisesless(path: string, name: string): BusinessEntity {
+    const b = makeStuffAtPath(() => new BusinessEntity(), path);
+    b.setName(name);
+    b.positions = [seat({ key: 'show-moderator', noun: 'show-moderator', headcount: 3 })] as never;
+    b.operatingLocations = [];
+    return b;
+  }
+
+  async function hireAt(b: BusinessEntity): Promise<void> {
+    const verdict = await TestHarnessApi.actAs(alice as never, () => b.apply(alice as never, 'show-moderator'));
+    expect(verdict).toMatchObject({ ok: true });
+  }
+
+  async function clockAt(sub: string, room: Room, organization: string): Promise<CommandContext> {
+    const c = ctx(room, `clock ${sub} at ${organization}`);
+    await withRootContext(null, 'clock.test', () => {
+      ExecutionContextApi.tagActingAuthor(alice as never);
+      return TestHarnessApi.actAs(c.commandGiver, () =>
+        makeStuff(() => new ClockController()).execute({ subcommand: sub, organization } as never, c),
+      );
+    });
+    return c;
+  }
+
+  beforeEach(async () => {
+    remote = premisesless(REMOTE, 'Remote Productions');
+    await hireAt(remote);
+    said = '';
+  });
+
+  it('one premises-less employer: clock on from a room it does not operate', async () => {
+    ContainmentApi.move(alice as never, yard as never);
+    const c = await clock('on', yard);
+    expect(reasons(c)).toEqual([]);
+    expect(alice.isOnShift()).toBe(true);
+    expect(said).toMatch(/You clock on at Remote Productions\. 4 zorkmids a game-hour\./);
+  });
+
+  it('…beside a house with premises, the room decides: away from the shop only the company is a candidate', async () => {
+    await apply();
+    said = '';
+    ContainmentApi.move(alice as never, yard as never);
+    const c = await clock('on', yard);
+    expect(reasons(c)).toEqual([]);
+    expect(said).toMatch(/clock on at Remote Productions/);
+  });
+
+  it('⭐ at a workplace the house there wins — a premises-less seat does not make it ambiguous', async () => {
+    await apply(); // the shop's hand, where alice stands
+    said = '';
+    const here = await clock('on', shop);
+    expect(reasons(here)).toEqual([]);
+    expect(alice.isOnShift()).toBe(true);
+    expect(said).toMatch(/clock on at Tolley's yard/);
+    expect(said).not.toMatch(/Remote Productions/);
+  });
+
+  it('…and `clock on at <house>` still reaches the premises-less one from the shop floor', async () => {
+    await apply();
+    said = '';
+    const named = await clockAt('on', shop, 'Remote Productions');
+    expect(reasons(named)).toEqual([]);
+    expect(said).toMatch(/clock on at Remote Productions/);
+  });
+
+  it('two premises-less employers are ambiguous anywhere', async () => {
+    await hireAt(premisesless(OTHER, 'Other Productions'));
+    said = '';
+    ContainmentApi.move(alice as never, yard as never);
+    const c = await clock('on', yard);
+    expect(reasons(c)).toEqual(['ambiguous-house']);
+    expect(said).toMatch(/Remote Productions/);
+    expect(said).toMatch(/Other Productions/);
   });
 });

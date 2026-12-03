@@ -171,9 +171,9 @@ subcommands:
 
       `--for <length>` is how long: `10m`, `2h`, `1d`, `2w`, or `permanent`.
       The default is the setting `moderation.default.mute` (10m). A seat
-      that is not the operator acting as judge enters a HOLD, which never
+      acting without a jury enters a HOLD, which never
       outlives the two-week backstop: a longer length is cut to two weeks,
-      and the answer says so. Only the operator may mute permanently.
+      and the answer says so. A permanent mute needs a jury.
 
       `--rule <n>` cites the conduct code (`conduct` reads it). Act now, cite
       after: an act may land uncited, and `mod mute --entry <#> --rule <n>`
@@ -421,9 +421,8 @@ subcommands:
         that already exists on that address is never refused. The default
         length is the setting `moderation.default.network` (7d).
 
-      An account or network ban is a **sentence**: only the operator, acting
-      as judge, may enter one, and the record says *reviewed by the
-      operator*. Before it lands you are shown the evidence — how old the
+      An account or network ban is a **sentence**: it needs a jury, and
+      the record says it is one. Before it lands you are shown the evidence — how old the
       character and the account are, and the acts on them already inside
       your reach — and asked to confirm; `--yes` skips the question. A
       character or place ban lands at once and prints the same evidence with

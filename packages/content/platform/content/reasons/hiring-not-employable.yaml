@@ -1,0 +1,5 @@
+# Applying as something that cannot hold a job (hiring W2) — the shipped
+# `job apply` sentence.
+facts: {}
+says: "You can't hold a job."
+topic: shell.error

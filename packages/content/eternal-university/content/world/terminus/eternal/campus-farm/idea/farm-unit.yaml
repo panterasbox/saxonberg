@@ -36,6 +36,7 @@ data:
     office: prime-minister
   positions:
     - key: labourer
+      hiring: on-the-spot
       noun: labourer
       label: working on the university farm
       wageRate: 2
@@ -44,6 +45,7 @@ data:
     # ⭐ The hired hand (field population D12): one seat, rostered to the
     # Cast who keeps the home field watered and fed — by her own read.
     - key: hand
+      hiring: on-the-spot
       noun: hand
       label: keeping the home field
       wageRate: 3

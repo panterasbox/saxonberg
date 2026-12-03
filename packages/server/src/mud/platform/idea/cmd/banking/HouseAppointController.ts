@@ -19,7 +19,8 @@
  * ⭐ Holding an organization's appointing authority is the power to
  * **fill** a position, never to exercise one.
  *
- * Goes through the Api layer only: `EmploymentApi.hire`. Controllers
+ * Goes through the organization's own `appoint` (hiring W3: it asks the
+ * seat's `requires` and returns a verdict this words). Controllers
  * return `void`; the outcome rides the dispatch-response envelope.
  *
  * ⭐⭐ **`hire` was this verb too** (2026-10-09 → W7, when the alias was
@@ -45,6 +46,7 @@ import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import { StuffApi } from '../../../../api/stuff';
 import { MixinApi } from '../../../../api/mixin';
+import { GrammarApi } from '../../../../api/grammar';
 
 interface AppointModel extends CommandModel {
   /** The resolved appointee (MQL `scope: online`). */
@@ -135,19 +137,20 @@ export default class HouseAppointController extends HouseControllerBase<AppointM
       );
     }
 
-    const record = await organization.appoint(appointee, positionKey);
-    if (!record) {
-      return this.fail(
-        context,
-        'That appointment could not be recorded.',
-        'hire-failed',
-      );
-    }
+    // ⭐ The organization decides (hiring W3, P5): `requires` asked first
+    // (a refusal names the person, the seat and what it hires), then the
+    // hire, then the person's application for the job closed — or the
+    // direct appointment recorded — and the appointee told.
+    const verdict = await organization.appoint(appointee, positionKey);
+    if (!verdict.ok) return this.refuse(context, verdict);
 
+    // The transcript's line for every house: the noun and the name.
+    const closed = verdict.closed.length > 0 ? ' Their application is closed.' : '';
     this.tell(
       context,
-      `\n${appointee.getPresentation()} is now ${position.label} ` +
-        `at ${organizationPath}.\n`,
+      verdict.membership
+        ? `\n${verdict.name} is now ${GrammarApi.articleFor(verdict.noun)} ${verdict.noun} of ${verdict.organizationLabel}.${closed}\n`
+        : `\n${verdict.name} is now ${verdict.noun} at ${verdict.organizationLabel}.${closed}\n`,
     );
   }
 }

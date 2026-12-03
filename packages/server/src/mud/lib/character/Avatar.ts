@@ -33,6 +33,7 @@ import { SpeciesApi } from "../../api/species";
 import AetherImplant from "../../platform/thing/AetherImplant";
 import { MessageApi } from "../../api/message";
 import { ModerationApi } from "../../api/moderation";
+import { EmploymentApi } from "../../api/employment";
 import { MagicApi } from "../../api/magic";
 import { Mml } from "../../api/mml";
 import { WorldClockApi } from "../../api/worldclock";
@@ -1168,6 +1169,20 @@ export default abstract class Avatar extends AvatarBase {
     // to appeal — at once, and again at the next login.
     for (const notice of await this.owedNotices()) {
       MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
+    }
+    // ⭐ Hiring's notices, beside moderation's (hiring D5): a decided job of
+    // yours not yet told, and how many applications wait on jobs you
+    // appoint for — once each, then marked on the record.
+    // A guest has no record; records that cannot be read are logged and
+    // the notices wait for the next sign-in (they are marked only once told).
+    const hiring = this.isGuest
+      ? []
+      : await EmploymentApi.owedHiringNotices(this.getIdentityPath() ?? '').catch((err: unknown) => {
+          console.warn(`Avatar.enter: could not read the hiring notices of ${this.getIdentityPath() ?? '?'}`, err);
+          return [];
+        });
+    for (const notice of hiring) {
+      MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
     }
     // Whatever waited while you were gone (aether-devices D8).
     await this.flushHeld();

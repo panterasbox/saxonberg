@@ -19,7 +19,6 @@ data:
   _address: terminus/hearts-delight/brickfield
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   longDescription: |
     A long shallow scoop in the flats, its far wall a cut face of dark red clay as smooth as butter where the spades have been at it, with a band of pale sand along the foot. The floor is wet gravel, and in the low corner the water stands in puddles that never quite dry.
 

@@ -10,6 +10,7 @@ data:
     parcel: /world/terminus
   positions:
     - key: editor
+      hiring: on-the-spot
       noun: editor
       label: editing the Terminus Gazette
       wageRate: 0

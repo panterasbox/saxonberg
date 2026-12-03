@@ -13,7 +13,6 @@ data:
   _address: terminus/city/wharfside/goods-yards
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 520
-  ambientColorTemperature: 5600
   # The cobbles, as a row — the gutter is a detail of them (see the row).
   adornments:
     - template: /world/terminus/goods-yards/thing/yard-paving

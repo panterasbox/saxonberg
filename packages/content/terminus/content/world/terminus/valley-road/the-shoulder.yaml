@@ -14,7 +14,6 @@ data:
   _address: terminus/city/wharfside/shoulder
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 650
-  ambientColorTemperature: 5800
   longDescription: |
     The valley lets go. The road crests onto open grass with the wind on it, and the river is suddenly a long way below and off to the left, going down through the trees without you.
 

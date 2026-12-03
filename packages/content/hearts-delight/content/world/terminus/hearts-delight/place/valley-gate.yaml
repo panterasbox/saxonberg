@@ -22,7 +22,6 @@ data:
   _address: terminus/hearts-delight/valley-gate
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 40000
-  ambientColorTemperature: 5800
   longDescription: |
     The road drops off the shoulder of the hill and the whole valley opens up at once. Orchard after orchard on the flat ground either side of the river, the trees in dead-straight rows, and the drying yards behind them showing as pale rectangles in all that green. Somewhere down there a tower with a tin roof.
 

@@ -248,6 +248,25 @@ describe('CommandBar — submit per kind', () => {
     expect(spies.onSendPromptResponse).toHaveBeenCalledWith('p1', 'Alice');
   });
 
+  it('an empty Enter at a text prompt sends the empty answer (press enter to skip)', () => {
+    const spies = makeSpies();
+    renderBar(spies);
+    act(() => {
+      pushPrompt({
+        kind: 'text',
+        promptId: 'p1',
+        label: 'Off-platform handles (optional)',
+        foreground: true,
+      });
+    });
+    fireEvent.keyDown(screen.getByPlaceholderText('Type your answer...'), {
+      key: 'Enter',
+    });
+    expect(spies.onSendPromptResponse).toHaveBeenCalledWith('p1', '');
+    // …and the line is not sent as a command instead.
+    expect(spies.onSendCommand).not.toHaveBeenCalled();
+  });
+
   it('confirm Enter on "y" sends prompt-response "yes"', () => {
     const spies = makeSpies();
     renderBar(spies);

@@ -20,11 +20,12 @@
 /**
  * The branch of government an office belongs to. Executive +
  * legislative only in v1 — there is no `judiciary` branch because there
- * is no judiciary office: a jury is a *selection from a pool*, not a
- * seat, and that machinery (plus any judiciary seat) is deferred to the
- * political-machinery build. The Governor of the Central Bank is
- * `executive` (administering the economy is an executive function —
- * Art. V §9 / VIII §4).
+ * is no judiciary office: the judge is the jury POOL (courts-slate — the
+ * anti-office, a panel drawn by lot at the moment of need), not a seat,
+ * and that machinery is deferred to the Courts build. Until it lands the
+ * pool is its founding pool of one (`CompactApi.inJuryPool`). The
+ * Governor of the Central Bank is `executive` (administering the economy
+ * is an executive function — Art. V §9 / VIII §4).
  */
 export type OfficeBranch = 'executive' | 'legislative';
 
@@ -126,10 +127,10 @@ export class Office {
 }
 
 /**
- * The authored apparatus — the nine singular offices. Constitutional
+ * The authored apparatus — the eleven singular offices. Constitutional
  * data, authored in code (not a seedable collection, not YAML). Four
  * `constituted` seats (Art. IV legislature + House names, Art. V
- * executive/PM) plus five `founder-established` seats (ordinary law per
+ * executive/PM) plus seven `founder-established` seats (ordinary law per
  * Art. VIII §3): the Central-Bank Governor, the High Constable (the
  * realm's enforcement seat — the Constabulary's appointing authority and,
  * ex officio, its head chair; moderation, out of the fiction), and — the
@@ -139,6 +140,17 @@ export class Office {
  * Ministry of Trade: holds `/trade` and `/stuff` — the physics of trade
  * and the commons, a seat and never a committee) and the Registrar of
  * Corporations (owns every corpo's `<key>-committee` group and seats it).
+ *
+ * ⭐ Two more arrived at the hiring review (2026-12-02, the owner:
+ * *"things should only check real offices and institutions and those get
+ * filled by the founder tentatively until there's a userbase"*). Both are
+ * **caretaker** seats over an organization the founder runs until there
+ * is somebody to hand it to — the Guild Master of the Moderators' Guild
+ * (its appointing authority) and the Owner of Bobalu Smallberries
+ * Productions (the show's company's). Nothing asks whether a person is
+ * the founder; it asks the office, and the founder holds it by default
+ * like every other seat here. The judge is not an office: it is the jury
+ * pool (`CompactApi.inJuryPool`).
  *
  * The Governor's branch is `executive` (monetary policy is an executive
  * function — Art. V §9 / VIII §4) and it carries no constitutional
@@ -199,6 +211,18 @@ export const OFFICE_APPARATUS: readonly Office[] = [
   Office.from({
     key: 'high-constable',
     displayName: 'High Constable',
+    branch: 'executive',
+    origin: 'founder-established',
+  }),
+  Office.from({
+    key: 'guild-master',
+    displayName: "Guild Master of the Moderators' Guild",
+    branch: 'executive',
+    origin: 'founder-established',
+  }),
+  Office.from({
+    key: 'show-owner',
+    displayName: 'Owner of Bobalu Smallberries Productions',
     branch: 'executive',
     origin: 'founder-established',
   }),

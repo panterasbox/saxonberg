@@ -3,6 +3,9 @@
 # `turn: 1.6`, so a rigid thing longer than that will not swing round it,
 # while the doorway's 1 × 2 m face lets the same thing in end-on. Most of
 # its roof is gone, so it is lit by the sky.
+# Stone walls still standing; the roof is gone, so the sky looks in
+# (construction.md: the place says what it is made of).
+extends: /stuff/place/stone-steading
 class: /platform/place/Locale
 data:
   shortDescription: old barn
@@ -10,10 +13,6 @@ data:
   _address: last-counted-mile/steading-barn
   coords: { x: 0, y: -1, z: 0 }
   _biomePath: /stuff/idea/biome/outdoor/baseline
-  # Stone walls still standing; the roof is gone, so the sky looks in
-  # (construction.md: the place says what it is made of).
-  enclosure: { material: /stuff/idea/material/rock/granite, thicknessM: 0.45 }
-  roof: none
   longDescription: |
     A tall stone barn whose roof has mostly fallen in, so the light comes down through the bare rafters in long bars. Old straw lies in drifts against the walls.
 

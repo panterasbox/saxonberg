@@ -16,7 +16,6 @@ data:
   # model's own arithmetic, on an open road in daylight. 24000 lm is 60
   # lux over 400 m²: bright, which is what a road under the sun is.
   ambientIntensity: 24000
-  ambientColorTemperature: 5800
   longDescription: |
     The road leaves the flat within a hundred paces and starts to work. Two long zigzags take it up the face of the hill, cut into the slope with the spoil thrown out on the downhill side and revetted with dry stone that is failing in three places.
 

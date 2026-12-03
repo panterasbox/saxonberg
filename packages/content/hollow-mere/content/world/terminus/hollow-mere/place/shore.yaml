@@ -6,7 +6,6 @@ data:
   _address: terminus/hollow-mere/shore
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 30000
-  ambientColorTemperature: 5800
   longDescription: |
     The shore of a small mere in a hollow of the hills — a few hundred strides across to a far bank of reeds and alder. The ground is beaten bare where the sledges come and go. The water is the mere's own, and in its winter it is the mere's ice.
   coords: { x: 0, y: 1, z: 0 }

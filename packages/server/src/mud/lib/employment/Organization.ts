@@ -34,7 +34,12 @@ import { GrammarApi } from '../../api/grammar';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Authority, type PrincipalRef } from './Authority';
-import { Position, type PositionData } from './Position';
+import {
+  Position,
+  type HiringMode,
+  type PositionData,
+  type SeatRef,
+} from './Position';
 import { Opening } from './Opening';
 import { ContractApi } from '../../api/contract';
 import { MixinApi } from '../../api/mixin';
@@ -48,6 +53,7 @@ import {
   type EmploymentStatus,
 } from './Employment';
 import type { Employed } from './Employed';
+import type { AnyActRefusal } from '../craft/ActPlan';
 import { StuffApi } from '../../api/stuff';
 import { Final, Unshadowable } from '../security/decorators';
 import type {
@@ -59,6 +65,7 @@ import type {
 import { EmploymentLogic } from '../../platform/idea/api/EmploymentLogic';
 import { EmploymentApi } from '../../api/employment';
 import { AccessApi } from '../../api/access';
+import { PlayerApi } from '../../api/player';
 
 /**
  * The organization's own mutation surface: itself, or the employment engine
@@ -85,6 +92,36 @@ export type ApplicationVerdict =
   | { ok: false; kind: 'already-held' }
   | { ok: false; kind: 'no-opening' }
   | { ok: false; kind: 'not-employable' }
+  | ThroughVerdict
+  | RequirementRefusal;
+
+/**
+ * ⭐ Why `apply` takes nobody on the spot for a seat that is not filled
+ * that way (hiring W2): a reviewed seat points to the ads it is applied
+ * for through; a guild-hired seat points to the guild, and its ad. Each
+ * is a refusal its reason row words.
+ */
+export type ThroughVerdict =
+  | {
+      ok: false;
+      kind: 'reviewed';
+      reason: 'hiring-through-ad';
+      facts: { position: string; organization: string; ads?: string };
+    }
+  | {
+      ok: false;
+      kind: 'members';
+      reason: 'hiring-through-guild';
+      facts: { position: string; organization: string; guild: string; ad?: string };
+    };
+
+/**
+ * ⭐ Why a seat's `requires` turns a person away — the half of
+ * {@link Organization.considerApplicant} that asks what the PERSON has
+ * done, shared by `apply` and `appoint` (hiring D3). Each names what
+ * lifts it.
+ */
+export type RequirementRefusal =
   | { ok: false; kind: 'gigs'; wanted: number; held: number }
   | {
       ok: false;
@@ -92,14 +129,53 @@ export type ApplicationVerdict =
       discipline: string;
       wanted: CompetenceBandName;
       held: CompetenceBandName;
+    }
+  | {
+      ok: false;
+      kind: 'member';
+      /** The guild's path the seat asks membership of. */
+      organization: string;
+      /** What the guild calls itself (its path when it would not stand). */
+      guild: string;
     };
+
+/**
+ * ⭐ What `appoint` did (hiring W3, D1, D3) — a verdict, never `null`: the
+ * seat's `requires` is asked first (the person's name in the refusal, the
+ * transcript's *Bea can't be constable at the Constabulary: …*), then the
+ * hire; then the person's waiting application for that job is closed as
+ * appointed, or — at a reviewed or guild-hired seat with none — a direct
+ * appointment is recorded. The words the success line needs ride along.
+ */
+export type AppointVerdict =
+  | {
+      ok: true;
+      employment: Employment;
+      /** The appointee as an employer's line names them. */
+      name: string;
+      /** The seat's noun. */
+      noun: string;
+      /** What the organization is called in prose. */
+      organizationLabel: string;
+      /** A membership seat: *a member of*, *admitted to*. */
+      membership: boolean;
+      /** The waiting applications this closed as appointed, by number. */
+      closed: readonly number[];
+    }
+  | AnyActRefusal;
+
+/** What a guild says its reviewer is called (hiring G17). */
+export type ReviewerWords = 'the guild master' | 'the owner';
 
 export interface Organization {
   /** How the organization is called in prose; `''` when unnamed. */
   getName(): string;
   // The org face (F4) — forwards into EmploymentLogic.
-  /** Hire `actor` into `positionKey` (the `appoint` verb's act). */
-  appoint(actor: Stuff, positionKey: string): Promise<Employment | null>;
+  /**
+   * Hire `actor` into `positionKey` (the `appoint` verb's act): asks the
+   * seat's `requires`, then closes or records the hire (hiring W3).
+   */
+  appoint(actor: Stuff, positionKey: string): Promise<AppointVerdict>;
   /** Fire `actor` (status → fired; history preserved). */
   dismiss(actor: Stuff): Promise<void>;
   /** Does `subject` hold ANY non-exited position here? */
@@ -163,6 +239,37 @@ export interface Organization {
   openingsFor(positionKey: string): number;
   /** Every seat here with an unfilled place, as {@link Opening}s. */
   openings(): Opening[];
+  /**
+   * ⭐ How `positionKey` is filled (hiring D6): the seat's stated
+   * `hiring`; else **on the spot** where no person appoints — nothing
+   * authored, or an `entity` that is not a player (an NPC proprietor, the
+   * test the closed sign uses); else **reviewed** (an office, a seat, a
+   * committee, owners). `null` for a seat not on the chart.
+   */
+  hiringModeOf(positionKey: string): HiringMode | null;
+  /**
+   * ⭐ Does `applicant` lack what `positionKey` requires — gigs, a band,
+   * membership of a guild? `null` when they have it all (or the seat asks
+   * nothing). The `requires` half of {@link considerApplicant}, asked
+   * again at `appoint`.
+   */
+  requirementRefusal(
+    applicant: Stuff,
+    positionKey: string,
+  ): Promise<RequirementRefusal | null>;
+  /** The seat whose holders are this organization's members (`membership: true`), or undefined. */
+  membershipSeat(): Position | undefined;
+  /**
+   * The employers that hire from this guild, as its membership seat
+   * authors them (`hiredBy`). ⚠ As authored: a pair counts only when the
+   * employer's seat requires this guild back, which `EmploymentLogic`
+   * checks — it can load the other row.
+   */
+  hiringEmployers(): readonly SeatRef[];
+  /** Who reviews applications here, in words (G17): *the guild master* for a guild, else *the owner*. */
+  reviewerWords(): ReviewerWords;
+  /** The organization's own one line about itself (B-D1), or `''`. */
+  getDescription(): string;
   /**
    * ⭐ Would this house take `applicant` for `positionKey`? The verdict
    * carries WHY and BY HOW MUCH, because a refusal that names no number
@@ -277,6 +384,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       rosterSlots: { persistent: true, authorable: true },
       startsShiftOnHire: { persistent: true, authorable: true },
       name: { persistent: true, authorable: true },
+      description: { persistent: true, authorable: true },
     };
 
     /**
@@ -293,6 +401,28 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
 
     public setName(value: string): void {
       this.name = typeof value === 'string' ? value.trim() : '';
+    }
+
+    /**
+     * ⭐ The organization's own one line about itself (hiring B-D1) — the
+     * front page's *a private guild* is the Moderators' Guild row's words,
+     * so a rival guild says its own. Optional; empty = it says nothing.
+     */
+    public description: string = '';
+
+    public getDescription(): string {
+      return this.description;
+    }
+
+    public setDescription(value: string): void {
+      if (value != null && typeof value !== 'string') {
+        throw new Error(`Organization.description: expected one line of words, got ${JSON.stringify(value)}`);
+      }
+      const line = (value ?? '').trim();
+      if (line.includes('\n')) {
+        throw new Error('Organization.description: one line, not several');
+      }
+      this.description = line;
     }
 
     /**
@@ -586,8 +716,8 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
     public appoint(
       actor: Stuff,
       positionKey: string,
-    ): Promise<Employment | null> {
-      return employmentLogic().hire(
+    ): Promise<AppointVerdict> {
+      return employmentLogic().appoint(
         this as unknown as OrganizationStuff,
         actor,
         positionKey,
@@ -675,8 +805,21 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       if (this.openingsFor(positionKey) <= 0) {
         return { ok: false, kind: 'no-opening' };
       }
+      return (await this.requirementRefusal(applicant, positionKey)) ?? { ok: true };
+    }
+
+    /**
+     * See {@link Organization.requirementRefusal}.
+     *
+     * @nothing the person has everything the seat requires — no refusal to give.
+     */
+    public async requirementRefusal(
+      applicant: Stuff,
+      positionKey: string,
+    ): Promise<RequirementRefusal | null> {
       const requires = this.getPosition(positionKey)?.requires;
-      if (!requires) return { ok: true };
+      if (!requires) return null;
+      const who = applicant.getIdentityPath() ?? '';
       // ⭐ Gigs before band, deliberately: one refusal names ONE number,
       // and the cheaper lift goes first — a newcomer can complete a gig
       // this afternoon, where a band takes practice.
@@ -701,7 +844,57 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
           };
         }
       }
-      return { ok: true };
+      // ⭐ Membership (D3): a non-exited seat marked `membership` at the
+      // guild, read off the person's own record against the guild's chart
+      // — the guild loaded by its path at the act (load on use). A guild
+      // that will not stand is a membership nobody can show.
+      if (requires.member) {
+        const guild = await StuffApi.singleton<Stuff>(requires.member).catch(() => null);
+        const member =
+          guild !== null &&
+          MixinApi.isOrganization(guild) &&
+          MixinApi.isEmployed(applicant) &&
+          guild.seatsOf(applicant).some((seat) => seat.membership);
+        if (!member) {
+          const name =
+            guild !== null && MixinApi.isOrganization(guild)
+              ? EmploymentApi.organizationLabel(guild)
+              : requires.member;
+          return { ok: false, kind: 'member', organization: requires.member, guild: name };
+        }
+      }
+      return null;
+    }
+
+    /** See {@link Organization.hiringModeOf}. */
+    public hiringModeOf(positionKey: string): HiringMode | null {
+      const position = this.getPosition(positionKey);
+      if (!position) return null;
+      if (position.hiring) return position.hiring;
+      // ⭐ Nobody is a person here → on the spot, exactly as shipped: an
+      // unauthored authority, or an entity that is not a player's identity
+      // (the closed sign's own test).
+      const authority = this.getAppointingAuthority();
+      if (authority === null) return 'on-the-spot';
+      if (authority.kind === 'entity' && !PlayerApi.isAvatarIdentityPath(authority.path)) {
+        return 'on-the-spot';
+      }
+      return 'reviewed';
+    }
+
+    /** See {@link Organization.membershipSeat}. */
+    public membershipSeat(): Position | undefined {
+      return this.getPositions().find((p) => p.membership);
+    }
+
+    /** See {@link Organization.hiringEmployers}. */
+    public hiringEmployers(): readonly SeatRef[] {
+      return this.membershipSeat()?.hiredBy ?? [];
+    }
+
+    /** See {@link Organization.reviewerWords}. */
+    public reviewerWords(): ReviewerWords {
+      return this.membershipSeat() ? 'the guild master' : 'the owner';
     }
 
     /** See {@link Organization.apply}. Sealed: the criteria ARE the gate. */
@@ -713,10 +906,19 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
     ): Promise<ApplicationVerdict> {
       // who is acting must be who is named (call-security pass D5)
       AccessApi.requireActor(applicant);
+      // ⭐ A seat that is not filled on the spot takes nobody here (D6): it
+      // points to its ad, or its guild — after the one answer that is not
+      // about how a seat is filled, that you already hold it.
+      const mode = this.hiringModeOf(positionKey);
+      if (mode !== null && mode !== 'on-the-spot') {
+        const who = applicant.getIdentityPath() ?? '';
+        if (who !== '' && this.holdersOf(positionKey).includes(who)) return { ok: false, kind: 'already-held' };
+        return employmentLogic().throughVerdict(this as unknown as OrganizationStuff, positionKey, mode);
+      }
       const verdict = await this.considerApplicant(applicant, positionKey);
       if (!verdict.ok) return verdict;
       const hired = await this.appoint(applicant, positionKey);
-      return hired ? verdict : { ok: false, kind: 'not-employable' };
+      return hired.ok ? verdict : { ok: false, kind: 'not-employable' };
     }
 
     /** Every actor holding `positionKey` here (durable templatePaths). */

@@ -3,7 +3,7 @@
  * front-page-sources D28–D30).
  *
  *   GET /api/front[?watch=<program>&carrier=<twitch|youtube|kick>]   (⭐ ANONYMOUS)
- *     → { show?, events?, links? }   (FrontResponse)
+ *     → { masthead?, show?, events?, links?, hiring? }   (FrontResponse)
  *
  * ⭐ **Anonymous by construction, as the press room is** (`PressRoutes`): it
  * reads no session, sets no cookie, and touches neither `req.user` nor any
@@ -18,7 +18,7 @@
  *
  * ⭐⭐ **A fan-out with no rule in it (D28).** Reads run concurrently —
  * the masthead (the Prime Minister's seat holder), the show (with its host's name), the calendar's events and the footer's
- * links — each in its own `try` with its own
+ * links and Make's hiring block (hiring D15) — each in its own `try` with its own
  * budget. A read that throws or overruns is ABSENT and logged; the others
  * still answer. Every ordering, filter and limit is the Api's: this file
  * only projects each row onto its frozen wire shape (so a field added to an
@@ -39,7 +39,11 @@
 
 import type { Express, Response } from "express";
 import type {
+  FrontAd,
+  FrontEmployer,
   FrontEvent,
+  FrontGuild,
+  FrontHiring,
   FrontHost,
   FrontLinks,
   FrontResponse,
@@ -49,6 +53,7 @@ import { PROGRAM_CARRIERS, type ProgramCarrier } from "@saxonberg/types";
 import { StreamApi } from "../mud/api/stream";
 import { PressApi } from "../mud/api/press";
 import { CompactApi } from "../mud/api/compact";
+import { EmploymentApi } from "../mud/api/employment";
 import { AppApi } from "../mud/api/app";
 import { AppSettingKeys } from "../mud/lib/config/AppSettings";
 import { PROGRAM_NAME_RE } from "../mud/lib/livestream/Program";
@@ -88,6 +93,7 @@ interface MemoSlices {
   events: FrontEvent[];
   showEvents: FrontEvent[];
   links: FrontLinks;
+  hiring: FrontHiring | null;
 }
 
 /** Emit a uniform error body (the PressRoutes precedent). */
@@ -152,7 +158,7 @@ export class FrontRoutes {
     opts: { nowMs: number; memo: boolean },
   ): Promise<FrontResponse> {
     const { nowMs, memo } = opts;
-    const [masthead, show, events, showEvents, links] = await Promise.all([
+    const [masthead, show, events, showEvents, links, hiring] = await Promise.all([
       FrontRoutes.memoSlice("masthead", memo, () => CompactApi.publicFaceOfOffice(MASTHEAD_OFFICE)),
       FrontRoutes.slice("show", () => StreamApi.frontListing(query.watch, query.carrier, nowMs)),
       // ⭐ W8 C5 — *Coming up* is two calendars' reads, each absent alone:
@@ -160,6 +166,8 @@ export class FrontRoutes {
       FrontRoutes.memoSlice("events", memo, () => PressApi.comingUp(nowMs, EVENTS_LIMIT)),
       FrontRoutes.memoSlice("showEvents", memo, () => StreamApi.comingUp(nowMs, EVENTS_LIMIT)),
       FrontRoutes.memoSlice("links", memo, async () => FrontRoutes.readLinks()),
+      // ⭐ Make's hiring block (hiring D15): counts and authored words.
+      FrontRoutes.memoSlice("hiring", memo, () => EmploymentApi.frontHiring()),
     ]);
     const body: FrontResponse = {};
     if (masthead) body.masthead = FrontRoutes.faceRow(masthead);
@@ -167,6 +175,10 @@ export class FrontRoutes {
     const coming = FrontRoutes.soonestFirst([...(events ?? []), ...(showEvents ?? [])]);
     if (coming.length > 0) body.events = coming.slice(0, EVENTS_LIMIT).map(FrontRoutes.eventRow);
     if (links && Object.keys(links).length > 0) body.links = links;
+    if (hiring) {
+      const row = FrontRoutes.hiringRow(hiring);
+      if (row.guilds.length > 0 || row.also.length > 0) body.hiring = row;
+    }
     return body;
   }
 
@@ -249,6 +261,38 @@ export class FrontRoutes {
     if (face.acting) out.acting = true;
     if (face.avatar) out.avatar = face.avatar;
     return out;
+  }
+
+  /**
+   * ⭐ The hiring block, projected onto its frozen wire shape (hiring D15):
+   * counts, authored labels, titles and document paths — every field
+   * copied by name, so nothing an Api adds to its row later (a person's
+   * name, an answer, an application number) can reach the open internet.
+   */
+  private static hiringRow(hiring: FrontHiring): FrontHiring {
+    const employer = (e: FrontEmployer): FrontEmployer => {
+      const out: FrontEmployer = { name: e.name, seat: e.seat, filled: e.filled, paid: e.paid };
+      if (e.of !== undefined) out.of = e.of;
+      if (e.line) out.line = e.line;
+      return out;
+    };
+    const guild = (g: FrontGuild): FrontGuild => {
+      const out: FrontGuild = {
+        name: g.name,
+        members: g.members,
+        paid: g.paid,
+        ad: g.ad,
+        employers: g.employers.map(employer),
+      };
+      if (g.description) out.description = g.description;
+      return out;
+    };
+    const ad = (a: FrontAd): FrontAd => {
+      const out: FrontAd = { title: a.title, path: a.path };
+      if (a.where) out.where = a.where;
+      return out;
+    };
+    return { guilds: hiring.guilds.map(guild), also: hiring.also.slice(0, 3).map(ad) };
   }
 
   /** One calendar row, projected onto its frozen wire shape. */

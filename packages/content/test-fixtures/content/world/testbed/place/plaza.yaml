@@ -3,12 +3,11 @@
 # doors, the bank west, the shop east), the hut's window looks onto it from
 # the southwest, and the annex lies northwest. A noticeboard and the greeter.
 # ⚠ TEST-ONLY.
-class: /platform/place/Street
+extends: /world/testbed/place/street
 data:
   shortDescription: testbed plaza
   keywords: [plaza, square, testbed]
   register: definite
-  _biomePath: /stuff/idea/biome/outdoor/baseline
   longDescription: |
     A small paved square. A noticeboard stands at its center. Double doors lead north into the hall, the bank is to the west and the shop to the east. A hut's window looks onto the square from the southwest, a lane leads northwest to the annex, and the approach runs south.
   coords: { x: 0, y: 0, z: 0 }

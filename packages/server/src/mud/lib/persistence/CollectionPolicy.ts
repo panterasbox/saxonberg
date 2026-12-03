@@ -99,6 +99,7 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.ForumVotes]: { verb: 'refuse' },
   [Collections.GoogleProfiles]: { verb: 'refuse' },
   [Collections.Groups]: { verb: 'refuse' },
+  [Collections.Hires]: { verb: 'refuse' },
   [Collections.HolderSnapshots]: { verb: 'pass' },
   [Collections.KickProfiles]: { verb: 'refuse' },
   [Collections.LocationGraph]: { verb: 'pass' },

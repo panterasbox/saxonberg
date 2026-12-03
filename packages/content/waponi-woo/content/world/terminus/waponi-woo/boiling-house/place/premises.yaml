@@ -1,0 +1,9 @@
+# The boiling house's premises — what both of its rooms state alike:
+# granite under slate, and a room that keeps what is in it across a
+# restart. A room `extends:` this and states its place, its words and
+# its light.
+#
+# ABSTRACT: a premises row is never a place and never a room (place-rows D5).
+abstract: true
+extends: /stuff/place/granite-and-slate
+class: /platform/place/PersistentHall

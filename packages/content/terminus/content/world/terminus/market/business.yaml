@@ -22,6 +22,7 @@ data:
   # keeping it and never whether it works.
   positions:
     - key: monger
+      hiring: on-the-spot
       noun: fishmonger
       label: keeping the fish stall
       wageRate: 4

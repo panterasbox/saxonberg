@@ -16,6 +16,7 @@ data:
   call: rota
   positions:
     - key: hand
+      hiring: on-the-spot
       noun: hand
       label: running the Crowsfoot outfit's floor
       wageRate: 3

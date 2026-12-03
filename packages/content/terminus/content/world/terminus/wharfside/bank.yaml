@@ -29,7 +29,6 @@ data:
   _address: terminus/city/wharfside
   _biomePath: /stuff/idea/biome/outdoor/baseline
   ambientIntensity: 600
-  ambientColorTemperature: 5800
   longDescription: |
     The Kestrel comes down out of the gorge and the Delight comes in from the south, and they meet here in a wide brown sheet of water that the city has turned its back on for a hundred years. There is a stone embankment, a set of steps going down into the river, and a smell.
 

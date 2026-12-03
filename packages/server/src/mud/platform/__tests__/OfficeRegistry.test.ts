@@ -171,7 +171,7 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('warms the nine offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
+  it('warms the eleven offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
     const keys = OFFICE_APPARATUS.map((o) => o.getKey());
     expect(keys).toEqual([
       'prime-minister',
@@ -183,10 +183,21 @@ describe('OfficeRegistry', () => {
       'minister-of-trade',
       'registrar-of-corporations',
       'high-constable',
+      'guild-master',
+      'show-owner',
     ]);
     // The economic bootstrap's three executive seats, founder-established
     // like the Governor (ordinary law, Art. VIII §3).
-    for (const key of ['minister-of-finance', 'minister-of-trade', 'registrar-of-corporations', 'high-constable']) {
+    // ⭐ The two caretaker seats (hiring review, 2026-12-02) are executive
+    // and founder-established like the rest.
+    for (const key of [
+      'minister-of-finance',
+      'minister-of-trade',
+      'registrar-of-corporations',
+      'high-constable',
+      'guild-master',
+      'show-owner',
+    ]) {
       expect(Office.byKey(key)!.getBranch(), key).toBe('executive');
       expect(Office.byKey(key)!.getOrigin(), key).toBe('founder-established');
     }
@@ -201,7 +212,7 @@ describe('OfficeRegistry', () => {
     expect(Office.byKey('central-bank-governor')!.getOrigin()).toBe(
       'founder-established',
     );
-    // No judiciary branch / jury office exists.
+    // No judiciary branch / jury office exists — the judge is the jury pool.
     expect(keys.some((k) => k.includes('jury') || k.includes('judic'))).toBe(
       false,
     );

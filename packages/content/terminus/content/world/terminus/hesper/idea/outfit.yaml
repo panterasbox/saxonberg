@@ -28,11 +28,13 @@ data:
     # line lets her by charter (her hold's book), and a charterer is her
     # master until she next berths; the line may appoint one.
     - key: master
+      hiring: on-the-spot
       noun: master
       label: in command of her
       wageRate: 5
       headcount: 1
     - key: lookout
+      hiring: on-the-spot
       noun: lookout
       label: at the masthead
       wageRate: 3
