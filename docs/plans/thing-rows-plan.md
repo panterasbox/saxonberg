@@ -801,6 +801,12 @@ extend the renamed twin.
 
 ### W3 — pack renames, and classes that change owner (pure)
 
+**✅ Done 4dff1002b1.** `rows:diff --class-map` (15 entries) vs a fresh dump: 3,214 rows, zero differences; old
+paths, specifiers and source-file paths gate zero (one file-path string in `BatchOnHolder.census.test.ts` was only
+caught by `test:near` — the gate now greps `.ts` paths too). Sibling unit tests moved with `Watch` and `Bell`.
+`trade-painting` dropped its `trade-quarrying` dependency (Lump was its only use). ⚠ `Watch` in the kernel now
+names University Avenue's `wind`/`adjust` views (as `Caster`/`Charged` name arcana's); its docstring and time.md say so.
+
 *D3.* Renames: smithing `Stock`→`BarStock` · glass `Sheet`→`GlassSheet` · farming `Spade`→`GardenSpade` ·
 fishing `Trap`→`FishTrap` · diving `Bell`→`DivingBell` · arcana `Conduit`→`ManaConduit` · sericulture
 `HouseTray`→`KeptRearingTray` · textiles `Copper`→`ScouringCopper` · sugar `Copper`→`SugarCopper`. Into the
