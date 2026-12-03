@@ -51,7 +51,7 @@ import type { VetoResult } from "../../lib/errors";
 import type { Stuff } from "../../lib/stuff/Stuff";
 
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
-import type { SubdivisionRefusal } from "../../api/parcel";
+import type { PowerCitation, SubdivisionRefusal } from "../../api/parcel";
 const ParcelRegistryBase = Idea;
 
 // Admit both the Api face module and the logic singleton's template path,
@@ -155,24 +155,32 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * node is energized — it never walks the interior. A read; no mutation.
    */
   @CallSecurity(ParcelApiCallers)
-  public powerOf(
-    path: string,
-  ): { band: PowerBand; feeder: string; parcel: ParcelRecord | null } {
+  public powerOf(path: string): PowerCitation {
     const parcel = this.coveringImpl(path);
     let band: PowerBand | null = null;
     let feeder = "";
+    let premises: string | null = null;
     let record: ParcelRecord | null = parcel;
     const seen = new Set<string>();
     while (record) {
-      if (band === null) band = record.getPowerBand();
-      if (feeder === "") feeder = record.getFeeder();
+      const ownBand = record.getPowerBand();
+      const ownFeeder = record.getFeeder();
+      // ⭐ The premises is the first row on the walk that declares any
+      // utility citation (power-utility S11) — the extent its meter is.
+      if (premises === null && (ownBand !== null || ownFeeder !== "")) {
+        premises = record.getExtent();
+      }
+      if (band === null) band = ownBand;
+      if (feeder === "") feeder = ownFeeder;
       if (band !== null && feeder !== "") break;
       const parent = record.getParentParcel();
       if (parent === null || seen.has(parent)) break;
       seen.add(parent);
       record = this.coverage.exact(parent)[0] ?? null;
     }
-    return { band: band ?? "off-grid", feeder, parcel };
+    // `source` is a claim's own power source (S11) — no claim carries one
+    // yet, so it reads `null` until the field lands.
+    return { band: band ?? "off-grid", feeder, source: null, parcel, premises };
   }
 
   /**

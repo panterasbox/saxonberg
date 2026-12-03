@@ -27,6 +27,8 @@ import { PowerSourceMixin } from '@saxonberg/server/mud/lib/supply/PowerSource';
 import type { SupplyReport } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import GridCatalogue, { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 import type { FeederDescriptor } from '../idea/Feeder';
+import Utility from '../idea/Utility';
+import PowerLedger, { POWER_LEDGER_PATH, type PremisesLoad } from '../idea/PowerLedger';
 
 // ── street paths ──
 const S_BANK = '/world/t/bank';
@@ -391,5 +393,120 @@ describe('GridCatalogue — poweredTrajectory (the cut log)', () => {
     expect(pw.at(spliceAt + 50)).toBe(1);
 
     WorldClockApi._resetForTesting();
+  });
+});
+
+describe('⭐ dispatch: cheapest first, and the utility prices it (power-utility W2)', () => {
+  const UTILITY = '/world/t/idea/Utility/power';
+  let loads: PremisesLoad[] = [];
+  let ledger: PowerLedger;
+  let priced: Array<[string, boolean, number | null]> = [];
+
+  const main = (): FeederDescriptor[] => [
+    {
+      key: 'main',
+      name: 'the main',
+      sources: [SOURCE_B, SOURCE], // the tie named first: merit order is by rate
+      branchesFrom: null,
+      nodes: [
+        { name: 'bank', at: S_BANK },
+        { name: 'square', at: S_SQUARE },
+      ],
+    },
+  ];
+
+  function install(withUtility: boolean): void {
+    installFeeders(
+      main(),
+      withUtility
+        ? [
+            {
+              _id: '50',
+              path: UTILITY,
+              class: '/system/energy/idea/Utility',
+              data: { feeders: ['main'] },
+            },
+          ]
+        : [],
+    );
+    sources.get(SOURCE)!.setRate(0.03);
+    sources.get(SOURCE_B)!.setRate(0.08);
+    const utility = makeStuffAtPath(() => new Utility(), UTILITY) as Utility;
+    utility.setPricing('moving');
+    utility.setMargin(0.12);
+    utility.setFeeders(['main']);
+    ledger = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+    vi.spyOn(ledger, 'open').mockResolvedValue(undefined);
+    vi.spyOn(ledger, 'premisesLoads').mockImplementation(() => loads);
+    priced = [];
+    vi.spyOn(ledger, 'price').mockImplementation((extent, live, rate) => {
+      priced.push([extent, live, rate]);
+    });
+    vi.mocked(StuffApi.singleton).mockImplementation((async (path: string) => {
+      if (path === UTILITY) return utility as never;
+      if (path === POWER_LEDGER_PATH) return ledger as never;
+      const source = sources.get(path);
+      if (source !== undefined) return source as never;
+      return stubStreet(path) as never;
+    }) as unknown as typeof StuffApi.singleton);
+  }
+
+  beforeEach(() => {
+    supplyW.clear();
+    supplyW.set(SOURCE, 180_000);
+    supplyW.set(SOURCE_B, 250_000);
+    loads = [{ extent: '/world/t/store', feeder: 'main:square', loadW: 41_000 }];
+    StuffApi.clearAll();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  it('⭐ the dam carries the city alone; the tie carries none; the rate is 0.15', async () => {
+    install(true);
+    const cat = catalogue();
+    const plan = (await cat.dispatchAt('main:square'))!;
+    expect(plan.dispatch.loadW).toBe(41_000);
+    expect(plan.dispatch.carrying(SOURCE)).toBe(41_000);
+    expect(plan.dispatch.carrying(SOURCE_B)).toBe(0);
+    expect(plan.dispatch.marginal).toBe(SOURCE);
+    expect(plan.rate).toBe(0.15);
+    expect(await cat.carryingW(SOURCE_B)).toBe(0);
+    expect(priced).toContainEqual(['/world/t/store', true, 0.15]);
+  });
+
+  it('⭐ a dry week: the tie takes up the difference and the rate follows it to 0.20', async () => {
+    install(true);
+    const cat = catalogue();
+    await cat.dispatchAt('main:square');
+    supplyW.set(SOURCE, 30_000);
+    await cat.refreshSources(); // the hour tick re-reads, then re-plans
+    const plan = (await cat.dispatchAt('main:square'))!;
+    expect(plan.dispatch.carrying(SOURCE)).toBe(30_000);
+    expect(plan.dispatch.carrying(SOURCE_B)).toBe(11_000);
+    expect(plan.rate).toBe(0.2);
+    expect(await cat.carryingW(SOURCE_B)).toBe(11_000);
+    expect(priced.at(-1)).toEqual(['/world/t/store', true, 0.2]);
+  });
+
+  it('a cut is a load event: what lies below it draws nothing and is priced dead', async () => {
+    install(true);
+    const cat = catalogue();
+    await cat.dispatchAt('main:square');
+    cat.sever('main:square');
+    await cat.redispatch();
+    const plan = (await cat.dispatchAt('main:bank'))!;
+    expect(plan.dispatch.loadW).toBe(0);
+    expect(priced.at(-1)).toEqual(['/world/t/store', false, null]);
+  });
+
+  it('⚠ a trunk no utility serves dispatches unserved: nobody prices it', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    install(false);
+    const cat = catalogue();
+    const plan = (await cat.dispatchAt('main:square'))!;
+    expect(plan.dispatch.carrying(SOURCE)).toBe(41_000);
+    expect(plan.rate).toBeNull();
   });
 });

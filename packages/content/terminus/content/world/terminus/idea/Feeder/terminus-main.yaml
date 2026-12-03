@@ -13,6 +13,8 @@ data:
   name: the Terminus main
   sources:
     - /world/terminus/wharfside/thing/aqueduct-house
+    # ⭐ The import (D23): it carries only what the house cannot make.
+    - /world/terminus/goods-yards/thing/intertie
   nodes:
     - { name: bank, at: /world/terminus/wharfside/bank }
     - { name: square, at: /world/terminus/market/square }

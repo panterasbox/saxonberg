@@ -25,6 +25,19 @@
  * recompute on; a clock jump fires it once per skipped hour) and whenever a
  * source's own setter changes what it can supply.
  *
+ * ## Load, dispatch and the rate (power-utility D7, D9)
+ *
+ * Appliances post their draws to the `PowerLedger` (one book per premises);
+ * whenever a load changes (a post, a cut, a splice) or a source does (the
+ * hour tick, a source's setter), the catalogue re-plans each trunk with a
+ * {@link Dispatch} — cheapest source first, the next taking up what the
+ * cheaper cannot make — and the trunk's **utility** (a `Utility` row naming
+ * the trunk among its `feeders`, found by branch under any root like a
+ * feeder, and stood up as the grid compiles) prices it from the marginal
+ * source's rate. Every book on the trunk accrues at what held, then takes
+ * the new rate. A trunk no utility serves dispatches unserved: nobody
+ * prices its power, and the compile says so.
+ *
  * ## A line may not leave the road
  *
  * Each consecutive node pair is verified against the exit graph at compile: if
@@ -71,6 +84,9 @@ import {
   type FeederDescriptor,
   type FeederNode,
 } from './Feeder';
+import Utility, { UTILITY_CLASS, UTILITY_INFIX } from './Utility';
+import PowerLedger, { POWER_LEDGER_PATH } from './PowerLedger';
+import { Dispatch, type DispatchPremises } from '../lib/Dispatch';
 
 /** The catalogue singleton's own template path — its row ships with the pack. */
 export const GRID_CATALOGUE_PATH = '/system/energy/idea/GridCatalogue';
@@ -106,6 +122,22 @@ export interface SourceReading {
   rate: number;
   /** Who is paid for it. */
   payee: PowerPayee;
+  /** The most it can make, W, or `null` when it cannot say. */
+  capacityW: number | null;
+  /** What it is called (`the aqueduct house`). */
+  label: string;
+  /** Its short definite name (`the intertie`) — for *while X is supplying*. */
+  handle: string;
+}
+
+/** A trunk's plan and the rate it set — what the readings word. */
+export interface TrunkDispatch {
+  trunk: string;
+  dispatch: Dispatch;
+  /** The rate now, zorkmids a kWh, or `null` (unserved, or nothing to follow). */
+  rate: number | null;
+  /** Each source on the trunk, as last read. */
+  readings: ReadonlyMap<string, SourceReading>;
 }
 
 interface CompiledNode {
@@ -134,6 +166,8 @@ interface CompiledGrid {
   sources: Map<string, (Stuff & PowerSource) | null>;
   /** Each source's cached output — refreshed by {@link GridCatalogue.refreshSources}. */
   readings: Map<string, SourceReading>;
+  /** Each trunk's utility, by trunk key (`null` = its row did not stand up as one). */
+  utilities: Map<string, Utility | null>;
   /** Compile problems — recorded, never thrown. */
   problems: string[];
   /** A street room was unresolvable during the compile (the boot-settle race). */
@@ -155,6 +189,16 @@ export default class GridCatalogue
   private outages: Array<{ node: NodeRef; fromS: number; toS: number }> = [];
   /** The game-hour source refresh, armed on the first compile. */
   private refreshHandle: ClockHandle | null = null;
+  /** Each trunk's last plan and rate, by trunk key. */
+  private dispatches = new Map<string, TrunkDispatch>();
+  /** The dispatch in flight, and whether another was asked for behind it. */
+  private dispatching: Promise<void> | null = null;
+  private dispatchAgain = false;
+  /** Places whose appliances asked to be re-read, and the flush taking them. */
+  private pendingPlaces = new Set<string>();
+  private posting: Promise<void> | null = null;
+  /** The ledger did not stand up — said once, not every post. */
+  private ledgerMissingSaid = false;
 
   /** A system singleton is never culled by the self-eviction sweep. */
   public canEvict(_context: EvictionContext): VetoResult {
@@ -202,7 +246,7 @@ export default class GridCatalogue
     this.refreshHandle = WorldClockApi.every(
       SOURCE_REFRESH_INTERVAL,
       () => {
-        void this.refreshSources();
+        void this.hourTick();
       },
       { host: this as unknown as Stuff },
     );
@@ -223,6 +267,187 @@ export default class GridCatalogue
       grid.readings.set(path, await readSource(path, source, nowS, problems));
     }
     reportProblems(problems);
+    await this.redispatch();
+  }
+
+  /**
+   * The hour: re-read every source, have each loaded place with posted
+   * draws re-read its appliances (a thermostat's duty and a battery
+   * filling move with no event), re-plan, and file the books (D8).
+   */
+  private async hourTick(): Promise<void> {
+    const ledger = await this.ledger();
+    if (ledger !== null) {
+      const nowS = gridNowSeconds();
+      for (const place of ledger.postedPlaces()) await ledger.postPlace(place, nowS);
+    }
+    await this.refreshSources();
+    ledger?.fileAll();
+  }
+
+  // ---------- load and dispatch ----------
+
+  /**
+   * ⭐ An appliance in the place at `placePath` changed what it draws (D9):
+   * the ledger re-reads that place, then every trunk is re-planned. Posts
+   * arriving together are taken in one flush.
+   */
+  public postPlace(placePath: string): void {
+    this.pendingPlaces.add(placePath);
+    if (this.posting !== null) return;
+    const run = (async () => {
+      try {
+        // Let the act that posted finish before its place is read.
+        await Promise.resolve();
+        while (this.pendingPlaces.size > 0) {
+          const places = [...this.pendingPlaces];
+          this.pendingPlaces.clear();
+          const ledger = await this.ledger();
+          if (ledger === null) return;
+          const nowS = gridNowSeconds();
+          for (const place of places) await ledger.postPlace(place, nowS);
+          await this.redispatch();
+        }
+      } finally {
+        this.posting = null;
+      }
+    })();
+    this.posting = run;
+    void run.catch((err: unknown) => {
+      reportProblems([`a posted draw could not be metered: ${String(err)}`]);
+    });
+  }
+
+  /**
+   * ⭐ Re-plan every trunk (D7): its sources' cached output against what its
+   * premises ask, cheapest first; the utility's rate from the marginal
+   * source; every book on it accruing at what held, then taking what holds
+   * now. Single-flight: a call while one runs asks for exactly one more.
+   */
+  public redispatch(): Promise<void> {
+    if (this.dispatching !== null) {
+      this.dispatchAgain = true;
+      return this.dispatching;
+    }
+    const run = (async () => {
+      try {
+        do {
+          this.dispatchAgain = false;
+          await this.dispatchOnce();
+        } while (this.dispatchAgain);
+      } finally {
+        this.dispatching = null;
+      }
+    })();
+    this.dispatching = run;
+    return run;
+  }
+
+  /**
+   * Re-plan after a load event that does not wait on it (a cut, a splice).
+   * A grid that has not compiled has nothing planned to change; a failed
+   * plan is a compile problem, never an unhandled rejection.
+   */
+  private redispatchSoon(): void {
+    if (LOADED.get(this) === undefined) return;
+    this.redispatch().catch((err: unknown) => {
+      reportProblems([`the grid could not re-plan its trunks: ${String(err)}`]);
+    });
+  }
+
+  private async dispatchOnce(): Promise<void> {
+    const grid = await this.index();
+    const ledger = await this.ledger();
+    const nowS = gridNowSeconds();
+    const loads = ledger?.premisesLoads() ?? [];
+    const byTrunk = new Map<string, DispatchPremises[]>();
+    const liveOf = new Map<string, string | null>(); // extent → trunk it draws on, if live
+    for (const load of loads) {
+      const node = grid.nodes.get(load.feeder);
+      // A premises below a cut draws nothing: it is not on the trunk now.
+      const trunk =
+        node !== undefined && node.trunk !== null && !this.isCutAt(grid, load.feeder)
+          ? node.trunk
+          : null;
+      liveOf.set(load.extent, trunk);
+      if (trunk === null) continue;
+      const list = byTrunk.get(trunk) ?? [];
+      list.push({ extent: load.extent, loadW: load.loadW });
+      byTrunk.set(trunk, list);
+    }
+    const next = new Map<string, TrunkDispatch>();
+    for (const [trunk, paths] of grid.trunks) {
+      const readings = new Map<string, SourceReading>();
+      for (const path of paths) {
+        const r = grid.readings.get(path);
+        if (r !== undefined) readings.set(path, r);
+      }
+      const utility = grid.utilities.get(trunk) ?? null;
+      const dispatch = new Dispatch(
+        [...readings.values()].map((r) => ({ path: r.path, outputW: r.outputW, rate: r.rate })),
+        byTrunk.get(trunk) ?? [],
+        utility?.shedOrder() ?? [],
+      );
+      const rate = utility === null ? null : utility.rateFor(dispatch.marginalRate);
+      next.set(trunk, { trunk, dispatch, rate, readings });
+      ledger?.accrueSupply(trunk, dispatch.supplied, nowS);
+    }
+    this.dispatches = next;
+    if (ledger === null) return;
+    for (const [extent, trunk] of liveOf) {
+      const plan = trunk === null ? undefined : next.get(trunk);
+      const live = plan !== undefined && plan.dispatch.supplyW > 0;
+      ledger.price(extent, live, live ? plan.rate : null, nowS);
+    }
+  }
+
+  /** Is `nodeRef` at or below a cut? */
+  private isCutAt(grid: CompiledGrid, nodeRef: NodeRef): boolean {
+    for (const cut of this.cuts) {
+      if (cut === nodeRef || grid.downstream.get(cut)?.has(nodeRef) === true) return true;
+    }
+    return false;
+  }
+
+  /** The power ledger, stood up on use; `null` (said once) where none stands. */
+  private async ledger(): Promise<PowerLedger | null> {
+    let found: Stuff | null = null;
+    try {
+      found = await StuffApi.singleton<Stuff>(POWER_LEDGER_PATH);
+    } catch (err) {
+      if (!this.ledgerMissingSaid) {
+        this.ledgerMissingSaid = true;
+        reportProblems([`the power ledger did not stand up: ${String(err)}`]);
+      }
+      return null;
+    }
+    if (found instanceof PowerLedger) return found;
+    if (!this.ledgerMissingSaid) {
+      this.ledgerMissingSaid = true;
+      reportProblems([`'${POWER_LEDGER_PATH}' is not the power ledger — nothing is metered`]);
+    }
+    return null;
+  }
+
+  /**
+   * ⭐ The plan and rate for the trunk the node `nodeRef` draws on, or
+   * `null` where no trunk reaches it. Plans first if nothing has yet.
+   */
+  public async dispatchAt(nodeRef: NodeRef): Promise<TrunkDispatch | null> {
+    const grid = await this.index();
+    const trunk = grid.nodes.get(nodeRef)?.trunk ?? null;
+    if (trunk === null) return null;
+    if (!this.dispatches.has(trunk)) await this.redispatch();
+    return this.dispatches.get(trunk) ?? null;
+  }
+
+  /** Watts the source at `path` is carrying now, across every trunk naming it. */
+  public async carryingW(path: string): Promise<number> {
+    await this.index();
+    if (this.dispatches.size === 0) await this.redispatch();
+    let w = 0;
+    for (const plan of this.dispatches.values()) w += plan.dispatch.carrying(path);
+    return w;
   }
 
   /** Real-ms before which a reachability recompile is throttled. */
@@ -383,6 +608,8 @@ export default class GridCatalogue
     if (!this.cuts.has(nodeRef)) {
       this.cuts.add(nodeRef);
       this.cutSince.set(nodeRef, gridNowSeconds());
+      // A cut is a load event: what lies below it stops drawing (D7).
+      this.redispatchSoon();
     }
   }
 
@@ -396,6 +623,7 @@ export default class GridCatalogue
         // Bound the history the way a TrajectoryLog ring is bounded.
         if (this.outages.length > OUTAGE_HISTORY_CAP) this.outages.shift();
       }
+      this.redispatchSoon();
     }
   }
 
@@ -660,6 +888,8 @@ async function loadGrid(): Promise<CompiledGrid> {
     }
   }
 
+  const utilities = await loadUtilities(trunks, problems);
+
   reportProblems(problems);
   return {
     nodes,
@@ -669,6 +899,7 @@ async function loadGrid(): Promise<CompiledGrid> {
     trunks,
     sources,
     readings,
+    utilities,
     problems,
     premature,
   };
@@ -778,16 +1009,81 @@ async function readSource(
   problems: string[],
 ): Promise<SourceReading> {
   if (source === null) {
-    return { path, outputW: 0, rate: 0, payee: { kind: 'pen' } };
+    return {
+      path,
+      outputW: 0,
+      rate: 0,
+      payee: { kind: 'pen' },
+      capacityW: null,
+      label: path,
+      handle: path,
+    };
   }
   let outputW = 0;
+  let capacityW: number | null = null;
   try {
     const w = await source.outputW(nowS);
     outputW = Number.isFinite(w) && w > 0 ? w : 0;
+    const c = await source.capacityW(nowS);
+    capacityW = c !== null && Number.isFinite(c) && c >= 0 ? c : null;
   } catch (err) {
     problems.push(`source '${path}' could not say what it supplies: ${String(err)}`);
   }
-  return { path, outputW, rate: source.getRate(), payee: source.powerPayee() };
+  return {
+    path,
+    outputW,
+    rate: source.getRate(),
+    payee: source.powerPayee(),
+    capacityW,
+    label: source.getPresentation(),
+    handle: source.handlePhrase().definite(),
+  };
+}
+
+/**
+ * ⭐ Each trunk's utility: every `Utility` row under any root (by branch,
+ * the feeder's rule), keyed by the trunks it names in `feeders`, and stood
+ * up now — so a trunk's utility stands before its first dispatch (D13). A
+ * row that names no trunk, two rows claiming one trunk, or a trunk nobody
+ * serves is a compile problem, never a throw.
+ */
+async function loadUtilities(
+  trunks: ReadonlyMap<string, string[]>,
+  problems: string[],
+): Promise<Map<string, Utility | null>> {
+  const out = new Map<string, Utility | null>();
+  const rows = await Template.findByPathInfix(UTILITY_INFIX);
+  for (const tpl of rows) {
+    if (tpl.class !== UTILITY_CLASS) continue;
+    const feeders = (tpl.data as Record<string, unknown> | undefined)?.feeders;
+    if (!Array.isArray(feeders) || feeders.some((f) => typeof f !== 'string')) {
+      problems.push(`utility row '${tpl.path}' names no list of feeders`);
+      continue;
+    }
+    let utility: Utility | null = null;
+    try {
+      const inst = await StuffApi.singleton<Stuff>(tpl.path);
+      if (inst instanceof Utility) utility = inst;
+      else problems.push(`utility row '${tpl.path}' did not stand up as a utility`);
+    } catch (err) {
+      problems.push(`utility '${tpl.path}' did not stand up: ${String(err)}`);
+    }
+    for (const key of feeders as string[]) {
+      if (!trunks.has(key)) {
+        problems.push(`utility '${tpl.path}' serves '${key}', which is no trunk`);
+      } else if (out.has(key)) {
+        problems.push(`two utilities serve the trunk '${key}'`);
+      } else {
+        out.set(key, utility);
+      }
+    }
+  }
+  for (const key of trunks.keys()) {
+    if (!out.has(key)) {
+      problems.push(`no utility serves the trunk '${key}' — it dispatches unserved, and nothing prices its power`);
+    }
+  }
+  return out;
 }
 
 /**

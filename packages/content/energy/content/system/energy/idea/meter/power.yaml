@@ -1,0 +1,11 @@
+# /system/energy/idea/meter/power — the POWER LEDGER (power-utility S8): the
+# grid's history, kept as documents rather than in anybody's record. One
+# document per premises that has drawn (its appliances' posted draws and what
+# they came to), one per trunk (what each source carried), and the roll of
+# premises with a live book — filed under `/system/energy/ledger`. Lazily
+# stood up on first use, by the grid as it meters a draw.
+class: /system/energy/idea/PowerLedger
+data:
+  registerOwner: /system/energy
+  registerPrefix: /system/energy/ledger
+  registerKind: power-ledger

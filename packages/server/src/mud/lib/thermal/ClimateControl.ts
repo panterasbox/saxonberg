@@ -41,17 +41,32 @@ import type { Container } from '../spatial/Container';
 import type { Atmospheric } from '../biome/Atmospheric';
 import type { Powered } from '../supply/Powered';
 import { MixinApi } from '../../api/mixin';
+import { WorldClockApi } from '../../api/worldclock';
 
 /** Default cooling nameplate (W) — a domestic fridge-ish pull. Rows override. */
 const COOLING_CAPACITY_DEFAULT_W = 300;
 /** Default setpoint (K) — a fridge compartment (~4 °C). Rows override. */
 const SETPOINT_DEFAULT_K = 277;
+/**
+ * The thermostat's differential (K): within this of the setpoint the store
+ * is HOLDING, beyond it (on the wrong side) it is pulling down flat out. The
+ * envelope approaches its clamp asymptotically, so without a band a store
+ * would read "past the setpoint" for ever.
+ */
+const THERMOSTAT_DIFFERENTIAL_K = 0.5;
 
 export interface ClimateControl {
   getSetpointK(): number;
   setSetpointK(k: number): void;
   getCoolingCapacityW(): number;
   setCoolingCapacityW(w: number): void;
+  /**
+   * ⭐ How hard the compressor is working now, 0…1 (power-utility D5): 1
+   * while the air is past the setpoint, `leak / capacity` while it holds.
+   * What an appliance's draw is scaled by — *the cold room draws what its
+   * compressor is doing*.
+   */
+  climateDuty(): number;
 
   // Public so the Hydrator can reflect into them; not the contract.
   setpointK: number;
@@ -90,6 +105,36 @@ export function ClimateControlMixin<
     }
     setCoolingCapacityW(w: number): void {
       if (Number.isFinite(w)) this.coolingCapacityW = w;
+    }
+
+    /**
+     * ⭐ The compressor's duty now (D5). A store with no envelope (no
+     * volume authored) has no air to hold and nothing tells it it is
+     * satisfied: it runs flat out, as a thermostat in a room it cannot
+     * cool does. A zero nameplate drives nothing and works not at all.
+     */
+    public climateDuty(): number {
+      const cap = this.coolingCapacityW;
+      if (cap === 0 || !Number.isFinite(cap)) return 0;
+      const self = this as unknown as Atmospheric;
+      const insideK = self.envelopeTemperatureSync();
+      if (insideK === null) return 1;
+      const set = this.setpointK;
+      // Past the dial on the side this drive pushes against: pulling down.
+      const past = cap > 0 ? insideK - set : set - insideK;
+      if (past > THERMOSTAT_DIFFERENTIAL_K) return 1;
+      let nowS: number;
+      try {
+        nowS = WorldClockApi.getNow().rawValue();
+      } catch {
+        return 1; // no clock — nothing has settled to hold at
+      }
+      const leakW = self.envelopeLeakW(set, nowS);
+      if (leakW === null) return 1;
+      // A cooler removes the heat leaking in; a heater replaces the heat
+      // leaking out — the same ratio under the sign of the nameplate.
+      const duty = leakW / cap;
+      return duty <= 0 ? 0 : duty >= 1 ? 1 : duty;
     }
 
     /** The setpoint the envelope clamps toward (stops a cooler undershooting). */

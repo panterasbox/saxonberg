@@ -93,13 +93,16 @@ export default class Intertie extends IntertieBase {
 
   /**
    * ⭐ `analyze power` on the tie — the contract, what it carries now, and
-   * the import price. ⚠ *Carrying* is what dispatch has it supply; until the
-   * grid dispatches its trunks (the next wave), nothing is carried across a
-   * tie and it reads 0.
+   * the import price. *Carrying* is what dispatch has it supply: the cheaper
+   * sources take the load first, and the tie carries only what they cannot
+   * make. With no grid standing, nothing is carried across it.
    */
   public override async supplyReport(_nowS: number): Promise<SupplyReport> {
     const label = this.getPresentation();
-    const carryingW = 0;
+    const grid = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
+    const path = this.getTemplatePath() ?? '';
+    const carryingW =
+      grid instanceof GridCatalogue && path !== '' ? await grid.carryingW(path) : 0;
     return {
       label,
       state: null,

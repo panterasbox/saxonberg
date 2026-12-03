@@ -349,6 +349,16 @@ export interface Atmospheric {
   /** ⭐ What this scope would settle at for a given outside, at `atS`. */
   envelopeSteadyStateK(outsideK: number, atS: number): number | null;
 
+  /**
+   * ⭐ The heat flowing INTO this scope, W, were its air at `interiorK` at
+   * game-time `atS`, with nothing driving it: the fabric and the open
+   * doors from outside, and the occupants' and neighbours' budget. What a
+   * thermostat must remove to hold `interiorK` — `ClimateControlMixin`'s
+   * duty reads it (power-utility D5). Negative: the scope is losing heat.
+   * `null` when no envelope applies.
+   */
+  envelopeLeakW(interiorK: number, atS: number): number | null;
+
   envelopeApplies(): boolean;
 
   /**
@@ -2037,6 +2047,22 @@ export function AtmosphericMixin<
         coeff.uWperK,
         this.envelopeBudgetAt(atS),
         driveW,
+      );
+    }
+
+    /** See the interface: the undriven heat in at `interiorK`, W. */
+    public envelopeLeakW(interiorK: number, atS: number): number | null {
+      if (!this.envelopeApplies()) return null;
+      const outside = this.envelopeOutsideK;
+      const coeff = this.envelopeCoefficients();
+      if (outside === null || coeff === null) return null;
+      const curve = this._envelopeOutsideCurve;
+      const outsideHere = curve !== null ? curve(atS) : outside;
+      const budget = this.envelopeBudgetAt(atS);
+      return (
+        coeff.uWperK * (outsideHere - interiorK) +
+        budget.fixedW +
+        budget.conductanceWperK * (budget.anchorK - interiorK)
       );
     }
 

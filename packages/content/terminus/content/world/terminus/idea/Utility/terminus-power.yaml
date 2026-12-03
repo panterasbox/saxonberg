@@ -1,0 +1,20 @@
+# Terminus Power — the city's utility, a business of the city
+# (power-utility D13).
+#
+# ⭐ It sells what the Terminus main carries. Its rate MOVES: whatever the
+# marginal source on the main costs, plus its margin — so with the aqueduct
+# house carrying the city it is 0.03 + 0.12 = 0.15 zorkmids a kWh, and in a
+# dry week, with the up-country intertie taking up the difference, 0.08 +
+# 0.12 = 0.20. The grid finds this row by its branch, as it finds a feeder,
+# and stands it up as it compiles.
+class: /system/energy/idea/Utility
+data:
+  name: Terminus Power
+  # City-run: the committee over the city's ground.
+  appointingAuthority:
+    kind: committee
+    parcel: /world/terminus
+  # Its rate moves — the class's default pricing, so no line states it.
+  margin: 0.12
+  feeders: [terminus-main]
+  banksAt: goodkin

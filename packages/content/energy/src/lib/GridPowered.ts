@@ -52,6 +52,25 @@ import GridCatalogue, { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 /** The mixin marker — a pack cannot add to the kernel `Mixins` registry. */
 export const GRID_POWERED_MIXIN = 'GridPoweredMixin';
 
+/** The grid catalogue if it stands — a post never stands it up. */
+function findCatalogue(): GridCatalogue | null {
+  const cat = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
+  return cat instanceof GridCatalogue ? cat : null;
+}
+
+/** The template path of the outermost place holding `s` (or `s` itself). */
+function outermostPlacePath(s: Stuff): string | null {
+  let cursor: Stuff = s;
+  const seen = new Set<string>();
+  while (MixinApi.isContainable(cursor)) {
+    const next = cursor.getContainer() as Stuff | null;
+    if (next === null || seen.has(next.stuffId)) break;
+    seen.add(next.stuffId);
+    cursor = next;
+  }
+  return cursor.getTemplatePath() ?? null;
+}
+
 /** Watts a band draws, from the dial the pack seeds — a consumer's ceiling. */
 function bandWatts(band: PowerBand): number {
   const key =
@@ -78,6 +97,34 @@ export interface GridPowered extends Powered {
   powerNodeRef(): string | null;
   /** The declared band of the covering premises. */
   powerBandOf(): PowerBand;
+  /** Authored: the rated draw, W. */
+  getDrawW(): number;
+  setDrawW(value: number): void;
+  /**
+   * @hook Does it want power now — would it be doing the work it draws for,
+   * were the line live? A light and a pump answer their switch, a charger a
+   * battery on it that is not full, a cold store `true` (its duty says how
+   * hard). ⚠ Not `isRunning`: the kernel pump's `isRunning` answers whether
+   * it IS running, supply included, and a posted draw must not fall when
+   * the supply does (what is asked of a feeder is what it is short of).
+   */
+  wantsPower(): boolean;
+  /** @hook How hard it is working while it runs, 0…1 (a thermostat's duty). */
+  drawDuty(): number;
+  /** The premises' posture ceiling, W (0 off the grid). */
+  powerCeilingW(): number;
+  /**
+   * What it posts to its meter: what it would draw now were the line live —
+   * `wantsPower() ? min(rated × duty, ceiling) : 0`. The load dispatch plans
+   * over (*asked of it*).
+   */
+  postedDrawW(): number;
+  /** What it draws right now: its posted draw while powered, else 0 (D4). */
+  drawNowW(): number;
+  /** The line it is on its meter — its template path (three lamps of one row are one line). */
+  meterLineKey(): string;
+  /** Tell the meter its draw may have changed (a switch, a move, a load). */
+  postDraw(): void;
 }
 
 export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
@@ -88,7 +135,13 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     static _mixinRefusal =
       'This is not something that draws grid power.';
 
-    static fieldMeta: FieldMeta = {};
+    static fieldMeta: FieldMeta = {
+      // The rated draw (power-utility D4) — authored on the row.
+      drawW: { persistent: true, authorable: true },
+    };
+
+    /** Authored: the rated draw, W; `0` until a row states one. */
+    public drawW = 0;
 
     /** Resolved lazily on first read; transient — re-resolved every boot. */
     private _resolved = false;
@@ -107,12 +160,16 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     private ensureResolved(): void {
       if (this._resolved) return;
       this._resolved = true;
+      let postSoon = false;
       try {
         const roomPath = this.resolveRoomPath();
         if (roomPath !== null) {
           const power = ParcelApi.powerOf(roomPath);
           this._powerBand = power.band;
           this._powerNodeRef = power.feeder !== '' ? power.feeder : null;
+          // ⭐ Resolved: its place has stood up around it — the meter is
+          // told (D9's "its place standing up").
+          postSoon = true;
         } else {
           // No premises under it NOW (between places — a room's reset
           // re-seating it): read off-grid, but do not latch it — the next
@@ -133,7 +190,9 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         this._powerBand = 'off-grid';
         this._powerNodeRef = null;
         this._resolved = false;
+        postSoon = false;
       }
+      if (postSoon) this.postDraw();
     }
 
     public isPowered(): boolean {
@@ -147,6 +206,71 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
 
     public availablePowerW(): number {
       return this.isPowered() ? bandWatts(this._powerBand) : 0;
+    }
+
+    public getDrawW(): number {
+      return this.drawW;
+    }
+
+    public setDrawW(value: number): void {
+      const n = Number(value);
+      if (!Number.isFinite(n) || n < 0) {
+        throw new Error(
+          `GridPowered.drawW: a rated draw is a number of watts, 0 or more (got ${String(value)})`,
+        );
+      }
+      this.drawW = n;
+      this.postDraw();
+    }
+
+    /** @hook A thing with no switch wants power whenever it is plugged in. */
+    public wantsPower(): boolean {
+      return true;
+    }
+
+    /** @hook Flat out while it runs. */
+    public drawDuty(): number {
+      return 1;
+    }
+
+    /**
+     * The rated figure the duty scales — the row's `drawW`. A composer
+     * whose draw is its posture (the intake pump, D6) answers the ceiling.
+     */
+    protected ratedDrawW(): number {
+      return this.drawW;
+    }
+
+    public powerCeilingW(): number {
+      this.ensureResolved();
+      return this._powerBand === 'off-grid' ? 0 : bandWatts(this._powerBand);
+    }
+
+    public postedDrawW(): number {
+      if (!this.wantsPower()) return 0;
+      const duty = this.drawDuty();
+      const d = Number.isFinite(duty) ? Math.min(1, Math.max(0, duty)) : 0;
+      return Math.min(this.ratedDrawW() * d, this.powerCeilingW());
+    }
+
+    public drawNowW(): number {
+      return this.isPowered() ? this.postedDrawW() : 0;
+    }
+
+    public meterLineKey(): string {
+      const self = this as unknown as Stuff;
+      return self.getTemplatePath() ?? self.stuffId;
+    }
+
+    /**
+     * ⭐ Tell the meter this appliance's place should be re-read (D9). Only a
+     * standing grid hears it — a fixture with no catalogue has no meter.
+     */
+    public postDraw(): void {
+      const place = this.resolveRoomPath();
+      if (place === null) return;
+      const cat = this._gridCatalogue ?? findCatalogue();
+      if (cat instanceof GridCatalogue) cat.postPlace(place);
     }
 
     /**
@@ -183,6 +307,12 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       this._resolved = false;
       this._powerBand = 'off-grid';
       this._powerNodeRef = null;
+      // ⭐ The place it left re-reads without it; the place it entered is
+      // told as it resolves there (D9's "a move").
+      const left = from !== null ? outermostPlacePath(from) : null;
+      const cat = this._gridCatalogue ?? findCatalogue();
+      if (left !== null && cat instanceof GridCatalogue) cat.postPlace(left);
+      this.postDraw();
     }
 
     public powerNodeRef(): string | null {

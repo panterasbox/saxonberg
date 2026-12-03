@@ -790,6 +790,39 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
     const p = ParcelApi.powerOf("/world/nowhere");
     expect(p.band).toBe("off-grid");
     expect(p.feeder).toBe("");
+    expect(p.premises).toBeNull(); // no meter: nothing declares
+    expect(p.source).toBeNull();
+  });
+
+  it("⭐ the premises is the first row up the walk that declares a band or a feeder (power-utility)", async () => {
+    // The realm declares the band; the store declares its feeder; a room
+    // inside the store has a row of its own that declares nothing.
+    seedParcel({
+      extent: "/world/terminus",
+      owner: { kind: "group", name: "terminus" },
+      powerBand: "commercial",
+    });
+    seedParcel({
+      extent: "/world/terminus/general-store",
+      owner: { kind: "group", name: "terminus" },
+      parentParcel: "/world/terminus",
+      feeder: "terminus-main:avenue",
+    });
+    seedParcel({
+      extent: "/world/terminus/general-store/back-room",
+      owner: { kind: "group", name: "terminus" },
+      parentParcel: "/world/terminus/general-store",
+    });
+    await boot();
+
+    const room = ParcelApi.powerOf("/world/terminus/general-store/back-room/shelf");
+    expect(room.premises).toBe("/world/terminus/general-store"); // its feeder's row
+    expect(room.band).toBe("commercial"); // inherited from the realm
+    expect(room.feeder).toBe("terminus-main:avenue");
+    expect(room.source).toBeNull(); // no claim carries a source yet
+
+    // The realm root is its own premises where nothing below declares.
+    expect(ParcelApi.powerOf("/world/terminus/square").premises).toBe("/world/terminus");
   });
 
   it("off-grid is a first-class declaration, not the absence of one", async () => {

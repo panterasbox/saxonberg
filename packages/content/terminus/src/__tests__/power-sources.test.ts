@@ -52,7 +52,12 @@ describe('⭐ a city holds its own feeders', () => {
     const m = main.data as Record<string, unknown>;
     const s = spur.data as Record<string, unknown>;
     expect(m.key).toBe('terminus-main');
-    expect(m.sources).toEqual(['/world/terminus/wharfside/thing/aqueduct-house']);
+    // ⭐ The dam, then the up-country intertie (D23): it carries only what
+    // the house cannot make.
+    expect(m.sources).toEqual([
+      '/world/terminus/wharfside/thing/aqueduct-house',
+      '/world/terminus/goods-yards/thing/intertie',
+    ]);
     expect((m.nodes as Array<{ name: string }>).map((n) => n.name)).toEqual([
       'bank',
       'square',
@@ -62,6 +67,30 @@ describe('⭐ a city holds its own feeders', () => {
     expect(s.key).toBe('terminus-mayfield');
     expect(s.branchesFrom).toBe('terminus-main:avenue');
     expect(s.sources).toBeUndefined();
+  });
+
+  it('⭐ the up-country intertie stands in the goods yards: 250 kW at 0.08 (D23)', () => {
+    const tie = rowAt('terminus', 'world/terminus/goods-yards/thing/intertie.yaml');
+    expect(tie.class).toBe('/system/energy/thing/Intertie');
+    const d = tie.data as Record<string, unknown>;
+    expect(d.contractedW).toBe(250_000);
+    expect(d.importPrice).toBe(0.08);
+    expect(d.keywords).toContain('intertie');
+    const yard = rowAt('terminus', 'world/terminus/goods-yards/yard.yaml');
+    expect((yard.data as { props: string[] }).props).toContain(
+      '/world/terminus/goods-yards/thing/intertie',
+    );
+  });
+
+  it('⭐ Terminus Power serves the main, a moving rate with a margin of 0.12', () => {
+    const power = rowAt('terminus', 'world/terminus/idea/Utility/terminus-power.yaml');
+    expect(power.class).toBe('/system/energy/idea/Utility');
+    const d = power.data as Record<string, unknown>;
+    expect(d.name).toBe('Terminus Power');
+    expect(d.pricing).toBeUndefined(); // moving is the class's default
+    expect(d.margin).toBe(0.12);
+    expect(d.feeders).toEqual(['terminus-main']);
+    expect(d.banksAt).toBe('goodkin');
   });
 
   it('the commons carries no feeder any more', () => {

@@ -100,6 +100,11 @@ export default class ColdStore extends ColdStoreBase {
     return { material: this.wallMaterial, thicknessM: 0.08 };
   }
 
+  /** @hook It draws what its compressor is doing — the thermostat's duty (D5). */
+  public override drawDuty(): number {
+    return this.climateDuty();
+  }
+
   /** The live state sentence, read off the host. */
   public stateLine(): string {
     if (this.isOpen()) return 'It stands open, the cold spilling out.';

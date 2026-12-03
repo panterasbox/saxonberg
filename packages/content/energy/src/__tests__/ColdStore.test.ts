@@ -108,6 +108,24 @@ describe('ColdStore / ColdRoom over the grid', () => {
     expect(typeof (room as unknown as { poweredTrajectory?: unknown }).poweredTrajectory).toBe('function');
   });
 
+  it('⭐ climateDuty (power-utility D5): 1 while past the setpoint, leak / capacity while holding', () => {
+    const f = makeFridge();
+    meter(f, true);
+    // 293 K inside, a 277 K dial: pulling down flat out.
+    expect(f.climateDuty()).toBe(1);
+    // Pull it to the dial: it holds, removing only what leaks in.
+    (f as unknown as { envelopeTemperatureK: number }).envelopeTemperatureK = 277;
+    const u = f.envelopeUWperK();
+    expect(u).toBeGreaterThan(0);
+    const duty = f.climateDuty();
+    expect(duty).toBeCloseTo((u * (293 - 277)) / 300, 6);
+    expect(duty).toBeGreaterThan(0);
+    expect(duty).toBeLessThan(1);
+    // A bigger compressor holds the same leak in less of its time.
+    f.setCoolingCapacityW(600);
+    expect(f.climateDuty()).toBeCloseTo(duty / 2, 6);
+  });
+
   it('powered: the interior pulls down toward the setpoint', () => {
     const f = makeFridge();
     meter(f, true);
