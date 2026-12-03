@@ -1,57 +1,24 @@
 /**
- * ⭐⭐ **Hiring — the blocking drive** (the hiring build;
- * docs/requirements/hiring-requirements.md § The drive), against the real
- * socket.
+ * ⭐⭐ **Hiring — the blocking drive** (MR !766; the requirements' 19-step
+ * drive, retired with them to git history), against the real socket. Every
+ * step of the script is a test here, 19/19 green at the build's sweep:
  *
- * Built a wave at a time: each wave adds the steps it makes true.
- * Landed so far:
- *
- * - **W2** — step 10 (the shopkeeper's *Shop hands* ad lists two reviewed
- *   jobs at the one shop; the shop's help-wanted card names it; Bea applies
- *   through it for both, answering each question once), the withdraw half of
- *   step 9 (a second applicant applies through *Market Street hands* and
- *   `job withdraw`s: it reads *withdrawn* — that it leaves the founder's
- *   list is W3's `house applications`), step 13 (at the bar, NPC-run, `job
- *   apply` hires on the spot as today), step 16 (`help job` and the `job
- *   apply` help describe ads, reviewed hiring and guild-hired seats; no
- *   promise of instant hire at a person-run house remains).
- *   ⚠ Written, NOT run in W2 (no world boots in this phase).
- * - **W3** — the other half of step 9 (the withdrawn application leaves the
- *   founder's `house applications`), step 11 (two employers on one filing
- *   each see and decide only their own; neither reads the other's), step 12
- *   (the shopkeeper appoints one *Shop hands* job and declines the other
- *   with no note; Bea is told both, no note shown; two ads titled
- *   *Moderators' Guild* tie, numbered with who posted each), and — in the
- *   guild suite below — steps 3, 5 and 8 against the paths plan D10 names.
- *   ⚠ Written, NOT run in W3 (no world boots in this phase). Steps 3, 5, 8
- *   and step 12's tie need W4's guild rows (the `terminus` pack's guild,
- *   its ad, the constable's `requires.member`) and W4's steps 1–2, which
- *   fill `guildRun`; W4 adds `terminus` to `packs`.
- * - **W4** — the guild's rows ship (the `terminus` pack's Moderators' Guild
- *   and its ad; the constable seat's `requires.member`), and with them steps
- *   1 (`job ads` lists the guild's ad and the constable seat as *hires
- *   members of the Moderators' Guild*; `job ad` reads its job, its reviewer
- *   and its questions), 2 (Iffy applies, answering each of § 25c's questions
- *   once — fills `guildRun`), 4 (applying again is refused; the constable
- *   seat points to the guild), 5's *Iffy holds no other seat* (the
- *   Constabulary's chart), 6 (the guild's roster shows Iffy's *wants*; Bea is
- *   refused it), 7 (Iffy appointed constable, told, and can `mod mute`) and
- *   step 12's title tie with the guild's ad. ⚠ Written, NOT run in W4 (no
- *   world boots in this phase).
- * - **W5** — Bobalu Smallberries Productions (the `terminus` pack's company,
- *   founder-owned, no premises, one show-moderator seat hired from the
- *   guild), and with it step 1's show-moderator line, steps 14 (the
- *   founding appropriation opens the company's account — G5: the opening
- *   advance may land beside it — and the Office of the Prime Minister's
- *   release declares the conflict), 15 (*short*: Iffy appointed show
- *   moderator, clocks on from the lounge, two game-hours pass with Iffy
- *   connected, `clock off` pays about 2z), step 16's `help clock` clause,
- *   and 17 (*staged*: a restart; every hiring fact reads back).
- *   ⚠ Written, NOT run in W5 (no world boots in this phase).
- * - **W6** — steps 18 (the front page's hiring block, read signed out from
- *   the staged route: counts, authored words, no participant) and 19 (the
- *   session half of the link: `job ad <path>` from anywhere; the staged
- *   full Lamplighters' Guild has no box). ⚠ Written, NOT run in W6.
+ * - steps 1–9 — the Moderators' Guild: its ad from anywhere, Iffy applies
+ *   (every § 25c question once), the guild master told and reading it, a
+ *   second application refused, admission (hires nowhere), the roster's
+ *   *wants* (Bea refused it), Iffy appointed constable and able to `mod mute`,
+ *   Bea declined with a note read at sign-in, a withdrawal;
+ * - steps 10–12 — the staged shops' ads (*Shop hands*, *Market Street hands*):
+ *   two employers on one filing each read and decide only their own; two ads
+ *   titled *Moderators' Guild* tie, numbered with who posted each;
+ * - step 13 — the bar (NPC-run) still hires on the spot;
+ * - steps 14–15 — the founding appropriation and the show-moderator's wage
+ *   (*short*: two game-hours);
+ * - step 16 — `help job` / `help clock` promise no instant hire;
+ * - step 17 — *staged*: a restart; every hiring fact reads back (a cold boot
+ *   here takes up to ~15 min — the step's 25-minute budget);
+ * - steps 18–19 — the front page's hiring block, signed out, and the link's
+ *   session half (`job ad <path>`).
  *
  * People: the founder (by default the Minister of Trade — the staged
  * tannery's appointing authority — and the Guild Master), the shopkeeper (a

@@ -5,7 +5,12 @@
 > **Status: PARTIAL** — designed with the owner 2026-11-05 → 11-07, one question at a time. ⭐ The
 > go-live list (§ 19, with § 25's host filter and the go-live slate's automod and emote-only) SHIPPED
 > in MR !755 (2026-11-30) → [moderation.md](../../subsystems/moderation.md); its sections here are
-> history until a compaction pass cuts them. Forcing function: the owner going live on
+> history until a compaction pass cuts them. ⭐ **Hiring** (§§ 25b–25d, 25h's guild, § 28) SHIPPED in MR !766
+> (2026-12-02) → [employment.md](../../subsystems/employment.md): ads and applications for every person-run
+> employer, the Moderators' Guild (caretaker office `guild-master`), the constable and show-moderator seats
+> hiring its members, Bobalu Smallberries Productions (`show-owner`) and its founding appropriation; the judge
+> is the jury pool's founding pool of one (`CompactApi.inJuryPool`). Left: the Post's moderators and the
+> floor's deputies (their bodies), the ladder and exam (§§ 25e–25f), NPC employers reviewing (§ 28's gap). Forcing function: the owner going live on
 > stream and inviting viewers into the game for chat (Twitch two-way through `tune`, YouTube and
 > Kick read-only through the relay). Shipped substrate it rides: the Office → committee → permission
 > doctrine ([governance.md](../../subsystems/governance.md)), grants as data on a seat
@@ -1431,7 +1436,7 @@ operator answers).
 
 ## 28. ⭐⭐ Hiring — reuse ledger for the plan, and what the requirements reconciled (2026-11-30)
 
-Requirements: [hiring-requirements](../../requirements/hiring-requirements.md) (go-live row 5). Rulings that refine
+Shipped in MR !766 (go-live row 5) → [employment.md](../../subsystems/employment.md). Rulings that refine
 §§ 25b–25d: *every* person-run employer reviews before hiring, moderators are not special (the owner: *"moderator or
 streetsweeper, you bet your ass I'm talking to them first"*); nobody is auto-joined to a guild; the unit is a
 **ad** that knows its jobs — several at one employer, the same job across employers, or kinds to be placed among —

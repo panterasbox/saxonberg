@@ -1,7 +1,9 @@
 # Guild slate (the vocation institutions)
 
-> **Status: UNBUILT** — no guild exists; the substrate it maps onto
-> (advancement, contract, employment, credential, parcel) ships.
+> **Status: UNBUILT** — the substrate it maps onto (advancement, contract, employment, credential,
+> parcel) ships. ⭐ A first, minimal guild shipped in MR !766 (2026-12-02): the Moderators' Guild is an
+> ordinary organization whose `member` seat says `membership: true` — an ad to apply through, a roster
+> employers hire from (`requires.member`), no dues, charter or grants ([employment.md](../../subsystems/employment.md)).
 > **Left:** the `Guild` Idea + charter schema (+ the charter validation
 > pass) · the `guild:` GroupProvider + ranks · the three membership tiers
 > + the witnessed rank exam · focus-tagged `TranscriptEntry` +
@@ -1644,7 +1646,7 @@ Research belongs to a lab, a guild or a firm, and the university teaches what th
 
 ## ⭐⭐⭐ Ruled 2026-11-30 — private guilds, checked by competition, not procedure **[DECIDED — the owner]**
 
-Raised designing hiring ([hiring-requirements](../../requirements/hiring-requirements.md), the Moderators' Guild as a
+Raised designing hiring (hiring, MR !766 — [employment.md](../../subsystems/employment.md); the Moderators' Guild as a
 hiring hall). The owner: *"I want guilds to be totally private and able to make their own rules about how they're run.
 but I also want it to be very easy to start a competing guild if you can convince people to actually support it … someday
 there could be two mod guilds and each of the different top-level moderators have to decide which they hire from if
