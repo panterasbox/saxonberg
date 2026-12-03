@@ -1,11 +1,20 @@
 /**
  * ⭐ Every fuel row lights, or refuses, exactly as it did before the
- * thing-rows build (D12). This is the BASELINE, captured in W0 against
- * the shipped rows on today's classes — `Fuel`, the two
- * `MoistureMixin(Fuel)` pack classes (`Turf`, `Bagasse`), and the
- * three rows the build moves onto `Fuel` from elsewhere (charcoal from
- * `Provision`, cordwood from `Crop`, brash from `Good`). W5 re-seats the
- * mint on `Fuel` and keeps every expectation that is not a B change.
+ * thing-rows build (D12) — except the one B change the requirements name.
+ * The table was captured in W0 against the shipped rows on their old
+ * classes (`Firewood`, quarrying's `Turf`, sugar's `Bagasse`, and charcoal,
+ * cordwood and brash on `Provision`, `Crop` and `Good`); W5 put every one of
+ * them on `Fuel`, which carries a water state and a grade.
+ *
+ * ⭐ The B: **charcoal, cordwood and brash burn.** They were not
+ * `Combustible`, and `light` refused them as not flammable.
+ *
+ * ⚠ What keeps the rest unchanged is a `dryness` seed (`Fuel`'s water
+ * state defaults to *as cut*): the firewood kind and the two minerals seed
+ * bone dry, which is the no-water state they lit from before; cordwood and
+ * charcoal keep the seeds they had; turf and bagasse seed nothing. Coal and
+ * sulfur still do not light (no fuel reserve on the row) — pre-existing,
+ * issue #199.
  *
  * Each row is minted from its own YAML through the real `TemplateApplier`,
  * standing its material from the material's own row, so the numbers that
@@ -29,11 +38,7 @@ import { StuffApi } from '../../../api/stuff';
 import { PersistApi } from '../../../api/persist';
 import { MixinApi } from '../../../api/mixin';
 import TemplateApplier from '../../idea/TemplateApplier';
-import { MoistureMixin } from '../../../lib/material/Moisture';
 import Fuel from '../Fuel';
-import Good from '../Good';
-import Crop from '../Crop';
-import Provision from '../Provision';
 import Wood from '../../idea/material/Wood';
 import SolidFuel from '../../idea/material/SolidFuel';
 import NonMetal from '../../idea/material/NonMetal';
@@ -46,16 +51,8 @@ import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test
 
 const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
 
-/** The pack classes `Turf` and `Bagasse` are exactly this composition today. */
-class WaterHoldingFirewood extends MoistureMixin(Fuel) {}
-
 const THINGS: Record<string, () => Stuff> = {
   '/platform/thing/Fuel': () => new Fuel() as unknown as Stuff,
-  '/trade/quarrying/thing/Turf': () => new WaterHoldingFirewood() as unknown as Stuff,
-  '/trade/sugar/thing/Bagasse': () => new WaterHoldingFirewood() as unknown as Stuff,
-  '/platform/thing/Good': () => new Good() as unknown as Stuff,
-  '/platform/thing/Crop': () => new Crop() as unknown as Stuff,
-  '/platform/thing/Provision': () => new Provision() as unknown as Stuff,
 };
 
 const MATERIALS: Record<string, () => Material> = {
@@ -119,8 +116,16 @@ async function standMaterial(path: string): Promise<void> {
   }, path);
 }
 
-async function mint(path: string, soaked: boolean): Promise<Stuff> {
+/** A thing row with its `extends:` chain resolved (parent first). */
+function resolved(path: string): { class: string; data: Record<string, unknown> } {
   const r = row(path);
+  if (!r.extends) return { class: r.class, data: r.data ?? {} };
+  const parent = resolved(r.extends);
+  return { class: r.class ?? parent.class, data: { ...parent.data, ...(r.data ?? {}) } };
+}
+
+async function mint(path: string, soaked: boolean): Promise<Stuff> {
+  const r = resolved(path);
   const make = THINGS[r.class];
   if (!make) throw new Error(`no thing class for ${r.class}`);
   const thing = makeStuff(make);
@@ -152,8 +157,8 @@ const EXPECT: Record<string, { light: [string, string]; sodden: [boolean, boolea
   // ⚠ The practicum's dummy and tinder bundle (world-seed) are two more
   // dry oak `Fuel` rows, the same in every number ignition reads as
   // the log above. They are not named here: a kernel test may not name a
-  // world's content (`lint:test-content`); the plan's W0 baselines record
-  // them, and W5 asserts them beside their content.
+  // world's content (`lint:test-content`), and world-seed ships no suite;
+  // the plan's W0 baselines record them.
   // ⚠ No `reserves.fuel` on the row: `light` refuses as not flammable
   // (fuel remaining 0) although the row's own comment says coal lights.
   '/trade/quarrying/thing/coal': { light: ['not-flammable', 'not-flammable'], sodden: [false, false] },
@@ -162,11 +167,12 @@ const EXPECT: Record<string, { light: [string, string]; sodden: [boolean, boolea
   '/trade/quarrying/thing/turf': { light: ['too-wet', 'too-wet'], sodden: [true, true] },
   // Cane fibre holds 0.5 % water: even as-crushed and soaked it catches.
   '/trade/sugar/thing/bagasse': { light: ['lit', 'lit'], sodden: [false, false] },
-  // Not Combustible today (Provision / Crop / Good): `light` refuses;
-  // `stoke` reads the dryness seed and the soaking.
-  '/trade/fuel/thing/charcoal': { light: ['not-flammable', 'not-flammable'], sodden: [false, true] },
-  '/trade/forestry/thing/cordwood': { light: ['not-flammable', 'not-flammable'], sodden: [false, true] },
-  '/trade/forestry/thing/brash': { light: ['not-flammable', 'not-flammable'], sodden: [false, true] },
+  // ⭐ The B change (thing-rows W5): charcoal, cordwood and brash were not
+  // Combustible (Provision / Crop / Good) and `light` refused them. As
+  // `Fuel` they burn: lit as authored, too wet when soaked.
+  '/trade/fuel/thing/charcoal': { light: ['lit', 'too-wet'], sodden: [false, true] },
+  '/trade/forestry/thing/cordwood': { light: ['lit', 'too-wet'], sodden: [false, true] },
+  '/trade/forestry/thing/brash': { light: ['lit', 'too-wet'], sodden: [false, true] },
 };
 
 beforeEach(() => {
@@ -184,9 +190,10 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-describe('every fuel row lights or refuses as authored (the D12 baseline)', () => {
+describe('every fuel row lights or refuses as authored (D12)', () => {
   for (const [path, want] of Object.entries(EXPECT)) {
     it(path, async () => {
+      expect(resolved(path).class).toBe('/platform/thing/Fuel');
       const dry = await mint(path, false);
       const wet = await mint(path, true);
       expect([light(dry), light(wet)]).toEqual(want.light);

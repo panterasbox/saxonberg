@@ -21,7 +21,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
-import Turf from '../thing/Turf';
+import Fuel from '@saxonberg/server/mud/platform/thing/Fuel';
 import SolidFuel from '@saxonberg/server/mud/platform/idea/material/SolidFuel';
 import { Reserve } from '@saxonberg/server/mud/lib/reserve/Reserved';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -73,10 +73,10 @@ function peat(): SolidFuel {
 }
 
 /** A turf at a moisture, standing at a temperature. */
-function turf(moisture: number, stampedK = 600): Turf {
+function turf(moisture: number, stampedK = 600): Fuel {
   const mat = peat();
   return makeStuff(() => {
-    const t = new Turf();
+    const t = new Fuel();
     t.setMass(Quantity.of(4, 'kg'));
     t.setMaterial(mat);
     t.setStampedTemperatureK(stampedK);
@@ -86,7 +86,7 @@ function turf(moisture: number, stampedK = 600): Turf {
       new Reserve('fuel', Quantity.of(100, '%'), Quantity.of(100, '%'), 'combustion', null),
     );
     return t;
-  }) as unknown as Turf;
+  }) as unknown as Fuel;
 }
 
 beforeEach(() => {
@@ -164,13 +164,17 @@ describe('⭐ Moist WITHOUT Freshness — the anticipated case, made real', () =
     expect(MixinApi.isFresh(t)).toBe(false);
   });
 
-  it('…and it is a `Firewood`, so it burns down like any other fuel', () => {
+  it('…and it is a `Fuel`, so it burns down like any other fuel', () => {
     const t = turf(0.4);
     expect(MixinApi.isCombustible(t)).toBe(true);
     expect(t.getFuelRemaining()).toBeGreaterThan(0);
   });
 
-  it('the shipped row is on the trade’s `Turf` class and the shipped peat', () => {
+  it('the shipped row is a kernel `Fuel` (every fuel holds its water) of the shipped peat', () => {
+    const row = YAML.parse(
+      readFileSync(`${PACK}content/trade/quarrying/thing/turf.yaml`, 'utf8'),
+    ) as { class: string };
+    expect(row.class).toBe('/platform/thing/Fuel');
     const d = rowData(`${PACK}content/trade/quarrying/thing/turf.yaml`);
     // ⚠⚠ `_materialPath`, and this assertion was VACUOUS until the
     // base-class narrowing's W8. It read `d.material` — a key the

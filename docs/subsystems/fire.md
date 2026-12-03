@@ -283,7 +283,7 @@ The **Hearthworks** (`domain/hearthworks/`, `world-seed/content/world/terminus/h
 self-contained fire zone (teleport-reachable, the substation precedent) with a
 **woodshed** (spread + wet-resist), a **sealed cellar** (`SealedCellar` — the
 CO/ventilation lesson), and a **smithy** (a bellows-fed `Firebox` melting an
-`Ingot` to a molten pool). `obj/Firewood` (a Combustible log), `obj/Ingot` (a
+`Ingot` to a molten pool). `platform/thing/Fuel` (a Combustible log — and since thing-rows W5 turf, bagasse, charcoal, cordwood and brash, each holding its own water), `obj/Ingot` (a
 Meltable metal bar), `obj/Casting` (the re-meltable frozen-pool cast),
 `obj/Forge`/`Kiln`/`Oven`. ⚠ The list used to end `obj/Candle`; there was
 never a candle row, and the class is retired — see the bullet above.

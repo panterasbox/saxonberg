@@ -19,3 +19,6 @@ data:
     It smells faintly of the pit.
   _materialPath: /stuff/idea/material/mineral/coal
   mass: 6
+  # ⭐ Bone dry: a mineral holds no water of its own. `Fuel` carries a water
+  # state (thing-rows D12), and with no seed it would read as-cut.
+  dryness: 1

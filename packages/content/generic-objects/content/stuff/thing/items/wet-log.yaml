@@ -1,7 +1,7 @@
 # A rain-soaked oak log — same Combustible, but its wick is wet: the ignition
 # energy balance must first boil off the water it holds, so it resists catching
 # until it dries (the wet-firewood, now derived). Its saturation is authored.
-class: /platform/thing/Fuel
+extends: /stuff/thing/firewood
 data:
   shortDescription: rain-soaked oak log
   keywords: [rain-soaked, log, oak, firewood, wood, wet]
@@ -18,12 +18,4 @@ data:
   # the engine) is a finding for the sweep, not something a row can fix.
   # the same log with the rain still in it.
   mass: 5
-  charMaterialPath: /stuff/idea/material/element/carbon
   _saturation: 1
-  reserves:
-    fuel:
-      capacityValue: 100
-      currentValue: 100
-      unit: "%"
-      theme: combustion
-      floorEffect: null

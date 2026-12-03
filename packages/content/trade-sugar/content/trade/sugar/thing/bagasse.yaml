@@ -1,7 +1,7 @@
 # Bagasse — the crushed cane off the mill, the boiling house's fuel (sugar
 # D17). ⚠ Wet off the rollers (moisture 1, the turf default): it will not
 # catch until it has dried on the ground.
-class: /trade/sugar/thing/Bagasse
+class: /platform/thing/Fuel
 data:
   shortDescription: heap of bagasse
   keywords: [bagasse, megass, trash, heap, "heap of bagasse"]

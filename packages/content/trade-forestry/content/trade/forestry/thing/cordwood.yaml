@@ -3,13 +3,13 @@
 # with it. That contest is the whole reason the fuel yard is a business
 # rather than a prop.
 #
-# A `Crop`, because that is what it is: `harvest` takes it off a stool
-# and stamps it with the maker and the grade of the cycle. It used to be
-# a `Provision`, which hung a freshness clock, a cure state and a
-# pathogen population on a stick. Hazel, because a coppice is hazel —
+# Firewood — a `Fuel` (thing-rows W5): it burns, holds its own water and
+# carries the grade of the cycle `harvest` takes it off a stool at. It was
+# a `Crop`, and before that a `Provision`, which hung a freshness clock, a
+# cure state and a pathogen population on a stick. Hazel, because a coppice is hazel —
 # the material is what the charcoal recipe (`category: wood`) and the
 # timber-set recipe match through, by the `wood` tag.
-class: /platform/thing/Crop
+extends: /stuff/thing/firewood
 data:
   shortDescription: length of cordwood
   keywords: [cordwood, wood, pole, billet, length, hazel, length of cordwood]

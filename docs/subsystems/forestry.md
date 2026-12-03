@@ -385,10 +385,12 @@ in the whole content tree and every `biologicalSource`.
 
 (kg/m³ · MPa · MJ/m³ · % · K · MJ/kg · W/mK.) `density` sizes a bole and a
 length; `hardness`/`toughness` are materials-response; the fire pair is
-the fire driver's. Cordwood is a `Crop` of hazel (what `harvest` takes
-off a stool, stamped with the maker and the cycle's grade — it used to be
-a `Provision`, which hung a freshness clock on a stick); timber is a
-`Thing` of the bole's wood; a log is `Fuel`. The `timber-set` recipe
+the fire driver's. Cordwood is firewood — a `Fuel` of hazel (what
+`harvest` takes off a stool, carrying the cycle's grade; it was a `Crop`
+until thing-rows W5, and before that a `Provision`, which hung a freshness
+clock on a stick) — and so is brash and a log: every one extends the
+commons `/stuff/thing/firewood` kind and burns. Timber is a `Thing` of the
+bole's wood. The `timber-set` recipe
 (`category: wood, minGrade: poor`) matches any of them through the
 material's `wood` tag. It is a `carve` recipe by shape (one wood slot,
 the `cutting` tool, a tangible output, no heat), so `carve set` with two

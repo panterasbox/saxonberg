@@ -36,6 +36,9 @@ data:
   # target* and *set it alight* are now different things.
   mass: 1.5
   charMaterialPath: /stuff/idea/material/element/carbon
+  # Holds none of its own water — as it lit before `Fuel` carried a water
+  # state (thing-rows D12); with no seed it would read as-cut.
+  dryness: 1
   reserves:
     fuel:
       capacityValue: 100

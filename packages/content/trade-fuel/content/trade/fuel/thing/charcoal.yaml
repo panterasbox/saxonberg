@@ -3,7 +3,7 @@
 # ⚠ Fuel value and ignition point are read off the MATERIAL, never
 # authored here twice. Charcoal burns hot because charcoal is carbon, and
 # the row says which material it is rather than restating what that means.
-class: /platform/thing/Provision
+class: /platform/thing/Fuel
 data:
   shortDescription: basket of charcoal
   keywords: [charcoal, char, coal, basket]
@@ -29,3 +29,12 @@ data:
   # minted object (applier phase 3). ⭐ A freshly cut turf still seeds
   # nothing and still refuses the flame, which is the lesson.
   dryness: 0.95
+  # ⭐ A whole fuel reserve (thing-rows W5): charcoal is `Fuel` now, which
+  # lights and burns — and a fuel with no reserve answers *not flammable*.
+  reserves:
+    fuel:
+      capacityValue: 100
+      currentValue: 100
+      unit: "%"
+      theme: combustion
+      floorEffect: null

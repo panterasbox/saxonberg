@@ -24,7 +24,7 @@
 #
 # ⭐ Second-instance proof: this is a row of an existing class with a mass
 # and a material. A second flammable target is another row, zero code.
-class: /platform/thing/Fuel
+extends: /stuff/thing/firewood
 data:
   shortDescription: bundle of tinder
   keywords: [tinder, bundle, shavings, kindling]
@@ -35,11 +35,3 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   # 40 g → 80 J/K → ≈ 22 kJ from ambient to oak's 570 K autoignition.
   mass: 0.04
-  charMaterialPath: /stuff/idea/material/element/carbon
-  reserves:
-    fuel:
-      capacityValue: 100
-      currentValue: 100
-      unit: "%"
-      theme: combustion
-      floorEffect: null
