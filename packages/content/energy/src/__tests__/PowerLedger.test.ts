@@ -108,7 +108,17 @@ describe('PowerLedger — an appliance posts', () => {
     expect(book.loadW()).toBe(180);
     expect(book.ceilingW()).toBe(12_000);
     expect(l.premisesLoads()).toEqual([
-      { extent: '/world/t/store', feeder: 'main:avenue', loadW: 180 },
+      {
+        extent: '/world/t/store',
+        feeder: 'main:avenue',
+        loadW: 180,
+        lines: [{ line: LAMP, drawW: 180 }],
+        ceilingW: 12_000,
+        band: 'commercial',
+        arrears: false,
+        enrolled: false,
+        order: [],
+      },
     ]);
     await settle();
     expect(store.get('/system/energy/ledger/roll')).toEqual({ extents: ['/world/t/store'] });

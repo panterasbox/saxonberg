@@ -38,6 +38,15 @@
  * the new rate. A trunk no utility serves dispatches unserved: nobody
  * prices its power, and the compile says so.
  *
+ * ## Shedding (power-utility D10)
+ *
+ * When a trunk's sources cannot carry what is asked, the plan sheds —
+ * enrolled premises' posted loads first, then whole premises in the
+ * utility's order — and the catalogue keeps what it shed as the GATE an
+ * appliance reads (`isShedSync`): a shed lamp's own switch is untouched,
+ * and it returns to whatever it was when the next plan restores it. Each
+ * book is told what is shed of it (the ledger tells the people inside).
+ *
  * ## A line may not leave the road
  *
  * Each consecutive node pair is verified against the exit graph at compile: if
@@ -134,6 +143,8 @@ export interface SourceReading {
 export interface TrunkDispatch {
   trunk: string;
   dispatch: Dispatch;
+  /** The utility serving the trunk, or `null` (it dispatches unserved). */
+  utility: Utility | null;
   /** The rate now, zorkmids a kWh, or `null` (unserved, or nothing to follow). */
   rate: number | null;
   /** Each source on the trunk, as last read. */
@@ -199,6 +210,10 @@ export default class GridCatalogue
   private posting: Promise<void> | null = null;
   /** The ledger did not stand up — said once, not every post. */
   private ledgerMissingSaid = false;
+  /** The ledger once found — what the sync shed reads consult. */
+  private ledgerRef: PowerLedger | null = null;
+  /** What the last plan shed, by premises extent — the gate's sync read. */
+  private shedNow = new Map<string, { whole: boolean; lines: ReadonlySet<string> }>();
 
   /** A system singleton is never culled by the self-eviction sweep. */
   public canEvict(_context: EvictionContext): VetoResult {
@@ -246,7 +261,9 @@ export default class GridCatalogue
     this.refreshHandle = WorldClockApi.every(
       SOURCE_REFRESH_INTERVAL,
       () => {
-        void this.hourTick();
+        void this.hourTick().catch((err: unknown) => {
+          reportProblems([`the hour's re-read failed: ${String(err)}`]);
+        });
       },
       { host: this as unknown as Stuff },
     );
@@ -359,6 +376,9 @@ export default class GridCatalogue
     const grid = await this.index();
     const ledger = await this.ledger();
     const nowS = gridNowSeconds();
+    // D18: an order and enrollment posted for a holder who no longer holds
+    // the premises clear before they shed anything.
+    await ledger?.checkHolders();
     const loads = ledger?.premisesLoads() ?? [];
     const byTrunk = new Map<string, DispatchPremises[]>();
     const liveOf = new Map<string, string | null>(); // extent → trunk it draws on, if live
@@ -372,7 +392,7 @@ export default class GridCatalogue
       liveOf.set(load.extent, trunk);
       if (trunk === null) continue;
       const list = byTrunk.get(trunk) ?? [];
-      list.push({ extent: load.extent, loadW: load.loadW });
+      list.push(load);
       byTrunk.set(trunk, list);
     }
     const next = new Map<string, TrunkDispatch>();
@@ -389,16 +409,47 @@ export default class GridCatalogue
         utility?.shedOrder() ?? [],
       );
       const rate = utility === null ? null : utility.rateFor(dispatch.marginalRate);
-      next.set(trunk, { trunk, dispatch, rate, readings });
+      next.set(trunk, { trunk, dispatch, utility, rate, readings });
       ledger?.accrueSupply(trunk, dispatch.supplied, nowS);
     }
     this.dispatches = next;
+    // ⭐ The gate's sync read (D10): what is shed, by premises.
+    const shedNow = new Map<string, { whole: boolean; lines: ReadonlySet<string> }>();
+    for (const plan of next.values()) {
+      for (const extent of plan.dispatch.shedPremises) {
+        shedNow.set(extent, { whole: true, lines: new Set() });
+      }
+      for (const { extent, line } of plan.dispatch.shedLines) {
+        const lines = new Set(shedNow.get(extent)?.lines ?? []);
+        lines.add(line);
+        shedNow.set(extent, { whole: false, lines });
+      }
+    }
+    this.shedNow = shedNow;
     if (ledger === null) return;
     for (const [extent, trunk] of liveOf) {
       const plan = trunk === null ? undefined : next.get(trunk);
       const live = plan !== undefined && plan.dispatch.supplyW > 0;
       ledger.price(extent, live, live ? plan.rate : null, nowS);
+      ledger.serve(
+        extent,
+        {
+          utility: plan?.utility?.getTemplatePath() ?? '',
+          shedLines: plan?.dispatch.shedLinesOf(extent) ?? [],
+          whole: plan?.dispatch.isShedWhole(extent) ?? false,
+        },
+        nowS,
+      );
     }
+  }
+
+  /**
+   * ⭐ Is the line `line` of premises `extent` shed right now — the line
+   * itself, or the premises whole? Sync — the appliance's gate (D10).
+   */
+  public isShedSync(extent: string, line: string): boolean {
+    const shed = this.shedNow.get(extent);
+    return shed !== undefined && (shed.whole || shed.lines.has(line));
   }
 
   /** Is `nodeRef` at or below a cut? */
@@ -415,13 +466,20 @@ export default class GridCatalogue
     try {
       found = await StuffApi.singleton<Stuff>(POWER_LEDGER_PATH);
     } catch (err) {
+      // @quiet not silent — said once, as a compile problem (reportProblems).
       if (!this.ledgerMissingSaid) {
         this.ledgerMissingSaid = true;
         reportProblems([`the power ledger did not stand up: ${String(err)}`]);
       }
       return null;
     }
-    if (found instanceof PowerLedger) return found;
+    if (found instanceof PowerLedger) {
+      if (this.ledgerRef !== found) {
+        this.ledgerRef = found;
+        found.attachGrid(this);
+      }
+      return found;
+    }
     if (!this.ledgerMissingSaid) {
       this.ledgerMissingSaid = true;
       reportProblems([`'${POWER_LEDGER_PATH}' is not the power ledger — nothing is metered`]);
@@ -559,10 +617,13 @@ export default class GridCatalogue
   /**
    * Why `nodeRef` is not delivering, in the kernel's six-word vocabulary, or
    * `null` when it is live. `cut` when a cut lies on its path; `dry` when its
-   * trunk's sources supply nothing; `null` otherwise. (`overdrawn` is the
-   * shedding build's — nothing browns out yet.)
+   * trunk's sources supply nothing; `overdrawn` when the premises `premises`
+   * (if named) is shed whole for want of supply (D7); `null` otherwise.
    */
-  public async supplyStateAt(nodeRef: NodeRef): Promise<SupplyState | null> {
+  public async supplyStateAt(
+    nodeRef: NodeRef,
+    premises?: string,
+  ): Promise<SupplyState | null> {
     const grid = await this.index();
     const node = grid.nodes.get(nodeRef);
     if (!node || node.trunk === null) return 'cut'; // no line reaches it
@@ -572,6 +633,7 @@ export default class GridCatalogue
       }
     }
     if (!(trunkSupplyW(grid, node.trunk) > 0)) return 'dry';
+    if (premises !== undefined && this.shedNow.get(premises)?.whole === true) return 'overdrawn';
     return null;
   }
 
@@ -635,11 +697,17 @@ export default class GridCatalogue
    * that happened mid-gap. ⚠ Source output is read as-now (a source that
    * stopped is not in this history — documented; the cut is the state that
    * matters to a fridge).
+   *
+   * ⭐ Given the premises and the appliance's line, the stretches it was
+   * SHED (D10) are dark too — the line's own and the premises' whole, from
+   * its book's ring — so a fridge warms across a shed it never observed.
    */
   public poweredTrajectory(
     nodeRef: NodeRef,
     fromS: number,
     toS: number,
+    premises?: string,
+    line?: string,
   ): Piecewise {
     const end = toS > fromS ? toS : fromS;
     const grid = this.loadedGrid();
@@ -656,6 +724,10 @@ export default class GridCatalogue
     for (const o of this.outages) if (affects(o.node)) add(o.fromS, o.toS);
     for (const cut of this.cuts) {
       if (affects(cut)) add(this.cutSince.get(cut) ?? fromS, now);
+    }
+    if (premises !== undefined && line !== undefined) {
+      const book = this.ledgerRef?.bookOf(premises) ?? null;
+      for (const [a, b] of book?.shedStretches(line, fromS, end, now) ?? []) add(a, b);
     }
     if (dark.length === 0) {
       return new Piecewise([
@@ -987,6 +1059,7 @@ async function resolveSource(
   try {
     inst = await StuffApi.singleton<Stuff>(path);
   } catch (err) {
+    // @quiet not silent — a compile problem, printed by reportProblems.
     problems.push(`source '${path}' did not stand up: ${String(err)}`);
     return null;
   }
@@ -1027,6 +1100,7 @@ async function readSource(
     const c = await source.capacityW(nowS);
     capacityW = c !== null && Number.isFinite(c) && c >= 0 ? c : null;
   } catch (err) {
+    // @quiet not silent — a compile problem, printed by reportProblems.
     problems.push(`source '${path}' could not say what it supplies: ${String(err)}`);
   }
   return {
@@ -1066,6 +1140,7 @@ async function loadUtilities(
       if (inst instanceof Utility) utility = inst;
       else problems.push(`utility row '${tpl.path}' did not stand up as a utility`);
     } catch (err) {
+      // @quiet not silent — a compile problem, printed by reportProblems.
       problems.push(`utility '${tpl.path}' did not stand up: ${String(err)}`);
     }
     for (const key of feeders as string[]) {

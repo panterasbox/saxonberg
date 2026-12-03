@@ -6,8 +6,9 @@
  * laid out: a residential lamp now, the cold-chain fridge later. It resolves
  * its premises' meter LAZILY on the first read — the covering parcel's power
  * band and feeder node (`ParcelApi.powerOf`) — and thereafter answers
- * `isPowered()` synchronously: the band is connected, and the feeder node is
- * energized right now (`GridCatalogue.energizedAtSync`). A cut upstream, a dead
+ * `isPowered()` synchronously: the band is connected, the feeder node is
+ * energized right now (`GridCatalogue.energizedAtSync`), and the utility has
+ * not shed it — its line or its whole premises (`isShedSync`, D10). A cut upstream, a dead
  * source, or an off-grid premises all read as unpowered the same second.
  *
  * ⚠⚠ **The meter is resolved on first READ, never at `onCreate`.** At boot,
@@ -89,7 +90,7 @@ function bandWatts(band: PowerBand): number {
 
 /** Public shape provided by GridPoweredMixin (the kernel `Powered` shape + extras). */
 export interface GridPowered extends Powered {
-  /** Is this thing's premises' meter live right now? */
+  /** Is this thing's premises' meter live right now, and is it not shed? */
   isPowered(): boolean;
   /** The band's ceiling in watts while powered, else 0 — the `analyze power` duck. */
   availablePowerW(): number;
@@ -147,6 +148,8 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
     private _resolved = false;
     private _powerBand: PowerBand = 'off-grid';
     private _powerNodeRef: string | null = null;
+    /** The premises extent its meter is (`null` off the grid). */
+    private _premises: string | null = null;
     private _gridCatalogue: GridCatalogue | null = null;
 
     /**
@@ -167,6 +170,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
           const power = ParcelApi.powerOf(roomPath);
           this._powerBand = power.band;
           this._powerNodeRef = power.feeder !== '' ? power.feeder : null;
+          this._premises = power.premises;
           // ⭐ Resolved: its place has stood up around it — the meter is
           // told (D9's "its place standing up").
           postSoon = true;
@@ -177,6 +181,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
           // (aether-devices drive: a dorm charger stuck dark after a reset).
           this._powerBand = 'off-grid';
           this._powerNodeRef = null;
+          this._premises = null;
           this._resolved = false;
         }
         const cat = StuffApi.findByTemplatePath(
@@ -189,6 +194,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         // retry next read (the registry may simply not be ready yet).
         this._powerBand = 'off-grid';
         this._powerNodeRef = null;
+        this._premises = null;
         this._resolved = false;
         postSoon = false;
       }
@@ -201,7 +207,11 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
         return false;
       }
       const cat = this._gridCatalogue;
-      return cat !== null && cat.energizedAtSync(this._powerNodeRef);
+      if (cat === null || !cat.energizedAtSync(this._powerNodeRef)) return false;
+      // ⭐ The shed gate (D10): the utility switched this line — or the
+      // whole premises — off for want of supply. Its own switch is
+      // untouched; restored, it is whatever it was.
+      return this._premises === null || !cat.isShedSync(this._premises, this.meterLineKey());
     }
 
     public availablePowerW(): number {
@@ -290,7 +300,9 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
           { fromS, toS: end, startValue: 0, target: 0, tau: 0 },
         ]);
       }
-      return cat.poweredTrajectory(node, fromS, end);
+      return this._premises === null
+        ? cat.poweredTrajectory(node, fromS, end)
+        : cat.poweredTrajectory(node, fromS, end, this._premises, this.meterLineKey());
     }
 
     /**
@@ -307,6 +319,7 @@ export function GridPoweredMixin<TBase extends MixinConstructor<Stuff>>(
       this._resolved = false;
       this._powerBand = 'off-grid';
       this._powerNodeRef = null;
+      this._premises = null;
       // ⭐ The place it left re-reads without it; the place it entered is
       // told as it resolves there (D9's "a move").
       const left = from !== null ? outermostPlacePath(from) : null;

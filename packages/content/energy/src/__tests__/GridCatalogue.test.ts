@@ -29,6 +29,7 @@ import GridCatalogue, { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 import type { FeederDescriptor } from '../idea/Feeder';
 import Utility from '../idea/Utility';
 import PowerLedger, { POWER_LEDGER_PATH, type PremisesLoad } from '../idea/PowerLedger';
+import { PowerMeter } from '../lib/PowerMeter';
 
 // ── street paths ──
 const S_BANK = '/world/t/bank';
@@ -499,6 +500,70 @@ describe('⭐ dispatch: cheapest first, and the utility prices it (power-utility
     const plan = (await cat.dispatchAt('main:bank'))!;
     expect(plan.dispatch.loadW).toBe(0);
     expect(priced.at(-1)).toEqual(['/world/t/store', false, null]);
+  });
+
+  it('⭐ short: an enrolled premises’ posted load is shed — the gate reads it — and restored by recompute', async () => {
+    install(true);
+    const cat = catalogue();
+    supplyW.set(SOURCE, 1_600);
+    supplyW.set(SOURCE_B, 0);
+    loads = [
+      {
+        extent: '/world/t/store',
+        feeder: 'main:square',
+        loadW: 1_690,
+        lines: [
+          { line: '/l/cold-room', drawW: 1_500 },
+          { line: '/l/lights', drawW: 180 },
+          { line: '/l/charger', drawW: 10 },
+        ],
+        ceilingW: 12_000,
+        band: 'commercial',
+        enrolled: true,
+        order: ['/l/lights'],
+      },
+    ];
+    const plan = (await cat.dispatchAt('main:square'))!;
+    expect(plan.dispatch.shedLinesOf('/world/t/store')).toEqual(['/l/lights']);
+    expect(cat.isShedSync('/world/t/store', '/l/lights')).toBe(true);
+    expect(cat.isShedSync('/world/t/store', '/l/cold-room')).toBe(false);
+    expect(await cat.supplyStateAt('main:square', '/world/t/store')).toBeNull();
+    // Supply returns: the same computation restores it.
+    supplyW.set(SOURCE, 180_000);
+    await cat.refreshSources();
+    expect(cat.isShedSync('/world/t/store', '/l/lights')).toBe(false);
+  });
+
+  it('⭐ short by a lot: the premises is shed whole and its supply reads overdrawn', async () => {
+    install(true);
+    const cat = catalogue();
+    supplyW.set(SOURCE, 30_000);
+    supplyW.set(SOURCE_B, 5_000);
+    loads = [
+      { extent: '/world/t/store', feeder: 'main:square', loadW: 6_000, band: 'commercial' },
+      { extent: '/world/t/mill', feeder: 'main:square', loadW: 35_000, band: 'industrial' },
+    ];
+    await cat.dispatchAt('main:square');
+    expect(cat.isShedSync('/world/t/store', '/any/line')).toBe(true);
+    expect(cat.isShedSync('/world/t/mill', '/any/line')).toBe(false);
+    expect(await cat.supplyStateAt('main:square', '/world/t/store')).toBe('overdrawn');
+    expect(await cat.supplyStateAt('main:square', '/world/t/mill')).toBeNull();
+  });
+
+  it('⭐ the trajectory a premises’ appliance reads is dark across its book’s shed stretch', async () => {
+    install(true);
+    const cat = catalogue();
+    await cat.dispatchAt('main:square'); // finds the ledger
+    const book = new PowerMeter({ extent: '/world/t/store', lastS: 1 });
+    book.applyShed(['/l/lights'], false, 1_000);
+    book.applyShed([], false, 2_000);
+    vi.spyOn(ledger, 'bookOf').mockReturnValue(book);
+    const pw = cat.poweredTrajectory('main:square', 0, 3_000, '/world/t/store', '/l/lights');
+    expect(pw.at(500)).toBe(1);
+    expect(pw.at(1_500)).toBe(0);
+    expect(pw.at(2_500)).toBe(1);
+    // Another line of the same premises was never shed.
+    expect(cat.poweredTrajectory('main:square', 0, 3_000, '/world/t/store', '/l/oven').at(1_500)).toBe(1);
   });
 
   it('⚠ a trunk no utility serves dispatches unserved: nobody prices it', async () => {

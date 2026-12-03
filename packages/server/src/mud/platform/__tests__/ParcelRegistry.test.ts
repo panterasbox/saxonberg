@@ -113,6 +113,8 @@ function seedParcel(entry: {
   feeder?: string;
   powerBand?: string | null;
   waterSource?: string;
+  powerOrder?: string[];
+  demandResponse?: boolean;
 }): void {
   col("parcels").push({
     _id: `seed-${++idCounter}`,
@@ -127,6 +129,8 @@ function seedParcel(entry: {
     feeder: entry.feeder ?? "",
     powerBand: entry.powerBand ?? null,
     waterSource: entry.waterSource ?? "",
+    ...(entry.powerOrder !== undefined ? { powerOrder: entry.powerOrder } : {}),
+    ...(entry.demandResponse !== undefined ? { demandResponse: entry.demandResponse } : {}),
   });
 }
 
@@ -823,6 +827,30 @@ describe("ParcelApi.powerOf — the meter read (energy build)", () => {
 
     // The realm root is its own premises where nothing below declares.
     expect(ParcelApi.powerOf("/world/terminus/square").premises).toBe("/world/terminus");
+  });
+
+  it("⭐ a premises' meter seeds: an authored order and enrollment, empty and false by default (S11)", async () => {
+    seedParcel({
+      extent: "/world/terminus/general-store",
+      owner: { kind: "group", name: "terminus" },
+      feeder: "terminus-main:avenue",
+      powerOrder: ["/world/terminus/general-store/thing/shop-light"],
+      demandResponse: true,
+    });
+    seedParcel({
+      extent: "/world/terminus/infirmary",
+      owner: { kind: "group", name: "terminus" },
+      feeder: "terminus-main:avenue",
+    });
+    await boot();
+    const store = ParcelApi.coveringParcelOfSync("/world/terminus/general-store")!;
+    expect(store.getPowerOrder()).toEqual(["/world/terminus/general-store/thing/shop-light"]);
+    expect(store.getDemandResponse()).toBe(true);
+    // A row that says nothing — every shipped claim — is empty and unenrolled.
+    const infirmary = ParcelApi.coveringParcelOfSync("/world/terminus/infirmary")!;
+    expect(infirmary.getPowerOrder()).toEqual([]);
+    expect(infirmary.getDemandResponse()).toBe(false);
+    expect(() => infirmary.setPowerOrder(["shop-light"])).toThrow(/absolute template paths/);
   });
 
   it("off-grid is a first-class declaration, not the absence of one", async () => {

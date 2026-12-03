@@ -52,7 +52,8 @@ export default class Charger extends ChargerBase {
     try {
       nowS = WorldClockApi.getNow().rawValue();
     } catch {
-      return false; // no clock: nothing has charged or drained
+      // @quiet no clock yet: nothing has charged or drained.
+      return false;
     }
     return this.getPlaced().some(
       (item) => MixinApi.isBattery(item) && item.chargeFraction(nowS) < 1,

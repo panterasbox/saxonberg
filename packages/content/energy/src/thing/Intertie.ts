@@ -22,6 +22,7 @@
 
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { CommandApi } from '@saxonberg/server/mud/api/command';
 import {
   PowerSourceMixin,
   type PowerPayee,
@@ -74,7 +75,9 @@ export default class Intertie extends IntertieBase {
     }
     this.contractedW = n;
     const grid = StuffApi.findByTemplatePath(GRID_CATALOGUE_PATH);
-    if (grid instanceof GridCatalogue) void grid.refreshSources();
+    if (grid instanceof GridCatalogue) {
+      void grid.refreshSources().catch((err: unknown) => CommandApi.reportFailure(err, null, GRID_CATALOGUE_PATH));
+    }
   }
 
   /** It can always deliver the whole contract; dispatch decides what it carries. */

@@ -67,6 +67,10 @@ export interface RequiredTitle {
   powerBand?: string;
   /** Where this premises takes its water: a supply path or `none` (water-supply build). */
   waterSource?: string;
+  /** The order this premises' power meter starts with: appliance template paths (power-utility S11). */
+  powerOrder?: string[];
+  /** Whether this premises' power meter starts enrolled in demand response (power-utility S11). */
+  demandResponse?: boolean;
 }
 
 export interface PackRequires {

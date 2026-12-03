@@ -504,6 +504,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.setFeeder(claim.feeder ?? "");
     record.setPowerBand(claim.powerBand ?? null);
     record.setWaterSource(claim.waterSource ?? "");
+    record.setPowerOrder(claim.powerOrder ?? []);
+    record.setDemandResponse(claim.demandResponse ?? false);
     // ⭐ A claim that says nothing about publication is LIVE content.
     // Authoring `published: false` is the draft wall.
     record.setPublished(claim.published ?? true);

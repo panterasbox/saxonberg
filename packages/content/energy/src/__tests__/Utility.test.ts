@@ -59,3 +59,30 @@ describe('Utility.rateFor', () => {
     expect(u.getPricing()).toBe('moving'); // the default stands
   });
 });
+
+describe('⭐ Utility.shedOrder (D10)', () => {
+  it('names no class: the default classes, then the premises it names, last', () => {
+    const u = makeStuff(() => new Utility());
+    expect(u.shedOrder()).toEqual(['arrears', 'commercial', 'domestic', 'streets', 'industrial']);
+    u.setOrder(['/world/terminus/infirmary']);
+    expect(u.shedOrder()).toEqual([
+      'arrears',
+      'commercial',
+      'domestic',
+      'streets',
+      'industrial',
+      '/world/terminus/infirmary',
+    ]);
+  });
+
+  it('an order that names its classes is taken as posted', () => {
+    const u = makeStuff(() => new Utility());
+    u.setOrder(['industrial', 'commercial', '/world/t/infirmary']);
+    expect(u.shedOrder()).toEqual(['industrial', 'commercial', '/world/t/infirmary']);
+  });
+
+  it('⚠ a word that is neither a class nor an extent is refused loudly', () => {
+    const u = makeStuff(() => new Utility());
+    expect(() => u.setOrder(['essential'])).toThrow(/neither a premises extent nor a class/);
+  });
+});

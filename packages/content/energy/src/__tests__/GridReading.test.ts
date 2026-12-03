@@ -30,13 +30,16 @@ import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/_
 import { driveAnalyze } from '@saxonberg/server/mud/platform/idea/reading/__tests__/drive';
 import { applyRowFrom } from '@saxonberg/server/mud/platform/idea/reading/__tests__/row';
 import GridReading from '../idea/reading/GridReading';
+import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import GridCatalogue, {
   GRID_CATALOGUE_PATH,
   type SourceReading,
   type TrunkDispatch,
 } from '../idea/GridCatalogue';
 import LineAccess from '../thing/LineAccess';
-import { Dispatch } from '../lib/Dispatch';
+import { Dispatch, type DispatchPremises } from '../lib/Dispatch';
+import Utility from '../idea/Utility';
+import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
 
 class TestActor extends CommandGiverMixin(
   SensorMixin(ContainerMixin(ContainableMixin(Idea))),
@@ -84,16 +87,24 @@ const readings = new Map<string, SourceReading>([
   ],
 ]);
 
-function plan(damW: number, loadW: number, rate: number): TrunkDispatch {
+function plan(
+  damW: number,
+  loadW: number,
+  rate: number,
+  opts: { tieW?: number; utility?: Utility | null; premises?: DispatchPremises[] } = {},
+): TrunkDispatch {
   const r = new Map(readings);
   r.set(DAM, { ...readings.get(DAM)!, outputW: damW });
+  if (opts.tieW !== undefined) r.set(TIE, { ...readings.get(TIE)!, outputW: opts.tieW });
   return {
     trunk: 'terminus-main',
+    utility: opts.utility ?? null,
     rate,
     readings: r,
     dispatch: new Dispatch(
       [...r.values()].map((x) => ({ path: x.path, outputW: x.outputW, rate: x.rate })),
-      [{ extent: '/world/t/store', loadW }],
+      opts.premises ?? [{ extent: '/world/t/store', loadW }],
+      opts.utility?.shedOrder() ?? [],
     ),
   };
 }
@@ -110,6 +121,12 @@ describe('analyze grid — the dispatch', () => {
 
   beforeEach(async () => {
     WorldClockApi._resetForTesting();
+    makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH);
+    // The premises' own place, at its extent — what names it.
+    const store = makeStuffAtPath(() => new Place(), '/world/t/store') as Place;
+    store.setShortDescription('general store');
+    vi.spyOn(Template, 'findByPath').mockImplementation((async (path: string) =>
+      path === '/world/t/store' ? ({ path } as unknown as Template) : null) as never);
     room = makeStuff(() => new Place());
     actor = makeStuff(() => new TestActor());
     await ContainmentApi.move(actor as never, room as never);
@@ -204,5 +221,88 @@ describe('analyze grid — the dispatch', () => {
     expect(out).toContain('The feeder is carrying 41 kW: 41 from the aqueduct house.');
     expect(out).toContain('The rate now is 0.15.');
     expect(out).not.toContain('while');
+  });
+
+  it('⭐ bare names the premises: a commercial premises on its node, and the line is live', async () => {
+    vi.spyOn(ParcelApi, 'powerOf').mockReturnValue({
+      band: 'commercial',
+      feeder: 'terminus-main:avenue',
+      source: null,
+      parcel: null,
+      premises: '/world/t/store',
+    });
+    vi.spyOn(cat, 'energizedAtSync').mockReturnValue(true);
+    vi.spyOn(cat, 'dispatchAt').mockResolvedValue(plan(180_000, 41_000, 0.15));
+
+    const out = await analyze(null, 'analyze grid');
+    expect(out).toMatch(
+      /\n(A|The) general store is a commercial premises on terminus-main:avenue, and the line is live\./,
+    );
+    expect(out).not.toContain('power band');
+    expect(out).not.toContain('feeder node');
+  });
+
+  it('⭐ short by a lot: an unenrolled premises shed whole says so, and that it comes back', async () => {
+    vi.spyOn(ParcelApi, 'powerOf').mockReturnValue({
+      band: 'commercial',
+      feeder: 'terminus-main:avenue',
+      source: null,
+      parcel: null,
+      premises: '/world/t/store',
+    });
+    vi.spyOn(cat, 'energizedAtSync').mockReturnValue(true);
+    const utility = makeStuff(() => new Utility());
+    const p = plan(30_000, 0, 0.2, {
+      tieW: 5_000,
+      utility,
+      premises: [
+        { extent: '/world/t/store', loadW: 6_000, band: 'commercial' },
+        { extent: '/world/t/works', loadW: 35_000, band: 'industrial' },
+      ],
+    });
+    vi.spyOn(cat, 'dispatchAt').mockResolvedValue(p);
+
+    const out = await analyze(null, 'analyze grid');
+    expect(out).toContain(
+      'This premises is shed: the feeder is carrying 35 kW against 41 kW asked of it.\nIt comes back when supply returns.',
+    );
+  });
+
+  it('⭐ an enrolled premises with posted loads shed is partly shed', async () => {
+    vi.spyOn(ParcelApi, 'powerOf').mockReturnValue({
+      band: 'commercial',
+      feeder: 'terminus-main:avenue',
+      source: null,
+      parcel: null,
+      premises: '/world/t/store',
+    });
+    vi.spyOn(cat, 'energizedAtSync').mockReturnValue(true);
+    const utility = makeStuff(() => new Utility());
+    utility.setName('Terminus Power');
+    const p = plan(30_000, 0, 0.2, {
+      tieW: 10_000,
+      utility,
+      premises: [
+        {
+          extent: '/world/t/store',
+          loadW: 0,
+          lines: [
+            { line: '/l/lights', drawW: 180 },
+            { line: '/l/cold', drawW: 1_500 },
+          ],
+          ceilingW: 12_000,
+          band: 'commercial',
+          enrolled: true,
+          order: ['/l/lights'],
+        },
+        { extent: "/world/t/works", loadW: 38_400, band: "industrial" },
+      ],
+    });
+    vi.spyOn(cat, 'dispatchAt').mockResolvedValue(p);
+
+    const out = await analyze(null, 'analyze grid');
+    expect(out).toContain(
+      'This premises is partly shed: Terminus Power has switched off its posted loads while the feeder is short.',
+    );
   });
 });

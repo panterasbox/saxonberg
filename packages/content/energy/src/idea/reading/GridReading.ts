@@ -10,6 +10,10 @@
  *  - **on a `LineAccess`** (a pole, a manhole) — the trace back up the line to
  *    the source, naming the first cut on the way (the dark stretch's break).
  *
+ * ⭐ (power-utility W3) Bare names the premises — *The general store is a
+ * commercial premises on terminus-main:avenue, and the line is live.* — and
+ * ends with whether it is shed, whole or in part.
+ *
  * ⭐ (power-utility W2) Both add the dispatch: bare, what the feeder is
  * carrying and from which sources, and the rate now; on a pole, each source
  * on the trace — what it is making (or, for an import, what it is
@@ -34,6 +38,7 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import GridCatalogue, { GRID_CATALOGUE_PATH, type TrunkDispatch } from '../GridCatalogue';
+import PowerLedger, { POWER_LEDGER_PATH } from '../PowerLedger';
 
 const TOPIC = 'sense.reading';
 
@@ -96,14 +101,16 @@ export default class GridReading extends Reading {
     const lines = [`This is ${GrammarApi.phrase(`${epoch} locality`).indefinite()}.`];
     if (power.band === 'off-grid') {
       lines.push('This premises draws no grid power.');
-    } else {
+    } else if (power.feeder === '' || power.premises === null) {
       lines.push(`This premises' power band is ${power.band}.`);
+      lines.push('No feeder line reaches it.');
+    } else {
+      // ⭐ (power-utility W3) The premises by name: *The general store is a
+      // commercial premises on terminus-main:avenue, and the line is live.*
+      const name = await this.premisesName(power.premises, roomPath);
       lines.push(
-        power.feeder === ''
-          ? 'No feeder line reaches it.'
-          : lit
-            ? `Its feeder node (${power.feeder}) is live.`
-            : `Its feeder node (${power.feeder}) is dark.`,
+        `${capitalized(name)} is ${GrammarApi.phrase(`${power.band} premises`).indefinite()} ` +
+          `on ${power.feeder}, and the line is ${lit ? 'live' : 'dark'}.`,
       );
       if (lit && cat !== null) {
         const plan = await cat.dispatchAt(power.feeder);
@@ -111,6 +118,7 @@ export default class GridReading extends Reading {
           lines.push(carryingLine(plan));
           const rate = rateLine(plan);
           if (rate !== null) lines.push(rate);
+          lines.push(...shedLines(plan, power.premises));
         }
       }
     }
@@ -194,6 +202,14 @@ export default class GridReading extends Reading {
     }
   }
 
+  /** The premises' name, from the meter keeper (the place at its extent). */
+  private async premisesName(extent: string, fallbackPath: string): Promise<string> {
+    const ledger = await StuffApi.singleton<Stuff>(POWER_LEDGER_PATH);
+    return ledger instanceof PowerLedger
+      ? ledger.premisesName(extent, fallbackPath)
+      : extent;
+  }
+
   private async catalogue(): Promise<GridCatalogue | null> {
     try {
       const cat = (await StuffApi.singleton(GRID_CATALOGUE_PATH)) as unknown as GridCatalogue;
@@ -224,7 +240,7 @@ function carryingLine(plan: TrunkDispatch): string {
   const parts = plan.dispatch
     .carriers()
     .map((p) => `${kw(plan.dispatch.carrying(p))} from ${plan.readings.get(p)?.label ?? p}`);
-  const head = `The feeder is carrying ${kw(plan.dispatch.loadW)} kW`;
+  const head = `The feeder is carrying ${kw(plan.dispatch.servedW)} kW`;
   return parts.length > 0 ? `${head}: ${parts.join(', ')}.` : `${head}.`;
 }
 
@@ -269,4 +285,34 @@ function sourcesLines(plan: TrunkDispatch): string[] {
     out.push(`  ${r.label}, ${what} (${rate})${i === order.length - 1 ? '.' : ';'}`);
   });
   return out;
+}
+
+/**
+ * ⭐ (power-utility W3) Whether the premises you stand in is shed:
+ * whole — *This premises is shed: the feeder is carrying 35 kW against 41
+ * kW asked of it.* / *It comes back when supply returns.* — or some of its
+ * posted loads — *This premises is partly shed: Terminus Power has
+ * switched off its posted loads while the feeder is short.*
+ */
+function shedLines(plan: TrunkDispatch, extent: string): string[] {
+  const d = plan.dispatch;
+  if (d.isShedWhole(extent)) {
+    return [
+      `This premises is shed: the feeder is carrying ${kw(d.servedW)} kW against ${kw(d.loadW)} kW asked of it.`,
+      'It comes back when supply returns.',
+    ];
+  }
+  // Only a utility sheds posted loads — an enrolled premises is enrolled
+  // with somebody.
+  if (d.shedLinesOf(extent).length > 0 && plan.utility !== null) {
+    return [
+      `This premises is partly shed: ${plan.utility.getPresentation()} has switched off its posted loads while the feeder is short.`,
+    ];
+  }
+  return [];
+}
+
+/** `the general store` → `The general store`. */
+function capitalized(text: string): string {
+  return text.length === 0 ? text : `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }

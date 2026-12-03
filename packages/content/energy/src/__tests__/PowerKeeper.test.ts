@@ -1,0 +1,412 @@
+/**
+ * PowerLedger as the meter keeper (power-utility W3: S17, D10, D15, D18) —
+ * ⭐ **the holder reads their meter, posts an order, enrolls; nobody else
+ * does; a new holder starts clean; the people inside are told what went
+ * out.**
+ *
+ * The claims:
+ *  - `meterFor` answers the holder a worded `MeterView` — each line's draw,
+ *    kWh and cost, the order, enrollment, the billing word by the pen rule;
+ *  - a non-holder is refused `not-your-meter`, the street `no-meter`;
+ *  - `placeInOrder` matches a word against the names the appliances posted,
+ *    places it, takes it out with `off`, and refuses a word nothing
+ *    answers, a place past the end and a place that is not a number;
+ *  - `enroll` / `withdraw`, `already-enrolled`, and `no-utility` where no
+ *    utility serves the premises;
+ *  - a new book reads the claim's seeds once; a new holder clears the
+ *    order and enrollment (D18);
+ *  - a shed line and a whole-premises shed are told to the people in the
+ *    premises' loaded places, and so is their return.
+ */
+
+import '@saxonberg/server/test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { AppApi } from '@saxonberg/server/mud/api/app';
+import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
+import { ParcelApi } from '@saxonberg/server/mud/api/parcel';
+import { AccessApi } from '@saxonberg/server/mud/api/access';
+import { DocumentApi } from '@saxonberg/server/mud/api/document';
+import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
+import { MessageApi } from '@saxonberg/server/mud/api/message';
+import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
+import Place from '@saxonberg/server/mud/lib/stuff/Place';
+import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
+import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
+import type { ParcelOwner, ParcelRecord } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
+import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
+import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
+import Utility from '../idea/Utility';
+import ElectricLight from '../thing/ElectricLight';
+
+const STORE = '/world/t/store';
+const SHOP = '/world/t/store/shop';
+const LIGHT = '/world/t/store/thing/shop-light';
+const CHARGER = '/world/t/store/thing/charger';
+const UTILITY = '/world/t/idea/Utility/power';
+
+/** The document store, in memory. */
+const store = new Map<string, Record<string, unknown>>();
+/** Who holds what, by extent. */
+let holders: Record<string, ParcelOwner> = {};
+/** Who the title admits. */
+let admitted = true;
+/** The claim's seeds. */
+let claim: { order: string[]; enrolled: boolean } | null = null;
+
+const terminus: ParcelOwner = { kind: 'group', name: 'terminus' };
+const alice: ParcelOwner = { kind: 'player', templatePath: '/platform/agent/Avatar/alice' };
+const bob: ParcelOwner = { kind: 'player', templatePath: '/platform/agent/Avatar/bob' };
+
+function ledger(): PowerLedger {
+  const l = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+  l.setRegisterPrefix('/system/energy/ledger');
+  l.setRegisterOwner('/system/energy');
+  l.setRegisterKind('power-ledger');
+  return l;
+}
+
+function utility(pricing: 'moving' | 'free' = 'moving'): Utility {
+  const u = makeStuffAtPath(() => new Utility(), UTILITY) as Utility;
+  u.setName('Terminus Power');
+  u.setPricing(pricing);
+  return u;
+}
+
+/** An appliance in the shop, resolved on the main and drawing. */
+function appliance(path: string, short: string, keywords: string[], drawW: number): ElectricLight {
+  const room = (StuffApi.findByTemplatePath(SHOP) as Place | null) ?? (makeStuffAtPath(() => new Place(), SHOP) as Place);
+  const l = makeStuffAtPath(() => new ElectricLight(), path) as ElectricLight;
+  l.setShortDescription(short);
+  l.setKeywords(keywords);
+  ContainmentApi.move(l as never, room as never);
+  const seam = l as unknown as { _resolved: boolean; _powerBand: string; _powerNodeRef: string | null };
+  seam._resolved = true;
+  seam._powerBand = 'commercial';
+  seam._powerNodeRef = 'main:avenue';
+  l.setDrawW(drawW);
+  l.setOn(true);
+  return l;
+}
+
+/** The shop: three shop lights and a charger, posted to a live, priced book. */
+async function shop(l: PowerLedger, withUtility = true): Promise<void> {
+  for (let i = 0; i < 3; i++) appliance(LIGHT, 'shop light', ['lights', 'light'], 60);
+  appliance(CHARGER, 'charger', ['charger'], 10);
+  await l.postPlace(SHOP, 1_000);
+  l.price(STORE, true, 0.15, 1_000);
+  l.serve(STORE, { utility: withUtility ? UTILITY : '', shedLines: [], whole: false }, 1_000);
+  l.price(STORE, true, 0.15, 1_000 + 3_600);
+}
+
+const giver = (): Stuff => makeStuff(() => new Place()) as unknown as Stuff;
+
+beforeEach(() => {
+  StuffApi.clearAll();
+  store.clear();
+  holders = { [STORE]: alice, [UTILITY]: terminus };
+  admitted = true;
+  claim = null;
+  vi.spyOn(AppApi, 'setting').mockImplementation((k: string) =>
+    k === AppSettingKeys.energyBandCommercialW ? '12000' : '',
+  );
+  vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) => {
+    const data = store.get(path);
+    return data === undefined ? null : { getData: () => structuredClone(data) };
+  }) as never);
+  vi.spyOn(DocumentApi, 'saveToRegister').mockImplementation((async (
+    _reg: unknown,
+    path: string,
+    data: Record<string, unknown>,
+  ) => {
+    store.set(path, structuredClone(data));
+  }) as never);
+  vi.spyOn(ParcelApi, 'powerOf').mockImplementation((path: string) =>
+    path.startsWith(STORE)
+      ? { band: 'commercial', feeder: 'main:avenue', source: null, parcel: null, premises: STORE }
+      : { band: 'off-grid', feeder: '', source: null, parcel: null, premises: null },
+  );
+  vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(async (path: string) => {
+    const hit = Object.keys(holders)
+      .filter((e) => path === e || path.startsWith(`${e}/`))
+      .sort((a, b) => b.length - a.length)[0];
+    return hit === undefined ? null : holders[hit]!;
+  });
+  vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockImplementation((path: string) =>
+    claim === null || path !== STORE
+      ? null
+      : ({
+          getExtent: () => STORE,
+          getPowerOrder: () => claim!.order,
+          getDemandResponse: () => claim!.enrolled,
+        } as unknown as ParcelRecord),
+  );
+  vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async () => admitted);
+  // No row at the store's extent: the premises is named by the place you stand in.
+  vi.spyOn(Template, 'findByPath').mockResolvedValue(null);
+  // The meter is read an hour after the shop's books opened.
+  vi.spyOn(WorldClockApi, 'getNow').mockReturnValue({ rawValue: () => 4_600 } as never);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+describe('⭐ power — the meter, as its holder reads it', () => {
+  it('⭐ the holder reads each line’s draw, kWh and cost, the order and enrollment', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    const answer = await l.meterFor(giver(), SHOP);
+    expect(answer.ok).toBe(true);
+    if (!answer.ok) return;
+    const v = answer.facts;
+    expect(v.band).toBe('commercial');
+    expect(v.feeder).toBe('main:avenue');
+    expect(v.utility).toBe('Terminus Power');
+    expect(v.supply).toBe('live');
+    expect(v.rate).toBe('0.15');
+    expect(v.billing).toBe('billed'); // alice holds it; the city holds the utility
+    expect(v.drawFigure).toBe('190');
+    expect(v.drawUnit).toBe('W');
+    expect(v.kWh).toBe('0.2'); // 190 W for an hour
+    expect(v.cost).toBe('0.03');
+    expect(v.lines).toEqual([
+      { label: 'the shop lights', shed: false, drawFigure: '180', drawUnit: 'W', kWh: '0.2', cost: '0.03' },
+      { label: 'the charger', shed: false, drawFigure: '10', drawUnit: 'W', kWh: '0.0', cost: '0.00' },
+    ]);
+    expect(v.order).toEqual([]);
+    expect(v.enrolled).toBe(false);
+  });
+
+  it('⭐ one pen with the utility: the cost is shown and not billed', async () => {
+    const l = ledger();
+    utility();
+    holders[STORE] = terminus;
+    await shop(l);
+    const answer = await l.meterFor(giver(), SHOP);
+    expect(answer.ok && answer.facts.billing).toBe('not-billed');
+  });
+
+  it('a utility that makes power free: no cost at all', async () => {
+    const l = ledger();
+    utility('free');
+    await shop(l);
+    const answer = await l.meterFor(giver(), SHOP);
+    expect(answer.ok && answer.facts.billing).toBe('free');
+    expect(answer.ok && answer.facts.cost).toBeNull();
+    expect(answer.ok && answer.facts.lines.every((x) => x.cost === null)).toBe(true);
+  });
+
+  it('⚠ someone the title does not admit: not-your-meter', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    admitted = false;
+    expect(await l.meterFor(giver(), SHOP)).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/not-your-meter',
+      facts: {},
+    });
+  });
+
+  it('⚠ outside any premises on a meter: no-meter', async () => {
+    const l = ledger();
+    expect(await l.meterFor(giver(), '/world/t/street')).toEqual({ ok: false, reason: 'no-meter', facts: {} });
+    expect(await l.meterFor(giver(), '')).toEqual({ ok: false, reason: 'no-meter', facts: {} });
+  });
+});
+
+describe('⭐ power order', () => {
+  it('⭐ a word names a line; it is placed, and the order reads back', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    const first = await l.placeInOrder(giver(), SHOP, 'lights', '1');
+    expect(first).toEqual({
+      ok: true,
+      facts: { label: 'the shop lights', position: 1, ordinal: 'first', plural: true, order: ['the shop lights'] },
+    });
+    const second = await l.placeInOrder(giver(), SHOP, 'charger', '2');
+    expect(second).toEqual({
+      ok: true,
+      facts: {
+        label: 'the charger',
+        position: 2,
+        ordinal: 'second',
+        plural: false,
+        order: ['the shop lights', 'the charger'],
+      },
+    });
+    const view = await l.meterFor(giver(), SHOP);
+    expect(view.ok && view.facts.order).toEqual(['the shop lights', 'the charger']);
+  });
+
+  it('`off` takes a line out of the order', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    await l.placeInOrder(giver(), SHOP, 'lights', '1');
+    const out = await l.placeInOrder(giver(), SHOP, 'shop-light', 'off');
+    expect(out).toEqual({
+      ok: true,
+      facts: { label: 'the shop lights', position: null, ordinal: '', plural: true, order: [] },
+    });
+  });
+
+  it('⚠ a word no appliance answers to: no-such-load', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    expect(await l.placeInOrder(giver(), SHOP, 'freezer', '1')).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/no-such-load',
+      facts: { word: 'freezer' },
+    });
+  });
+
+  it('⚠ a place past the end, and a place that is not a number: bad-position', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    await l.placeInOrder(giver(), SHOP, 'lights', '1');
+    await l.placeInOrder(giver(), SHOP, 'charger', '2');
+    expect(await l.placeInOrder(giver(), SHOP, 'lights', '9')).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/bad-position',
+      facts: { label: 'the shop lights', places: 2, last: 3 },
+    });
+    expect(await l.placeInOrder(giver(), SHOP, 'lights', 'first')).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/bad-position',
+      facts: {},
+    });
+    // An appliance with no place given is the same refusal, never a default.
+    expect(await l.placeInOrder(giver(), SHOP, 'lights', '')).toEqual({
+      ok: false,
+      reason: '/system/energy/reasons/bad-position',
+      facts: {},
+    });
+  });
+});
+
+describe('⭐ power enroll / withdraw', () => {
+  it('⭐ enroll, then already enrolled, then withdraw', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    const enrolled = await l.enroll(giver(), SHOP);
+    expect(enrolled.ok).toBe(true);
+    expect(enrolled.ok && enrolled.facts.utility).toBe('Terminus Power');
+    const again = await l.enroll(giver(), SHOP);
+    expect(again.ok).toBe(false);
+    expect(!again.ok && again.reason).toBe('/system/energy/reasons/already-enrolled');
+    const left = await l.withdraw(giver(), SHOP);
+    expect(left.ok).toBe(true);
+    const view = await l.meterFor(giver(), SHOP);
+    expect(view.ok && view.facts.enrolled).toBe(false);
+  });
+
+  it('⚠ no utility serves the premises: no-utility', async () => {
+    const l = ledger();
+    await shop(l, false);
+    const answer = await l.enroll(giver(), SHOP);
+    expect(answer.ok).toBe(false);
+    expect(!answer.ok && answer.reason).toBe('/system/energy/reasons/no-utility');
+  });
+});
+
+describe('⭐ the order and enrollment belong to a holder (D18, S11)', () => {
+  it('⭐ a new holder starts with no order and not enrolled', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    await l.meterFor(giver(), SHOP); // posted for alice
+    await l.placeInOrder(giver(), SHOP, 'lights', '1');
+    await l.enroll(giver(), SHOP);
+    holders[STORE] = bob; // the title changes hands
+    const view = await l.meterFor(giver(), SHOP);
+    expect(view.ok && view.facts.order).toEqual([]);
+    expect(view.ok && view.facts.enrolled).toBe(false);
+  });
+
+  it('…and the dispatch refresh clears it too, before anything is shed', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    await l.meterFor(giver(), SHOP);
+    await l.enroll(giver(), SHOP);
+    holders[STORE] = bob;
+    await l.checkHolders();
+    expect(l.premisesLoads()[0]!.enrolled).toBe(false);
+  });
+
+  it('⭐ a new book reads the claim’s seeds once', async () => {
+    claim = { order: [CHARGER], enrolled: true };
+    const l = ledger();
+    utility();
+    await shop(l);
+    const view = await l.meterFor(giver(), SHOP);
+    expect(view.ok && view.facts.order).toEqual(['the charger']);
+    expect(view.ok && view.facts.enrolled).toBe(true);
+  });
+});
+
+describe('⭐ shed and restored, told inside (D10, P17)', () => {
+  /** Every line said to a place's contents. */
+  function heard(): string[] {
+    const said: string[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation(((actor: Stuff) => {
+      const chain = {
+        topic: () => chain,
+        toContents: (body: unknown) => {
+          expect(MixinApi.isContainer(actor)).toBe(true);
+          said.push(String(body));
+          return chain;
+        },
+        send: () => {},
+      };
+      return chain;
+    }) as never);
+    return said;
+  }
+
+  it('⭐ a shed line goes out in its own name, and comes back on', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    const said = heard();
+    l.serve(STORE, { utility: UTILITY, shedLines: [LIGHT], whole: false }, 5_000);
+    expect(said).toEqual(['The shop lights go out.']);
+    const view = await l.meterFor(giver(), SHOP);
+    expect(view.ok && view.facts.supply).toBe('short');
+    expect(view.ok && view.facts.lines[0]!.shed).toBe(true);
+    l.serve(STORE, { utility: UTILITY, shedLines: [], whole: false }, 6_000);
+    expect(said).toEqual(['The shop lights go out.', 'The shop lights come back on.']);
+  });
+
+  it('⭐ a whole premises: the lights go out, and come back on', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    const said = heard();
+    l.serve(STORE, { utility: UTILITY, shedLines: [], whole: true }, 5_000);
+    const view = await l.meterFor(giver(), SHOP);
+    expect(view.ok && view.facts.supply).toBe('shed');
+    l.serve(STORE, { utility: UTILITY, shedLines: [], whole: false }, 6_000);
+    expect(said).toEqual(['The lights go out.', 'The lights come back on.']);
+    // The shed stretch joined the ring.
+    expect(l.bookOf(STORE)!.shedIntervals()).toEqual([{ fromS: 5_000, toS: 6_000, line: null }]);
+  });
+
+  it('a shed that does not change says nothing', async () => {
+    const l = ledger();
+    utility();
+    await shop(l);
+    const said = heard();
+    l.serve(STORE, { utility: UTILITY, shedLines: [LIGHT], whole: false }, 5_000);
+    l.serve(STORE, { utility: UTILITY, shedLines: [LIGHT], whole: false }, 5_500);
+    expect(said).toEqual(['The shop lights go out.']);
+  });
+});

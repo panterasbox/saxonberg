@@ -83,6 +83,13 @@ export interface TitleClaim {
   /** Where this premises' water comes from — see {@link ParcelRecord.waterSource}. */
   waterSource?: string;
   /**
+   * The order this premises' meter starts with — see
+   * {@link ParcelRecord.powerOrder}.
+   */
+  powerOrder?: string[];
+  /** Whether its meter starts enrolled — see {@link ParcelRecord.demandResponse}. */
+  demandResponse?: boolean;
+  /**
    * Is the content on this ground ready to be walked into? Omitted
    * means `true` — see {@link ParcelRecord.published}.
    *
@@ -160,6 +167,8 @@ export class ParcelRecord extends Document {
     feeder: { persistent: true },
     powerBand: { persistent: true },
     waterSource: { persistent: true },
+    powerOrder: { persistent: true },
+    demandResponse: { persistent: true },
     published: { persistent: true },
   };
 
@@ -316,6 +325,18 @@ export class ParcelRecord extends Document {
    */
   waterSource: string = "";
 
+  /**
+   * ⭐ **Seeds for this premises' power meter** (power-utility S11, D18):
+   * the order its holder's posted loads start in — the appliance lines'
+   * template paths, first to go first — and whether it starts enrolled in
+   * its utility's demand response. Read ONCE, into a new meter; the live
+   * order and enrollment are the meter's, and clear when the title changes
+   * hands. Empty and `false` unless an author says otherwise — nothing
+   * enrolls by default.
+   */
+  powerOrder: string[] = [];
+  demandResponse: boolean = false;
+
   getExtent(): string {
     return this.extent;
   }
@@ -396,6 +417,30 @@ export class ParcelRecord extends Document {
       );
     }
     this.waterSource = v;
+  }
+
+  /** The order this premises' meter starts with (line template paths). */
+  getPowerOrder(): readonly string[] {
+    return [...this.powerOrder];
+  }
+
+  /** Seed the meter's order: absolute template paths, or the call throws naming the value. */
+  setPowerOrder(value: readonly string[]): void {
+    if (!Array.isArray(value) || value.some((v) => typeof v !== "string" || !v.startsWith("/"))) {
+      throw new RangeError(
+        `ParcelRecord.setPowerOrder: ${JSON.stringify(value)} is not a list of absolute template paths`,
+      );
+    }
+    this.powerOrder = [...value];
+  }
+
+  /** Whether this premises' meter starts enrolled. */
+  getDemandResponse(): boolean {
+    return this.demandResponse;
+  }
+
+  setDemandResponse(value: boolean): void {
+    this.demandResponse = value === true;
   }
 
   getKeyway(): string {

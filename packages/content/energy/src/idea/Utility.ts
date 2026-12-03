@@ -11,8 +11,7 @@
  * - **`billsOwn`** — whether it bills premises inside its own pen (the
  *   billing wave reads it);
  * - **`order`** — its posted shedding order, class words and premises
- *   extents (the shedding wave reads it; empty is the requirements'
- *   default);
+ *   extents ({@link shedOrder}; empty is the requirements' default);
  * - **`feeders`** — the keys of the trunks it serves. The grid finds a
  *   utility by its row, under any root, exactly as it finds a feeder, and
  *   stands it up as it compiles — so a trunk's utility is standing before
@@ -33,6 +32,15 @@ export const UTILITY_CLASS = '/system/energy/idea/Utility';
 
 /** The branch a utility row sits under, in any root. */
 export const UTILITY_INFIX = '/idea/Utility/';
+
+/**
+ * ⭐ The shedding classes, in the requirements' default order: premises in
+ * arrears, then commercial, domestic, the street lights, industrial. A
+ * utility that names no class sheds in this order; premises it names
+ * (extents) leave their class and shed at their named place.
+ */
+export const SHED_CLASSES = ['arrears', 'commercial', 'domestic', 'streets', 'industrial'] as const;
+export type ShedClass = (typeof SHED_CLASSES)[number];
 
 /** How a utility prices what it sells. */
 export const PRICINGS = ['moving', 'flat', 'free'] as const;
@@ -95,13 +103,34 @@ export default class Utility extends Business {
     this.billsOwn = value === true;
   }
 
-  public setOrder(value: unknown): void {
-    this.order = stringList('order', value);
+  /** Does it bill premises inside its own pen too? */
+  public getBillsOwn(): boolean {
+    return this.billsOwn;
   }
 
-  /** The posted shedding order. */
+  public setOrder(value: unknown): void {
+    const list = stringList('order', value);
+    const unknown = list.filter(
+      (w) => !w.startsWith('/') && !(SHED_CLASSES as readonly string[]).includes(w),
+    );
+    if (unknown.length > 0) {
+      throw new Error(
+        `Utility.order: '${unknown.join("', '")}' is neither a premises extent nor a class (${SHED_CLASSES.join(', ')})`,
+      );
+    }
+    this.order = list;
+  }
+
+  /**
+   * ⭐ The shedding order it plans under (D10): class words and premises
+   * extents, first to go first. An order that names no class keeps the
+   * default classes and sheds the premises it names after them — Terminus
+   * Power names only the infirmary, so the infirmary goes last. Nothing is
+   * immune: a premises in no class named still sheds, after all of these.
+   */
   public shedOrder(): readonly string[] {
-    return [...this.order];
+    const namesAClass = this.order.some((w) => !w.startsWith('/'));
+    return namesAClass ? [...this.order] : [...SHED_CLASSES, ...this.order];
   }
 
   public setFeeders(value: unknown): void {

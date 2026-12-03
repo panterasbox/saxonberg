@@ -29,6 +29,13 @@ purpose: |
   reasoning as `reach`: title-gated field data, not derivable content.
   See docs/subsystems/energy.md.
 
+  ⭐ `powerOrder` and `demandResponse` (power-utility S11) — seeds a
+  premises' power meter is read from ONCE, when its book is opened: the
+  order its posted loads start in (appliance template paths) and whether
+  it starts enrolled in its utility's demand response. Empty and `false`
+  unless the claim says so. The live order and enrollment are the meter's
+  and clear when the title changes hands.
+
   ⭐⭐ `published` (2026-10) — is the content on this ground ready to be
   walked into? One boolean, defaulting to true, on the record that
   already carries title: readiness is a declaration ABOUT CONTENT ON

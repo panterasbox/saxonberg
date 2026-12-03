@@ -17,4 +17,9 @@ data:
   # Its rate moves — the class's default pricing, so no line states it.
   margin: 0.12
   feeders: [terminus-main]
+  # ⭐ Its shedding order: the default classes (arrears, commercial,
+  # domestic, the street lights, industrial), then the infirmary last —
+  # named, so it leaves its class. Last, never immune: at zero supply it
+  # goes dark with everything else.
+  order: [/world/terminus/infirmary]
   banksAt: goodkin

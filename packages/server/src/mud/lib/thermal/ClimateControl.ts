@@ -127,7 +127,8 @@ export function ClimateControlMixin<
       try {
         nowS = WorldClockApi.getNow().rawValue();
       } catch {
-        return 1; // no clock — nothing has settled to hold at
+        // @quiet no clock yet — nothing has settled to hold at, so flat out.
+        return 1;
       }
       const leakW = self.envelopeLeakW(set, nowS);
       if (leakW === null) return 1;

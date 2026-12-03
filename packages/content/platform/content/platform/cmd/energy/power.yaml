@@ -1,0 +1,98 @@
+verbs: [power]
+category: energy
+# ⭐ A platform verb over a pack's meters (power-utility D15): person-innate
+# — `Persona` affords it through `self` — because it works anywhere inside a
+# premises you hold and says so in the street. The meters are kept by
+# whichever pack ships a keeper row at `<root>/idea/meter/power` (the energy
+# pack's ledger), found by branch like a `Reading`; the controllers decide
+# nothing. One controller per subcommand, the `title` shape.
+controller: /platform/idea/cmd/energy/PowerController
+description: "Your premises' meter: draw, kWh, cost, your order and demand response"
+help: |
+  `power` reads the meter of a premises you hold, from anywhere inside it.
+  The meter is the parcel, not an appliance. It shows the rate now, what
+  the premises is drawing, its kWh today and what they cost, each
+  appliance's draw, kWh and cost, your posted order, and whether you are
+  enrolled in the utility's demand response. Nobody else can read it:
+  someone who doesn't hold the premises is told it isn't their meter, and
+  outside any premises on a meter there is no meter to read.
+
+  The rate follows what the last watt costs: the utility charges the
+  marginal source's rate plus its margin, so it rises when a dearer source
+  has to supply. Inside the utility's own pen the cost is shown and
+  marked not billed; under a utility that makes power free there is no
+  cost at all.
+
+  When a feeder is short, the utility sheds load until it fits: first the
+  posted loads of enrolled premises — every one's first choice, then every
+  second choice — then whole premises, in the utility's order (premises
+  in arrears, commercial, domestic, street lights, industrial, then any it
+  names last), the biggest draw first. Nothing is immune. A shed
+  appliance is switched off by the utility, not by you, and comes back as
+  it was when supply returns.
+
+  `power order` lists your posted order. `power order <appliance>
+  <place>` puts an appliance at that place (1 is first to go); `power
+  order <appliance> off` takes it out, so it is never shed alone.
+
+  `power enroll` opts the premises into the utility's demand response: it
+  may switch off your posted loads, first choices first, when the feeder
+  runs short, and credits each kWh at the rate then in force. `power
+  withdraw` opts out; from then on the premises is shed whole, in the
+  utility's order, if it is shed at all. Nothing enrolls a premises by
+  default, and your order and enrollment clear when the title changes
+  hands.
+examples:
+  - cmd: power
+    note: Read the meter of the premises you hold
+  - cmd: power order lights 1
+    note: The shop lights go first when the feeder is short
+  - cmd: power enroll
+    note: Opt into the utility's demand response
+validators:
+  - /lib/command/validators/requiresAnimate
+subcommands:
+  order:
+    controller: /platform/idea/cmd/energy/PowerOrderController
+    description: "List your posted order, or put an appliance in it"
+    help: |
+      Bare, `power order` lists your posted order, first to go first.
+
+      `power order <appliance> <place>` puts the appliance at that place:
+      a number, 1 for first. Name the appliance by a word of its name
+      (`lights`, `cold-room`). `power order <appliance> off` takes it out
+      of your order, so the utility won't shed it alone.
+
+      The order only matters while the premises is enrolled
+      (`power enroll`).
+    args:
+      # Plain strings, by arity: a meter's appliances include some in
+      # places that are not loaded, which a search cannot find — the meter
+      # matches the word against the names its appliances posted.
+      - name: appliance
+        type: string
+        required: false
+      - name: position
+        type: string
+        required: false
+    examples:
+      - cmd: power order
+        note: Your posted order
+      - cmd: power order charger 2
+        note: The charger goes second
+      - cmd: power order cold-room off
+        note: Never shed the cold room alone
+  enroll:
+    controller: /platform/idea/cmd/energy/PowerEnrollController
+    description: "Opt this premises into the utility's demand response"
+    help: |
+      When the feeder runs short, the utility may switch off your posted
+      loads, first choices first, before it sheds any premises whole — and
+      it credits each kWh shed at the rate then in force. A premises on its
+      own source has no utility to enroll with.
+  withdraw:
+    controller: /platform/idea/cmd/energy/PowerWithdrawController
+    description: "Opt this premises out of the utility's demand response"
+    help: |
+      From then on, if the feeder is short, the premises is shed whole, in
+      the utility's order, if it is shed at all.

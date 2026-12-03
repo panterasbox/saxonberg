@@ -11,7 +11,9 @@
  *  - the book round-trips its document.
  */
 
+import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
+import { GrammarApi } from '@saxonberg/server/mud/api/grammar';
 import { PowerMeter } from '../lib/PowerMeter';
 
 const SHOP = '/world/t/store/shop';
@@ -93,5 +95,82 @@ describe('PowerMeter — the book round-trips its document', () => {
     expect(back.loadW()).toBe(book.loadW());
     expect(back.lineToday(COLD)).toEqual(book.lineToday(COLD));
     expect(back.shedIntervals()).toEqual([{ fromS: 1_000, toS: 1_500, line: null }]);
+  });
+});
+
+describe('⭐ PowerMeter — the holder’s order, and what is shed (W3)', () => {
+  const posted = (): PowerMeter => {
+    const m = new PowerMeter({ extent: '/world/t/store', ceilingW: 12_000, lastS: 1 });
+    m.post(
+      '/world/t/store/shop',
+      [
+        { line: '/l/light', label: 'the shop light', count: 3, drawW: 180 },
+        { line: '/l/cold-room', label: 'the cold room', count: 1, drawW: 1_500 },
+      ],
+      1,
+    );
+    m.nameLines({
+      '/l/light': { one: 'the shop light', many: 'the shop lights', words: ['shop light', 'lights'] },
+      '/l/cold-room': { one: 'the cold room', many: 'the cold rooms', words: ['cold room'] },
+    });
+    return m;
+  };
+
+  it('a line is called by its count, and named by a keyword or a run of its words', () => {
+    const m = posted();
+    expect(m.labelOf('/l/light')).toBe('the shop lights');
+    expect(m.labelOf('/l/cold-room')).toBe('the cold room');
+    const name = (word: string) => GrammarApi.nameAmong(word, m.nameEntries());
+    expect(name('lights')).toEqual({ kind: 'one', one: '/l/light' });
+    expect(name('cold-room')).toEqual({ kind: 'one', one: '/l/cold-room' });
+    expect(name('SHOP')).toEqual({ kind: 'one', one: '/l/light' });
+    expect(name('freezer').kind).toBe('none');
+  });
+
+  it('placing in the order inserts, moves and takes out', () => {
+    const m = posted();
+    expect(m.placeInOrder('/l/light', 1)).toEqual(['/l/light']);
+    expect(m.placeInOrder('/l/cold-room', 1)).toEqual(['/l/cold-room', '/l/light']);
+    expect(m.placeInOrder('/l/cold-room', 3)).toEqual(['/l/light', '/l/cold-room']);
+    expect(m.placeInOrder('/l/light', null)).toEqual(['/l/cold-room']);
+  });
+
+  it('⭐ D18: a new holder clears the order and enrollment; the first holder does not', () => {
+    const m = posted();
+    m.seed(['/l/light'], true);
+    expect(m.holdFor('player:/a')).toBe(false); // the book's first holder
+    expect(m.order()).toEqual(['/l/light']);
+    expect(m.holdFor('player:/a')).toBe(false);
+    expect(m.holdFor('player:/b')).toBe(true);
+    expect(m.order()).toEqual([]);
+    expect(m.isEnrolled()).toBe(false);
+  });
+
+  it('⭐ a shed line draws nothing and books shed kWh; its stretch joins the ring when it ends', () => {
+    const m = posted();
+    m.price(true, 0.2, 1);
+    m.applyShed(['/l/light'], false, 1);
+    expect(m.isShed('/l/light')).toBe(true);
+    expect(m.lineNowW('/l/light')).toBe(0);
+    expect(m.drawNowW()).toBe(1_500);
+    m.accrue(3_601);
+    expect(m.lineToday('/l/light').shedKWh).toBeCloseTo(0.18, 6);
+    expect(m.lineToday('/l/light').kWh).toBe(0);
+    // Still shed: the stretch runs to now.
+    expect(m.shedStretches('/l/light', 0, 10_000, 5_000)).toEqual([[1, 5_000]]);
+    const change = m.applyShed([], false, 7_201);
+    expect(change.restored).toEqual(['/l/light']);
+    expect(m.shedIntervals()).toEqual([{ fromS: 1, toS: 7_201, line: '/l/light' }]);
+    expect(m.shedStretches('/l/cold-room', 0, 10_000, 10_000)).toEqual([]);
+  });
+
+  it('a whole-premises shed darkens every line, and its stretch is every line’s', () => {
+    const m = posted();
+    m.price(true, 0.2, 1);
+    const change = m.applyShed([], true, 100);
+    expect(change.wentDark).toBe(true);
+    expect(m.drawNowW()).toBe(0);
+    m.applyShed([], false, 200);
+    expect(m.shedStretches('/l/cold-room', 0, 300, 300)).toEqual([[100, 200]]);
   });
 });

@@ -6,8 +6,9 @@
  * three of one lamp row are one line), and what that came to: today's kWh,
  * cost, shed kWh and credit per line. Plus what the holder has posted —
  * the order and the enrollment, kept with the holder key they were posted
- * for — the shed intervals, and `lastS`, the game second the book is true
- * as of.
+ * for and cleared when the title changes hands (D18) — what dispatch last
+ * shed of it and the ring of shed intervals (D10), and `lastS`, the game
+ * second the book is true as of.
  *
  * ⭐ **An appliance posts; the meter integrates; no sweep.** Before any
  * change the book {@link accrue}s `[lastS, now]` at the draws, the rate and
@@ -55,19 +56,51 @@ export interface ShedInterval {
   line: string | null;
 }
 
+/** What a line is called, and the words that name it in an order. */
+export interface LineName {
+  /** One of them — `the shop light`. */
+  one: string;
+  /** Several — `the shop lights`. */
+  many: string;
+  /** The words a holder may name it by (its keywords and its name's words). */
+  words: string[];
+}
+
+/** What changed when dispatch's shed state was applied — who is told what. */
+export interface ShedChange {
+  /** Lines newly shed (the premises is not shed whole). */
+  shed: string[];
+  /** Lines restored (the premises is not shed whole). */
+  restored: string[];
+  /** The premises went dark whole. */
+  wentDark: boolean;
+  /** The premises came back whole. */
+  cameBack: boolean;
+}
+
 /** The book as plain data — the `power-ledger` document's body. */
 export interface PowerMeterData {
   extent: string;
   /** The feeder node metering it (`''` for none). */
   feeder: string;
+  /** The premises' posture — the class it sheds in. */
+  band: string;
   /** The premises' posture ceiling, W. */
   ceilingW: number;
   /** The holder the order and enrollment were posted for. */
   holderKey: string;
-  /** The holder's posted order (the shedding wave's). */
+  /** The holder's posted order — line keys, first to go first. */
   order: string[];
-  /** Enrolled in the utility's demand response (the shedding wave's). */
+  /** Enrolled in the utility's demand response. */
   enrolled: boolean;
+  /** In arrears to its utility (the billing wave writes it; read by dispatch). */
+  arrears: boolean;
+  /** The utility serving it (its row's path), as dispatch last said; `''` for none. */
+  utility: string;
+  /** What each line is called, as last posted. */
+  names: Record<string, LineName>;
+  /** When each shed now in force began — by line, `*` for the whole premises. */
+  shedSince: Record<string, number>;
   entries: MeterEntry[];
   /** Today, by line. */
   today: Record<string, MeterLineDay>;
@@ -91,6 +124,9 @@ const SHED_RING_CAP = 64;
 /** Joules in a kWh. */
 const J_PER_KWH = 3_600_000;
 
+/** The `shedSince` key for the whole premises. */
+const WHOLE = '*';
+
 export class PowerMeter {
   private data: PowerMeterData;
 
@@ -98,10 +134,15 @@ export class PowerMeter {
     this.data = {
       extent: data.extent,
       feeder: typeof data.feeder === 'string' ? data.feeder : '',
+      band: typeof data.band === 'string' ? data.band : '',
       ceilingW: finiteOr(data.ceilingW, 0),
       holderKey: typeof data.holderKey === 'string' ? data.holderKey : '',
       order: Array.isArray(data.order) ? data.order.filter((x) => typeof x === 'string') : [],
       enrolled: data.enrolled === true,
+      arrears: data.arrears === true,
+      utility: typeof data.utility === 'string' ? data.utility : '',
+      names: namesOf(data.names),
+      shedSince: sinceOf(data.shedSince),
       entries: Array.isArray(data.entries) ? data.entries.map(entryOf).filter(isEntry) : [],
       today: dayOf(data.today),
       shed: Array.isArray(data.shed) ? data.shed.filter(isInterval).map((x) => ({ ...x })) : [],
@@ -228,10 +269,252 @@ export class PowerMeter {
   }
 
   /** Re-point the meter's citation (accrues first: the ceiling may move). */
-  cite(feeder: string, ceilingW: number, nowS: number): void {
+  cite(feeder: string, ceilingW: number, nowS: number, band?: string): void {
     this.accrue(nowS);
     this.data.feeder = feeder;
     this.data.ceilingW = finiteOr(ceilingW, 0);
+    if (band !== undefined) this.data.band = band;
+  }
+
+  /** The premises' posture — the class it sheds in. */
+  band(): string {
+    return this.data.band;
+  }
+
+  /** Name the lines just posted (what each is called, and its words). */
+  nameLines(names: Readonly<Record<string, LineName>>): void {
+    for (const [line, name] of Object.entries(names)) {
+      this.data.names[line] = { one: name.one, many: name.many, words: [...name.words] };
+    }
+  }
+
+  /** How many of `line` stand in the premises, across its places. */
+  countOf(line: string): number {
+    let n = 0;
+    for (const e of this.data.entries) if (e.line === line) n += e.count;
+    return n;
+  }
+
+  /** What `line` is called — plural when more than one of it stands. */
+  labelOf(line: string): string {
+    const name = this.data.names[line];
+    if (name === undefined) {
+      return this.data.entries.find((e) => e.line === line)?.label ?? line;
+    }
+    return this.countOf(line) > 1 ? name.many : name.one;
+  }
+
+  /** Every line the book knows: posted now, or drawn today. */
+  lines(): string[] {
+    const out = new Set<string>();
+    for (const e of this.data.entries) out.add(e.line);
+    for (const line of Object.keys(this.data.today)) out.add(line);
+    return [...out];
+  }
+
+  /** Watts `line` asks, across its places (uncapped). */
+  lineDrawW(line: string): number {
+    let w = 0;
+    for (const e of this.data.entries) if (e.line === line) w += e.drawW;
+    return w;
+  }
+
+  /** Each line's posted draw — what dispatch plans a premises' lines over. */
+  lineDraws(): Array<{ line: string; drawW: number }> {
+    return [...new Set(this.data.entries.map((e) => e.line))].map((line) => ({
+      line,
+      drawW: this.lineDrawW(line),
+    }));
+  }
+
+  /**
+   * ⭐ Each line as a name a holder's word is matched against (the one
+   * naming rule, `GrammarApi.nameAmong`): the keywords its appliances
+   * posted, and its name's stem — spaced and hyphenated (`cold room`,
+   * `cold-room`). Lines in places that are not loaded are here too.
+   */
+  nameEntries(): Array<{ value: string; keywords: string[]; title: string }> {
+    return this.lines().map((line) => {
+      const words = this.data.names[line]?.words ?? [];
+      return {
+        value: line,
+        keywords: [...words, ...words.map((w) => w.split(' ').join('-'))],
+        title: this.labelOf(line),
+      };
+    });
+  }
+
+  /** ⭐ Watts it is drawing now: its unshed lines while live, capped by its posture. */
+  drawNowW(): number {
+    let sum = 0;
+    for (const line of new Set(this.data.entries.map((e) => e.line))) sum += this.lineNowW(line);
+    return sum;
+  }
+
+  /**
+   * Watts `line` is drawing now: nothing while the premises is dark or the
+   * line shed; otherwise its posted draw, scaled down alike with every line
+   * when the premises asks past its posture (D6).
+   */
+  lineNowW(line: string): number {
+    if (!this.data.live || this.isShed(line)) return 0;
+    let all = 0;
+    for (const e of this.data.entries) all += e.drawW;
+    const scale = all > this.data.ceilingW && all > 0 ? this.data.ceilingW / all : 1;
+    return this.lineDrawW(line) * scale;
+  }
+
+  // ---------- the holder's: order and enrollment (D18) ----------
+
+  /** The holder the order and enrollment were posted for. */
+  holderKey(): string {
+    return this.data.holderKey;
+  }
+
+  /**
+   * ⭐ The premises' title is held by `holderKey` now (D18). Consent is the
+   * holder's, so when it has changed hands the order and enrollment clear:
+   * a new holder starts with no order, not enrolled. Answers whether they
+   * cleared.
+   */
+  holdFor(holderKey: string): boolean {
+    if (this.data.holderKey === holderKey) return false;
+    const was = this.data.holderKey;
+    this.data.holderKey = holderKey;
+    if (was === '') return false;
+    const had = this.data.order.length > 0 || this.data.enrolled;
+    this.data.order = [];
+    this.data.enrolled = false;
+    return had;
+  }
+
+  /** Read the claim's seeds into a new book (S11): its order and enrollment. */
+  seed(order: readonly string[], enrolled: boolean): void {
+    this.data.order = [...order];
+    this.data.enrolled = enrolled;
+  }
+
+  /** The posted order — line keys, first to go first. */
+  order(): readonly string[] {
+    return this.data.order;
+  }
+
+  /**
+   * Put `line` at `position` (1 first) in the order, or take it out
+   * (`null`). The caller has checked the position; answers the new order.
+   */
+  placeInOrder(line: string, position: number | null): readonly string[] {
+    const rest = this.data.order.filter((l) => l !== line);
+    if (position !== null) rest.splice(Math.min(position - 1, rest.length), 0, line);
+    this.data.order = rest;
+    return this.data.order;
+  }
+
+  /** Enrolled in the utility's demand response. */
+  isEnrolled(): boolean {
+    return this.data.enrolled;
+  }
+
+  setEnrolled(enrolled: boolean): void {
+    this.data.enrolled = enrolled;
+  }
+
+  /** In arrears to its utility. */
+  inArrears(): boolean {
+    return this.data.arrears;
+  }
+
+  /** The billing wave's: whether the premises is in arrears. */
+  setArrears(arrears: boolean): void {
+    this.data.arrears = arrears;
+  }
+
+  /** The utility serving it (its row's path), or `''`. */
+  utility(): string {
+    return this.data.utility;
+  }
+
+  setUtility(path: string): void {
+    this.data.utility = path;
+  }
+
+  // ---------- shedding (D10) ----------
+
+  /** Is `line` off for want of supply — shed itself, or the premises whole? */
+  isShed(line: string): boolean {
+    return this.data.shedWhole || this.data.shedLines.includes(line);
+  }
+
+  /** Is the premises shed whole? */
+  isShedWhole(): boolean {
+    return this.data.shedWhole;
+  }
+
+  /** The lines shed now (not counting a whole-premises shed). */
+  shedLinesNow(): readonly string[] {
+    return this.data.shedLines;
+  }
+
+  /**
+   * ⭐ What dispatch decided is shed from `nowS`: these lines, or the whole
+   * premises. Accrues first, at what held. A shed that ends joins the ring
+   * as an interval (what lets a fridge's envelope warm across it); one
+   * that begins is remembered from now. Answers what changed, for the
+   * people inside to be told.
+   */
+  applyShed(lines: readonly string[], whole: boolean, nowS: number): ShedChange {
+    this.accrue(nowS);
+    const was = new Set(this.data.shedLines);
+    const now = new Set(lines);
+    const change: ShedChange = {
+      shed: [],
+      restored: [],
+      wentDark: whole && !this.data.shedWhole,
+      cameBack: !whole && this.data.shedWhole,
+    };
+    for (const line of now) {
+      if (was.has(line)) continue;
+      this.data.shedSince[line] = nowS;
+      if (!whole && !this.data.shedWhole) change.shed.push(line);
+    }
+    for (const line of was) {
+      if (now.has(line)) continue;
+      this.endShed(line, line, nowS);
+      if (!whole && !this.data.shedWhole) change.restored.push(line);
+    }
+    if (change.wentDark) this.data.shedSince[WHOLE] = nowS;
+    if (change.cameBack) this.endShed(WHOLE, null, nowS);
+    this.data.shedLines = [...now];
+    this.data.shedWhole = whole;
+    return change;
+  }
+
+  private endShed(key: string, line: string | null, nowS: number): void {
+    const from = this.data.shedSince[key];
+    delete this.data.shedSince[key];
+    if (from !== undefined) this.noteShed({ fromS: from, toS: nowS, line });
+  }
+
+  /**
+   * Every stretch over `[fromS, toS]` that `line` was off for want of
+   * supply — the ring's, and any shed still in force (to `nowS`) — the
+   * line's own sheds and the whole premises'.
+   */
+  shedStretches(line: string, fromS: number, toS: number, nowS: number): Array<[number, number]> {
+    const out: Array<[number, number]> = [];
+    const add = (a: number, b: number): void => {
+      const lo = Math.max(a, fromS);
+      const hi = Math.min(b, toS);
+      if (hi > lo) out.push([lo, hi]);
+    };
+    for (const iv of this.data.shed) {
+      if (iv.line === null || iv.line === line) add(iv.fromS, iv.toS);
+    }
+    const lineSince = this.data.shedSince[line];
+    if (lineSince !== undefined) add(lineSince, nowS);
+    const wholeSince = this.data.shedSince[WHOLE];
+    if (wholeSince !== undefined) add(wholeSince, nowS);
+    return out;
   }
 
   /**
@@ -246,7 +529,7 @@ export class PowerMeter {
 
   /**
    * Record a shed stretch in the bounded ring — what lets a fridge's
-   * envelope warm across it after the fact (the shedding wave writes it).
+   * envelope warm across it after the fact ({@link applyShed} writes it).
    */
   noteShed(interval: ShedInterval): void {
     if (!(interval.toS > interval.fromS)) return;
@@ -270,6 +553,10 @@ export class PowerMeter {
       ),
       shed: this.data.shed.map((x) => ({ ...x })),
       shedLines: [...this.data.shedLines],
+      names: Object.fromEntries(
+        Object.entries(this.data.names).map(([k, v]) => [k, { ...v, words: [...v.words] }]),
+      ),
+      shedSince: { ...this.data.shedSince },
     };
   }
 }
@@ -321,6 +608,31 @@ function dayOf(raw: unknown): Record<string, MeterLineDay> {
       shedKWh: finiteOr(d.shedKWh, 0),
       credit: finiteOr(d.credit, 0),
     };
+  }
+  return out;
+}
+
+function namesOf(raw: unknown): Record<string, LineName> {
+  const out: Record<string, LineName> = {};
+  if (raw === null || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (v === null || typeof v !== 'object') continue;
+    const n = v as Record<string, unknown>;
+    if (typeof n.one !== 'string') continue;
+    out[k] = {
+      one: n.one,
+      many: typeof n.many === 'string' ? n.many : n.one,
+      words: Array.isArray(n.words) ? n.words.filter((w): w is string => typeof w === 'string') : [],
+    };
+  }
+  return out;
+}
+
+function sinceOf(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (raw === null || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
   }
   return out;
 }
