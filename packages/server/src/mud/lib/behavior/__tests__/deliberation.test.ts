@@ -279,6 +279,29 @@ describe('the switch prose', () => {
     await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
     expect(npc.getIntention()?.because).toBe('is minded to cand-work');
   });
+
+  it('⭐ the same brain with a NEW reason says it once (organism-sleep: the body brain from the drink to bed)', async () => {
+    vi.useFakeTimers();
+    const room = makeStuff(() => new TestRoom());
+    const npc = makeStuff(() => new SoulNPC()) as unknown as NPC & {
+      getIntention(): { because: string } | null;
+    };
+    ContainmentApi.move(npc as never, room as never);
+    const player = makeStuff(() => new TestPlayer());
+    ContainmentApi.move(player as never, room as never);
+    npc.behaviors = [{ brain: FILLER, trigger: 'candidate' }];
+    await npc.onCreate();
+    d().bands = { 'cand-filler': 'wanted' };
+    d().because = { 'cand-filler': 'goes to get a drink' };
+    await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
+    expect(npc.getIntention()?.because).toBe('goes to get a drink');
+    d().because = { 'cand-filler': 'goes to bed' };
+    await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
+    // The intention's reason moves only in the new-reason branch, where the
+    // emote is said (the key — the brain — never changed).
+    expect(npc.getIntention()?.because).toBe('goes to bed');
+    delete d().because;
+  });
 });
 
 describe('preemption — the first consumer of interruptibleBy', () => {

@@ -1551,7 +1551,15 @@ function sleepDial(key: string, fallback: number): number {
  */
 function sleepAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   if (host === viewer || !MixinApi.isVitals(host)) return text;
-  if (!host.isSleeping() || host.getConsciousness() !== 'asleep') return text;
+  if (!host.isSleeping() || host.getConsciousness() !== 'asleep') {
+    // ⭐ Awake and visibly tired (organism-sleep requirements step 13: a
+    // watchman kept up past exhaustion — `look` reads it). Weary and worse
+    // show on the body; drowsy is `assess`'s word, not the eye's.
+    const band = MixinApi.isExerting(host) ? host.sleepinessBand() : 'none';
+    if (band !== 'weary' && band !== 'exhausted') return text;
+    const line = `They are ${band}.`;
+    return text && text.length > 0 ? `${text}\n\n${line}` : line;
+  }
   // A standing sleeper dozes (organism-sleep D11).
   const line = host.sleepWhere() === 'dozing' ? 'They are dozing.' : 'They are asleep.';
   return text && text.length > 0 ? `${text}\n\n${line}` : line;

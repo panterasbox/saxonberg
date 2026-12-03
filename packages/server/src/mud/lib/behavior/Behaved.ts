@@ -756,6 +756,18 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       });
 
       const changed = current?.key !== specKeyOf(winner.wiring.spec);
+      // ⭐ One brain, a NEW reason (organism-sleep, found by the drive): the
+      // body brain turning from the drink to bed says so — the intention's
+      // key is the brain, so "changed" alone never fired for it.
+      if (
+        !changed &&
+        watched &&
+        winner.urgency.because &&
+        current?.because !== winner.urgency.because
+      ) {
+        this._context(winner.wiring, undefined, 'candidate').emoteFree(winner.urgency.because);
+        if (current) this._intention = { ...current, band: winner.urgency.band, because: winner.urgency.because };
+      }
       if (changed) {
         // `critical` preempts; a merely higher band waits for the slot to
         // free on its own (the beat is 2.5 s, so it will).

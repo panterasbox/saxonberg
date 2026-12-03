@@ -168,6 +168,18 @@ describe('a person on stage answers tiredness', () => {
     expect(p.sleepNextAtS).toBe(now + 8 * HOUR);
   });
 
+  it('rung 1 is a bed it rests on, never the floor it stands on (found by the drive)', async () => {
+    const { p, lines } = person();
+    const room = makeStuff(() => new TestRoom());
+    const floor = bed(room, 1); // takes lying, rests no better than the ground
+    ContainmentApi.move(p as never, room as never);
+    vi.spyOn(p, 'currentRest').mockReturnValue({ phrase: 'on the floor', host: floor as never });
+    vi.spyOn(DiagnosticApi, 'record').mockImplementation(() => undefined as never);
+    setLevel(p, 30);
+    expect(await p.seeTo('sleep')).toBe(true);
+    expect(lines).toEqual(['lie', 'sleep']);
+  });
+
   it('rung 2: the first free bed in a place its routine calls it to (D15)', async () => {
     const { p, lines } = person();
     const room = makeStuffAtPath(() => new TestRoom(), '/test/npc-sleep/place/loft');

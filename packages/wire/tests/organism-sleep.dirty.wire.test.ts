@@ -321,8 +321,13 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     await ev(
       `(c => (me => (c.handling = 0.7, c.adjustRegard(me, 100), c.rememberFollowed(me), 1))(c.getContainer().getContents().find(x => x.getName && x.getName() === '${kh}')))(${byPath(CAT)})`,
     );
-    catName = `Mouse${Array.from({ length: 4 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('')}`;
-    expectOk(await keeper.cmd(`name cat ${catName}`));
+    // A re-run finds the cat as the last run left it (the file is dirty):
+    // named already, it keeps its name and this keeper says it.
+    catName = await ev<string>(`${byPath(CAT)}.getName()`);
+    if (!catName) {
+      catName = `Mouse${Array.from({ length: 4 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('')}`;
+      expectOk(await keeper.cmd(`name cat ${catName}`));
+    }
     await rouse(CAT);
     await tire(CAT, 50);
     expect(await until(() => asleep(CAT))).toBe(true);

@@ -126,6 +126,22 @@ describe('asleep — a state of consciousness', () => {
     expect(c.sleepinessBand()).toBe('none');
   });
 
+  it('awake and weary or worse shows on look; drowsy does not; yourself, nothing (requirements step 13)', () => {
+    const c = person();
+    const eye = person();
+    const set = (pct: number): void => {
+      const r = c.reserves['sleep']!;
+      c.adjustReserve('sleep', Quantity.of(pct - (r.currentValue / r.capacityValue) * 100, '%'));
+    };
+    set(5);
+    expect(c.getMarkupLong(eye)).toMatch(/They are exhausted\./);
+    expect(c.getMarkupLong(c)).not.toMatch(/They are exhausted/);
+    set(30);
+    expect(c.getMarkupLong(eye)).toMatch(/They are weary\./);
+    set(60);
+    expect(c.getMarkupLong(eye)).not.toMatch(/They are (drowsy|weary|exhausted)/);
+  });
+
   it('the answer is the deepest true state: sedation and blood loss read under asleep', () => {
     const c = person();
     lieDown(c);

@@ -534,7 +534,16 @@ export class NPC extends NPCBase {
     // does not ask for sleep standing (found by the drive), it falls through.
     const lying = (): boolean => this.getPosture() === Postures.Lie;
     const rest = this.currentRest();
-    if (rest && MixinApi.isPostured(rest.host) && rest.host.getSlotsAcceptingPosture(Postures.Lie).length > 0) {
+    // Rung 1 is a BED it already rests on — never the floor it stands on,
+    // which takes lying too (found by the drive: every person slept where
+    // they stood, the keeper never went to her cot, the porter never
+    // reported sleeping rough).
+    if (
+      rest &&
+      MixinApi.isPostured(rest.host) &&
+      rest.host.getSlotsAcceptingPosture(Postures.Lie).length > 0 &&
+      rest.host.restQualityAsKept() > 1
+    ) {
       await self.forceCommand(`lie #${rest.host.stuffId}`);
       if (lying()) await self.forceCommand('sleep');
       if (asleep()) return true;
