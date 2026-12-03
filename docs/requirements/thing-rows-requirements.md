@@ -2,7 +2,7 @@
 
 **Kind:** refactor/sweep — the thing branch's taxonomy, made whole once
 **Leads from:** content, with kernel class changes (renames, moves, merges, class defaults, two composition fixes)
-**Scope estimate:** about 6 waves · a 17-step blocking drive · about 60 packs (rows) · about 45 classes renamed, moved, merged or retired. Three shared mechanisms change, so the plan owes a consumer census of each: what a sealed vessel conducts, whether a bare `Thing` is fixed in place, and where a `Fuel` or lamp's fire comes from.
+**Scope estimate:** about 6 waves · an 18-step blocking drive · about 60 packs (rows) · about 45 classes renamed, moved, merged or retired. Three shared mechanisms change, so the plan owes a consumer census of each: what a sealed vessel conducts, whether a bare `Thing` is fixed in place, and where a `Fuel` or lamp's fire comes from.
 
 The thing pass of the template taxonomy, after the agent pass (!757) and the place pass (!771). The owner's brief (2026-12-02): *"we're only gonna do this exercise once hopefully … I want to have one working taxonomy that expresses everything we want to express so that we can build off it and not have to second guess ourselves later."* So this build does four things:
 - names every thing class for what it is;
@@ -45,7 +45,7 @@ Each family: what its classes are after the build. **B** marks a change a player
 | `Chest` | a lidded box with a surface | takes the Duncan Hall footlocker (**B**: a lid and a top) |
 | `Receptacle` | an open bulk holder: a bowl, a pan, a bin | its docblock stops claiming liquids only; takes the milling toll bin |
 | `GradedReceptacle` | a bulk holder whose contents carry a grade | kept: a sheaf is graded straw you pour into a retting pit (a `/trade/farming/thing/sheaf` kind) |
-| **`Package`** (was `Bottle`) | the sealed, graded, census-counted retail unit: a bottle, can, keg, cask, sack, bag of ice | absorbs `Sack`. Takes the dry-goods sacks (compost, potting soil, malt, spent grain, frass) and the sealed chemicals (vitriol, naphtha, lye, glycerin, soft soap) off `Receptacle` (**B**: they start closed, carry a grade and are counted) |
+| **`Package`** (was `Bottle`) | the sealed, graded, census-counted retail unit: a bottle, can, keg, cask, sack, bag of ice | absorbs `Sack`. Takes the dry-goods sacks (compost, potting soil, malt, spent grain, frass) and the sealed chemicals (vitriol, naphtha, lye, glycerin, soft soap) off `Receptacle` (**B**: they read sealed while closed, carry a grade and are counted) |
 | `Flask` | a vacuum flask | absorbs `Thermos`; **the only vessel that is vacuum-insulated when closed** (**B**, below) |
 | `Vat` | a big open bulk vessel you can also set things on | absorbs sugar's `CuringPot` and quarrying's `Tub` (**B**: every vat has a top surface) |
 | `Fitting` | a fixed piece of furniture | takes the coat pegs off `Chest` (things hang *from* it) |
@@ -60,12 +60,12 @@ Everything else in this family keeps its name: `Pack`, `Locker`, `Crate`, `Barre
 | **`Firebox`** (was `Forge`) | a fire in a box | the twin of its base; absorbs potash's `AshPit`; `SmeltingFurnace` extends it |
 | new **`Hob`** base | a flued fire you set a pot on | substrate only, never a row's class |
 | `Oven` | a hob with a chamber | only true ovens and kilns stay |
-| `Hearth` | a hob that warms the room | takes the creamery's low hearth, the brine hearth, sugar's arches and the forestry evaporator off `Oven` (**B**: they warm the room; nothing goes in them) |
+| `Hearth` | a hob that warms the room | takes the brine hearth, sugar's arches and the forestry evaporator off `Oven` (**B**: they warm the room; nothing goes in them). ⚖ The creamery's low hearth **stays on `Oven`**: it is a closed firebox on purpose, because a room-warming hearth took the creamery to 301 K and broke butter and curd (dairy D6) |
 | `Brazier` | an open fire in a pan | takes the practicum braziers off `Campfire` (**B**: you cannot sit at a brazier) |
 | `Campfire` | a brazier you sit around | — |
-| **`Fuel`** (was `Firewood`) | a piece of fuel that burns | absorbs `Turf` and `Bagasse`; takes charcoal off the food class, cordwood off `Crop` and brash off `Good`; gains a moisture state and a grade (**B**: charcoal and cordwood stop spoiling; brash burns) |
+| **`Fuel`** (was `Firewood`) | a piece of fuel that burns | absorbs `Turf` and `Bagasse`; takes charcoal off the food class, cordwood off `Crop` and brash off `Good`; gains a moisture state (every fuel row starts dry) and a grade, but is not counted as a made good, so coal, logs and sulfur stay recipe inputs (**B**: charcoal and cordwood stop spoiling; brash burns) |
 
-The kernel laundry `Copper` is re-seated over `Hearth`: **B**, its fire burns fuel instead of a lit/unlit switch.
+The kernel laundry `Copper` (a water fixture, so it cannot sit under `Hearth`) gains a real fire: **B**, it burns fuel instead of a lit/unlit switch. ⚖ It ships fueled and lit; when the fuel is gone the copper goes cold and there is no hot wash until someone stokes it, which is the laundress's work.
 
 ### Light
 
@@ -167,7 +167,8 @@ Each of these is a mechanism, not a class, and each is recorded in row-compositi
 - **Underwater sound that no one can place**: `SignalBell` stays as the stand-in → the senses slate.
 - **A fuel's two wetness states** (combustible saturation and moisture): composing both is accepted and recorded → fire.md.
 - **Affordances as data**, which would collapse the verb-bearing `Tool` subclasses → base-class-narrowing-slate N3.
-- **Who keeps the lamps filled.** The lanterns ship full with a reservoir that lasts. Tending them is a future job, the lamplighter → vocations.md. *The owner's standing guidance: give the demo the simplest setting, name the future job, and add no stopgap.*
+- **Who keeps the lamps filled** → vocations.md. ⚖ The lanterns burn honestly (G2 (a), 2026-12-03): each ships full and lit, burns about a pint a night, and goes dark when it is empty. The rooms they light are dark until someone refills them, which makes the lamplighter a real job now, and the laundress's stoking of the copper with it. Designing those jobs is not this build's; no stopgap keeps the lamps lit.
+- **A lid that stops pouring.** ⚖ (G1 (b), 2026-12-03) "Closed" keeps its shipped meaning: the vessel reads sealed, holds gas and keeps its smell in, and pour, fill and drink do not read the lid. A lid check is a bulk mechanism → bulk.md, not a classification.
 - **The `idea` branch** is the idea pass, a later build in the row-composition slate.
 
 ## Placement
@@ -194,8 +195,9 @@ Each of these is a mechanism, not a class, and each is recorded in row-compositi
   - the ropewalk;
   - the diving shop.
 
-  Each lantern ships lit, with enough oil for the soak lane's longest run.
-- **The Hearthworks cookhouse and the creamery** lose nothing: a hearth still heats a pot set on it.
+  ⚖ Each ships full and lit and goes dark after about a night; the room is dark until somebody refills it (G2 (a)).
+- **The Hearthworks cookhouse and the creamery** lose nothing: a hearth still heats a pot set on it, and the creamery's firebox does not move.
+- **The lavoir's copper** burns fuel now; once it burns out there is no hot wash until it is stoked.
 - **Sibling builds:** organism-sleep (testbed bedding) and hiring-mods (the market stall). The build merges master before each wave that touches those packs.
 
 ## The surface
@@ -204,10 +206,8 @@ Each of these is a mechanism, not a class, and each is recorded in row-compositi
 - **The transcript**, for each B change:
 
   ```
-  > pour flour sack into bin
-  The flour sack is closed.
-  > open flour sack
-  You open the flour sack.
+  > look flour sack
+  A flour sack, sealed. …        (closed: it holds and keeps; pouring is not gated by the lid)
 
   > get noticeboard
   The noticeboard is fixed in place.
@@ -217,6 +217,9 @@ Each of these is a mechanism, not a class, and each is recorded in row-compositi
 
   > look storm lantern
   A storm lantern, lit. It holds about a pint of lamp oil.
+  … the next night …
+  > analyze light
+  (the room reads dark: the lantern has burned out)
 
   > sit brazier
   There is nowhere to sit at the brazier.
@@ -225,7 +228,8 @@ Each of these is a mechanism, not a class, and each is recorded in row-compositi
   (The exact wording is the existing refusal rows'; this build adds no new reason rows.)
 - **What others see:**
   - the ferry bell's ring is heard in the air, from where the bell is;
-  - a lantern's room goes dark when its oil runs out, as any lamp's does.
+  - a lantern's room goes dark when its oil runs out, after about a night, and stays dark until it is refilled;
+  - the lavoir's copper goes cold when its fuel is gone.
 - **Names:** every class name in the taxonomy above. The ones an author writes most are `Package`, `Fuel`, `ColdLight`, `Lamp`, `Furniture`, `Part`, `Lump`, `Hazard`, `Cart` and `Bell`. Family kind names (`/stuff/thing/<family>`) are chosen in the plan from the census, each named for what it is:
   - garments by where they are worn (`top`, `legwear`, `footwear`, `headwear`, `long-coat`, `apron`, `belt`);
   - tools by what they do (`edge-tool`, `pick`, `sledge`);
@@ -247,6 +251,7 @@ Each of these is a mechanism, not a class, and each is recorded in row-compositi
 
 Decided by lens, with the limb named. ⚖ marks the owner's ruling.
 
+- ⚖ **The planner's four gaps, ruled** (2026-12-03, *"go with your recommendations, a for G2"*): G1 closed means sealed, no lid gate · G2 lanterns burn honestly and go dark · G3 the creamery's firebox stays an `Oven` · G4 the laundry copper ships fueled, cold when out.
 - ⚖ **The names in the taxonomy, both naming rules and `Package` beside `Packet`, are approved** (2026-12-03: *"names are fine"*).
 - ⚖ **One taxonomy, once, aggressively** (2026-12-02): behavior changes are in scope when they make a class honest.
 - ⚖ **A value every row of a class states moves to the class** (fork (a), 2026-12-02): mechanics only, on classes of three or more rows.
@@ -257,7 +262,7 @@ Decided by lens, with the limb named. ⚖ marks the owner's ruling.
 - **Raw `Lump` stays separate from made `Pigment` and `Grog`.** The recipe gather tells raw stock from made goods by whether a thing was made, and merging them would stop limestone feeding recipes in silence. *Lens 1.*
 - **`Part` is a sibling of `Tool`, not its base.** Rebasing would reorder every tool's mixin chain for no behavior gain. *Lens 2.*
 - **A bare `Thing` is fixed in place.** Its own docblock already says so. Made goods sitting on it move to `Good` first, so none of them becomes immovable. *Lens 1.*
-- **Lanterns burn oil.** A lantern that never runs out betrays the fiction (lens 3a). They ship full and lit, the simplest setting, and the lamplighter is named as a future job. *Owner's standing guidance.*
+- **Lanterns burn oil, honestly** ⚖ (G2 (a), 2026-12-03). A lantern that never runs out betrays the fiction (lens 3a). Each ships full and lit, burns out in about a night, and its room is dark until refilled.
 - **The Vessel/Receptacle three-way swap is declined.** A ship *is* a vessel, and the two names are each defensible; `Receptacle`'s docblock is corrected instead. *Lens 2.*
 - **The wand rows' maker line goes.** It names a maker that exists nowhere in the tree.
 
@@ -273,27 +278,28 @@ Decided by lens, with the limb named. ⚖ marks the owner's ruling.
 
 ## The drive
 
-Every step is `instant`, `short` or `staged`, and every step is driven. Steps 1–15 assert through player verbs (`player`) unless marked `staged`.
+Every step is `instant`, `short` or `staged`, and every step is driven. Steps 1–16 assert through player verbs (`player`) unless marked `staged`.
 
 ### Blocking drive
 
-1. **A package** (`instant`): at the lounge bar, `buy` a can of cola, `pour` it into a glass and `drink`. It reads as before.
-2. **A sack** (`instant`): handed a flour sack, `pour` it into a bin. It is refused as closed. `open` it, then `pour`. It pours.
+1. **A package** (`instant`): at the bottling yard's counter (the bar sells no can of cola), `buy` a can of cola, `pour` it into a glass and `drink`. It reads as before.
+2. **A sack** (`instant`, `staged`): handed a flour sack (now a `Package`), `look` at it: it reads sealed. `pour` some into a bin; it pours as before. It is counted in the regional census.
 3. **Only a flask holds heat** (`short`, `staged`): fill a flask and a corked bottle with hot water, close both, and advance an hour. The flask is still hot; the bottle has cooled toward the room.
-4. **A hearth** (`instant`, `staged`): in the Hearts Delight creamery, `look` at the low hearth, `put` a pot on it, and read the room's warmth. Nothing can be put *in* it.
+4. **A hearth** (`instant`, `staged`): at one of the hearths that moved off `Oven` (the plan picks which: the brine hearth or a sugar arch), `put` a pot on it and read the room's warmth. Nothing can be put *in* it. In the creamery, the low hearth is still a closed firebox and the room stays cool.
 5. **Fuel** (`instant`): put a split oak log and a piece of charcoal on a hearth and `light` them. Both burn. `look` at the charcoal shows no spoilage.
-6. **A lantern** (`short`, `staged`): at night in the Hearts Delight silk house, `analyze light`: it is lit by its lantern. `look` at the lantern: lit, holding oil. Advance an hour: it still burns, with less oil.
-7. **A cold light** (`instant`, `staged`): in the Ferrow winze foot at Rejection, `analyze light`: lit by the glowcap, burning nothing.
-8. **Furniture** (`instant`): at the bar, `sit` on a stool, then `put` a cup on it. In a Duncan Hall dorm room, `lie` on the bed.
-9. **Fixed in place** (`instant`): at the market, `get noticeboard` is refused. In the testbed, `get` an armed trap is refused, and a trap kit can still be carried.
-10. **A part** (`instant`, `staged`): handed an axe head and a haft, `fit` the head to the haft. It makes an axe. The head alone is not offered as a tool.
-11. **Raw matter** (`short`, `staged`): handed field stone and slag, advance a day. Neither shows spoilage.
-12. **A bar tool gets dirty** (`instant`, `staged`): at the bar, `muddle` with the muddler, then `look` at it. It reads used. `wash` cleans it.
-13. **Garments** (`instant`): handed a shirt from a garment family and the diving boots, `wear` both. `look` at yourself: the shirt is worn where it always was, and the boots cover the feet.
-14. **A cart** (`instant`, `staged`): at the campus farm, `hitch` the handcart and load it.
-15. **A bell** (`instant`, `staged`): at the Nesbit ferry, `ring` the near bell. Someone at the far landing hears it from the bell's direction.
-16. **Restart** (`instant`, `staged`): restart the world. Then steps 1 and 6, the Duncan Hall dorm bed (still there, still lain on), and the silk house's kept tray (its rearing kept) read as before.
-17. **The gate** (`instant`, `staged`): a planted thing row pasting a garment family's slot lines fails `lint:row-repeats`, which names the family to extend.
+6. **A lantern** (`short`, `staged`): at night in the Hearts Delight silk house, `analyze light`: it is lit by its lantern. `look` at the lantern: lit, holding oil. Advance an hour: it still burns, with less oil. Stage its oil to nearly empty and advance: it goes out and the room reads dark. Refill it and `light` it: lit again.
+7. **The laundry copper** (`short`, `staged`): at the lavoir, the copper is lit and heats its water; stage its fuel to empty and advance: it goes cold.
+8. **A cold light** (`instant`, `staged`): in the Ferrow winze foot at Rejection, `analyze light`: lit by the glowcap, burning nothing.
+9. **Furniture** (`instant`): at the bar, `sit` on a stool, then `put` a cup on it. In a Duncan Hall dorm room, `lie` on the bed.
+10. **Fixed in place** (`instant`): in the terminal hall, `get noticeboard` is refused (the market has none). In the testbed, `get` an armed trap is refused, and a trap kit can still be carried.
+11. **A part** (`instant`, `staged`): handed an axe head and a haft, `fit` the head to the haft. It makes an axe. The head alone is not offered as a tool.
+12. **Raw matter** (`short`, `staged`): handed field stone and slag, advance a day. Neither shows spoilage.
+13. **A bar tool gets dirty** (`instant`, `staged`): at the bar, `muddle` with the muddler, then `look` at it. It reads used. `wash` cleans it.
+14. **Garments** (`instant`): handed a shirt from a garment family and the diving boots, `wear` both. `look` at yourself: the shirt is worn where it always was, and the boots cover the feet.
+15. **A cart** (`instant`, `staged`): at the campus farm, `hitch` the handcart and load it.
+16. **A bell** (`instant`, `staged`): at the Nesbit ferry, `ring` the near bell. Someone at the far landing hears it from the bell's direction.
+17. **Restart** (`instant`, `staged`): restart the world. Then steps 1 and 6, the Duncan Hall dorm bed (still there, still lain on), and the silk house's kept tray (its rearing kept) read as before.
+18. **The gate** (`instant`, `staged`): a planted thing row pasting a garment family's slot lines fails `lint:row-repeats`, which names the family to extend.
 
 ### Soak drive
 
@@ -305,7 +311,7 @@ Every step is `instant`, `short` or `staged`, and every step is driven. Steps 1�
 - A shop counter serves itself, and a bulk vessel holds bulk, without any row saying so.
 - Only a closed flask holds its temperature for hours.
 - An armed trap, a noticeboard and a wall cannot be picked up; a trap kit and every made good can.
-- Lanterns burn oil; glowcap and battery lights burn nothing.
+- Lanterns burn oil and go dark when empty until refilled; glowcap and battery lights burn nothing. The laundry copper burns fuel and goes cold when it is out.
 - An author adding a garment, tool or vessel writes `extends:` and only what makes it this one.
 - An author pasting a family's lines is told, before merge, which family to extend.
 - No row, code or doc names a retired or old class name.
