@@ -100,6 +100,9 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // nothing. It ships in `generic-objects` (a pack's `src/`), beside
       // the row that names it.
       "/generic-objects/thing/SconceLamp",
+      // The storm lantern a windowless hut is worked by: a shipped `Lamp`
+      // (thing-rows W5) — it burns oil, and a lamp can be hung.
+      "/platform/thing/Lamp",
       // ⭐ The second fixture that DID need a class, declared here on
       // purpose because this test is the instruction to do so. An
       // icebox is `Coolbox + Sealable + Thermal + Container`: a holder

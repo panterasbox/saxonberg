@@ -1,0 +1,36 @@
+# ⭐ The LANTERN kind — an oil lantern hung to light a place: on a hook in a
+# hut, on a beam in a ship's hold, over a laundry's copper (thing-rows W5).
+#
+# ABSTRACT: a kind, not a thing — every lantern row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# Its class is `Lamp`: it BURNS OIL. Its interior is its tank, filled with
+# lamp oil; it burns at the class's 300 W, about a pint a night, and goes
+# dark when the oil is gone — and the place it lights stays dark until
+# somebody fills and lights it again (G2: no bigger tank, no stopgap; the
+# lamplighter is a job). Each row states how full and how lit it ships —
+# the ten hung in W5 ship full (half a litre) and lit.
+#
+# ⭐ Brightness: a flame's `emittedIntensity` is a CEILING the soot model
+# sheds 0.6 of at full wick, so each W5 row's figure is the lumens it lit
+# its place by as a switched sconce ÷ 0.6 (D14) — the place is as bright.
+#
+# ⚠ The mass, the color temperature and the two details below are what
+# every one of these lanterns inherited from the brass wall sconce they
+# were rows of until W5 — kept exactly (status quo, D8), so nothing a
+# player reads changes. Whether a tin or horn lantern should keep a brass
+# backplate is the owner's call.
+abstract: true
+class: /platform/thing/Lamp
+data:
+  interiorBulk: true
+  interiorMaterial: /stuff/idea/material/bulk/lamp-oil
+  mass: 3
+  emittedColorTemperature: 2400
+  details:
+    backplate:
+      keywords: [backplate, plate, brass, screws]
+      description: A scalloped brass backplate, drilled at top and bottom for screws.
+    shade:
+      keywords: [shade, glass, smoked]
+      description: A smoked glass shade, the colour of weak tea, that softens the light rather than hiding it.

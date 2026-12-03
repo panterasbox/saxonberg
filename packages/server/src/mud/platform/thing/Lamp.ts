@@ -11,9 +11,10 @@
  * written here.
  *
  * Composition: `Burner + LightSource + Bulkable + Thermal` over a
- * `Good`. **Order is load-bearing**: `BurnerMixin` outermost, so its
- * `getEmittedFlux` override wraps `LightSourceMixin`'s and a doused lamp
- * is dark.
+ * `Good`, with the parts, soot and `Adornment` (it can be hung) outside.
+ * **Order is load-bearing**: `BurnerMixin` outermost of the fire mixins,
+ * so its `getEmittedFlux` override wraps `LightSourceMixin`'s and a doused
+ * lamp is dark.
  *
  * ## ⭐⭐ Its interior IS its tank — the one `fuelSlot()` override
  *
@@ -46,8 +47,12 @@
  * same number. This class is the other half of that split — the light
  * somebody actually picks up, fills and runs out of.
  *
- * `PortableLight` stays for lights that burn **nothing**: the glowcap
- * jar and its fixture, which are a fungus.
+ * `ColdLight` stays for lights that burn **nothing**: the glowcap
+ * jar and its fixture, which are a fungus. ⭐ And the hung lanterns that
+ * were wall sconces with a switch — a storm lantern in a hut, the lamp in
+ * a laundry — are `Lamp` rows since thing-rows W5: they ship full and lit
+ * and burn a pint a night, and a room lit only by one is dark by morning
+ * until somebody fills and lights it.
  *
  * ## Parts or one piece (repair D4, D6)
  *
@@ -84,6 +89,7 @@ import { CraftedMixin } from '../../lib/craft/Crafted';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { DirtKinds } from '../../lib/cleanliness/DirtKind';
+import { AdornmentMixin } from '../../lib/boundary/Adornment';
 
 /** Numeric AppSetting read with the seeded fallback. */
 function lampDial(key: string, fallback: number): number {
@@ -98,8 +104,9 @@ function lampDial(key: string, fallback: number): number {
 /**
  * Lamp dials. Playtest-tuned, not plan decisions.
  *
- * ⭐ `MAX_BURN_POWER_W` is sized so a full lantern burns roughly a game
- * night, which is what the prose below has always promised: half a litre
+ * ⭐ The wick's power (`maxBurnPowerW`, on the class below) is sized so a
+ * full lantern burns roughly a game night, which is what the prose below
+ * has always promised: half a litre
  * of lamp oil is 410 g at 43 MJ/kg ≈ 17.6 MJ, and 300 W spends that in
  * ~16 game hours at full wick. A lamp filled at dusk is guttering by
  * dawn — which is the reason a town buys street lighting rather than
@@ -113,18 +120,24 @@ function lampDial(key: string, fallback: number): number {
 const LAMP = {
   /** Case temperature (K) while lit — below the scalding hook. */
   BURN_TEMPERATURE_K: 330,
-  /** The wick's power at full draught (W). */
-  MAX_BURN_POWER_W: 300,
 } as const;
 
 // Crafted: a fitted lantern is stamped like anything else made. Durable
 // beneath Assembled: an assembly's wear has to have somewhere to go.
-// ⭐ Soilable OUTERMOST (cleanliness D18): a smoky flame soots the lamp;
-// the soot dims only the GLAZED share of what it gives (`getEmittedFlux`).
-const LampBase = SoilableMixin(
-  AssembledMixin(
-    CraftedMixin(
-      DurableMixin(BurnerMixin(LightSourceMixin(BulkableMixin(ThermalMixin(Good))))),
+// ⭐ Soilable outside the parts (cleanliness D18): a smoky flame soots the
+// lamp; the soot dims only the GLAZED share of what it gives
+// (`getEmittedFlux`).
+// ⭐ Adornment OUTERMOST (thing-rows D14): a lantern can be HUNG — on a
+// hook in a hut, over a laundry's copper — and then it lives in the room's
+// `getFixtures()` and lights the room fixture-side, as a wall sconce does.
+// Unhung it is carried like any good. `Burner` stays the outermost FIRE
+// mixin, so a doused lamp is dark however it hangs.
+const LampBase = AdornmentMixin(
+  SoilableMixin(
+    AssembledMixin(
+      CraftedMixin(
+        DurableMixin(BurnerMixin(LightSourceMixin(BulkableMixin(ThermalMixin(Good))))),
+      ),
     ),
   ),
 );
@@ -141,7 +154,12 @@ export default class Lamp extends LampBase {
    */
   public override lit = false;
   public override burnTemperatureK: number = LAMP.BURN_TEMPERATURE_K;
-  public override maxBurnPowerW: number = LAMP.MAX_BURN_POWER_W;
+  /**
+   * The wick's power at full draught (W) — see the dials above: a pint a
+   * night. ⚠ A LITERAL, so `lint:light-sources` (h) reads it as the class
+   * default (the hung lanterns state no power of their own).
+   */
+  public override maxBurnPowerW = 300;
 
   /**
    * ⭐⭐ **This vessel's interior is its fuel tank.** A lantern is filled

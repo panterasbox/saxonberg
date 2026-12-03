@@ -2,8 +2,14 @@
 # walk): the back room's copper boils and the laundress works her shift
 # after dark, and a room with no light reads pitch black. The infirmary
 # ward's lamp is the precedent.
-extends: /stuff/thing/fixture/sconce-lamp
+extends: /stuff/thing/lantern
 data:
   shortDescription: sconce over the copper
   keywords: [sconce, lamp, light]
-  on: true
+  # The words it read in as a sconce row, kept (status quo, D8).
+  longDescription: |
+    A small brass sconce with a scalloped backplate and a smoked glass shade, made to be screwed to a wall at head height. Lit, it throws a soft pool of light up the plaster and leaves the corners to themselves.
+  lit: true
+  interiorCapacity: 0.5
+  interiorAmount: 0.5
+  emittedIntensity: 267

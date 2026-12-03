@@ -844,7 +844,15 @@ and run out of.
   in the envelope build** — see above.
 - ~~Fire mechanics — `Combustible`, `Lightable`, `Burning` all
   deferred.~~ Shipped (the combustion build); a fuelled light is
-  `platform/thing/Lamp`, a `BurnerMixin` over a `LightSource`.
+  `platform/thing/Lamp`, a `BurnerMixin` over a `LightSource`. ⭐ Since
+  thing-rows W5 a `Lamp` can be HUNG (`Adornment`) and the ten places lit
+  by a hung lantern (the `/stuff/thing/lantern` kind: the warming huts and
+  Hollow Mere's shanties, the creamery floor and cellar, the silk house,
+  the Hesper's hold, the ropewalk, the diving shop, the colorman's, the
+  lavoir) are lit by one that ships full (half a litre) and lit, burns
+  about sixteen game hours at 300 W, and leaves its place dark until
+  somebody fills and lights it. A light that burns nothing is a
+  `ColdLight`; a wall sconce is `Adornment(ColdLight)`.
 - `Switchable` and other generic state mixins.
 - ~~Light-source archetypes (no canonical `Candle` / `Lamp`).~~ `Lamp`
   and `Hearth` both ship — and `Lamp` is what a candle is, which is why

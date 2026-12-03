@@ -1,37 +1,26 @@
 /**
  * SconceLamp — a light you hang on the wall.
  *
- * `AdornmentMixin(LightSourceMixin(SwitchableMixin(Good)))`
- * — the {@link NeonSign} shape with the brand taken off and a switch put
- * on, or equivalently `PortableLight` with `Adornment` composed over it.
- * Both readings are the point: a sconce is a light that happens to live
- * in the room's `getFixtures()` rather than its `getContents()`.
+ * `AdornmentMixin(ColdLight)` — a {@link ColdLight} (the light that burns
+ * nothing: it emits its authored flux only while switched on) with
+ * `Adornment` composed over it. A sconce is a light that happens to live in
+ * the room's `getFixtures()` rather than its `getContents()`.
  *
- * The flux coupling is `PortableLight`'s and is copied rather than
- * inherited (the two compositions diverge at `Adornment`, and the
- * kernel class is not a pack's to re-parent): the lamp emits its
- * authored flux only while switched on.
+ * ⭐ It shares `ColdLight`'s flux rule rather than copying it (thing-rows
+ * D14). `ColdLight` is also `Wearable`; a sconce claims no slot, so the
+ * shipped `wear` gate refuses it (*no slots*) and nothing else changes.
  *
  * Portable **until hung**: `AdornmentMixin`'s not-portable invariant is
  * keyed on `adornedTo`, so an unhung sconce is ordinary carried
  * inventory — bought at a counter, walked home, and hung with `hang`,
  * which is exactly the residences D11 loop. Taking it down (`get`)
  * detaches it and hands it back.
+ *
+ * A lantern hung on a hook is not a sconce: it burns oil, and it is a
+ * `Lamp` (which can be hung too).
  */
 
-import Good from "@saxonberg/server/mud/lib/stuff/Good";
+import ColdLight from "@saxonberg/server/mud/platform/thing/ColdLight";
 import { AdornmentMixin } from "@saxonberg/server/mud/lib/boundary/Adornment";
-import { LightSourceMixin } from "@saxonberg/server/mud/lib/perception/LightSource";
-import { SwitchableMixin } from "@saxonberg/server/mud/lib/boundary/Switchable";
-import { Quantity } from "@saxonberg/server/mud/lib/quantity";
 
-const SconceLampBase = AdornmentMixin(
-  LightSourceMixin(SwitchableMixin(Good)),
-);
-
-export default class SconceLamp extends SconceLampBase {
-  /** Emits the authored flux only while lit; dark (0 lumens) while off. */
-  override getEmittedFlux(): Quantity<"lumen"> {
-    return this.isOn() ? super.getEmittedFlux() : Quantity.of(0, "lumen");
-  }
-}
+export default class SconceLamp extends AdornmentMixin(ColdLight) {}

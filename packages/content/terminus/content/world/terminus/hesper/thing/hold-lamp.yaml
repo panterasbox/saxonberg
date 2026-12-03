@@ -1,11 +1,16 @@
 # The hold's lamp — a lit lantern on a beam, the only light below deck.
 # Hung as an adornment so it lights the room fixture-side; without it the
 # hold is pitch black and the charts in the locker unreadable.
-extends: /stuff/thing/fixture/sconce-lamp
+extends: /stuff/thing/lantern
 data:
   shortDescription: hold lantern
   keywords: [lantern, lamp, light]
-  on: true
+  # The words it read in as a sconce row, kept (status quo, D8).
+  longDescription: |
+    A small brass sconce with a scalloped backplate and a smoked glass shade, made to be screwed to a wall at head height. Lit, it throws a soft pool of light up the plaster and leaves the corners to themselves.
+  lit: true
+  interiorCapacity: 0.5
+  interiorAmount: 0.5
   # Enough to see the hold by (500 lumens over 16 m² is `lit`), not to
   # read fine ink — a chart is taken up on deck and read in daylight.
-  emittedIntensity: 500
+  emittedIntensity: 833

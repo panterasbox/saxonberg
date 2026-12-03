@@ -6,13 +6,14 @@
  * lives in a room's fixture map, and the not-portable invariant refuses
  * to have it in a container's contents while it hangs there), and its
  * flux is coupled to its switch (dark off the shelf, lit when switched
- * on) — the `PortableLight` coupling, which is copied rather than
- * inherited because the two compositions diverge at `Adornment`.
+ * on) — `ColdLight`'s rule, which it shares since thing-rows W5
+ * (`SconceLamp` = `Adornment(ColdLight)`; it was a copy).
  */
 
 import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect, beforeEach } from "vitest";
 import SconceLamp from "../thing/SconceLamp";
+import ColdLight from "@saxonberg/server/mud/platform/thing/ColdLight";
 import { StuffApi } from "@saxonberg/server/mud/api/stuff";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
@@ -33,6 +34,16 @@ function lamp(): SconceLamp {
 describe("SconceLamp", () => {
   beforeEach(() => {
     StuffApi.clearAll();
+  });
+
+  it("⭐ is a cold light you hang — and claims no slot, so `wear` refuses it", () => {
+    const s = lamp();
+    expect(s).toBeInstanceOf(ColdLight);
+    // ColdLight is Wearable; the shipped wear gate refuses a thing that
+    // claims no slot on the body (`no-slots`), and a sconce claims none.
+    expect(MixinApi.isWearable(s as unknown as Stuff)).toBe(true);
+    expect(Object.keys(s.getSlotClaims())).toHaveLength(0);
+    expect(s.getSlotClaim("/stuff/idea/bodyplan/humanoid")).toEqual([]);
   });
 
   it("is dark off the shelf and lights when switched on", () => {

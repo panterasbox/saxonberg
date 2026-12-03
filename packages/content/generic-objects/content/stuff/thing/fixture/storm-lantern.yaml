@@ -1,11 +1,13 @@
 # A storm lantern, lit — the light a windowless room is worked by
-# (cast-in-winter: the warming hut's lamp). The sconce it extends is
-# authored unlit, and a hut nobody lights first is pitch dark.
-extends: /stuff/thing/fixture/sconce-lamp
+# (cast-in-winter: the warming hut's lamp). It ships full and lit, burns
+# about a night, and a hut whose lantern nobody refills is pitch dark.
+extends: /stuff/thing/lantern
 data:
   shortDescription: storm lantern
   keywords: [lantern, lamp, light]
   longDescription: |
     A tin storm lantern with a wire guard round its glass chimney, hung from a hook. Its flame sits low and steady and does not mind a draught.
-  on: true
-  emittedIntensity: 600
+  lit: true
+  interiorCapacity: 0.5
+  interiorAmount: 0.5
+  emittedIntensity: 1000

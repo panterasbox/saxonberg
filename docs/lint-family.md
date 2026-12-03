@@ -2292,6 +2292,11 @@ Two clauses paid for the gate on their first runs:
   air and still smothers in a sealed cellar.
   ⭐ The pair is worth reading together: **(g)** catches a default that
   is *wrong*, **(h)** catches two that are *empty*.
+  ⭐ (thing-rows W5) Both judge MINTED rows: a kind (`abstract: true`,
+  the `lantern` kind) is skipped and its children are judged on their
+  effective data. And (h) reads the class's own `maxBurnPowerW`
+  initializer when the row states none (`Lamp` burns at 300 W) — so the
+  initializer must be a literal for the gate to see it.
 - **(i)** — ⭐ a place **the sky lights** (`derived:sky` or
   `declared:sky`) states no `ambientColorTemperature` of its own (the
   place-rows build, 2026-12-01). Daylight's color is the realm's, one
