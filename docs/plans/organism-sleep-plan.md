@@ -777,3 +777,59 @@ Read first, in this order:
 ## Drive record
 
 *(appended at build time)*
+
+**Status, 2026-12-02: NOT green.** Run 1 was 3/18. Across eleven runs since, every step has passed in some run
+except **7, 9, 11, 14, 16, 17**: each has a fix committed but has not yet been seen to pass. The last full run on the
+dirty database (run 12) failed on bodies the database had left dead (the kept cat, the yard's draft animals). The
+file is `.dirty.` and says a reset is owed before a full run. `reset:db` was refused to this session by the
+auto-mode classifier, so **the owed step is: `pnpm --filter @saxonberg/server reset:db`, then one full run.**
+Best single run: run 8, with 1–6, 10, 12, 13, 15 and 18 green.
+
+**Product bugs found and fixed** (each pinned by a unit test that fails without its fix):
+- *Only a living body sleeps.* A shade read `exhausted`: its species row was not warm, and the unread default
+  gave the undead a night. `Vitals.doesSleep` now refuses a non-living body.
+- *A person goes only to a bed it may take, and sleeps only lying.* Free slots the body could not occupy counted as
+  beds, so a town queued at one bathtub. And every refused `lie #bed` was followed by a `sleep` refused as standing.
+- *The bed rung is a bed, not the floor.* Rung 1 took the floor a person stands on, since it takes lying too. So
+  every person slept where they stood: the keeper never went to her cot, and the porter never reported sleeping rough.
+- *The body brain says its new reason.* A beat narrated only a change of brain, so `fends` turning from a drink to
+  bed said nothing.
+- *`look` reads weary and exhausted* on another body that is awake (requirements step 13). Drowsy stays `assess`'s word.
+- *A cast line that became a kept animal mints no second stray.* After a restart, the pin roll stood the named cat
+  back up and the plaza's `cast:` cloned a fresh stray beside it.
+- *A kept animal stood up by its key restores.* `KeptAnimal.shouldPersist` (`isKept` alone) opted the pinned cat out
+  of its own restore, so it came back a nameless stray standing nowhere. An explicit key is now enough.
+- *A jump's drain no longer stalls.* Every slice of the metabolic settle a wake makes re-read the clothes (fit,
+  stretch, wetness). That was thousands of reads per person woken after a day, and run 7's second jump stalled for
+  over half an hour. The clothes are now read once per held rest read. Also, a sleeper off stage past its bout end
+  is no longer re-armed in the past.
+- Content: the testbed bullfrog had no birthday, so it was a tadpole on dry ground and died of asphyxiation. It now
+  has a negative `bornAt`. The three testbed sleepers had no seat's jacket and shivered on a 20 °C night, so they went
+  to the forge instead of to bed. They now extend a dressed abstract, `unseated-dressed`.
+
+**Drive and harness bugs fixed:**
+- `advanceToHour` stays put inside the hour. Before, every step jumped a whole day, and the settles timed out.
+- The testbed people are fed after each hop (`nourishCast`; the route takes an NPC path). Run 1's people died of
+  thirst.
+- `rouse` brings a body current first, so a jump's silent placement can no longer pre-empt `tire`.
+- The scaffold purge no longer destroys a testbed person found in another testbed place.
+- A clock jump that outlasts the header timeout is read until it shows, never re-sent.
+- Each `cmd()` clears captures, so room lines are read from a watcher who types nothing, before any look.
+- People are looked at by their job (porter, watchman, keeper): a stranger does not know a Cast member's name.
+- Step 7's person is the keeper, who has a cot. The porter, sleeping on the ground, rests at half rate and honestly
+  sleeps twice. Her day starts at 14:00 so her window is open when she tires, and the step asserts one block across
+  the whole day.
+- Step 9's "after" is the moment the cat wakes by itself.
+- Step 11 stages the keeper rested before her window opens.
+- Step 14 waits up to five minutes for the clerk to be back at the counter.
+- A re-run keeps the cat's existing name.
+- The whale is cloned by a hand seated on the fishing committee: `clone` is gated on the source's extent.
+
+**Open, not fixed:**
+- The kept cat died of hyperthermia in a 20 °C plaza after a fortnight of jumps. A kept animal's clocks across many
+  jumps were not diagnosed.
+- The world's NPCs race for one free bed after a jump (`lie #… → occupied`). The losers fall to the floor: noise, not
+  a fault.
+
+**Not done:** B2 (each checkpoint made to fail once), and the `sleep.dirty.wire` and `cast-in-winter.dirty.wire`
+regressions. Both wait for a green drive.
