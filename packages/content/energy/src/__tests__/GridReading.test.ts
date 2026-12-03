@@ -40,6 +40,16 @@ import LineAccess from '../thing/LineAccess';
 import { Dispatch, type DispatchPremises } from '../lib/Dispatch';
 import Utility from '../idea/Utility';
 import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
+import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
+/**
+ * ⭐ The ledger's book-keeping methods admit only the grid and the ledger
+ * itself (the /finalize audit, finding 9); this test drives them as the
+ * ledger would, on its raw target (the `RAW_TARGET` seam).
+ */
+function trustedLedger(proxy: unknown): PowerLedger {
+  return (proxy as Record<symbol, PowerLedger>)[ProxyApi.RAW_TARGET]!;
+}
+
 
 class TestActor extends CommandGiverMixin(
   SensorMixin(ContainerMixin(ContainableMixin(Idea))),
@@ -121,7 +131,7 @@ describe('analyze grid — the dispatch', () => {
 
   beforeEach(async () => {
     WorldClockApi._resetForTesting();
-    makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH);
+    trustedLedger(makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH));
     // The premises' own place, at its extent — what names it.
     const store = makeStuffAtPath(() => new Place(), '/world/t/store') as Place;
     store.setShortDescription('general store');

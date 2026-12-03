@@ -41,6 +41,8 @@ import type {
 import type { ContractEvent } from "../lib/employment/ContractEvent";
 import { fileURLToPath } from "url";
 import { SecurityApi } from "./security";
+import { CallSecurity } from "../lib/security/decorators";
+import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 
 export type {
   IssueLoanSpec,
@@ -54,6 +56,13 @@ export type {
 };
 
 const LOGIC_PATH = "/platform/idea/api/contract";
+
+/**
+ * ⭐ Arrears are written and read by the power utility's settle and meter
+ * only — the energy pack's ledger (power-utility D12; the /finalize audit).
+ * A string, never an import: the kernel imports no pack.
+ */
+const FromTheUtilitySettle = SecurityPolicies.FromModule("/system/energy/idea/PowerLedger");
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/ContractLogic", import.meta.url),
 );
@@ -298,16 +307,32 @@ export class ContractApi {
    * never a repayment share. An unpaid day adds to the open row for that
    * premises. Clearing is {@link recordRepayment}. Returns the row id.
    */
+  @CallSecurity(FromTheUtilitySettle)
   public static async writeArrears(spec: ArrearsSpec): Promise<string | null> {
     return logic().writeArrears(spec);
   }
 
-  /** What `debtorKey` owes on arrears for premises `origin` — the open row and its balance — or `null`. */
+  /**
+   * What `debtorKey` owes on arrears for premises `origin` — the open row,
+   * its balance and its creditor — or `null`; to `creditorKey` only, when
+   * named (a credit row belongs to the holder who earned it).
+   */
+  @CallSecurity(FromTheUtilitySettle)
   public static async arrearsOwed(
     debtorKey: string,
     origin: string,
-  ): Promise<{ contractId: string; owedMinor: number } | null> {
-    return logic().arrearsOwed(debtorKey, origin);
+    creditorKey?: string,
+  ): Promise<{ contractId: string; owedMinor: number; creditorKey: string } | null> {
+    return logic().arrearsOwed(debtorKey, origin, creditorKey);
+  }
+
+  /** Every open arrears row `debtorKey` owes for premises `origin`, each with its creditor. */
+  @CallSecurity(FromTheUtilitySettle)
+  public static async arrearsOn(
+    debtorKey: string,
+    origin: string,
+  ): Promise<Array<{ contractId: string; owedMinor: number; creditorKey: string }>> {
+    return logic().arrearsOn(debtorKey, origin);
   }
 
   /**

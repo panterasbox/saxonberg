@@ -23,7 +23,8 @@
  */
 
 import '@saxonberg/server/test-bootstrap';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, expect, beforeEach, afterEach, vi } from 'vitest';
+import { itAsLedger as it } from './as-ledger';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
@@ -45,6 +46,16 @@ import Utility from '../idea/Utility';
 import { PowerMeter } from '../lib/PowerMeter';
 import ElectricLight from '../thing/ElectricLight';
 import type { MeterWhere } from '@saxonberg/server/mud/lib/supply/MeterKeeper';
+import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
+/**
+ * ⭐ The ledger's book-keeping methods admit only the grid and the ledger
+ * itself (the /finalize audit, finding 9); this test drives them as the
+ * ledger would, on its raw target (the `RAW_TARGET` seam).
+ */
+function trustedLedger(proxy: unknown): PowerLedger {
+  return (proxy as Record<symbol, PowerLedger>)[ProxyApi.RAW_TARGET]!;
+}
+
 
 const STORE = '/world/t/store';
 const SHOP = '/world/t/store/shop';
@@ -66,10 +77,13 @@ const alice: ParcelOwner = { kind: 'player', templatePath: '/platform/agent/Avat
 const bob: ParcelOwner = { kind: 'player', templatePath: '/platform/agent/Avatar/bob' };
 
 function ledger(): PowerLedger {
-  const l = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+  const l = trustedLedger(makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH));
   l.setRegisterPrefix('/system/energy/ledger');
   l.setRegisterOwner('/system/energy');
   l.setRegisterKind('power-ledger');
+  // The grid as the meter reads it (a test stands no catalogue): it plans
+  // nothing and carries no premises on its own source.
+  l.attachGrid({ redispatch: async () => {}, ownSupplyOf: () => null } as never);
   return l;
 }
 
@@ -216,12 +230,20 @@ describe('⭐ power — the meter, as its holder reads it', () => {
     const l = ledger();
     const u = utility();
     await shop(l);
-    const owed = vi.spyOn(ContractApi, 'arrearsOwed').mockResolvedValue(null);
+    vi.spyOn(ContractApi, 'arrearsOwed').mockResolvedValue(null);
+    const rows = vi.spyOn(ContractApi, 'arrearsOn').mockResolvedValue([]);
     const before = await l.meterFor(giver(), here(SHOP));
     expect(before.ok && before.facts.credit).toBeNull();
-    // ⭐ Read from the row (the utility the debtor, this premises the origin), never the book.
-    owed.mockImplementation(async (debtor: string, origin: string) =>
-      debtor === u.getAccountPath() && origin === STORE ? { contractId: 'c1', owedMinor: 6 } : null,
+    // ⭐ Read from the row (the utility the debtor, this premises the origin,
+    // this holder the creditor), never the book.
+    rows.mockImplementation(async (debtor: string, origin: string) =>
+      debtor === u.getAccountPath() && origin === STORE
+        ? [
+            { contractId: 'c1', owedMinor: 6, creditorKey: alice.templatePath },
+            // ⚠ The last holder's credit is theirs: never shown to this one.
+            { contractId: 'c0', owedMinor: 50, creditorKey: '/platform/agent/Avatar/carol' },
+          ]
+        : [],
     );
     const answer = await l.meterFor(giver(), here(SHOP));
     expect(answer.ok && answer.facts.credit).toBe('0.06 zorkmids');
@@ -448,7 +470,9 @@ describe('⭐ a premises on its own source (S11)', () => {
     book.price(true, null, 1);
     book.accrue(1 + 3_600);
     expect(book.lineToday('/l/lamp').kWh).toBeCloseTo(1, 6);
-    expect(book.closeDay().kWh).toBeCloseTo(0, 6);
+    // Closed at its midnight: nothing billable in the day it came to.
+    book.accrue(86_400);
+    expect(book.closedDays().reduce((n, c) => n + c.figures.kWh, 0)).toBeCloseTo(0, 6);
   });
 });
 

@@ -328,13 +328,39 @@ export default class GridCatalogue
     if (this.refreshHandle !== null) return;
     this.refreshHandle = WorldClockApi.every(
       SOURCE_REFRESH_INTERVAL,
-      () => {
-        void this.hourTick().catch((err: unknown) => {
-          reportProblems([`the hour's re-read failed: ${String(err)}`]);
-        });
-      },
+      () => this.tickSoon(),
       { host: this as unknown as Stuff },
     );
+  }
+
+  /** Runtime: the hour's re-read in flight, and whether another hour fired meanwhile. */
+  private ticking: Promise<void> | null = null;
+  private tickAgain = false;
+
+  /**
+   * ⭐ The hour, single-flight (the /finalize audit, finding 8): a clock jump
+   * fires once per skipped hour, and each used to start a full re-read on
+   * top of the last. Hours that fire while one runs coalesce into ONE more.
+   */
+  private tickSoon(): void {
+    if (this.ticking !== null) {
+      this.tickAgain = true;
+      return;
+    }
+    const run = (async () => {
+      try {
+        do {
+          this.tickAgain = false;
+          await this.hourTick();
+        } while (this.tickAgain);
+      } finally {
+        this.ticking = null;
+      }
+    })();
+    this.ticking = run;
+    void run.catch((err: unknown) => {
+      reportProblems([`the hour's re-read failed: ${String(err)}`]);
+    });
   }
 
   /**
@@ -894,8 +920,7 @@ export default class GridCatalogue
       }
     }
     if (premises !== undefined && line !== undefined) {
-      const book = this.ledgerRef?.bookOf(premises) ?? null;
-      for (const [a, b] of book?.shedStretches(line, fromS, end, now) ?? []) add(a, b);
+      for (const [a, b] of this.ledgerRef?.shedStretchesOf(premises, line, fromS, end, now) ?? []) add(a, b);
     }
     if (dark.length === 0) {
       return new Piecewise([

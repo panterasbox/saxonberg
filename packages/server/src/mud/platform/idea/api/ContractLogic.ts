@@ -1690,16 +1690,30 @@ async function writeArrearsImpl(spec: ArrearsSpec): Promise<string | null> {
   return record.contractId;
 }
 
-/** What `debtorKey` owes on arrears for premises `origin`, or `null`. */
+/**
+ * What `debtorKey` owes on arrears for premises `origin` — to `creditorKey`
+ * when one is named (a credit row is owed to the holder who earned it,
+ * whoever holds the premises now) — or `null`.
+ */
 async function arrearsOwedImpl(
   debtorKey: string,
   origin: string,
-): Promise<{ contractId: string; owedMinor: number } | null> {
-  if (!active() || !debtorKey) return null;
-  const row = (await ContractRecord.findOpenByIssuer(debtorKey, "arrears")).find(
-    (r) => r.origin === origin && r.owedMinor > 0,
-  );
-  return row ? { contractId: row.contractId, owedMinor: row.owedMinor } : null;
+  creditorKey?: string,
+): Promise<{ contractId: string; owedMinor: number; creditorKey: string } | null> {
+  return (await arrearsOnImpl(debtorKey, origin)).find(
+    (r) => creditorKey === undefined || r.creditorKey === creditorKey,
+  ) ?? null;
+}
+
+/** Every open arrears row `debtorKey` owes for premises `origin`, with its creditor. */
+async function arrearsOnImpl(
+  debtorKey: string,
+  origin: string,
+): Promise<Array<{ contractId: string; owedMinor: number; creditorKey: string }>> {
+  if (!active() || !debtorKey) return [];
+  return (await ContractRecord.findOpenByIssuer(debtorKey, "arrears"))
+    .filter((r) => r.origin === origin && r.owedMinor > 0)
+    .map((r) => ({ contractId: r.contractId, owedMinor: r.owedMinor, creditorKey: r.holder?.templatePath ?? "" }));
 }
 
 /** An arrears line in the books' words — `arrears: the general store, 2.06`. */
@@ -2220,8 +2234,18 @@ export class ContractLogic extends ApiLogic {
   public async arrearsOwed(
     debtorKey: string,
     origin: string,
-  ): Promise<{ contractId: string; owedMinor: number } | null> {
-    return arrearsOwedImpl(debtorKey, origin);
+    creditorKey?: string,
+  ): Promise<{ contractId: string; owedMinor: number; creditorKey: string } | null> {
+    return arrearsOwedImpl(debtorKey, origin, creditorKey);
+  }
+
+  /** See {@link ContractApi.arrearsOn}. */
+  @CallSecurity(ContractApiCallers)
+  public async arrearsOn(
+    debtorKey: string,
+    origin: string,
+  ): Promise<Array<{ contractId: string; owedMinor: number; creditorKey: string }>> {
+    return arrearsOnImpl(debtorKey, origin);
   }
 
   /** See {@link ContractApi.reclaimUnclaimed}. */

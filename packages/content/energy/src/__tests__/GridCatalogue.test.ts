@@ -30,6 +30,16 @@ import type { FeederDescriptor } from '../idea/Feeder';
 import Utility from '../idea/Utility';
 import PowerLedger, { POWER_LEDGER_PATH, type PremisesLoad } from '../idea/PowerLedger';
 import { PowerMeter } from '../lib/PowerMeter';
+import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
+/**
+ * ⭐ The ledger's book-keeping methods admit only the grid and the ledger
+ * itself (the /finalize audit, finding 9); this test drives them as the
+ * ledger would, on its raw target (the `RAW_TARGET` seam).
+ */
+function trustedLedger(proxy: unknown): PowerLedger {
+  return (proxy as Record<symbol, PowerLedger>)[ProxyApi.RAW_TARGET]!;
+}
+
 
 // ── street paths ──
 const S_BANK = '/world/t/bank';
@@ -436,7 +446,7 @@ describe('⭐ dispatch: cheapest first, and the utility prices it (power-utility
     utility.setPricing('moving');
     utility.setMargin(0.12);
     utility.setFeeders(['main']);
-    ledger = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+    ledger = trustedLedger(makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH));
     vi.spyOn(ledger, 'open').mockResolvedValue(undefined);
     vi.spyOn(ledger, 'premisesLoads').mockImplementation(() => loads);
     priced = [];
@@ -557,7 +567,7 @@ describe('⭐ dispatch: cheapest first, and the utility prices it (power-utility
     const book = new PowerMeter({ extent: '/world/t/store', lastS: 1 });
     book.applyShed(['/l/lights'], false, 1_000);
     book.applyShed([], false, 2_000);
-    vi.spyOn(ledger, 'bookOf').mockReturnValue(book);
+    vi.spyOn(ledger, 'shedStretchesOf').mockImplementation((_e: string, line: string, from: number, to: number, now: number) => book.shedStretches(line, from, to, now));
     const pw = cat.poweredTrajectory('main:square', 0, 3_000, '/world/t/store', '/l/lights');
     expect(pw.at(500)).toBe(1);
     expect(pw.at(1_500)).toBe(0);
@@ -709,5 +719,26 @@ describe('⭐ dispatch: cheapest first, and the utility prices it (power-utility
     now = 8;
     expect(cat.poweredTrajectory('main:square', 0, 10, '/world/t/infirmary', '/l/x').at(5)).toBe(0);
     expect(cat.poweredTrajectory('main:square', 0, 10, '/world/t/infirmary', '/l/x', true).at(5)).toBe(1);
+  });
+});
+
+describe('⭐ the hour, single-flight (the /finalize audit, finding 8)', () => {
+  it('hours that fire while one re-read runs coalesce into one more', async () => {
+    const cat = (makeStuffAtPath(() => new GridCatalogue(), GRID_CATALOGUE_PATH) as unknown as Record<symbol, unknown>)[
+      ProxyApi.RAW_TARGET
+    ] as unknown as { tickSoon(): void; hourTick(): Promise<void> };
+    let release: () => void = () => undefined;
+    let runs = 0;
+    vi.spyOn(cat, 'hourTick').mockImplementation(async () => {
+      runs += 1;
+      if (runs === 1) await new Promise<void>((r) => (release = r));
+    });
+    // A jump of five hours fires five times while the first still runs.
+    for (let i = 0; i < 5; i++) cat.tickSoon();
+    expect(runs).toBe(1);
+    release();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(runs).toBe(2);
   });
 });

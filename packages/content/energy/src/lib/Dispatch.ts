@@ -36,6 +36,8 @@
  * as a plan.
  */
 
+import { PostureCap } from './PostureCap';
+
 /** A source as dispatch sees it: what it can make now, and its rate. */
 export interface DispatchSource {
   /** The source row's template path. */
@@ -317,9 +319,7 @@ class Asked {
   /** Watts it asks now — its unshed lines, capped by its posture. */
   loadW(): number {
     if (this.lines === null) return this.flatW;
-    let sum = 0;
-    for (const [line, w] of this.lines) if (!this.off.has(line)) sum += w;
-    return Math.min(sum, this.ceilingW);
+    return new PostureCap(this.lines, this.off, this.ceilingW).servedW();
   }
 
   /** Its `rank`-th posted choice (0 first), if that line asks anything and is not yet shed. */

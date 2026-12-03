@@ -24,6 +24,16 @@ import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import PowerLedger, { POWER_LEDGER_PATH } from '../idea/PowerLedger';
 import ElectricLight from '../thing/ElectricLight';
+import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
+/**
+ * ⭐ The ledger's book-keeping methods admit only the grid and the ledger
+ * itself (the /finalize audit, finding 9); this test drives them as the
+ * ledger would, on its raw target (the `RAW_TARGET` seam).
+ */
+function trustedLedger(proxy: unknown): PowerLedger {
+  return (proxy as Record<symbol, PowerLedger>)[ProxyApi.RAW_TARGET]!;
+}
+
 
 const SHOP = '/world/t/store/shop';
 const LAMP = '/world/t/store/thing/shop-light';
@@ -32,7 +42,7 @@ const LAMP = '/world/t/store/thing/shop-light';
 const store = new Map<string, Record<string, unknown>>();
 
 function ledger(): PowerLedger {
-  const l = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+  const l = trustedLedger(makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH));
   l.setRegisterPrefix('/system/energy/ledger');
   l.setRegisterOwner('/system/energy');
   l.setRegisterKind('power-ledger');
@@ -128,6 +138,7 @@ describe('PowerLedger — an appliance posts', () => {
     await settle();
     expect(store.get('/system/energy/ledger/roll')).toEqual({
       extents: ['/world/t/store'],
+      trunks: [],
       settledThrough: expect.any(Number),
     });
     expect(store.has('/system/energy/ledger/premises/world/t/store')).toBe(true);
@@ -164,5 +175,16 @@ describe('PowerLedger — an appliance posts', () => {
     await fresh.open();
     expect(fresh.bookOf('/world/t/store')!.toData()).toEqual(before);
     expect(fresh.bookOf('/world/t/store')!.lineToday(LAMP).kWh).toBeCloseTo(0.18, 6);
+  });
+});
+
+describe('⚠ the books are the grid\'s and the ledger\'s (the /finalize audit, finding 9)', () => {
+  it('a stranger cannot read a live book, serve, price or settle', () => {
+    const proxy = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+    expect(() => proxy.bookOf('/world/t/store')).toThrow(/denied/);
+    expect(() => proxy.serve('/world/t/store', { utility: '', shedLines: [], whole: true }, 1)).toThrow(/denied/);
+    expect(() => proxy.price('/world/t/store', false, null, 1)).toThrow(/denied/);
+    expect(() => proxy.premisesLoads()).toThrow(/denied/);
+    expect(() => proxy.settleIfDue(1)).toThrow(/denied/);
   });
 });

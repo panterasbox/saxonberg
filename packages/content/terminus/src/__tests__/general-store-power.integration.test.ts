@@ -47,6 +47,16 @@ import PowerLedger, { POWER_LEDGER_PATH } from '@saxonberg/content-energy/src/id
 import type ElectricLight from '@saxonberg/content-energy/src/thing/ElectricLight';
 import type Charger from '@saxonberg/content-energy/src/thing/Charger';
 import type ColdRoom from '@saxonberg/content-energy/src/place/ColdRoom';
+import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
+/**
+ * ⭐ The ledger's book-keeping methods admit only the grid and the ledger
+ * itself (the /finalize audit, finding 9); this test drives them as the
+ * ledger would, on its raw target (the `RAW_TARGET` seam).
+ */
+function trustedLedger(proxy: unknown): PowerLedger {
+  return (proxy as Record<symbol, PowerLedger>)[ProxyApi.RAW_TARGET]!;
+}
+
 
 const PH = TemplateApplier.templatePath;
 const CONTENT = (pack: string): string =>
@@ -98,7 +108,7 @@ function doc(path: string, strip: string[] = []): Doc {
 const filed = new Map<string, Record<string, unknown>>();
 
 function ledger(): PowerLedger {
-  const l = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+  const l = trustedLedger(makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH));
   l.setRegisterPrefix('/system/energy/ledger');
   l.setRegisterOwner('/system/energy');
   l.setRegisterKind('power-ledger');

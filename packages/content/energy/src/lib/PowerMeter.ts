@@ -23,6 +23,8 @@
  * `power-ledger` document per premises.
  */
 
+import { PostureCap } from './PostureCap';
+
 /** One posted draw: the appliances of one line standing in one place. */
 export interface MeterEntry {
   /** The place they stand in (its template path). */
@@ -131,6 +133,23 @@ export interface PowerMeterData {
   locality: string;
   /** A street's place in its town's lighting order, lowest first (`null` for a premises). */
   seniority: number | null;
+  /**
+   * ⭐ Days past midnight not yet settled, oldest first (the /finalize
+   * audit, finding 8): a clock jump across midnight closes each day at its
+   * own midnight, so a day's kWh are that day's. `posting` is the real-ms
+   * write-ahead mark a settle files BEFORE it moves money for the day
+   * (finding 5) — a day found still marked was interrupted mid-post.
+   */
+  closed: ClosedDay[];
+}
+
+/** A day closed at its midnight, awaiting its settle. */
+export interface ClosedDay {
+  /** The game day (`floor(s / 86 400)`) it covers. */
+  day: number;
+  figures: MeterDay;
+  /** Real ms a settle began moving money for it; absent until then. */
+  posting?: number;
 }
 
 /** What a settled day came to — the figures the bill is made from. */
@@ -150,6 +169,9 @@ const SHED_RING_CAP = 64;
 
 /** Joules in a kWh. */
 const J_PER_KWH = 3_600_000;
+
+/** Game seconds in a day. */
+const DAY_S = 86_400;
 
 /** The `shedSince` key for the whole premises. */
 const WHOLE = '*';
@@ -181,6 +203,7 @@ export class PowerMeter {
       locality: typeof data.locality === 'string' ? data.locality : '',
       seniority:
         typeof data.seniority === 'number' && Number.isFinite(data.seniority) ? data.seniority : null,
+      closed: Array.isArray(data.closed) ? data.closed.map(closedOf).filter(isClosed) : [],
     };
   }
 
@@ -254,6 +277,18 @@ export class PowerMeter {
    */
   accrue(nowS: number): void {
     if (!Number.isFinite(nowS)) return;
+    // ⭐ Split at every midnight crossed: each day's kWh close as that day's.
+    if (this.data.lastS > 0) {
+      for (let midnight = (Math.floor(this.data.lastS / DAY_S) + 1) * DAY_S; midnight <= nowS; midnight += DAY_S) {
+        this.accrueSpan(midnight);
+        this.closeDayAt(midnight / DAY_S - 1);
+      }
+    }
+    this.accrueSpan(nowS);
+  }
+
+  /** Integrate `[lastS, nowS]` within one day. */
+  private accrueSpan(nowS: number): void {
     const dt = nowS - this.data.lastS;
     if (!(dt > 0)) {
       if (this.data.lastS === 0) this.data.lastS = nowS;
@@ -266,17 +301,13 @@ export class PowerMeter {
     }
     this.data.lastS = nowS;
     if (!this.data.live) return;
-    const byLine = new Map<string, number>();
-    let sum = 0;
-    for (const e of this.data.entries) {
-      byLine.set(e.line, (byLine.get(e.line) ?? 0) + e.drawW);
-      sum += e.drawW;
-    }
-    if (!(sum > 0)) return;
-    const scale = sum > this.data.ceilingW ? this.data.ceilingW / sum : 1;
+    // ⭐ One capping rule with dispatch (PostureCap): unshed lines draw,
+    // scaled alike under the posture; a shed line is counted — and credited
+    // — for the relief its shedding actually gave.
+    const cap = this.cap();
     const rate = this.data.rate ?? 0;
-    for (const [line, w] of byLine) {
-      const kWh = (w * scale * dt) / J_PER_KWH;
+    for (const line of this.lineKeys()) {
+      const kWh = ((this.isShed(line) ? cap.reliefW(line) : cap.lineW(line)) * dt) / J_PER_KWH;
       if (!(kWh > 0)) continue;
       const day = this.data.today[line] ?? (this.data.today[line] = zeroDay());
       if (this.data.shedWhole) {
@@ -404,15 +435,25 @@ export class PowerMeter {
 
   /**
    * Watts `line` is drawing now: nothing while the premises is dark or the
-   * line shed; otherwise its posted draw, scaled down alike with every line
-   * when the premises asks past its posture (D6).
+   * line shed; otherwise its posted draw, scaled down alike with every
+   * UNSHED line when they ask past the posture (D6; PostureCap).
    */
   lineNowW(line: string): number {
     if (!this.data.live || this.isShed(line)) return 0;
-    let all = 0;
-    for (const e of this.data.entries) all += e.drawW;
-    const scale = all > this.data.ceilingW && all > 0 ? this.data.ceilingW / all : 1;
-    return this.lineDrawW(line) * scale;
+    return this.cap().lineW(line);
+  }
+
+  /** The lines with posted draws. */
+  private lineKeys(): string[] {
+    return [...new Set(this.data.entries.map((e) => e.line))];
+  }
+
+  /** The posture rule over the posted draws and what is shed now (PostureCap). */
+  private cap(): PostureCap {
+    const draws = new Map<string, number>();
+    for (const line of this.lineKeys()) draws.set(line, this.lineDrawW(line));
+    const shed = new Set(this.lineKeys().filter((line) => this.isShed(line)));
+    return new PostureCap(draws, shed, this.data.ceilingW);
   }
 
   // ---------- the holder's: order and enrollment (D18) ----------
@@ -586,20 +627,38 @@ export class PowerMeter {
   // ---------- the settle (D11) ----------
 
   /**
-   * ⭐ Close the day: what it came to — kWh and cost over every line, and
-   * the kWh shed by demand response and their credit — and start the next
-   * at zero. The caller accrued to midnight first.
+   * ⭐ Close day `day` at its midnight: what it came to — kWh and cost over
+   * every line, and the kWh shed by demand response and their credit — kept
+   * on the book until a settle posts it; the next day starts at zero.
    */
-  closeDay(): MeterDay {
+  private closeDayAt(day: number): void {
     const out: MeterDay = { kWh: 0, cost: 0, shedKWh: 0, credit: 0 };
-    for (const day of Object.values(this.data.today)) {
-      out.kWh += day.kWh - day.unpricedKWh;
-      out.cost += day.cost;
-      out.credit += day.credit;
-      out.shedKWh += day.creditKWh;
+    for (const d of Object.values(this.data.today)) {
+      out.kWh += d.kWh - d.unpricedKWh;
+      out.cost += d.cost;
+      out.credit += d.credit;
+      out.shedKWh += d.creditKWh;
     }
     this.data.today = {};
-    return out;
+    if (out.kWh > 0 || out.cost > 0 || out.credit > 0 || out.shedKWh > 0) {
+      this.data.closed.push({ day, figures: out });
+    }
+  }
+
+  /** The closed days awaiting a settle, oldest first. */
+  closedDays(): readonly ClosedDay[] {
+    return this.data.closed;
+  }
+
+  /** Mark closed day `day` as being posted, from `realMs` (the write-ahead mark). */
+  markPosting(day: number, realMs: number): void {
+    const c = this.data.closed.find((x) => x.day === day);
+    if (c !== undefined) c.posting = realMs;
+  }
+
+  /** Drop closed day `day` — posted, or nothing to post. */
+  dropClosed(day: number): void {
+    this.data.closed = this.data.closed.filter((x) => x.day !== day);
   }
 
   /**
@@ -613,7 +672,8 @@ export class PowerMeter {
       this.data.entries.length === 0 &&
       Object.keys(this.data.today).length === 0 &&
       this.data.order.length === 0 &&
-      !this.data.enrolled
+      !this.data.enrolled &&
+      this.data.closed.length === 0
     );
   }
 
@@ -643,6 +703,7 @@ export class PowerMeter {
         Object.entries(this.data.today).map(([k, v]) => [k, { ...v }]),
       ),
       shed: this.data.shed.map((x) => ({ ...x })),
+      closed: this.data.closed.map((c) => ({ ...c, figures: { ...c.figures } })),
       shedLines: [...this.data.shedLines],
       names: Object.fromEntries(
         Object.entries(this.data.names).map(([k, v]) => [k, { ...v, words: [...v.words] }]),
@@ -671,6 +732,27 @@ function entryOf(raw: unknown): MeterEntry | null {
     count: finiteOr(r.count, 1),
     drawW: Math.max(0, finiteOr(r.drawW, 0)),
   };
+}
+
+function closedOf(raw: unknown): ClosedDay | null {
+  if (raw === null || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const f = (r.figures ?? {}) as Record<string, unknown>;
+  if (typeof r.day !== 'number' || !Number.isFinite(r.day)) return null;
+  return {
+    day: r.day,
+    figures: {
+      kWh: finiteOr(f.kWh, 0),
+      cost: finiteOr(f.cost, 0),
+      shedKWh: finiteOr(f.shedKWh, 0),
+      credit: finiteOr(f.credit, 0),
+    },
+    ...(typeof r.posting === 'number' && Number.isFinite(r.posting) ? { posting: r.posting } : {}),
+  };
+}
+
+function isClosed(c: ClosedDay | null): c is ClosedDay {
+  return c !== null;
 }
 
 function isEntry(e: MeterEntry | null): e is MeterEntry {

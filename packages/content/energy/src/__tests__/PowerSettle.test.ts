@@ -20,7 +20,8 @@
  */
 
 import '@saxonberg/server/test-bootstrap';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, expect, beforeEach, afterEach, vi } from 'vitest';
+import { itAsLedger as it } from './as-ledger';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
@@ -49,6 +50,23 @@ import Utility from '../idea/Utility';
 import ElectricLight from '../thing/ElectricLight';
 import type { SourceReading, TrunkDispatch } from '../idea/GridCatalogue';
 import Locality from '@saxonberg/server/mud/platform/idea/Locality';
+import { ProxyApi } from '@saxonberg/server/mud/api/proxy';
+
+/**
+ * ⭐ Arrears are the ledger's to write and read (`ContractApi.writeArrears`
+ * / `arrearsOwed` admit only the energy pack's PowerLedger — the /finalize
+ * audit, finding 10): each case runs as the ledger.
+ */
+
+/**
+ * ⭐ The ledger's book-keeping methods admit only the grid and the ledger
+ * itself (the /finalize audit, finding 9); this test drives them as the
+ * ledger would, on its raw target (the `RAW_TARGET` seam).
+ */
+function trustedLedger(proxy: unknown): PowerLedger {
+  return (proxy as Record<symbol, PowerLedger>)[ProxyApi.RAW_TARGET]!;
+}
+
 
 const DAY = 86_400;
 /** Two hours before the fifth midnight: an hour at 0.15, an hour at 0.20. */
@@ -82,7 +100,7 @@ let now = T0;
 let plans = new Map<string, TrunkDispatch>();
 
 function ledger(): PowerLedger {
-  const l = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+  const l = trustedLedger(makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH));
   l.setRegisterPrefix('/system/energy/ledger');
   l.setRegisterOwner('/system/energy');
   l.setRegisterKind('power-ledger');
@@ -260,7 +278,7 @@ describe('⭐ arrears (D11, D12) — nothing is ever taken', () => {
     await store(l);
     await l.settleIfDue(MIDNIGHT);
     expect(await memos(POWER_ACCT)).toEqual([]);
-    expect(await ContractApi.arrearsOwed(ALICE, STORE)).toEqual({ contractId: expect.any(String), owedMinor: 6 });
+    expect(await ContractApi.arrearsOwed(ALICE, STORE)).toMatchObject({ contractId: expect.any(String), owedMinor: 6 });
     expect(l.premisesLoads()[0]!.arrears).toBe(true);
     const owed = (await ContractApi.instrumentsOf(ALICE)).filter((i) => i.role === 'owes');
     expect(owed.map((i) => i.words)).toEqual(['arrears: the general store, 0.06']);
@@ -321,7 +339,7 @@ describe('⭐ a credit the utility cannot cover — arrears the other way', () =
     await l.settleIfDue(MIDNIGHT);
     // Its account holds the 0.03 bill and owes a 0.04 credit: nothing posts the other way.
     expect(balance(ALICE_ACCT)).toBe(1000 - 3);
-    expect(await ContractApi.arrearsOwed(u.getAccountPath(), STORE)).toEqual({
+    expect(await ContractApi.arrearsOwed(u.getAccountPath(), STORE)).toMatchObject({
       contractId: expect.any(String),
       owedMinor: 4,
     });
@@ -472,5 +490,122 @@ describe('⭐ street lighting is a load (S14)', () => {
     l.serve(STREET, { utility: UTILITY, shedLines: [], whole: false }, T0);
     await l.settleIfDue(MIDNIGHT);
     expect(await memos(POWER_ACCT)).toEqual([]);
+  });
+});
+
+describe('⭐ the premises changes hands (the /finalize audit, finding 2)', () => {
+  it('⭐ the last holder\'s arrears never shed the new one first, and a credit is paid to who earned it', async () => {
+    const l = ledger();
+    const u = utility();
+    await store(l);
+    l.serve(STORE, { utility: UTILITY, shedLines: [LIGHT], whole: false }, T0 + 3_600);
+    await l.settleIfDue(MIDNIGHT); // alice holds nothing: the bill is arrears; the credit owed her
+    expect(l.premisesLoads()[0]!.arrears).toBe(true);
+    expect(await ContractApi.arrearsOwed(u.getAccountPath(), STORE, ALICE)).toMatchObject({ owedMinor: 4 });
+
+    // The store passes to the utility's own pen: nothing of alice's sheds it first.
+    holders[STORE] = terminus;
+    await l.checkHolders();
+    expect(l.premisesLoads()[0]!.arrears).toBe(false);
+
+    // The utility can pay now: alice's credit goes to alice, not to the new holder.
+    await mint(POWER_ACCT, 10);
+    l.price(STORE, false, null, MIDNIGHT);
+    now = MIDNIGHT + DAY;
+    await l.settleIfDue(MIDNIGHT + DAY);
+    expect(await ContractApi.arrearsOwed(u.getAccountPath(), STORE, ALICE)).toBeNull();
+    expect(balance(ALICE_ACCT)).toBe(4);
+  });
+});
+
+describe('⭐ the /finalize audit: a settle that survives restarts, throws, crashes and clock jumps', () => {
+  function plan(u: Utility): void {
+    plans.set('main', {
+      trunk: 'main',
+      dispatch: null as never,
+      utility: u,
+      rate: 0.15,
+      readings: new Map([
+        [MILL, reading(MILL, 0.03, 'pen', 'the mill')],
+        [INTERTIE, reading(INTERTIE, 0.08, 'beyond', 'the up-country intertie')],
+      ]),
+    });
+  }
+
+  it('1 — the supply books are read back: a restart pays the source and drains the import it carried', async () => {
+    holders[MILL] = bob;
+    await mint(POWER_ACCT, 100);
+    const first = ledger();
+    plan(utility());
+    await first.open();
+    first.accrueSupply('main', new Map([[MILL, 10_000], [INTERTIE, 11_000]]), T0);
+    first.accrueSupply('main', new Map(), T0 + 3_600);
+    first.fileAll();
+    await new Promise((r) => setTimeout(r, 0));
+    // The server goes down before midnight; a fresh ledger reads the roll.
+    StuffApi.clearAll();
+    (makeStuffAtPath(() => new FolderZone(), STORE) as FolderZone).setName('The General Store');
+    plan(utility());
+    const l = ledger();
+    await l.open();
+    await l.settleIfDue(MIDNIGHT);
+    expect(balance(BOB_ACCT)).toBe(30);
+    expect(await memos(POWER_ACCT)).toContain('power: 11.0 kWh imported through the up-country intertie');
+  });
+
+  it('4 — one book that throws is a diagnostic; its day waits; the trunks are still paid', async () => {
+    holders[MILL] = bob;
+    await mint(POWER_ACCT, 100);
+    await mint(ALICE_ACCT, 10);
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue();
+    const l = ledger();
+    plan(utility());
+    await store(l);
+    l.accrueSupply('main', new Map([[MILL, 10_000]]), T0);
+    l.accrueSupply('main', new Map(), T0 + 3_600);
+    const owner = ParcelApi.ownerOf;
+    vi.spyOn(ParcelApi, 'ownerOf').mockImplementation(async (path: string) => {
+      if (path === STORE) throw new Error('the registry blinked');
+      return owner.call(ParcelApi, path);
+    });
+    await l.settleIfDue(MIDNIGHT);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ path: STORE, message: expect.stringMatching(/could not finish/) }));
+    expect(balance(BOB_ACCT)).toBe(30);
+    const waiting = l.bookOf(STORE)!.closedDays();
+    expect(waiting).toHaveLength(1);
+    expect(waiting[0]!.posting).toBeUndefined();
+    expect(await memos(ALICE_ACCT)).toEqual([]); // nothing billed yet
+  });
+
+  it('5 — a day a crash left marked is never posted twice: it is a diagnostic', async () => {
+    await mint(ALICE_ACCT, 10);
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue();
+    const l = ledger();
+    utility();
+    await store(l);
+    const book = l.bookOf(STORE)!;
+    book.accrue(MIDNIGHT);
+    expect(book.closedDays()).toHaveLength(1);
+    // The crash: the write-ahead mark was filed, the bill may have posted.
+    book.markPosting(book.closedDays()[0]!.day, Date.now());
+    await l.settleIfDue(MIDNIGHT);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringMatching(/interrupted/) }));
+    expect(balance(ALICE_ACCT)).toBe(1000);
+    expect(book.closedDays()).toHaveLength(0);
+  });
+
+  it('8 — a clock jump across midnight bills each day its own kWh', async () => {
+    await mint(ALICE_ACCT, 10);
+    const l = ledger();
+    utility();
+    await store(l); // 180 W, 0.15 for an hour, then 0.20
+    // The clock jumps six hours past midnight before anything settles.
+    l.price(STORE, true, 0.2, MIDNIGHT + 6 * 3_600);
+    await l.settleIfDue(MIDNIGHT + 6 * 3_600);
+    // The bill is the two hours before midnight only: 0.18 × 0.15 + 0.18 × 0.20 → 0.06.
+    expect(await memos(ALICE_ACCT)).toContain('Terminus Power: 0.4 kWh at the general store');
+    expect(balance(ALICE_ACCT)).toBe(1000 - 6);
+    // The six hours after it are the new day's.
+    expect(l.bookOf(STORE)!.lineToday(LIGHT).kWh).toBeCloseTo(1.08, 6);
   });
 });
