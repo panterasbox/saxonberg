@@ -1006,6 +1006,13 @@ file), then the `--fix` commit's diff is **empty** against W8a's dump. W8b — e
 
 ### W9 — family kinds finished; arm `thing`
 
+**✅ Done 80af820559 · 3d0502048b** (W8 follow-up 818cfb26cc: a trap you set, you can take back). Re-measured
+after W8: thing P 3,362; with D16's fields simulated, 1,054 — over the stop line, so five more kinds that pass
+D15's rule (spirit-bottle, riven-timber, floor, paper, glazed-ware; 53 rows) brought it to **994**, armed.
+`rows:diff`: the five kinds as `(row)`, nothing else. Decided: a kind may carry a class its rows override (paper,
+glazed-ware); `lint:ground` (d) skips an abstract floor kind. ⚠ The margin is thin: the tail is per-row facts
+(lid, grade, `interiorBulk`/`fixedInPlace` on split classes) and second axes (fabric, hand) single inheritance cannot share.
+
 *D15, D16.* Re-measure; write D15's final table here; create the remaining kinds and re-parent
 (`extends:` + `--fix` per pack; `lint:pack-extends` after each pack). Then `INDIVIDUAL_FIELDS`,
 `PASTED_CEILINGS.thing` with its itemized comment, the header's branch list. Tests in
