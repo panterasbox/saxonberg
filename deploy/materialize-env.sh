@@ -2,6 +2,9 @@
 # Render an env file from SSM Parameter Store: the shared /saxonberg/default
 # tree first, then the per-environment overlay (env wins, last write).
 # Keys are flat env-var names (MONGODB_URI, SESSION_SECRET, GOOGLE_*, …).
+# The Record's nightly copy (durable-record) reads ARCHIVE_RECIPIENT (the age
+# PUBLIC key — the private half never goes to SSM or the box), ARCHIVE_DIR,
+# ARCHIVE_REPO_URL and ARCHIVE_PUSH_TOKEN; see docs/deployment.md.
 #
 # Run where AWS creds exist — CI or a trusted machine — NOT on the box:
 # Lightsail has no IAM instance role, so we keep AWS off the box and scp

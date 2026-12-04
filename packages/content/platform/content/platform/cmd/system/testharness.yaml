@@ -299,6 +299,9 @@ subcommands:
       - name: op
         type: string
         required: false
+  archive-night:
+    controller: /platform/idea/cmd/system/TestHarnessArchiveNightController
+    description: "Run the Record's night now — the copy, then the reset in its mode: `archive-night`"
   vanish:
     controller: /platform/idea/cmd/system/TestHarnessRemoveController
     description: "Take a thing out of the world by id, wherever it is: `vanish #<id>`"

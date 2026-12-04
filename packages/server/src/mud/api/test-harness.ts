@@ -317,6 +317,19 @@ export class TestHarnessApi {
     );
   }
 
+  /**
+   * ⭐ The Record's night, now (durable-record): the warden's nightly run —
+   * the copy, then the reset in its mode — fired on demand. What "jump past
+   * 04:00" means in every drive step; the hour is the warden's, and the
+   * test world does not wait for it.
+   */
+  @TestOnly('In a test world, run the Record\'s night with `testharness archive-night`.')
+  public static stageArchiveNight(): Promise<void> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'stageArchiveNight', () =>
+      logic().stageArchiveNight(), { acting: { system: 'test-harness' } },
+    );
+  }
+
   /** ⭐ Take a thing out of the world by id, wherever it is (a wizard's reach into a shut pack). */
   @TestOnly('In a test world, remove a thing with `testharness vanish #<id>`.')
   public static removeThing(stuffId: string): Promise<{ removed: string }> {

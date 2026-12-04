@@ -89,6 +89,49 @@ export const WIRE_BOOT_BUDGET = Number(process.env.WIRE_BOOT_TIMEOUT ?? 900_000)
 /** Where the near-heap-limit snapshot of a world lands (gitignored, CI-excluded). */
 export const WIRE_HEAP_DIR = join(REPO_ROOT, 'packages', 'wire', '.wire', 'heap');
 
+/** ⭐ Where a test world keeps the Record's nightly copies (durable-record): the box. */
+export const WIRE_ARCHIVE_DIR = join(REPO_ROOT, 'packages', 'wire', '.wire', 'archive');
+
+/** The test world's archive repo: a bare repository standing in for the private GitLab one. */
+export const WIRE_ARCHIVE_REMOTE = join(REPO_ROOT, 'packages', 'wire', '.wire', 'archive-remote.git');
+
+/**
+ * The test world's age key pair — generated here, into the ignored `.wire/`,
+ * never committed. ⚠ It protects nothing: it encrypts a throwaway world's
+ * copies. The live key is generated at standup and its private half never
+ * touches a repo (docs/deployment.md).
+ */
+export const WIRE_ARCHIVE_KEY = join(REPO_ROOT, 'packages', 'wire', '.wire', 'archive-key.txt');
+
+/**
+ * Stand the test world's archive up once: the key pair and the bare repo.
+ * Returns the public key the server seals to.
+ */
+function archiveFixture(): string {
+  mkdirSync(WIRE_ARCHIVE_DIR, { recursive: true });
+  if (!existsSync(WIRE_ARCHIVE_KEY)) {
+    const made = spawnSync(
+      'node',
+      [
+        '-e',
+        "import('age-encryption').then(async (m) => { const id = await m.generateX25519Identity(); " +
+          "console.log('# test-only: the wire world archive key, protects nothing'); " +
+          "console.log('# public key: ' + await m.identityToRecipient(id)); console.log(id); })",
+      ],
+      { cwd: SERVER_DIR, encoding: 'utf-8' },
+    );
+    if (made.status !== 0) throw new Error(`wire: could not make the archive test key: ${made.stderr}`);
+    writeFileSync(WIRE_ARCHIVE_KEY, made.stdout);
+  }
+  if (!existsSync(WIRE_ARCHIVE_REMOTE)) {
+    const init = spawnSync('git', ['init', '--bare', '--initial-branch=main', WIRE_ARCHIVE_REMOTE], { encoding: 'utf-8' });
+    if (init.status !== 0) throw new Error(`wire: could not make the archive remote: ${init.stderr}`);
+  }
+  const line = readFileSync(WIRE_ARCHIVE_KEY, 'utf-8').split('\n').find((l) => l.startsWith('# public key: '));
+  if (!line) throw new Error(`wire: ${WIRE_ARCHIVE_KEY} names no public key`);
+  return line.slice('# public key: '.length).trim();
+}
+
 /**
  * The environment the spawned server gets — inherited, then SCRUBBED.
  *
@@ -131,6 +174,12 @@ function serverEnv(): NodeJS.ProcessEnv {
   // A test world points it at a fixture of INVENTED tokens — no real slur is
   // committed anywhere — exactly as deployment points it at the real list.
   env.HOST_FILTER_FILE = env.HOST_FILTER_FILE ?? join(REPO_ROOT, 'packages', 'wire', 'fixtures', 'host-filter.txt');
+  // ⭐ The Record's nightly copy (durable-record W2): a test world copies to
+  // its own box and its own bare archive repo, sealed to a key it made.
+  env.ARCHIVE_RECIPIENT = archiveFixture();
+  env.ARCHIVE_DIR = WIRE_ARCHIVE_DIR;
+  env.ARCHIVE_REPO_URL = WIRE_ARCHIVE_REMOTE;
+  delete env.ARCHIVE_PUSH_TOKEN;
   return env;
 }
 

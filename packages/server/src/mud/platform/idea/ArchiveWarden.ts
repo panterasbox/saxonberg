@@ -29,6 +29,7 @@ import { Idea } from '../../lib/stuff/Idea';
 import { RecordApi } from '../../api/record';
 import { ArchiveApi } from '../../api/archive';
 import { ScheduleApi, type ScheduleHandle } from '../../api/schedule';
+import { DiagnosticApi } from '../../api/diagnostics';
 import { CallSecurity } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type { VetoResult } from '../../lib/errors';
@@ -36,11 +37,11 @@ import type { EvictionContext } from '../../lib/stuff/Stuff';
 
 /**
  * Who may re-arm the run or fire it now: the Archivist's act
- * (`ArchiveLogic.setReset`) and the test world's `testharness archive-night`.
+ * (`ArchiveLogic.setReset`) and the test world's `testharness archive-night` (through `TestHarnessLogic`).
  */
 const RearmCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/ArchiveLogic#ArchiveLogic'),
-  SecurityPolicies.FromModule('/platform/idea/cmd/system/TestHarnessArchiveController'),
+  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
 );
 
 const ArchiveWardenBase = Idea;
@@ -66,6 +67,34 @@ export default class ArchiveWarden extends ArchiveWardenBase {
 
   public override async onCreate(_context?: unknown): Promise<void> {
     this.arm();
+    await this.copyMissedNight();
+  }
+
+  /**
+   * ⭐ **A night the server was down is copied late** (durable-record D9):
+   * at boot, when the newest copy is older than the most recent hour, the
+   * copy is made now and its entry says `late`. The copy only — never a
+   * missed reset, which would wipe a world mid-session.
+   */
+  private async copyMissedNight(): Promise<void> {
+    if (!ArchiveApi.copiesConfigured()) return;
+    const { hour } = ArchiveApi.resetSchedule();
+    const now = Date.now();
+    const last = new Date(now);
+    last.setHours(hour, 0, 0, 0);
+    if (last.getTime() > now) last.setDate(last.getDate() - 1);
+    try {
+      await ArchiveApi.copy({ late: true, ifMissedSince: last.getTime() });
+    } catch (err) {
+      // A copy that THREW (one that merely failed to land is its own
+      // entry on the Record): loud in the log and the diagnostics.
+      console.error('[archive] the late copy failed:', err);
+      void DiagnosticApi.record({
+        path: '/platform/idea/ArchiveWarden',
+        severity: 'error',
+        message: `the late copy failed: ${err instanceof Error ? err.message : String(err)}`,
+      }).catch(() => undefined);
+    }
   }
 
   /** The instant the next run fires, or null when none is scheduled. */
@@ -127,8 +156,24 @@ export default class ArchiveWarden extends ArchiveWardenBase {
     });
   }
 
-  /** The copy (W2), then the reset in its mode. */
+  /**
+   * The copy, then the reset in its mode (D9). The copy runs every night,
+   * armed or not; a copy that throws is logged and the reset still runs —
+   * the reset never touches what the copy protects.
+   */
   private async copyThenReset(): Promise<void> {
+    try {
+      await ArchiveApi.copy();
+    } catch (err) {
+      // A copy that THREW (one that merely failed to land is its own
+      // entry on the Record): loud in the log and the diagnostics.
+      console.error('[archive] the nightly copy failed:', err);
+      void DiagnosticApi.record({
+        path: '/platform/idea/ArchiveWarden',
+        severity: 'error',
+        message: `the nightly copy failed: ${err instanceof Error ? err.message : String(err)}`,
+      }).catch(() => undefined);
+    }
     const { mode } = ArchiveApi.resetSchedule();
     if (mode === 'off') return;
     await RecordApi.wipe({ dryRun: mode !== 'enforce' });

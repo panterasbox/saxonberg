@@ -22,6 +22,8 @@ import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
 import { ArchiveLogic } from '../platform/idea/api/ArchiveLogic';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Refusal } from '../lib/errors';
 import type { ArchiveEventFields } from '../lib/archive/ArchiveEvent';
 
@@ -119,6 +121,21 @@ export class ArchiveApi {
    */
   static setReset(mode: string, reason: string, hour?: string): Promise<ArchiveResetAnswer> {
     return logic().setReset(mode, reason, hour);
+  }
+
+  /**
+   * ⭐ The nightly copy (D6, D9–D11): every durable collection, the
+   * character records narrowed to what endures, sealed to the Archivist's
+   * public key, written to the box (the newest fourteen kept) and pushed to
+   * the archive repo, and recorded as a `copy` act — a failure too, with
+   * its code and where it landed. `late` marks a copy made at boot for a
+   * night the server missed; with `ifMissedSince`, nothing is copied unless
+   * the newest copy is older than that instant (a fresh database has
+   * missed nothing). Null when nothing was copied. The warden's alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/ArchiveWarden'))
+  static copy(opts?: { late?: boolean; ifMissedSince?: number }): Promise<ArchiveAct | null> {
+    return logic().copy(opts);
   }
 
   /**

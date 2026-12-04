@@ -54,6 +54,7 @@ import ShipRegister from '../ShipRegister';
 import Ship from '../Ship';
 import ExpanseNode from '../ExpanseNode';
 import { Expanse } from '../../../lib/expanse/Expanse';
+import type ArchiveWarden from '../ArchiveWarden';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { FramePos } from '../../../lib/expanse/Frame';
 import {
@@ -449,6 +450,14 @@ export class TestHarnessLogic extends ApiLogic {
       own: ms2,
       now: place.gravityNow().rawValue(),
     };
+  }
+
+  /** See {@link TestHarnessApi.stageArchiveNight}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async stageArchiveNight(): Promise<void> {
+    const warden = StuffApi.findByTemplatePath<ArchiveWarden>('/platform/idea/ArchiveWarden');
+    if (!warden) throw new Error('testharness archive-night: the ArchiveWarden is not standing in this world');
+    await warden.runNight();
   }
 
   /**

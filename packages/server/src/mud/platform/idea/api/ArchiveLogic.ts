@@ -1,7 +1,15 @@
 // ArchiveLogic — the hot-reloadable logic singleton behind ArchiveApi.
 // (Doc comment on the class so @internal lands on the reflection.)
 
+import { mkdirSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import * as path from 'node:path';
+import { simpleGit } from 'simple-git';
+import { RecordCopy, type CopiedCollections } from '../../../../backend/RecordCopy';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
+import { RESET_DISPOSITIONS } from '../../../lib/persistence/ResetPolicy';
+import type { Collections } from '../../../lib/persistence/Collections';
+import { PersistApi } from '../../../api/persist';
+import { PersistableApi } from '../../../api/persistable';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -11,6 +19,7 @@ import { StuffApi } from '../../../api/stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { Refusal } from '../../../lib/errors';
 import ArchiveEvent, {
+  type ArchiveCopyFailure,
   type ArchiveCopyFacts,
   type ArchiveDrillFacts,
   type ArchiveEventFields,
@@ -164,6 +173,46 @@ export class ArchiveLogic extends ApiLogic {
     return { ok: true, mode: set.mode, hour: set.hour, next: set.next };
   }
 
+  /** See {@link ArchiveApi.copy}. */
+  @CallSecurity(ArchiveApiCallers)
+  public async copy(opts: { late?: boolean; ifMissedSince?: number } = {}): Promise<ArchiveAct | null> {
+    if (!copiesConfigured()) {
+      console.warn('[archive] no copy tonight: ARCHIVE_RECIPIENT and ARCHIVE_DIR are not both set on this server');
+      return null;
+    }
+    if (opts.ifMissedSince !== undefined) {
+      // ⭐ A night is MISSED only by a server that copied before (D24): a
+      // fresh database has missed nothing, and its first copy is the hour's.
+      const last = await ArchiveEvent.newestOf('copy');
+      if (!last || last.at >= opts.ifMissedSince) return null;
+    }
+    const takenAt = Date.now();
+    const { collections, identities, standing } = await readDurableSet();
+    const sealed = await RecordCopy.seal(collections, process.env.ARCHIVE_RECIPIENT!, takenAt);
+    const dir = process.env.ARCHIVE_DIR!;
+    const box = writeToBox(dir, sealed.bytes, takenAt);
+    const repo = await pushToRepo(dir, sealed.bytes, takenAt, sealed.fingerprint);
+    const failure: ArchiveCopyFailure | undefined = !box.ok ? 'box-write' : !repo.ok ? repo.failure : undefined;
+    const facts: ArchiveCopyFacts = {
+      identities,
+      standing,
+      bytes: sealed.bytes.byteLength,
+      fingerprint: sealed.fingerprint,
+      box: box.ok,
+      repo: repo.ok,
+      ...(failure ? { failure } : {}),
+      ...(opts.late ? { late: true as const } : {}),
+    };
+    const row = ArchiveEvent.of({ at: takenAt, kind: 'copy', outcome: failure ? 'failed' : 'ok', facts });
+    await row.save();
+    console.warn(
+      `[archive] copy ${failure ? `FAILED (${failure})` : 'made'}${opts.late ? ' (late)' : ''}: ` +
+        `${identities} identities, ${standing} standing entries, ${facts.bytes} bytes, ${sealed.fingerprint} ` +
+        `· box ${box.ok ? 'yes' : 'no'} · repo ${repo.ok ? 'yes' : 'no'}`,
+    );
+    return actOf(row);
+  }
+
   /** See {@link ArchiveApi.copiesConfigured}. */
   @CallSecurity(ArchiveApiCallers)
   public copiesConfigured(): boolean {
@@ -174,6 +223,118 @@ export class ArchiveLogic extends ApiLogic {
   @CallSecurity(ArchiveApiCallers)
   public resetSchedule(): { mode: ArchiveResetMode; hour: number } {
     return { mode: storedMode(), hour: storedHour() };
+  }
+}
+
+/** How many nightly copies the box keeps. */
+const BOX_COPIES = 14;
+
+/**
+ * Every durable collection's rows (D3): whole, except a collection with
+ * `only`, whose rows are the character records narrowed to what endures —
+ * so a copy never holds goods.
+ */
+async function readDurableSet(): Promise<{ collections: CopiedCollections; identities: number; standing: number }> {
+  const collections: CopiedCollections = {};
+  let identities = 0;
+  let standing = 0;
+  for (const name of Object.keys(RESET_DISPOSITIONS) as Collections[]) {
+    const d = RESET_DISPOSITIONS[name];
+    if (d.verb !== 'durable') continue;
+    let rows: Array<Record<string, unknown>>;
+    if (d.only) {
+      const { AVATAR_DURABLE_FIELDS } = await import('../../../lib/character/Avatar');
+      rows = (await PersistableApi.projectRecords(AVATAR_IDENTITY_PREFIX, AVATAR_DURABLE_FIELDS)).map((r) => ({ ...r }));
+    } else {
+      rows = await PersistApi.find(name, {});
+    }
+    collections[name] = rows;
+    if (d.tally === 'identities') identities += rows.length;
+    if (d.tally === 'standing') standing += rows.length;
+  }
+  return { collections, identities, standing };
+}
+
+/** `record-2026-12-04`, in the server's local date. */
+function dayOf(at: number): string {
+  const d = new Date(at);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Write the copy to `<dir>/copies/record-<date>.age` and keep the newest fourteen (D11). */
+function writeToBox(dir: string, bytes: Uint8Array, at: number): { ok: boolean } {
+  try {
+    const copies = path.join(dir, 'copies');
+    mkdirSync(copies, { recursive: true });
+    writeFileSync(path.join(copies, `record-${dayOf(at)}.age`), bytes);
+    const files = readdirSync(copies)
+      .filter((f) => /^record-\d{4}-\d{2}-\d{2}\.age$/.test(f))
+      .sort();
+    for (const old of files.slice(0, Math.max(0, files.length - BOX_COPIES))) {
+      rmSync(path.join(copies, old));
+    }
+    return { ok: true };
+  } catch (err) {
+    console.error('[archive] the box would not take the copy:', err instanceof Error ? err.message : String(err));
+    return { ok: false };
+  }
+}
+
+/** The archive repo's push credential. Read only here; never logged. */
+function pushToken(): string | undefined {
+  const t = process.env.ARCHIVE_PUSH_TOKEN;
+  return t && t.length > 0 ? t : undefined;
+}
+
+/** Strip the push token from any string before it can surface. */
+function sanitize(message: string): string {
+  const t = pushToken();
+  return t ? message.split(t).join('***') : message;
+}
+
+/** `-c` options every git call here carries: the token as a header, never in a URL; the Record as author. */
+function gitOptions(): string[] {
+  const token = pushToken();
+  return [
+    ...(token ? ['-c', `http.extraHeader=AUTHORIZATION: bearer ${token}`] : []),
+    '-c', 'user.name=The Record',
+    '-c', 'user.email=record@saxonberg.invalid',
+    '-c', 'commit.gpgsign=false',
+  ];
+}
+
+/**
+ * Overwrite `record.age` in the archive repo's clone, commit it and push
+ * (D11). The repo's history is the restore points. A refusal or an
+ * unreachable remote is caught and coded; the box copy stands either way.
+ */
+async function pushToRepo(
+  dir: string,
+  bytes: Uint8Array,
+  at: number,
+  fingerprint: string,
+): Promise<{ ok: true } | { ok: false; failure: ArchiveCopyFailure }> {
+  const url = process.env.ARCHIVE_REPO_URL;
+  if (!url) return { ok: false, failure: 'not-configured' };
+  const clone = path.join(dir, 'repo');
+  try {
+    if (!existsSync(path.join(clone, '.git'))) {
+      mkdirSync(dir, { recursive: true });
+      await simpleGit(dir).raw([...gitOptions(), 'clone', url, 'repo']);
+    }
+    const git = simpleGit(clone);
+    // Only this server writes the archive repo, so its clone is never behind:
+    // a failed night's commit is pushed with the next one.
+    writeFileSync(path.join(clone, 'record.age'), bytes);
+    await git.raw(['add', 'record.age']);
+    await git.raw([...gitOptions(), 'commit', '--allow-empty', '-m', `copy ${dayOf(at)} ${fingerprint}`]);
+    await git.raw([...gitOptions(), 'push', 'origin', 'HEAD:refs/heads/main']);
+    return { ok: true };
+  } catch (err) {
+    const message = sanitize(err instanceof Error ? err.message : String(err));
+    console.error('[archive] the archive repo did not take the copy:', message);
+    const refused = /reject|denied|forbidden|403|401|protected|non-fast-forward/i.test(message);
+    return { ok: false, failure: refused ? 'repo-refused' : 'repo-unreachable' };
   }
 }
 
