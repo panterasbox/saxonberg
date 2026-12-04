@@ -371,3 +371,54 @@ describe("a vanishing load", () => {
     }
   });
 });
+
+describe("a big body sheds by its skin", () => {
+  beforeEach(async () => {
+    await standShippedConditions();
+    installV1QuantityMarshallers();
+    WorldClockApi._resetForTesting();
+    real = 100000;
+    WorldClockApi._setNowProviderForTesting(() => real);
+  });
+  afterEach(() => WorldClockApi._resetForTesting());
+
+  /** A body of `kg` in `clo` (a coat, here) at `ambientK`. */
+  function coated(kg: number, clo: number, ambientK: number): RegBody {
+    class Coated extends Creature {
+      static _mixinName: string = 'CoatedTestCreature';
+      override bodyInsulation(): Quantity<'clo'> {
+        return Quantity.of(clo, 'clo');
+      }
+    }
+    return makeStuff(() => {
+      const c = new Coated() as unknown as RegBody;
+      c.setMass(Quantity.of(kg, 'kg'));
+      c.setEffectiveAmbientK(ambientK);
+      c.setCachedHumidity(30);
+      return c;
+    }) as RegBody;
+  }
+
+  /**
+   * ⭐ Found by the organism-sleep drive: the testbed's draft horse (650 kg,
+   * a winter coat) stood a fortnight in a 20 °C yard and died of
+   * hyperthermia, because the sweat it could shed was a PERSON's 400 W
+   * whatever the body — its resting heat is four times a person's, its
+   * skin four times as large, its sweat the same as yours. What a body
+   * sheds goes with its skin.
+   */
+  it("⭐ a coated 650 kg body holds its setpoint in a mild yard", () => {
+    const c = coated(650, 3.5, 293);
+    c.reconcileThermalRegulation();
+    advance(c, 2 * 86_400, 3_600);
+    expect(core(c)).toBeLessThan(THERMAL_DEFAULTS.SETPOINT_K + THERMAL_DEFAULTS.HYPERTHERMIA_ONSET_K);
+  });
+
+  it("…and a 70 kg person sheds exactly what she did", () => {
+    const c = person();
+    c.reconcileThermalRegulation();
+    c.absorbHeatLoad(1_000_000, 600);
+    // 400 W for 600 s, undamped (she wears nothing): 240 kJ shed of 1 MJ.
+    expect(c.heatLoadJ).toBeCloseTo(1_000_000 - 400 * 600, -3);
+  });
+});

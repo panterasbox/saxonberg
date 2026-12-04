@@ -340,15 +340,27 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       if (kept > 0) this.setCore(this.readCore() + kept / this.bodyHeatCapacityJPerK());
     }
 
+    /**
+     * ⭐ The most this body can sweat off, W, in `clo` of insulation: a
+     * person's `HEAT_SHED_W` scaled by its skin (area ∝ mass^⅔, the budget's
+     * own `A`), then damped by what it wears. Found by the organism-sleep
+     * drive: a draft horse shed a person's 400 W against four times a
+     * person's resting heat, and a mild yard cooked it.
+     */
+    private heatShedCapW(clo: number): number {
+      const D = THERMAL_DEFAULTS;
+      const mass = this.bodyHeatCapacityJPerK() / D.DEFAULT_SPECIFIC_HEAT;
+      const skin = Math.pow(Math.max(0, mass) / D.HEAT_SHED_REFERENCE_KG, 2 / 3);
+      return D.HEAT_SHED_W * skin * (D.SHED_BODY_CLO / (D.SHED_BODY_CLO + Math.max(0, clo)));
+    }
+
     /** What `overS` seconds of sweating sheds of `joules`, paid in water. */
     private shedWhileWorking(joules: number, overS: number): number {
       const host = this.regHost;
       const D = THERMAL_DEFAULTS;
       const wetBulb = this.wetBulbK(this.effectiveAmbientK, this.cachedHumidity);
       if (wetBulb > D.WET_BULB_CEILING_K) return 0;
-      const clo = this.wornClo();
-      const damping = D.SHED_BODY_CLO / (D.SHED_BODY_CLO + Math.max(0, clo));
-      const capacity = D.HEAT_SHED_W * damping * overS;
+      const capacity = this.heatShedCapW(this.wornClo()) * overS;
       // The water it costs, on the slice's scale; a body runs out of sweat.
       const perJ = D.HEAT_SPEND_PER_DEGREE / this.bodyHeatCapacityJPerK();
       const water = this.reserveCurrent("hydration");
@@ -907,7 +919,7 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
       const gCold = set > airK && needCold > 0 ? needCold / (set - airK) : A / (rCa + rTissueMin);
       const gWarm = A / (rCa + rTissueMin);
       const wetBulb = this.wetBulbK(airK, this.cachedHumidity);
-      const sweatCapW = wetBulb > D.WET_BULB_CEILING_K ? 0 : D.HEAT_SHED_W * (D.SHED_BODY_CLO / (D.SHED_BODY_CLO + clo));
+      const sweatCapW = wetBulb > D.WET_BULB_CEILING_K ? 0 : this.heatShedCapW(clo);
       return {
         A, C, airK, set, passive, M, usable, needCold, needWarm, gCold, gWarm,
         sMaxW: (D.COLD_SPEND_MAX_BASAL_MULT - 1) * metRest,

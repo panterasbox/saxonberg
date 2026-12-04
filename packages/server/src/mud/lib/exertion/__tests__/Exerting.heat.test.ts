@@ -90,8 +90,10 @@ describe("exertion is heat", () => {
     c.exert({ durationS: 60, powerW: 600 });
     // 600 × 60 × (1 − 0.25) = 27 kJ made; a bare body sweats off 400 W × 60 s
     // = 24 kJ while it works, and carries 3 kJ (the ceramics drive, run 23:
-    // a long act's whole heat used to land at once).
-    expect(c.heatLoadJ).toBeCloseTo(27_000 - 400 * 60, 0);
+    // a long act's whole heat used to land at once). ⭐ The 400 W is a 70 kg
+    // person's; a body sheds by its skin, (mass / 70)^⅔ of it (organism-sleep).
+    const skin = Math.pow(c.getMass().rawValue() / 70, 2 / 3);
+    expect(c.heatLoadJ).toBeCloseTo(27_000 - 400 * skin * 60, 0);
   });
 
   it("⭐⭐ the same shift in a coat sheds slower and costs more water", () => {

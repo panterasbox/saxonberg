@@ -228,6 +228,15 @@ export const THERMAL_DEFAULTS = {
    */
   HEAT_SHED_W: 400,
   /**
+   * The body `HEAT_SHED_W` is a person's figure for, kg. A body sheds by
+   * its skin, so another body's capacity scales by `(mass / this)^⅔` — the
+   * budget's own surface law (`A = 0.1·m^⅔`). A 70 kg person sheds exactly
+   * 400 W; a draft horse about four times that (organism-sleep, found by
+   * its drive: a horse that shed a person's 400 W died of the heat in a
+   * mild yard).
+   */
+  HEAT_SHED_REFERENCE_KG: 70,
+  /**
    * ⭐⭐ **Clothing slows shedding.** The body's own resistance to heat
    * loss — tissue plus the boundary layer of air on bare skin — in clo,
    * so that worn insulation scales the shed rate as

@@ -181,10 +181,19 @@ async function rouse(path: string): Promise<void> {
   if (await asleep(path)) await ev(`${byPath(path)}.wake('self')`);
 }
 
-/** Moderation's first-hour bucket would gate a fresh character's shout (the sleep drive's precedent). */
-const AUTOMOD: Array<[string, string, string]> = [
+/**
+ * The realm's dials the drive widens for its run, and restores: `[key, wide, seed]`.
+ * Moderation's first-hour bucket would gate a fresh character's shout (the
+ * sleep drive's precedent). ⭐ And the unpaid stand (found by run 17): the
+ * testbed venue pays four hands round the clock out of an account nobody
+ * fills, so a fortnight of clock jumps leaves their wages on the book, and
+ * after three game days unpaid the clerk walks off the job — her record is
+ * `quit` and the roster never puts her back. This drive is not about wages.
+ */
+const DIALS: Array<[string, string, string]> = [
   ['moderation.automod.newAccount.burst', '100', '3'],
   ['moderation.automod.newAccount.perMinute', '100', '4'],
+  ['employment.unpaidStandGameDays', '365', '3'],
 ];
 
 beforeAll(async () => {
@@ -193,7 +202,7 @@ beforeAll(async () => {
   await wiz.drainProse();
   const founder = await Session.open('founder', { startLocation: HALL, wizard: true });
   try {
-    for (const [key, wide] of AUTOMOD) expectOk(await founder.cmd(`config ${key} ${wide}`));
+    for (const [key, wide] of DIALS) expectOk(await founder.cmd(`config ${key} ${wide}`));
   } finally {
     founder.close();
   }
@@ -206,7 +215,7 @@ afterAll(async () => {
   await wiz?.cmd(`testharness air-unpin --at ${SHAFT_HEAD}`).catch(() => undefined);
   const founder = await Session.open('founder', { startLocation: HALL, wizard: true }).catch(() => null);
   if (founder) {
-    for (const [key, , seed] of AUTOMOD) await founder.cmd(`config ${key} ${seed}`).catch(() => undefined);
+    for (const [key, , seed] of DIALS) await founder.cmd(`config ${key} ${seed}`).catch(() => undefined);
     founder.close();
   }
   for (const s of opened) s.close();
