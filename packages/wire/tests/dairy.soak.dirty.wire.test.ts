@@ -629,9 +629,13 @@ suite('12–15. the curd has set; the whey starts the next batch; the hoop makes
 
   it('⭐⭐ `pour vat into hoop`; `put stone on hoop`; it draws down; a WHEEL', async () => {
     await doing(k, 'pour vat into hoop');
+    // ⚠ The press stone takes both hands (size and carrying, !576): the
+    // pail goes down first, the game's own advice, and comes back after.
+    await doing(k, 'drop me:i:pail');
     await doing(k, 'get stone');
     const stone = await doing(k, 'put stone on hoop');
     expect(stone).toMatch(/stone/i);
+    await doing(k, 'get pail');
     const filled = await read(k, 'look hoop');
     note(`look hoop (filled) → ${filled}`);
     // Out of the hoop the moment it has set — the same reason.
@@ -967,6 +971,7 @@ suite('22–23. an unwashed hand, raw milk, and a stranger who drinks it', () =>
     // nothing soiled the hands). So one cow at a time — two drafted make
     // `milk cow` ask which — each let stand nine hours before she is
     // milked. Bounded: the herd's other heads, not 2 (rested in step 26).
+    await daylight();
     let me = await read(k, 'look me');
     for (const cow of [1, 5, 0, 4]) {
       if (/hands are filthy/i.test(me)) break;
@@ -975,6 +980,8 @@ suite('22–23. an unwashed hand, raw milk, and a stranger who drinks it', () =>
       await act(k, 'milk cow into me:i:pail');
       await doing(k, 'return cow');
       await emptyPail();
+      // A body reads only by day: at night `look me` is "someone".
+      await daylight();
       me = await read(k, 'look me');
     }
     note(`look me (hands, before the milking) → ${me}`);
