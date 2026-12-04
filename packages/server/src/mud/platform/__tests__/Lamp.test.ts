@@ -37,6 +37,13 @@ import { fileURLToPath } from "url";
 import YAML from "yaml";
 import Location from "../../lib/place/Location";
 import Oil from "../idea/material/Oil";
+import Good from "../../lib/stuff/Good";
+import { HasInteractiveMixin } from "../../lib/connection/HasInteractive";
+import type { HasInteractive } from "../../lib/connection/HasInteractive";
+import type { User } from "../../lib/identity/User";
+import { ContainmentApi } from "../../api/containment";
+import { FireApi } from "../../api/fire";
+import { ConnectionManager } from "../../../backend/ConnectionManager";
 
 const SCALE = 12;
 let real = 0;
@@ -200,6 +207,11 @@ describe("Lamp — a small furnace with a light on it", () => {
  * Built from the commons storm lantern's own row (`/stuff/thing/fixture/
  * storm-lantern` over the `/stuff/thing/lantern` kind), read off the YAML.
  */
+/** Somebody in the room — the fire tick runs only where a person is. */
+class LampWatcher extends HasInteractiveMixin(Good) {
+  static _mixinName = "LampWatcher";
+}
+
 describe("a hung lantern burns oil", () => {
   const CONTENT = fileURLToPath(new URL("../../../../../content/generic-objects/content/stuff/thing/", import.meta.url));
   const yaml = (rel: string): { data: Record<string, unknown> } =>
@@ -222,8 +234,17 @@ describe("a hung lantern burns oil", () => {
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
+    ConnectionManager.get().clearAll();
     StuffApi.clearAll();
   });
+
+  /** Put a person in `room`, so the presence-gated fire tick visits it. */
+  async function watch(): Promise<void> {
+    const occ = makeStuff(() => new LampWatcher());
+    await ContainmentApi.move(occ, room);
+    const interactive = await ConnectionManager.get().createInteractive("lamp-sock", "lamp-sess", { _id: "lamp-watcher" } as unknown as User);
+    interactive.setHolder(occ as unknown as HasInteractive & Stuff);
+  }
 
   /** The storm lantern as its row ships it: full of lamp oil, lit, hung in `room`. */
   function hungLantern(): Lamp {
@@ -304,5 +325,19 @@ describe("a hung lantern burns oil", () => {
     expect(relit.lit, String(relit.reason)).toBe(true);
     expect(l.isLit()).toBe(true);
     expect(l.getEmittedFlux().rawValue()).toBeGreaterThan(0);
+  });
+
+  it("⭐⭐ watched, it burns down on the fire tick — nobody has to feel it (thing-rows drive, step 6)", async () => {
+    // Every read that lights a room holds the world still and spends no
+    // fuel, and a hung lantern is not in the room's contents: until the tick
+    // brought hung burners current, a lantern people worked by never drained.
+    const l = hungLantern();
+    await watch();
+    FireApi.onFireTick(); // the clock stamp
+    const full = l.fuelRemaining();
+    advance(3600);
+    FireApi.onFireTick();
+    expect(l.isLit()).toBe(true);
+    expect(l.fuelRemaining()).toBeLessThan(full);
   });
 });

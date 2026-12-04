@@ -431,6 +431,20 @@ function advanceFireInRoom(room: Stuff & Container): void {
   // the oxygen leg reads on the next tick, which is what closes the
   // loop: the fire fills the room, the room starves the fire.
   const tickS = dial(AppSettingKeys.fireTickIntervalSeconds, 30);
+  // ⭐⭐ A watched fire BURNS (thing-rows drive, step 6). A burner's fuel is
+  // reconcile-on-read, and the reads that light a room — every
+  // `analyze light`, every look — run with the world held still, so they
+  // never spend a gram; a hung lantern is a fixture, not in `getContents()`,
+  // so nothing else read it either. The silk house's lantern sat full and
+  // lit through a night of people working by it. Each tick brings every lit
+  // burner in an occupied scope current — standing or hung — so it drains
+  // while somebody is there to see it, and goes out when its fuel does.
+  const hung = MixinApi.isAdornable(room) ? room.getFixtures() : [];
+  for (const occ of [...room.getContents(), ...hung]) {
+    const s = occ as unknown as Stuff;
+    if (s.isDestroyed() || !MixinApi.isBurner(s)) continue;
+    if (s.isLit()) s.reconcileBurnerFuel();
+  }
   for (const occ of room.getContents()) {
     const s = occ as unknown as Stuff;
     if (s.isDestroyed() || !MixinApi.isBurner(s)) continue;
