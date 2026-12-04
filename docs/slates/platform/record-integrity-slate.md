@@ -325,7 +325,7 @@ watchers*: everyone else.
   ([separation-of-powers-slate](../society/separation-of-powers-slate.md) § 7l) and
   is designed with the chain from the start.
 
-## ⭐⭐⭐ The Keeper of the Record — survival, and who answers for it (2026-12-04) **[DESIGNING — the owner]**
+## ⭐⭐⭐ The Archivist — survival, and who answers for it (2026-12-04) **[DESIGNING — the owner]**
 
 Out of the durable-record conversation, before beta capital standing is first minted (go-live § 8, build 0b). The
 owner: *"if we're gonna start keeping backups, that actually is a much bigger governance conversation … the idea of
@@ -338,14 +338,18 @@ and *operated by the executive*.
 **Ruled so far:**
 
 1. **The Record gets an office** — the owner: *"we want an accountability trail so that means an office."* The name is
-   already in Art. I §6 (*"the integrity of the record is independent of its keeper"*): the **Keeper of the Record**.
-2. **The Record runs on its own; the Keeper answers for it.** The owner: *"I want someone accountable for the record
+   already in Art. I §6 (*"the integrity of the record is independent of its keeper"*): the **Archivist** (seat
+   key `archivist`). Named by the owner over *"Keeper of the Record"* (*"a terrible name"*). Not *Minister of the
+   Archive*: a Minister serves the Prime Minister's government (Finance, Trade), while the institutions that stand
+   apart carry their own titles (the Governor of the Central Bank, the Registrar of Corporations). The Archivist is one
+   of those.
+2. **The Record runs on its own; the Archivist answers for it.** The owner: *"I want someone accountable for the record
    operating independently. that doesn't mean they need to oversee every little backup and log."*
    - Copies, anchoring, and each institution writing its own log are **mechanical**; no one's hand is on the
      day-to-day.
-   - The Keeper answers for the Record **working** (copies landing, drills passing, the Record verifying) and acts
+   - The Archivist answers for the Record **working** (copies landing, drills passing, the Record verifying) and acts
      only on the rare and consequential: a restore, a key rotation, a response to a failure.
-   - Every act is an entry on the Record under the Keeper's name. The Keeper never **authors** another
+   - Every act is an entry on the Record under the Archivist's name. The Archivist never **authors** another
      institution's entries: the bank, moderation and the court write their own.
 3. **Independent like the central bank** — the owner: *"independent like the CB is independent."* That is § 7g's
    ruling applied to the Record:
@@ -353,7 +357,7 @@ and *operated by the executive*.
    - every act a tool bounded by the rule and logged with its authority;
    - an act outside the rule a **removable offense with the evidence attached**.
    - ⚠ Consequence: arming the nightly reset (today a setting only the Prime Minister may change, `config`, tier B)
-     is an act on the Record, so it moves under the Keeper and the rule.
+     is an act on the Record, so it moves under the Archivist and the rule.
 
 **What survives today (surveyed 2026-12-04):** nothing. The live database is a free Atlas M0, which has no managed
 backups, and there is no export tooling anywhere. Every collection that makes a person is `reset: wipe`: the account,
@@ -390,20 +394,20 @@ off the box, by the owner's ruling.
    founder. Removal for an act outside the rule follows the central bank's rule, with the evidence attached. The
    elections and no-confidence that would remove either are the deferred governance build. *Lens 7:* the owner's
    "independent like the CB" is the whole instruction; one mechanism, not two.
-6. **The keys.** The export's encryption key and the private repo are the Keeper's. While the seat falls to the
+6. **The keys.** The export's encryption key and the private repo are the Archivist's. While the seat falls to the
    founder by default, they are the founder's. `TOKEN_ENC_KEY` stays a deployment secret, exactly as today. A restore
    needs both, which is stated wherever the drill result is posted. *Lens 7:* say who can read the copy.
 7. **Verification without reading.** The copy holds identities, so it is never published (transcripts-are-private:
-   what is about a person is shown to that person). What members verify is the Keeper's **acts**: each export, drill
+   what is about a person is shown to that person). What members verify is the Archivist's **acts**: each export, drill
    and restore is an entry on the Record, with the export's size and fingerprint. Record-integrity's anchoring (the
    rest of this slate) is the later, stronger answer. *Lens 4, decided by Art. VII §4:* "integrity is provable
    without disclosure".
 8. **The real pen, stated honestly.** Whoever holds the Atlas and AWS credentials can copy, restore or erase any of
-   this whatever the offices say, and today that is the founder alone. The Keeper is a proxy for that pen (power is
+   this whatever the offices say, and today that is the founder alone. The Archivist is a proxy for that pen (power is
    write access); the seat's description says so, and says the pen moves when the credentials do. *Lens 7.*
 
 Nothing above is a lens-4 fork the owner must still rule on. The narrow build (identities and standing durable, the
-nightly export, the drill, the Keeper seat with its acts on the Record) goes to requirements.
+nightly export, the drill, the Archivist seat with its acts on the Record) goes to requirements.
 
 ## Reuse ledger for the plan (durable record, 2026-12-04)
 

@@ -9,14 +9,14 @@ mechanism changes:** the nightly reset stops wiping the durable set, so the plan
 Before the platform mints beta capital standing, the record of who people are and what standing they have accrued has
 to survive a lost database. Today nothing does. The live world runs on a free Atlas M0, which has no backups. No export
 tooling exists anywhere. Every collection that makes up a person is wiped by the nightly reset by design. This build
-makes that minimum **durable** and puts it in the hands of an office that answers for it, the **Keeper of the Record**,
-independent the way the central bank is. Design and rulings: [record-integrity-slate § The Keeper of the
+makes that minimum **durable** and puts it in the hands of an office that answers for it, the **Archivist**,
+independent the way the central bank is. Design and rulings: [record-integrity-slate § The Archivist of the
 Record](../slates/platform/record-integrity-slate.md). Reuse ledger: same slate, *Reuse ledger for the plan*.
 
 ## What already exists
 
 - **The Record as a concept.** Art. VII of the draft constitution is the archive: operated by the executive, its
-  integrity independent of its operator, *replicated*. Art. I §6 names its **keeper**. measurement.md A2: the ledgers
+  integrity independent of its operator, *replicated*. Art. I §6 names its keeper, here the **Archivist**. measurement.md A2: the ledgers
   are append-only. record-integrity-slate designs tamper-evidence (unbuilt).
 - **The nightly reset.** Every collection states a reset rule, `wipe` or `keep`. A warden arms the reset from three
   settings that the Prime Minister alone may change (`config`). Every identity and standing collection says `wipe`.
@@ -33,7 +33,7 @@ Record](../slates/platform/record-integrity-slate.md). Reuse ledger: same slate,
   rehearsed restore and kept any copy on the box; this build sends an encrypted copy off-box too, by the owner's ruling.
 
 Therefore what is genuinely new here is: a **durable set** that no reset touches, a **nightly encrypted export** of
-only that set to two places, a **restore** that repairs a loss and a **drill** that proves it, and the **Keeper of the
+only that set to two places, a **restore** that repairs a loss and a **drill** that proves it, and the **Archivist of the
 Record**, whose every act is an entry anyone can read.
 
 ## Goals
@@ -43,7 +43,7 @@ Record**, whose every act is an entry anyone can read.
   on the box.
 - After a total loss, the durable set is restored, the world rebuilds from git, and a player logs back in to their own
   character with their standing intact.
-- The Keeper of the Record answers for all of this, and every export, drill, restore and reset arming is an entry any
+- The Archivist answers for all of this, and every export, drill, restore and reset arming is an entry any
   member can read.
 - Build 0b's capital ledger is durable from its first entry, with no further work.
 
@@ -54,7 +54,7 @@ Record**, whose every act is an entry anyone can read.
   deliberately. Content rebuilds from git, and the owner limited the set. ⚠ Money is **not** in the set: zorkmids are
   in-world state and reset with the world. Standing is what endures.
 - **A paid database tier or managed backups** → nowhere, deliberately (the owner: pay nothing).
-- **Elections and no-confidence to remove the Keeper** → the deferred governance build, where they arrive for every seat.
+- **Elections and no-confidence to remove the Archivist** → the deferred governance build, where they arrive for every seat.
 - **Restoring an individual player's record on request** → nowhere. A restore repairs a loss; it is not a service.
 
 ## Placement
@@ -66,8 +66,8 @@ collection's own rule; no code.
 ## Collisions
 
 - **The nightly reset** keeps running and keeps wiping everything outside the set.
-- **The Prime Minister** loses the reset switch to the Keeper. The reset settings move from `config` to `archive`.
-- **The founder default:** the Keeper seat falls to the founder until it is filled, like every executive seat.
+- **The Prime Minister** loses the reset switch to the Archivist. The reset settings move from `config` to `archive`.
+- **The founder default:** the Archivist seat falls to the founder until it is filled, like every executive seat.
 - **build-4's court** adds kept collections (the docket, polls, ballots). They are kept, and outside the durable set.
 - **live-instance-testing-slate § 8** ("never pushed anywhere") is reversed for the encrypted copy.
 - **"Nothing is ever migrated."** It still holds for everything else. The durable set is the first data that is never
@@ -79,13 +79,13 @@ collection's own rule; no code.
 
 | command | what it does |
 |---|---|
-| `archive` | The Record's dashboard, readable by anyone. The Keeper (who holds the seat). The last export (when, size, fingerprint, both copies landed or not). The last drill (when, passed or failed). The reset (off, dry-run or armed, and when it next runs). The Keeper's last few acts. |
+| `archive` | The Record's dashboard, readable by anyone. The Archivist (who holds the seat). The last export (when, size, fingerprint, both copies landed or not). The last drill (when, passed or failed). The reset (off, dry-run or armed, and when it next runs). The Archivist's last few acts. |
 | `archive log` | Every act on the Record, newest first: exports, drills, restores, reset changes, each with who and why. |
-| `archive reset <off\|dry-run\|enforce> "<reason>"` | **Keeper only.** Arms or disarms the nightly reset. The reset never touches the durable set, whatever its mode. |
-| `office` (unchanged verb) | Lists the new seat, the Keeper of the Record, with its default holder. |
+| `archive reset <off\|dry-run\|enforce> "<reason>"` | **Archivist only.** Arms or disarms the nightly reset. The reset never touches the durable set, whatever its mode. |
+| `office` (unchanged verb) | Lists the new seat, the Archivist, with its default holder. |
 
 `config` no longer accepts the reset settings. The export, the drill and the restore run on the box, not in the game:
-the export on its own each night, the drill and the restore by whoever holds the keys (the Keeper; while the seat is
+the export on its own each night, the drill and the restore by whoever holds the keys (the Archivist; while the seat is
 the founder's, the founder). Each one writes its entry to the Record, which `archive` and `archive log` show.
 
 The command doctrine: **one view, one word** (`archive`); an institution's act is a **subcommand of its noun**
@@ -94,7 +94,7 @@ The command doctrine: **one view, one word** (`archive`); an institution's act i
 ### How a person gets the verb
 
 `archive` is **innate**: every person may read the Record, as every member may verify (Art. VII §2). `archive reset`
-works only for the Keeper. Anyone else gets the refusal below. Nothing is installed or held.
+works only for the Archivist. Anyone else gets the refusal below. Nothing is installed or held.
 
 ### The transcript
 
@@ -102,7 +102,7 @@ Anyone, on the live world:
 
 ```
 > archive
-The Record · kept by the Keeper of the Record (the founder, by default)
+The Record · kept by the Archivist (the founder, by default)
   Last copy: 03:00 today · 412 identities, 1,240 standing entries · 1.8 MB · fingerprint 9f3c…a71e
              landed in the archive repo and on the box.
   Last drill: Sunday · restored into a scratch world and read back · passed.
@@ -127,11 +127,11 @@ A failure is shown, not hidden:
   Last copy: 03:00 today · FAILED: the archive repo refused the push. Landed on the box only.
 ```
 
-Someone who isn't the Keeper:
+Someone who isn't the Archivist:
 
 ```
 > archive reset off "testing"
-Only the Keeper of the Record may arm or disarm the nightly reset.
+Only the Archivist may arm or disarm the nightly reset.
 ```
 
 A reason is required:
@@ -141,7 +141,7 @@ A reason is required:
 Say why: archive reset enforce "<reason>".
 ```
 
-`config world.reset.mode enforce` now answers: `The nightly reset is the Keeper's: archive reset.`
+`config world.reset.mode enforce` now answers: `The nightly reset is the Archivist's: archive reset.`
 
 After a restore, the log reads `restore · <what was restored> · <who> · "<the cause>"`, and the dashboard's recent acts
 lead with it until the next copy.
@@ -160,7 +160,7 @@ announced to a room or a channel.
 |---|---|
 | **the Record** | the institution: everything kept, and what `archive` shows |
 | **`archive`** | the verb, Art. VII's word for the institution |
-| **the Keeper of the Record** | the office, Art. I §6's word |
+| **the Archivist** | the office, Art. I §6's word |
 | **copy** | the nightly export, in the log (not "backup" or "dump") |
 | **drill** | the restore rehearsal |
 | **restore** | putting back records lost or damaged |
@@ -171,21 +171,21 @@ announced to a room or a channel.
 
 - **The durable set:** accounts, their logins, their characters' records, the Compact character choice, and every
   standing ledger, including build 0b's capital ledger from its first entry.
-- **The copy runs nightly at 03:00 server time**, before the reset's usual hour. The time is the grain, and the Keeper
+- **The copy runs nightly at 03:00 server time**, before the reset's usual hour. The time is the grain, and the Archivist
   may change it.
 - **The drill runs before the first live mint, then at least monthly.** `archive` shows the days since the last drill
   passed.
 - **The box keeps the last 14 nightly copies.** The repo keeps every one (its history is the restore points).
-- **The reset defaults to off** until the Keeper arms it.
+- **The reset defaults to off** until the Archivist arms it.
 
 ### Costs and who may
 
 - Free. No tier, no paid service.
 - **Anyone** may read `archive` and `archive log`.
-- **The Keeper** may arm or disarm the reset, run the drill and restore. A restore is permitted only to repair a loss
+- **The Archivist** may arm or disarm the reset, run the drill and restore. A restore is permitted only to repair a loss
   and never to undo a legitimate act. It never overwrites a newer valid record, and its cause is published.
 - **Who can read a copy:** whoever holds the copy's key and the login-token key, which today is the founder alone.
-  `archive` says so in the Keeper's line.
+  `archive` says so in the Archivist's line.
 - ⚠ **The real pen:** whoever holds the database and AWS credentials can do all of this regardless of the office. Today
   that is the founder. `help archive` states it.
 
@@ -206,7 +206,7 @@ None. `archive` is text.
 
 ## Surface decisions
 
-All recorded with their deciding lens in record-integrity-slate § The Keeper of the Record (rulings 1–8). Also decided
+All recorded with their deciding lens in record-integrity-slate § The Archivist (rulings 1–8). Also decided
 here:
 
 - **Money is not durable** (lens 2; the owner's set). Zorkmids are world state and reset with the world; standing
@@ -225,7 +225,7 @@ here:
   checks. The dashboard shows a failure plainly.
 - **2 Expression.** Authors add a durable record by stating it in their collection's rule, with no code. Everything
   else rebuilds from git.
-- **3a/3b Immersion and participation.** The Keeper is a real seat a player can one day hold, with a duty the polity
+- **3a/3b Immersion and participation.** The Archivist is a real seat a player can one day hold, with a duty the polity
   can watch. The office is honest that today it is a proxy.
 - **4 Values.** What endures is a person and their standing, not their purse. A restore repairs and never rewrites. The
   copy is private because it is about people. What members verify is the acts.
@@ -244,14 +244,14 @@ On a fresh test world, unless marked.
 1. **instant · player.** A new player arrives, makes a character, and makes it their Compact character.
 2. **instant · staged.** Give the character standing by a staged act (a renown event), and a capital standing entry if
    build 0b has landed, else a staged standing event. `score` shows it.
-3. **instant · player.** `archive`: the Keeper line names the founder by default, and nothing has been copied yet.
-   `office` lists the Keeper of the Record.
+3. **instant · player.** `archive`: the Archivist line names the founder by default, and nothing has been copied yet.
+   `office` lists the Archivist.
 4. **short · staged.** Jump past 03:00. `archive`: last copy today, its counts (one more identity), a fingerprint, and
    both places landed. The copy file exists on the box and in the archive repo, and it is not readable without the
    key.
-5. **instant · player.** A non-Keeper runs `archive reset enforce "x"` and is refused. `config world.reset.mode
+5. **instant · player.** A non-Archivist runs `archive reset enforce "x"` and is refused. `config world.reset.mode
    enforce` is refused with the pointer to `archive`.
-6. **instant · staged.** As the Keeper: `archive reset enforce "the demo world resets nightly"`. `archive log` shows the
+6. **instant · staged.** As the Archivist: `archive reset enforce "the demo world resets nightly"`. `archive log` shows the
    act with who and why.
 7. **short · staged.** Jump past the reset's hour. The world is fresh (the character's carried goods and any money are
    gone), but the player logs in to the same character with the same name and species, still their Compact character,
@@ -262,7 +262,7 @@ On a fresh test world, unless marked.
 10. **staged.** Total loss: drop the world's database entirely. Restore the durable set from the last copy, then boot.
     The world rebuilds from git. The player logs in to their character with their standing, and `archive log` leads
     with the restore entry and its cause.
-11. **restart.** Reboot. The player's identity, standing, the Keeper's log and the reset mode read back the same.
+11. **restart.** Reboot. The player's identity, standing, the Archivist's log and the reset mode read back the same.
 12. **instant · player.** On the live world: `archive` reads truthfully: the real last copy, the real drill and the real
     reset state.
 
@@ -279,14 +279,14 @@ On a fresh test world, unless marked.
   did, or that it failed.
 - A restore from the last copy brings the player back to their own character with their standing, in a world rebuilt
   from git.
-- Only the Keeper of the Record can arm or disarm the nightly reset, with a reason, and anyone can read that they did.
+- Only the Archivist can arm or disarm the nightly reset, with a reason, and anyone can read that they did.
 - The copy cannot be read without its key, and `archive` says who holds the keys.
 - Build 0b's capital ledger is durable from its first entry.
 - It costs nothing.
 
 ## Cross-references
 
-- [record-integrity-slate](../slates/platform/record-integrity-slate.md) § The Keeper of the Record (rulings), and
+- [record-integrity-slate](../slates/platform/record-integrity-slate.md) § The Archivist (rulings), and
   its tamper-evidence design (later).
 - [go-live-slate](../slates/platform/go-live-slate.md) § 8; [giving-slate](../slates/society/giving-slate.md)
   (the ledger keep-on-reset).
