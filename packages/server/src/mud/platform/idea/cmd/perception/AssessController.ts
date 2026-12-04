@@ -123,7 +123,7 @@ export default class AssessController extends CommandController<AssessModel> {
         );
       }
       // ⭐ How tired another body looks (organism-sleep G2): the word alone,
-      // for any assessor. `Creature.sleepinessBand` reads the sleep stock
+      // for any assessor. `SleepRegulation.sleepinessBand` reads the sleep stock
       // and never an animal's metabolism. Yourself: the BODY row says it.
       const tired = isSelf ? 'none' : target.sleepinessBand();
       if (tired !== 'none') blocks.push(Mml.escape(`${target.getPresentation()} is ${tired}.`));

@@ -1006,3 +1006,22 @@ light question left for the owner, unchanged) · 3 ✅ *They are asleep … Now:
 *someone wakes.* · **5 ✅** *Now: lying on a heap of straw bedding* — awake, still in her straw, no *asleep*, at the
 look 1.5 s after the wake. Station 5's fix is `366caa90b7` (see run 22). Screenshots:
 `/tmp/claude-1000/-home-bobalu-play-saxonberg-build-3/b6d6882b-453c-41c4-81bc-b92c5578569e/scratchpad/walk2/`.
+
+## Review
+
+- **The sleep regulation moved out of `Creature` into `SleepRegulationMixin`** (`lib/sleep/SleepRegulation.ts`) on
+  owner review of !768. Why: some 500 lines of sleep logic (22 members, two persistent clock fields) had landed in
+  `Creature`, which is a composition point; a concern with its own state, clock and rules gets its own mixin, and
+  this is the sibling of `ThermalRegulationMixin`. A pure move: it composes on `Creature` directly outer of
+  `ExertingMixin`, with Exerting, the heat, the metabolism, Vitals, Reserved, Posed, Attended, Organism and Attired as
+  its base constraint (the metabolism's protected clock and rest read through the `Forkable`-shaped class type), and
+  it narrows to `Containable`/`Container` (outer) through `MixinApi`. No outer layer overrides any of its members,
+  so every override's `super` chain and order of effect are unchanged. `Creature`'s constructor still calls
+  `installSleepReserve()` after `installBiologicalReserves()` — the `Reserved` shape, since no kernel mixin takes a
+  constructor, and it keeps the reserves' listing order — and the restore install is the mixin's own `onRestored`.
+  `MixinApi.isSleepRegulation` was added for `TestHarnessLogic`. ⚠ This corrects § New substrate's *"No new mixin"*
+  and N4's *"On `Creature`"*: the build ships one new mixin, `SleepRegulationMixin`.
+- **Drive after the move (fresh database, 2026-12-04): 17 of 18.** Step 15 (*thirst still wins*) missed its 120 s
+  window, the same load-sensitive miss as run 22 (load average 9–12 during the run; wall time 2109 s). A re-probe of
+  step 15 alone from a fresh database timed out at 600 s before it staged anything, under a load average of 84 from
+  the rest of the box — inconclusive. The move changes no person's path; step 15 is owed a run on a quiet box.

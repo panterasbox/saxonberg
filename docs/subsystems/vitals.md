@@ -53,7 +53,9 @@ Stuff
 
 `Creature` (`lib/creature/Creature.ts`) is **concrete** — a bare Creature
 is a valid non-agent body (a frog, a corpse, a simple animal). It
-composes `VitalsMixin` + `ReservedMixin` + the body mixins; `Character`
+composes `VitalsMixin` + `ReservedMixin` + the body mixins — among them
+`SleepRegulationMixin` (`lib/sleep/SleepRegulation.ts`, the `sleep` stock
+on its own clock; [sleep.md](./sleep.md)) beside `ThermalRegulationMixin`; `Character`
 extends it with the agency stack. The body/agency split is **sex (body)
 vs. gender/persona (social)**: `SexedMixin` (reads species biology) is on
 Creature; `GenderedMixin` (pronouns) + `PersonaMixin` are on Character.

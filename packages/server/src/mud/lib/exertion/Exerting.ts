@@ -431,7 +431,7 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
     public sleepinessBand(): SleepinessBand {
       // The STORED level (organism-sleep D2): `getReserve` would reconcile
       // the metabolism, which an animal's read must never do. The stock is
-      // brought current by `Creature.reconcileSleep` before this runs.
+      // brought current by `SleepRegulation.reconcileSleep` before this runs.
       const me = this as unknown as Stuff;
       const r = MixinApi.isReserved(me) ? me.reserves[SLEEP_RESERVE_KEY] : undefined;
       if (!r) return 'none';

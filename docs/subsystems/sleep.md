@@ -112,19 +112,22 @@ shipped hole this build recorded and left alone.
 ## Sleep pressure
 
 The `sleep` reserve (`SLEEP_RESERVE_KEY`), 100 = fully slept, theme
-`biological`, no floor effect, is carried by **every body** — installed on
-`Creature` in the constructor and, if absent, on restore (organism-sleep
-D1): a player, a Cast member, an Extra, a beast, a kept animal, a draft
+`biological`, no floor effect, is carried by **every body** — owned by
+**`SleepRegulationMixin`** (`lib/sleep/SleepRegulation.ts`, the sibling of
+`ThermalRegulationMixin`, composed on `Creature` outer of Exerting, the
+heat, the metabolism, Vitals, Reserved, Posed and Attended), installed by
+`Creature`'s constructor through its `installSleepReserve()` and, if
+absent, on restore by the mixin's own `onRestored` (organism-sleep D1): a player, a Cast member, an Extra, a beast, a kept animal, a draft
 animal, a head of stock. A species that says `sleeps: false` (the
 construct, the shade) carries it and never reads it.
 
-The stock keeps **its own clock**, off the metabolism, `Creature.reconcileSleep`
+The stock keeps **its own clock**, off the metabolism, `SleepRegulation.reconcileSleep`
 (organism-sleep D2; integrated in closed form from `sleepStampS`, piecewise
 by the hour, reading and writing the STORED reserve). ⚠⚠ Never through
 `getReserve`/`getReserves`/`bodyState()` on an animal path: those reconcile
 the metabolism, and an unkept stray's metabolism is deliberately never
 read (pets.md § the guard) — one stray read starves it in an afternoon.
-`Creature.sleepLevelPct()` is the reconciled stored read for the harness.
+`SleepRegulation.sleepLevelPct()` is the reconciled stored read for the harness.
 
 - **awake** it drains `sleep.drainPctPerH` (3.704) × the kind's
   `drainScale` (`16 / (24 − need)`) × the circadian factor:
@@ -180,12 +183,12 @@ crepuscular active 04–08 and 16–20; the rest `none`.
 
 `SleepHabit.due(level, hour)`: in the rest phase (or with none) a body is
 due under *drowsy*; in its active phase only under *exhausted*. One rule,
-read through `Creature.sleepCall()`, for an animal and a person alike: a
+read through `SleepRegulation.sleepCall()`, for an animal and a person alike: a
 drowsy person at two in the afternoon does not go to bed; exhausted at
 noon, they do.
 
 **An animal sleeps by its body, not a brain** (D4). `sleepsOfItself()` is
-`true` on `Creature` and `false` on `Character`. A self-sleeping body
+`true` on `SleepRegulationMixin` and `false` on `Character`. A self-sleeping body
 settles inside `reconcileSleep`: awake and due → `bedDown()` +
 `beginBout()`; asleep and the bout over → `wake('self')`, or, still due,
 sleeps on (a new bout, no wake/fall-asleep pair).
@@ -195,7 +198,7 @@ sleeps on (a new bout, no wake/fall-asleep pair).
   takes it (`transferPosture`); else lies on the ground. A kind that sleeps
   standing dozes standing when only drowsy or not free, and lies down when
   weary and free. **`mayLieDown()`** says whether it is free: `false` on
-  `Creature` while it is led, and on `DraftAnimal` while hitched or
+  `SleepRegulationMixin` while it is led, and on `DraftAnimal` while hitched or
   mounted. A lying kind that may not lie stays awake (the hitched ox).
 - **The flip is an alarm** (D5): `sleepNextAtS`, armed through
   `WorldClockApi.at` (the `thermalWakeAtS` shape) — asleep, the bout's end;
@@ -288,7 +291,7 @@ is an **accessor**: *now* while connected, so every capture path records it
   cast-in-winter's walk calls after moving its clocks) does not run the
   night: the time out of the story is its night. Its clocks are already out of time (no hunger, no
   clock), so the night adds only the sleep: one step of a full night's
-  refill in a bed of its own (`Creature.sleepOffStage`, at its kind's refill scale), and it stands
+  refill in a bed of its own (`SleepRegulation.sleepOffStage`, at its kind's refill scale), and it stands
   where it came back. ⚠ One step, not a night of slices: every NPC back on
   shift in a clock jump pays it (the finalize drive wedged a world on 480
   slices each).

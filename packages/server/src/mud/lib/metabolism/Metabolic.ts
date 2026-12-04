@@ -843,7 +843,7 @@ export function MetabolicMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /**
      * A slice slept counts toward the night's sweat (sleep D10). The stock
-     * itself keeps its own clock (`Creature.reconcileSleep`, organism-sleep
+     * itself keeps its own clock (`SleepRegulation.reconcileSleep`, organism-sleep
      * D2); this only notes that the slice was spent asleep.
      */
     private countSleptSlice(sliceSec: number): void {

@@ -47,7 +47,7 @@
  *     and in what bedding is natural history read by watching the animal,
  *     not a weakness a fight or a hunt hides. A light sleeper wakes in
  *     front of you; nothing here is a hidden resistance or vulnerability.
- *   - `Creature.sleepStampS` · `sleepNextAtS` — level 0: runtime clock
+ *   - `SleepRegulation.sleepStampS` · `sleepNextAtS` — level 0: runtime clock
  *     stamps (the `metabolicClockStamp` kind), no authored content.
  *   - `NPC.watch` — level 0: a role's authored hours on watch, the same
  *     public fact as a shopkeeper's shift; you learn it by seeing them there.

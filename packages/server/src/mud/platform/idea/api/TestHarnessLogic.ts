@@ -50,7 +50,6 @@ import { BODY_CAPACITIES } from '../../../lib/vitals/BodyCapacity';
 import { CHANNELS, type Channel } from '../../../lib/material/Channel';
 import type { Vitals } from '../../../lib/vitals/Vitals';
 import Species from '../species/Species';
-import { Creature } from '../../../lib/creature/Creature';
 import ShipRegister from '../ShipRegister';
 import Ship from '../Ship';
 import ExpanseNode from '../ExpanseNode';
@@ -615,7 +614,7 @@ export class TestHarnessLogic extends ApiLogic {
         : null,
       // ⭐ Through the body's own sleep read (organism-sleep D19): never
       // `getReserve`, which reconciles an animal's metabolism (R2).
-      sleepPct: body instanceof Creature
+      sleepPct: MixinApi.isSleepRegulation(body)
         ? (() => {
             const pct = body.sleepLevelPct();
             return pct === null ? null : Math.round(pct * 10) / 10;
@@ -631,7 +630,9 @@ export class TestHarnessLogic extends ApiLogic {
   @CallSecurity(TestHarnessApiCallers)
   public async tire(handle: string, pct: number): Promise<TireReport> {
     const body = await this.bodyByHandle(handle, 'tire');
-    if (!(body instanceof Creature)) throw new Error(`testharness tire: '${body.getPresentation()}' is not a living body`);
+    const living =
+      MixinApi.isSleepRegulation(body) && MixinApi.isOrganism(body) && MixinApi.isReserved(body) && MixinApi.isVitals(body);
+    if (!living) throw new Error(`testharness tire: '${body.getPresentation()}' is not a living body`);
     if (!(Number.isFinite(pct) && pct >= 0 && pct <= 100)) {
       throw new Error(`testharness tire: a level is a percent from 0 to 100 (got ${pct})`);
     }

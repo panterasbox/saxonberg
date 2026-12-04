@@ -15,8 +15,8 @@
 
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { Creature } from '../Creature';
-import { KeptAnimal } from '../KeptAnimal';
+import { Creature } from '../../creature/Creature';
+import { KeptAnimal } from '../../creature/KeptAnimal';
 import Species from '../../../platform/idea/species/Species';
 import Condition from '../../../platform/idea/Condition';
 import { SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
@@ -26,7 +26,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
 import { TemplatePaths } from '../../paths';
 import { Postures } from '../../slot/Postured';
-import { SHIPPED_SLEEP_DIALS } from '../SleepHabit';
+import { SHIPPED_SLEEP_DIALS } from '../../creature/SleepHabit';
 import Chair from '../../../platform/thing/Chair';
 import { Idea } from '../../stuff/Idea';
 import { ContainerMixin } from '../../spatial/Container';

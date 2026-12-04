@@ -30,7 +30,7 @@ inherits it visibly and one who must not says `{ remove:
 - `NPC.discomfort(kind)` → an `Urgency`: cold off the budget (shivering →
   wanted, a degree down → pressing, near the floor → critical); thirst
   and hunger off the reserves (< 50 / 30 / 15 %); **sleep** (organism-sleep
-  D14) idle unless the body's rule is due (`Creature.sleepCall()` — the
+  D14) idle unless the body's rule is due (`SleepRegulation.sleepCall()` — the
   clock and the pressure agree, [sleep.md § The rule](sleep.md)) and idle
   on a declared **watch** (`watch:` on the row, `NPC.onWatch`), else
   drowsy → wanted, weary → pressing, exhausted → critical. Its line is
