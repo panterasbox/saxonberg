@@ -10,49 +10,49 @@ related:
 ---
 # Who keeps the peace here {#keeping-the-peace}
 
-Pantera's Box has rules — `conduct` shows them, and they're short — and people whose job is to keep them. This page is
-who those people are, where their say begins and ends, and how you could become one.
+If you've moderated a Twitch chat or a Discord server, two things here will be new: **jurisdictions**, and the
+difference between **what people say** and **what people do**.
 
-## Two jobs: moderators and constables {#two-jobs}
+## Speech and action {#speech-and-action}
 
-- A **moderator** keeps a conversation usable. They keep it on topic, stop one person drowning out everyone else, and
-  **report** what crosses a line — so that nobody else has to. A moderator doesn't punish anyone.
-- A **constable** acts on reports. Constables can delete a line, mute someone, put someone out of a place, or ban them —
-  and always only **within the ground their employer covers**.
+On most platforms everything is chat, so moderation is one job. Here, people also **act** — they walk, carry, give,
+build, fight — and the game keeps the two apart:
 
-Think of a town meeting: the moderator runs the meeting; if someone won't stop disrupting it, the moderator calls the
-constable.
+- **Content moderation** is about what people **say**: lines in a room or a channel, posts, names.
+- **Conduct moderation** is about what people **do**: using the game's own mechanics against someone — following them,
+  blocking a doorway, taking what isn't theirs.
 
-## Every place and channel has an owner {#owners}
+The house rules (`conduct`) cover both, and the same tools act on both.
 
-A channel's full name says who runs it: `post:gossip` and `post:help` belong to **the Saxonberg Post**, the newspaper.
-Places belong to whoever holds them. **The owner sets the rules there and is responsible for moderating it** — so the
-people keeping the peace in one place may have no say at all in another.
+## Jurisdictions {#jurisdictions}
 
-The **Constabulary**, under the **High Constable**, is the public one: its constables keep the peace everywhere the realm
-itself is responsible for. At launch, they're the ones doing most of the work.
+Every place and every channel has an **owner** — a channel's full name says whose it is (`post:gossip` is the
+Saxonberg Post's). **The owner decides how it is kept**: who moderates there, what they watch for, and what they may do
+about it. One jurisdiction might only want things reported; another might act at once. The house rules are the floor
+everywhere; above that, each jurisdiction sets its own.
+
+So a moderator always works **for a jurisdiction, on its ground, under its policy** — and has no say anywhere else.
+The **Constabulary**, under the **High Constable**, is the public one: it keeps the peace wherever the realm itself is
+the owner.
 
 ## The Moderators' Guild — a bench, not a boss {#the-guild}
 
-The **Moderators' Guild** is where moderators and constables come from. You don't work *for* the guild; you join it,
-and the bodies that need people **hire from it** — the way a school calls on a pool of substitute teachers, or a union
-hall sends members to the jobs that need them.
+The **Moderators' Guild** is where moderators come from. You don't work *for* the guild; you join it, and the
+jurisdictions that need people **hire from it** — the way a school calls on a pool of substitute teachers.
 
 - You join by applying through its ad — `job ads` lists it.
-- Each body — the Constabulary, the Post, the stream's own crew, and later the Compact's floor — hires from the guild's
-  members for its own work, on its own ground, under its own rules.
-- The guild itself pays nothing. Pay, if any, comes from the body you work for.
+- Each jurisdiction hires from the guild's members for its own ground, under its own policy, and pays what it pays.
+- The guild itself employs no one and pays nothing. It's the bench.
 
 ## A hold, then a decision {#a-hold-then-a-decision}
 
-What a constable does on the spot is a **hold**: it stops the harm and ends by itself — a mute for ten minutes, a ban
-for a day. Anything that lasts longer is a **decision**, and a constable never makes it alone: it goes to judgment, and
-the person can say their side. Every act is in the **public log** (`conduct log`) — what was done and under which rule,
-never who to.
+Whatever a jurisdiction allows, what a moderator does on the spot is a **hold**: it stops the harm and ends by itself.
+Anything that lasts longer is a **decision**, made by judgment, where the person can say their side. Every act is in
+the **public log** (`conduct log`) — what was done and under which rule, never who to.
 
 ## If you need them {#if-you-need-them}
 
-- `conduct report <name>` — tell the constables. You can point at a line too.
+- `conduct report <name>` — tell the moderators. You can point at a line too.
 - `conduct appeal <#>` — challenge something done to you.
 - `conduct mine` — your own record.
 
