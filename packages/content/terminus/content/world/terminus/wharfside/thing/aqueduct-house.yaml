@@ -35,7 +35,6 @@ data:
   # the Terminus main, so it supplies first.
   rate: 0.03
   ownerRef: "group:terminus"
-  fixedInPlace: true
   details:
     wheel:
       keywords: [wheel, turbine, runner]

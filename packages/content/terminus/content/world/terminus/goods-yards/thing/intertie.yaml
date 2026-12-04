@@ -17,6 +17,5 @@ data:
     A fenced pad at the end of the yards where a line on tall poles comes in from the north and drops into a squat brick hut. A brass plate on the gate gives a contract figure and a price, and nobody in Terminus can remember agreeing to either.
   contractedW: 250000
   importPrice: 0.08
-  fixedInPlace: true
   # The hut and its transformer: a fixture no one lifts (lint:mass).
   mass: 8000

@@ -36,6 +36,9 @@ import GridCatalogue, { GRID_CATALOGUE_PATH } from '../idea/GridCatalogue';
 const IntertieBase = PowerSourceMixin(Thing);
 
 export default class Intertie extends IntertieBase {
+  // A works on the line: the tie is a fenced pad, not a thing anyone carries.
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {
     contractedW: { persistent: true, authorable: true },
     importPrice: { persistent: true, authorable: true },

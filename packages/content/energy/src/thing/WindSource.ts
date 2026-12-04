@@ -30,6 +30,9 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 const WindSourceBase = PowerSourceMixin(Thing);
 
 export default class WindSource extends WindSourceBase {
+  // A works on the line: the rotor stands on its mast in the wind.
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {
     sweptAreaM2: { persistent: true, authorable: true },
     efficiency: { persistent: true, authorable: true },

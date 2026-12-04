@@ -31,6 +31,9 @@ import { GridPoweredMixin } from '../lib/GridPowered';
 const ElectricPumpBase = GridPoweredMixin(SwitchableMixin(Pump));
 
 export default class ElectricPump extends ElectricPumpBase {
+  // Set in its source and wired to its meter: a pump on a wire stays put.
+  public override fixedInPlace = true;
+
   static commandContributions: CommandContributions = {
     peers: ['platform/cmd/device/switch.yaml'],
     environment: ['platform/cmd/device/switch.yaml'],

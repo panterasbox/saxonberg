@@ -12,5 +12,4 @@ data:
   efficiency: 0.2
   ratedW: 4000
   rate: 0.05
-  fixedInPlace: true
   mass: 400
