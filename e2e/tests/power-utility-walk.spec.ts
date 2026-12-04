@@ -82,6 +82,17 @@ async function mintHolder(): Promise<{ handle: string; state: SessionState }> {
   const handle = uniqueHandle('power-walk');
   const ctx = await request.newContext({ baseURL: SERVER_URL });
   try {
+    // ⚠ Title FIRST, the seat after: granted the store while already on the
+    // city's committee, the holder counts as the city's own holder and the
+    // grant is "kept" — the store stays the city's, one pen with the utility,
+    // and the meter reads *not billed* (the walk's second run).
+    const headers = TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {};
+    const titled = await ctx.post('/auth/test-login', {
+      data: { handle, withCharacter: true, startLocation: STORE, parcels: [STORE_EXTENT] },
+      headers,
+    });
+    expect(titled.ok(), `test-login: ${await titled.text()}`).toBe(true);
+    recordMintedHandle(handle);
     const res = await ctx.post('/auth/test-login', {
       data: {
         handle,
@@ -90,10 +101,9 @@ async function mintHolder(): Promise<{ handle: string; state: SessionState }> {
         parcels: [STORE_EXTENT],
         committees: ['/world/terminus'],
       },
-      headers: TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {},
+      headers,
     });
     expect(res.ok(), `test-login: ${await res.text()}`).toBe(true);
-    recordMintedHandle(handle);
     return { handle, state: await ctx.storageState() };
   } finally {
     await ctx.dispose();
@@ -104,12 +114,23 @@ async function transcript(page: Page): Promise<string> {
   return page.getByTestId('terminal').innerText();
 }
 
-/** Run `cmd`, wait for a reply matching `reply`; return what it added. */
+/**
+ * Run `cmd`, wait for a reply matching `reply`; return what it added.
+ * ⚠ The transcript echoes the command (`> apps install terminus-power`), and
+ * a reply pattern that the command's own words match returned before the
+ * reply arrived (the walk's first run) — the echo is left out of the match.
+ */
 async function sayAwaiting(page: Page, cmd: string, reply: RegExp, timeout = 40_000): Promise<string> {
   const before = await transcript(page);
   await runCommand(page, cmd);
-  await expect.poll(async () => (await transcript(page)).slice(before.length), { timeout }).toMatch(reply);
-  return (await transcript(page)).slice(before.length);
+  const added = async (): Promise<string> =>
+    (await transcript(page))
+      .slice(before.length)
+      .split('\n')
+      .filter((line) => line.trim() !== `> ${cmd}`)
+      .join('\n');
+  await expect.poll(added, { timeout }).toMatch(reply);
+  return added();
 }
 
 /** Wait (without typing) until the transcript gains a line matching `line`. */
