@@ -379,7 +379,12 @@ describe('trade-distilling — the sweep stands the floor at target from the shi
       .filter((r) => r.data.container === `${ROOT}/thing/floor-stock`)
       .map((r) => ({ ...r, data: { ...r.data, regionTarget: 2 } as Record<string, unknown> }));
     vi.spyOn(Template, 'findWhereDataHas').mockResolvedValue(
-      floor.map((r) => ({ path: r.path, class: r.class, data: r.data })) as never,
+      floor.map((r) => ({
+        path: r.path,
+        class: r.class,
+        data: r.data,
+        isAbstract: () => false,
+      })) as never,
     );
     vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
       const row = floor.find((r) => r.path === path)!;
