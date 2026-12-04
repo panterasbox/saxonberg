@@ -2,5 +2,7 @@
 # the notice the front door prints, so the reset is never armed without one.
 facts:
   mode: text
-says: 'Say why: archive reset {{ mode }} "<reason>".'
+# ⚠ `&lt;reason&gt;`, not `<reason>`: a row is markup, and a bare `<reason>`
+# is read as a tag and vanishes (the drive found it).
+says: 'Say why: archive reset {{ mode }} "&lt;reason&gt;".'
 topic: shell.error

@@ -244,7 +244,9 @@ async function main(): Promise<void> {
   const [verb, ...rest] = process.argv.slice(2);
   const fromAt = rest.indexOf('--from');
   const from = fromAt >= 0 ? rest[fromAt + 1] : undefined;
-  const words = rest.filter((_, i) => i !== fromAt && i !== fromAt + 1).join(' ').trim();
+  // ⚠ Only drop `--from <file>` when it was given: `fromAt` is −1 otherwise,
+  // and `i !== fromAt + 1` would drop the first word (the drive found it).
+  const words = (fromAt >= 0 ? rest.filter((_, i) => i !== fromAt && i !== fromAt + 1) : rest).join(' ').trim();
   if (verb !== 'restore' && verb !== 'drill') {
     throw new Error('archive: restore "<cause>" [--from <file>]  |  drill "<reason>" [--from <file>]');
   }

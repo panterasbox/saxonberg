@@ -70,7 +70,15 @@ const MOT = 'minister-of-trade';
 
 const REASON = 'the demo world resets nightly';
 const pause = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-const text = (s: string): string => plain(s).replace(/[ \t]+$/gm, '');
+/** Prose as read: tags stripped, the entities a row's markup carries decoded. */
+const text = (s: string): string =>
+  plain(s)
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/[ \t]+$/gm, '');
 const log = (label: string, t: string): void => console.info(`[durable drive] ${label}: ${t.slice(0, 1500)}`);
 
 let aHandle = '';
@@ -83,6 +91,14 @@ let seatedLine = '';
 /** What `standing` and `score` said before the night, to read back after it. */
 let standingBefore = '';
 let fingerprintShort = '';
+/** The first copy's counts — the standing and the identities the Record held before the night. */
+let copiedBefore = { identities: 0, standing: 0 };
+
+/** A copy's counts on the dashboard, or null. */
+function copyCounts(dash: string): { identities: number; standing: number } | null {
+  const m = /(\d[\d,]*) identities, (\d[\d,]*) standing entries/.exec(dash);
+  return m ? { identities: Number(m[1]!.replace(/,/g, '')), standing: Number(m[2]!.replace(/,/g, '')) } : null;
+}
 
 async function say(s: Session, cmd: string): Promise<string> {
   return text(await (await s.cmd(cmd)).said());
@@ -143,7 +159,8 @@ suite.skipIf(!OWNED)('the durable record — a person outlives the night', () =>
     expect(await say(a, 'wallet')).toMatch(/Arrival Note/);
     expect(await say(a, 'inventory')).toMatch(/phone/i);
     const compact = await say(a, 'player compact');
-    expect(compact).toMatch(new RegExp(`${aName} is your Compact character now`));
+    // An account's first character is its Compact character already.
+    expect(compact).toMatch(new RegExp(`${aName} is (?:already )?your Compact character`));
   }, 240_000);
 
   it('step 2 [instant · staged] — staged standing shows on the Compact character', async () => {
@@ -182,6 +199,7 @@ suite.skipIf(!OWNED)('the durable record — a person outlives the night', () =>
     expect(Number(copy![3]!.replace(/,/g, ''))).toBeGreaterThan(0);
     expect(dash).toMatch(/landed in the archive repo and on the box\./);
     fingerprintShort = copy![4]!;
+    copiedBefore = copyCounts(dash)!;
     // The file on the box, and the same file in the archive repo.
     const file = newestBoxCopy();
     expect(file).not.toBeNull();
@@ -253,6 +271,14 @@ suite.skipIf(!OWNED)('the durable record — a person outlives the night', () =>
   it('step 9 [staged] — the drill passes, and the log has it', async () => {
     // A good copy first (the last night's push failed): the drill reads the box's newest.
     expect(await say(founder!, 'testharness archive-night')).toMatch(/The night has run/);
+    // ⭐ Two resets later, the Record still holds every identity and every
+    // standing entry it held before the first (the B2 proof that standing
+    // survived — the bands read *dormant* either way).
+    a = a!.isOpen() ? a : await signIn(aHandle);
+    const after = copyCounts(await say(a!, 'archive'));
+    expect(after, 'the night after the resets made a copy').not.toBeNull();
+    expect(after!.identities).toBeGreaterThanOrEqual(copiedBefore.identities);
+    expect(after!.standing).toBeGreaterThanOrEqual(copiedBefore.standing);
     const run = runArchiveTool(['drill', 'the monthly drill']);
     expect(run.status, run.stderr || run.stdout).toBe(0);
     a = a!.isOpen() ? a : await signIn(aHandle);

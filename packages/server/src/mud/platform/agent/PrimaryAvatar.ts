@@ -37,6 +37,8 @@
 import Avatar, { type AvatarInitContext, type ArrivalWatching } from '../../lib/character/Avatar';
 import type Interactive from '../idea/Interactive';
 import { ContractApi } from '../../api/contract';
+import { AppApi } from '../../api/app';
+import { AppSettingKeys } from '../../lib/config/AppSettings';
 import { BankingApi, Money } from '../../api/banking';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
@@ -307,6 +309,13 @@ export default class PrimaryAvatar extends Avatar {
   ): Promise<void> {
     if (!this.arrivalOwed) return super.enter(interactive, opts);
     this.arrivalOwed = false;
+    // ⭐ A reduced record kept no place (D3): the body arrives where every
+    // newcomer does — the operator's default start, as char-gen's overlay
+    // sets it. Placed BEFORE the issue, so the outfit and the kit go onto
+    // a body that stands somewhere.
+    if (!this.getContainer()) {
+      await this.applyStartLocation(AppApi.setting(AppSettingKeys.defaultStartLocation));
+    }
     // Imported on use, as `Login` does: the char-gen config is read by its
     // controller, and nothing here is needed until a reduced record enters.
     const { default: EmbodyController } = await import(
