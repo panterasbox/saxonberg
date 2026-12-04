@@ -69,7 +69,9 @@ export interface MessageFrame<T = unknown> {
      * the sound-propagation walk in `SoundModality.signalAt` can
      * compute multi-room reach. Frames without `acousticDb` don't
      * propagate as sound; the senses substrate decides the reach
-     * curve from the source level.
+     * curve from the source level. ⭐ On a frame delivered by the
+     * cross-room walk (`Scene.toAudible`) it is the level that ARRIVED at
+     * that recipient — what a sleeper's waking reads.
      */
     acousticDb?: number;
     /**
