@@ -297,7 +297,8 @@ describe('testharness controllers', () => {
         .spyOn(TestHarnessApi, 'stageStandingHistory')
         .mockResolvedValue({ subjects: 200, rows: 1400 });
       await run({ subcommand: 'standing-history', op: '200' });
-      expect(st).toHaveBeenCalledWith(200);
+      // No player named: the past players' history, no subject.
+      expect(st).toHaveBeenCalledWith(200, undefined);
       expect(said.join('\n')).toMatch(/200 past players have standing history \(1400 rows/);
     });
 

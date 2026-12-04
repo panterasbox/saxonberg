@@ -75,7 +75,10 @@ describe("AppSettingTiers — every key carries its tier (wizard-axis D9)", () =
     for (const tier of new Set(Object.values(AppSettingTiers))) {
       if (tier === "B") continue;
       expect(Office.byKey(tier.slice(2)), tier).not.toBeNull();
-      expect(SettingTierVerbs[tier], tier).toMatch(/ set$/);
+      // The seat's own subcommand of its own noun: `treasury set`, `reserve
+      // set` — and the Archivist's `archive reset` (durable-record), which
+      // arms or disarms rather than sets.
+      expect(SettingTierVerbs[tier], tier).toMatch(/^[a-z]+ (?:set|reset)$/);
     }
   });
 
