@@ -120,7 +120,9 @@ describe('the market', () => {
     expect(stall.class).toBe('/trade/shopkeeping/thing/Stock');
     const d = stall.data as { stockLines: unknown[]; staffingPolicy: string; businessPath: string; serverPositionKeys: string[] };
     expect(d.stockLines).toEqual([]);
-    expect(d.staffingPolicy).toBe('self-service');
+    // Self-service is the shopkeeper's counter's by class (thing-rows W8 —
+    // trade-shopkeeping's `Stock.staffing.test`), so the row states no line.
+    expect(d.staffingPolicy).toBeUndefined();
     expect(d.businessPath).toBe('/world/terminus/market/business');
     expect(d.serverPositionKeys).toContain('monger');
     const square = data('/world/terminus/market/square') as { props: string[]; cast: string[] };
