@@ -118,7 +118,7 @@ import {
 // ⭐ 231 → 230 merging the cover build into paint: paint's rows state one more.
 // ⭐ 230 → 229 (paper W0): the coat-check ticket is paper now, and says its mass.
 // ⭐ 229 → 227 (paper W6): the two spellbooks are paper now, and say so.
-export const MASS_CEILING = 209; // decomposition W5: −1, the ring of veil states its silver (`_materialPath`) for the tarnish it carries. // load-on-use W8: −14 (the bottle and potion rows author their glass — a constructor default no longer). // boundary build: the boundary kind rows say what they are made of (−3 net).
+export const MASS_CEILING = 205; // thing-rows: −4 net — the gate skips `abstract: true` kinds (27 new ones carry no instance), and the lounge's + infirmary's four bandage rows became the one commons bandage. // decomposition W5: −1, the ring of veil states its silver (`_materialPath`) for the tarnish it carries. // load-on-use W8: −14 (the bottle and potion rows author their glass — a constructor default no longer). // boundary build: the boundary kind rows say what they are made of (−3 net).
 
 /** The high-water mark: what the count was when the gate landed. */
 export const MASS_HIGH_WATER = 242;
@@ -178,6 +178,13 @@ function templateRows(): Row[] {
         continue; // a malformed row is another gate's finding
       }
       if (!parsed || typeof parsed !== 'object') continue;
+      // ⭐ An `abstract: true` row is a KIND (thing-rows): inherited, never
+      // cloned, so no instance of it weighs anything. What it weighs is
+      // asked of each row that extends it — `effectiveDoc` below hands the
+      // kind's `mass`/`_materialPath` down, so a kind that states one
+      // clears every child. Only the row's own statement counts (never
+      // inherited), the `lint:light-sources`/`lint:ground` precedent.
+      if ((parsed as Record<string, unknown>).abstract === true) continue;
       const r = effectiveDoc(
         file,
         parsed as Record<string, unknown>,

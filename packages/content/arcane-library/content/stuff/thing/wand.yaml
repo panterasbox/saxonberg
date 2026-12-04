@@ -13,12 +13,19 @@
 # overrides them wholesale; calibrate at launch, D21). A wand that differs
 # states its own value.
 #
+# Its census bucket (`censusKey: wand`) is a ROW fact, never a class
+# default: the spawn table finds what it may draw by querying template
+# rows for `censusKey` beside `regionTarget`, and a class initializer is
+# invisible to that query (thing-rows — W8b moved it onto `Wand` and every
+# wand silently stopped spawning).
+#
 # What it does NOT state: the spell, the words, the materials or the
 # identified name — each wand's own. It lives beside the wands it
 # parents, in the pack whose class it names (`lint:pack-extends`).
 abstract: true
 class: /system/arcana/thing/Wand
 data:
+  censusKey: wand
   deliveryEfficiency: 1.4
   capacityTau: 900
   regionTarget: 2
