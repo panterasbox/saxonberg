@@ -57,6 +57,17 @@ and never colliding with the synthetic `fixture:<n>` counter an authored
 records its placement in the container slice's `ContentPlacement`, so it
 comes back on that surface.
 
+⭐ **What has a surface** (thing-rows): `Furniture` (was `Chair`) composes
+`Placing`, so a cup goes on a stool, a bed or a bench as on a table; a
+folded `FoldingFurniture` offers no placement. A `Vat` has a top, a
+`Chest` a lid you set things on. A `Furniture` row is fixed in place by
+the class default; a row that is loose states `fixedInPlace: false`.
+A thing you put goods IN with no lid is the `Vessel` twin (now `Staged`,
+so a row says what it starts holding): the hay ricks, and the
+necropolis's open plot, a grave a body goes into, which states
+`fixedInPlace: true` (`placements: [in]` needs a Container, and a
+`Chest` would shut on the body).
+
 `get` is how a hung good comes down, and it is the guarded direction:
 your own good comes off freely, anything else needs write authority over
 the room — the bar's neon stays on the bar's wall.
@@ -109,7 +120,7 @@ and both silently.** The space rung asked whether the venue was
 never fired, and a 279 K cold store authored for exactly this
 satisfied nothing. The holder rung asked only *insulated and
 closable*, with **no temperature test at all**: every `Package`,
-`Flask` and `Thermos` is `Thermal + Sealable`, so a bag of ice on any
+`Flask` (the thermos was its own class then) is `Thermal + Sealable`, so a bag of ice on any
 floor was "cold storage", and Dave's Bar reported its cold capability
 MET on the strength of an EMPTY ice bin at room temperature.
 
@@ -487,11 +498,14 @@ db.domain.findOne({ path: '/world/terminus/eternal/duncan-hall/dorm-fixtures/bed
   - the **tap** already uses `/platform/thing/UnboundedReceptacle`, the same class the
     bathroom basin uses. Two rows over one class with different prose **is**
     the archetype pattern; collapsing them would delete content;
-  - the **desk** is a `Surface` *plus* two things a `Surface` cannot be: the
-    **affordance carrier** for `remodel` (a container does not afford its
-    own verbs to occupants — a co-located sibling does) and a **theme
-    discriminant** (`DormThemes.roleOf` switches on `instanceof`). Same for
-    the footlocker, and for the bed;
+  - the **desk** is a `Fitting` *plus* the **affordance carrier** for
+    `remodel` (a container does not afford its own verbs to occupants — a
+    co-located sibling does), so it keeps its class (`Desk extends
+    Fitting`). ⭐ The bed and the footlocker did not earn one (thing-rows):
+    the bed is a `Furniture` row extending the commons `bed` kind (loose by
+    its row, `fixedInPlace: false`, D8), the footlocker a `Chest` row (a lid,
+    shut by default, the greatcoat staged inside). `DormThemes.roleOf` tells
+    them by row path and the desk by `instanceof`;
   - **`DormRoom`** carries `WarrenMember`, the theme overlay and the
     population witness.
 

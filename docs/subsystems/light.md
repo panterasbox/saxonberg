@@ -74,7 +74,7 @@ Sibling docs cover related ground without overlap:
 | `VisionModality` | `Modality` singleton | `signalAt(loc)` (the walk), `lightAt(loc)`, `bandAt(loc)`, `shadowsAt(loc)`, `perceivedBand(viewer, loc)`, `canSee(viewer, target, detail?)`, `viewerVisionProfile(viewer)`, `singleton()`. Outside callers reach these directly on the singleton (`vision().signalAt(loc)`). |
 | `bandFor(lux)` | helper in `Light.ts` | Map a lux numeric to a `LightBand` via the registered tag-table. Sits next to `LIGHT_BANDS`. |
 | `Adornable` | mixin | Container-side surface for non-portable attached Stuff (sconces, the floor). Composed onto `Location` and `ExitableVessel`. `addFixture` / `removeFixture` / `getFixtures` plus the typed walk `getFixtureLightSources()`. |
-| `Adornment` | mixin | Host-side back-reference (`adornedTo`) and not-portable invariant. Concrete users: content fixtures (the lounge's `NeonSign`), the floor. |
+| `Adornment` | mixin | Host-side back-reference (`adornedTo`) and not-portable invariant. Concrete users: content fixtures (the lounge's `NeonSign`), the floor, the wall sconce (`SconceLamp` = `Adornment(ColdLight)`), and since thing-rows W5 the `Lamp` — a lantern can be hung. |
 | `Boundary` | `lib/boundary/Boundary` + `platform/thing/Boundary` twin | The edge object of a way: two weak sides (the exits), a channel table (`channels: {open, shut}`) read by `transmissivityInto(channel, side)`, and `colourInto(side)` for the light's colour. The twin composes `Sealable`. See [boundary.md § Boundary Substrate](./boundary.md#boundary-substrate). |
 | `Window` | concrete `Boundary` subclass | `SoilableMixin(platform Boundary)`: passes light, sight, sound and smell, never a body. `baseTransmissivity`, one-way overrides, glazing / `colorTint`, grime. Shutters via `Sealable.open`. The glazier's hut's west window is the first row; see [boundary.md § Window](./boundary.md#window). |
 | `Door` | concrete `Boundary` subclass | `LockableMixin(platform Boundary)`: all five channels 1 open, 0 shut by default. A closed door blocks light, not just movement. |
@@ -851,8 +851,14 @@ and run out of.
   the Hesper's hold, the ropewalk, the diving shop, the colorman's, the
   lavoir) are lit by one that ships full (half a litre) and lit, burns
   about sixteen game hours at 300 W, and leaves its place dark until
-  somebody fills and lights it. A light that burns nothing is a
-  `ColdLight`; a wall sconce is `Adornment(ColdLight)`.
+  somebody fills and lights it. ⚠ A burner spends no fuel across a jump
+  longer than four game hours (`BurnerMixin.reconcileBurnerFuel`'s
+  `MAX_REASONABLE_GAP_SEC`), so a soak run's day-long jumps rarely see a
+  lantern go dark (see [fire.md](./fire.md)). A light that burns nothing
+  is a `ColdLight` (`PortableLight` until thing-rows W2: the glowcap jar
+  and fixture, the testbed lamp, the headlamp); a wall sconce is
+  `SconceLamp` = `Adornment(ColdLight)`, sharing its lit-only flux rule
+  rather than copying it.
 - `Switchable` and other generic state mixins.
 - ~~Light-source archetypes (no canonical `Candle` / `Lamp`).~~ `Lamp`
   and `Hearth` both ship — and `Lamp` is what a candle is, which is why

@@ -401,15 +401,44 @@ For [thing-rows-requirements](../../requirements/thing-rows-requirements.md). Ev
 | moving a class into a pack | the capability rung (`classFileOf` by longest prefix); trade-shopkeeping carved out of the kernel | reuse |
 | structural duplicates | `Blueprint.signatureFromParts` + the recorded duplicate groups (studio.md) | reuse as evidence only |
 
-## What the thing-rows build left (2026-12-02)
+## What the thing-rows build left (2026-12-03)
 
-The owner widened the build to the whole thing taxonomy, behavior changes included ("we're only gonna do this exercise once"), so what is left is mechanism, not classification:
+The thing-rows build armed arm P for `thing` at **994** (3,729 at its census), renamed and re-homed about forty-five thing classes, made only a flask vacuum-insulated and a bare `Thing` fixed in place, turned constructor defaults into initializers the gate reads, and added 29 family kinds ([templates.md § A row states only what is its own](../../subsystems/templates.md), items 7–9). The owner widened it to the whole taxonomy, behavior changes included ("we're only gonna do this exercise once"), so what is left is mechanism and per-row fact, not classification.
+
+**The ceiling, itemized** (also in `PASTED_CEILINGS.thing`'s comment). W9 measured 1,054 with the new individual fields simulated, over the plan's 1,000 stop line; five more kinds that passed the rule brought it to 994. The margin is thin.
+
+- **`interiorBulk` 102 and `fixedInPlace` 72** — classes whose subtree does not agree, so a class default would change a row nobody listed (C5c, below).
+- **`discipline` 68** — 41 are shopkeeping `Stock`'s `scrum`, with `serverPositionKeys` 27 and `businessPath` 10: a counter kind is the idea pass's (a counter is staffed by its business).
+- **`gradeBand` 52, `open` 52, `closure` 18, `on` 18** — a lid's state, a vessel's make and a grade are this row's own.
+- **`constructionForm` 65** (woven 19, hide 15, bladed 14, knit 6, …) — a second axis across garments and tools that already extend a kind; single inheritance chose the slot, so the fabric repeats. Evidence for the composition primitive.
+- **`slotClaims` 40** — the hand (15: tools and weapons outside the weapon kinds, and each weapon kind's own line), the torso (10: breastplates, harness, an air tank — not vests), the head (6).
+- **`lifecycleState` 39** (plants), **`placements` 28**, **`capabilities` 19**, **`epoch` 16** (fishing and carpentry tools that are not edge tools), **`reserves` 15**, **`seasonedFraction` 14** (crosses riven, sawn, hewn and soap, so no kind).
+- **A trade-field tail of ~349 lines** in clusters of 3–11 — `locked`, `lockTechnology`, `stampedTemperatureK`, `difficulty`, `onGrade`, the mixer bottles' `category` (one directory, so no kind), the plant pots' slot (farming does not depend on the commons), and the like.
+
+**C4 — a closed firebox is an `Oven` nothing goes in.** The creamery's low hearth stays on `Oven` on purpose (dairy D6: a lit `Hearth` warms the room, and the creamery read 301 K, too warm for butter to come). A closed firebox is a `Hob` with a door, and no row class says so. If a second closed firebox appears, it wants a class over `lib/fire/Hob`; `Hob` itself is never a row's class.
+
+**Status-quo rows (D8)** — each keeps its old behavior by a row line where the merge would have changed something the requirements did not list:
+
+- the Duncan Hall dorm bed on `Furniture` states `fixedInPlace: false` (`Furniture` is fixed);
+- the two wine presses on `ScrewPress` state `fixedInPlace: false`;
+- the milling sacks state `shape: flexible`, and cooking's sacks stay `block` — **the sack's shape** is per row because nothing decides whether a sack is a flexible thing or a block (the retired `Sack` class said flexible; a `Package` says block);
+- the winemaking pomace cake stays a `Receptacle`: `feed <bed> with pomace` draws bulk, and as a solid `Lump` it could not feed a bed;
+- a trap a player sets is not fixed: `TrapKit.armBy` unfixes it so its setter can take it back; only authored traps take `Hazard`'s fixed default.
+
+**C5c — unanimous values not moved to a class.** The requirements' list of class defaults stopped short of: `Mould`'s `gradeBand: fine`, `SpiritBottle`'s `category` (a kind took it), `HaulageRig`'s `travelMode`, the fishing tools' `capabilities`. And four the build measured and skipped, because an initializer reaches the whole subtree: **`Locker`** `fixedInPlace` (its `CheckRack` is movable), **`GlazeTub`** `fixedInPlace` (its `PaintPot` is movable), **`Mould`** and **`CraftVessel`** `interiorBulk` (ceramics' `Cone` and `ClayVessel` hold none). Each wants either a split class or a kind.
+
+**Rows on the wrong class, left as found:**
+
+- **`/trade/fuel/thing/gas-bladder` is a `Flask`**, so it reads as vacuum-jacketed when shut. The taxonomy did not name it (D5); a bladder is a `Package`.
+- **The ten lanterns still wear the brass wall sconce's words.** The `lantern` kind carries the mass, color temperature and the two details (*a scalloped brass backplate*, *a smoked glass shade*) every lantern inherited from the sconce row it was until W5, kept exactly so nothing a player reads changed. Whether a tin or horn lantern keeps a brass backplate is the owner's call.
+
+**Mechanism the build left** (unchanged from the requirements' non-goals):
 
 - **Hands derived from a body's size.** A spear is two-handed for a human and one-handed for something bigger; no mechanism derives that, so the spear row keeps two hands → [embodiment.md](../../subsystems/embodiment.md).
 - **Underwater sound no one can place.** `SignalBell` stands in until the water itself makes a sound unplaceable → the senses slate.
-- **A fuel's two wetness states.** `Fuel` composes both `Combustible`'s saturation and `Moisture` → fire.md.
+- **A fuel's two wetness states.** `Fuel` composes both `Combustible`'s saturation and `Moisture` → [fire.md](../../subsystems/fire.md).
 - **Affordances as data**, which would collapse `Tool`'s verb-bearing subclasses → base-class-narrowing-slate N3.
-- **Who keeps the lamps.** Lanterns ship full and lit; the lamplighter is a future job → vocations.md.
+- **Who keeps the lamps and the copper.** Lanterns and the laundry copper ship full and lit and go dark or cold when spent; the lamplighter is a real job now, and not this build's → [vocations.md](../../vocations.md).
 - **The Vessel/Receptacle/ExitableVessel three-way rename**, declined (a ship is a vessel); `Receptacle`'s docblock is corrected instead.
 
 ## What the place-rows build left (2026-12-01)

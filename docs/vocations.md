@@ -356,6 +356,7 @@ exchange** (the Buttonwood Agreement, 1792), once shares trade; its pack, `trade
 | linesman | designed ([power-utility](./slates/trades/power-utility-slate.md)) | competence | the utility (**wage**) |
 | **water / sewer worker** | **GAP — substrate now shipped** ([watershed.md](./subsystems/watershed.md)) | competence | the utility (**wage**) |
 | gatekeeper | designed | employment | the trust (**wage**) |
+| **lamplighter** | **GAP — the demand is real now** (thing-rows G2, G4: the ten hung lanterns and the three laundry coppers burn their fuel out and stay dark or cold until somebody refills, lights or stokes them) | none | the house or the locality (**wage**) |
 | **scavenger** | designed ([sanitation](./slates/trades/sanitation-slate.md)) | **none — the entry-level vocation** | scrap buyers (**trade**) |
 | municipal collector | designed | licence | the locality (**treasury**) |
 

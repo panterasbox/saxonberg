@@ -496,25 +496,46 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
     under `rows:dump --fold-defaults`. ⚠ The proof cannot see a SETTER
     with a side effect (the applier prefers `set<Field>`): the setters
     among those fields were read, and the three that do more than
-    validate and store were cleared by value.
+    validate and store were cleared by value. ⭐ A class RENAME is proven
+    the same way: `rows:diff --class-map <file.yaml>` maps each old class
+    path to its new one before comparing (a map entry no row uses fails),
+    so a pure rename diffs to zero with no allow file; and an allowance
+    that states `change:` must equal the reported `old → new`, so a
+    re-homed row cannot land on the wrong class (thing-rows W0).
   - **Arm P — pasted lines, a ratchet per branch.** One
     `(field, canonical value)` stated in the OWN data of three or more
     rows of one branch (the effective class's `agent` · `thing` · `idea`
     · `place` segment), skipping the gate's `INDIVIDUAL_FIELDS`
     (name, pronouns, species, the words, the dossier) and
     `inherit: 'never'` fields. Counted in **lines**, so a 26th field jacket
-    raises it. ⚠ Armed for `agent` and `place`; `thing` and `idea`
-    print *measured, not armed* (4,098 · 4,666 lines at the census)
-    because their per-individual fields — measurements — are not in the
-    list yet, and armed they would fail an author for writing
-    `mass: 0.35` on a third row. Each later pass adds its fields to the
-    list and replaces its `null`.
+    raises it. ⚠ Armed for `agent`, `place` and `thing`; `idea`
+    prints *measured, not armed* (4,666 lines at the census) because its
+    per-individual fields are not in the list yet, and armed it would
+    fail an author for a coincidence. Each later pass adds its fields to
+    the list and replaces its `null`.
     ⭐ **`place` armed at 433** (the place-rows build, 2026-12-01): 975 at
     its census; `coords`, `_address` and `ambientIntensity` joined the
     list (−323), daylight's color moved to the sky (−97), construction
     kinds and premises rows took the shared walls, roofs and windows
     (−122). The rest is itemized in the constant's comment — 222 of it
     is `_biomePath`, the biome build's.
+    ⭐ **`thing` armed at 994** (the thing-rows build, 2026-12-03): 3,729
+    at its census. What a thing **measures, is made of, holds and costs**
+    joined the list (`mass`, `dimensions`, `shape`, the interior's
+    capacity, amount and material, `_materialPath`, emitted light, a
+    burner's `lit`, power, temperature and fuel bed, `prices`, a plant's
+    growth values; −2,308); constructor defaults became property
+    initializers, which arm D can read, and `--fix` cut the lines they
+    made dead (−245); 29 family kinds and the class moves (parts, lumps,
+    fuels, packages) took the rest. W9 measured 1,054 with the new fields
+    simulated, above the plan's 1,000 stop line, and five more kinds
+    that passed the rule brought it under. ⚠ The margin is thin: what is
+    left is per-row fact (a lid's state, a grade, `interiorBulk` and
+    `fixedInPlace` on classes whose subtree does not agree) and second
+    axes single inheritance cannot share (a garment's fabric, a tool's
+    hand). Itemized in the constant's comment and
+    [row-composition-slate](slates/tech-debt/row-composition-slate.md)
+    § *What the thing-rows build left*.
     ⭐ **The kind rule (D8).** When an abstract row — a **kind** — already
     states a value, arm P counts from **two** rows (the kind and one row,
     never another kind, restating it), and every finding names the kind
@@ -1445,7 +1466,8 @@ listed row that now authors a floor FAILS** — the debt is paid, so delete
 the line and lower the ceiling, and the gate refuses to let the credit go
 unrecorded, which is what makes the meter move; (d) every row whose `class:`
 composes `FloorMixin` carries **both** `ground` and `floor` in its own
-`keywords:`; (e) every Location class overriding `onCreate` chains
+`keywords:` (the abstract `/stuff/thing/floor` kind is skipped: it is no
+floor anybody sits on, and each row extending it says the words); (e) every Location class overriding `onCreate` chains
 `super.onCreate`.
 
 ⚠⚠ Clause (d) is not tidiness, and it found three shipped rows on its first

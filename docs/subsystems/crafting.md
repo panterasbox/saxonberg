@@ -345,10 +345,15 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
    a craft; open-ness is the switch (the pantry-chest pull, honestly);
    a non-Sealable room container counts always-open; containers
    carried by *other* agents are never descended into. Partition into
-   tools / graded bulk bottles / **item candidates** (Material-bearing
-   Tangibles that are raw matter — never a tool, crafted gear, a
-   container, a bottle, or anything living: the anvil never feeds the
-   forge).
+   tools / graded bulk bottles / **parts** (a made, non-bulk good — a
+   `Part` such as an axe head, the pool a billed slot draws from) /
+   **item candidates** (Material-bearing Tangibles that are raw matter —
+   never a tool, crafted gear, a container, a bottle, or anything living:
+   the anvil never feeds the forge). ⭐ Since thing-rows a part is a
+   `Part`, not a `Tool` stating `capabilities: []`: it is gathered as a
+   part, never into the tool pool and never as stock. A `Lump` (field
+   stone, slag, bone, marl) is not `Crafted`, so it is stock; a `Fuel` is
+   `Graded`, not `Crafted`, so it is stock as before.
 4. **Match input slots** — dispatched per slot on `kind`. Bulk: a
    bottle whose `Material` carries the `category` tag, `grade ≥
    minGrade`, available litres ≥ `measureL`, per-bottle claims
@@ -396,7 +401,10 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
     matched units, destructed when fully drawn; a discrete Tangible
     destructed whole — its chattel id released by the shipped
     `onDestruct` path). Short debits throw (conservation breach).
-12. **Wear tools** — each matched tool `.wear()` (Law 2).
+12. **Wear tools** — each matched tool `.wear()` (Law 2), then takes
+    its own act of the use, `Tooled.afterUse()` (a `ToolMixin` `@hook`,
+    default nothing). `KitchenTool` answers it with a film of grease: a
+    used kitchen tool is a dirty one (thing-rows).
 13. **The evidence tail** — `recordCraftEvidence` (see the knowledge
     ladder): an advancement deed for the maker + the known-of claim
     for watching agents, iff the recipe authors a `discipline`.
@@ -1012,6 +1020,10 @@ barge-in `cancel` mid-step leaves partial matter standing.
   form is deleted: one view, one word.)
 - **`stir <vessel>`** — record the mix method on the build (the vessel
   names it: a shaker shakes).
+- ⭐ **A step's instrument takes the use too.** A controller passes the
+  tool it worked with as `BuildStepOptions.instrument`; `ManualBuildStep`
+  calls its `afterUse()` at completion, so `muddle` leaves the muddler
+  greasy (thing-rows). A cancelled step dirties nothing.
 - **`strain [<vessel>] into <glass>`** — the **terminal mint**.
 - **`garnish <glass> with <garnish>`** — the finishing flourish.
 

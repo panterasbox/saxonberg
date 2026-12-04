@@ -10,7 +10,7 @@
  * venue's rick is born with last summer's hay). The farming trade's `Rick`
  * was `StagedMixin(Vessel)` for that alone.
  *
- * See CLAUDE.md § Instanceable Lives in `obj/`.
+ * See CLAUDE.md § Instanceable Lives in `platform/<branch>/`.
  */
 
 import { Vessel as VesselBase } from '../../lib/stuff/Vessel';

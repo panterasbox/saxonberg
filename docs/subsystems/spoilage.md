@@ -178,6 +178,15 @@ simply on the wrong class, and `prime-cut` — in the same pantry chest —
 was already a `Provision`. **The fix for a mixin on too wide a host is
 usually to move the rows, not to widen the class further.**
 
+⭐ **The thing-rows build moved the rest out** (W5–W6). Charcoal (a
+`Provision`) and cordwood (a `Crop`) are `Fuel` — they burn, they hold
+their own water, they carry a grade, and they do not spoil (charcoal loses
+its maker's mark with the clock; see [fire.md](./fire.md)). Field stone,
+marl, slag and bone (all `Provision`) are `/platform/thing/Lump` — raw
+matter, `Thermal(Stackable(Good))`, with no freshness and no contamination.
+Each left `lint:perishable`'s roster, and each is now recipe stock where
+`Provision`'s stamp used to keep it out of the gather.
+
 ⭐⭐ **What makes the narrowing safe is a GATE, not a judgement.**
 Perishability is a property of the **Material**, not the class — the same
 class is an anvil or a cut of stew meat depending on its `_materialPath`,

@@ -464,9 +464,11 @@ export function ContainableMixin<TBase extends MixinConstructor>(Base: TBase) {
     protected _placementName: string = '';
 
     /**
-     * Bolted down — see `isFixedInPlace` on the interface. Authorable
-     * per row, because whether a thing is mounted is a fact about THIS
-     * one, not about its class.
+     * Bolted down — see `isFixedInPlace` on the interface. Movable here;
+     * a class that is part of its place says so with an initializer
+     * (the `Thing` twin, `Furniture`, `Fitting`, `JobBoard`, `Hazard`, …;
+     * thing-rows D9/D10), and a row states it only where it differs from
+     * its class (the loose dorm bed, a trap `armBy` unfixes).
      */
     fixedInPlace = false;
 

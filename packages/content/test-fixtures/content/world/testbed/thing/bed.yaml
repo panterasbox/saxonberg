@@ -1,7 +1,7 @@
 # A bed (sleep D17) — the testbed had none, and the sleep drive needs a
 # night in one: `lie bed`, `sleep`, a sign-out, a return. The shipped bed's
-# numbers (restQuality 2.0, warmth 5) on the kernel's `Chair`, which keeps
-# dirt — so a night's sweat lands on it. ⚠ TEST-ONLY.
+# numbers (restQuality 2.0, warmth 5) on the commons `bed` kind, a
+# `Furniture`, which keeps dirt — so a night's sweat lands on it. ⚠ TEST-ONLY.
 extends: /stuff/thing/bed
 data:
   shortDescription: bed

@@ -499,8 +499,9 @@ export default class GetController extends CommandController<GetModel> {
     // taking it*, and nothing else — a remodel, a `place`, an author
     // rearranging scenery all still move it through
     // `ContainmentApi.move`, because none of those is a person pocketing
-    // a television. Authored per row, so the same class covers a screen
-    // standing on a counter.
+    // a television. A class default where every row agrees (a bare
+    // `Thing`, `Furniture`, a `Hazard`), and a row line where one differs,
+    // so the same class covers a screen standing on a counter.
     if (operand.isFixedInPlace()) {
       context.note({
         kind: 'controller-rejected',

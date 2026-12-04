@@ -209,7 +209,12 @@ warm bath stamps nothing. Readers:
   (thing-rows W7): a craft's used tools and a manual-build step's
   instrument each take `Tooled.afterUse()`, and `KitchenTool` answers it
   with a film of grease (0.15 a use: *a little greasy* once, *soiled* by
-  the third). Every other tool's default keeps nothing.
+  the third). `muddle` passes its muddler, so a muddled drink leaves the
+  muddler greasy and `wash` brings it back to clean (the hospitality
+  suite's `bar-tools-kitchen` case). The set that soils on use is
+  `KitchenTool` and its subclasses (`Muddler`, `Strainer`; the bar spoon,
+  juicer, sieve, fruit press, meat saw, cleaver); every other tool's
+  default keeps nothing.
 
 ### ⭐ The face decides how hard it is to clean (ceramics W1)
 

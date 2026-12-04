@@ -8,7 +8,7 @@ Option-C thermoregulation that finally **drives** `coreTemperature` on
 the living body.
 
 Source: `lib/thermal/` (`Thermal.ts`, `ThermalRegulation.ts`); content
-in `obj/` (`Flask.ts`, `Campfire.ts`, `Receptacle.ts`). Mirrors
+in `platform/thing/` (`Flask.ts`, `Campfire.ts`, `Receptacle.ts`). Mirrors
 `MetabolicMixin` beat-for-beat — read [metabolism.md](./metabolism.md)
 alongside this.
 
