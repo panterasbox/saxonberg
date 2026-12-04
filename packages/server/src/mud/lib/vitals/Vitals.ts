@@ -2420,6 +2420,15 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** Integrate the body's metabolism up to now, at the old rates (sleep). */
     private settleBeforeSleepChange(): void {
       const self = this as unknown as Stuff;
+      // ⭐ The heat first (found by organism-sleep's slow clock jumps): every
+      // slice of the metabolic settle reads the core for its Q10 factor, and
+      // with the heat's stamp behind, each read PROJECTED the core from that
+      // stamp to now — the same solve, once per game-minute of the gap (470
+      // solves, ~0.5 s, for a person woken after a night unwatched). Brought
+      // current first, the core is stored and each read is the store. The
+      // heat keeps no sleep rate, so its settle here bills exactly what its
+      // next wake would.
+      if (MixinApi.isThermalRegulation(self)) self.reconcileThermalRegulation();
       if (MixinApi.isMetabolic(self)) self.reconcileMetabolism();
     }
 

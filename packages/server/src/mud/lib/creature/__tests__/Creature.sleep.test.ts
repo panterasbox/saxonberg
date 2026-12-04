@@ -329,6 +329,9 @@ describe('an animal sleeps by its body’s rule', () => {
     c.sleepinessBand();
     expect(flips).toBeGreaterThan(0);
     expect(c.metabolicClockStamp).toBe(0);
+    // …nor its heat: the sleep change settles the heat first for a person,
+    // and a stray's shiver and sweat would draw the same food and water.
+    expect(c.thermalRegStamp).toBe(0);
     expect(c.reserves.satiation!.currentValue).toBe(satiation);
     expect(c.reserves.hydration!.currentValue).toBe(hydration);
   });

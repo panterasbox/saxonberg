@@ -882,6 +882,13 @@ export class Creature extends CreatureBase {
     super.reconcileMetabolism();
   }
 
+  /** A self-sleeper's own sleep change reads no heat either (R2): its
+   * shiver and sweat draw on the stray's food and water. */
+  public override reconcileThermalRegulation(): void {
+    if (this._sleepChangeOnly) return;
+    super.reconcileThermalRegulation();
+  }
+
   /** The shipped `sleep.*` dials, as the settings stand. */
   private sleepDials(): SleepDials {
     return {
