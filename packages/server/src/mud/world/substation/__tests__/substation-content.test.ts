@@ -22,6 +22,7 @@ const PACK = fileURLToPath(
 
 interface Seed {
   class?: string;
+  extends?: string;
   data?: Record<string, unknown>;
 }
 
@@ -62,7 +63,8 @@ describe('The Drowned Substation — content integrity', () => {
 
   it('the pooled floor authors a resolvable conductive brine pool', () => {
     const floor = seed('world/substation/flooded-floor');
-    expect(floor.class).toBe('/platform/thing/Floor');
+    // The class comes from the floor kind the row extends (thing-rows W9).
+    expect(floor.extends).toBe('/stuff/thing/floor');
     expect(floor.data?.surfaceBulk).toBe(true);
     expect(floor.data?.surfaceAmount).toBeGreaterThan(0);
     const material = String(floor.data?.surfaceMaterial ?? '');
