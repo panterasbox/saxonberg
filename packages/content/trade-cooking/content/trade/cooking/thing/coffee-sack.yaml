@@ -5,7 +5,6 @@ data:
   shortDescription: "sack of coffee"
   keywords: [coffee, sack, beans, "sack of coffee"]
   longDescription: "A five-kilo sack of roasted coffee, still warm-smelling."
-  interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /trade/cooking/idea/material/coffee
   interiorAmount: 5

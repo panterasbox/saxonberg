@@ -9,7 +9,6 @@ data:
   longDescription: |
     A coarse linen sack, the seams white with what has worked through them.
   mass: 0.4
-  interiorBulk: true
   interiorMaterial: /stuff/idea/material/food/wheat-flour
   interiorCapacity: 25
   # A sack gives, packs and squeezes (size and carrying D1) — what the

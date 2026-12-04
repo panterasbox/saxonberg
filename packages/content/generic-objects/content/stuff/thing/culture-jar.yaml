@@ -14,5 +14,4 @@ abstract: true
 class: /platform/thing/Vat
 data:
   category: culture-jar
-  interiorBulk: true
   interiorCapacity: 2

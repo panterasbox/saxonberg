@@ -6,7 +6,6 @@ data:
   shortDescription: ice bin
   keywords: [bin, ice-bin, ice]
   longDescription: A deep insulated bin under the rail with a scoop hooked on its lip.
-  interiorBulk: true
   interiorCapacity: 30
   interiorMaterial: /stuff/idea/material/bulk/ice
   mass: 8

@@ -9,7 +9,6 @@ data:
   keywords: [sack, soil, "potting soil", bag, dirt, compost, potting]
   longDescription: |
     A stout paper sack with the top folded over twice, heavy in the middle and shedding a little dark grit from one corner.
-  interiorBulk: true
   interiorCapacity: 3
   interiorMaterial: /stuff/idea/material/bulk/potting-soil
   interiorAmount: 3

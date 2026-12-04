@@ -10,6 +10,5 @@ data:
   longDescription: |
     A thick-walled green bottle with a wired cork, built to hold pressure.
   category: wine-bottle
-  interiorBulk: true
   interiorCapacity: 0.75
   mass: 0.9

@@ -15,5 +15,4 @@ data:
   interiorMaterial: /stuff/idea/material/bulk/water
   # Fell water: soft (cleanliness D12).
   hardnessDgh: 3
-  fixedInPlace: true
   mass: 900

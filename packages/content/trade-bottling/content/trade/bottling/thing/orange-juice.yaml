@@ -8,7 +8,6 @@ data:
   keywords: [orange-juice, juice, oj, bottle, mixer, orange, "bottle of orange juice"]
   longDescription: "A one-litre screw-capped bottle of orange juice, the bottling floor's plain label."
   category: mixer-bottle
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/orange-juice
   interiorAmount: 1

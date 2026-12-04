@@ -8,7 +8,6 @@ data:
   keywords: [soda, soda-water, fizz, bottle, mixer, water, "bottle of soda water"]
   longDescription: "A one-litre screw-capped bottle of soda water, the bottling floor's plain label."
   category: mixer-bottle
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/soda-water
   interiorAmount: 1

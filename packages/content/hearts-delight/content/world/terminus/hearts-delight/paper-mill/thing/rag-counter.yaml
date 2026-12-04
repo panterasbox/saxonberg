@@ -11,7 +11,6 @@ data:
   staffingPolicy: self-service
   serverPositionKeys: []
   mass: 20
-  fixedInPlace: true
   businessPath: /world/terminus/hearts-delight/paper-mill/idea/business
   stockLines:
     - { itemTemplatePath: /stuff/thing/rag, par: 40, buys: true }

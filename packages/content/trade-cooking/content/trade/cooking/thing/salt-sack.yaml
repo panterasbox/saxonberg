@@ -5,7 +5,6 @@ data:
   shortDescription: "sack of salt"
   keywords: [salt, sack, "sack of salt"]
   longDescription: "A ten-kilo hessian sack of salt, stencilled."
-  interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /stuff/idea/material/food/salt
   interiorAmount: 4.63

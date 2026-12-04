@@ -16,6 +16,5 @@ data:
   keywords: [sack, bag, empty]
   longDescription: "A hessian sack, wide-mouthed, the neck tie hanging loose."
   _materialPath: /stuff/idea/material/textile/jute
-  interiorBulk: true
   interiorCapacity: 20
   open: true

@@ -16,7 +16,6 @@ data:
   shortDescription: "working sack of salt"
   keywords: [salt, sack, working]
   longDescription: "A half-empty sack of coarse salt, folded over at the neck, standing where a cook can get a hand into it without looking."
-  interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /stuff/idea/material/food/salt
   interiorAmount: 4

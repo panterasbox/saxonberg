@@ -8,7 +8,6 @@ data:
   keywords: [cola, coke, bottle, mixer, "bottle of cola"]
   longDescription: "A one-litre screw-capped bottle of cola, the bottling floor's plain label."
   category: mixer-bottle
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/cola
   interiorAmount: 1

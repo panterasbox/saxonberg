@@ -17,7 +17,6 @@ data:
   # `Receptacle`, which composes no `VesselKindMixin` — `lint:instanceable`
   # invariant 12 caught the orphan key then; as a `Package` it holds.
   mass: 1
-  interiorBulk: true
   interiorCapacity: 25
   # The click word it always had (a `Package` would otherwise say *bottle*).
   primaryKeyword: sack

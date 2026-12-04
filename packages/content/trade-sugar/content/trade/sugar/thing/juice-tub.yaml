@@ -9,7 +9,6 @@ data:
   longDescription: A broad wooden tub, sticky to the rim, smelling of cut grass and sugar.
   _materialPath: /stuff/idea/material/wood/oak
   category: tub
-  interiorBulk: true
   interiorCapacity: 40
   open: true
   mass: 15

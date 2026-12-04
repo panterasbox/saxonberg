@@ -14,6 +14,5 @@ data:
   keywords: [jar, "culture jar", crock, glass, culture]
   longDescription: |
     A squat glass jar with a wired lid, the kind a cellar keeps its yeast alive in. A pale sediment settles at the bottom of whatever it holds.
-  interiorBulk: true
   interiorCapacity: 2
   # liquidTight (the class default), lid workable with `open`/`close`.

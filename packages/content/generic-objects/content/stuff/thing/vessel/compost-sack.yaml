@@ -11,7 +11,6 @@ data:
   keywords: [sack, compost, "compost sack", bag, muck, manure]
   longDescription: |
     A heavy hessian sack slumped against its own weight, the top rolled shut and the whole thing smelling of warm earth and last year's leaves.
-  interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /stuff/idea/material/bulk/compost
   interiorAmount: 20

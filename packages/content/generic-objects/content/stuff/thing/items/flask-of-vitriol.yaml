@@ -19,7 +19,6 @@ data:
     meant to be thrown.
   # The VESSEL's own material — glass, so it shatters when it lands.
   mass: 0.6
-  interiorBulk: true
   interiorCapacity: 0.5
   # Pre-filled with the caustic. The interior material is what splashes.
   interiorMaterial: /stuff/idea/material/bulk/vitriol

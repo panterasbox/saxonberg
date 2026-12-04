@@ -18,7 +18,6 @@ data:
   # that is this vessel filled (an emptied one counts and reads as this).
   category: can
   _materialPath: /stuff/idea/material/element/aluminium
-  interiorBulk: true
   interiorCapacity: 0.33
   closure: sealed
   open: true

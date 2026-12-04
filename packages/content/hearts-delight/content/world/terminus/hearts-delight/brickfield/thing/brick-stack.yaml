@@ -19,7 +19,6 @@ data:
   staffingPolicy: self-service
   serverPositionKeys: []
   mass: 40
-  fixedInPlace: true
   businessPath: /world/terminus/hearts-delight/brickfield/idea/brickmaster
   stockLines:
     - { itemTemplatePath: /trade/ceramics/thing/breeze, par: 6 }

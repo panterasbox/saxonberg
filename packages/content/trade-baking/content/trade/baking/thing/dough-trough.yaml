@@ -8,5 +8,4 @@ data:
   keywords: [trough, dough, kneading, board]
   longDescription: A long shallow elm trough worn pale and smooth inside, with a linen cloth folded over the end of it.
   mass: 22
-  interiorBulk: true
   interiorCapacity: 20

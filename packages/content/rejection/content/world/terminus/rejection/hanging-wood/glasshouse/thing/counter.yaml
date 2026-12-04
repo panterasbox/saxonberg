@@ -10,7 +10,6 @@ data:
     A board nailed to the lean-to post with the glassblower's prices chalked on it — what he will pay for pearl ash, and for black salts — and a tally scratched underneath.
   _materialPath: /stuff/idea/material/wood/pine
   mass: 8
-  fixedInPlace: true
   discipline: scrum
   staffingPolicy: self-service
   serverPositionKeys: [glassblower]

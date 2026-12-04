@@ -12,7 +12,6 @@ data:
   keywords: [syrup, simple-syrup, bottle, simple, "bottle of simple syrup"]
   longDescription: "A half-litre bottle of clear sugar syrup, the cork sticky."
   category: syrup-bottle
-  interiorBulk: true
   interiorCapacity: 0.5
   interiorMaterial: /trade/cooking/idea/material/simple-syrup
   interiorAmount: 0.5

@@ -19,6 +19,5 @@ data:
   catchmentM2: 10
   # Rain: about as soft as water comes.
   hardnessDgh: 1
-  fixedInPlace: true
   mass: 220
   _materialPath: /stuff/idea/material/wood/oak

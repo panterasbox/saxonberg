@@ -14,7 +14,6 @@ data:
   category: dry-cask
   _materialPath: /stuff/idea/material/wood/oak
   mass: 50
-  interiorBulk: true
   interiorCapacity: 25
   closure: dryTight
   open: true

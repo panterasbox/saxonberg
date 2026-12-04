@@ -13,7 +13,6 @@ data:
   keywords: [malt, sack, grain, "malt sack", barley]
   longDescription: |
     A stitched jute sack stencilled MALT, heavy and faintly sweet. The grain inside is pale, dry, and crunches underfoot where a seam has leaked.
-  interiorBulk: true
   interiorCapacity: 25
   interiorMaterial: /stuff/idea/material/food/malt
   interiorAmount: 25

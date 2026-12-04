@@ -15,7 +15,6 @@ data:
   keywords: [bitters, bottle, dasher, spirit, aromatic, "bottle of aromatic bitters"]
   longDescription: A small dasher bottle of aromatic bitters, the cap crusted.
   category: spirit-bottle
-  interiorBulk: true
   interiorCapacity: 0.2
   interiorMaterial: /trade/distilling/idea/material/bitters
   interiorAmount: 0.2

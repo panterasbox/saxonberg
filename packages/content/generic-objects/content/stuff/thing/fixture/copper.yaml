@@ -24,5 +24,4 @@ data:
   fuelCapacityKg: 20
   fuelBed:
     /stuff/idea/material/wood/oak: 20
-  fixedInPlace: true
   mass: 300

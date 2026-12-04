@@ -11,7 +11,6 @@ data:
     A broad copper vat on three short legs, its rim worn bright where it
     has been tipped. The inside is scoured clean and smells faintly sour.
   category: cheese-vat
-  interiorBulk: true
   interiorCapacity: 25
   open: true
   _materialPath: /stuff/idea/material/element/copper

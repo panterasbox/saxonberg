@@ -28,7 +28,6 @@ data:
   category: cask
   _materialPath: /stuff/idea/material/wood/oak
   mass: 50
-  interiorBulk: true
   interiorCapacity: 25
   open: true
   bill:

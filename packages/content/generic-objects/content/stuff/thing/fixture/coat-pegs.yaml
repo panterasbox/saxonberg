@@ -17,5 +17,4 @@ data:
     A row of turned wooden pegs on a board by the door, worn smooth, with
     whatever the house keeps for bad weather hung on them.
   placements: [/platform/placements/from]
-  fixedInPlace: true
   mass: 8

@@ -8,7 +8,6 @@ data:
   keywords: [tonic, tonic-water, bottle, mixer, water, "bottle of tonic water"]
   longDescription: "A one-litre screw-capped bottle of tonic water, the bottling floor's plain label."
   category: mixer-bottle
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/tonic
   interiorAmount: 1

@@ -9,7 +9,6 @@ data:
   longDescription: |
     A sack of coarse red-brown flakes, lighter than it looks and dusty to handle.
   mass: 0.4
-  interiorBulk: true
   interiorMaterial: /stuff/idea/material/food/bran
   interiorCapacity: 25
   # A sack gives, packs and squeezes (size and carrying D1) — what the

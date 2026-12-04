@@ -8,7 +8,6 @@ data:
   keywords: [cranberry, juice, bottle, mixer, "bottle of cranberry juice"]
   longDescription: "A one-litre screw-capped bottle of cranberry juice, the bottling floor's plain label."
   category: mixer-bottle
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/bottling/idea/material/cranberry-juice
   interiorAmount: 1

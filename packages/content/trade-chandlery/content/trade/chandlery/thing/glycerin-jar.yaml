@@ -4,7 +4,6 @@ data:
   shortDescription: jar of glycerin
   keywords: [glycerin, jar, flask, "jar of glycerin"]
   longDescription: A small glass jar of clear, syrupy glycerin.
-  interiorBulk: true
   interiorCapacity: 0.5
   interiorMaterial: /trade/chandlery/idea/material/glycerin
   interiorAmount: 0.3

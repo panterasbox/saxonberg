@@ -16,7 +16,6 @@ data:
   staffingPolicy: self-service
   serverPositionKeys: []
   mass: 20
-  fixedInPlace: true
   businessPath: /world/terminus/hearts-delight/brickfield/idea/pottery
   stockLines: []
   prices:

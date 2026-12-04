@@ -25,7 +25,6 @@ data:
     lit for the better part of a week.
   category: oil-cask
   _materialPath: /stuff/idea/material/wood/oak
-  interiorBulk: true
   interiorCapacity: 40
   interiorMaterial: /stuff/idea/material/bulk/lamp-oil
   interiorAmount: 40

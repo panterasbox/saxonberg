@@ -17,7 +17,6 @@ data:
   keywords: [rum, bottle, spirit, dark, "bottle of dark rum"]
   longDescription: A dark bottle of dark rum, heavy in the hand.
   category: spirit-bottle
-  interiorBulk: true
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/rum-dark
   interiorAmount: 0.75

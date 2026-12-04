@@ -15,7 +15,6 @@ data:
     water.
   category: tub
   _materialPath: /stuff/idea/material/wood/oak
-  interiorBulk: true
   interiorCapacity: 40
   fixedInPlace: true
   mass: 30

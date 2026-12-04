@@ -7,7 +7,6 @@ data:
   shortDescription: "sack of sugar"
   keywords: [sugar, sack, "sack of sugar"]
   longDescription: "A ten-kilo hessian sack of sugar, stencilled."
-  interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /trade/cooking/idea/material/sugar
   interiorAmount: 6.25

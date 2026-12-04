@@ -17,7 +17,6 @@ data:
   keywords: [tequila, bottle, spirit, "bottle of tequila"]
   longDescription: A tall bottle of pale tequila, the cork wired down.
   category: spirit-bottle
-  interiorBulk: true
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/tequila
   interiorAmount: 0.75

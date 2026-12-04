@@ -35,5 +35,4 @@ data:
     still roll. The bung smells of oil even when it is dry.
   category: oil-cask
   _materialPath: /stuff/idea/material/wood/oak
-  interiorBulk: true
   interiorCapacity: 40

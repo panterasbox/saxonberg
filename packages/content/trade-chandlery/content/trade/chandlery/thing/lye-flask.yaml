@@ -4,7 +4,6 @@ data:
   shortDescription: flask of lye
   keywords: [lye, jar, flask, "flask of lye"]
   longDescription: A stoppered stone flask, its label a skull scratched into the glaze.
-  interiorBulk: true
   interiorCapacity: 1
   interiorMaterial: /trade/fuel/idea/material/lye
   interiorAmount: 0.5

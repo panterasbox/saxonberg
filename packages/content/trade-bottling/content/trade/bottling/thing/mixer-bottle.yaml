@@ -28,7 +28,6 @@ data:
   # The VESSEL KIND — the tie between this row and every product
   # that is this vessel filled (an emptied one counts and reads as this).
   category: mixer-bottle
-  interiorBulk: true
   interiorCapacity: 1
   closure: sealed
   open: true
