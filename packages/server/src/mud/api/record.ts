@@ -50,9 +50,6 @@ import { ExecutionContextApi } from './execution-context';
 import { SecurityApi } from './security';
 import { PackApi } from './pack';
 import { AccessApi } from './access';
-import { AppApi } from './app';
-import { ScheduleApi } from './schedule';
-import { AppSettingKeys } from '../lib/config/AppSettings';
 import {
   RecordLogic,
   type RetractKey,
@@ -64,18 +61,6 @@ import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 export type { WipeReport, WipeLine, RetractKey, RetractResult } from '../platform/idea/api/RecordLogic';
-
-/** A day. The reset is nightly by name and by default. */
-const DEFAULT_RESET_MS = 24 * 60 * 60 * 1000;
-
-/** One AppSettings read that survives an unwarmed store. */
-function readSetting(key: string): string {
-  try {
-    return AppApi.setting(key) ?? '';
-  } catch {
-    return '';
-  }
-}
 
 const LOGIC_PATH = '/platform/idea/api/record';
 const LOGIC_CLASS_FILE = fileURLToPath(

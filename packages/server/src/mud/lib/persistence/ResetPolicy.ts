@@ -106,6 +106,12 @@ export const RESET_DISPOSITIONS: Readonly<
       'here; wiping it would disarm the job and silently retract the ' +
       'front door\'s notice on the first run',
   },
+  [Collections.ArchiveEvents]: {
+    verb: 'durable',
+    because:
+      'the Record\'s own log; an act on the Record that a reset could ' +
+      'erase is no record at all (durable-record D7)',
+  },
   [Collections.AuthoringEvents]: { verb: 'wipe' },
   [Collections.BankAccounts]: { verb: 'wipe' },
   [Collections.BankLedger]: { verb: 'wipe' },

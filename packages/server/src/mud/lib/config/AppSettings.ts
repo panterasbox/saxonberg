@@ -623,6 +623,10 @@ export const AppSettingKeys = {
   /**
    * How often the world is reset, in words — e.g. `"nightly"`.
    *
+   * ⭐ Written by `archive reset` as the Archivist's reason (durable-record
+   * D16), and printed by the front door only while the reset is
+   * `enforce`.
+   *
    * ⚠⚠ **Unset by default, and unset means the front door says
    * NOTHING about resets.** Do not set this as ambience: it is a
    * promise about whether a player's work survives the night, and the
@@ -664,8 +668,12 @@ export const AppSettingKeys = {
    * about. The job's installer sets both together.
    */
   worldResetMode: "world.reset.mode",
-  /** Real-time cadence in ms between reset runs. */
-  worldResetIntervalMs: "world.reset.intervalMs",
+  /**
+   * ⭐ The hour of the nightly run (durable-record D9), `0`–`23` in the
+   * server's local time, default `4`: the copy, then the reset if armed.
+   * The Archivist's dial (`archive reset … --at <hour>`).
+   */
+  worldResetHour: "world.reset.hour",
   /** Eviction — sweep cadence in ms. */
   residencyEvictionIntervalMs: "residency.eviction.intervalMs",
   /** Eviction — idle grace window (ms) before an object is a candidate. */
@@ -2815,7 +2823,8 @@ export const AppSettingKeys = {
 export type SettingTier =
   | "B"
   | "C:minister-of-finance"
-  | "C:central-bank-governor";
+  | "C:central-bank-governor"
+  | "C:archivist";
 
 /**
  * The verb through which each Tier C seat sets its dials — the seat's own
@@ -2826,6 +2835,19 @@ export const SettingTierVerbs: Readonly<
 > = {
   "C:minister-of-finance": "treasury set",
   "C:central-bank-governor": "reserve set",
+  "C:archivist": "archive reset",
+};
+
+/**
+ * ⭐ A Tier C seat whose refusal is worded by a reason ROW rather than
+ * inline (durable-record D14): `config world.reset.mode …` is refused in
+ * the Archivist's own words. The two older seats keep the inline line until
+ * their verbs name rows (api-normalization-slate Part 8).
+ */
+export const SettingTierRefusalRows: Readonly<
+  Partial<Record<Exclude<SettingTier, "B">, string>>
+> = {
+  "C:archivist": "archive-owns-reset",
 };
 
 /**
@@ -2944,12 +2966,12 @@ export const AppSettingTiers: Readonly<
   sandboxSessionGraceMs: "B",
   connectionDropGraceMs: "B",
   residencyEvictionMode: "B",
-  worldResetPolicy: "B",
+  worldResetPolicy: "C:archivist",
   recordFrameWindow: "B",
   recordFrameFlushMs: "B",
   recordRecallLimit: "B",
-  worldResetMode: "B",
-  worldResetIntervalMs: "B",
+  worldResetMode: "C:archivist",
+  worldResetHour: "C:archivist",
   residencyEvictionIntervalMs: "B",
   residencyEvictionIdleThresholdMs: "B",
   residencyResetMode: "B",

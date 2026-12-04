@@ -1,0 +1,42 @@
+collection: archive_events
+owner: ArchiveEvent
+ownerModule: /lib/archive/ArchiveEvent
+subsystem: archive.md
+summary: >-
+  The Record's log: every copy, drill, restore and reset change, append-only.
+purpose: |
+  One row per act on the Record (durable-record): the nightly copy (made by
+  the server, by nobody), a drill and a restore (made on the box by whoever
+  holds the keys, and claimed for the Archivist's seat), and the
+  Archivist's `archive reset`. `archive` and `archive log` read it, the
+  same for everyone: the institution's acts are public, and what members
+  verify is the acts, not the copy (record-integrity-slate § The
+  Archivist, ruling 7).
+
+  ⚠ Out of the fiction: nothing in the world reads this record.
+invariants:
+  - >-
+    Append-only: nothing is ever edited or deleted. A failed copy is a row
+    of its own, with its closed failure code.
+  - >-
+    `by`, `byDefault` and `reason` are ABSENT on a `copy` row — the
+    server made it — and present on every other kind.
+  - >-
+    `facts` is opaque JSON per kind; no row holds a key, a token or a
+    database credential.
+  - >-
+    REFUSE under the sandbox: a circle may not write the Record.
+sandbox: refuse
+reset:
+  verb: durable
+  because: |
+    the Record's own log; an act on the Record that a reset could erase is
+    no record at all (durable-record D7)
+indexes:
+  - keys: { at: -1 }
+    why: |
+      `archive log`, newest first, and the dashboard's recent acts.
+  - keys: { kind: 1, at: -1 }
+    why: |
+      The dashboard's last copy and last drill, and the late copy at boot
+      (the newest `copy`).

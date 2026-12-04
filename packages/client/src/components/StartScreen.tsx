@@ -539,9 +539,12 @@ export const StartScreen: React.FC = () => {
                   */}
                   {facts.resetPolicy ? (
                     <PresenceRule data-testid="reset-notice">
-                      {facts.resetPolicy}. Published news survives; everything
-                      else — characters, standing, what you built — starts over.
-                      It means you can try anything.
+                      {/* ⭐ The durable record (2026-12): a person outlives
+                          the night; the server sends the Archivist's posted
+                          reason only while the reset is enforced. */}
+                      Your characters and their standing are kept; everything
+                      else — what you carried, what you built — starts over.{" "}
+                      <span data-testid="reset-reason">{facts.resetPolicy}</span>
                     </PresenceRule>
                   ) : null}
                   {import.meta.env.DEV && <DevLogin />}

@@ -75,6 +75,7 @@ export const COLLECTION_POLICIES: Readonly<
   [Collections.AccountAddresses]: { verb: 'refuse' },
   [Collections.AccountabilityEvents]: { verb: 'pass', mark: true },
   [Collections.AppSettings]: { verb: 'refuse' },
+  [Collections.ArchiveEvents]: { verb: 'refuse' },
   [Collections.AuthoringEvents]: { verb: 'pass', mark: true },
   [Collections.BankAccounts]: { verb: 'shadow', mode: 'skip' },
   [Collections.BankLedger]: { verb: 'stamp' },

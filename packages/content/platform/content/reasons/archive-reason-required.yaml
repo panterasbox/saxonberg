@@ -1,0 +1,6 @@
+# `archive reset <mode>` with no reason (durable-record D16): the reason is
+# the notice the front door prints, so the reset is never armed without one.
+facts:
+  mode: text
+says: 'Say why: archive reset {{ mode }} "<reason>".'
+topic: shell.error

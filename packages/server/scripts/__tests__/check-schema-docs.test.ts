@@ -284,6 +284,7 @@ describe('the real tree', () => {
     // 51 since moderation-go-live W0 added `moderation_events` and
     // `account_addresses` (49 since the location-graph build).
     // 52 since hiring W2 added `hires`.
-    expect(Object.values(Collections).length).toBe(52);
+    // 53 since durable-record W1 added `archive_events`.
+    expect(Object.values(Collections).length).toBe(53);
   });
 });

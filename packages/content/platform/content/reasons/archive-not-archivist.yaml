@@ -1,0 +1,5 @@
+# `archive reset` by anyone who does not hold the Archivist's seat
+# (durable-record; record-integrity-slate § The Archivist, ruling 3).
+facts: {}
+says: "Only the Archivist may arm or disarm the nightly reset."
+topic: shell.error

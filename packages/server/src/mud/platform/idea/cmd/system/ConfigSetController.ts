@@ -17,6 +17,7 @@
 import type { CommandContext } from "../../../../api/command";
 import { Mml } from "../../../../api/mml";
 import { AppApi } from "../../../../api/app";
+import { Refusal } from "../../../../lib/errors";
 import {
   ConfigControllerBase,
   KNOWN_KEYS,
@@ -30,6 +31,9 @@ export default class ConfigSetController extends ConfigControllerBase {
     // The tier rule is the write's own (AppLogic.setSetting, D9): `config`
     // sets as the Prime Minister; a Tier C dial refuses `wrong-seat`.
     const wrote = await AppApi.setSetting(key, value);
+    // ⭐ A seat that words its own refusal (the Archivist's — durable-record
+    // D14) is refused by its row.
+    if (!wrote.ok && wrote.row) return this.refuse(context, new Refusal(wrote.row));
     if (!wrote.ok) {
       const detail =
         wrote.reason === "wrong-seat"

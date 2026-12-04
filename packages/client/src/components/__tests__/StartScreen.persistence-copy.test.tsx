@@ -58,13 +58,16 @@ describe("the reset notice", () => {
     expect(screen.queryByTestId("reset-notice")).toBeNull();
   });
 
-  it("names the survivor when the server states a policy", () => {
-    useStore.setState({ serverFacts: { resetPolicy: "The world resets nightly" } });
+  it("says what is kept, then the Archivist's reason, when the server states a policy", () => {
+    useStore.setState({ serverFacts: { resetPolicy: "the demo world resets nightly" } });
     render(<StartScreen />);
     const notice = screen.getByTestId("reset-notice");
-    expect(notice.textContent).toContain("The world resets nightly");
-    // ⚠ Not "nothing survives" — one thing does, and a notice that got
-    // that backwards would be a different lie in the same place.
-    expect(notice.textContent).toMatch(/published news survives/i);
+    // ⭐ The durable record: characters and standing outlive the night.
+    expect(notice.textContent).toMatch(
+      /Your characters and their standing are kept; everything else — what you carried, what you built — starts over\./,
+    );
+    expect(screen.getByTestId("reset-reason").textContent).toBe("the demo world resets nightly");
+    // ⚠ The old line said characters and standing start over — now false.
+    expect(notice.textContent).not.toMatch(/characters, standing, what you built/i);
   });
 });

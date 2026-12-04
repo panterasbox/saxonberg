@@ -1,0 +1,6 @@
+# `config world.reset.*` (durable-record D14): the nightly reset is the
+# Archivist's dial, set through the seat's own verb, never the Prime
+# Minister's `config`.
+facts: {}
+says: "The nightly reset is the Archivist's: archive reset."
+topic: shell.error

@@ -1,0 +1,6 @@
+# ArchiveWarden — the singleton whose onCreate arms the Record's nightly run at the
+# Archivist's hour: the copy, then the reset in its mode (off/dry-run/enforce)
+# (the self-warming shape; eager via this pack's boot list, not an
+# AppBootstrap sequencer line). Was ResetWarden (durable-record D9).
+class: /platform/idea/ArchiveWarden
+data: {}

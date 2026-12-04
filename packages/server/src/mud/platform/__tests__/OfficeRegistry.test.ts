@@ -171,7 +171,7 @@ describe('OfficeRegistry', () => {
     StuffApi.clearAll();
   });
 
-  it('warms the eleven offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
+  it('warms the twelve offices with correct branch + origin; no jury/judiciary, no cardinality', () => {
     const keys = OFFICE_APPARATUS.map((o) => o.getKey());
     expect(keys).toEqual([
       'prime-minister',
@@ -184,6 +184,7 @@ describe('OfficeRegistry', () => {
       'registrar-of-corporations',
       'high-constable',
       'guild-master',
+      'archivist',
       'show-owner',
     ]);
     // The economic bootstrap's three executive seats, founder-established
@@ -196,6 +197,8 @@ describe('OfficeRegistry', () => {
       'registrar-of-corporations',
       'high-constable',
       'guild-master',
+      // ⭐ The Archivist (durable-record) — independent like the Governor.
+      'archivist',
       'show-owner',
     ]) {
       expect(Office.byKey(key)!.getBranch(), key).toBe('executive');

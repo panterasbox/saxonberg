@@ -1,0 +1,5 @@
+# Worded on the Record's dashboard and log (durable-record): why a
+# drill failed. Named by the failure code a `drill` row carries.
+facts: {}
+says: "the copy could not be opened with the key"
+topic: shell.error

@@ -1,0 +1,5 @@
+# Worded on the Record's dashboard and log (durable-record): why a
+# copy failed. Named by the failure code a `copy` row carries.
+facts: {}
+says: "this server has no key or no place to copy to"
+topic: shell.error

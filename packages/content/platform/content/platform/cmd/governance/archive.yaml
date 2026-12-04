@@ -1,0 +1,65 @@
+verbs: [archive]
+category: governance
+controller: /platform/idea/cmd/governance/ArchiveDashboardController
+description: "The Record — what is kept, its nightly copy, and the Archivist's acts"
+help: |
+  The Record is what outlives the night: every account and its logins, each
+  character's record (what you chose when you made it — name, species,
+  pronouns and the like, not what it carries, wears or has set up), the
+  Compact character choice, every standing ledger, who holds each office,
+  and the world clock. Everything else — what you carried, what you built,
+  money — is world state, and the nightly reset (when the Archivist arms
+  it) starts it over.
+
+  Every night, at the reset's hour (04:00 server time by default), the
+  server makes an encrypted copy of the Record and keeps it in two places:
+  on the server's own box (the last fourteen) and in a private archive
+  repository (every one). A night the server was down is copied late at
+  the next boot, and says so.
+
+  The Archivist keeps the Record — an office of its own, independent like
+  the Central Bank, held by the founder by default (`office`). The
+  Archivist arms or disarms the nightly reset, with a reason that the front
+  door shows; runs the drill (the copy restored into a scratch world and
+  read back, before the first live mint and at least monthly); and runs a
+  restore after a loss. A restore only repairs a loss: it never overwrites
+  a newer record and never undoes a legitimate act, and its cause is
+  published. Every act is on the Record's log.
+
+  Bare `archive` is the dashboard, the same for everyone: who keeps the
+  Record, the last copy (when, how much, its fingerprint, and whether it
+  landed in both places), the last drill, the nightly reset, and the newest
+  acts. A failure is shown, not hidden. `archive log` lists every act,
+  newest first, with who and why. `archive reset <off|dry-run|enforce>
+  "<reason>" [--at <hour>]` is the Archivist's: it arms or disarms the
+  nightly reset and optionally moves its hour. The reset never touches the
+  Record, whatever its mode. `config` no longer sets the reset.
+
+  Who can read a copy: whoever holds the copy's key and the login-token
+  key — today the founder alone. What members verify is the acts, on this
+  log, not the copy.
+
+  ⚠ The real pen: whoever holds the database and AWS credentials can do
+  all of this regardless of the office. Today that is the founder.
+validators:
+  - /lib/command/validators/requiresAnimate
+subcommands:
+  log:
+    controller: /platform/idea/cmd/governance/ArchiveLogController
+    description: "Every act on the Record, newest first — copies, drills, restores, reset changes"
+  reset:
+    controller: /platform/idea/cmd/governance/ArchiveResetController
+    description: "The Archivist's: arm or disarm the nightly reset — <off|dry-run|enforce> \"<reason>\" [--at <hour>]"
+    args:
+      - name: mode
+        type: enum
+        values: [off, dry-run, enforce]
+        required: true
+      - name: reason
+        type: string
+        required: false
+        greedy: true
+    options:
+      at:
+        type: string
+        description: "The reset's hour, 0 to 23 (4, or 04:00); default 04:00"

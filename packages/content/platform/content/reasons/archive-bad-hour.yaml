@@ -1,0 +1,6 @@
+# `archive reset … --at <hour>` with something that is not a whole hour of
+# the day (durable-record D9).
+facts:
+  hour: text
+says: "{{ hour }} is not an hour of the day. Give a whole hour, 0 to 23 (4, or 04:00)."
+topic: shell.error

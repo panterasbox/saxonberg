@@ -46,6 +46,11 @@ export type SettingWrite =
       tier: SettingTier;
       /** Who does set it, in words (`whoSets`), or the seat not held. */
       whoSets: string;
+      /**
+       * The reason row a `wrong-seat` answer is worded by, when the key's
+       * seat names one (durable-record D14) — absent for the older seats.
+       */
+      row?: string;
     };
 
 const LOGIC_PATH = "/platform/idea/api/app";

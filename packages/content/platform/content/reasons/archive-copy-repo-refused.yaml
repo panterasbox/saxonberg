@@ -1,0 +1,5 @@
+# Worded on the Record's dashboard and log (durable-record): why a
+# copy failed. Named by the failure code a `copy` row carries.
+facts: {}
+says: "the archive repo refused the push"
+topic: shell.error

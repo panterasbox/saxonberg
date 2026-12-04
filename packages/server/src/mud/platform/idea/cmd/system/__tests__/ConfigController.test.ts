@@ -147,6 +147,18 @@ describe("config controllers", () => {
     expect(said).toContain("treasury set");
   });
 
+  it("⭐ refuses the nightly reset's keys by the Archivist's row (durable-record D14)", async () => {
+    const refuse = vi.fn();
+    (ctx as unknown as { refuse: typeof refuse }).refuse = refuse;
+    for (const key of [AppSettingKeys.worldResetMode, AppSettingKeys.worldResetPolicy, AppSettingKeys.worldResetHour]) {
+      const before = AppApi.setting(key);
+      await run({ key, value: "enforce" });
+      expect(AppApi.setting(key), key).toBe(before);
+    }
+    expect(refuse).toHaveBeenCalledTimes(3);
+    expect(refuse.mock.calls.every(([r]) => (r as { reason: string }).reason === "archive-owns-reset")).toBe(true);
+  });
+
   it("the listing marks a Tier C key with its seat", async () => {
     await AppApi.setSetting(AppSettingKeys.bankingWithdrawalDailyCap, "500", "central-bank-governor");
     await run({});

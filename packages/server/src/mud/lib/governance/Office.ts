@@ -221,6 +221,17 @@ export const OFFICE_APPARATUS: readonly Office[] = [
     origin: 'founder-established',
   }),
   Office.from({
+    // ⭐ The Archivist (durable-record; record-integrity-slate § The
+    // Archivist): keeps the Record — the durable set and its nightly copy —
+    // independent like the Central Bank. Arms the nightly reset with a
+    // reason (`archive reset`, the seat's own Tier C dial), runs the drill
+    // and the restore, and every act is on the Record's log.
+    key: 'archivist',
+    displayName: 'Archivist',
+    branch: 'executive',
+    origin: 'founder-established',
+  }),
+  Office.from({
     key: 'show-owner',
     displayName: 'Owner of Bobalu Smallberries Productions',
     branch: 'executive',

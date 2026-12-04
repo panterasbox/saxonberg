@@ -41,6 +41,11 @@ export enum Collections {
   /** The configuration singleton — one row, the whole knob board. */
   AppSettings = 'app_settings',
   /**
+   * The Record's log: every copy, drill, restore and reset change,
+   * append-only.
+   */
+  ArchiveEvents = 'archive_events',
+  /**
    * The append-only authorship ledger: who made what, derived from context
    * rather than claimed.
    */

@@ -11,6 +11,7 @@ import {
   AppSettingKeys,
   AppSettingTiers,
   SettingTierVerbs,
+  SettingTierRefusalRows,
   type SettingTier,
 } from '../../../lib/config/AppSettings';
 import { Office } from '../../../lib/governance/Office';
@@ -117,7 +118,8 @@ export class AppLogic extends ApiLogic {
         tier === 'B'
           ? "the Prime Minister's — `config`"
           : `the ${office?.getDisplayName() ?? tier.slice(2)}'s — \`${SettingTierVerbs[tier]}\``;
-      return { ok: false, reason: 'wrong-seat', tier, whoSets: who };
+      const row = tier === 'B' ? undefined : SettingTierRefusalRows[tier];
+      return { ok: false, reason: 'wrong-seat', tier, whoSets: who, ...(row ? { row } : {}) };
     }
     // Lazy: AppApi loads at boot ahead of the Compact (the BankingLogic →
     // EmploymentApi precedent); a static import is a module cycle.

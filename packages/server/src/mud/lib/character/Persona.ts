@@ -172,6 +172,10 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
         // roster ungated. Homing it on AuthorMixin would wrongly hide the
         // public roster from non-authors.
         'platform/cmd/governance/office.yaml',
+        // ⭐ The Record (durable-record): innate, like `office` — every
+        // person may read it, as every member may verify (Art. VII §2).
+        // Its one act, `archive reset`, is the model's to refuse.
+        'platform/cmd/governance/archive.yaml',
         // The `government` verb (civics — the FICTION's governments,
         // a different category than the Compact's `governance`) is likewise
         // universal: the jurisdiction chain over where you stand and your

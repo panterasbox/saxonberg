@@ -172,8 +172,11 @@ export class AuthRoutes {
       try {
         const policy = AppApi.setting(AppSettingKeys.worldResetPolicy);
         // ⚠ Absent ⇒ omitted ⇒ the client says nothing about resets.
-        // Never default this to a reassuring string.
-        if (policy) response.resetPolicy = policy;
+        // Never default this to a reassuring string. ⭐ And only while the
+        // reset is `enforce` (durable-record D16): in `off` and `dry-run`
+        // nothing starts over, and a front door that says it does is lying.
+        const mode = AppApi.setting(AppSettingKeys.worldResetMode);
+        if (policy && mode === 'enforce') response.resetPolicy = policy;
       } catch {
         /* same */
       }
