@@ -1280,3 +1280,20 @@ tail is exponential (τ ≈ 8 h below 0.2 kg), so out is ~2 days, dim well befor
 **B2** (`THING_ROWS_B2=1`, each red as it must be): 3 the bottle (274 K) · 4 the arch (warms its room) · 7 a
 fueled copper · 9 a folded camp chair · 10 the noticeboard staged unfixed (picked up) · 11 a `Tool`-class axe ·
 14 the shirt · 18 the same garment extending its kind passes the gate.
+
+**Walk record — 4 / 5 stations green** (`e2e/tests/thing-rows-walk.spec.ts`, port 2023 + vite 5183, database
+`saxonberg_build2`, one run after the fix): the bar stool seats you and takes a cup (its card names the mug) ·
+the Hollow Mere warming shanty at night, lit, its lantern's card *burning lamp-oil* · the dive shop at night, lit,
+its lantern's card *holds … oil* · the terminal noticeboard *fixed in place* · a flour sack's card *sealed*. No
+lantern was found out, so the refill leg ran only against the dive shop in the probe below.
+**Fix:** `fix(command)` — **a hung lantern afforded nothing**: a fixture is outside `getContents()`, so the peers
+walk never offered its verbs, and the dive shop's lantern (no other burner in the room) answered `light lantern`
+and `douse lantern` with *I don't understand* — once it burned out (G2) it could never be lit again. The shanty
+and the silk house only worked because their brazier and hearth lent the verb. The room's fixtures now contribute
+`peers` to whoever stands in it (not across an exit); `Lamp.test.ts`, red without it; re-probed live: douse, light.
+**Findings (not fixed):** ⚠ **the ropewalk is not a lantern-lit room** — 300 m of open walk (cordage D28), its
+lantern burning with 0.49 L in it and the walk *pitch dark* at night, as it was before the build (a 400-intensity
+sconce then, 667 now); census 3 and R13 should drop it. The walk marks it an expected failure. A fixture hung
+while you stand there lends its verbs only after you next move. `purge-test-characters` skips on this database
+(*Pipeline can only have no collection…*), so the walk's characters were not purged.
+
