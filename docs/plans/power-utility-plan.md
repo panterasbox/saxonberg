@@ -1007,35 +1007,45 @@ Read first, in this order:
 
 ## Drive record
 
-**Blocking drive** (`power-utility.dirty.wire.test.ts`) — run 7 in full on `463816145d` (fresh DB, owned world on
-2014), then run 8 re-ran only the failed steps with their prerequisites (4, 5, 8, 9, 10, 11, 13, 15, 16, 17, 20, D21)
-on the same kept world, with the drive-file fixes below. **17 of 23 requirement steps (22 + D21) driven green:** 1, 2,
-3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 18, 19, 21, 22. Not green:
+**Blocking drive** (`power-utility.dirty.wire.test.ts`). Run 7: the whole file on `463816145d` (fresh DB, owned world
+on 2014). Then, per the lead, only the failed steps with the setup they depend on, each on one fresh world, after the
+failures were staged rather than played (owner ruling 2026-12-03): run 9 on `2cec33cc48` and run 10 on `6ec49641b4`
+(steps 4, 5, 7, 8, 9, 15, 16, 17, 20, D21). Between `463816145d` and those heads only drive files changed; the lead's
+`7f05537aa3` (the settle's diagnostics, `PowerLedger`) landed while run 10's world was booting, and step 20's restart
+certainly ran it.
 
-| step | why | proved instead | to drive it |
-|---|---|---|---|
-| 9 (the import leg) | the bill is right (0.65 → run 8: 1.26 for 6.9 kWh = 0.1826 a kWh, between 0.15 and 0.20); the import line was absent in run 8 because the re-run's utility account (16.81 z) could not cover the dry day's import after run 7's had drained ~33 z (`house pnl`: utility −33.19) — the owner-ruled diagnostic, no leg | `PowerSettle` *a source across a pen is paid … the import is drained — supply shrinks by exactly its cost* | a clean full run (the first dry day is covered by the opening advance); ~45 min |
-| 11 | the requirements name an UNENROLLED commercial premises shed whole, biggest draw first; Terminus has one drawing commercial premises besides the infirmary (named last) — the store, enrolled at step 5 — and with its lights shed and its cold room idle it asks nothing, so nothing is shed whole (honestly); the counting-houses are on no book | `Dispatch.test` (biggest first within a class; a named premises last) | a second drawing commercial premises in Terminus, or the step re-ordered after 15; content, ~30 min |
-| 16, 17 | emptying the holder's account: the Terminus branch's till cannot pay out even 8 z in cash (*the branch can't cover … (till low)*), and a `bank transfer` finds no payee because the banking hall reads **blinding** (*The glare here is hard to look into.*) so another player is not seen | `PowerSettle` *an uncovered bill posts nothing and is written whole as arrears; the book sheds first* and *arrears are collected WHOLE at the next midnight* | an emptying path that needs neither cash nor sight, or the hall's light fixed; ~30 min |
-| 20 | not reached: it empties the account the same way first | `PowerSettle` *a midnight the world slept through is settled on load*, *the supply books are read back* | as 16, then the restart; ~45 min |
-| D21 (Seznick flat) | Walter is never in the Seznick lobby (run 3 waited two game hours; run 8 too; `which walter` finds nobody in reach), and `lease` is afforded by him, so a committee member cannot let the flat either. The Duncan Hall dorm half is green (*This isn't your meter.*) | — | find where `maintains` leaves Walter after D21's re-hold; ~1 h |
+**21 of 23 requirement steps (22 + D21): green** — 1–10, 12–22. **Step 11 is waived** by the owner (*"Waive it"*;
+proof: `Dispatch.test`, biggest first within a class and a named premises last): Terminus has one drawing commercial
+premises besides the infirmary, the store, enrolled at step 5, and with its lights shed and its cold room idle it asks
+nothing, so nothing is shed whole — honestly. **D21 is half green**: the Duncan Hall dorm room reads *This isn't your
+meter.*; the Seznick flat cannot be let because **Walter is never in the Seznick House lobby** — not on a fresh
+world's first visit (run 10, probed before any step reached him: the lobby shows only *a hall light and the boxroom*,
+and `talk` is not even offered), nor after two game hours of waiting (run 3). He exists and acts elsewhere (the
+world's log has *[dispatch] Walter "look"* at the first clock advance). He has no schedule rows (no positions with
+shifts, no hours) to stage. **A content or behavior defect, not staging**: the likeliest cause is the residence
+pack's `maintains` brain, which teleports its keeper into a unit and returns him only to where the beat began — and
+its `try/finally` skips the return when `forceCommand('maintain')` throws. Not fixed here (no workaround invented).
 
-Drive-file fixes (the transcript unchanged): `house book` read at the intertie (from the ward it reads the
-infirmary's house); the shipped trace line names nodes with their feeder; the statement is newest first; a small
-purse emptied by withdrawal; step 12 reads the meters (the ward's windows light it by day); step 22 pays by account
-(the Arrival Note's coin cannot make an exact 3); D21 waits for Walter.
+Staged, not played (owner ruling 2026-12-03): steps 16, 17 and 20 empty the account with the founder's recorded
+`reserve retire` (the twin of the funding override) — the Terminus till could not pay 8 z in cash, and a transfer
+finds no payee in a banking hall that reads blinding; step 9 funds Terminus Power's operating account by override
+before the dry week, and reads the central bank's receipt as the money supply falling by exactly the import (run 10:
+−38.09 for 476.2 kWh) — ⚠ `reserve supply` reads OUT OF BALANCE in a living world before any import (accounts
+1100 z over supply), which is not this step's and is left to the reserve's owner.
+
+Other drive-file fixes (the transcript unchanged): `house book` read at the intertie; the shipped trace line names
+nodes with their feeder; the statement is newest first; step 12 reads the meters; step 22 pays by account; D21 waits
+for Walter. In run 10, step 7 (a setup step there) mis-priced because step 6 was skipped — the day held two rates; it
+was green in run 7.
 
 **B2** — each checkpoint seen red before green: step 2 (the rate) read 0.20 while `invalidateCache` kept the stale
 plan; step 7 (a posted line inside one pen) red on *"Something"* and on no bill at all (the gated midnight settle);
 step 10 (an unshed light) red while the stock chargers made "charger" ambiguous; step 16 red on the till. The unit
-tests added with the fixes (PostureCap, the settle's restart/throw/crash/jump cases, the arrears either way, the
-gates) each fail on the code before them.
+tests added with the fixes each fail on the code before them.
 
-**Hundredth drive** (`hundredth.dirty.wire.test.ts`) — run once on `463816145d`, its first run: **0 of 10 green.**
-Causes, none in the money arithmetic the drive asserts: steps 1, 3 read `bank statement` away from the branch
-(*Goodkin isn't on your line* since the Exchange build); 2, 7, 8 — the square has no free pitch, so no house; 4, 8 —
-the harness reads `P&amp;L` (an entity the plain reader does not decode); 5 — the branch cannot make 7 in exact
-change; 6 — *no one called* (the payee unseen); 9 — `dress` declined; 10 — the icehouse keeper absent. Not re-run:
-each needs drive maintenance outside this build's surface (~2 h).
+**Hundredth drive** — **deferred to issue #202** (owner ruling 2026-12-03); the suite is skipped with the reason. Its
+one run, on `463816145d`, went 0 of 10, none of it the money arithmetic: stale drive code and world state (`bank
+statement` away from the branch, no free pitch, `P&amp;L` undecoded, a till without exact change, a payee unseen,
+`dress` declined, the icehouse keeper absent).
 
 **The walk** — not run here (the lead runs it).
