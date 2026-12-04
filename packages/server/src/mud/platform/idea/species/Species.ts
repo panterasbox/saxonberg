@@ -1365,39 +1365,50 @@ export default class Species extends SingletonMixin(
 
   /**
    * ⭐ How this kind sleeps — built once from the row (cached); `null`
-   * when the species does not sleep. Throws on an inconsistent row (a
-   * bout longer than the need) rather than reading a wrong habit.
+   * when the species does not sleep.
+   *
+   * ⚠ A row whose bout is longer than its day's need (the cross-field rule
+   * neither setter can see, since `extends:` may hand a row one half) is
+   * REFUSED here: it reads as not sleeping and tells its author once, on
+   * the diagnostics channel — never a throw on every later read of every
+   * body of that kind (organism-sleep finalize). Shipped rows are pinned
+   * by `SleepHabit.rows.test`.
    */
-  /**
-   * @hook ⭐ A row's sleep must be one a body can live (organism-sleep
-   * finalize): a bout no longer than the day's need — the cross-field rule
-   * neither setter can see, since `extends:` may hand a row one half. A bad
-   * row refuses here, at hydrate, never on every later read of a body.
-   */
-  public override async onCreate(context?: unknown): Promise<void> {
-    await super.onCreate(context);
-    if (this.sleeps && !(this.sleepBout <= this.sleepNeed)) {
-      throw new Error(
-        `Species '${this.getTemplatePath() ?? this.stuffId}': sleepBout ${this.sleepBout} is longer than ` +
-          `sleepNeed ${this.sleepNeed} — a bout is at most the hours a day the kind needs`,
-      );
-    }
-  }
-
   public getSleepHabit(): SleepHabit | null {
     if (this._sleepHabit === undefined) {
-      this._sleepHabit = this.sleeps
-        ? new SleepHabit({
-            needH: this.sleepNeed,
-            boutH: this.sleepBout,
-            standing: this.sleepsStanding,
-            depth: this.sleepDepth,
-            cover: this.cover,
-            band: this.circadianBand,
-          })
-        : null;
+      if (this.sleeps && !(this.sleepBout <= this.sleepNeed)) {
+        this.reportBadSleepRow();
+        this._sleepHabit = null;
+      } else {
+        this._sleepHabit = this.sleeps
+          ? new SleepHabit({
+              needH: this.sleepNeed,
+              boutH: this.sleepBout,
+              standing: this.sleepsStanding,
+              depth: this.sleepDepth,
+              cover: this.cover,
+              band: this.circadianBand,
+            })
+          : null;
+      }
     }
     return this._sleepHabit;
+  }
+
+  /** The author's line for a sleep row no body can live (once per cache build). */
+  private reportBadSleepRow(): void {
+    const path = this.getTemplatePath() ?? String(this.stuffId);
+    import('../../../api/diagnostics').then(({ DiagnosticApi }) =>
+      DiagnosticApi.record({
+        path,
+        severity: 'error',
+        message:
+          `${path}: sleepBout ${this.sleepBout} is longer than sleepNeed ${this.sleepNeed} — a bout is at most ` +
+          `the hours a day the kind needs; the kind does not sleep until the row is fixed.`,
+      }),
+    ).catch(() => {
+      // @quiet a diagnostic that cannot be written must not take down the species it describes
+    });
   }
   /** @see sleepNeed — hours a day, above 0 and under 24. */
   public setSleepNeed(value: number): void {

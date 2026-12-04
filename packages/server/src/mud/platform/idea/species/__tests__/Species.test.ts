@@ -190,16 +190,16 @@ describe('Species — vision profile (underwater browser walk)', () => {
 describe('Species — a sleep a body can live (organism-sleep finalize)', () => {
   afterEach(() => StuffApi.clearAll());
 
-  it('⭐ a row whose bout outruns its need refuses at creation, not on every read of a body', async () => {
+  it('⭐ a row whose bout outruns its need is refused at the read — it does not sleep, and nothing throws', async () => {
     // `sleepNeed: 1.5` over an inherited bout (the class default 8): each
     // setter is satisfied, and only the pair is wrong.
-    await expect(
-      StuffApi.create(() => {
-        const s = new Species();
-        s.setSleepNeed(1.5);
-        return s;
-      }),
-    ).rejects.toThrow(/sleepBout 8 is longer than sleepNeed 1\.5/);
+    const bad = await StuffApi.create(() => {
+      const s = new Species();
+      s.setSleepNeed(1.5);
+      return s;
+    });
+    expect(() => bad.getSleepHabit()).not.toThrow();
+    expect(bad.getSleepHabit()).toBeNull();
   });
 
   it('a row whose bout fits stands; so does a kind that does not sleep at all', async () => {
