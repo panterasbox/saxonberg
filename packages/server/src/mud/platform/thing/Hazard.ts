@@ -22,7 +22,8 @@ import Good from '../../lib/stuff/Good';
 import { HazardMixin } from '../../lib/hazard/Hazard';
 
 export default class Hazard extends HazardMixin(Good) {
-  // ⭐ An armed trap is where it was set (thing-rows D10): `get` refuses it.
-  // The carried form is a `TrapKit`, which is not a `Hazard`.
+  // ⭐ An authored trap is part of its place (thing-rows D10): `get`
+  // refuses it. A trap a player sets from a `TrapKit` is unfixed by
+  // `armBy`, so its setter can lift it again.
   public override fixedInPlace = true;
 }

@@ -623,6 +623,11 @@ presses now offer `press` too (R6). `KitchenTool` moves to the kernel in W3; hos
   (no class default gives it). `terminus` test `necropolis-grave.test.ts`.
 - **The winemaking pomace cake stays a `Receptacle`** (D8, status quo): `feed <bed> with pomace` draws bulk,
   and as a solid `Lump` it could no longer feed a bed. Listed under R8.
+- **A trap a player sets is not fixed in place** (W8 follow-up). W8 made `Hazard` fixed by default, which also
+  closed `get`'s shipped own-trap branch (the setter lifts it back; a stranger is told *it isn't yours, and it's
+  live*). The requirements' B is about **authored** traps; recovering your own is status quo (D8). On the model:
+  `TrapKit.armBy` unfixes the trap it sets (the shipped `setFixedInPlace`), beside stamping `placedBy`; an authored
+  hazard keeps the class default. No controller edit. Tests: `Hazard.test.ts`, `ArmController.test.ts` (real flow).
 
 ## ⭐⭐ Host placement
 
@@ -1138,7 +1143,8 @@ and the full `pnpm test` once at code-complete, again at `/finalize`.
 - **R7 — owner's eye: every vat has a top**, including the retting pit and the bleaching green.
 - **R8 — owner's eye: status-quo lines** (D8). The dorm bed and the wine presses stay movable by one row
   line each; the milling sacks stay flexible and cooking's stay blocks; the winemaking pomace cake stays a
-  `Receptacle` (a bulk cake `feed` draws from), not a `Lump`. Say if the merge should win.
+  `Receptacle` (a bulk cake `feed` draws from), not a `Lump`. A trap a player arms stays liftable by its setter
+  (`armBy` unfixes it); only authored traps are fixed. Say if the merge should win.
 - **R9 — owner's eye: lumps become recipe stock** (census 5). Field stone, slag, bone and marl were
   excluded from the gather by `Provision`'s stamp and now are not. Honest (limestone already is), but a
   recipe that takes *any stone* may now take slag.

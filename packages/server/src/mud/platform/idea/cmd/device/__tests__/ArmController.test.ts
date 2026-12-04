@@ -6,10 +6,9 @@
  *     spends the kit;
  *   - the property gate refuses on another owner's ground and on ungoverned
  *     ground, and allows on government ground nobody privately holds;
- *   - pick-up-your-own: an armed `Hazard` is fixed in place by its class
- *     (thing-rows D10; `platform/thing/__tests__/Hazard.test.ts`), so this
- *     gate only reaches a trap whose row unfixes it — there, the placer can
- *     `get` it and a non-placer is refused.
+ *   - pick-up-your-own: the placer can `get` the un-sprung trap their kit
+ *     set; a non-placer is refused (an authored `Hazard` is fixed in place
+ *     by its class — `platform/thing/__tests__/Hazard.test.ts`).
  *
  * The heavy Api boundaries (competence read, hide-level derivation, clone,
  * parcel/access lookups, scene) are stubbed; the controller's orchestration
@@ -176,35 +175,43 @@ describe('ArmController — deploy', () => {
   });
 });
 
-describe('pick-up-your-own-trap (GetController gate, on a trap a row unfixes)', () => {
+describe('pick-up-your-own-trap (GetController gate)', () => {
   function getModel(trap: Stuff): unknown {
     return { targets: { stuff: [trap], raw: 'trap' } };
   }
 
-  it('the placer can pick up their own un-sprung placed trap', async () => {
-    const room = makeStuff(() => new Room());
-    const placer = makeStuffAtPath(() => new Placer(), '/platform/agent/Avatar/owner');
-    ContainmentApi.move(placer, room);
+  /** Arm `placer`'s kit on government ground; the trap it sets. */
+  async function armed(): Promise<{ room: Room; placer: Placer; trap: Hazard }> {
+    const { room, placer, kit } = scene();
+    vi.spyOn(AccessApi, 'can').mockResolvedValue(false);
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue(null);
+    vi.spyOn(GovernmentApi, 'governmentAt').mockResolvedValue({ key: 'city' } as never);
     const trap = makeStuff(() => new Hazard());
-    trap.setFixedInPlace(false); // as a row stating `fixedInPlace: false`
-    trap.setPlacedBy('/platform/agent/Avatar/owner'); // theirs
-    ContainmentApi.move(trap, room);
+    vi.spyOn(StuffApi, 'clone').mockResolvedValue(trap as never);
+    const context = ctx(placer);
+    await TestHarnessApi.actAs(placer, () =>
+      makeStuff(() => new ArmController()).execute({ target: { stuff: kit } } as never, context),
+    );
+    expect(trap.getContainer()).toBe(room);
+    return { room, placer, trap };
+  }
 
-    await ((ctx$) => TestHarnessApi.actAs((ctx$ as { commandGiver: unknown }).commandGiver, () => makeStuff(() => new GetController()).execute(getModel(trap) as never, ctx$)))(ctx(placer, room) as never);
+  it('the placer can pick up their own un-sprung placed trap', async () => {
+    const { room, placer, trap } = await armed();
+    await TestHarnessApi.actAs(placer, () =>
+      makeStuff(() => new GetController()).execute(getModel(trap) as never, ctx(placer, room)),
+    );
     expect(trap.getContainer()).toBe(placer);
   });
 
   it('a non-placer cannot pick up someone else\'s live trap', async () => {
-    const room = makeStuff(() => new Room());
+    const { room, trap } = await armed();
     const stranger = makeStuffAtPath(() => new Placer(), '/platform/agent/Avatar/stranger');
     ContainmentApi.move(stranger, room);
-    const trap = makeStuff(() => new Hazard());
-    trap.setFixedInPlace(false); // as a row stating `fixedInPlace: false`
-    trap.setPlacedBy('/platform/agent/Avatar/owner'); // NOT the stranger's
-    ContainmentApi.move(trap, room);
-
     const context = ctx(stranger, room);
-    await ((ctx$) => TestHarnessApi.actAs((ctx$ as { commandGiver: unknown }).commandGiver, () => makeStuff(() => new GetController()).execute(getModel(trap) as never, ctx$)))(context as never);
+    await TestHarnessApi.actAs(stranger, () =>
+      makeStuff(() => new GetController()).execute(getModel(trap) as never, context),
+    );
     expect(trap.getContainer()).toBe(room); // left behind
     expect(context.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: 'not-your-trap' }),

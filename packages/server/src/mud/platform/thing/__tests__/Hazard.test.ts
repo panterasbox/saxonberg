@@ -1,8 +1,9 @@
 /**
- * ⭐ An armed trap is where it was set (thing-rows D10, census 2): `Hazard`
- * is fixed in place by its class, so `get` refuses it — even to whoever set
- * it. The carried form is the `TrapKit`, which is not a `Hazard`: it is
- * taken like any good, and `arm` turns it into a trap that stays put.
+ * ⭐ An authored trap is part of its place (thing-rows D10, census 2):
+ * `Hazard` is fixed in place by its class, so `get` refuses it to anyone.
+ * The carried form is the `TrapKit`, which is not a `Hazard`: it is taken
+ * like any good, and `arm` sets a trap its setter may lift again — a
+ * stranger is told it is not theirs.
  */
 
 import '../../../../test-bootstrap';
@@ -75,11 +76,10 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('Hazard — an armed trap is fixed where it was set', () => {
-  it('an armed trap is not taken — not even by whoever set it', async () => {
+describe('Hazard — an authored trap is fixed; a trap you set, you can take back', () => {
+  it('an authored trap nobody can take (fixed in place)', async () => {
     const { room, placer } = scene();
     const trap = makeStuff(() => new Hazard());
-    trap.setPlacedBy(placer.getIdentityPath() ?? '');
     ContainmentApi.move(trap, room);
     expect(trap.isFixedInPlace()).toBe(true);
     const context = await get(placer, room, trap);
@@ -87,7 +87,7 @@ describe('Hazard — an armed trap is fixed where it was set', () => {
     expect(context.note).toHaveBeenCalledWith(expect.objectContaining({ reason: 'fixed-in-place' }));
   });
 
-  it('a trap kit is taken, and arming it sets a trap that stays put', async () => {
+  it('a trap kit is taken; the trap it sets, its setter can take back and a stranger cannot', async () => {
     const { room, placer } = scene();
     const kit = makeStuff(() => new TrapKit());
     ContainmentApi.move(kit, room);
@@ -102,9 +102,17 @@ describe('Hazard — an armed trap is fixed where it was set', () => {
     const armed = await TestHarnessApi.actAs(placer, () => kit.armBy(placer));
     expect(armed.ok).toBe(true);
     expect(deployed.getContainer()).toBe(room);
-    expect(deployed.isFixedInPlace()).toBe(true);
-    const context = await get(placer, room, deployed);
+    expect(deployed.isFixedInPlace()).toBe(false);
+
+    // A stranger: not yours, and it's live.
+    const stranger = makeStuffAtPath(() => new Placer(), `/platform/agent/Avatar/stranger-${n}`);
+    ContainmentApi.move(stranger, room);
+    const refused = await get(stranger, room, deployed);
     expect(deployed.getContainer()).toBe(room);
-    expect(context.note).toHaveBeenCalledWith(expect.objectContaining({ reason: 'fixed-in-place' }));
+    expect(refused.note).toHaveBeenCalledWith(expect.objectContaining({ reason: 'not-your-trap' }));
+
+    // Its setter lifts it.
+    await get(placer, room, deployed);
+    expect(deployed.getContainer()).toBe(placer);
   });
 });

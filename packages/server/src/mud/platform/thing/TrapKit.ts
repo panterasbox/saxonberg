@@ -8,9 +8,10 @@
  * placer on it (`HazardMixin.placedBy`) so a spring is attributable.
  *
  * A kit is consumed on a successful deploy (one trap per kit — the one-shot
- * v1 stance; no rearm, and no re-pocketing: an armed `Hazard` is fixed
- * where it was set, thing-rows D10). The `trapTemplate` is authored on the
- * kit's seed.
+ * v1 stance; no rearm). The trap it sets is not fixed in place, so its
+ * setter can pick it back up and a stranger is told it is not theirs; an
+ * authored `Hazard` is fixed by its class (thing-rows D10). The
+ * `trapTemplate` is authored on the kit's seed.
  */
 
 import Good from '../../lib/stuff/Good';
@@ -94,6 +95,9 @@ export default class TrapKit extends Good {
     }
     trap.setConcealment(level);
     trap.setPlacedBy(actor.getIdentityPath() ?? '');
+    // A trap somebody SETS is theirs to lift again (`get`'s own-trap
+    // gate); only an authored hazard keeps `Hazard`'s fixed default.
+    trap.setFixedInPlace(false);
     ContainmentApi.move(trap, room as Stuff & Container);
     StuffApi.destruct(this as unknown as Stuff);
     return { ok: true, facts: { trap } };
