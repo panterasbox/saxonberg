@@ -367,6 +367,7 @@ The nightly reset stops deleting people. Everything that read the reset, or assu
 - **D23 — `ArchiveApi.copiesConfigured` / `resetSchedule`** (build, W1): the warden's two reads.
 - **D24 — a missed night needs an earlier copy** (build, W2): a fresh database copies at its first hour, not at boot.
 - **D25 — the wire world's key pair is generated, never committed** (build, W2).
+- **D26 — a restore reads unique keys from the schema docs** (build, W3): a dropped database has no indexes yet.
 - **D17 — a reduced record arrives as a newcomer.** `reduceRecords` and `projectRecords` mark the record `shed`.
   Materializing a shed record sets a transient flag on the body; `Avatar.enter` on such a body runs
   `issueArrival(cfg)` and tells the arrival as `firstArrival`, and the capture that follows writes a whole record
@@ -510,6 +511,14 @@ No mixin is added, so no host set widens.
   the private repo and its push token; generate the key pair; set the parameters).
 - **Acceptance:** tool tests against the worktree database — insert-missing, skip-present, refuse-while-running,
   drill passes, a tampered copy fails the drill. **Commit:** `feat(archive): restore and drill`.
+- ✅ **Done — `2656d33506`.** Decisions the build made: (a) The tool's tests run over a small in-memory stand-in for
+  `Db` rather than the worktree database (no unit test here connects to Atlas); the real database is the drive's
+  (steps 9 and 10). (b) "Present" reads each collection's **unique keys from its schema doc** (`loadDocs`), because a
+  restore into a dropped database runs before the server has built any index — an index cannot be the only guard
+  (D26). (c) The drill's read-back strips the `_id` the database adds to rows that were copied without one (the
+  narrowed character records), so the digest compares like with like. (d) A restore entry with no seated Archivist
+  is `by: 'founder'`, `byDefault: true`. (e) The tool's own refusals — no cause, no key file, the world up, a key that
+  does not open the copy — exit non-zero with the reason; a failed drill exits 1.
 
 **W4 — the drive, the walk, the docs.**
 - `packages/wire/tests/durable-record.dirty.wire.test.ts` (the twelve steps) and
