@@ -4,9 +4,11 @@
 # ABSTRACT: a kind, not a thing — every sack row extends it and nothing
 # clones it (lint:instanceable invariants 17 and 18).
 #
-# It states the one line every sack shares: its VESSEL KIND, the tie
+# It states the lines every sack shares: its VESSEL KIND, the tie
 # between a sack you filled and a sack you bought — an emptied one reads
-# and counts as a sack. Its class is `Package`, so a sack starts shut,
+# and counts as a sack; and its click word, `sack` (`Package` pins
+# `bottle`, and a sack is not a bottle). A sack named for what it holds
+# (`flour`, `frass`) states its own. Its class is `Package`, so a sack starts shut,
 # counts in the census and carries its grade on the holder. ⚠ Shut does
 # not stop a pour (G1): closed means sealed to look, smell and gas.
 #
@@ -16,3 +18,4 @@ abstract: true
 class: /platform/thing/Package
 data:
   category: sack
+  primaryKeyword: sack

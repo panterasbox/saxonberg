@@ -15,5 +15,3 @@ data:
   # `liquidTight` (the default), NOT `open`: an `open` interior does not
   # RETAIN bulk — a transfer into it drains straight through to the floor.
   # A folded-over paper sack holds its soil.
-  # The click word it always had (a `Package` would otherwise say *bottle*).
-  primaryKeyword: sack
