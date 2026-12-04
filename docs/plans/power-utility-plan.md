@@ -1007,4 +1007,35 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)*
+**Blocking drive** (`power-utility.dirty.wire.test.ts`) — run 7 in full on `463816145d` (fresh DB, owned world on
+2014), then run 8 re-ran only the failed steps with their prerequisites (4, 5, 8, 9, 10, 11, 13, 15, 16, 17, 20, D21)
+on the same kept world, with the drive-file fixes below. **17 of 23 requirement steps (22 + D21) driven green:** 1, 2,
+3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 18, 19, 21, 22. Not green:
+
+| step | why | proved instead | to drive it |
+|---|---|---|---|
+| 9 (the import leg) | the bill is right (0.65 → run 8: 1.26 for 6.9 kWh = 0.1826 a kWh, between 0.15 and 0.20); the import line was absent in run 8 because the re-run's utility account (16.81 z) could not cover the dry day's import after run 7's had drained ~33 z (`house pnl`: utility −33.19) — the owner-ruled diagnostic, no leg | `PowerSettle` *a source across a pen is paid … the import is drained — supply shrinks by exactly its cost* | a clean full run (the first dry day is covered by the opening advance); ~45 min |
+| 11 | the requirements name an UNENROLLED commercial premises shed whole, biggest draw first; Terminus has one drawing commercial premises besides the infirmary (named last) — the store, enrolled at step 5 — and with its lights shed and its cold room idle it asks nothing, so nothing is shed whole (honestly); the counting-houses are on no book | `Dispatch.test` (biggest first within a class; a named premises last) | a second drawing commercial premises in Terminus, or the step re-ordered after 15; content, ~30 min |
+| 16, 17 | emptying the holder's account: the Terminus branch's till cannot pay out even 8 z in cash (*the branch can't cover … (till low)*), and a `bank transfer` finds no payee because the banking hall reads **blinding** (*The glare here is hard to look into.*) so another player is not seen | `PowerSettle` *an uncovered bill posts nothing and is written whole as arrears; the book sheds first* and *arrears are collected WHOLE at the next midnight* | an emptying path that needs neither cash nor sight, or the hall's light fixed; ~30 min |
+| 20 | not reached: it empties the account the same way first | `PowerSettle` *a midnight the world slept through is settled on load*, *the supply books are read back* | as 16, then the restart; ~45 min |
+| D21 (Seznick flat) | Walter is never in the Seznick lobby (run 3 waited two game hours; run 8 too; `which walter` finds nobody in reach), and `lease` is afforded by him, so a committee member cannot let the flat either. The Duncan Hall dorm half is green (*This isn't your meter.*) | — | find where `maintains` leaves Walter after D21's re-hold; ~1 h |
+
+Drive-file fixes (the transcript unchanged): `house book` read at the intertie (from the ward it reads the
+infirmary's house); the shipped trace line names nodes with their feeder; the statement is newest first; a small
+purse emptied by withdrawal; step 12 reads the meters (the ward's windows light it by day); step 22 pays by account
+(the Arrival Note's coin cannot make an exact 3); D21 waits for Walter.
+
+**B2** — each checkpoint seen red before green: step 2 (the rate) read 0.20 while `invalidateCache` kept the stale
+plan; step 7 (a posted line inside one pen) red on *"Something"* and on no bill at all (the gated midnight settle);
+step 10 (an unshed light) red while the stock chargers made "charger" ambiguous; step 16 red on the till. The unit
+tests added with the fixes (PostureCap, the settle's restart/throw/crash/jump cases, the arrears either way, the
+gates) each fail on the code before them.
+
+**Hundredth drive** (`hundredth.dirty.wire.test.ts`) — run once on `463816145d`, its first run: **0 of 10 green.**
+Causes, none in the money arithmetic the drive asserts: steps 1, 3 read `bank statement` away from the branch
+(*Goodkin isn't on your line* since the Exchange build); 2, 7, 8 — the square has no free pitch, so no house; 4, 8 —
+the harness reads `P&amp;L` (an entity the plain reader does not decode); 5 — the branch cannot make 7 in exact
+change; 6 — *no one called* (the payee unseen); 9 — `dress` declined; 10 — the icehouse keeper absent. Not re-run:
+each needs drive maintenance outside this build's surface (~2 h).
+
+**The walk** — not run here (the lead runs it).

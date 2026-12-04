@@ -322,7 +322,10 @@ interface StatementLine {
   memo: string;
 }
 
-/** `bank statement`: *  -2.06 zorkmids  Terminus Power: 12.4 kWh at the general store  (balance 117.94 zorkmids)* */
+/**
+ * `bank statement`: *  -2.06 zorkmids  Terminus Power: 12.4 kWh at the general store  (balance 117.94 zorkmids)*
+ * ⚠ NEWEST FIRST — the latest line is `[0]` (step 9 of the seventh run read step 7's bill as its own).
+ */
 function statement(raw: string): StatementLine[] {
   const out: StatementLine[] = [];
   for (const m of raw.matchAll(/^\s*([+-])(\d+(?:\.\d+)?) zorkmids\s+(.+?)\s+\(balance -?[\d.]+ zorkmids\)\s*$/gm)) {
@@ -428,7 +431,7 @@ beforeAll(async () => {
   for (const p of [holder, visitor]) expect(await say(p, 'bank open')).toMatch(/account/i);
   // ⭐ A small purse: the bills are a few zorkmids a day, and emptying it
   // is a cash withdrawal the till must cover (steps 16 and 20).
-  await fund(holder, 40);
+  await fund(holder, 10);
   await fund(visitor, 5);
   op = await enter('op', WARD, { committees: [CITY] });
   await installPower(op);
@@ -602,7 +605,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     const lines = await statementOf(holder);
     const bills = lines.filter((l) => BILL.test(l.memo));
     expect(bills.length, 'one new power line').toBe(before + 1);
-    const bill = bills[bills.length - 1]!;
+    const bill = bills[0]!;
     expect(bill.sign).toBe('-');
     // Hundredths: a fraction shows two places, a whole amount none.
     expect(bill.amount).toMatch(/^\d+(\.\d\d)?$/);
@@ -653,7 +656,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     founder.close();
     await away(pastMidnight);
     const bills = (await statementOf(holder)).filter((l) => BILL.test(l.memo));
-    const bill = bills[bills.length - 1]!;
+    const bill = bills[0]!;
     const kWh = Number(BILL.exec(bill.memo)![1]);
     const perKWh = Number(bill.amount) / kWh;
     log('9 bill', `${bill.amount} for ${kWh} kWh = ${perKWh.toFixed(4)} a kWh (step 7: ${JSON.stringify(firstBill)})`);
@@ -724,12 +727,17 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
 
   // staged
   it('step 11 — short by more than the posted loads: the store is shed whole (dark, and analyze grid says so); the infirmary, named last, stays lit', async () => {
+    // ⚠ UNDRIVEN as specified (drive record): the requirements name an
+    // UNENROLLED commercial premises shed whole, the biggest draw first.
+    // Terminus has one drawing commercial premises besides the infirmary
+    // (named last) — the store, enrolled here — and with its lights shed
+    // and its cold room idle it asks nothing, so nothing is shed (the
+    // seventh run narrowed the tie to nothing). The counting-houses are on
+    // no book (no appliance draws there). Proved instead by Dispatch.test
+    // (biggest first within a class; the named premises last).
     let w = shortW - 400;
     let told = '';
     let whole = false;
-    // ⭐ Bigger commercial premises shed before the store (biggest first in
-    // its class), so the contract narrows past them: fine steps first, then
-    // a kilowatt at a time.
     for (let i = 0; i < 60 && w > 0; i++) {
       await holder.s.drainProse();
       await contract(w);
@@ -794,7 +802,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     const lines = await statementOf(holder);
     const credits = lines.filter((l) => CREDIT.test(l.memo));
     expect(credits.length, 'a demand-response credit line').toBeGreaterThan(0);
-    const credit = credits[credits.length - 1]!;
+    const credit = credits[0]!;
     expect(credit.sign).toBe('+');
     const kWh = Number(CREDIT.exec(credit.memo)![1]);
     expect(kWh).toBeGreaterThan(0);
@@ -865,12 +873,12 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
   // short · staged
   it('step 17 — funded again: the arrears are collected at midnight and the power line says so', async () => {
     await rehome(holder, BANKING_HALL);
-    await fund(holder, 20);
+    await fund(holder, 5);
     await away(pastMidnight);
     const lines = await statementOf(holder);
     const paid = lines.filter((l) => ARREARS_PAID.test(l.memo));
     expect(paid.length, "'arrears paid' on the statement").toBeGreaterThan(0);
-    expect(paid[paid.length - 1]!.sign).toBe('-');
+    expect(paid[0]!.sign).toBe('-');
     await rehome(holder, STORE);
     expect(await say(holder, 'power')).not.toMatch(/You owe Terminus Power/);
     // ⚠ "No longer first" has no second commercial premises with a draw on the
@@ -1127,17 +1135,19 @@ suite.skipIf(!OWNED)('the power utility — step 22 and the re-held tenancies', 
     expect(await refused(student, 'power')).toMatch(/^This isn't your meter\.$/m);
 
     await rehome(renter, SEZNICK_LOBBY);
-    // ⚠ Walter keeps the building (`maintains`) and was nowhere in the lobby
-    // across two game hours in the third run, so the flat is let the other
-    // way the agency's verb allows: a member of the building's committee
-    // (`lease <player>`). The tenancy, not Walter's dialogue, is the subject.
-    const agent = await Session.open('founder', { startLocation: SEZNICK_LOBBY, committees: [CITY] });
-    try {
-      const let_ = await agent.cmd(`lease ${renter.handle}`);
-      expect(let_.status, `lease: ${text(await let_.said())}`).toBe('ok');
-    } finally {
-      agent.close();
+    // ⭐ Walter keeps the building (`maintains`): he may be up in a unit with
+    // his kit. Wait in the lobby for him, as a renter would. (⚠ The lease
+    // verb is afforded by Walter, so a committee member cannot let the flat
+    // without him either — the seventh run tried.)
+    let w = await renter.s.cmd('talk walter');
+    for (let i = 0; i < 12 && w.status !== 'ok'; i++) {
+      await w.said();
+      await advanceLiving('10 minutes', [renter.s]);
+      w = await renter.s.cmd('talk walter');
     }
+    expect(w.status, `Walter: ${text(await w.said())}`).toBe('ok');
+    await choose(renter.s, /rent a flat/i);
+    await choose(renter.s, /Thanks/i);
     await pause(4_000);
     await intoOwnUnit(renter, /Seznick House landing|Seznick House lobby/i);
     await installPower(renter);
