@@ -362,6 +362,9 @@ The nightly reset stops deleting people. Everything that read the reset, or assu
 - **D18 — `shed: false` on every capture** (build, W0): written like `pinned`, since a keyed `$set` cannot unset.
 - **D19 — `PersistableApi.isShed`** (build, W0): the body reads its mark before materialize; no hook signature changes.
 - **D20 — a shed body captures nothing until it enters** (build, W0): the roster's stand-up must not erase the mark.
+- **D21 — the act's words are the model's** (build, W1): `ArchiveAct.words`; controllers lay out.
+- **D22 — `archive reset` replies with the dashboard's reset line** (build, W1).
+- **D23 — `ArchiveApi.copiesConfigured` / `resetSchedule`** (build, W1): the warden's two reads.
 - **D17 — a reduced record arrives as a newcomer.** `reduceRecords` and `projectRecords` mark the record `shed`.
   Materializing a shed record sets a transient flag on the body; `Avatar.enter` on such a body runs
   `issueArrival(cfg)` and tells the arrival as `firstArrival`, and the capture that follows writes a whole record
@@ -456,6 +459,19 @@ No mixin is added, so no host set widens.
 - **Acceptance:** unit tests for each refusal, for `--at`, for re-arming without a restart, and for every dashboard
   state in the transcript; the lints above. **Commit:**
   `feat(archive): the Archivist, the Record's log, and archive reset`.
+- ✅ **Done — `b1a4fb7d37`.** Decisions the build made: (a) `lint:controller-decisions` refused the date and size
+  arithmetic in the controllers, so the act's words (`when`, `stamp`, `ago`, `who`, `size`, `counts`, `fingerprint`,
+  `restored`) are worked out in `ArchiveLogic` and carried on `ArchiveAct.words`; the controllers lay out only (D21).
+  (b) `archive reset`'s success reply is the dashboard's own reset line — the transcript words no other (D22, for the
+  owner's eye). (c) Two new read statics, `ArchiveApi.copiesConfigured()` and `ArchiveApi.resetSchedule()`, so the
+  warden asks the Api rather than reading env and settings itself (D23). (d) `archive` is on `SLEEP_MIND_VERBS`
+  (*"the Record, read over the aether like the roster"*), as `office` is. (e) `ArchiveEvent` is class-level `@internal`
+  (its callers are `ArchiveLogic` and the box tool), so `lint:lib-statics` holds at 334. (f) The dashboard's recent line
+  words a disarm as *"the reset disarmed"* and a dry-run as *"the reset set to dry-run"*, beside the transcript's
+  *"the reset armed"*. (g) `lint:silent-catch` re-pinned 998 → 997. (h) The security gate caught a self-call through
+  the proxy to a gated method (`dashboard` → `copiesConfigured`); the shared read is a module function now. `office`'s
+  help listed nine seats; it now names all twelve, with no count. `docs/subsystems/archive.md` exists as a skeleton for
+  `lint:schema`; W4 fills it.
 
 **W2 — the nightly copy.** *(D6, D9–D11)*
 - `backend/RecordCopy.ts` + tests (seal → open round trip; the digest stable under row order; the stock `age` CLI
