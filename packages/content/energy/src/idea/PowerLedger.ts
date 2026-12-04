@@ -76,7 +76,7 @@ import { RegistrarMixin, type Registrar } from '@saxonberg/server/mud/lib/docume
 import { DocumentApi } from '@saxonberg/server/mud/api/document';
 import { DiagnosticApi } from '@saxonberg/server/mud/api/diagnostics';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
-import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
+import { ScheduleApi } from '@saxonberg/server/mud/api/schedule';
 import { CommandApi } from '@saxonberg/server/mud/api/command';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import { CallSecurity } from '@saxonberg/server/mud/lib/security/decorators';
@@ -345,13 +345,17 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     });
     // ⭐ Catch-up on load (D11): a midnight the world slept through is
     // settled now, once the roll is read.
-    // ⭐ In a root frame of its own (finding 6): the catch-up is the ledger's
-    // work, never attributed to whoever's act first touched the ledger.
+    // ⭐ Scheduled on its own root, with the act's attribution severed
+    // (finding 6): the catch-up is the ledger's work, never attributed to
+    // whoever's act first touched the ledger.
     void started
-      .then(() =>
-        ExecutionContextApi.runRoot(this, 'settleIfDue', () => this.settleIfDue(PowerLedger.gameNowS()), {
-          acting: { system: 'power-ledger' },
-        }),
+      .then(
+        () =>
+          new Promise<void>((done, failed) => {
+            ScheduleApi.schedule(0, () => void this.settleNow().then(done, failed), {
+              propagateAttribution: false,
+            });
+          }),
       )
       .catch((err: unknown) => CommandApi.reportFailure(err, null, POWER_LEDGER_PATH));
     return started;
@@ -390,6 +394,15 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   }
 
   /**
+   * The settle as the ledger's own scheduled work: through a method of its
+   * own, so the books' gate sees the ledger calling (a scheduled callback
+   * has no caller of its own).
+   */
+  private async settleNow(): Promise<void> {
+    await this.settleIfDue(PowerLedger.gameNowS());
+  }
+
+  /**
    * Arm the midnight settle — once, from the first load (module scope
    * declares; lifecycles initialize). Idempotent per day, so a clock jump
    * that fires it more than once settles once.
@@ -399,9 +412,7 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
     this.midnight = WorldClockApi.cron(
       { hour: 0, minute: 0 },
       () => {
-        void ExecutionContextApi.runRoot(this, 'settleIfDue', () => this.settleIfDue(PowerLedger.gameNowS()), {
-          acting: { system: 'power-ledger' },
-        }).catch((err: unknown) =>
+        void this.settleNow().catch((err: unknown) =>
           CommandApi.reportFailure(err, null, POWER_LEDGER_PATH),
         );
       },

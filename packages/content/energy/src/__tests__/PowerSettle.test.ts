@@ -99,8 +99,12 @@ let holders: Record<string, ParcelOwner> = {};
 let now = T0;
 let plans = new Map<string, TrunkDispatch>();
 
-function ledger(): PowerLedger {
-  const l = trustedLedger(makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH));
+function ledger(proxied = false): PowerLedger {
+  const proxy = makeStuffAtPath(() => new PowerLedger(), POWER_LEDGER_PATH) as PowerLedger;
+  // ⭐ A case runs as the ledger (as-ledger), so the proxy admits it too;
+  // `proxied` is for what the ledger schedules on its own root (the
+  // catch-up), where only the proxy keeps the ledger as the caller.
+  const l = proxied ? proxy : trustedLedger(proxy);
   l.setRegisterPrefix('/system/energy/ledger');
   l.setRegisterOwner('/system/energy');
   l.setRegisterKind('power-ledger');
@@ -438,10 +442,13 @@ describe('⭐ once a day, and caught up', () => {
     utility();
     (makeStuffAtPath(() => new FolderZone(), STORE) as FolderZone).setName('The General Store');
     now = MIDNIGHT + 3_600;
-    const l = ledger();
+    const l = ledger(true);
     await l.open();
-    await new Promise((r) => setTimeout(r, 0));
-    await l.settleIfDue(now); // the catch-up's own single flight
+    // The catch-up runs on its own root, a moment after the roll is read.
+    for (let i = 0; i < 50 && (await memos(POWER_ACCT)).length === 0; i++) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    await l.settleIfDue(now); // the catch-up's own single flight: nothing more
     expect(await memos(POWER_ACCT)).toHaveLength(1);
   });
 });

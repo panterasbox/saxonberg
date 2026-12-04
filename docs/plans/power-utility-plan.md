@@ -807,6 +807,17 @@ other category reads as stored. **The credit leg (owner ruling 2026-12-03):** on
 response, 0.3 kWh shed at the general store* and the utility's house book *power: demand response, 0.3 kWh
 shed at the general store*; the requirements transcript's two lines are amended to match.
 
+**The settle after the /finalize audit (2026-12-03).** One honest mechanism makes it idempotent per
+(book, day): a meter (and a supply book) **closes each day at its own midnight** onto the book as a
+`closed` entry — so a clock jump bills each day its own kWh — and the settle **marks the day `posting` and
+files the book before any money moves**, then drops the day and files again. A day found still marked was
+interrupted after money may have moved: it is never posted twice; it is an `error` diagnostic for a hand to
+reconcile. Each book is settled alone (a throw is a diagnostic; its unmarked days wait for the next settle);
+the trunks are paid from the supply books' closed days, which the roll names so a restart reads them back.
+Arrears live only in `contracts` (a runtime cache feeds the synchronous dispatch); a credit the utility
+cannot pay is an arrears row the other way, paid to the holder who earned it. The grid's and the ledger's
+scheduled work runs in a root frame of their own, and the ledger's book-keeping admits only the two of them.
+
 **W5 — wind, sun, the converter, a premises on its own source.** D16; D7's own-source supply;
 `powerSource` on the claim and `powerOf`, alone and as a backup; `lint:power-posture`. Test-fixture rows
 for drive 21: three sources on a feeder, a premises on its own converter, and a premises on a feeder with
