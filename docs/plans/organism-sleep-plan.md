@@ -838,6 +838,29 @@ and each now passes there:
 - *Step 17, staging:* a Cast keeps no record (P6), so the porter is re-minted fresh at boot and cannot stay "asleep
   where he lay". The person is now a player left signed in across the stop, as `sleep.dirty.wire` step 19 does.
 
+**Runs 15–18 (2026-12-03): run 18, from a fresh database, is 18 of 18** at `3e17ef0f6d`
+(log: the session scratchpad's `drive18.log`). Steps 14 and 17 failed only in sequence; neither cause was
+the one suspected:
+- *Step 14 — the clerk had quit (staging).* Diagnostics found her off stage, awake, alive, with her
+  employment record at `quit`: the testbed venue pays four hands round the clock out of an account nobody
+  fills, and after `employment.unpaidStandGameDays` (3) of wages on the book an NPC walks off the job, so the
+  roster never put her back. Not sleep. The drive widens the dial for its run and restores it, as it does
+  moderation's first-hour bucket.
+- *Step 17 — the horse died of the heat (product).* It was not missing and not skipped by the cast-line fix:
+  restored from its record after the restart it died of hyperthermia (core 316.009 K, survivable 316) and
+  became a corpse. Its sweat was a person's 400 W whatever the body, against four times a person's resting
+  heat, so a coated 650 kg horse in the testbed's pinned 20 °C air cooked over a fortnight. A body now sheds
+  by its skin: `HEAT_SHED_W · (mass / 70 kg)^⅔` (`HEAT_SHED_REFERENCE_KG`), the budget's own surface law,
+  so a 70 kg person sheds exactly what she did. Pinned by a unit test. The step also stands a watcher in the
+  yard before reading the horse (harmless; the yard was standing in every run).
+- *Thermal solver stall (product).* A carried load shed to a float's last digits (5e-324 J) made every
+  segment `load / rate` long, which is zero; 400 empty segments threw, and in one probe the throw went
+  unhandled from a bank verb and took the server down. A load under a millijoule is dropped. Pinned by a
+  unit test.
+- *Environment, not the build:* every boot's `dev-preflight` hung on the VS Code debugger bootloader in
+  `NODE_OPTIONS` (runs 16–17 lost their restart to it). Run 18 ran with `NODE_OPTIONS` unset. Run 16's
+  step 8 timed out on an eval under a load average of 16.
+
 **Open, not fixed:**
 - The kept cat died of hyperthermia in a 20 °C plaza after a fortnight of jumps. A kept animal's clocks across many
   jumps were not diagnosed.
