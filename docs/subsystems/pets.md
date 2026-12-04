@@ -330,7 +330,13 @@ key moved to the bond.)
 `KeptAnimal.pinsResidency()` answers true, its record carries `pinned:
 true` (`holder_snapshots`), and `ResidencyWarden` stands every pinned host
 up once at boot (`PersistableApi.pinned()`). Pinning, not swap — no room asks
-for what stands in it. Who may honour a pin is
+for what stands in it. ⭐ A kept animal that began as a room's `cast:` line
+says which line it stands in for: the staging walk stamps each persistable
+cast clone with its line (`Persistable.setCastLine`, `<host handle>/<part>`
+— the keyed prop's own shape), and `keepSelf` mints the key under it
+(`cast:<line>#<uuid>`). So the line mints no second stray beside the pinned
+animal, while a duplicate line, or the same row cast in another place,
+still mints its own; the pinned set is read once per staging pass. Who may honour a pin is
 [eager-residency-slate](../slates/tech-debt/eager-residency-slate.md).
 
 `[mine]` (MQL) is the explicit stamp, or title over an extent — never

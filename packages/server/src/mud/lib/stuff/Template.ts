@@ -697,6 +697,8 @@ export abstract class Template extends Document {
     // ⭐ persistence-model D2: how many entries of one path (with no `as`)
     // came before — a repeat's part name takes `~2`, `~3`.
     const pathRepeats = new Map<string, number>();
+    // The pinned records, read at most once per pass (a persistable cast line).
+    let pinnedKeys: Array<{ scope: string; key: string }> | null = null;
     for (const spec of specs) {
       const path = Template._entryTemplate(spec);
       if (path === null) continue;
@@ -764,15 +766,6 @@ export abstract class Template extends Document {
             `can only ever be one of.`,
         );
       }
-      // ⭐ A cast line that BECAME a kept animal (pets.md: a stray that
-      // followed somebody keeps itself, keyed, pinned) is that animal: the
-      // pin roll stands it back up where it stood, so the line mints no
-      // second stray beside it. Found by the organism-sleep drive's
-      // restart: the plaza's named cat came back twice.
-      if (kind === 'cast' && !singleton && MixinApi.hasMixin(cls, Mixins.Persistable)) {
-        const { PersistableApi } = await import('../../api/persistable');
-        if ((await PersistableApi.pinned()).some((p) => p.scope === path)) continue;
-      }
       // ⭐ `count: N` mints N clones of one line. Ten identical crate
       // lines and six identical stool lines were the same authoring
       // gesture written out longhand; the entry is the same in every
@@ -798,6 +791,24 @@ export abstract class Template extends Document {
         if (seen > 1) partName = `${path}~${seen}`;
       }
       const hostHandle = host.getDurableHandle() ?? host.getIdentityPath() ?? host.getTemplatePath() ?? host.stuffId;
+      // ⭐ A cast line that BECAME a kept animal (pets.md: a stray that
+      // followed somebody keeps itself, keyed, pinned) is that animal: the
+      // pin roll stands it back up, so THIS line mints no second stray. The
+      // animal says which line it stands in for — its key is minted under
+      // the line it was staged for (`cast:<line>#<uuid>`, `Bonded.keepSelf`)
+      // — so a duplicate line, or the same row cast in another place, still
+      // mints its own. The pinned set is read once per staging pass. Found
+      // by the organism-sleep drive's restart: the plaza's cat came back twice.
+      let castLine: string | null = null;
+      if (kind === 'cast' && !singleton && MixinApi.hasMixin(cls, Mixins.Persistable)) {
+        castLine = `${hostHandle}/${partName.replace(/^\//, '')}`;
+        if (pinnedKeys === null) {
+          const { PersistableApi } = await import('../../api/persistable');
+          pinnedKeys = await PersistableApi.pinned();
+        }
+        const standsIn = `cast:${castLine}#`;
+        if (pinnedKeys.some((p) => p.scope === path && p.key.startsWith(standsIn))) continue;
+      }
       let inst!: Stuff & Containable;
       for (let n = 0; n < times; n++) {
         if (singleton) {
@@ -807,6 +818,7 @@ export abstract class Template extends Document {
           if (inst.getContainer() !== null && !placement) continue;
         } else {
           inst = await StuffApi.clone<Stuff & Containable>(path);
+          if (castLine !== null && MixinApi.isPersistable(inst)) inst.setCastLine(castLine);
           if (keyed) {
             const { PersistableApi } = await import('../../api/persistable');
             const part = count !== undefined ? `${partName}#${n + 1}` : partName;

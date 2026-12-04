@@ -16,6 +16,7 @@ import { MixinApi } from '../../../api/mixin';
 import type { FieldMeta } from '../../mixin';
 import { PersistableMixin } from '../../persistence/Persistable';
 import { PersistableApi } from '../../../api/persistable';
+import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
 /**
  * StagedMixin tests — exercises the Phase-2 cascade end-to-end via
@@ -424,19 +425,64 @@ describe('StagedMixin', () => {
       expect(host.isStaged()).toBe(false);
     });
 
-    it('applyCast mints no second stray for a line that became a kept animal', async () => {
-      // Found by the organism-sleep drive's restart: the plaza's named cat
-      // (pinned, stood up by the pin roll) came back beside a fresh stray.
+    // A kept animal's pinned record, minted under the line it was staged
+    // for (`Bonded.keepSelf`: `cast:<host>/<part>#<uuid>`).
+    const keptFrom = (line: string) => ({ scope: '/test/agent-child', key: `cast:${line}#k1` });
+    const keptAnimalWorld = () => {
       seedStore();
       vi.spyOn(StuffApi, 'loadClassByPath').mockImplementation(
         async () => PersistableAgentTest as unknown as new (...a: unknown[]) => Stuff,
       );
-      vi.spyOn(PersistableApi, 'pinned').mockResolvedValue([{ scope: '/test/agent-child', key: 'k1' }]);
-      const cloneSpy = vi.spyOn(StuffApi, 'clone');
-      const host = await StuffApi.create(() => new StagedHostTest());
+      vi.spyOn(StuffApi, 'clone').mockImplementation(
+        async () => (await StuffApi.create(() => new PersistableAgentTest())) as never,
+      );
+    };
+    const hostAt = (path: string): StagedHostTest => {
+      const host = makeStuffAtPath(() => new StagedHostTest(), path);
+      return host;
+    };
+
+    it('applyCast mints no second stray for a line that became a kept animal', async () => {
+      // Found by the organism-sleep drive's restart: the plaza's named cat
+      // (pinned, stood up by the pin roll) came back beside a fresh stray.
+      keptAnimalWorld();
+      vi.spyOn(PersistableApi, 'pinned').mockResolvedValue([keptFrom('/test/plaza/test/agent-child')]);
+      const cloneSpy = vi.mocked(StuffApi.clone);
+      const host = hostAt('/test/plaza');
       await host.applyCast(['/test/agent-child']);
       expect(cloneSpy).not.toHaveBeenCalled();
       expect(host.getContents().length).toBe(0);
+    });
+
+    it('a duplicate line still mints its own: the kept animal stands in for ONE line', async () => {
+      keptAnimalWorld();
+      const pinned = vi
+        .spyOn(PersistableApi, 'pinned')
+        .mockResolvedValue([keptFrom('/test/plaza/test/agent-child~2')]);
+      const host = hostAt('/test/plaza');
+      await host.applyCast(['/test/agent-child', '/test/agent-child', '/test/agent-child']);
+      // Lines 1 and 3 mint; line 2 is the kept animal's.
+      expect(host.getContents().length).toBe(2);
+      const lines = host.getContents().map((c) => (c as unknown as PersistableAgentTest).getCastLine());
+      expect(lines).toEqual(['/test/plaza/test/agent-child', '/test/plaza/test/agent-child~3']);
+      // ⭐ One read of the pinned set for the whole pass, not one a line.
+      expect(pinned).toHaveBeenCalledTimes(1);
+    });
+
+    it('the same row cast in another place still mints — the pin is the plaza line’s', async () => {
+      keptAnimalWorld();
+      vi.spyOn(PersistableApi, 'pinned').mockResolvedValue([keptFrom('/test/plaza/test/agent-child')]);
+      const market = hostAt('/test/market');
+      await market.applyCast(['/test/agent-child']);
+      expect(market.getContents().length).toBe(1);
+    });
+
+    it('a pinned record of the row that names no line suppresses nothing', async () => {
+      keptAnimalWorld();
+      vi.spyOn(PersistableApi, 'pinned').mockResolvedValue([{ scope: '/test/agent-child', key: 'k1' }]);
+      const host = hostAt('/test/plaza');
+      await host.applyCast(['/test/agent-child']);
+      expect(host.getContents().length).toBe(1);
     });
 
     it('applyCast mints a Behaved entry into the host', async () => {
