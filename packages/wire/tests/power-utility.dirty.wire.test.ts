@@ -366,19 +366,47 @@ async function fund(p: Person, units: number): Promise<void> {
 }
 
 /**
- * Empty `p`'s account to the last whole zorkmid, drawn as cash at the branch
- * (they stand at it). ⚠ Not `bank transfer … to <someone>`: a transfer names
- * a payee by sight, and two players logged into the banking hall are not
- * always in the same copy of it — the first drive read *There's no one
- * called …* there twice.
+ * ⭐ STAGED, not played (owner ruling 2026-12-03): empty `p`'s account to
+ * the last whole zorkmid by the founder's recorded `reserve retire` — the
+ * twin of the override that funds it. These steps check arrears, not how a
+ * player spends money. (The seventh run tried a cash withdrawal — the
+ * Terminus till could not pay 8 z — and a `bank transfer`, which finds no
+ * payee in a banking hall that reads blinding.) What is left is a fraction
+ * of a zorkmid, under a day's bill.
  */
 async function emptyAccount(p: Person): Promise<void> {
   const bal = /Your balance is (-?[\d.]+) zorkmids?\./.exec(await say(p, 'bank'));
   expect(bal, 'a balance to empty').toBeTruthy();
   const whole = Math.floor(Number(bal![1]));
-  if (whole > 0) expect(await say(p, `bank withdraw ${whole}`)).toMatch(/^You withdraw \d+ zorkmids? in cash\./m);
+  if (whole > 0) {
+    const gov = await Session.open('founder', { startLocation: BANKING_HALL });
+    try {
+      const said = text(await (await gov.cmd(`reserve retire ${whole} from ${p.handle} "wire: power-utility drive"`)).said());
+      expect(said, `the retirement: ${said}`).toMatch(/retires/i);
+    } finally {
+      gov.close();
+    }
+  }
   const left = Number(/Your balance is (-?[\d.]+)/.exec(await say(p, 'bank'))?.[1] ?? NaN);
   expect(left, 'under a zorkmid left').toBeLessThan(1);
+}
+
+/** Terminus Power's row — its house is the utility's operating account. */
+const UTILITY = '/world/terminus/idea/grid/terminus-power';
+
+/**
+ * ⭐ Staged: Terminus Power's operating account funded by the founder's
+ * recorded override, so a dry week's import has money to drain (its only
+ * billed customer is the store; the city's own premises are one pen).
+ */
+async function fundUtility(units: number): Promise<void> {
+  const gov = await Session.open('founder', { startLocation: BANKING_HALL });
+  try {
+    const said = text(await (await gov.cmd(`reserve override ${units} to ${UTILITY} "wire: power-utility drive"`)).said());
+    expect(said, `the override: ${said}`).toMatch(/mints/i);
+  } finally {
+    gov.close();
+  }
 }
 
 /**
@@ -627,6 +655,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
   it('step 8 — a dry week: the dam falls below the load, the intertie carries the difference, the rate is 0.20', async () => {
     // Six hours at 0.15 first, so step 9's day is priced at two rates.
     await away(() => advanceWorldClock('6 hours'));
+    await fundUtility(500);
     await pinFlow(DRY_FLOW);
     await rehome(holder, STORE);
     await rehome(visitor, AVENUE);

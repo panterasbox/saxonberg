@@ -182,7 +182,16 @@ beforeAll(async () => {
   await fundedAccount(WORKER, 1, 'wire: hundredth drive');
 }, 600_000);
 
-suite('the hundredth', () => {
+/**
+ * ⛔ DEFERRED — issue #202 (owner ruling 2026-12-03). The drive's first run
+ * (power-utility, at `463816145d`) went 0 of 10, and none of it was the
+ * money arithmetic it asserts: stale drive code and world state — `bank
+ * statement` read away from the branch (an app's verb since the Exchange
+ * build), no free pitch on the square, `P&amp;L` undecoded by the plain
+ * reader, a till that cannot make exact change, a payee not seen, `dress`
+ * declined, the icehouse keeper absent. The body stays for #202.
+ */
+suite.skip('the hundredth', () => {
   // ── 1 ───────────────────────────────────────────────────────────────────
   // pace: instant · player
   it('step 1 — a retail buy: the receipt reads 3 zorkmids, and so does the statement', async () => {
