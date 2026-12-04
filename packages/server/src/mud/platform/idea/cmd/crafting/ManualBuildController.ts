@@ -54,8 +54,9 @@ export interface BuildStepOptions {
   /** Optional abort handler; default no-op (nothing was mutated yet). */
   onAbort?: (reason: AbortReason) => void;
   /**
-   * The tool the step is worked with (`bestInstrument`'s pick), if one: it
-   * takes its own act of the use at completion (`Tooled.afterUse`).
+   * The tool the step is worked with (`bestInstrument`'s pick), if one: at
+   * completion it takes its own act of the use (`Tooled.afterUse`) and its
+   * wear, as a craft's tools do.
    */
   instrument?: (Stuff & Tooled) | null;
 }
@@ -69,7 +70,7 @@ export abstract class ManualBuildController<
    * engagement-started note; the effect lands when the timer completes.
    * On `completed-sync` (a sub-100ms step), the effect already ran. On a
    * slot conflict, declines diegetically. A giver with no engagement
-   * capacity applies the effect immediately (degenerate fallback).
+   * capacity is declined — the step occupies hands it does not have.
    */
   protected engageStep(context: CommandContext, opts: BuildStepOptions): void {
     const giver = context.commandGiver;
@@ -82,9 +83,13 @@ export abstract class ManualBuildController<
       this.declineStep(context, Mml.fromMarkup(giver.exhaustionRefusal()), "too-tired");
       return;
     }
+    // ⭐ The step is the one place a completion lands — the effect AND the
+    // instrument's use (`ManualBuildStep.onComplete`). A step occupies the
+    // hands, so a giver with no engagement slots cannot take one: every
+    // embodied command giver is an `Actor`, which has them, so this refuses
+    // only a body the world never makes.
     if (!MixinApi.isEngaged(giver)) {
-      opts.onComplete();
-      if (opts.instrument) opts.instrument.afterUse();
+      this.declineStep(context, Mml.compose`You can't manage that just now.`, "start-rejected");
       return;
     }
     const step = new ManualBuildStep({

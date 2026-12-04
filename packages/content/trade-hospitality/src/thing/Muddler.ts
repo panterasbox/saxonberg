@@ -9,8 +9,11 @@
  * its material, its mass.
  *
  * ⭐ A `KitchenTool` (thing-rows W6): it touches what goes in a drink, so
- * it can get dirty, be washed, and carry contamination from one build to
- * the next.
+ * a muddle leaves it greasy (`afterUse`) and it can be washed. ⚠ It does
+ * NOT carry contamination from one build to the next: a craft dirties its
+ * tools with what it worked (`CraftingLogic`'s `contaminateTools`), and a
+ * manual build is not a craft — the step soils and wears its tool, and
+ * that is all.
  *
  * Ships in the hospitality pack because `muddle` is a hospitality view:
  * each pack's classes name only its own verbs, so the kernel can never

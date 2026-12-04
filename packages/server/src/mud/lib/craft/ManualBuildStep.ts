@@ -25,6 +25,7 @@ import type { EngagementSlot, Engaged, ExerciseActivity } from "../activity/Enga
 import type { Exercise } from "../advancement/Exercise";
 import type { Tooled } from "./Tool";
 import type { DurativeActivity } from "../../api/scheduler";
+import { MixinApi } from "../../api/mixin";
 
 export const MANUAL_BUILD_STEP_TYPE = "manual-build-step" as const;
 
@@ -47,8 +48,8 @@ export interface ManualBuildStepOptions {
   exercisedOn?: Stuff | null;
   /**
    * ⭐ The tool the step is worked with, if one: at completion it takes its
-   * own act of the use (`Tooled.afterUse` — a kitchen tool is dirtied). An
-   * aborted step used nothing.
+   * own act of the use (`Tooled.afterUse` — a kitchen tool is dirtied) and
+   * its wear, as the craft's tools do. An aborted step used nothing.
    */
   instrument?: (Stuff & Tooled) | null;
 }
@@ -91,7 +92,12 @@ export class ManualBuildStep implements DurativeActivity, ExerciseActivity {
 
   onComplete(): void {
     this._onComplete();
-    if (this._instrument !== null) this._instrument.afterUse();
+    const tool = this._instrument;
+    if (tool === null) return;
+    // The use, as a craft's used tools take it: the tool's own act (a
+    // kitchen tool is dirtied), then its wear (every Tool is Durable).
+    tool.afterUse();
+    if (MixinApi.isDurable(tool)) tool.wear();
   }
 
   onAbort(reason: AbortReason): void {
