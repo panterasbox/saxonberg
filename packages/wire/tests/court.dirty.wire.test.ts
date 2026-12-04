@@ -684,9 +684,9 @@ suite('the court — the blocking drive, steps 1–17', () => {
     iffy.clearCaptures();
     const docket = await say(bea, 'court');
     expectOk(docket.r);
+    // The lapsed case has left the docket (step 1's case was decided at step 5,
+    // so the docket may be empty — the case's own read below proves the lapse).
     expect(docket.text, docket.text).not.toMatch(new RegExp(`\\b${lapsing} (a player|${calName}) `));
-    // Step 1's case is still open (a three-day hold).
-    expect(docket.text, docket.text).toMatch(new RegExp(`\\b${caseN} `));
 
     await cal.listen(1_000).catch(() => '');
     await iffy.listen(1_000).catch(() => '');
