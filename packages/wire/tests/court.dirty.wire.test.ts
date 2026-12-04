@@ -539,6 +539,8 @@ suite('the court — the blocking drive, steps 1–17', () => {
     overlay2 = await Overlay.open(await overlayToken(host2));
     const theirs = await overlay2.show('the second host\'s show', () => true);
     expect(theirs.polls, 'a second host shows neither poll').toEqual([]);
+    // Court Day is on the overlay of a host who holds the court (the jury pool) — not this one (G5, P17).
+    expect(theirs.court, 'a second host shows no Court Day').toBeNull();
     expect(JSON.stringify(overlay2.heard), '⛔ the jury\'s tallies never reach an overlay').not.toMatch(/"tally":"uphold/);
 
     // Ended: off the founder's overlay (step 11 asks its own).

@@ -58,6 +58,7 @@ import { ReactionApi } from '../reaction';
 import { CommandApi } from '../command';
 import { ConnectionApi } from '../connection';
 import { PlayerApi } from '../player';
+import { MixinApi } from '../mixin';
 import { Mml } from '../mml';
 import { Refusal } from '../../lib/errors';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
@@ -665,6 +666,19 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
   /* ─── W4 — the overlay (D11, P17) ─── */
 
   /** Listen as the broadcast feed does: a live event registry, every court event heard. */
+  /** A broadcasting host: a body that counts its re-published shows (court P17 — told locally). */
+  class HostBody extends Body {
+    public republished = 0;
+    public republishShow(): void {
+      this.republished += 1;
+    }
+  }
+  /** A host in the jury pool (holds the court), and one who is not — made per test in {@link listening}. */
+  let HOST: HostBody;
+  let OTHER: HostBody;
+  let HOST_ID = '';
+  let OTHER_ID = '';
+
   async function listening(): Promise<{ verdicts: CourtVerdictEvent[]; pokes: number; flush: () => Promise<void> }> {
     const reg = await StuffApi.create(() => {
       const r = new EventRegistry();
@@ -680,39 +694,61 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     EventApi.on<CourtVerdictEvent>(Events.CourtVerdict, (e) => {
       heard.verdicts.push(e);
     });
-    EventApi.on(Events.CourtDayChanged, () => {
-      heard.pokes += 1;
-    });
-    return heard;
+    // ⭐ Court Day is told LOCALLY (P17): the court asks each signed-in host
+    // who holds it (in the jury pool, broadcasting) to re-publish its show.
+    HOST = makeStuffAtPath(() => new HostBody(), '/test/agent/host-body');
+    HOST.account = 'host';
+    HOST.setName('Host');
+    OTHER = makeStuffAtPath(() => new HostBody(), '/test/agent/other-host-body');
+    OTHER.account = 'other';
+    OTHER.setName('Other');
+    HOST_ID = HOST.getPlayerId();
+    OTHER_ID = OTHER.getPlayerId();
+    online = [bea, cal, HOST, OTHER];
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation(((id: string) =>
+      [bea, cal, HOST, OTHER].find((b) => b.getPlayerId() === id)) as never);
+    vi.mocked(CompactApi.inJuryPool).mockImplementation(async (s) => s === founder || s === juror || s === HOST);
+    vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) => s === HOST || s === OTHER) as never);
+    return {
+      verdicts: heard.verdicts,
+      get pokes() {
+        return HOST.republished;
+      },
+      flush: heard.flush,
+    };
   }
 
   it('⭐ W4: Court Day is the contested cases only — by handle, the rule, the statement, the jury open; null when none is', async () => {
     try {
       const heard = await listening();
-      expect(await CourtApi.courtDay()).toBeNull();
+      expect(await CourtApi.courtDay(HOST_ID)).toBeNull();
       await muteWithProposal();
       // Filed, never contested: not on Court Day, and nothing told the feed.
-      expect(await CourtApi.courtDay()).toBeNull();
+      expect(await CourtApi.courtDay(HOST_ID)).toBeNull();
       await as(bea, () => CourtApi.contest({ words: '1 I was quoting the bill back at him.' }));
       await heard.flush();
       expect(heard.pokes).toBe(1);
       // Read with nobody acting, as the feed reads it.
-      expect(await CourtApi.courtDay()).toEqual({
+      expect(await CourtApi.courtDay(HOST_ID)).toEqual({
         cases: [{ case: 1, who: 'Bea', rule: 'rule 1', statement: 'I was quoting the bill back at him.', advice: null }],
       });
+      // ⭐ G5: Court Day is on the overlay of a host who holds the court — never another's,
+      // and the other host is never told.
+      expect(await CourtApi.courtDay(OTHER_ID)).toBeNull();
+      expect(OTHER.republished).toBe(0);
       // A pleaded case never shows.
       const cal2 = (await as(constable, () =>
         ModerationApi.act({ act: 'mute', subject: { key: 'account:cal', playerId: 'cal-1', name: 'Cal' }, node: 'realm', duration: '3d', rule: 2, propose: '7d' }),
       )) as ActDone;
       expect(cal2.case?.number).toBe(2);
       await as(cal, () => CourtApi.plead('2'));
-      expect(((await CourtApi.courtDay()) ?? { cases: [] }).cases.map((c) => c.case)).toEqual([1]);
+      expect(((await CourtApi.courtDay(HOST_ID)) ?? { cases: [] }).cases.map((c) => c.case)).toEqual([1]);
       // ⛔ No account, no evidence, no seat on the overlay.
-      expect(Object.keys(((await CourtApi.courtDay()) ?? { cases: [{}] }).cases[0]!).sort()).toEqual(['advice', 'case', 'rule', 'statement', 'who']);
+      expect(Object.keys(((await CourtApi.courtDay(HOST_ID)) ?? { cases: [{}] }).cases[0]!).sort()).toEqual(['advice', 'case', 'rule', 'statement', 'who']);
       await as(juror, () => CourtApi.decide('1', 'uphold'));
       await heard.flush();
       expect(heard.pokes).toBe(2);
-      expect(await CourtApi.courtDay()).toBeNull();
+      expect(await CourtApi.courtDay(HOST_ID)).toBeNull();
     } finally {
       EventApi._clearAllForTesting();
     }
@@ -726,7 +762,7 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
       await heard.flush();
       expect(heard.pokes).toBe(1);
       await ModerationApi.setClockOffsetForTest(4 * DAY);
-      expect(await CourtApi.courtDay()).toBeNull();
+      expect(await CourtApi.courtDay(HOST_ID)).toBeNull();
       await heard.flush();
       expect(heard.pokes).toBe(2);
       expect(caseRow()).toMatchObject({ state: 'lapsed' });

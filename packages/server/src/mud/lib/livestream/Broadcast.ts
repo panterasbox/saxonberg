@@ -122,6 +122,8 @@ export interface BroadcastHost {
   setStreamProgram(path: string | null): Promise<void>;
   steerRotation(action: 'pin' | 'skip' | 'clear', key: string | null): BroadcastResult;
   noteVerb(verb: string): void;
+  /** Re-emit the show: what the overlay shows beside it (its polls, the court it holds) moved. */
+  republishShow(): void;
   getStreamTokenHash(scope: BroadcastTokenScope): string | null;
   setStreamTokenHash(scope: BroadcastTokenScope, hash: string | null): void;
   show(): StreamShowCore;
@@ -373,6 +375,20 @@ export function BroadcastMixin<
       if (v.length === 0 || v === this.streamLastVerb) return;
       this.streamLastVerb = v;
       this.changed({ persist: false });
+    }
+
+    /**
+     * ⭐ What this host's overlay shows BESIDE the show moved — a poll this
+     * host asked, or the court this host holds (court D11, G5) — so the show
+     * is re-emitted, unchanged, flagged for the feed to re-read those facts
+     * for this host alone. The local notice in place of a global poke (P17):
+     * the poll and the court tell the body whose overlay shows them.
+     */
+    public republishShow(): void {
+      const playerId = (this as unknown as Stuff).getPlayerId();
+      if (playerId) {
+        EventApi.emit(Events.StreamShowChanged, { playerId, show: this.show(), factsMoved: true });
+      }
     }
 
     public getStreamTokenHash(scope: BroadcastTokenScope): string | null {

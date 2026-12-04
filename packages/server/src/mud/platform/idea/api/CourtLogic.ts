@@ -10,6 +10,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { PersistApi } from '../../../api/persist';
 import { PlayerApi } from '../../../api/player';
 import { CompactApi } from '../../../api/compact';
+import { MixinApi } from '../../../api/mixin';
 import { CommandApi } from '../../../api/command';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
@@ -360,7 +361,7 @@ export class CourtLogic extends ApiLogic {
     if (ticker === null) throw new Error("CourtLogic: the row 'court-verdict-ticker' did not word");
     const verdictEvent: CourtVerdictEvent = { line: Mml.stripTags(ticker.line.toString()) };
     EventApi.emit(Events.CourtVerdict, verdictEvent);
-    if (wasContested) this.courtDayMoved();
+    if (wasContested) await this.courtDayMoved();
     return { case: c.n, verdict: words, advice };
   }
 
@@ -394,12 +395,16 @@ export class CourtLogic extends ApiLogic {
   /* ─────────────────────────── Court Day (D11) ──────────────────────── */
 
   /**
-   * See {@link CourtApi.courtDay}. Lapses first (D6): a case whose hold has
-   * ended is no longer contested, and must not sit on the stream.
+   * See {@link CourtApi.courtDay}. Court Day is on the overlay of a host
+   * who holds the court — in the jury pool (G5, as the jury's poll); null
+   * for any other. Lapses first (D6): a case whose hold has ended is no
+   * longer contested, and must not sit on the stream.
    */
   @CallSecurity(CourtApiCallers)
-  public async courtDay(): Promise<StreamCourtDay | null> {
+  public async courtDay(hostPlayerId: string): Promise<StreamCourtDay | null> {
     if (!PersistApi.isConnected()) return null;
+    const host = PlayerApi.findAvatarByPlayerId(hostPlayerId);
+    if (host === undefined || !(await CompactApi.inJuryPool(host))) return null;
     await this.reconcile();
     const contested = await Case.find<Case>({ state: 'contested' }, { sort: { n: 1 } });
     if (contested.length === 0) return null;
@@ -420,11 +425,15 @@ export class CourtLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ P17: the contested cases moved — a payload-less poke the overlay's
-   * feed answers by re-reading {@link courtDay}. Only this logic emits it.
+   * ⭐ P17: the contested cases moved (a contest, a verdict, a lapse — and
+   * the jury's poll with them). Told locally, never broadcast: each signed-in
+   * host who holds the court (in the jury pool, broadcasting) re-publishes
+   * their show, and the feed re-reads {@link courtDay} for that host alone.
    */
-  private courtDayMoved(): void {
-    EventApi.emit(Events.CourtDayChanged, {});
+  private async courtDayMoved(): Promise<void> {
+    for (const body of PlayerApi.connectedAvatars()) {
+      if (MixinApi.isBroadcastHost(body) && (await CompactApi.inJuryPool(body))) body.republishShow();
+    }
   }
 
   /* ─────────────────────────── told once (D7) ───────────────────────── */
@@ -557,7 +566,7 @@ export class CourtLogic extends ApiLogic {
       await c.save();
     }
     // A contested case lapsed: Court Day lost it (a filed one was never on it).
-    if (contestedLapsed) this.courtDayMoved();
+    if (contestedLapsed) await this.courtDayMoved();
   }
 
   /* ─────────────────────────── the appeals adopted (D9) ─────────────── */
@@ -641,7 +650,7 @@ export class CourtLogic extends ApiLogic {
     c.poll = await PollApi.askFor(`Case ${c.n} — uphold, lift, or vary?`, JURY_ANSWERS, c.n);
     await c.save();
     // ⭐ D11: a contested case is on Court Day from now.
-    this.courtDayMoved();
+    await this.courtDayMoved();
     if (!tellNow) return;
     if (await this.tell(this.moderatorBodies(c), 'court-notice-contested', { case: c.n, who: c.handle })) {
       c.toldModerator = [...c.toldModerator, 'contest'];

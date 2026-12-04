@@ -124,7 +124,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
     courtDay = null;
     onAir = {};
     jury = new Set();
-    vi.spyOn(CourtApi, 'courtDay').mockImplementation(async () => courtDay);
+    vi.spyOn(CourtApi, 'courtDay').mockImplementation(async (pid) => (jury.has(pid) ? courtDay : null));
     vi.spyOn(PollApi, 'onAir').mockImplementation(async (pid) => onAir[pid] ?? []);
     vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (body) => jury.has((body as unknown as { pid: string }).pid));
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation((pid: string) =>
@@ -289,64 +289,67 @@ describe('BroadcastFeed — one feed per streamer', () => {
     }
   });
 
-  it('⛔ only the court emits a verdict or a Court Day poke, only the poll logic a poll poke (P17)', () => {
+  it('⛔ only the court emits a verdict (P17)', () => {
     expect(() => EventApi.emit(Events.CourtVerdict, { line: 'forged' })).toThrow();
-    expect(() => asLogic(PollLogic.prototype, () => EventApi.emit(Events.CourtDayChanged, {}))).toThrow();
-    expect(() => asLogic(CourtLogic.prototype, () => EventApi.emit(Events.PollChanged, { host: null }))).toThrow();
+    expect(() => asLogic(PollLogic.prototype, () => EventApi.emit(Events.CourtVerdict, { line: 'forged' }))).toThrow();
   });
 
-  it('⭐ Court Day: pulled at connect, re-pulled on its poke and pushed to every overlay; absent when nothing is contested', async () => {
+  /** A host re-publishing its show because a poll it asked or the court it holds moved. */
+  const republish = (pid: string): void =>
+    EventApi.emit(Events.StreamShowChanged, { playerId: pid, show: resident[pid]!, factsMoved: true });
+
+  it('⭐ Court Day: pulled per host at connect, re-pulled when THAT host re-publishes; absent when nothing is contested', async () => {
     resident.pa = show('live');
     resident.pb = show('live');
     const contested: StreamCourtDay = {
       cases: [{ case: 7, who: 'Bea', rule: 'rule 1', statement: 'I was quoting the bill back at him.', advice: null }],
     };
+    // The court decides who holds it (CourtApi.courtDay answers null for a host outside the jury pool).
+    jury.add('pa');
     courtDay = contested;
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
     expect(lastState('a1')?.court).toEqual(contested);
     await feed.addConnection('b1', 'pb');
-    expect(lastState('b1')?.court).toEqual(contested);
-    // The verdict: nothing is contested now.
+    expect(lastState('b1')?.court).toBeNull();
+    // The verdict: nothing is contested now; the court tells the host who holds it.
     courtDay = null;
-    asLogic(CourtLogic.prototype, () => EventApi.emit(Events.CourtDayChanged, {}));
+    const bBefore = of('b1', 'stream-state').length;
+    republish('pa');
     await flush();
     expect(lastState('a1')?.court).toBeNull();
-    expect(lastState('b1')?.court).toBeNull();
-    // A poke that moves nothing pushes nothing.
+    expect(of('b1', 'stream-state'), 'another host is never re-read or re-pushed').toHaveLength(bBefore);
+    // A re-publish that moves nothing pushes only the show itself, once.
     const count = of('a1', 'stream-state').length;
-    asLogic(CourtLogic.prototype, () => EventApi.emit(Events.CourtDayChanged, {}));
+    republish('pa');
     await flush();
-    expect(of('a1', 'stream-state')).toHaveLength(count);
+    expect(of('a1', 'stream-state')).toHaveLength(count + 1);
   });
 
-  it("⭐ G5: a host's poll re-pushes only that host's overlays; a jury's only the overlays of hosts in the jury pool", async () => {
+  it("⭐ G5: a host's re-publish re-reads only that host's polls; an ordinary show change re-reads nothing", async () => {
     resident.pa = show('live');
     resident.pb = show('live');
-    jury.add('pa');
     const feed = BroadcastFeed.get();
     await feed.addConnection('a1', 'pa');
     await feed.addConnection('b1', 'pb');
     expect(lastState('a1')?.polls).toEqual([]);
     const own: StreamPoll = { poll: 4, question: 'What should we build next week?', jury: false, tally: 'harbor 1 · mill 0' };
     onAir.pb = [own];
-    const before = { a1: of('a1', 'stream-state').length, b1: of('b1', 'stream-state').length };
-    asLogic(PollLogic.prototype, () => EventApi.emit(Events.PollChanged, { host: 'pb' }));
+    const aBefore = of('a1', 'stream-state').length;
+    vi.mocked(PollApi.onAir).mockClear();
+    republish('pb');
     await flush();
     expect(lastState('b1')?.polls).toEqual([own]);
-    expect(of('a1', 'stream-state')).toHaveLength(before.a1);
-    expect(PollApi.onAir).not.toHaveBeenCalledWith('pa', expect.anything());
+    expect(of('a1', 'stream-state')).toHaveLength(aBefore);
+    expect(vi.mocked(PollApi.onAir).mock.calls.map((c) => c[0])).toEqual(['pb']);
 
-    const juryPoll: StreamPoll = { poll: 3, question: 'Case 7 — uphold, lift, or vary?', jury: true, tally: null };
-    onAir.pa = [juryPoll];
-    const bBefore = of('b1', 'stream-state').length;
+    // A show change with nothing beside it moved (a phase, a verb) reads no poll and no court.
     vi.mocked(PollApi.onAir).mockClear();
-    asLogic(PollLogic.prototype, () => EventApi.emit(Events.PollChanged, { host: null }));
+    vi.mocked(CourtApi.courtDay).mockClear();
+    EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: resident.pb });
     await flush();
-    expect(lastState('a1')?.polls).toEqual([juryPoll]);
-    // The second host is not in the jury pool: never asked, never pushed.
-    expect(vi.mocked(PollApi.onAir).mock.calls.map((c) => c[0])).toEqual(['pa']);
-    expect(of('b1', 'stream-state')).toHaveLength(bBefore);
+    expect(PollApi.onAir).not.toHaveBeenCalled();
+    expect(CourtApi.courtDay).not.toHaveBeenCalled();
   });
 
   it('remembers control sockets apart from overlays and echoes their results', () => {

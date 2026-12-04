@@ -10,11 +10,10 @@ import { Refusal } from '../../../lib/errors';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PersistApi } from '../../../api/persist';
 import { PlayerApi } from '../../../api/player';
+import { MixinApi } from '../../../api/mixin';
 import { StreamApi } from '../../../api/stream';
 import { CommandLineApi } from '../../../api/command-line';
 import { CompactApi } from '../../../api/compact';
-import { EventApi } from '../../../api/event';
-import { Events, type PollChangedEvent } from '../../../lib/events';
 import type { StreamPoll } from '@saxonberg/types';
 import { Collections } from '../../../lib/persistence/Collections';
 import Poll, { POLL_MAX_ANSWERS, POLL_MIN_ANSWERS } from '../../../lib/poll/Poll';
@@ -220,13 +219,17 @@ export class PollLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ P17: a poll opened, took a vote or ended — told to the overlays that
-   * show it (its host's; a jury's, the jury pool's hosts'). Only this logic
-   * emits it.
+   * ⭐ P17: a poll opened, took a vote or ended — told locally, never
+   * broadcast: an ordinary poll's host re-publishes their show (the feed
+   * re-reads {@link onAir} for that host alone). A jury's poll needs no
+   * notice of its own: the court re-publishes the shows of the hosts who
+   * hold it at the contest that opens the poll and the verdict or lapse
+   * that closes it, and a vote on it moves nothing anyone sees.
    */
   private pollMoved(poll: Poll): void {
-    const changed: PollChangedEvent = { host: poll.host };
-    EventApi.emit(Events.PollChanged, changed);
+    if (poll.host === null) return;
+    const host = PlayerApi.findAvatarByPlayerId(poll.host);
+    if (host !== undefined && MixinApi.isBroadcastHost(host)) host.republishShow();
   }
 
   /**

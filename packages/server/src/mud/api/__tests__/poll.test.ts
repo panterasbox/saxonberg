@@ -14,9 +14,9 @@
  *
  * W4 — on the overlay (D11, G5): `onAir` gives a host its own ordinary
  * polls, and the juries only when that host is in the jury pool — an open
- * jury's tally null there too (the property test); `PollChanged` is emitted
- * by the logic itself on ask, vote and end, carrying the host (null for a
- * jury), and never for a vote on a jury's poll.
+ * jury's tally null there too (the property test); the logic tells its
+ * host locally (`republishShow`) on ask, vote and end, and tells nothing for
+ * a jury's poll (the court re-publishes for those).
  *
  * ⚠ Paths are synthetic (`/test/**`): a kernel test must not name shipped
  * content (`lint:test-content`).
@@ -29,11 +29,9 @@ import { Idea } from '../../lib/stuff/Idea';
 import { StuffApi } from '../stuff';
 import { ExecutionContextApi } from '../execution-context';
 import { PlayerApi } from '../player';
+import { MixinApi } from '../mixin';
 import { StreamApi } from '../stream';
 import { CompactApi } from '../compact';
-import { EventApi } from '../event';
-import { Events, type PollChangedEvent } from '../../lib/events';
-import EventRegistry from '../../platform/idea/EventRegistry';
 import { PollApi, type PollRow, type PollTotals } from '../poll';
 import { Refusal } from '../../lib/errors';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
@@ -64,7 +62,14 @@ class Voter extends Idea {
   public getPlayerId(): string {
     return `${this.account ?? 'nobody'}-${this.character}`;
   }
+  /** A broadcasting host re-publishing its show (court P17 — the poll tells its host). */
+  public republishShow(): void {
+    republished.push(this.getPlayerId());
+  }
 }
+
+/** Every host that re-published its show, in order. */
+let republished: string[] = [];
 
 /* ─── an in-memory record with the query shapes the logic uses, and the unique ballot index ─── */
 
@@ -405,37 +410,19 @@ describe('W4 — on the overlay (D11, G5)', () => {
     expect((await PollApi.onAir(host.getPlayerId())).map((p) => p.poll)).toEqual([j]);
   });
 
-  it('⭐ P17: the logic itself tells the feed — ask, vote and end carry the host; a jury opens and closes with none, and its votes tell nothing', async () => {
-    const reg = await StuffApi.create(() => {
-      const r = new EventRegistry();
-      Stuff._stampTemplatePath(r, '/platform/idea/EventRegistry');
-      return r;
-    });
-    StuffApi.unregister(reg);
-    StuffApi.register(reg);
-    EventApi._setRegistryForTesting(reg);
-    const heard: PollChangedEvent[] = [];
-    EventApi.on<PollChangedEvent>(Events.PollChanged, (e) => {
-      heard.push(e);
-    });
-    const flush = async (): Promise<void> => {
-      for (let i = 0; i < 4; i++) await Promise.resolve();
-    };
-    try {
-      const n = await askHarbor(host);
-      await as(dee, () => PollApi.vote(String(n), '1'));
-      await as(host, () => PollApi.end(String(n)));
-      const j = await asCourt(() => PollApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 7));
-      await as(dee, () => PollApi.vote(String(j), '1'));
-      await asCourt(() => PollApi.endFor(j));
-      // A refused act tells nothing.
-      await as(bea, () => PollApi.ask('Best snack?', 'chips dip'));
-      await flush();
-      const pid = host.getPlayerId();
-      expect(heard).toEqual([{ host: pid }, { host: pid }, { host: pid }, { host: null }, { host: null }]);
-    } finally {
-      EventApi._clearAllForTesting();
-    }
+  it('⭐ P17: told locally — ask, vote and end re-publish ONLY the host\'s show; a jury\'s poll tells nothing of its own (the court does)', async () => {
+    republished = [];
+    vi.spyOn(MixinApi, 'isBroadcastHost').mockImplementation(((s: unknown) => hosts.has(s as Voter)) as never);
+    const n = await askHarbor(host);
+    await as(dee, () => PollApi.vote(String(n), '1'));
+    await as(host, () => PollApi.end(String(n)));
+    const j = await asCourt(() => PollApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], 7));
+    await as(dee, () => PollApi.vote(String(j), '1'));
+    await asCourt(() => PollApi.endFor(j));
+    // A refused act tells nothing.
+    await as(bea, () => PollApi.ask('Best snack?', 'chips dip'));
+    const pid = host.getPlayerId();
+    expect(republished).toEqual([pid, pid, pid]);
   });
 });
 

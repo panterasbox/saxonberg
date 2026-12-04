@@ -25,7 +25,7 @@ build (2026-12, W1 + W4).
 | `poll` view | `content/platform/cmd/stream/poll.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
 | reason rows | `content/reasons/poll-*.yaml` | Every line, verbatim from the court requirements' transcript. |
 | `poll` panel | `content/lower-third-panels/poll.yaml` | `when: poll`, weight 2, 18 s — the overlay's poll row. |
-| `Events.PollChanged { host }` | `lib/events.ts` | Emitted only by `PollLogic` (§ The overlay). |
+| `BroadcastMixin.republishShow()` | `lib/livestream/Broadcast.ts` | Called by `PollLogic` on its host's body — told locally, no event of its own (§ The overlay). |
 
 The words are `ask` and `end`, not `open` and `close` — those are the door's
 verbs, and `lint:subcommand-words` stays at 49.
@@ -88,10 +88,13 @@ quoted phrase is one answer. Fewer than two or more than six is refused.
 - a jury's poll on the overlay of **whoever holds the court** — a host who is
   in the jury pool (today the founder's show), asked of the host's body.
 
-`Events.PollChanged { host }` is emitted at an ask, an ordinary poll's vote,
-and an end — **a vote on a jury's poll emits nothing** (its tally is hidden;
-nothing anyone sees moved, D24). The feed re-pushes only `host`'s sockets, or,
-for a jury (`host` null), only the sockets whose streamer is in the jury pool.
+**Told locally, never broadcast** (P17; the owner at review: *"We generally
+favor local notification over global"*). At an ask, an ordinary poll's vote
+and an end, `PollLogic` asks the host's body to `republishShow()`; the feed
+re-reads `PollApi.onAir` for that host alone. A jury's poll tells nothing of
+its own: the court re-publishes the shows of the hosts who hold it at the
+contest that opens the poll and the verdict or lapse that closes it, and **a
+vote on a jury's poll moves nothing anyone sees** (its tally is hidden, D24).
 The `poll` panel row shows at most three polls (D25); *vote in game: `poll
 vote <#> <answer#>`* is Rodney's own text on the row — chat sees the poll and
 votes in game (voting from Twitch chat is the broadcast build's, if wanted).
@@ -109,5 +112,5 @@ See [livestream.md](./livestream.md).
 ## History
 
 - **The court build (2026-12)** — `683f52be4a` (W1: the record, the five
-  acts, the secret ballot) and `b5b5623187` (W4: `onAir`, `PollChanged`, the
+  acts, the secret ballot) and `b5b5623187` (W4: `onAir`, the overlay's poke — since made local, the
   panel row). See [court.md](./court.md) § History.

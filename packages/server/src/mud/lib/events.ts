@@ -59,10 +59,6 @@ export const Events = {
   Diagnostic: 'diagnostic.recorded',
   /** A verdict of the realm's court — the ticker's line (court D11). */
   CourtVerdict: 'court.verdict',
-  /** The contested cases moved — a contest, a verdict, a lapse (court D11). */
-  CourtDayChanged: 'court.dayChanged',
-  /** A poll opened, took a vote or ended (court D11, G5). */
-  PollChanged: 'poll.changed',
 } as const;
 
 export type EventName = (typeof Events)[keyof typeof Events];
@@ -128,8 +124,11 @@ export interface EventPayloads {
    * `BroadcastMixin` transition and by a show-relevant client fact. The
    * `BroadcastFeed` routes it to the sockets opened with THIS player's
    * token only. Carries the allowlisted projection, never a frame.
+   * `factsMoved` — set only by `BroadcastMixin.republishShow`: what this
+   * host's overlay shows BESIDE the show moved (its polls, the court it
+   * holds — court D11, G5), so the feed re-reads those for this host alone.
    */
-  [Events.StreamShowChanged]: { playerId: string; show: StreamShowCore };
+  [Events.StreamShowChanged]: { playerId: string; show: StreamShowCore; factsMoved?: true };
   /**
    * A player's body arrived for the first time — character creation's
    * commit (`Avatar.enter` with `firstArrival`). `arrivedFrom` is the
@@ -171,32 +170,12 @@ export interface EventPayloads {
    * overlay, exactly as a first arrival; nothing else is sent anything.
    */
   [Events.CourtVerdict]: CourtVerdictEvent;
-  /**
-   * The court's contested cases moved — a contest, a verdict, a lapse —
-   * emitted only by `CourtLogic`. A payload-less poke: the feed re-reads
-   * `CourtApi.courtDay()` and re-pushes when it moved.
-   */
-  [Events.CourtDayChanged]: Record<string, never>;
-  /**
-   * A poll opened, took a vote or ended (G5), emitted only by `PollLogic`.
-   * `host` is the playerId whose overlay shows it (an ordinary poll), or
-   * null for an advisory jury — shown on the overlays of hosts in the jury
-   * pool. A vote on a jury's poll moves nothing anyone sees, and emits
-   * nothing.
-   */
-  [Events.PollChanged]: PollChangedEvent;
 }
 
 /** Payload of {@link Events.CourtVerdict}. */
 export interface CourtVerdictEvent {
   /** The ticker's line, in plain words. */
   line: string;
-}
-
-/** Payload of {@link Events.PollChanged}. */
-export interface PollChangedEvent {
-  /** The host whose overlay shows the poll; null — an advisory jury. */
-  host: string | null;
 }
 
 /** Payload of {@link Events.RelayRetracted}. */

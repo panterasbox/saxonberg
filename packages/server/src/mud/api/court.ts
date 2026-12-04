@@ -251,11 +251,12 @@ export class CourtApi {
    * the accused by handle (contesting is public), the rule, the statement's
    * first line, and the jury's totals once its poll has closed. Never a
    * filed, pleaded or closed case. Null when nothing is contested — the
-   * panel is absent. Lapses first (D6). Public, and read with nobody acting
-   * (the broadcast feed).
+   * panel is absent — and null on the overlay of a host who does not hold
+   * the court (not in the jury pool; G5). Lapses first (D6). Public, and
+   * read with nobody acting (the broadcast feed).
    */
-  public static courtDay(): Promise<StreamCourtDay | null> {
-    return logic().courtDay();
+  public static courtDay(hostPlayerId: string): Promise<StreamCourtDay | null> {
+    return logic().courtDay(hostPlayerId);
   }
 
   /**

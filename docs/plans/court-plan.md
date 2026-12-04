@@ -386,6 +386,14 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   Rodney takes its broadcast token from the environment only, so the walk needs `RODNEY_URL` served with
   `VITE_BROADCAST_TOKEN` issued to the founder beforehand (`rodney token` would replace it, so the walk never issues
   one); without `RODNEY_URL` the overlay half is skipped and said.
+- **D27 — Court Day and the polls are told locally; only the verdict is an event** (review, 2026-12-04; the owner:
+  *"anytime you add global events I question it … We generally favor local notification over global"*, and *"leave
+  court verdict that was actually the one I thought would be global"*). `Events.CourtDayChanged` and
+  `Events.PollChanged` are removed: the court and the poll logic ask the host's body to `republishShow()` (a new
+  `BroadcastMixin` member — the body owns its show), which re-emits the existing `StreamShowChanged` with
+  `factsMoved: true`; the feed then re-reads `CourtApi.courtDay(host)` and `PollApi.onAir(host)` for that host alone.
+  Court Day moved from every overlay to **the overlay of a host who holds the court** (in the jury pool), as the
+  jury's poll already was (G5). Supersedes D11's two pokes and the P17 table's last two rows.
 
 ---
 

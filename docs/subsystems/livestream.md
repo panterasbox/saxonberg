@@ -31,7 +31,7 @@ retired.
 | `FrontRoutes` | `backend/FrontRoutes.ts` | Anonymous `GET /api/front`: the named program (`?watch=&carrier=`), else the featured one (`stream.featuredProgram`). |
 | `BroadcastApp` · `BroadcastDesk` · `OnAirSign` | `platform/idea/BroadcastApp.ts`, `platform/thing/` | What affords `rodney` + `program`: the app on a phone you carry ([aether-devices.md](./aether-devices.md)), or a desk you sit at (`peers`). The sign's light is derived. |
 | `Events.StreamShowChanged` · `Events.PlayerFirstArrival` | `lib/events.ts` | `{ playerId, show }` on every change; a first arrival for the ticker. |
-| `Events.CourtVerdict` · `Events.CourtDayChanged` · `Events.PollChanged` | `lib/events.ts` | The court's verdict line, Court Day moved, a poll moved — emitted only by `CourtLogic` / `PollLogic` (§ The court and polls on the overlay). |
+| `Events.CourtVerdict` | `lib/events.ts` | The court's verdict line — emitted only by `CourtLogic`; Court Day and the polls are told locally, through the host's re-published show (§ The court and polls on the overlay). |
 | `BroadcastFeed` | `backend/BroadcastFeed.ts` | Routes each streamer's show to the sockets opened with THEIR token; adds the world facts; remembers control sockets. |
 | token doors | `WebSocketService` + `Backend` + `Application` | `?broadcast=<token>` (overlay) and `?control=<token>` (pblive); neither becomes an `Interactive`. |
 | `handleControlCommand` | `backend/inbound/command.ts` | The control principal's one verb. |
@@ -94,10 +94,11 @@ The court build (2026-12) added two lower-third rows and one ticker event
 ([court.md](./court.md), [polls.md](./polls.md)):
 
 - **`court-day`** (`when: court`, weight 2, 20 s) — `StreamShow.court`,
-  `CourtApi.courtDay()`: the contested cases by handle (contesting is
+  `CourtApi.courtDay(playerId)`: on the overlay of a host who holds the court
+  (in the jury pool) only — the contested cases by handle (contesting is
   public), the rule, the statement's first line (whole — Rodney ellipsizes),
   and the jury's totals once its poll has closed; `null` — and the panel
-  absent — when nothing is contested.
+  absent — when nothing is contested, or for any other host.
 - **`poll`** (`when: poll`, weight 2, 18 s) — `StreamShow.polls`,
   `PollApi.onAir(playerId)`: an ordinary poll on its host's own overlay only;
   an advisory jury's on the overlay of a host in the jury pool; live tallies,
@@ -111,12 +112,17 @@ The court build (2026-12) added two lower-third rows and one ticker event
   varied to 7 days*) and goes to **every** overlay socket, as a first
   arrival does. Rodney turns it into a crawl line.
 
-The feed pulls `court` and `polls` beside the panel rows at connect and
-re-pulls on the pokes (P17): `CourtDayChanged` (payload-less) re-reads Court
-Day and re-pushes every overlay only when it moved; `PollChanged { host }`
-re-reads that host's overlays, or — `host` null, a jury — the overlays whose
-streamer is in the jury pool. A vote on a jury's poll emits nothing; a plea or
-a filing emits nothing.
+The feed pulls `court` and `polls` **per streamer** beside the panel rows at
+connect, and re-pulls them for one streamer when that streamer's body
+re-publishes its show (P17 — told locally, never broadcast):
+`BroadcastMixin.republishShow()` re-emits `StreamShowChanged` with
+`factsMoved: true`, and only then does the feed re-read that host's Court Day
+and polls, re-pushing only when they moved (an ordinary show change — a phase,
+a verb — reads neither). An ordinary poll's ask, vote and end re-publish its
+host's show; a contest, a verdict on a contested case or a lapse re-publishes
+the shows of the signed-in hosts who hold the court — which carries the jury's
+poll opening and closing with it. A vote on a jury's poll, a plea and a filing
+re-publish nothing.
 
 ## Tokens and the two doors
 

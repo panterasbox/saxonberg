@@ -36,7 +36,7 @@ fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
 | `--propose <duration>` | `mod.yaml` § `mute`, `ban` | Files a case in the act that holds (`ActRequest.propose`). Not on `eject` (an eject lasts no time — not a hold). |
 | reason rows | `content/reasons/court-*.yaml` | Every line the court says, verbatim from the requirements' transcript. |
 | `court-day` panel | `content/lower-third-panels/court-day.yaml` | `when: court`, weight 2, 20 s — the overlay's Court Day. |
-| `Events.CourtVerdict` · `Events.CourtDayChanged` | `lib/events.ts` | Emitted only by `CourtLogic` (§ The overlay). |
+| `Events.CourtVerdict` | `lib/events.ts` | Emitted only by `CourtLogic` (§ The overlay). |
 
 ## The record
 
@@ -205,14 +205,19 @@ See [moderation.md](./moderation.md) § The conduct code and the public log.
 
 ## The overlay
 
-Two facts and one event reach Rodney ([livestream.md](./livestream.md)),
-each at the mud→backend boundary and emitted only by the logic that produced
-it (P17):
+One event and one fact reach Rodney ([livestream.md](./livestream.md)) (P17):
 
-| event | emitted at | the feed does | scope |
+| what | told how | the feed does | scope |
 |---|---|---|---|
-| `Events.CourtVerdict { line }` | every verdict (`decide`) | a `stream-event kind:'verdict'` with the line | every overlay socket, as `new-player` — no game client, room or channel |
-| `Events.CourtDayChanged` | a contest, a verdict on a contested case, a lapse of one | re-reads `CourtApi.courtDay()`; re-pushes `stream-state` only when it moved | every overlay socket |
+| **the verdict line** | `Events.CourtVerdict { line }` — the one global event, emitted only by `CourtLogic.decide` | a `stream-event kind:'verdict'` with the line | every overlay socket, as `new-player` — a verdict of the realm's court is public; no game client, room or channel |
+| **Court Day** | **locally, never broadcast**: at a contest, a verdict on a contested case or a lapse of one, the court asks each signed-in host who holds it (in the jury pool, broadcasting) to `republishShow()` | on that host's re-published show (`StreamShowChanged`, `factsMoved`), re-reads `CourtApi.courtDay(thatHost)`; re-pushes only when it moved | that host's overlay sockets only |
+
+⭐ *The owner, at review (2026-12-04): "We generally favor local notification
+over global."* The build first shipped `Events.CourtDayChanged` and
+`Events.PollChanged`, two global pokes; both were removed — the court and the
+poll tell the body whose overlay shows them, and Court Day sits on the overlay
+of a host who holds the court (as the jury's poll does, G5), not on every
+overlay. Only the verdict stays global.
 
 **The verdict line** is worded by the reason row `court-verdict-ticker`
 (*COURT · case 7 · Bea · mute in help varied to 7 days*) — the accused by
