@@ -86,8 +86,10 @@ data:
     # knife.
     - /trade/cooking/thing/boning-knife
     # ⭐ Moss and the sheepdog's bedding (organism-sleep W5): an animal beds down in its
-    # kind's cover, and `straw` is a cover word its species names.
-    - /stuff/thing/fixture/straw-bedding
+    # kind's cover, and `straw` is a cover word its species names. ⚠ TWO heaps:
+    # a heap is one dog's bed, and with one the second dog slept the night on
+    # the bare yard beside it (found by the browser walk).
+    - { template: /stuff/thing/fixture/straw-bedding, count: 2 }
   cast:
     - /world/terminus/hearts-delight/agent/farmer
     # ⭐⭐ TWO dogs, and the pair is the content: the unnamed collie is

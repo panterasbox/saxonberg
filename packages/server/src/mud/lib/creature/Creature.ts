@@ -509,6 +509,11 @@ export class Creature extends CreatureBase {
     const placeable = ofItself && this.isLivingBody() && this.hasReserve(SLEEP_RESERVE_KEY);
     if (this.sleepStampS === 0) {
       if (placeable) {
+        // ⭐ Placed where it IS (found by the browser walk): a fresh mint is
+        // reconciled before its place sets it down, and placed there it lay
+        // on nothing, then slept the night on the bare yard beside its own
+        // straw. Not yet anywhere, it is placed once it is somewhere.
+        if (this.getContainer() === null) return;
         this.placeOnRhythm(nowS, habit);
         return;
       }
@@ -589,7 +594,10 @@ export class Creature extends CreatureBase {
         // A lying kind that may not lie stays awake (the hitched ox, D11).
         if (habit.standing || this.mayLieDown()) {
           this.bedDown();
-          if (this.fallAsleep().ok) this.beginBout();
+          if (this.fallAsleep().ok) {
+            this.attentionLapses();
+            this.beginBout();
+          }
         }
       }
       this.armSleepAlarm();
@@ -601,8 +609,14 @@ export class Creature extends CreatureBase {
   /**
    * ⭐ **A span nobody lived, placed on the rhythm in one step** (D6) —
    * deterministic, no draw, silent: the level and the state its kind would
-   * have at this hour. Asleep it lies where it stands (a standing kind
-   * stays on its feet; never into a cover slot, never a room line).
+   * have at this hour. Asleep, a lying kind lies in its cover if its place
+   * has a free one, else where it stands; a standing kind stays on its
+   * feet. Never a room line.
+   *
+   * ⭐ In its cover (found by the browser walk): a dog loaded at midnight
+   * was placed asleep on the bare yard beside her own straw, and slept the
+   * night there — every bout after the first sleeps on where it lies. Where
+   * an animal is asleep at an hour nobody watched is where its kind sleeps.
    */
   private placeOnRhythm(nowS: number, habit: SleepHabit): void {
     this.sleepStampS = nowS;
@@ -611,11 +625,9 @@ export class Creature extends CreatureBase {
     if (pct !== null) this.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(placed.levelPct - pct, '%'));
     if (placed.asleep && !this.isSleeping()) {
       if (habit.standing || this.mayLieDown()) {
-        if (!habit.standing && this.getPosture() !== Postures.Lie) {
-          this.vacatePostureBearingSlots();
-          this.setPosture(Postures.Lie);
-        }
+        if (!habit.standing) this.bedDown();
         this.afflict({ kind: 'affliction', templatePath: TemplatePaths.dormancyAsleep, stage: 0, elapsed: 0 });
+        this.attentionLapses();
         this.beginBout();
       }
     } else if (!placed.asleep && this.isSleeping()) {
@@ -625,6 +637,16 @@ export class Creature extends CreatureBase {
       this.beginBout();
     }
     this.armSleepAlarm();
+  }
+
+  /**
+   * ⭐ Asleep, its attention lapses: the status its work set (a dog
+   * "watching the stock") clears when it falls asleep of itself — found by
+   * the browser walk, where an old collie asleep read *"Now: watching the
+   * stock, asleep on …"*. Empty reverts to the authored default.
+   */
+  private attentionLapses(): void {
+    if (MixinApi.isStatus(this)) this.setStatus('');
   }
 
   /**

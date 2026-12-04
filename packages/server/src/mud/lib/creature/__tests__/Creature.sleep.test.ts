@@ -16,6 +16,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Creature } from '../Creature';
+import { KeptAnimal } from '../KeptAnimal';
 import Species from '../../../platform/idea/species/Species';
 import Condition from '../../../platform/idea/Condition';
 import { SLEEP_RESERVE_KEY } from '../../reserve/Reserved';
@@ -92,11 +93,12 @@ describe('an animal sleeps by its body’s rule', () => {
     return s;
   }
 
-  /** A fresh animal; NOT yet touched (its first reconcile places it). */
+  /** A fresh animal, set down in a room of its own; NOT yet touched (its first reconcile places it). */
   function animal(s: Species = species()): Animal {
     const c = makeStuff(() => new Animal());
     c.setSpecies(s);
     c.setLifecycleState('alive');
+    ContainmentApi.move(c as never, makeStuff(() => new TestRoom()) as never);
     return c;
   }
 
@@ -258,17 +260,74 @@ describe('an animal sleeps by its body’s rule', () => {
     straw.setFixedInPlace(false);
     straw.setKeywords(['straw', 'heap']);
     straw.setStaticSlots([{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie'] }] as never);
-    ContainmentApi.move(straw as never, room as never);
     const cat = animal(species({ cover: ['basket', 'straw'] }));
     ContainmentApi.move(cat as never, room as never);
     cat.reconcileSleep();
     if (cat.isSleeping()) cat.wake('self');
     cat.setPosture(Postures.Stand);
+    // The straw is forked in after its placement (placed asleep, it would lie in it).
+    ContainmentApi.move(straw as never, room as never);
     setLevel(cat, 40);
     cat.reconcileSleep();
     expect(cat.isSleeping()).toBe(true);
     expect(cat.getPosture()).toBe(Postures.Lie);
     expect(cat.currentPostureBearingSlot()?.host).toBe(straw);
+  });
+
+  it('placed asleep at an hour nobody watched, a lying kind lies in its cover, not beside it (D6, D12 — found by the walk)', () => {
+    at(0);
+    const room = makeStuff(() => new TestRoom());
+    const straw = makeStuff(() => new Chair());
+    straw.setFixedInPlace(false);
+    straw.setKeywords(['straw', 'heap']);
+    straw.setStaticSlots([{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie'] }] as never);
+    ContainmentApi.move(straw as never, room as never);
+    // As a place's cast is minted: reconciled before the place sets it down…
+    const dog = makeStuff(() => new Animal());
+    dog.setSpecies(species({ need: 13, bout: 2, cover: ['straw', 'basket'] }));
+    dog.setLifecycleState('alive');
+    dog.reconcileSleep();
+    expect(dog.isSleeping()).toBe(false); // nowhere is not a where: not placed yet
+    // …then set down, and placed where it is: asleep, in its straw.
+    ContainmentApi.move(dog as never, room as never);
+    dog.reconcileSleep();
+    expect(dog.isSleeping()).toBe(true);
+    expect(dog.getPosture()).toBe(Postures.Lie);
+    expect(dog.currentPostureBearingSlot()?.host).toBe(straw);
+    // With no cover in its place it lies where it stands.
+    const bare = makeStuff(() => new TestRoom());
+    const stray = animal(species({ need: 13, bout: 2, cover: ['straw'] }));
+    ContainmentApi.move(stray as never, bare as never);
+    stray.reconcileSleep();
+    expect(stray.isSleeping()).toBe(true);
+    expect(stray.getPosture()).toBe(Postures.Lie);
+    expect(stray.currentPostureBearingSlot()).toBeNull();
+  });
+
+  it('a kept animal asleep of itself is not "watching the stock" — its attention lapses (found by the walk)', () => {
+    // By its rule: awake at 22:00, its level under the line, it beds down and sleeps.
+    at(22);
+    const dog = makeStuff(() => new KeptAnimal());
+    dog.setSpecies(species({ need: 13, bout: 2, cover: ['straw'] }));
+    dog.setLifecycleState('alive');
+    ContainmentApi.move(dog as never, makeStuff(() => new TestRoom()) as never);
+    dog.reconcileSleep();
+    if (dog.isSleeping()) dog.wake('self');
+    dog.setStatus('watching the stock');
+    setLevel(dog, 40);
+    dog.reconcileSleep();
+    expect(dog.isSleeping()).toBe(true);
+    expect(dog.getStatus()).toBe('');
+    // Placed on its rhythm at an hour nobody watched: the same.
+    at(0);
+    const placed = makeStuff(() => new KeptAnimal());
+    placed.setSpecies(species({ need: 13, bout: 2, cover: ['straw'] }));
+    placed.setLifecycleState('alive');
+    placed.setStatus('watching the stock');
+    ContainmentApi.move(placed as never, makeStuff(() => new TestRoom()) as never);
+    placed.reconcileSleep();
+    expect(placed.isSleeping()).toBe(true);
+    expect(placed.getStatus()).toBe('');
   });
 
   it('woken in its cover and tired again, it stays in the cover — its own place there is not “full” (D12)', () => {
@@ -278,12 +337,13 @@ describe('an animal sleeps by its body’s rule', () => {
     straw.setFixedInPlace(false);
     straw.setKeywords(['straw', 'heap']);
     straw.setStaticSlots([{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie'] }] as never);
-    ContainmentApi.move(straw as never, room as never);
     const cat = animal(species({ cover: ['basket', 'straw'] }));
     ContainmentApi.move(cat as never, room as never);
     cat.reconcileSleep();
     if (cat.isSleeping()) cat.wake('self');
     cat.setPosture(Postures.Stand);
+    // The straw is forked in after its placement (placed asleep, it would lie in it).
+    ContainmentApi.move(straw as never, room as never);
     setLevel(cat, 40);
     cat.reconcileSleep();
     expect(cat.currentPostureBearingSlot()?.host).toBe(straw);
@@ -303,6 +363,7 @@ describe('an animal sleeps by its body’s rule', () => {
     const c = makeStuff(() => new Creature());
     c.setSpecies(species());
     c.setLifecycleState('alive');
+    ContainmentApi.move(c as never, makeStuff(() => new TestRoom()) as never);
     c.reconcileSleep();
     if (c.isSleeping()) c.wake('self');
     c.setPosture(Postures.Stand);
