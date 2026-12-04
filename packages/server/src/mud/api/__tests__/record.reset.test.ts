@@ -38,7 +38,7 @@ function CHARACTER_RECORD(): Record<string, unknown> {
     owner: CHARACTER,
     writtenAt: 1_700_000_000_000,
     pinned: false,
-    place: { container: '/world/a/room' },
+    place: { container: '/test/a/room' },
     state: {
       Avatar: { fields: { playerId: 'p-1' } },
       NamedMixin: { fields: { name: 'Wren', surname: 'Hollis', keywords: ['wren'] } },
@@ -64,7 +64,7 @@ function seedTheWorld(): void {
       name === Collections.Documents
         ? [{ kind: RELEASE_DOCUMENT_KIND, marker: 'a published release' }]
         : name === Collections.HolderSnapshots
-          ? [CHARACTER_RECORD(), { scope: '/world/a/room', owner: '/world/a/room', marker: 'a room' }]
+          ? [CHARACTER_RECORD(), { scope: '/test/a/room', owner: '/test/a/room', marker: 'a room' }]
           : [{ marker: `row-in-${name}` }],
     );
   }

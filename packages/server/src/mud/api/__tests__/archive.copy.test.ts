@@ -56,7 +56,7 @@ beforeEach(async () => {
   db.seed(Collections.HolderSnapshots, [
     { scope: '/platform/agent/Avatar/p-1', owner: '/platform/agent/Avatar/p-1', writtenAt: 9,
       state: { NamedMixin: { fields: { name: 'Wren' } }, ContainerMixin: { contents: [{ templatePath: '/coin' }] } } },
-    { scope: '/world/a/room', owner: '/world/a/room', state: {} },
+    { scope: '/test/a/room', owner: '/test/a/room', state: {} },
   ]);
 });
 
