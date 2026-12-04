@@ -460,7 +460,7 @@ What this slate puts on the path, grouped for builds; the order slots into
 
 | group | contents | sections |
 |---|---|---|
-| **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides, **emote-only mode** (the expression-policy gate, the `enum` slot) | § 4; moderation-slate § 19 |
+| **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides, **emote-only mode** (the expression-policy gate, the `enum` slot), **flagged material hidden until a moderator opens it** (moderation-slate § 25, protecting moderators' heads — the handbook promises it) | § 4; moderation-slate § 19 |
 | **Staffing** | `applications`, hire / onboard / fire, probation on the calendar; a person places each hire (the placement exam is deferred to the university, § 5a) | § 5, § 5a |
 | **Court** | the `cases` docket, the automatic clerk, written statements, `case decide`, lapsing, **polls** for the jury | § 6, § 12 |
 | **The floor** | one floor of bills, per-house tallies with Speaker certification, the veto rule, the first election (the Speaker of the Capital House) | § 14; separation-of-powers § 7q |
