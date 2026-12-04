@@ -11,11 +11,14 @@
  * hydrator, and what regresses here is the authoring contract.
  */
 
+import "@saxonberg/server/test-bootstrap";
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import YAML from "yaml";
+import GradedReceptacle from "@saxonberg/server/mud/platform/thing/GradedReceptacle";
+import { makeStuff } from "@saxonberg/server/mud/lib/security/__tests__/test-setup";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FARMING = join(here, "..", "..", "content", "trade", "farming");
@@ -54,11 +57,13 @@ describe("the fibre and dye crops", () => {
     // What comes off the bed is a QUANTITY of straw, and the whole chain
     // downstream is measured in kilos.
     const sheaf = data(join(FARMING, "thing", "crop", "flax-sheaf.yaml"));
-    // ⭐ A `sheaf` kind row (thing-rows W4): the kind states the class and
-    // the bulk interior, the sheaf its straw.
+    // ⭐ A `sheaf` kind row (thing-rows W4): the kind states the class, the
+    // sheaf its straw; the bulk interior is `GradedReceptacle`'s by class
+    // (thing-rows W8), so neither row states it.
     const kind = data(join(FARMING, "thing", "sheaf.yaml"));
     expect(kind.__class).toBe("/platform/thing/GradedReceptacle");
-    expect(kind.interiorBulk).toBe(true);
+    expect(kind.interiorBulk).toBeUndefined();
+    expect(makeStuff(() => new GradedReceptacle()).hasInteriorBulk()).toBe(true);
     expect(sheaf.interiorMaterial).toBe(
       "/trade/farming/idea/material/flax-straw",
     );

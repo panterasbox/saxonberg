@@ -22,6 +22,8 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
+import Package from '@saxonberg/server/mud/platform/thing/Package';
+import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { standMaterials, TEST_TISSUES } from '@saxonberg/server/mud/lib/material/__tests__/materials';
 
 beforeEach(() => {
@@ -140,7 +142,10 @@ describe('bone grinds, and what comes out feeds the ground', () => {
   it('comes out as BULK in a vessel `feed` can draw from', () => {
     expect(meal.outputApplication).toBe('bulk');
     expect(meal.outputPortionL).toBeGreaterThan(0);
-    expect(row(meal.outputTemplate!)['interiorBulk']).toBe(true);
+    // The vessel is a sack — a `Package` by its kind — which holds bulk by
+    // class (thing-rows W8), so the row states no `interiorBulk` line.
+    expect(row(meal.outputTemplate!)['interiorBulk']).toBeUndefined();
+    expect(makeStuff(() => new Package()).hasInteriorBulk()).toBe(true);
   });
 
   it('⭐ is UNGATED — turning a handle is not a skill', () => {

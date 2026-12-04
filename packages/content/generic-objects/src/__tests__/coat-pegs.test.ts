@@ -50,7 +50,9 @@ describe("a coat hangs from the pegs", () => {
     const row = YAML.parse(readFileSync(PEGS, "utf-8")) as Row;
     expect(row.class).toBe("/platform/thing/Fitting");
     expect(row.data.placements).toEqual([Placements.FROM]);
-    expect(row.data.fixedInPlace).toBe(true);
+    // Fixed by its class (thing-rows W8): the row states no line.
+    expect(row.data.fixedInPlace).toBeUndefined();
+    expect(makeStuff(() => new Fitting()).isFixedInPlace()).toBe(true);
   });
 
   it("a coat hung from them stands beside them in the room, and they answer it", async () => {
