@@ -107,7 +107,21 @@ declareFile({
 const GUILD = '/stuff/idea/Organization/the-moderators-guild';
 const CONSTABULARY = '/compact/constabulary';
 
-const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
+/**
+ * Plain, one-spaced text, as a player reads it. ⚠ The court's rows write a
+ * literal `<your statement>` as `&lt;…&gt;` (the MML parser would take it
+ * for a tag) and the client decodes it; `plain` does not, so the entities
+ * MML escapes are decoded here, `&amp;` last — hiring's squash.
+ */
+const squash = (t: string): string =>
+  plain(t)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** The refusal reason a dispatch carried, if any. */
 function reasonOf(r: CommandResult): string | null {

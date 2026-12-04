@@ -447,12 +447,14 @@ describe('the projection — who is named, which lines are shown (G3, G4)', () =
     await byLine();
     const third = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
     expect(third.who).toBe('a player');
+    // ⭐ G3 reaches the evidence: the cited line's speaker reads *a player* too.
     expect(third.evidence).toEqual([
-      { kind: 'public', line: '[Help] Bea: before' },
+      { kind: 'public', line: '[Help] a player: before' },
       { kind: 'private' },
-      { kind: 'public', line: '[Help] Bea: the line' },
+      { kind: 'public', line: '[Help] a player: the line' },
     ]);
     expect(JSON.stringify(third)).not.toContain('quietly');
+    expect(JSON.stringify(third)).not.toContain('Bea');
     const own = (await as(bea, () => CourtApi.caseOf('1'))) as CaseView;
     expect(own.who).toBe('Bea');
     expect(own.evidence[1]).toEqual({ kind: 'public', line: '[Help] Bea: quietly' });

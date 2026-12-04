@@ -173,16 +173,23 @@ export class CourtLogic extends ApiLogic {
       throw new Error(`CourtApi.caseOf: case ${c.n}'s entry ${c.entry} is not in the moderation record`);
     }
     const reader = await this.reader();
+    const who = this.whoFor(c, facts, reader);
     // ⭐ G4: a private line is the accused's and the jury pool's to read.
     const seesPrivate = facts.mine || reader.jury;
+    // ⭐ G3 reaches the evidence too: a cited line carries its speaker's name
+    // (`[help] Bea: …`), so a reader who reads *a player* reads it there as well.
+    const unnamed = who === UNNAMED ? new RegExp(`\\b${this.escapeRegExp(c.handle)}\\b`, 'gi') : null;
     const evidence: CaseEvidenceLine[] = c.evidence.map((e) =>
       seesPrivate || !(e.tags ?? []).includes(MessageApi.Tags.Privacy.Private)
-        ? { kind: 'public' as const, line: Mml.stripTags(e.body) }
+        ? {
+            kind: 'public' as const,
+            line: unnamed === null ? Mml.stripTags(e.body) : Mml.stripTags(e.body).replace(unnamed, UNNAMED),
+          }
         : { kind: 'private' as const },
     );
     return {
       case: c.n,
-      who: this.whoFor(c, facts, reader),
+      who,
       what: this.actWords(facts.act, facts.where),
       rule: this.ruleWords(facts.rule),
       seat: facts.seat,
@@ -735,6 +742,11 @@ export class CourtLogic extends ApiLogic {
   private whoFor(c: Case, facts: HoldFacts, reader: Reader): string {
     const party = facts.mine || reader.jury || (reader.actorId !== null && reader.actorId === c.moderator);
     return party || c.contestedAt !== null ? c.handle : UNNAMED;
+  }
+
+  /** `text` with every character a regular expression would read as syntax escaped. */
+  private escapeRegExp(text: string): string {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   /** The act and where, as the court says it: *muted in help*, *banned from the plaza*. */
