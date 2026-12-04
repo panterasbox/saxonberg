@@ -291,8 +291,8 @@ metered draws. Power rides it rather than growing a second model (lens 2). Who o
 ## ⭐⭐ Reuse ledger for the plan (the power-utility requirements, 2026-12-02)
 
 Every concept the build needs, what already does it, and whether the build reuses or generalizes it. The
-requirements are [power-utility-requirements](../../requirements/power-utility-requirements.md); every row
-here is one the plan must account for.
+power-utility build (MR !773) accounted for every row; what shipped is
+[energy.md](../../subsystems/energy.md).
 
 | concept | what already does it | the build |
 |---|---|---|
