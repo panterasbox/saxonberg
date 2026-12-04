@@ -869,3 +869,55 @@ the one suspected:
 
 **Not done:** B2 (each checkpoint made to fail once), and the `sleep.dirty.wire` and `cast-in-winter.dirty.wire`
 regressions. Both wait for a green drive.
+
+**The regressions, 2026-12-03/04 — `sleep.dirty.wire` + `cast-in-winter.dirty.wire`, five runs from a fresh
+database, plus an A/B of both on `origin/master` (93f2c063f1, its own database, since dropped).** Run 1 was 20 of
+29. Last run (run 5, at `3b3597084d`): **sleep 19 of 20, cast-in-winter 5 of 9.** The organism-sleep drive
+re-run after the fixes, from a fresh database: **18 of 18** (run 20, at `c75742aaa2`; run 19, before the last fix,
+was 17 of 18 on step 15).
+
+Fixed (product, each pinned by a unit test):
+- *A person woken from the sleep it went to gets up* (`29494f2514`, `c75742aaa2`). An NPC woke at its bout's end
+  and lay there: the testbed greeter held the hall's bed all day, the smith lay on her forge floor, the clerk woke
+  in the hall and never went back. It now counts as away from its post until it stands, and stands as it goes on
+  to whatever it sees to next, in the same act (a separate beat cost the parched porter of drive step 15 a whole
+  unwatched beat).
+- *`Avatar.night.test` pins* (`29494f2514`): they read `> 60` and passed on master only by the float noise of
+  480 sliced steps; the unit world's air is 310 K, so the floor night is *too warm* (× 0.8) and refills exactly
+  20 → 60, which W1's closed-form integration lands on. Found by running the file, which `test:near` never
+  selects.
+
+Fixed (test-fixture staging, `cc2c00f23b`, `3b3597084d`) — ⚠ **rows that gained a `watch`, for the owner:** the
+venue's `host`, `greeter` and `attendant` (rostered round the clock) and the day `clerk` now extend a new abstract
+`/world/testbed/agent/at-post` with a 0–24 watch. Without it they went to bed — in the hall's bed, their house's —
+and the sleep drive's guest found it taken (steps 10, 11, 13, 14 `occupied`; step 11's sleeper was signed out of
+it and came back to the floor). The clerk is off stage off shift, so her watch covers only time on stage; a jump's
+coalesced roster pass kept her on stage past 18:00, where she took the bed (step 13). No shipped row gained one.
+
+Pre-existing on `origin/master` (c) — not fixed:
+- *sleep 3*: the asleep phone line now reads *"your {carrier} needs your eyes"* (master's the-exchange !742,
+  `515b93f6f6`, `reasons/aether-asleep.yaml`); the drive still asserts *"phone is in your hand"*. This branch
+  touches neither. On master the step fails earlier (`get headset` declined).
+- *cast-in-winter 6, 7, 14*: all fail on master. The drive pins the whole testbed Locality at 268 K across
+  multi-day jumps: on master the smith reads 297.7 K (*hurt*) at day 3's 10:00, so step 14's restart diff is ~12 K
+  either way (branch 12.1–13.4); a cold smith's unanswerable cold arm outranks `stokes` (6). Step 7 fails on master
+  at *off shift: nowhere*; on the branch it passes that and fails at the satiation read (59 → 0), which bills the
+  clerk ~44 h in story without a meal across the drive's coalesced 24 h jump. She is on watch and never sleeps.
+- `cast-in-winter.dirty` itself does not complete on master: its step-14 restart timed out and the next file
+  could not connect.
+
+Open:
+- *cast-in-winter 5* (the smith drinks within a day) failed run 5 by 0.3 points (40.2 → 9.9, wanted > 10.2) after
+  passing runs 3 and 4 and on master. Not diagnosed. Likely: an exhausted smith's sleep arm (critical) outranks
+  pressing thirst in the beats after the jump.
+- *Named gap:* nothing rouses a sleeper for the cold. With the testbed pinned at 268 K, a tired smith lies down
+  on her forge floor and wakes hypothermic. `sleep.md` says a logged-in sleeper lives cold with no floor; for an
+  NPC, whose deliberation is silent asleep, the bout is the only wake.
+- *Found, not fixed (W3 words):* a sleeper resting on a slot host reads twice in the room's "Here" line: *"a
+  human, asleep on a featureless plain floor, asleep on a featureless plain floor"*. `RecognitionLogic.decorate`
+  now appends `sleepWhere()` and `SocialLogic.nameMml` appends the rest phrase as well.
+- Jumps are slower than the soak lane's master runs (24 h: tens of seconds to minutes here, ~12 s there). A CPU
+  profile puts most of a jump's drain in full metabolism settles at NPC sleep changes. Earlier step-5/9/15
+  timeouts went away when the box was quieter.
+- `test:near` once failed `Producing.test.ts` (*dormancy/asleep … not resident*). The file passes alone and on a
+  re-run.
