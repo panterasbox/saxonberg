@@ -1048,4 +1048,8 @@ one run, on `463816145d`, went 0 of 10, none of it the money arithmetic: stale d
 statement` away from the branch, no free pitch, `P&amp;L` undecoded, a till without exact change, a payee unseen,
 `dress` declined, the icehouse keeper absent).
 
-**The walk** — not run here (the lead runs it).
+**The walk** (`e2e/tests/power-utility-walk.spec.ts`) — **10 of 10 stations walked green** (1, 2, 3 by day and
+night, 4, 5, 6, 7 with `--at`, 10, 13, 22) on `7046449c5f` (code) with the walk-file fixes of `be345c7c71`: a reply
+pattern the echoed command matched had returned before the reply, and the store granted to a holder already on the
+city's committee was "kept" by the city (one pen, *not billed*) — the title now comes first, the seat after. The
+stack: the server on 2014 (`AUTH_MODE=test SAXONBERG_TEST_WORLD=1`), vite on 5173 (the server's dev CORS origin).
