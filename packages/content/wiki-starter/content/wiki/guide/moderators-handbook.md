@@ -1,0 +1,97 @@
+---
+title: The Moderators' Handbook
+tags:
+- guide
+- moderation
+related:
+- guide:keeping-the-peace
+- guide:getting-hired
+- guide:talking
+---
+# The Moderators' Handbook {#moderators-handbook}
+
+Three parts: **the job** (read it before you apply), **the craft** (the placement exam is drawn from it — open book),
+and **your first month** (read it when you're hired). It assumes you've read [[guide:new-here|New here]] and
+[[guide:keeping-the-peace|Who keeps the peace here]].
+
+## Part 1 — The job {#the-job}
+
+**You keep conversations and places usable**, for one jurisdiction at a time, under its policy. Most of the work is
+quiet: watching, a word to someone, a report. Acting is the smaller part.
+
+- **You join the Moderators' Guild**, and a jurisdiction hires you from it — the Constabulary, the Saxonberg Post, the
+  stream's crew, the Compact's floor. Your seat says where your ground is and what you may do there.
+- **What you're paid** is the jurisdiction's: some seats pay zorkmids while you're clocked on; some are volunteer and
+  earn standing for the work. The guild pays nothing.
+- **You must be 18 or over.** You'll see harassment and worse.
+- **You keep a record.** Every act you take is in the public log under your seat, and can be appealed and reviewed by
+  someone else. That protects you as much as anyone.
+- **You're placed, not graded.** A short placement exam sets where you start; after that, the person who supervises your
+  work moves you up.
+
+## Part 2 — The craft {#the-craft}
+
+### Your ground and your policy {#your-ground}
+
+You act **only on your jurisdiction's ground, and only as its policy allows**. A seat that may only report, reports. If
+something happens outside your ground, report it to whoever's ground it is — `conduct report` reaches them. The house
+rules (`conduct`) are the floor everywhere; your jurisdiction may ask more of its own ground.
+
+### Speech and action {#craft-speech-and-action}
+
+Watch both. **What people say** — a line in a room or channel, a post, a name. **What people do** — following someone
+who wants to be left alone, blocking a way, taking what isn't theirs, using the game to target a person. The same tools
+act on both.
+
+### The lightest thing that stops it {#the-lightest-thing}
+
+Reach for the smallest act that ends the harm, and let it end by itself:
+
+1. **A word** — often enough.
+2. **`mod mute <who> --emote-only`** — they can still wave and laugh, but not type words at anyone. The lightest hold.
+3. **`mod mute <who>`** — silent where you cover, ten minutes unless you say otherwise (`--for 30m`).
+4. **`mod eject <who>`** — out of the place or channel.
+5. **`mod ban <who>`** — kept out for a day unless you say otherwise.
+6. **`mod delete <#>`** — takes a line back everywhere it was delivered. Every line has a number in the margin; that's
+   the `<#>`.
+
+A busy room can be calmed without singling anyone out: `mod mute --everyone --slow 30s` (slow mode) or
+`mod mute --everyone --emote-only`.
+
+### A hold, never a sentence {#a-hold-never-a-sentence}
+
+Everything you do on the spot is a **hold**: it ends by itself, and none lasts longer than two weeks. Anything longer —
+a permanent ban, an account or a network ban — is a **sentence**, and only a jury enters one. If you think one is
+deserved, take the hold and say so in the case.
+
+### Act now, cite after {#act-now-cite-after}
+
+Stop the harm first. Then say which rule it broke — `mod mute --entry <#> --rule <n>` — while it's fresh. Every act
+without a rule is marked *uncited* in the record until you add one.
+
+### The queue {#the-queue}
+
+- `mod queue` — reports, automod's flags and appeals within your reach.
+- `mod entry <#>` — one entry with its evidence. `--release` lets a line automod held go through.
+- `mod dismiss <#>` — close a report with no act; `--false-positive` tells automod it was wrong.
+- Act on a report with `--report <#>` so it's answered: `mod mute Iffy --report 12`.
+- `mod dial` — move an automod setting within the bounds your seat allows.
+
+### What you never do {#what-you-never-do}
+
+- **Never say who reported.** No tool shows it to you, and you never guess aloud.
+- **Never decide an appeal of your own act.** Appeals go to someone else.
+- **Never act off your ground**, or beyond your seat.
+- **Never read out private lines.** A report carries the lines said to the reporter, not other people's private talk.
+
+## Part 3 — Your first month {#your-first-month}
+
+- **Probation is a month** — about four court days. At the end, whoever hired you reviews your work with you, and you
+  stay or you don't.
+- **Watch before you act.** Spend your first shifts in the queue and in the rooms; act when it's clear, ask when it
+  isn't.
+- **Hand it on.** If a case is too much — too ugly, too close to you, too big — pass it on. That's part of the job, not
+  a failure at it.
+- **Look after yourself.** Flagged material stays hidden until you choose to open it. Take breaks. Rotate off the worst
+  of it.
+- **Ask.** Your jurisdiction's lead, and the Help channel, are there for questions.
