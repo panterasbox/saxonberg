@@ -86,7 +86,7 @@ async function mintHolder(): Promise<{ handle: string; state: SessionState }> {
     // city's committee, the holder counts as the city's own holder and the
     // grant is "kept" — the store stays the city's, one pen with the utility,
     // and the meter reads *not billed* (the walk's second run).
-    const headers = TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {};
+    const headers: Record<string, string> = TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {};
     const titled = await ctx.post('/auth/test-login', {
       data: { handle, withCharacter: true, startLocation: STORE, parcels: [STORE_EXTENT] },
       headers,
