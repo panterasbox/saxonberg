@@ -26,7 +26,7 @@ export type CompBasis = (typeof COMP_BASES)[number];
 /** The stored / wire shape of a compensation term. */
 export interface CompensationData {
   basis: CompBasis;
-  /** Minor units — per game-hour (time) or per settlement (piece-rate). */
+  /** Whole zorkmids (authored) — per game-hour (time) or per settlement (piece-rate); readers convert via `BankingApi.money`. */
   rate?: number;
   /** Fraction of the flow (share-of-flow), exclusive 0..1. */
   share?: number;

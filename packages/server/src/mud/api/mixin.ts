@@ -32,6 +32,8 @@ import type { Coolbox } from '../lib/thermal/Coolbox';
 import type { ClimateControl } from '../lib/thermal/ClimateControl';
 import type { Powered } from '../lib/supply/Powered';
 import type { WaterPowered } from '../lib/supply/WaterPowered';
+import type { PowerSource } from '../lib/supply/PowerSource';
+import type { MeterKeeper } from '../lib/supply/MeterKeeper';
 import type { NameTaking } from '../lib/description/NameTaking';
 import type { Mobile } from '../lib/spatial/Mobile';
 import type { Sensor } from '../lib/message/Sensor';
@@ -2712,6 +2714,16 @@ export class MixinApi {
   /** Turns a reach's flow into watts (`WaterPoweredMixin`). */
   public static isWaterPowered(obj: Stuff): obj is Stuff & WaterPowered {
     return this.hasMixin(obj, Mixins.WaterPowered);
+  }
+
+  /** Makes watts for a grid to carry, at a posted rate (`PowerSourceMixin`). */
+  public static isPowerSource(obj: Stuff): obj is Stuff & PowerSource {
+    return this.hasMixin(obj, Mixins.PowerSource);
+  }
+
+  /** Keeps premises' meters for one utility kind — `power` (`MeterKeeperMixin`, a protocol). */
+  public static isMeterKeeper(obj: Stuff): obj is Stuff & MeterKeeper {
+    return this.hasMixin(obj, Mixins.MeterKeeper);
   }
 
   /** Decides who may give it its name (`NameTakingMixin`). */

@@ -99,11 +99,11 @@ describe("compensation bases", () => {
     const hewer = makeStuffAtPath(() => new Worker(), HEWER);
     biz.appoint(hewer, "hewer");
     const acct = await bizAccount(biz);
-    await BankingApi.mint(acct, Money.of(100, BankingApi.compactCurrency()));
+    await BankingApi.mint(acct, BankingApi.money(100));
 
     await EmploymentApi.settlePiecework(biz, HEWER, 4);
-    expect(await balanceOfKey(HEWER)).toBe(12); // 4 × 3
-    expect(BankingApi.balanceOf(acct).minor).toBe(88);
+    expect(await balanceOfKey(HEWER)).toBe(1200); // 4 × 3 z, in minor
+    expect(BankingApi.balanceOf(acct).minor).toBe(8800);
     const rows = await BankingApi.entriesFor(
       (await BankingApi.primaryAccountIdOf(HEWER))!,
     );
@@ -163,7 +163,7 @@ describe("compensation bases", () => {
   it("time-basis shift wage settles identically; a non-time basis accrues none", async () => {
     const biz = seedBusiness();
     const acct = await bizAccount(biz);
-    await BankingApi.mint(acct, Money.of(1000, BankingApi.compactCurrency()));
+    await BankingApi.mint(acct, BankingApi.money(1000));
     vi.spyOn(WorldClockApi, "getNow").mockReturnValue(
       Quantity.of(10 * HOUR, "s"),
     );
@@ -180,7 +180,7 @@ describe("compensation bases", () => {
         onShiftSince: 8 * HOUR,
       }),
     );
-    expect(await balanceOfKey(WENNA)).toBe(24);
+    expect(await balanceOfKey(WENNA)).toBe(2400); // 2h × 12 z, in minor
 
     // A per-settlement position on shift accrues NO shift wage.
     await EmploymentApi.settleShiftWage(

@@ -1,0 +1,6 @@
+# `power order <word> …` where no appliance on the meter answers to the word
+# (power-utility S19).
+facts:
+  word: text
+says: "There's no appliance here called \"{{ word }}\"."
+topic: self.holding

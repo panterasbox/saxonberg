@@ -23,6 +23,9 @@ data:
   enclosure: { material: /stuff/idea/material/wood/pine, thicknessM: 0.15 }
   setpointK: 275
   coolingCapacityW: 1500
+  # ⭐ Up to 1.5 kW while its compressor runs (power-utility): the meter
+  # counts this × the share of the time it is running to hold the setpoint.
+  drawW: 1500
   exits:
     south:
       destination: /world/terminus/general-store/shop-floor

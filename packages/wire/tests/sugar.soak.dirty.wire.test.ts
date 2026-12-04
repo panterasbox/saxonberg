@@ -846,7 +846,7 @@ suite.skipIf(!isOwnedTestWorld())('⭐⭐ sugar — Stage B, Waponi Woo and the 
     sailor = await goTo(sailorHandle, FLOOR);
     await advance(2 * HOUR);
     const board = `${await say(sailor, 'job')} ${await sailor.listen(2_000).catch(() => '')}`;
-    const posted = /\[([A-Za-z0-9_-]{4,})\][^\n]*raw[- ]sugar[^\n]*?(\d+) credits/i.exec(board);
+    const posted = /\[([A-Za-z0-9_-]{4,})\][^\n]*raw[- ]sugar[^\n]*?(\d+) zorkmids?\b/i.exec(board);
     const gig = posted?.[1] ?? '';
     expect(gig, `no raw-sugar bounty on the Sugar House board: ${board}`).not.toBe('');
     // ⭐ She orders what the till can fund at 14 a block (the import's

@@ -124,7 +124,11 @@ export default class ControlStructure extends ControlStructureBase {
    */
   public headM = 0;
 
-  /** Whether a turbine is fitted. A dam without one is still a dam. */
+  /**
+   * Whether a turbine is fitted. A dam without one is still a dam. Read
+   * through {@link generationW} — a mill race and a grid's turbine alike;
+   * what feeds a grid is a `HydroStation`, and its output is `outputW`.
+   */
   public generates = false;
 
   /** Who holds it — group / business / office ref. Opaque here. */
@@ -170,9 +174,6 @@ export default class ControlStructure extends ControlStructureBase {
     this.headM = Number.isFinite(value) && value > 0 ? value : 0;
   }
 
-  public isGenerating(): boolean {
-    return this.generates;
-  }
   public setGenerates(value: boolean): void {
     this.generates = value === true;
   }

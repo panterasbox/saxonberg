@@ -56,6 +56,12 @@ data:
     # the store SELLS firewood off its price list, and these are the
     # two by the hearth for the shopkeeper's own fire.
     - { template: /stuff/thing/items/dry-log, count: 2 }
+    # ⭐ The store's loads on its meter (power-utility W6): three electric
+    # shop lights — one row, so one line, *the shop lights* — and a charger
+    # plugged in at the counter. With the walk-in cold room they are what a
+    # holder sees on `power` and orders. ⚠ Placeholder content, and generic.
+    - { template: /world/terminus/general-store/thing/shop-light, count: 3 }
+    - /world/terminus/general-store/thing/charger
   cast:
     - /world/terminus/general-store/agent/clerk
     - /world/terminus/general-store/agent/keeper

@@ -9,6 +9,7 @@
  * record. The charter ends on its own as she berths at a kept quay.
  */
 
+import { BankingApi, Money } from "../../../../api/banking";
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
@@ -41,7 +42,7 @@ export default class CharterController extends CommandController<CharterModel> {
     const refused = await ship.charterTo(giver, rate, book.getPayTo());
     if (refused !== null) return this.refuse(context, TOPIC, refused, 'charter-refused');
     const name = ship.getPresentation();
-    const terms = rate > 0 ? ` at ${rate} a day, paid at the harbor office when she next berths` : '';
+    const terms = rate > 0 ? ` at ${Money.of(rate, BankingApi.compactCurrency()).render()} a day, paid at the harbor office when she next berths` : '';
     MessageApi.scene(giver)
       .topic('act.deed')
       .toSelf(Mml.compose`You charter ${name}${terms}. Until she next berths her helm is yours.`)

@@ -29,6 +29,7 @@
  * because the samples are still in it.
  */
 
+import { BankingApi } from '@saxonberg/server/mud/api/banking';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { ContainerMixin } from '@saxonberg/server/mud/lib/spatial/Container';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
@@ -58,7 +59,7 @@ export default class AssayBench extends AssayBenchBase {
   public setupS: number = 1800;
   /** Game-seconds per sample once the muffle is hot. */
   public perSampleS: number = 600;
-  /** What the house charges per sample, in the compact's currency. */
+  /** What the house charges per sample, in whole zorkmids (authored; read in minor). */
   public fee: number = 25;
 
   /** Whether a batch is in the fire. Runtime only. */
@@ -93,7 +94,7 @@ export default class AssayBench extends AssayBenchBase {
   }
 
   public override feePerSample(): number {
-    return this.fee;
+    return BankingApi.money(this.fee).minor;
   }
 
   /** Onto the slate; the number of batches ahead of it. */

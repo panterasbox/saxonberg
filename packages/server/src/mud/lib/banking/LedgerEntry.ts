@@ -22,9 +22,12 @@
  */
 
 import { Document } from "../persistence/Document";
+import { Currency } from "./Currency";
 import { Collections } from "../persistence/Collections";
 import type { FieldMeta } from "../mixin";
 import { NarrativeApi } from "../../api/narrative";
+import { StuffApi } from "../../api/stuff";
+import { Template } from "../stuff/Template";
 import type { BeatOccurrence, BeatSource } from "../narrative/Beat";
 
 /**
@@ -117,6 +120,8 @@ export type PnlCategory =
   | "repayment"
   | "interest"
   | "terms"
+  /** A premises paying its power utility, a credit back, a utility's import or street-lighting line (power-utility S12). */
+  | "utility"
   | "appropriation"
   | "escheat"
   | "unclaimed"
@@ -284,7 +289,11 @@ export default class LedgerEntry extends Document implements BeatSource {
    * ⚠ Defaults to `""` so an unmigrated row is loud, never plausible.
    */
   currency = "";
-  /** Free-text note. */
+  /**
+   * Free-text note. For a `utility` leg it is one NEUTRAL body (`12.4 kWh
+   * at the general store`) and each side adds its own prefix — see
+   * {@link memoFor}.
+   */
   memo = "";
   /** The P&L line this row rolls up into. */
   category: PnlCategory = "other";
@@ -319,6 +328,46 @@ export default class LedgerEntry extends Document implements BeatSource {
    * `0` for a sentinel-paid leg.
    */
   heldBefore = 0;
+
+  /**
+   * ⭐ The note as the holder of `accountId` reads it — the ONE place a leg
+   * is worded from a side. Every category but `utility` reads its memo as
+   * stored. A `utility` leg stores one neutral body and each reader adds its
+   * own prefix (power-utility review fix 3): a `statement` (a person's
+   * `bank statement`) names the counterparty — `Terminus Power: 12.4 kWh
+   * at the general store` — and a house's `book` names the category word —
+   * `power: 12.4 kWh at the general store`.
+   */
+  async memoFor(accountId: string, reader: "statement" | "book" = "statement"): Promise<string> {
+    if (this.category !== "utility" || this.memo === "") return this.memo;
+    if (reader === "book") return `power: ${this.memo}`;
+    const party = accountId === this.toAccount ? this.fromParty : this.toParty;
+    return `${await LedgerEntry.partyName(party)}: ${this.memo}`;
+  }
+
+  /** A party as a counterparty is named: its presentation (*Terminus Power*), or its path's leaf. */
+  private static async partyName(party: string): Promise<string> {
+    if (party === "") return party;
+    // A party with a row stands up by it; one with none (minted) is named
+    // if it is live.
+    const at =
+      (await Template.findByPath(party)) !== null
+        ? await StuffApi.singleton(party).catch(() => null)
+        : (StuffApi.findByTemplatePath(party) ?? null);
+    return at?.getPresentation() ?? (party.split("/").pop() ?? party);
+  }
+
+  /**
+   * The leg as a line in the books of `accountId` — signed from its side,
+   * to the currency's least unit, then its memo as the book reads it:
+   * `+2.06  power: 12.4 kWh at the general store`.
+   */
+  async bookLineFor(accountId: string): Promise<string> {
+    const per = Currency.of(this.currency).minorPerUnit;
+    const digits = String(per - 1).length;
+    const sign = accountId === this.toAccount ? "+" : "-";
+    return `${sign}${(this.amount / per).toFixed(digits)}  ${await this.memoFor(accountId, "book")}`;
+  }
 
     /** ⭐ Saved: hand the matcher this row (tropes D15) — it reads the stored copy. */
   protected override afterSave(): void {

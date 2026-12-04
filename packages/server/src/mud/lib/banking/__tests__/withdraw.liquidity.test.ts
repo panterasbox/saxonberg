@@ -98,16 +98,33 @@ describe("Withdraw — till-liquidity bound (AC#13)", () => {
     float.quantity = 50;
     ContainmentApi.move(float, bank as never);
     // ... and credit a larger balance with no further cash.
-    await BankingApi.mint(accountId, Money.of(1000, BankingApi.compactCurrency()));
+    await BankingApi.mint(accountId, BankingApi.money(1000));
 
-    expect(bank.getTillLiquidity().minor).toBe(50);
+    expect(bank.getTillLiquidity().minor).toBe(5000);
     // 50 is coverable; 51 is not (till bound, not balance).
-    await asOwner(alice, () => bank.withdraw(Money.of(50, BankingApi.compactCurrency())));
+    await asOwner(alice, () => bank.withdraw(BankingApi.money(50)));
     expect(bank.getTillLiquidity().minor).toBe(0);
-    expect(BankingApi.balanceOf(accountId).minor).toBe(950);
+    expect(BankingApi.balanceOf(accountId).minor).toBe(95000);
 
     await expect(
-      asOwner(alice, () => bank.withdraw(Money.of(1, BankingApi.compactCurrency())))
+      asOwner(alice, () => bank.withdraw(BankingApi.money(1)))
     ).rejects.toThrow(/till low/);
+  });
+});
+
+describe("⭐ cash is whole zorkmids — refused before the ledger moves (power-utility drive)", () => {
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    installBankingHarness();
+  });
+  afterEach(() => teardownBankingHarness());
+
+  it("disburse refuses a fraction and leaves the account untouched", async () => {
+    const bank = makeBank();
+    await BankingApi.mint("acct:branch", Money.of(761, BankingApi.compactCurrency()));
+    await expect(
+      BankingApi.disburse("acct:branch", bank as never, Money.of(761, BankingApi.compactCurrency()), "float"),
+    ).rejects.toThrow(/cash is whole zorkmids/);
+    expect(BankingApi.balanceOf("acct:branch").minor).toBe(761);
   });
 });

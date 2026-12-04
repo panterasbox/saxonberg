@@ -23,6 +23,7 @@ const FIXTURE: CurrencyRecord = {
   plural: "testcoins",
   issuer: "test-mint",
   governorOffice: "test-mint-governor",
+  minorPerUnit: 1,
   denominations: [
     { value: 10, massKg: 0.005, label: "chit" },
     { value: 1, massKg: 0.001 },
@@ -53,7 +54,8 @@ describe("Currency — the shipped record", () => {
 
 describe("Currency — valuation never guesses", () => {
   it("resolves face value and per-coin mass for a real denomination", () => {
-    expect(Currency.faceValueOf(ZM, 25)).toBe(25);
+    // A face is whole zorkmids; its value is minor (hundredths).
+    expect(Currency.faceValueOf(ZM, 25)).toBe(2500);
     expect(Currency.perCoinMass(ZM, 25).rawValue()).toBeCloseTo(0.008);
   });
 
@@ -73,9 +75,42 @@ describe("Currency — valuation never guesses", () => {
 
 describe("Currency — presentation derives, it is never authored", () => {
   it("renders amounts off the record's own vocabulary", () => {
-    expect(Currency.renderMinor(1, ZM)).toBe("1 zorkmid");
-    expect(Currency.renderMinor(12, ZM)).toBe("12 zorkmids");
-    expect(Currency.renderMinor(-1, ZM)).toBe("-1 zorkmid");
+    expect(Currency.renderMinor(100, ZM)).toBe("1 zorkmid");
+    expect(Currency.renderMinor(1200, ZM)).toBe("12 zorkmids");
+    expect(Currency.renderMinor(-100, ZM)).toBe("-1 zorkmid");
+    expect(Currency.renderMinor(0, ZM)).toBe("0 zorkmids");
+  });
+
+  it("⭐ the hundredth: a fraction shows two decimals, only when there is one", () => {
+    expect(Currency.of(ZM).minorPerUnit).toBe(100);
+    expect(Currency.renderMinor(300, ZM)).toBe("3 zorkmids");
+    expect(Currency.renderMinor(2000, ZM)).toBe("20 zorkmids");
+    expect(Currency.renderMinor(206, ZM)).toBe("2.06 zorkmids");
+    expect(Currency.renderMinor(11794, ZM)).toBe("117.94 zorkmids");
+    expect(Currency.renderMinor(-206, ZM)).toBe("-2.06 zorkmids");
+    expect(Currency.renderMinor(24, ZM)).toBe("0.24 zorkmids");
+    expect(Currency.renderMinor(1, ZM)).toBe("0.01 zorkmids");
+    expect(Currency.renderMinor(110, ZM)).toBe("1.10 zorkmids");
+  });
+
+  it("a scale of 1 renders every amount whole (a currency with no subunit)", () => {
+    Currency._registerForTesting(FIXTURE);
+    try {
+      expect(Currency.renderMinor(7, "testcoin")).toBe("7 testcoins");
+      expect(Currency.renderMinor(1, "testcoin")).toBe("1 testcoin");
+    } finally {
+      Currency._resetForTesting();
+    }
+  });
+
+  it("⭐ BankingApi.money converts an authored/typed whole amount once", () => {
+    expect(BankingApi.money(3).minor).toBe(300);
+    expect(BankingApi.money(3).render()).toBe("3 zorkmids");
+    expect(BankingApi.money(20).render()).toBe("20 zorkmids");
+    expect(BankingApi.money(0.5).minor).toBe(50); // a dial may hold a fraction
+    expect(BankingApi.money(0.07).minor).toBe(7); // float noise absorbed
+    expect(() => BankingApi.money(0.001)).toThrow(/finer/); // nothing below a hundredth
+    expect(() => BankingApi.money(Number.NaN)).toThrow();
   });
 
   it("describes a coin from (currency, faceValue) with no authored name", () => {
@@ -105,8 +140,13 @@ describe("⚠⚠ Currency — no rate, no cross-currency reference, permanently"
     //
     // This test fails the moment somebody adds one.
     const banned = /rate|peg|exchange|convert|worth|value.?of|per.?unit/i;
+    // ⭐ `minorPerUnit` is the ONE sanctioned match (D14): a scale between
+    // a currency and its OWN subunit (the zorkmid's unnamed hundredth),
+    // which no market prices — never a rate against another currency.
+    const ownScale = "minorPerUnit";
     for (const record of [Currency.of(ZM), FIXTURE]) {
       for (const key of Object.keys(record)) {
+        if (key === ownScale) continue;
         expect(key).not.toMatch(banned);
       }
       for (const denom of record.denominations) {
@@ -157,7 +197,7 @@ describe("Currency — the test-only registration seam", () => {
         key: "coarse",
         denominations: [{ value: 5, massKg: 0.004 }],
       })
-    ).toThrow(/no 1-unit coin/);
+    ).toThrow(/no one-unit coin/);
   });
 
   it("leaves the shipped set alone after a reset", () => {

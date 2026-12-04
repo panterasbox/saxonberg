@@ -11,7 +11,7 @@
 
 import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/command';
 import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
-import { Currency, BankingApi, Money } from '@saxonberg/server/mud/api/banking';
+import { Currency, BankingApi } from '@saxonberg/server/mud/api/banking';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
@@ -57,7 +57,7 @@ export default class HousePriceController extends HouseShopControllerBase<HouseP
     counter.setPrice(key, ask);
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`${house.getPresentation()} now asks ${Money.of(ask, BankingApi.compactCurrency()).render()} for ${Mml.thing(thing)} and its kind${counter.lineFor(key)?.pricing === "stocking" ? " — at par; the shelf moves it" : ""}.`)
+      .toSelf(Mml.compose`${house.getPresentation()} now asks ${BankingApi.money(ask).render()} for ${Mml.thing(thing)} and its kind${counter.lineFor(key)?.pricing === "stocking" ? " — at par; the shelf moves it" : ""}.`)
       .send();
   }
 }

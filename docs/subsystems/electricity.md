@@ -65,9 +65,11 @@ A source is **a node held at a potential** (`lib/electricity/Energized.ts`):
 `getVoltage(): Quantity<'V'>`, marshalled. A downed live wire, a stun baton,
 the deferred wall socket, and the magic Lightning bolt all compose this same
 mixin — a source is never a bespoke special case. That is the
-**generalizable seam** the unified-physics bar demands: the grid plugs in
-additively because a fixture-held-at-potential is just another `Energized`
-node in the same graph. Composing `SwitchableMixin` gates it live/dead (a
+**generalizable seam** the unified-physics bar demands: a premises-side
+fixture held at potential while its meter is live would plug in additively,
+because a fixture-held-at-potential is just another `Energized` node in the
+same graph. (The grid itself does not — it counts watts, not volts; see
+*Deferred seams* below.) Composing `SwitchableMixin` gates it live/dead (a
 switched-off wire imposes 0 V). `MixinApi.isEnergized` narrows it. Since
 the combat-hooks build, `EnergizedMixin` also composes
 `CombatReactiveMixin` — an energized wielded weapon (or shock-innate
@@ -283,10 +285,23 @@ What falls out with zero scripted interactions:
 - **Magic `Create·Lightning`** — a spell is another `Energized` source into
   the same graph; chain lightning + caster-in-the-graph + magic friendly-fire
   arrive free.
-- **Power / the grid** — this same Ohm's-law physics **scaled up and
-  aggregated** (one law, two scales), never a second "power" abstraction. The
-  v1 seams (source imposes a potential, a wire = a high-conductivity edge, a
-  fixture held at potential) make it plug in additively.
+- ⚠ **The grid is NOT this physics scaled up — a deliberate abstraction**
+  (energy-industry cleanup 11, power-utility 2026-12). This section once
+  promised the power grid as the same Ohm's-law model *scaled up and
+  aggregated*. It shipped otherwise, on purpose: the grid
+  ([energy.md](./energy.md)) is an accounting of **power and energy** —
+  watts a source makes, watts an appliance draws, kWh a meter counts,
+  shedding when load exceeds supply — with **no voltage, no current and no
+  line loss**. A feeder is a compiled reachability set, not a circuit. That
+  is the right altitude for what the grid teaches (base against peak load,
+  economic dispatch, demand response); a per-wire Kirchhoff solve would
+  teach nothing a player can act on. Voltage and line loss stay out
+  unless a later design gives them something to decide.
+  ⭐ **Where the two models meet is a seam, not a merge:** a premises-side
+  fixture held at potential iff its meter is live (`isPowered()`) is just
+  another `Energized` source in THIS graph — the wall socket a wet hand
+  finds — and that is Tier B (the circuits inside a premises, breakers),
+  grid-slate Part 5. The grid never asks this model anything.
 - **AC vs DC** — a real distinction (AC fibrillates, DC throws); v1 ships one
   `shock`.
 - **Joule → fire** — the first post-v1 coupling (`jouleHeat` ships now); the

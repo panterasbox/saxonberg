@@ -837,9 +837,9 @@ suite('15–22. rows that shipped and nobody could meet', () => {
 
   it('⭐⭐ 20. the Cold Fell aqueduct and its house STAND on the wharfside bank', async () => {
     // Both rows shipped with the water build and were propped in no room
-    // at all, while `Feeder/terminus-main` named the house as its
-    // `source:` — the ControlStructure whose `isGenerating()` powers the
-    // city's whole feeder tree. The grid cited a building that was not
+    // at all, while `Feeder/terminus-main` named the house among its
+    // `sources:` — the power source the city's whole feeder tree draws
+    // on. The grid cited a building that was not
     // standing. ⭐ This is the case that forced arm R's faucet/citation
     // split: being NAMED by a field is not reachability.
     const walker = await at(BANK, 'reach-walker');

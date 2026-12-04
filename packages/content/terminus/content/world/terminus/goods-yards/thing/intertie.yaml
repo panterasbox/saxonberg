@@ -1,0 +1,22 @@
+# The up-country intertie — where a line from beyond the realm meets the
+# Terminus main (power-utility D16, D23).
+#
+# ⭐ An import: it can always carry its whole contract, and it carries only
+# what the cheaper sources on the main cannot make — so on a good day it
+# stands idle, and in a dry week it carries the difference and the rate
+# rises to follow it. Power through it is bought at the import price, and
+# the money leaves the realm. Shipped early (D23) because the aqueduct
+# house makes almost nothing in the dry months, and a city must not go
+# dark because of which month the clock reads.
+class: /system/energy/thing/Intertie
+data:
+  shortDescription: up-country intertie
+  keywords: [intertie, tie, "up-country intertie", line]
+  register: definite
+  longDescription: |
+    A fenced pad at the end of the yards where a line on tall poles comes in from the north and drops into a squat brick hut. A brass plate on the gate gives a contract figure and a price, and nobody in Terminus can remember agreeing to either.
+  contractedW: 250000
+  importPrice: 0.08
+  fixedInPlace: true
+  # The hut and its transformer: a fixture no one lifts (lint:mass).
+  mass: 8000

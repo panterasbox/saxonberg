@@ -19,13 +19,10 @@ data:
   # GRID, not the fuel market. The settle asks the grid catalogue which of its
   # streets are energized and lights those; a cut on a feeder darkens the lamps
   # downstream the same second (the migration — same civic service, the source
-  # swapped from the general store's oil to the Wharfside line). No per-night
-  # money leg: a municipal utility bills its own lamps nothing (Tier C metering
-  # is a non-goal), so `costPerStreetNight: 0` and no `supplier`. The general
-  # store's placeholder role ends here.
+  # swapped from the general store's oil to the Wharfside line). A lit street
+  # is a LOAD on its feeder (power-utility S14), and its money is the metered
+  # book's: none moves while the streets and the utility are one pen.
   _publicLighting:
-    costPerStreetNight: 0
-    supplier: null
     supply: /system/energy/idea/GridCatalogue
   # Display name "Terminus City" (navigation card, 2026-11-20): the realm
   # root is "Terminus", and a breadcrumb that read *Terminus › Terminus*

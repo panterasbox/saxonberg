@@ -49,13 +49,15 @@ export default class BankStatementController extends BankControllerBase {
         ? Math.min(requested, MAX_STATEMENT_ROWS)
         : DEFAULT_STATEMENT_ROWS;
     const shown = annotated.slice(-limit).reverse();
-    const lines = shown
-      .map(({ r, delta, running: bal }) => {
-        const sign = delta >= 0 ? "+" : "";
-        const label = r.memo || r.kind;
-        return `  ${sign}${Money.of(delta, BankingApi.compactCurrency()).render()}  ${label}  (balance ${Money.of(bal, BankingApi.compactCurrency()).render()})`;
-      })
-      .join("\n");
+    const lines = (
+      await Promise.all(
+        shown.map(async ({ r, delta, running: bal }) => {
+          const sign = delta >= 0 ? "+" : "";
+          const label = (await r.memoFor(accountId)) || r.kind;
+          return `  ${sign}${Money.of(delta, BankingApi.compactCurrency()).render()}  ${label}  (balance ${Money.of(bal, BankingApi.compactCurrency()).render()})`;
+        }),
+      )
+    ).join("\n");
     const heading =
       annotated.length > shown.length
         ? `Statement (most recent ${shown.length} of ${annotated.length}):`

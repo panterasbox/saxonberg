@@ -1,0 +1,16 @@
+# A bank of panels on the testbed line (power-utility W5, S3): the noon
+# sun × the sky factor × the clear sky × the area × η, never above the
+# rating. Nothing at night. ⚠ TEST-ONLY.
+class: /system/energy/thing/SunSource
+data:
+  shortDescription: panels
+  keywords: [panels, panel, solar, array]
+  register: definite
+  longDescription: >-
+    A rack of dark glass panels tilted toward the south.
+  panelAreaM2: 20
+  efficiency: 0.2
+  ratedW: 4000
+  rate: 0.05
+  fixedInPlace: true
+  mass: 400

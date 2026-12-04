@@ -27,7 +27,7 @@ import type { LandUse } from "../../../lib/parcel/LandUse";
 import type { PowerBand } from "../../../lib/parcel/PowerBand";
 import type { GroupRef } from "../../../lib/social/GroupProvider";
 import type ParcelRegistry from "../ParcelRegistry";
-import type { PublishAnswer, SubdivisionRefusal } from "../../../api/parcel";
+import type { PowerCitation, PublishAnswer, SubdivisionRefusal } from "../../../api/parcel";
 
 const REGISTRY_PATH = TemplatePaths.parcelRegistry;
 
@@ -88,13 +88,11 @@ export class ParcelLogic extends ApiLogic {
 
   /** See {@link ParcelApi.powerOf}. */
   @CallSecurity(ParcelApiCallers)
-  public powerOf(
-    path: string,
-  ): { band: PowerBand; feeder: string; parcel: ParcelRecord | null } {
+  public powerOf(path: string): PowerCitation {
     const reg = lookupRegistry();
     return reg
       ? reg.powerOf(path)
-      : { band: "off-grid", feeder: "", parcel: null };
+      : { band: "off-grid", feeder: "", source: null, parcel: null, premises: null };
   }
 
   /** See {@link ParcelApi.waterOf}. */

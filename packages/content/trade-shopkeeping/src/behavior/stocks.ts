@@ -168,7 +168,9 @@ export const brain = class {
       const bankPath = bankRoom?.getTemplatePath() ?? '';
       if (bankPath !== '' && ctx.knows(bankPath) && (await ctx.goTo(bankPath))) {
         await keeper.forceCommand('wallet use house');
-        await keeper.forceCommand(`bank borrow ${wanted - held} --for stock`);
+        // A typed amount is whole zorkmids; the shortfall is minor (D14).
+        const borrow = Math.ceil((wanted - held) / BankingApi.money(1).minor);
+        await keeper.forceCommand(`bank borrow ${borrow} --for stock`);
         // Home before the shopping: out and back, one errand at a time.
         await ctx.goTo(homePath);
       }

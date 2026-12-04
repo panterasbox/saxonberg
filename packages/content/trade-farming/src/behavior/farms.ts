@@ -45,7 +45,7 @@
  * picks/consigns per beat (default 6), `waterAt`/`feedAt` the fractions
  * below which the ground gets tended (defaults 0.5 / 0.35),
  * `drawEvery` beats between draws (default 12, 0 disables),
- * `drawAmount` minor units (default 20).
+ * `drawAmount` whole zorkmids (default 20).
  */
 
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';

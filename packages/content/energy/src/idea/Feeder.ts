@@ -2,9 +2,20 @@
  * Feeder — a distribution line as **authored topology over the streets**.
  *
  * A feeder is a data `Idea` in the grid catalogue, resolve-on-read: the
- * `Watercourse` shape one system over. It carries a source (a generator), an
+ * `Watercourse` shape one system over. A trunk carries its power sources
+ * (`sources` — anything composing the kernel's `PowerSourceMixin`), an
  * ordered chain of nodes down the streets, and — for a spur — which node of
  * which other feeder it branches from. It is never cloned as live Stuff.
+ *
+ * ## A city holds its own feeders
+ *
+ * Feeder rows are found by BRANCH, under any root (power-utility D17): every
+ * row whose path runs through `/idea/grid/` and whose class is `Feeder` —
+ * the material library's rule. The grid's rows share that branch (its
+ * utilities sit beside its feeders), so the catalogue reads them in one
+ * scan. Terminus's lines are Terminus's rows (`/world/terminus/idea/grid/…`),
+ * titled to whoever holds the city, and a second city's grid is its own rows
+ * with no list to edit.
  *
  * ## A node is not an object
  *
@@ -36,14 +47,8 @@ import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import { NamedMixin } from '@saxonberg/server/mud/lib/description/Named';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
-/**
- * Template-path prefix every authored feeder ROW lives under — the **commons**
- * (`/stuff`), not the pack's `/system/energy` root, exactly where `Watercourse`
- * rows live and for the same reason: a grid is a fact about somebody's realm,
- * and the realm's own pack must be able to author and edit it. A row under
- * `/system/energy` would be titled to the energy group.
- */
-export const FEEDER_PATH_PREFIX = '/stuff/idea/Feeder';
+/** The class a feeder row names — what the grid's roster keeps of its rows. */
+export const FEEDER_CLASS = '/system/energy/idea/Feeder';
 
 /** One authored node on a feeder — a point on the line, cited by name. */
 export interface FeederNode {
@@ -65,11 +70,11 @@ export interface FeederDescriptor {
   /** Display name ("the Terminus main"). */
   name: string;
   /**
-   * The generator's template path — a thing answering `generationW(flow) +
-   * getReachRef()` (a `ControlStructure`). A trunk names one; a spur names
-   * `null` and takes its source from the feeder it branches from.
+   * The power sources a trunk carries — template paths of things composing
+   * the kernel's `PowerSourceMixin` (a `HydroStation`, an `Intertie`). A spur
+   * names none and draws on the trunk it branches from.
    */
-  source: string | null;
+  sources: string[];
   /** Source-first, down the line. */
   nodes: FeederNode[];
   /**
@@ -88,20 +93,17 @@ export interface FeederDescriptor {
  * mixin's intended opt-out posture (opt out of fields, don't fork the method).
  */
 export default class Feeder extends NamedMixin(Idea) {
-  /** See {@link FEEDER_PATH_PREFIX}. */
-  static readonly TEMPLATE_PATH_PREFIX = FEEDER_PATH_PREFIX;
-
   // `name` + its fieldMeta come from NamedMixin; getAllFieldMeta merges this
   // block with the mixin's property-by-property.
   static fieldMeta: FieldMeta = {
     key: { persistent: true, authorable: true },
-    source: { persistent: true, authorable: true },
+    sources: { persistent: true, authorable: true },
     nodes: { persistent: true, authorable: true },
     branchesFrom: { persistent: true, authorable: true },
   };
 
   protected key = '';
-  protected source: string | null = null;
+  protected sources: string[] = [];
   protected nodes: FeederNode[] = [];
   protected branchesFrom: string | null = null;
 
@@ -112,11 +114,14 @@ export default class Feeder extends NamedMixin(Idea) {
     this.key = value;
   }
 
-  public getSource(): string | null {
-    return this.source;
+  public getSources(): string[] {
+    return [...this.sources];
   }
-  public setSource(value: string | null): void {
-    this.source = value === '' ? null : value;
+  public setSources(value: string[]): void {
+    if (!Array.isArray(value) || value.some((p) => typeof p !== 'string' || p === '')) {
+      throw new Error(`Feeder '${this.key}': sources is a list of template paths`);
+    }
+    this.sources = [...value];
   }
 
   public getNodes(): FeederNode[] {

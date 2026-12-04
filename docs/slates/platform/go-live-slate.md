@@ -198,6 +198,25 @@ nothing is built.
    than hides past the slur list · new-account limits for the first hour · a few clip marks per viewer per show · alerts
    the same size whatever the amount · the show purse pays giveaways, small (about 5–10z — the door, not the prize).
 
+8. ⭐ **The channels at launch** (2026-12-03, the owner):
+   - **Gossip is minted before go-live** — *"that's the main chat for the game until things fracture due to volume."*
+     Help stays the channel for questions.
+   - ✅ **The Saxonberg Post owns both standing channels** — `post:gossip` and `post:help` (the owner, 2026-12-03: *"yes
+     to both"*; *"I'm biased towards private control all things equal"*).
+   - ⭐ **Making a channel makes you its moderator** — the owner: *"if you make your own chat channel then you bear
+     the responsibility of moderation."*
+   - ⭐ **Players do not make channels at launch** — *"I dunno if we want to let anyone mint their own chat channels
+     immediately I'd rather develop a culture of self moderation first."* Today anyone can `chat make`; the gate is a
+     go-live item. When and to whom it opens: open.
+   - ⭐ **Channels are pathed by their owner — `owner:name`** (the owner, 2026-12-03: *"owner prefix, colon
+     separator"*). The path says whose rules apply and who moderates — `post:gossip`, a player's later `iffy:raid-night`
+     — with the wiki's `namespace:slug` separator, one convention for *a thing in an owner's space*. `chat list` and
+     every posted line show the full path.
+   - ⭐ **A bare word is an explicit alias, never a resolution** — the owner: *"I'd prefer any bare words be explicit
+     aliases rather than try to decide for the user."* `chat gossip hi` works only because an alias says `gossip` means
+     `post:gossip`; nothing picks a channel for you by a partial name. **[LEAN]** The standing channels ship **default
+     player aliases** (`gossip`, `help`), removable — the precedent of a view's `defaultAliases:`.
+
 ## 5. Hiring moderators (2026-11-29) **[DECIDED — the owner: *"your recommendations here are fine"*]**
 
 Built on [moderation-slate § 25c–g](../society/moderation-slate.md) (the form, the private filing, the group badge,
@@ -445,6 +464,8 @@ What this slate puts on the path, grouped for builds; the order slots into
 | **The launch prison** (after Court) | ⭐ imprisonment instead of a ban for an invested character — the owner, 2026-11-29: *"bans are for people without any game time invested so in the short term bans are fine for 99% of cases. but as the game ages we may want imprisonment instead of a ban with some implied rehab to be done there at some point"*. The basic shape is [prison-slate § 6a](../society/prison-slate.md): custody on the spot, the elastic cell block that is never full, the direct move to intake, release at the gate; a sentence, so it waits for the Court docket. ⚠ The custody summons needs the third-party-teleport doctrine (mana-economy-design-pack Part 11a). Rehabilitation content stays its own conversation (moderation-slate § 16c) | moderation-slate § 8, § 16; prison-slate § 6a |
 | **Capital faucet** (build 0b) | **beta capital standing** — era-stamped mints during broadcasts, the founding-supporter deed, the posted terms page; the platform event subscriptions it needs | § 8; giving-slate |
 | **The broadcast** | `rodney mark`/`cut`, signals, the ranked cut list; the ticker by conversion, `rodney ticker`, presets; alerts by link tier (presets, the interrupt, the queue); goal panels; the money and community panels on the real feed | § 1, § 2, § 3, § 8a |
+| **The TPA's words** | `tpa` (the board, with each stop's fare and whether you can go) and `tpa register`; arriving by the network registers the stop; bare `register` retires | fast-travel-slate § *The TPA's words* |
+| **First-hour gaps** (found writing the guide, 2026-12-03) | ⭐ **`score` at a glance** — the owner: *"a score command that new players can use to see their character at a glance … starting with the basics just so the player has some reference point."* `score` ships as an identity card + a standing digest; the **card stays in the default** (the owner) and the default **adds** the glance: **Body** (the felt-word body line), **Carrying** (a short summary, not `inventory`), **Money** (on hand · in the bank), **Work** (the seats held), the header naming *your Compact character*; more views later as **options** (`score --body` …), never more verbs · ⭐ **`score [who]` — one verb for reading a character, disclosure by relationship** (the owner, 2026-12-03: *"keep score"*): `score` / `score me` → everything (the card, the glance, the digest); `score iffy` → Iffy's public card (what they disclose); `score <npc>` → the public card, **or everything if you hold the extent it is in** (the author's testing case — authorial authority is what grants access). **`profile` folds into `score`** (one act, two verbs today), kept a few months as a removable default alias. `who` stays the online list ·**a Link Twitch (and Kick) button in Settings** — today only YouTube has one, so a Google sign-in cannot link Twitch, which alerts (§ 3) and beta standing (§ 8) both need · **the beta terms published** where a player can read them (the front page, the stream's panels) — today they are a repo doc only · the starter phone able to post on arrival (`chat` needs a phone ready, on, with Messages — to confirm live) · a sign at the city's arrival terminal pointing to Gate A | `guide:new-here` … `guide:you-and-your-character` |
 | **Show night** | the `rundown` document, `rodney agenda load`, `rodney next` as the chapter button, assets in the media store, the Stream Deck page and panic button | § 7 |
 | **The MCP** | personal access tokens → the MCP → prep through it | § 7; game-mcp-slate |
 | **Soon after** | notifications, title sync, (polls if not already), the Twitch extension | § 10, § 11, § 13 |

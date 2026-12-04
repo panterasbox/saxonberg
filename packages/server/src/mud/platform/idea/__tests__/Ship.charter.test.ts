@@ -230,11 +230,11 @@ describe('⭐ only her master takes the helm (P12)', () => {
 
   it('⭐ chartered, the charterer takes her helm and answers for her; nobody else does', async () => {
     const me = person('/test/charterer');
-    expect(await ship.charterTo(me, 2, DESK)).toBeNull();
+    expect(await ship.charterTo(me, 200, DESK)).toBeNull();
     expect(ship.mayBeSteeredBy(me)).toBe(true);
     expect(ship.answersFor(me)).toBe(true);
     expect(ship.mayBeSteeredBy(person('/test/other'))).toBe(false);
-    expect(ship.getCharter()).toMatchObject({ charterer: '/test/charterer', ratePerDay: 2, payTo: DESK, sinceS: 10 * DAY });
+    expect(ship.getCharter()).toMatchObject({ charterer: '/test/charterer', ratePerDay: 200, payTo: DESK, sinceS: 10 * DAY });
   });
 });
 
@@ -249,22 +249,22 @@ describe('⭐ a charter is refused while she is somebody else’s (P23)', () => 
   it('⭐ her own master aboard and on shift: refused; off shift or ashore, she may be chartered', async () => {
     const master = person('/test/master', { positionKey: 'master', onShift: true });
     vi.spyOn(ship, 'aboard').mockResolvedValue([master]);
-    expect(await ship.charterTo(person('/test/charterer'), 2, DESK)).toMatch(/Her master is aboard/);
+    expect(await ship.charterTo(person('/test/charterer'), 200, DESK)).toMatch(/Her master is aboard/);
     expect(ship.getCharter()).toBeNull();
     vi.spyOn(ship, 'aboard').mockResolvedValue([person('/test/master2', { positionKey: 'master', onShift: false })]);
-    expect(await ship.charterTo(person('/test/charterer'), 2, DESK)).toBeNull();
+    expect(await ship.charterTo(person('/test/charterer'), 200, DESK)).toBeNull();
   });
 
   it('under charter: refused to anyone else, and the charterer is told she is theirs already', async () => {
     vi.spyOn(ship, 'aboard').mockResolvedValue([]);
-    expect(await ship.charterTo(person('/test/a'), 2, DESK)).toBeNull();
-    expect(await ship.charterTo(person('/test/b'), 2, DESK)).toMatch(/under charter to somebody else/);
-    expect(await ship.charterTo(person('/test/a'), 2, DESK)).toMatch(/is yours already/);
+    expect(await ship.charterTo(person('/test/a'), 200, DESK)).toBeNull();
+    expect(await ship.charterTo(person('/test/b'), 200, DESK)).toMatch(/under charter to somebody else/);
+    expect(await ship.charterTo(person('/test/a'), 200, DESK)).toMatch(/is yours already/);
   });
 
   it('a book that posts a rate and names nowhere to pay it is an authoring error, thrown', async () => {
     vi.spyOn(ship, 'aboard').mockResolvedValue([]);
-    await expect(ship.charterTo(person('/test/a'), 2, null)).rejects.toThrow(/payTo/);
+    await expect(ship.charterTo(person('/test/a'), 200, null)).rejects.toThrow(/payTo/);
   });
 });
 
@@ -279,12 +279,12 @@ describe('⭐ the charter ends as she berths at a kept quay, its days billed (P2
   it('one day is "1 day\'s charter" — the browser walk read "1 day\' charter" on the office\'s bill', async () => {
     const me = person('/test/charterer');
     vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
-    expect(await ship.charterTo(me, 2, DESK)).toBeNull();
+    expect(await ship.charterTo(me, 200, DESK)).toBeNull();
     bollardOn(quay);
     lineOn(deck);
     nowS = 10.5 * DAY;
     await ship.comeAlongside(QUAY);
-    expect(ship.getOwed()).toEqual([{ to: DESK, amountMinor: 2, reason: "for 1 day's charter of the Hesper", by: '/test/charterer' }]);
+    expect(ship.getOwed()).toEqual([{ to: DESK, amountMinor: 200, reason: "for 1 day's charter of the Hesper", by: '/test/charterer' }]);
   });
 
   it('a charterer aboard hears the charter end once — in her arrival — and one ashore is told on their own', async () => {
@@ -294,7 +294,7 @@ describe('⭐ the charter ends as she berths at a kept quay, its days billed (P2
     vi.spyOn(StuffApi, 'findByIdentityPath').mockImplementation(((p: string) =>
       p === '/test/charterer' ? [me] : realFind(p)) as never);
     vi.spyOn(MixinApi, 'isSensor').mockImplementation(((x: unknown) => x === me) as never);
-    expect(await ship.charterTo(me, 2, DESK)).toBeNull();
+    expect(await ship.charterTo(me, 200, DESK)).toBeNull();
     bollardOn(quay);
     lineOn(deck);
     ContainmentApi.move(me as never, deck as never);
@@ -309,32 +309,32 @@ describe('⭐ the charter ends as she berths at a kept quay, its days billed (P2
   it('⭐ two days and a bit at 2 a day: three days owed to the line, by the charterer, who still answers for her', async () => {
     const me = person('/test/charterer');
     vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
-    expect(await ship.charterTo(me, 2, DESK)).toBeNull();
+    expect(await ship.charterTo(me, 200, DESK)).toBeNull();
     bollardOn(quay);
     lineOn(deck);
     nowS = 12.3 * DAY;
     const words = await ship.comeAlongside(QUAY);
-    expect(words).toMatch(/charter of the Hesper ends as she makes fast: 3 days at 2 — 6 owed to the line/);
+    expect(words).toMatch(/charter of the Hesper ends as she makes fast: 3 days at 2 zorkmids — 6 zorkmids owed to the line/);
     expect(ship.getCharter()).toBeNull();
-    expect(ship.getOwed()).toEqual([{ to: DESK, amountMinor: 6, reason: "for 3 days' charter of the Hesper", by: '/test/charterer' }]);
+    expect(ship.getOwed()).toEqual([{ to: DESK, amountMinor: 600, reason: "for 3 days' charter of the Hesper", by: '/test/charterer' }]);
     // The helm is no longer theirs — but clearing her still is, until paid.
     expect(ship.mayBeSteeredBy(me)).toBe(false);
     expect(ship.answersFor(me)).toBe(true);
-    expect(ship.settleOwed({ to: DESK, amountMinor: 6, reason: "for 3 days' charter of the Hesper" })).toBe(true);
+    expect(ship.settleOwed({ to: DESK, amountMinor: 600, reason: "for 3 days' charter of the Hesper" })).toBe(true);
     expect(ship.answersFor(me)).toBe(false);
   });
 
   it('a day begun is a day owed: made fast within the hour, one day', async () => {
-    expect(await ship.charterTo(person('/test/charterer'), 2, DESK)).toBeNull();
+    expect(await ship.charterTo(person('/test/charterer'), 200, DESK)).toBeNull();
     bollardOn(quay);
     lineOn(deck);
     nowS = 10 * DAY + 600;
     await ship.comeAlongside(QUAY);
-    expect(ship.owedMinor()).toBe(2);
+    expect(ship.owedMinor()).toBe(200);
   });
 
   it('⭐ a plain landing is a stop, not a berth: the charter runs on', async () => {
-    expect(await ship.charterTo(person('/test/charterer'), 2, DESK)).toBeNull();
+    expect(await ship.charterTo(person('/test/charterer'), 200, DESK)).toBeNull();
     const landing = makeStuffAtPath(() => new Shore(), '/test/landing');
     rooms.set('/test/landing', landing as unknown as Stuff);
     bollardOn(landing);
@@ -386,6 +386,6 @@ describe('the charter book (P23)', () => {
     desk.setRatePerDay(2);
     desk.setRates({ [SHIP]: 3 });
     expect(await desk.shipFor()).toBe(ship);
-    expect(desk.rateFor(ship)).toBe(3);
+    expect(desk.rateFor(ship)).toBe(300); // posted 3 z a day, read in minor
   });
 });

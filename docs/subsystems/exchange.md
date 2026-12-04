@@ -20,7 +20,7 @@ the phone, buy another, and everything is still there.
 | `LineReach` | `lib/augmentation/LineReach.ts` | how the line reaches a person for one reader: `through` (every working carrier — never a pick), `byNature`, `blocked`; words the refusal, the `which` heading and mark, and who earns a royalty (`makers`) |
 | `AppWorksMixin` | `lib/augmentation/AppWorks.ts` | the kernel shape the Exchange's works answer (the `TravelNode` precedent): `worksRefusal`, `sell` |
 | `Exchange` | `packages/content/exchange/src/idea/Exchange.ts`, row `/system/exchange/idea/exchange` | ONE object: the Exchange is a `Business` (its cut lands on its own operating account) composing `AppWorksMixin` — up/down state, and the sale (the split below) |
-| `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `BroadcastApp`, `BankApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6) |
+| `MessagesApp`, `WalletApp`, `ForumsApp`, `CalendarApp`, `BroadcastApp`, `BankApp`, `PowerApp` | `platform/idea/` | an app's verbs are declared by its class (§ 12.6); `PowerApp` is a utility's (`power` — Terminus Power's, free; [energy.md](./energy.md)) |
 | `LicenseCredential` | `lib/credential/Credential.ts`, kind `license` | the licenses a person holds — owned, or a subscription paid through a game second |
 | `App.floor` | `platform/idea/App.ts`, authored on the app row | a floor app (`isFloorApp()`) can't be uninstalled |
 

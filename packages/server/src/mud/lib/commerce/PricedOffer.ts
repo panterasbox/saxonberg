@@ -4,7 +4,8 @@
  * `Menu` and the general store's `Stock` both compose it, so a priced
  * offer is one abstraction across crafting and retail.
  *
- * It owns only the price map (offer-key → minor units) + its reads; what an
+ * It owns only the price map (offer-key → whole zorkmids, authored) + its
+ * reads, which answer in minor units; what an
  * offer *key* means (a recipe id for the bar, a stock line / item template
  * path for the store) stays the consumer's concern. Extracted verbatim from
  * `Menu`'s shipped `prices`/`priceFor` surface so the bar keeps behavioral
@@ -167,10 +168,10 @@ export interface PricedOffer {
   offerings(reader: Stuff): Promise<readonly Offering[]>;
   /** The ask (minor units) for `key`, or null if unpriced — derived by a Stock's stocking rule, authored elsewhere. */
   priceFor(key: string): number | null;
-  /** The AUTHORED base price for `key` (what `priceFor` derives from), or null. */
+  /** The AUTHORED base price for `key` (what `priceFor` derives from), in minor units, or null. */
   basePriceFor(key: string): number | null;
-  /** Author/adjust the price for `key`, in minor units. */
-  setPrice(key: string, minorUnits: number): void;
+  /** Author/adjust the price for `key`, in **whole zorkmids** (a posted price). */
+  setPrice(key: string, units: number): void;
   /** The keys this offer prices. */
   pricedKeys(): string[];
   /**
@@ -223,8 +224,9 @@ export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
     };
 
     /**
-     * Authored flat prices per offer key, in minor units (the venue's
-     * willingness — an authored stance). A key with no entry is unpriced
+     * Authored flat prices per offer key, in **whole zorkmids** (the venue's
+     * willingness — an authored stance; a posted price is whole by
+     * convention). Read through {@link priceFor}, which converts to minor. A key with no entry is unpriced
      * (served/handled free where the consumer treats null that way — the
      * bar's backward-compatible behavior).
      */
@@ -246,15 +248,16 @@ export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public priceFor(key: string): number | null {
-      return this.prices[key] ?? null;
+      return this.basePriceFor(key);
     }
 
     public basePriceFor(key: string): number | null {
-      return this.prices[key] ?? null;
+      const units = this.prices[key];
+      return units === undefined ? null : BankingApi.money(units).minor;
     }
 
-    public setPrice(key: string, minorUnits: number): void {
-      this.prices[key] = minorUnits;
+    public setPrice(key: string, units: number): void {
+      this.prices[key] = units;
     }
 
     public pricedKeys(): string[] {

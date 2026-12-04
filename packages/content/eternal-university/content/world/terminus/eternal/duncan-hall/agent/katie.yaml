@@ -10,9 +10,10 @@
 # docs/staging/eternal-university/npcs/property-manager.md.
 #
 # Her authority is owner-conferred data, not self-claimed code:
-#  - agent of the dorms owner → she's a member of the `duncan-hall` group,
-#    authored in config/groups.yaml + seeded by GroupSeeder (the authority
-#    behind her `dispatch provision $player`).
+#  - staff of the dorms owner → she holds the `hall-manager` position at the
+#    college (`idea/college.yaml`), whose appointing authority is whoever
+#    holds the hall — the city's `terminus` group (power-utility D21). Never a
+#    committee member: an NPC is never on one.
 #  - master ring → `props`d into her inventory below (npc/master-ring.yaml),
 #    a physical master key for every pin-tumbler dorm lock.
 class: /world/terminus/eternal/duncan-hall/agent/Katie

@@ -1,0 +1,8 @@
+# `power order <appliance> <place>` with a place that is not one
+# (power-utility S19): past the end of the order, or not a number at all.
+facts:
+  label: text?
+  places: number?
+  last: number?
+says: "{% if label %}There are only {{ places }} places in your order; put {{ label }} at 1 to {{ last }}.{% else %}Give a place as a number, or \"off\".{% endif %}"
+topic: self.holding

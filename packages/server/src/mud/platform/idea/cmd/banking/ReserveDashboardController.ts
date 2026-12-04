@@ -52,7 +52,7 @@ export default class ReserveDashboardController extends BankingControllerBase<Co
       blocks.push(
         `The reserve (${record.plural})\n` +
           `  active members:            ${GrammarApi.inWords(d.activeMembers)}\n` +
-          `  money per active member:   ${amount(d.moneyPerActiveMember)} (the rule buys up to ${amount(perMember)} each)\n` +
+          `  money per active member:   ${amount(d.moneyPerActiveMember)} (the rule buys up to ${BankingApi.money(perMember).render()} each)\n` +
           `  the perpetual, held:       ${amount(d.perpetualOutstanding)}\n` +
           `  window advances outstanding: ${amount(d.windowOutstanding)} at ${ReserveDashboardController.percentInWords(windowRate)} per cent a game-year (a real month), haircut ${ReserveDashboardController.percentInWords(haircut)} per cent\n` +
           `  default rate on window paper: ${ReserveDashboardController.percentInWords(defaults.rate)} per cent (${amount(defaults.defaulted)} of ${amount(defaults.advanced)} advanced)\n` +

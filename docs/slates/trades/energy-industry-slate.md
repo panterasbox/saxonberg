@@ -1,5 +1,11 @@
 # Energy industry slate — one model for every source, carrier and consumer in the game
 
+> **Maturity:** designed · 2026-12-02
+>
+> ✅ **E1–E5 SHIPPED** (power-utility build, MR !773, 2026-12-03) → [energy.md](../../subsystems/energy.md):
+> sources over a kernel `PowerSource` protocol, load and shedding, billing across a pen, the intertie,
+> several sources per feeder. **Left:** E6–E9 (fuel sources, the dynamo, gas, vehicle fuel).
+>
 > **Status: DESIGNED (the model and the order)** — held 2026-11-29 with the owner, out of the Eternal City
 > design ([eternal-city-slate](../world/eternal-city-slate.md) § 5), when importing power turned out not
 > to exist. The owner: *"I thought most of this was either done or mostly done but there's pretty big

@@ -263,6 +263,54 @@ planner is `<act>PlanFor(req)`, the target inside the request. (`cut`'s
 `Cuttable`/`CutPlanner` speak the same plan types; their detection is still
 by shape.)
 
+### ⭐ A platform verb over a pack's keeper — `power` (power-utility D15)
+
+The other way a platform verb reaches what a pack ships is the **`analyze` ↔
+`Reading` split**: the view and a dumb controller are the platform's, and
+the pack answers through a **kernel protocol** on a row the kernel finds by
+its branch. `analyze` asks a `Reading` row (`<root>/idea/reading/<channel>`);
+`power` asks a **`MeterKeeper`** row (`<root>/idea/meter/<kind>`).
+
+⭐ **And a pack's APP can afford that platform view** (owner ruling
+2026-12-03). `power` was first person-innate (`Persona`, `self`); the owner
+moved it to an app — Terminus Power's, free on the Exchange — because a meter
+is not a player-specific concern. An app's verbs are declared by its class,
+and a kernel class may name a platform view, so the shape is `BankApp`'s: a
+kernel app class (`PowerApp`, `self: ['platform/cmd/energy/power.yaml']`)
+and the pack's two rows — an App row on that class (`appName`) and a store
+listing (`content/apps/<key>.yaml`). The pack names the kernel class; the
+kernel names no pack. No new substrate kind: an app class, a row and a
+listing are the Exchange's shipped shapes.
+
+- The view is `platform/cmd/energy/power.yaml`, afforded by `PowerApp`
+  through `self`; one controller per subcommand (`PowerController`,
+  `PowerOrderController`, `PowerEnrollController`, `PowerWithdrawController`,
+  over `PowerControllerBase`). A verb-scoped option, `--at <premises>`, picks
+  among several meters.
+- `MeterKeeperMixin` (`lib/supply/MeterKeeper.ts`) declares four methods —
+  `meterFor`, `placeInOrder`, `enroll`, `withdraw` — each taking a
+  `MeterWhere` (where the giver stands, the `--at` words as typed) and
+  answering the shipped outcome shape, `{ ok: true, facts }` or `{ ok:
+  false, reason, facts }`. A reading's facts are a plain-data `MeterView`,
+  so the kernel never imports the pack (the `SupplyReport` rule). The
+  defaults refuse `no-meter`.
+- The controller builds the `MeterWhere`, asks `ReadingCatalogue.
+  meterKeeper('power')` (the roster, stood up on use — see
+  [instrumentation.md](./instrumentation.md)), calls **one** method, and
+  renders the answer or `return this.refuse(context, answer)`. With no
+  keeper installed the answer is `no-meter` — a **platform** reason row,
+  because it must word itself with no pack present; every other refusal is
+  the pack's row.
+- The keeper decides everything: which meter the call means (the premises
+  you stand in if yours, else the one you hold, `--at` for one of several —
+  [energy.md](./energy.md)), whose meter it is (`AccessApi.canAtPath`
+  against the premises' title), what a word names (matched against the
+  meter's own lines, since a meter's appliances may stand in places that
+  are not loaded and MQL finds only runtime Stuff — so the appliance
+  argument is a plain `string`), whether a utility serves the premises.
+
+A gas or water meter would be a second keeper row and no new verb.
+
 ### `shape` (ceramics W4) — the same rung
 
 One act — forming a soft material into a form — promoted from `trade-glass`
