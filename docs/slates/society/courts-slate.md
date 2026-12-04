@@ -326,3 +326,37 @@ A scene, because the whole thing is one:
 8. A second, baseless filing by the officer against the showrunner is
    decided `not liable`; the officer's fee is forfeit and the mark lands
    on them.
+
+## ⭐⭐ Names, sealing, alts — and the staffing question it opened (2026-12-04) **[the owner; partly OPEN]**
+
+Raised designing the go-live legal documents (the privacy rungs: the **person** · the **player** · the **character in
+the world**).
+
+1. ✅ **The government uses your player name** — the owner: *"the government will always use your player name unless
+   it's specifically under seal for some reason and then it'll be Jane/John Doe."* The public record names **the
+   character who acted**; enforcement reaches the **account** through the sealed link (`mod ban --account`, conduct rule
+   6), so minting a new character to do the dirty deed is not an escape.
+2. ✅ **Sealing is a human judgment under a standard, never automatic by law** — the owner: *"saying seals happen
+   automatically by law is just begging the question … you've … take[n] human judgement out of it, which I'd say is
+   actually a bad thing."* The standard (US precedent: records presumptively open; closure needs findings that a specific
+   interest outweighs openness, narrowly tailored):
+   - **open is the default**; closing takes a **specific, stated reason** that outweighs the public's right to see;
+   - **as narrow as possible** — *Doe* (name withheld, case public) before a seal; part before whole; for a time before
+     forever;
+   - **the decision and its reason are public** even when the content is not;
+   - anyone with a stake may ask; the other side may appeal.
+   **At go-live** the jury pool is its founding pool of one, the founder, who decides seals with reasons on the record.
+   (Sealing also happens outside the courts in the real world — legislatures' clean-slate laws, agencies' statutory
+   exemptions.)
+3. ⚠ **OPEN — not for go-live: standing panels, tenure and jury selection.** The owner: *"if we have different kinds of
+   juries with different responsibilities and, more importantly, tenures, we have to figure out jury selection … drawing
+   juries from the entire pool only works because most cases are quick and asynchronous … a jury or judge that's just
+   perpetually seated is really a new thing and the game isn't yet built for it. I think building an entire working court
+   system on short term contracts is probably naive. we already saw that we need a court clerk which is a permanent
+   position and we haven't even heard a case yet."* A sealing panel (the grand-jury instinct) is the first body that
+   needs one. ⚠ This reopens the 2026-12-02 ruling (*no seat judges; a `magistrate` office rejected*): which court work
+   is quick sortition, and which needs a standing seat with a tenure — and how a standing seat is selected without
+   becoming a captured judge.
+4. **The alt link** — a player-facing setting (privacy palette): the owner *"would vote"* to mandate transparency
+   (*"that's the deal we make for allowing multiplaying"*) but wants a switch for the cases a player can justify. Default
+   and whether a conviction for evading through a hidden alt makes the link public: open.
