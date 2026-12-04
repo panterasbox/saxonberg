@@ -947,6 +947,15 @@ deleted vial and anvil rows and the new kinds.
 
 ### W7 — furniture, fixtures, transport, wearables (B)
 
+**✅ Done a9b5fd666e** (W6 follow-up 126237872a: a used kitchen tool is a dirty one — `Tooled.afterUse()`, a
+ToolMixin hook the craft's used tools and a manual-build step's instrument take; `KitchenTool` answers with grease, the
+only soiling set; `muddle` passes its muddler). `rows:diff`: 3,234 rows, 51 allowances, all used. Decided: the wand kind
+lives in arcane-library at `/stuff/thing/wand`; the belt kind states the waist only (the weight belt is ballast); a folded
+`FoldingFurniture` offers no placement; the D4 restores capture explicitly (`dropUnit` alone does not). Skipped by D15:
+shoulder-bag, the scarf, the diving dress, breastplates/nightshirt, the cursed wand. Probe (drive 16): the far landing
+hears the near bell over the `across` exit as a faint directional line — already true under `SignalBell`; the B is the
+same-place line. ⚠ The faint line reads *"From the across, …"* (the walk names the source's first-hop exit).
+
 `Furniture` = `…PosturedMixin(SlottedMixin(PlacingMixin(Good)))…`; delete Duncan Hall `Bed` (row →
 `Furniture`, D8) ; `Desk extends Fitting`; new `Signboard` (delete `Signpost`, painting `SignBoard`);
 `Hazard` (class only; its default is W8's); `RiverHazard extends Hazard`; `SignalBell extends Bell` and
