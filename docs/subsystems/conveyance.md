@@ -244,6 +244,16 @@ hold a job. It is **`platform/agent/DraftAnimal` = `Mountable(Hauler(
 Beast))`** now, `HaulingCreature` is deleted, and a second draft animal
 is a ROW.
 
+⭐ **A draft animal sleeps in harness on its feet, and wakes to go**
+(organism-sleep; [sleep.md § The rule](./sleep.md)). Hitched or mounted,
+`DraftAnimal.mayLieDown()` answers false, so a kind that sleeps standing
+(horse, mule, pony) dozes in the shafts or under a rider and a lying kind
+stays awake (a hitched ox). Nothing pulls or carries asleep:
+`DraftAnimal.beforeTraverse` wakes a dozing animal (`disturbed`) before a
+ridden, driven or led crossing — on the class that owns the harness, so no
+caller asks what it is moving — then its balk has its say. Unhitched and
+weary, it lies down.
+
 **The tow** rides the **conveyance ripple region of `Mobile.traverse`**
 (alongside the slot-occupant ripple, but keyed separately — the cart is a
 room object, not a slot occupant): after the mover moves, if it

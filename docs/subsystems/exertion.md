@@ -305,3 +305,4 @@ from the work done — `ρ·g·h·Q/η_pump` over `exertion.efficiency`, floored
 by `pump.handFloorW` — so deeper water is harder pumping with no table.
 The `pace` slot stays vacant. See [pump.md](./pump.md).
 - **Sleep build (2026-11-30, MR !756).** The BODY row's fifth word, sleepiness (drowsy · weary · exhausted), from the `sleep` reserve every person carries; breath's cue and sleepiness's both speak by `FeltLadder` (`lib/creature/FeltLadder.ts`), the one speak-once-per-worsening rule. See [sleep.md](./sleep.md).
+- **Organism-sleep build (2026-12, MR !768).** The sleepiness words answer for every body (`Exerting` already composed on `Creature`); `SleepRegulationMixin` overrides `sleepinessBand()` to bring the stock current on its own clock and read the STORED reserve, never `getReserve` (which would reconcile an animal's metabolism). A combat exchange's work scales by `skinFactor()`, the read that caps the body's sweat. See [sleep.md](./sleep.md).

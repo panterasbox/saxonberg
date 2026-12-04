@@ -232,7 +232,11 @@ adding.
   state. ⭐ `lib/creature/FeltLadder.ts` (the sleep build) is a value class
   over an ordered band list: *speak once per worsening, once on recovery*,
   the cue rule breath and sleepiness share (runtime state, never
-  persisted). ⭐⭐ `lib/behavior/Urgency.ts` and
+  persisted). ⭐ `lib/sleep/SleepHabit.ts` (organism-sleep) is a value
+  class over a species row's fields — *how a kind sleeps*: need, bout,
+  standing, depth, cover, band — with pure reads (`phaseAt`, `due`,
+  `placedAt`, `wakesTo`) that take the hour and the dials as arguments, so
+  it consults no Api and no clock ([sleep.md](./subsystems/sleep.md)). ⭐⭐ `lib/behavior/Urgency.ts` and
   `lib/employment/CallPolicy.ts` (the agent-coordination build) are the pair
   that shows why both halves of this category are one category. `Urgency` is a
   **value class over a vocabulary**: four bands (`idle` · `wanted` ·

@@ -53,10 +53,14 @@ inherits it visibly and one who must not says `{ remove:
   the warmest of those places if it is a few degrees warmer than here. A
   house or a home declares nothing; a second dairy, or a cottage, works by
   what stands in it.
-- **Sleep's three rungs** (`seeTo('sleep')`): already resting on a host
-  that takes lying → `lie #host`, `sleep`; else the first free bed (a free
-  `lie` slot with `restQualityAsKept() > 1`) in the places it may use →
-  go, `lie #id`, `sleep`; else `lie` where it stands, `sleep`, and one
+- **Sleep's three rungs** (`seeTo('sleep')`): already resting on a BED
+  (a host that takes lying and rests better than the ground,
+  `restQualityAsKept() > 1` — never the floor it stands on, which takes
+  lying too) → `lie #host`, `sleep`; else the first free bed (a free
+  `lie` slot this body may occupy, `canOccupy`, with `restQualityAsKept()
+  > 1`) in the places it may use → go, `lie #id`, `sleep`; a rung whose
+  `lie` is refused falls through rather than asking for sleep standing;
+  else `lie` where it stands, `sleep`, and one
   author-visible diagnostic per row per game day (D18 — a person with no
   home sleeps rough, in view). A successful `sleep` begins the body's bout;
   its end wakes it (`wake('self')`). ⭐ **The places a hand may use gain
@@ -64,7 +68,10 @@ inherits it visibly and one who must not says `{ remove:
   `frequents` night window at a place with a bed is the authored routine
   that makes the bed theirs. Off stage is the shipped answer for a hand
   whose shift ends (sleep.md § The night).
-- When nothing presses and it is away, `returnFromFending()` takes it back.
+- When nothing presses and it is away, `returnFromFending()` takes it back
+  — and a person woken from the sleep it went to **gets up first**
+  (`stand`, by the verb): awake in that bed it counts as away from its post
+  (`isAwayFending`), so it never lies there awake holding the bed all day.
 - At shift end `leavingShift()` hangs up every borrowed piece
   (`NPC.seatKit` under `pegs:<path>`).
 
@@ -299,7 +306,11 @@ the cellar"*. There is no second string anywhere; a brain that cannot say
 why it wants the beat is a brain that should not have asked.
 
 ⚠ It fires **only on a switch**. An agent carrying on says nothing, which is
-what makes the line informative when it comes.
+what makes the line informative when it comes. ⭐ A switch of REASON inside
+one brain counts (organism-sleep): the intention is keyed by brain, so
+`fends` turning from the drink to bed changed nothing by key; a watched
+beat whose winner's `because` differs from the held intention's says the
+new line too.
 
 ### Ordering, and the tie-break that matters
 

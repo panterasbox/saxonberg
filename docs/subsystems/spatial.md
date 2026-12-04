@@ -1075,7 +1075,11 @@ included) → the mover's
 2. **State change:** `ContainmentApi.move(mover, destination)` —
    which fires its own containment-layer hooks (`canMove` /
    `canRemoveContainable` / `canAddContainable` / etc.).
-3. **Arrival narration:** `announceArrival(destination, exit)`.
+3. **Arrival narration:** `announceArrival(destination, exit, mode?)` —
+   the crossing's pace rides its own frame as `meta.pace` (organism-sleep
+   D10), so the place's sensors are exactly who hear how it came: a light
+   sleeper wakes to a walk or a run, not to a sneak
+   ([sleep.md § Asleep](./sleep.md)). `teleport` passes no pace.
 4. **Conveyance ripple:** for each occupant of the mover's slots,
    `traverse(exit, mode, { carriedBy: mover })` if Mobile+Containable
    (carried: no cascade, no flee, no exertion), else

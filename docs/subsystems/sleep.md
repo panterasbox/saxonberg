@@ -38,8 +38,12 @@ The audit of every reader (D2). Four sites changed from *not conscious* to
 | `CombatLogic` downed (`=== 'unconscious'`) | not downed |
 
 `Species.sleeps` (default true) says whether a kind of body sleeps; the
-construct row (`tutor-bot/mk-iv`) says false: no pressure, `sleep` answers
-*"You do not sleep."*, and its time away is out of time.
+construct row (`tutor-bot/mk-iv`) and the shade say false: no pressure,
+`sleep` answers *"You do not sleep."*, and its time away is out of time.
+⭐ **Only a living body sleeps**: `Vitals.doesSleep()` answers false for a
+body that is not living before it reads the species (a shade's row may not
+be warm when its body is read, and the unread default gave the undead a
+night).
 
 ## The verbs, and the body taken
 
@@ -108,8 +112,14 @@ its say.
 Others see it: *"They are asleep."* on `look` (*"They are dozing."* for a
 standing sleeper), the person card's *Now: asleep on the bed*, and the
 room's presence line — all through one read, `Vitals.sleepWhere()`
-(*asleep on the straw* · *asleep on the cobbles* · *dozing*). In no light
-a sleeper is unseen like anything else.
+(*asleep on the straw* · *asleep on the cobbles* · *dozing*). The
+presence form owns the phrase (`RecognitionLogic.decorate`); the
+roll-call (`SocialLogic.nameMml`) names a seat only for a body that is
+awake, so a sleeper reads once. Awake, `look` reads *"They are weary."* /
+*"They are exhausted."* on another body (a watchman kept up past it);
+*drowsy* is `assess`'s word, not the eye's — `assess` gives another body's
+tiredness as *"<X> is drowsy."* and nothing when rested. In no light a
+sleeper is unseen like anything else.
 
 ## The aether asleep
 
@@ -117,7 +127,8 @@ Receiving was already right: a phone (`manifestsAs: read`) holds what comes
 in while `canReadAScreen()` is false, and an implant, a worn headset or a
 shade's attunement (`known`) delivers. Sending gains the half: asleep
 through a `read` host, `sendRefusal()` answers `asleep` and the line is held
-(*"Your phone is in your hand, and you are asleep."*). Waking re-checks the
+(*"… your phone needs your eyes, and you are asleep."*, the `aether-asleep`
+reason row). Waking re-checks the
 hold (`noticeTuning()` from `wake`), so held lines flush when the eyes come
 back. ⚠ Only asleep: an unconscious body can still `dm` from a phone, a
 shipped hole this build recorded and left alone.
@@ -170,6 +181,23 @@ a second axis, relief).
 gain is multiplied by `sleepThrottle()`: 1, `sleep.wearyRecovery` 0.75,
 `sleep.exhaustedRecovery` 0.5. No verb refuses and nothing harms.
 
+## Why implicit, with a switch off
+
+**Every body whose species sleeps carries the pressure and sleeps on its
+kind's rhythm, with nothing authored per creature; a species row's
+`sleeps: false` turns it off** (decided at review of !756). Lens 2: the
+ordinary case needs no authoring — a new animal is a species row, and it
+sleeps when its kind sleeps — and the bespoke case (an animal that never
+sleeps, a guard who stays up) is a row value, not code. Lens 1: when an
+animal sleeps is derivable natural history, so a hunter who learns the
+rhythm is rewarded for knowing the world and the world never contradicts
+the field guide. Lens 3a: a world where only people sleep betrays itself
+the first time someone watches a meadow at night. So **the hunter waiting
+for his prey to sleep is emergent**, not a scripted scene: the deer is
+asleep because it is a deer at night, and asleep it does not see him
+coming. What the hunt itself adds is open
+([organism-sleep-slate](../slates/engine/organism-sleep-slate.md)).
+
 ## How a kind sleeps — the habit
 
 `SleepHabit` (`lib/sleep/SleepHabit.ts`, a value class) is read off the
@@ -188,8 +216,8 @@ an abstract **kind** row the species `extends:` (organism-sleep D13, D21):
 
 The kinds are `/stuff/idea/species/kind/{mammal, hominid, bird, fish,
 amphibian, arthropod, cetacean}` (species-and-names; rows only). A typo
-(`sleepDepth: heavy`, a negative need, a bout longer than the need) throws
-at the setter. Phases (D7): diurnal active 06–18; nocturnal 18–06;
+(`sleepDepth: heavy`, a negative need) throws at the setter; a bout longer
+than the need (a cross-field rule) is refused at `Species.onCreate`. Phases (D7): diurnal active 06–18; nocturnal 18–06;
 crepuscular active 04–08 and 16–20; the rest `none`.
 
 ## The rule — the clock and the pressure agree
@@ -220,7 +248,18 @@ sleeps on (a new bout, no wake/fall-asleep pair).
 - **A span nobody lived is placed on the rhythm** (D6): a self-sleeping
   body's awake gap past `sleep.blipSec` (or a fresh mint) is set in one
   step to `SleepHabit.placedAt(hour)`, silently — a cold-loaded wolf at
-  noon is already asleep. A person is never placed.
+  noon is already asleep. A person is never placed. ⭐ A body not yet
+  anywhere is placed once it is somewhere, and a lying kind placed asleep
+  **beds down in its cover** (silent, never a room line): where an animal
+  is asleep at an hour nobody watched is where its kind sleeps (the walk
+  found Moss placed on the bare yard beside her own straw).
+- **Awake, the flip is the alarm's**: a read integrates the stock but
+  never lays an awake self-sleeper down before its armed alarm; with none
+  armed (unwatched) the read settles, as the arrival's does. Woken for any
+  reason, it re-arms per D5 (the bout's end is void) — so `wake moss` and
+  a `look` a moment later find her awake, still in her straw.
+- **Asleep of itself, its attention lapses**: the status its work set
+  (*watching the stock*) clears.
 - **A sleeping host does not deliberate** (D16): `Behaved._deliberate`
   returns while `isSleeping()`.
 
@@ -238,7 +277,11 @@ night window, D15); else down where they stand, with one author-visible
 diagnostic per row per game day (D18: *"napping everywhere loudly"*). A
 person whose row declares a **watch** (`watch:` — the roster's `{ days,
 hours }` windows, read by `ShiftSchedule.covers`) stays up through it.
-A bout begun by `seeTo` ends by the body's own `wake('self')`.
+A bed is a free `lie` slot this body may occupy with
+`restQualityAsKept() > 1` — never the floor it stands on. A bout begun by
+`seeTo` ends by the body's own `wake('self')`, and a person woken from the
+sleep it went to gets up and goes back to its post
+([behavior.md § fends](behavior.md)).
 
 ## How well you rest — one read
 
@@ -374,16 +417,55 @@ dorm bed and the infirmary cot gain `warmth: 12` (a sleeper at 0.5 clo shivers b
 (`/world/testbed/thing/bed`), and `testharness soil <thing> <kind>
 <amount>` stages a soiled one.
 
-## Deferred
+## Deferred and open
 
-Cover derived from habitat, the first blow on a sleeper and tracking a
-sleeper to its bed (hunting-and-foraging); one sound rule for waking, so
-talk beside a light sleeper wakes it (`rouse` already receives `db`;
-physiology-slate 7d); herd sentinels, one-hemisphere sleep, dreaming
-(organism-sleep-slate); the mind's reading of tiredness (mind-slate);
-`NPC.seeTo` walking instead of teleporting (npc-behavior-slate); a body
-that stays when its player drops (absent-body-slate); a sleeping draught,
-sleep that consolidates learning (pharma-slate, wellbeing-slate).
+**Deferred — each with its destination:**
+
+- **Cover derived from habitat** — `Species.cover` stays the field; a
+  later build fills it by derivation → hunting-and-foraging design (open).
+- **The first blow on a sleeper; tracking a sleeper to its bed** —
+  combat's opening exchange should read `isSleeping()` as unready →
+  combat, hunting-and-foraging.
+- **One sound rule for waking** (a sleeper wakes to any sound at its
+  depth's level, so talk beside a light sleeper wakes it; `rouse` already
+  receives `db`) → physiology-slate Part 7d.
+- **Herd sentinels, one-hemisphere sleep, dreaming** →
+  [organism-sleep-slate § Honest biology left out](../slates/engine/organism-sleep-slate.md).
+- **The mind's reading of tiredness** → mind-slate M1–M5; its input is
+  `sleepinessBand()` for every body.
+- **`NPC.seeTo` walking instead of teleporting** → npc-behavior-slate.
+- **Fault lines** (api-normalization-slate Part 8): `Exerting` hosts the
+  sleepiness words while the stock is `SleepRegulationMixin`'s;
+  `sleepThrottle` stays in `Metabolic`; `seeTo` teleports where
+  `frequents` walks.
+- A body that stays when its player drops (absent-body-slate); a sleeping
+  draught, sleep that consolidates learning (pharma-slate,
+  wellbeing-slate).
+
+**Open — found by the organism-sleep drive and walk, not fixed:**
+
+- **A very-dim place lists nobody**, so a yard at midnight does not list a
+  sleeping dog that `look <dog>` sees at shape detail (*"someone … asleep
+  on a heap of straw"*): a light-subsystem question (a point light against
+  a place's area; what a very-dim room lists — `light.yaml` says *see that
+  somebody is there*).
+- **Nothing rouses a sleeper for the cold.** An NPC's deliberation is
+  silent asleep, so the bout is its only wake: a tired smith lies down on a
+  freezing forge floor and wakes hypothermic.
+- **How long a woken, tired animal stays up** is a lens-3a grain with no
+  derivable answer; today it is the awake alarm (D5: the sooner of *due*
+  and an hour, while watched).
+- The kept cat died of hyperthermia in a 20 °C plaza after a fortnight of
+  clock jumps (before the skin-scaled sweat cap); a kept animal's clocks
+  across many jumps were not diagnosed.
+- The world's NPCs race for one free bed after a jump (`lie #… →
+  occupied`); the losers sleep on the floor. Noise, not a fault.
+- `watch:` is on the person row, and no shipped row declares one (the
+  testbed's round-the-clock hands do, `/world/testbed/agent/at-post`). The
+  alternative was a seat's field — a watch is a post's hours.
+- Cost: each metabolic slice's `restorePlasma` reads `bloodVolume`, which
+  runs `reconcileConditions` (~0.8 ms a slice), now the largest per-slice
+  term of a clock jump's drain.
 
 ## History
 
@@ -420,4 +502,32 @@ build decided that the plan didn't, kept here because review starts from it:
   (`Stuff.onReturnedToStory`); every far-past guard was deleted for every
   body, with the dead gap constants; the preference that every organism
   sleeps by its species is [organism-sleep-slate](../slates/engine/organism-sleep-slate.md).
+
+**The organism-sleep build (MR !768, 2026-12-01 – 04;
+`ec280855c4..build/organism-sleep`, from `5efbcc0de5`, the requirements,
+to the sweep).** Executed organism-sleep-requirements through
+organism-sleep-plan. Three shifts a reader starts from:
+
+- **It covers every body.** The pressure installs on `Creature`, so a
+  beast, a kept animal, a draft animal and a head of stock carry it; an
+  animal sleeps by its body's rule (never a brain — the wolf's brain is
+  `idles`, the ox has none), a person on stage by `fends`' fourth arm, and
+  a species row (inheriting a kind row) says how its kind sleeps.
+- **The stock moved off the metabolic clock.** `Metabolic.restSleep` and
+  `circadianDrain` are deleted; the stock integrates in closed form from
+  its own stamp, reading the stored reserve. *Why:* an animal's metabolism
+  must not be read (the stray guard), and two integrators of one stock is
+  two heads. A gap over 12 h now integrates by its real phases where the
+  old slice cap read factor 1.
+- **It became its own mixin on review.** The plan put the regulation on
+  `Creature`; some 500 lines of it (22 members, two persistent clocks)
+  moved to `SleepRegulationMixin` (`lib/sleep/`, with `SleepHabit`), the
+  sibling of `ThermalRegulationMixin` — a concern with its own state,
+  clock and rules is a mixin, and a composition point holds none.
+- The drive also found, and the build fixed: a bed is a slot the body may
+  take; a woken person gets up; a pinned kept animal says which cast line
+  it stands in for; a draught animal wakes before it is made to go; the
+  heat's sweat cap and a fight's work scale by the body's skin; a sleep
+  change settles the heat first (a 24 h jump's drain fell from up to
+  100 s to under 20 s).
 

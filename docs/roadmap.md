@@ -731,8 +731,9 @@ demands:
   sub-subsystem of its own.
 - **Per-individual variation** — feature mixins for the
   unique-individual layer above species.
-- **Sleep / circadian** — per-species rhythm; status mixins
-  for sleeping / resting.
+- ~~**Sleep / circadian**~~ — **shipped** (sleep !756, people;
+  organism-sleep !768, every body whose species sleeps, on its kind's
+  rhythm). See [sleep.md](./subsystems/sleep.md).
 - **Aging** — life stages, species lifespans, per-stage
   property changes.
 - **Polymorph** — runtime body-plan swap. Slot map

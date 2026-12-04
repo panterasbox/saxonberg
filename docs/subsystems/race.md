@@ -87,8 +87,9 @@ follow-on builds:
   composition (muscle / bone / flesh masses), the model layer for
   anatomy and the deferred strength substrate. See
   [vitals.md § Anatomy](./vitals.md). Genetics, per-individual feature
-  mixins, polymorph, sleep/circadian, aging, character-creation UI
-  remain deferred.
+  mixins, polymorph, aging, character-creation UI remain deferred
+  (sleep and the circadian rhythm shipped — § the species fields below,
+  [sleep.md](./sleep.md)).
 
 `OrganismMixin` (and Vitals / Reserved / anatomy) now compose at the
 **`Creature`** layer — the body class between `Agent` and `Character`
@@ -1142,7 +1143,7 @@ replacement of singletons.
   `Material.density` (`Quantity<'kg/m³'>`), `Material.molarMass`
   (`Quantity<'g/mol'>`), `TangibleMixin.mass` (`Quantity<'kg'>`).
 - [roadmap.md](../roadmap.md) — v1-deferred work (death/resurrection
-  flow, DietApi, tissue authoring at the Detail level, sleep,
+  flow, DietApi, tissue authoring at the Detail level,
   polymorph, genetics, character-creation UI). Each will land with
   its own fresh slate when the build starts.
 

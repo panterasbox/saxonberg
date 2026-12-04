@@ -251,6 +251,9 @@ basket]`; the farm's `straw-bedding`), else on the ground where it stands.
   shout, `wake <pet>`, harm and **its own name said aloud** do
   (`Vitals.rouse`, the name rule the person's sensor used to hold, now the
   body's — so a named pet answers to it as a person does).
+- **Its attention lapses.** Falling asleep of itself (by its rule or its
+  placement) clears the status its work set — an old collie asleep no
+  longer reads *"Now: watching the stock"*.
 - **What its keeper sees.** `look` reads *asleep on the straw*; `assess`
   on a pet gives its tiredness in the BODY row's words (*"Mouse is
   drowsy."*), and nothing when it is rested.
@@ -298,9 +301,13 @@ the feature.
 2026-11-24). `Bonded.isKept()` is derived: the animal has followed
 somebody it is bonded to, or earned a home (`followedKeys.length > 0 ||
 homeEarnedDay >= 0`). At that transition `keepSelf()` mints its explicit
-key (a uuid) and captures it, so from then on it is a **keyed
+key (a uuid, or `cast:<line>#<uuid>` for an animal a `cast:` line staged —
+§ below) and captures it, so from then on it is a **keyed
 `Persistable`** (scope = its template path) writing its own record —
-`KeptAnimal.shouldPersist()` is `isKept()`. Bonding is the animal's own
+`KeptAnimal.shouldPersist()` is `isKept()` **or its key is explicit**: a
+body stood back up by its key at the pin roll is not yet kept until its
+record restores, and asking `isKept` alone opted it out of its own restore
+(it came back a nameless stray standing nowhere — organism-sleep drive). Bonding is the animal's own
 act, not a wand: a named stray keeps nothing, and a kept animal nobody
 named keeps itself. Where it stands is its own `HostPlacement` (anchor +
 `via`; [persistence.md](./persistence.md)); it re-captures when it changes
@@ -336,7 +343,9 @@ cast clone with its line (`Persistable.setCastLine`, `<host handle>/<part>`
 — the keyed prop's own shape), and `keepSelf` mints the key under it
 (`cast:<line>#<uuid>`). So the line mints no second stray beside the pinned
 animal, while a duplicate line, or the same row cast in another place,
-still mints its own; the pinned set is read once per staging pass. Who may honour a pin is
+still mints its own; the pinned set is read once per staging pass. ⚠ A
+kept animal keyed before this (a bare uuid) no longer suppresses its line.
+The mechanism is [persistence.md § Props and cast](./persistence.md). Who may honour a pin is
 [eager-residency-slate](../slates/tech-debt/eager-residency-slate.md).
 
 `[mine]` (MQL) is the explicit stamp, or title over an extent — never

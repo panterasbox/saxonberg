@@ -96,6 +96,7 @@ interface Vitals {
   getConsciousness(): Consciousness;             // conscious/asleep/unconscious/dead (sleep.md)
 
   // Sleep — the state and what wakes it (sleep.md)
+  doesSleep(): boolean;                          // the species' `sleeps`, and only a LIVING body
   fallAsleep(): SleepAnswer;                     // refuses Stand unless sleepsStanding()
   wake(cause: WakeCause, by?: Stuff): SleepAnswer;
   rouse(s: SleepStimulus): boolean;              // does this stimulus wake it? then wakes
@@ -453,6 +454,11 @@ arrival at a walk or a run (`meta.pace`) → `disturbed`, but only for a
 name, a shout, a shake or harm. The name rule moved here from the sensor,
 generalized: a named pet answers to its name as a person does. Table:
 [sleep.md § Asleep](./sleep.md).
+
+⭐ **Only a living body sleeps** (organism-sleep, found by the drive):
+`doesSleep()` answers false for a body that `isLivingBody()` says is not,
+before it reads the species — a shade's species row may not be warm when
+its body is read, and the unread default gave the undead a night.
 
 ## Reserves
 
