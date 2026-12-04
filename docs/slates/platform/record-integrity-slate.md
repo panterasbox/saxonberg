@@ -372,10 +372,36 @@ log moves no figure until its cache is recomputed. The login tokens are encrypte
 ⚠ The GitLab copy reverses live-instance-testing-slate § 8's *"never pushed anywhere"*. It is encrypted player data,
 off the box, by the owner's ruling.
 
-**Still to decide, in order:** the records rule (what it keeps, how often, and when a restore is permitted) · who
-appoints and who removes the Keeper · who holds the keys (the export's key, the repo, `TOKEN_ENC_KEY`) · how a member
-verifies a copy they may not read (it holds identities) · where the real pen sits today (the founder's Atlas and AWS
-credentials) and how that is stated honestly.
+**Decided by the lenses** (the owner: *"if you're doing product design use the lenses like anything else"*):
+
+4. **The records rule.**
+   - **What it keeps forever:** identities and accrued standing, never wiped on any schedule by anyone. That is the
+     owner's set, and only that set (lens 2: everything else rebuilds from git with no code).
+   - **What it copies:** that set, nightly, encrypted, to the private repo and the box.
+   - **When it restores:** only to repair a **loss** (records destroyed or corrupted), never to undo an act that
+     legitimately happened. A restore puts back missing or damaged records and never overwrites a newer valid one;
+     the cause is published with the act. *Lens 7 + A2:* a restore that rolls back legitimate acts is rewriting
+     history, which Art. VII and the append-only ledgers forbid; a repair is not.
+   - **The drill:** a restore drill before the first mint, then monthly, its result an entry on the Record. The
+     cadence is the **grain**, which the polity may change; the drill's existence is the rule.
+5. **Appointed and removed like the Governor.** A founder-established executive seat whose default holder is the
+   founder. Removal for an act outside the rule follows the central bank's rule, with the evidence attached. The
+   elections and no-confidence that would remove either are the deferred governance build. *Lens 7:* the owner's
+   "independent like the CB" is the whole instruction; one mechanism, not two.
+6. **The keys.** The export's encryption key and the private repo are the Keeper's. While the seat falls to the
+   founder by default, they are the founder's. `TOKEN_ENC_KEY` stays a deployment secret, exactly as today. A restore
+   needs both, which is stated wherever the drill result is posted. *Lens 7:* say who can read the copy.
+7. **Verification without reading.** The copy holds identities, so it is never published (transcripts-are-private:
+   what is about a person is shown to that person). What members verify is the Keeper's **acts**: each export, drill
+   and restore is an entry on the Record, with the export's size and fingerprint. Record-integrity's anchoring (the
+   rest of this slate) is the later, stronger answer. *Lens 4, decided by Art. VII §4:* "integrity is provable
+   without disclosure".
+8. **The real pen, stated honestly.** Whoever holds the Atlas and AWS credentials can copy, restore or erase any of
+   this whatever the offices say, and today that is the founder alone. The Keeper is a proxy for that pen (power is
+   write access); the seat's description says so, and says the pen moves when the credentials do. *Lens 7.*
+
+Nothing above is a lens-4 fork the owner must still rule on. The narrow build (identities and standing durable, the
+nightly export, the drill, the Keeper seat with its acts on the Record) goes to requirements.
 
 ## Open questions (for requirements)
 
