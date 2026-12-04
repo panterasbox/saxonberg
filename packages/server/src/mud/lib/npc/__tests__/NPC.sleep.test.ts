@@ -290,7 +290,7 @@ describe('a person on stage answers tiredness', () => {
     expect(await p.returnFromFending()).toBe(false);
   });
 
-  it('woken cold, it gets up before it sees to the cold', async () => {
+  it('woken cold, it gets up as it sees to the cold — one act, not a beat of its own', async () => {
     const { p, lines } = person();
     (p.forceCommand as unknown as { mockImplementation(f: (l: string) => Promise<never>): void }).mockImplementation(
       async (line: string) => {
@@ -308,8 +308,10 @@ describe('a person on stage answers tiredness', () => {
     await p.seeTo('sleep');
     p.wake('self');
     expect(p.getPosture()).toBe(Postures.Lie);
-    expect(await p.seeTo('cold')).toBe(true);
-    expect(lines[lines.length - 1]).toBe('stand');
+    // Nothing answers the cold here; it stood all the same, in the same act.
+    await p.seeTo('cold');
+    expect(lines).toContain('stand');
     expect(p.getPosture()).toBe(Postures.Stand);
+    expect(p.isAwayFending()).toBe(false);
   });
 });

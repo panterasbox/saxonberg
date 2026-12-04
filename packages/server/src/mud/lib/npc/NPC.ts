@@ -481,9 +481,11 @@ export class NPC extends NPCBase {
     const self = this as unknown as Stuff;
     if (!MixinApi.isMobile(self) || !MixinApi.isContainable(self) || !MixinApi.isCommandGiver(self)) return false;
     if (kind === 'sleep') return this.seeToSleep();
-    // Up out of the bed first: one act a beat (found by the regression
-    // drives — a smith woken cold on her forge floor lay there shivering).
-    if (await this.riseFromBed()) return true;
+    // Up out of the bed first, then on to the answer in the same act, as a
+    // player stands and goes (found by the regression drives — a smith
+    // woken cold on her forge floor lay there shivering; a separate beat
+    // for standing made a parched porter wait a whole unwatched beat).
+    await this.riseFromBed();
     if (kind === 'cold' && (await this.dress())) return true;
     const target = await this.answerFor(kind);
     if (!target) return false;
