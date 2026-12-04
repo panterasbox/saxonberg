@@ -10,6 +10,7 @@ import { ExecutionContextApi } from '../../../api/execution-context';
 import { PersistApi } from '../../../api/persist';
 import { PlayerApi } from '../../../api/player';
 import { MixinApi } from '../../../api/mixin';
+import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 import { StreamApi } from '../../../api/stream';
 import { CommandLineApi } from '../../../api/command-line';
 import { CompactApi } from '../../../api/compact';
@@ -115,6 +116,20 @@ export class VoteLogic extends ApiLogic {
     const words = this.answersOf(answers);
     if (words.length > VOTE_MAX_ANSWERS) return new Refusal('poll-too-many-answers', {});
     if (words.length < VOTE_MIN_ANSWERS) return new Refusal('poll-needs-two-answers', {});
+    // ⭐ A poll's question and answers are durable text others read, so a
+    // mute reaches them too (moderation-go-live D19), asked of the asker
+    // before anything is written. A poll lands at no place and no channel —
+    // only a realm-wide act covers it, as a forum post.
+    if (MixinApi.isCitizen(actor)) {
+      const refused = actor.expressionRefusal({
+        kind: 'speech',
+        node: new ModerationNode('realm'),
+        text: [String(question ?? ''), ...words].join('\n'),
+        freeSlots: [],
+        private: false,
+      });
+      if (refused) return refused;
+    }
     const vote = await this.open(String(question ?? '').trim(), words, {
       about: null,
       tallyWhileOpen: true,

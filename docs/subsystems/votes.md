@@ -19,7 +19,10 @@ long as we have room for both secret and not secret ballots"*). Its uses:
   § 7u). They fill in the attach points below; they add no second record.
 
 Out of the fiction: nothing in a room reads it. The `poll` view is `category:
-stream` (go-live § 12 — its openers are the show's). Shipped by the court
+social` (moved off `stream` at review, 2026-12-04: a poll is a general-purpose
+feature the show uses, not the show's). A vote is slated to become a surface on
+a Subject — its audience, owner and listing from the subject, anyone free to
+ask (separation-of-powers-slate § 7u); until then `poll ask` is host-only. Shipped by the court
 build (2026-12, W1 + W4) as *polls*; made the vote substrate at its review
 (court plan D29).
 
@@ -30,7 +33,7 @@ build (2026-12, W1 + W4) as *polls*; made the vote substrate at its review
 | `Vote` | `lib/vote/Vote.ts`, collection `votes` | One row per vote. A record class, the `Hire` category. |
 | `Ballot` | `lib/vote/Ballot.ts`, collection `ballots` | One row per account per open vote; deleted when a vote closed by an act ends. |
 | `VoteApi` ↔ `VoteLogic` | `api/vote.ts`, `platform/idea/api/VoteLogic.ts` (`/platform/idea/api/vote`) | `list`, `one`, `ask`, `vote`, `end`, `onAir`; and `askFor`, `endFor`, `totalsOf` — gated to `CourtLogic` (the votes it owns: its jury). |
-| `poll` view | `content/platform/cmd/stream/poll.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
+| `poll` view | `content/platform/cmd/social/poll.yaml` | Bare `poll` (the open polls) and `poll <#>` (`fallthrough`, one poll, open or closed) — `PollListController`; `ask`, `vote` (`requiresAvatar`), `end` — one controller each. Afforded on `Persona`. |
 | reason rows | `content/reasons/poll-*.yaml` | Every line, verbatim from the court requirements' transcript. |
 | `poll` panel | `content/lower-third-panels/poll.yaml` | `when: poll`, weight 2, 18 s — the overlay's poll row. |
 | `BroadcastMixin.republishShow()` | `lib/livestream/Broadcast.ts` | Called by `VoteLogic` on its host's body — told locally, no event of its own (§ The overlay). |

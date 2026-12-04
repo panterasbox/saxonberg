@@ -1,11 +1,11 @@
 verbs: [poll]
-category: stream
+category: social
 # ⭐ Polls (the court build; go-live § 12). An institution's acts are
 # SUBCOMMANDS of its noun: bare `poll` lists the open polls, `poll <#>`
 # reads one, `poll ask` / `poll vote` / `poll end` are the acts (`ask` and
 # `end`, not `open` and `close` — those are the door's verbs). Who may ask
 # is the poll's own logic's to decide (court D10), never a validator here.
-controller: /platform/idea/cmd/stream/PollListController
+controller: /platform/idea/cmd/social/PollListController
 description: "Polls: the open ones, one poll, and asking, voting in and ending one"
 help: |
   A **poll** is a question with two to six answers. Any account votes,
@@ -38,7 +38,7 @@ args:
     required: false
 subcommands:
   ask:
-    controller: /platform/idea/cmd/stream/PollAskController
+    controller: /platform/idea/cmd/social/PollAskController
     description: "Ask an ordinary poll — the question quoted, then two to six answers (the host)"
     help: |
       `poll ask "<question>" <answer> <answer>…` opens an ordinary poll:
@@ -57,7 +57,7 @@ subcommands:
         greedy: true
         required: false
   vote:
-    controller: /platform/idea/cmd/stream/PollVoteController
+    controller: /platform/idea/cmd/social/PollVoteController
     validators:
       - /lib/command/validators/requiresAvatar
     description: "Vote on an open poll: its number, then your answer's number"
@@ -76,7 +76,7 @@ subcommands:
         type: string
         required: true
   end:
-    controller: /platform/idea/cmd/stream/PollEndController
+    controller: /platform/idea/cmd/social/PollEndController
     description: "End a poll you asked; its totals are recorded"
     help: |
       `poll end <#>` ends a poll you asked: its totals are recorded and the

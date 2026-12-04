@@ -242,6 +242,20 @@ describe('poll ask — the host asks (D10, G2)', () => {
     expect(reasonOf(await as(host, () => VoteApi.ask('Best snack?', '')))).toBe('poll-needs-two-answers');
     expect(polls()).toHaveLength(0);
   });
+
+  it('⭐ a muted host is refused before anything is written — the question and answers are text others read (D19)', async () => {
+    const asked: Array<{ text: string | null; node: string }> = [];
+    vi.spyOn(MixinApi, 'isCitizen').mockImplementation(((s: unknown) => s === host) as never);
+    (host as unknown as { expressionRefusal: (e: { text: string | null; node: { toString(): string } }) => Refusal | null }).expressionRefusal = (e) => {
+      asked.push({ text: e.text, node: String(e.node) });
+      return new Refusal('moderation-muted', {});
+    };
+    expect(reasonOf(await as(host, () => VoteApi.ask('Best snack?', 'chips dip')))).toBe('moderation-muted');
+    expect(polls()).toHaveLength(0);
+    // Asked of every word the asker typed, at the realm (a poll lands at no place).
+    expect(asked).toHaveLength(1);
+    expect(asked[0]!.text).toBe('Best snack?\nchips\ndip');
+  });
 });
 
 describe('poll vote — one vote per account (D8)', () => {

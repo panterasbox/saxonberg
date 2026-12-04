@@ -337,7 +337,10 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   `court` rows in the moderation log's own cursor; the rates are a second anonymous read
   (`GET /api/moderation/rates`), so the frozen `PublicModerationRow[]` response keeps its shape.
 - **D13 — Categories**: `court` is `civics` (courts-slate Part 5 rules it: the fiction's court later is the same verb);
-  `poll` is `stream` (go-live § 12; its openers are the show's).
+  `poll` is `stream` (go-live § 12; its openers are the show's). ⚠ **Revised at review (2026-12-04):** `poll` is
+  `social` — a general-purpose feature the show uses, not the show's; `poll ask` stays host-only until votes become a
+  surface on a Subject (separation-of-powers-slate § 7u). `poll ask` now asks moderation's admission question of the
+  question and answers (D19 — durable text others read), which it had missed.
 - **D14 — The drive is written per wave and run once, at code-complete (W5)** (the orchestrator, W0): a cold boot here
   costs 15–27 minutes, so each wave adds its steps to `court.dirty.wire.test.ts` and typechecks it, and W5 runs the
   whole file once (B2: every checkpoint made to fail once then). A wave's acceptance line below is therefore *written

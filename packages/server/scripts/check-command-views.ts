@@ -90,6 +90,7 @@ export const SLEEP_MIND_VERBS: Readonly<Record<string, string>> = {
   party: "your party, over the aether",
   notify: "your attention rules",
   forum: "the boards, over the aether",
+  poll: "a poll, over the aether — read, voted, asked (moved off `stream` at the court review)",
   subject: "a subject you own, over the aether",
   soul: "the emote catalogue (a list, not an emote)",
   spells: "the spells you know",
