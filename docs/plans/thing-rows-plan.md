@@ -901,6 +901,15 @@ hob is its fuel; nothing goes in a hearth); `Fuel.rows.test.ts` (D12); `platform
 
 ### W6 — goods, parts, tools (B)
 
+**✅ Done 26d8ffb3bd.** `rows:diff` vs the pre-wave dump: 317 allowances, all used (61 `(class)` with `change:`).
+D11 held for all forty (no part reached as a tool). Decided: `Part` composes `Assembled` (`lint:bills` 7d refuses a
+recipe-made `Durable` without it); the yard places its own anvil row extending smithing's at the commons row's 200 kg
+(the lift-gate exemplar); kinds edge-tool, pick, sledge, blade-weapon, bludgeon, firearm — hafted-tool and smithing
+`blade` skipped by D15; the anvil and press tests live in `terminus` and the kernel (winemaking has no suite).
+⚠ **Stopped (P16):** nothing soils a tool a craft or a manual build uses — `CraftingLogic` ~1116 only *reads* a
+tool's cleanliness — so `muddle` leaves the muddler clean; which dirt it leaves is undecided. The muddler is a
+`KitchenTool` (soilable, washable, contaminable); the hospitality test proves the wash half only.
+
 *D11, D17, D18.* New `Part.ts`; `Ore` = `SampledMixin(Lump)`; `ScrewPress` (D18); `Muddler` and `Strainer`
 extend `KitchenTool`; delete `IdentifiableThing`.
 
