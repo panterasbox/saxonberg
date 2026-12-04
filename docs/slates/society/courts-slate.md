@@ -351,3 +351,20 @@ Every row is one the plan must account for: reuse it, generalize it, or say why 
 | a staged hold end (drive step 9) | the moderation clock / the test world's clock seams | reuse; a tool the build owes if none stages a hold's end |
 | the fiction's court later | Odile and the Magistrate desk at the Terminus Registry; `Government/terminus-city`'s `magistrate` seat | untouched now; the same `court` verb later, with the courthouse's clerk affording `court file` |
 
+
+# Which court, and from where (court build review, 2026-12-04)
+
+The owner asked how jurisdictions play together once a city publishes an app.
+The design this slate's fiction courts build to:
+
+- **One `court` verb, never a jurisdiction prefix.** `terminus court plead 7`
+  would be three words deep. The jurisdiction is an option with a default:
+  `court --at terminus`. Bare `court` reads every court that reaches you,
+  each line labeled with its court; `--at` narrows it. Filing later is
+  `court file … --at <jurisdiction>`, defaulting to where you stand.
+- **Case numbers are unique across courts** (one record, one counter; the
+  case carries its court), so acting on a case never needs a jurisdiction.
+- **Reach:** the realm's court always reaches you (`CitizenMixin`, the
+  person's membership in the Compact; no app, nobody stranded). A fiction
+  court reaches you where you stand in its jurisdiction, or remotely through
+  that locality's app: [locality-app-slate](./locality-app-slate.md).
