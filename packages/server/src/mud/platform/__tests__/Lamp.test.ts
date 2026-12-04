@@ -19,6 +19,7 @@ import type { Burner } from '../../lib/fire/Burner';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Lamp from "../thing/Lamp";
+import Floor from "../thing/Floor";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { WorldClockApi } from "../../api/worldclock";
@@ -365,5 +366,37 @@ describe("a hung lantern burns oil", () => {
     const street = makeStuff(() => new Location());
     await ContainmentApi.move(me, street);
     expect(verbs()).not.toContain("light");
+  });
+
+  it("⭐ hanging and taking down run the delta: a bystander gains and loses the lamp's verbs (thing-rows audit)", async () => {
+    // The person is ALREADY in the room when the lamp goes up: nothing
+    // moved them, so only the fixture's own add/remove can tell them.
+    const { species } = handsSpecies();
+    const me = makeStuff(() => new Person());
+    me.setSpecies(species);
+    await ContainmentApi.move(me, room);
+    const l = hungLantern();
+    const verbs = (): string[] =>
+      me
+        .getAffordances()
+        .filter((a) => a.source === (l as unknown as Stuff))
+        .flatMap((a) => a.command.verbs);
+    expect(verbs()).toEqual(expect.arrayContaining(["light", "douse"]));
+    expect(room.removeFixture(l)).toBe(true);
+    expect(verbs()).toEqual([]);
+  });
+
+  it("⚠ the room's own fabric offers nothing sideways — a fixed-in-place fixture (the floor) is not operated", async () => {
+    const floor = makeStuff(() => new Floor());
+    expect(room.addFixture(floor, "floor")).toBe(true);
+    const { species } = handsSpecies();
+    const me = makeStuff(() => new Person());
+    me.setSpecies(species);
+    await ContainmentApi.move(me, room);
+    const fromFloor = me
+      .getAffordances()
+      .filter((a) => a.source === (floor as unknown as Stuff))
+      .flatMap((a) => a.command.verbs);
+    expect(fromFloor).toEqual([]);
   });
 });
