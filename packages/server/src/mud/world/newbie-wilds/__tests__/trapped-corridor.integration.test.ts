@@ -327,7 +327,7 @@ beforeEach(async () => {
   installStore(trapsStore());
   vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
     const b: Record<string, unknown> = {};
-    for (const m of ['topic', 'toSelf', 'toPeers', 'to', 'send']) {
+    for (const m of ['topic', 'meta', 'toSelf', 'toPeers', 'to', 'send']) {
       b[m] = () => b;
     }
     return b as never;

@@ -40,6 +40,18 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Organism sleep (2026-12-04).**
+ *   - `Species.sleepNeed` · `sleepBout` · `sleepsStanding` · `sleepDepth` ·
+ *     `cover` — level 0, their siblings' level (`sleeps`, `circadianBand`):
+ *     how long a kind sleeps, in what bouts, standing or lying, how deeply
+ *     and in what bedding is natural history read by watching the animal,
+ *     not a weakness a fight or a hunt hides. A light sleeper wakes in
+ *     front of you; nothing here is a hidden resistance or vulnerability.
+ *   - `Creature.sleepStampS` · `sleepNextAtS` — level 0: runtime clock
+ *     stamps (the `metabolicClockStamp` kind), no authored content.
+ *   - `NPC.watch` — level 0: a role's authored hours on watch, the same
+ *     public fact as a shopkeeper's shift; you learn it by seeing them there.
+ *
  * **Hiring (2026-12-01).**
  *   - `Hire.*` — level 0. An out-of-fiction record (`hires`: an application
  *     or an appointment); nothing in it is discovered by playing, so there is

@@ -181,7 +181,7 @@ describe('bar office reveal — search unlocks the concealed north exit', () => 
     // A fully-chainable scene stub (every builder method returns the stub;
     // `send` terminates) — we assert world state, not frames.
     const scene: Record<string, unknown> = {};
-    for (const m of ['topic', 'toSelf', 'toPeers', 'to', 'send']) {
+    for (const m of ['topic', 'meta', 'toSelf', 'toPeers', 'to', 'send']) {
       scene[m] = () => scene;
     }
     vi.spyOn(MessageApi, 'scene').mockImplementation(() => scene as never);
