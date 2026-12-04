@@ -181,9 +181,43 @@ describe('an animal sleeps by its body’s rule', () => {
     expect(c.sleepNextAtS).toBe(0);
   });
 
+  it('woken and read at once, a tired animal stays awake; when its alarm passes still due, it lies down again (D5 — found by the walk)', () => {
+    // Moss at midnight: her rest hours, drowsy, asleep in her bout.
+    at(0);
+    watched = true;
+    const c = animal(species({ need: 13, bout: 2 }));
+    c.reconcileSleep();
+    if (!c.isSleeping()) {
+      setLevel(c, 40);
+      c.setSleepNextAtS(0);
+      c.reconcileSleep();
+    }
+    expect(c.isSleeping()).toBe(true);
+    setLevel(c, 40);
+    // `wake moss`.
+    c.wake('shaken');
+    expect(c.isSleeping()).toBe(false);
+    expect(c.sleepCall()).toBe(true); // the rule is still due…
+    expect(c.sleepNextAtS).toBeGreaterThan(now); // …and the alarm is armed afresh
+    // `look moss` a moment later: every read the look makes.
+    now += 1;
+    c.reconcileSleep();
+    c.sleepinessBand();
+    c.sleepLevelPct();
+    c.comeIntoView();
+    expect(c.isSleeping()).toBe(false);
+    // The alarm comes, the rule still due: she beds down.
+    now = c.sleepNextAtS;
+    c.reconcileSleep();
+    expect(c.isSleeping()).toBe(true);
+    expect(c.getPosture()).toBe(Postures.Lie);
+  });
+
   for (const band of ['diurnal', 'nocturnal', 'crepuscular', 'aperiodic']) {
-    it(`a fresh ${band} body lands on its rhythm, and a minute later has not flipped (D6, R3)`, () => {
-      for (let h = 0; h < 24; h++) {
+    it(`a fresh ${band} body lands on its rhythm, and a minute later has not flipped, watched or not (D6, R3)`, () => {
+      for (let i = 0; i < 48; i++) {
+        const h = i % 24;
+        watched = i >= 24;
         at(h);
         const s = species({ band, need: 10, bout: 2 });
         const c = animal(s);

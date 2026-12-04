@@ -639,6 +639,9 @@ export class TestHarnessLogic extends ApiLogic {
     const now = body.sleepLevelPct();
     if (now === null) throw new Error(`testharness tire: '${body.getPresentation()}' carries no sleep reserve`);
     body.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(pct - now, '%'));
+    // The staged level voids an awake body's alarm, which was foretold from
+    // the level it replaces: the read below settles the rule at once (D5).
+    if (!body.isSleeping()) body.setSleepNextAtS(0);
     const after = body.sleepLevelPct() ?? pct;
     if (MixinApi.isBehaved(body)) body.requestBeat();
     return { body: body.getPresentation(), sleepPct: Math.round(after * 10) / 10, asleep: body.isSleeping() };

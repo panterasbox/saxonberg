@@ -590,7 +590,7 @@ export class Creature extends CreatureBase {
             this.wake('self');
           }
         }
-      } else if (this.sleepCall() && this.getConsciousness() === 'conscious') {
+      } else if (this.sleepCall() && this.getConsciousness() === 'conscious' && this.sleepAlarmDue()) {
         // A lying kind that may not lie stays awake (the hitched ox, D11).
         if (habit.standing || this.mayLieDown()) {
           this.bedDown();
@@ -604,6 +604,19 @@ export class Creature extends CreatureBase {
     } finally {
       this._sleepSettling = false;
     }
+  }
+
+  /**
+   * ⭐ **Awake, the flip is the alarm's** (D5, found by the browser walk): a
+   * read integrates the stock but never lays an awake body down before its
+   * armed alarm. Woken at midnight and read a moment later, Moss lay
+   * straight back down in no game time at all — the rule was due, and any
+   * read settled it. With no alarm armed (unwatched: the read that brings it
+   * current is the arrival's, D5) the read settles.
+   */
+  private sleepAlarmDue(): boolean {
+    const nowS = this.metabolicNowSeconds();
+    return nowS === null || !(this.sleepNextAtS > nowS);
   }
 
   /**
@@ -789,7 +802,11 @@ export class Creature extends CreatureBase {
 
   /** A self-sleeper's own change of state reads no metabolism (R2). */
   public override wake(cause: WakeCause, by?: Stuff): SleepAnswer {
-    return this.sleepChange(() => super.wake(cause, by));
+    const answer = this.sleepChange(() => super.wake(cause, by));
+    // ⭐ Woken for any reason, its next alarm is armed (D5): the bout's end
+    // is void, and a self-sleeper lies down again only when the alarm says.
+    if (this.sleepsOfItself() && !this.isSleeping()) this.armSleepAlarm();
+    return answer;
   }
 
   /** Run a sleep change; for a self-sleeper, with its metabolism left unread. */
@@ -807,6 +824,9 @@ export class Creature extends CreatureBase {
   /** The alarm: bring the body current (the settle re-arms). */
   private sleepAlarm(): void {
     this._sleepAlarm = null;
+    // Awake, the alarm IS the flip (D5): its time has come, whatever the
+    // clock's grain reads as now.
+    if (!this.isSleeping()) this.sleepNextAtS = 0;
     this.reconcileSleep();
     if (this._sleepAlarm === null) this.armSleepAlarm();
   }
