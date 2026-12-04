@@ -43,20 +43,30 @@ Watch both. **What people say** — a line in a room or channel, a post, a name.
 who wants to be left alone, blocking a way, taking what isn't theirs, using the game to target a person. The same tools
 act on both.
 
+### Naming who, and where {#naming-who-and-where}
+
+Every act names a person one of three ways — and **where is never guessed**:
+
+- **by line** — `--msg <#>`: every line has a number in the margin of your screen; the act holds where that line was said.
+- **by report** — `--report <#>`: an entry in your queue; the act holds where the reported line landed, and answers the
+  report.
+- **by name** — `Iffy`, and say where: `--in <channel>`, `--at <place>` (or `--at here`), or `--realm` if your seat
+  reaches that far.
+
 ### The lightest thing that stops it {#the-lightest-thing}
 
 Reach for the smallest act that ends the harm, and let it end by itself:
 
 1. **A word** — often enough.
-2. **`mod mute <who> --emote-only`** — they can still wave and laugh, but not type words at anyone. The lightest hold.
-3. **`mod mute <who>`** — silent where you cover, ten minutes unless you say otherwise (`--for 30m`).
-4. **`mod eject <who>`** — out of the place or channel.
-5. **`mod ban <who>`** — kept out for a day unless you say otherwise.
-6. **`mod delete <#>`** — takes a line back everywhere it was delivered. Every line has a number in the margin; that's
-   the `<#>`.
+2. **`mod mute --msg <#> --emote-only`** — they can still wave and laugh, but not type words at anyone. The lightest
+   hold.
+3. **`mod mute --msg <#>`** — silent there, ten minutes unless you say otherwise (`--for 30m`).
+4. **`mod eject Iffy --at here`** — out of the place or channel.
+5. **`mod ban Iffy --at here`** — kept out for a day unless you say otherwise.
+6. **`mod delete <#>`** — takes a line back everywhere it was delivered.
 
-A busy room can be calmed without singling anyone out: `mod mute --everyone --slow 30s` (slow mode) or
-`mod mute --everyone --emote-only`.
+A busy room can be calmed without singling anyone out: `mod mute --slow 30 --at here` (slow mode: one line each per
+30 seconds), or `mod mute --everyone --emote-only --at here`.
 
 ### A hold, never a sentence {#a-hold-never-a-sentence}
 
@@ -66,7 +76,7 @@ deserved, take the hold and say so in the case.
 
 ### Act now, cite after {#act-now-cite-after}
 
-Stop the harm first. Then say which rule it broke — `mod mute --entry <#> --rule <n>` — while it's fresh. Every act
+Stop the harm first. Then say which rule it broke — `mod mute --entry <#> --rule <n>` — within ten minutes. Every act
 without a rule is marked *uncited* in the record until you add one.
 
 ### The queue {#the-queue}
@@ -74,7 +84,7 @@ without a rule is marked *uncited* in the record until you add one.
 - `mod queue` — reports, automod's flags and appeals within your reach.
 - `mod entry <#>` — one entry with its evidence. `--release` lets a line automod held go through.
 - `mod dismiss <#>` — close a report with no act; `--false-positive` tells automod it was wrong.
-- Act on a report with `--report <#>` so it's answered: `mod mute Iffy --report 12`.
+- Act on a report with `--report <#>` so it's answered: `mod mute --report 12`.
 - `mod dial` — move an automod setting within the bounds your seat allows.
 
 ### What you never do {#what-you-never-do}
