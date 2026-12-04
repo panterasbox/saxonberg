@@ -23,6 +23,15 @@ import Tool from './Tool';
 import { ContaminableMixin } from '../../lib/material/Contaminable';
 import { SoilableMixin } from '../../lib/cleanliness/Soilable';
 import { HeatedMixin } from '../../lib/fire/Heated';
+import { DirtKinds } from '../../lib/cleanliness/DirtKind';
+
+/**
+ * What one use leaves on a kitchen tool: a film of what it worked — the
+ * food's fat and oils, the kind eating and cooking already leave on a hand
+ * (`Eating.leaveCrumbs`, the roast's `soils:`). One use reads *a little
+ * greasy*; three read *soiled*. Hot soapy water lifts it.
+ */
+const GREASE_PER_USE = 0.15;
 
 // ⭐ Soilable (cleanliness D3, D14): the kit the kitchen tier reads — a
 // greasy knife, a board scrubbed in hot soapy water. `Tool` itself stays
@@ -30,4 +39,14 @@ import { HeatedMixin } from '../../lib/fire/Heated';
 // ⭐ Held in the flame it is sterilized — `HeatedMixin` (controller-liquidity W7c).
 const KitchenToolBase = HeatedMixin(SoilableMixin(ContaminableMixin(Tool)));
 
-export default class KitchenTool extends KitchenToolBase {}
+export default class KitchenTool extends KitchenToolBase {
+  /**
+   * ⭐ A used kitchen tool is a dirty one (thing-rows W7): the craft's used
+   * tools and a manual build's instrument both end here. The deposit is a
+   * film, so the kitchen tier reads it as `dirty` until it is washed.
+   */
+  public override afterUse(): void {
+    super.afterUse();
+    this.soil(DirtKinds.GREASE, GREASE_PER_USE);
+  }
+}

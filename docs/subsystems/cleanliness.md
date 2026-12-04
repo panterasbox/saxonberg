@@ -205,7 +205,11 @@ warm bath stamps nothing. Readers:
 - **the kitchen** — a board, knife or hand short of sanitised inoculates
   the food it touches with `staph-aureus` BEFORE the working's kill (B24):
   a stew boiled long enough is safe, a salad cut on a dirty board is not.
-  Perishable inputs only.
+  Perishable inputs only. ⭐ **A used kitchen tool is a dirty one**
+  (thing-rows W7): a craft's used tools and a manual-build step's
+  instrument each take `Tooled.afterUse()`, and `KitchenTool` answers it
+  with a film of grease (0.15 a use: *a little greasy* once, *soiled* by
+  the third). Every other tool's default keeps nothing.
 
 ### ⭐ The face decides how hard it is to clean (ceramics W1)
 

@@ -4,10 +4,9 @@
  * so they can get dirty, be washed, and carry contamination from one build
  * to the next (`KitchenTool` = `Tool` + `Soilable` + `Contaminable`).
  *
- * ⚠ What this does NOT yet prove is that USING the muddler dirties it:
- * nothing in the manual build (or the craft) deposits dirt on a tool, and
- * which dirt a muddled build leaves is not decided (thing-rows W6, stopped
- * as a product gap). The wash half is here.
+ * ⭐ And USING one dirties it (thing-rows W7): `muddle` hands its muddler
+ * the use (`Tooled.afterUse`), and a kitchen tool takes a film of grease
+ * from what it worked — it reads used, and a wash takes it off.
  */
 
 import '@saxonberg/server/test-bootstrap';
@@ -23,6 +22,22 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import { rememberShippedDirt } from '@saxonberg/server/mud/lib/cleanliness/__tests__/soil-fixtures';
 import type { WashCleanser } from '@saxonberg/server/mud/lib/cleanliness/Soilable';
 import type { CleanserDescriptor } from '@saxonberg/server/mud/lib/cleanliness/Cleanser';
+import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
+import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
+import { SchedulerApi } from '@saxonberg/server/mud/api/scheduler';
+import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
+import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
+import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
+import {
+  TestActor,
+  makeContext,
+  ref,
+  many,
+  completeStep,
+  standUpBranchHarness,
+} from '@saxonberg/server/mud/platform/idea/cmd/crafting/__tests__/branch-fixtures';
+import MuddleController from '../idea/cmd/crafting/MuddleController';
+import CocktailShaker from '../thing/CocktailShaker';
 import Muddler from '../thing/Muddler';
 import Strainer from '../thing/Strainer';
 
@@ -71,5 +86,54 @@ describe('the bar tools are kitchen tools', () => {
     // Hot water and soap, scrubbed — grease answers a surfactant.
     muddler.washSite({ waterK: 323, hardnessDgh: 4, cleansers: [SOAP], effort: 3 });
     expect(muddler.soilBand()).toBe('clean');
+  });
+});
+
+describe('a used muddler is a dirty one', () => {
+  beforeEach(async () => {
+    await standUpBranchHarness();
+    rememberShippedDirt();
+  });
+  afterEach(() => {
+    SchedulerApi._clearAllForTesting();
+    WorldClockApi._resetForTesting();
+    vi.restoreAllMocks();
+  });
+
+  it('⭐ muddle with the muddler → it reads used → wash → clean', async () => {
+    const room = makeStuff(() => new TestActor());
+    const actor = makeStuffAtPath(() => new TestActor(), '/platform/agent/Avatar/keeper-muddle');
+    ContainmentApi.move(actor, room);
+    const shaker = makeStuff(() => new CocktailShaker());
+    ContainmentApi.move(shaker, room);
+    shaker.addContribution({ category: 'rum', measureL: 0.05, gradeBand: 'fair' });
+    const muddler = makeStuff(() => new Muddler());
+    muddler.setShortDescription('muddler');
+    muddler.setCapabilities(['muddler']);
+    ContainmentApi.move(muddler, actor);
+    expect(muddler.soilLookLine()).toBe('');
+
+    const ctx = makeContext(actor, room, 'muddle');
+    await ExecutionContextApi.runRoot(null, 'test', async () => {
+      ExecutionContextApi.tagActingAuthor(actor);
+      await TestHarnessApi.actAs(ctx.commandGiver, () =>
+        makeStuff(() => new MuddleController()).execute(
+          { vessel: ref(shaker, 'shaker'), muddler: many(muddler) } as never,
+          ctx,
+        ),
+      );
+    }, { acting: { boundary: 'test' } });
+    // Nothing until the step completes: an aborted muddle used nothing.
+    expect(muddler.soilLookLine()).toBe('');
+    await completeStep(6000);
+    expect(shaker.getBuildMethod()).toBe('muddled');
+
+    // It reads used: the shipped look line for a soiled thing.
+    expect(muddler.soilLookLine()).toMatch(/greasy/);
+    expect(muddler.cleanTier()).toBe('dirty');
+
+    muddler.washSite({ waterK: 323, hardnessDgh: 4, cleansers: [SOAP], effort: 3 });
+    expect(muddler.soilBand()).toBe('clean');
+    expect(muddler.soilLookLine()).toBe('');
   });
 });

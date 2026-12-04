@@ -53,6 +53,11 @@ export interface BuildStepOptions {
   onComplete: () => void;
   /** Optional abort handler; default no-op (nothing was mutated yet). */
   onAbort?: (reason: AbortReason) => void;
+  /**
+   * The tool the step is worked with (`bestInstrument`'s pick), if one: it
+   * takes its own act of the use at completion (`Tooled.afterUse`).
+   */
+  instrument?: (Stuff & Tooled) | null;
 }
 
 export abstract class ManualBuildController<
@@ -79,6 +84,7 @@ export abstract class ManualBuildController<
     }
     if (!MixinApi.isEngaged(giver)) {
       opts.onComplete();
+      if (opts.instrument) opts.instrument.afterUse();
       return;
     }
     const step = new ManualBuildStep({
@@ -88,6 +94,7 @@ export abstract class ManualBuildController<
       effortW: opts.effortW,
       onComplete: opts.onComplete,
       onAbort: opts.onAbort,
+      instrument: opts.instrument ?? null,
     });
     const result = SchedulerApi.start(step);
 

@@ -3751,8 +3751,12 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
   // ⭐ A STRIKING tool takes the work as a jar (`shock`), so a made-of-parts
   // tool gives where a jar gives — the haft, never the head (assembly D7).
   // Every other use wears as before.
+  //
+  // ⭐ And each tool takes its own act of the use (`afterUse`): a kitchen
+  // tool is dirtied by what it worked; most tools keep nothing.
   const striking = recipe.getToolCapabilities().includes('striking');
   for (const t of usedTools) {
+    t.afterUse();
     if (!MixinApi.isDurable(t)) continue;
     t.wear(undefined, striking && t.hasCapability('striking') ? 'shock' : undefined);
   }

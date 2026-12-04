@@ -23,6 +23,7 @@ import type { AbortReason } from "@saxonberg/types";
 import type { Stuff } from "../stuff/Stuff";
 import type { EngagementSlot, Engaged, ExerciseActivity } from "../activity/Engaged";
 import type { Exercise } from "../advancement/Exercise";
+import type { Tooled } from "./Tool";
 import type { DurativeActivity } from "../../api/scheduler";
 
 export const MANUAL_BUILD_STEP_TYPE = "manual-build-step" as const;
@@ -44,6 +45,12 @@ export interface ManualBuildStepOptions {
   exercise?: Exercise | null;
   /** Whom the work is on or for. */
   exercisedOn?: Stuff | null;
+  /**
+   * ⭐ The tool the step is worked with, if one: at completion it takes its
+   * own act of the use (`Tooled.afterUse` — a kitchen tool is dirtied). An
+   * aborted step used nothing.
+   */
+  instrument?: (Stuff & Tooled) | null;
 }
 
 export class ManualBuildStep implements DurativeActivity, ExerciseActivity {
@@ -63,6 +70,7 @@ export class ManualBuildStep implements DurativeActivity, ExerciseActivity {
   private readonly _onComplete: () => void;
   private readonly _onAbort: (reason: AbortReason) => void;
   private readonly _host: Stuff | null;
+  private readonly _instrument: (Stuff & Tooled) | null;
 
   constructor(opts: ManualBuildStepOptions) {
     this.actor = opts.actor;
@@ -74,6 +82,7 @@ export class ManualBuildStep implements DurativeActivity, ExerciseActivity {
     this._onComplete = opts.onComplete;
     this._onAbort = opts.onAbort ?? ((): void => {});
     this._host = opts.host ?? opts.actor;
+    this._instrument = opts.instrument ?? null;
   }
 
   onStart(): void {
@@ -82,6 +91,7 @@ export class ManualBuildStep implements DurativeActivity, ExerciseActivity {
 
   onComplete(): void {
     this._onComplete();
+    if (this._instrument !== null) this._instrument.afterUse();
   }
 
   onAbort(reason: AbortReason): void {
