@@ -976,6 +976,16 @@ row re-parented onto a kind **nothing** (its effective data is unchanged).
 
 ### W8 — class defaults; a bare Thing is fixed (B)
 
+**✅ Done 5703cfd0a2 · 0465a33363 · cbf854669a · 9c5973d04f** (+ test follow-ups 577696661b, the pack row tests).
+W8a: 36 classes' constructor writes → initializers (173 absent → value, generated allow file); `--fix` cut 90 lines,
+diff empty. W8b: exactly census 2's 23 flips + the abstract wand kind's two strings (25, generated); `--fix` cut 155
+lines, diff empty; the bed and presses keep `false` (the presses now state it). Decided: **not** `Locker` (`CheckRack`
+is movable) nor `GlazeTub` `fixedInPlace` (`PaintPot` is movable); **not** `Mould`/`CraftVessel` `interiorBulk` (ceramics
+`Cone`, `ClayVessel` hold none) — the subtree, not the class's own rows, is what an initializer reaches; `Feeder` added
+(10/10); `Still`'s cast write (invisible to the reader) converted. Surprise: test fixtures used the bare twin as a
+portable thing (carrying-fixture `Tool`, ShipWarren's crate) — re-seated on `Good`; GetController's own-trap branch now
+reaches only a trap a row unfixes. thing P after W8: 3,362 lines in 350 clusters.
+
 *D9, D10.* W8a then W8b, two commits, `lint:row-repeats --fix` after each (read every comment line the fix
 leaves above a cut key). ⚠ Before W8b, re-run the assertion that no made good is on bare `Thing` against
 merged master (a sibling build may have added one).
