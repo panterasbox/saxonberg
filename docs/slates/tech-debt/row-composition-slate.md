@@ -388,7 +388,7 @@ For the place-rows build (requirements and plan retired at its sweep, 2026-12-02
 
 ## Reuse ledger for the plan (thing rows, 2026-12-02)
 
-For [thing-rows-requirements](../../requirements/thing-rows-requirements.md). Every row is one the plan accounts for.
+For the thing-rows build (MR !776; its requirements and plan retired at the sweep, recoverable from git). Every row was one the plan accounted for.
 
 | the build needs | already does it | reuse / generalize |
 |---|---|---|
