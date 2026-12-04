@@ -31,7 +31,9 @@ on the warmth its tray has had.
 Animals follow the length of the day. A ewe comes into season as the days
 shorten, a hen lays through the long days, a male ruts in his season, and a
 frog dens down in the mud when the days are short and the cold sets in.
-`look` at an animal to see what season it is in. A cow gives milk only
+`look` at an animal to see what season it is in. Each kind also sleeps on
+its own daily rhythm and in its own amount — see *Animals sleep too* in
+[[guide:sleep|Sleep]]. A cow gives milk only
 while she is in milk; ask too soon and she will tell you so.
 
 ## Castration {#castration}

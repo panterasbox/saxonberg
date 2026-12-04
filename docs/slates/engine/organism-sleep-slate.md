@@ -5,7 +5,8 @@
 > **Status:** PARTIAL · 2026-12-04 — the organism-sleep build (MR !768)
 > shipped every body's sleep by its species ([sleep.md](../../subsystems/sleep.md)).
 > **Left:** the sleeper as prey — combat's opening exchange against a
-> sleeper · cover derived from habitat · honest biology left out (herd
+> sleeper · cover derived from habitat · per-species sleeping lines ·
+> honest biology left out (herd
 > sentinels · one-hemisphere sleep · dreaming as its own stage).
 > **Size:** a tail.
 
@@ -40,6 +41,19 @@ dropped (shipped). What the hunt needs:
 open designs (memory: *hunting/foraging left open*; ⛔ never use the
 fishery as precedent). This slate gives the hunt one honest fact, that a
 prey animal sleeps by its kind, and decides nothing else about hunting.
+
+## Per-species sleeping lines (open, from the build's product gap G1)
+
+The requirements' transcript showed lines nothing produces: *"Moss lies
+**curled** on the straw"*, *"stands **hipshot** in the shafts"*, *"Moss
+**lifts his head from the straw**, awake"*, *"You shake Moss **gently**.
+Moss wakes, **and looks at you**"*, *"The wolf **stirs, and** wakes"*,
+*"**in** the bracken"* (a posture host reads *on*), and a rough sleeper's
+own line as they give up and lie down. The build shipped the defaults
+(*falls asleep* · *wakes* · *{by} shakes you awake* · the derived *asleep
+on …* / *dozing* · *goes to bed*) and no sleeping-line field. Open: whether
+a species' sleeping line is a row value (the requirements' non-goals said
+so; the author's surface listed no such field), and its shape.
 
 ## Open questions (for requirements)
 

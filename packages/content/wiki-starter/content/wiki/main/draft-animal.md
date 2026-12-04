@@ -29,6 +29,10 @@ The same is true of riding. Mounting something mints a place to sit;
 give that to every beast and the world quietly grows a saddle on every
 fox.
 
+A horse sleeps on its feet, so in the shafts or under a rider it dozes
+standing, and wakes the moment it is made to go; out of harness and
+tired, it lies down (see [[guide:sleep|Sleep]]).
+
 ## What a draft horse is made of {#composition}
 
 <composition kind="template" of="/system/transport/agent/draft-horse"/>

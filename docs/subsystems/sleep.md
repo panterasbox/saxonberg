@@ -216,8 +216,12 @@ an abstract **kind** row the species `extends:` (organism-sleep D13, D21):
 
 The kinds are `/stuff/idea/species/kind/{mammal, hominid, bird, fish,
 amphibian, arthropod, cetacean}` (species-and-names; rows only). A typo
-(`sleepDepth: heavy`, a negative need) throws at the setter; a bout longer
-than the need (a cross-field rule) is refused at `Species.onCreate`. Phases (D7): diurnal active 06–18; nocturnal 18–06;
+(`sleepDepth: heavy`, a negative need) throws at the setter. A bout longer
+than the need (a cross-field rule no setter can see, since `extends:` may
+hand a row one half) is refused at the read: `Species.getSleepHabit()`
+answers null — the kind reads as not sleeping — and records one author
+diagnostic (`error`) per cache build, never a throw on every read of every
+body of that kind. Phases (D7): diurnal active 06–18; nocturnal 18–06;
 crepuscular active 04–08 and 16–20; the rest `none`.
 
 ## The rule — the clock and the pressure agree
@@ -466,6 +470,28 @@ dorm bed and the infirmary cot gain `warmth: 12` (a sleeper at 0.5 clo shivers b
 - Cost: each metabolic slice's `restorePlasma` reads `bloodVolume`, which
   runs `reconcileConditions` (~0.8 ms a slice), now the largest per-slice
   term of a clock jump's drain.
+- **Per-species sleeping lines** (*curled on the straw*, *hipshot in the
+  shafts*, *lifts his head, awake*, a rough sleeper's own line as they lie
+  down) shipped as the defaults — *falls asleep* · *wakes* · the derived
+  *asleep on …* / *dozing* · *goes to bed*; no sleeping-line row field
+  exists → [organism-sleep-slate](../slates/engine/organism-sleep-slate.md).
+- **A night-shift hand leaves work to sleep** when drowsy in its rest
+  phase (a `body` want outranks a `work` want in one band) unless its row
+  declares a `watch:`; no shipped row declares one.
+- **Crepuscular peoples tire faster** outside dawn and dusk (the rest
+  factor applies outside both windows): weary after about 13.5 waking
+  hours instead of 16.
+- **Two per-body game-clock alarms** — `sleepNextAtS` beside
+  `thermalWakeAtS`, by design (different crossings; the thermal one is
+  capped hourly). A third is the signal to lift a shared *body alarm*.
+- **cast-in-winter step 5** (the smith drinks within a day) missed once by
+  0.3 points after passing other runs and on master; undiagnosed — likely
+  an exhausted smith's sleep arm (critical) outranking pressing thirst in
+  the beats after a jump.
+- Seen on the walk, not sleep's: the bond line runs two sentences with no
+  full stop between (*"…when you ask It moves off…"*), an old collie
+  reports `stage: newborn` at 1.4 kg, and the "You" row reads *walking*
+  while sneaking.
 
 ## History
 
