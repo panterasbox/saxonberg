@@ -188,6 +188,15 @@ everything it hosts. An identity key must survive a restart; a bare `Map`
 field is not persistent. *Evidence:* cover (`PersistentLocation` copied from
 Hinkley rows), paint (`persistsWhenStaged`), scan-sweep (`container:`).
 
+⭐ **For every new persisted field, say four things** (power-utility, 2026-12): **which collection** it lands in;
+**that collection's reset rule** (`reset:` in `packages/server/src/schema/<collection>.yaml` — kept or wiped); **whether it depends on a collection
+with a different rule** (state in a kept collection that mirrors or owes against a wiped one goes stale the first
+night); and **the share of rows it is empty on** (a field written as `''` on every row for one kind's sake is noise
+— derive it, or store it only where it exists). *Evidence:* MR !773 shipped a payee memo on every ledger leg, a
+contract `memo` duplicating `origin`, and an arrears flag and a carried credit in `power-ledger` documents (kept)
+that mirrored `contracts` and `bank_ledger` (wiped); the owner caught it in review (*"I wanna make sure we're not
+just putting noise in the db or mixing data concerns"*).
+
 ### P7. Load on use — never search, never boot
 Follow authored references; a question that needs a reverse search means
 the reference points the wrong way. A roster nothing warms is fixed by
