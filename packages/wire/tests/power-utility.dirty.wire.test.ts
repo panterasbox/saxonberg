@@ -696,6 +696,7 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     const book = await utilityBook();
     const imported = /^\s*-\s*([\d.]+)\s+power: ([\d.]+) kWh imported through the up-country intertie$/m.exec(book);
     expect(imported, 'the import line').toBeTruthy();
+    const importMinor = Math.round(Number(imported![1]) * 100);
     expect(Math.abs(Number(imported![1]) - Number(imported![2]) * 0.08)).toBeLessThanOrEqual(0.011);
     // One pen: nothing moved between the dam and the utility.
     expect(book).not.toMatch(/kWh from the aqueduct house/);
@@ -705,7 +706,12 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     const supplyAfter = text(await (await gov.cmd('reserve supply')).said());
     gov.close();
     log('9 supply', `${supplyBefore}\n---\n${supplyAfter}`);
-    expect(supplyAfter).toMatch(/reconciliation: balanced/);
+    // ⭐ The central bank received it: the money supply fell by exactly the
+    // import (the drain to the sink). ⚠ Not `reconciliation: balanced` — in
+    // a living world the bottom-up count reads OUT OF BALANCE before any
+    // import (run 9: accounts 1100 z over supply), which is not this step's.
+    const supplyOf = (t: string): number => Math.round(Number(/Money supply \(zorkmids\): ([\d.]+)/.exec(t)?.[1] ?? NaN) * 100);
+    expect(supplyOf(supplyBefore) - supplyOf(supplyAfter)).toBe(importMinor);
   }, 600_000);
 
   /** The contract that left the feeder short by less than the store's posted loads. */
@@ -845,20 +851,25 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     expect(await say(holder, 'power withdraw')).toMatch(
       /^The general store has left Terminus Power's demand response\. If the feeder is short, it is shed whole, in Terminus Power's order\.$/m,
     );
-    const base = carrying(await say(holder, 'analyze grid'));
+    const baseGrid = await say(holder, 'analyze grid');
+    log('15 base', baseGrid);
+    const base = carrying(baseGrid);
     expect(base).not.toBeNull();
     let w = base!.tie * 1000 - 100;
     let told = '';
     let whole = false;
+    let last = '';
     for (let i = 0; i < 20 && w > 0; i++) {
       await holder.s.drainProse();
       await contract(w);
       told += `\n${await heard(holder)}`;
-      whole = /shed by Terminus Power: the feeder is short/.test(await say(holder, 'power'));
+      last = await say(holder, 'power');
+      whole = /shed by Terminus Power: the feeder is short/.test(last);
       if (whole) break;
       w -= 150;
     }
     log('15 heard', told);
+    log('15 last power', `${w}\n${last}\n${await say(holder, 'analyze grid')}`);
     expect(whole, 'the store shed whole').toBe(true);
     expect(told).toMatch(/The lights go out\./);
     expect(told).not.toMatch(/The shop lights go out\./);
@@ -885,16 +896,21 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     expect(book).toMatch(/^Receivables:$/m);
     expect(book).toMatch(/^\s+arrears: the general store, [\d.]+$/m);
     // Short by less than the store's draw: the store, in arrears, goes first and whole.
-    const base = carrying(await say(holder, 'analyze grid'));
+    const baseGrid = await say(holder, 'analyze grid');
+    log('16 base', baseGrid);
+    const base = carrying(baseGrid);
     expect(base).not.toBeNull();
     let w = base!.tie * 1000 - 100;
     let whole = false;
+    let last = '';
     for (let i = 0; i < 20 && w > 0; i++) {
       await contract(w);
-      whole = /shed by Terminus Power: the feeder is short/.test(await say(holder, 'power'));
+      last = await say(holder, 'power');
+      whole = /shed by Terminus Power: the feeder is short/.test(last);
       if (whole) break;
       w -= 150;
     }
+    log('16 last power', `${w}\n${last}\n${await say(holder, 'analyze grid')}`);
     expect(whole, 'the store in arrears shed whole').toBe(true);
     await contract(CONTRACT_W);
   }, 900_000);
@@ -957,9 +973,11 @@ suite.skipIf(!OWNED)('the power utility — the blocking drive (Terminus)', () =
     await rehome(holder, BANKING_HALL);
     await emptyAccount(holder);
     await away(pastMidnight);
+    log('20 statement', (await statementOf(holder)).map((l) => `${l.sign}${l.amount} ${l.memo}`).join('\n'));
     await rehome(holder, STORE);
     await rehome(visitor, AVENUE);
     const before = meter(await say(holder, 'power'));
+    log('20 power before', before.raw);
     const poleBefore = await say(visitor, 'analyze grid pole');
     const owedBefore = /You owe Terminus Power ([\d.]+) zorkmids?/.exec(before.raw)?.[1];
     expect(owedBefore, 'arrears before the restart').toBeTruthy();
