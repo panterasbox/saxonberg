@@ -9,3 +9,10 @@ data:
   shortDescription: clerk
   longDescription: |
     A clerk with a pencil behind one ear, minding the shop counter.
+  # ⭐ Awake on her shift (organism-sleep D17): the regression drives found
+  # her — the one venue hand off the round-the-clock watch — asleep in the
+  # hall's bed (her house's, so honestly hers) while the sleep drive's guest
+  # was signed out of it, and in cast-in-winter's pinned winter air. A
+  # counterhand on duty keeps a watch; off shift she is out of the story.
+  watch:
+    - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }

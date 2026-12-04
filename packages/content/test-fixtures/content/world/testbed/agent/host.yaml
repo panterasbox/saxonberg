@@ -2,7 +2,7 @@
 # clock, in the hall (test-world-lifecycle D2).
 # ⚠ TEST-ONLY.
 # ⭐ A person (agent-taxonomy RC2): plain clothes from the person kind.
-extends: /stuff/agent/person
+extends: /world/testbed/agent/at-post
 data:
   keywords: [host, venue]
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens

@@ -1,0 +1,13 @@
+# The testbed venue's round-the-clock hands — a KIND (`abstract: true`):
+# the host, the greeter and the attendant are rostered every day around the
+# clock so they are always at post (`idea/venue.yaml`), and a person who
+# must stay awake declares a WATCH (organism-sleep D17). Without one, the
+# regression drives found the greeter asleep in the hall's bed after a
+# clock jump — her house's bed, honestly hers — so the sleep drive's guest
+# could not lie in it, and the crowd drives' greeters would sleep through
+# the arrivals they count. ⚠ TEST-ONLY.
+abstract: true
+extends: /stuff/agent/person
+data:
+  watch:
+    - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }
