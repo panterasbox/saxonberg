@@ -18,6 +18,7 @@ everything works this way.
 
 - `look` — what's around you. Type it whenever you're not sure where you are.
 - `look couch` — look at one thing.
+- `score` — you, at a glance: who you are, how you're feeling, what you carry, your money and your work.
 - `help` — every kind of thing you can do, by category. `help movement` lists the verbs in one; `help look` explains
   one verb.
 
