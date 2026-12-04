@@ -359,6 +359,9 @@ The nightly reset stops deleting people. Everything that read the reset, or assu
   `AuthRoutes` sends the notice only while the mode is `enforce`: in `off` and `dry-run` nothing starts over, and a
   front door that says it does is the defect record-layer.md names. `StartScreen` prints the requirements'
   sentence, then the reason.
+- **D18 — `shed: false` on every capture** (build, W0): written like `pinned`, since a keyed `$set` cannot unset.
+- **D19 — `PersistableApi.isShed`** (build, W0): the body reads its mark before materialize; no hook signature changes.
+- **D20 — a shed body captures nothing until it enters** (build, W0): the roster's stand-up must not erase the mark.
 - **D17 — a reduced record arrives as a newcomer.** `reduceRecords` and `projectRecords` mark the record `shed`.
   Materializing a shed record sets a transient flag on the body; `Avatar.enter` on such a body runs
   `issueArrival(cfg)` and tells the arrival as `firstArrival`, and the capture that follows writes a whole record
@@ -426,6 +429,17 @@ No mixin is added, so no host set widens.
   `writtenAt` unchanged; a seated office holder still seated; the overlay-coverage test (D4).
 - **Acceptance:** `pnpm test:near`, `lint:schema`. **Commit:** `feat(record): the durable set — a reset verb, and a
   character's record reduced, not deleted`.
+- ✅ **Done — `53655ac56f`.** Decisions the build made: (a) `shed` is written `false` on every capture rather than
+  absent, as `pinned` is — a keyed `$set` cannot remove a field (D18). (b) A body learns it is shed by
+  `PersistableApi.isShed(scope, key)`, read in `PrimaryAvatar.onCreate` before materialize — one read static, no new
+  hook (D19). (c) Until a shed body enters, `shouldPersist()` is false: the character-select roster stands every
+  character up, and a capture then would write a whole record with no arrival owed (D20). (d) `PrimaryAvatar`
+  overrides `enter` for the shed case and reads the char-gen config by a lazy import of `EmbodyController`, as `Login`
+  does. (e) `DurableField` / `ProjectedRecord` are types in `PersistenceSlice.ts`, so the logic singletons type them
+  without importing `Avatar`; `RecordLogic` reads `AVATAR_DURABLE_FIELDS` by a dynamic import. (f) The founding deed now
+  precedes the outfit in `commit` (the issuance moved as one block after it). Not measured: `records:sizes --scopes`
+  needs the live database — deferred to step 12. The full arrival path (`enter` on a shed body) is not unit-tested; drive
+  step 7 is its check.
 
 **W1 — the office, the log, the verb.** *(D7–D9, D14–D16)*
 - `Office.ts`: `archivist`. `AppSettings.ts`: `C:archivist`, its verb, its row; `world.reset.mode`,
