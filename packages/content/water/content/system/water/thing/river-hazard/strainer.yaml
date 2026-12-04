@@ -10,5 +10,4 @@ data:
   holdFactor: 4
   trigger: proximity
   groundTriggered: false
-  fixedInPlace: true
   mass: 500

@@ -8,5 +8,4 @@ data:
   keywords: [syrup-bottle, bottle, syrup]
   longDescription: A squat half-litre bottle with a pouring spout.
   category: syrup-bottle
-  interiorBulk: true
   interiorCapacity: 0.5

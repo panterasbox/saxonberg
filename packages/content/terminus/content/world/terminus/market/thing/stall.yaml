@@ -21,7 +21,6 @@ data:
   longDescription: |
     A trestle under canvas, its boards still pale — rented by the week, chalked with whatever its keeper has to sell.
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: []
   purchasing: terms
   stockLines: []

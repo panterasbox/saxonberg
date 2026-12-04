@@ -13,10 +13,8 @@ data:
   carriedSpellPath: /stuff/idea/magic/Spell/glowlight
   deliveryEfficiency: 1.2
   capacityTau: 300
-  censusKey: wand
   materialTags: [wood, glass]
   regionTarget: 1
-  descriptorClass: wand
   identifiedName: a wand of glowlight
   blessingOdds: { cursed: 1, uncursed: 98, blessed: 1 }
   details:

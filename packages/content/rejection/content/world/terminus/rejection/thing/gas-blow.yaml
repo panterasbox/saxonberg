@@ -12,7 +12,6 @@ data:
   shortDescription: gas blow
   keywords: [blow, "gas blow", vent, stones, ring, patch]
   register: definite
-  fixedInPlace: true
   mass: 180
   _materialPath: /stuff/idea/material/rock/slate
   longDescription: >-

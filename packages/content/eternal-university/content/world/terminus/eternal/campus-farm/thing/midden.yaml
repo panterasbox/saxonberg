@@ -9,7 +9,6 @@ data:
     A heap of straw and dung with the rain steaming off it, turned at one end and settled at the other.
   # ⭐ A bulk holder of compost (cleanliness D15): what `dispose` adds to and
   # `fill sack from midden` takes from.
-  interiorBulk: true
   interiorCapacity: 2000
   interiorMaterial: /stuff/idea/material/bulk/compost
   interiorAmount: 200

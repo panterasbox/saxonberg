@@ -6,5 +6,4 @@ data:
   keywords: [rocks, tumbler, glass, old-fashioned-glass]
   longDescription: A short, heavy-bottomed tumbler.
   category: rocks
-  interiorBulk: true
   interiorCapacity: 0.3

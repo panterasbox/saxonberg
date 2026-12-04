@@ -13,7 +13,6 @@ data:
     stained pale with whey.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 60
-  fixedInPlace: true
   placements: [/platform/placements/on]
   newtonsPerTurn: 400
   maxTurns: 6

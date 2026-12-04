@@ -28,11 +28,9 @@ data:
   # Arcane and never repeated here — a copy would drift from the spell
   # it came from, and a ward would end up consulting the distribution
   # subsystem to decide whether to suppress this.
-  censusKey: wand
   materialTags: [wood, brass]
-  # Unidentified until used or identified — a wand has its own
-  # descriptor bank (ornament × proportion).
-  descriptorClass: wand
+  # Unidentified until used or identified — through the wand's own
+  # descriptor bank (ornament × proportion), which the `Wand` class names.
   identifiedName: a wand of firebolt
   # The identified parts: named for what the thing DOES, which is why
   # they cannot show before you know. `sigil` alone answers the question.

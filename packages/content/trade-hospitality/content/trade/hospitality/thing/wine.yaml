@@ -6,5 +6,4 @@ data:
   keywords: [wine, glass, wine-glass]
   longDescription: A stemmed wine glass with a generous bowl.
   category: wine
-  interiorBulk: true
   interiorCapacity: 0.25

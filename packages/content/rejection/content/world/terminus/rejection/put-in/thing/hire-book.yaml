@@ -17,7 +17,6 @@ data:
     it with string, ruled into columns for the boat, the name, and the day
     she is due back.
   _materialPath: /stuff/idea/material/organic/leather
-  fixedInPlace: true
   mass: 1
   rates:
     /system/transport/thing/canoe: 3

@@ -5,5 +5,4 @@ data:
   shortDescription: stone basin
   keywords: [stone, basin, bowl]
   longDescription: A squat stone basin, dry at the bottom, waiting to be filled.
-  interiorBulk: true
   interiorCapacity: 20

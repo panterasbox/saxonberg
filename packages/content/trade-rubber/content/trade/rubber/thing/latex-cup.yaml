@@ -12,5 +12,4 @@ data:
     A small tin cup on a loop of wire, its inside skinned white with old dried latex.
   _materialPath: /stuff/idea/material/element/tin
   mass: 0.1
-  interiorBulk: true
   interiorCapacity: 0.6

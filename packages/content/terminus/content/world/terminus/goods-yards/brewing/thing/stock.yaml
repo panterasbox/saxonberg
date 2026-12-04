@@ -9,7 +9,6 @@ data:
   register: definite
   longDescription: "Kegs stacked three high on a wet floor, chalk-marked and waiting for the dray."
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/goods-yards/brewing/idea/outfit
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):

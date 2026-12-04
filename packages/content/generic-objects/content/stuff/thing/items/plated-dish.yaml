@@ -15,7 +15,6 @@ data:
   longDescription: |
     A deep ceramic dish, plain and clean, waiting for a meal.
   _materialPath: /stuff/idea/material/ceramic/earthenware
-  interiorBulk: true
   interiorCapacity: 0.6
   mass: 0.5
   # ⭐ (ceramics S1, M6) A fused lead glaze — glossy, and (M7) it gives

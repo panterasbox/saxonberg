@@ -16,7 +16,6 @@ data:
   longDescription: |
     A squat unglazed pot the size of two cupped hands, with a chipped rim and a drainage hole worn smooth.
   _materialPath: /stuff/idea/material/ceramic/terracotta
-  interiorBulk: true
   interiorCapacity: 0.5
   # `liquidTight` (the default), NOT `open`: an `open` interior does not
   # RETAIN bulk — the transfer drains it straight through to the floor. A

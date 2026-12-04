@@ -6,7 +6,6 @@ data:
   keywords: [pot, steeping, earthenware, water]
   longDescription: |
     A squat earthenware pot half full of clean water, kept for steeping.
-  interiorBulk: true
   interiorCapacity: 1.0
   interiorMaterial: /stuff/idea/material/bulk/water
   interiorAmount: 0.5

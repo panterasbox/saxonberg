@@ -23,7 +23,6 @@ data:
   mass: 2400
   fixedGround: true
   landRequirementM2: 120
-  interiorBulk: true
   interiorCapacity: 180
   # ⚠ The EARTH — the bulk soil the roots go into (the root ceiling), a
   # different axis from the reserves below (what the earth holds). The

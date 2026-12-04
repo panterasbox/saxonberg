@@ -23,7 +23,6 @@ data:
   keywords: [water-butt, butt, water, rainwater]
   longDescription: |
     A broad oak barrel standing against the wall, hooped in iron and dark with damp, brim-full of cold water. A tin dipper hangs from a nail beside it.
-  interiorBulk: true
   interiorMaterial: /stuff/idea/material/bulk/water
   interiorCapacity: 200
   initialLevelL: 180

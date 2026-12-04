@@ -12,7 +12,6 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   mass: 70
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: [keeper]
   businessPath: /world/terminus/wharfside/ropewalk/idea/outfit
   stockLines:

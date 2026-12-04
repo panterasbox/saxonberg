@@ -47,7 +47,6 @@ data:
   # city paid once for the works. Capital, systemic, permanent.
   treatmentFactor: 0.9
   ownerRef: "group:terminus"
-  fixedInPlace: true
   details:
     channel:
       # ⚠ Not `water`: on the bank the common word is the river's.

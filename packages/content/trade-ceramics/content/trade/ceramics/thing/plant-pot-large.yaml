@@ -15,7 +15,6 @@ data:
   # in its interior, water in its moisture reserve, one plant in its slot.
   # (Content copied from `/trade/farming/thing/pot/large`, not shared — the
   # trades do not depend on each other.)
-  interiorBulk: true
   interiorCapacity: 3
   reserves:
     moisture:

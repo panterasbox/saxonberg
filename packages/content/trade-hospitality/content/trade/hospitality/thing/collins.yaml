@@ -6,5 +6,4 @@ data:
   keywords: [collins, glass]
   longDescription: A tall, narrow glass, taller than a highball.
   category: collins
-  interiorBulk: true
   interiorCapacity: 0.4

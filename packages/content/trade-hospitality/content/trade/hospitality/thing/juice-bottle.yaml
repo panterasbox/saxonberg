@@ -6,5 +6,4 @@ data:
   keywords: [juice-bottle, bottle, juice]
   longDescription: A half-litre glass bottle with a pouring spout, for the day's pressed juice.
   category: juice-bottle
-  interiorBulk: true
   interiorCapacity: 0.5

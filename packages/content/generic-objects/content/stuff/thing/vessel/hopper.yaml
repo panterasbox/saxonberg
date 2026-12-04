@@ -16,5 +16,4 @@ data:
     worn bright where a beak has worked at it.
   mass: 0.15
   feederKind: hopper
-  interiorBulk: true
   interiorCapacity: 0.15

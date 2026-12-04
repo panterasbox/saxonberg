@@ -8,7 +8,5 @@ data:
     A slender rod of dark basalt, splintered at its tip to a spike that
     looks ready to be driven through something.
   carriedSpellPath: /stuff/idea/magic/Spell/stone-lance
-  censusKey: wand
   materialTags: [stone, wood]
-  descriptorClass: wand
   identifiedName: a wand of stone-lance

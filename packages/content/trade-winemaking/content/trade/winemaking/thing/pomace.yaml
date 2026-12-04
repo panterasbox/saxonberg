@@ -8,7 +8,6 @@ data:
   keywords: [pomace, cake, marc, skins]
   longDescription: |
     A dense pressed cake of grape skins and stems, still weeping pink at the edges.
-  interiorBulk: true
   interiorCapacity: 6
   interiorMaterial: /trade/winemaking/idea/material/pomace
   interiorAmount: 6

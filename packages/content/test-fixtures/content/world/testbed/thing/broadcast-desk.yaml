@@ -7,5 +7,4 @@ data:
   register: definite
   longDescription: >-
     A plain desk with a microphone on it.
-  fixedInPlace: true
   mass: 40

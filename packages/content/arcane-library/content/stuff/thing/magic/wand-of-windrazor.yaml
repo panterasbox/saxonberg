@@ -8,7 +8,5 @@ data:
     A pale rod edged along one side with a thin ribbon of glass, cold to
     the touch and faintly singing when it cuts the air.
   carriedSpellPath: /stuff/idea/magic/Spell/windrazor
-  censusKey: wand
   materialTags: [glass, wood]
-  descriptorClass: wand
   identifiedName: a wand of windrazor

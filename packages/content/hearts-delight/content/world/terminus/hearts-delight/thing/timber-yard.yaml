@@ -21,7 +21,6 @@ data:
   # A post and a board — what it is made of, so it weighs something.
   _materialPath: /stuff/idea/material/wood/oak
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: [sawyer]
   businessPath: /world/terminus/hearts-delight/idea/sawmill-business
   stockLines:

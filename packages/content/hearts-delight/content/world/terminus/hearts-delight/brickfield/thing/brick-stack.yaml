@@ -16,7 +16,6 @@ data:
     A long stack of burnt bricks by the track, set crossways in hundreds so
     they can be counted at a glance, with a slate of prices nailed to a post.
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: []
   mass: 40
   businessPath: /world/terminus/hearts-delight/brickfield/idea/brickmaster

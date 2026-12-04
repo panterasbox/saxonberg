@@ -55,9 +55,7 @@ data:
   carriedSpellPath: /stuff/idea/magic/Spell/firebolt
   deliveryEfficiency: 1.4
   capacityTau: 900
-  censusKey: wand
   materialTags: [wood, brass]
-  descriptorClass: wand
   # ⚠ NOT stocked by the spawn table. Until generation odds land (the
   # follow-on), a cursed item enters the world only when somebody clones
   # it deliberately — which is what makes it testable without making it

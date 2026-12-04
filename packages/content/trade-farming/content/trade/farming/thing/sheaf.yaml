@@ -10,5 +10,4 @@
 abstract: true
 class: /platform/thing/GradedReceptacle
 data:
-  interiorBulk: true
   closure: open

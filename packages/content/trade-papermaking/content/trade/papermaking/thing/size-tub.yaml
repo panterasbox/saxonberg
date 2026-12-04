@@ -9,7 +9,6 @@ data:
   _materialPath: /stuff/idea/material/wood/oak
   mass: 25
   fixedInPlace: true
-  interiorBulk: true
   interiorCapacity: 40
   interiorMaterial: /trade/papermaking/idea/material/size
   interiorAmount: 30

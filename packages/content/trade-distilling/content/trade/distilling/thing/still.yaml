@@ -21,7 +21,6 @@ data:
   # The pot. The house still takes a sixty-litre charge, which on the
   # wash schedule yields near eleven litres of hearts — comfortably more
   # than the Lounge's six-litre par line wants.
-  interiorBulk: true
   interiorCapacity: 60
   # ⚠ `burnTemperatureK: 358` and NOT the 800 K default. The pot's working
   # heat is a little over ethanol's boiling point and a long way under

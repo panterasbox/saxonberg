@@ -14,7 +14,6 @@ data:
     A great half-barrel of dark earth, iron-hooped, with a rubber tree growing out of it.
   _materialPath: /stuff/idea/material/wood/oak
   mass: 120
-  interiorBulk: true
   interiorCapacity: 20
   interiorMaterial: /stuff/idea/material/bulk/potting-soil
   interiorAmount: 20

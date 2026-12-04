@@ -6,7 +6,6 @@ data:
   keywords: [mug, cup]
   longDescription: A heavy ceramic mug, glazed a chipped blue.
   category: mug
-  interiorBulk: true
   interiorCapacity: 0.35
   # ⭐ Its size (size and carrying W6, drive 1): a 9 cm mug does not pass a
   # trouser pocket's 3.5 cm mouth — the newcomer's third `get` finds the

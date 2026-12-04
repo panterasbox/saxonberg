@@ -18,7 +18,6 @@ data:
     locker: the Hesper's charter book, its pages ruled for a charterer's
     name, the day she was taken and the day she came in.
   _materialPath: /stuff/idea/material/organic/leather
-  fixedInPlace: true
   mass: 1
   ratePerDay: 2
   payTo: /world/terminus/harbor/line-desk
