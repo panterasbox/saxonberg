@@ -1245,4 +1245,38 @@ and the full `pnpm test` once at code-complete, again at `/finalize`.
 
 ## Drive record
 
-*(appended at build time)*
+**Blocking drive — 18 / 18 green** (`packages/wire/tests/thing-rows.dirty.wire.test.ts`, owned world on a fresh
+database, port 2023; 31/31 incl. B2; restart step stopped in 3.4 s, 152 hosts captured, 0 failed). Two halves are
+not drivable as written and are recorded, not faked:
+
+- **1** — `buy "can of cola"` is refused (*isn't for sale*): nothing prices the can (the bottling Stock has
+  `prices: {}`; the hand carries cases to the cash-and-carry). The can is handed; it pours shut and is drunk.
+- **11** — `fit felling-axe` throws: the Discipline dictionary has **no pack Discipline** (carpentry, mining,
+  textiles all absent from `DisciplineCatalogue`) on a fresh boot and after a restart, so every recipe naming one
+  fails (*went-wrong*). Not this build's (no build file in its path); reported. The part half is driven: the head
+  is not `isTool`; a felling axe is.
+
+What each step found: 2 sealed, pours shut, census key ✓ · 3 flask 357.5 K, bottle 274.3 K = its ambient ·
+4 the arch warms its room, nothing goes *in* it; the creamery firebox heats no room · 5 oak and charcoal burn,
+no spoilage line · **6 found the defect below** (0.4982 → 0.4663 L over the hour after the fix; staged at 1.25 mL
+it goes out, the loft reads dark, filled and lit it is lit) · 7 out after the hour, 329.44 K an hour later —
+⚠ owner's eye: 300 kg of copper loses ~0.6 K/h, so "cold" is days · 8 the winze foot is *barely enough to move by*
+from the glowcap (dim, never dark), not a burner · 9 stool sit + cup; Katie's lease, `lie bed` · 10 noticeboard and
+armed trap *fixed in place*, kit carried · 12 no freshness · 13 *a little greasy*, washed clean with soap ·
+14 shirt in torso+arms, boots on the feet (⚠ the lead boots' dressing step runs 508 real s — diving's, not ours) ·
+15 sack in, hitched · 16 *"From the across, a faint bell."* at the far landing and the ring beside it ·
+17 can, lit lantern with oil, dorm bed lain on, tray rearing equal · 18 names `/stuff/thing/top`.
+
+**Fixes:** `fix(fire)` bf27835626 — **a hung lantern never burned in play**: every light read holds the world still
+and a fixture is outside `getContents()`, so nothing reconciled it and G2's lanterns could not go dark. The
+presence-gated fire tick now reconciles every lit burner, standing or hung (`Lamp.test.ts`, red without it).
+The dairy drives (blocking + soak) refill and light the creamery lantern before the curd read.
+
+**Findings for the owner / soak lane (not fixed):** the 4 h gap rule means an unwatched lantern never drains
+across a long jump (R13's "dark about a night after they load" holds only while someone is there); a lantern's
+tail is exponential (τ ≈ 8 h below 0.2 kg), so out is ~2 days, dim well before; `lint:wire-content` ceiling 122 →
+123 for this drive (test-only ratchet). A sibling's probe world took port 2013 mid-run once; the green run is on 2023.
+
+**B2** (`THING_ROWS_B2=1`, each red as it must be): 3 the bottle (274 K) · 4 the arch (warms its room) · 7 a
+fueled copper · 9 a folded camp chair · 10 the noticeboard staged unfixed (picked up) · 11 a `Tool`-class axe ·
+14 the shirt · 18 the same garment extending its kind passes the gate.

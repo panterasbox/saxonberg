@@ -91,7 +91,14 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // NPC-run, `job apply` hires on the spot*) — the scaffold has no house run
 // by somebody who is not a player, and the bar is the reference venue.
 // Every other hiring step stands in the testbed.
-export const WIRE_CONTENT_CEILING = 122;
+// → 123 (thing-rows W10, 2026-12-03; a test-only ratchet, auto-approved):
+// `thing-rows.dirty` drives the shipped thing rows that build moved — the
+// silk house lantern, the lavoir copper, the sugar arch, the creamery's
+// closed firebox, the ferry bell, the campus handcart, the dorm bed —
+// because the rows themselves are its subject; every step the scaffold can
+// stand in for (the flask, the fuel, the trap, the part, raw matter,
+// garments) stands in the testbed.
+export const WIRE_CONTENT_CEILING = 123;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

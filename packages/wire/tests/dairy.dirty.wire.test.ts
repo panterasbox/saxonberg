@@ -39,6 +39,7 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  hand,
 } from '../src/harness';
 
 /**
@@ -288,6 +289,32 @@ async function daylight(): Promise<void> {
   const now = await worldClockNow();
   const hour = (((now % 86_400) + 86_400) % 86_400) / 3_600;
   if (hour < 9 || hour > 15.5) await untilHour(12);
+}
+
+/**
+ * ⭐ Keep the creamery lit (thing-rows G2): its lantern burns oil — about a
+ * pint a night — and a room lit only by it is dark once the oil is gone,
+ * until somebody fills and lights it. By the curd's set the drive has
+ * counted about twenty lantern-hours, so a reading there would be a dark
+ * room's. The founder does what the lamplighter would: fills it from a pail
+ * of lamp oil and lights it (the shipped verbs; a no-op top-up when full).
+ */
+async function relightCreamery(): Promise<void> {
+  const gov = await Session.open('founder', { startLocation: CREAMERY });
+  try {
+    await gov.drainProse();
+    await hand(gov, '/stuff/thing/vessel/pail', { interiorMaterial: '/stuff/idea/material/bulk/lamp-oil', interiorAmount: 1 });
+    const filled = await gov.cmd('fill lantern from me:i:pail');
+    note(`(founder: fill lantern → ${refusedFor(filled) ?? 'ok'} · ${(await filled.said()).slice(0, 120)})`);
+    const lit = await gov.cmd('light lantern');
+    // Already burning is an answer too ("already lit"): what must not happen
+    // is the room left dark.
+    note(`(founder: light lantern → ${refusedFor(lit) ?? 'ok'} · ${(await lit.said()).slice(0, 120)})`);
+    await gov.cmd('drop me:i:pail');
+    await gov.drainProse();
+  } finally {
+    gov.close();
+  }
 }
 
 /** As the founder, run a setup `eval` in `where` under `parcel`'s title. */
@@ -583,6 +610,7 @@ suite('5. milk left warm turns; milk in the cheese room keeps', () => {
 suite('12–15. the curd has set; the whey starts the next batch; the hoop makes a wheel', () => {
   it('⭐ `look vat` — the curd has set', async () => {
     await goTo(CREAMERY);
+    await relightCreamery();
     // Wait on the STATE: how fast a curd sets is the room's to say.
     // ⚠ Two-hour steps and no wait for daylight: a SET curd is no longer
     // a working batch, so its spoilage gauge is not held — every hour it
