@@ -50,8 +50,8 @@ export default class PayController extends BankingControllerBase<PayModel> {
       return;
     }
 
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       MessageApi.scene(giver)
         .topic(TOPIC)
         .toSelf(Mml.compose`Pay how much? Name a whole amount.`)
@@ -108,7 +108,7 @@ export default class PayController extends BankingControllerBase<PayModel> {
     }
 
     const charge: Charge = {
-      amount: Money.of(minor, BankingApi.compactCurrency()),
+      amount: BankingApi.money(units),
       reason: `pay ${payee.getPresentation()}`,
       presented: false,
       payeeAccountId: payeeAccountId ?? "",
@@ -126,7 +126,7 @@ export default class PayController extends BankingControllerBase<PayModel> {
             : "from your account";
       MessageApi.scene(giver)
         .topic(TOPIC)
-        .toSelf(Mml.compose`You pay ${Money.of(minor, BankingApi.compactCurrency()).render()} to ${Mml.actor(payee)} ${how}.`)
+        .toSelf(Mml.compose`You pay ${BankingApi.money(units).render()} to ${Mml.actor(payee)} ${how}.`)
         .toPeers(Mml.compose`${Mml.actor(giver)} pays ${Mml.actor(payee)}.`)
         .send();
     } catch (err) {

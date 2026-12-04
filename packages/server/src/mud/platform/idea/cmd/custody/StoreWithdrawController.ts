@@ -3,6 +3,7 @@
  * against a receipt (over {@link StoreControllerBase}).
  */
 
+import { BankingApi, Money } from "../../../../api/banking";
 import type { CommandContext } from '../../../../api/command';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { MessageApi } from '../../../../api/message';
@@ -26,7 +27,7 @@ export default class StoreWithdrawController extends StoreControllerBase {
 
     const r = out.receipt;
     const count = out.goods.length === 1 ? out.goods[0]!.getPresentation() : `${GrammarApi.inWords(out.goods.length)} lots`;
-    const fee = out.feeMinor > 0 ? ` You pay ${out.feeMinor} for the keeping.` : '';
+    const fee = out.feeMinor > 0 ? ` You pay ${Money.of(out.feeMinor, BankingApi.compactCurrency()).render()} for the keeping.` : '';
     const settled =
       r.settledAtS !== undefined
         ? r.withinAllowance === false

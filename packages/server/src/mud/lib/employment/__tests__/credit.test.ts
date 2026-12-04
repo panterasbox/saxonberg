@@ -152,7 +152,7 @@ describe("the credit ladder", () => {
     withRows({
       [AppSettingKeys.reserveLadderTermsRequired]: "2",
       [AppSettingKeys.reserveLadderLoansRequired]: "1",
-      [AppSettingKeys.reserveLadderWorkingCapitalCap]: "500",
+      [AppSettingKeys.reserveLadderWorkingCapitalCap]: "5", // whole zorkmids = 500 minor, the amounts below are minor
       [AppSettingKeys.reserveHaircut]: "0.2",
       [AppSettingKeys.reserveRepaymentShareMin]: "0.1",
       [AppSettingKeys.reserveRepaymentShareMax]: "0.5",

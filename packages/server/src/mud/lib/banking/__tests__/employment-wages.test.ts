@@ -8,7 +8,7 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { BankingApi, Money } from '../../../api/banking';
+import { BankingApi } from '../../../api/banking';
 import { EmploymentApi } from '../../../api/employment';
 import { Employment } from '../../employment/Employment';
 import BusinessEntity from '../../../platform/idea/Business';
@@ -77,9 +77,9 @@ function shift(onSince: number): Employment {
 }
 
 /** Fund the house (a harness mint) — a wage is solvency-checked since the economic bootstrap. */
-async function fundHouse(biz: BusinessEntity, minor: number): Promise<void> {
+async function fundHouse(biz: BusinessEntity, units: number): Promise<void> {
   const acct = await EmploymentApi.operatingAccountOf(biz);
-  await BankingApi.mint(acct, Money.of(minor, BankingApi.compactCurrency()), 'harness');
+  await BankingApi.mint(acct, BankingApi.money(units), 'harness');
 }
 
 async function balanceOf(ownerKey: string): Promise<number> {
@@ -106,10 +106,10 @@ describe('employment shift-wage settlement', () => {
     // onShiftSince = 0, now = 8h  →  8 game-hours × 12 = 96
     await EmploymentApi.settleShiftWage(biz, MARA, shift(0));
 
-    expect(await balanceOf(MARA)).toBe(96);
+    expect(await balanceOf(MARA)).toBe(9600); // 8h × 12 z, in minor
     const acct = await BankingApi.primaryAccountIdOf(biz.getAccountPath());
     const pnl = await BankingApi.profitAndLoss(acct!);
-    expect(pnl.lines.wages).toBe(-96);
+    expect(pnl.lines.wages).toBe(-9600);
   });
 
   it('pays the partial for an early clock-out', async () => {
@@ -120,7 +120,7 @@ describe('employment shift-wage settlement', () => {
     await fundHouse(biz, 200);
     // onShiftSince = 5h, now = 8h  →  3 game-hours × 12 = 36
     await EmploymentApi.settleShiftWage(biz, MARA, shift(5 * HOUR));
-    expect(await balanceOf(MARA)).toBe(36);
+    expect(await balanceOf(MARA)).toBe(3600);
   });
 
   it('pays a proprietor-held cover nothing (no self-wage)', async () => {

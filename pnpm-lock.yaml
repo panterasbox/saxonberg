@@ -526,6 +526,9 @@ importers:
       '@saxonberg/content-residence':
         specifier: workspace:*
         version: link:../residence
+      '@saxonberg/content-terminus':
+        specifier: workspace:*
+        version: link:../terminus
       '@saxonberg/content-trade-farming':
         specifier: workspace:*
         version: link:../trade-farming
@@ -1219,6 +1222,12 @@ importers:
 
   packages/content/test-fixtures:
     dependencies:
+      '@saxonberg/content-arcana':
+        specifier: workspace:*
+        version: link:../arcana
+      '@saxonberg/content-energy':
+        specifier: workspace:*
+        version: link:../energy
       '@saxonberg/content-generic-objects':
         specifier: workspace:*
         version: link:../generic-objects

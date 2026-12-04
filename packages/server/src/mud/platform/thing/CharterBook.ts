@@ -10,12 +10,13 @@
  *   her.
  *
  * The charter itself is the SHIP's record (`Ship.charterTo`): the book
- * says only what it costs (`ratePerDay`, minor units per world's day,
+ * says only what it costs (`ratePerDay`, whole zorkmids per world's day,
  * grain — with a per-ship override in `rates`) and whose books the days
  * are paid into (`payTo`, a venue its house operates — the line's desk).
  * A fixture: fixed in place by the class.
  */
 
+import { BankingApi } from '../../api/banking';
 import Good from './Good';
 import type { CommandContributions } from '../../api/command';
 import type { FieldMeta } from '../../lib/mixin';
@@ -43,7 +44,7 @@ export default class CharterBook extends RelatingMixin(Good) {
 
   /** The ships it lets, by row path — empty: the ship it is aboard. */
   protected ships: string[] = [];
-  /** Minor units per world's day (grain). */
+  /** Whole zorkmids per world's day (grain; authored — {@link rateFor} converts). */
   protected ratePerDay = 0;
   /** Per-ship day rates, by row path, over `ratePerDay`. */
   protected rates: Record<string, number> = {};
@@ -107,10 +108,10 @@ export default class CharterBook extends RelatingMixin(Good) {
   public getPayTo(): string | null { return this.payTo; }
   public setPayTo(v: string | null): void { this.payTo = typeof v === 'string' && v !== '' ? v : null; }
 
-  /** The day rate it posts for `ship`. */
+  /** The day rate it posts for `ship`, in minor units. */
   public rateFor(ship: Ship): number {
     const path = ship.getTemplatePath() ?? '';
-    return this.rates[path] ?? this.ratePerDay;
+    return BankingApi.money(this.rates[path] ?? this.ratePerDay).minor;
   }
 
   /**

@@ -84,12 +84,12 @@ describe('Tariff.priceFor', () => {
       treatment: 'treatment',
     };
     // labourIndexed is false by default.
-    expect(t.priceFor('treatment')).toBe(12);
+    expect(t.priceFor('treatment')).toBe(1200); // 12 zorkmids, in hundredths
   });
 
   it('⭐ a labour-indexed tariff falls back to base with no acting customer', () => {
     // No execution-context author in a bare unit test → base.
     const t = tariff();
-    expect(t.priceFor('treatment')).toBe(12);
+    expect(t.priceFor('treatment')).toBe(1200);
   });
 });

@@ -257,6 +257,11 @@ describe("general-store content integrity", () => {
       // ⚠ Bounded props, never a faucet — a starting condition, not a
       // supply. What restocks it is the trade that makes it.
       { template: "/stuff/thing/items/dry-log", count: 2 },
+      // ⭐ The store's loads on its meter (power-utility W6): three shop
+      // lights of one row — one line, *the shop lights* — and a charger
+      // plugged in at the counter.
+      { template: "/world/terminus/general-store/thing/shop-light", count: 3 },
+      "/world/terminus/general-store/thing/charger",
     ]);
     // The troupe is declared, not derived: the NPCs ride `cast:`.
     expect(room.data?.cast).toEqual([
@@ -712,8 +717,17 @@ describe("general-store content integrity", () => {
   });
 
   it("no shelf good uses an off-allowlist (Stackable-risking) class", () => {
-    const goods = readdirSync(`${STORE_DIR}thing/`).filter((f) =>
-      f.endsWith(".yaml"),
+    // ⚠ The store's own fixtures (the shop lights, the counter's charger —
+    // power-utility W6) are props of the shop floor, not shelf goods.
+    const floorProps = new Set(
+      ((load(STORE_DIR, "shop-floor.yaml").data?.props ?? []) as Array<
+        string | { template: string }
+      >).map((p) => (typeof p === "string" ? p : p.template)),
+    );
+    const goods = readdirSync(`${STORE_DIR}thing/`).filter(
+      (f) =>
+        f.endsWith(".yaml") &&
+        !floorProps.has(`/world/terminus/general-store/thing/${f.replace(/\.yaml$/, "")}`),
     );
     expect(goods.length).toBeGreaterThan(0);
     for (const f of goods) {

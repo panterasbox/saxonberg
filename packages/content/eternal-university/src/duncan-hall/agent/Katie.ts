@@ -14,7 +14,8 @@
  *     (`duncan-hall/idea/college`, an Organization whose appointing
  *     authority is the hall's committee) — authored on its roster, so
  *     `provision`/`unprovision` authorize her as staff. She is NOT a member
- *     of the `duncan-hall` group that holds the title: a committee is
+ *     of the city's `terminus` group that holds the title (power-utility
+ *     D21): a committee is
  *     players only, and an NPC on one is doctrine 2 broken (economic
  *     bootstrap D8). A job, never a seat; conferred, never self-claimed.
  *   - Her master ring (legitimate master access to every pin-tumbler dorm

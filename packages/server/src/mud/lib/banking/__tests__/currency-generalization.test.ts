@@ -40,6 +40,7 @@ const TEST_RECORD: CurrencyRecord = {
   plural: "testcoins",
   issuer: "test-mint",
   governorOffice: "test-mint-governor",
+  minorPerUnit: 1,
   denominations: [
     { value: 10, massKg: 0.005, label: "chit" },
     { value: 1, massKg: 0.001 },

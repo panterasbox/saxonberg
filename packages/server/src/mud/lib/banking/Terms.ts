@@ -17,10 +17,12 @@
  * only a light cross-corpo wire fee is live; the rest are authored at zero
  * (built-but-permissive, the mechanism conserved and ready).
  *
- * All amounts are integer minor units.
+ * Every amount is AUTHORED in whole zorkmids (a posted fee); the getters
+ * answer in minor units — the one conversion, at the reader (D14).
  */
 
 import { GrammarApi } from "../../api/grammar";
+import { BankingApi } from "../../api/banking";
 
 /** The authored fee/minimum schedule shape (seed `data.terms`). */
 export interface TermsData {
@@ -79,22 +81,22 @@ export class Terms {
   }
 
   getMinBalance(): number {
-    return this.data.minBalance;
+    return BankingApi.money(this.data.minBalance).minor;
   }
   getOpeningFee(): number {
-    return this.data.openingFee;
+    return BankingApi.money(this.data.openingFee).minor;
   }
   getTransactionFee(): number {
-    return this.data.transactionFee;
+    return BankingApi.money(this.data.transactionFee).minor;
   }
   getWireFee(): number {
-    return this.data.wireFee;
+    return BankingApi.money(this.data.wireFee).minor;
   }
   getCrossCorpoFee(): number {
-    return this.data.crossCorpoFee;
+    return BankingApi.money(this.data.crossCorpoFee).minor;
   }
   getCardReissueFee(): number {
-    return this.data.cardReissueFee;
+    return BankingApi.money(this.data.cardReissueFee).minor;
   }
 
   /** The posted loan rate per game-year, or 0 — a counter with no rate does not lend. */
@@ -158,16 +160,16 @@ export class Terms {
   describe(): string {
     const lines: string[] = [];
     if (this.data.minBalance > 0)
-      lines.push(`Minimum balance: ${this.data.minBalance}`);
+      lines.push(`Minimum balance: ${BankingApi.money(this.data.minBalance).render()}`);
     if (this.data.openingFee > 0)
-      lines.push(`Opening: ${this.data.openingFee}`);
+      lines.push(`Opening: ${BankingApi.money(this.data.openingFee).render()}`);
     if (this.data.transactionFee > 0)
-      lines.push(`Per transaction: ${this.data.transactionFee}`);
-    if (this.data.wireFee > 0) lines.push(`Wire: ${this.data.wireFee}`);
+      lines.push(`Per transaction: ${BankingApi.money(this.data.transactionFee).render()}`);
+    if (this.data.wireFee > 0) lines.push(`Wire: ${BankingApi.money(this.data.wireFee).render()}`);
     if (this.data.crossCorpoFee > 0)
-      lines.push(`Cross-corpo wire: ${this.data.crossCorpoFee}`);
+      lines.push(`Cross-corpo wire: ${BankingApi.money(this.data.crossCorpoFee).render()}`);
     if (this.data.cardReissueFee > 0)
-      lines.push(`Card reissue: ${this.data.cardReissueFee}`);
+      lines.push(`Card reissue: ${BankingApi.money(this.data.cardReissueFee).render()}`);
     if (this.lends()) {
       lines.push(`Loans: ${this.describeLoanRate()}`);
       const share = this.describeRepaymentShare();

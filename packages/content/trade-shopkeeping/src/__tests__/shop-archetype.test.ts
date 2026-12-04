@@ -161,11 +161,11 @@ describe('⭐ a shop in a new locality is ROWS ONLY', () => {
     ContainmentApi.move(trinket as never, counter as never);
     expect(MixinApi.isPricedOffer(counter)).toBe(true);
     const offer = counter as unknown as {
-      setPrice(key: string, minor: number): void;
+      setPrice(key: string, units: number): void;
       priceFor(key: string): number | null;
     };
-    offer.setPrice('/test/shop/thing/trinket', 12);
-    expect(offer.priceFor('/test/shop/thing/trinket')).toBe(12);
+    offer.setPrice('/test/shop/thing/trinket', 12); // posted in whole zorkmids
+    expect(offer.priceFor('/test/shop/thing/trinket')).toBe(1200); // read in minor (D14)
     // The shelf-good resolve the `buy` verb runs.
     const stock = counter as unknown as {
       resolveBuy(k: string): Stuff | null;

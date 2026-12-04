@@ -197,6 +197,36 @@ the house's bank where its ledger has earned one; else the wage is
 and the proprietor is told why. `house book` lists the arrears; `house
 pnl` prints them. Nothing is paid into the red.
 
+## A power bill the account can't cover is arrears (power-utility, 2026-12)
+
+The fifth `contracts` instrument, kind **`arrears`** (`CONTRACT_KINDS`:
+`gig · loan · note · unclaimed · arrears`). When the midnight settle finds
+a holder's account short of the day's power bill, **nothing posts** and
+the whole bill is written as arrears — `ContractApi.writeArrears({
+debtorKey, creditorKey, origin, amountMinor, memo })`: issuer the debtor,
+holder the utility, `origin` the premises extent, `rung: note`. One open
+row per debtor × premises × utility, and each unpaid day adds to it (an
+`unpaid` contract event). `ContractApi.arrearsOwed(debtorKey, origin)`
+reads it; clearing is the existing `recordRepayment`, **whole**, at the
+next midnight the account can cover it (*Terminus Power: arrears paid for
+the general store* on the statement).
+
+It is deliberately **not a loan**: no rate, no security, no default
+horizon, and it is never a repayment share of inflow. What it does do:
+
+- it is **on the record a lender reads** — `instrumentsOf` returns it to
+  both parties (a person sees it on `wallet`, a house on `house book` /
+  `bank book`; the utility's operator under **Receivables:**, `arrears:
+  the general store, 2.06`);
+- it moves the premises into the **first** shedding class when the feeder
+  is short ([energy.md § Shedding](./energy.md));
+- `power` tells the holder what is owed and when it will be collected.
+
+⚠ **Never a disconnection, never the asset** (Law 2 rule 3, the owner's
+choice of *arrears + sheds first* over disconnection). The `contracts`
+collection is `reset: wipe`, so arrears go with the nightly reset, as
+loans do. This is the charge account's first row kind (credit-slate).
+
 ## The stocking rule — the NPC shop that keeps borrowing
 
 A `StockLine` with a `supplier` (a Business path) is **bought, never

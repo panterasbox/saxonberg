@@ -20,6 +20,7 @@ import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
+import { PowerMeter } from '../lib/PowerMeter';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 
@@ -108,6 +109,24 @@ describe('ColdStore / ColdRoom over the grid', () => {
     expect(typeof (room as unknown as { poweredTrajectory?: unknown }).poweredTrajectory).toBe('function');
   });
 
+  it('⭐ climateDuty (power-utility D5): 1 while past the setpoint, leak / capacity while holding', () => {
+    const f = makeFridge();
+    meter(f, true);
+    // 293 K inside, a 277 K dial: pulling down flat out.
+    expect(f.climateDuty()).toBe(1);
+    // Pull it to the dial: it holds, removing only what leaks in.
+    (f as unknown as { envelopeTemperatureK: number }).envelopeTemperatureK = 277;
+    const u = f.envelopeUWperK();
+    expect(u).toBeGreaterThan(0);
+    const duty = f.climateDuty();
+    expect(duty).toBeCloseTo((u * (293 - 277)) / 300, 6);
+    expect(duty).toBeGreaterThan(0);
+    expect(duty).toBeLessThan(1);
+    // A bigger compressor holds the same leak in less of its time.
+    f.setCoolingCapacityW(600);
+    expect(f.climateDuty()).toBeCloseTo(duty / 2, 6);
+  });
+
   it('powered: the interior pulls down toward the setpoint', () => {
     const f = makeFridge();
     meter(f, true);
@@ -137,5 +156,48 @@ describe('ColdStore / ColdRoom over the grid', () => {
     meter(f, true, WorldClockApi.getNow().rawValue());
     advance(24 * 3600);
     expect(f.envelopeTemperatureSync()!).toBeGreaterThan(cold + 3);
+  });
+
+  it('⭐ a shed mid-gap warms it too (D10): the grid hands back the book’s shed stretch', () => {
+    const f = makeFridge();
+    meter(f, true);
+    f.envelopeTemperatureSync();
+    advance(12 * 3600);
+    const cold = f.envelopeTemperatureSync()!;
+    expect(cold).toBeLessThan(283);
+    // The premises' book: shed whole from now, for the next day — dispatch
+    // wrote it; nobody observed the fridge meanwhile.
+    const book = new PowerMeter({ extent: '/world/t/store', lastS: 1 });
+    const shedAt = WorldClockApi.getNow().rawValue();
+    book.applyShed([], true, shedAt);
+    const seen: Array<[string | undefined, string | undefined]> = [];
+    const p = f as unknown as { _premises: string | null; _gridCatalogue: unknown };
+    p._premises = '/world/t/store';
+    p._gridCatalogue = {
+      energizedAtSync: () => true,
+      isShedSync: () => true,
+      poweredTrajectory: (
+        _node: string,
+        fromS: number,
+        toS: number,
+        premises?: string,
+        line?: string,
+      ): Piecewise => {
+        seen.push([premises, line]);
+        const dark = book.shedStretches(line ?? '', fromS, toS, toS);
+        if (dark.length === 0) return new Piecewise([{ fromS, toS, startValue: 1, target: 1, tau: 0 }]);
+        const [a] = dark[0]!;
+        return a <= fromS
+          ? new Piecewise([{ fromS, toS, startValue: 0, target: 0, tau: 0 }])
+          : new Piecewise([
+              { fromS, toS: a, startValue: 1, target: 1, tau: 0 },
+              { fromS: a, toS, startValue: 0, target: 0, tau: 0 },
+            ]);
+      },
+    };
+    advance(24 * 3600);
+    expect(f.envelopeTemperatureSync()!).toBeGreaterThan(cold + 3);
+    // It asked about its own premises and its own line.
+    expect(seen.some(([premises, line]) => premises === '/world/t/store' && line === f.meterLineKey())).toBe(true);
   });
 });

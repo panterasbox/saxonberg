@@ -109,6 +109,9 @@ data:
     # mechanism it did not know about, and the store's own standup test
     # is what said so.
     - /stuff/thing/brazier
+    # ⭐ Where the up-country line meets the Terminus main (power-utility
+    # D23) — the city's import, at the end of the yards.
+    - /world/terminus/goods-yards/thing/intertie
   details:
     doors:
       keywords: [doors, door, backs, entrances]

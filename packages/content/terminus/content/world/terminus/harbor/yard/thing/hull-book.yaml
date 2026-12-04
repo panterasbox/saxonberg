@@ -23,5 +23,5 @@ data:
   mass: 3
   quay: /world/terminus/harbor/yard/quay
   hulls:
-    - { slot: the near stocks, kind: /stuff/idea/Ship/smack, priceMinor: 5000 }
-    - { slot: the far stocks, kind: /stuff/idea/Ship/smack, priceMinor: 5000 }
+    - { slot: the near stocks, kind: /stuff/idea/Ship/smack, priceMinor: 500000 }
+    - { slot: the far stocks, kind: /stuff/idea/Ship/smack, priceMinor: 500000 }

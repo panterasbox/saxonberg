@@ -93,6 +93,7 @@ let counter: Stock;
 let supplierCounter: Stock;
 let keeper: Extra;
 let house: BusinessEntity;
+/** The house's till in WHOLE zorkmids (the mocked balance answers in minor). */
 let balance = 0;
 let typed: string[] = [];
 
@@ -151,7 +152,8 @@ async function dispatch(text: string): Promise<void> {
     const shelf = room.getContents().find((c): c is Stock => c instanceof Stock);
     const item = shelf?.resolveBuy(kw) ?? null;
     if (!shelf || !item) return;
-    const price = shelf.priceFor(item.getTemplatePath() ?? '') ?? 0;
+    // The fake till counts whole zorkmids; a price reads in minor (D14).
+    const price = (shelf.priceFor(item.getTemplatePath() ?? '') ?? 0) / 100;
     if (balance < price) return; // a refused buy leaves the good where it is
     // As `buy` does (owner, 2026-11-15): paid, then handed — `move` routes it.
     balance -= price;
@@ -288,7 +290,7 @@ beforeEach(async () => {
     [house] as never,
   );
   vi.spyOn(EmploymentApi, 'operatingAccountOf').mockResolvedValue('acct-house');
-  vi.spyOn(BankingApi, 'balanceOf').mockImplementation(() => Money.of(balance, 'zorkmid' as never));
+  vi.spyOn(BankingApi, 'balanceOf').mockImplementation(() => Money.of(balance * 100, 'zorkmid' as never));
   vi.spyOn(BankingApi, 'branchOf').mockReturnValue(bank as never);
 });
 

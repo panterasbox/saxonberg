@@ -466,7 +466,9 @@ async function order(
         funds ??= BankingApi.balanceOf(
           await EmploymentApi.operatingAccountOf(business),
         ).minor;
-        shortfall = Math.min(shortfall, Math.floor(funds / perUnit));
+        // `rewardPerUnit` and the typed reward are whole zorkmids; the
+        // house's funds are minor (D14).
+        shortfall = Math.min(shortfall, Math.floor(funds / BankingApi.money(perUnit).minor));
         if (shortfall <= 0) continue;
         reward = Math.ceil(shortfall * perUnit);
       }
@@ -478,7 +480,7 @@ async function order(
         `job post ${phrase} to ${opts.benchPath} for ${reward} ` +
           `--bounty --business --from ${fromPath}`,
       );
-      if (funds !== null) funds -= reward;
+      if (funds !== null) funds -= BankingApi.money(reward).minor;
       pending.add(key);
       budget -= 1;
     }

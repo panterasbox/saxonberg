@@ -477,7 +477,7 @@ describe("general-store standup (real seeds)", () => {
 
     // onCreate → reset cloned each line to par off the real templates.
     expect(counter.onHand(TORCH)).toBe(4); // authored par
-    expect(counter.priceFor(TORCH)).toBe(2); // authored price
+    expect(counter.priceFor(TORCH)).toBe(200); // authored price (2 zorkmids, read in minor)
     // A torch is on the shelf and resolvable by keyword (ready to buy).
     const torch = counter.resolveBuy("torch");
     expect(torch).not.toBeNull();
@@ -540,7 +540,7 @@ describe("general-store standup (real seeds)", () => {
     const small = counter.priceFor("/trade/ceramics/thing/plant-pot-small")!;
     const large = counter.priceFor("/trade/ceramics/thing/plant-pot-large")!;
     expect(large).toBeGreaterThan(small);
-    expect(large).toBeLessThan(20);
+    expect(large).toBeLessThan(2000); // 20 zorkmids, in minor
   });
 
   it("the furnishings line stocks to par, priced at the TOP of the ladder", async () => {

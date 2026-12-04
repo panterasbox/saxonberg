@@ -1,0 +1,11 @@
+# A pole on the testbed line at the lane (power-utility W5): where a drive
+# severs the line to put the clinic on its backup, and splices it back.
+# ⚠ TEST-ONLY.
+class: /system/energy/thing/LineAccess
+data:
+  shortDescription: utility pole
+  keywords: [pole, line, utility, wire]
+  longDescription: >-
+    A tarred timber pole carrying the testbed line overhead.
+  mass: 150
+  nodeRef: testbed-line:lane

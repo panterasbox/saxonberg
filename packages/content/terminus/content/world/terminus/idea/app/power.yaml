@@ -1,0 +1,9 @@
+# Terminus Power — the city utility's app (power-utility D15, re-planned by
+# owner ruling 2026-12-03: "app, works from anywhere, free from the
+# Exchange"). Installed on your line, it lends the `power` verb: your meter,
+# your posted order and demand response, read from anywhere — the premises
+# you stand in if it is yours, else the one you hold, `--at` for one of
+# several. A second utility's app is these two rows with its own key.
+class: /platform/idea/PowerApp
+data:
+  appName: Terminus Power
