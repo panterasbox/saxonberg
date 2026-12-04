@@ -100,11 +100,8 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
   /** Where its rain falls — resolved once, on the async path. */
   private _site: { locality: Locality | null; site: unknown } | null = null;
 
-  constructor() {
-    super();
-    // A store stands where it stands: a butt is not carried off full.
-    this.fixedInPlace = true;
-  }
+  // A store stands where it stands: a butt is not carried off full.
+  public override fixedInPlace = true;
 
   public getFillsFrom(): StoreFill {
     return this.fillsFrom;

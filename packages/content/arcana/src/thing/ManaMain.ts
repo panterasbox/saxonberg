@@ -44,10 +44,7 @@ export default class ManaMain extends ManaMainBase {
   /** Deliberately shut. Somebody can open it. */
   public closed: boolean = false;
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 
   public isSevered(): boolean {
     return this.severed;

@@ -117,14 +117,15 @@ export default class Vat extends VatBase {
     emptySince: { persistent: true, runtimeState: true, clock: 's' },
   };
 
+  public override interiorBulk = true;
+  public override category = 'vat'; // the vessel KIND; rows depart (carboy, cask)
+
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body — the
     // Bottle precedent). A row's `data:` overrides any of these through
     // the hydrator: a carboy authors a smaller capacity, a conditioning
     // cask its own closure.
-    this.interiorBulk = true;
-    this.category = 'vat'; // the vessel KIND; rows depart (carboy, cask)
     this.setInteriorCapacity(Quantity.of(100, 'L'));
     this.setClosure('liquidTight');
     this.setKeywords(['vat']);

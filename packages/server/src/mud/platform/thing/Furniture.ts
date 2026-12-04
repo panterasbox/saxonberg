@@ -56,13 +56,10 @@ const FurnitureBase = SoilableMixin(
 );
 
 export default class Furniture extends FurnitureBase {
-  constructor() {
-    super();
-    // ⭐ Fixed in place. A stool, a bed, a tub, an armchair: furniture.
-    // You rearrange it with `place`; you do not pocket it. A live drive
-    // walked out of Dave's Bar carrying four bar stools.
-    this.fixedInPlace = true;
-  }
+  // ⭐ Fixed in place. A stool, a bed, a tub, an armchair: furniture.
+  // You rearrange it with `place`; you do not pocket it. A live drive
+  // walked out of Dave's Bar carrying four bar stools.
+  public override fixedInPlace = true;
 
   /**
    * ⭐ A seat rests you as well as its WORST part does (assembly D8,

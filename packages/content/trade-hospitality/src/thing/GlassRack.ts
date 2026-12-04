@@ -23,10 +23,7 @@ import { StagedMixin } from '@saxonberg/server/mud/lib/stuff/Staged';
 const GlassRackBase = StagedMixin(ContainerMixin(Good));
 
 export default class GlassRack extends GlassRackBase {
-  constructor() {
-    super();
-    // ⭐ Fixed in place. The rack is built in; the glasses IN it are
-    // what you take.
-    this.fixedInPlace = true;
-  }
+  // ⭐ Fixed in place. The rack is built in; the glasses IN it are
+  // what you take.
+  public override fixedInPlace = true;
 }

@@ -35,8 +35,5 @@ const FittingBase = PlacingMixin(Good);
 export default class Fitting extends FittingBase {
   static fieldMeta: FieldMeta = {};
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 }

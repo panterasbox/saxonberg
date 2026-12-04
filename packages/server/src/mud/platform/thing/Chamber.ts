@@ -43,8 +43,5 @@ const ChamberBase = AtmosphericMixin(ContainerMixin(ThingBase));
 export default class Chamber extends ChamberBase {
   static fieldMeta: FieldMeta = {};
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 }

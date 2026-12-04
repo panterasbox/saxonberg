@@ -20,10 +20,7 @@ import type { FieldMeta } from '../../lib/mixin';
 export default class Flagstaff extends PlacingMixin(Good) {
   static fieldMeta: FieldMeta = {};
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 
   /** The flag flying from it, or `null`. */
   public flying(): Flag | null {

@@ -29,11 +29,12 @@ import Vat from '@saxonberg/server/mud/platform/thing/Vat';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
 export default class RettingPit extends Vat {
+  public override category = 'retting-pit';
+
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body — the
     // `Vat` / `Bottle` precedent). A row's `data:` overrides any of them.
-    this.category = 'retting-pit';
     this.setInteriorCapacity(Quantity.of(400, 'L'));
     /*
      * ⚠⚠ `liquidTight`, NOT `open` — and the distinction cost this

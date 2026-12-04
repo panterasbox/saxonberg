@@ -15,12 +15,13 @@ import Flask from '@saxonberg/server/mud/platform/thing/Flask';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
 export default class IceBin extends Flask {
+  // ⭐ Fixed in place. Set under the lip where the bartender works;
+  // the ice is what you take, not the bin.
+  public override fixedInPlace = true;
+  public override interiorBulk = true;
+
   constructor() {
     super();
-    // ⭐ Fixed in place. Set under the lip where the bartender works;
-    // the ice is what you take, not the bin.
-    this.fixedInPlace = true;
-    (this as unknown as { interiorBulk: boolean }).interiorBulk = true;
     this.setInteriorCapacity(Quantity.of(30, 'L'));
     this.setBarrier('vacuum');
     this.setKeywords(['bin', 'ice-bin', 'ice']);

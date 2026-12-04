@@ -39,12 +39,13 @@ const PackageBase = VesselKindMixin(
 );
 
 export default class Package extends PackageBase {
+  public override interiorBulk = true;
+
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body — the
     // arcana `Potion` precedent). A row's `data:` overrides any of these
     // through the hydrator exactly as on a bare GradedReceptacle.
-    this.interiorBulk = true;
     this.setInteriorCapacity(Quantity.of(0.75, 'L'));
     this.setClosure('liquidTight');
     this.setKeywords(['bottle']);

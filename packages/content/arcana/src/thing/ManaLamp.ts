@@ -67,9 +67,10 @@ export default class ManaLamp extends ManaLampBase {
   /** What holding the light up costs, in τ per game-hour. */
   public drawPerHourTau: number = 2;
 
+  public override fixedInPlace = true;
+
   constructor() {
     super();
-    this.fixedInPlace = true;
     this.setDrawMode('impulse');
     // A lamp has no working to lapse: it is either lit or it is not.
     this.setArmingFloorTau(0);

@@ -18,11 +18,12 @@ import { ToolMixin } from '@saxonberg/server/mud/lib/craft/Tool';
 const TapBase = PlacingMixin(ToolMixin(Thing));
 
 export default class Tap extends TapBase {
+  // ⭐ Fixed in place. Plumbed to the cellar: what comes out of it is
+  // yours, the tap is not.
+  public override fixedInPlace = true;
+
   constructor() {
     super();
-    // ⭐ Fixed in place. Plumbed to the cellar: what comes out of it is
-    // yours, the tap is not.
-    this.fixedInPlace = true;
     this.capabilities = ['tap'];
     this.setKeywords(['tap', 'taps', 'beer-tap']);
     this.setPrimaryKeyword('tap');

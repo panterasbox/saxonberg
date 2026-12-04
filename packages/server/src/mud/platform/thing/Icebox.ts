@@ -55,8 +55,5 @@ const IceboxBase = CoolboxMixin(
 export default class Icebox extends IceboxBase {
   static fieldMeta: FieldMeta = {};
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 }

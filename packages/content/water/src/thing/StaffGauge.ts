@@ -20,10 +20,7 @@ export default class StaffGauge extends Thing {
   /** The reach it stands in — a citation like `delight:flats`. */
   protected reachRef = '';
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 
   public getReachRef(): string {
     return this.reachRef;

@@ -24,13 +24,14 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
 
 export default class Potion extends Receptacle {
+  public override interiorBulk = true;
+
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body): the
     // material by path — the singleton need not be resident yet — and
     // the interior through its own setters. A row's `data:` overrides
     // any of these through the hydrator exactly as on a bare Receptacle.
-    this.interiorBulk = true;
     this.setInteriorCapacity(Quantity.of(0.25, 'L'));
     this.setKeywords(['flask', 'vial', 'potion', 'draught']);
     this.setPrimaryKeyword('potion');

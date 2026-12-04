@@ -205,15 +205,16 @@ export default class WaterFixture
   /** The share of a full draw this outlet gets from its supply (D6). */
   private _share = 1;
 
+  // ⭐ Plumbed in. A live drive walked out of Dave's Bar carrying the
+  // wash basin — 30 kg is well inside a person's lift, so encumbrance
+  // was never going to stop it, and nothing else did either. What
+  // stops you is that it is connected to the water, which is exactly
+  // what `fixedInPlace` says: no agent pockets it, while a remodel or
+  // a `place` still moves it.
+  public override fixedInPlace = true;
+
   constructor() {
     super();
-    // ⭐ Plumbed in. A live drive walked out of Dave's Bar carrying the
-    // wash basin — 30 kg is well inside a person's lift, so encumbrance
-    // was never going to stop it, and nothing else did either. What
-    // stops you is that it is connected to the water, which is exactly
-    // what `fixedInPlace` says: no agent pockets it, while a remodel or
-    // a `place` still moves it.
-    this.fixedInPlace = true;
     // Its valve stands open until somebody shuts it.
     this.setOn(true);
   }

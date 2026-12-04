@@ -52,10 +52,7 @@ export default class RegisterBook extends MarkedMixin(Good) {
   /** What the book is, in words, for its head (`the register of ships of the City of Terminus`); `''` = read off the prefix. */
   protected registerTitle = '';
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 
   public getRegisterPrefix(): string {
     return this.registerPrefix;

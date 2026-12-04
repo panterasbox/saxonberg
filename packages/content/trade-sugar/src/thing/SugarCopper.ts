@@ -106,9 +106,10 @@ export default class SugarCopper extends ContainerMixin(Vat) {
     peers: VERBS,
   };
 
+  public override category = 'copper';
+
   constructor() {
     super();
-    this.category = 'copper';
     this.setInteriorCapacity(Quantity.of(120, 'L'));
     this.setClosure('liquidTight');
   }

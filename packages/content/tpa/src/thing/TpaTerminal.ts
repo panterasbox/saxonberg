@@ -168,13 +168,14 @@ export default class TpaTerminal extends TpaTerminalBase {
     this.bornWithCell = typeof v === "string" ? v : "";
   }
 
+  // A brass pillar: nobody walks off with it. Narrow by design — the
+  // TPA re-seating it, or an author moving the whole gate, still works.
+  public override fixedInPlace = true;
+
   constructor() {
     super();
     this.pairing = "open";
     this.shows = ["prose"];
-    // A brass pillar: nobody walks off with it. Narrow by design — the
-    // TPA re-seating it, or an author moving the whole gate, still works.
-    this.fixedInPlace = true;
     // An impulse device: it draws per ride off a stored charge.
     this.setDrawMode("impulse");
     this.setStaticSlots([

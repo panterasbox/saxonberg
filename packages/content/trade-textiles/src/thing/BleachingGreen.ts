@@ -27,9 +27,10 @@ import Vat from '@saxonberg/server/mud/platform/thing/Vat';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
 export default class BleachingGreen extends Vat {
+  public override category = 'bleaching-green';
+
   constructor() {
     super();
-    this.category = 'bleaching-green';
     this.setInteriorCapacity(Quantity.of(200, 'L'));
     /*
      * ⚠⚠ `liquidTight`, NOT `open` — and the distinction cost this

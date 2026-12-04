@@ -59,11 +59,8 @@ export default class BilgeWell extends BilgeWellBase implements LiftSource, Pump
     peers: ['platform/cmd/device/pump.yaml'],
   };
 
-  constructor() {
-    super();
-    // Part of her. Nobody walks off with it.
-    this.fixedInPlace = true;
-  }
+  // Part of her. Nobody walks off with it.
+  public override fixedInPlace = true;
 
   /** ⭐ The ship this well is in, or `null` — her warren's, else her rooms' attachment. */
   public shipOf(): Ship | null {

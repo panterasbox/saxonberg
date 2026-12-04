@@ -25,10 +25,7 @@ export default class ObservationWell extends Thing {
   /** The elevation of its collar, m ASL — the tape is read down from here. `-1` = its room's. */
   protected collarM = -1;
 
-  constructor() {
-    super();
-    this.fixedInPlace = true;
-  }
+  public override fixedInPlace = true;
 
   public getAquifer(): string {
     return this.aquifer;
