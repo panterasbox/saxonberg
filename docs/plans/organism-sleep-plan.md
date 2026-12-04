@@ -941,6 +941,24 @@ Two fixes landed first (`f13c5fdbb8`), each pinned by a unit test that fails wit
 - ⚠ Left as found (master's cost, not this build's): each slice's `restorePlasma` reads `bloodVolume`, which runs
   `reconcileConditions` (and `noticeGripLost`) — ~0.8 ms a slice in the unit bench, now the largest per-slice term.
 
+**Run 22 (fresh database, 2026-12-04, at `366caa90b7`): all three drives together — 44 of 47.** organism-sleep
+**17 of 18**; sleep **19 of 20** (step 3 only — master's *"needs your eyes"*, pre-existing); cast-in-winter **8 of 9**
+(step 6 only, pre-existing). Wall time 2825 s. The new miss was organism-sleep **step 15** (*thirst still wins*): the
+porter, staged at 15 of 100 hydration and tired to 60, had not drunk within the step's 120 s. **Run 23** (fresh
+database, organism-sleep alone, same commit): **18 of 18**, step 15 in 33 s. The fix touches no person's path (a
+`Character` is not a self-sleeper: the read gate, the wake's re-arm and the alarm's flip are all behind
+`sleepsOfItself()`; `tire` zeroes an awake body's alarm, which a person never holds), so step 15 reads as the beat
+timing under three files' load that W3's notes already name for it. Not fixed; watch it at the next full run.
+The fix that landed first (`366caa90b7`, walk station 5):
+- *A woken animal lies down again at its alarm, never at a read* (D4, D5). A read integrates the stock but does
+  not lay an awake self-sleeper down before its armed alarm (`sleepAlarmDue`); with none armed (unwatched) the read
+  settles, as D5's arrival read does. Woken for any reason, a self-sleeper re-arms per D5 (the bout's end is void);
+  the alarm firing awake is the flip whatever the clock's grain reads. ⚠ `testharness tire` zeroes an awake body's
+  alarm, because the alarm was foretold from the level the staging replaces; without that every *tire, then asleep
+  within a beat* step would wait out a stale alarm. Pinned: woken then read at once stays awake, the alarm passing
+  still due beds it down in its straw; R3's placement test now runs watched as well as unwatched.
+- The walk's placement change (`5f53921929`) broke no drive step.
+
 ### Walk record
 
 **Walk 1 (fresh database, 2026-12-04, at `5f53921929`): 3 of 5 stations.** `e2e/tests/organism-sleep-walk.spec.ts`,
@@ -981,3 +999,10 @@ Also seen, not this build's: the bond line reads *"it stands to be handled and m
 off as you look at it."* (no stop between, and *moves off* of a sleeper); both dogs report `stage: newborn`, 1.4 kg,
 for an old collie; the "You" row reads *walking* while sneaking. Screenshots:
 `/tmp/claude-1000/-home-bobalu-play-saxonberg-build-3/b6d6882b-453c-41c4-81bc-b92c5578569e/scratchpad/walk/shots/`.
+
+**Walk 2 (fresh database, 2026-12-04, at `366caa90b7`): 4 of 5 stations.** Same recipe (server `:2030`, vite `:5193`,
+`E2E_CLIENT_URL`/`E2E_SERVER_URL` set, `--retries=0`). 1 ✅ · 2 ❌ (soft; the very-dim yard lists nobody, the
+light question left for the owner, unchanged) · 3 ✅ *They are asleep … Now: asleep on a heap of straw bedding* · 4 ✅
+*someone wakes.* · **5 ✅** *Now: lying on a heap of straw bedding* — awake, still in her straw, no *asleep*, at the
+look 1.5 s after the wake. Station 5's fix is `366caa90b7` (see run 22). Screenshots:
+`/tmp/claude-1000/-home-bobalu-play-saxonberg-build-3/b6d6882b-453c-41c4-81bc-b92c5578569e/scratchpad/walk2/`.
