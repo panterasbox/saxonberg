@@ -617,8 +617,10 @@ suite('organism sleep — every body that sleeps, on its kind’s rhythm', () =>
     log('15 hydration', `${before} of ${cap}`);
     await tire(who, 60);
     // Drowsy (wanted) against parched (pressing): he goes for the cistern first.
+    // ⚠ An unwatched NPC deliberates about once every two real minutes, so the
+    // wait spans two of his turns — 120 s could close before his first.
     expect(
-      await until(async () => (await ev<number>(`${byPath(who)}.reserves['hydration'].currentValue`)) > before + 1, 120_000),
+      await until(async () => (await ev<number>(`${byPath(who)}.reserves['hydration'].currentValue`)) > before + 1, 300_000),
     ).toBe(true);
     expect(await asleep(who)).toBe(false);
   }, 600_000);
