@@ -904,9 +904,9 @@ export class TestHooks {
   ): Promise<string> {
     TestHooks.#assertTestMode('handCharacter');
     return ExecutionContextApi.runRoot(TestHooks, 'handCharacter', async () => {
-      // ⭐ A template path names a live NPC (organism-sleep): a drive that
-      // jumps a fortnight to watch the cast sleep feeds the cast it watches,
-      // as it feeds its players — a jump outruns any body's own meals.
+      // ⭐ A template path names a live NPC (organism-sleep): a drive hands a
+      // thing to a member of the cast it watches, by its row, exactly as it
+      // hands one to a player by name.
       const avatar = handle.startsWith('/') ? StuffApi.findByTemplatePath(handle) : PlayerApi.findAvatarByName(handle);
       if (!avatar) throw new Error(`no resident character named '${handle}'`);
       const body = avatar as unknown as Stuff;

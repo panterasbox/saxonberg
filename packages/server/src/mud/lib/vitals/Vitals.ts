@@ -68,7 +68,7 @@ import { Seeded } from '../Seeded';
 import { METABOLIC_DEFAULTS } from '../metabolism/Metabolic';
 import type { MarkupAugmenter } from '../../api/mml';
 import { AppApi } from '../../api/app';
-import { SleepHabit, type SleepStimulus } from '../creature/SleepHabit';
+import { SleepHabit, type SleepStimulus } from '../sleep/SleepHabit';
 import { VOCAL_DB } from '../message/Vocal';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Charge } from '../magic/Charge';
@@ -964,10 +964,11 @@ export interface Vitals {
   isSleeping(): boolean;
   /** Does this body's species sleep at all (`Species.sleeps`, default true)? */
   doesSleep(): boolean;
-  /** Fall asleep where you are — refused standing, mounted, already asleep,
-   * or by a body that does not sleep. Changes no posture. */
   /** ⭐ Does this body's kind sleep on its feet (organism-sleep D11)? */
   sleepsStanding(): boolean;
+  /** Fall asleep where you are — refused standing (unless its kind sleeps
+   * on its feet), mounted, already asleep, or by a body that does not
+   * sleep. Changes no posture. */
   fallAsleep(): SleepAnswer;
   /** Wake — yourself, shaken by `by`, by your name, by harm, or at a
    * return. Relieves every affliction declaring `sleep`, and narrates. */

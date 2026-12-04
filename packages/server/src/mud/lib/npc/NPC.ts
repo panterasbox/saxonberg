@@ -752,7 +752,16 @@ export class NPC extends NPCBase {
     // ⭐ Where one of its own routines calls it now (organism-sleep D15):
     // a regular's night window at the place it sleeps.
     const called = this.calledToAt(WorldClockApi.getNow().rawValue());
-    if (called) add(standing(called) ?? (await StuffApi.singleton<Stuff>(called).catch(() => null)));
+    if (called) {
+      add(
+        standing(called) ??
+          (await StuffApi.singleton<Stuff>(called).catch((err: unknown) => {
+            // Skipped, and said: a routine naming a place that will not stand.
+            console.warn(`NPC: the place '${called}' a routine calls it to did not stand:`, err);
+            return null;
+          })),
+      );
+    }
     const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
     const town = here ? await AddressApi.resolveLocalityFor(here) : null;
     for (const path of town?.getCommons() ?? []) {

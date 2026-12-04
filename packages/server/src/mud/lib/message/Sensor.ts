@@ -28,7 +28,7 @@ import { EventApi } from '../../api/event';
 import { MessageApi } from '../../api/message';
 import { CommReceivedEvent } from '../events/CommReceivedEvent';
 import { MixinApi } from '../../api/mixin';
-import type { SleepStimulus } from '../creature/SleepHabit';
+import type { SleepStimulus } from '../sleep/SleepHabit';
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from './Aether';
 
 /**
@@ -102,6 +102,8 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
           if (!aether) {
             // The body decides what wakes it (organism-sleep D9): a sound's
             // level and words, an arrival's pace. A waking frame passes.
+            // The level is what reached THIS hearer — the cross-room walk
+            // stamps each frame's arrival (`Scene.toAudible`).
             const meta = frame.meta;
             const text = (frame.payload as { text?: unknown } | undefined)?.text;
             const stimulus: SleepStimulus = {};

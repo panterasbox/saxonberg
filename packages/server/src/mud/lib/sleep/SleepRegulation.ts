@@ -38,11 +38,12 @@ import type { Exerting, SleepinessBand } from '../exertion/Exerting';
 import type { ThermalRegulation } from '../thermal/ThermalRegulation';
 import type { MetabolicMixin } from '../metabolism/Metabolic';
 import { Reserve, SLEEP_RESERVE_KEY } from '../reserve/Reserved';
-import { SHIPPED_SLEEP_DIALS, type SleepDials, type SleepHabit } from '../creature/SleepHabit';
+import { SHIPPED_SLEEP_DIALS, type SleepDials, type SleepHabit } from './SleepHabit';
 import Line from '../spatial/Line';
 import { Postures } from '../slot/Postured';
 import { POSTURE_REST_BASE } from '../character/Posed';
 import { Quantity } from '../quantity';
+import { DefaultCalendar } from '../time/DefaultCalendar';
 import { TemplatePaths } from '../paths';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
@@ -59,13 +60,16 @@ function dial(key: string, fallback: number): number {
     const n = Number.parseFloat(raw);
     return Number.isFinite(n) ? n : fallback;
   } catch {
+    // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
     return fallback;
   }
 }
 
-/** The calendar hour (0–24) of game second `s` — the shipped read (D7). */
+/** The calendar hour (0–24, fractional) of game second `s` — the calendar's
+ * own read (D7), as `NPC.onWatch` and `frequents` take it. */
 function hourOfDay(s: number): number {
-  return (((s % 86_400) + 86_400) % 86_400) / 3600;
+  const d = DefaultCalendar.singleton().decompose(Quantity.of(s, 's'));
+  return d.hour + d.minute / 60 + d.second / 3600;
 }
 
 /**
@@ -126,7 +130,10 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
      * give a record saved before organism-sleep the reserve, and arm the
      * alarm.
      *
-     * @hook Chain `super.onRestored()` first.
+     * @hook The innermost `onRestored` on its host: no layer inside it
+     *   declares one (its base is a body, not a `Persistable`), so it chains
+     *   nothing — a guarded probe for an inner one would be duck typing. A
+     *   layer outside it (`Creature`) chains `super.onRestored()`.
      */
     public async onRestored(): Promise<void> {
       await this.ensureSpecies();

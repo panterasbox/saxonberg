@@ -37,7 +37,7 @@ import { Faculty } from '../../../lib/magic/Faculty';
 import type { NaturalAttackSpec } from '../../../lib/combat/NaturalAttack';
 import { NaturalAttack } from '../../../lib/combat/NaturalAttack';
 import type { FieldMeta } from '../../../lib/mixin';
-import { SleepHabit, SLEEP_DEPTHS, type SleepDepth } from '../../../lib/creature/SleepHabit';
+import { SleepHabit, SLEEP_DEPTHS, type SleepDepth } from '../../../lib/sleep/SleepHabit';
 import type { Season } from '../../../lib/time/CelestialProfile';
 import { ConditionApi } from '../../../api/condition';
 import { SpeciesApi } from '../../../api/species';
@@ -989,10 +989,11 @@ export default class Species extends SingletonMixin(
   /**
    * ⭐ **How this kind sleeps** (organism-sleep D3, D21) — hours a day,
    * hours a bout, whether on its feet, how deeply, and the words of what
-   * it beds down in. Defaults are the person's (8 · 8 · lying · `light`);
-   * the class defaults live on the abstract kind rows
-   * (`/stuff/idea/species/kind/*`) that animal rows extend. Read through
-   * {@link getSleepHabit}.
+   * it beds down in. The code defaults are 8 · 8 · lying · `light`, and
+   * `light` is an animal's depth: a person is `deep`, stated once on the
+   * `hominid` kind row (D8). Each class's own values live on the abstract
+   * kind rows (`/stuff/idea/species/kind/*`) that species rows extend. Read
+   * through {@link getSleepHabit}.
    */
   protected sleepNeed: number = 8;
   protected sleepBout: number = 8;
@@ -1367,6 +1368,22 @@ export default class Species extends SingletonMixin(
    * when the species does not sleep. Throws on an inconsistent row (a
    * bout longer than the need) rather than reading a wrong habit.
    */
+  /**
+   * @hook ⭐ A row's sleep must be one a body can live (organism-sleep
+   * finalize): a bout no longer than the day's need — the cross-field rule
+   * neither setter can see, since `extends:` may hand a row one half. A bad
+   * row refuses here, at hydrate, never on every later read of a body.
+   */
+  public override async onCreate(context?: unknown): Promise<void> {
+    await super.onCreate(context);
+    if (this.sleeps && !(this.sleepBout <= this.sleepNeed)) {
+      throw new Error(
+        `Species '${this.getTemplatePath() ?? this.stuffId}': sleepBout ${this.sleepBout} is longer than ` +
+          `sleepNeed ${this.sleepNeed} — a bout is at most the hours a day the kind needs`,
+      );
+    }
+  }
+
   public getSleepHabit(): SleepHabit | null {
     if (this._sleepHabit === undefined) {
       this._sleepHabit = this.sleeps

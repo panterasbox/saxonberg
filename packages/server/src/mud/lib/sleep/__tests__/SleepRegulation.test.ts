@@ -26,7 +26,7 @@ import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
 import { TemplatePaths } from '../../paths';
 import { Postures } from '../../slot/Postured';
-import { SHIPPED_SLEEP_DIALS } from '../../creature/SleepHabit';
+import { SHIPPED_SLEEP_DIALS } from '../SleepHabit';
 import Chair from '../../../platform/thing/Chair';
 import { Idea } from '../../stuff/Idea';
 import { ContainerMixin } from '../../spatial/Container';

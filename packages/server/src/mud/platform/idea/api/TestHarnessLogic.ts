@@ -231,14 +231,15 @@ export interface GravityReport {
   readonly now: number;
 }
 
-/** What `testharness soil` did (sleep D17). */
-/** What `tire` left (organism-sleep D19). */
+/** What `testharness tire` left (organism-sleep D19): the body, its sleep
+ * level, and whether it fell asleep on the reconcile. */
 export interface TireReport {
   readonly body: string;
   readonly sleepPct: number;
   readonly asleep: boolean;
 }
 
+/** What `testharness soil` did (sleep D17). */
 export interface SoilReport {
   readonly thing: string;
   readonly kind: string;

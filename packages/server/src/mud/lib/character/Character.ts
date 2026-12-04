@@ -330,14 +330,6 @@ export abstract class Character extends CharacterBase {
     if (MixinApi.isExerting(this)) this.exertExchange();
   }
 
-  /**
-   * Constructor.
-   * Subclasses should call super() and then initialize.
-   */
-  constructor() {
-    super();
-  }
-
   // ---------- ⭐ sleep — pressure and the night (sleep D7, D11; owner 2026-11-30) ----------
 
   /**
