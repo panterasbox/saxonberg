@@ -18,10 +18,11 @@
  * tripwire / trapped-chest / electrified-floor) lands as **descriptor
  * fields + one {@link HazardDelivery} value-object** — no per-kind
  * subclass; a "kind" is just a field combination on the authored
- * {@link Trap} (or a `Location` / `Exit` / `Container` composing this).
+ * `Hazard` (`platform/thing/Hazard`, or a `Location` / `Exit` /
+ * `Container` composing this).
  *
  * The concealment axis (how hard the trap is to notice, gated per-viewer
- * by `PerceptionApi`) rides `ConcealableMixin` (a `Trap` composes both).
+ * by `PerceptionApi`) rides `ConcealableMixin` (a `Hazard` composes both).
  *
  * See docs/subsystems/concealment.md.
  */

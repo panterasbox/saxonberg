@@ -3,7 +3,8 @@
 # out away from home (absent-body-slate: *no bedroll exists, which gives it
 # demand from nothing*).
 #
-# A `FoldingChair` row, not a class: `FoldingChair` is Chair + Foldable, and
+# A `FoldingFurniture` row, not a class: `FoldingFurniture` is Furniture +
+# Foldable, and
 # a folded host refuses its posture slot (`Slotted.canOccupy`), so `unfold`
 # and `lie` compose with no verb knowing about the other. It is sold ROLLED
 # (`folded: true`) and is NOT fixed in place (`fixedInPlace: false` lands

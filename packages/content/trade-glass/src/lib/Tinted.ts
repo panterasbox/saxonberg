@@ -18,7 +18,7 @@
  * The mixin reads `fractionOf(...)`, so its host composes `AlloyedMixin`.
  * Its composers (`GlassBottle`, `GlassSheet`) are all glass by construction —
  * which is exactly why it is a pack `lib/` mixin and NOT on the kernel
- * `Vessel`/`Bottle`: a clay pot or a steel flask would need an "is it
+ * `Vessel`/`Package`: a clay pot or a steel flask would need an "is it
  * glass?" guard, and a guard that re-narrows the host set is the tell
  * that the host is wrong.
  *

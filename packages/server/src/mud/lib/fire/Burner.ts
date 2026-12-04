@@ -1428,7 +1428,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      *    burns clean and dim (`cleanFloor`).
      *
      * ⚠ The other three lit-gates in the tree stay where they are:
-     * `PortableLight`/`SconceLamp` is a switch and `ElectricLight` is a
+     * `ColdLight`/`SconceLamp` is a switch and `ElectricLight` is a
      * feeder. Folding them in here would be a mixin on the wrong host —
      * a glowcap jar is a fungus, not a fire.
      */

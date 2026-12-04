@@ -2,7 +2,7 @@
  * Still — the distiller's station, and ⭐⭐ **the first thing in the tree
  * that is both a furnace and a vessel.**
  *
- * It was the furnace family's composition alone (`Kiln`/`Forge`'s stack —
+ * It was the furnace family's composition alone (`Firebox`'s stack —
  * a `BurnerMixin` appliance holding a steady heat, lit with `light`) plus
  * the `still` crafting capability. That was honest as far as it went and
  * it could not run: a pot still is a pot with a fire under it, and this

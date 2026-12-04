@@ -18,7 +18,7 @@
  * | `Haulable` | the hitch coupling, and `draftFactor`-attenuated draft load on the team rather than the full cargo weight |
  * | `Bulkable` | continuous matter — grain, ore, water — in slots, because half of freight is not countable |
  *
- * ⭐ Variety is **data, not subclassing**, per the shipped `Handcart`
+ * ⭐ Variety is **data, not subclassing**, per the shipped `Cart`
  * note: a heavy wagon, a light barrow and a dragged sledge differ in
  * `mass` and `draftFactor` and in nothing else. The sledge's high
  * `draftFactor` is the second-variant probe, answered in a row.

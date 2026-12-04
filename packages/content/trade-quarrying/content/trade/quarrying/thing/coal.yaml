@@ -1,7 +1,7 @@
 # Coal — ⭐ **a domestic fuel, and a warning about iron.**
 #
-# ⚠⚠ **It is a `Firewood`, not a `Lump`**, and that is the whole point: a
-# `Firewood` is `Combustible(Thermal(Reserved(Thing)))`, so coal **lights**
+# ⚠⚠ **It is a `Fuel`, not a `Lump`**, and that is the whole point: a
+# `Fuel` is `Combustible` over `Thermal` and `Reserved`, so coal **lights**
 # (`light coal`), it holds a fuel reserve that burns down, and it drops into
 # every `category: fuel` recipe slot in the game. The material does the rest
 # of the work: `fuel` gets it into the slot, `carbon` passes the charcoal

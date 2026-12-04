@@ -1,7 +1,7 @@
 # A cask of lamp oil — the fuel trade's product for the street-lighting
 # market, and the good a town's public-works department buys and burns.
 #
-# A `Bottle` preset (the stock vessel a floor product is a row over) filled
+# A `Package` preset (the stock vessel a floor product is a row over) filled
 # with 40 L of lamp oil. `CategoryMeasure` tallies its litres by the
 # `lamp-oil` tag, which is what a `supply` gig's condition counts and what
 # `FuelStore` drains a street-night at a time.

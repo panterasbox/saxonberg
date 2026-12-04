@@ -12,8 +12,8 @@
  * envelope build does not break it to get a feature. It adds a
  * different KIND of object, and the difference is carried by
  * composition rather than by any code asking what something is:
- * `Hearth` and `Campfire` compose {@link SpaceHeatingMixin}; `Forge`,
- * `Oven` and `Kiln` do not, and the envelope narrows a room's contents
+ * `Hearth` and `Campfire` compose {@link SpaceHeatingMixin}; `Firebox`
+ * (the forge) and `Oven` (the bread oven, the kiln) do not, and the envelope narrows a room's contents
  * with `MixinApi.isSpaceHeating` without ever naming a class.
  *
  * Composition: `SpaceHeating` over a {@link Hob} (a flued fire you set a

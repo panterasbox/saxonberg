@@ -11,7 +11,7 @@
  * Sizes and shapes are authored DATA: a carboy is a small vat row, a
  * conditioning bottle/cask is a row over this same class with a
  * `sealedOnly` profile (sparkling wine, real ale — P5/P9). No second
- * mechanism, no mixin on `Bottle`.
+ * mechanism, no mixin on `Package`.
  *
  * The seal verbs are the shipped `open`/`close` (Sealable — the vat's
  * bung); racking is `pour`; bottling is `fill`. Zero new verbs (P4):
@@ -123,7 +123,7 @@ export default class Vat extends VatBase {
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body — the
-    // Bottle precedent). A row's `data:` overrides any of these through
+    // Package precedent). A row's `data:` overrides any of these through
     // the hydrator: a carboy authors a smaller capacity, a conditioning
     // cask its own closure.
     this.setInteriorCapacity(Quantity.of(100, 'L'));

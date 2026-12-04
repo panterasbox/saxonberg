@@ -360,7 +360,7 @@ data:
     # sale and consignment rides chattel — so stocking a hearth would sell
     # somebody a thing they cannot own. They are PROPPED instead (the
     # goods yard and the depot hut), which is how every other `Hearth` and
-    # `Forge` in the realm already stands, including the one on this
+    # forge (`Firebox`) in the realm already stands, including the one on this
     # shop's own floor. ⭐ The sweep's rule — *if a player would plausibly
     # own one it is stock* — had to meet a mechanism it did not know
     # about, and this counter's own standup test is what said so.

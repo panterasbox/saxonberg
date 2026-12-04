@@ -1,5 +1,5 @@
 # The walk's ground — ⭐ an orchard bed: one PERMANENT bed of the place
-# (the kernel's `PermanentBed`), so the trees remember being cut across a
+# (the kernel's `KeptGardenBed`), so the trees remember being cut across a
 # restart. Four mulberries and the kermes oak, each an individual (one of
 # them will be the slow one).
 #

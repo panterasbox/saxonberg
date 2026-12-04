@@ -12,8 +12,9 @@ import { AssembledMixin } from '../../lib/craft/Assembled';
 import { DurableMixin } from '../../lib/material/Durable';
 
 // ⭐ `ContainerMixin` over the hob: an oven is a chamber you put
-// bread in. A `Forge` and a `Kiln` are deliberately NOT containers — a
-// forge is a fire you bring a workpiece to, and its radiant `heatContents`
+// bread in (the kiln row is an `Oven` too: ware goes in it). A forge — a
+// `Firebox` — is deliberately NOT a container: it is a fire you bring a
+// workpiece to, and its radiant `heatContents`
 // path (the room-sibling walk) is a different mechanism.
 //
 // ⭐ And the hob's `PlacingMixin` under it: a range is BOTH — a firebox you put a

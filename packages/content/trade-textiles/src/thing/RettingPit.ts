@@ -34,7 +34,7 @@ export default class RettingPit extends Vat {
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body — the
-    // `Vat` / `Bottle` precedent). A row's `data:` overrides any of them.
+    // `Vat` / `Package` precedent). A row's `data:` overrides any of them.
     this.setInteriorCapacity(Quantity.of(400, 'L'));
     /*
      * ⚠⚠ `liquidTight`, NOT `open` — and the distinction cost this

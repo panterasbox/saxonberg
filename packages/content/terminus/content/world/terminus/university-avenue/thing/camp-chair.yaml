@@ -1,5 +1,5 @@
 # The relief's camp chair — a folding chair kept DEPLOYED (unfolded) at the
-# post. `FoldingChair` = Chair + Foldable; `folded: false` is the seeded
+# post. `FoldingFurniture` = Furniture + Foldable; `folded: false` is the seeded
 # deployed state (a folded chair refuses its `sit` slot via Slotted.canOccupy).
 # It really seats — it's the relief's, and Gus never uses it (behavior, not a
 # dead prop). The someday, in aluminum and canvas.
