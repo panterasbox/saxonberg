@@ -12,8 +12,16 @@
  * it, and a tile mould charged with tempered clay is pressed — and the tile
  * releases — the moment the screw beats the clay's stiffness.
  *
+ * ⭐ **And it is a TOOL a recipe can ask for** (thing-rows D18): every
+ * screw press offers `press` (`ToolMixin`, the capability set here for the
+ * class — an array is never a derivable row default, so it is not an
+ * initializer the row gate could read, and no row states it), and wears
+ * as it works (`DurableMixin`). The winery's basket presses are rows over
+ * it; so a crush recipe can be run at the cheese press or the tile press
+ * too (R6).
+ *
  * Instanceable (rows over it: the creamery's cheese press, the foundry's
- * tile press), so it lives in `platform/thing/`.
+ * tile press, the winery's presses), so it lives in `platform/thing/`.
  */
 import Good from '../../lib/stuff/Good';
 import { PlacingMixin } from '../../lib/spatial/Placing';
@@ -21,6 +29,8 @@ import type { FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Containable } from '../../lib/spatial/Containable';
 import { TurnableMixin } from '../../lib/craft/Turnable';
+import { ToolMixin } from '../../lib/craft/Tool';
+import { DurableMixin } from '../../lib/material/Durable';
 import type { TurnOutcome, TurnRefusal, TurnTightness } from '../../lib/craft/Turnable';
 import { PersistableApi } from '../../api/persistable';
 import { MixinApi } from '../../api/mixin';
@@ -28,7 +38,7 @@ import Sheet from './Sheet';
 import { Placements } from '../../lib/spatial/Placement';
 
 // ⭐ It is TURNED (`TurnableMixin`), which is also what affords `turn`.
-export default class ScrewPress extends TurnableMixin(PlacingMixin(Good)) {
+export default class ScrewPress extends TurnableMixin(ToolMixin(DurableMixin(PlacingMixin(Good)))) {
   static fieldMeta: FieldMeta = {
     newtonsPerTurn: { persistent: true, authorable: true },
     maxTurns: { persistent: true, authorable: true },
@@ -41,6 +51,12 @@ export default class ScrewPress extends TurnableMixin(PlacingMixin(Good)) {
   public maxTurns = 8;
   /** Turns taken down on the screw now. */
   public turns = 0;
+
+  constructor() {
+    super();
+    // Every screw press offers `press` (D18) — the class's, not a row's.
+    this.capabilities = [{ kind: 'press' }];
+  }
 
   public getNewtonsPerTurn(): number {
     return this.newtonsPerTurn;

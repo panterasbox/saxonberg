@@ -2,7 +2,7 @@
 # R4): a brick of fireclay fired hard, the unit a kiln, a smelting furnace
 # and a retort are lined with. Packs that do not depend on the ceramics
 # trade name this; the pottery's own made firebrick extends it.
-class: /platform/thing/Scrap
+class: /platform/thing/Brick
 data:
   shortDescription: firebrick
   keywords: [firebrick, brick, firebricks]

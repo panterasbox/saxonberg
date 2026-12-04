@@ -82,21 +82,20 @@ data:
     # Rejection is worth paying for, and it costs more because it is.
     # Nobody stands at it: you get the furnace, not the eye.
     - /world/terminus/goods-yards/thing/city-assay-bench
-    # ⭐⭐ The generic anvil — 200 kg, no `capabilities:`, and
-    # `encumbrance.md:286` ships it as THE lift-gate exemplar: the load
-    # that is plainly beyond a person and plainly within a cart. It stood
-    # nowhere, so the exemplar was a paragraph about an object nobody
-    # could try to pick up.
+    # ⭐⭐ The anvil — a smithy anvil, 200 kg, and
+    # `encumbrance.md`'s lift-gate exemplar: the load that is plainly
+    # beyond a person and plainly within a cart. It stood nowhere, so the
+    # exemplar was a paragraph about an object nobody could try to pick up.
     #
     # ⭐ Here beside the wagon, deliberately: a load that wants a cart
     # standing next to the cart is the encumbrance doc's own pairing, and
     # a hauler's yard is where heavy things are between places.
     #
-    # ⚠ It confers NOTHING and declares no capability, so `repair`'s
-    # `capability.anvil` is unaffected — that gate is satisfied by the
-    # SMITHING anvil propped at the Rejection smelter, which is a
-    # different object with a different job.
-    - /stuff/thing/gear/anvil
+    # ⭐ It extends smithing's anvil (thing-rows D17): the commons kept a
+    # second, capability-less anvil row only because the commons cannot
+    # depend on a trade, and a yard can. So `hammer` and `quench` work
+    # here, at a heat, as at any smithy anvil.
+    - /world/terminus/goods-yards/thing/anvil
     # ⭐ A brazier — `fire.md`'s *"least of the three: it heats what is
     # immediately around it and little else, and it is the one you can
     # carry into a room that has no chimney."* A loading yard is exactly

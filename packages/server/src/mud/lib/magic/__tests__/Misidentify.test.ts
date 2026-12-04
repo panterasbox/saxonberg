@@ -36,7 +36,8 @@ import '../../../platform/idea/WorldClockRegistry';
 import SpellCatalogue from '../../../platform/idea/SpellCatalogue';
 import Spell from '../../../platform/idea/magic/Spell';
 import Scroll from '../../../../../../content/arcana/src/thing/Scroll';
-import IdentifiableThing from '../../../platform/thing/IdentifiableThing';
+import Good from '../../stuff/Good';
+import { IdentifiableMixin } from '../../identification/Identifiable';
 import Locale from '../../../platform/place/Locale';
 import Species from '../../../platform/idea/species/Species';
 import { Character } from '../../character/Character';
@@ -58,6 +59,10 @@ const SPELL_SEEDS_DIR = join(
 // The competence read runs ON the caster since the OO sweep; this
 // pins the band per test (credits no-op — PM is disconnected here).
 let testBand: CompetenceBandName = 'competent';
+/** A good whose type is hidden until identified — test-local (the retired
+ * class it replaced had no row but the deleted blue-vial demo). */
+class IdentifiableGood extends IdentifiableMixin(Good) {}
+
 class TestCharacter extends Character {
   override async competenceBandFor(): Promise<CompetenceBandName> {
     return testBand;
@@ -110,8 +115,8 @@ function makeActor(): TestCharacter {
   return actor;
 }
 
-function makeItem(trueName: string): IdentifiableThing {
-  const t = makeStuff(() => new IdentifiableThing());
+function makeItem(trueName: string): IdentifiableGood {
+  const t = makeStuff(() => new IdentifiableGood());
   stampTemplatePathForTest(t, `/obj/test/mi-item-${seq++}`);
   t.setShortDescription('a nondescript thing');
   t.setIdentifiedName(trueName);

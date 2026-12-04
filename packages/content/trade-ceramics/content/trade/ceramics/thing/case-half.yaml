@@ -1,6 +1,6 @@
 # Half of a plaster case (ceramics W7): one boxed half of planed board, with
 # its wooden keys. A case is two of them, seated face to face.
-class: /platform/thing/Thing
+class: /platform/thing/Part
 data:
   shortDescription: half of a plaster case
   keywords: [half, "case half"]

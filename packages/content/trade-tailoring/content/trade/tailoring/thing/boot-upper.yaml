@@ -2,7 +2,7 @@
 # ⭐ A structural part: a pair of boots is two uppers welted to two soles
 # (`fit leather-boots`), and the upper is what lasts. The soles wear
 # through and are replaced; a good upper sees three pairs of them.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [upper, uppers, boot-upper, "boot upper"]
   shortDescription: leather boot upper
@@ -11,5 +11,4 @@ data:
     holding the shape of it, open along the bottom edge where a sole is
     meant to be stitched.
   mass: 0.4
-  capabilities: []
   _materialPath: /stuff/idea/material/organic/leather

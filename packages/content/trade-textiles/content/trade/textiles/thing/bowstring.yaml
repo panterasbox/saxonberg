@@ -4,7 +4,7 @@
 # parts, and an archer carries a spare and restrings by hand in the
 # field. A stringmaker who makes nothing else sells to every archer in
 # the realm; the bow's bill names this row.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [bowstring, bowstrings, bow-string, "bow string", "linen bowstring"]
   shortDescription: linen bowstring
@@ -13,5 +13,4 @@ data:
     each end and the middle bound tight with a serving of finer thread
     where an arrow sits.
   mass: 0.02
-  capabilities: []
   _materialPath: /stuff/idea/material/textile/linen

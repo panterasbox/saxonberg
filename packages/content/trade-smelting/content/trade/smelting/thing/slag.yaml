@@ -2,7 +2,7 @@
 # smelt that produced only metal would be lying about where the rest of
 # the rock went: a lump of ore is mostly not ore, and the heap outside a
 # smelter is the visible proof.
-class: /platform/thing/Provision
+class: /platform/thing/Lump
 data:
   shortDescription: lump of cooled slag
   keywords: [slag, dross, lump, cooled]
@@ -10,5 +10,4 @@ data:
     Glassy, black-green, blistered where the gas came out of it. Worth
     nothing, and there is always far more of it than there is metal.
   _materialPath: /stuff/idea/material/mineral/quartz
-  gradeBand: poor
   mass: 2

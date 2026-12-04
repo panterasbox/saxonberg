@@ -3,17 +3,14 @@
 # ingot's Material (and the consumed mass) onto the clone at forge time, so
 # an iron ingot makes an iron knife. A real Weapon — wieldable, bladed,
 # read by `analyze weapon` and combat.
-class: /platform/thing/equipment/Weapon
+extends: /stuff/thing/blade-weapon
 data:
   shortDescription: belt knife
   keywords: [knife, belt-knife, blade, belt]
   longDescription: |
     A plain single-edged working knife, full-tang, its grip wrapped in cord. The sort of blade a smith makes early and a traveller carries forever.
-  constructionForm: bladed
   mass: 0.2
   length: 0.2
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
   # ⭐ A working knife pressed into a fight still trains the edge.
   exercises: [blades]
   # ⭐ Size and carrying (W6 arms audit): its shape is a ROD and its box

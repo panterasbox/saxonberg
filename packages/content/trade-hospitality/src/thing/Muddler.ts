@@ -8,17 +8,21 @@
  * instance — the working this muddler performs (`technique: muddled`),
  * its material, its mass.
  *
+ * ⭐ A `KitchenTool` (thing-rows W6): it touches what goes in a drink, so
+ * it can get dirty, be washed, and carry contamination from one build to
+ * the next.
+ *
  * Ships in the hospitality pack because `muddle` is a hospitality view:
  * each pack's classes name only its own verbs, so the kernel can never
  * name a trade's vocabulary.
  */
 
-import Tool from '@saxonberg/server/mud/platform/thing/Tool';
+import KitchenTool from '@saxonberg/server/mud/platform/thing/KitchenTool';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 
 const MUDDLE = ['trade/hospitality/cmd/crafting/muddle.yaml'];
 
-export default class Muddler extends Tool {
+export default class Muddler extends KitchenTool {
   static commandContributions: CommandContributions = {
     environment: MUDDLE,
     peers: MUDDLE,

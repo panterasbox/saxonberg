@@ -264,8 +264,9 @@ contradicting the act in flight; see [message-rendering.md] /
   the `identify <item>` verb (inventory-bucket contribution — the object
   affords it, not a mixin on the actor). On read, writes
   `know(IDENTIFICATION, templatePath, { typeKnown: true })`. Binary
-  (unidentified ↔ identified); reusable (no consumption). Ships a blue-vial
-  demo. The masking mechanism supports item-identity *illusion* by design
+  (unidentified ↔ identified); reusable (no consumption). The blue-vial
+  demo row and its class were retired by the thing-rows build (no world
+  placed it); the mixin's suite builds its own host. The masking mechanism supports item-identity *illusion* by design
   but no illusion content ships.
 - **`payload.believedName` — a name the viewer holds and that may be
   FALSE.** The store is a record of what someone *thinks*, and until this

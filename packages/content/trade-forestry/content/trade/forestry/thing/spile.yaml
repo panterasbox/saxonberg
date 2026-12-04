@@ -10,7 +10,7 @@
 # ⭐ Elder, because the pith pushes out and leaves a tube: a real spile
 # before anybody drew one in metal, and the kind of detail that makes a
 # trade feel like it was practised rather than designed.
-class: /platform/thing/Thing
+class: /platform/thing/Part
 data:
   keywords: [spile, spout, tap, "sap spile"]
   shortDescription: spile

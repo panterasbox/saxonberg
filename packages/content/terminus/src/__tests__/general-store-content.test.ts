@@ -330,6 +330,12 @@ describe("general-store content integrity", () => {
     // ⭐ A light that burns fuel — `BurnerMixin` over a `LightSource`,
     // so it has a reserve, a burn rate and a burnout edge for free.
     "/platform/thing/Lamp",
+    // ⭐ The homebrew kit's small press — a screw press, which every press
+    // a recipe asks for is now (thing-rows D18): a Good underneath.
+    "/platform/thing/ScrewPress",
+    // ⭐ A spare part — the plough share, a sole, a bowstring, a whorl — is a
+    // `Part` (thing-rows D11): made, worn, fitted, and no tool on its own.
+    "/platform/thing/Part",
     "/platform/thing/equipment/Weapon",
     // ⭐ The injury build's armour + arms line (W-A5 / W-C1). A `Garment`
     // is the covering class (padded gambeson → steel breastplate, one
@@ -649,9 +655,11 @@ describe("general-store content integrity", () => {
     expect(skin.class).toBe("/platform/thing/Receptacle");
     expect(Number(skin.data?.interiorCapacity)).toBeGreaterThan(0);
     // The knife is a real bladed weapon (delivers an edge, wieldable).
+    // ⭐ A blade weapon (thing-rows W6): its kind states the form and the hand.
     const knife = load(STORE_DIR, "thing/clasp-knife.yaml");
-    expect(knife.class).toBe("/platform/thing/equipment/Weapon");
-    expect(knife.data?.constructionForm).toBe("bladed");
+    expect(classOf(knife, "thing/clasp-knife.yaml")).toBe("/platform/thing/equipment/Weapon");
+    expect((knife as { extends?: string }).extends).toBe("/stuff/thing/blade-weapon");
+    expect(load(OBJ_DIR, "thing/blade-weapon.yaml").data?.constructionForm).toBe("bladed");
   });
 
   it("the Business operates the counter AND its room, and rosters the clerk", () => {

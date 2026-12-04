@@ -10,7 +10,7 @@
 # metal a particular one is made of, so it does not say — the shape is
 # the row's and the metal is the instance's, and `analyze weapon` is
 # where you find out.
-class: /platform/thing/equipment/Weapon
+extends: /stuff/thing/bludgeon
 data:
   shortDescription: war-hammer
   keywords: [war-hammer]
@@ -21,7 +21,6 @@ data:
   _materialPath: /stuff/idea/material/alloy/steel
   _detailMaterialPaths:
     haft: /stuff/idea/material/wood/oak
-  constructionForm: hafted
   gradeBand: fine
   # The heavy guard-breaker archetype — heavy mass drives high poise damage,
   # slow tempo, and an expensive commit. Two-handed.
@@ -30,10 +29,7 @@ data:
   # ⭐ One hand claimed (W6 arms audit, D10): its two hands were BY WEIGHT,
   # and weight is the holder's to decide (`Carrying.wieldPlanFor`) — a human
   # takes it in both by its length, an ogre in one.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
   # ⭐ A hammer is a mace that has committed further.
-  exercises: [bludgeons]
   # ⭐ What it is MADE OF (assembly D3): a smith's head on a woodworker's
   # haft. The smith forges the head (`forge warhammer-head`); the whole is `fit
   # war-hammer`. The part names are the specific words because a bill's part is

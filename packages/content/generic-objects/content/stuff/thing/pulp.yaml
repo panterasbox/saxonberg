@@ -1,7 +1,7 @@
 # A lump of pulp — what a sheet of paper becomes when it is
 # soaked through: the felt lets go and the fibre slumps into a grey wad.
 # Worth nothing as paper; a papermaker would beat it back into the vat.
-class: /platform/thing/Thing
+class: /platform/thing/Lump
 data:
   shortDescription: lump of wet pulp
   keywords: [pulp, lump, wad]

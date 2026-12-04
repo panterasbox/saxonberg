@@ -7,7 +7,7 @@
 # `winning` is what the ground asks for when the band is rock, and `striking`
 # is what a block asks for when you split it — so one tool answers both, which
 # is why a quarryman's kit is small.
-class: /platform/thing/Tool
+extends: /stuff/thing/pick
 data:
   keywords: [pick, "quarry pick", mattock]
   shortDescription: quarryman's pick
@@ -15,4 +15,3 @@ data:
     A heavy two-pointed head on a straight haft, both points blunted and
     re-drawn more times than anybody has counted.
   mass: 3.4
-  capabilities: ["winning", "striking"]

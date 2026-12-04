@@ -8,7 +8,7 @@
 # ⚠ The plan's 1.6 m would have taken two hands for EVERY shipped species
 # (2.0 × 0.6 = 1.2 m), so the drive's one-handed large body could never
 # have held it. The row was fixed, not the rule (W6 decision).
-class: /platform/thing/equipment/Weapon
+extends: /stuff/thing/blade-weapon
 data:
   shortDescription: greatsword
   keywords: [greatsword, sword, great]
@@ -17,12 +17,9 @@ data:
     ricasso wrapped in leather below it. It is made for someone big, or
     for someone prepared to use both hands and nothing else.
   _materialPath: /stuff/idea/material/alloy/steel
-  constructionForm: bladed
   gradeBand: fine
   mass: 3.2
   length: 1.15
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
   exercises: [blades]
   shape: rod
   dimensions: { width: 0.06, depth: 0.012, height: 1.15 }

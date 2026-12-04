@@ -2,7 +2,8 @@
  * Lump — ⭐ **a carryable piece of what came out of the ground, and they
  * pool.**
  *
- * The `Ore` shape without a grade: stacks merge by row, so twenty limestone
+ * Mining's `Ore` is a lump with a grade and a sample (`SampledMixin(Lump)`,
+ * thing-rows W6). Stacks merge by row, so twenty limestone
  * lumps are one entry on a stock sheet and a cartload is one thing to move.
  * What distinguishes one lump row from another is its **material** —
  * limestone, quicklime, clay, spoil — and the material is what every
@@ -13,6 +14,10 @@
  * kiln banks heat-work and becomes quicklime by its material's own heat
  * transition — the same lump, lighter, and it says so. Without `Thermal`
  * a lump in a fire had no heat at all to bank.
+ *
+ * ⭐ Raw matter is STOCK (census 5): a lump is not `Crafted`, so the
+ * recipe gather takes field stone, slag, bone and marl as inputs, and it
+ * is not `Provision` — nothing here spoils.
  *
  * ⚠ No grade, deliberately. An ore lump carries one because a smelt's yield
  * is grade × metal fraction; a limestone lump does not, because a flux

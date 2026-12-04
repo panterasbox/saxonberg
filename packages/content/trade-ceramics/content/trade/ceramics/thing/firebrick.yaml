@@ -3,7 +3,6 @@
 # firebrick row every lining bill names (R4): the pack's made brick
 # satisfies a bill written by packs that do not depend on ceramics.
 extends: /stuff/thing/firebrick
-class: /platform/thing/Brick
 data:
   longDescription: >-
     A pale, gritty brick of fireclay, heavier than it looks.

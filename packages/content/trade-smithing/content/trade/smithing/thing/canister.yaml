@@ -2,7 +2,7 @@
 # hinged spout for a lid. The fire box of a bee smoker: the part that
 # holds the smoulder, and the part that lasts. A tinsmith's work, like
 # the lantern body beside it.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [canister, smoker-canister, "smoker canister", "fire box"]
   shortDescription: tin smoker canister
@@ -11,5 +11,4 @@ data:
     bottom and a conical lid with a spout hinged on top, its seams run
     with solder.
   mass: 0.7
-  capabilities: []
   _materialPath: /stuff/idea/material/element/tin

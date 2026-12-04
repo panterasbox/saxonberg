@@ -34,6 +34,11 @@ import '../../idea/WorldClockRegistry';
 import EventRegistry from '../../idea/EventRegistry';
 import { EventApi } from '../../../api/event';
 import { Placements } from '../../../lib/spatial/Placement';
+import { MixinApi } from '../../../api/mixin';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
+import YAML from 'yaml';
 
 class TestHoop extends PlacingMixin(
   MouldMixin(DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good)))))),
@@ -220,5 +225,35 @@ describe('the screw press (ceramics S16)', () => {
     const back = await p.turnBy(actor, true);
     expect(back.ok).toBe(true);
     expect(p.pressForceN()).toBe(0);
+  });
+});
+
+/**
+ * ⭐ Every screw press offers `press` (thing-rows D18): the capability is
+ * the class's, so the winery's basket presses — rows over `ScrewPress` now,
+ * with no `capabilities:` line — answer the crush recipes (`toolCapabilities:
+ * [press]`), and so does any other screw press (R6).
+ */
+describe('the press presses (thing-rows D18)', () => {
+  const CONTENT = fileURLToPath(new URL('../../../../../../content/', import.meta.url));
+  const rowAt = (rel: string): { class?: string; data?: Record<string, unknown> } =>
+    YAML.parse(readFileSync(join(CONTENT, rel), 'utf8')) as { class?: string; data?: Record<string, unknown> };
+
+  afterEach(() => StuffApi.clearAll());
+
+  it('the winery presses are screw presses that state no capability', () => {
+    for (const leaf of ['press', 'small-press']) {
+      const row = rowAt(`trade-winemaking/content/trade/winemaking/thing/${leaf}.yaml`);
+      expect(row.class).toBe('/platform/thing/ScrewPress');
+      expect(row.data?.capabilities).toBeUndefined();
+    }
+  });
+
+  it('⭐ a screw press offers `press`, and stops when it is broken', () => {
+    const press = makeStuff(() => new ScrewPress());
+    expect(MixinApi.isTool(press)).toBe(true);
+    expect(press.hasCapability('press')).toBe(true);
+    press.setCondition(0);
+    expect(press.hasCapability('press')).toBe(false);
   });
 });

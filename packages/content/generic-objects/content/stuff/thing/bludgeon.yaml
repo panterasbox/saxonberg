@@ -1,0 +1,15 @@
+# ⭐ The BLUDGEON kind — a weapon used by its weight on a haft: a mace, a
+# war-hammer, a fire poker (thing-rows W6).
+#
+# ABSTRACT: a kind, not a thing — every bludgeon row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the three lines the family shares: its form is `hafted`, a
+# biped wields it in the right hand, and it exercises `bludgeons`.
+abstract: true
+class: /platform/thing/equipment/Weapon
+data:
+  constructionForm: hafted
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
+  exercises: [bludgeons]

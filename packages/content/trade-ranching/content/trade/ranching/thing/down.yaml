@@ -1,6 +1,6 @@
 # organism-biology D5: what an outside comes off a carcass as — its own
 # word, so `butcher <body> for down` takes it and nothing else.
-class: /platform/thing/Good
+class: /trade/textiles/thing/TextileStock
 data:
   shortDescription: fistful of down
   keywords: [down, fistful, fluff]

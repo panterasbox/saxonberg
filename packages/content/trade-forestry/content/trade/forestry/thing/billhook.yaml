@@ -2,7 +2,7 @@
 # because the coppice is forestry's: the stool row names `cutting` as its
 # harvest tool, and this is what offers it. It will take a stool off at
 # the ankle and it will not take an oak — `fell` asks for `felling`.
-class: /platform/thing/Tool
+extends: /stuff/thing/edge-tool
 data:
   keywords: [billhook, bill, hook, heavy, "heavy billhook"]
   shortDescription: heavy billhook
@@ -10,11 +10,9 @@ data:
     A curved blade on a short handle, ground on the inside of the hook.
     One stroke takes a stool of hazel off at the ankle.
   mass: 1.1
-  capabilities: ["cutting"]
   # A bladed tool — the edge is its blade's (the bill below), and the
   # whole reads as one (`analyze response billhook`).
   constructionForm: bladed
-  epoch: medieval
   _materialPath: /stuff/idea/material/element/iron
   # ⭐ A blade wedged into a handle (repair D17): the edge is the blade's,
   # so `sharpen billhook` hones the blade, and a split handle is a new

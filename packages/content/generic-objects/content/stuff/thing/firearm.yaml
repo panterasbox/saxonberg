@@ -1,0 +1,16 @@
+# ⭐ The FIREARM kind — a launcher that fires a ball on a powder charge: the
+# flintlock pistol and musket (thing-rows W6).
+#
+# ABSTRACT: a kind, not a thing — every firearm row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the lines the family shares: a stocked (`hafted`) form, a
+# `chemical` energy source, and the musket ball it fires. How many hands
+# it takes, its muzzle speed and how long it takes to ready are each
+# gun's own.
+abstract: true
+class: /platform/thing/equipment/Launcher
+data:
+  constructionForm: hafted
+  energySource: chemical
+  projectileTemplate: /stuff/thing/arms/musket-ball

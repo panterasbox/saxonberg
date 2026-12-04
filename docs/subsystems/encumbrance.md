@@ -317,15 +317,17 @@ garment cut for you, or cut generous, adds nothing
 
 ## Demo content
 
-Three real templates under `generic-objects/content/stuff/thing/gear/`, each exercising
-one axis:
+Real templates, each exercising one axis (three under
+`generic-objects/content/stuff/thing/gear/`):
 
 - **`backpack`** (`/lib/equipment/Pack`, a wearable `Vessel`) — placement
   coupling: a stowed load counts at the worn floor, hands free.
 - **`bag-of-holding`** (a plain `Vessel`, `transmissionFactor: 0.05`) —
   transmission: 100 kg of cargo barely registers.
-- **`anvil`** (a heavy `Thing`, 200 kg) — the lift gate: over the strain
-  ceiling, `get anvil` declines.
+- **the goods yards' anvil** (`/world/terminus/goods-yards/thing/anvil`, a
+  smithy anvil at 200 kg, extending `/trade/smithing/thing/anvil`) — the
+  lift gate: over the strain ceiling, `get anvil` declines. (The commons
+  `gear/anvil` row it replaced was retired by the thing-rows build.)
 - **`handcart`** (`/platform/thing/Cart`, a `Haulable` `Vessel`,
   `draftFactor: 0.04`) — the draft term: 300 kg of cargo hitched behind
   you costs ~9 effective kg.

@@ -1,0 +1,16 @@
+# The yards' anvil — a smithy anvil (thing-rows D17: `hammer` and `quench`
+# work here at a heat, as at any smithy), and the heaviest one in the
+# city: 200 kg on its stump, past what a person can lift
+# (baseMass 70 × 0.5 × 2.0 = 70 kg), so `get anvil` declines. It is
+# `encumbrance.md`'s lift-gate exemplar, and what the commons anvil row
+# was before the commons stopped keeping a capability-less copy of
+# smithing's.
+extends: /trade/smithing/thing/anvil
+data:
+  shortDescription: blacksmith's anvil
+  keywords: [anvil, "blacksmith's", blacksmith]
+  register: indefinite
+  longDescription: >
+    A blacksmith's anvil, a single dense block of iron on a worn oak
+    stump. It is not going anywhere you intend to carry it.
+  mass: 200

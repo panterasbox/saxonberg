@@ -69,8 +69,13 @@ describe('the coppice', () => {
     // ⭐ The rotation is ONE GAME YEAR — 360 game days.
     expect(profile.fruitFillDays).toBe(360);
     expect(profile.daysToStage.mature).toBe(360);
-    // …and the billhook offers what the stool asks for.
-    const hook = row('trade-forestry/content/trade/forestry/thing/billhook.yaml').data as {
+    // …and the billhook offers what the stool asks for — an edge tool,
+    // whose kind states the capability and the epoch (thing-rows W6).
+    const billhook = row('trade-forestry/content/trade/forestry/thing/billhook.yaml') as {
+      extends: string;
+    };
+    expect(billhook.extends).toBe('/stuff/thing/edge-tool');
+    const hook = row('generic-objects/content/stuff/thing/edge-tool.yaml').data as {
       capabilities: string[];
       epoch: string;
     };
