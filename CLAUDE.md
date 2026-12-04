@@ -983,13 +983,13 @@ structural, not stylistic: `classFileOf` resolves a class path into the
 owning pack's `src/` by longest prefix, so a class at `/stuff/idea/X`
 would resolve to the **kernel** tree instead.
 
-Inheritance alone does NOT pull a class into `lib/` — `platform/thing/Chair →
-platform/thing/FoldingChair` is ordinary OO and correct. Only classes that are
+Inheritance alone does NOT pull a class into `lib/` — `platform/thing/Furniture →
+platform/thing/FoldingFurniture` is ordinary OO and correct. Only classes that are
 *never* instanced belong in `lib/`.
 
 **When a substrate class is also cloned generically, split it.** The
 abstract base stays in `lib/`; a thin concrete subclass in `platform/`
-absorbs the clones, and templates name that. Sixteen exist. **Twelve
+absorbs the clones, and templates name that. Seventeen exist. **Thirteen
 deliberately share their base's name** (the import aliases it as
 `<Name>Base`; the module registry keys on class identity, not name):
 `platform/thing/Thing`, `platform/thing/Good`, `platform/thing/Vessel`,
@@ -997,7 +997,9 @@ deliberately share their base's name** (the import aliases it as
 `platform/place/Location`,
 `platform/place/Locale`, `platform/idea/Exit`,
 `platform/idea/material/Material`, `platform/idea/Biome`,
-`platform/idea/Structure`, `platform/idea/Building`, `platform/thing/Boundary`
+`platform/idea/Structure`, `platform/idea/Building`, `platform/thing/Firebox`
+(a fire in a box; `lib/fire/Hob` is the second rung `Oven` and `Hearth` sit on),
+`platform/thing/Boundary`
 (a way's curtain or grating; `Door` and `Window` extend it) (`Ship` extends the
 `lib/structure/Structure` base directly). **Four are
 real renames because they are real concepts**: ⭐ `platform/thing/Corpse`
@@ -1027,10 +1029,13 @@ wearing one reads as a category error. The base-class narrowing shipped
 `Movable` and `Animate` for one build each before this was noticed, and
 `Movable` was also FALSE: it composed nothing that makes a thing
 movable (`fixedInPlace` is `Containable`'s, on the parent), and `Chair`
-and `Fitting` are both fixed-in-place `Movable`s. They are
+(now `Furniture`) and `Fitting` are both fixed-in-place `Movable`s. They are
 `Good` and `Actor` now. ⭐ **Name a class for what it IS, and check the
 prose you already wrote** — every docstring about that rung said *"a
-good"* and none said *"a movable"*.
+good"* and none said *"a movable"*. Two prefixes name a variant:
+`Singleton<Base>` is a one-instance variant cited by its path, and
+`Kept<Base>` is one that also keeps its contents across a restart
+(`KeptGardenBed`, `KeptRearingTray`; see templates.md).
 
 **Placement within `platform/<branch>/`:** flat at `platform/<branch>/<Name>.ts` by default. A
 `platform/<branch>/<cluster>/` directory only where 3+ cohesive classes land together
@@ -1332,7 +1337,9 @@ See [persistence.md § Collections](./docs/subsystems/persistence.md).
   [docs/subsystems/call-security.md](./docs/subsystems/call-security.md).
 - **A content row states only what is its own**: extend a kind, never
   copy a neighbor row's lines, and choose the per-individual fields (name,
-  species, words, dossier) for each one. `lint:row-repeats` enforces it;
+  species, words, dossier — for a thing, what it measures, is made of,
+  holds and costs) for each one. A value every row of a class states is the
+  class's property initializer. `lint:row-repeats` enforces it;
   the rule is [templates.md § A row states only what is its
   own](./docs/subsystems/templates.md), and the bar's staff rows are the
   reference.
