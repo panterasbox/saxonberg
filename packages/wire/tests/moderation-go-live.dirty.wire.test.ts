@@ -302,7 +302,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(Array.isArray(rows)).toBe(true);
     // A fresh world's log is empty; a reused one carries earlier runs' acts
     // — either way, no row carries a person.
-    for (const r of rows) expect(Object.keys(r).sort()).toEqual(['act', 'at', 'class', 'entry', 'lifted', 'line', 'rule', 'seat', 'until', 'where']);
+    for (const r of rows) expect(Object.keys(r).sort()).toEqual(['act', 'at', 'class', 'court', 'entry', 'lifted', 'line', 'rule', 'seat', 'until', 'where']);
 
     const help = await say(founder, 'conduct', 1_000);
     expect(help.text, help.text).toMatch(/Go after ideas, not people/);
