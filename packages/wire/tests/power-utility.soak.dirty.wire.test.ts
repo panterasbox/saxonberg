@@ -1,6 +1,6 @@
 /**
  * ⭐ The power-utility SOAK drive — the three span steps
- * (docs/requirements/power-utility-requirements.md § Soak drive). The soak
+ * (the requirements' soak drive, MR !773; see docs/subsystems/energy.md). The soak
  * lane runs it after merge (`pnpm wire:soak power-utility`, `WIRE_SOAK=1`);
  * `pnpm wire` / `wire:dirty` exclude `*.soak.*` in `vitest.config.ts`. Their
  * arithmetic is unit-tested in the build (a season of flow, thirty settles, a

@@ -1,7 +1,7 @@
 /**
  * ⭐⭐ The power-utility drive — the exit criterion for the power-utility build
- * (docs/requirements/power-utility-requirements.md § The drive, the 22 blocking
- * steps; docs/plans/power-utility-plan.md § Test & gate strategy, D19–D21).
+ * (the requirements' 22 blocking steps plus the tenant step, MR !773; the model
+ * is docs/subsystems/energy.md).
  *
  * Tests build state; this USES it. Terminus's grid is one model now: sources
  * that report watts (the aqueduct house, the up-country intertie), a feeder

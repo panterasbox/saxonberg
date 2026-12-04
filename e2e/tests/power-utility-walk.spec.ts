@@ -15,7 +15,7 @@ import {
  * as a person reads them: in the browser's transcript, through forms typed
  * into the real input.
  *
- * Steps walked (docs/plans/power-utility-plan.md § Test & gate strategy):
+ * Steps walked (the blocking drive's player-facing steps, MR !773):
  * 1–3 the readings (the infirmary's feeder, the avenue pole, the intertie at
  * the goods yards by day and by night); 4–6 `power` — Terminus Power's app,
  * free on the Exchange, installed first (owner ruling 2026-12-03) — the
