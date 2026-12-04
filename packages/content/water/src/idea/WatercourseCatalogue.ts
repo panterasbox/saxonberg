@@ -77,6 +77,8 @@ import type FisheryRegistry from './FisheryRegistry';
 import type { FisheryStanding } from './FisheryRegistry';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
 import { AppApi } from '@saxonberg/server/mud/api/app';
+import { SecurityApi } from '@saxonberg/server/mud/api/security';
+import { SecurityError } from '@saxonberg/server/mud/lib/security/errors';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import type Locality from '@saxonberg/server/mud/platform/idea/Locality';
@@ -115,6 +117,13 @@ import {
  * or a verb needs the drainage.
  */
 export const WATERCOURSE_CATALOGUE_PATH = '/system/water/idea/WatercourseCatalogue';
+
+/**
+ * A row whose class is a control structure — the plain one or its grid
+ * turbine (`HydroStation`, power-utility D3) — read from the row when the
+ * work is not standing.
+ */
+const CONTROL_STRUCTURE_CLASS = /\/thing\/(ControlStructure|HydroStation)$/;
 
 /**
  * ⭐ Skim ice is open water: at or under this thickness a cast, a bucket or
@@ -444,6 +453,36 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
   private loaded: CompiledIndex | null = null;
   /** Reaches the async read found running (the sync read honours it). */
   private runningRefs = new Set<ReachRef>();
+  /** Staged flows, m³/s, by reach — see {@link setFlowPin}. A test world's only. */
+  private flowPins = new Map<ReachRef, number>();
+
+  /**
+   * ⭐ Pin the natural flow arriving at `reach` to `m3s`, or release it with
+   * `null` (power-utility D19) — the staged twin of a dry month or a
+   * freshet, so a drive can lower a turbine's output without walking a
+   * season. Draws still come out of a pinned flow.
+   *
+   * ⚠ A staging seam ONLY (`testharness stage`): in a world somebody plays
+   * in it is refused — the river answers to the weather there. `@TestOnly`
+   * cannot mark an instance method, so it asks the same question itself
+   * (the `HasLine.setLicenseTerm` precedent).
+   */
+  public setFlowPin(reach: ReachRef, m3s: number | null): void {
+    if (!SecurityApi.isTestEnvironment()) {
+      throw new SecurityError(
+        'WatercourseCatalogue.setFlowPin is a test seam (`testharness stage`): refused in a world somebody plays in.',
+      );
+    }
+    if (m3s === null) {
+      this.flowPins.delete(reach);
+      return;
+    }
+    const n = Number(m3s);
+    if (!Number.isFinite(n) || n < 0) {
+      throw new Error(`setFlowPin: a flow is a number of m³/s, 0 or more (got ${String(m3s)})`);
+    }
+    this.flowPins.set(reach, n);
+  }
 
   /* ───────────── the water a shore cites (maritime revision 3) ───────────── */
 
@@ -819,15 +858,19 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
     const index = await this.index();
     const reach = resolveReach(index, ref);
     if (reach === undefined) return null;
+    const pinned = this.flowPins.get(reach.ref) ?? this.flowPins.get(ref);
     ref = reach.ref;
 
     // ⭐ An artificial channel (a lined or earth ditch) carries only what is
     // let into it: no natural flow of its own, and the river's own draws
     // upstream of its headgate are the river's, not the ditch's (D14).
     const artificial = index.descriptors.get(reach.courseKey)?.lining !== undefined;
-    const natural = artificial
+    const unpinned = artificial
       ? { total: 0, melt: 0, snowpackMm: 0 }
       : this.naturalFlowOf(reach, nowS);
+    // A staged flow (setFlowPin) stands in for what the weather brought.
+    const natural =
+      pinned === undefined ? unpinned : { ...unpinned, total: pinned };
 
     // Every draw at or upstream of here has already been taken out of
     // the water by the time it gets here. A draw BELOW is somebody
@@ -2268,7 +2311,7 @@ function compileLine(
   for (const n of filled) {
     for (const path of n.works ?? []) {
       const row = workRows.get(path);
-      if (!row || !String(row.class ?? '').endsWith('/thing/ControlStructure')) continue;
+      if (!row || !CONTROL_STRUCTURE_CLASS.test(String(row.class ?? ''))) continue;
       if ((row.controlKind ?? 'weir') !== 'weir') continue;
       if (!(typeof row.headM === 'number' && row.headM > 0)) continue;
       const at = typeof row.at === 'string' && row.at !== '' ? row.at : `${course.key}:${n.name}`;
@@ -2324,7 +2367,7 @@ function rowWork(
       withdrawalM3S: (natural: number) => Math.min(opening * capacity, Math.max(0, natural)),
     };
   }
-  if (cls.endsWith('/thing/ControlStructure')) {
+  if (CONTROL_STRUCTURE_CLASS.test(cls)) {
     const pass = Math.min(1, Math.max(0, num(row.passFraction, 1)));
     return {
       getReachRef: () => reachRef,

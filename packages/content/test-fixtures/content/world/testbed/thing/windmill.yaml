@@ -1,0 +1,18 @@
+# A windmill on the testbed line (power-utility W5, S3): `½·ρ·A·v³·η`
+# between its cut-in and cut-out, never above its rating. A calm pins it to
+# nothing. ⚠ TEST-ONLY.
+class: /system/energy/thing/WindSource
+data:
+  shortDescription: windmill
+  keywords: [windmill, mill, rotor, sails]
+  register: definite
+  longDescription: >-
+    A three-bladed windmill on a lattice mast, its rotor turned into the wind.
+  sweptAreaM2: 50
+  efficiency: 0.4
+  ratedW: 10000
+  cutInMs: 3
+  cutOutMs: 25
+  rate: 0.04
+  fixedInPlace: true
+  mass: 1200

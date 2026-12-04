@@ -1,0 +1,19 @@
+# An electric light — a plain lamp on a fitting, wired to its premises'
+# meter. It burns while it is switched on and its premises' supply is live,
+# and draws its rated 60 W while it does (power-utility: every appliance
+# draws, and the meter counts it).
+#
+# ⭐ The light every electric fixture extends: a fitting states only its own
+# name, words and look — the shop lights, a hall light, a lamp on a bracket —
+# and takes its draw and its brightness from here.
+class: /system/energy/thing/ElectricLight
+data:
+  shortDescription: electric light
+  keywords: [light, lamp, bulb, "electric light"]
+  longDescription: >-
+    A plain electric lamp on a fitting, wired into the wall. It burns
+    steadily when the line is live.
+  mass: 2
+  emittedIntensity: 800
+  on: true
+  drawW: 60

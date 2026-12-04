@@ -2,9 +2,12 @@
 # kind: merge-missing). The dial KEYS are declared in the kernel
 # `AppSettingKeys`; these seed their default values.
 settings:
-  # Watts a connected premises draws at each band — the kernel closes the band
-  # vocabulary, these price it. A feeder is `overdrawn` when the sum of its
-  # connected premises' ceilings exceeds its source's generation.
+  # The most a connected premises may draw at each band — the kernel closes
+  # the band vocabulary, these size it. A premises' load is the sum of its
+  # appliances' draws, capped at its band's ceiling (an appliance with no
+  # rated draw, the intake pump, draws the whole ceiling). When a feeder's
+  # load exceeds what its sources make, the utility sheds, and a premises
+  # shed whole reads `overdrawn` (power-utility D7, D10).
   - key: energy.band.domesticW
     value: "3000"
   - key: energy.band.commercialW

@@ -9,7 +9,7 @@
 
 import { BankingControllerBase } from "./BankingControllerBase";
 import type { CommandContext, CommandModel } from "../../../../api/command";
-import { BankingApi, Money } from "../../../../api/banking";
+import { BankingApi } from "../../../../api/banking";
 import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
 
@@ -25,8 +25,8 @@ interface ReserveOverrideModel extends CommandModel {
 export default class ReserveOverrideController extends BankingControllerBase<ReserveOverrideModel> {
   async execute(model: ReserveOverrideModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       MessageApi.scene(giver).topic(TOPIC).toSelf(Mml.compose`Override how much?`).send();
       context.note({ kind: "controller-rejected", reason: "bad-amount", detail: model.amount ?? "" });
       return;
@@ -59,7 +59,7 @@ export default class ReserveOverrideController extends BankingControllerBase<Res
       context.note({ kind: "controller-rejected", reason: "no-account", detail: target.key });
       return;
     }
-    const money = Money.of(minor, BankingApi.compactCurrency());
+    const money = BankingApi.money(units);
     await BankingApi.override(account, money, reason);
     MessageApi.scene(giver)
       .topic(TOPIC)

@@ -161,7 +161,8 @@ describe("the Arrival Note and the standing facility", () => {
     const issued = await as(newbie, () => ContractApi.issueNote(NEWCOMER));
     expect(issued.ok).toBe(true);
     if (!issued.ok) return;
-    expect(issued.principal).toBe(20);
+    // The dials are whole zorkmids; the ledger is hundredths (D14).
+    expect(issued.principal).toBe(2000);
     expect(issued.paperPath).toBe("/home/newbie/papers/arrival-note");
     // Coin in hand — disbursed from the treasury: the perpetual bought 2000
     // (two members at 1000), the treasury then holds 1980; supply grew by
@@ -169,8 +170,8 @@ describe("the Arrival Note and the standing facility", () => {
     const coin = newbie.getContents().filter((c) => c instanceof Coin);
     expect(coin.length).toBeGreaterThan(0);
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(1980);
-    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0 + 2000);
+    expect(BankingApi.balanceOf(treasury).minor).toBe(198000);
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0 + 200000);
     // The row.
     const row = await ContractApi.contractById(issued.contractId);
     expect(row?.kind).toBe("note");
@@ -178,7 +179,7 @@ describe("the Arrival Note and the standing facility", () => {
     expect(row?.holder).toEqual({ kind: "organization", templatePath: "/compact/treasury" });
     expect(row?.terms?.ratePerGameYear).toBe(0);
     expect(row?.terms?.dischargeOnFirstWage).toBe(true);
-    expect(row?.owedMinor).toBe(20);
+    expect(row?.owedMinor).toBe(2000);
     // The paper, in the member's own record store, in words with NO digits
     // in the face (the no-gauge rule), and no recourse.
     const paper = await DocumentApi.read("/home/newbie/papers/arrival-note");
@@ -232,11 +233,12 @@ describe("the Arrival Note and the standing facility", () => {
     const shop = standUpShop();
     const supply0 = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
     const account = await EmploymentApi.operatingAccountOf(shop);
-    expect(BankingApi.balanceOf(account).minor).toBe(500);
+    // In hundredths: the dials say 500 and 1000 zorkmids (D14).
+    expect(BankingApi.balanceOf(account).minor).toBe(50000);
     // Supply: the perpetual bought 2000; the advance moved 500 of it.
-    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0 + 2000);
+    expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supply0 + 200000);
     const treasury = await BankingApi.treasuryAccountId(BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(1500);
+    expect(BankingApi.balanceOf(treasury).minor).toBe(150000);
     const rows = await BankingApi.entriesFor(account);
     expect(rows.find((r) => r.kind === "advance")?.category).toBe("advance");
     const lines = await ContractApi.instrumentsOf(SHOP);
@@ -244,19 +246,19 @@ describe("the Arrival Note and the standing facility", () => {
     expect(lines[0]?.words).toMatch(/You owe the Treasury five hundred zorkmids at no interest \(the Treasury's opening advance\)/);
     // A second touch of the account advances nothing more.
     await EmploymentApi.operatingAccountOf(shop);
-    expect(BankingApi.balanceOf(account).minor).toBe(500);
+    expect(BankingApi.balanceOf(account).minor).toBe(50000);
     // The treasury's book reads it.
     const paper = await ContractApi.treasuryPaper(BankingApi.compactCurrency());
-    expect(paper.openingAdvancesOwed).toBe(500);
+    expect(paper.openingAdvancesOwed).toBe(50000);
     // …and it repays like any loan: a sale takes the share.
     const patronAcct = await BankingApi.ensureVenueAccount("/platform/agent/Avatar/patron", BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
-    await BankingApi.mint(patronAcct, zm(1000), "harness");
+    await BankingApi.mint(patronAcct, zm(100000), "harness");
     const patron = cardHolder("/platform/agent/Avatar/patron", patronAcct);
-    const sale: Charge = { amount: zm(100), reason: "a sale", presented: true, payeeAccountId: account, category: "sales" };
+    const sale: Charge = { amount: zm(10000), reason: "a sale", presented: true, payeeAccountId: account, category: "sales" };
     await as(patron, () => BankingApi.settle(sale, { kind: "credential" }));
     // The reserve's minimum share (a tenth) came back to the treasury.
-    expect(BankingApi.balanceOf(treasury).minor).toBe(1510);
-    expect((await ContractApi.treasuryPaper(BankingApi.compactCurrency())).openingAdvancesOwed).toBe(490);
+    expect(BankingApi.balanceOf(treasury).minor).toBe(151000);
+    expect((await ContractApi.treasuryPaper(BankingApi.compactCurrency())).openingAdvancesOwed).toBe(49000);
   });
 
   it("⭐ three asks in the same tick still advance ONCE (sugar drive: a house took three)", async () => {
@@ -267,7 +269,7 @@ describe("the Arrival Note and the standing facility", () => {
       EmploymentApi.operatingAccountOf(shop),
       EmploymentApi.operatingAccountOf(shop),
     ]);
-    expect(BankingApi.balanceOf(account!).minor).toBe(500);
+    expect(BankingApi.balanceOf(account!).minor).toBe(50000);
     expect(await ContractApi.instrumentsOf(SHOP)).toHaveLength(1);
   });
 
@@ -315,13 +317,14 @@ describe("the Arrival Note and the standing facility", () => {
     // The first refusal: on the book, and the hand works on.
     gameNow += 8 * 3_600;
     await EmploymentApi.settleShiftWage(shop, handKey, shift(gameNow - 8 * 3_600));
-    expect(shop.arrearsOwedTo(handKey)).toEqual({ amountMinor: 80, oldestAtS: gameNow });
+    // 10 zorkmids an hour × 8 hours, in hundredths.
+    expect(shop.arrearsOwedTo(handKey)).toEqual({ amountMinor: 8000, oldestAtS: gameNow });
     expect(hand.getEmployment(SHOP)?.status).toBe("on-shift");
 
     // Three game days on, still unpaid: they walk off, and say so.
     gameNow += 3 * GAME_DAY_S;
     await EmploymentApi.settleShiftWage(shop, handKey, shift(gameNow - 8 * 3_600));
-    expect(shop.arrearsOwedTo(handKey)?.amountMinor).toBe(160);
+    expect(shop.arrearsOwedTo(handKey)?.amountMinor).toBe(16000);
     expect(hand.getEmployment(SHOP)?.status).toBe("quit");
     // (an offstage hand has no room to say it in; the wire drive hears it)
     // The roster still names them; the seat is a vacancy.

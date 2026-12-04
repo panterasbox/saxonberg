@@ -109,7 +109,7 @@ export type AdvanceMode = "manual" | "scheduled" | "cycle";
 export interface TravelRoute {
   ref: string;
   departures: CronPattern[];
-  /** The author-set fare in minor units (0 = free). */
+  /** The author-set fare in whole zorkmids (0 = free); the ride converts. */
   fee: number;
 }
 
@@ -250,7 +250,7 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
      */
     private _boardLabel: string | null = null;
     /**
-     * The node's **arrival surcharge** (minor units; 0 = none): a charge this
+     * The node's **arrival surcharge** (whole zorkmids; 0 = none): a charge this
      * terminal imposes just for *using it as a destination*, added on top of
      * the route's own `fee`. Collected by the Business operating THIS node's
      * arrival room (the destination operator), the mirror of the route fee's
@@ -736,14 +736,20 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
       // charge), the destination node's own arrival `surcharge`, and — new
       // with the reform — the MANA CHARGE the departure operator resells
       // its own supply at. A fully free trip skips settlement.
-      const fee = this.getRoutes().get(ref)?.fee ?? 0;
-      const surcharge = destNode.getSurcharge();
+      // The route's fee and the arrival surcharge are posted in whole
+      // zorkmids; the fare settles in minor units (D14).
+      const fee = BankingApi.money(this.getRoutes().get(ref)?.fee ?? 0).minor;
+      const surcharge = BankingApi.money(destNode.getSurcharge()).minor;
       // ⭐ Zero when the traveller brought their own: you cannot be
       // charged for mana the operator did not buy. That is the whole of
       // AC11 — the same ride, two prices, and the difference is a
       // physical fact about who supplied the energy.
+      // The mana rate is a dial in zorkmids per τ; the charge is exact to the
+      // hundredth, rounded up (the reader multiplies — D14).
       const manaCharge =
-        gate && !powered ? Math.ceil(costTau * gate.manaRatePerTau()) : 0;
+        gate && !powered
+          ? Math.ceil(costTau * gate.manaRatePerTau() * BankingApi.money(1).minor - 1e-9)
+          : 0;
       if (fee > 0 || surcharge > 0 || manaCharge > 0) {
         const declined = await this.settleFare(
           fee,
@@ -850,8 +856,10 @@ export function FastTravelMixin<TBase extends MixinConstructor<Stuff>>(
 
       const rate =
         Number(AppApi.setting(AppSettingKeys.fasttravelNetworkFeeRate)) || 0;
-      const base =
-        Number(AppApi.setting(AppSettingKeys.fasttravelNetworkFeeBase)) || 0;
+      // The base is a dial in whole zorkmids; the fee is minor (D14).
+      const base = BankingApi.money(
+        Number(AppApi.setting(AppSettingKeys.fasttravelNetworkFeeBase)) || 0,
+      ).minor;
       let networkFee = fee > 0 ? Math.min(fee, base + Math.floor(fee * rate)) : 0;
       // The network fee accrues to the Teleport Authority — a Business (its
       // operating account, custodied at its authored banksAt), never a bare

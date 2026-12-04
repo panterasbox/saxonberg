@@ -43,5 +43,23 @@ export default class ElectricPump extends ElectricPumpBase {
       // No clock (a bare test fixture) — nothing has run to reconcile.
     }
     super.setOn(value);
+    this.postDraw();
+  }
+
+  /**
+   * @hook A pump wants power while it is switched on and packed — what it
+   * would be doing were the line live (its own `isRunning` says whether it
+   * IS, supply included).
+   */
+  public override wantsPower(): boolean {
+    return this.isOn() && this.packingFitted() !== null;
+  }
+
+  /**
+   * ⭐ The intake pump states no draw: it draws its posture's ceiling (D6)
+   * — a motor sized to the line it was given.
+   */
+  protected override ratedDrawW(): number {
+    return this.powerCeilingW();
   }
 }

@@ -12,6 +12,7 @@
  * are the instrument's. This file binds the instrument and words the answer.
  */
 
+import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
 import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/command';
 import type { MqlManyResult, MqlOneResult } from '@saxonberg/server/mud/api/mql';
@@ -77,8 +78,8 @@ export default class AssayController extends CommandController<AssayModel> {
         return Mml.compose`You are nowhere to leave them.`;
       case 'cannot-pay':
         return r.facts.assayer
-          ? Mml.compose`${Mml.actor(r.facts.assayer)} names a price of ${String(r.facts.fee)} and you cannot meet it. Your samples stay in your hands.`
-          : Mml.compose`The price chalked by the bench is ${String(r.facts.fee)}, and you cannot meet it. Your samples stay in your hands.`;
+          ? Mml.compose`${Mml.actor(r.facts.assayer)} names a price of ${Money.of(r.facts.fee, BankingApi.compactCurrency()).render()} and you cannot meet it. Your samples stay in your hands.`
+          : Mml.compose`The price chalked by the bench is ${Money.of(r.facts.fee, BankingApi.compactCurrency()).render()}, and you cannot meet it. Your samples stay in your hands.`;
       default: {
         const never: never = r;
         return never;

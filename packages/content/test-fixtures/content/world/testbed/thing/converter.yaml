@@ -1,0 +1,15 @@
+# A mana converter on the testbed line (power-utility W5, S4): the mana it
+# is fed × 1 kJ/τ ÷ 3600 × 0.40, never above its rating. A drive stages a
+# shortfall through its feed. ⚠ TEST-ONLY.
+class: /system/arcana/thing/ManaConverter
+data:
+  shortDescription: mana converter
+  keywords: [converter, "mana converter", coil]
+  register: definite
+  longDescription: >-
+    A squat brass drum wound with copper, warm to the touch and humming.
+  fedTauPerHour: 3400
+  ratedW: 400
+  rate: 0.1
+  fixedInPlace: true
+  mass: 90

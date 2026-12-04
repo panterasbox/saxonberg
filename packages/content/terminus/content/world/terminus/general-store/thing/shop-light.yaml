@@ -1,0 +1,13 @@
+# The shop lights — three electric lights over the general store's counter
+# and shelves (power-utility W6). One row, three `props:` entries on the shop
+# floor, so the meter books them as one line: *the shop lights*, 60 W each.
+# ⚠ Placeholder content, and generic: the store needed loads a holder can
+# order, and a shop at night needs light to sell by.
+extends: /system/energy/thing/electric-light
+data:
+  shortDescription: shop light
+  keywords: [light, lights, lamp, "shop light", "shop lights", shop-light]
+  longDescription: >-
+    A bare bulb under an enamelled tin shade, hung on a flex from the ceiling
+    over the shelves. It burns steadily when the line is live.
+  fixedInPlace: true

@@ -39,7 +39,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { CommandApi, type CommandContext } from '@saxonberg/server/mud/api/command';
 import { EmploymentApi } from '@saxonberg/server/mud/api/employment';
 import { ChattelApi } from '@saxonberg/server/mud/api/chattel';
-import { BankingApi, Currency, Money } from '@saxonberg/server/mud/api/banking';
+import { BankingApi, Currency } from '@saxonberg/server/mud/api/banking';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
@@ -771,7 +771,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     // the good is stamped to the outfit (an organization, never the hand).
     expect(gin.getContainer()).toBe(counter);
     expect(counter.listingFor(gin.getChattelId())?.consignorKey).toBe(OUTFIT);
-    expect(counter.listingFor(vodka.getChattelId())?.askMinor).toBe(10);
+    expect(counter.listingFor(vodka.getChattelId())?.askMinor).toBe(1000); // typed 10, held in minor
     expect(await gin.chattelOwner()).toEqual({ kind: 'organization', templatePath: OUTFIT });
     // The hand went home.
     expect(hand.getContainer()).toBe(floorRoom);
@@ -787,7 +787,7 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     ContainmentApi.move(card as never, buyer as never);
     await asPrincipal(buyer, () => BankingApi.openAccount('goodkin', 'goodkin', BankingApi.compactCurrency()));
     const bank = StuffApi.findByTemplatePath<BankCounter>(BANK)!;
-    const cash = await asPrincipal(buyer, () => BankingApi.issueCash(buyer as never, Money.of(50, BankingApi.compactCurrency())));
+    const cash = await asPrincipal(buyer, () => BankingApi.issueCash(buyer as never, BankingApi.money(50)));
     await asPrincipal(buyer, () => bank.deposit(cash as never));
 
     const before = BankingApi.balanceOf(outfitAccount).minor;
@@ -800,8 +800,9 @@ describe('trade-distilling — the outfit consigns as itself, and the house card
     expect(rejections(c)).toEqual([]);
     expect(gin.getContainer()).toBe(buyer);
     expect(await gin.chattelOwner()).toEqual({ kind: 'player', templatePath: '/platform/agent/Avatar/pat' });
-    const commission = Math.round(14 * 0.15);
-    expect(BankingApi.balanceOf(outfitAccount).minor - before).toBe(14 - commission);
+    // In minor (D14): a 14-zorkmid ask, the commission exact at 2.10.
+    const commission = Math.round(1400 * 0.15);
+    expect(BankingApi.balanceOf(outfitAccount).minor - before).toBe(1400 - commission);
     expect(BankingApi.balanceOf(hostAccount).minor).toBeGreaterThan(0);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });

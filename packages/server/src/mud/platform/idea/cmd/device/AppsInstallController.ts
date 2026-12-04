@@ -41,7 +41,7 @@ export default class AppsInstallController extends AppsControllerBase {
 
   /** *Buy Notes for 10z, yours to keep?* — the question a price due asks. */
   private priceLine(name: string, quote: InstallQuote): string {
-    const price = `${quote.due!.minor}z`;
+    const price = `${quote.listing!.price}z`;
     const l = quote.listing;
     if (l?.license === 'subscription') {
       return quote.renewal
@@ -53,7 +53,7 @@ export default class AppsInstallController extends AppsControllerBase {
 
   private doneLine(name: string, quote: InstallQuote): string {
     if (quote.due === null) return `You install ${name} — free.`;
-    const price = `${quote.due.minor}z`;
+    const price = `${quote.listing!.price}z`;
     if (quote.renewal) return `You renew ${name} for ${price}.`;
     return quote.listing?.license === 'subscription'
       ? `You subscribe to ${name} for ${price} and install it.`

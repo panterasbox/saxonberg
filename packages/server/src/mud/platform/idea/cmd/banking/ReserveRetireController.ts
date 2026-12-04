@@ -11,7 +11,7 @@
 
 import { BankingControllerBase } from "./BankingControllerBase";
 import type { CommandContext, CommandModel } from "../../../../api/command";
-import { BankingApi, Money } from "../../../../api/banking";
+import { BankingApi } from "../../../../api/banking";
 import { MessageApi } from "../../../../api/message";
 import { PlayerApi } from "../../../../api/player";
 import { Mml } from "../../../../api/mml";
@@ -30,8 +30,8 @@ interface ReserveRetireModel extends CommandModel {
 export default class ReserveRetireController extends BankingControllerBase<ReserveRetireModel> {
   async execute(model: ReserveRetireModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor)) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units)) {
       return this.refuse(context, new Refusal("reserve-bad-amount", { amount: model.amount ?? "" }));
     }
     // `from` is the view's own word (type: enum) — the binder held it.
@@ -43,7 +43,7 @@ export default class ReserveRetireController extends BankingControllerBase<Reser
     }
     const account = await BankingApi.primaryAccountIdOf(target.key);
     if (!account) return this.refuse(context, new Refusal("reserve-no-account", { target: target.label }));
-    const money = Money.of(minor, BankingApi.compactCurrency());
+    const money = BankingApi.money(units);
     try {
       await BankingApi.retire(account, money, reason);
     } catch (err) {

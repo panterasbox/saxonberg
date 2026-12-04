@@ -10,7 +10,9 @@
 # who gets water; it only takes the energy out of water that was going
 # past anyway. A structure that held anything back would be a political
 # object, and this one deliberately is not.
-class: /system/water/thing/ControlStructure
+# ⭐ A `HydroStation` (power-utility D3): the one control structure whose
+# turbine feeds a grid — the Terminus main names it among its `sources`.
+class: /system/water/thing/HydroStation
 data:
   shortDescription: aqueduct house
   # ⚠ `"aqueduct house"`, not a bare `aqueduct` (the pump build): the bare
@@ -29,6 +31,9 @@ data:
   passFraction: 1
   headM: 60
   generates: true
+  # What a kWh of it costs the utility, in zorkmids — the cheapest source on
+  # the Terminus main, so it supplies first.
+  rate: 0.03
   ownerRef: "group:terminus"
   fixedInPlace: true
   details:

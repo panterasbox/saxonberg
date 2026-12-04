@@ -30,6 +30,11 @@ const ColdRoomBase = ClimateControlMixin(
 export default class ColdRoom extends ColdRoomBase {
   static markupAugmenters: MarkupAugmenter[] = [coldRoomStateAugmenter];
 
+  /** @hook It draws what its compressor is doing — the thermostat's duty (D5). */
+  public override drawDuty(): number {
+    return this.climateDuty();
+  }
+
   /** The live state sentence, read off the room. */
   public stateLine(): string {
     return this.isPowered()

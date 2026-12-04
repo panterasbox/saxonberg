@@ -162,8 +162,9 @@ the reason an energy trade would have customers when it shipped. ✅ **The
 energy build then shipped it** — the goods leg (lamp oil, a producer, a
 depleting store, a civic bill) and the electric grid (a feeder network, a
 parcel meter, `analyze grid`'s derived epoch), both epochs at once. See
-[energy.md](./subsystems/energy.md); the remaining tiers (interior
-circuits, metered billing, gas) stay in
+[energy.md](./subsystems/energy.md); ✅ **the power-utility build then made it a utility** (MR !773):
+sources, dispatch, shedding by consent, `power`, the bill across a pen. The
+remaining tiers (interior circuits, gas, fuel sources) stay in
 [power-utility-slate](./slates/trades/power-utility-slate.md).
 
 ⭐ **And three things the review and the sweep changed, each worth its

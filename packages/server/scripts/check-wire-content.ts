@@ -91,7 +91,9 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // NPC-run, `job apply` hires on the spot*) — the scaffold has no house run
 // by somebody who is not a player, and the bar is the reference venue.
 // Every other hiring step stands in the testbed.
-export const WIRE_CONTENT_CEILING = 122;
+// power-utility (2026-12-03): +3 — the blocking, hundredth and soak drives name Terminus content (the
+// general store, the infirmary, the goods yards, the avenue pole); a test-only ratchet move.
+export const WIRE_CONTENT_CEILING = 125;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

@@ -61,7 +61,7 @@ class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(CommandG
 
 class Exchange extends AppWorksMixin(Idea) {
   sales: AppSale[] = [];
-  balance = 100;
+  balance = 10000; // minor — 100 zorkmids
   /** Set: the settlement posts, then this throws (a creditor's record that fails). */
   failAfterPosting = false;
   override async sell(sale: AppSale): Promise<SettlementReceipt> {
@@ -101,7 +101,7 @@ beforeEach(() => {
   vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
     path === KEEPER ? exchange : null) as never);
   vi.spyOn(BankingApi, 'accountIdsOf').mockResolvedValue([]);
-  vi.spyOn(BankingApi, 'compactCurrency').mockReturnValue('z' as never);
+  vi.spyOn(BankingApi, 'compactCurrency').mockReturnValue('zorkmid' as never);
   vi.spyOn(BankingApi, 'canSettle').mockImplementation((m) => (exchange?.balance ?? 0) >= m.minor);
   vi.spyOn(PersistableApi, 'captureHostOf').mockResolvedValue(undefined as never);
   vi.spyOn(TemplateApi, 'appStore').mockReturnValue({ published: async () => STORE } as never);
@@ -121,7 +121,7 @@ describe('installing is buying', () => {
     const { line } = await person('a');
     const quote = await line.quoteInstall(NOTES);
     expect(quote).toMatchObject({ ok: true, already: false, renewal: false });
-    expect(quote.ok && quote.due?.minor).toBe(10);
+    expect(quote.ok && quote.due?.minor).toBe(1000);
     expect((await line.install(NOTES)).ok).toBe(true);
     expect(exchange!.sales).toHaveLength(1);
     expect(exchange!.sales[0]).toMatchObject({ listing: 'testbed-notes', publisher: STORE[0]!.publisher });
@@ -129,12 +129,12 @@ describe('installing is buying', () => {
   });
 
   it('⭐ unaffordable: refused before any money moves, and nothing installs', async () => {
-    exchange!.balance = 3;
+    exchange!.balance = 300;
     const { line } = await person('b');
     const done = await line.install(NOTES);
     expect(done).toMatchObject({ ok: false, reason: 'app-unaffordable' });
     expect(exchange!.sales).toHaveLength(0);
-    expect(exchange!.balance).toBe(3);
+    expect(exchange!.balance).toBe(300);
     expect(line.hasApp('notes')).toBe(false);
   });
 
@@ -190,7 +190,7 @@ describe('a subscription', () => {
     exchange!.balance = 0;
     expect(await line.setLicenseTerm('testbed-plus', now - 1)).toBe(true);
     await line.renewDue();
-    exchange!.balance = 50;
+    exchange!.balance = 5000;
     const quote = await line.quoteInstall(PLUS);
     expect(quote).toMatchObject({ ok: true, renewal: true });
     expect((await line.install(PLUS)).ok).toBe(true);

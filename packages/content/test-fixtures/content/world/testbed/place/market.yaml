@@ -11,11 +11,15 @@ data:
   keywords: [market, street, testbed]
   register: definite
   longDescription: |
-    A short market street with a chandler's shopfront along one side and a tanner's stall on the other. The hut is to the east.
+    A short market street with a chandler's shopfront along one side and a tanner's stall on the other. The hut is to the east and a lane runs west.
   coords: { x: -2, y: -1, z: 0 }
   exits:
     east:
       destination: /world/testbed/place/hut
+    # ⭐ The lane the testbed line runs down (power-utility W5).
+    west:
+      destination: /world/testbed/place/lane
   props:
     - /world/testbed/thing/market-stall
     - /world/testbed/thing/lamp
+    - /world/testbed/thing/converter

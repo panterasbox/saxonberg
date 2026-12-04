@@ -11,7 +11,7 @@ data:
   label: Hinkley Hills
   parentExtent: /world/terminus/hinkley-hills
   # A real sum for an early character and nowhere near a fortune.
-  priceMinor: 4000
+  priceMinor: 400000
   # 1000 m² — a quarter-acre, which is what the `lot` tag-table calls it.
   areaM2: 1000
   # Residential: admits a garden bed, refuses a field.

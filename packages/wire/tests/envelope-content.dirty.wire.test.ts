@@ -32,7 +32,7 @@ declareFile({
   dirtyReason: DIRTY_REASON,
 });
 
-/** A funded street: the avenue association pays for this one. */
+/** ⭐ An ELECTRIC street (power-utility D22): University Avenue lights on the grid now. */
 const CROSSING = '/world/terminus/university-avenue/place/crossing';
 /** ⭐ Lamps standing, NOBODY PAYING — Mayfield Row is outside the city. */
 const MAYFIELD = '/world/terminus/mayfield-row/street';
@@ -117,36 +117,17 @@ suite('⭐⭐ the town lights its streets — and a broke town does not', () => 
   }, 180_000);
 
   /**
-   * ⭐⭐ **A fresh realm SHIPS BROKE, so its streets ship DARK — and that
-   * is the mechanism working, not failing.**
-   *
-   * The boot log of a fresh world is full of
-   * `EmploymentLogic: … opened with no advance — treasury-short 50
-   * zorkmids`. There is one treasury per currency, it starts empty, and
-   * `settleStreetLighting` computes `n` from the balance **first** — so
-   * `n = 0`, nothing is appropriated, and nothing is lit.
-   *
-   * Requirements S3: *"When the town does not pay, the streets go dark
-   * — that is the failure mode and it is the point."* This is that
-   * sentence, observed live, on the realm as it ships.
-   *
-   * ⚠ The **lit** half therefore cannot be driven here: funding the
-   * treasury needs `BankingApi`, and a wire session has
-   * `StuffApi`/`MqlApi`/`ContainmentApi`/`MixinApi` and nothing else.
-   * It is proven instead by `PublicLighting.test.ts` (lit iff night ∧
-   * funded, and the three prose states) and `Locality.lighting.test.ts`
-   * (the seniority order, the single appropriation leg, and the
-   * short-treasury refusal).
+   * ⭐⭐ **University Avenue is on the grid** (power-utility D22). It used
+   * to pay the general store a street-night from a treasury that ships
+   * broke, so it shipped dark; that money leg is retired. Its lamps draw on
+   * the Terminus main at dusk and burn while the line is live — no money
+   * moves, because the streets and the utility are one pen.
    */
-  it('⭐ a FUNDED street on a broke realm is dark, and its lamps STAND COLD', async () => {
-    expect(await say(lit, 'look')).toMatch(/pitch dark|Shapes and edges/i);
+  it('⭐ an electric street at night: its lamps burn, drawn from the grid', async () => {
     await lit.drainProse();
     const lamps = await say(lit, 'look lamps');
-    expect(lamps).toMatch(/stand cold/i);
-    // ⚠ NOT "broken", and NOT "there are none". A lapsed service is a
-    // different fact from a street that never had lamps, and a player
-    // must be able to tell them apart.
-    expect(lamps).not.toMatch(/broken/i);
+    expect(lamps).toMatch(/lamps are burning, drawn from the grid/i);
+    expect(lamps).not.toMatch(/stand cold|broken/i);
   });
 
   it('⭐ steps 5+7 — Mayfield Row: lamps NOBODY EVEN FUNDS, on a dark street', async () => {

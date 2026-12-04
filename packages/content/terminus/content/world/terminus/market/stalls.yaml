@@ -21,7 +21,7 @@ data:
   # Against the ladder (stipend 20; a lantern 10, a bed 45): a week's
   # pitch on the square is an evening's wages — the lowest rung of
   # owning a shop has to be reachable on day one.
-  rentMinor: 5
+  rentMinor: 500
   # ⭐ How many stalls this square has room for. A square is a PLACE
   # with a fixed number of spots, and saying so is what lets `stall
   # rent` honestly refuse a full market — before this, the square let

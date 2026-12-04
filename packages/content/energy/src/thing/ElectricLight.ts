@@ -53,6 +53,17 @@ export default class ElectricLight extends ElectricLightBase {
       : Quantity.of(0, 'lumen');
   }
 
+  /** @hook A light wants power while it is switched on. */
+  public override wantsPower(): boolean {
+    return this.isOn();
+  }
+
+  /** A flipped switch changes what the premises draws: the meter is told. */
+  public override setOn(value: boolean): void {
+    super.setOn(value);
+    this.postDraw();
+  }
+
   /** The live state sentence, read off the host. */
   public stateLine(): string {
     return !this.isOn()

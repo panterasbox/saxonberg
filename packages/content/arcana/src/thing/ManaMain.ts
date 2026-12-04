@@ -15,9 +15,11 @@
  * - `closed` → **`off`** — somebody shut it, and somebody can open it.
  *
  * ⚠ **`ManaMain` names the RELATIONSHIP, not the object**, and no
- * electrical noun appears anywhere near it. The fiction has no
- * electricity; it has a city that runs a line, which is a different
- * thing that happens to rhyme.
+ * electrical noun appears anywhere near it. A mana main is a line of
+ * mana, not of current: the city's electricity is the energy pack's grid,
+ * a different thing that happens to rhyme. Where mana does become
+ * electricity, it is a `ManaConverter` that does it — a source the grid
+ * carries, at η 0.40 — and never this line.
  */
 
 import Thing from '@saxonberg/server/mud/lib/stuff/Thing';

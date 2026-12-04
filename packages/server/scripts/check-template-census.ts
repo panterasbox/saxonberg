@@ -199,11 +199,6 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // a bare room at the path and park the realm's cast in a place no
     // author ever wrote, which looks exactly like working.
     'offstage',
-    // ⭐ `source` (the energy build) — a `Feeder` row's generator: the
-    // `ControlStructure` whose `isGenerating()` powers the whole feeder tree.
-    // Resolved live at the grid compile, and a rowless one is a feeder that
-    // energizes nothing with no author-findable reason.
-    'source',
     // ⭐ The pump citation (the pump build): `suppliedBy` names the main a
     // tap is plumbed to; a rowless one fails OPEN (the tap runs as its own
     // source), so the census is what says the plumbing was never connected.
@@ -295,7 +290,10 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
       }
     }
   }
-  for (const f of ['endpoints', 'featured', 'horizon', 'landings', 'exempt', 'ships', 'installedApps'] as const) {
+  // ⭐ A `Feeder` row's `sources` (power-utility S5) — the power sources a
+  // trunk carries. Resolved live at the grid compile; a rowless one is a
+  // source that supplies nothing with no author-findable reason.
+  for (const f of ['endpoints', 'featured', 'horizon', 'landings', 'exempt', 'ships', 'installedApps', 'sources'] as const) {
     if (Array.isArray(data[f])) for (const v of data[f] as unknown[]) push(f, v);
   }
   // ⭐ A harbor's `quays[].place` — a rowless one is a berth
@@ -998,6 +996,10 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // ⭐ …and a conduit's served extents as a LIST (water-supply D23): the
   // same longest-prefix prefixes, one per district the main serves.
   'extents',
+  // ⭐ A power utility's shedding ORDER (power-utility D10): class words and
+  // premises EXTENTS — title prefixes the parcel registry resolves, like
+  // `extent` above; a premises named that no longer exists sheds nothing.
+  'order',
   // ⭐ A field's inlets (water-supply D15) name the GATE they draw on — a
   // live object loaded on use, placed by its own room's `props:`; the
   // inlet cites it and brings nothing into the world.

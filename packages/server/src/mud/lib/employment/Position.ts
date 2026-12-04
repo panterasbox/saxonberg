@@ -15,8 +15,10 @@
  * implants and innate gifts, not for a means test, and the marker it
  * named was one no player could ever compose.)
  *
- * `wageRate` is denominated in banking **minor units per game-hour**; the
- * shift-end settlement multiplies it by the shift's game-hour span.
+ * `wageRate` (and `compensation.rate`) is authored in **whole zorkmids per
+ * game-hour** (per piece) — a posted wage; its readers convert once through
+ * `BankingApi.money`, and the shift-end settlement multiplies the minor
+ * rate by the shift's game-hour span.
  *
  * `reportsTo` is the chart's vertical edge — the key of the position this
  * one answers to *within the same organization*. "The Press Secretary
@@ -27,7 +29,6 @@
 
 import type { CompBasis, CompensationData } from './Compensation';
 import { COMP_BASES } from './Compensation';
-import { Money } from '../banking/Money';
 import { BankingApi } from '../../api/banking';
 import { CompetenceBand } from '../advancement/CompetenceBand';
 import type { LockType } from '../lock/Lock';
@@ -124,7 +125,7 @@ export interface PositionData {
    * leaves a sacked weaver reading *"a weaver"*.
    */
   noun?: string;
-  /** Wage in banking minor units per game-hour on shift. */
+  /** Wage in whole zorkmids per game-hour on shift (authored; readers convert). */
   wageRate: number;
   /**
    * ⭐ The **disciplines this seat serves an `order` in**: its holder,
@@ -346,7 +347,7 @@ export class Position {
     public readonly key: string,
     /** Human label for the role. */
     public readonly label: string,
-    /** Wage in banking minor units per game-hour on shift. */
+    /** Wage in whole zorkmids per game-hour on shift (authored; readers convert). */
     public readonly wageRate: number,
     /** The compensation term, or undefined (= the time default). */
     public readonly compensation?: CompensationData,
@@ -802,8 +803,7 @@ export class Position {
    * *4 zorkmids a game-hour* for work paid by the pair (repair's walk).
    */
   public payPhrase(): string {
-    const money = (minor: number): string =>
-      Money.of(minor, BankingApi.compactCurrency()).render();
+    const money = (units: number): string => BankingApi.money(units).render();
     switch (this.basis()) {
       case 'per-settlement': {
         const rate = this.compensation?.rate ?? 0;

@@ -30,7 +30,8 @@ build with no way for anybody to find out what it makes.
 
 | target | reading |
 |---|---|
-| a **generator** (answers `generationW`) | its reach, the flow passing now, its head, and the watts |
+| any **power source** (answers the kernel `PowerSource` protocol — the aqueduct house, an intertie, wind, sun, a mana converter) — asked first | its own `supplyReport`; the aqueduct house's still names its reach, the flow, its head and the watts (power-utility 2026-12; [energy.md](./energy.md)) |
+| a **generator** (answers `generationW` — a mill race) | its reach, the flow passing now, its head, and the watts |
 | a **consumer** (answers `availablePowerW`) | the watts reaching it and what that buys in throughput |
 | bare, where you stand | the reach, what is passing, and what a fall of one meter would make — the honest answer to *could I put a mill here* |
 
@@ -819,6 +820,28 @@ for no physical reason.
 
 `headM` is **fixed per structure, at construction** (P0), so the runtime
 read is one multiply.
+
+⭐ **`HydroStation` — a control structure whose turbine feeds a grid**
+(power-utility D3, 2026-12). Of the four shipped control structures, three
+generate and one feeds a line: the mill races turn the wheel beside a mill,
+which reads `generationW(flow)` straight off them (`WaterPoweredMixin`),
+while the Wharfside aqueduct house is a source a feeder carries. That claim
+is the whole class: `PowerSourceMixin(ControlStructure)`, so
+`outputW(nowS)` is `ρ·g·h·Q·η` on the flow passing its reach now (this
+pack's own `flowAt`) — a dry month lowers it, a freshet raises it — and its
+row states a `rate` (the aqueduct house: 0.03 zorkmids a kWh). The grid
+re-reads it on its game-hour tick. *Generating* is `outputW > 0`; the
+`generates` field stays for the mills. The aqueduct house makes 231 kW–3.3 MW nine game
+months of the year and almost nothing in months 9–11, which is why
+Terminus also has the up-country intertie ([energy.md](./energy.md)).
+
+⚠ **The flow pin — a staging seam only.**
+`WatercourseCatalogue.setFlowPin(reach, m3s | null)` pins the natural flow
+arriving at a reach (draws still come out of it) so a drive can stage a dry
+week without walking a season; `null` releases it. It refuses outside a test
+environment — in a world somebody plays in, the river answers to the
+weather. The water pack does not import the grid, so a drive that pins a
+flow stages the grid's `invalidateCache` beside it.
 
 ### Live withdrawals and outfalls: ONE scan, not a registry
 

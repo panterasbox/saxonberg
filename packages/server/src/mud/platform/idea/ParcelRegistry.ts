@@ -51,7 +51,7 @@ import type { VetoResult } from "../../lib/errors";
 import type { Stuff } from "../../lib/stuff/Stuff";
 
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
-import type { SubdivisionRefusal } from "../../api/parcel";
+import type { PowerCitation, SubdivisionRefusal } from "../../api/parcel";
 const ParcelRegistryBase = Idea;
 
 // Admit both the Api face module and the logic singleton's template path,
@@ -155,24 +155,35 @@ export default class ParcelRegistry extends ParcelRegistryBase {
    * node is energized — it never walks the interior. A read; no mutation.
    */
   @CallSecurity(ParcelApiCallers)
-  public powerOf(
-    path: string,
-  ): { band: PowerBand; feeder: string; parcel: ParcelRecord | null } {
+  public powerOf(path: string): PowerCitation {
     const parcel = this.coveringImpl(path);
     let band: PowerBand | null = null;
     let feeder = "";
+    let source = "";
+    let premises: string | null = null;
     let record: ParcelRecord | null = parcel;
     const seen = new Set<string>();
     while (record) {
-      if (band === null) band = record.getPowerBand();
-      if (feeder === "") feeder = record.getFeeder();
-      if (band !== null && feeder !== "") break;
+      const ownBand = record.getPowerBand();
+      const ownFeeder = record.getFeeder();
+      const ownSource = record.getPowerSource();
+      // ⭐ The premises is the first row on the walk that declares any
+      // utility citation (power-utility S11) — the extent its meter is.
+      if (premises === null && (ownBand !== null || ownFeeder !== "" || ownSource !== "")) {
+        premises = record.getExtent();
+      }
+      if (band === null) band = ownBand;
+      if (feeder === "") feeder = ownFeeder;
+      if (source === "") source = ownSource;
+      if (band !== null && feeder !== "" && source !== "") break;
       const parent = record.getParentParcel();
       if (parent === null || seen.has(parent)) break;
       seen.add(parent);
       record = this.coverage.exact(parent)[0] ?? null;
     }
-    return { band: band ?? "off-grid", feeder, parcel };
+    // ⭐ `source` is the premises' own power source (S11): alone, its whole
+    // supply; beside a feeder, its backup.
+    return { band: band ?? "off-grid", feeder, source: source === "" ? null : source, parcel, premises };
   }
 
   /**
@@ -482,6 +493,25 @@ export default class ParcelRegistry extends ParcelRegistryBase {
           await existing.save();
           this.reindex(claim.extent, existing);
         }
+        // The same for its own power source (the water twin, S11), and
+        // the claim's two seeds — an authored order and a starting
+        // enrollment — on a record that states neither.
+        let changed = false;
+        const power = claim.powerSource ?? "";
+        if (power !== "" && existing.getPowerSource() === "") {
+          existing.setPowerSource(power);
+          changed = true;
+        }
+        const order = claim.powerOrder ?? [];
+        if (order.length > 0 && existing.getPowerOrder().length === 0) {
+          existing.setPowerOrder(order);
+          changed = true;
+        }
+        if (claim.demandResponse === true && !existing.getDemandResponse()) {
+          existing.setDemandResponse(true);
+          changed = true;
+        }
+        if (changed) await existing.save();
         return { outcome: "kept", holder: current };
       }
       return { outcome: "conflict", holder: current ?? claim.holder };
@@ -496,6 +526,9 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.setFeeder(claim.feeder ?? "");
     record.setPowerBand(claim.powerBand ?? null);
     record.setWaterSource(claim.waterSource ?? "");
+    record.setPowerSource(claim.powerSource ?? "");
+    record.setPowerOrder(claim.powerOrder ?? []);
+    record.setDemandResponse(claim.demandResponse ?? false);
     // ⭐ A claim that says nothing about publication is LIVE content.
     // Authoring `published: false` is the draft wall.
     record.setPublished(claim.published ?? true);

@@ -7,6 +7,7 @@ import { MixinApi } from "../../../../api/mixin";
 import { MqlApi, type MqlOneResult } from "../../../../api/mql";
 import { Mml } from "../../../../api/mml";
 import { ContractApi } from "../../../../api/contract";
+import { BankingApi } from "../../../../api/banking";
 import type { ConditionData } from "../../../../lib/employment/Condition";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
 import { SHORT_ID_LEN } from "./JobControllerBase";
@@ -65,7 +66,9 @@ export default class JobPostController extends JobControllerBase {
         ...(template === "supply" ? { count } : {}),
         ...(template === "watch" ? { gameHours } : {}),
       },
-      rewardMinor: reward,
+      // A typed reward is whole zorkmids; a fraction stays unconverted so
+      // the board refuses it exactly as before (D14 — parsers only convert).
+      rewardMinor: Number.isInteger(reward) ? BankingApi.money(reward).minor : reward,
       claimMode: model.bounty ? "open-bounty" : "exclusive",
       asBusiness: model.business === true,
       ...(fromRaw ? { originPath: await this.place(fromRaw, context) } : {}),
@@ -80,7 +83,7 @@ export default class JobPostController extends JobControllerBase {
       : " The reward locks into escrow when it's claimed.";
     this.send(
       context,
-      Mml.compose`\nYou pin the job to the board — [${short}], ${reward} credits on completion.${escrowNote}\n`,
+      Mml.compose`\nYou pin the job to the board — [${short}], ${BankingApi.money(reward).render()} on completion.${escrowNote}\n`,
     );
     }
 

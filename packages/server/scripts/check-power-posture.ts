@@ -21,6 +21,13 @@
  * written row by row, and the build that writes them re-pins it lower — B3
  * drives it to 0. The ceiling may fall and must never rise.
  *
+ * ⭐ **A claim's own `powerSource` counts as a supply, alone or beside a
+ * feeder** (power-utility S11). Ground that names a source of its own draws
+ * power whatever its land use — a windmill on a field still feeds a barn
+ * — so such a claim is a premises here too, and must state the posture its
+ * wiring caps it at (a band, or one inherited). The posture still caps a
+ * premises on its own source (D6); only the supply differs.
+ *
  * ⚠ **A wrong declaration is NOT this gate's business.** A premises declared
  * `domestic` in a locality no grid reaches is a *disagreement a reviewer sees*,
  * recorded as a diagnostic at install — not a build error. This gate asks only
@@ -54,6 +61,8 @@ interface Claim {
   extent: string;
   landUse?: string;
   powerBand?: string;
+  /** Its own power source — a supply of its own, alone or beside a feeder. */
+  powerSource?: string;
   parentParcel?: string;
 }
 
@@ -105,9 +114,14 @@ function hasPowerBand(claim: Claim, siblings: Claim[]): boolean {
 function main(): void {
   const undeclared: string[] = [];
   for (const { pack, claim, claims } of allClaims()) {
-    if (!claim.landUse || !PREMISES_USES.has(claim.landUse)) continue;
+    // A premises by its use, or by naming a supply of its own (S11).
+    const ownSupply = typeof claim.powerSource === 'string' && claim.powerSource.length > 0;
+    const premises = claim.landUse !== undefined && PREMISES_USES.has(claim.landUse);
+    if (!premises && !ownSupply) continue;
     if (hasPowerBand(claim, claims)) continue;
-    undeclared.push(`${pack}: ${claim.extent} (${claim.landUse})`);
+    undeclared.push(
+      `${pack}: ${claim.extent} (${ownSupply ? 'its own power source' : claim.landUse})`,
+    );
   }
   const n = undeclared.length;
   // eslint-disable-next-line no-console -- the gate's own report

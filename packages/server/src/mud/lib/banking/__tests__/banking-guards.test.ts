@@ -9,7 +9,6 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Currency, BankingApi } from "../../../api/banking";
-import { Money } from "../Money";
 import { Terms } from "../Terms";
 import BankCounter from "../../../platform/thing/BankCounter";
 import { BankingLogic } from "../../../platform/idea/api/BankingLogic";
@@ -111,7 +110,7 @@ describe("Terms — the fee schedule value-object", () => {
   it("reads authored fees and lists only non-zero lines", () => {
     const t = Terms.fromData({ crossCorpoFee: 3, transactionFee: 0 });
     expect(t.isFeeFree()).toBe(false);
-    expect(t.getCrossCorpoFee()).toBe(3);
+    expect(t.getCrossCorpoFee()).toBe(300);
     expect(t.describe()).toMatch(/Cross-corpo/);
   });
 });
@@ -141,9 +140,9 @@ describe("Till security — vault coin leaves only via the banking verbs", () =>
     expect(vaultCoin).toBeTruthy();
     expect(() => ContainmentApi.move(vaultCoin as never, alice as never)).toThrow();
     // The coin stayed in the vault.
-    expect(bank.getTillLiquidity().minor).toBe(100);
+    expect(bank.getTillLiquidity().minor).toBe(10000);
     // But the banking verb opens the disbursement window and dispenses it.
-    await asOwner(alice, () => bank.withdraw(Money.of(100, BankingApi.compactCurrency())));
+    await asOwner(alice, () => bank.withdraw(BankingApi.money(100)));
     expect(bank.getTillLiquidity().minor).toBe(0);
   });
 });
@@ -170,15 +169,15 @@ describe("Withdrawal quota — the common-pool till guard", () => {
       return id;
     });
     // First 50 is under the 60 cap.
-    await asOwner(alice, () => bank.withdraw(Money.of(50, BankingApi.compactCurrency())));
-    expect(BankingApi.balanceOf(acct).minor).toBe(50);
+    await asOwner(alice, () => bank.withdraw(BankingApi.money(50)));
+    expect(BankingApi.balanceOf(acct).minor).toBe(5000);
     // A further 25 would breach the cap (50 already drawn + 25 > 60) → refused
     // (the quota derives the day's withdrawals over the ledger).
     await expect(
-      asOwner(alice, () => bank.withdraw(Money.of(25, BankingApi.compactCurrency()))),
+      asOwner(alice, () => bank.withdraw(BankingApi.money(25))),
     ).rejects.toThrow(/limit/);
     // The balance is untouched by the refusal.
-    expect(BankingApi.balanceOf(acct).minor).toBe(50);
+    expect(BankingApi.balanceOf(acct).minor).toBe(5000);
   });
 
   it("a Circle member gets the raised cap", async () => {
@@ -198,8 +197,8 @@ describe("Withdrawal quota — the common-pool till guard", () => {
     // Enrol Alice into the Circle (the real enrollment write) → raised cap.
     expect(await BankingApi.enrollCircle(ALICE, "goodkin")).toBe(true);
     // 90 would breach the stranger cap (60) but is under the Circle cap (500).
-    await asOwner(alice, () => bank.withdraw(Money.of(90, BankingApi.compactCurrency())));
-    expect(BankingApi.balanceOf(acct).minor).toBe(10);
+    await asOwner(alice, () => bank.withdraw(BankingApi.money(90)));
+    expect(BankingApi.balanceOf(acct).minor).toBe(1000);
   });
 });
 
@@ -224,18 +223,18 @@ describe("Fees + corpo royalty — conserved, split to the treasury", () => {
       return id;
     });
     // Customer paid the 10 fee out of the 100 deposited.
-    expect(BankingApi.balanceOf(acct).minor).toBe(90);
+    expect(BankingApi.balanceOf(acct).minor).toBe(9000);
     // 50% royalty → the Goodkin treasury; the rest → the branch account.
     const treasury = await BankingApi.ensureCorpoTreasury("goodkin", "goodkin", BankingApi.compactCurrency());
     const branch = await BankingApi.ensureVenueAccount(BANK_PATH, "goodkin", "goodkin", BankingApi.compactCurrency());
-    expect(BankingApi.balanceOf(treasury).minor).toBe(5);
-    expect(BankingApi.balanceOf(branch).minor).toBe(5);
+    expect(BankingApi.balanceOf(treasury).minor).toBe(500);
+    expect(BankingApi.balanceOf(branch).minor).toBe(500);
     // The fee split conserves: customer −10, branch +5, treasury +5.
     expect(
       BankingApi.balanceOf(acct).minor +
         BankingApi.balanceOf(treasury).minor +
         BankingApi.balanceOf(branch).minor,
-    ).toBe(100);
+    ).toBe(10000);
   });
 });
 

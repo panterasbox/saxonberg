@@ -1862,6 +1862,7 @@ buckets** · **the consent process** (not unreasonably withheld, deemed after a 
 29. **How the conduct track meets the moderation and prison slates** (§ 7o).
 30. **Allowances for value clones** — their sizes and which offices hold one (§ 7p).
 31. **The coin gap** — closing clone's path to money before launch (§ 7p).
+32. **Generating capacity is a value faucet** (the power-utility build, 2026-12-02) — an author with a pen writes a power source as freely as they clone a commodity, at every level from a granted parcel up to the Compact. Leaving a grid for your own honestly built source is legitimate exit; writing generation from nothing is this clone hole. Its bound (an allowance, or a source that must be built from real goods) is the same policy as items 30–31. The owner: *"for electricity or silk or wheat or anything else, we constrain it through bureaucracy (that doesn't exist yet)."*
 
 ## Cross-references
 

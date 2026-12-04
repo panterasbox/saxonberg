@@ -50,7 +50,7 @@ import ChattelRegistry from '../../../platform/idea/ChattelRegistry';
 import BusinessEntity from '../../../platform/idea/Business';
 import Material from '../../../lib/material/Material';
 import { EmploymentApi } from '../../../api/employment';
-import { Currency, BankingApi, Money } from '../../../api/banking';
+import { Currency, BankingApi } from '../../../api/banking';
 import { ContractApi } from '../../../api/contract';
 import { ContainmentApi } from '../../../api/containment';
 import { StuffApi } from '../../../api/stuff';
@@ -444,7 +444,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
   }
 
   it('⭐⭐ one beat with a funded house: the short line is POSTED as a kind-bound carriage bounty, collected at the supplier and dropped on the bench; the house escrows it', async () => {
-    await BankingApi.mint(barAccount, Money.of(200, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
     // One bottle on the rail against a 1.5 L par: short, and with an
     // exemplar to point at. ⚠ It is CHATTEL-MARKED, like every bottle a
     // bar actually owns — which is the whole reason `--kind` exists.
@@ -479,8 +479,8 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     // the leg a real corridor rather than an errand from nowhere.
     expect(open[0]!.origin).toBe(CASH_AND_CARRY);
     // A bounty escrows at post, out of the HOUSE's account.
-    expect(BankingApi.escrowBalanceOf(open[0]!.contractId).minor).toBe(REWARD);
-    expect(BankingApi.balanceOf(barAccount).minor).toBe(200 - REWARD);
+    expect(BankingApi.escrowBalanceOf(open[0]!.contractId).minor).toBe(REWARD * 100);
+    expect(BankingApi.balanceOf(barAccount).minor).toBe((200 - REWARD) * 100);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
 
     // ⚠⚠ The second beat posts NOTHING. The line is still short (nobody
@@ -491,11 +491,11 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     await restocks.act(brainCtx());
     expect(lines).toEqual([]);
     expect(await gigs()).toHaveLength(1);
-    expect(BankingApi.balanceOf(barAccount).minor).toBe(200 - REWARD);
+    expect(BankingApi.balanceOf(barAccount).minor).toBe((200 - REWARD) * 100);
   });
 
   it('⭐ a supplier nobody has loaded is FOLLOWED, not skipped (sugar W6 — load on use)', async () => {
-    await BankingApi.mint(barAccount, Money.of(200, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
     const onRail = ginBottle();
     ContainmentApi.move(onRail as never, shelf as never);
     await asPrincipal(mara, () => onRail.stampChattel(barBiz as never));
@@ -531,7 +531,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
      * KIND (`--of`). Which gin this bar buys is the proprietor's
      * decision anyway, so it is authored where the level is.
      */
-    await BankingApi.mint(barAccount, Money.of(200, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
     barBiz.setParLine({
       category: 'gin',
       level: 1.5,
@@ -558,7 +558,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       category: 'gin',
       unit: 'L',
     });
-    expect(BankingApi.escrowBalanceOf(open[0]!.contractId).minor).toBe(REWARD);
+    expect(BankingApi.escrowBalanceOf(open[0]!.contractId).minor).toBe(REWARD * 100);
   });
 
   it('⭐⭐⭐ a NONSENSE exemplar does not matter — the order names the CATEGORY', async () => {
@@ -577,7 +577,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
      * (The guard against ordering a kind that is NOTHING still exists —
      * it lives where kinds are still named, in the work-verbs suite.)
      */
-    await BankingApi.mint(barAccount, Money.of(200, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
     barBiz.setParLine({
       category: 'gin',
       level: 1.5,
@@ -602,7 +602,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
 
   it('⭐ a line priced PER UNIT orders only what the house can fund (sugar W6)', async () => {
     // Twelve in the till at ten a litre: one litre of the 1.5 short.
-    await BankingApi.mint(barAccount, Money.of(12, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(barAccount, BankingApi.money(12), "harness");
     barBiz.setParLine({
       category: 'gin',
       level: 1.5,
@@ -623,11 +623,11 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     );
     const open = await gigs();
     expect(open).toHaveLength(1);
-    expect(BankingApi.balanceOf(barAccount).minor).toBe(2);
+    expect(BankingApi.balanceOf(barAccount).minor).toBe(200);
   });
 
   it('⭐ a house that cannot fund ONE unit posts nothing rather than a refused order', async () => {
-    await BankingApi.mint(barAccount, Money.of(5, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(barAccount, BankingApi.money(5), "harness");
     barBiz.setParLine({
       category: 'gin',
       level: 1.5,
@@ -647,7 +647,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
   it('⭐⭐ a FUNGIBLE count line is ordered by its tag, never its row (sugar W6 — the lime)', async () => {
     // A stack has no identity a kind-bound gig can count, so the board
     // refuses "supply 6 <row>" — the sugar house's lime was never ordered.
-    await BankingApi.mint(barAccount, Money.of(200, BankingApi.compactCurrency()), "harness");
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
     const coin = makeStuffAtPath(() => new Coin(), '/test/thing/lump');
     expect(MixinApi.isStackable(coin)).toBe(true);
     barBiz.setParLine({

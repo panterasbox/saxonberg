@@ -15,14 +15,12 @@ data:
   # The counting houses light their own row and the market square in
   # front of it — a district that keeps late hours and pays for them.
   #
-  # ⚠ The money comes from the REALM treasury, not this extent's: there
-  # is one treasury per currency and no Locality holds an account yet. So
-  # v1 reads as "the realm appropriates for Terminus's lamps". The
-  # PREFERENCE here is the town's, as designed; a locality treasury is a
-  # named deferred seam (livelihood-slate §7, credit-slate Q8).
+  # ⭐ Electric (power-utility D22): the lamps draw on the city's grid, as
+  # the rest of Terminus's do — they no longer pay the general store. A lit
+  # street is a load on its feeder, and money for it is the metered book's,
+  # across a pen only.
   _publicLighting:
-    costPerStreetNight: 4
-    supplier: /world/terminus/general-store/business
+    supply: /system/energy/idea/GridCatalogue
   name: The Counting-Houses
   _address: terminus/city/counting-houses
   # ── the watershed (D21) ───────────────────────────────────────────
