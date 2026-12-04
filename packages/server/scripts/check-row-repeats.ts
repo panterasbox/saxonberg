@@ -66,12 +66,14 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // where it is off shift (`presence: { offShift: here }`, a sixth row);
   // without it a seatless person is out of the story.
   agent: 68,
-  // 994 (thing-rows W9, armed): 3,729 measured before the build. What a
+  // 993 (thing-rows finalize: −1, an electric light is wired in —
+  // `fixedInPlace` is `ElectricLight`'s initializer, the shop light's line
+  // dead). 994 (thing-rows W9, armed): 3,729 measured before the build. What a
   // thing measures, is made of, holds and costs became individual (D16,
   // −2,308); class defaults became initializers the gate reads (W8,
   // −245 dead lines); kinds took the families (W4–W9, 29 kinds) and the
   // parts, lumps and fuels moved class (W5–W6). What is left, and why:
-  //   - `interiorBulk` 102 and `fixedInPlace` 72 — classes whose rows do
+  //   - `interiorBulk` 102 and `fixedInPlace` 71 — classes whose rows do
   //     not all agree (a `Locker` rack is movable, a `Mould` cone holds no
   //     bulk), so a class default would change a row nobody listed (C5c);
   //   - `discipline` 68 — 41 are shopkeeping `Stock`'s `scrum`, with
@@ -93,7 +95,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   //     the mixer bottles' `category`, the plant pots' slot — farming does
   //     not depend on the commons — and the like).
   // Itemized in row-composition-slate § What the thing-rows build left.
-  thing: 994,
+  thing: 993,
   idea: null,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.

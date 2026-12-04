@@ -32,6 +32,12 @@ const ElectricLightBase = GridPoweredMixin(
 
 export default class ElectricLight extends ElectricLightBase {
   /**
+   * ⭐ Wired in: a light on the grid hangs on its flex or stands on its
+   * bracket, and is not picked up and carried off.
+   */
+  public override fixedInPlace = true;
+
+  /**
    * ⭐ The light's live state appended to its `look` description — three true
    * sentences: lit, switched off, or dark because the premises has no power (a
    * lapsed grid, not a broken lamp). A `markupAugmenter` (the Floor/Weapon
