@@ -10,8 +10,8 @@ related:
 ---
 # The Moderators' Handbook {#moderators-handbook}
 
-Three parts: **the job** (read it before you apply), **the craft** (the placement exam is drawn from it — open book),
-and **your first month** (read it when you're hired). It assumes you've read [[guide:new-here|New here]] and
+Three parts: **the job** (read it before you apply), **the craft** (what you need to know to do it), and **your first
+month** (read it when you're hired). It assumes you've read [[guide:new-here|New here]] and
 [[guide:keeping-the-peace|Who keeps the peace here]].
 
 ## Part 1 — The job {#the-job}
@@ -26,8 +26,7 @@ quiet: watching, a word to someone, a report. Acting is the smaller part.
 - **You must be 18 or over.** You'll see harassment and worse.
 - **You keep a record.** Every act you take is in the public log under your seat, and can be appealed and reviewed by
   someone else. That protects you as much as anyone.
-- **You're placed, not graded.** A short placement exam sets where you start; after that, the person who supervises your
-  work moves you up.
+- **You're placed by a person.** Whoever hires you sets where you start, and moves you up as they see your work.
 
 ## Part 2 — The craft {#the-craft}
 

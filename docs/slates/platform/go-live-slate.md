@@ -236,6 +236,11 @@ deputizing into a body, the ladder, the placement exam).
 
 ### 5a. ⭐ The placement exam — small, multiple choice, arranged to place (2026-11-29) **[DECIDED — the owner]**
 
+> ⛔ **Deferred 2026-12-04 — not at go-live.** The owner: *"we're going to skip the exam for now, we'll build it when we
+> start to online the university content."* At go-live a person places a new moderator (moderation-slate § 25e — *the
+> assessment is the promotion*). The design below stands for the university build; the handbook
+> (`guide:moderators-handbook`) is written to be its open book.
+
 The owner: *"we don't want something that's a burden to take. we have no exam support of any kind right now and we'll
 want a basic multiple choice at least. the main thing the exam needs to test is just a basic understanding of the
 platform, the CLI and the basics of just getting around the game and then more specifically how to use the moderation
@@ -456,7 +461,7 @@ What this slate puts on the path, grouped for builds; the order slots into
 | group | contents | sections |
 |---|---|---|
 | **Moderation go-live** (build 0) | the four tools, targeting, durations, the record and log, `report`, appeals, personal mute and block, the relay, the conduct code, **automod** with moderator overrides, **emote-only mode** (the expression-policy gate, the `enum` slot) | § 4; moderation-slate § 19 |
-| **Staffing** | `applications`, hire / onboard / fire, probation on the calendar, the **placement exam** (an exam document, the `moderation` Discipline) | § 5, § 5a |
+| **Staffing** | `applications`, hire / onboard / fire, probation on the calendar; a person places each hire (the placement exam is deferred to the university, § 5a) | § 5, § 5a |
 | **Court** | the `cases` docket, the automatic clerk, written statements, `case decide`, lapsing, **polls** for the jury | § 6, § 12 |
 | **The floor** | one floor of bills, per-house tallies with Speaker certification, the veto rule, the first election (the Speaker of the Capital House) | § 14; separation-of-powers § 7q |
 | **The launch prison** (after Court) | ⭐ imprisonment instead of a ban for an invested character — the owner, 2026-11-29: *"bans are for people without any game time invested so in the short term bans are fine for 99% of cases. but as the game ages we may want imprisonment instead of a ban with some implied rehab to be done there at some point"*. The basic shape is [prison-slate § 6a](../society/prison-slate.md): custody on the spot, the elastic cell block that is never full, the direct move to intake, release at the gate; a sentence, so it waits for the Court docket. ⚠ The custody summons needs the third-party-teleport doctrine (mana-economy-design-pack Part 11a). Rehabilitation content stays its own conversation (moderation-slate § 16c) | moderation-slate § 8, § 16; prison-slate § 6a |
