@@ -55,6 +55,8 @@ only that set to two places, a **restore** that repairs a loss and a **drill** t
 - **A paid database tier or managed backups** → nowhere, deliberately (the owner: pay nothing).
 - **Elections and no-confidence to remove the Archivist** → the deferred governance build, where they arrive for every seat.
 - **Restoring an individual player's record on request** → nowhere. A restore repairs a loss; it is not a service.
+- **A wider durable set** — a character's settings, aliases, contacts, calendar, installed apps, chronicle → a later
+  extension of this build's rule (a collection joins by stating it); not now, by the owner's minimum.
 
 ## Placement
 
@@ -80,11 +82,11 @@ collection's own rule; no code.
 |---|---|
 | `archive` | The Record's dashboard, readable by anyone. The Archivist (who holds the seat). The last export (when, size, fingerprint, both copies landed or not). The last drill (when, passed or failed). The reset (off, dry-run or armed, and when it next runs). The Archivist's last few acts. |
 | `archive log` | Every act on the Record, newest first: exports, drills, restores, reset changes, each with who and why. |
-| `archive reset <off\|dry-run\|enforce> "<reason>"` | **Archivist only.** Arms or disarms the nightly reset. The reset never touches the durable set, whatever its mode. |
+| `archive reset <off\|dry-run\|enforce> "<reason>" [--at <hour>]` | **Archivist only.** Arms or disarms the nightly reset, and optionally sets its hour (default 04:00). The reason is also the notice the front door shows. The reset never touches the durable set, whatever its mode. |
 | `office` (unchanged verb) | Lists the new seat, the Archivist, with its default holder. |
 
 `config` no longer accepts the reset settings. The export, the drill and the restore run on the box, not in the game:
-the export on its own each night, the drill and the restore by whoever holds the keys (the Archivist; while the seat is
+the export on its own each night, immediately before the reset at the reset's hour (whether or not the reset is armed), the drill and the restore by whoever holds the keys (the Archivist; while the seat is
 the founder's, the founder). Each one writes its entry to the Record, which `archive` and `archive log` show.
 
 The command doctrine: **one view, one word** (`archive`); an institution's act is a **subcommand of its noun**
@@ -102,17 +104,17 @@ Anyone, on the live world:
 ```
 > archive
 The Record · kept by the Archivist (the founder, by default)
-  Last copy: 03:00 today · 412 identities, 1,240 standing entries · 1.8 MB · fingerprint 9f3c…a71e
+  Last copy: 04:00 today · 412 identities, 1,240 standing entries · 1.8 MB · fingerprint 9f3c…a71e
              landed in the archive repo and on the box.
   Last drill: Sunday · restored into a scratch world and read back · passed.
   The nightly reset: armed (enforce) · next at 04:00 · never touches identities or standing.
-  Recent acts: the copy of 03:00 today · the drill of Sunday · the reset armed, Saturday ("the demo world resets nightly")
+  Recent acts: the copy of 04:00 today · the drill of Sunday · the reset armed, Saturday ("the demo world resets nightly")
 ```
 
 ```
 > archive log
 The Record's log, newest first:
-  today 03:00    copy        412 identities, 1,240 standing entries · 9f3c…a71e · both places
+  today 04:00    copy        412 identities, 1,240 standing entries · 9f3c…a71e · both places
   Sun 05:12      drill       passed · the founder · "the monthly drill"
   Sat 18:40      reset       armed (enforce) · the founder · "the demo world resets nightly"
   ...
@@ -123,7 +125,7 @@ A failure is shown, not hidden:
 ```
 > archive
 ...
-  Last copy: 03:00 today · FAILED: the archive repo refused the push. Landed on the box only.
+  Last copy: 04:00 today · FAILED: the archive repo refused the push. Landed on the box only.
 ```
 
 Someone who isn't the Archivist:
@@ -145,8 +147,25 @@ Say why: archive reset enforce "<reason>".
 After a restore, the log reads `restore · <what was restored> · <who> · "<the cause>"`, and the dashboard's recent acts
 lead with it until the next copy.
 
+The other states, worded the same way:
+
+```
+  Last copy: none yet.
+  Last copy: 04:00 today (late: the server was down at the hour) · …
+  Last copy: 04:00 today · FAILED: <the reason>. <where it landed, if anywhere>
+  Copies: not configured on this server.
+  Last drill: none yet.
+  Last drill: Sunday (5 days ago) · FAILED: <the reason>.
+  The nightly reset: off.
+  The nightly reset: dry-run · next at 04:00 · reports what it would wipe, wipes nothing.
+```
+
+The front door's line about the reset becomes: *"Your characters and their standing are kept; everything else — what
+you carried, what you built — starts over."* followed by the Archivist's posted reason.
+
 A player whose world was restored after a loss logs in as usual: their character, with its name and species, and their
-standing are as they were at the last copy. Everything else about the world is fresh.
+standing are as they were at the last copy, and they arrive dressed, with a phone and an Arrival Note, like any
+newcomer. Everything else about the world is fresh.
 
 ### What others see
 
@@ -168,10 +187,16 @@ announced to a room or a channel.
 
 ### Defaults and settings
 
-- **The durable set:** accounts, their logins, their characters' records, the Compact character choice, and every
-  standing ledger, including build 0b's capital ledger from its first entry.
-- **The copy runs nightly at 03:00 server time**, before the reset's usual hour. The time is the grain, and the Archivist
-  may change it.
+- **The durable set:** accounts, their logins, their characters' records (what char-gen chose: name, species, pronouns
+  and the like, not what they carry, wear or have set up), the Compact character choice, every standing ledger
+  (including build 0b's capital ledger from its first entry), **who holds each office** (an office its own act would
+  empty is no office, and the legislature rebuilds from its seats), and **the world clock** (so a restored character's
+  age is right).
+- **The first arrival after a reset or a restore is a first arrival:** the starting outfit, the phone and the Arrival
+  Note, as a new character gets. Settings, aliases, contacts, the calendar and installed apps reset with the world.
+- **The copy and the reset run nightly at the same hour**, the copy first: 04:00 server time by default, changed with
+  `archive reset … --at <hour>`. The hour is the grain. A night the server was down at that hour is copied late at the
+  next boot, and its entry says *late*.
 - **The drill runs before the first live mint, then at least monthly.** `archive` shows the days since the last drill
   passed.
 - **The box keeps the last 14 nightly copies.** The repo keeps every one (its history is the restore points).
@@ -204,6 +229,11 @@ first to do so.
 None. `archive` is text.
 
 ## Surface decisions
+
+**Decided at the plan's return (2026-12-04, by lens):** one hour for the copy and the reset (lens 2); the reset's
+reason is the front door's notice (lens 7); the first arrival after a reset is a first arrival (lens 1); only the
+char-gen picks endure on a character (the owner's minimum); office holders and the world clock join the set (lens 7,
+lens 1); a missed night is copied late, never skipped silently (P3).
 
 All recorded with their deciding lens in record-integrity-slate § The Archivist (rulings 1–8). Also decided
 here:
@@ -245,7 +275,7 @@ On a fresh test world, unless marked.
    build 0b has landed, else a staged standing event. `score` shows it.
 3. **instant · player.** `archive`: the Archivist line names the founder by default, and nothing has been copied yet.
    `office` lists the Archivist.
-4. **short · staged.** Jump past 03:00. `archive`: last copy today, its counts (one more identity), a fingerprint, and
+4. **short · staged.** Jump past 04:00. `archive`: last copy today, its counts (one more identity), a fingerprint, and
    both places landed. The copy file exists on the box and in the archive repo, and it is not readable without the
    key.
 5. **instant · player.** A non-Archivist runs `archive reset enforce "x"` and is refused. `config world.reset.mode
@@ -255,7 +285,7 @@ On a fresh test world, unless marked.
 7. **short · staged.** Jump past the reset's hour. The world is fresh (the character's carried goods and any money are
    gone), but the player logs in to the same character with the same name and species, still their Compact character,
    with the same standing.
-8. **staged.** Make the copy's push fail (the repo unreachable). Jump past 03:00. `archive` shows the failure, and the
+8. **staged.** Make the copy's push fail (the repo unreachable). Jump past 04:00. `archive` shows the failure, and the
    box copy landed.
 9. **staged.** Run the drill. `archive`: the drill passed. `archive log`: the drill entry.
 10. **staged.** Total loss: drop the world's database entirely. Restore the durable set from the last copy, then boot.
