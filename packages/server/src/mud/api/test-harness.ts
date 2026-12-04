@@ -308,12 +308,14 @@ export class TestHarnessApi {
    * ⭐ A long-lived world in one call: `count` past players with a week of
    * participation, renown and producer history, appended through the three
    * ledgers (db-performance drive 2 — what an idle world's scoring costs
-   * when hundreds have played). Idempotent per subject.
+   * when hundreds have played). Idempotent per subject. ⭐ With `subject`
+   * (an identity path — durable-record drive step 2), the history is that
+   * one person's instead, and `count` is ignored.
    */
   @TestOnly('In a test world, stage past players with `testharness standing-history <count>`.')
-  public static stageStandingHistory(count: number): Promise<StandingHistoryReport> {
+  public static stageStandingHistory(count: number, subject?: string): Promise<StandingHistoryReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'stageStandingHistory', () =>
-      logic().stageStandingHistory(count), { acting: { system: 'test-harness' } },
+      logic().stageStandingHistory(count, subject), { acting: { system: 'test-harness' } },
     );
   }
 

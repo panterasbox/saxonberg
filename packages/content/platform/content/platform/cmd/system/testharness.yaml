@@ -294,9 +294,12 @@ subcommands:
         required: false
   standing-history:
     controller: /platform/idea/cmd/system/TestHarnessStandingHistoryController
-    description: "Stage past players with a week of participation, renown and producer history: `standing-history <count>`"
+    description: "Stage past players with a week of participation, renown and producer history: `standing-history <count>`, or one present player's: `standing-history 1 <player>`"
     args:
       - name: op
+        type: string
+        required: false
+      - name: value
         type: string
         required: false
   archive-night:

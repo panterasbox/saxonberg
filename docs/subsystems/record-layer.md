@@ -235,7 +235,18 @@ own `try`, and the outer catch says what a failure costs.
 
 Decided by the user, 2026-08-14: the reset removes all **player state**
 except `documents` rows with `kind: 'release'` — the press releases the
-front door's press room displays. Accounts included.
+front door's press room displays.
+
+⭐⭐ **Amended 2026-12-04 (durable-record): a person outlives the night.**
+The **durable set** — accounts, their logins, each character's record
+(reduced to what char-gen chose), the standing ledgers and their caches,
+who holds each office, the world clock and the Record's own log — is
+`reset: { verb: durable }` and is never wiped in any mode. A character's
+record is kept in place and REDUCED (its goods, place and settings go
+with the world), marked `shed`, and its next sign-in is a first arrival:
+the starting outfit, the phone and an Arrival Note. The set, its nightly
+copy and the Archivist who answers for it are
+[archive.md](./archive.md)'s.
 
 That list is sharp *because* it is short: `RELEASE_DOCUMENT_KIND`
 already exists as a discriminator, so the survivor predicate is one
@@ -258,8 +269,9 @@ surprise.
 `app_settings` is kept for a sharper reason still: the job reads its own
 arming **and** its own reset policy from there, so wiping it would
 disarm the job and silently retract the front door's notice on the first
-run. `world_state` is kept because a calendar that restarts at zero
-every morning makes every in-world date a lie.
+run. `world_state` is durable because a calendar that restarts at zero
+every morning makes every in-world date a lie (and a restored
+character's age reads off it).
 
 ### The table is total
 
@@ -287,17 +299,25 @@ directory the vocabulary itself comes from.
   quietly takes one category too many and one that quietly leaves one
   behind are indistinguishable from working.
 
-### Arming
+### Arming — the Archivist's, at an hour
+
+The reset is armed by the **Archivist**, not `config`: `archive reset
+<off|dry-run|enforce> "<reason>" [--at <hour>]` writes the three keys
+below as the seat's own Tier C dials, records the act on the Record, and
+re-arms `ArchiveWarden` at once ([archive.md](./archive.md)).
 
 | Setting | |
 |---|---|
-| `world.reset.mode` | absent → nothing installed; `dry-run` → logs; `enforce` → deletes |
-| `world.reset.intervalMs` | cadence, default 24h |
-| `world.resetPolicy` | the PROSE the front door prints |
+| `world.reset.mode` | absent / `off` → no reset; `dry-run` → logs; `enforce` → deletes |
+| `world.reset.hour` | the hour of the nightly run in the server's local time, default `4` |
+| `world.resetPolicy` | the Archivist's reason — the PROSE the front door prints |
 
-⚠⚠ `RecordApi.boot` **refuses to arm enforcing while `world.resetPolicy`
-is unset.** A server that wipes without printing the notice is a server
-whose front page lies about what happens to your work.
+The nightly run makes the copy first, every night whether or not the
+reset is armed, then runs the reset in its mode. ⚠ `enforce` can no
+longer be armed without a reason: `archive reset` refuses one with none,
+and writes the reason on every call. The front door prints its notice
+**only while the mode is `enforce`** — in `off` and `dry-run` nothing
+starts over. `world.reset.intervalMs` (an interval from boot) is gone.
 
 ### ⚠⚠ The front door's persistence copy
 
@@ -308,6 +328,13 @@ player **acts on**, believing their work is banked. It was replaced in
 the commit that shipped the job, not after it, and a test asserts the
 old sentence is **absent** (asserting the new one is present would pass
 just as happily with both there).
+
+⭐ Since the durable record the notice reads *"Your characters and their
+standing are kept; everything else — what you carried, what you built —
+starts over."* followed by the Archivist's reason, and its test asserts
+the previous line (*characters, standing, what you built — starts over*)
+is absent: it became false the day characters started outliving the
+night.
 
 ### Founder access is part of the job
 
@@ -325,9 +352,11 @@ Two traps, both recorded before they were hit:
    groups re-minted empty, titles re-granted, from the install record's
    own `requires` snapshot ([content-packs.md](./content-packs.md)).
 
-2. **`WIZARD_PLAYER_IDS` names CHARACTERS**, and the wipe takes the
-   characters — so a grant keyed on `playerId` is void by the next
-   morning, and the env seed is boot-only on top of that.
+2. **`WIZARD_PLAYER_IDS` names CHARACTERS.** Before the durable record
+   the wipe took the characters, so a grant keyed on `playerId` was void
+   by the next morning; characters now outlive the night, so such a
+   grant outlives it too — which makes the env seed's boot-only nature
+   the remaining reason not to lean on it.
 
    ⭐⭐ **The answer is not a second credential — it is the office.**
    Whoever holds the Prime Minister's seat is a wizard and an
@@ -352,9 +381,9 @@ Two traps, both recorded before they were hit:
 | `record.frames.window` | 2000 | frames kept per player |
 | `record.frames.flushMs` | 1000 | drain cadence |
 | `record.recall.limit` | 20 | hits per scope |
-| `world.reset.mode` | absent | `dry-run` \| `enforce` |
-| `world.reset.intervalMs` | 86400000 | |
-| `world.resetPolicy` | absent | the front door's words |
+| `world.reset.mode` | absent (off) | `dry-run` \| `enforce` — the Archivist's |
+| `world.reset.hour` | 4 | the nightly run's hour — the Archivist's |
+| `world.resetPolicy` | absent | the Archivist's reason; the front door's words in `enforce` |
 
 
 ## Cross-references

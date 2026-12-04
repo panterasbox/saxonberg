@@ -1309,13 +1309,24 @@ invariants:
     Only `BankingApi.postTransaction` writes here — the sealed
     chokepoint, and the reason conservation holds.
 sandbox: stamp                        # or a mapping: {verb: pass, mark: true}
-reset: wipe                           # or {verb: keep, because: …}
+reset: wipe                           # or {verb: keep, because: …} | {verb: durable, because: …, tally?, only?}
 indexes:
   - keys: { fromAccount: 1 }
     why: |
       The per-account replay and every outbound read — one side of the
       double entry.
 ```
+
+⭐ **`reset:` has four verbs** (durable-record, 2026-12-04): `wipe`; `keep`
+(survives the night, not copied); `wipe-except` (a derived filter of
+survivors); and ⭐ **`durable`** — never wiped in any mode, AND copied,
+encrypted, every night (one verb, so a collection cannot be one without
+the other). `tally: identities | standing` says which count of the
+Record's dashboard its rows are; `only: character-records` keeps only the
+character records, each REDUCED to `AVATAR_DURABLE_FIELDS` (what char-gen
+chose) and marked `shed`. A collection joins the durable set by saying so
+here, and nothing else — build 0b's capital ledger is the first to. See
+[archive.md](./archive.md).
 
 `mud/lib/persistence/SchemaDoc.ts` is the parser, and **all three readers
 go through it**, so a malformed doc fails the same way everywhere. It is

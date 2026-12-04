@@ -470,7 +470,8 @@ export class TestHarnessLogic extends ApiLogic {
    * more. Touches no standing row — the scoring passes fold what it wrote.
    */
   @CallSecurity(TestHarnessApiCallers)
-  public async stageStandingHistory(count: number): Promise<StandingHistoryReport> {
+  public async stageStandingHistory(count: number, only?: string): Promise<StandingHistoryReport> {
+    if (only !== undefined) count = 1;
     if (!(Number.isInteger(count) && count > 0 && count <= 5000)) {
       throw new Error(`testharness standing-history: a count is a whole number from 1 to 5000 (got ${count})`);
     }
@@ -478,7 +479,7 @@ export class TestHarnessLogic extends ApiLogic {
     const gameNow = WorldClockApi.getNow().rawValue();
     let rows = 0;
     const one = async (i: number): Promise<void> => {
-      const subject = `${PAST_PLAYER_PREFIX}${i}`;
+      const subject = only ?? `${PAST_PLAYER_PREFIX}${i}`;
       for (let d = 1; d <= 3; d++) {
         const realAt = now - d * 2 * DAY_MS - i * 1000;
         await ConsumerApi.append({ subject, kind: 'command', realAt, at: gameNow - d * 2 * 86_400 });

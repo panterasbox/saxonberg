@@ -79,7 +79,7 @@ vocabulary / registry" module category — one module, one concept).
   offices are stood up by the founder's pool-of-one power and are
   ordinary law (the polity may later charter, replace, or abolish them
   — Art. VIII §3).
-- **`OFFICE_APPARATUS`** — the eleven authored seats:
+- **`OFFICE_APPARATUS`** — the twelve authored seats:
 
   | key | displayName | branch | origin |
   |---|---|---|---|
@@ -93,6 +93,7 @@ vocabulary / registry" module category — one module, one concept).
   | `registrar-of-corporations` | Registrar of Corporations | executive | founder-established |
   | `high-constable` | High Constable | executive | founder-established |
   | `guild-master` | Guild Master of the Moderators' Guild | executive | founder-established |
+  | `archivist` | Archivist | executive | founder-established |
   | `show-owner` | Owner of Bobalu Smallberries Productions | executive | founder-established |
 
   The Governor's branch is **executive** (administering the economy is
@@ -486,6 +487,14 @@ Constable, until it is handed off with `office assign`:
   guild's appointing authority (`{kind: office, office: guild-master}`):
   who admits a member. A **caretaker** seat — a private guild the founder
   runs until it governs itself.
+- ⭐ **`archivist`** — the Archivist, who keeps **the Record**
+  (durable-record; record-integrity-slate § The Archivist): independent
+  like the Central Bank, appointed and removed like the Governor. Its one
+  in-game act is `archive reset` (the nightly reset's mode, reason and
+  hour are its Tier C dials, `C:archivist`); the drill and the restore
+  run on the box under its name. Every act is on the Record's log, and
+  the office states its real pen: whoever holds the database and AWS
+  credentials can do all of it regardless. See [archive.md](./archive.md).
 - **`show-owner`** — the Owner of Bobalu Smallberries Productions, the
   show's company's appointing authority: who appoints a show moderator.
   Also a caretaker seat. Both are `executive`: it is the branch that

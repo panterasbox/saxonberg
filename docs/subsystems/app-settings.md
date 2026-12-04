@@ -249,6 +249,7 @@ key, the open namespace, is `B`).
 |---|---|---|
 | `C:minister-of-finance` | `banking.salesTaxRate`, `banking.localTaxShare`, `banking.corpoRoyaltyRate`, `retail.consignment.commissionRate`, `treasury.arrivalPrincipal`, `treasury.openingAdvance` | `treasury set <row> <value>` |
 | `C:central-bank-governor` | `banking.withdrawalDailyCap`, `banking.withdrawalDailyCapCircle` (capital controls) | `reserve set <row> <value>` (which also writes the Schedule's `reserve.*` rows) |
+| `C:archivist` | `world.reset.mode`, `world.resetPolicy`, `world.reset.hour` (the nightly reset — durable-record) | `archive reset <off\|dry-run\|enforce> "<reason>" [--at <hour>]`, which writes all three as one act and records it on the Record, not a chronicle; `config` on these keys is refused by the row `archive-owns-reset` |
 | `B` | everything else | `config <key> <value>` |
 
 Fiscal is the Minister of Finance's, monetary the Governor's; each verb
