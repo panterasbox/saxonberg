@@ -1118,20 +1118,20 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
       try {
         if (await this.settleBook(book, currency, streetsByLocality)) shedChanged = true;
       } catch (err) {
-        await this.settleFailed(book.extent(), err);
+        await DiagnosticApi.record(this.settleFailure(book.extent(), err));
       }
     }
     for (const [localityPath, streets] of streetsByLocality) {
       try {
         if (await this.billStreets(localityPath, streets, currency)) shedChanged = true;
       } catch (err) {
-        await this.settleFailed(localityPath, err);
+        await DiagnosticApi.record(this.settleFailure(localityPath, err));
       }
     }
     try {
       await this.payTrunks(currency);
     } catch (err) {
-      await this.settleFailed(POWER_LEDGER_PATH, err);
+      await DiagnosticApi.record(this.settleFailure(POWER_LEDGER_PATH, err));
     }
 
     // A book with nothing left to keep leaves the roll.
@@ -1210,13 +1210,13 @@ export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(Singlet
   }
 
   /** A book the settle could not finish: a recorded diagnostic, never silent (P3). */
-  private async settleFailed(path: string, err: unknown): Promise<void> {
-    await DiagnosticApi.record({
+  private settleFailure(path: string, err: unknown): Parameters<typeof DiagnosticApi.record>[0] {
+    return {
       path,
       severity: 'error',
       channel: 'content-error',
       message: `the power settle could not finish ${path}; its unposted days wait for the next: ${err instanceof Error ? err.message : String(err)}`,
-    });
+    };
   }
 
   /** A day a settle began posting and never finished — never posted twice (finding 5). */
