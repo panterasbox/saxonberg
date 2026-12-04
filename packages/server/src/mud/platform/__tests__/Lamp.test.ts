@@ -44,6 +44,8 @@ import type { User } from "../../lib/identity/User";
 import { ContainmentApi } from "../../api/containment";
 import { FireApi } from "../../api/fire";
 import { ConnectionManager } from "../../../backend/ConnectionManager";
+import { handsSpecies, Body } from "../../lib/slot/__tests__/carrying-fixture";
+import { CommandGiverMixin } from "../../lib/command/CommandGiver";
 
 const SCALE = 12;
 let real = 0;
@@ -208,6 +210,9 @@ describe("Lamp — a small furnace with a light on it", () => {
  * storm-lantern` over the `/stuff/thing/lantern` kind), read off the YAML.
  */
 /** Somebody in the room — the fire tick runs only where a person is. */
+/** A body that can hold a command — who a lantern's verbs reach. */
+class Person extends CommandGiverMixin(Body) {}
+
 class LampWatcher extends HasInteractiveMixin(Good) {
   static _mixinName = "LampWatcher";
 }
@@ -339,5 +344,26 @@ describe("a hung lantern burns oil", () => {
     FireApi.onFireTick();
     expect(l.isLit()).toBe(true);
     expect(l.fuelRemaining()).toBeLessThan(full);
+  });
+
+  it("⭐⭐ a hung lantern affords `light` and `douse` to whoever stands in its room (thing-rows walk)", async () => {
+    // A fixture is not in the room's contents, so it afforded nothing: the
+    // dive shop's lantern, once out, answered `light lantern` with *I don't
+    // understand 'light'* — no other burner stood there to lend the verb.
+    const l = hungLantern();
+    const { species } = handsSpecies();
+    const me = makeStuff(() => new Person());
+    me.setSpecies(species);
+    await ContainmentApi.move(me, room);
+    const verbs = (): string[] =>
+      me
+        .getAffordances()
+        .filter((a) => a.source === (l as unknown as Stuff))
+        .flatMap((a) => a.command.verbs);
+    expect(verbs()).toEqual(expect.arrayContaining(["light", "douse"]));
+    // And not from the next room: walk out and the lantern's verbs go.
+    const street = makeStuff(() => new Location());
+    await ContainmentApi.move(me, street);
+    expect(verbs()).not.toContain("light");
   });
 });

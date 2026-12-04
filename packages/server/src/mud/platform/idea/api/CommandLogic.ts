@@ -5071,6 +5071,15 @@ function applyContainmentDeltaImpl(
         for (const inner of direct.getContents()) siblings.push(inner);
       }
     }
+    // ⭐ What hangs in the room you stand in, too (the thing-rows walk): a
+    // fixture is not in `getContents()`, so a lantern on its hook afforded
+    // nothing — and once a lantern burns out (G2) the dive shop's could not
+    // be lit again, `light lantern` answering *I don't understand*, where
+    // the parser could name it all along. Not across an exit: a lamp next
+    // door is not an agent.
+    if (!remote && MixinApi.isAdornable(scope)) {
+      for (const fixture of scope.getFixtures()) siblings.push(fixture);
+    }
     for (const sibling of siblings) {
       if (moved.includes(sibling)) continue;
 
