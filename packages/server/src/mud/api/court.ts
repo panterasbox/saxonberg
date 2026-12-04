@@ -138,11 +138,11 @@ const FromFilers = SecurityPolicies.AnyOf(
  * account it holds at the door (an account ban), with no character.
  */
 const FromTheOwedThemselves = SecurityPolicies.AnyOf(
-  SecurityPolicies.FromMixin(Mixins.Moderated, {
+  SecurityPolicies.FromMixin(Mixins.Citizen, {
     where: (caller, _target, _method, args) => {
       const body = caller as Stuff;
       return (
-        MixinApi.isModerated(body) &&
+        MixinApi.isCitizen(body) &&
         body.moderationSubject().key === args[0] &&
         PlayerApi.isAvatarStuff(body) &&
         body.getPlayerId() === args[1]

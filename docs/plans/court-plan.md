@@ -394,6 +394,14 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   `factsMoved: true`; the feed then re-reads `CourtApi.courtDay(host)` and `PollApi.onAir(host)` for that host alone.
   Court Day moved from every overlay to **the overlay of a host who holds the court** (in the jury pool), as the
   jury's poll already was (G5). Supersedes D11's two pokes and the P17 table's last two rows.
+- **D28 — `CitizenMixin`: membership in the Compact, on the agent** (review, 2026-12-04; the owner: *"citizenmixin"*,
+  *"move it all"*, *"I almost feel like citizen and moderated could be one mixin"*). `ModeratedMixin` is merged into
+  and renamed `CitizenMixin` (`lib/governance/Citizen.ts`; `isModerated` → `isCitizen`, `Mixins.Moderated` →
+  `Mixins.Citizen`): one host (`Avatar`), one reason — the account's duties under the realm's moderation and its
+  rights to the realm's institutions. The verbs `court`, `office`, `committee`, `mod`, `conduct` and `government`
+  moved onto it from `PersonaMixin` (the claimed self-narrative; and on every `Character`, NPCs included). Membership
+  is the agent's, not the place's: it holds in a cell, at the sign-in screen, in any epoch. The fiction's
+  jurisdictions are slated to reach players through each locality's app (locality-app-slate).
 
 ---
 

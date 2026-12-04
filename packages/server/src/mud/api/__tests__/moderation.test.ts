@@ -41,7 +41,7 @@ import Login from '../../platform/idea/Login';
 import ContactsIgnoreController from '../../platform/idea/cmd/social/ContactsIgnoreController';
 import type { StoredDocument } from '../../lib/document/StoredDocument';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import { ModeratedMixin } from '../../lib/moderation/Moderated';
+import { CitizenMixin } from '../../lib/governance/Citizen';
 import { BeliefStoreMixin, RECOGNITION } from '../../lib/belief/BeliefStore';
 import { ModerationNode } from '../../lib/moderation/ModerationNode';
 import { VocalMixin } from '../../lib/message/Vocal';
@@ -79,7 +79,7 @@ const DAY = 24 * 60 * MIN;
 
 /** A seat holder: employed, and a moderated body (an Avatar is both), so it
  *  may ask `ModerationApi.moderates` about itself. */
-class Person extends EmployedMixin(ModeratedMixin(Idea)) {
+class Person extends EmployedMixin(CitizenMixin(Idea)) {
   static _mixinName = 'Person';
 }
 
@@ -413,7 +413,7 @@ describe('history — the public read', () => {
 
 /**
  * A player-shaped body: it speaks (Vocal), hears (Sensor), stands
- * somewhere (Containable), and answers for an account (Moderated). The
+ * somewhere (Containable), and answers for an account (Citizen). The
  * account is the host's to supply, as `Avatar` supplies it.
  */
 /** A viewer with a memory of who people are. */
@@ -421,7 +421,7 @@ class Viewer extends BeliefStoreMixin(Idea) {
   static _mixinName = 'Viewer';
 }
 
-class Body extends ModeratedMixin(VocalMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {
+class Body extends CitizenMixin(VocalMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {
   public received: MessageFrame[] = [];
   public account = 'iffy';
   public character = '1';

@@ -725,10 +725,11 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    seam if "change into a set" is ever wanted for both. ⚠ `CostumedMixin` and `WardrobeMixin`
    themselves are NOT duplicates: one is an authoring instruction that mints, the other a player's
    saved keyword lists that mint nothing (Costumed's header records the naming).
-5. **`ModeratedMixin` straddles two tiers**: the admission question belongs wherever speech is
-   produced (`Character`), and the account half on `Avatar`. Slated as
-   [moderation-slate § 27](../society/moderation-slate.md); the split is a host change the pass
-   should not undo.
+5. **`CitizenMixin` (was `ModeratedMixin`; the court build merged in the Compact's verbs) straddles
+   two tiers**: the admission question belongs wherever speech is produced (`Character`), and the
+   account half — with the verbs of membership — on `Avatar`. Slated as
+   [moderation-slate § 27](../society/moderation-slate.md); the split moves the admission question
+   out and leaves `CitizenMixin` the account and the verbs. A host change the pass should not undo.
 6. **`StreamRelay.deliver` and `Events.RelayMessage` are open** — the same hole the retraction pair
    had until D25 gated it to `StreamLogic` and the relay: anyone holding the relay can put a line
    on a channel's tuned screens and overlays as any chatter.

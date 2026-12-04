@@ -86,7 +86,7 @@ export default class BroadcastController extends CommandController<BroadcastMode
 
     // ⭐ The admission question (moderation-go-live D2), at the extent
     // addressed — asked of the speaker, passed on unread.
-    if (MixinApi.isModerated(speaker)) {
+    if (MixinApi.isCitizen(speaker)) {
       const refused = speaker.expressionRefusal({
         kind: 'speech',
         node: new ModerationNode(`place:${extent}`),

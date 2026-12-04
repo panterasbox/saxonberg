@@ -73,7 +73,7 @@ import { EventApi } from '../event';
 import { Events, type CourtVerdictEvent } from '../../lib/events';
 import { Stuff } from '../../lib/stuff/Stuff';
 import type { StoredDocument } from '../../lib/document/StoredDocument';
-import { ModeratedMixin } from '../../lib/moderation/Moderated';
+import { CitizenMixin } from '../../lib/governance/Citizen';
 import { VocalMixin } from '../../lib/message/Vocal';
 import { SensorMixin } from '../../lib/message/Sensor';
 import { ContainableMixin } from '../../lib/spatial/Containable';
@@ -90,7 +90,7 @@ const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
 
 /** A seat holder: employed, and a moderated body. */
-class Person extends EmployedMixin(ModeratedMixin(Idea)) {
+class Person extends EmployedMixin(CitizenMixin(Idea)) {
   static _mixinName = 'Person';
   public getUser(): User | undefined {
     return { _id: `seat-${this.stuffId}` } as unknown as User;
@@ -101,7 +101,7 @@ class Person extends EmployedMixin(ModeratedMixin(Idea)) {
 }
 
 /** A player's body: moderated, named, and it keeps what it is told. */
-class Body extends ModeratedMixin(VocalMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {
+class Body extends CitizenMixin(VocalMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))) {
   public received: MessageFrame[] = [];
   public account = 'bea';
   public character = '1';

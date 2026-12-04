@@ -3,8 +3,9 @@
 Moderation is the realm's enforcement of the conduct code: **who may act, on
 whom, where, for how long, and the record every act leaves.** It is **out of
 the fiction** — nothing in the world reads the record, every view is
-`category: system` (like `committee`), and the verbs are afforded universally
-on `Persona` beside `office`.
+`category: system` (like `committee`), and the verbs are afforded on every
+played body by `CitizenMixin` — membership in the Compact — beside `office`
+and `court` (moved off `Persona` in the court build).
 
 Shipped by the moderation go-live build (MR !755; its requirements and plan
 are retired — `git log --all -- docs/plans/moderation-go-live-plan.md`; the
@@ -116,7 +117,7 @@ node defaults to where the line landed; by name it must be given (`--in`,
 ## The admission question
 
 Every producer of text another player reads asks, **of the speaker itself**,
-one question (`ModeratedMixin` on `Avatar`, over
+one question (`CitizenMixin` on `Avatar` — was `ModeratedMixin`; the court build merged in the Compact's verbs, over
 `ModerationApi.expressionRefusal`), in order:
 
 1. **the host's filter** (below) — a 1:1 DM is exempt;
@@ -178,7 +179,7 @@ delete`, `group delete`, `soul delete`, `wiki delete`/`undelete` as on master.
 ## The place ban and the door
 
 The place ban is **the mover's refusal**, never a place hook:
-`ModeratedMixin.beforeTraverse` refuses the walk in, and the
+`CitizenMixin.beforeTraverse` refuses the walk in, and the
 `Containable.onMoved` witness → `ModerationApi.enforcePlaceBan(bodyId)` puts a
 body out wherever else it arrived (teleport, a ride, a drift, a restore at
 login). By **body** id — a sandbox body and its parked field body share a
@@ -252,7 +253,7 @@ first-hour limits (a link from a first-hour account), and a **breaker** that
 drops a node into slow mode, then emote-only, on a spike of lines or of new
 accounts. A flood writes a `slow` act (`moderation.automod.slowHold`) and a
 `flag` holding the command text; `mod entry <#> --release` runs the held line as
-its speaker (`ModeratedMixin.releaseHeld`). Dials are settings
+its speaker (`CitizenMixin.releaseHeld`). Dials are settings
 (`moderation.automod.*`, bounded by `moderation.automod.bounds`); a seat with a
 realm mute grant tunes them in the **record** (`mod dial`, `tune` rows), and `config` sets
 the base. Every automod override (release, false positive, a flag's dismissal,

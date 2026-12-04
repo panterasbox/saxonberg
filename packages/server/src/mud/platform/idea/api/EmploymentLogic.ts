@@ -764,7 +764,7 @@ async function hireImpl(
     await startWorkForHiredNpcImpl(organization, actor, positionKey);
     // ⭐ A seat with a moderation grant lights the line menu's Moderate
     // item now, not at the next sign-in (moderation-go-live W9).
-    if (MixinApi.isModerated(actor)) await actor.refreshModerates();
+    if (MixinApi.isCitizen(actor)) await actor.refreshModerates();
   }
   return record;
 }

@@ -62,7 +62,7 @@ import { HasLineMixin } from "../augmentation/HasLine";
 import { AetherHostMixin } from "../augmentation/AetherHost";
 import { CredentialWalletMixin } from "../credential/CredentialWallet";
 import { CommsMixin } from "../comms/Comms";
-import { ModeratedMixin } from "../moderation/Moderated";
+import { CitizenMixin } from "../governance/Citizen";
 import { ContactsMixin, IGNORED_LIST } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
@@ -196,12 +196,15 @@ const AvatarBase = PersistableMixin(
         BroadcastMixin(
         ClientStateMixin(
           HasInteractiveMixin(
-            // ⭐ A player body answers for its account under moderation
-            // (moderation-go-live D2): the one admission question every
-            // producer asks of the speaker. Holds no state of its own — the
-            // record is the truth and the registry the cache — so its place
-            // in the stack is immaterial; it wraps the comms it gates.
-            ModeratedMixin(
+            // ⭐ A played body is a citizen of the Compact (the court build;
+            // was `ModeratedMixin`): it answers for its account under
+            // moderation (moderation-go-live D2 — the one admission question
+            // every producer asks of the speaker) and has the realm's verbs
+            // (`court`, `office`, `committee`, `mod`, `conduct`, `government`)
+            // wherever it stands. Holds no state of its own — the record is
+            // the truth and the registry the cache — so its place in the
+            // stack is immaterial; it wraps the comms it gates.
+            CitizenMixin(
             // ⭐ A person's comms — `dm`, `reply`, `broadcast`, `chat` and
             // what waits (aether-devices D2). On the person, never on an
             // app: Messages is what it looks for on the host that tunes.

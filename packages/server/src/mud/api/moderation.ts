@@ -483,34 +483,34 @@ const FromCourtLogic = SecurityPolicies.FromModule('/platform/idea/api/CourtLogi
 const FromLogin = SecurityPolicies.FromModule('/platform/idea/Login');
 
 /**
- * A body asks about ITSELF: the caller composes `ModeratedMixin` and the
+ * A body asks about ITSELF: the caller composes `CitizenMixin` and the
  * id it names is its own (`Avatar.enter`, the `onMoved` witness).
  */
-const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+const FromTheBodyItself = SecurityPolicies.FromMixin(Mixins.Citizen, {
   where: (caller, _target, _method, args) => (caller as Stuff).stuffId === args[0],
 });
 
 /**
- * A body asks about ITS OWN line: the caller composes `ModeratedMixin` and
+ * A body asks about ITS OWN line: the caller composes `CitizenMixin` and
  * the subject it names is the one it answers for — so nobody can run up
  * another person's flood count or filter flags.
  */
-const FromTheSpeakerItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+const FromTheSpeakerItself = SecurityPolicies.FromMixin(Mixins.Citizen, {
   where: (caller, _target, _method, args) =>
-    MixinApi.isModerated(caller as Stuff) &&
+    MixinApi.isCitizen(caller as Stuff) &&
     (caller as Stuff & { moderationSubject(): ModerationSubject }).moderationSubject().key ===
       (args[1] as ModerationSubject | undefined)?.key,
 });
 
 /**
  * A body asks about the account IT answers for: the caller composes
- * `ModeratedMixin` and the subject key it names is its own (the acts in
+ * `CitizenMixin` and the subject key it names is its own (the acts in
  * force it reads before a line leaves, a crossing, the notices it is owed;
  * the warm at `Avatar.enter`). ⛔ Never another person's acts.
  */
-const FromTheSubjectItself = SecurityPolicies.FromMixin(Mixins.Moderated, {
+const FromTheSubjectItself = SecurityPolicies.FromMixin(Mixins.Citizen, {
   where: (caller, _target, _method, args) =>
-    MixinApi.isModerated(caller as Stuff) &&
+    MixinApi.isCitizen(caller as Stuff) &&
     (caller as Stuff & { moderationSubject(): ModerationSubject }).moderationSubject().key === args[0],
 });
 

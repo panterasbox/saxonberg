@@ -225,7 +225,7 @@ function actorIdOf(actor: Stuff): string {
 
 /** The moderation subject key of a live body: its account, else its guest principal (the body's own read). */
 function subjectKeyOfBody(body: Stuff): string | null {
-  return MixinApi.isModerated(body) ? body.moderationSubject().key : null;
+  return MixinApi.isCitizen(body) ? body.moderationSubject().key : null;
 }
 
 /**
@@ -235,7 +235,7 @@ function subjectKeyOfBody(body: Stuff): string | null {
  * nobody.
  */
 function subjectOfActor(actor: Stuff): ModerationSubject | null {
-  if (MixinApi.isModerated(actor)) return actor.moderationSubject();
+  if (MixinApi.isCitizen(actor)) return actor.moderationSubject();
   if (MixinApi.isHasInteractive(actor)) {
     for (const interactive of actor.getInteractives()) {
       const user = interactive.getUser();
@@ -937,7 +937,7 @@ async function rerunHeld(row: ModerationEvent): Promise<boolean> {
   const text = row.held?.commandText;
   if (!text || row.playerId === null || row.subjectKey === null) return false;
   const body = PlayerApi.findAvatarByPlayerId(row.playerId);
-  if (!body || !MixinApi.isModerated(body)) return false;
+  if (!body || !MixinApi.isCitizen(body)) return false;
   registry().grantPass(row.subjectKey);
   try {
     await body.releaseHeld(text);
@@ -1061,7 +1061,7 @@ function subjectOfLineImpl(commandId: string): ModerationSubject | Refusal {
   const info = ReactionApi.actInfo(commandId);
   const speaker = info ? StuffApi.findById(info.subjectId) : undefined;
   // An NPC's line names nobody moderation can act on: it has no account.
-  if (!info || !speaker || !MixinApi.isModerated(speaker)) {
+  if (!info || !speaker || !MixinApi.isCitizen(speaker)) {
     return new Refusal('moderation-no-such-line', {});
   }
   return speaker.moderationSubject();
@@ -1189,7 +1189,7 @@ function standingNodeOf(body: Stuff): ModerationNode | null {
  * (D6) — the same question the body's own `beforeTraverse` asks.
  */
 function barredAt(body: Stuff, node: ModerationNode): boolean {
-  if (!MixinApi.isModerated(body)) return false;
+  if (!MixinApi.isCitizen(body)) return false;
   const subject = body.moderationSubject();
   return activeOf(subject.key).some(
     (s) => s.act() === 'ban' && s.node().kind() === 'place' && s.covers(node) && s.holdsCharacter(subject.playerId),
@@ -1303,7 +1303,7 @@ async function enforce(sanction: Sanction, where: string): Promise<void> {
   const node = sanction.node();
   const key = sanction.subjectKey();
   const bodies = liveBodiesOf(key).filter(
-    (b) => act === 'eject' || (MixinApi.isModerated(b) && sanction.holdsCharacter(b.moderationSubject().playerId)),
+    (b) => act === 'eject' || (MixinApi.isCitizen(b) && sanction.holdsCharacter(b.moderationSubject().playerId)),
   );
   if (bodies.length === 0) return;
   const facts = { seat: sanction.seatLabel(), rule: sanction.rule() === null ? 'uncited' : `rule ${sanction.rule()}`, where };
@@ -1352,7 +1352,7 @@ async function enforcePlaceBanImpl(bodyId: string): Promise<void> {
   // By the body's own id: a player may stand in two bodies (the field body
   // parked while a wire body walks a circle), and it is THIS one that moved.
   const body = StuffApi.findById(bodyId);
-  if (!body || !MixinApi.isModerated(body)) return;
+  if (!body || !MixinApi.isCitizen(body)) return;
   const subject = body.moderationSubject();
   // Nothing about where the body stands is read unless a place ban holds
   // the account at all — the common case asks the cache and stops.
@@ -2362,7 +2362,7 @@ function speakerKeyOf(row: { commandId?: string }): string | null {
   if (row.commandId === undefined) return null;
   const info = ReactionApi.actInfo(row.commandId);
   const speaker = info ? StuffApi.findById(info.subjectId) : undefined;
-  return speaker && MixinApi.isModerated(speaker) ? speaker.moderationSubject().key : null;
+  return speaker && MixinApi.isCitizen(speaker) ? speaker.moderationSubject().key : null;
 }
 
 /**
@@ -2456,7 +2456,7 @@ async function reportImpl(request: FileRequest): Promise<FileAnswer> {
   const evidence = await evidenceFrom(
     commandId,
     subject.key,
-    MixinApi.isModerated(actor) ? actor.moderationSubject().key : null,
+    MixinApi.isCitizen(actor) ? actor.moderationSubject().key : null,
   );
   const row = await append({
     kind: 'report',

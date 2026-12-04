@@ -75,7 +75,7 @@ const FORUM_DIALECT = { longForm: true, tags: 'inert' } as const;
  * covers it. Thrown; the controller words it.
  */
 function refuseIfModerated(actor: Stuff, text: string): void {
-  if (!MixinApi.isModerated(actor)) return;
+  if (!MixinApi.isCitizen(actor)) return;
   const refused = actor.expressionRefusal({
     kind: 'speech',
     node: new ModerationNode('realm'),

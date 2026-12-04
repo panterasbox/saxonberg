@@ -282,7 +282,7 @@ export function BroadcastMixin<
       // ⭐ The on-air topic is text the audience reads (moderation-go-live
       // D19): asked of the streamer before it shows.
       const self = this as unknown as Stuff;
-      if (t.length > 0 && MixinApi.isModerated(self)) {
+      if (t.length > 0 && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text: t, freeSlots: [], private: false,
         });
@@ -296,7 +296,7 @@ export function BroadcastMixin<
       // The agenda shows on the overlay too (D19).
       const self = this as unknown as Stuff;
       const text = items.map((i) => i.trim()).filter((i) => i.length > 0).join(', ');
-      if (text.length > 0 && MixinApi.isModerated(self)) {
+      if (text.length > 0 && MixinApi.isCitizen(self)) {
         const refused = self.expressionRefusal({
           kind: 'speech', node: new ModerationNode('realm'), text, freeSlots: [], private: false,
         });
