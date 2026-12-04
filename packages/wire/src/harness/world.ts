@@ -28,8 +28,12 @@
  * `SAXONBERG_PACKS`. That misses a check; it never invents a failure.
  */
 
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, renameSync, readdirSync } from 'fs';
+import { spawnSync } from 'child_process';
 import {
+  WIRE_ARCHIVE_DIR,
+  WIRE_ARCHIVE_KEY,
+  WIRE_ARCHIVE_REMOTE,
   bootOwnedWorld,
   describeStop,
   liveDatabaseRefusal,
@@ -745,3 +749,82 @@ export async function stageStandingHistory(founder: Session, count: number): Pro
   if (!m) throw new Error(`stageStandingHistory: ${JSON.stringify(said.slice(0, 400))}`);
   return Number(m[1]);
 }
+
+/* ──────────────────────── the Record (durable-record) ──────────────────────── */
+
+const SERVER_PACKAGE = join(new URL('.', import.meta.url).pathname, '..', '..', '..', 'server');
+
+/**
+ * ⚠⚠ **Total loss, staged** (durable-record drive step 10): drop the
+ * worktree's own database entirely, with the world DOWN. Refuses the live
+ * database (the same guard every owned world and purge uses) and refuses
+ * while anything listens on the wire port. Reads the database name and URI
+ * from the server's `.env` without printing either.
+ */
+export async function dropWorldDatabase(): Promise<void> {
+  const refusal = liveDatabaseRefusal();
+  if (refusal) throw new Error(refusal);
+  if (listenerPid() !== null) throw new Error(`dropWorldDatabase: something listens on ${WIRE_PORT} — stopWorld() first`);
+  const run = spawnSync(
+    'node',
+    [
+      '-e',
+      "require('dotenv').config(); const { MongoClient } = require('mongodb'); " +
+        "const c = new MongoClient(process.env.MONGODB_URI); " +
+        "c.connect().then(() => c.db(process.env.MONGODB_DATABASE || 'saxonberg').dropDatabase())" +
+        ".then(() => c.close()).then(() => console.log('dropped')).catch((e) => { console.error(e.message); process.exit(1); });",
+    ],
+    { cwd: SERVER_PACKAGE, encoding: 'utf-8' },
+  );
+  if (run.status !== 0) throw new Error(`dropWorldDatabase failed: ${run.stderr.trim()}`);
+  console.log('wire: dropped the worktree database (staged total loss)');
+}
+
+/** What the box tool printed, and how it exited. */
+export interface ArchiveToolRun {
+  status: number;
+  stdout: string;
+  stderr: string;
+}
+
+/**
+ * Run the Record's box tool (`pnpm -C packages/server archive …`) as the
+ * operator would on the box, against the test world's own copies and key.
+ */
+export function runArchiveTool(args: readonly string[]): ArchiveToolRun {
+  const run = spawnSync('pnpm', ['exec', 'tsx', 'scripts/archive.ts', ...args], {
+    cwd: SERVER_PACKAGE,
+    encoding: 'utf-8',
+    env: {
+      ...process.env,
+      ARCHIVE_DIR: WIRE_ARCHIVE_DIR,
+      ARCHIVE_IDENTITY_FILE: WIRE_ARCHIVE_KEY,
+      PORT: String(WIRE_PORT),
+    },
+  });
+  console.log(`wire: archive ${args[0] ?? ''} → ${run.status}: ${(run.stdout || run.stderr).trim()}`);
+  return { status: run.status ?? -1, stdout: run.stdout ?? '', stderr: run.stderr ?? '' };
+}
+
+/** Make the test world's archive repo unreachable (drive step 8) — the remote moved away. */
+export function breakArchiveRepo(): void {
+  if (existsSync(WIRE_ARCHIVE_REMOTE)) renameSync(WIRE_ARCHIVE_REMOTE, `${WIRE_ARCHIVE_REMOTE}.away`);
+}
+
+/** Put the test world's archive repo back. */
+export function mendArchiveRepo(): void {
+  if (existsSync(`${WIRE_ARCHIVE_REMOTE}.away`)) renameSync(`${WIRE_ARCHIVE_REMOTE}.away`, WIRE_ARCHIVE_REMOTE);
+}
+
+/** The newest copy on the test world's box, or null. */
+export function newestBoxCopy(): string | null {
+  const dir = join(WIRE_ARCHIVE_DIR, 'copies');
+  if (!existsSync(dir)) return null;
+  const files = readdirSync(dir)
+    .filter((f) => /^record-\d{4}-\d{2}-\d{2}\.age$/.test(f))
+    .sort();
+  return files.length ? join(dir, files[files.length - 1]!) : null;
+}
+
+export { WIRE_ARCHIVE_DIR, WIRE_ARCHIVE_KEY, WIRE_ARCHIVE_REMOTE };
+

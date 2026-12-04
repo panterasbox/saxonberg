@@ -63,6 +63,14 @@ export {
   WIRE_STOP_GRACE,
   lastShutdownReport,
   stageStandingHistory,
+  dropWorldDatabase,
+  runArchiveTool,
+  breakArchiveRepo,
+  mendArchiveRepo,
+  newestBoxCopy,
+  WIRE_ARCHIVE_DIR,
+  WIRE_ARCHIVE_KEY,
+  WIRE_ARCHIVE_REMOTE,
 } from './world';
-export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport } from './world';
+export type { ShipStagePlace, ShipStageSpec, ShipStageResult, ShutdownReport, TimedStop, PurgeReport, ArchiveToolRun } from './world';
 export * from './scaffold';

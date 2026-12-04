@@ -142,11 +142,12 @@ collection. So the rule, from that day:
 
 | Database | Who | Notes |
 |---|---|---|
-| `saxonberg_demo` | the AWS demo box | wiped nightly; **never touched by hand** — it changes only through a deploy. Set in SSM `/saxonberg/dev/MONGODB_DATABASE`. ✅ **Rename complete 2026-09-02**: SSM was changed 2026-08-25 but auto-deploy is off, so the box ran on the old `saxonberg_eu` for 15 days until a manual deploy materialized the new `.env`; `saxonberg_eu` was then dropped (46 collections reclaimed). |
+| `saxonberg_demo` | the AWS demo box | its world state is reset nightly when the Archivist arms it, and the durable set (accounts, characters, standing — docs/subsystems/archive.md) never is; **never touched by hand** — it changes only through a deploy. Set in SSM `/saxonberg/dev/MONGODB_DATABASE`. ✅ **Rename complete 2026-09-02**: SSM was changed 2026-08-25 but auto-deploy is off, so the box ran on the old `saxonberg_eu` for 15 days until a manual deploy materialized the new `.env`; `saxonberg_eu` was then dropped (46 collections reclaimed). |
 | `saxonberg_build1` | the `build-1` worktree | `packages/server/.env` → `MONGODB_DATABASE` |
 | `saxonberg_build2` | the `build-2` worktree | same |
 | `saxonberg_build3` | the `build-3` worktree | same |
 | `saxonberg_build4` | the `build-4` worktree | same — **added 2026-09-03** with the worktree |
+| `saxonberg_drill` | the Record's drill (durable-record D13) | ⭐ **the one named exception**: a scratch database the box tool (`archive drill`) creates, fills from the newest copy, reads back and **drops in the same run** — never left standing. Only the durable collections (~16); the tool refuses above 480 cluster collections. |
 
 > ⭐⭐ **The rule is ONE DATABASE PER WORKTREE, AND NOTHING ELSE.**
 
@@ -196,6 +197,62 @@ container (`saxonberg_e2e`), never Atlas.
 **six** (`saxonberg_eu` orphaned, plus a stray `test`) — the same drift
 that caused the original cap incident. Count the databases, not the
 intentions.
+
+## ⭐⭐ The Record's copies — standup, drill, total loss (durable-record)
+
+The durable set (accounts, their logins, each character's record, standing, office holders, the clock — see
+[archive.md](./subsystems/archive.md)) is copied every night at the reset's hour, encrypted with **age** to a public
+key, onto the box (the newest 14) and into a **private GitLab repository** (every one; its history is the restore
+points). It costs nothing: no service, no tier.
+
+### Standup (one-time, the owner's hands)
+
+1. **The key pair, off the box.** On a trusted machine: `age-keygen -o record-key.txt`. The file holds the private key;
+   its `# public key: age1…` line is the recipient. ⚠ The private key never goes to SSM, the box or any repo. Keep it
+   (and a second copy) with the Archivist — today the founder. **Without it no copy can be read**; with it, every copy can.
+   Use `age-keygen` (X25519), not a post-quantum key: the copy must open with the stock `age` 1.x CLI.
+2. **The archive repo.** A new **private** GitLab project (e.g. `panterasbox/saxonberg-record`), empty, default branch
+   `main`. A **project access token** on it with the `write_repository` scope only.
+3. **The parameters** (SSM, `/saxonberg/dev/…` for the demo box):
+   - `ARCHIVE_RECIPIENT` — the `age1…` public key;
+   - `ARCHIVE_DIR` — `/srv/saxonberg-record` (outside the checkout, so `git status` on the live tree never sees it);
+   - `ARCHIVE_REPO_URL` — the repo's HTTPS URL;
+   - `ARCHIVE_PUSH_TOKEN` — the access token (`SecureString`).
+4. **Deploy** (auto-deploy is off — an SSM change is not live until a deploy lands), then on the box:
+   `sudo mkdir -p /srv/saxonberg-record && sudo chown saxonberg: /srv/saxonberg-record`.
+5. **Check:** `archive` in game. The *Copies: not configured* line becomes *Last copy: none yet* until the first 04:00.
+
+`TOKEN_ENC_KEY` already lives in SSM. It is needed to use the login tokens a copy carries, which is why the Archivist's
+line says the copy can be read by *whoever holds the copy's key and the login-token key*.
+
+### The drill (before the first live mint, then at least monthly)
+
+On a machine holding the private key and the box's `.env` (or on the box, with the key brought for the run and removed):
+
+```bash
+ARCHIVE_IDENTITY_FILE=~/record-key.txt pnpm -C packages/server archive drill "the monthly drill"
+# or against a file pulled from the repo:  … archive drill "…" --from record.age
+```
+
+It restores the copy into `saxonberg_drill`, reads it back and compares it with the digest sealed inside. It drops the
+scratch database whatever happens and writes a `drill` entry, which `archive` then shows. Exit 1 on a failed drill.
+
+### Total loss
+
+The world's database is gone or damaged beyond use. The world rebuilds from git; the durable set comes back from the
+copy.
+
+1. **Stop the server** (`sudo systemctl stop saxonberg`). The tool refuses while anything answers on the port.
+2. If the database is merely damaged, remove the damaged rows by hand first. The tool **only inserts what is missing**:
+   it never updates or deletes, so it cannot overwrite a newer record or undo a legitimate act, and it does not judge
+   validity.
+3. Restore from the newest copy (the box's, or `record.age` from the repo at any commit):
+   ```bash
+   ARCHIVE_IDENTITY_FILE=~/record-key.txt pnpm -C packages/server archive restore "the cluster was lost on 2026-12-20"
+   ```
+   The cause is published on the Record.
+4. **Start the server.** The packs reconcile the world from git. Every restored character arrives as a newcomer:
+   dressed, with a phone and an Arrival Note. `archive log` leads with the restore and its cause.
 
 ## Cost
 
