@@ -106,12 +106,13 @@ describe("a counter fed from a store", () => {
   });
 
   it("⭐ dearer as the store's days of supply fall: base at the horizon, base × 1.5 empty", () => {
+    // The authored 10 is whole zorkmids; the ask is minor, exact to the hundredth (D14).
     days = 200;
-    expect(counter.priceFor(BLOCK)).toBe(10);
+    expect(counter.priceFor(BLOCK)).toBe(1000);
     days = 60;
-    expect(counter.priceFor(BLOCK)).toBe(13);
+    expect(counter.priceFor(BLOCK)).toBe(1250);
     days = 0;
-    expect(counter.priceFor(BLOCK)).toBe(15);
+    expect(counter.priceFor(BLOCK)).toBe(1500);
   });
 });
 
@@ -170,9 +171,9 @@ describe("⭐ the house buys what it says it buys (`sell`)", () => {
 
   it("⭐ the bid is the ask less the terms margin — and rises with the ask", () => {
     days = 200;
-    expect(counter.bidFor(BLOCK)).toBe(8); // ask 10 / 1.25
+    expect(counter.bidFor(BLOCK)).toBe(800); // ask 10 / 1.25, in hundredths
     days = 0;
-    expect(counter.bidFor(BLOCK)).toBe(12); // ask 15 / 1.25
+    expect(counter.bidFor(BLOCK)).toBe(1200); // ask 15 / 1.25
   });
 
   it("⭐ pays its bid and takes the block into the store on the house's claim", async () => {
@@ -180,8 +181,8 @@ describe("⭐ the house buys what it says it buys (`sell`)", () => {
     const b = mine();
     const titled = vi.spyOn(b as never, "transferChattel").mockResolvedValue(undefined as never);
     const out = await counter.buyFrom(seller, b as never);
-    expect(out).toMatchObject({ ok: true, paidMinor: 8, intoStore: true });
-    expect(paid).toEqual([8]);
+    expect(out).toMatchObject({ ok: true, paidMinor: 800, intoStore: true });
+    expect(paid).toEqual([800]);
     expect(received).toEqual([HOUSE]);
     // ⭐ The house's from the moment it is paid for — before the store can
     // adopt it as a face the seller could `get` back (the audit).

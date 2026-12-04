@@ -114,7 +114,7 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
     const supplyBefore = BankingApi.moneySupply(BankingApi.compactCurrency()).minor;
 
     const charge: Charge = {
-      amount: Money.of(40, BankingApi.compactCurrency()),
+      amount: BankingApi.money(40), // cash is whole zorkmids
       reason: "drinks",
       presented: false,
       payeeAccountId: "",
@@ -190,7 +190,7 @@ describe("Settlement — cash (off-ledger) vs credential (on-ledger)", () => {
     await asOwner(alice, () =>
       BankingApi.settle(
         {
-          amount: Money.of(30, BankingApi.compactCurrency()),
+          amount: BankingApi.money(30), // cash is whole zorkmids
           reason: "cash gift",
           presented: false,
           payeeAccountId: bobAcct,

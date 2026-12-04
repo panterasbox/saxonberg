@@ -3,6 +3,7 @@
  * store's keeping against a receipt (over {@link StoreControllerBase}).
  */
 
+import { BankingApi, Money } from "../../../../api/banking";
 import type { CommandContext } from '../../../../api/command';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { MixinApi } from '../../../../api/mixin';
@@ -29,8 +30,8 @@ export default class StoreDepositController extends StoreControllerBase {
       .topic(TOPIC)
       .toSelf(
         out.paper !== undefined
-          ? Mml.compose`You leave ${name} in the store's keeping. The keeper writes ${amount} into the book and hands you ${Mml.thing(out.paper)} — whoever presents it draws the goods. An allowance of ${r.terms.allowancePct}% for shrinkage, and ${r.terms.feeMinorPerKg} a kilogram to take it out.`
-          : Mml.compose`You leave ${name} in the store's keeping. The book records ${amount} to ${r.depositor === r.bailee ? 'the house' : 'your name'} — an allowance of ${r.terms.allowancePct}% for shrinkage, and ${r.terms.feeMinorPerKg} a kilogram to take it out.`,
+          ? Mml.compose`You leave ${name} in the store's keeping. The keeper writes ${amount} into the book and hands you ${Mml.thing(out.paper)} — whoever presents it draws the goods. An allowance of ${r.terms.allowancePct}% for shrinkage, and ${Money.of(r.terms.feeMinorPerKg, BankingApi.compactCurrency()).render()} a kilogram to take it out.`
+          : Mml.compose`You leave ${name} in the store's keeping. The book records ${amount} to ${r.depositor === r.bailee ? 'the house' : 'your name'} — an allowance of ${r.terms.allowancePct}% for shrinkage, and ${Money.of(r.terms.feeMinorPerKg, BankingApi.compactCurrency()).render()} a kilogram to take it out.`,
       )
       .toPeers(Mml.compose`${Mml.actor(giver)} leaves ${name} in the store's keeping, and it is written in the book.`)
       .send();

@@ -5,7 +5,7 @@
 
 import { BankControllerBase, TOPIC, type BankModel, type BankAt } from "./BankControllerBase";
 import type { CommandContext } from "../../../../api/command";
-import { BankingApi, Money } from "../../../../api/banking";
+import { BankingApi } from "../../../../api/banking";
 import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
@@ -16,18 +16,18 @@ export default class BankWithdrawController extends BankControllerBase {
     const bank = this.counterOf(at, context);
     if (!bank) return;
     const giver = context.commandGiver;
-    const minor = Number(model.amount);
-    if (!Number.isInteger(minor) || minor <= 0) {
+    const units = Number(model.amount);
+    if (!Number.isInteger(units) || units <= 0) {
       return this.badAmount(context, model.amount);
     }
     try {
-      await bank.withdraw(Money.of(minor, BankingApi.compactCurrency()));
+      await bank.withdraw(BankingApi.money(units));
     } catch (err) {
       return this.declineScene(context, "withdraw-refused", err);
     }
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You withdraw ${Money.of(minor, BankingApi.compactCurrency()).render()} in cash.`)
+      .toSelf(Mml.compose`You withdraw ${BankingApi.money(units).render()} in cash.`)
       .toPeers(Mml.compose`${Mml.actor(giver)} makes a withdrawal.`)
       .send();
   }

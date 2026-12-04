@@ -28,7 +28,7 @@ import ChattelRegistry from "../../../ChattelRegistry";
 import { EmploymentApi } from "../../../../../api/employment";
 import BusinessEntity from "../../../Business";
 import { ChattelApi } from "../../../../../api/chattel";
-import { Currency, BankingApi, Money } from "../../../../../api/banking";
+import { Currency, BankingApi } from "../../../../../api/banking";
 import { ContainmentApi } from "../../../../../api/containment";
 import { StuffApi } from "../../../../../api/stuff";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
@@ -144,15 +144,16 @@ function ctx(giver: TestGiver, loc: Place, shelf: ConsignmentShelf, verb: string
   });
 }
 
-async function fundedAvatar(path: string, minor: number): Promise<TestGiver> {
+/** A card-holding avatar with `units` whole zorkmids deposited. */
+async function fundedAvatar(path: string, units: number): Promise<TestGiver> {
   const av = makeStuffAtPath(() => new TestGiver(), path);
   const card = makeStuff(() => new PaymentCard());
   ContainmentApi.move(card as never, av as never);
   await asOwner(av, () => BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency()));
-  if (minor > 0) {
+  if (units > 0) {
     const bank = StuffApi.findByTemplatePath<BankCounter>(BANK)!;
     const cash = await asOwner(av, () =>
-      BankingApi.issueCash(av as never, Money.of(minor, BankingApi.compactCurrency())),
+      BankingApi.issueCash(av as never, BankingApi.money(units)),
     );
     await asOwner(av, () => bank.deposit(cash as never));
   }
@@ -223,12 +224,13 @@ describe("Consignment — sell loop over real ownership", () => {
       ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new BuyController()).execute({ thing: "torch", counter: { stuff: shelf as never, raw: "counter" } }, ctx$)))(ctx(bob, loc, shelf, "buy")),
     );
 
-    // commission = round(8 * 0.15) = 1; remainder = 7.
+    // In hundredths (D14): commission = round(800 × 0.15) = 120 — exact
+    // now, where it rounded to 1 zorkmid; remainder = 680.
     expect(torch.getContainer()).toBe(bob); // custody → buyer
     expect((await torch.chattelOwner())).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/bob" }); // stamp → buyer
-    expect(BankingApi.balanceOf(bobAcct).minor).toBe(92); // 100 − 8
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(7); // remainder
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(1); // commission
+    expect(BankingApi.balanceOf(bobAcct).minor).toBe(9200); // 100 − 8
+    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(680); // remainder
+    expect(BankingApi.balanceOf(storeAcct).minor).toBe(120); // commission
     expect(shelf.activeListingCount("/platform/agent/Avatar/alice")).toBe(0); // listing cleared
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
@@ -651,7 +653,7 @@ describe("Consignment — sell loop over real ownership", () => {
     expect(torch.getContainer()).toBe(counter);
     expect(counter.listingFor(torch.getChattelId())?.basis).toBe("terms");
     // The SHOP's ask: 8 × (1 + 0.25) = 10.
-    expect(counter.priceFor(TORCH)).toBe(10);
+    expect(counter.priceFor(TORCH)).toBe(1000); // in hundredths
     expect(counter.termsLineFor(torch)).toMatch(/Held on .* terms until sold/);
 
     const bob = await fundedAvatar("/platform/agent/Avatar/bob", 100);
@@ -663,9 +665,9 @@ describe("Consignment — sell loop over real ownership", () => {
 
     expect(torch.getContainer()).toBe(bob);
     expect(await torch.chattelOwner()).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/bob" });
-    expect(BankingApi.balanceOf(bobAcct).minor).toBe(90); // the shop's ask
-    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(8); // her price, paid by the shop
-    expect(BankingApi.balanceOf(storeAcct).minor).toBe(2); // the margin
+    expect(BankingApi.balanceOf(bobAcct).minor).toBe(9000); // the shop's ask
+    expect(BankingApi.balanceOf(aliceAcct).minor).toBe(800); // her price, paid by the shop
+    expect(BankingApi.balanceOf(storeAcct).minor).toBe(200); // the margin
     expect(counter.listingFor(torch.getChattelId())).toBeNull();
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });

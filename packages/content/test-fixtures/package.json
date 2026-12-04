@@ -5,6 +5,8 @@
   "description": "The wire suite's own scaffold: the testbed locality at /world/testbed. Test-only: it installs only in a test world.",
   "type": "module",
   "dependencies": {
+    "@saxonberg/content-arcana": "workspace:*",
+    "@saxonberg/content-energy": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",
     "@saxonberg/content-platform": "workspace:*",
     "@saxonberg/content-species-and-names": "workspace:*",

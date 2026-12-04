@@ -16,7 +16,7 @@ import { fileURLToPath } from "url";
 import YAML from "yaml";
 import { DialogueTreeSchema } from "@saxonberg/server/mud/lib/npc/tree";
 // Registers the `bank-circle` dialogue effect so the officer tree validates.
-import { Currency, BankingApi, Money } from "@saxonberg/server/mud/api/banking";
+import { Currency, BankingApi } from "@saxonberg/server/mud/api/banking";
 import Coin from "@saxonberg/server/mud/platform/thing/Coin";
 import BankCounter from "@saxonberg/server/mud/platform/thing/BankCounter";
 import { AppApi } from "@saxonberg/server/mud/api/app";
@@ -190,17 +190,17 @@ describe("Goodkin — the new-player money arc", () => {
     const alice = avatar(ALICE);
     // Arrive with the onboarding 20 (four 5-credit crowns).
     const cash = (await asOwner(alice, () =>
-      BankingApi.issueCash(alice as never, Money.of(20, BankingApi.compactCurrency())),
+      BankingApi.issueCash(alice as never, BankingApi.money(20)),
     )) as Stuff;
     const acct = await asOwner(alice, async () => {
       const id = await BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency());
       await counter.deposit(cash as never);
       return id;
     });
-    expect(BankingApi.balanceOf(acct).minor).toBe(20);
-    expect(counter.getTillLiquidity().minor).toBe(20);
+    expect(BankingApi.balanceOf(acct).minor).toBe(2000);
+    expect(counter.getTillLiquidity().minor).toBe(2000);
     // Withdraw it back as physical coin (till makes exact change).
-    await asOwner(alice, () => counter.withdraw(Money.of(20, BankingApi.compactCurrency())));
+    await asOwner(alice, () => counter.withdraw(BankingApi.money(20)));
     expect(BankingApi.balanceOf(acct).minor).toBe(0);
     expect(counter.getTillLiquidity().minor).toBe(0);
     expect(await BankingApi.corpoKeyOf(acct)).toBe("goodkin");
@@ -217,7 +217,7 @@ describe("Goodkin — the new-player money arc", () => {
     const counter = makeCounter();
     const alice = avatar(ALICE);
     const cash = (await asOwner(alice, () =>
-      BankingApi.issueCash(alice as never, Money.of(100, BankingApi.compactCurrency())),
+      BankingApi.issueCash(alice as never, BankingApi.money(100)),
     )) as Stuff;
     const acct = await asOwner(alice, async () => {
       const id = await BankingApi.openAccount("goodkin", "goodkin", BankingApi.compactCurrency());
@@ -226,11 +226,11 @@ describe("Goodkin — the new-player money arc", () => {
     });
     // Over the stranger cap (10) → refused.
     await expect(
-      asOwner(alice, () => counter.withdraw(Money.of(25, BankingApi.compactCurrency()))),
+      asOwner(alice, () => counter.withdraw(BankingApi.money(25))),
     ).rejects.toThrow(/limit/);
     // Halloran enrols Alice into the Circle → the raised cap applies.
     expect(await BankingApi.enrollCircle(ALICE, "goodkin")).toBe(true);
-    await asOwner(alice, () => counter.withdraw(Money.of(25, BankingApi.compactCurrency())));
-    expect(BankingApi.balanceOf(acct).minor).toBe(75);
+    await asOwner(alice, () => counter.withdraw(BankingApi.money(25)));
+    expect(BankingApi.balanceOf(acct).minor).toBe(7500);
   });
 });

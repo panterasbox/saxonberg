@@ -100,9 +100,10 @@ suite('⭐⭐ the blood fridge — a powered ColdStore in the ward', () => {
     console.log('  [drive] ward analyze grid:', grid);
     expect(grid).toMatch(/electric/i);
     expect(grid).not.toMatch(/off-grid|oil-lit/i);
-    // The premises is ON the grid — its feeder node is named. (Energization
-    // does not settle over the socket; see the header.)
-    expect(grid).toMatch(/feeder node/i);
+    // The premises is ON the grid — its feeder node is named (power-utility
+    // W3: *… is a commercial premises on terminus-main:avenue, …*).
+    // (Energization does not settle over the socket; see the header.)
+    expect(grid).toMatch(/premises on terminus-main:/i);
   });
 
   it('⭐ drive 1 — the blood fridge is there and renders a coherent state', async () => {
@@ -174,7 +175,7 @@ suite('⭐⭐ the walk-in cold room — the SAME mixin on a Location', () => {
     // eslint-disable-next-line no-console -- the drive's own record
     console.log('  [drive] cold room analyze grid:', grid);
     expect(grid).toMatch(/electric/i);
-    expect(grid).toMatch(/feeder node/i);
+    expect(grid).toMatch(/premises on terminus-main:/i);
 
     const look = await say(room, 'look');
     // eslint-disable-next-line no-console -- the drive's own record

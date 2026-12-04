@@ -9,7 +9,7 @@ import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import HouseDrawController from "../HouseDrawController";
 import BusinessEntity from "../../../Business";
-import { Currency, BankingApi, Money } from "../../../../../api/banking";
+import { Currency, BankingApi } from "../../../../../api/banking";
 import { MessageApi } from "../../../../../api/message";
 import { ExecutionContextApi } from "../../../../../api/execution-context";
 import { Idea } from "../../../../../lib/stuff/Idea";
@@ -81,7 +81,7 @@ describe("house draw", () => {
       DAVE,
       BankingApi.defaultCustodianBank(),
       "", BankingApi.compactCurrency());
-    await BankingApi.mint(bizAcct, Money.of(200, BankingApi.compactCurrency()));
+    await BankingApi.mint(bizAcct, BankingApi.money(200)); // whole zorkmids; balances below are minor
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -96,8 +96,8 @@ describe("house draw", () => {
     const c = ctx(dave);
     await asGiver(dave, () => TestHarnessApi.actAs(c.commandGiver, () => draw().execute({ amount: 80 } as never, c)));
     expect(c.note).not.toHaveBeenCalled();
-    expect(BankingApi.balanceOf(bizAcct).minor).toBe(120);
-    expect(BankingApi.balanceOf(daveAcct).minor).toBe(80);
+    expect(BankingApi.balanceOf(bizAcct).minor).toBe(12000);
+    expect(BankingApi.balanceOf(daveAcct).minor).toBe(8000);
     const rows = await BankingApi.entriesFor(daveAcct);
     const leg = rows.find((r) => r.kind === "draw");
     expect(leg?.category).toBe("draw");
@@ -110,7 +110,7 @@ describe("house draw", () => {
     expect(c.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "not-proprietor" }),
     );
-    expect(BankingApi.balanceOf(bizAcct).minor).toBe(200);
+    expect(BankingApi.balanceOf(bizAcct).minor).toBe(20000);
   });
 
   it("short funds refused (solvency-checked, unlike the wage)", async () => {
@@ -119,7 +119,7 @@ describe("house draw", () => {
     expect(c.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "draw-refused" }),
     );
-    expect(BankingApi.balanceOf(bizAcct).minor).toBe(200);
+    expect(BankingApi.balanceOf(bizAcct).minor).toBe(20000);
     expect(BankingApi.balanceOf(daveAcct).minor).toBe(0);
   });
 });

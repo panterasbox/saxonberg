@@ -16,6 +16,8 @@ data:
   interiorVolumeM3: 0.08
   setpointK: 255
   coolingCapacityW: 250
+  # What its compressor draws while it runs (power-utility).
+  drawW: 100
   open: false
   mass: 10
   props:

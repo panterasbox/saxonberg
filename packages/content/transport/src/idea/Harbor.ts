@@ -58,6 +58,7 @@ import BerthExit from '@saxonberg/server/mud/platform/idea/BerthExit';
 import type { LineFrame } from '@saxonberg/server/mud/lib/expanse/LineFrame';
 import { Expanse } from '@saxonberg/server/mud/lib/expanse/Expanse';
 import type { Bill } from '@saxonberg/server/mud/lib/banking/Payable';
+import { BankingApi, Money } from '@saxonberg/server/mud/api/banking';
 import HarborBook, { type BerthRecord, type BerthBookRecord, type HarborCriterion } from '../thing/HarborBook';
 import { AccessApi } from '@saxonberg/server/mud/api/access';
 
@@ -86,7 +87,7 @@ export interface HarborSeat {
 
 /** The posted rates (grain). */
 export interface HarborRates {
-  /** Minor units per meter of her length per world's day alongside. */
+  /** Whole zorkmids per meter of her length per world's day alongside (authored; read in minor). */
   duesPerMeterPerDay: number;
 }
 
@@ -346,7 +347,7 @@ export default class Harbor extends RegistrarMixin(SingletonMixin(Idea)) {
     // 4 — dues owed.
     const owed = this.duesOwedIn(book, handleOf(ship), nowS);
     if (owed > 0) {
-      return { kind: 'roads', criterion: 'dues', words: `She owes ${owed} in dues. Lie in ${roads} until they are paid.` };
+      return { kind: 'roads', criterion: 'dues', words: `She owes ${Money.of(owed, BankingApi.compactCurrency()).render()} in dues. Lie in ${roads} until they are paid.` };
     }
     this.assignIn(book, ship, quay, nowS);
     return { kind: 'quay', quay, words: await this.berthWords(quay) };
@@ -407,8 +408,9 @@ export default class Harbor extends RegistrarMixin(SingletonMixin(Idea)) {
     const carried = isShip(ship) ? ship.owedMinor() : 0;
     if (dues <= 0 && carried <= 0) return null;
     const parts: string[] = [];
-    if (dues > 0) parts.push(`${dues} in harbor dues`);
-    if (carried > 0) parts.push(`${carried} on her bills`);
+    const money = (minor: number): string => Money.of(minor, BankingApi.compactCurrency()).render();
+    if (dues > 0) parts.push(`${money(dues)} in harbor dues`);
+    if (carried > 0) parts.push(`${money(carried)} on her bills`);
     return `She owes ${parts.join(' and ')}, and is not cleared to sail until it is paid at the harbor office — \`pay office\`. Anyone aboard may still go ashore.`;
   }
 
@@ -452,7 +454,9 @@ export default class Harbor extends RegistrarMixin(SingletonMixin(Idea)) {
     if (r.sinceS === null || this.exempt.includes(r.ship)) return 0;
     const end = r.leftAtS ?? nowS;
     if (end <= r.paidThroughS) return 0;
-    return Math.ceil((end - r.paidThroughS) / DAY_S) * r.lengthM * this.rates.duesPerMeterPerDay;
+    // The posted rate is whole zorkmids; the dues are minor, rounded up to
+    // the hundredth where they are summed (D14).
+    return Math.ceil((end - r.paidThroughS) / DAY_S) * r.lengthM * BankingApi.money(this.rates.duesPerMeterPerDay).minor;
   }
 
   /** Her dues are paid now: the days owed are stamped paid on the book. */
@@ -569,7 +573,7 @@ export default class Harbor extends RegistrarMixin(SingletonMixin(Idea)) {
       return `There is no room for her at ${quayName}: ${Math.max(0, Math.round(room))} m is free and she is ${Math.round(lengthOf(s))} m.`;
     }
     const owed = this.duesOwedIn(book, handle, nowS);
-    if (owed > 0) return `She owes ${owed} in dues; no berth is given her until they are paid.`;
+    if (owed > 0) return `She owes ${Money.of(owed, BankingApi.compactCurrency()).render()} in dues; no berth is given her until they are paid.`;
     const refused = this.assignIn(book, s, place, nowS);
     if (refused !== null) return refused;
     const answer: HailAnswer = { kind: 'quay', quay: place, words: await this.berthWords(place) };

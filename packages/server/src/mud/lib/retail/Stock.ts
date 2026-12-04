@@ -54,7 +54,7 @@ import type { Store } from "../storage/Store";
 import { AppApi } from "../../api/app";
 import { AppSettingKeys } from "../config/AppSettings";
 import { EmploymentApi } from "../../api/employment";
-import { BankingApi, Money } from "../../api/banking";
+import { BankingApi, Currency, Money } from "../../api/banking";
 
 /**
  * How a line is priced (economic bootstrap D14). `fixed`: the authored
@@ -287,7 +287,8 @@ export default class Stock extends StockBase {
     const dearer = line !== null ? this.backstopFactor(line) : 1;
     if (line?.pricing !== "stocking" || line.par <= 0) return Math.round(base * dearer);
     const e = Stock.dial(AppSettingKeys.retailStockingElasticity, 0.5);
-    return Math.max(1, Math.round(base * dearer * (1 + e * this.scarcityOf(line))));
+    // Never below one zorkmid: a stocking ask floors at the smallest posted price.
+    return Math.max(BankingApi.money(1).minor, Math.round(base * dearer * (1 + e * this.scarcityOf(line))));
   }
 
   /**
@@ -804,11 +805,17 @@ export default class Stock extends StockBase {
         ...this.pricedKeys(),
       ]),
     ];
+    // The slate's shipped form is a bare number in zorkmids — `float-rod
+    // (11)` — and a computed ask with a fraction keeps its two decimals
+    // (`(4.50)`); the price itself is minor (D14).
+    const per = Currency.of(BankingApi.compactCurrency()).minorPerUnit;
     const lines = keys
       .map((key) => {
         const price = this.priceFor(key);
         const name = key.split("/").pop() ?? key;
-        return price != null ? `${name} (${price})` : name;
+        if (price == null) return name;
+        const units = price % per === 0 ? String(price / per) : (price / per).toFixed(2);
+        return `${name} (${units})`;
       })
       .join(", ");
     const shelves = lines.length > 0 ? `${base} On the shelves: ${lines}.` : base;

@@ -79,6 +79,13 @@ export interface PublicLightingSpec {
    * a quota, applied to a service.
    */
   seniority: number;
+  /**
+   * ⭐ Watts the service draws on this street while it burns — on a grid,
+   * a street is a LOAD (power-utility S14): the grid posts it at dusk and
+   * sheds it in the `streets` class, junior streets first. Absent on an
+   * oil-lit street (the grid ignores it).
+   */
+  drawW?: number;
 }
 
 /** Public shape added by PublicLightingMixin. */

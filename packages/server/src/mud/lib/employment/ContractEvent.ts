@@ -41,6 +41,9 @@ export const CONTRACT_EVENT_KINDS = [
   // on the record; this says only that nothing is owed on it any more,
   // which is what lifts the bar on borrowing again.
   "satisfied",
+  // ⭐ A utility bill the debtor's account could not cover, written (or
+  // added to) as arrears (power-utility D12). Paid down by `repaid`.
+  "unpaid",
 ] as const;
 
 export type ContractEventKind = (typeof CONTRACT_EVENT_KINDS)[number];

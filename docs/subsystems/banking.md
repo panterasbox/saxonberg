@@ -68,9 +68,21 @@ interface CurrencyRecord {
   plural: string;         // render, plural
   issuer: string;         // the institution that mints it
   governorOffice: string; // whose holder may mint it
+  minorPerUnit: number;   // 100 — the zorkmid is stored in hundredths
   denominations: readonly { value: number; massKg: number; label?: string }[];
 }
 ```
+
+⭐ **The hundredth (D14, power-utility W0).** Every ledger amount is integer
+**minor units — hundredths of a zorkmid**; `minorPerUnit` is a scale within
+the one currency (its own unnamed subunit), never a rate to another. An
+**authored or typed amount is whole zorkmids** and converts once, at its
+reader, through `BankingApi.money(units)`; a field whose name ends `Minor`
+already holds minor. A coin's `denomination` stays its face in whole units
+(`faceValueOf` answers in minor). `Money.render()` shows a fraction only
+when there is one — *3 zorkmids*, *2.06 zorkmids*. **Cash is whole
+zorkmids**: a cash total rounds to the nearest one (`Coinage.cashTotal`), a
+card pays exact; nothing below a hundredth is ever stored.
 
 A registry because `Currency.faceValueOf` sits on the hot path of
 `Coin.getMass()` and the scope-walk keyword getter and **throws** rather
@@ -361,6 +373,28 @@ reissue).
   for the payee and the *payer's* side of that same leg reads as **`cogs`**
   in `profitAndLossImpl` — one row, two readings, nothing new stamped.
   `house pnl` at the bar shows income, wages, tax and cost of goods.
+- ⭐ **Power is a `utility` line** (power-utility S12, 2026-12). The power
+  bill is a house paying its supplier, so it rides **`payTerms`** with a
+  category: `payTerms(from, to, amount, memo, category = 'terms')` — `terms` (the default, which the rung-1 gate counts exactly
+  as before) or **`utility`**: a premises paying its power utility, the
+  demand-response credit back, arrears collected, and a utility paying a
+  source in another pen. An intertie's imports are `drain`ed under
+  `utility` too (`drain` takes an optional category; `other` by default),
+  so a utility's `house pnl` shows what its power cost it. See
+  [energy.md](./energy.md).
+  - **A `utility` leg reads from each side.** It stores ONE neutral body
+    (`12.4 kWh at the general store`) and `LedgerEntry.memoFor(account,
+    reader)` adds the side's prefix — the one place the rule lives: a
+    `bank statement` names the counterparty (*Terminus Power: 12.4 kWh at
+    the general store*), a house's book the category word (*power: 12.4
+    kWh at the general store*). Every other category reads its memo as
+    stored. `LedgerEntry.bookLineFor(account)` renders the signed book line
+    (`+2.06  power: 12.4 kWh at the general store`).
+  - **`BankingApi.latestDayOf(account, category)`** — the account's legs on
+    one P&L line from the game day of its latest such leg, oldest first:
+    the most recent settle. `house book` prints a utility's `power: …`
+    lines from it, under the operator's section, beside its **Receivables**
+    (arrears owed to it — [credit.md](./credit.md)).
 - **The credential reads the wallet needs** (libations): `BankingApi.
   ownerKeyOf(accountId)` (the account's recorded owner key — a player
   path or a Business path); `linkAccount(actor, id)` / `unlinkAccount(actor,

@@ -482,7 +482,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
           word,
         );
       }
-      if (!BankingApi.canSettle(Money.of(1, currency))) {
+      if (!BankingApi.canSettle(BankingApi.money(1))) {
         return this.refused(
           Mml.compose`You have nothing to pay for ${one} with — no coin, and no account your wallet can reach. A bank will open one (\`bank open\`).`,
           "no-means-of-payment",

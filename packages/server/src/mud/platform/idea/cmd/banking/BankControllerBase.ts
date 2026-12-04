@@ -30,7 +30,7 @@ export const TOPIC = "act.deed";
 export interface BankModel extends CommandModel {
   /** `deposit`: the coin stack. */
   coins?: MqlOneResult;
-  /** `withdraw` / `transfer` / `borrow`: whole minor units, as typed. */
+  /** `withdraw` / `transfer` / `borrow`: whole zorkmids, as typed (converted once, via `BankingApi.money`). */
   amount?: string;
   /** `transfer`: who is paid. */
   recipient?: MqlOneResult;

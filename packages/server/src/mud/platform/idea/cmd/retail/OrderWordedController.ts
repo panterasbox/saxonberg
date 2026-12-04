@@ -8,6 +8,7 @@
  * is a question — and says everything plainly.
  */
 
+import { BankingApi, Money } from "../../../../api/banking";
 import { ManualBuildController } from '../crafting/ManualBuildController';
 import { CommandApi, type CommandContext, type CommandModel } from '../../../../api/command';
 import { MixinApi } from '../../../../api/mixin';
@@ -59,9 +60,10 @@ export default class OrderWordedController extends ManualBuildController<OrderMo
     if (!plan.ok) return OrderWordedController.say(context, plan.reason);
     const begun = plan.facts;
     if (begun.kind === 'repair' || begun.kind === 'wash') {
-      const asker = context.requireInteractive(`a yes to pay ${String(begun.total)}`);
+      const total = Money.of(begun.total, BankingApi.compactCurrency()).render();
+      const asker = context.requireInteractive(`a yes to pay ${total}`);
       if (!asker) return OrderWordedController.say(context, 'needs-input');
-      const yes = await asker.promptConfirm(`Pay ${String(begun.total)}?`, 'no').catch(() => false);
+      const yes = await asker.promptConfirm(`Pay ${total}?`, 'no').catch(() => false);
       if (!yes) return OrderWordedController.say(context, 'declined');
     }
     await this.engagePlan(context, plan, {

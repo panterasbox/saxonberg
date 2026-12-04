@@ -21,9 +21,9 @@
  * His authority is a JOB, never a seat: he holds the `agent` position at
  * Mayfield Holdings (`mayfield-row/idea/agency`, an Organization whose
  * appointing authority is the building's committee), read off its
- * authored roster. He is not a member of the `mayfield-holdings` group
- * that holds the title — an NPC is never on a committee (economic
- * bootstrap D8).
+ * authored roster. He is not a member of the `terminus` group that holds
+ * the title (the city's since power-utility D21) — an NPC is never on a
+ * committee (economic bootstrap D8).
  */
 
 import NPC from "@saxonberg/server/mud/lib/npc/NPC";

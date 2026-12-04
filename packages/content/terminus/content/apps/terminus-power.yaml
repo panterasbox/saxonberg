@@ -1,0 +1,4 @@
+# Terminus Power's app in the store: free, published by the city's utility.
+# Installed from the store, never preloaded (owner ruling 2026-12-03).
+app: /world/terminus/idea/app/power
+publisher: /world/terminus/idea/grid/terminus-power

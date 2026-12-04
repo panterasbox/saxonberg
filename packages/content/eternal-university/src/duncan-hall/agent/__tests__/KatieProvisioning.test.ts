@@ -40,6 +40,8 @@ import { parse as parseYaml } from 'yaml';
 
 /** The pack's manifest and the college row, read as files (the authored facts). */
 const MANIFEST = fileURLToPath(new URL('../../../../pack.yaml', import.meta.url));
+/** The terminus pack's manifest — it declares the city's group, which holds the hall (D21). */
+const TERMINUS_MANIFEST = fileURLToPath(new URL('../../../../../terminus/pack.yaml', import.meta.url));
 const COLLEGE_ROW = fileURLToPath(
   new URL('../../../../content/world/terminus/eternal/duncan-hall/idea/college.yaml', import.meta.url),
 );
@@ -47,7 +49,7 @@ import { Document } from '@saxonberg/server/mud/lib/persistence/Document';
 import { makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
 
-const DORMS_OWNER: ParcelOwner = { kind: 'group', name: 'duncan-hall' };
+const DORMS_OWNER: ParcelOwner = { kind: 'group', name: 'terminus' };
 
 interface Doc extends Record<string, unknown> {
   _id?: string;
@@ -153,14 +155,22 @@ describe('Katie — the dorms-agent authorization boundary', () => {
   afterEach(reset);
 
   it('⭐ is NOT a member of the landlord group — an NPC is never on a committee (economic bootstrap D8)', async () => {
-    // The `duncan-hall` group HOLDS the hall (players only, the founder by
-    // default). Katie's authority is a JOB: the `hall-manager` position at
-    // the college Organization, on its authored roster — never a seat.
+    // The city's `terminus` group HOLDS the hall (power-utility D21; players
+    // only, the founder by default). Katie's authority is a JOB: the
+    // `hall-manager` position at the college Organization, on its authored
+    // roster — never a seat.
     const manifest = parseYaml(readFileSync(MANIFEST, 'utf8')) as {
+      requires: { title: Array<{ extent: string; holder?: { group?: string } }> };
+    };
+    const hall = manifest.requires.title.find((t) => t.extent === HALL_EXTENT)!;
+    expect(hall.holder).toEqual({ group: 'terminus' });
+    const terminus = parseYaml(readFileSync(TERMINUS_MANIFEST, 'utf8')) as {
       requires: { groups: Array<{ name: string; members?: Array<{ id: string }> }> };
     };
-    const landlord = manifest.requires.groups.find((g) => g.name === 'duncan-hall')!;
-    expect(landlord.members ?? []).toEqual([]);
+    const landlord = terminus.requires.groups.find((g) => g.name === 'terminus')!;
+    expect((landlord.members ?? []).map((m) => m.id)).not.toContain(
+      '/world/terminus/eternal/duncan-hall/agent/katie',
+    );
     const college = parseYaml(readFileSync(COLLEGE_ROW, 'utf8')) as {
       data: { appointingAuthority: unknown; rosterSlots: Array<{ positionKey: string; assignee: string }> };
     };
