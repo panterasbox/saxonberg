@@ -908,6 +908,15 @@ function resetSentence(doc: SchemaDoc): string {
   if (reset.verb === 'keep') {
     return `The nightly reset KEEPS this collection, because ${reset.because}.`;
   }
+  if (reset.verb === 'durable') {
+    const only = reset.only
+      ? ' Only its character records endure, reduced to what char-gen chose; every other row is emptied.'
+      : '';
+    return (
+      'This collection is DURABLE: the nightly reset never empties it, and it is ' +
+      `copied, encrypted, every night, because ${reset.because}.${only}`
+    );
+  }
   return (
     'The nightly reset empties this collection EXCEPT the rows it is ' +
     `told to spare, because ${reset.because}.`

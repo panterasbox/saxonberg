@@ -622,6 +622,11 @@ describe("security (AC #8)", () => {
     // be recognized by. Still no raw record write.
     // `storedField` (controllers-are-io W11) READS one field of a stored
     // record — an absent office holder's name — and writes nothing.
+    // `projectRecords` / `reduceRecords` / `isShed` (durable-record D3,
+    // D17): the character records read narrowed for the nightly copy, and
+    // rewritten narrowed by the nightly reset — gated to those two callers,
+    // and a rewrite of the record's OWN row, never a new write path. `isShed`
+    // reads one record's mark.
     expect(surface.sort()).toEqual(
       [
         "capture",
@@ -640,6 +645,9 @@ describe("security (AC #8)", () => {
         "forkRuntimeState",
         "mergeRuntimeState",
         "storedField",
+        "projectRecords",
+        "reduceRecords",
+        "isShed",
       ].sort(),
     );
   });

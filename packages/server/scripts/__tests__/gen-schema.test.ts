@@ -9,12 +9,14 @@
 
 import { describe, it, expect } from 'vitest';
 import {
+  KEEP_DERIVATIONS,
   loadDocs,
   emitCollections,
   emitPolicy,
   emitReset,
 } from '../gen-schema';
-import { SchemaDoc } from '../../src/mud/lib/persistence/SchemaDoc';
+import { SchemaDoc, RESET_DERIVATIONS } from '../../src/mud/lib/persistence/SchemaDoc';
+import { AVATAR_IDENTITY_PREFIX } from '../../src/mud/lib/character/Estate';
 
 const docs = loadDocs();
 
@@ -109,5 +111,15 @@ describe('gen-schema', () => {
       expect(emitted).toContain('GENERATED FILE — DO NOT EDIT');
       expect(emitted).toContain('pnpm gen:schema');
     }
+  });
+
+  it('⭐ every derivation the parser accepts is one the generator can emit (durable-record)', () => {
+    expect(Object.keys(KEEP_DERIVATIONS).sort()).toEqual([...RESET_DERIVATIONS].sort());
+  });
+
+  it('⭐ the character-records derivation is the Avatar identity prefix, not a copy of it', () => {
+    expect(KEEP_DERIVATIONS['character-records']!.expression).toBe(
+      `scope: { $regex: '^${AVATAR_IDENTITY_PREFIX}' }`,
+    );
   });
 });

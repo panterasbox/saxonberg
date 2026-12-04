@@ -23,7 +23,11 @@ invariants:
 sandbox:
   verb: "shadow"
   mode: "skip"
-reset: wipe
+reset:
+  verb: durable
+  because: |
+    the fold of renown_events, carried so a restored figure is exact at the
+    copy's moment with no window reading zero (durable-record D5)
 indexes:
   - keys: { subject: 1, scope: 1 }
     why: |

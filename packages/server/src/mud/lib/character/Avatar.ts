@@ -85,7 +85,8 @@ import type { CommandContributions } from "../../api/command";
 import type Interactive from "../../platform/idea/Interactive";
 import { TemplatePathPrefixes } from "../paths";
 import { EstateMixin } from "../chattel/Estate";
-import type { FieldMeta } from "../mixin";
+import { Mixins, type FieldMeta } from "../mixin";
+import type { DurableField } from "../persistence/PersistenceSlice";
 import type { SubscribableFieldDescriptor } from '../../api/subscription';
 import { InfluenceApi } from '../../api/influence';
 import { RenownApi } from '../../api/renown';
@@ -261,6 +262,29 @@ export interface ArrivalWatching {
   program: string;
   carrier: ProgramCarrier;
 }
+
+/**
+ * ⭐⭐ **What of a character endures** (durable-record D4): what char-gen
+ * committed, and nothing more. The nightly reset keeps a character's record
+ * reduced to these fields, and the nightly copy exports only these — never
+ * what the character carries, wears or has set up.
+ *
+ * ⚠ Every key of char-gen's commit overlay but `startLocation` must be
+ * here (`AvatarDurableFields.test.ts`), so a new pick is classified or the
+ * build fails. Not a `fieldMeta` flag on `Named.name`: that would say a
+ * chest's name and a goat's species endure too.
+ */
+export const AVATAR_DURABLE_FIELDS: readonly DurableField[] = [
+  { mixin: 'Avatar', field: 'playerId' },
+  { mixin: Mixins.Named, field: 'name' },
+  { mixin: Mixins.Named, field: 'surname' },
+  { mixin: Mixins.Organism, field: '_speciesPath' },
+  { mixin: Mixins.Organism, field: 'sex' },
+  { mixin: Mixins.Organism, field: 'bornAt' },
+  { mixin: Mixins.Gendered, field: 'pronouns' },
+  { mixin: Mixins.Persona, field: 'bio' },
+  { mixin: Mixins.Visible, field: 'longDescription' },
+];
 
 /**
  * ⭐⭐ **A human's handle in the world, in some phase of play.**

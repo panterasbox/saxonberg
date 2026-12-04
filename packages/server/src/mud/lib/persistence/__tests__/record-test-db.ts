@@ -55,6 +55,10 @@ function matchOperators(have: unknown, want: Record<string, unknown>): boolean {
       case '$exists':
         if ((have !== undefined) !== Boolean(v)) return false;
         break;
+      case '$regex':
+        // The durable set's derivation (durable-record D3) is a prefix regex.
+        if (typeof have !== 'string' || !new RegExp(String(v)).test(have)) return false;
+        break;
       default:
         return false;
     }

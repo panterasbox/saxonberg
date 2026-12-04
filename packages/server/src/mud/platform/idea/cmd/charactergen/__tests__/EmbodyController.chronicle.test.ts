@@ -32,6 +32,11 @@ class StubAvatar extends PersonaMixin(Idea) {
   setSex(_s: string): void {}
   async wearGarments(_paths: readonly string[]): Promise<void> {}
   async receiveStartingKit(_kit: readonly unknown[]): Promise<void> {}
+  // The arrival's issue (durable-record D17) is the body's: inert here.
+  async issueArrival(): Promise<null> {
+    return null;
+  }
+  tellArrivalNote(): void {}
   async enter(): Promise<void> {}
   getIsGuest(): boolean {
     return false;

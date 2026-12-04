@@ -20,7 +20,12 @@ invariants:
     REFUSE under the sandbox: a conviction held from inside a circle would
     be a real claim about a real target.
 sandbox: refuse
-reset: wipe
+reset:
+  verb: durable
+  tally: standing
+  because: |
+    a holder's stake is standing; a stake on a bill the reset removed is
+    inert, not wrong (durable-record)
 indexes:
   - keys: { subject: 1, stock: 1, target: 1 }
     why: |

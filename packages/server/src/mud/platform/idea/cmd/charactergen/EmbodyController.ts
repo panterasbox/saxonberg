@@ -29,10 +29,7 @@ import { Mml } from "../../../../api/mml";
 import { StuffApi } from "../../../../api/stuff";
 import { AppApi } from "../../../../api/app";
 import { ModerationApi } from "../../../../api/moderation";
-import { Currency, BankingApi, Money } from "../../../../api/banking";
 import { ConnectionApi } from "../../../../api/connection";
-import { MixinApi } from "../../../../api/mixin";
-import { ContractApi } from "../../../../api/contract";
 import { AppSettingKeys } from "../../../../lib/config/AppSettings";
 import { Template } from "../../../../lib/stuff/Template";
 import Avatar, { type ArrivalWatching } from "../../../../lib/character/Avatar";
@@ -742,14 +739,7 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
       }
     }
 
-    // 5. Dress in the one plain outfit — the body's own recipe
-    //    (`Character.wearGarments`: by claim, else placed; a garment that
-    //    will not go on costs that garment, not the character).
-    if (species) await avatar.wearGarments(cfg.startingOutfit ?? []);
-    // 5a. The starting kit — a bound phone in a pocket (aether-devices D11).
-    await avatar.receiveStartingKit(cfg.startingKit ?? []);
-
-    // 5b. The founding deed. The avatar is cloned + registered (step 3),
+    // 5. The founding deed. The avatar is cloned + registered (step 3),
     //     so `getTemplatePath()` resolves. Event-singular by trigger
     //     (embody fires once per character by construction), so it needs
     //     no dedup `key`. No prologue claims: who you were before you came
@@ -760,28 +750,13 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
       tags: ["founding", "embody"],
     });
 
-    // 5c. ⭐ The Arrival Note (economic bootstrap D10). A committed
-    //     non-guest ISSUES a note to the Treasury and receives the
-    //     principal as coin in hand — a withdrawal from the treasury's
-    //     account, never a mint: money entered the world against a
-    //     promise. Written by the machine, filed in the member's own
-    //     papers; no character in the fiction hands it over. Guests are
+    // 5a. ⭐ The arrival's issue — the plain outfit, the starting kit (a
+    //     bound phone) and the Arrival Note (economic bootstrap D10) — is
+    //     the body's own (`PrimaryAvatar.issueArrival`, durable-record D17):
+    //     the one place an arrival is issued, so a character whose record
+    //     the reset reduced is handed exactly what a new one is. Guests are
     //     minted via `Login.mintRandomGuestAvatar` and never reach commit.
-    //     The frame that tells them rides `enter` (below).
-    let note: { principal: number; paperPath: string } | null = null;
-    if (!avatar.getIsGuest()) {
-      const issued = await ContractApi.issueNote(avatar.getIdentityPath() ?? "");
-      if (issued.ok) {
-        note = { principal: issued.principal, paperPath: issued.paperPath };
-        await avatar.recordChronicleOnce("economy:note:signed", {
-          template: "Signed the Arrival Note: {{ principal }} from the Treasury, against a promise.",
-          vars: { principal: Money.of(issued.principal, BankingApi.compactCurrency()).render() },
-        });
-        if (MixinApi.isAdvancing(avatar)) {
-          void avatar.creditDeed({ discipline: "finance", difficulty: "easy", outcome: "success" });
-        }
-      }
-    }
+    const note = await avatar.issueArrival(cfg);
 
     // 6. Hand off to the avatar's session, then destruct Login.
     interactive.transferTo(avatar);
@@ -792,19 +767,13 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
         .toSelf(Mml.compose`Your body would not take the sex you chose (${sexRefused}); it is left unset.`)
         .send();
     }
-    if (note) {
-      MessageApi.scene(avatar)
-        .topic("act.deed")
-        .toSelf(
-          Mml.compose`The Treasury has advanced you ${Money.of(note.principal, BankingApi.compactCurrency()).render()} against your Arrival Note — at no interest, forgiven on your first wage, secured by nothing but the balance itself. It is filed in your papers at ${note.paperPath}; \`wallet\` lists it.`,
-        )
-        .send();
-    }
+    if (note) avatar.tellArrivalNote(note);
     StuffApi.destruct(login);
   }
 
   /**
-   * @internal one caller outside this file, plus this module — not author surface.
+   * @internal two callers outside this file (`Login`'s guest, and a reduced
+   * record's arrival in `PrimaryAvatar.enter`) — not author surface.
    */
   static loadConfig(): CharGenConfig {
     if (EmbodyController.#config) return EmbodyController.#config;

@@ -34,7 +34,12 @@
  * mistake in a new costume.
  */
 
-import Avatar, { type AvatarInitContext } from '../../lib/character/Avatar';
+import Avatar, { type AvatarInitContext, type ArrivalWatching } from '../../lib/character/Avatar';
+import type Interactive from '../idea/Interactive';
+import { ContractApi } from '../../api/contract';
+import { BankingApi, Money } from '../../api/banking';
+import { MessageApi } from '../../api/message';
+import { Mml } from '../../api/mml';
 import { TemplatePaths } from '../../lib/paths';
 import { PlayerApi } from '../../api/player';
 import { PersistableApi } from '../../api/persistable';
@@ -142,6 +147,11 @@ export default class PrimaryAvatar extends Avatar {
     // location, overriding the clone-time template defaults); a fresh signup
     // captures the first record. A guest's `shouldPersist()` is false, so
     // this is a no-op for guests.
+    // ⭐ A record the nightly reset reduced, or a restore put back, holds
+    // only what endures (durable-record D17): read before it is restored.
+    const shed = hasSnapshot && spineKey
+      ? await PersistableApi.isShed(spineKey, spineKey)
+      : false;
     if (spineKey) {
       if (hasSnapshot) {
         await PersistableApi.materialize(this, spineKey);
@@ -152,6 +162,11 @@ export default class PrimaryAvatar extends Avatar {
         // Re-provision the born-with floor on top of the restored gear.
         // Idempotent (`installApp` by path); the wallet relinks.
         await this.installDefaultLoadout();
+        // Set AFTER the materialize, which reads `shouldPersist`. Until it
+        // enters, this body captures nothing: the roster stands every
+        // character up to describe it, and a capture now would write a
+        // whole record with no arrival owed.
+        this.arrivalOwed = shed;
       } else {
         await PersistableApi.capture(this, spineKey);
       }
@@ -226,7 +241,82 @@ export default class PrimaryAvatar extends Avatar {
    * drained body back over a good snapshot.
    */
   public override shouldPersist(): boolean {
-    return !this.isGuest && super.shouldPersist();
+    return !this.isGuest && !this.arrivalOwed && super.shouldPersist();
+  }
+
+  /**
+   * ⭐ This body's record came back reduced (durable-record D17) and it has
+   * not arrived since: its next `enter` is a first arrival. Transient —
+   * read from the record's `shed` mark at `onCreate`, cleared by `enter`.
+   */
+  private arrivalOwed = false;
+
+  /**
+   * ⭐⭐ **A first arrival's issue** (durable-record D17): the starting
+   * outfit, the starting kit (the phone) and the Arrival Note — what a new
+   * character is handed at char-gen, and what a character whose record the
+   * reset reduced is handed again at its next sign-in. ONE place issues an
+   * arrival; `EmbodyController.commit` and `enter` both call it.
+   *
+   * Returns the Note issued, for `tellArrivalNote` once the player can see
+   * it; null for a guest, or when the treasury would not issue one.
+   */
+  public async issueArrival(cfg: ArrivalIssue): Promise<ArrivalNote | null> {
+    // Dress in the one plain outfit — the body's own recipe
+    // (`Character.wearGarments`: by claim, else placed; a garment that
+    // will not go on costs that garment, not the character).
+    if (this.getSpecies()) await this.wearGarments(cfg.startingOutfit ?? []);
+    // The starting kit — a bound phone in a pocket (aether-devices D11).
+    await this.receiveStartingKit(cfg.startingKit ?? []);
+    // ⭐ The Arrival Note (economic bootstrap D10). A non-guest ISSUES a
+    // note to the Treasury and receives the principal as coin in hand — a
+    // withdrawal from the treasury's account, never a mint: money entered
+    // the world against a promise. Written by the machine, filed in the
+    // member's own papers; no character in the fiction hands it over.
+    if (this.getIsGuest()) return null;
+    const issued = await ContractApi.issueNote(this.getIdentityPath() ?? '');
+    if (!issued.ok) return null;
+    await this.recordChronicleOnce('economy:note:signed', {
+      template: 'Signed the Arrival Note: {{ principal }} from the Treasury, against a promise.',
+      vars: { principal: Money.of(issued.principal, BankingApi.compactCurrency()).render() },
+    });
+    if (MixinApi.isAdvancing(this)) {
+      void this.creditDeed({ discipline: 'finance', difficulty: 'easy', outcome: 'success' });
+    }
+    return { principal: issued.principal, paperPath: issued.paperPath };
+  }
+
+  /** Tell the player the Note they were advanced — after `enter`, so they can see it. */
+  public tellArrivalNote(note: ArrivalNote): void {
+    MessageApi.scene(this)
+      .topic('act.deed')
+      .toSelf(
+        Mml.compose`The Treasury has advanced you ${Money.of(note.principal, BankingApi.compactCurrency()).render()} against your Arrival Note — at no interest, forgiven on your first wage, secured by nothing but the balance itself. It is filed in your papers at ${note.paperPath}; \`wallet\` lists it.`,
+      )
+      .send();
+  }
+
+  /**
+   * ⭐ A body whose record came back reduced arrives as a newcomer
+   * (durable-record D17): issued its arrival, told as a first arrival, and
+   * captured whole once it has. No caller asks which it is.
+   */
+  public override async enter(
+    interactive: Interactive,
+    opts: { firstArrival?: boolean; watching?: ArrivalWatching | null } = {},
+  ): Promise<void> {
+    if (!this.arrivalOwed) return super.enter(interactive, opts);
+    this.arrivalOwed = false;
+    // Imported on use, as `Login` does: the char-gen config is read by its
+    // controller, and nothing here is needed until a reduced record enters.
+    const { default: EmbodyController } = await import(
+      '../idea/cmd/charactergen/EmbodyController'
+    );
+    const note = await this.issueArrival(EmbodyController.loadConfig());
+    await super.enter(interactive, { ...opts, firstArrival: true });
+    if (note) this.tellArrivalNote(note);
+    const key = this.getIdentityPath();
+    if (key) await PersistableApi.capture(this, key);
   }
 
   /**
@@ -277,4 +367,18 @@ export interface StartingKitEntry {
   bound?: boolean;
   /** Where it goes: `pocket` puts it away; absent leaves it where the body puts it. */
   into?: 'pocket';
+}
+
+/** What a first arrival is handed (`startingOutfit` / `startingKit` in `config/char-gen.yaml`). */
+export interface ArrivalIssue {
+  /** Garment paths worn. */
+  startingOutfit?: readonly string[];
+  /** What is handed after dressing. */
+  startingKit?: readonly StartingKitEntry[];
+}
+
+/** The Arrival Note a first arrival was advanced. */
+export interface ArrivalNote {
+  principal: number;
+  paperPath: string;
 }

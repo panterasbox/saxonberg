@@ -15,6 +15,8 @@ import { RESET_DISPOSITIONS } from '../../../lib/persistence/ResetPolicy';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { AppApi } from '../../../api/app';
 import { PersistApi } from '../../../api/persist';
+import { PersistableApi } from '../../../api/persistable';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { Mml } from '../../../api/mml';
 
@@ -77,8 +79,14 @@ interface StoredFrameRow extends StoredFrameRecord {
 /** One collection's line in a reset report. `-1` means the write threw. */
 export interface WipeLine {
   readonly collection: string;
-  readonly verb: 'wipe' | 'wipe-except' | 'keep';
+  readonly verb: 'wipe' | 'wipe-except' | 'keep' | 'durable';
+  /** Rows removed (or, on a dry run, that would be). */
   readonly count: number;
+  /**
+   * ⭐ A durable collection with `only`: the rows kept and REDUCED to what
+   * endures (durable-record D3) — or, on a dry run, that would be.
+   */
+  readonly reduced?: number;
 }
 
 /** What a reset run did, or would have done. */
@@ -610,17 +618,50 @@ export class RecordLogic extends ApiLogic {
         lines.push({ collection: name, verb: 'keep', count: 0 });
         continue;
       }
-      const filter = d.verb === 'wipe-except' ? { $nor: [d.keep] } : {};
+      // ⭐⭐ The durable set is never wiped, in any mode (durable-record
+      // D1). A durable collection with `only` loses the rows outside its
+      // derivation and keeps the rows inside it, reduced (D3).
+      if (d.verb === 'durable' && !d.only) {
+        lines.push({ collection: name, verb: 'durable', count: 0 });
+        continue;
+      }
+      const filter =
+        d.verb === 'wipe-except'
+          ? { $nor: [d.keep] }
+          : d.verb === 'durable' && d.only
+            ? { $nor: [d.only.rows] }
+            : {};
       try {
         if (opts.dryRun) {
           // ⚠ A dry run must READ the same predicate the enforce path
           // deletes on. Counting a different query is how a dry run
           // reassures you about a wipe that then takes something else.
           const doomed = await PersistApi.find(name, filter);
-          lines.push({ collection: name, verb: d.verb, count: doomed.length });
+          const reduced =
+            d.verb === 'durable' && d.only
+              ? (await PersistApi.find(name, d.only.rows)).length
+              : undefined;
+          lines.push({
+            collection: name,
+            verb: d.verb,
+            count: doomed.length,
+            ...(reduced !== undefined ? { reduced } : {}),
+          });
         } else {
           const n = await PersistApi.deleteMany(name, filter);
-          lines.push({ collection: name, verb: d.verb, count: n });
+          const reduced =
+            d.verb === 'durable' && d.only
+              ? await PersistableApi.reduceRecords(
+                  AVATAR_IDENTITY_PREFIX,
+                  (await import('../../../lib/character/Avatar')).AVATAR_DURABLE_FIELDS,
+                )
+              : undefined;
+          lines.push({
+            collection: name,
+            verb: d.verb,
+            count: n,
+            ...(reduced !== undefined ? { reduced } : {}),
+          });
         }
       } catch (err) {
         console.error(`[reset] ${name} failed`, err);
@@ -631,7 +672,9 @@ export class RecordLogic extends ApiLogic {
     const removed = lines
       .filter((l) => l.verb !== 'keep' && l.count > 0)
       .reduce((a, l) => a + l.count, 0);
-    const kept = lines.filter((l) => l.verb === 'keep').length;
+    const kept = lines.filter(
+      (l) => l.verb === 'keep' || (l.verb === 'durable' && l.reduced === undefined),
+    ).length;
     const report: WipeReport = {
       dryRun: opts.dryRun,
       lines,
@@ -652,9 +695,10 @@ export class RecordLogic extends ApiLogic {
     );
     for (const l of lines) {
       if (l.verb === 'keep') continue;
-      if (l.count === 0) continue;
+      if (l.count === 0 && !l.reduced) continue;
       console.warn(
-        `[reset]   ${l.collection}: ${l.count === -1 ? 'FAILED' : l.count}`,
+        `[reset]   ${l.collection}: ${l.count === -1 ? 'FAILED' : l.count}` +
+          (l.reduced ? ` (${l.reduced} character records reduced)` : ''),
       );
     }
 

@@ -23,8 +23,10 @@ invariants:
     REFUSE under the sandbox: a circle may not move the world's clock.
 sandbox: refuse
 reset:
-  verb: keep
+  verb: durable
   because: |
+    copied with the durable set, so a restored character's age is right
+    (durable-record). And never wiped:
     the world clock. Time is not player state, and a calendar that restarts
     at zero every morning makes every in-world date a lie
 indexes: []

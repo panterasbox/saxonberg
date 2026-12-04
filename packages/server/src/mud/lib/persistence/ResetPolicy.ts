@@ -23,7 +23,16 @@
  * Decided by the user, 2026-08-14: the reset removes all **player state**
  * except `documents` rows carrying a declared kind — the press releases
  * the front door's press room displays, and the pack-installed world
- * content beside them. Accounts included.
+ * content beside them.
+ *
+ * ## ⭐⭐ The durable set is never wiped (durable-record, 2026-12-04)
+ *
+ * A person outlives the night: accounts, their logins, each character's
+ * record (reduced to what char-gen chose), the standing ledgers and their
+ * caches, who holds each office, the world clock and the Record's own log
+ * are `durable` — never wiped in any mode, and copied, encrypted, every
+ * night before the reset runs. A collection joins the set by saying so in
+ * its own schema doc. See docs/subsystems/archive.md.
  *
  * ## ⚠ Seeded world content is not player state
  *
@@ -58,6 +67,22 @@ export type ResetDisposition =
       /** The rows that survive, as a Mongo equality filter. */
       readonly keep: Readonly<Record<string, unknown>>;
       readonly because: string;
+    }
+  | {
+      /**
+       * Never wiped, in any mode, and copied every night (durable-record
+       * D1). With `only`, the rows outside the filter are wiped and the
+       * rows inside it are kept reduced to what endures.
+       */
+      readonly verb: 'durable';
+      readonly because: string;
+      /** Which count of the Record's dashboard these rows are. */
+      readonly tally?: 'identities' | 'standing';
+      readonly only?: {
+        readonly derivation: 'character-records';
+        /** The rows that endure, as a Mongo filter. */
+        readonly rows: Readonly<Record<string, unknown>>;
+      };
     };
 
 /**
@@ -120,7 +145,12 @@ export const RESET_DISPOSITIONS: Readonly<
   [Collections.ForumEvents]: { verb: 'wipe' },
   [Collections.ForumSubjects]: { verb: 'wipe' },
   [Collections.ForumVotes]: { verb: 'wipe' },
-  [Collections.GoogleProfiles]: { verb: 'wipe' },
+  [Collections.GoogleProfiles]: {
+    verb: 'durable',
+    because:
+      'the login that finds a person\'s account again; without it the ' +
+      'account is unreachable (durable-record)',
+  },
   [Collections.Groups]: { verb: 'wipe' },
   [Collections.Hires]: {
     verb: 'keep',
@@ -129,8 +159,24 @@ export const RESET_DISPOSITIONS: Readonly<
       'decline\'s note or the record of who was appointed; the record is ' +
       'the realm\'s, not the day\'s',
   },
-  [Collections.HolderSnapshots]: { verb: 'wipe' },
-  [Collections.KickProfiles]: { verb: 'wipe' },
+  [Collections.HolderSnapshots]: {
+    verb: 'durable',
+    because:
+      'a character\'s record is the person\'s face in the world; only what ' +
+      'char-gen chose endures (name, species, pronouns and the like), ' +
+      'reduced in place, and every other record is world state and wiped ' +
+      '(durable-record D3, D4)',
+    only: {
+      derivation: 'character-records',
+      rows: { scope: { $regex: '^/platform/agent/Avatar/' } },
+    },
+  },
+  [Collections.KickProfiles]: {
+    verb: 'durable',
+    because:
+      'a linked login, the same as Google\'s; its tokens stay sealed under ' +
+      'TOKEN_ENC_KEY (durable-record)',
+  },
   [Collections.LocationGraph]: {
     verb: 'keep',
     because:
@@ -153,7 +199,12 @@ export const RESET_DISPOSITIONS: Readonly<
       'a nightly reset must never lift a ban, unmute anyone or lose a ' +
       'report or an appeal; the record is the realm\'s, not the day\'s',
   },
-  [Collections.OfficeHolders]: { verb: 'wipe' },
+  [Collections.OfficeHolders]: {
+    verb: 'durable',
+    because:
+      'an office its own act would empty is no office, and the ' +
+      'legislature rebuilds from its seats (durable-record)',
+  },
   [Collections.PackInstalls]: {
     verb: 'keep',
     because:
@@ -163,24 +214,77 @@ export const RESET_DISPOSITIONS: Readonly<
   },
   [Collections.ParcelEvents]: { verb: 'wipe' },
   [Collections.Parcels]: { verb: 'wipe' },
-  [Collections.Participation]: { verb: 'wipe' },
-  [Collections.ParticipationEvents]: { verb: 'wipe' },
+  [Collections.Participation]: {
+    verb: 'durable',
+    because:
+      'the fold of participation_events, carried so a restored figure is ' +
+      'exact at the copy\'s moment (durable-record D5)',
+  },
+  [Collections.ParticipationEvents]: {
+    verb: 'durable',
+    because:
+      'accrued standing — the record a person earned and the legislature ' +
+      'is built from (durable-record)',
+    tally: 'standing',
+  },
   [Collections.Parties]: { verb: 'wipe' },
   [Collections.PlayerFrames]: { verb: 'wipe' },
-  [Collections.Positions]: { verb: 'wipe' },
-  [Collections.Producer]: { verb: 'wipe' },
-  [Collections.ProducerEvents]: { verb: 'wipe' },
-  [Collections.Renown]: { verb: 'wipe' },
-  [Collections.RenownEvents]: { verb: 'wipe' },
+  [Collections.Positions]: {
+    verb: 'durable',
+    because:
+      'a holder\'s stake is standing; a stake on a bill the reset removed ' +
+      'is inert, not wrong (durable-record)',
+    tally: 'standing',
+  },
+  [Collections.Producer]: {
+    verb: 'durable',
+    because:
+      'the fold of producer_events, carried so a restored figure is exact ' +
+      'at the copy\'s moment (durable-record D5)',
+  },
+  [Collections.ProducerEvents]: {
+    verb: 'durable',
+    because:
+      'accrued standing — the record a person earned and the legislature ' +
+      'is built from (durable-record)',
+    tally: 'standing',
+  },
+  [Collections.Renown]: {
+    verb: 'durable',
+    because:
+      'the fold of renown_events, carried so a restored figure is exact ' +
+      'at the copy\'s moment with no window reading zero (durable-record ' +
+      'D5)',
+  },
+  [Collections.RenownEvents]: {
+    verb: 'durable',
+    because:
+      'accrued standing — the record a person earned and the legislature ' +
+      'is built from (durable-record)',
+    tally: 'standing',
+  },
   [Collections.Transcripts]: { verb: 'wipe' },
-  [Collections.TwitchProfiles]: { verb: 'wipe' },
-  [Collections.Users]: { verb: 'wipe' },
+  [Collections.TwitchProfiles]: {
+    verb: 'durable',
+    because:
+      'a linked login, the same as Google\'s; its tokens stay sealed under ' +
+      'TOKEN_ENC_KEY (durable-record)',
+  },
+  [Collections.Users]: {
+    verb: 'durable',
+    because:
+      'an account is a person, and the legislature is rebuilt from its ' +
+      'members — the irreplaceable minimum (durable-record)',
+    tally: 'identities',
+  },
   [Collections.Wiki]: { verb: 'wipe' },
   [Collections.WikiRevisions]: { verb: 'wipe' },
   [Collections.WorldState]: {
-    verb: 'keep',
+    verb: 'durable',
     because:
-      'the world clock. Time is not player state, and a calendar that ' +
-      'restarts at zero every morning makes every in-world date a lie',
+      'copied with the durable set, so a restored character\'s age is ' +
+      'right (durable-record). And never wiped: the world clock. Time is ' +
+      'not player state, and a calendar that restarts at zero every ' +
+      'morning makes every in-world date a lie',
   },
 };

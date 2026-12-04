@@ -38,7 +38,15 @@ import type { CollectionPolicy } from './CollectionPolicy';
  * freeze a list that another module owns, and the frozen copy is the one
  * nobody executes.
  */
-export type ResetKeepDerivation = 'declared-document-kinds';
+export type ResetKeepDerivation = 'character-records';
+
+/**
+ * Which half of the durable set a collection's rows are counted in, on the
+ * Record's dashboard (`archive`): a copy reports so many identities and so
+ * many standing entries. Absent on a durable collection that is counted in
+ * neither (a login profile, a cache, the clock).
+ */
+export type DurableTally = 'identities' | 'standing';
 
 /** What the nightly reset does to one collection, as authored. */
 export type SchemaReset =
@@ -48,6 +56,18 @@ export type SchemaReset =
       readonly verb: 'wipe-except';
       readonly keep: ResetKeepDerivation;
       readonly because: string;
+    }
+  | {
+      /**
+       * ⭐ Never wiped, in any mode, and copied every night (durable-record
+       * D1). One verb means both, so a collection cannot be one without
+       * the other. With `only`, the rows outside the derivation are wiped
+       * and the rows inside it are kept REDUCED to what endures.
+       */
+      readonly verb: 'durable';
+      readonly because: string;
+      readonly tally?: DurableTally;
+      readonly only?: ResetKeepDerivation;
     };
 
 /** One authored index, with the reason it exists. */
@@ -74,8 +94,14 @@ export interface SchemaIndex {
 }
 
 const SANDBOX_VERBS = ['stamp', 'refuse', 'pass', 'shadow'] as const;
-const RESET_VERBS = ['wipe', 'keep', 'wipe-except'] as const;
-const KEEP_DERIVATIONS: readonly string[] = ['declared-document-kinds'];
+const RESET_VERBS = ['wipe', 'keep', 'wipe-except', 'durable'] as const;
+/**
+ * ⚠ The derivation NAMES. `scripts/gen-schema.ts` holds what each one
+ * means; its test pins the two lists equal, so a name cannot be parsed
+ * here that the generator cannot emit.
+ */
+export const RESET_DERIVATIONS: readonly ResetKeepDerivation[] = ['character-records'];
+const DURABLE_TALLIES: readonly DurableTally[] = ['identities', 'standing'];
 
 /** Thrown when a schema doc is malformed. Names the file and the field. */
 export class SchemaDocError extends Error {
@@ -325,10 +351,31 @@ export class SchemaDoc {
     }
     if (verb === 'keep') return { verb: 'keep', because: because.trim() };
 
+    if (verb === 'durable') {
+      const tally = map.tally;
+      if (tally !== undefined && !DURABLE_TALLIES.includes(tally as DurableTally)) {
+        return fail(
+          `\`reset.tally\` must be one of ${DURABLE_TALLIES.join(', ')}`
+        );
+      }
+      const only = map.only;
+      if (only !== undefined && !RESET_DERIVATIONS.includes(only as ResetKeepDerivation)) {
+        return fail(
+          `\`reset.only\` must name a known derivation — one of ${RESET_DERIVATIONS.join(', ')}`
+        );
+      }
+      return {
+        verb: 'durable',
+        because: because.trim(),
+        ...(tally !== undefined ? { tally: tally as DurableTally } : {}),
+        ...(only !== undefined ? { only: only as ResetKeepDerivation } : {}),
+      };
+    }
+
     const keep = map.keep;
-    if (typeof keep !== 'string' || !KEEP_DERIVATIONS.includes(keep)) {
+    if (typeof keep !== 'string' || !RESET_DERIVATIONS.includes(keep as ResetKeepDerivation)) {
       return fail(
-        `\`reset.keep\` must name a known derivation — one of ${KEEP_DERIVATIONS.join(', ')}`
+        `\`reset.keep\` must name a known derivation — one of ${RESET_DERIVATIONS.join(', ')}`
       );
     }
     return {

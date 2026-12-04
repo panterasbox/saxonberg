@@ -113,7 +113,16 @@ const RESET_DOC = `/**
  * Decided by the user, 2026-08-14: the reset removes all **player state**
  * except \`documents\` rows carrying a declared kind — the press releases
  * the front door's press room displays, and the pack-installed world
- * content beside them. Accounts included.
+ * content beside them.
+ *
+ * ## ⭐⭐ The durable set is never wiped (durable-record, 2026-12-04)
+ *
+ * A person outlives the night: accounts, their logins, each character's
+ * record (reduced to what char-gen chose), the standing ledgers and their
+ * caches, who holds each office, the world clock and the Record's own log
+ * are \`durable\` — never wiped in any mode, and copied, encrypted, every
+ * night before the reset runs. A collection joins the set by saying so in
+ * its own schema doc. See docs/subsystems/archive.md.
  *
  * ## ⚠ Seeded world content is not player state
  *
@@ -133,15 +142,21 @@ const RESET_DOC = `/**
  */`;
 
 /**
- * The `wipe-except` keep filters that are DERIVED rather than authored.
- * None today (the documents reset became a plain keep when undeclared kinds
- * were refused — naming overhaul A1). The doc names the derivation; this is
- * what it means.
+ * The row filters that are DERIVED rather than authored — what each name
+ * `SchemaDoc.RESET_DERIVATIONS` parses means. One today:
+ * `character-records`, the rows that are a player character's record
+ * (durable-record D3). Its regex is the Avatar identity prefix
+ * (`AVATAR_IDENTITY_PREFIX`), pinned equal by the generator's test.
  */
-const KEEP_DERIVATIONS: Record<
+export const KEEP_DERIVATIONS: Record<
   string,
   { imports: string[]; expression: string }
-> = {};
+> = {
+  'character-records': {
+    imports: [],
+    expression: "scope: { $regex: '^/platform/agent/Avatar/' }",
+  },
+};
 
 // ── Read ──────────────────────────────────────────────────────────────
 
@@ -293,7 +308,13 @@ function literal(text: string, indent: string): string {
 export function emitReset(docs: SchemaDoc[]): string {
   const derivations = new Set(
     docs
-      .map((d) => (d.reset.verb === 'wipe-except' ? d.reset.keep : null))
+      .map((d) =>
+        d.reset.verb === 'wipe-except'
+          ? d.reset.keep
+          : d.reset.verb === 'durable'
+            ? (d.reset.only ?? null)
+            : null
+      )
       .filter((k): k is string => k !== null)
   );
   const imports = ["import { Collections } from './Collections';"];
@@ -320,6 +341,22 @@ export type ResetDisposition =
       /** The rows that survive, as a Mongo equality filter. */
       readonly keep: Readonly<Record<string, unknown>>;
       readonly because: string;
+    }
+  | {
+      /**
+       * Never wiped, in any mode, and copied every night (durable-record
+       * D1). With \`only\`, the rows outside the filter are wiped and the
+       * rows inside it are kept reduced to what endures.
+       */
+      readonly verb: 'durable';
+      readonly because: string;
+      /** Which count of the Record's dashboard these rows are. */
+      readonly tally?: 'identities' | 'standing';
+      readonly only?: {
+        readonly derivation: 'character-records';
+        /** The rows that endure, as a Mongo filter. */
+        readonly rows: Readonly<Record<string, unknown>>;
+      };
     };
 
 /**
@@ -339,6 +376,18 @@ export const RESET_DISPOSITIONS: Readonly<
     if (reset.verb === 'keep') {
       out += `  ${key}: {\n    verb: 'keep',\n`;
       out += `    because:${resetBecause(reset.because)},\n  },\n`;
+      continue;
+    }
+    if (reset.verb === 'durable') {
+      out += `  ${key}: {\n    verb: 'durable',\n`;
+      out += `    because:${resetBecause(reset.because)},\n`;
+      if (reset.tally) out += `    tally: '${reset.tally}',\n`;
+      if (reset.only) {
+        const only = KEEP_DERIVATIONS[reset.only]!;
+        out += `    only: {\n      derivation: '${reset.only}',\n`;
+        out += `      rows: { ${only.expression} },\n    },\n`;
+      }
+      out += '  },\n';
       continue;
     }
     const derivation = KEEP_DERIVATIONS[reset.keep]!;

@@ -22,7 +22,11 @@ invariants:
   - >-
     REFUSE under the sandbox — identity, like every provider record.
 sandbox: refuse
-reset: wipe
+reset:
+  verb: durable
+  because: |
+    a linked login, the same as Google's; its tokens stay sealed under
+    TOKEN_ENC_KEY (durable-record)
 indexes:
   - keys: { twitchUserId: 1 }
     unique: true

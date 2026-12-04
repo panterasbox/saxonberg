@@ -48,6 +48,7 @@ export class PersistedRecord extends Document {
     place: { persistent: true },
     writtenAt: { persistent: true },
     pinned: { persistent: true },
+    shed: { persistent: true },
   };
 
   /** The host's singleton `templatePath` — identity + re-clone base. */
@@ -86,6 +87,20 @@ export class PersistedRecord extends Document {
    */
   pinned: boolean = false;
 
+  /**
+   * ⭐ This character's record was REDUCED by the nightly reset or put back
+   * by a restore (durable-record D17): it holds only what endures, and the
+   * body has not arrived since. Its next `enter` is a first arrival; its
+   * next capture writes a whole record with `shed: false`. False on every
+   * other record — written on each capture, as `pinned` is, because a keyed
+   * `$set` cannot remove a field.
+   */
+  shed: boolean = false;
+
+  isShed(): boolean {
+    return this.shed;
+  }
+
   getWrittenAt(): number {
     return this.writtenAt;
   }
@@ -118,6 +133,25 @@ export class PersistedRecord extends Document {
   ): Promise<PersistedRecord | null> {
     const rows = await PersistedRecord.find<PersistedRecord>({ scope, owner });
     return rows[0] ?? null;
+  }
+
+  /** Every record whose scope starts with `prefix` (the character records). */
+  static async findByScopePrefix(prefix: string): Promise<PersistedRecord[]> {
+    const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return PersistedRecord.find<PersistedRecord>({ scope: { $regex: `^${escaped}` } });
+  }
+
+  /**
+   * Rewrite this record to `state` alone (durable-record D3): no place, no
+   * pin, marked {@link shed}. `writtenAt` is left as it was — it is last
+   * sign-out, not last write.
+   */
+  async reduceTo(state: Record<string, MixinSlice>): Promise<void> {
+    this.state = state;
+    this.place = null;
+    this.pinned = false;
+    this.shed = true;
+    await this.save();
   }
 
   /** Every pinned record — the residency pin roll's input (the partial index's own predicate). */

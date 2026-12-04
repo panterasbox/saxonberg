@@ -29,6 +29,29 @@ import {
 
 let db: RecordTestDb;
 
+const CHARACTER = '/platform/agent/Avatar/p-1';
+
+/** A whole character record: what char-gen chose, and what it carries. */
+function CHARACTER_RECORD(): Record<string, unknown> {
+  return {
+    scope: CHARACTER,
+    owner: CHARACTER,
+    writtenAt: 1_700_000_000_000,
+    pinned: false,
+    place: { container: '/world/a/room' },
+    state: {
+      Avatar: { fields: { playerId: 'p-1' } },
+      NamedMixin: { fields: { name: 'Wren', surname: 'Hollis', keywords: ['wren'] } },
+      OrganismMixin: { fields: { _speciesPath: '/stuff/idea/species/human', sex: 'female', bornAt: 12, hunger: 3 } },
+      GenderedMixin: { fields: { pronouns: 'she' } },
+      PersonaMixin: { fields: { bio: 'a reader', avatarImage: 'x.png' } },
+      VisibleMixin: { fields: { longDescription: 'tall' } },
+      ContainerMixin: { contents: [{ templatePath: '/stuff/thing/coin', state: {}, placement: {} }] },
+      CalendarMixin: { fields: { entries: [{ at: 1 }] } },
+    },
+  };
+}
+
 const ALL = Object.keys(RESET_DISPOSITIONS) as Collections[];
 
 /** One representative row in every collection the world persists into. */
@@ -40,7 +63,9 @@ function seedTheWorld(): void {
       name,
       name === Collections.Documents
         ? [{ kind: RELEASE_DOCUMENT_KIND, marker: 'a published release' }]
-        : [{ marker: `row-in-${name}` }],
+        : name === Collections.HolderSnapshots
+          ? [CHARACTER_RECORD(), { scope: '/world/a/room', owner: '/world/a/room', marker: 'a room' }]
+          : [{ marker: `row-in-${name}` }],
     );
   }
 }
@@ -138,6 +163,49 @@ describe('an enforced run', () => {
     ).toEqual([]);
   });
 
+  it('never wipes a DURABLE collection (durable-record D1)', async () => {
+    await RecordApi.wipe({ dryRun: false });
+
+    const lost: string[] = [];
+    for (const name of ALL) {
+      const d = RESET_DISPOSITIONS[name];
+      if (d.verb !== 'durable' || d.only) continue;
+      if (rowsIn(name).length !== 1) lost.push(name);
+    }
+    expect(lost, `these collections are 'durable' but lost rows`).toEqual([]);
+    for (const name of [Collections.Users, Collections.GoogleProfiles, Collections.RenownEvents,
+      Collections.OfficeHolders, Collections.WorldState, Collections.Positions]) {
+      expect(rowsIn(name), name).toHaveLength(1);
+    }
+  });
+
+  it('keeps a character record REDUCED to what char-gen chose, and wipes every other record (D3, D4)', async () => {
+    await RecordApi.wipe({ dryRun: false });
+
+    const left = rowsIn(Collections.HolderSnapshots);
+    expect(left.map((r) => r.scope)).toEqual([CHARACTER]);
+    const rec = left[0]!;
+    expect(rec.state).toEqual({
+      Avatar: { fields: { playerId: 'p-1' } },
+      NamedMixin: { fields: { name: 'Wren', surname: 'Hollis' } },
+      OrganismMixin: { fields: { _speciesPath: '/stuff/idea/species/human', sex: 'female', bornAt: 12 } },
+      GenderedMixin: { fields: { pronouns: 'she' } },
+      PersonaMixin: { fields: { bio: 'a reader' } },
+      VisibleMixin: { fields: { longDescription: 'tall' } },
+    });
+    expect(rec.place).toBeNull();
+    expect(rec.shed).toBe(true);
+    // ⚠ Last sign-out, not last write: the active-member count reads it.
+    expect(rec.writtenAt).toBe(1_700_000_000_000);
+  });
+
+  it('a dry run counts the records it would reduce, and reduces none', async () => {
+    const report = await RecordApi.wipe({ dryRun: true });
+    const line = report.lines.find((l) => l.collection === Collections.HolderSnapshots);
+    expect(line).toMatchObject({ verb: 'durable', count: 1, reduced: 1 });
+    expect(rowsIn(Collections.HolderSnapshots)).toHaveLength(2);
+  });
+
   it('leaves every KEPT collection completely alone', async () => {
     await RecordApi.wipe({ dryRun: false });
 
@@ -156,7 +224,6 @@ describe('an enforced run', () => {
     // which is a broken game rather than a reset one.
     expect(rowsIn(Collections.Content)).toHaveLength(1);
     expect(rowsIn(Collections.AppSettings)).toHaveLength(1);
-    expect(rowsIn(Collections.WorldState)).toHaveLength(1);
   });
 
   it('re-establishes the system groups it just deleted', async () => {

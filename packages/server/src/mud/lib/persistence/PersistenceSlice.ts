@@ -321,3 +321,23 @@ export type HydrateOutcome =
   | { status: 'hydrated' }
   | { status: 'skipped'; reason: string }
   | { status: 'unreachable'; reason: string };
+
+/** One field of a stored record: the slice it lives in, and its name. */
+export interface DurableField {
+  /** The slice key — a mixin's `_mixinName`, or the class that declares it. */
+  readonly mixin: string;
+  readonly field: string;
+}
+
+/**
+ * A record as the nightly copy exports it (durable-record D3): its key, its
+ * last sign-out, and its `state` narrowed to what endures. `shed` is always
+ * true — a record put back from a copy has not arrived since.
+ */
+export interface ProjectedRecord {
+  readonly scope: string;
+  readonly owner: string;
+  readonly writtenAt: number;
+  readonly state: Record<string, MixinSlice>;
+  readonly shed: true;
+}

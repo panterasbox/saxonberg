@@ -24,5 +24,9 @@ invariants:
     REFUSE under the sandbox: a circle may not appoint anybody to a real
     seat.
 sandbox: refuse
-reset: wipe
+reset:
+  verb: durable
+  because: |
+    an office its own act would empty is no office, and the legislature
+    rebuilds from its seats (durable-record)
 indexes: []

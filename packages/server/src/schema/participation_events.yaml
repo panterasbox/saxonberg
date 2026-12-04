@@ -19,7 +19,12 @@ invariants:
   - >-
     STAMP under the sandbox.
 sandbox: stamp
-reset: wipe
+reset:
+  verb: durable
+  tally: standing
+  because: |
+    accrued standing — the record a person earned and the legislature is built
+    from (durable-record)
 indexes:
   - keys: { subject: 1 }
     why: |

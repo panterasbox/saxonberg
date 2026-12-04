@@ -109,15 +109,42 @@ describe('SchemaDoc.parse', () => {
     const doc = parse({
       reset: {
         verb: 'wipe-except',
-        keep: 'declared-document-kinds',
+        keep: 'character-records',
         because: 'pack-installed reference data',
       },
     });
     expect(doc.reset).toEqual({
       verb: 'wipe-except',
-      keep: 'declared-document-kinds',
+      keep: 'character-records',
       because: 'pack-installed reference data',
     });
+  });
+
+  it('takes the durable reset with its tally and its derivation', () => {
+    const doc = parse({
+      reset: {
+        verb: 'durable',
+        tally: 'standing',
+        only: 'character-records',
+        because: 'a person outlives the night',
+      },
+    });
+    expect(doc.reset).toEqual({
+      verb: 'durable',
+      tally: 'standing',
+      only: 'character-records',
+      because: 'a person outlives the night',
+    });
+  });
+
+  it('a durable reset needs a because, a known tally and a known derivation', () => {
+    expect(() => parse({ reset: { verb: 'durable' } })).toThrow(/requires a `because`/);
+    expect(() =>
+      parse({ reset: { verb: 'durable', tally: 'money', because: 'x' } })
+    ).toThrow(/reset.tally/);
+    expect(() =>
+      parse({ reset: { verb: 'durable', only: 'everything', because: 'x' } })
+    ).toThrow(/reset.only/);
   });
 
   it('derives the enum key from the collection name', () => {

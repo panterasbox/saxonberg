@@ -40,6 +40,8 @@ import type {
   HostPlacement,
   CaptureContext,
   HydrateContext,
+  DurableField,
+  ProjectedRecord,
 } from "../../../lib/persistence/PersistenceSlice";
 import type { Stuff } from "../../../lib/stuff/Stuff";
 import type { Container } from "../../../lib/spatial/Container";
@@ -656,6 +658,26 @@ function captureFields(
     } else {
       out[field] = detachValue(value);
     }
+  }
+  return out;
+}
+
+/**
+ * A record's `state` narrowed to the listed `(mixin, field)` pairs
+ * (durable-record D3): every other slice is dropped, and a kept slice holds
+ * only its listed fields. A slice that is not a fields slice (contents,
+ * worn goods) is never kept — goods do not endure.
+ */
+function narrowState(
+  state: Record<string, MixinSlice>,
+  fields: readonly DurableField[],
+): Record<string, MixinSlice> {
+  const out: Record<string, FieldsSlice> = {};
+  for (const { mixin, field } of fields) {
+    const slice = state[mixin];
+    if (slice === undefined || !isFieldsSlice(slice)) continue;
+    if (!(field in slice.fields)) continue;
+    (out[mixin] ??= { fields: {} }).fields[field] = slice.fields[field];
   }
   return out;
 }
@@ -1713,10 +1735,47 @@ export class PersistableLogic extends ApiLogic {
     return undefined;
   }
 
+  /** See {@link PersistableApi.projectRecords}. */
+  @CallSecurity(PersistableApiCallers)
+  public async projectRecords(
+    scopePrefix: string,
+    fields: readonly DurableField[],
+  ): Promise<ProjectedRecord[]> {
+    const rows = await PersistedRecord.findByScopePrefix(scopePrefix);
+    return rows.map((row) => ({
+      scope: row.getScope(),
+      owner: row.getOwner(),
+      writtenAt: row.getWrittenAt(),
+      state: narrowState(row.getState(), fields),
+      shed: true as const,
+    }));
+  }
+
+  /** See {@link PersistableApi.reduceRecords}. */
+  @CallSecurity(PersistableApiCallers)
+  public async reduceRecords(
+    scopePrefix: string,
+    fields: readonly DurableField[],
+  ): Promise<number> {
+    const rows = await PersistedRecord.findByScopePrefix(scopePrefix);
+    for (const row of rows) {
+      // ⚠ `writtenAt` is NOT touched: it is last sign-out, and the
+      // active-member count and the estate states read it.
+      await row.reduceTo(narrowState(row.getState(), fields));
+    }
+    return rows.length;
+  }
+
   /** See {@link PersistableApi.hasRecord}. */
   @CallSecurity(PersistableApiCallers)
   public async hasRecord(scope: string, key?: string): Promise<boolean> {
     return hasRecordImpl(scope, key);
+  }
+
+  /** See {@link PersistableApi.isShed}. */
+  @CallSecurity(PersistableApiCallers)
+  public async isShed(scope: string, key: string): Promise<boolean> {
+    return (await PersistedRecord.findByScopeAndOwner(scope, key))?.isShed() ?? false;
   }
 
   /** See {@link PersistableApi.deleteAllFor}. */

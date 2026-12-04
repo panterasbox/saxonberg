@@ -32,6 +32,7 @@ import { ContractApi } from '../../../../../api/contract';
 import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { AVATAR_DURABLE_FIELDS } from '../../../../../lib/character/Avatar';
 
 const SAPIENS =
   '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
@@ -57,6 +58,9 @@ describe('EmbodyController.commit', () => {
     recordChronicleOnce: ReturnType<typeof vi.fn>;
     wearGarments: ReturnType<typeof vi.fn>;
     receiveStartingKit: ReturnType<typeof vi.fn>;
+    getSpecies: ReturnType<typeof vi.fn>;
+    tellArrivalNote: ReturnType<typeof vi.fn>;
+    issueArrival: (cfg: unknown) => Promise<unknown>;
   };
   let transfer: ReturnType<typeof vi.fn>;
   let destruct: ReturnType<typeof vi.fn>;
@@ -141,6 +145,13 @@ describe('EmbodyController.commit', () => {
       wearGarments: vi.fn(async (paths: readonly string[]) => {
         for (const p of paths) await StuffApi.clone(p);
       }),
+      getSpecies: vi.fn().mockReturnValue({}),
+      tellArrivalNote: vi.fn(),
+      // ⭐ The REAL issuance (durable-record D17): commit hands the arrival
+      // to the body, and this runs the body's own method on the stand-in.
+      issueArrival(cfg: unknown) {
+        return PrimaryAvatar.prototype.issueArrival.call(this as never, cfg as never);
+      },
     };
     vi.spyOn(SpeciesApi, 'tryGetBodyPlanPath').mockReturnValue(BIPED);
     dressed = [];
@@ -261,5 +272,24 @@ describe('EmbodyController.commit', () => {
     avatar.getIsGuest.mockReturnValue(true);
     await confirm();
     expect(ContractApi.issueNote).not.toHaveBeenCalled();
+  });
+
+  it('⭐ every pick char-gen commits endures (durable-record D4) — a new pick is classified or this fails', async () => {
+    await confirm();
+    const durable = new Set(AVATAR_DURABLE_FIELDS.map((f) => f.field));
+    const unclassified = Object.keys(savedTemplate!.data).filter(
+      (k) => k !== 'startLocation' && !durable.has(k),
+    );
+    expect(unclassified, 'char-gen commits a pick the durable set does not name').toEqual([]);
+    // `sex` is set on the live body after the clone, not in the overlay.
+    expect(durable.has('sex')).toBe(true);
+  });
+
+  it('the Note is told after the player has entered', async () => {
+    await confirm();
+    expect(avatar.tellArrivalNote).toHaveBeenCalledWith({
+      principal: 20,
+      paperPath: '/home/p-1/papers/arrival-note',
+    });
   });
 });

@@ -21,7 +21,12 @@ invariants:
     REFUSE under the sandbox: attribution to a real author from inside a
     circle would be a field-real claim about somebody who is not in it.
 sandbox: refuse
-reset: wipe
+reset:
+  verb: durable
+  tally: standing
+  because: |
+    accrued standing — the record a person earned and the legislature is built
+    from (durable-record)
 indexes:
   - keys: { author: 1 }
     why: |

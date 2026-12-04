@@ -23,7 +23,11 @@ invariants:
   - >-
     REFUSE under the sandbox — identity, like every provider record.
 sandbox: refuse
-reset: wipe
+reset:
+  verb: durable
+  because: |
+    the login that finds a person's account again; without it the account is
+    unreachable (durable-record)
 indexes:
   - keys: { googleId: 1 }
     unique: true

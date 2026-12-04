@@ -32,7 +32,13 @@ invariants:
     dormant, escheated) derives from. The row is never opened to learn
     when somebody was last seen.
 sandbox: pass
-reset: wipe
+reset:
+  verb: durable
+  only: character-records
+  because: |
+    a character's record is the person's face in the world; only what char-gen
+    chose endures (name, species, pronouns and the like), reduced in place,
+    and every other record is world state and wiped (durable-record D3, D4)
 indexes:
   - keys: { scope: 1 }
     why: |

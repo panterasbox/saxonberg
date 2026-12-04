@@ -33,10 +33,24 @@ import {
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { ExecutionContextApi } from './execution-context';
-import { TestOnly } from '../lib/security/decorators';
-import type { MixinSlice } from "../lib/persistence/PersistenceSlice";
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import type {
+  DurableField,
+  MixinSlice,
+  ProjectedRecord,
+} from "../lib/persistence/PersistenceSlice";
 
 const LOGIC_PATH = "/platform/idea/api/persistable";
+
+/**
+ * The two who narrow the character records (durable-record): the nightly
+ * reset, which reduces them, and the Record, which copies them.
+ */
+const DurableRecordCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/ArchiveLogic#ArchiveLogic'),
+);
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL("../platform/idea/api/PersistableLogic", import.meta.url),
 );
@@ -231,12 +245,49 @@ export class PersistableApi {
   }
 
   /**
+   * ⭐ The records under `scopePrefix`, each narrowed to the listed
+   * `(mixin, field)` pairs and marked `shed` (durable-record D3) — what the
+   * nightly copy exports of the character records, so a copy never holds
+   * goods. Reads only.
+   */
+  @CallSecurity(DurableRecordCallers)
+  static projectRecords(
+    scopePrefix: string,
+    fields: readonly DurableField[],
+  ): Promise<ProjectedRecord[]> {
+    return logic().projectRecords(scopePrefix, fields);
+  }
+
+  /**
+   * ⭐⭐ Rewrite every record under `scopePrefix` to the listed fields alone
+   * (durable-record D3): every other slice, its place and its pin dropped,
+   * marked `shed`, `writtenAt` untouched. What the nightly reset does to a
+   * character's record instead of deleting it. Returns the count reduced.
+   */
+  @CallSecurity(DurableRecordCallers)
+  static reduceRecords(
+    scopePrefix: string,
+    fields: readonly DurableField[],
+  ): Promise<number> {
+    return logic().reduceRecords(scopePrefix, fields);
+  }
+
+  /**
    * True when a record exists for `scope`. With `key`, tests the single
    * `(scope, key)` record (a multi-instance host); without, whether any
    * record is scoped to `scope` (the host's path).
    */
   static hasRecord(scope: string, key?: string): Promise<boolean> {
     return logic().hasRecord(scope, key);
+  }
+
+  /**
+   * True when the `(scope, key)` record was reduced by the nightly reset or
+   * put back by a restore and its host has not arrived since
+   * (durable-record D17). False when there is no record.
+   */
+  static isShed(scope: string, key: string): Promise<boolean> {
+    return logic().isShed(scope, key);
   }
 
   /**
