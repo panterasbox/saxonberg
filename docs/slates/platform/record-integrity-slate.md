@@ -1,5 +1,7 @@
 # Record-integrity slate — tamper-evidence, for real
 
+> **Maturity:** designed · 2026-12-04
+
 > **Status: UNBUILT** — every ledger is still append-only by convention;
 > the guarantee is entrenched in Art. VII and implemented nowhere
 > (re-verified 2026-09-19: no `prevHash` / Merkle / beacon anywhere under
@@ -402,6 +404,24 @@ off the box, by the owner's ruling.
 
 Nothing above is a lens-4 fork the owner must still rule on. The narrow build (identities and standing durable, the
 nightly export, the drill, the Keeper seat with its acts on the Record) goes to requirements.
+
+## Reuse ledger for the plan (durable record, 2026-12-04)
+
+Every concept the durable-record build needs, what already does it, and whether the build reuses it. Requirements:
+[durable-record-requirements](../../requirements/durable-record-requirements.md).
+
+| concept | what already does it | reuse or new |
+|---|---|---|
+| a collection that no reset touches | the per-collection `reset:` rule (`keep`), generated into the reset table by `gen:schema` | reuse — the durable set is a reset rule, plus a marker saying it is copied |
+| a seat that answers for an institution | `OFFICE_APPARATUS`, the founder default, the `office` verb | reuse — one more founder-established executive seat |
+| an institution's verb: a dashboard and recorded acts | `reserve` (dashboard, `supply`, `set`, `override` with a reason) | reuse the shape — `archive` |
+| an act recorded under its author with a reason | `reserve override`'s ledger line; `chronicle` deeds | generalize? — the Record's own log is new unless an existing ledger fits; the plan decides |
+| arming the reset | `ResetWarden` + `world.reset.*` settings via `config` | move — the settings leave `config` for `archive reset` |
+| encrypting a secret at rest | `EncryptedStringMarshaller` (AES-256-GCM under `TOKEN_ENC_KEY`) | partial — at-rest field encryption, not a whole-file export |
+| pushing to a git remote from the server | `GitApi` snapshot-and-push (git-workflow.md) | candidate for the archive repo push |
+| something scheduled nightly | `ScheduleApi.recurring` (in-process, as the reset uses) | reuse, unless the copy must run with the game down |
+| a restore | nothing | genuinely new |
+| a read of record sizes | `scripts/record-sizes.ts` | reference only |
 
 ## Open questions (for requirements)
 
