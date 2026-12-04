@@ -50,7 +50,7 @@ async function get(giver: Stuff, room: Stuff, target: Stuff): Promise<ReturnType
 
 let n = 0;
 function scene(): { room: Room; placer: Placer } {
-  const room = makeStuffAtPath(() => new Room(), `/world/test/trap-room-${n++}`);
+  const room = makeStuffAtPath(() => new Room(), `/test/trap-room-${n++}`);
   room.setAddress(`testville/trap-room-${n}`);
   const placer = makeStuffAtPath(() => new Placer(), `/platform/agent/Avatar/setter-${n}`);
   ContainmentApi.move(placer, room);
