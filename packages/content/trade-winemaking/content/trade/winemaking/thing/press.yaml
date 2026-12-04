@@ -11,3 +11,6 @@ data:
   longDescription: |
     A slatted basket press with a greased iron screw, stained purple to the waist. The drip channel is worn glassy.
   mass: 45
+  # ⭐ Loose, as it has always been (D8): `ScrewPress` is fixed in place,
+  # and the taxonomy did not ask for this one to be.
+  fixedInPlace: false

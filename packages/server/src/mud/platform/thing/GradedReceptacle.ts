@@ -70,6 +70,8 @@ const GradedReceptacleBase = ThermalMixin(
 );
 
 export default class GradedReceptacle extends GradedReceptacleBase {
+  public override interiorBulk = true;
+
   static markupAugmenters: MarkupAugmenter[] = [verdictAugmenter];
 
   // TS re-surface of the inner GradedMixin's members — present at

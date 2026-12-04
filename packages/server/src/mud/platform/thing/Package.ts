@@ -39,8 +39,6 @@ const PackageBase = VesselKindMixin(
 );
 
 export default class Package extends PackageBase {
-  public override interiorBulk = true;
-
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body — the

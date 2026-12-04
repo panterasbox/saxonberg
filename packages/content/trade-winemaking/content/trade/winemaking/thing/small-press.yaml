@@ -7,3 +7,6 @@ data:
   keywords: [press, "small press", basket, small]
   longDescription: A knee-high basket press with a folding screw handle.
   mass: 16
+  # ⭐ Loose, as it has always been (D8): `ScrewPress` is fixed in place,
+  # and the taxonomy did not ask for this one to be.
+  fixedInPlace: false

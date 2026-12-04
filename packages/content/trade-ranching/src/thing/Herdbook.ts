@@ -83,6 +83,9 @@ function grazingAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
 const HERD_REGISTRY_PATH = '/trade/ranching/idea/HerdRegistry';
 
 export default class Herdbook extends HerdbookBase implements RoomHeatExchanging {
+  // Filed at the farm, never carried (thing-rows D10).
+  public override fixedInPlace = true;
+
   /**
    * ⭐ The book affords `draft` to whoever is in the room — the
    * content-affords-the-verb rule, and the reason the act is available

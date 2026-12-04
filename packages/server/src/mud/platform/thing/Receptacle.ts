@@ -64,4 +64,6 @@ const ReceptacleBase = WaterDrawableMixin(AssembledMixin(
   DurableMixin(ThermalMixin(BulkableMixin(Good))),
 ));
 
-export default class Receptacle extends ReceptacleBase {}
+export default class Receptacle extends ReceptacleBase {
+  public override interiorBulk = true;
+}

@@ -26,7 +26,7 @@
  * - An assignment she never takes up, and a hail, lapse after twelve hours
  *   (grain).
  *
- * A fixture (its rows author `fixedInPlace: true`): a path-string `props:`
+ * A fixture (fixed in place by the class): a path-string `props:`
  * entry stands it up through `StuffApi.singleton`, the same call its harbor
  * makes (`book:`), and the harbor's first use loads its record. `read book`
  * reads today's page (it bears marks); `look book` shows it too.
@@ -108,6 +108,8 @@ export interface BerthBookRecord {
 }
 
 export default class HarborBook extends MarkedMixin(PayableMixin(Good)) {
+  public override fixedInPlace = true;
+
   /** ⭐ The harbormaster's call is made at the book. */
   static commandContributions: CommandContributions = {
     peers: ['system/transport/cmd/harbor/berth.yaml'],

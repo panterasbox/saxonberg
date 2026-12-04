@@ -23,6 +23,9 @@ import type { FieldMeta } from "../../lib/mixin";
 const JobBoardBase = Thing;
 
 export default class JobBoard extends JobBoardBase {
+  // Mounted where the gigs are read (thing-rows D10): nobody walks off with it.
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {};
 
 

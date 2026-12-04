@@ -58,13 +58,14 @@ const StillBase = FractionatingMixin(
 );
 
 export default class Still extends StillBase {
+  // The pot. Authored capacity per row; the flag is the class's,
+  // because a still with no interior is not a still.
+  public override interiorBulk = true;
+
   constructor() {
     super();
     this.capabilities = ['still'];
     this.setKeywords(['still', 'pot-still']);
     this.setPrimaryKeyword('still');
-    // The pot. Authored capacity per row; the flag is the class's,
-    // because a still with no interior is not a still.
-    (this as unknown as { interiorBulk: boolean }).interiorBulk = true;
   }
 }

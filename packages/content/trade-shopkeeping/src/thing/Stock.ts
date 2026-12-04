@@ -14,8 +14,11 @@
 
 import StockBase from "@saxonberg/server/mud/lib/retail/Stock";
 import type { CommandContributions } from "@saxonberg/server/mud/api/command";
+import type { StaffingPolicy } from "@saxonberg/server/mud/lib/attendant/Attendant";
 
 export default class Stock extends StockBase {
+  public override staffingPolicy: StaffingPolicy = "self-service";
+
   // A Stock counter is a consignment shelf too (libations 3a: one counter
   // is both), so it affords the shelf's noun — a floor hand at the
   // cash-and-carry `shelf consign`s onto it; the mixin's own static table is

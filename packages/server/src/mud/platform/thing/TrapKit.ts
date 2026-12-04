@@ -8,8 +8,9 @@
  * placer on it (`HazardMixin.placedBy`) so a spring is attributable.
  *
  * A kit is consumed on a successful deploy (one trap per kit — the one-shot
- * v1 stance; no rearm, no re-pocketing beyond picking your own un-sprung
- * placed trap back up). The `trapTemplate` is authored on the kit's seed.
+ * v1 stance; no rearm, and no re-pocketing: an armed `Hazard` is fixed
+ * where it was set, thing-rows D10). The `trapTemplate` is authored on the
+ * kit's seed.
  */
 
 import Good from '../../lib/stuff/Good';

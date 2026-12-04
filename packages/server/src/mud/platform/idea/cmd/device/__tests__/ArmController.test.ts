@@ -6,8 +6,10 @@
  *     spends the kit;
  *   - the property gate refuses on another owner's ground and on ungoverned
  *     ground, and allows on government ground nobody privately holds;
- *   - pick-up-your-own: the placer can `get` their un-sprung placed trap; a
- *     non-placer is refused.
+ *   - pick-up-your-own: an armed `Hazard` is fixed in place by its class
+ *     (thing-rows D10; `platform/thing/__tests__/Hazard.test.ts`), so this
+ *     gate only reaches a trap whose row unfixes it — there, the placer can
+ *     `get` it and a non-placer is refused.
  *
  * The heavy Api boundaries (competence read, hide-level derivation, clone,
  * parcel/access lookups, scene) are stubbed; the controller's orchestration
@@ -174,7 +176,7 @@ describe('ArmController — deploy', () => {
   });
 });
 
-describe('pick-up-your-own-trap (GetController gate)', () => {
+describe('pick-up-your-own-trap (GetController gate, on a trap a row unfixes)', () => {
   function getModel(trap: Stuff): unknown {
     return { targets: { stuff: [trap], raw: 'trap' } };
   }
@@ -184,6 +186,7 @@ describe('pick-up-your-own-trap (GetController gate)', () => {
     const placer = makeStuffAtPath(() => new Placer(), '/platform/agent/Avatar/owner');
     ContainmentApi.move(placer, room);
     const trap = makeStuff(() => new Hazard());
+    trap.setFixedInPlace(false); // as a row stating `fixedInPlace: false`
     trap.setPlacedBy('/platform/agent/Avatar/owner'); // theirs
     ContainmentApi.move(trap, room);
 
@@ -196,6 +199,7 @@ describe('pick-up-your-own-trap (GetController gate)', () => {
     const stranger = makeStuffAtPath(() => new Placer(), '/platform/agent/Avatar/stranger');
     ContainmentApi.move(stranger, room);
     const trap = makeStuff(() => new Hazard());
+    trap.setFixedInPlace(false); // as a row stating `fixedInPlace: false`
     trap.setPlacedBy('/platform/agent/Avatar/owner'); // NOT the stranger's
     ContainmentApi.move(trap, room);
 

@@ -13,7 +13,7 @@
  * says only what it costs (`ratePerDay`, minor units per world's day,
  * grain — with a per-ship override in `rates`) and whose books the days
  * are paid into (`payTo`, a venue its house operates — the line's desk).
- * A fixture: its rows author `fixedInPlace: true`.
+ * A fixture: fixed in place by the class.
  */
 
 import Good from './Good';
@@ -27,6 +27,8 @@ import Ship from '../idea/Ship';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../../lib/relation/Relating';
 
 export default class CharterBook extends RelatingMixin(Good) {
+  public override fixedInPlace = true;
+
   /** ⭐ The charter is written at the book. */
   static commandContributions: CommandContributions = {
     peers: ['platform/cmd/work/charter.yaml'],

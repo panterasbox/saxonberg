@@ -24,8 +24,6 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 
 
 export default class Potion extends Receptacle {
-  public override interiorBulk = true;
-
   constructor() {
     super();
     // Host-internal writes (the constructor IS the class body): the

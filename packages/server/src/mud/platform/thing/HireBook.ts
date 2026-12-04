@@ -27,7 +27,7 @@
  * on the page, never a penalty — what a polity does about an unreturned
  * boat is the retail slate's.
  *
- * A fixture: its rows author `fixedInPlace: true`. Not persistable — it
+ * A fixture: fixed in place by the class. Not persistable — it
  * keeps nothing but what its row authors.
  */
 
@@ -56,6 +56,8 @@ export interface HireOut {
 }
 
 export default class HireBook extends Good {
+  public override fixedInPlace = true;
+
   /** ⭐ A boat is hired at the book. */
   static commandContributions: CommandContributions = {
     peers: ['platform/cmd/retail/rent.yaml'],

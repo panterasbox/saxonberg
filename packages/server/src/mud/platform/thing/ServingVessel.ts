@@ -34,4 +34,6 @@
 
 import CraftVessel from './CraftVessel';
 
-export default class ServingVessel extends CraftVessel {}
+export default class ServingVessel extends CraftVessel {
+  public override interiorBulk = true;
+}

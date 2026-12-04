@@ -39,6 +39,8 @@ import { Placements } from '../../lib/spatial/Placement';
 
 // ⭐ It is TURNED (`TurnableMixin`), which is also what affords `turn`.
 export default class ScrewPress extends TurnableMixin(ToolMixin(DurableMixin(PlacingMixin(Good)))) {
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {
     newtonsPerTurn: { persistent: true, authorable: true },
     maxTurns: { persistent: true, authorable: true },

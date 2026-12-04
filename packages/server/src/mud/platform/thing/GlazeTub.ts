@@ -46,6 +46,8 @@ function skinLitres(target: Stuff, thicknessM: number): number {
 }
 
 export default class GlazeTub extends DipBathMixin(CompoundingVessel) {
+  public override interiorBulk = true;
+
   /**
    * ⭐ A tub of something that lays a coat (`Material.laysCoat` — a glaze, a
    * slip) is a coat BATH: `dip crock in tub` lays a WET coat of it on the

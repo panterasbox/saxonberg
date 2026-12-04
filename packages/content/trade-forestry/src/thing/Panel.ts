@@ -108,6 +108,8 @@ function readyLine(stools: Array<Stuff & Growing>): string {
 }
 
 export default class Panel extends PanelBase {
+  public override interiorBulk = true;
+
   static fieldMeta: FieldMeta = {};
 
   static commandContributions: CommandContributions = {

@@ -102,6 +102,7 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
 
   // A store stands where it stands: a butt is not carried off full.
   public override fixedInPlace = true;
+  public override interiorBulk = true;
 
   public getFillsFrom(): StoreFill {
     return this.fillsFrom;

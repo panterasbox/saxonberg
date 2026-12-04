@@ -136,6 +136,8 @@ export default class Conduit
   extends ConduitBase
   implements PumpSource, SupplyServing, WaterSupply, Ledgered
 {
+  public override fixedInPlace = true;
+
   static fieldMeta: FieldMeta = {
     conduitKey: { persistent: true, authorable: true },
     reachRef: { persistent: true, authorable: true },

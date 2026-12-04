@@ -40,4 +40,8 @@
 
 import ThingBase from '../../lib/stuff/Thing';
 
-export default class Thing extends ThingBase {}
+export default class Thing extends ThingBase {
+  // ⭐ Part of its place (thing-rows D10): what a row names bare `Thing` for
+  // is a wall, a byre, a seep. A thing that can be carried off is a `Good`.
+  public override fixedInPlace = true;
+}
