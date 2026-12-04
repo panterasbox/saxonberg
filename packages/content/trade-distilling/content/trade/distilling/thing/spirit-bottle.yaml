@@ -1,0 +1,15 @@
+# ⭐ The SPIRIT-BOTTLE kind — a square glass spirit bottle, the still
+# house's one package: full of a spirit off the still, or empty and
+# waiting on the distil (thing-rows W9).
+#
+# ABSTRACT: a kind, not a thing — every spirit bottle row extends it and
+# nothing clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the one line the family shares: its VESSEL KIND, the tie
+# between a bottle a recipe filled and a bottle you bought — an emptied
+# gin reads and counts as a spirit bottle. What it does NOT state: what
+# is in it, how much, its mark, its seal or its words.
+abstract: true
+class: /trade/distilling/thing/SpiritBottle
+data:
+  category: spirit-bottle

@@ -1,11 +1,10 @@
 # Volk — Veshko's own mark on Veshko's own vodka: the cheap, ubiquitous well-rail bottle. By VOLUME the shelf is mostly this. The zone's `stocks:` stands 24 in the yard.
-class: /trade/distilling/thing/SpiritBottle
+extends: /trade/distilling/thing/spirit-bottle
 data:
   censusKey: spirit:volk
   shortDescription: "bottle of Volk vodka"
   keywords: [volk, vodka, bottle, spirit, "bottle of volk vodka"]
   longDescription: "A grey-labelled bottle of Volk \u2014 the well-rail vodka, industrially perfect."
-  category: spirit-bottle
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/vodka
   interiorAmount: 0.75

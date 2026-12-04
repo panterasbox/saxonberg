@@ -10,13 +10,12 @@
 #
 # Veshko's yard Stock names it as a line and makes it up to par;
 # its hand carries the case to the cash-and-carry and consigns it AS Veshko.
-class: /trade/distilling/thing/SpiritBottle
+extends: /trade/distilling/thing/spirit-bottle
 data:
   censusKey: spirit:rum-dark
   shortDescription: bottle of dark rum
   keywords: [rum, bottle, spirit, dark, "bottle of dark rum"]
   longDescription: A dark bottle of dark rum, heavy in the hand.
-  category: spirit-bottle
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/rum-dark
   interiorAmount: 0.75

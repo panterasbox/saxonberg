@@ -9,6 +9,7 @@
 #
 # `gradeBand: fair`: this is a trade manual, not a treasure. It should
 # be the cheapest book on the shelf and the one every working mage owns.
+extends: /platform/thing/paper
 class: /system/arcana/thing/Spellbook
 data:
   shortDescription: stitched trade manual
@@ -28,7 +29,4 @@ data:
   materialTags: [paper, board]
   # ⭐ Paper: it burns, and the working goes with the pages.
   _materialPath: /stuff/idea/material/organic/paper
-  charMaterialPath: /stuff/idea/material/organic/ash
-  reserves:
-    fuel: { capacityValue: 100, currentValue: 100, unit: "%", theme: combustion, floorEffect: null }
   regionTarget: 2

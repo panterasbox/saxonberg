@@ -1,6 +1,6 @@
 # The gallery's brine pool — ground + conductive medium (the substation
 # flooded-floor shape): the spark demonstration's honest physics.
-class: /platform/thing/Floor
+extends: /stuff/thing/floor
 data:
   shortDescription: brine-flooded stone floor
   # `ground` added by `lint:ground` clause (d) — see the gate.
@@ -14,12 +14,6 @@ data:
   surfaceBulk: true
   surfaceMaterial: /stuff/idea/material/bulk/salt-water
   surfaceAmount: 30
-  staticSlots:
-    - name: 'ground:1'
-      accepts: SlottableMixin
-      capacity: 9007199254740991
-      postures: [sit, lie, kneel, stand]
-      userFacingDetail: floor
   # ⚠⚠ **No `floor` / `ground` DETAIL.** There used to be one here, and the
   # drive is what found it: `look floor` bound the DETAIL rather than the
   # floor object, and a detail's description renders WITHOUT the host's

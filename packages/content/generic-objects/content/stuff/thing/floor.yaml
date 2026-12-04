@@ -1,0 +1,24 @@
+# ⭐ The FLOOR kind — what a body stands, sits, kneels or lies on in a
+# place: boards, loam, a brine flat, the skin of a still water, an ice
+# sheet (thing-rows W9).
+#
+# ABSTRACT: a kind, not a thing — every floor row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the one line the family shares: the floor's ground slot, open
+# to any posture and uncapped (UNBOUNDED_CAPACITY = Number.MAX_SAFE_INTEGER,
+# the JSON-safe stand-in for Infinity). `FloorMixin` supplies exactly this
+# spec when a row authors none; it is written here because reading it is
+# how an author learns what a floor's slot IS (pinned by
+# `lib/slot/__tests__/Floor.test.ts`). What it does NOT state: a material,
+# a surface puddle, the words (`lint:ground` holds every floor ROW to
+# `floor` and `ground`).
+abstract: true
+class: /platform/thing/Floor
+data:
+  staticSlots:
+    - name: 'ground:1'
+      accepts: SlottableMixin
+      capacity: 9007199254740991
+      postures: [sit, lie, kneel, stand]
+      userFacingDetail: floor

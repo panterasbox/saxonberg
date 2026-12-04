@@ -1013,6 +1013,38 @@ file), then the `--fix` commit's diff is **empty** against W8a's dump. W8b — e
 fails and the line names `/stuff/thing/top`; a row extending the kind does not count; `agent` 68 and
 `place` 433 asserted.
 
+**D15's final table** (re-measured after W8: thing P 3,362 lines in 350 clusters; rows extending each kind
+counted in the tree). ✅ = exists.
+
+| kind | class | lines | rows · dirs | made |
+|---|---|---|---|---|
+| `top` · `vest` · `long-coat` · `legwear` · `footwear` · `handwear` · `headwear` | `Garment` | `slotClaims` | 13 · 3 · 2 · 2 · 5 · 3 · 2 | ✅ W7 |
+| `belt` · `apron` | `Garment` | `[waist]` + `from` · `[torso, legs]` | 3 · 2 | ✅ W7 |
+| `pack` | `Pack` | `[back]` + `from` | 4 | ✅ W7 |
+| `edge-tool` · `pick` · `sledge` | `Tool` | capabilities, epoch | 5 · 2 · 2 | ✅ W6 |
+| `blade-weapon` · `bludgeon` · `firearm` | `Weapon`/`Launcher` | the hand, `constructionForm` | 6 · 3 · 2 | ✅ W6 |
+| `wand` (`/stuff/thing/wand`, arcane-library) | arcana `Wand` | six wand lines | 6 | ✅ W7 |
+| `lantern` | `Lamp` | oil, color, details | 10 | ✅ W5 |
+| `firewood` | `Fuel` | carbon char, the fuel reserve, `dryness` | 6 | ✅ W5 |
+| `sack` · `culture-jar` · farming `sheaf` | `Package` · `Vessel` · as surveyed | `category` | 14 · 4 · 2 | ✅ W4 |
+| `seat` · `bed` | `Furniture` | the `sit:1` · `lie:1` slot (+ warmth) | 4 · 3 | ✅ W7 |
+| **`/trade/distilling/thing/spirit-bottle`** | `SpiritBottle` | `category: spirit-bottle` | 15 · 2 (Volk in Veshko's yard) | **W9** |
+| **`/stuff/thing/riven-timber`** | `Timber` | `constructionForm: riven` | 13 · 3 (carpentry, coopering, forestry) | **W9** |
+| **`/stuff/thing/floor`** | `Floor` | the `ground:1` slot | 7 · 5 | **W9** |
+| **`/platform/thing/paper`** | `Sheet` (rows keep theirs) | ash char + the fuel reserve | 8 · 3 | **W9** |
+| **`/stuff/thing/glazed-ware`** | `CraftVessel` (rows keep theirs) | the lead glaze `coats` (and its pasted comment) | 10 · 5 | **W9** |
+
+Not made, by the rule: `shoulder-bag`, `sheath`, `hafted-tool`, smithing `blade` (one directory, or no
+shared line left), `mixer-bottle` and rubber `mould` (one directory), `cask` (already the cooper-minted
+parent), the `Kiln` parent and sugar `arch` (their rows share no own line after W5). Not made, by a name or
+a dependency: plant pots' slot (farming does not depend on the commons), the pin-tumbler doors (a lock is
+not what they are), seasoned wood (`seasonedFraction` crosses riven, sawn, hewn and soap), the knit and
+woven fabrics and `hide` (each row already extends its garment kind — single inheritance).
+Rows a kind names but that do not extend it, each because extending would change it: the cot (`bed`'s slot
+is not its `slots`), the cursed wand (`blessingOdds`, `selfIdentifying`), the diving dress (not a coat),
+the sconce (not a lantern), the turning tool (`edge-tool`'s epoch), the smith's hammer (not a sledge),
+distribution's malt sack (no commons dependency), the bumbag (`belt`'s `from`), the lanyard (not handwear), the practice dummy (not firewood).
+
 **Proof:** `rows:diff` against W8's dump: only the new kinds as `(row)`.
 **Commits:** `refactor(content): thing families — a garment, tool or vessel extends its kind` ·
 `feat(lint): arm thing rows`.

@@ -21,9 +21,9 @@
 # indoors, loam outdoors) so the same row reads as boards in a dorm and as
 # ground in a lane.
 #
-# UNBOUNDED_CAPACITY = Number.MAX_SAFE_INTEGER (9007199254740991);
-# JSON/BSON-safe substitute for Infinity (which doesn't round-trip).
-class: /platform/thing/Floor
+# Its ground slot is the `floor` kind's (thing-rows W9), where the shape
+# is written out for an author to read.
+extends: /stuff/thing/floor
 data:
   shortDescription: featureless plain floor
   keywords: [floor, ground, featureless, plain, underfoot]
@@ -32,15 +32,6 @@ data:
   # open-vessel drain-through pool here as the floor's surface bulk
   # (no `surfaceCapacity` ⇒ unbounded sink). Starts empty.
   surfaceBulk: true
-  # Kept even though `FloorMixin` supplies exactly this spec when a row
-  # authors none: the shape is pinned by `lib/slot/__tests__/Floor.test.ts`
-  # and reading it here is how an author learns what a floor's slot IS.
-  staticSlots:
-    - name: 'ground:1'
-      accepts: SlottableMixin
-      capacity: 9007199254740991
-      postures: [sit, lie, kneel, stand]
-      userFacingDetail: floor
   # ⚠⚠ **No `floor` / `ground` DETAIL.** There used to be one here, and the
   # drive is what found it: `look floor` bound the DETAIL rather than the
   # floor object, and a detail's description renders WITHOUT the host's

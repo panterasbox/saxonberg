@@ -8,13 +8,12 @@
 #
 # Crowsfoot's Stock names it as a line and makes it up to par;
 # its hand carries the case to the cash-and-carry and consigns it AS Crowsfoot.
-class: /trade/distilling/thing/SpiritBottle
+extends: /trade/distilling/thing/spirit-bottle
 data:
   censusKey: spirit:bitter-liqueur
   shortDescription: bottle of bitter liqueur
   keywords: [amaro, bottle, liqueur, bitter, spirit, "bottle of bitter liqueur"]
   longDescription: A dark bottle of bitter liqueur with a florid old label.
-  category: spirit-bottle
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/bitter-liqueur
   interiorAmount: 0.75

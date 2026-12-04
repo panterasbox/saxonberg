@@ -1,11 +1,10 @@
 # Hollis Cane — Hollis's mark on Veshko's dark rum.
-class: /trade/distilling/thing/SpiritBottle
+extends: /trade/distilling/thing/spirit-bottle
 data:
   censusKey: spirit:hollis-cane
   shortDescription: "bottle of Hollis Cane"
   keywords: [hollis-cane, hollis, rum, bottle, spirit, cane, "bottle of hollis cane"]
   longDescription: "A red-labelled bottle of Hollis Cane dark rum. The liquid is Veshko's."
-  category: spirit-bottle
   interiorCapacity: 0.75
   interiorMaterial: /trade/distilling/idea/material/rum-dark
   interiorAmount: 0.75

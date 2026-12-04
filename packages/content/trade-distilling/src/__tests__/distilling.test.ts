@@ -173,6 +173,7 @@ interface Row {
   file: string;
   path: string;
   class: string;
+  extends?: string;
   data: Record<string, unknown>;
 }
 
@@ -182,9 +183,10 @@ function rows(dir: string): Row[] {
     if (!f.endsWith('.yaml')) continue;
     const raw = YAML.parse(readFileSync(join(CONTENT, dir, f), 'utf8')) as {
       class: string;
+      extends?: string;
       data: Record<string, unknown>;
     };
-    out.push({ file: f, path: `${ROOT}/${dir}/${f.replace(/\.yaml$/, '')}`, class: raw.class, data: raw.data });
+    out.push({ file: f, path: `${ROOT}/${dir}/${f.replace(/\.yaml$/, '')}`, class: raw.class, extends: raw.extends, data: raw.data });
   }
   return out;
 }
@@ -207,8 +209,8 @@ function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir).sort()) {
       if (!f.endsWith('.yaml')) continue;
-      const raw = YAML.parse(readFileSync(join(dir, f), 'utf8')) as { class: string; data: Record<string, unknown> };
-      out.push({ file: `${yard}/${branch}/${f}`, path: `${PREMISES}/${yard}/${branch}/${f.replace(/\.yaml$/, '')}`, class: raw.class, data: raw.data });
+      const raw = YAML.parse(readFileSync(join(dir, f), 'utf8')) as { class: string; extends?: string; data: Record<string, unknown> };
+      out.push({ file: `${yard}/${branch}/${f}`, path: `${PREMISES}/${yard}/${branch}/${f.replace(/\.yaml$/, '')}`, class: raw.class, extends: raw.extends, data: raw.data });
     }
   }
   return out;
@@ -217,11 +219,14 @@ function yardRows(branch: 'thing' | 'agent' | 'idea'): Row[] {
 const productRows = (): Row[] => [...rows('thing'), ...yardRows('thing')];
 // A `vessel:` census key is the VESSEL faucet (empty glass at target —
 // an empty is never product); the floor-product assertions skip it.
+// ⭐ A bottle names its class through the `spirit-bottle` kind it extends
+// (thing-rows W9); the kind itself is no bottle (no census key).
 const floorRows = (): Row[] =>
   productRows().filter(
     (r) =>
-      r.class === `${ROOT}/thing/SpiritBottle` &&
-      !String(r.data.censusKey ?? '').startsWith('vessel:'),
+      (r.class === `${ROOT}/thing/SpiritBottle` || r.extends === `${ROOT}/thing/spirit-bottle`) &&
+      typeof r.data?.censusKey === 'string' &&
+      !String(r.data.censusKey).startsWith('vessel:'),
   );
 
 function asPrincipal<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {

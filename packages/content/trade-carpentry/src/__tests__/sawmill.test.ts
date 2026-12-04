@@ -227,7 +227,8 @@ describe('⭐ sawdust by kerf (storage-and-ice D18)', () => {
 describe('the rows the verbs lean on', () => {
   it('⭐ the riven blank affords `carve` — and still offers the kernel `fit`', () => {
     expect(row('riven-blank').class).toBe('/trade/carpentry/thing/Blank');
-    expect(row('riven-blank').data!.constructionForm).toBe('riven');
+    // riven by the `riven-timber` kind it extends (thing-rows W9)
+    expect((row('riven-blank') as { extends?: string }).extends).toBe('/stuff/thing/riven-timber');
     const peers = Blank.commandContributions.peers ?? [];
     // ⭐ To whoever HOLDS it (`environment`), not `self` — a carried blank
     // afforded nothing until the review pass.

@@ -4,6 +4,7 @@
 # by the serve and washed at a basin — never minted per meal. The
 # NutritionLabel renders the honest macros; getLong appends the working and
 # the quality verdict.
+extends: /stuff/thing/glazed-ware
 class: /platform/thing/Dish
 data:
   shortDescription: plated dish
@@ -17,10 +18,3 @@ data:
   _materialPath: /stuff/idea/material/ceramic/earthenware
   interiorCapacity: 0.6
   mass: 0.5
-  # ⭐ (ceramics S1, M6) A fused lead glaze — glossy, and (M7) it gives
-  # lead to anything acid kept in it, which nothing about it says.
-  coats:
-    inside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }
-    outside:
-      - { material: /stuff/idea/material/glaze/lead, thicknessM: 0.0003, state: set }

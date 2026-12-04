@@ -3,6 +3,7 @@
 # leaves, each passage in the hand that wrote it; whoever holds it reads and
 # writes. Binding it from folded sheets (`fit notebook`) is deferred; this row
 # is the finished thing a stationer sells.
+extends: /platform/thing/paper
 class: /platform/thing/Book
 data:
   shortDescription: notebook
@@ -12,11 +13,3 @@ data:
   mass: 0.15
   pageCount: 16
   roomPerPage: 600
-  charMaterialPath: /stuff/idea/material/organic/ash
-  reserves:
-    fuel:
-      capacityValue: 100
-      currentValue: 100
-      unit: "%"
-      theme: combustion
-      floorEffect: null

@@ -12,6 +12,7 @@
 #
 # `onGrade: false`: nothing continues beneath — the bed is the underwater
 # slate's.
+extends: /stuff/thing/floor
 class: /platform/thing/WaterSurface
 data:
   shortDescription: surface of the water
@@ -20,9 +21,3 @@ data:
   longDescription: The surface of the water, moving a little with the air over it.
   _materialPath: /stuff/idea/material/bulk/water
   onGrade: false
-  staticSlots:
-    - name: 'ground:1'
-      accepts: SlottableMixin
-      capacity: 9007199254740991
-      postures: [sit, lie, kneel, stand]
-      userFacingDetail: floor

@@ -4,7 +4,7 @@
 #
 # ⚠ Keyworded away from `shaft`: an arrow answers to that, and a bill's
 # part is matched by keyword as well as by row.
-class: /platform/thing/Timber
+extends: /stuff/thing/riven-timber
 data:
   keywords: [spear-shaft, "spear shaft", pole, staff]
   shortDescription: spear shaft
@@ -15,6 +15,5 @@ data:
   # ⭐ Riven and carved wood: it SEASONS (assembly D2). One off a shelf
   # has had its year; one carved from a green billet carries the billet's
   # fraction instead, and warps where it is fitted.
-  constructionForm: riven
   seasonedFraction: 1
   _materialPath: /stuff/idea/material/wood/ash
