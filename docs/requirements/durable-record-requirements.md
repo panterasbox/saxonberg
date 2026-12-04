@@ -10,8 +10,8 @@ Before the platform mints beta capital standing, the record of who people are an
 to survive a lost database. Today nothing does. The live world runs on a free Atlas M0, which has no backups. No export
 tooling exists anywhere. Every collection that makes up a person is wiped by the nightly reset by design. This build
 makes that minimum **durable** and puts it in the hands of an office that answers for it, the **Archivist**,
-independent the way the central bank is. Design and rulings: [record-integrity-slate § The Archivist of the
-Record](../slates/platform/record-integrity-slate.md). Reuse ledger: same slate, *Reuse ledger for the plan*.
+independent the way the central bank is. Design and rulings: [record-integrity-slate § The
+Archivist](../slates/platform/record-integrity-slate.md). Reuse ledger: same slate, *Reuse ledger for the plan*.
 
 ## What already exists
 
@@ -33,8 +33,7 @@ Record](../slates/platform/record-integrity-slate.md). Reuse ledger: same slate,
   rehearsed restore and kept any copy on the box; this build sends an encrypted copy off-box too, by the owner's ruling.
 
 Therefore what is genuinely new here is: a **durable set** that no reset touches, a **nightly encrypted export** of
-only that set to two places, a **restore** that repairs a loss and a **drill** that proves it, and the **Archivist of the
-Record**, whose every act is an entry anyone can read.
+only that set to two places, a **restore** that repairs a loss and a **drill** that proves it, and the **Archivist**, whose every act is an entry anyone can read.
 
 ## Goals
 
