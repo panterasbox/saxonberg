@@ -32,9 +32,9 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  * overlay half is skipped, said in the report.
  *
  *   AUTH_MODE=test SAXONBERG_TEST_WORLD=1 … server on :2019
- *   VITE_SERVER_URL=http://localhost:2019 VITE_WS_URL=ws://localhost:2019 vite --port 5179
+ *   VITE_SERVER_URL=http://localhost:2019 VITE_WS_URL=ws://localhost:2019 vite --port 5173 (the server allows only that origin)
  *   VITE_SAXONBERG_WS=ws://localhost:2019 VITE_BROADCAST_TOKEN=<founder's> pnpm -C packages/rodney dev
- *   E2E_SERVER_URL=http://localhost:2019 E2E_CLIENT_URL=http://localhost:5179 RODNEY_URL=http://localhost:<rodney> \
+ *   E2E_SERVER_URL=http://localhost:2019 E2E_CLIENT_URL=http://localhost:5173 RODNEY_URL=http://localhost:<rodney> \
  *     pnpm --filter @saxonberg/e2e exec playwright test court-walk
  */
 
@@ -77,11 +77,13 @@ test.describe('the court — the walk', () => {
     const overlay = rodney ? await browser.newContext({ viewport: { width: 1920, height: 1080 } }) : null;
     let hold = 0;
     try {
+      // `house appoint` reaches whoever is nearby and introduced (hiring's lesson): introduce first.
+      for (const p of [iffy.page, bea.page, cal.page]) await runCommand(p, 'introduce');
       // Iffy is a constable: admitted to the guild, appointed by the founder (the High Constable).
       await runCommand(founder.page, `house appoint ${iffyHandle} to member at ${GUILD}`);
-      await waitFor(founder.page, /is now member at the Moderators' Guild/i);
+      await waitFor(founder.page, /is now a member of the Moderators' Guild/i);
       await runCommand(founder.page, `house appoint ${iffyHandle} to constable at ${CONSTABULARY}`);
-      await waitFor(founder.page, /is now constable at/i);
+      await waitFor(founder.page, /is now constable at the Constabulary\./i);
       // The founder hosts a show: the overlay's poll row is the host's (G5).
       await runCommand(founder.page, 'apps install broadcast');
       await runCommand(founder.page, `program create court-walk-${tag}`);
