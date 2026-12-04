@@ -30,8 +30,8 @@ Compact character instead.
 
 If you watch the stream, link your Twitch account to your account here. Then:
 
-- your subs, bits and gifts while the stream is live count for your character — see the **beta capital standing**
-  terms, `wiki compact:beta-standing-terms`;
+- your subs, bits and gifts while the stream is live count for your character — the **beta capital standing terms**,
+  linked from the front page and the stream, say exactly how;
 - the stream's alerts show your character's name, not just your Twitch handle.
 
 **Signed in with Twitch?** It's already linked. **Signed in with Google?** Link it from **Settings → Link Twitch**.
