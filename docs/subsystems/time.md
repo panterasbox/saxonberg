@@ -596,7 +596,8 @@ mainspring runs down. That physics lives in
 `world/terminus/eternal/university-avenue/` — the A23 verdict: a mixin is
 substrate wherever it happens to live, and any pack's clockwork may
 compose it). The concrete timepiece (`Watch`) is the kernel's
-(`platform/thing/Watch`, thing-rows W3); its two verbs stay locality content;
+(`platform/thing/Watch`, thing-rows W3); its two verbs stay locality content,
+named by the locality's subclass (`/world/terminus/university-avenue/thing/Watch`);
 the only realistic mechanical timepiece is still that antique. The mixin folds
 `TimekeepingMixin` over `ReservedMixin` (a composing class is
 `isTimekeeping` and `isReserved` for free), re-defining the read with its
@@ -662,7 +663,8 @@ views. `lint:reachability` refuses the old state now.
 `Watch` (`platform/thing/Watch.ts`) is the concrete demonstrator —
 a brass hunter-cased pocket watch = `Sealable` (the lid; shut → dial
 hidden → `currentReading()` null) + `MechanicalMovement` + `Detailed`
-over `Thing`. It adds only the two lid-aware overrides.
+over `Good`. It adds only the two lid-aware overrides and names no verbs;
+University Avenue's `Watch` subclass carries `wind`/`adjust`.
 
 **The drift-reveal (the payoff):** the tower shows true civic time, the
 watch reads slightly slow, and they disagree with no UI pointing it out —
@@ -686,7 +688,8 @@ physics.
 | `TimekeepingMixin` (+ `Timekeeping`) | Mixin | `lib/time/Timekeeping.ts` |
 | `Time` | Named value-object | `lib/time/Time.ts` |
 | `MechanicalMovementMixin` (+ `MechanicalMovement`) | Mixin | `lib/time/MechanicalMovement.ts` (in `lib/time` since content packs wave 4b) |
-| `Watch` | Stuff (kernel; names the locality's two views) | `platform/thing/Watch.ts` |
+| `Watch` | Stuff (kernel; no verbs) | `platform/thing/Watch.ts` |
+| `Watch` (University Avenue's; names the locality's two views) | Stuff (locality content) | terminus `src/university-avenue/thing/Watch.ts` |
 | `WindController` / `AdjustController` | Controller (locality content) | `world/terminus/university-avenue/idea/cmd/` |
 | `Analyze{Time,Sky}Controller`, `Measure{Shadow,Altitude}Controller` | Controller | `platform/idea/cmd/` |
 | `analyze` / `measure` subcommands | Command YAML | `cmd/perception/analyze.yaml`, `cmd/perception/measure.yaml` |

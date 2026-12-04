@@ -383,14 +383,14 @@ describe("general-store content integrity", () => {
     "/platform/thing/KitchenTool",
     "/trade/textiles/thing/SpinningTool",
     "/trade/dyeing/thing/DyeVat",
-    // ⭐ A `Watch` (the kernel's class; its verbs are University Avenue's) — a brass
+    // ⭐ A `Watch` (University Avenue's, over the kernel's mechanism) — a brass
     // hunter-cased pocket watch, `Sealable` + `MechanicalMovement` over a
     // `Good`, discrete and no more Stackable than the lantern. It is on
     // the shelf since the reachability sweep because `wind` and `adjust`
     // are shipped verbs whose only instrument in the realm was in an
     // NPC's pocket — a verb whose one instrument belongs to somebody else
     // is reachable in theory and unreachable in fact.
-    "/platform/thing/Watch",
+    "/world/terminus/university-avenue/thing/Watch",
     // The crafting goods: the sewing kit and the sewing MACHINE are both
     // `MendingTool` — one class, because they afford identically and
     // differ only in `rate`/`control`, which is row data. The whetstone
