@@ -921,3 +921,22 @@ Open:
   timeouts went away when the box was quieter.
 - `test:near` once failed `Producing.test.ts` (*dormancy/asleep … not resident*). The file passes alone and on a
   re-run.
+
+**Run 21 (fresh database, 2026-12-04, at `f13c5fdbb8`): all three drives together — 45 of 47.** organism-sleep
+**18 of 18**; sleep **19 of 20** (step 3 only — master's *"needs your eyes"* line, pre-existing); cast-in-winter
+**8 of 9** (step 6 only — the cold smith's arm outranks `stokes`, pre-existing). Steps 5 and 7 passed, and so did
+step 14 (the restart diff), which fails on master. Wall time 2900 s (run 5 of the regressions plus run 20: 4433 s).
+Two fixes landed first (`f13c5fdbb8`), each pinned by a unit test that fails without it:
+- *A sleeper reads once.* The presence form owns *asleep on …* (`RecognitionLogic.decorate` → `sleepWhere()`); the
+  roll-call (`SocialLogic.nameMml`) names a seat only for a body that is awake. The person card's *Now:* line lost a
+  fallback that could only add *asleep* after *dozing*.
+- *A sleep change settles the heat first.* Every slice of the metabolic settle reads the core for its Q10 factor;
+  with the heat's stamp behind (an unwatched body holds no thermal wake), each read PROJECTED the core from that stamp
+  to now — one thermal solve per game-minute of the gap, 480 for a person woken after a night (≈ 0.5–1 s of CPU
+  each). `settleBeforeSleepChange` now reconciles the heat, then the metabolism at the old rates; the heat keeps no
+  sleep rate, so it bills what its next wake would. A self-sleeper's change reads no heat (R2, the same guard).
+  Probe (cast-in-winter's staging to its step 5, fresh database each): 24 h jumps **7.1 / 54.2 / 100.1 s before,
+  6.5 / 18.0 / 9.2 s after**. In this run cast-in-winter step 5 (one 24 h jump) took 20.5 s (258 s in run 5), step 7
+  38 s (223 s).
+- ⚠ Left as found (master's cost, not this build's): each slice's `restorePlasma` reads `bloodVolume`, which runs
+  `reconcileConditions` (and `noticeGripLost`) — ~0.8 ms a slice in the unit bench, now the largest per-slice term.
