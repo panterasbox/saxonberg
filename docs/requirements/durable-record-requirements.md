@@ -234,6 +234,9 @@ None. `archive` is text.
 reason is the front door's notice (lens 7); the first arrival after a reset is a first arrival (lens 1); only the
 char-gen picks endure on a character (the owner's minimum); office holders and the world clock join the set (lens 7,
 lens 1); a missed night is copied late, never skipped silently (P3).
+Two readings of the plan's, accepted by lens: the front door prints its reset line only while the reset is
+`enforce` (lens 3a: say nothing starts over when nothing does); a late boot makes the missed **copy** only, never a
+missed reset (lens 7: a late reset would wipe a world mid-session; the copy is the safety, the reset optional).
 
 All recorded with their deciding lens in record-integrity-slate § The Archivist (rulings 1–8). Also decided
 here:
