@@ -258,4 +258,58 @@ describe('a person on stage answers tiredness', () => {
     expect(p.isSleeping()).toBe(false);
     expect(level(p)).toBeGreaterThan(30);
   });
+
+  it('woken, it gets up out of the bed and goes back to work (found by the regression drives)', async () => {
+    const { p, lines } = person();
+    (p.forceCommand as unknown as { mockImplementation(f: (l: string) => Promise<never>): void }).mockImplementation(
+      async (line: string) => {
+        lines.push(line);
+        if (line.startsWith('lie')) p.setPosture(Postures.Lie);
+        if (line === 'stand') p.setPosture(Postures.Stand);
+        if (line === 'sleep') p.fallAsleep();
+        return { ok: true } as never;
+      },
+    );
+    const room = makeStuff(() => new TestRoom());
+    const b = bed(room);
+    ContainmentApi.move(p as never, room as never);
+    vi.spyOn(p, 'currentRest').mockReturnValue({ phrase: 'on the bed', host: b as never });
+    setLevel(p, 30);
+    expect(p.isAwayFending()).toBe(false);
+    await p.seeTo('sleep');
+    at(23 + 8);
+    p.reconcileSleep();
+    expect(p.isSleeping()).toBe(false);
+    // Awake, still lying in the bed: it is away from its post until it rises.
+    expect(p.getPosture()).toBe(Postures.Lie);
+    expect(p.isAwayFending()).toBe(true);
+    expect(await p.returnFromFending()).toBe(true);
+    expect(lines[lines.length - 1]).toBe('stand');
+    expect(p.getPosture()).toBe(Postures.Stand);
+    expect(p.isAwayFending()).toBe(false);
+    expect(await p.returnFromFending()).toBe(false);
+  });
+
+  it('woken cold, it gets up before it sees to the cold', async () => {
+    const { p, lines } = person();
+    (p.forceCommand as unknown as { mockImplementation(f: (l: string) => Promise<never>): void }).mockImplementation(
+      async (line: string) => {
+        lines.push(line);
+        if (line.startsWith('lie')) p.setPosture(Postures.Lie);
+        if (line === 'stand') p.setPosture(Postures.Stand);
+        if (line === 'sleep') p.fallAsleep();
+        return { ok: true } as never;
+      },
+    );
+    const room = makeStuff(() => new TestRoom());
+    ContainmentApi.move(p as never, room as never);
+    vi.spyOn(DiagnosticApi, 'record').mockImplementation(() => undefined as never);
+    setLevel(p, 30);
+    await p.seeTo('sleep');
+    p.wake('self');
+    expect(p.getPosture()).toBe(Postures.Lie);
+    expect(await p.seeTo('cold')).toBe(true);
+    expect(lines[lines.length - 1]).toBe('stand');
+    expect(p.getPosture()).toBe(Postures.Stand);
+  });
 });

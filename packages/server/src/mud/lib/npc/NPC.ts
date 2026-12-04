@@ -481,6 +481,9 @@ export class NPC extends NPCBase {
     const self = this as unknown as Stuff;
     if (!MixinApi.isMobile(self) || !MixinApi.isContainable(self) || !MixinApi.isCommandGiver(self)) return false;
     if (kind === 'sleep') return this.seeToSleep();
+    // Up out of the bed first: one act a beat (found by the regression
+    // drives — a smith woken cold on her forge floor lay there shivering).
+    if (await this.riseFromBed()) return true;
     if (kind === 'cold' && (await this.dress())) return true;
     const target = await this.answerFor(kind);
     if (!target) return false;
@@ -528,6 +531,7 @@ export class NPC extends NPCBase {
     const asleep = (): boolean => {
       if (!this.isSleeping()) return false;
       this.beginBout();
+      this._wentToBed = true;
       return true;
     };
     // Lying down is the step `sleep` needs: a rung whose `lie` was refused
@@ -584,23 +588,45 @@ export class NPC extends NPCBase {
   }
   private _roughReportedDay: number | null = null;
 
-  /** Back to where the discomfort called it from, once it is answered (D12). */
+  /**
+   * Back to where the discomfort called it from, once it is answered (D12)
+   * — and up out of bed first: a person woken from the sleep it went to
+   * gets up, as a player would (organism-sleep D14 *"wakes rested, and
+   * returns to their post"*; found by the regression drives: a greeter
+   * woke in the hall's bed and lay there awake, holding it, all day).
+   */
   public async returnFromFending(): Promise<boolean> {
-    const from = this._fendingFrom;
-    if (!from) return false;
-    this._fendingFrom = null;
     const self = this as unknown as Stuff;
+    const rose = await this.riseFromBed();
+    const from = this._fendingFrom;
+    if (!from) return rose;
+    this._fendingFrom = null;
     const place = StuffApi.findByTemplatePath(from);
     if (!place || !MixinApi.isContainer(place) || !MixinApi.isMobile(self)) return false;
     self.teleport(place as Stuff & Container);
     return true;
   }
 
-  /** Away from its post, seeing to itself (transient). */
+  /** Awake in the bed it went to: get up, by the verb (true when it stood). */
+  private async riseFromBed(): Promise<boolean> {
+    if (!this._wentToBed || this.isSleeping()) return false;
+    this._wentToBed = false;
+    const self = this as unknown as Stuff;
+    if (this.getPosture() !== Postures.Lie || !MixinApi.isCommandGiver(self)) return false;
+    await self.forceCommand('stand');
+    return true;
+  }
+
+  /**
+   * Away from its post, seeing to itself (transient): gone where a
+   * discomfort was answered, or awake in the bed it went to.
+   */
   public isAwayFending(): boolean {
-    return this._fendingFrom !== null;
+    return this._fendingFrom !== null || (this._wentToBed && !this.isSleeping());
   }
   private _fendingFrom: string | null = null;
+  /** It lay down to the sleep it went to, and has not got up since (transient). */
+  private _wentToBed = false;
 
   /**
    * ⭐⭐ **One way to dress** (D14): ask the budget whether this body holds
