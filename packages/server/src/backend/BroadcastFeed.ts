@@ -55,7 +55,7 @@ import type {
 } from '../mud/lib/events';
 import { StreamApi } from '../mud/api/stream';
 import { CourtApi } from '../mud/api/court';
-import { PollApi } from '../mud/api/poll';
+import { VoteApi } from '../mud/api/vote';
 import { PlayerApi } from '../mud/api/player';
 import { SocialApi } from '../mud/api/social';
 import { MixinApi } from '../mud/api/mixin';
@@ -85,7 +85,7 @@ export class BroadcastFeed {
    */
   private court: Map<string, StreamCourtDay | null> = new Map();
 
-  /** The open polls each streamer's overlay shows (`PollApi.onAir`, G5). */
+  /** The open polls each streamer's overlay shows (`VoteApi.onAir`, G5). */
   private polls: Map<string, StreamPoll[]> = new Map();
 
   /** Each streamer's last show — re-sent when a world fact moves. */
@@ -145,7 +145,7 @@ export class BroadcastFeed {
     const [panels, court, polls] = await Promise.all([
       StreamApi.lowerThirdPanels(),
       CourtApi.courtDay(playerId),
-      PollApi.onAir(playerId),
+      VoteApi.onAir(playerId),
     ]);
     if (!this.connections.has(socketId)) return;
     const moved =
@@ -352,7 +352,7 @@ export class BroadcastFeed {
 
   /** Re-read one streamer's Court Day and polls; re-push their overlays when either moved. */
   private async refreshFacts(playerId: string): Promise<void> {
-    const [court, polls] = await Promise.all([CourtApi.courtDay(playerId), PollApi.onAir(playerId)]);
+    const [court, polls] = await Promise.all([CourtApi.courtDay(playerId), VoteApi.onAir(playerId)]);
     if (!this.hasSocketsFor(playerId)) return;
     const moved =
       JSON.stringify(court) !== JSON.stringify(this.court.get(playerId) ?? null) ||

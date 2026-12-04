@@ -1,32 +1,36 @@
 /**
- * PollApi — polls (the court build): a question put to whoever has an
- * account, 2–6 answers, **one vote per account** and a **secret ballot**.
+ * VoteApi — one substrate for every vote (the owner, 2026-12-04; court plan
+ * D29): a question put to a vote, 2–6 answers, **one vote per account**,
+ * and a **secret ballot** where the vote is secret (every vote today).
  *
- * Two kinds of one record:
+ * Its uses today:
  *
- * - an **ordinary poll** — the host of a show asks it (`poll ask`), anyone
- *   with an account votes (`poll vote`), its tallies are live, and whoever
- *   asked it ends it (`poll end`);
+ * - an **ordinary poll** — *poll* is the player's word for an advisory vote:
+ *   the host of a show asks it (`poll ask`), anyone with an account votes
+ *   (`poll vote`), its tallies are live, and whoever asked it ends it
+ *   (`poll end`);
  * - an **advisory jury** — the court's clerk asks it when a case is
- *   contested ({@link PollApi.askFor}) and ends it at the verdict or the
- *   lapse ({@link PollApi.endFor}); its tallies are hidden until it closes,
- *   everywhere — no read here returns them while it is open.
+ *   contested ({@link VoteApi.askFor}, `about` the case) and ends it at the
+ *   verdict or the lapse ({@link VoteApi.endFor}); its tallies are hidden
+ *   until it closes, everywhere — no read here returns them while it is open.
  *
  * ⭐ **Who may ask is decided in the logic** (D10), never by a validator on
  * the view: today the host — the body whose stream runs a program whose
  * pen it holds (`StreamApi.programGate`). A seat that names its show is a
  * later build (G2), and one more leg there.
  *
- * ⭐ **Only totals are recorded** (D8): votes are ballots, keyed by the
- * account hashed with the poll's own salt; when the poll ends they are
- * counted into its totals and deleted. No static returns a ballot or a
- * voter.
+ * ⭐ **The ballot stores the voter; secrecy is the projection's** (D29): a
+ * ballot is keyed by the account (`account:<userId>`); on a secret vote no
+ * static, return value or log line names a voter. Closed by an act, a vote
+ * keeps only its totals — its ballots are counted and deleted.
  *
  * Statics take numbers and words: the asker or voter is the execution
- * context's actor (`lint:object-verbs`).
+ * context's actor (`lint:object-verbs`). The call-shape types keep the
+ * player's word (`PollRow`, `PollTotals`, …): they are what the `poll` verb
+ * and the overlay read.
  *
  * A thin forwarding shell: the logic lives in the hot-reloadable
- * {@link PollLogic} singleton at `/platform/idea/api/poll`.
+ * {@link VoteLogic} singleton at `/platform/idea/api/vote`.
  */
 
 import { fileURLToPath } from 'url';
@@ -36,7 +40,7 @@ import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Refusal } from '../lib/errors';
-import { PollLogic } from '../platform/idea/api/PollLogic';
+import { VoteLogic } from '../platform/idea/api/VoteLogic';
 import type { StreamPoll } from '@saxonberg/types';
 
 /**
@@ -46,9 +50,9 @@ import type { StreamPoll } from '@saxonberg/types';
 export interface PollRow {
   poll: number;
   question: string;
-  /** An advisory jury. */
+  /** An advisory jury — derived: the vote is about a court case. */
   jury: boolean;
-  /** The case a jury advises; null on an ordinary poll. */
+  /** The case a jury advises (from the vote's `about`); null on an ordinary poll. */
   case: number | null;
   /** Taking votes, or ended. */
   state: 'open' | 'closed';
@@ -78,22 +82,22 @@ export interface PollDone {
 /** `ask`'s answer: the poll opened (its number and its numbered answers in words), or the refusal. */
 export type PollAsked = (PollDone & { question: string; choices: string }) | Refusal;
 
-/** Only the court's own logic asks, ends and reads an advisory jury. */
+/** Only the court's own logic asks, ends and reads a vote that is about something (today: its advisory jury). */
 const FromCourt = SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic');
 
-const LOGIC_PATH = '/platform/idea/api/poll';
-const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/PollLogic', import.meta.url));
+const LOGIC_PATH = '/platform/idea/api/vote';
+const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/VoteLogic', import.meta.url));
 
-/** Resolve the HMR-able PollLogic singleton (sync). */
-function logic(): PollLogic {
+/** Resolve the HMR-able VoteLogic singleton (sync). */
+function logic(): VoteLogic {
   return StuffApi.singletonSync(
     LOGIC_PATH,
     () =>
-      new ((HotReloadApi.getCurrentExport(LOGIC_CLASS_FILE, 'PollLogic') as typeof PollLogic | null) ?? PollLogic)(),
+      new ((HotReloadApi.getCurrentExport(LOGIC_CLASS_FILE, 'VoteLogic') as typeof VoteLogic | null) ?? VoteLogic)(),
   );
 }
 
-export class PollApi {
+export class VoteApi {
   /** The open polls, lowest number first — tallies live, or null for an open jury. */
   public static list(): Promise<PollRow[]> {
     return logic().list();
@@ -128,7 +132,7 @@ export class PollApi {
 
   /**
    * Vote on an open poll: answer `answer` (its number). One vote per
-   * account (D8) — any character of it; voting again replaces it until the
+   * account (D8, D29) — any character of it; voting again replaces it until the
    * poll closes. Refused for a guest (no account), a closed poll, a poll or
    * an answer that does not exist.
    */
@@ -138,32 +142,34 @@ export class PollApi {
 
   /**
    * End an ordinary poll: its totals are recorded and its ballots deleted.
-   * Only who asked it ends it; a jury's poll is the court's.
+   * Only who asked it ends it; a vote that is about something is its
+   * owner's (a jury's is the court's).
    */
   public static end(which: string): Promise<PollTotals | Refusal> {
     return logic().end(which);
   }
 
   /**
-   * ⭐ The clerk asks an advisory jury for case `forCase`: tallies hidden
-   * until it closes. Its number.
+   * ⭐ The clerk asks a vote about `about` — the key of what it belongs to
+   * (`court:case:7`, an advisory jury): secret, its tallies hidden until it
+   * closes, ended only by its owner. Its number.
    */
   @CallSecurity(FromCourt)
-  public static askFor(question: string, answers: readonly string[], forCase: number): Promise<number> {
-    return logic().askFor(question, answers, forCase);
+  public static askFor(question: string, answers: readonly string[], about: string): Promise<number> {
+    return logic().askFor(question, answers, about);
   }
 
-  /** The clerk ends a jury's poll (at the verdict or the lapse): its totals, recorded. */
+  /** The clerk ends a vote it asked (a jury's, at the verdict or the lapse): its totals, recorded. */
   @CallSecurity(FromCourt)
-  public static endFor(poll: number): Promise<PollTotals> {
-    return logic().endFor(poll);
+  public static endFor(vote: number): Promise<PollTotals> {
+    return logic().endFor(vote);
   }
 
-  /** A poll's recorded totals — null while it is open (a jury's tallies are hidden until it closes). */
+  /** A vote's recorded totals — null while it is open (a jury's tallies are hidden until it closes). */
   @CallSecurity(FromCourt)
-  public static totalsOf(poll: number): Promise<PollTotals | null> {
-    return logic().totalsOf(poll);
+  public static totalsOf(vote: number): Promise<PollTotals | null> {
+    return logic().totalsOf(vote);
   }
 }
 
-SecurityApi.decorateApiClass(PollApi);
+SecurityApi.decorateApiClass(VoteApi);

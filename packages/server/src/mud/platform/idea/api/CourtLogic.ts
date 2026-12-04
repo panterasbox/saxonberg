@@ -14,7 +14,7 @@ import { MixinApi } from '../../../api/mixin';
 import { CommandApi } from '../../../api/command';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
-import { PollApi } from '../../../api/poll';
+import { VoteApi } from '../../../api/vote';
 import { GrammarApi } from '../../../api/grammar';
 import { EventApi } from '../../../api/event';
 import { Events, type CourtVerdictEvent } from '../../../lib/events';
@@ -206,7 +206,7 @@ export class CourtLogic extends ApiLogic {
       statement: c.statement,
       poll: c.poll,
       // ⭐ The jury's totals only once its poll has closed (`totalsOf` is null while it is open).
-      advice: c.poll !== null ? ((await PollApi.totalsOf(c.poll))?.words ?? null) : null,
+      advice: c.poll !== null ? ((await VoteApi.totalsOf(c.poll))?.words ?? null) : null,
     };
   }
 
@@ -334,7 +334,7 @@ export class CourtLogic extends ApiLogic {
     await ModerationApi.enterCourt(c.entry, entry);
     const wasContested = c.state === 'contested';
     // The jury's poll closes at the verdict; its totals are the advice.
-    const advice = c.poll !== null ? (await PollApi.endFor(c.poll)).words : null;
+    const advice = c.poll !== null ? (await VoteApi.endFor(c.poll)).words : null;
     const now = ModerationApi.now();
     c.state = 'decided';
     c.closedAt = now;
@@ -418,7 +418,7 @@ export class CourtLogic extends ApiLogic {
         rule: this.ruleWords(facts.rule),
         statement: c.statement === null ? null : (c.statement.split(/\r?\n/)[0] ?? '').trim(),
         // The jury's totals only once its poll has closed (`totalsOf` is null while it is open).
-        advice: c.poll !== null ? ((await PollApi.totalsOf(c.poll))?.words ?? null) : null,
+        advice: c.poll !== null ? ((await VoteApi.totalsOf(c.poll))?.words ?? null) : null,
       });
     }
     return { cases };
@@ -558,7 +558,7 @@ export class CourtLogic extends ApiLogic {
       c.closedAt = facts.until !== null && facts.until <= now && !facts.lifted ? facts.until : now;
       // The jury's poll closes at a lapse; a case filed and never
       // contested has none.
-      if (c.poll !== null) await PollApi.endFor(c.poll);
+      if (c.poll !== null) await VoteApi.endFor(c.poll);
       const accused = await this.tell(this.accusedBodies(c), 'court-notice-lapsed', { case: c.n });
       if (accused) c.toldOutcome = true;
       const moderator = await this.tell(this.moderatorBodies(c), 'court-notice-lapsed', { case: c.n });
@@ -647,7 +647,7 @@ export class CourtLogic extends ApiLogic {
     c.statement = statement === '' ? null : statement;
     c.contestedAt = at;
     c.toldFiled = true;
-    c.poll = await PollApi.askFor(`Case ${c.n} — uphold, lift, or vary?`, JURY_ANSWERS, c.n);
+    c.poll = await VoteApi.askFor(`Case ${c.n} — uphold, lift, or vary?`, JURY_ANSWERS, `court:case:${c.n}`);
     await c.save();
     // ⭐ D11: a contested case is on Court Day from now.
     await this.courtDayMoved();

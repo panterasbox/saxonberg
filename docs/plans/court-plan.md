@@ -315,7 +315,8 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   accused is keyed by the act's subject key (any character of the account); the moderator by moderation's actor id; the
   jury pool by identity path, asked `CompactApi.inJuryPool` of each connected body at a contest
   (`PlayerApi.connectedAvatars`) and of the entering body at entry.
-- **D8 — One vote per account is a unique `(poll, voter)` ballot, and the voter is a salted hash.**
+- **D8 — One vote per account is a unique `(poll, voter)` ballot, and the voter is a salted hash.** ⚠ *The hash is
+  superseded by D29 (the ballot stores the account; secrecy is the projection's).*
   `voter = sha256(poll.salt + ':' + userId)`; a second vote replaces the row. No static returns a ballot or a voter;
   totals are derived from ballots while open (shown only for an ordinary poll) and **written to `Poll.totals` at close,
   when the ballots are deleted** (*only totals are recorded*). A guest has no account and is refused. The hash keeps a
@@ -402,6 +403,24 @@ subcommand, Api, class or collection exists (`Collections.ts`, `ls packages/serv
   moved onto it from `PersonaMixin` (the claimed self-narrative; and on every `Character`, NPCs included). Membership
   is the agent's, not the place's: it holds in a cell, at the sign-in screen, in any epoch. The fiction's
   jurisdictions are slated to reach players through each locality's app (locality-app-slate).
+- **D29 — One substrate for every vote: `Vote` and `Ballot`, secret or public** (review, 2026-12-04; the owner: *"I
+  just want one solution for everything … as long as we have room for both secret and not secret ballots"*). The
+  show's polls, the court's advisory jury, and later the legislature's one-per-member votes and floor votes are one
+  record: `lib/poll/` → `lib/vote/` (`Poll` → `Vote`, `Ballot`), `polls` → `votes`, `poll_ballots` → `ballots`
+  (still 55 collections), `PollApi`/`PollLogic` → `VoteApi`/`VoteLogic` (`/platform/idea/api/vote`). *Poll* stays
+  the player's word only: the `poll` verb, its view, controllers, `poll-*` rows and the projection types (`PollRow`,
+  `PollTotals`, `StreamPoll`) are unchanged, and no output line moved. **The ballot stores the voter's identity**
+  (`account:<userId>`, as moderation writes it; `(vote, voter)` unique) and **secrecy is enforced by the
+  projection**: a new `Vote.secret` (true on every vote today) means no static, return value, log line or projection
+  ever names a voter — supersedes D8's salted hash (salt and hashing dropped; `crypto` left the logic). `jury` +
+  `case` became `about` (the key of what owns the vote, `court:case:<n>`; non-null → its owner ends it, `poll end`
+  refuses with the same row, the case derived from `about`) and `tallyWhileOpen` (false for a jury); `PollRow.jury`
+  / `StreamPoll.jury` are derived from `about` being a court case. The retention rule (totals at close, ballots
+  deleted) is the rule for a vote **closed by an act**. **Attach points, not fields** (each would hold one value on
+  every row — P2's mirror): who may vote (any account · Compact members · a standing floor), how a ballot weighs (one
+  each · standing × conviction — `ConvictionApi`'s `positions`, the second vote store, folded in by the legislature
+  build), when it ends (by an act · continuous, which keeps its ballots); and a read of who voted how on a vote
+  that is not secret. See votes.md.
 
 ---
 
@@ -634,7 +653,7 @@ hangs every `tsx` script (`lint:*`, `test:near`) at 0% CPU: run them with `NODE_
 - `e2e/tests/court-walk.spec.ts`: a contested case in the client; Rodney's Court Day panel; a poll vote; a verdict on
   the ticker.
 - Help: `court`, `poll`, `mod`, `conduct` read end to end against the sheet (R7).
-- Docs: new `docs/subsystems/court.md` and `polls.md`; `moderation.md` (the appeal, the queue, *Not built*),
+- Docs: new `docs/subsystems/court.md` and `polls.md` (now `votes.md`, D29); `moderation.md` (the appeal, the queue, *Not built*),
   `governance.md` (the pool's second asker), `livestream.md`/`streaming.md` (the two rows, the event), api-normalization
   Part 8 (C6). The `CLAUDE.md` map lines are the sweep's.
 - **Commit:** `test(court): the drive and the walk` — then the full suite, once, and the MR.
@@ -645,7 +664,7 @@ lapsed case with the clock left moved, and a notice owed to a signed-out Eve, an
 the verdict's advice after the restart. B2 tightening: Dee linked; step 7's *no verdict line* checked against step 8's
 lift arriving on the ticker; `mod eject --propose` must be refused as an unknown option; the no-statement,
 vary-with-no-duration and court's-poll lines driven on open cases. The walk (`e2e/tests/court-walk.spec.ts`) needs
-Rodney started with a broadcast token the founder issued (D26). Docs: `court.md`, `polls.md`, moderation, connection,
+Rodney started with a broadcast token the founder issued (D26). Docs: `court.md`, `polls.md` (now `votes.md`), moderation, connection,
 governance, livestream, api-normalization § 8.8; `streaming.md` untouched (it owns watch/tune, not panels).
 
 ---

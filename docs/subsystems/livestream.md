@@ -91,7 +91,7 @@ via `loadControls`, never to the feed.
 ## The court and polls on the overlay
 
 The court build (2026-12) added two lower-third rows and one ticker event
-([court.md](./court.md), [polls.md](./polls.md)):
+([court.md](./court.md), [votes.md](./votes.md)):
 
 - **`court-day`** (`when: court`, weight 2, 20 s) — `StreamShow.court`,
   `CourtApi.courtDay(playerId)`: on the overlay of a host who holds the court
@@ -100,7 +100,7 @@ The court build (2026-12) added two lower-third rows and one ticker event
   and the jury's totals once its poll has closed; `null` — and the panel
   absent — when nothing is contested, or for any other host.
 - **`poll`** (`when: poll`, weight 2, 18 s) — `StreamShow.polls`,
-  `PollApi.onAir(playerId)`: an ordinary poll on its host's own overlay only;
+  `VoteApi.onAir(playerId)`: an ordinary poll on its host's own overlay only;
   an advisory jury's on the overlay of a host in the jury pool; live tallies,
   or `tally: null` for an open jury. *vote in game: `poll vote <#>
   <answer#>`* is the row's own words (Rodney's).

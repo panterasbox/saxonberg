@@ -221,7 +221,9 @@ untouched — any character, by play standing.
 - ⚠ **Deferred seams**: no character deletion ships — the act that adds it
   calls the same lock and relies on the first-character fallback; the
   ballot verb compares `CompactApi.compactCharacterOf(...)` with the voter
-  before `ConvictionApi.hold`.
+  before it casts. ⭐ That ballot is a `Ballot` on a `Vote` — the one vote
+  substrate ([votes.md](./votes.md)), whose weighted, continuous counting
+  rule is where `ConvictionApi.hold` folds in.
 
 ## The Api / Logic surface
 
@@ -507,7 +509,7 @@ sentence), and — the second asker — **the court** ([court.md](./court.md)):
 `CourtLogic.decide` (only the pool decides a case), the reader projection
 (the pool always reads the accused's name and private evidence), the
 contest's jury notice (each connected body in the pool is told, and at entry
-the entering body is asked), and `PollLogic.onAir` / the broadcast feed (an
+the entering body is asked), and `VoteLogic.onAir` / the broadcast feed (an
 advisory jury's poll rides only the overlay of a host in the pool). None
 asks *is this the founder*.
 

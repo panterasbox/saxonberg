@@ -36,10 +36,10 @@ import { PlayerApi } from '../../mud/api/player';
 import { MixinApi } from '../../mud/api/mixin';
 import { Stuff } from '../../mud/lib/stuff/Stuff';
 import { CourtApi } from '../../mud/api/court';
-import { PollApi } from '../../mud/api/poll';
+import { VoteApi } from '../../mud/api/vote';
 import { CompactApi } from '../../mud/api/compact';
 import { CourtLogic } from '../../mud/platform/idea/api/CourtLogic';
-import { PollLogic } from '../../mud/platform/idea/api/PollLogic';
+import { VoteLogic } from '../../mud/platform/idea/api/VoteLogic';
 import type { Envelope, RelaySpeaker, StreamCourtDay, StreamPoll, StreamShowCore } from '@saxonberg/types';
 
 async function makeRegistry(): Promise<void> {
@@ -125,7 +125,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
     onAir = {};
     jury = new Set();
     vi.spyOn(CourtApi, 'courtDay').mockImplementation(async (pid) => (jury.has(pid) ? courtDay : null));
-    vi.spyOn(PollApi, 'onAir').mockImplementation(async (pid) => onAir[pid] ?? []);
+    vi.spyOn(VoteApi, 'onAir').mockImplementation(async (pid) => onAir[pid] ?? []);
     vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (body) => jury.has((body as unknown as { pid: string }).pid));
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockImplementation((pid: string) =>
       resident[pid] ? ({ pid, show: () => resident[pid] } as never) : undefined,
@@ -291,7 +291,7 @@ describe('BroadcastFeed — one feed per streamer', () => {
 
   it('⛔ only the court emits a verdict (P17)', () => {
     expect(() => EventApi.emit(Events.CourtVerdict, { line: 'forged' })).toThrow();
-    expect(() => asLogic(PollLogic.prototype, () => EventApi.emit(Events.CourtVerdict, { line: 'forged' }))).toThrow();
+    expect(() => asLogic(VoteLogic.prototype, () => EventApi.emit(Events.CourtVerdict, { line: 'forged' }))).toThrow();
   });
 
   /** A host re-publishing its show because a poll it asked or the court it holds moved. */
@@ -336,19 +336,19 @@ describe('BroadcastFeed — one feed per streamer', () => {
     const own: StreamPoll = { poll: 4, question: 'What should we build next week?', jury: false, tally: 'harbor 1 · mill 0' };
     onAir.pb = [own];
     const aBefore = of('a1', 'stream-state').length;
-    vi.mocked(PollApi.onAir).mockClear();
+    vi.mocked(VoteApi.onAir).mockClear();
     republish('pb');
     await flush();
     expect(lastState('b1')?.polls).toEqual([own]);
     expect(of('a1', 'stream-state')).toHaveLength(aBefore);
-    expect(vi.mocked(PollApi.onAir).mock.calls.map((c) => c[0])).toEqual(['pb']);
+    expect(vi.mocked(VoteApi.onAir).mock.calls.map((c) => c[0])).toEqual(['pb']);
 
     // A show change with nothing beside it moved (a phase, a verb) reads no poll and no court.
-    vi.mocked(PollApi.onAir).mockClear();
+    vi.mocked(VoteApi.onAir).mockClear();
     vi.mocked(CourtApi.courtDay).mockClear();
     EventApi.emit(Events.StreamShowChanged, { playerId: 'pb', show: resident.pb });
     await flush();
-    expect(PollApi.onAir).not.toHaveBeenCalled();
+    expect(VoteApi.onAir).not.toHaveBeenCalled();
     expect(CourtApi.courtDay).not.toHaveBeenCalled();
   });
 

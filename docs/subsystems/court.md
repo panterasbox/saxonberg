@@ -23,7 +23,7 @@ act, and lapses a case whose hold has ended — each on the record.
 Shipped by the court build (2026-12); its slates are
 [courts-slate](../slates/society/courts-slate.md) (the pool, the venire, the
 fiction's courts) and [moderation-slate](../slates/society/moderation-slate.md)
-§ 14a. The poll the court asks is its own subsystem — [polls.md](./polls.md).
+§ 14a. The poll the court asks is a vote on the one vote substrate — [votes.md](./votes.md).
 
 ## The pieces
 
@@ -156,8 +156,9 @@ or owed. With nobody reading, a lapse is *recorded* at the next read, stamped
 with the true end. A timer would not survive a restart or see the test clock.
 Two reads racing one lapse share one in-flight reconcile.
 
-**The jury's poll** opens at a contest (`PollApi.askFor`, *Case 7 — uphold,
-lift, or vary?*) and closes at the verdict or the lapse (`PollApi.endFor`);
+**The jury's poll** opens at a contest (`VoteApi.askFor`, *Case 7 — uphold,
+lift, or vary?*, `about` the case's key `court:case:7`, its tally hidden while
+open) and closes at the verdict or the lapse (`VoteApi.endFor`);
 its totals are the **advice** recorded beside the verdict. It advises; it does
 not bind (a binding jury waits on Art. VI §5).
 
@@ -263,7 +264,7 @@ closed. The panel shows at most three rows (D25).
 - **The court build (2026-12)** — `build/court`, `415b643f67` (W0, the case)
   through `b5b5623187` (W4, the overlay), with the W5 drive and walk after.
   The case filed in the act that holds, read on the docket and lapsed on the
-  record (W0); polls (W1, [polls.md](./polls.md)); plead, contest, decide —
+  record (W0); polls (W1, [votes.md](./votes.md) — one vote substrate since the review, D29); plead, contest, decide —
   and `conduct appeal` retired into `court contest` (W2); the log's outcomes
   and reversal rates (W3); Court Day, the poll row and the verdict line on
   the overlay (W4). Requirements and plan: `docs/requirements/court-requirements.md`,

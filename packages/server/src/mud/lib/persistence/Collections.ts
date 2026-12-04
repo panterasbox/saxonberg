@@ -45,6 +45,11 @@ export enum Collections {
    * rather than claimed.
    */
   AuthoringEvents = 'authoring_events',
+  /**
+   * The ballots of an open vote: one row per account per vote, deleted when a
+   * vote closed by an act ends.
+   */
+  Ballots = 'ballots',
   /** The materialized account registry and balance — a cache over the ledger. */
   BankAccounts = 'bank_accounts',
   /** The money system of record. Every movement of money, append-only. */
@@ -175,16 +180,6 @@ export enum Collections {
    * delivered.
    */
   PlayerFrames = 'player_frames',
-  /**
-   * The secret ballot of an open poll: one row per account per poll, deleted
-   * when the poll ends.
-   */
-  PollBallots = 'poll_ballots',
-  /**
-   * Polls: one row per poll — the question, its answers, and its totals once
-   * it ends.
-   */
-  Polls = 'polls',
   /** Held conviction — one row per stake somebody currently holds. */
   Positions = 'positions',
   /** The materialized per-author producer standing — a rebuildable cache. */
@@ -213,6 +208,11 @@ export enum Collections {
   TwitchProfiles = 'twitch_profiles',
   /** One row per human account — the identity every character hangs off. */
   Users = 'users',
+  /**
+   * Votes: one row per question put to a vote — the question, its answers, and
+   * its totals once it ends.
+   */
+  Votes = 'votes',
   /** The encyclopedia's current page state — one row per article. */
   Wiki = 'wiki',
   /**

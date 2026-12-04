@@ -2,12 +2,12 @@
  * PollListController — bare `poll` lists the open polls; `poll <#>` reads
  * one, open or closed (the court build; G6). Open to anyone.
  *
- * Input and output only: one `PollApi` read — `list` with no number, `one`
+ * Input and output only: one `VoteApi` read — `list` with no number, `one`
  * with — worded by its rows. Which tallies are hidden is the poll's.
  */
 
 import type { CommandContext, CommandModel } from '../../../../api/command';
-import { PollApi } from '../../../../api/poll';
+import { VoteApi } from '../../../../api/vote';
 import { Refusal } from '../../../../lib/errors';
 import { CommandController, type ReasonLine } from '../../../../lib/command/CommandController';
 
@@ -18,7 +18,7 @@ interface PollListModel extends CommandModel {
 export default class PollListController extends CommandController<PollListModel> {
   async execute(model: PollListModel, context: CommandContext): Promise<void> {
     if (model.poll !== undefined) return this.one(model.poll, context);
-    const rows = await PollApi.list();
+    const rows = await VoteApi.list();
     if (rows.length === 0) return this.sayRows(context, [{ reason: 'poll-none-open', facts: {} }]);
     const lines: ReasonLine[] = [{ reason: 'poll-list', facts: {} }];
     for (const r of rows) {
@@ -32,7 +32,7 @@ export default class PollListController extends CommandController<PollListModel>
 
   /** `poll <#>` — one poll. */
   private async one(which: string, context: CommandContext): Promise<void> {
-    const row = await PollApi.one(which);
+    const row = await VoteApi.one(which);
     if (row instanceof Refusal) return this.refuse(context, row);
     return this.sayRows(context, [
       {

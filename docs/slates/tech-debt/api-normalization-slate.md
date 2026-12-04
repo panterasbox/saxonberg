@@ -775,7 +775,7 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    code (`this.fail`); hiring's new refusals are reason rows, the old ones are not converted.
 
 
-## 8.8 Court (2026-12-03) — [court.md](../../subsystems/court.md), [polls.md](../../subsystems/polls.md)
+## 8.8 Court (2026-12-03) — [court.md](../../subsystems/court.md), [votes.md](../../subsystems/votes.md)
 
 1. **Three "owed at entry" calls now** — moderation's standing notices, hiring's told-once marks and the court's
    told-once marks (`CourtApi.owedNotices`, the same marks-on-the-row shape as hiring's) all run in `Avatar.enter`,

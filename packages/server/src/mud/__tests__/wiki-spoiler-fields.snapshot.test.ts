@@ -42,7 +42,7 @@
  *
  * **Court (2026-12-03).**
  *   - `Case.*`, `Poll.*` and `Ballot.*` — level 0. Out-of-fiction records
- *     (`court_cases`, `polls`, `poll_ballots`); nothing in them is discovered
+ *     (`court_cases`, `votes`, `ballots`); nothing in them is discovered
  *     by playing. Who may READ a case's name or private evidence is the
  *     court's projection (court.md, G3/G4); a ballot's voter is a salted hash
  *     no Api returns, and ballots are deleted when the poll ends (D8).

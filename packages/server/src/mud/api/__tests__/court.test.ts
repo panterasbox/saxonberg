@@ -51,7 +51,7 @@ import { DocumentApi } from '../document';
 import { ExecutionContextApi } from '../execution-context';
 import { ModerationApi, type ActDone, type LogRow } from '../moderation';
 import { CourtApi, type CaseView, type DocketRow } from '../court';
-import { PollApi, type PollRow } from '../poll';
+import { VoteApi, type PollRow } from '../vote';
 import { RecordApi } from '../record';
 import { MessageApi } from '../message';
 import { ReactionApi } from '../reaction';
@@ -542,7 +542,7 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     expect(heard(modBody)).toContain('court-notice-contested');
     expect(heard(modBody)).toContain('"who":"Bea"');
     expect(heard(juror)).toContain('court-notice-jury');
-    const polls = (await as(cal, () => PollApi.list())) as PollRow[];
+    const polls = (await as(cal, () => VoteApi.list())) as PollRow[];
     expect(polls).toEqual([expect.objectContaining({ poll: 1, question: 'Case 1 — uphold, lift, or vary?', jury: true, case: 1, tally: null })]);
     const third = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
     expect(third).toMatchObject({ who: 'Bea', state: 'contested', statement: 'I was quoting the bill back at him.', poll: 1, advice: null });
@@ -558,7 +558,7 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     const twice = (await as(bea, () => CourtApi.contest({ words: '1 again' }))) as Refusal;
     expect([twice.reason, twice.facts]).toEqual(['court-already-contested', { case: 1 }]);
     expect(((await as(bea, () => CourtApi.plead('1'))) as Refusal).reason).toBe('court-already-contested');
-    expect(col('polls')).toHaveLength(1);
+    expect(col('votes')).toHaveLength(1);
   });
 
   it('⭐ a plea enters the proposal (D3: from when the act was recorded), with no poll; the moderator is told', async () => {
@@ -567,7 +567,7 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     const plea = await as(bea, () => CourtApi.plead('1'));
     expect(plea).toEqual({ case: 1, sentence: 'muted in the realm for 30 days' });
     expect(caseRow()).toMatchObject({ state: 'pleaded', poll: null, toldModerator: ['plea'], toldOutcome: true });
-    expect(col('polls')).toHaveLength(0);
+    expect(col('votes')).toHaveLength(0);
     const at = actRow(done.entry).at as number;
     expect(courtRows()[0]).toMatchObject({ refers: done.entry, court: { case: 1, outcome: 'pleaded' }, change: { until: at + 30 * DAY, class: 'sentence' } });
     expect(heard(modBody)).toContain('court-notice-pleaded');
@@ -582,7 +582,7 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     await as(bea, () => CourtApi.contest({ words: '1 a quote' }));
     expect(((await as(bea, () => CourtApi.decide('1', 'uphold'))) as Refusal).reason).toBe('court-only-jury');
     // One ballot for *lift* (the poll's own tests cover who may vote).
-    col('poll_ballots').push({ poll: 1, voter: 'v-cal', answer: 2 });
+    col('ballots').push({ vote: 1, voter: 'account:cal', answer: 2 });
     expect(((await as(juror, () => CourtApi.decide('1', 'vary'))) as Refusal).reason).toBe('court-vary-needs-duration');
     expect(((await as(juror, () => CourtApi.decide('1', 'vary', 'soon'))) as Refusal).reason).toBe('court-vary-needs-duration');
     expect(((await as(juror, () => CourtApi.decide('1', 'pardon'))) as Refusal).reason).toBe('court-verdict-word');
@@ -594,7 +594,7 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     expect(caseRow().toldModerator).toEqual(['contest', 'verdict']);
     expect(heard(bea)).toContain('"whose":"your","what":"mute in the realm","verdict":"varied to 7 days"');
     expect(heard(modBody)).toContain('"whose":"the"');
-    expect((await as(cal, () => PollApi.one('1'))) as PollRow).toMatchObject({ state: 'closed', tally: 'uphold 0 · lift 1 · vary 0' });
+    expect((await as(cal, () => VoteApi.one('1'))) as PollRow).toMatchObject({ state: 'closed', tally: 'uphold 0 · lift 1 · vary 0' });
     const view = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
     expect(view).toMatchObject({ state: 'decided', verdict: 'varied to 7 days', advice: 'uphold 0 · lift 1 · vary 0' });
     const twice = (await as(juror, () => CourtApi.decide('1', 'uphold'))) as Refusal;
@@ -813,7 +813,7 @@ describe('W2 — the appeals adopted (D9)', () => {
       [live.entry, 'contested', 900, 'a quote'],
       [short.entry, 'lapsed', 901, null],
     ]);
-    expect(col('polls')).toHaveLength(1);
+    expect(col('votes')).toHaveLength(1);
     await as(cal, () => CourtApi.docket());
     StuffApi.clearAll();
     await ModerationApi.setClockOffsetForTest(2 * 60 * MIN);
