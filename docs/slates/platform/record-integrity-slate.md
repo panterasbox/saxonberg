@@ -323,6 +323,60 @@ watchers*: everyone else.
   ([separation-of-powers-slate](../society/separation-of-powers-slate.md) § 7l) and
   is designed with the chain from the start.
 
+## ⭐⭐⭐ The Keeper of the Record — survival, and who answers for it (2026-12-04) **[DESIGNING — the owner]**
+
+Out of the durable-record conversation, before beta capital standing is first minted (go-live § 8, build 0b). The
+owner: *"if we're gonna start keeping backups, that actually is a much bigger governance conversation … the idea of
+keeping backups is as important to the game as keeping logs and the person who writes the backups can potentially
+undermine every other institution in the game … I want an actual framework in place for this not just some adhoc
+solution."* This slate so far covered whether the Record can be **trusted** (tamper-evidence). This section covers
+whether it **survives** (copies, restore) and **who answers for it**. Art. VII already promises both: *replicated*
+and *operated by the executive*.
+
+**Ruled so far:**
+
+1. **The Record gets an office** — the owner: *"we want an accountability trail so that means an office."* The name is
+   already in Art. I §6 (*"the integrity of the record is independent of its keeper"*): the **Keeper of the Record**.
+2. **The Record runs on its own; the Keeper answers for it.** The owner: *"I want someone accountable for the record
+   operating independently. that doesn't mean they need to oversee every little backup and log."*
+   - Copies, anchoring, and each institution writing its own log are **mechanical**; no one's hand is on the
+     day-to-day.
+   - The Keeper answers for the Record **working** (copies landing, drills passing, the Record verifying) and acts
+     only on the rare and consequential: a restore, a key rotation, a response to a failure.
+   - Every act is an entry on the Record under the Keeper's name. The Keeper never **authors** another
+     institution's entries: the bank, moderation and the court write their own.
+3. **Independent like the central bank** — the owner: *"independent like the CB is independent."* That is § 7g's
+   ruling applied to the Record:
+   - its own institution under a **records rule**, not the Prime Minister's instrument;
+   - every act a tool bounded by the rule and logged with its authority;
+   - an act outside the rule a **removable offense with the evidence attached**.
+   - ⚠ Consequence: arming the nightly reset (today a setting only the Prime Minister may change, `config`, tier B)
+     is an act on the Record, so it moves under the Keeper and the rule.
+
+**What survives today (surveyed 2026-12-04):** nothing. The live database is a free Atlas M0, which has no managed
+backups, and there is no export tooling anywhere. Every collection that makes a person is `reset: wipe`: the account,
+its three login rows, the character's body record, and every standing log and cache. Capital standing has no
+collection yet; build 0b creates it, and giving-slate already rules its ledger keep-on-reset. Restoring a standing
+log moves no figure until its cache is recomputed. The login tokens are encrypted under a key held in AWS.
+
+**The narrow need that started this** (the owner, 2026-12-04, before the framework):
+- pay nothing: the free M0 stays;
+- keep only **identities and accrued standing** — everything else is content in git, and *"if we have to blow
+  everything else away we can still recreate the legislature and then from there we should be able to do everything
+  else"*;
+- production never resets that set;
+- a nightly **encrypted** export of just that set, kept in a **private GitLab repo** (versioned history) plus a copy
+  on the box;
+- a restore drill.
+
+⚠ The GitLab copy reverses live-instance-testing-slate § 8's *"never pushed anywhere"*. It is encrypted player data,
+off the box, by the owner's ruling.
+
+**Still to decide, in order:** the records rule (what it keeps, how often, and when a restore is permitted) · who
+appoints and who removes the Keeper · who holds the keys (the export's key, the repo, `TOKEN_ENC_KEY`) · how a member
+verifies a copy they may not read (it holds identities) · where the real pen sits today (the founder's Atlas and AWS
+credentials) and how that is stated honestly.
+
 ## Open questions (for requirements)
 
 1. **One chain or many?** Per-log chains with a checkpoint hashing all
