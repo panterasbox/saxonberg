@@ -65,6 +65,18 @@ import { MixinApi } from '../../api/mixin';
 import { ModerationNode } from '../moderation/ModerationNode';
 import { PersistableApi } from '../../api/persistable';
 import type { StandbyReason } from './StandbyReason';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+
+/**
+ * ⭐ Who may re-publish a host's show for its overlay facts: the logics
+ * whose facts sit beside the show — the court (Court Day) and the votes (a
+ * host's poll). Nobody else pokes a host's feed (P17).
+ */
+const FromOverlayFacts = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'),
+);
 
 /** The chat services a streamer's channels can name. */
 export type BroadcastService = 'twitch' | 'youtube' | 'kick';
@@ -383,7 +395,9 @@ export function BroadcastMixin<
      * is re-emitted, unchanged, flagged for the feed to re-read those facts
      * for this host alone. The local notice in place of a global poke (P17):
      * the poll and the court tell the body whose overlay shows them.
+     * Called only by `CourtLogic` and `VoteLogic`.
      */
+    @CallSecurity(FromOverlayFacts)
     public republishShow(): void {
       const playerId = (this as unknown as Stuff).getPlayerId();
       if (playerId) {

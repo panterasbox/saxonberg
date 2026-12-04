@@ -78,11 +78,14 @@ export class CourtLogic extends ApiLogic {
   private caseTop: number | null = null;
 
   /**
-   * One reconcile at a time (D6): two readers arriving together must not
-   * both lapse one case — the second waits for the first and reads its
-   * result.
+   * ⭐ One court write at a time (D6; the finalize audit): a filing, a plea,
+   * a contest, a verdict, a seat's amendment asked of the court and the
+   * lapse each take this one court-wide turn, and each re-reads its case
+   * inside it — so two acts on one case in one moment can never both pass
+   * a check the other's write makes false, and two readers never both
+   * lapse one case. The tail of the chain; null when the court is idle.
    */
-  private reconciling: Promise<void> | null = null;
+  private turn: Promise<unknown> | null = null;
 
   /**
    * ⭐ D9: the record's open appeals are adopted as cases once per process,
@@ -95,12 +98,17 @@ export class CourtLogic extends ApiLogic {
   @CallSecurity(CourtApiCallers)
   public async file(entry: number, proposal: Proposal | null, by: 'moderator' | 'accused'): Promise<FileCaseAnswer> {
     this.requireRecord('file');
-    return this.fileCase(entry, proposal, by);
+    return this.inCourt(() => this.fileCase(entry, proposal, by));
   }
 
-  /** {@link file}'s body — also the contest's, for a plain hold (`--entry`). */
+  /**
+   * {@link file}'s body — also the contest's, for a plain hold (`--entry`).
+   * Run inside the court's turn. ⭐ Evidence is cut only when the moderator
+   * files (G4): the lines are the filer's delivered frames — what they saw
+   * when they acted. The accused's own `--entry` contest cuts none.
+   */
   private async fileCase(entry: number, proposal: Proposal | null, by: 'moderator' | 'accused'): Promise<FileCaseAnswer> {
-    const facts = await ModerationApi.holdFacts(entry, { evidence: true });
+    const facts = await ModerationApi.holdFacts(entry, by === 'moderator' ? { evidence: true } : {});
     if (facts instanceof Refusal) return facts;
     // ⭐ G1: only a hold in force is a case — a node's mode, a delete and an
     // eject last no time on one person, and a report is no act.
@@ -179,7 +187,12 @@ export class CourtLogic extends ApiLogic {
     const seesPrivate = facts.mine || reader.jury;
     // ⭐ G3 reaches the evidence too: a cited line carries its speaker's name
     // (`[help] Bea: …`), so a reader who reads *a player* reads it there as well.
-    const unnamed = who === UNNAMED ? new RegExp(`\\b${this.escapeRegExp(c.handle)}\\b`, 'gi') : null;
+    // Unicode-aware edges: a handle that starts or ends in a letter `\b`
+    // cannot see (`Zoë`) is masked as surely as `Bea`.
+    const unnamed =
+      who === UNNAMED
+        ? new RegExp(`(?<![\\p{L}\\p{N}_])${this.escapeRegExp(c.handle)}(?![\\p{L}\\p{N}_])`, 'giu')
+        : null;
     const evidence: CaseEvidenceLine[] = c.evidence.map((e) =>
       seesPrivate || !(e.tags ?? []).includes(MessageApi.Tags.Privacy.Private)
         ? {
@@ -216,8 +229,14 @@ export class CourtLogic extends ApiLogic {
   @CallSecurity(CourtApiCallers)
   public async plead(which: string): Promise<PleaAnswer> {
     this.requireRecord('plead');
-    await this.reconcile();
-    const c = await this.caseTyped(String(which ?? '').trim());
+    await this.adoptAppeals();
+    return this.inCourt(() => this.pleadInTurn(String(which ?? '').trim()));
+  }
+
+  /** {@link plead}'s body, inside the court's turn: the case re-read, then entered. */
+  private async pleadInTurn(typed: string): Promise<PleaAnswer> {
+    await this.lapseEnded();
+    const c = await this.caseTyped(typed);
     if (c instanceof Refusal) return c;
     const facts = await this.factsOf(c);
     if (!facts.mine) return new Refusal('court-not-yours', { case: c.n });
@@ -250,7 +269,13 @@ export class CourtLogic extends ApiLogic {
   @CallSecurity(CourtApiCallers)
   public async contest(ask: { words: string; entry?: number }): Promise<ContestAnswer> {
     this.requireRecord('contest');
-    await this.reconcile();
+    await this.adoptAppeals();
+    return this.inCourt(() => this.contestInTurn(ask));
+  }
+
+  /** {@link contest}'s body, inside the court's turn: the case re-read (or filed), then contested. */
+  private async contestInTurn(ask: { words: string; entry?: number }): Promise<ContestAnswer> {
+    await this.lapseEnded();
     const words = String(ask.words ?? '').trim();
     let c: Case;
     let statement: string;
@@ -260,6 +285,9 @@ export class CourtLogic extends ApiLogic {
       // here when it has none (D5: an entry with a case contests that case).
       const entry = Number(ask.entry);
       if (!Number.isInteger(entry) || entry < 1) return new Refusal('court-not-your-hold', { entry: ask.entry });
+      // ⭐ The statement is asked for before anything is filed: a refused
+      // contest writes nothing.
+      if (words === '') return new Refusal('court-needs-statement', { entry });
       const filed = await this.fileCase(entry, null, 'accused');
       if (filed instanceof Refusal) return filed;
       const found = await Case.find<Case>({ n: filed.case });
@@ -294,8 +322,14 @@ export class CourtLogic extends ApiLogic {
     const actor: unknown = ExecutionContextApi.getActor();
     const judge = actor instanceof Stuff ? actor : null;
     if (judge === null || !(await CompactApi.inJuryPool(judge))) return new Refusal('court-only-jury', {});
-    await this.reconcile();
-    const c = await this.caseTyped(String(which ?? '').trim());
+    await this.adoptAppeals();
+    return this.inCourt(() => this.decideInTurn(judge, String(which ?? '').trim(), verdict, duration));
+  }
+
+  /** {@link decide}'s body, inside the court's turn: the case re-read, then decided. */
+  private async decideInTurn(judge: Stuff, typed: string, verdict: string, duration?: string): Promise<VerdictAnswer> {
+    await this.lapseEnded();
+    const c = await this.caseTyped(typed);
     if (c instanceof Refusal) return c;
     const facts = await this.factsOf(c);
     const closed = this.closedRefusal(c, facts);
@@ -368,26 +402,23 @@ export class CourtLogic extends ApiLogic {
   /* ─────────────────────────── the reversal rate (D12) ──────────────── */
 
   /**
-   * See {@link CourtApi.reversalRates}. Nothing is lapsed here: a lapse
-   * moves no count (every case is *taken to court*, in any state). The
-   * record's old appeals are adopted first (D9, once per process) — each
-   * is an act taken to court, and a rate read before the court's first use
-   * would leave them out.
+   * See {@link CourtApi.reversalRates}. A pure read — it writes nothing
+   * (the web reads it anonymously): nothing is lapsed (a lapse moves no
+   * count — every case is *taken to court*, in any state) and nothing is
+   * adopted. Each case's seat is worded from the seat the case stored at
+   * filing, in the log's words ({@link Case.seatWords}) — never a read of
+   * the act per case.
    */
   @CallSecurity(CourtApiCallers)
   public async reversalRates(): Promise<SeatRate[]> {
     if (!PersistApi.isConnected()) return [];
-    await this.adoptAppeals();
     const bySeat = new Map<string, SeatRate>();
     for (const c of await Case.find<Case>({ matter: 'moderation' })) {
-      const facts = await ModerationApi.holdFacts(c.entry);
-      if (facts instanceof Refusal) {
-        throw new Error(`CourtApi.reversalRates: case ${c.n}'s entry ${c.entry} is not in the moderation record`);
-      }
-      const rate = bySeat.get(facts.seat) ?? { seat: facts.seat, taken: 0, reversed: 0 };
+      const seat = c.seatWords();
+      const rate = bySeat.get(seat) ?? { seat, taken: 0, reversed: 0 };
       rate.taken += 1;
       if (c.state === 'decided' && (c.verdict?.outcome === 'lifted' || c.verdict?.outcome === 'varied')) rate.reversed += 1;
-      bySeat.set(facts.seat, rate);
+      bySeat.set(seat, rate);
     }
     return [...bySeat.values()].sort((a, b) => b.taken - a.taken || a.seat.localeCompare(b.seat));
   }
@@ -532,16 +563,10 @@ export class CourtLogic extends ApiLogic {
   private async reconcile(): Promise<void> {
     if (!PersistApi.isConnected()) return;
     await this.adoptAppeals();
-    while (this.reconciling !== null) await this.reconciling;
-    const run = this.lapseEnded();
-    this.reconciling = run;
-    try {
-      await run;
-    } finally {
-      this.reconciling = null;
-    }
+    await this.inCourt(() => this.lapseEnded());
   }
 
+  /** The lapse itself — only ever inside the court's turn ({@link inCourt}). */
   private async lapseEnded(): Promise<void> {
     const open = await Case.find<Case>({ state: { $in: [...OPEN_CASE_STATES] } });
     let contestedLapsed = false;
@@ -567,6 +592,43 @@ export class CourtLogic extends ApiLogic {
     }
     // A contested case lapsed: Court Day lost it (a filed one was never on it).
     if (contestedLapsed) await this.courtDayMoved();
+  }
+
+  /* ─────────────────────────── the verdict is final ────────────────── */
+
+  /** See {@link CourtApi.amendRefusal}. */
+  @CallSecurity(CourtApiCallers)
+  public async amendRefusal(entry: number): Promise<Refusal | null> {
+    this.requireRecord('amendRefusal');
+    await this.adoptAppeals();
+    return this.inCourt(async () => {
+      // A hold that has ended lapses its case first: a lapsed case's act is
+      // the seats' again (its hold is over; the court never decided it).
+      await this.lapseEnded();
+      const c = (await Case.find<Case>({ matter: 'moderation', entry }))[0];
+      if (c === undefined || c.state === 'lapsed') return null;
+      if (c.isOpen()) return new Refusal('court-before-the-court', { entry, case: c.n });
+      return new Refusal('court-already-decided', this.closedFacts(c, await this.factsOf(c)));
+    });
+  }
+
+  /* ─────────────────────────── the court's turn ─────────────────────── */
+
+  /**
+   * Run `step` in the court's turn ({@link turn}): after every write already
+   * queued, before any queued after it. A step that throws is the caller's
+   * to hear; the next step runs regardless. ⚠ Never re-entered — a step
+   * calls {@link lapseEnded}, never {@link reconcile}.
+   */
+  private async inCourt<T>(step: () => Promise<T>): Promise<T> {
+    const before = this.turn;
+    const run = before === null ? step() : before.then(step, step);
+    this.turn = run;
+    try {
+      return await run;
+    } finally {
+      if (this.turn === run) this.turn = null;
+    }
   }
 
   /* ─────────────────────────── the appeals adopted (D9) ─────────────── */

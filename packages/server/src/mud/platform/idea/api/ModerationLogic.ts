@@ -1963,6 +1963,15 @@ async function amendImpl(entry: number, change: AmendChange): Promise<ActAnswer>
   const node = new ModerationNode(row.node ?? 'realm');
   const grant = await coveringGrant(actor, row.act, row.level, node);
   if (grant instanceof Refusal) return grant;
+  // ⭐ A case's act is the court's, and the verdict is final: an act with a
+  // case open, decided or pleaded is refused by the court's own words. A
+  // lapsed case's hold has ended — the act is the seats' again. (This also
+  // keeps a seat off a court row's wider level: a court row exists only
+  // with a case.)
+  if (row.kind === 'act') {
+    const court = await CourtApi.amendRefusal(entry);
+    if (court !== null) return court;
+  }
 
   const at = now();
   const out: { lift?: true; until?: number | null; rule?: number } = {};

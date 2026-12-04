@@ -124,4 +124,20 @@ export default class Case extends Document {
   public isOpen(): boolean {
     return OPEN_CASE_STATES.includes(this.state);
   }
+
+  /**
+   * The seat that acted, in the public log's words (`a constable`, `the
+   * High Constable`, `automod`) — from the seat stored at filing, so the
+   * reversal rate reads no act per case. ⚠ The same rule as
+   * `Sanction.seatLabel` (the log's own): a person's seat carries its label,
+   * an automod seat names its check's kind, no seat reads *a moderator*.
+   */
+  public seatWords(): string {
+    const seat = this.seat;
+    if (seat === null) return 'a moderator';
+    // A stored union, read by its discriminating field (as `Sanction` does).
+    if ((seat as { automod?: string }).automod !== undefined) return 'automod';
+    if ((seat as { court?: string }).court !== undefined) return 'the court';
+    return (seat as { label: string }).label;
+  }
 }

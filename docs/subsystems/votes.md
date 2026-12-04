@@ -98,9 +98,13 @@ the legislature build gives it a second value.
   ends and every refusal and asserts none carries an account key or id.
 - **A guest has no account** and is refused (`poll-needs-account`).
 - **Voting again replaces the ballot** until close: a keyed upsert
-  (`toBatchWrite({ key: ['vote','voter'] })` + `PersistApi.saveMany`). Two
-  racing first votes both insert; the unique index refuses one (`E11000`),
-  which is retried once as the update — any other error is thrown.
+  (`toBatchWrite({ key: ['vote','voter'] })` + `PersistApi.saveMany`).
+  In this process a vote's writes are serialized (§ Retention); two first
+  votes racing from two processes both insert, the unique index refuses one
+  (`E11000`), and it is retried once as the update. Any other error, or a
+  second failure, is thrown **sanitized** — its class and code, never the
+  driver's message, which names the key it hit (`dup key: { voter:
+  "account:<id>" }`).
 - **Hidden tallies stay inside.** Tallies are derived from the ballots while
   open only when `tallyWhileOpen`; an open jury's `tally` is null in every
   read (`list`, `one`, `onAir`), and `totalsOf` answers null until it has
@@ -109,9 +113,13 @@ the legislature build gives it a second value.
 ## Retention — closed by an act, only totals are kept
 
 The rule for a vote **closed by an act**: `end` (or `endFor`) stamps
-`closedAt` first, then counts the ballots into `totals` and deletes them. A
-ballot that lands after the stamp re-reads the vote closed, deletes itself
-and is refused `poll-closed`. ⚠ A **continuous** vote, when one exists,
+`closedAt`, then counts the ballots into `totals` and deletes them.
+⭐ **One write at a time per vote** (the finalize audit): a ballot, `end` and
+`endFor` each take that vote's in-process turn (a promise chain per vote
+number, dropped when idle) and re-read the vote inside it — a ballot cast
+before the close is counted and reported as voted; one after it is refused
+`poll-closed` with nothing written; a close of a vote already closed returns
+its stored totals and touches nothing. ⚠ A **continuous** vote, when one exists,
 keeps its ballots — they are the standing tally — and so is not closed by
 this rule.
 
@@ -181,3 +189,6 @@ then nothing new is built on it.
   ballot stores the account and secrecy moved to the projection; `jury` +
   `case` became `about` + `tallyWhileOpen`. See [court.md](./court.md)
   § History.
+- **Audit fixes (finalize)** — a vote's writes serialized per vote (the
+  racing ballot no longer counted *and* refused; a second close touches
+  nothing); a failed ballot write rethrown sanitized.

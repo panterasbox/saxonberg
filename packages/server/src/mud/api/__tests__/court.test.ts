@@ -482,6 +482,40 @@ describe('the projection — who is named, which lines are shown (G3, G4)', () =
   });
 });
 
+describe('the projection — the finalize audit (G3, G4)', () => {
+  beforeEach(() => {
+    vi.spyOn(MessageApi, 'isCommunicative').mockImplementation((t: string) => t.startsWith('speech.'));
+  });
+
+  it('⭐ the accused\'s --entry contest cuts no evidence — only a moderator\'s filing does', async () => {
+    vi.spyOn(RecordApi, 'recent').mockResolvedValue([
+      { id: 'a', seq: 1, at: 1, topic: 'speech.channel', tags: ['channel:Help'], body: '[Help] Bea: the line', commandId: 'cmd-r' },
+    ] as never);
+    ReactionApi.noteReactableAct({ commandId: 'cmd-r', subject: bea, scope: 'channel:help-id' });
+    const hold = (await as(constable, () =>
+      ModerationApi.act({ act: 'mute', line: { commandId: 'cmd-r' }, node: 'realm', duration: '3d', rule: 1 }),
+    )) as ActDone;
+    expect(await as(bea, () => CourtApi.contest({ words: 'it was a quote', entry: hold.entry }))).toEqual({ case: 1, entry: hold.entry });
+    expect(col('court_cases')[0]!.evidence).toEqual([]);
+  });
+
+  it('⭐ the name is masked at a line\'s start and end, whatever letters it is spelled in', async () => {
+    bea.setName('Zoë');
+    vi.spyOn(RecordApi, 'recent').mockResolvedValue([
+      { id: 'a', seq: 1, at: 1, topic: 'speech.channel', tags: ['channel:Help'], body: 'Zoë: before', commandId: 'cmd-1' },
+      { id: 'b', seq: 2, at: 2, topic: 'speech.channel', tags: ['channel:Help'], body: 'ask Zoë', commandId: 'cmd-r' },
+    ] as never);
+    for (const commandId of ['cmd-1', 'cmd-r']) ReactionApi.noteReactableAct({ commandId, subject: bea, scope: 'channel:help-id' });
+    await as(constable, () => ModerationApi.act({ act: 'mute', line: { commandId: 'cmd-r' }, node: 'realm', duration: '3d', rule: 1, propose: '30d' }));
+    expect(col('court_cases')[0]!.handle).toBe('Zoë');
+    const third = (await as(cal, () => CourtApi.caseOf('1'))) as CaseView;
+    expect(third.evidence).toEqual([
+      { kind: 'public', line: 'a player: before' },
+      { kind: 'public', line: 'ask a player' },
+    ]);
+  });
+});
+
 describe('the lapse — reconciled on read (D6)', () => {
   it('⭐ a case whose hold ends undecided lapses at the next read: off the docket, on the record, both told once', async () => {
     const done = await muteWithProposal();
@@ -628,6 +662,76 @@ describe('W2 — plead, contest, decide (D2, D3, D5)', () => {
     // Case 2: filed, never contested — decided on the record, with no jury.
     await muteWithProposal();
     expect(await as(juror, () => CourtApi.decide('2', 'uphold'))).toEqual({ case: 2, verdict: 'upheld at 30 days', advice: null });
+  });
+
+  /* ─── the finalize audit ─── */
+
+  it('⭐ the verdict is final: a seat cannot amend an entry before the court, nor one it decided or a plea settled', async () => {
+    const amend = (entry: number, change: Parameters<typeof ModerationApi.amend>[1]): Promise<unknown> =>
+      as(constable, () => ModerationApi.amend(entry, change));
+    const amends = (): number => col('moderation_events').filter((r) => r.kind === 'amend').length;
+    // Filed: before the court.
+    const filed = await muteWithProposal();
+    for (const change of [{ lift: true as const }, { extend: '1d' }, { span: '1d' }, { rule: 2 }]) {
+      const refused = (await amend(filed.entry, change)) as Refusal;
+      expect([refused.reason, refused.facts]).toEqual(['court-before-the-court', { entry: filed.entry, case: 1 }]);
+    }
+    // Contested: still before the court.
+    await as(bea, () => CourtApi.contest({ words: '1 a quote' }));
+    expect(((await amend(filed.entry, { lift: true })) as Refusal).reason).toBe('court-before-the-court');
+    // Decided: final, in the court's own words.
+    await as(juror, () => CourtApi.decide('1', 'vary', '7d'));
+    const decided = (await amend(filed.entry, { extend: '1d' })) as Refusal;
+    expect([decided.reason, decided.facts.state, decided.facts.verdict]).toEqual(['court-already-decided', 'decided', 'varied to 7 days']);
+    // Pleaded: final too.
+    const pleaded = await muteWithProposal();
+    await as(bea, () => CourtApi.plead('2'));
+    const plea = (await amend(pleaded.entry, { lift: true })) as Refusal;
+    expect([plea.reason, plea.facts.case, plea.facts.state, plea.facts.sentence]).toEqual([
+      'court-already-decided',
+      2,
+      'pleaded',
+      'muted in the realm for 30 days',
+    ]);
+    expect(amends()).toBe(0);
+    // The rows say the owner's line and the court's.
+    expect(wordRow('court-before-the-court', { entry: 41, case: 7 })).toBe('Entry 41 is before the court: case 7.');
+    expect(wordRow('court-already-decided', plea.facts)).toBe('Case 2 was pleaded: muted in the realm for 30 days.');
+    // No case: the seats' as ever.
+    const plain = (await as(constable, () => ModerationApi.act({ act: 'mute', subject: beaSubject, node: 'realm', duration: '1d' }))) as ActDone;
+    expect(((await amend(plain.entry, { lift: true })) as { ok: boolean }).ok).toBe(true);
+  });
+
+  it('⭐ a lapsed case is amendable again — its hold has ended, and the court never decided it', async () => {
+    const filed = await muteWithProposal();
+    await ModerationApi.setClockOffsetForTest(3 * DAY + MIN);
+    // The amendment lapses the case first, then is the seat's.
+    const answer = (await as(constable, () => ModerationApi.amend(filed.entry, { lift: true }))) as { ok: boolean };
+    expect(answer.ok).toBe(true);
+    expect(caseRow()).toMatchObject({ state: 'lapsed' });
+  });
+
+  it('⭐ two acts on one case in one moment: one passes, the other reads what it did (the court\'s one turn)', async () => {
+    await muteWithProposal();
+    const [plea, contest] = await Promise.all([as(bea, () => CourtApi.plead('1')), as(bea, () => CourtApi.contest({ words: '1 no' }))]);
+    expect(plea).toEqual({ case: 1, sentence: 'muted in the realm for 30 days' });
+    expect((contest as Refusal).reason).toBe('court-already-decided');
+    expect(courtRows()).toHaveLength(1);
+    expect(col('votes')).toHaveLength(0);
+    // Two verdicts racing: one enters, the other finds the case decided.
+    await muteWithProposal();
+    const [a, b] = await Promise.all([as(juror, () => CourtApi.decide('2', 'lift')), as(juror, () => CourtApi.decide('2', 'uphold'))]);
+    expect(a).toMatchObject({ case: 2, verdict: 'lifted' });
+    expect((b as Refusal).reason).toBe('court-already-decided');
+    expect(courtRows().filter((r) => (r.court as { case: number }).case === 2)).toHaveLength(1);
+  });
+
+  it('⭐ a refused --entry contest writes nothing: the statement is asked for before the case is filed', async () => {
+    const hold = (await as(constable, () => ModerationApi.act({ act: 'ban', subject: beaSubject, node: 'realm', duration: '1d' }))) as ActDone;
+    const refused = (await as(bea, () => CourtApi.contest({ words: '   ', entry: hold.entry }))) as Refusal;
+    expect([refused.reason, refused.facts]).toEqual(['court-needs-statement', { entry: hold.entry }]);
+    expect(col('court_cases')).toHaveLength(0);
+    expect(wordRow('court-needs-statement', { entry: 41 })).toBe('Say why: `court contest --entry 41 <your statement>`.');
   });
 
   it('⭐ told once: offline at the next entry, marked; never twice — and the jury pool at entry', async () => {
@@ -896,6 +1000,19 @@ describe('W3 — the public log: outcomes and reversal rates (D12)', () => {
     expect(rates).toEqual([{ seat: 'a constable', taken: 5, reversed: 2 }]);
     const text = JSON.stringify(rates);
     for (const leak of [...leaks, '/test/agent/juror-body', '/test/agent/constable']) expect(text).not.toContain(leak);
+  });
+
+  it('⭐ the rate writes nothing and reads no act: each seat from the seat its case stored, no appeal adopted', async () => {
+    await fourOutcomes();
+    col('moderation_events').push({ n: 900, at: Date.now(), kind: 'appeal', refers: 1, subjectKey: 'account:bea', node: 'realm', note: 'old' });
+    StuffApi.clearAll();
+    const holdFacts = vi.spyOn(ModerationApi, 'holdFacts');
+    const appeals = vi.spyOn(ModerationApi, 'appeals');
+    const before = JSON.stringify([...store.entries()]);
+    expect(await CourtApi.reversalRates()).toEqual([{ seat: 'a constable', taken: 4, reversed: 2 }]);
+    expect(holdFacts).not.toHaveBeenCalled();
+    expect(appeals).not.toHaveBeenCalled();
+    expect(JSON.stringify([...store.entries()])).toBe(before);
   });
 
   it('no case, no rate', async () => {

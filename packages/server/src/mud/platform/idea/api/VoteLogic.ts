@@ -56,6 +56,16 @@ export class VoteLogic extends ApiLogic {
    */
   private voteTop: number | null = null;
 
+  /**
+   * ⭐ One write at a time per vote (the finalize audit): a ballot, an end
+   * and the clerk's end of one vote each take that vote's turn and re-read
+   * the vote inside it — so a ballot cast before the close is counted and
+   * reported as voted, one after it is refused with nothing written, and a
+   * second close returns the first's totals. Each entry is the tail of one
+   * vote's chain, deleted when the vote is idle.
+   */
+  private turns = new Map<number, Promise<unknown>>();
+
   /** See {@link VoteApi.list}. */
   @CallSecurity(VoteApiCallers)
   public async list(): Promise<PollRow[]> {
@@ -145,47 +155,46 @@ export class VoteLogic extends ApiLogic {
     this.requireRecord('vote');
     const voter = this.voterOfActor();
     if (voter === null) return new Refusal('poll-needs-account', {});
-    const vote = await this.voteTyped(which);
-    if (vote instanceof Refusal) return vote;
-    if (!vote.isOpen()) return new Refusal('poll-closed', { poll: vote.n });
-    const typed = String(answer ?? '').trim();
-    const choice = /^\d+$/.test(typed) ? Number(typed) : 0;
-    if (choice < 1 || choice > vote.answers.length) {
-      return new Refusal('poll-no-such-answer', { poll: vote.n, answer: typed });
-    }
+    const typedVote = await this.voteTyped(which);
+    if (typedVote instanceof Refusal) return typedVote;
+    // ⭐ In the vote's turn, re-read: a ballot is written only while the
+    // vote is open, and the close (in the same turn) counts every one.
+    return this.inVote(typedVote.n, async () => {
+      const vote = await this.voteNumbered(typedVote.n, 'vote');
+      if (!vote.isOpen()) return new Refusal('poll-closed', { poll: vote.n });
+      const typed = String(answer ?? '').trim();
+      const choice = /^\d+$/.test(typed) ? Number(typed) : 0;
+      if (choice < 1 || choice > vote.answers.length) {
+        return new Refusal('poll-no-such-answer', { poll: vote.n, answer: typed });
+      }
 
-    const ballot = new Ballot();
-    ballot.vote = vote.n;
-    ballot.voter = voter;
-    ballot.answer = choice;
-    await this.cast(ballot);
-
-    // ⭐ A ballot that raced the vote's end: `end` stamps the close before it
-    // counts, so a ballot written after the stamp is read here and taken
-    // back — closed by an act, a ballot exists only while its vote is open.
-    const now = (await Vote.find<Vote>({ n: vote.n }))[0];
-    if (!now || !now.isOpen()) {
-      await PersistApi.deleteMany(Collections.Ballots, { vote: vote.n, voter });
-      return new Refusal('poll-closed', { poll: vote.n });
-    }
-    // A live tally moved; a hidden one (a jury's) moves nothing anyone sees.
-    if (vote.tallyWhileOpen) this.voteMoved(vote);
-    return { poll: vote.n };
+      const ballot = new Ballot();
+      ballot.vote = vote.n;
+      ballot.voter = voter;
+      ballot.answer = choice;
+      await this.cast(ballot);
+      // A live tally moved; a hidden one (a jury's) moves nothing anyone sees.
+      if (vote.tallyWhileOpen) this.voteMoved(vote);
+      return { poll: vote.n };
+    });
   }
 
   /** See {@link VoteApi.end}. */
   @CallSecurity(VoteApiCallers)
   public async end(which: string): Promise<PollTotals | Refusal> {
     this.requireRecord('end');
-    const vote = await this.voteTyped(which);
-    if (vote instanceof Refusal) return vote;
-    // A vote about something is its owner's: a jury's ends when its case is decided.
-    if (vote.about !== null) return new Refusal('poll-the-courts', { poll: vote.n, case: this.ownedCase(vote) });
-    const actor: unknown = ExecutionContextApi.getActor();
-    const who = actor instanceof Stuff ? actor.getIdentityPath() : null;
-    if (who === null || who !== vote.opener) return new Refusal('poll-not-yours', { poll: vote.n });
-    if (!vote.isOpen()) return new Refusal('poll-closed', { poll: vote.n });
-    return this.close(vote);
+    const typedVote = await this.voteTyped(which);
+    if (typedVote instanceof Refusal) return typedVote;
+    return this.inVote(typedVote.n, async (): Promise<PollTotals | Refusal> => {
+      const vote = await this.voteNumbered(typedVote.n, 'end');
+      // A vote about something is its owner's: a jury's ends when its case is decided.
+      if (vote.about !== null) return new Refusal('poll-the-courts', { poll: vote.n, case: this.ownedCase(vote) });
+      const actor: unknown = ExecutionContextApi.getActor();
+      const who = actor instanceof Stuff ? actor.getIdentityPath() : null;
+      if (who === null || who !== vote.opener) return new Refusal('poll-not-yours', { poll: vote.n });
+      if (!vote.isOpen()) return new Refusal('poll-closed', { poll: vote.n });
+      return this.close(vote);
+    });
   }
 
   /** See {@link VoteApi.askFor}. */
@@ -204,11 +213,12 @@ export class VoteLogic extends ApiLogic {
   @CallSecurity(VoteApiCallers)
   public async endFor(n: number): Promise<PollTotals> {
     this.requireRecord('endFor');
-    const vote = await this.voteNumbered(n, 'endFor');
-    if (vote.about === null) throw new Error(`VoteApi.endFor: vote ${n} is not about anything — whoever asked it ends it`);
-    // Closed already (a verdict after a lapse, a retry): its recorded totals.
-    if (!vote.isOpen()) return this.totalsFrom(vote, vote.totals ?? vote.answers.map(() => 0));
-    return this.close(vote);
+    return this.inVote(n, async () => {
+      const vote = await this.voteNumbered(n, 'endFor');
+      if (vote.about === null) throw new Error(`VoteApi.endFor: vote ${n} is not about anything — whoever asked it ends it`);
+      // Closed already (a verdict after a lapse, a retry): `close` answers its recorded totals.
+      return this.close(vote);
+    });
   }
 
   /** See {@link VoteApi.totalsOf}. */
@@ -264,11 +274,12 @@ export class VoteLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ End a vote closed by an act (D8, D29): the close is stamped first (a
-   * ballot racing it reads the stamp and takes itself back), then the
-   * ballots are counted into `totals` and deleted — only totals are kept.
+   * ⭐ End a vote closed by an act (D8, D29), inside its turn: the ballots
+   * are counted into `totals` and deleted — only totals are kept. A vote
+   * already closed returns its stored totals and touches nothing.
    */
   private async close(vote: Vote): Promise<PollTotals> {
+    if (!vote.isOpen()) return this.totalsFrom(vote, vote.totals ?? vote.answers.map(() => 0));
     vote.closedAt = Date.now();
     await vote.save();
     const counts = await this.countOf(vote);
@@ -281,18 +292,52 @@ export class VoteLogic extends ApiLogic {
 
   /**
    * ⭐ Write one ballot: keyed by `(vote, voter)`, so a second vote from the
-   * account updates its row. Two FIRST votes racing both try to insert, and
-   * the unique index refuses the second with a duplicate key — which is
-   * the race resolving to one row; the loser writes again and updates the
-   * winner's row. Anything else is thrown.
+   * account updates its row. Two FIRST votes racing both try to insert
+   * (another process — this one serializes them in the vote's turn), and
+   * the unique index refuses the second with a duplicate key — which is the
+   * race resolving to one row; the loser writes again and updates the
+   * winner's row. Anything else, or a second failure, is thrown —
+   * sanitized ({@link ballotWriteFailed}).
    */
   private async cast(ballot: Ballot): Promise<void> {
     const write = await ballot.toBatchWrite({ key: ['vote', 'voter'] });
     try {
       await PersistApi.saveMany(Collections.Ballots, [write]);
     } catch (err) {
-      if (!this.isDuplicateKey(err)) throw err;
-      await PersistApi.saveMany(Collections.Ballots, [write]);
+      if (!this.isDuplicateKey(err)) throw this.ballotWriteFailed(err);
+      try {
+        await PersistApi.saveMany(Collections.Ballots, [write]);
+      } catch (again) {
+        throw this.ballotWriteFailed(again);
+      }
+    }
+  }
+
+  /**
+   * ⭐ A failed ballot write, as thrown on: the error's class and code, and
+   * NEVER the driver's message — a duplicate key's names the key it hit
+   * (`dup key: { voter: "account:<id>" }`), and a secret vote names no voter
+   * anywhere, a log line included.
+   */
+  private ballotWriteFailed(err: unknown): Error {
+    const kind = err instanceof Error ? err.name : typeof err;
+    const code = err instanceof Error ? (err as Error & { code?: unknown }).code : undefined;
+    return new Error(`VoteLogic: the ballot write failed (${kind}${code !== undefined ? `, code ${String(code)}` : ''})`);
+  }
+
+  /**
+   * Run `step` in vote `n`'s turn ({@link turns}): after every write to that
+   * vote already queued. A step that throws is the caller's to hear; the
+   * next step runs regardless.
+   */
+  private async inVote<T>(n: number, step: () => Promise<T>): Promise<T> {
+    const before = this.turns.get(n);
+    const run = before === undefined ? step() : before.then(step, step);
+    this.turns.set(n, run);
+    try {
+      return await run;
+    } finally {
+      if (this.turns.get(n) === run) this.turns.delete(n);
     }
   }
 

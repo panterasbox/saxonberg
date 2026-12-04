@@ -152,6 +152,9 @@ const FromTheOwedThemselves = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/Login'),
 );
 
+/** Moderation asks before a seat amends an entry (the verdict is final; a case's act is the court's). */
+const FromModeration = SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic');
+
 const LOGIC_PATH = '/platform/idea/api/court';
 const LOGIC_CLASS_FILE = fileURLToPath(new URL('../platform/idea/api/CourtLogic', import.meta.url));
 
@@ -237,10 +240,26 @@ export class CourtApi {
   }
 
   /**
+   * ⭐ Whether a seat may amend moderation entry `entry` — the court's
+   * answer, asked by moderation before any `mod … --entry` amendment (a
+   * lift, a new end, a late citation). **A case's act is the court's**:
+   * refused `court-before-the-court` while its case is filed or contested,
+   * and **the verdict is final** — `court-already-decided` (*Case 7 was
+   * decided: varied to 7 days.*, or *was pleaded: …*) once it is decided or
+   * pleaded. Null — the seats' to amend — when the entry has no case, or
+   * its case lapsed (the hold ended before the court decided). A hold that
+   * has ended lapses its case first (D6).
+   */
+  @CallSecurity(FromModeration)
+  public static amendRefusal(entry: number): Promise<Refusal | null> {
+    return logic().amendRefusal(entry);
+  }
+
+  /**
    * ⭐ Each seat's reversal rate, for the public log (D12): per seat, the
    * acts taken to court (every case on its acts, in any state) and how
    * many the court reversed or changed (decided *lifted* or *varied*).
-   * Busiest seat first. Public, and carries no person.
+   * Busiest seat first. Public, carries no person, and writes nothing.
    */
   public static reversalRates(): Promise<SeatRate[]> {
     return logic().reversalRates();

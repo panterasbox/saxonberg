@@ -300,7 +300,7 @@ describe('poll vote — one vote per account (D8)', () => {
     expect(ballots()).toHaveLength(0);
   });
 
-  it('⭐ two racing first votes of one account resolve to ONE ballot — the duplicate key is handled, not swallowed', async () => {
+  it('⭐ two racing first votes of one account resolve to ONE ballot — in the vote\'s turn, the second replaces the first', async () => {
     const n = await askHarbor();
     const [a, b] = await Promise.all([
       as(dee, () => VoteApi.vote(String(n), '1')),
@@ -308,15 +308,55 @@ describe('poll vote — one vote per account (D8)', () => {
     ]);
     expect(a).toEqual({ poll: n });
     expect(b).toEqual({ poll: n });
-    expect(duplicateKeys).toBe(1);
+    // Serialized in this process: the index is never asked to refuse one.
+    expect(duplicateKeys).toBe(0);
     expect(ballots()).toHaveLength(1);
+    expect(ballots()[0]).toMatchObject({ answer: 2 });
   });
 
-  it('any other error from the write is thrown, never caught', async () => {
+  it('⭐ a duplicate key (another process\'s first vote) is handled, not swallowed: the write is retried as the update', async () => {
+    const n = await askHarbor();
+    // Another process's ballot for the account lands between this one's read
+    // and its insert: the index refuses the insert with a duplicate key.
+    const pm = PersistenceManager.get() as unknown as { saveMany: (...a: unknown[]) => Promise<number> };
+    const write = vi.spyOn(pm, 'saveMany').mockImplementationOnce(async () => {
+      ballots().push({ _id: 'other', vote: n, voter: 'account:dee', answer: 3 });
+      throw Object.assign(new Error('E11000 duplicate key error collection: ballots'), { code: 11000 });
+    });
+    expect(await as(dee, () => VoteApi.vote(String(n), '1'))).toEqual({ poll: n });
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(ballots()).toHaveLength(1);
+    expect(ballots()[0]).toMatchObject({ voter: 'account:dee', answer: 1 });
+  });
+
+  it('⭐ any other error from the write is thrown, sanitized — its class and code, never the driver\'s message (it names the voter)', async () => {
     const n = await askHarbor();
     const pm = PersistenceManager.get() as unknown as { saveMany: (...a: unknown[]) => Promise<number> };
-    vi.spyOn(pm, 'saveMany').mockRejectedValueOnce(Object.assign(new Error('disk'), { code: 8 }));
-    await expect(as(dee, () => VoteApi.vote(String(n), '1'))).rejects.toThrow('disk');
+    const leaky = (code: number): Error =>
+      Object.assign(new Error('E11000 duplicate key error dup key: { voter: "account:dee" }'), { code, name: 'MongoBulkWriteError' });
+    vi.spyOn(pm, 'saveMany').mockRejectedValueOnce(leaky(8));
+    const first = await as(dee, () => VoteApi.vote(String(n), '1')).catch((e: unknown) => e as Error);
+    expect(first).toBeInstanceOf(Error);
+    expect((first as Error).message).toBe('VoteLogic: the ballot write failed (MongoBulkWriteError, code 8)');
+    // A duplicate key whose retry fails too: the second failure, sanitized.
+    vi.spyOn(pm, 'saveMany').mockRejectedValueOnce(leaky(11000)).mockRejectedValueOnce(leaky(11000));
+    const second = await as(dee, () => VoteApi.vote(String(n), '1')).catch((e: unknown) => e as Error);
+    expect((second as Error).message).toBe('VoteLogic: the ballot write failed (MongoBulkWriteError, code 11000)');
+    for (const e of [first, second]) expect(JSON.stringify({ m: (e as Error).message, s: (e as Error).stack })).not.toContain('account:dee');
+  });
+
+  it('⭐ a vote racing the close: counted and reported voted, or refused with nothing written — never both', async () => {
+    const n = await askHarbor();
+    const [voted, totals] = await Promise.all([
+      as(dee, () => VoteApi.vote(String(n), '1')),
+      as(host, () => VoteApi.end(String(n))),
+    ]);
+    expect(voted).toEqual({ poll: n });
+    expect((totals as PollTotals).counts).toEqual([1, 0, 0]);
+    // After the close: refused, and nothing written.
+    expect(reasonOf(await as(cal, () => VoteApi.vote(String(n), '2')))).toBe('poll-closed');
+    expect(ballots()).toHaveLength(0);
+    expect(polls()[0]).toMatchObject({ totals: [1, 0, 0] });
   });
 });
 
@@ -370,6 +410,20 @@ describe("the clerk's advisory jury", () => {
     expect(await asCourt(() => VoteApi.endFor(n))).toEqual(totals);
     expect(ballots()).toHaveLength(0);
     expect(await as(bea, () => VoteApi.one(String(n)))).toMatchObject({ state: 'closed', tally: 'uphold 1 · lift 2 · vary 0' });
+  });
+
+  it('⭐ two closes in one moment: the second returns the first\'s totals and touches nothing', async () => {
+    const n = await asCourt(() => VoteApi.askFor('Case 7 — uphold, lift, or vary?', ['uphold', 'lift', 'vary'], CASE_7));
+    await as(dee, () => VoteApi.vote(String(n), '2'));
+    await as(cal, () => VoteApi.vote(String(n), '1'));
+    const pm = PersistenceManager.get() as unknown as { save: (c: string, d: unknown) => Promise<string> };
+    const saves = vi.spyOn(pm, 'save');
+    const [a, b] = await Promise.all([asCourt(() => VoteApi.endFor(n)), asCourt(() => VoteApi.endFor(n))]);
+    expect(a.counts).toEqual([1, 1, 0]);
+    expect(b).toEqual(a);
+    // One close's writes — the stamp and the totals — and nothing from the second.
+    expect(saves.mock.calls.filter(([c]) => c === 'votes')).toHaveLength(2);
+    expect(polls()[0]).toMatchObject({ totals: [1, 1, 0] });
   });
 
   it('⭐⭐ property: an OPEN jury poll’s tallies never leave VoteLogic — not through list, one, totalsOf or onAir', async () => {
