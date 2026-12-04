@@ -4,7 +4,8 @@
 >
 > ✅ **Metered billing, load and shedding SHIPPED** (MR !773, 2026-12-03) → [energy.md](../../subsystems/energy.md):
 > the meter and its mirror (`power`, Terminus Power's app), demand response, the moving rate, arrears.
-> **Left:** durable cuts, the lineman's work orders, the regulator, the ownership fork, interior circuits.
+> **Left:** durable cuts, the lineman's work orders, the regulator, the ownership fork, interior circuits, outage
+> propagation over exit edges, gas as the second conduit commodity, the kitchen as residential demand.
 >
 > **Status: PARTIAL** — local Ohm's-law physics shipped →
 > [electricity.md](../../subsystems/electricity.md); the commodity-generic
