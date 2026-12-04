@@ -8,7 +8,7 @@
  *   - a flaw turns the note to a clank.
  */
 import '../../../../test-bootstrap';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Bell from '../Bell';
 import Metal from '../../idea/material/Metal';
 import { StuffApi } from '../../../api/stuff';
@@ -16,6 +16,17 @@ import { MixinApi } from '../../../api/mixin';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { Quantity } from '../../../lib/quantity';
+import { PerceptionApi } from '../../../api/perception';
+import { ContainmentApi } from '../../../api/containment';
+import { SensorMixin } from '../../../lib/message/Sensor';
+import { ContainableMixin } from '../../../lib/spatial/Containable';
+import Location from '../../../lib/place/Location';
+import CartesianZone from '../../idea/place/CartesianZone';
+import { Idea } from '../../../lib/stuff/Idea';
+import { seedKernelContentStore } from '../../../lib/security/__tests__/test-setup';
+import { installV1QuantityTagTables } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { buildAllModalities } from '../../../lib/perception/modalities/__tests__/test-helpers';
+import type { MessageFrame } from '@saxonberg/types';
 
 const BRONZE = '/stuff/idea/material/_bell/bronze';
 const PEWTER = '/stuff/idea/material/_bell/pewter';
@@ -87,5 +98,59 @@ describe('a bell (ceramics S19)', () => {
     const s = cracked.ringSound();
     expect(s.rings).toBe(false);
     expect(s.description).toMatch(/clank/);
+  });
+});
+
+/* ── a bell on a landing (thing-rows W7: the ferry bells are `Bell`s) ── */
+
+class Ear extends SensorMixin(ContainableMixin(Idea)) {
+  public received: MessageFrame[] = [];
+  protected override handleMessage(frame: unknown): void {
+    this.received.push(frame as MessageFrame);
+  }
+}
+
+describe('a bell rung on a landing', () => {
+  beforeEach(() => {
+    seedKernelContentStore();
+    installV1QuantityMarshallers();
+    installV1QuantityTagTables();
+    buildAllModalities();
+    metal(BRONZE, 8800, 250);
+    vi.spyOn(PerceptionApi, 'canPerceive').mockReturnValue(true);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  it('⭐ is heard across the water from its direction, and beside it as a bell in the air', async () => {
+    const zone = makeStuff(() => new CartesianZone());
+    zone.setCellSize(1);
+    const near = makeStuff(() => new Location());
+    const far = makeStuff(() => new Location());
+    zone.addLocation(near, 0, 0, 0);
+    zone.addLocation(far, 0, 1, 0);
+    // The ferry's crossing is a way between the two landings.
+    await near.addBidirectionalExit(far, 'north');
+    const b = bell(BRONZE, 12); // the ferry bell's twelve kilos of bronze
+    ContainmentApi.move(b, near);
+    const beside = makeStuff(() => new Ear());
+    ContainmentApi.move(beside, near);
+    const across = makeStuff(() => new Ear());
+    ContainmentApi.move(across, far);
+
+    expect(b.ringBy(b).facts.signal).toBe(true);
+
+    // Beside it: the bell's own note, hanging in the air — nothing about
+    // "nowhere you can place" (that is the water's, diving's signal bell).
+    expect(beside.received).toHaveLength(1);
+    expect(beside.received[0]!.body).toMatch(/a bell rings .* hangs in the air/i);
+    expect(beside.received[0]!.body).not.toMatch(/nowhere/);
+    // Across the water: a directional line, named by the way between them
+    // (the acoustic walk's first hop, as `Audible.test` pins it).
+    expect(across.received).toHaveLength(1);
+    expect(across.received[0]!.body).toMatch(/^From the north, a (faint|distant) bell/);
+    expect(across.received[0]!.body).toMatch(/bell/);
   });
 });

@@ -24,11 +24,25 @@ const TAILORING = join(here, "..", "..", "content", "trade", "tailoring");
 // The shop's PREMISES sit in the city since the economic bootstrap (D6).
 const SHOP = join(here, "..", "..", "..", "terminus", "content", "world", "terminus", "mayfield-row", "tailor", "place", "shop.yaml");
 
+// The commons' garment kinds a shipped row may extend (thing-rows W7).
+const KINDS = join(here, "..", "..", "..", "generic-objects", "content", "stuff", "thing");
+
+type Doc = { class?: string; extends?: string; data?: Record<string, unknown> };
+
+/** A row as it resolves: its kind's class and lines, then its own. */
+function resolved(doc: Doc): { class?: string; data: Record<string, unknown> } {
+  if (!doc.extends) return { class: doc.class, data: doc.data ?? {} };
+  const kind = doc.extends.replace(/^\/stuff\/thing\//, "");
+  const parent = resolved(YAML.parse(readFileSync(join(KINDS, `${kind}.yaml`), "utf-8")) as Doc);
+  return { class: doc.class ?? parent.class, data: { ...parent.data, ...(doc.data ?? {}) } };
+}
+
 function row(kind: string, name: string): Record<string, unknown> {
   const doc = YAML.parse(
     readFileSync(join(TAILORING, kind, `${name}.yaml`), "utf-8"),
-  ) as { class?: string; data?: Record<string, unknown> };
-  return { __class: doc.class, ...(doc.data ?? {}) };
+  ) as Doc;
+  const r = resolved(doc);
+  return { __class: r.class, ...r.data };
 }
 
 describe("⭐⭐ the measurement book", () => {

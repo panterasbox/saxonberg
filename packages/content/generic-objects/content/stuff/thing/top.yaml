@@ -1,0 +1,14 @@
+# ⭐ The TOP kind — a garment worn on the body and arms: a shirt, a jumper, a
+# jacket, a hauberk (thing-rows W7).
+#
+# ABSTRACT: a kind, not a thing — every top row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the one line the family shares: where on a biped it is worn
+# (its slot claims). What it does NOT state: a material, a make, pockets or
+# words — each row's own.
+abstract: true
+class: /platform/thing/equipment/Garment
+data:
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": [torso, arms]

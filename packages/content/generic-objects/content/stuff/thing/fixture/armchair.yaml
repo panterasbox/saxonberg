@@ -8,7 +8,7 @@
 #
 # Modest `restQuality`: the third instance of one pattern (a bed is high, a
 # tub is warm, a chair is a chair).
-class: /platform/thing/Furniture
+extends: /stuff/thing/seat
 data:
   shortDescription: worn armchair
   keywords: [armchair, chair, seat, worn]
@@ -16,12 +16,6 @@ data:
     A deep armchair with sagging springs and a blanket over one arm, the upholstery rubbed shiny where hands have rested.
   restQuality: 1.2
   mass: 35
-  staticSlots:
-    - name: 'sit:1'
-      accepts: SlottableMixin
-      capacity: 1
-      postures: [sit]
-      userFacingDetail: seat
   details:
     seat:
       keywords: [seat, cushion, upholstery]

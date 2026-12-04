@@ -496,7 +496,7 @@ but could not lie IN, which stopped being harmless once sleep-as-logout
 shipped — the dorm is the residence every player currently has, and a
 mechanic nobody can reach is not shipped.
 
-`Bed` is now `Postured → Slotted → Placing → Detailed → Thing`.
+The bed is a `Furniture` row now (thing-rows W7 folded Duncan Hall's `Bed` class into it): `Postured → Slotted → Placing` under `Soilable`, `Assembled`, `Crafted` and `Durable`; its slot and blankets are the `bed` kind's, and it states `fixedInPlace: false`. The desk is a `Fitting` (fixed in place).
 `Placing` is **kept, not replaced**: the two are orthogonal — `Placing`
 is what rests ON the bed, the posture slot is who rests IN it. The seed
 authors a `lie:1` slot and `restQuality: 1.5`, deliberately the **bottom

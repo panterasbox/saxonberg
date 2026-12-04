@@ -2,7 +2,7 @@
 # `stonefist` working (an item is a new trigger, never a new mechanism);
 # `zap` spends the maker's stored labour, so it delivers a blunt blow a
 # person who never trained could not throw.
-class: /system/arcana/thing/Wand
+extends: /stuff/thing/wand
 data:
   shortDescription: squat granite-capped rod
   keywords: [wand, rod, granite, stonefist]
@@ -10,15 +10,7 @@ data:
     A short, heavy rod capped with a knuckle of grey granite. It sits in
     the hand like a thing that wants to be swung.
   carriedSpellPath: /stuff/idea/magic/Spell/stonefist
-  makerId: /obj/npc/practicum/artificer
-  deliveryEfficiency: 1.4
-  capacityTau: 900
   censusKey: wand
   materialTags: [stone, wood]
-  regionTarget: 2
   descriptorClass: wand
   identifiedName: a wand of stonefist
-  selfIdentifying: true
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
-  blessingOdds: { cursed: 3, uncursed: 95, blessed: 2 }

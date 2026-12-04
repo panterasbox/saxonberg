@@ -209,6 +209,8 @@ function seedDomain(): void {
     '/platform/thing/sandbox/wardrobe',
     `${PLATFORM}platform/thing/sandbox/wardrobe.yaml`,
   );
+  // ⭐ The bed kind the dorm bed extends (thing-rows W7).
+  addSeed('/stuff/thing/bed', `${OBJECTS}stuff/thing/bed.yaml`);
   for (const f of ['bed', 'desk', 'footlocker', 'tap']) {
     addSeed(
       `/world/terminus/eternal/duncan-hall/thing/${f}`,
@@ -228,6 +230,8 @@ function seedDomain(): void {
   addSeed('/stuff/thing/fixture/iron-run', `${OBJECTS}stuff/thing/fixture/iron-run.yaml`);
   // ⭐ The winter coat the footlocker is born with (the climate build, D18).
   addSeed('/stuff/thing/clothes/greatcoat', `${OBJECTS}stuff/thing/clothes/greatcoat.yaml`);
+  // …and the `long-coat` kind it extends (thing-rows W7).
+  addSeed('/stuff/thing/long-coat', `${OBJECTS}stuff/thing/long-coat.yaml`);
   // …and its fabric form, which the real world's catalogue registers.
   rememberFabric({ key: 'felted', layerBand: 1, loft: 0.6, weaveDensity: 0.9, drape: 0.3 });
   // ⭐ …and the `sack` kind it extends (thing-rows W4).

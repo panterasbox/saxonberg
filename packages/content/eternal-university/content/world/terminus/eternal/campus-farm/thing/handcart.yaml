@@ -1,6 +1,8 @@
 # The MARKET slot for the farm archetype. ⚠ A farm that cannot sell is a
 # garden — which is why 'a way to market' is a need and not a nicety.
-class: /platform/thing/Good
+# ⭐ A `Cart` (thing-rows W7): a draft animal can be hitched to it and a load
+# put in it. Loose, as it always was (D8).
+class: /platform/thing/Cart
 data:
   shortDescription: handcart
   keywords: [cart, handcart]

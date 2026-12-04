@@ -36,7 +36,7 @@ import SpellCatalogue from '../../../platform/idea/SpellCatalogue';
 import Spell from '../../../platform/idea/magic/Spell';
 import Scroll from '../../../../../../content/arcana/src/thing/Scroll';
 import Wand from '../../../../../../content/arcana/src/thing/Wand';
-import Signpost from '../../../platform/thing/Signpost';
+import Signboard from '../../../platform/thing/Signboard';
 import { SlottedMixin } from '../../slot/Slotted';
 import { SlottableMixin } from '../../slot/Slottable';
 import { BlessableMixin } from '../Blessable';
@@ -307,7 +307,7 @@ describe('remove-curse — control·arcana over an item', () => {
     // displace, so it does not carry the field. Refusing is honest and
     // leaks nothing: being un-blessable is a fact about the CLASS, which
     // anybody can see.
-    const rock = makeStuff(() => new Signpost());
+    const rock = makeStuff(() => new Signboard());
     stampTemplatePathForTest(rock, `/obj/test/rc-sign-${seq++}`);
     ContainmentApi.move(rock, room);
     expect(MixinApi.isBlessable(rock)).toBe(false);
@@ -374,7 +374,7 @@ describe('blessed means EFFICIENT, not BENEVOLENT', () => {
     // guessed at, because nobody has said what it would mean.
     expect(MixinApi.isBlessable(makeWand('uncursed'))).toBe(true);
     expect(MixinApi.isBlessable(makeScroll('firebolt'))).toBe(true);
-    const sign = makeStuff(() => new Signpost());
+    const sign = makeStuff(() => new Signboard());
     expect(MixinApi.isBlessable(sign)).toBe(false);
   });
 });

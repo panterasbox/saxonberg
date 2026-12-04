@@ -1261,7 +1261,7 @@ independent:
 
 Braille is what proves they are two: touch-only *and* its own system,
 where raised common letters are the same physical make in the ordinary
-system. Under one field those are indistinguishable. `obj/Signpost` +
+system. Under one field those are indistinguishable. `platform/thing/Signboard` +
 `generic-objects/content/stuff/thing/items/dotted-slate.yaml` are the worked A/B against the
 equally-embossed `scroll-of-remove-curse`.
 

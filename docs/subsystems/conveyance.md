@@ -232,7 +232,7 @@ narrowings, zero affordance statics): put it on `Actor` and the binder
 accepts `hitch cart to canary`, moving the refusal from an honest arg
 gate to breakaway physics on a hill.
 
-The cart side is `Handcart = HaulableMixin(Vessel)` (`lib/equipment/`).
+The cart side is the kernel `Cart` (`platform/thing/Cart`, `Haulable(Postured(Slotted(Sealable(Vessel))))`); transport's `HaulageRig` extends it (thing-rows W7), so a wagon is a cart the road and a bulk hold were added to.
 
 ⚠ Draft beasts used **`HaulingCreature`** =
 `MountableMixin(PostRegistration(Character))` — *"a rideable creature

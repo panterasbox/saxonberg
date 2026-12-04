@@ -1,15 +1,9 @@
 # A bar stool — the seating the `hospitality` archetype counts (a Chair with
 # one `sit` slot).
-class: /platform/thing/Furniture
+extends: /stuff/thing/seat
 data:
   shortDescription: bar stool
   keywords: [stool, seat, bar-stool, bar]
   longDescription: A tall stool with a worn leather seat, shaped by whoever sits there most.
   restQuality: 0.8
   mass: 6
-  staticSlots:
-    - name: 'sit:1'
-      accepts: SlottableMixin
-      capacity: 1
-      postures: [sit]
-      userFacingDetail: seat

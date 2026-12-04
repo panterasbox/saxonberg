@@ -53,7 +53,6 @@ data:
     A finger-length rod of pale ash, banded at the grip with tarnished
     brass. Held still, it is faintly warm.
   carriedSpellPath: /stuff/idea/magic/Spell/firebolt
-  makerId: /obj/npc/practicum/artificer
   deliveryEfficiency: 1.4
   capacityTau: 900
   censusKey: wand

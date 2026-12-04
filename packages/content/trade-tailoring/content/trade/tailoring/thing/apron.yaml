@@ -10,14 +10,12 @@
 # ⚠ It authors NO `clo`. Insulation derives from the material's
 # conductivity, the form's loft and the mass over the area covered — an
 # authored number would silently override the whole thermal model.
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/apron
 data:
   shortDescription: coarse work apron
   keywords: [apron, pinny, work, coarse]
   longDescription: |
     Sackcloth, cut wide, tied twice. It is not meant to look like anything — it is meant to be the thing that gets ruined instead of your shirt.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, legs]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /trade/textiles/fabrics/sackcloth
   mass: 0.6

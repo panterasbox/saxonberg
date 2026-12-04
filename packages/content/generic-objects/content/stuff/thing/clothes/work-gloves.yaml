@@ -7,15 +7,13 @@
 # ⚠ They cost you dexterity in reality and nothing here models that yet —
 # the seam, when somebody wants it, is the covering stack's own encumbrance
 # axis rather than anything in this trade.
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/handwear
 data:
   shortDescription: pair of work gloves
   keywords: [gloves, "work gloves", gauntlets]
   longDescription: >
     Long leather gloves with canvas cuffs that come up past the wrist,
     stiff across the knuckles and shiny where they have been gripped.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [hands]
   _materialPath: /stuff/idea/material/organic/leather
   # ⭐ `hide` — the kernel covering form for leather, and the honest one:
   # what stops a sting is the thickness of the skin, not a weave.

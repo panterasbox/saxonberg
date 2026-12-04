@@ -1,0 +1,10 @@
+# A clean bandage — the first-aid dressing every tin and cabinet keeps
+# (`Bandage`, a dressing). `treat` and `set` spend one to dress a wound,
+# so a supply RUNS OUT: the lounge bar keeps two behind the rail, and the
+# infirmary three for Aldis's `nurses` brain (thing-rows W7 — the four
+# identical bandage rows became this one).
+class: /platform/thing/Bandage
+data:
+  shortDescription: clean bandage
+  keywords: [bandage, clean, dressing, linen]
+  longDescription: A roll of clean linen, enough to dress a wound once.

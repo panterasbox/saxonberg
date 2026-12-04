@@ -20,8 +20,7 @@
  * rest find it as anywhere.
  */
 
-import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import { HazardMixin } from '@saxonberg/server/mud/lib/hazard/Hazard';
+import Hazard from '@saxonberg/server/mud/platform/thing/Hazard';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -30,7 +29,7 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 /** How a body meets what is ahead of it in the water. */
 export type RiverApproach = 'head-first' | 'feet-first' | 'passive';
 
-export default class RiverHazard extends HazardMixin(Good) {
+export default class RiverHazard extends Hazard {
   static fieldMeta: FieldMeta = {
     hazardKind: { persistent: true, authorable: true },
     side: { persistent: true, authorable: true },

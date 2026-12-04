@@ -230,8 +230,8 @@ the ice crossing type the warrens and the catalogue. The water reaches the
 boat through **`SmallCraftMixin`** (freeboard, capsize, her kedge, her
 anchor, her sail — also what the kernel's `course` and `anchor` ask), a
 bow line through **`TetherEndMixin`** (the kernel `LineEnd` — the bow line is a `Rope` since cordage; it was the *painter* until paint gave that word to the house painter), and a bell
-through **`RingableMixin`** (diving's `SignalBell` and the kernel's cast
-`Bell`, what the ferryman listens for; each also composes `AudibleMixin`,
+through **`RingableMixin`** (the kernel's `Bell` — the ferry bells, since
+thing-rows W7 — and diving's `SignalBell` over it, what the ferryman listens for; it also composes `AudibleMixin`,
 so `ring` sounds it from the bell itself — review R2-D4). The ford and the ferry read the river through `LineFrame`.
 
 ## Ships on a river
@@ -282,8 +282,8 @@ shift, or you) holds her bow upstream at the angle their `navigation`
 decides; a hand who knows lands at the far landing, one who does not lands
 downstream with the ferry. A **cable ferry** (`tethered:` a `FerryCable`)
 is driven by the current itself and never drifts. The ferryman's `ferries`
-brain answers the bell on the far landing (a `SignalBell` remembers when it
-was rung) and refuses at high water with a shout. Nesbit's ferry crosses
+brain answers the bell on the far landing (a `Bell` remembers when it
+was rung; it rings in the air, from where it hangs) and refuses at high water with a shout. Nesbit's ferry crosses
 the Kestrel below the confluence.
 
 ⭐ **To a timetable** (W12): a crossing may name a `service` — a

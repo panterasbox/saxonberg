@@ -1,12 +1,10 @@
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/top
 data:
   shortDescription: plain student shirt
   keywords: [shirt, plain, student]
   longDescription: >
     An unassuming everyday shirt, soft from washing. It says nothing in
     particular about you — which is rather the point of starting over.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   # Plain linen, soft from washing — the shirt against the skin, which is what linen has always been.
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven

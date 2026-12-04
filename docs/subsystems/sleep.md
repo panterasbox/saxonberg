@@ -148,7 +148,7 @@ The game-seconds slept across a reconcile sweat the innermost layer at the
 trunk (`soilBodyPart(trunk, SWEAT, …, 'inner')`, the producer `exert` uses)
 at `sleep.sweatLoadPerH` 0.02 (doubled in a sweating regime), and `sleep.bedShare` 0.7 of it onto a bed
 that keeps dirt. One night marks a clean shirt and about four unwashed
-nights soil a bed (pinned against `SOIL_DEFAULTS`). The dorm `Bed` composes
+nights soil a bed (pinned against `SOIL_DEFAULTS`). The dorm bed (a `Furniture` row since thing-rows W7) composes
 `SoilableMixin` for it. A nightshirt worn to bed takes it, and the packed
 shirt stays clean.
 

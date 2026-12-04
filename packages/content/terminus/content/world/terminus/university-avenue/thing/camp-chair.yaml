@@ -4,18 +4,13 @@
 # It really seats — it's the relief's, and Gus never uses it (behavior, not a
 # dead prop). The someday, in aluminum and canvas.
 class: /platform/thing/FoldingFurniture
+extends: /stuff/thing/seat
 data:
   shortDescription: folding camp chair
   keywords: [chair, folding, camp]
   folded: false
   longDescription: |
     A folding camp chair of aluminum tube and faded canvas, set up clean and angled just so beside the post — the relief's, kept ready. Nobody sits in it. It waits there for the someday relief, dusted and empty, the seat forever spoken for.
-  staticSlots:
-    - name: 'sit:1'
-      accepts: SlottableMixin
-      capacity: 1
-      postures: [sit]
-      userFacingDetail: seat
   details:
     seat:
       keywords: [seat, canvas, sling]

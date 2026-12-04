@@ -9,7 +9,7 @@
 # the derivation models no air trapped between layers); the figure is
 # pinned in `Slotted.covering.test.ts` and the under-read is the textiles
 # trade's to correct, not this coat's to inflate.
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/long-coat
 data:
   shortDescription: heavy wool greatcoat
   keywords: [greatcoat, coat, wool, heavy]
@@ -17,8 +17,6 @@ data:
     A heavy greatcoat of boiled grey wool that comes down past the knee,
     with a deep collar that turns up against the wind and horn buttons the
     size of coins. It weighs about what a winter weighs.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, arms, legs]
   _materialPath: /stuff/idea/material/textile/wool
   constructionForm: /platform/fabrics/felted
   mass: 3.5

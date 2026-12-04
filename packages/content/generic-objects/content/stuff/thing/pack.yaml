@@ -1,0 +1,15 @@
+# ⭐ The PACK kind — a bag worn on the back that things hang from and go in:
+# a rucksack, a frame pack, a daypack (thing-rows W7).
+#
+# ABSTRACT: a kind, not a thing — every pack row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states the two lines the family shares: it is worn on a biped's back,
+# and things hang FROM it (a bedroll, a pan). What it does NOT state: a
+# size, a material, pockets or words.
+abstract: true
+class: /platform/thing/equipment/Pack
+data:
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": [back]
+  placements: [/platform/placements/from]

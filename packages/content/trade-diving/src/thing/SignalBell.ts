@@ -10,19 +10,20 @@
  * a jug to hear a crack and striking a bell to be heard are the same act.
  */
 
-import Good from '@saxonberg/server/mud/platform/thing/Good';
-import { RingableMixin } from '@saxonberg/server/mud/lib/perception/Ringable';
-import { AudibleMixin } from '@saxonberg/server/mud/lib/perception/Audible';
+import Bell from '@saxonberg/server/mud/platform/thing/Bell';
 import type { RingSound } from '@saxonberg/server/mud/lib/material/Integrity';
 
 /** A struck bell carries like a shout, and further in water. */
 const BELL_DB = 95;
 
 /**
- * ⭐ Ringable (river W16): a ferryman across the water knows it rang — what
- * a bell on a landing post is FOR — without importing this mod.
+ * ⭐ A kernel `Bell` (thing-rows W7) that keeps only how it sounds: the
+ * note, the mass and the flaw are the bell's; that nobody can place it is
+ * the water's. A ferry bell on a landing is a plain `Bell` — it rings in the
+ * air. This class is the stand-in until the senses slate makes a sound's
+ * direction the MEDIUM's, when it folds into `Bell`.
  */
-export default class SignalBell extends RingableMixin(AudibleMixin(Good)) {
+export default class SignalBell extends Bell {
   /**
    * @hook ⭐ Struck, it rings loud — and what everybody else hears is the
    * bell, never the hand: under the water the medium carries it to the

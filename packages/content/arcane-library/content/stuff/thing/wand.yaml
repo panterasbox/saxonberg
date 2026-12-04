@@ -1,0 +1,28 @@
+# ⭐ The WAND kind — a charged rod that fires the spell it carries
+# (thing-rows W7).
+#
+# ABSTRACT: a kind, not a thing — every wand row extends it and nothing
+# clones it (lint:instanceable invariants 17 and 18).
+#
+# It states what the family shares: you hold a wand in the hand (a slot
+# claim, so a curse has something to stick to); the maker's delivery
+# efficiency and its charge capacity in τ (1.4 and 900 — about 45 firings
+# of a twenty-point spell from full); its baseline count in a region (2);
+# that firing it once tells you what it is; and its generation odds —
+# weights, cursed rare and blessed rarer (a zone's own `blessingOdds`
+# overrides them wholesale; calibrate at launch, D21). A wand that differs
+# states its own value.
+#
+# What it does NOT state: the spell, the words, the materials or the
+# identified name — each wand's own. It lives beside the wands it
+# parents, in the pack whose class it names (`lint:pack-extends`).
+abstract: true
+class: /system/arcana/thing/Wand
+data:
+  deliveryEfficiency: 1.4
+  capacityTau: 900
+  regionTarget: 2
+  selfIdentifying: true
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": ["hand:right"]
+  blessingOdds: { cursed: 3, uncursed: 95, blessed: 2 }

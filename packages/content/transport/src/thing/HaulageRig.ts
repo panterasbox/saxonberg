@@ -29,13 +29,9 @@
  * is needed here for that (logistics D3).
  */
 
-import { Vessel } from '@saxonberg/server/mud/lib/stuff/Vessel';
-import { HaulableMixin } from '@saxonberg/server/mud/lib/slot/Haulable';
+import Cart from '@saxonberg/server/mud/platform/thing/Cart';
 import { VehicularMixin } from '../lib/Vehicular';
 import { BulkableMixin } from '@saxonberg/server/mud/lib/bulk/Bulkable';
-import { SealableMixin } from '@saxonberg/server/mud/lib/spatial/Sealable';
-import { SlottedMixin } from '@saxonberg/server/mud/lib/slot/Slotted';
-import { PosturedMixin } from '@saxonberg/server/mud/lib/slot/Postured';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import {
@@ -46,31 +42,13 @@ import type { CompetenceBandName } from '@saxonberg/server/mud/lib/advancement/C
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { VetoResult } from '@saxonberg/server/mud/lib/errors';
 
-// ⭐ Size and carrying W6: `Postured(Slotted(…))` — riding in a cart is
-// SITTING in it (D38: the row's `bed` slot, `postures: [sit, lie]`); and
-// `Sealable` — a tarpaulin drawn over the load closes its top and hides
-// what is in it (D24/D27). Starts OPEN; closes only under a cover lying in
-// it (`Haulable.coverFor`).
-const HaulageRigBase = VehicularMixin(
-  BulkableMixin(
-    HaulableMixin(PosturedMixin(SlottedMixin(SealableMixin(Vessel)))),
-  ),
-);
+// ⭐ A `Cart` an animal draws (thing-rows W7): everything a cart is — hitched
+// and hauled, ridden SITTING in its bed (D38), closed under a tarpaulin and
+// open otherwise (D24/D27) — is the kernel's `Cart`. The rig adds the road
+// (`Vehicular`), a bulk hold, and what it takes to handle it.
+const HaulageRigBase = VehicularMixin(BulkableMixin(Cart));
 
 export default class HaulageRig extends HaulageRigBase {
-  constructor() {
-    super();
-    this.setOpen(true);
-  }
-
-  /** A rig closes under a tarpaulin, and a tarp drapes over what stands up. */
-  public override canClose(_by: Stuff): VetoResult {
-    if (this.coverFor() !== null) return { ok: true };
-    return {
-      ok: false,
-      reason: `There is nothing to draw over ${this.getPresentation()} — put a tarpaulin in it first.`,
-    };
-  }
 
   static fieldMeta: FieldMeta = {
     requiredDiscipline: { persistent: true, authorable: true },

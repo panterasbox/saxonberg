@@ -32,12 +32,19 @@ function* yamlFiles(dir: string): Generator<string> {
   }
 }
 
-interface Row { class?: string; data?: Record<string, unknown> }
+interface Row { class?: string; extends?: string; abstract?: boolean; data?: Record<string, unknown> }
 
 describe('the arcane library — every row installs', () => {
   const rows = [...yamlFiles(CONTENT)].map((f) => ({ file: f, row: YAML.parse(readFileSync(f, 'utf-8')) as Row }));
 
-  it('ships forty-six rows: 22 spells, 3 loci, 18 items, 3 draughts', () => {
+  /** A row's class, or its parent's when it extends one in this pack (the wand kind). */
+  const classOf = (row: Row): string | undefined => {
+    if (row.class) return row.class;
+    const parent = rows.find((r) => r.file.endsWith(`${row.extends}.yaml`));
+    return parent ? classOf(parent.row) : undefined;
+  };
+
+  it('ships forty-seven rows: 22 spells, 3 loci, 18 items, 3 draughts and the wand kind', () => {
     // 31 → 36: frost (injury) + the four magic-expression workings
     // (stonefist, stone-lance, windrazor, acid-splash) took the spell
     // count from 13 to 18. 36 → 40: a wand for each of those four
@@ -50,22 +57,26 @@ describe('the arcane library — every row installs', () => {
     // ⭐ 43 → 46: the underwater build's two held workings — `breathe-water`
     // and `keep-warm`, paid for by the caster while held — and a wand of
     // glowlight, the light a diver can raise where no spoken cast carries.
-    expect(rows).toHaveLength(46);
+    // ⭐ 46 → 47: the WAND kind (thing-rows W7), the abstract row six of
+    // the seven wands extend — a kind, not a thing.
+    expect(rows).toHaveLength(47);
+    expect(rows.filter((r) => r.row.abstract === true)).toHaveLength(1);
   });
 
   it('every class resolves — the loci into this pack, the item classes into arcana, the rest into the kernel', async () => {
     for (const { file, row } of rows) {
-      expect(row.class, file).toBeTruthy();
-      const res = StuffApi.resolveClassFile(row.class!);
-      if (row.class!.startsWith('/arcane-library/')) {
+      const cls = classOf(row);
+      expect(cls, file).toBeTruthy();
+      const res = StuffApi.resolveClassFile(cls!);
+      if (cls!.startsWith('/arcane-library/')) {
         expect(res.origin, file).toMatchObject({ root: '/arcane-library' });
         expect(res.file.startsWith(SRC), file).toBe(true);
-      } else if (row.class!.startsWith('/system/arcana/')) {
+      } else if (cls!.startsWith('/system/arcana/')) {
         expect(res.origin, file).toMatchObject({ root: '/system/arcana' });
       } else {
         expect(res.origin, file).toBe('kernel');
       }
-      await expect(StuffApi.loadClassByPath(row.class!), file).resolves.toBeTruthy();
+      await expect(StuffApi.loadClassByPath(cls!), file).resolves.toBeTruthy();
     }
   });
 

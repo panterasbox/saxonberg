@@ -2,21 +2,13 @@
 # night in one: `lie bed`, `sleep`, a sign-out, a return. The shipped bed's
 # numbers (restQuality 2.0, warmth 5) on the kernel's `Chair`, which keeps
 # dirt — so a night's sweat lands on it. ⚠ TEST-ONLY.
-class: /platform/thing/Furniture
+extends: /stuff/thing/bed
 data:
   shortDescription: bed
   keywords: [bed, mattress, bedding]
   longDescription: A plain bed with a deep mattress and heavy blankets.
   restQuality: 2.0
-  # The shipped bed's quilt (sleep D9; see stuff/thing/fixture/bed).
-  warmth: 12
   mass: 80
-  staticSlots:
-    - name: 'lie:1'
-      accepts: SlottableMixin
-      capacity: 1
-      postures: [lie, sit]
-      userFacingDetail: mattress
   details:
     mattress:
       keywords: [mattress, blanket, blankets]

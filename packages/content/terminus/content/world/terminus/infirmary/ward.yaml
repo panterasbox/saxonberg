@@ -80,9 +80,7 @@ data:
     - /trade/cooking/thing/cook-pot
     # The clinic's dressing supply — real bandages the nurse's brain dresses
     # wounds with, and that RUN OUT (each is spent by one dressing).
-    - /world/terminus/infirmary/thing/bandage-1
-    - /world/terminus/infirmary/thing/bandage-2
-    - /world/terminus/infirmary/thing/bandage-3
+    - { template: /stuff/thing/bandage, count: 3 }
     # ⭐ The clinical-medicine kit (blood + operations + drugs): the
     # syringe backs bleed/transfuse/test, the suture kit backs suture, the
     # pad backs prescribe, the bags hold blood + saline, and a vial of

@@ -44,6 +44,14 @@ const read = (name: string): Seed =>
     readFileSync(ROW[name] ? join(CONTENT, ROW[name]) : join(SEEDS, name), "utf8"),
   ) as Seed;
 
+/** A generic-objects row with its commons kind folded in (the bed and seat kinds, thing-rows W7). */
+const resolved = (name: string): Seed => {
+  const row = read(name);
+  if (!row.extends) return row;
+  const parent = resolved(`${row.extends.replace(/^\/stuff\//, "stuff/")}.yaml`);
+  return { class: row.class ?? parent.class, data: { ...parent.data, ...row.data } };
+};
+
 const ARCHETYPES = ["bedroom", "kitchen", "bathroom", "living"] as const;
 
 describe("the four archetypes are template rows over ONE class (D6)", () => {
@@ -149,7 +157,7 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
 
 describe("the bedroom — FUNCTION (D10)", () => {
   it("seeds a bed that is lieable and better than the floor", () => {
-    const bed = read("stuff/thing/fixture/bed.yaml");
+    const bed = resolved("stuff/thing/fixture/bed.yaml");
     const slots = bed.data?.staticSlots as Array<{ postures?: string[] }>;
     expect(slots?.[0]?.postures).toContain("lie");
     // Authored constant, not derived — the aggregation from bedding
@@ -284,7 +292,7 @@ describe("the living room — AUDIENCE (D16)", () => {
   });
 
   it("seating is a good you BUY, not a fitted built-in", () => {
-    const chair = read("stuff/thing/fixture/armchair.yaml");
+    const chair = resolved("stuff/thing/fixture/armchair.yaml");
     expect(chair.class).toBe("/platform/thing/Furniture");
     // ...and it is in no archetype's populates.
     for (const name of ARCHETYPES) {

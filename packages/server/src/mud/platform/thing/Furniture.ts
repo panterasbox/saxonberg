@@ -1,5 +1,6 @@
 /**
- * Furniture — a sittable seat. Its collapsible variant is {@link FoldingFurniture}
+ * Furniture — something a body rests on: a stool, a chair, a bed, a cot.
+ * Its collapsible variant is {@link FoldingFurniture}
  * (its own file, so seeds can resolve it by path as `/platform/thing/FoldingFurniture`).
  *
  * `Furniture` composition: `Postured` (it offers a posture-bearing `sit`
@@ -13,6 +14,11 @@
  * armchair is a pegged frame and a stitched cushion, a stool is one piece,
  * and it rests you as well as its WORST part does — which, for a thing of
  * one piece, is unchanged. (`AssembledChair` folded in 2026-10-17.)
+ *
+ * ⭐ `Placing` (thing-rows W7): things rest on furniture as well as bodies —
+ * `put cup on stool`. A row that names no placements offers its default
+ * surface (`on`). A bed and a seat are one class; the difference is the
+ * row's slot (`sit:1` or `lie:1`) — Duncan Hall's `Bed` folded in here.
  */
 
 import Good from '../../lib/stuff/Good';
@@ -22,6 +28,7 @@ import { DurableMixin } from '../../lib/material/Durable';
 import { AssembledMixin } from '../../lib/craft/Assembled';
 import { CraftedMixin } from '../../lib/craft/Crafted';
 import { SoilableMixin } from '../../lib/cleanliness/Soilable';
+import { PlacingMixin } from '../../lib/spatial/Placing';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../../lib/config/AppSettings';
 
@@ -40,8 +47,12 @@ function seatDial(key: string, fallback: number): number {
 // ⭐ Soilable OUTERMOST (cleanliness D16): every seat and bed may be
 // filthy, and a filthy bed rests you worse — a factor that sits OUTSIDE
 // whatever structural factor the chain below it applies.
+// ⭐ Placing innermost, as Duncan Hall's `Bed` composed it: a surface under
+// the slots, so a body's slot and a cup's surface never share an override.
 const FurnitureBase = SoilableMixin(
-  AssembledMixin(CraftedMixin(DurableMixin(PosturedMixin(SlottedMixin(Good))))),
+  AssembledMixin(
+    CraftedMixin(DurableMixin(PosturedMixin(SlottedMixin(PlacingMixin(Good))))),
+  ),
 );
 
 export default class Furniture extends FurnitureBase {

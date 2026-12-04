@@ -15,7 +15,9 @@ import DormWarren from '../idea/DormWarren';
 import DormRoom from '../place/DormRoom';
 import Desk from '../thing/Desk';
 import Chest from '@saxonberg/server/mud/platform/thing/Chest';
+import Furniture from '@saxonberg/server/mud/platform/thing/Furniture';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import { PersistableApi } from '@saxonberg/server/mud/api/persistable';
 import ProvisionController from '../idea/cmd/ProvisionController';
 import UnprovisionController from '../idea/cmd/UnprovisionController';
 import { ChattelApi } from '@saxonberg/server/mud/api/chattel';
@@ -148,8 +150,10 @@ function seedDomain(): void {
   });
   add(STOREROOM, '/platform/thing/Locker', { shortDescription: 'storeroom cage' });
   add(CUP, '/platform/thing/Good', { shortDescription: 'tin cup', keywords: ['cup'] });
-  add(FIXTURES[0]!, '/world/terminus/eternal/duncan-hall/thing/Bed', {
+  add(FIXTURES[0]!, '/platform/thing/Furniture', {
     shortDescription: 'a narrow bed',
+    fixedInPlace: false,
+    staticSlots: [{ name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie', 'sit'] }],
   });
   add(FIXTURES[1]!, '/world/terminus/eternal/duncan-hall/thing/Desk', {
     shortDescription: 'a plain desk',
@@ -705,5 +709,51 @@ describe('a dorm room captured before thing-rows restores under the new rows (D4
     expect(inside.some((c) => c.getTemplatePath() === CUP)).toBe(true);
     // …once: what it was born with is restored, not staged a second time.
     expect(inside.filter((c) => c.getTemplatePath() === CUP)).toHaveLength(1);
+  });
+
+  // ⭐ The bed was Duncan Hall's `Bed` — `Soilable(Postured(Slotted(Placing(
+  // Good))))` — and is a `Furniture` row now, which composes all four and
+  // adds `Assembled`, `Crafted` and `Durable`. The desk was
+  // `PlacingMixin(Good)` and is a `Fitting` now: the same composition. A room
+  // captured under the old shapes comes back with the bed's night still on
+  // it, still loose, and the desk with what was set on it.
+  it('the bed comes back Furniture with its dirt, the desk a fitting with its cup on it', async () => {
+    const k1 = seedUnit(1, 1);
+    await bootRegistries();
+    const w = await warren();
+    await w.refreshProvisioned();
+    const room = await w.admit(k1);
+    const at = (path: string) => (c: Stuff): boolean => c.getTemplatePath() === path;
+    const bed = room.getContents().find(at(FIXTURES[0]!))!;
+    const desk = room.getContents().find(at(FIXTURES[1]!))!;
+    if (!MixinApi.isSoilable(bed)) throw new Error('the bed keeps no dirt');
+    bed.soil('/platform/dirt/sweat', 0.5);
+    const cup = await StuffApi.clone<Stuff & Containable>(CUP);
+    ContainmentApi.move(cup, desk as unknown as Stuff & Container);
+    expect(cup.getPlacement()?.host).toBe(desk);
+    await PersistableApi.capture(room); // under its own key, `<unit>/room`
+    await w.dropUnit(k1);
+
+    // Rewrite the captured bed as the old class wrote it: none of the three
+    // mixins Duncan Hall's `Bed` did not compose.
+    const rec = snapshots().find((s) => s.owner === `${k1}/room`)! as {
+      state: { ContainerMixin: { contents: { templatePath: string; state: Record<string, unknown> }[] } };
+    };
+    const capturedBed = rec.state.ContainerMixin.contents.find((c) => c.templatePath === FIXTURES[0])!;
+    expect(capturedBed).toBeDefined();
+    for (const added of ['AssembledMixin', 'CraftedMixin', 'DurableMixin']) delete capturedBed.state[added];
+
+    const reborn = await w.admit(k1);
+    const back = reborn.getContents().find(at(FIXTURES[0]!))!;
+    expect(back).toBeInstanceOf(Furniture);
+    expect(MixinApi.isSoilable(back) && back.soilBand()).toBe('soiled');
+    expect(MixinApi.isContainable(back) && back.isFixedInPlace()).toBe(false);
+    expect(MixinApi.isSlotted(back) && back.getSlotSpec('lie:1')).toBeTruthy();
+    const backDesk = reborn.getContents().find(at(FIXTURES[1]!))!;
+    expect(backDesk).toBeInstanceOf(Desk);
+    expect(MixinApi.isContainable(backDesk) && backDesk.isFixedInPlace()).toBe(true);
+    const placed = reborn.getContents().filter(at(CUP));
+    expect(placed).toHaveLength(1);
+    expect((placed[0] as unknown as Stuff & Containable).getPlacement()?.host).toBe(backDesk);
   });
 });

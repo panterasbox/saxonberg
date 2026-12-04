@@ -57,9 +57,19 @@ function seed(relFromSeeds: string, path: string): Doc {
   // gate's door, a door). This stand-up seeds a flat store of what each
   // row AUTHORS, so it folds the class only — the parent's data would
   // need rows this store does not seed.
-  if (typeof parsed.extends === "string" && typeof parsed.class !== "string") {
+  //
+  // ⭐ A KIND's lines are folded too (thing-rows W7): a kind is abstract and
+  // states only what its family shares — the vest kind's slot claim, the
+  // seat kind's slot — so it needs no row this store lacks.
+  if (typeof parsed.extends === "string") {
+    const parentFile = ROOTS.map((r) => `${r}/${(parsed.extends as string).replace(/^\//, "")}.yaml`).find((f) => existsSync(f));
+    const parentRaw = parentFile ? (YAML.parse(readFileSync(parentFile, "utf-8")) as Record<string, unknown>) : {};
+    // (A thing kind only: the person kind's costume names rows this store lacks.)
+    const kind = parentRaw.abstract === true && parsed.extends.startsWith("/stuff/thing/");
+    if (typeof parsed.class === "string" && !kind) return { path, class: parsed.class, data: own };
     const parent = seed(`${parsed.extends.replace(/^\//, "")}.yaml`, parsed.extends);
-    return { path, class: parent.class, data: own };
+    const data = kind ? { ...parent.data, ...own } : own;
+    return { path, class: typeof parsed.class === "string" ? parsed.class : parent.class, data };
   }
   return { path, class: parsed.class as string, data: own };
 }

@@ -3,14 +3,12 @@
 # ⚠ It authors NO `clo`. Insulation derives from the material's
 # conductivity, the form's loft and the mass over the area covered — an
 # authored number would silently override the whole thermal model.
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/top
 data:
   shortDescription: plain linen shirt
   keywords: [shirt, linen, plain]
   longDescription: |
     A shirt made the way shirts are made: four panels, two sleeves, and a collar that took as long as the rest of it put together.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, arms]
   _materialPath: /stuff/idea/material/textile/linen
   constructionForm: /platform/fabrics/woven
   mass: 0.25
