@@ -92,6 +92,19 @@ mode?)` → `meta.pace`; D10), so the place's sensors are exactly who hear
 it. ⚠ A shout now wakes any sleeper, a player included; `say` does not.
 A body with no species row rouses by a person's habit (deep).
 
+⭐ **The level is what reached the sleeper, not the source's** (finalize
+audit): the cross-room walk (`Scene.toAudible`) stamps each hearer's
+frame `meta.acousticDb` with the level that ARRIVED, so a shout heard
+faint from the next room (−20 dB a hop) wakes nobody there, and a name
+said at speaking volume wakes only in its own room. A same-room `say`
+or `shout` (`toPeers`) arrives at its source level.
+
+⭐ **Made to go, a draft animal wakes first.** A standing kind dozes in
+the shafts or under a rider (D11), but nothing pulls or carries asleep:
+`DraftAnimal.beforeTraverse` — the class that owns the harness — wakes it
+(`disturbed`) before a ridden, driven or led crossing, then its balk has
+its say.
+
 Others see it: *"They are asleep."* on `look` (*"They are dozing."* for a
 standing sleeper), the person card's *Now: asleep on the bed*, and the
 room's presence line — all through one read, `Vitals.sleepWhere()`
@@ -159,7 +172,7 @@ gain is multiplied by `sleepThrottle()`: 1, `sleep.wearyRecovery` 0.75,
 
 ## How a kind sleeps — the habit
 
-`SleepHabit` (`lib/creature/SleepHabit.ts`, a value class) is read off the
+`SleepHabit` (`lib/sleep/SleepHabit.ts`, a value class) is read off the
 species row by `Species.getSleepHabit()` (null when `sleeps: false`). Its
 fields are the species' own row values, every one optional, defaulted by
 an abstract **kind** row the species `extends:` (organism-sleep D13, D21):

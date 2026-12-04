@@ -132,19 +132,16 @@ test.describe('organism sleep — the farm dog asleep at night', () => {
       // (the torch's light spread over the yard's 400 m²), and a very-dim
       // room lists nobody — see the plan's Walk record.
       const yard = await lookUntil(page, '', /yard|Shapes and edges/i, /Moss[^\n]*asleep|asleep[^\n]*Moss/i);
-      console.info(`[organism-sleep walk] yard: ${yard.slice(0, 600)}`);
       await shot('2-yard-look');
       expect.soft(yard, 'station 2 — the yard lists Moss asleep').toMatch(/Moss[^\n]*asleep|asleep[^\n]*Moss/i);
 
       // 3 · Moss herself: asleep, in the straw — and not "watching the stock".
       const moss = await lookFor(page, 'moss', /Moss|collie/i, /asleep[^\n]*straw|dozing/i);
-      console.info(`[organism-sleep walk] moss: ${moss.slice(0, 400)}`);
       expect(moss).not.toMatch(/watching the stock/i);
       await shot('3-moss-asleep');
 
       // 4 · Wake her.
-      const woke = await sayAwaiting(page, 'wake moss', /wakes|awake/i);
-      console.info(`[organism-sleep walk] wake: ${woke.slice(0, 400)}`);
+      await sayAwaiting(page, 'wake moss', /wakes|awake/i);
       await shot('4-wake-moss');
 
       // 5 · Awake now.

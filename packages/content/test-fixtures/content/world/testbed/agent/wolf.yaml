@@ -6,8 +6,8 @@
 extends: /stuff/agent/animal
 data:
   _speciesPath: /stuff/idea/species/wolf
-  shortDescription: grey wolf
+  shortDescription: gray wolf
   primaryKeyword: wolf
-  keywords: [wolf, grey]
+  keywords: [wolf, gray]
   longDescription: >-
-    A lean grey wolf with a ragged ear.
+    A lean gray wolf with a ragged ear.

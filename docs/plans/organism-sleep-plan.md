@@ -1025,3 +1025,14 @@ look 1.5 s after the wake. Station 5's fix is `366caa90b7` (see run 22). Screens
   window, the same load-sensitive miss as run 22 (load average 9–12 during the run; wall time 2109 s). A re-probe of
   step 15 alone from a fresh database timed out at 600 s before it staged anything, under a load average of 84 from
   the rest of the box — inconclusive. The move changes no person's path; step 15 is owed a run on a quiet box.
+- **The /finalize audit's fixes (2026-12-04).** (1) A cross-room sound wakes by the level that ARRIVED:
+  `Scene.toAudible` stamps each hearer's `meta.acousticDb` with its arrival, so a shout faint from the next room
+  wakes nobody there (the name wake too). (2) A pinned kept animal says which cast line it stands in for: the
+  staging walk stamps `Persistable.setCastLine(<host>/<part>)` and `Bonded.keepSelf` mints `cast:<line>#<uuid>`;
+  the line skips only on a matching pin, the pinned set read once per pass — a duplicate line, or the row cast
+  elsewhere, mints its own. ⚠ A kept animal keyed before this (a bare uuid) no longer suppresses its line.
+  (3) `DraftAnimal.beforeTraverse` wakes a dozing draught animal (`disturbed`) before it is made to cross.
+  (4) `exertExchange` scales by `ThermalRegulation.skinFactor()`, the read the sweat cap uses. (5)
+  `Species.onCreate` refuses a bout longer than the need. Also: `SleepHabit` moved to `lib/sleep/`, the hour is
+  the calendar's read, the silent catch says why (`@quiet`), and `Producing.pourTake.test` stands the condition
+  roster (a cow in a byre is placed on its rhythm and read the dormancy row).

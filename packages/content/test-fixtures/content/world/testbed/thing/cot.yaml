@@ -5,4 +5,4 @@ extends: /world/testbed/thing/bed
 data:
   shortDescription: cot
   keywords: [cot, bed]
-  longDescription: A narrow cot under a grey blanket.
+  longDescription: A narrow cot under a gray blanket.
