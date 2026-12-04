@@ -940,3 +940,44 @@ Two fixes landed first (`f13c5fdbb8`), each pinned by a unit test that fails wit
   38 s (223 s).
 - ⚠ Left as found (master's cost, not this build's): each slice's `restorePlasma` reads `bloodVolume`, which runs
   `reconcileConditions` (and `noticeGripLost`) — ~0.8 ms a slice in the unit bench, now the largest per-slice term.
+
+### Walk record
+
+**Walk 1 (fresh database, 2026-12-04, at `5f53921929`): 3 of 5 stations.** `e2e/tests/organism-sleep-walk.spec.ts`,
+never run before, against the worktree's own stack (server `:2030` with `AUTH_MODE=test SAXONBERG_TEST_WORLD=1`, vite
+`:5193`), at 00:30 game time. Stations: 1 · sneak south into the yard ✅ · 2 · the yard's `look` lists Moss asleep ❌ ·
+3 · `look moss` — asleep in the straw, not *watching the stock* ✅ · 4 · `wake moss` — *someone wakes.* ✅ · 5 · `look
+moss` again — awake ❌.
+
+Fixed on the way (each product fix pinned by a unit test that fails without it):
+- *Product — Moss slept on "a featureless plain floor" beside her own straw.* A fresh mint is reconciled before its
+  place sets it down, so D6's placement laid her on nothing, and every later bout slept on where it lay. **Decision
+  (amends D6):** a body not yet anywhere is placed once it is somewhere, and a lying kind placed asleep beds down in
+  its cover (`bedDown`, silent — still never a room line) instead of *never into a cover slot*. Where an animal is
+  asleep at an hour nobody watched is where its kind sleeps.
+- *Content — one heap of straw for two dogs:* the unnamed collie took the only `lie` slot; the yard props two.
+- *Product — "Now: watching the stock, asleep on …":* the herds brain's status outlived the waking day. An animal
+  asleep of itself (by its rule or its placement) clears its status — its attention lapses.
+- *Branch test — `ConditionLogic.limp-coverage` red by the wall clock's hour:* its walker species is placed on a sleep
+  rhythm and was asleep for part of every day; pinned to a diurnal walker at noon.
+- *Walk:* in the dark the arrival does not name the place (the map card does); `look` at something prints to the
+  transcript, not a card; the walker carries the general store's torch (staged, as the navigation walk stages it).
+
+**Open — two gaps for the owner's eye, both left red rather than weakened:**
+- *Station 2 — the yard at night is `very-dim` and a very-dim room lists nobody.* The torch's 133 lm over the yard's
+  400 m² (`cellSize` 20) adds 0.3 lux; `dim` needs 5, which no carried light reaches (the brightest lamp in content is
+  1500 lm), and neither the daylength pin nor a clear sky lights a midnight. `look moss` does see her at shape
+  detail (*someone … They are asleep … asleep on a heap of straw bedding*), so the room listing withholding a figure
+  the viewer can see is at odds with check 18 (*lists it asleep to whoever can see*) and with `light.yaml`'s own
+  *very-dim: see that somebody is there*. A light-subsystem question (point light vs. a place's area; what a very-dim
+  room lists), not this build's to answer.
+- *Station 5 — woken at midnight, Moss is asleep again at the next read.* `wake moss` wakes her; 1.5 s later
+  `look moss` reconciles, the rule is due (rest phase, still drowsy) and `settleSleep` beds her down at once — zero
+  game time. The requirements say an animal beds down *at its brain's beat* and *sleeps again while still tired*; the
+  build settles on any read, and the awake alarm's one-minute floor is bypassed by it. How long a woken, tired animal
+  stays up is a lens-3a grain with no derivable answer; not invented here.
+
+Also seen, not this build's: the bond line reads *"it stands to be handled and moves off quietly when you ask It moves
+off as you look at it."* (no stop between, and *moves off* of a sleeper); both dogs report `stage: newborn`, 1.4 kg,
+for an old collie; the "You" row reads *walking* while sneaking. Screenshots:
+`/tmp/claude-1000/-home-bobalu-play-saxonberg-build-3/b6d6882b-453c-41c4-81bc-b92c5578569e/scratchpad/walk/shots/`.
