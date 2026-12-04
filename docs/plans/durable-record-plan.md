@@ -365,6 +365,8 @@ The nightly reset stops deleting people. Everything that read the reset, or assu
 - **D21 — the act's words are the model's** (build, W1): `ArchiveAct.words`; controllers lay out.
 - **D22 — `archive reset` replies with the dashboard's reset line** (build, W1).
 - **D23 — `ArchiveApi.copiesConfigured` / `resetSchedule`** (build, W1): the warden's two reads.
+- **D24 — a missed night needs an earlier copy** (build, W2): a fresh database copies at its first hour, not at boot.
+- **D25 — the wire world's key pair is generated, never committed** (build, W2).
 - **D17 — a reduced record arrives as a newcomer.** `reduceRecords` and `projectRecords` mark the record `shed`.
   Materializing a shed record sets a transient flag on the body; `Avatar.enter` on such a body runs
   `issueArrival(cfg)` and tells the arrival as `firstArrival`, and the capture that follows writes a whole record
@@ -484,6 +486,20 @@ No mixin is added, so no host set widens.
 - **Acceptance:** in a test world `testharness archive-night` writes the file, pushes, and `archive` shows it; with
   the bare repo moved away the entry says so and the box file exists; a unit test boots the warden with a stale
   newest copy and reads a `late` entry. **Commit:** `feat(archive): the nightly copy`.
+- ✅ **Done — `21787d9ee2`.** Decisions the build made: (a) `age-encryption@0.3.1` (exact; released 2026-08-28),
+  sealing to an **X25519** recipient — the library's default identity is a post-quantum hybrid the stock `age` 1.x CLI
+  cannot read, so the standup generates the key with `age-keygen`. The stock CLI is **not installed on this machine**
+  (`apt install age` needs sudo), so the interop test is written and skips here; it runs wherever `age` is on the path.
+  (b) A night is missed only by a server that **copied before** (D24): a fresh database has no late copy, which keeps
+  drive step 3 honest (*nothing copied yet*) in a world booted with copies configured. (c) The wire world generates its
+  key pair into the ignored `.wire/` at boot — a committed private key, even a test one, would trip a secret scanner
+  (D25). (d) `testharness archive-night` goes through `TestHarnessApi.stageArchiveNight` → `TestHarnessLogic`, like
+  every staging act; the warden's gate admits `TestHarnessLogic`, not the controller. (e) A missing
+  `ARCHIVE_REPO_URL` with copies configured is a failed copy, code `not-configured`, worded *"this server has no archive
+  repo to push to"*. (f) A copy that **throws** is reported to `DiagnosticApi` inline in each catch (the silent-catch
+  gate reads the block), and the reset still runs — it never touches what the copy protects. (g) The repo's commits are
+  authored *The Record &lt;record@saxonberg.invalid&gt;* with `commit.gpgsign=false`, pushed to `main`. The copy test
+  was proven to fail when the character records are not narrowed.
 
 **W3 — the restore and the drill.** *(D12, D13)*
 - `packages/server/scripts/archive.ts`; `package.json` script `archive` (`restore "<cause>" [--from <file>]`,
