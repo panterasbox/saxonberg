@@ -18,11 +18,12 @@
  *   kind and one row restating it — and the finding names the kind to
  *   extend (place-rows D8). The
  *   fields in {@link INDIVIDUAL_FIELDS} (which one this is: names, species,
- *   words, the dossier; a place's coords, address and light calibration)
+ *   words, the dossier; a place's coords, address and light calibration;
+ *   what a thing measures, is made of, holds and costs)
  *   and `inherit: 'never'` fields are skipped. The count is LINES in such
  *   clusters, so a 26th field jacket raises it. A census-then-ratchet per
- *   branch: `agent` and `place` are armed; `thing` and `idea` are measured
- *   and printed until their own pass declares what is per-individual there.
+ *   branch: `agent`, `place` and `thing` are armed; `idea` is measured and
+ *   printed until its own pass declares what is per-individual there.
  *
  * Modes:
  *
@@ -65,7 +66,34 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // where it is off shift (`presence: { offShift: here }`, a sixth row);
   // without it a seatless person is out of the story.
   agent: 68,
-  thing: null,
+  // 994 (thing-rows W9, armed): 3,729 measured before the build. What a
+  // thing measures, is made of, holds and costs became individual (D16,
+  // −2,308); class defaults became initializers the gate reads (W8,
+  // −245 dead lines); kinds took the families (W4–W9, 29 kinds) and the
+  // parts, lumps and fuels moved class (W5–W6). What is left, and why:
+  //   - `interiorBulk` 102 and `fixedInPlace` 72 — classes whose rows do
+  //     not all agree (a `Locker` rack is movable, a `Mould` cone holds no
+  //     bulk), so a class default would change a row nobody listed (C5c);
+  //   - `discipline` 68 — 41 are shopkeeping `Stock`'s `scrum`, with
+  //     `serverPositionKeys` 27 and `businessPath` 10: a counter kind is
+  //     the idea pass's (a counter is staffed by its business);
+  //   - `gradeBand` 52, `open` 52 and `closure` 18, `on` 18 — a lid's
+  //     state, a vessel's make and a grade are this one's, per row;
+  //   - `constructionForm` 65 (woven 19, hide 15, bladed 14, knit 6, …) —
+  //     a second axis across garments and tools that already extend a
+  //     kind; single inheritance chose the slot, so the fabric repeats;
+  //   - `slotClaims` 40 — the hand (15: tools and weapons outside the
+  //     weapon kinds, and each weapon kind's own line), the torso (10:
+  //     breastplates, harness, an air tank — not vests), the head (6);
+  //   - `lifecycleState` 39 (plants), `placements` 28, `capabilities` 19,
+  //     `epoch` 16 (fishing and carpentry tools that are not edge tools),
+  //     `reserves` 15, `seasonedFraction` 14;
+  //   - a trade-field tail of ~349 lines in clusters of 3–11 (`locked`,
+  //     `lockTechnology`, `stampedTemperatureK`, `difficulty`, `onGrade`,
+  //     the mixer bottles' `category`, the plant pots' slot — farming does
+  //     not depend on the commons — and the like).
+  // Itemized in row-composition-slate § What the thing-rows build left.
+  thing: 994,
   idea: null,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
@@ -131,6 +159,40 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "coords",
   "_address",
   "ambientIntensity",
+  // what a thing measures, is made of, holds and costs (thing-rows D16):
+  // two jugs that weigh the same, hold the same pint of the same oil or
+  // sell at the same price agree by measurement, not because they share a
+  // parent — and a plant's growth values are where THIS one is in its life
+  "mass",
+  "dimensions",
+  "shape",
+  "length",
+  "lengthM",
+  "heightM",
+  "diameterMm",
+  "quantity",
+  "interiorCapacity",
+  "interiorAmount",
+  "_materialPath",
+  "interiorMaterial",
+  "_detailMaterialPaths",
+  "emittedIntensity",
+  "emittedColorTemperature",
+  "burnTemperatureK",
+  "maxBurnPowerW",
+  "bellowsMultiplier",
+  "fuelCapacityKg",
+  "prices",
+  // authored on every burner (lint:light-sources (g)): never a missing parent
+  "lit",
+  "growthStage",
+  "nutrientDraw",
+  "_flowering",
+  "_fruitFill",
+  "_seedSet",
+  "_vigor",
+  "_maturity",
+  "profile",
 ]);
 
 /** The three ways a line can be dead. */

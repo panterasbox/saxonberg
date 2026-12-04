@@ -20,9 +20,11 @@ import {
   kindIsFor,
   branchOf,
   main,
+  plant,
   PASTED_CEILINGS,
 } from "../check-row-repeats";
 import {
+  inheritanceIndex,
   fieldMetaEntries,
   fileInitializers,
   fieldRulesWithDefaults,
@@ -268,11 +270,67 @@ describe("⭐ the kind rule (place-rows D8)", () => {
   }, 120_000);
 });
 
+describe("⭐ thing armed (thing-rows W9)", () => {
+  /** A planted garment row under `/test/planted/thing/`, in a fresh dir. */
+  function plantGarment(head: string[], ownSlots = true): string {
+    const dir = mkdtempSync(join(tmpdir(), "row-repeats-thing-"));
+    mkdirSync(join(dir, "test/planted/thing"), { recursive: true });
+    writeFileSync(
+      join(dir, "test/planted/thing/jerkin.yaml"),
+      [
+        ...head,
+        "data:",
+        "  shortDescription: plain jerkin",
+        "  mass: 0.6",
+        ...(ownSlots
+          ? ['  slotClaims: { "/stuff/idea/species/BodyPlan/biped": [torso, arms] }']
+          : []),
+        "",
+      ].join("\n"),
+    );
+    return dir;
+  }
+
+  it("a planted garment pasting the top's slots fails and names `/stuff/thing/top`", () => {
+    const dir = plantGarment(["class: /platform/thing/equipment/Garment"]);
+    const lines: string[] = [];
+    const grab = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
+    const e = vi.spyOn(console, "error").mockImplementation(grab);
+    const l = vi.spyOn(console, "log").mockImplementation(grab);
+    try {
+      expect(main(["--also", dir])).toBe(1);
+    } finally {
+      e.mockRestore();
+      l.mockRestore();
+    }
+    const out = lines.join("\n");
+    expect(out).toMatch(/thing pasted lines/);
+    expect(out).toMatch(/\/test\/planted\/thing\/jerkin.*extend `\/stuff\/thing\/top`/);
+  }, 120_000);
+
+  it("the same garment extending the kind states nothing and counts nothing", () => {
+    const base = pastedLines(inheritanceIndex()).get("thing") ?? 0;
+    const idx = inheritanceIndex();
+    plant(idx, plantGarment(["extends: /stuff/thing/top"], false));
+    const jerkin = "/test/planted/thing/jerkin";
+    expect(pastedClusters(idx).some((c) => c.rows.includes(jerkin))).toBe(false);
+    expect(pastedLines(idx).get("thing") ?? 0).toBe(base);
+  }, 120_000);
+
+  it("the thing fields are global, and move no other branch: agent 68, place 432", () => {
+    const counts = pastedLines(inheritanceIndex());
+    expect(counts.get("agent")).toBe(68);
+    expect(counts.get("place")).toBe(432);
+    expect(counts.get("thing")).toBeLessThanOrEqual(PASTED_CEILINGS.thing!);
+  }, 120_000);
+});
+
 describe("the ratchet", () => {
   it("holds the tree at or below its marks, above zero where armed", () => {
     // The invariant, never the number (lint-family.md, lesson 2).
     expect(PASTED_CEILINGS.agent).toBeGreaterThan(0);
     expect(PASTED_CEILINGS.place).toBeGreaterThan(0);
+    expect(PASTED_CEILINGS.thing).toBeGreaterThan(0);
     expect(main([])).toBe(0);
   }, 120_000);
 });
