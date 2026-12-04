@@ -249,6 +249,13 @@ export interface ThermalRegulation {
    * rest is added.
    */
   absorbHeatLoad(joules: number, overS?: number): void;
+  /**
+   * ⭐ This body's skin against a reference person's (70 kg): area ∝
+   * mass^⅔, the budget's own `A`. What it can sweat off scales by it, and so
+   * does the work a fight asks of it (`Exerting.exertExchange`) — one read,
+   * so every body's heat balance in a fight is a person's.
+   */
+  skinFactor(): number;
 
   setSetpointK(value: number): void;
   setEffectiveAmbientK(value: number): void;
@@ -349,9 +356,13 @@ export function ThermalRegulationMixin<TBase extends MixinConstructor>(
      */
     private heatShedCapW(clo: number): number {
       const D = THERMAL_DEFAULTS;
+      return D.HEAT_SHED_W * this.skinFactor() * (D.SHED_BODY_CLO / (D.SHED_BODY_CLO + Math.max(0, clo)));
+    }
+
+    public skinFactor(): number {
+      const D = THERMAL_DEFAULTS;
       const mass = this.bodyHeatCapacityJPerK() / D.DEFAULT_SPECIFIC_HEAT;
-      const skin = Math.pow(Math.max(0, mass) / D.HEAT_SHED_REFERENCE_KG, 2 / 3);
-      return D.HEAT_SHED_W * skin * (D.SHED_BODY_CLO / (D.SHED_BODY_CLO + Math.max(0, clo)));
+      return Math.pow(Math.max(0, mass) / D.HEAT_SHED_REFERENCE_KG, 2 / 3);
     }
 
     /** What `overS` seconds of sweating sheds of `joules`, paid in water. */

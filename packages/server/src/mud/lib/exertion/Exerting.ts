@@ -564,9 +564,14 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public exertExchange(): void {
+      // ⭐ A fight asks work in proportion to the body's skin — the same read
+      // its sweat is capped by (`ThermalRegulation.skinFactor`) — so a small
+      // body heats in a fight no faster than a person; 70 kg is unchanged.
+      const self = this as unknown as Stuff;
+      const skin = MixinApi.isThermalRegulation(self) ? self.skinFactor() : 1;
       this.exert({
         durationS: dial(AppSettingKeys.exertionCombatExchangeS, 6),
-        powerW: dial(AppSettingKeys.exertionCombatExchangeW, 700),
+        powerW: dial(AppSettingKeys.exertionCombatExchangeW, 700) * skin,
       });
     }
 

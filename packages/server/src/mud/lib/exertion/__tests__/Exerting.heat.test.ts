@@ -96,6 +96,22 @@ describe("exertion is heat", () => {
     expect(c.heatLoadJ).toBeCloseTo(27_000 - 400 * skin * 60, 0);
   });
 
+  it("⭐ a fight asks work by the body's skin, as its sweat is capped by it — a small body keeps a person's balance (organism-sleep finalize)", () => {
+    const small = body(0);
+    small.setMass(Quantity.of(30, "kg"));
+    const person = body(0);
+    for (const c of [small, person]) c.getVitalSign("coreTemperature");
+    for (const c of [small, person]) c.exertExchange();
+    // 70 kg is unchanged: 700 W × 6 s × 0.75 = 3150 J made, 400 W × 6 s
+    // shed while it works, 750 J carried.
+    expect(person.heatLoadJ).toBeCloseTo(750, 0);
+    // A 30 kg body makes and sheds the same SHARE: both scale by
+    // (30 / 70)^⅔, so it carries that share of the person's load — where
+    // a fixed 700 W left it 1,787 J, two and a half times its old balance.
+    const skin = Math.pow(30 / 70, 2 / 3);
+    expect(small.heatLoadJ).toBeCloseTo(750 * skin, 0);
+  });
+
   it("⭐⭐ the same shift in a coat sheds slower and costs more water", () => {
     const bare = body(0);
     const coat = body(1.0);

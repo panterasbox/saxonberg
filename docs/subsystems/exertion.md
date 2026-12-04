@@ -75,7 +75,7 @@ producer family, and none of them knows what the body does with it:
 |---|---|---|
 | `SchedulerRegistry` at a durative activity's completion, pro-rata at a `cancelled` / `replaced` / `preconditions-changed` terminate | `DurativeActivity.effortW?` — an activity that declares none is not work | a search, a dressing, an offer, a three-day charcoal burn — by construction, not by a type test |
 | `LocomotionLogic.engageAround` after a successful self-powered traverse | `actor.exertTraverse(mode)`: `walkW × costMultiplier × loadFactor` over `traverseNominalS` — the first reader `costMultiplier` ever had (walk 1.0, run 2.0, climb/swim 2.0, sneak 1.0) | riders and `forceMove`, structurally |
-| `Character.onExchangeResolved` | `exertExchange()` — one combat exchange | — |
+| `Character.onExchangeResolved` | `exertExchange()` — one combat exchange: `combatExchangeW × skinFactor()` (the body's skin against 70 kg, `(m/70)^⅔` — the same read that caps its sweat, so every body keeps a person's heat balance in a fight; organism-sleep finalize) | — |
 
 `BuildStepOptions.effortW` is **required**, so the compiler is the
 census of every step verb (28 `engageStep` sites + cast 300 W, study
