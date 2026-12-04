@@ -757,4 +757,35 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)*
+**Blocking drive — `packages/wire/tests/court.dirty.wire.test.ts`: 17 of 17 steps green** (18 tests) at `70ef816b47`
+(2026-12-03, a kept world on 2019; `WIRE_FRAME_TIMEOUT=120000` for the first reads after step 16's restart). Four runs:
+
+1. **First run — 14/18.** It found a **real leak** (step 2): an uncontested case's evidence line named the accused as
+   its speaker (`[Help] Bea: …`) to a non-party, against G3; the unit test had asserted the leaky line. Fixed in
+   `6cbae76325` (the handle reads *a player* in the evidence wherever the reader reads *a player*). Steps 8, 9: the
+   drive compared raw MML (`&lt;your statement&gt;`, which the client decodes) — the drive now decodes as hiring's does.
+   Step 17 followed from step 9.
+2. A combined run with the sibling files was confounded by their restarts (below).
+3. **Court alone — 16/18.** Step 9 asserted step 1's case still open on the docket, but step 5 decides it first (the
+   docket rightly read *no open cases*) — a drive bug, fixed in `70ef816b47`. Step 16's first read after the restart
+   missed the 30 s frame timeout under load (the boot took 2207 s).
+4. **Warm rerun — 18/18.**
+
+**Sibling wire files (the census):** `hiring.dirty` green. `moderation-go-live.dirty` green except step 1 (its frozen
+public-row keys lacked W3's `court` — fixed `f060f9dd91`) and steps 3 and 24 (*Messages isn't on your line* —
+pre-existing since the Exchange, #206); its contest steps (18, 24 — the appeal's replacement) are green.
+`broadcast-ready` green except steps 4–5 (`stream-only` vs `rodney-only`, pre-existing since 2026-11-23, #204).
+`stream-arrival`: its restart steps had 15 minutes against a ~29-minute boot here (raised to 40, `31d01bacbe`); on the
+rerun both restarts passed and six steps failed on world state these runs left in the shared database — the founder
+now carries the broadcast app (the court drive and the walk install it; court is a dirty file for it) and a prior
+aborted run's featured program. The court diff touches no arrival or featured-program path (only the barred branch of
+`Login.enter`). **Not verified on a clean world** — owed at /finalize, which drops the worktree database first.
+
+**The walk — `e2e/tests/court-walk.spec.ts`: green** (client and Rodney, `RODNEY_URL` set) on its third run; the first
+two failed on the walk's own waits (the guild line's real words; `house appoint` reaches only the introduced) — each
+proved the waits can fail (B2).
+
+**Full suite:** the first run (63 min) had one failure — the field audit's snapshot listing `Case`, `Poll` and `Ballot`
+fields, answered level 0 in its review log (`bc2a7ec381`). Re-run after the fixes: see the MR.
+
+**Soak drive:** none.
