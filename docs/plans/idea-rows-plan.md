@@ -1093,6 +1093,30 @@ rewritten to effective rows; *a world without the terminus pack has no Terminus 
 rows' `(row)` moves if their paths change). **Commits:** `refactor(org): one name; companies and crown houses
 state less` · `refactor(retail): the counter's unread queue order is deleted` · `refactor(pack): Terminus ships with the terminus pack`.
 
+✅ **W7 done** (`200be3f739`, `de4e65cdd0`, the Terminus commit after them). Master had not moved (0 ahead), so
+no merge. **(1)** 16 organization rows re-key `label:` → `name:` (the five corpo mark-holders among them; `Corpo.label`
+on the six corpo *mark* rows is a different class and stays); the infirmary window drops its label; `PublisherMixin`
+loses the field and `getLabel()` reads the host's name through the base constraint's `Organization` type (TS loses
+the instance type through `MixinConstructor`'s union, so it is restated, not probed — `MixinApi.isOrganization(this)`
+does not typecheck on a mixin's `this`). `organizationLabelImpl` needed no change. **(2)** `Company` declares
+`startsShiftOnHire = true` and overrides `getAppointingAuthority()` to its owners when the row states none; the five
+rows lose both lines. `check-openings` learns the class answer by composition (`CapTableMixin`, which only `Company`
+composes). `crown-outfit` at `/world/terminus/idea/crown-outfit`; **20** crown houses extend it (18 terminus, the
+campus farm in eternal-university, the Hearts Delight ditch company — both already depend on terminus). The drilling
+seed now reads `{ kind: entity, path: "" }`; `Bailer` overlays `{ kind: 'entity', path: owner }` at mint (confirmed).
+**(4)** `specializes: ""` → `[]` → cut as dead. **(5)** G1: **43** counter lines deleted (41 `scrum`, `fifo`,
+`appointment`; selected by effective class), field, `getDiscipline`, `ServiceDiscipline`, `SERVICE_DISCIPLINES`
+gone; twelve test files; `PASTED_CEILINGS.thing` 965 → **924**. **(6)** arcana `magic` kind; 18 rows extend it.
+`--fix` then cut 41 dead lines (each re-parented row's restated `class:`, the three empty lists). **(8)** D16 →
+**partly**: the two Localities and two Governments moved to the terminus pack at their `/platform` paths (the
+install's coverage check admits a row under a host's claim; every named gate green). ⚠ **The ship register and its
+four filed entries stay in the platform** — R11's structural case: a pack's documents land at `root + key`, so the
+terminus pack (root `/world/terminus`) cannot ship entries at `/platform/ships/terminus-city`, and the register's
+owner must prefix its book; register and book stay together. No account re-keyed, no exemption added. **Proof:**
+`rows:diff` nothing beyond 133 + 45 generated allowances (`w7-allow1.py`, `w7-allow2.py`), zero for the move. Idea
+pasted lines 2,965 → **2,868**. Tests that read rows raw now merge `extends:` (business-authority,
+harbor-content, noxious-trades).
+
 ### W8 — arm `idea`
 
 *D18.* Add the individual fields; measure all four branches before and after (D18's warning); set
