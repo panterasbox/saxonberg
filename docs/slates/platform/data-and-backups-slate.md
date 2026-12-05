@@ -393,7 +393,9 @@ things"*). The list for requirements to work through:
 
 1. **Every collection states its shape** (§ 1) in its schema doc, with the generated table total. The `?` rows of § 1
    are decided one by one.
-2. **Public and private, declared per field.** What a witness may mirror and what a vault holds. Today privacy lives in
+2. **Public and private, declared per field.** ⭐ For the **document tree** this arrives in build 1 (privacy holes):
+   readers are a title holder's setting, per folder, inherited (privacy-holes requirements, 2026-12-05). What follows
+   is the rest, the non-document data. What a witness may mirror and what a vault holds. Today privacy lives in
    prose and in each Api's read path: "transcripts are private unless presented", the moderation log's public read
    omitting the person. Federation needs it as data the copy can enforce.
 3. **Derivability gaps** (§ 4's invariant). State the polity relies on that no ledgered act explains: a seat handoff

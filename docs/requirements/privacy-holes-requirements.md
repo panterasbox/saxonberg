@@ -4,7 +4,7 @@
 **Leads from:** kernel. **First consumers:** the verbs that already promise these audiences (`cat`, `ls`, `bank
 statement`, `standing`, `score`, `chronicle`, `competence`, `poll`, the CMS) and the economic-bootstrap papers (a member's
 Arrival Note at `/home/<key>/papers/…`).
-**Scope estimate:** about 4 waves · 8 blocking-drive steps · platform pack only. One shared mechanism changes: who may
+**Scope estimate:** about 5 waves · 10 blocking-drive steps · platform pack only. One shared mechanism changes: who may
 read a person's data. The plan owes a census of its callers.
 
 Every piece of a person's data already has a promised audience. Today the promise is kept by the **command** that shows
@@ -16,6 +16,13 @@ below comes from a ruling that already exists. Seeded by
 [collection-survey § Findings](../slates/platform/collection-survey.md) 7, 8, 9 and
 [data-and-backups-slate](../slates/platform/data-and-backups-slate.md) § 9 item 2. It is build 1 of that slate's
 tech-debt order.
+
+⭐ **Reopened 2026-12-05: readers as a setting.** The owner: *"we need to support all models. Sometimes books are
+public and sometimes they're private … we need a mechanism for people to configure permissions across their entire
+branch of the tree however they see fit."* So the documents half is not a hard-coded rule. **Whoever holds title over a
+path sets who may read it**, inherited down the tree and overridable per folder. The defaults change nothing but the
+homes. This is the "audience declared as data" that data-and-backups § 9 item 2 deferred, arriving here because it is
+needed now (owner: *"if it fits into the build do it now"*).
 
 ## What already exists
 
@@ -39,12 +46,13 @@ tech-debt order.
 - **Refusal rows** already exist for neighbors: `calendar-not-yours`, `court-case-evidence-private`, `poll-not-yours`.
 
 **Therefore what is genuinely new here is:**
+- **readers as a setting** on any titled path, set by its title holder (`title readers`), inherited down the tree;
 - the read-side document rule, applied to every route;
 - the same reader check on the money, standing and history reads;
 - a ballot store that cannot link a voter to an answer;
 - one new refusal line for reading a document that is not yours.
 
-No new verb, option or setting.
+One new subcommand, `title readers`, on an existing noun. No new verb and no setting.
 
 ## Goals
 
@@ -56,13 +64,21 @@ No new verb, option or setting.
 - A secret ballot is secret where it is stored. A closed vote's unattributed answers are kept, so its totals can be
   recounted.
 - Your own reads are unchanged.
+- **A title holder decides who reads their branch:** private, public, or private plus named people and groups. Set on
+  any folder they hold, it covers everything beneath until a deeper folder sets its own.
+- **Nothing changes until someone changes it.** Homes default to private, and every other titled branch (a business's
+  books, a guild's records) defaults to public, as it reads today.
 
 ## Non-goals
 
 - **Presenting a transcript** (making "private unless presented" usable) → classroom-and-credential slate.
 - **Secrets in backups** (IP addresses, emails, token ciphertext) → build 5, the archive (data-and-backups § 7).
-- **Per-field audience declared as data, for the federated Record** → data-and-backups § 9 item 2, with the integrity
-  build. This build enforces today's audiences; it does not make them a declarable vocabulary.
+- **Audience on non-document data** (ledger fields, standing figures) **declared as data, for the federated Record** →
+  data-and-backups § 9 item 2, with the integrity build. This build makes the **document tree's** readers a setting;
+  the other reads enforce today's fixed audiences.
+- **Delegating write access** (*"let my clerk file papers"*) → a later build. Writing stays title-based, as today.
+- **Features that require public books** (selling shares to the public, public contracts) → each feature's own build.
+  This build provides the readers setting a feature can ask about; no feature refuses on it yet.
 - **New audiences** (letting a lender read your ledger, making standing logs public) → nowhere, deliberately. Each is a
   values decision for its own conversation.
 - **A recount verb** → the first build that needs one (the court's appeals). This build keeps the ballots a recount
@@ -83,7 +99,9 @@ and any account or vote, is covered by the same rule.
 - **Members' homes** (`/home/<key>/…`): papers, Arrival Notes, instruments, calendars, maps and receipts live there. The
   economic-bootstrap drive lists `/home` and tries each home's papers until one opens. It still works: every folder is
   listed, and only the reader's own opens.
-- **The CMS:** already enforces the documents rule. The shell now agrees with it.
+- **The CMS:** already enforces a documents rule. It and the shell now both read the readers setting.
+- **Businesses' and guilds' books** (receipts, bills of lading, cap tables, power ledgers), under their own titled
+  paths: readable by path today; still public by default, and their holder can now close them.
 - **Public trees** (`/wiki`, the law, the press, published releases): must stay readable to everyone.
 - **Institution seats:** a house's books (`house` verbs), the reserve's dashboard and audit, the court clerk, moderators
   reading evidence. Each reads through its seat; nothing here may refuse them.
@@ -94,11 +112,24 @@ and any account or vote, is covered by the same rule.
 
 ### The command sheet
 
-None added or changed. The same verbs now answer the same way by every route.
+| command | what it does |
+|---|---|
+| `title readers <path>` | shows who may read `<path>`: its readers, and where that setting comes from (set here, or inherited from a folder above) |
+| `title readers <path> <private\|public>` | sets the readers of `<path>` and everything beneath it, for a path you hold title over |
+| `title readers <path> --allow <who>` | adds a person or a group to a private path's readers |
+| `title readers <path> --deny <who>` | removes them |
+| `title readers <path> --inherit` | clears this folder's own setting, so it takes its parent's again |
+
+Every other verb is unchanged and now answers the same way by every route. Doctrine: one view, one word (`title`); an
+institution's act is a subcommand of its noun (`title readers`, beside `title publish` and `title transfer`); a fork
+is an option, never an imposed choice.
 
 ### How a person gets the verb
 
-Unchanged. `cat` and `ls` are the shell's. Whether a read is allowed is now the data's rule, not the verb's.
+`title` is already every person's (as `title transfer` is). `title readers <path>` works for anyone, because who may read
+a path is not itself secret. **Setting** readers works only where you hold title: a member over their home, a
+proprietor over their business's branch, a group's managers over its branch. Anyone else gets *"You hold no title over
+<path>."* `cat` and `ls` are unchanged; whether a read is allowed is now the data's rule, not the verb's.
 
 ### The transcript
 
@@ -133,6 +164,39 @@ path:  /wiki/guide/new-here
 …
 ```
 
+Setting readers on your own branch:
+
+```
+> title readers /home/9f2c-me
+Readers of /home/9f2c-me: private — you (the default for a home).
+
+> title readers /home/9f2c-me/journal public
+/home/9f2c-me/journal and everything in it can now be read by anyone.
+
+> title readers /home/9f2c-me/journal --inherit
+/home/9f2c-me/journal now follows /home/9f2c-me: private.
+```
+
+A proprietor closing their books, and letting one outsider in:
+
+```
+> title readers /world/terminus/general-store/papers
+Readers of /world/terminus/general-store/papers: public (the default).
+
+> title readers /world/terminus/general-store/papers private
+/world/terminus/general-store/papers and everything in it can now be read only by the general store's proprietor and staff.
+
+> title readers /world/terminus/general-store/papers --allow Wren
+Wren can now read /world/terminus/general-store/papers.
+```
+
+Someone who holds no title there:
+
+```
+> title readers /world/terminus/general-store/papers public
+You hold no title over /world/terminus/general-store/papers.
+```
+
 A wizard's code reading another player's money (from `eval`):
 
 ```
@@ -164,16 +228,23 @@ Nothing. A refused read is told only to the reader.
 
 ### Names
 
-No new names. One new refusal row for documents. The read refusals reuse the "not yours" family
+**readers** (a path's readers: who may read it) and its three settings, **private**, **public** and **inherit**. One new
+refusal row for documents. The read refusals reuse the "not yours" family
 (`calendar-not-yours`, `court-case-evidence-private`).
 
 ### Defaults and settings
 
-None.
+- **A home** (`/home/<key>`) defaults to **private**: its member, and anyone holding title over it.
+- **Every other titled branch** defaults to **public**, which is how it reads today.
+- **Private** means the title holder plus those who hold the branch with them: a business's proprietor and staff (its
+  employees), a group's members, plus anyone named with `--allow`.
+- A folder's setting covers everything beneath it until a deeper folder sets its own. `--inherit` clears it.
+- **Folder names are never private.** A listing shows the folders, and their contents follow their readers.
 
 ### Costs and who may
 
-- **A person** reads what is theirs and what is public.
+- **A person** reads what is theirs, what is public, and any path whose readers include them.
+- **A title holder** sets the readers of what they hold. No one else does, and no wizard exemption applies.
 - **The world's machinery** reads everything it needs, as itself.
 - **An institution's seat** reads its own books and its own record (a house's books (`house book`), the reserve's audit, a court's
   docket).
@@ -200,6 +271,14 @@ None. The CMS already behaves this way.
   the CMS enforces. Money is self plus institutions through their seats. Standing is the public card plus your own
   digest, with the logs yours alone. A player's chronicle and transcript are theirs alone, an authored character's are
   public. Ballots are never attributable.
+- ⭐⭐ **Readers are a title holder's setting** (owner, 2026-12-05: *"sometimes books are public and sometimes they're
+  private … we need a mechanism for people to configure permissions across their entire branch of the tree however they
+  see fit"*; *"yes this is right … do it now"*). Three settings, **private**, **public** and **private plus named
+  people and groups**, set per folder, inherited down the tree. **Defaults preserve today:** homes private, every other
+  titled branch public. Some features will need public books (selling shares to the public); each feature states that
+  when it is built, and the readers setting answers it. *Rejected:* a full per-action ACL (read, list, write, delegate
+  per entry). Writing stays title-based, and delegating writes is its own later build; read audiences are what is
+  needed now.
 - ⭐ **Every secrecy mode is stored honestly** (owner, 2026-12-05: *"we need to support both secret and public
   balloting … we want to, again, support both"*). The store supports three modes:
   - **public:** voter beside answer, by design;
@@ -227,11 +306,14 @@ None. The CMS already behaves this way.
 
 - **1 Pedagogy.** Privacy is taught by the same answer from every route. A rule that holds only in one command teaches
   nothing.
-- **2 Expression.** Authors still read the world freely; they lose only other players' private data, and the refusal is
-  catchable. A second venue or vote needs no code.
+- **2 Expression.** A holder shapes their own branch's readers with no code: an open shop's books or closed ones, a
+  public journal inside a private home. Authors still read the world freely and lose only private data, with a
+  catchable refusal. A second venue or vote needs no code.
 - **3a/3b Immersion and participation.** Nothing changes in the fiction. Participation is protected: a community author
   cannot quietly mine members' money or history.
-- **4 Values.** No new audience is decided here. Each comes from an existing ruling. A secret ballot means secret.
+- **4 Values.** The platform decides no one's audience: each title holder decides their own branch's readers, and the
+  defaults keep today's behavior. The fixed audiences (money, standing, history) come from existing rulings. A secret
+  ballot means secret.
 - **5 Continuity.** The rule lives with the data, so a future verb, app or pack inherits it with no change.
 - **6 Economy.** No money moves. Books stay private to their owners, which a market of real businesses needs.
 - **7 Governance.** A secret ballot that a copy could unmask would break the jury and every future election. The fix is
@@ -261,7 +343,14 @@ no title over either home.
    vote links a voter to an answer, and its answers are still there, totaling to what `poll` showed. A staged
    **secret, final** vote and a staged **public** vote are each stored in their own mode: the final vote never joins
    voter and answer even while open, and the public one keeps them together.
-8. **restart.** Restart the world. Steps 2, 4 and 7's reads answer the same.
+8. **instant · player.** A: `title readers` of A's home reads *private*. A sets a folder of A's home **public**. B can
+   now `ls` and `cat` that folder, and still not the rest of A's home. A sets it back with `--inherit`, and B is refused
+   again.
+9. **instant · player.** The general store's proprietor P: `title readers` of the store's papers reads *public*, and B
+   can read a receipt there. P sets them **private**: B is refused, P's staff member can still read them, and
+   `--allow B` lets B back in. B trying `title readers … public` on the store is refused with *"You hold no title over
+   …"*.
+10. **restart.** Restart the world. Steps 2, 4, 7, 8 and 9's reads answer the same (readers settings persist).
 
 ### Soak drive
 
@@ -281,7 +370,10 @@ None. No step is clock-bound.
   open. A public vote keeps voter and answer together. A closed vote's answers stay, and they total to its announced
   result.
 - Every refusal is a plain line naming whose data it is, told only to the reader.
-- After a restart, all of the above holds.
+- A title holder can make any branch they hold private, public, or private plus named people, and it takes effect for
+  every route at once. Nobody else can change it.
+- Until someone sets readers, every branch reads as it does today, except homes, which are private.
+- After a restart, all of the above holds, readers settings included.
 
 ## Cross-references
 
