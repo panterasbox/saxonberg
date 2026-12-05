@@ -445,7 +445,6 @@ The idea-rows build armed arm P for `idea` at **1,735** (4,283 at its census) �
 
 - **The four washes carry their strength's percent as grams** (`wash` doses 8 for a litre at about 8%; honest is ~63 g) — X15's defect on `LiquidFood` rows the requirements did not list.
 - **Two tables for one sex vocabulary** — `EmbodyController.validSexSet` and `Organism`'s `VALID_SEX_BY_SYSTEM`.
-- **`RETIRED_CLASS_PATHS`** (seven old zone class paths) resolves a `FolderZone` row written by `mkdir` or `title subdivide` before the build; it retires with the next content reset that rewrites them.
 - **The dossier now shows "Vision: baseline / Smell: normal acuity"** on about fifty animals that never stated a sense — true (perception already gave them that eye), and new on the card.
 - **trade-fishing depends on trade-tanning**: fish skins are tanning `Hide`s (they rot until tanned).
 - **Drive 5 asserts the spirit's temperature one minute in**, not an hour: after an hour any glass holding ice sits at the ice's melting point whatever the spirit.

@@ -340,24 +340,6 @@ export class StuffApi {
    * @returns Normalized path
    * @throws Error if path is invalid
    */
-  /**
-   * ⭐ Class paths that moved, old → new, consulted once here so a row
-   * written under the old path still resolves (idea-rows D12). The seven
-   * zone classes moved into `platform/idea/zone/` in 2026-12; a `content`
-   * row written by `mkdir` or `title subdivide` before then names a
-   * `FolderZone` at its old path. Retired by the content-reset plan once
-   * no stored row can carry one.
-   */
-  static readonly #RETIRED_CLASS_PATHS: ReadonlyMap<string, string> = new Map([
-    ['/platform/idea/place/CartesianZone', '/platform/idea/zone/CartesianZone'],
-    ['/platform/idea/place/MintedZone', '/platform/idea/zone/MintedZone'],
-    ['/platform/idea/place/SphericalZone', '/platform/idea/zone/SphericalZone'],
-    ['/platform/idea/FolderZone', '/platform/idea/zone/FolderZone'],
-    ['/platform/idea/WireZone', '/platform/idea/zone/WireZone'],
-    ['/platform/idea/HomeZone', '/platform/idea/zone/HomeZone'],
-    ['/platform/idea/WikiNamespaceZone', '/platform/idea/zone/WikiNamespaceZone'],
-  ]);
-
   static #validateClassPath(classPath: string): string {
     // Must start with /
     if (!classPath.startsWith('/')) {
@@ -397,8 +379,7 @@ export class StuffApi {
    * the origin of every class a pack names).
    */
   public static resolveClassFile(classPath: string): ClassResolution {
-    const validated = StuffApi.#RETIRED_CLASS_PATHS.get(classPath) ??
-      this.#validateClassPath(classPath);
+    const validated = this.#validateClassPath(classPath);
     // Longest matching ROOT wins (the table is sorted by dir, which is
     // the URL→id direction's key): two packs may nest their roots —
     // /world/terminus (terminus) under /world/terminus/hinkley-hills

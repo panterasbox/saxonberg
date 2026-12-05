@@ -164,7 +164,7 @@ a Duncan Hall dorm room (`eternal/duncan-hall/unit/room`); the shade row
 | arm D's raw-reader rule + the raw-reader census (`RAW_READERS` in `check-row-repeats.ts`) | *a catalogue reading raw rows* | generalize; **the table is the gate's own** (a linter carries its own knowledge); no kernel declaration |
 | every bulk reader skips `abstract` rows | P20; `ResidencyLogic` ~448 and `LocationGraphRegistry` ~924 already do | reuse the idiom at each site |
 | `static conditional` on `Exit` | none | **genuinely new**, one static with three readers (D13). Searched: `Exit.ts`, `Exitable.ts`, `LocationGraphRegistry`, `LaneCatalogue`, `check-location-graph.ts`; `static defaultShape` on the retired `Sack` is the precedent for a class fact as a static |
-| retired class paths resolved at load (`RETIRED_CLASS_PATHS` in the class resolver) | none | **genuinely new**, seven entries (D12). Searched `api/stuff.ts` `loadClassByPath`, `resolveClassFile`, `PackLogic`: no alias exists |
+| ~~retired class paths resolved at load~~ | — | **deleted at review (owner, 2026-12-05): pre-alpha, the world is wiped nightly — no legacy shims** |
 
 No new mixin, Api, logic singleton, hook, document kind, verb, view, reason row or event. P10 (metadata is a
 document): no vocabulary is added; kinds are rows of classes that already have rows. P11: no caller branches
@@ -1064,6 +1064,8 @@ conditional edge*; `check-location-graph` *a class with `refreshCrossing` and no
 **Proof:** the projection's edge dump for the six kinds equals W0's. **Commits:** `refactor(zone): the seven
 zone classes in one cluster` · `feat(boundary): a crossing is conditional because of what it is`.
 
+⛔ **Review, 2026-12-05:** `RETIRED_CLASS_PATHS` and its test are deleted — the owner: *"it's a pre-alpha app … why do we have any legacy code"*. A row saved under an old zone class path is wiped nightly, like the hog's carcasses (D11).
+
 ✅ **W6 done.** Zone move pure (`rows:diff --class-map`, 0 over 3,305 rows); `#RETIRED_CLASS_PATHS` is a private
 static on `StuffApi`, consulted at the top of `resolveClassFile` (the one place a class path becomes a file, so clone
 and `loadClassByPath` both see it). `_address`: 40 zone rows re-keyed (80 generated allowances; W0's "115" was
@@ -1195,7 +1197,6 @@ No new capability has a verb. The links that can fail closed and silent here:
 | a kind's lines reach a catalogue | — | — | `extends:` | `Template._materialize` resolves the chain | — |
 | a liqueur or varnish burns | `light` (shipped) | the hearth's | the authored heat (F1, F7) | materials load by their doors | — |
 | a moved Terminus government | `government` | unchanged | the row in the terminus pack | `GovernmentCatalogue` roster includes the row's root (D16) | — |
-| a saved `FolderZone` | — | — | old class path in `content` | `RETIRED_CLASS_PATHS` in the class resolver | — |
 
 ## Acceptance-criteria coverage
 
@@ -1291,7 +1292,6 @@ touched packs' vitest and the lint family.
 ## Deferred seams
 
 - **A derived class-defaults table for raw readers** (C6) → api-normalization-slate Part 8.
-- **`RETIRED_CLASS_PATHS`' retirement** → the content-reset plan.
 - **Airborne matter, the living egg, locality inheritance, a river's latitude, a counter's business from its
   room, undead on the ghoul, Ship as an idea, the composition primitive** — the requirements' non-goals, each
   to its named doc via row-composition-slate § *What the idea-rows build left*.

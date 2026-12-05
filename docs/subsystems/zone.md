@@ -12,7 +12,7 @@ never has:
 | class | where it actually lives |
 |---|---|
 | `Zone`, `SpatialZone` | `lib/zone/` (abstract) |
-| `CartesianZone`, `SphericalZone`, `MintedZone`, `FolderZone`, `WikiNamespaceZone`, `WireZone`, `HomeZone` | `platform/idea/zone/` — one cluster since idea-rows (2026-12); three had sat under `idea/place/`, which read as a place. A row stored under an old path still loads (`StuffApi`'s retired class paths) |
+| `CartesianZone`, `SphericalZone`, `MintedZone`, `FolderZone`, `WikiNamespaceZone`, `WireZone`, `HomeZone` | `platform/idea/zone/` — one cluster since idea-rows (2026-12); three had sat under `idea/place/`, which read as a place. |
 | `Clade` | `platform/idea/species/` |
 
 ⭐ That is the `<root>/<branch>/` rule working exactly as written — **a
