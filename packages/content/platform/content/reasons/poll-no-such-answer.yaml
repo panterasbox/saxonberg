@@ -1,0 +1,7 @@
+# `poll vote` for an answer the poll does not have — the requirements'
+# transcript: "Poll 4 has no answer 9."
+facts:
+  poll: number
+  answer: text
+says: "Poll {{ poll }} has no answer {{ answer }}."
+topic: shell.error

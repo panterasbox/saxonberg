@@ -37,7 +37,7 @@ export default class StatusController extends CommandController<StatusModel> {
     // ⭐ A status line is durable text others read, so a mute reaches it
     // (moderation-go-live D19) — asked of the person, passed on unread.
     // Clearing one says nothing to anybody.
-    if (text.trim() !== '' && MixinApi.isModerated(actor)) {
+    if (text.trim() !== '' && MixinApi.isCitizen(actor)) {
       const refused = actor.expressionRefusal({
         kind: 'speech',
         node: new ModerationNode('realm'),

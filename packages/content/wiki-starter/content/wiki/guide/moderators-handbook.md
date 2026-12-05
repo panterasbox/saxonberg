@@ -24,8 +24,8 @@ quiet: watching, a word to someone, a report. Acting is the smaller part.
 - **What you're paid** is the jurisdiction's: some seats pay zorkmids while you're clocked on; some are volunteer and
   earn standing for the work. The guild pays nothing.
 - **You must be 18 or over.** You'll see harassment and worse.
-- **You keep a record.** Every act you take is in the public log under your seat, and can be appealed and reviewed by
-  someone else. That protects you as much as anyone.
+- **You keep a record.** Every act you take is in the public log under your seat, and anyone you hold can contest it
+  in the court, where the jury pool decides. Your seat's reversal rate is public. That protects you as much as anyone.
 - **You're placed by a person.** Whoever hires you sets where you start, and moves you up as they see your work.
 
 ## Part 2 — The craft {#the-craft}
@@ -80,7 +80,7 @@ without a rule is marked *uncited* in the record until you add one.
 
 ### The queue {#the-queue}
 
-- `mod queue` — reports, automod's flags and appeals within your reach.
+- `mod queue` — reports and automod's flags within your reach.
 - `mod entry <#>` — one entry with its evidence. `--release` lets a line automod held go through.
 - `mod dismiss <#>` — close a report with no act; `--false-positive` tells automod it was wrong.
 - Act on a report with `--report <#>` so it's answered: `mod mute --report 12`.
@@ -89,7 +89,9 @@ without a rule is marked *uncited* in the record until you add one.
 ### What you never do {#what-you-never-do}
 
 - **Never say who reported.** No tool shows it to you, and you never guess aloud.
-- **Never decide an appeal of your own act.** Appeals go to someone else.
+- **Never decide a case about your own act.** A contested hold goes to the court (`court`), and the jury pool decides it.
+- **Want more than a hold?** Ask the court in the same act: `mod mute <who> --for 3d --propose 30d`. The hold stands
+  meanwhile; the person accepts it (`court plead`) or contests it.
 - **Never act off your ground**, or beyond your seat.
 - **Never read out private lines.** A report carries the lines said to the reporter, not other people's private talk.
 

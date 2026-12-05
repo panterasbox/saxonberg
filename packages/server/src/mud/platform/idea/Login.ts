@@ -13,7 +13,7 @@
  *
  * Login is a real `CommandGiver` (so char-gen runs on the genuine
  * command pipeline — the player meets our CLI from keystroke one) with
- * a tight verb allowlist (`embody`/`play`, and `conduct appeal`), and a `Sensor` (so the
+ * a tight verb allowlist (`embody`/`play`, and `court`), and a `Sensor` (so the
  * de-emphasized char-gen terminal shows system/narration frames). It is
  * locationless by design; the dispatch location-guard was relaxed to
  * allow incorporeal givers (see CommandGiver.executeCommand).
@@ -59,6 +59,7 @@ import type Species from "./species/Species";
 import type { User } from "../../lib/identity/User";
 import { SpeciesApi } from '../../api/species';
 import { ModerationApi } from '../../api/moderation';
+import { CourtApi } from '../../api/court';
 import { CommandApi } from '../../api/command';
 
 /** Random element of an array (undefined when empty). */
@@ -146,10 +147,12 @@ export default class Login extends LoginBase {
       // character select; in the game it is `player compact` (D3b).
       "platform/cmd/charactergen/play.yaml",
       // ⭐ An account ban leaves its person here, with the notice and only
-      // the appeal (moderation-go-live D8): `conduct appeal` is filed from
-      // the sign-in screen, as the account. The noun rides along whole;
-      // its other subcommands carry `requiresAvatar`, which a Login is not,
-      // so only the appeal (and the bare read of the public code) runs here.
+      // the court (moderation-go-live D8; the court build): `court plead` /
+      // `court contest` are filed from the sign-in screen, as the account
+      // (`court` carries no `requiresAvatar`). `conduct` rides along for the
+      // bare read of the public code; its subcommands carry
+      // `requiresAvatar`, which a Login is not.
+      "platform/cmd/civics/court.yaml",
       "platform/cmd/system/conduct.yaml",
     ],
     peers: [],
@@ -212,11 +215,22 @@ export default class Login extends LoginBase {
     }
 
     // ⭐ An account or network ban holds the account at the door (D8): the
-    // notice, no roster, no char-gen — only `conduct appeal`. The session is NOT
-    // ended, so the appeal can be filed from here.
+    // notice, no roster, no char-gen — only the court. The session is NOT
+    // ended, so the hold can be pleaded or contested from here.
     const barred = await this.entryRefusal(null);
     if (barred) {
       MessageApi.scene(this).topic("session.notice").toSelf(await this.words(barred)).send();
+      // ⭐ The court's notices owed to the account (court D7), told once —
+      // here, because a barred account reaches no body that would tell
+      // them. A record that cannot be read is logged; the notices wait.
+      const owed = await CourtApi.owedNotices(
+        `account:${String(interactive.getUser()._id ?? "")}`,
+        null,
+      ).catch((err: unknown) => {
+        console.warn("Login.enter: could not read the court's notices", err);
+        return [];
+      });
+      for (const notice of owed) MessageApi.scene(this).topic("session.notice").toSelf(notice).send();
       return;
     }
 

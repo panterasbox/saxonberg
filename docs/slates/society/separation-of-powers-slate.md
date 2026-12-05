@@ -1796,6 +1796,40 @@ conveyance, never on real-life traits, void if unreasonable, lapsing on changed 
 buckets** · **the consent process** (not unreasonably withheld, deemed after a deadline, the court) ·
 **collisions judged by engagement**. Drafted as received law under Art. XI; the legislature's to amend.
 
+## 7u. The vote substrate (court build, 2026-12-04)
+
+The owner, at the court build's review: *"I just want one solution for everything … as long as we have room for
+both secret and not secret ballots."* Every vote the realm takes is now one record — `Vote` (a question put to a
+vote) and its per-voter `Ballot` ([votes.md](../../subsystems/votes.md)). The show's polls and the court's advisory
+jury ship on it; **the legislature's votes are to be built on it too**: the PM's one-per-member vote, floor votes,
+and the votes on the procedure law's secret-ballot list (§ 7b). The ballot stores the voter's account; a `secret`
+vote is secret by **projection** (nothing ever names a voter), and a public one may say who voted how — the
+attach point a public position reads. The three settings the legislature fills in are named there as attach
+points — who may vote, how a ballot weighs, when the vote ends — and **the conviction engine's `positions` fold in
+as the weighted, continuous counting rule** (standing × conviction, never closed by an act), retiring the second
+vote store.
+
+⭐ **A vote is a surface on a Subject** (the owner, same review: *"I don't see how this should be any different
+than creating a subject for chat/forums. Those are totally free, but the trick is making the content discoverable
+and transparent."*). A `Subject` ([forums.md](../../subsystems/forums.md) § The Subject layer) already carries
+what a general vote lacks: free creation with an owner (the mutation gate), an **audience** (`groupRef`: open ·
+bound to a guild or group · curated), and the listing that makes it discoverable. So a vote lights up on a
+subject beside its forum and chat, and takes its electorate, owner and listing from it:
+
+| vote | its subject | who may vote |
+|---|---|---|
+| a show poll | an open subject, asked by the host, on the host's overlay | every account |
+| the court's advisory jury | its case's open subject | every account |
+| a guild's poll | the guild's bound subject | its members |
+| a bill's vote | the bill's **ordered** subject (*"a typed claim-graph that matures to a vote"*) | the Compact's members, weighted |
+
+The surface: `poll ask "<question>" <answer>… --on <subject>` (as `forum on` / `chat on` light a surface);
+with no `--on`, a fresh open subject is minted for the question. Anyone may ask, as anyone may open a subject;
+the asker must be able to post to the subject's audience. **At launch `poll ask` stays host-only** (the court
+build's G2) until this lands — opening it before polls have an audience floods everyone's list. A build of its
+own, or the legislature's first wave: it changes the Subject's surfaces, a shared mechanism, so it owes a census
+of the subject readers and its own drive.
+
 ## 8. Lens pass
 
 1. **Pedagogy** — the government is legible as a system a student can derive: three outputs, one

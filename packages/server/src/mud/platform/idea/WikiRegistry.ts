@@ -916,7 +916,7 @@ export default class WikiRegistry extends WikiRegistryBase {
    */
   private refuseIfModerated(text: string): void {
     const actor = this.actor();
-    if (actor === null || !MixinApi.isModerated(actor)) return;
+    if (actor === null || !MixinApi.isCitizen(actor)) return;
     const refused = actor.expressionRefusal({
       kind: 'speech',
       node: new ModerationNode('realm'),

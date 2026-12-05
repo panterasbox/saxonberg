@@ -1,0 +1,6 @@
+# A poll number that names no poll — the requirements' transcript:
+# "There is no poll 12."
+facts:
+  poll: text
+says: "There is no poll {{ poll }}."
+topic: shell.error

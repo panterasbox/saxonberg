@@ -1,0 +1,8 @@
+# The accused's statement on a contested case (`court case <#>`) — the
+# requirements' transcript: 'Statement (Bea): "I was quoting the bill back
+# at him, read the line before it."'
+facts:
+  who: text
+  statement: text
+says: "Statement ({{ who }}): \"{{ statement }}\""
+topic: system

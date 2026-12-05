@@ -1,0 +1,8 @@
+# An ordinary poll asked (`poll ask`) — the requirements' transcript:
+# "Poll 4 is open: What should we build next week? — 1 harbor · 2 mill · 3 bridge."
+facts:
+  poll: number
+  question: text
+  choices: text
+says: "Poll {{ poll }} is open: {{ question }} — {{ choices }}."
+topic: system

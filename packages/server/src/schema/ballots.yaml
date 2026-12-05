@@ -1,0 +1,53 @@
+collection: ballots
+owner: Ballot
+ownerModule: /lib/vote/Ballot
+subsystem: votes.md
+summary: >-
+  The ballots of an open vote: one row per account per vote, deleted when
+  a vote closed by an act ends.
+purpose: |
+  One row per **ballot** on an open vote (court plan D29, superseding D8's
+  salted hash): the vote's number, the voter, and the answer's number.
+  The voter is the **account**, as moderation writes it
+  (`account:<userId>`) — one vote per account, whichever character casts
+  it.
+
+  **Secrecy is the projection's, not the row's**: on a `secret` vote
+  (every vote today) no static, return value, log line or projection
+  names a voter — the rows are only counted. Who voted how on a vote that
+  is not secret may be read; no read path for it exists yet.
+
+  Voting again writes the same row (the unique `(vote, voter)` index); a
+  row per ballot rather than a list on the vote, because concurrent
+  appends to one row fork it.
+
+  A vote closed by an act keeps only its totals: when it ends its ballots
+  are counted into `votes.totals` and **deleted**. A continuous vote
+  (later, the legislature's) keeps its ballots.
+
+  ⚠ Out of the fiction: nothing in the world reads it.
+invariants:
+  - >-
+    `(vote, voter)` is unique: one ballot per account per vote.
+  - >-
+    A vote closed by an act has no rows once it has ended.
+  - >-
+    `voter` is an account key (`account:<userId>`), never a guest's.
+  - >-
+    Written only by `VoteLogic`; read only to be counted.
+  - >-
+    REFUSE under the sandbox: a circle may not vote.
+sandbox: refuse
+reset:
+  verb: keep
+  because: |
+    a nightly reset must never lose the ballots of a vote still open — an
+    advisory jury may stay open for days, and its ballots are counted only
+    when it ends
+indexes:
+  - keys: { vote: 1, voter: 1 }
+    unique: true
+    why: |
+      The guarantee of one ballot per account per vote: a second vote is an
+      update of this row, and two racing first votes resolve to one row.
+      Also the read that counts a vote's ballots (its `vote` prefix).

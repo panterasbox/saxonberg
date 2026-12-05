@@ -164,7 +164,7 @@ function vocalEmit(
   // ⭐ The admission question (moderation-go-live D2), before a sound is
   // made: a muted speaker's line reaches nobody, and the refusal is the
   // notice. Thrown — the command's root words it from its row.
-  if (MixinApi.isModerated(speaker)) {
+  if (MixinApi.isCitizen(speaker)) {
     const refused = speaker.expressionRefusal({ kind: 'speech', text, freeSlots: [], private: false });
     if (refused) throw refused;
   }

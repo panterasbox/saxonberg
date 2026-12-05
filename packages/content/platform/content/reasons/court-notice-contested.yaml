@@ -1,0 +1,8 @@
+# Told once to the moderator who filed when the accused contests (court D7)
+# — the requirements' transcript: "Case 7: Bea contested; the court will
+# decide."
+facts:
+  case: number
+  who: text
+says: "Case {{ case }}: {{ who }} contested; the court will decide."
+topic: system
