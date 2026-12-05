@@ -18,7 +18,6 @@ data:
     the juice from the mill stands until the pan is ready for it. It smells
     of green cane and is never quite clean.
   _materialPath: /stuff/idea/material/ceramic/brick
-  interiorBulk: true
   interiorCapacity: 300
   open: true
   fixedInPlace: true

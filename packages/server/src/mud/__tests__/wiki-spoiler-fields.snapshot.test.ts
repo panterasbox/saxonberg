@@ -142,6 +142,8 @@
  *     house whose doorman keeps the door, which the doorman says himself;
  *     `Copper.copperLit` / `.heatsToK` — level 0: a copper's steam and the
  *     heat of what you draw from it are what anyone standing there feels.
+ *     (Retired by thing-rows W5: the copper's fire is a `Burner`'s now, and
+ *     its fields are the burner's.)
  *   - Retired: `HygieneMixin.washedAt` — the hands clock, deleted;
  *     `DressingMixin.dressingQuality` — authored, now derived from the
  *     dressing's clean tier (a row could claim a sterile bandage).

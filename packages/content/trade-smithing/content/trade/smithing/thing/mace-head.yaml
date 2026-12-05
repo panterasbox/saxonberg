@@ -1,10 +1,9 @@
 # A mace head — flanged iron, bored for a haft.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [head, mace-head]
   shortDescription: mace head
   longDescription: >-
     A flanged iron head the size of a fist, bored through for a haft.
   mass: 0.8
-  capabilities: []
   _materialPath: /stuff/idea/material/element/iron

@@ -25,7 +25,7 @@ import HouseStockController from '../HouseStockController';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
 import Material from '@saxonberg/server/mud/lib/material/Material';
 import Receptacle from '@saxonberg/server/mud/platform/thing/Receptacle';
-import Tablet from '@saxonberg/server/mud/platform/thing/Tablet';
+import Screen from '@saxonberg/server/mud/platform/thing/Screen';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import {
   makeStuff,
@@ -78,7 +78,7 @@ describe('the stock card', () => {
     bottle.setBulkAmount('interior', Quantity.of(0.75, 'L'));
     ContainmentApi.move(bottle, h.room);
     // The house app runs on a screen: the house tablet in hand (display.md).
-    const tablet = await StuffApi.create(() => new Tablet());
+    const tablet = await StuffApi.create(() => new Screen());
     tablet.setPairing('staff');
     tablet.setShows(['card']);
     tablet.setPrincipal('/stuff/test/bar/business');

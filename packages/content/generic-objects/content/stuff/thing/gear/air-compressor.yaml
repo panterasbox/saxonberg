@@ -9,7 +9,6 @@ data:
   longDescription: >
     A squat electric air compressor bolted to the wall, a coiled fill hose
     hanging from its manifold. A sticker reads FILL CYLINDERS HERE.
-  interiorBulk: true
   interiorMaterial: /stuff/idea/material/bulk/air
   interiorCapacity: 1000
   # ⭐⭐ `sealed`, and it has to be said now. Air has a boiling point

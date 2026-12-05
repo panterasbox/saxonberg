@@ -12,7 +12,6 @@ data:
     labelled units. Goodkin's carts fill it; the runner empties it toward
     the ward.
   discipline: scrum
-  staffingPolicy: self-service
   serverPositionKeys: []
   businessPath: /world/terminus/infirmary/idea/bloodworks
   # ⭐ The producer names its lines (the scan sweep's review, 2026-10-15):

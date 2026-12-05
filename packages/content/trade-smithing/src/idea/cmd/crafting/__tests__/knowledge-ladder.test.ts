@@ -27,7 +27,7 @@ import { RecipeKnowledge } from '@saxonberg/server/mud/lib/craft/RecipeKnowledge
 import { EmployedMixin } from '@saxonberg/server/mud/lib/employment/Employed';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import Stock from '../../../../thing/Stock';
+import BarStock from '../../../../thing/BarStock';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { CommandContext } from '@saxonberg/server/mud/api/command';
 import BusinessEntity from '@saxonberg/server/mud/platform/idea/Business';
@@ -130,8 +130,8 @@ let room: TestActor;
 let builder: TestActor;
 let bystander: TestActor;
 
-function makeIngot(): Stock {
-  const i = makeStuff(() => new Stock());
+function makeIngot(): BarStock {
+  const i = makeStuff(() => new BarStock());
   i.setMass(Quantity.of(0.5, 'kg'));
   i.setMaterial(
     StuffApi.findByTemplatePath<Material>(IRON) as unknown as Material,

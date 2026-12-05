@@ -92,6 +92,18 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 import { DirtKinds } from '../cleanliness/DirtKind';
 import { MaterialApi } from '../../api/material';
 
+/**
+ * What `s` stands in: its container, or — for a fixture, which is held in
+ * its host's `getFixtures()` and has no container (a lantern hung on a
+ * wall) — the host it is hung on. The one step up for a fire's air and
+ * heat, so a hung lamp breathes and warms the room it hangs in.
+ */
+function standsIn(s: Stuff): Stuff | null {
+  const up = MixinApi.isContainable(s) ? s.getContainer() : null;
+  if (up !== null) return up;
+  return MixinApi.isAdornment(s) ? s.getAdornedTo() : null;
+}
+
 /** Burner defaults that are not magnitudes — the rest are dials. */
 const BURNER_DEFAULTS = {
   /** Far-past absence guard (game-seconds). */
@@ -1157,7 +1169,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
         ) {
           return at as unknown as Stuff & Container & Atmospheric;
         }
-        at = MixinApi.isContainable(at) ? at.getContainer() : null;
+        at = standsIn(at);
       }
       return null;
     }
@@ -1416,7 +1428,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      *    burns clean and dim (`cleanFloor`).
      *
      * ⚠ The other three lit-gates in the tree stay where they are:
-     * `PortableLight`/`SconceLamp` is a switch and `ElectricLight` is a
+     * `ColdLight`/`SconceLamp` is a switch and `ElectricLight` is a
      * feeder. Folding them in here would be a mixin on the wrong host —
      * a glowcap jar is a fungus, not a fire.
      */
@@ -1650,8 +1662,7 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
     public heatContents(): void {
       if (!this.lit || this.fuelRemaining() <= 0) return;
       const held = this.getHeldTemperatureK();
-      const scope = (this as unknown as { getContainer(): Stuff | null })
-        .getContainer();
+      const scope = standsIn(this as unknown as Stuff);
       if (scope === null || !MixinApi.isContainer(scope)) return;
       for (const occ of (scope as Stuff & Container).getContents()) {
         const s = occ as unknown as Stuff;
@@ -1715,8 +1726,8 @@ export function BurnerMixin<TBase extends NestingConstructor<Stuff>>(
      */
     private settleRoomAir(): void {
       const self = this as unknown as Stuff;
-      if (!MixinApi.isSpaceHeating(self) || !MixinApi.isContainable(self)) return;
-      const room = self.getContainer();
+      if (!MixinApi.isSpaceHeating(self)) return;
+      const room = standsIn(self);
       if (room && MixinApi.isAtmospheric(room)) room.reconcileEnvelope();
     }
 

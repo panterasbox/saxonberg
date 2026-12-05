@@ -32,15 +32,26 @@ interface Row {
   data: Record<string, unknown>;
 }
 
+interface Doc {
+  class?: string;
+  extends?: string;
+  data?: Record<string, unknown>;
+}
+
+/** A row as it resolves: a garment kind's class and lines under its own (thing-rows W7). */
+function resolve(doc: Doc): { class: string; data: Record<string, unknown> } {
+  if (!doc.extends) return { class: doc.class ?? "", data: doc.data ?? {} };
+  const kind = doc.extends.replace(/^\/stuff\/thing\//, "");
+  const parent = resolve(YAML.parse(readFileSync(join(CONTENT, `${kind}.yaml`), "utf-8")) as Doc);
+  return { class: doc.class ?? parent.class, data: { ...parent.data, ...(doc.data ?? {}) } };
+}
+
 function rows(dir: string): Row[] {
   return readdirSync(dir)
     .filter((f) => f.endsWith(".yaml"))
     .map((f) => {
-      const doc = YAML.parse(readFileSync(join(dir, f), "utf-8")) as {
-        class?: string;
-        data?: Record<string, unknown>;
-      };
-      return { file: f, class: doc.class ?? "", data: doc.data ?? {} };
+      const doc = YAML.parse(readFileSync(join(dir, f), "utf-8")) as Doc;
+      return { file: f, ...resolve(doc) };
     });
 }
 

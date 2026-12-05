@@ -16,7 +16,8 @@
  * bundle's controllers), not on any concrete class. Substrate beside
  * `Timekeeping` in `lib/time` (content packs wave 4b graduated it out of
  * University Avenue): any pack's clockwork composes it; the concrete
- * timepieces (`Watch`) stay content.
+ * timepiece (`platform/thing/Watch`) is the kernel's; the class that
+ * names its verbs is the locality's subclass of it.
  *
  * ⭐⭐ **This mixin is the GATE. The CONFERRER is the concrete timepiece
  * class, in the pack that owns the verbs.** Say both halves, because

@@ -75,6 +75,7 @@ describe('the spawn sweep stamps a BUC band on what it mints', () => {
         path: WAND_PATH,
         class: '/obj/test/TestWand',
         data: { censusKey: 'wand', regionTarget: 99, materialTags: ['wood'] },
+        isAbstract: () => false,
       } as unknown as Template,
     ]);
     vi.spyOn(StuffApi, 'loadClassByPath').mockResolvedValue(TestWand as never);

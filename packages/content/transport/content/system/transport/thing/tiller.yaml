@@ -4,7 +4,6 @@ class: /platform/thing/Helm
 data:
   shortDescription: tiller
   keywords: [tiller, helm, rudder]
-  fixedInPlace: true
   longDescription: A short ash tiller on the head of a lifting rudder, worn smooth where a hand rests.
   _materialPath: /stuff/idea/material/wood/ash
   mass: 2

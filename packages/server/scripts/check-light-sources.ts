@@ -96,6 +96,7 @@ import { join, dirname, relative } from "path";
 import { fileURLToPath } from "url";
 import { parse as parseYaml } from "yaml";
 import {
+  chainInitializers,
   composesMixin,
   packSources,
   packSrcFiles,
@@ -766,6 +767,9 @@ function lint(): void {
   let furnaceRows = 0;
   for (const row of rows.values()) {
     if (!isBurnerRow(row, sources)) continue;
+    // A KIND is never minted, so it never ships burning; each child states
+    // its own `lit:` (thing-rows W5).
+    if (row.abstract) continue;
     furnaceRows++;
     if (row.data.lit === undefined) {
       failures.push(
@@ -795,8 +799,12 @@ function lint(): void {
   // catches the `lit:` default because it is *wrong*; this catches the
   // power/fuel defaults because they are *empty*.
   let fuelled = 0;
+  const initCache: Parameters<typeof chainInitializers>[2] = new Map();
   for (const row of rows.values()) {
     if (!isBurnerRow(row, sources)) continue;
+    // ⭐ A KIND is never minted: its children are judged, on their
+    // effective data (thing-rows W5, the `lantern` kind).
+    if (row.abstract) continue;
     if (NO_FUEL_OF_ITS_OWN.includes(row.path)) continue;
     fuelled++;
     const d = row.data as Record<string, unknown>;
@@ -821,7 +829,10 @@ function lint(): void {
           `torch, which IS its fuel).`,
       );
     }
-    if (!(Number(d.maxBurnPowerW ?? 0) > 0)) {
+    // ⭐ The class's own initializer counts: `Lamp` burns at 300 W (a pint
+    // a night), and a lantern row that states no power burns at that.
+    const classPower = chainInitializers(row.class, sources, initCache).get('maxBurnPowerW');
+    if (!(Number(d.maxBurnPowerW ?? (typeof classPower === 'number' ? classPower : 0)) > 0)) {
       failures.push(
         `${row.file}: a burner row with no \`maxBurnPowerW\`. ⚠ it ` +
           `defaults to 0, so this burns at no power: no heat, no light and ` +

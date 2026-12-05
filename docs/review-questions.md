@@ -296,6 +296,17 @@ Exchange build !742 copied the TPA's split into a `Business` plus a works object
 things placed in the world; the Exchange's works were its own state, so the works object held one field pointing back
 at the Business, and review merged them. The owner: *"why not just one object for all of it?"*
 
+### P20. When a value moves off a row (onto a class default or a kind), what queries rows for it?
+
+A class default is invisible to anything that queries **rows** by a data field, and an abstract kind that states the
+field is **visible** to it. So moving a value up can break a reader that never touches the class: it either loses every
+row, or starts finding a row that may not be cloned. Before moving a field to a class initializer or a kind, grep for
+row-level queries of it (`Template.findWhereDataHas('<field>')`, a template scan in a gate) and make each one resolve
+`extends:` and skip `abstract: true` rows. *Evidence:* thing-rows !776. W8 moved the wands' `censusKey` onto the
+`Wand` class, `--fix` cut the row lines as dead, and the spawn query lost the wands (`rows:diff --fold-defaults`
+folded the default in and hid it; `lint:reachability` caught it). Moved onto the abstract wand kind instead, the query
+found the kind too, and cloning it threw and stopped that region's spawn sweep (found by the `/finalize` audit).
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?

@@ -31,7 +31,7 @@ import Locale from '../../../place/Locale';
 import { BiomeApi } from '../../../../api/biome';
 import PersistentLocation from '../../../place/PersistentLocation';
 import { FloorplanWarren } from '../../../../lib/place/FloorplanWarren';
-import Chair from '../../../thing/Chair';
+import Furniture from '../../../thing/Furniture';
 import { DocumentApi } from '../../../../api/document';
 import { MessageApi } from '../../../../api/message';
 import { CommandApi } from '../../../../api/command';
@@ -157,8 +157,8 @@ const ReaderBase = CommandGiverMixin(
 );
 class Reader extends ReaderBase {}
 
-function bed(): Chair {
-  const b = makeStuff(() => new Chair());
+function bed(): Furniture {
+  const b = makeStuff(() => new Furniture());
   b.setStaticSlots([
     { name: 'lie:1', accepts: 'SlottableMixin', capacity: 1, postures: ['lie', 'sit'] },
   ]);

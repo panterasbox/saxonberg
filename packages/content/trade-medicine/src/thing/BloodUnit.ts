@@ -52,11 +52,12 @@ export default class BloodUnit extends BloodUnitBase {
   /** Institutional units ship labelled (tested); a player's draw is not. */
   public labelled: boolean = true;
 
+  // A unit is a bag of bulk — give it the interior slot its material
+  // rides in. A row still authors the material/amount/capacity.
+  public override interiorBulk = true;
+
   public constructor() {
     super();
-    // A unit is a bag of bulk — give it the interior slot its material
-    // rides in. A row still authors the material/amount/capacity.
-    this.interiorBulk = true;
     this.setKeywords(['blood', 'unit', 'bag']);
     this.setPrimaryKeyword('unit');
   }

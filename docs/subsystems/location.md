@@ -426,8 +426,9 @@ mirrors it):**
 | `Lounge.ts` | `LoungeMixin` — lounge-room behavior + the home for future room functionality (a locality's mixin has no branch; it stays at the root, with `paths.ts`). |
 
 The composition-only classes the lounge used to carry (`Menu`,
-`CraftVessel`, `GradedReceptacle`, `NeonSign`, `CocktailShaker`,
-`TipJar`) are `platform/thing/` commons since wave 4b — see
+`CraftVessel`, `GradedReceptacle`, `NeonSign`, `TipJar`) are
+`platform/thing/` commons since wave 4b (`CocktailShaker` is
+`trade-hospitality`'s) — see
 [crafting.md](./crafting.md). Content classes live under
 `/world/lounge/<branch>/` — a managed area's own class namespace,
 mirroring its template namespace. The generic Warren substrate stays in

@@ -276,7 +276,7 @@ async function whereAmI(s: Session): Promise<string> {
  * `beforeAll` died on it: **22 skipped, the whole drive gone in setup.**
  *
  * ⭐ The glowcap jar is the answer rather than buying oil: a
- * `PortableLight` over a fungus, which consumes nothing and so needs no
+ * `ColdLight` over a fungus, which consumes nothing and so needs no
  * supply chain to light a room for a test. ⚠ It is `Switchable` rather
  * than a Burner — `light` is the Burner verb and a glowcap has no fire
  * in it — and it clones **already on**, so there is nothing to do but

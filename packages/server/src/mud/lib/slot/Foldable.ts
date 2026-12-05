@@ -2,7 +2,7 @@
  * FoldableMixin — binary folded/unfolded state for collapsible things.
  *
  * A folding camp chair, a card table, a cot. Composed onto a
- * posture-bearing host (a `Chair`), a folded host refuses its
+ * posture-bearing host (`FoldingFurniture`), a folded host refuses its
  * posture-bearing slots — you can't sit on a folded chair. That gate
  * lives in `Slotted.canOccupy` (mirroring the fracture-impairs-slot
  * check), so no verb needs to know about folding.

@@ -24,7 +24,7 @@ import Clay from '@saxonberg/content-trade-quarrying/src/thing/Clay';
 import Wheel from '../thing/Wheel';
 import BrickTable from '../thing/BrickTable';
 import ClayVessel from '../thing/ClayVessel';
-import Brick from '../thing/Brick';
+import Brick from '@saxonberg/server/mud/platform/thing/Brick';
 import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
 
 class Shed extends Place {}

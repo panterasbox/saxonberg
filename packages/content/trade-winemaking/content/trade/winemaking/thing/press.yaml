@@ -1,14 +1,16 @@
 # The wine press — the crush's capital (the anvil precedent: a fixture
 # by encumbrance, not by flag; the recipe gate is emergent reachability:
 # grapes + press, wherever they are). Capability `press` is what the
-# crush recipes demand; the homebrew kit's small press is the same row
-# idea at carry weight.
-class: /platform/thing/Tool
+# crush recipes demand, and every `ScrewPress` offers it (the class's,
+# not this row's); the homebrew kit's small press is the same row idea
+# at carry weight.
+class: /platform/thing/ScrewPress
 data:
   shortDescription: basket wine press
   keywords: [press, "wine press", basket, wine]
   longDescription: |
     A slatted basket press with a greased iron screw, stained purple to the waist. The drip channel is worn glassy.
-  capabilities:
-    - { kind: press }
   mass: 45
+  # ⭐ Loose, as it has always been (D8): `ScrewPress` is fixed in place,
+  # and the taxonomy did not ask for this one to be.
+  fixedInPlace: false

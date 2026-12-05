@@ -3,7 +3,7 @@
 # ⚠ Keywords authored DEFENSIVELY: matching is substring, and `pick head`
 # is a separate object in the same economy. The primary is `pick`; the
 # head's is `pick-head`.
-class: /platform/thing/Tool
+extends: /stuff/thing/pick
 data:
   keywords: [pick, miners-pick, "miner's", miner]
   shortDescription: miner's pick
@@ -12,7 +12,6 @@ data:
     other flattened to a chisel. The haft is worn pale where two hands
     have gripped it and dark where one has.
   mass: 2.6
-  capabilities: ["winning", "striking"]
   _materialPath: /stuff/idea/material/element/iron
   # ⭐⭐ What a pick is MADE OF (assembly D3). The shipped `pick` recipe
   # already consumes a `head` and a `haft`, and `lint:bills` holds the two

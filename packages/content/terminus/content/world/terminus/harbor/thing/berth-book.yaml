@@ -15,6 +15,5 @@ data:
     weight, its columns ruled for a ship's name, her length, the quay and
     the day she came in.
   _materialPath: /stuff/idea/material/organic/leather
-  fixedInPlace: true
   mass: 3
   harbor: /world/terminus/harbor/idea/harbor

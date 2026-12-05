@@ -75,7 +75,7 @@ const FISHING_SRC = fileURLToPath(new URL("../../../trade-fishing/src", import.m
 const CARPENTRY_DIR = fileURLToPath(new URL("../../../trade-carpentry/content/trade/carpentry/", import.meta.url));
 const FORESTRY_DIR = fileURLToPath(new URL("../../../trade-forestry/content/trade/forestry/", import.meta.url));
 // The wear-part line (assembly W6): a pane, a share, a sole, a cushion —
-// each from the pack whose trade makes it. The pane's `Sheet` class ships
+// each from the pack whose trade makes it. The pane's `GlassSheet` class ships
 // in the glass pack's src/.
 const GLASS_DIR = fileURLToPath(new URL("../../../trade-glass/content/trade/glass/", import.meta.url));
 const GLASS_SRC = fileURLToPath(new URL("../../../trade-glass/src", import.meta.url));

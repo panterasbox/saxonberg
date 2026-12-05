@@ -20,7 +20,7 @@
  * an interior slot it never fills. That is W6's to fix, and this mixin is
  * what makes it possible.
  *
- * Composed by the classes that actually have a kind: `Bottle`, `Vat`,
+ * Composed by the classes that actually have a kind: `Package`, `Vat`,
  * `CraftVessel` (and everything below it). Not by the substrate.
  */
 

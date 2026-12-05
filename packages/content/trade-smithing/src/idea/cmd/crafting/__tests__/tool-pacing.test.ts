@@ -21,7 +21,7 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Material from '@saxonberg/server/mud/lib/material/Material';
-import Stock from '../../../../thing/Stock';
+import BarStock from '../../../../thing/BarStock';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { CapabilitySpec } from '@saxonberg/server/mud/lib/craft/ToolCapability';
@@ -64,8 +64,8 @@ function makeSpecTool(spec: string | CapabilitySpec): Tool {
   return t;
 }
 
-function makeHotIngot(): Stock {
-  const i = makeStuff(() => new Stock());
+function makeHotIngot(): BarStock {
+  const i = makeStuff(() => new BarStock());
   i.setMass(Quantity.of(0.5, 'kg'));
   i.setMaterial(
     StuffApi.findByTemplatePath<Material>(IRON) as unknown as Material,
@@ -87,7 +87,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function hammerWith(anvil: Tool, ingot: Stock): Promise<void> {
+async function hammerWith(anvil: Tool, ingot: BarStock): Promise<void> {
   const striker = makeTool('striking');
   ContainmentApi.move(striker, actor);
   ContainmentApi.move(anvil, room);
@@ -101,7 +101,7 @@ async function hammerWith(anvil: Tool, ingot: Stock): Promise<void> {
   );
 }
 
-function banked(ingot: Stock): boolean {
+function banked(ingot: BarStock): boolean {
   return ingot.getContributions().some((c) => c.kind === 'item');
 }
 

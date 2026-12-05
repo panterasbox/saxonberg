@@ -37,7 +37,7 @@ import Condition from '@saxonberg/server/mud/platform/idea/Condition';
 import Weapon from '@saxonberg/server/mud/platform/thing/equipment/Weapon';
 import ButcherBlock from '../../../../thing/ButcherBlock';
 import BoningKnife from '../../../../thing/BoningKnife';
-import KitchenTool from '../../../../thing/KitchenTool';
+import KitchenTool from '@saxonberg/server/mud/platform/thing/KitchenTool';
 import Tool from '@saxonberg/server/mud/platform/thing/Tool';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import Provision from '@saxonberg/server/mud/platform/thing/Provision';

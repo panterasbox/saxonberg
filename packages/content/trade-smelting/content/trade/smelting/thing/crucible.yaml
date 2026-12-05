@@ -10,7 +10,6 @@ data:
   longDescription: >-
     A thick-walled pot of grey refractory clay with a pinched lip, its
     outside glazed in drips of old slag.
-  interiorBulk: true
   interiorCapacity: 1.5
   _materialPath: /stuff/idea/material/ceramic/refractory
   mass: 4

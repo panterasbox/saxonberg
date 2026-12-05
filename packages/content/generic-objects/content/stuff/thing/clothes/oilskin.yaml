@@ -3,14 +3,12 @@
 # It is cold to wear and not much insulation; what it does is keep the
 # wind and the rain off what is underneath, and a soaked layer under it
 # is the cold that kills.
-class: /platform/thing/equipment/Garment
+extends: /stuff/thing/long-coat
 data:
   shortDescription: oilskin coat
   keywords: [oilskin, "oilskin coat", slicker, coat, oilskins]
   longDescription: >
     A long coat of yellow-brown oilskin, stiff at the seams and smelling of linseed, with a high collar and a storm flap.
-  slotClaims:
-    "/stuff/idea/species/BodyPlan/biped": [torso, arms, legs]
   _materialPath: /stuff/idea/material/textile/oilskin
   constructionForm: /platform/fabrics/woven
   mass: 1.6

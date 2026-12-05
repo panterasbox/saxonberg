@@ -42,6 +42,8 @@ import LaneCatalogue from '../idea/LaneCatalogue';
 import { Journey } from '../lib/journey/Journey';
 import { Route } from '../lib/journey/Route';
 import HaulageRig from '../thing/HaulageRig';
+import Cart from '@saxonberg/server/mud/platform/thing/Cart';
+import Good from '@saxonberg/server/mud/platform/thing/Good';
 import {
   corridor,
   installModes,
@@ -291,6 +293,31 @@ describe('the Journey', () => {
     // the more precise of the two.
     expect(aborts).toEqual(['host-destroyed']);
     expect(SchedulerApi.getEngagementById(journey.engagementId)).toBeUndefined();
+  });
+
+  it('⭐ a hitched rig still drives: it is a Cart now, and arrives (thing-rows W7)', async () => {
+    const ctx = await setup();
+    expect(ctx.rig).toBeInstanceOf(Cart);
+    expect(ctx.driver.getHauledCart()).toBe(ctx.rig);
+    await start(ctx);
+    await tick(6);
+    expect(ctx.driver.getContainer()).toBe(ctx.road.rooms.get(P(4)));
+    expect((ctx.rig as unknown as Stuff & { getContainer(): unknown }).getContainer()).toBe(ctx.road.rooms.get(P(4)));
+  });
+
+  it('⭐ a handcart hitches and loads: a plain kernel Cart (the campus farm\'s, thing-rows W7)', async () => {
+    const road = corridor(2, { edgeMinutes: 1 });
+    installRooms(road.rooms);
+    const driver = makeStuff(() => new TestDriver());
+    const cart = makeStuff(() => new Cart());
+    ContainmentApi.move(driver as never, road.rooms.get(P(0))! as never);
+    ContainmentApi.move(cart as never, road.rooms.get(P(0))! as never);
+    driver.hitch(cart as never);
+    expect(driver.getHauledCart()).toBe(cart);
+    expect(cart.getHauledBy()).toBe(driver);
+    const sack = makeStuff(() => new Good());
+    ContainmentApi.move(sack as never, cart as never);
+    expect(cart.getContents()).toContain(sack);
   });
 
   it('⭐ arrival is a COMPLETION, not an abort', async () => {

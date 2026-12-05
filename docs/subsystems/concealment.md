@@ -124,7 +124,7 @@ on set) / `isConcealed` / `getConcealmentHint` / `setConcealmentHint` /
 **Composed onto `Good`, `Creature`, and `Exit`** — the three
 perceivable bases that cover the loose perceivables (a stashed item, a
 lurking creature, a secret door). `Character`/`Avatar` inherit it through
-`Creature`; a `Trap` inherits it through `Good`.
+`Creature`; a `Hazard` inherits it through `Good`.
 
 ⭐⭐ **`Good`, not `Thing` — you cannot hide a floor.** Until the
 base-class narrowing (2026-09-29) it composed on the `Thing` root, so

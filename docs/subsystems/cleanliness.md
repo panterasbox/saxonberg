@@ -30,8 +30,8 @@ Bands are words: `clean · marked · soiled · filthy` (dials
 and greasy* — never a number.
 
 Hosts: `Garment`, the body (per part, through `HygieneMixin`), the `Floor`
-twin, `Window`, `Chair` (seats, beds, the `Tub`), `Lamp`, `Bandage`,
-`CraftVessel`, trade-cooking's `KitchenTool`, trade-medicine's
+twin, `Window`, `Furniture` (seats, beds, the `Tub`), `Lamp`, `Bandage`,
+`CraftVessel`, the kernel's `KitchenTool`, trade-medicine's
 `SurgicalKit` and `SutureKit`, `Rug`. ⛔ Not `Thing`, `Good`, `Tool` or
 `Receptacle`.
 
@@ -205,7 +205,16 @@ warm bath stamps nothing. Readers:
 - **the kitchen** — a board, knife or hand short of sanitised inoculates
   the food it touches with `staph-aureus` BEFORE the working's kill (B24):
   a stew boiled long enough is safe, a salad cut on a dirty board is not.
-  Perishable inputs only.
+  Perishable inputs only. ⭐ **A used kitchen tool is a dirty one**
+  (thing-rows W7): a craft's used tools and a manual-build step's
+  instrument each take `Tooled.afterUse()`, and `KitchenTool` answers it
+  with a film of grease (0.15 a use: *a little greasy* once, *soiled* by
+  the third). `muddle` passes its muddler, so a muddled drink leaves the
+  muddler greasy and `wash` brings it back to clean (the hospitality
+  suite's `bar-tools-kitchen` case). The set that soils on use is
+  `KitchenTool` and its subclasses (`Muddler`, `Strainer`; the bar spoon,
+  juicer, sieve, fruit press, meat saw, cleaver); every other tool's
+  default keeps nothing.
 
 ### ⭐ The face decides how hard it is to clean (ceramics W1)
 
@@ -308,8 +317,11 @@ hygienic one.
 - **`order bath`** / **`bathe`** — `Hygiene.bathe(spec, s)`: every part of
   the body washed, then `immerse` (bathe dressed and your clothes soak),
   then `ThermalRegulation.exchangeWithWater` (B29). A `Tub` holds water; a
-  `Copper` is a boiler over its own fire (B30); a shore answers through its
-  one draw (frozen refuses).
+  `Copper` is a boiler over its own fire (B30) — a real one since thing-rows
+  W5 (`Burner` + `Flued` + `SpaceHeating` over the `WaterFixture`): it ships
+  fueled and lit, holds its water wash-hot (330 K) while the bed lasts, and
+  goes cold when it is burnt out, until somebody stokes and lights it; a
+  shore answers through its one draw (frozen refuses).
 - **A bath at home** (B41) — the bathroom archetype's tub has a real brass
   tap beside it (`bath-tap`, a cold `WaterFixture` on the house's water):
   `fill tub from bath tap`, `bathe`. Hot water is a copper's, and whether a
@@ -343,8 +355,11 @@ hut, the shop floor, the lavoir, the bathhouse rooms.
 - Airing samples daylight in two-hour steps at the read.
 - Light-strike and pests are sampled once per freshness reconcile.
 - The house's soap is not spent by a paid wash (B28) — a paid BATH spends
-  it, the bath's own act (B45); the copper's fire is the house's
-  abstraction (B30).
+  it, the bath's own act (B45). ⚠ The copper's fire is no longer an
+  abstraction (thing-rows W5, G4): it burns its bed down, and nobody stokes
+  it yet — once it is out the laundress and the attendant wash in cold
+  water (the wash tiers down; it does not refuse). The shipped `stokes`
+  brain is the attach point.
 
 ## Where the logic lives (review, B45–B48)
 

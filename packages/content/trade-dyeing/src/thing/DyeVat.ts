@@ -34,9 +34,10 @@ export default class DyeVat extends Vat {
     peers: DYEING,
   };
 
+  public override category = 'dye-vat';
+
   constructor() {
     super();
-    this.category = 'dye-vat';
     /*
      * ⚠⚠ `liquidTight`, NOT `open` — and the distinction cost this
      * build a whole live drive.

@@ -56,7 +56,6 @@ data:
   # land use).
   demandM3S: 0.4
   ownerRef: "group:terminus"
-  fixedInPlace: true
   # ⭐⭐ Its pump is a THING now (the pump build) — the engine in the
   # housing, on the Wharfside line, switchable, and the reason a tap uphill
   # runs or does not. It used to be a Detail that drew nothing.

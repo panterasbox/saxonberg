@@ -4,7 +4,7 @@
 #
 # Keyworded `cover`, which is the bill's part name — and nothing else a
 # player can pick up answers to it.
-class: /platform/thing/Tool
+class: /platform/thing/Part
 data:
   keywords: [cover, covers, cushion-cover, ticking]
   shortDescription: linen cushion cover
@@ -12,5 +12,4 @@ data:
     A square of heavy linen ticking, striped grey on cream, its edges
     turned and pressed ready to be sewn to its pair.
   mass: 0.3
-  capabilities: []
   _materialPath: /stuff/idea/material/textile/linen

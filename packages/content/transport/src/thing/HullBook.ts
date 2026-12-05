@@ -79,6 +79,8 @@ export interface HullSale {
 }
 
 export default class HullBook extends ForSaleMixin(Good) {
+  public override fixedInPlace = true;
+
   /** ⭐ A ship is bought at the book. */
   static commandContributions: CommandContributions = {
     peers: ['platform/cmd/retail/buy.yaml'],

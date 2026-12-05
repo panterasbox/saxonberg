@@ -37,8 +37,8 @@
  * `fixedInPlace`, a field on `ContainableMixin` — which is on `Thing`,
  * the PARENT. So "movable" named a cause living one rung down, and it
  * was wrong about the members where that cause does not hold:
- * **`Chair` and `Fitting` both set `fixedInPlace = true`** and both
- * extend this class. We had immovable Movables; a bolted-down back-bar
+ * **`Furniture` (then `Chair`) and `Fitting` both set `fixedInPlace =
+ * true`** and both extend this class. We had immovable Movables; a bolted-down back-bar
  * was one.
  *
  * ⭐⭐ The word was in the prose the whole time. Every docstring, commit

@@ -1,10 +1,9 @@
 # Empty spirit bottles — a line on the still-house's stock (an empty is
 # never product): the distil and
 # compound recipes claim these, and the hand consigns what they fill.
-class: /trade/distilling/thing/SpiritBottle
+extends: /trade/distilling/thing/spirit-bottle
 data:
   censusKey: vessel:spirit-bottle
   shortDescription: empty spirit bottle
   keywords: [bottle, "spirit bottle", empty, spirit]
   longDescription: A square clear-glass spirit bottle, clean and empty.
-  category: spirit-bottle
