@@ -417,3 +417,8 @@ things"*). The list for requirements to work through:
 4. ~~**Hosting**~~ — **decided: Atlas**, portable, in the box's region (§ 5a). The tier follows the bench.
 5. **Carry-over terms:** not now. Recorded so the first fresh start does not have to rediscover the shape.
 6. **The federated Record** (§ 8): the signing key's holder, and how vaults are offered. After go-live.
+7. **Held gifts and "every wipe"** (raised by the broadcast build, 2026-12-05). giving-slate § Claims rules that
+   build 0b's unclaimed held gifts *"never expire, and survive every wipe"*, keyed on the giver's platform identity.
+   Ruling 2 here says the nightly wipe wipes everything. The likely reconciliation: "every wipe" means a **fresh start**,
+   where held gifts are one more thing the carry-over carries (§ 3). The temporary nightly wipe takes them like
+   everything else. **Not yet ruled.**

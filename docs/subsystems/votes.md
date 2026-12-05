@@ -176,6 +176,7 @@ then nothing new is built on it.
 | voting from chat (`!vote 2`) | `VoteApi.vote` keyed by account | go-live-slate §§ 2, 3 |
 | a show moderator asks | the opener leg in `VoteLogic.ask` | a later build, once a seat names its show |
 | the legislature's votes | the four settings above | separation-of-powers-slate § 7u |
+| how a vote may run — the options menu (secrecy · method · threshold · quorum · recorded-vote demands · amendments) and who may choose them | the four settings above, grown | separation-of-powers-slate § 7v |
 | who voted how, on a public vote | a read path over `ballots`, gated on `!secret` | the first public vote's build |
 | live tallies by count | `Document` has no count; a tally reads ballot rows | api-normalization-slate Part 8 |
 

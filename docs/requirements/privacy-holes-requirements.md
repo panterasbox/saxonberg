@@ -67,6 +67,8 @@ No new verb, option or setting.
   values decision for its own conversation.
 - **A recount verb** → the first build that needs one (the court's appeals). This build keeps the ballots a recount
   would read.
+- **Choosing a vote's secrecy, method, threshold or quorum** → separation-of-powers-slate § 7v, the legislature build.
+  This build makes each secrecy mode's storage honest; no command offers the choice yet.
 - **Other people's words in evidence and frames** (survey finding 14) → data-and-backups § 8, the federated Record's
   hard parts.
 
@@ -198,9 +200,19 @@ None. The CMS already behaves this way.
   the CMS enforces. Money is self plus institutions through their seats. Standing is the public card plus your own
   digest, with the logs yours alone. A player's chronicle and transcript are theirs alone, an authored character's are
   public. Ballots are never attributable.
-- **Ballots keep their unattributed answers for a recount** (lens 7: a jury's vote must be auditable; votes.md's
-  *"ever"* rules out keeping the voter). Totals-only was the alternative, and it would leave a contested verdict
-  uncheckable.
+- ⭐ **Every secrecy mode is stored honestly** (owner, 2026-12-05: *"we need to support both secret and public
+  balloting … we want to, again, support both"*). The store supports three modes:
+  - **public:** voter beside answer, by design;
+  - **secret, final:** who has voted and the answers stored apart, never joined, unlinkable by anyone, the host
+    included;
+  - **secret, changeable:** a key-protected link so a voter can change their ballot until close. Its limit, that the
+    host could learn an open vote, is stated, and the link is dropped at close.
+
+  **Choosing** among them, and every other way a vote may run, is the legislature's procedure law
+  (separation-of-powers-slate § 7v). Not this build. **Today's votes keep today's behavior:** secret, changeable
+  until close.
+- **Every mode keeps its closed answers for a recount** (lens 7: a contested verdict must be checkable). The voter is
+  never kept on a secret one.
 - **Wizards get no read exemption** (lens 7, access.md's wizard-axis doctrine: code trust is not a read grant).
 - **A folder's name is not private; what is inside it is** (owner, 2026-12-05: *"it should show all the folders for
   the different player ids"*). `ls /home` lists every member's home folder. Listing **inside** another member's home,
@@ -244,9 +256,11 @@ no title over either home.
    own as before. B sees A's public card (renown band) through `score A`.
 6. **instant · player.** The house's proprietor reads its books (`house book`, `house pnl`, `house payroll`). The reserve's dashboard and audit
    read. The world pays wages at its tick. None is refused.
-7. **instant · staged.** A, B and a third player cast a secret `poll` vote, and it closes. `poll` shows the totals as
-   before. Read straight from the store (staged), no stored ballot links a voter to an answer, and the closed vote's
-   answers are still there, totaling to what `poll` showed.
+7. **instant · staged.** A, B and a third player cast a secret `poll` vote. One changes their answer before close, and
+   it closes. `poll` shows the totals as before. Read straight from the store (staged), no stored ballot of the closed
+   vote links a voter to an answer, and its answers are still there, totaling to what `poll` showed. A staged
+   **secret, final** vote and a staged **public** vote are each stored in their own mode: the final vote never joins
+   voter and answer even while open, and the public one keeps them together.
 8. **restart.** Restart the world. Steps 2, 4 and 7's reads answer the same.
 
 ### Soak drive
@@ -263,8 +277,9 @@ None. No step is clock-bound.
 - Code run by a person (a wizard's `eval`, a script) cannot read another player's money, standing logs, chronicle,
   transcript, contracts or stakes. It is refused in words, and its own reads answer.
 - Institutions and the world's machinery read what they read today, through their seats and ticks, unchanged.
-- No stored ballot of a secret vote names its voter beside its answer. A closed vote's answers stay, and they total to
-  its announced result.
+- No stored ballot of a closed secret vote names its voter beside its answer. A secret, final vote never does, even
+  open. A public vote keeps voter and answer together. A closed vote's answers stay, and they total to its announced
+  result.
 - Every refusal is a plain line naming whose data it is, told only to the reader.
 - After a restart, all of the above holds.
 
